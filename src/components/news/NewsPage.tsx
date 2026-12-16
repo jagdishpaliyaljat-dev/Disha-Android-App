@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { motion } from "motion/react";
+import { motion, AnimatePresence, useScroll, useSpring } from "motion/react";
+import { staggerContainer, staggerItem, staggerItemCapped, popIn } from "../../utils/motionPresets";
+import { springs, motionGate } from "../../lib/motion-tokens";
 import {
   ArrowLeft,
   ArrowRight,
@@ -58,7 +60,7 @@ import { updateSEOHead, getCanonicalOrigin } from "../../utils/seoHelper";
 import { SITE_CONFIG } from "../../config/siteConfig";
 import { parseSmartText } from "../../utils/smartArticleImporter";
 import { resolvePathToNavigationState, safeDecodeURIComponent } from "../../utils/routeNavigation";
-import { FullScreenLoader, ContentLoader } from "../ui/LoadingScreen";
+
 import {
   ArticleCalloutBox,
   AutoIdentifiedCallout,
@@ -72,6 +74,10 @@ import {
 } from "./ArticleTable";
 import { RawHtmlArticleViewer } from "./RawHtmlArticleViewer";
 import { useBackHandler } from "../../hooks/useBackHandler";
+
+// Editorial display stack for article headings only (Latin serif + Devanagari serif).
+// Loaded route-scoped when an article opens — app pages never pay for these fonts.
+const ARTICLE_DISPLAY_FONT = "'Fraunces','Noto Serif Devanagari',Georgia,serif";
 
 interface NewsPageProps {
   initialSlug?: string | null;
@@ -101,7 +107,8 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   const [activeArticle, setActiveArticle] = useState<NewsArticle | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [shareData, setShareData] = useState<ShareData | null>(null);
-  const [readingProgress, setReadingProgress] = useState(0);
+  const [pastProgress, setPastProgress] = useState<boolean>(false);
+  const [fontMenuOpen, setFontMenuOpen] = useState<boolean>(false);
   const [tocOpen, setTocOpen] = useState(() => {
     if (typeof window !== "undefined") {
       return window.innerWidth >= 1024;
@@ -124,6 +131,29 @@ export const NewsPage: React.FC<NewsPageProps> = ({
 
   useBackHandler(Boolean(zoomedImage), () => setZoomedImage(null));
   useBackHandler(Boolean(shareData), () => setShareData(null));
+
+  // Reading progress as a GPU transform (scaleX) — no per-frame re-renders on scroll.
+  const { scrollYProgress } = useScroll();
+  const progressSpring = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
+
+  // Load editorial display fonts only on the article-open route (display=swap, async).
+  useEffect(() => {
+    if (!selectedSlug || typeof document === "undefined") return;
+    if (document.getElementById("article-display-fonts")) return;
+    const link = document.createElement("link");
+    link.id = "article-display-fonts";
+    link.rel = "stylesheet";
+    link.href =
+      "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Serif+Devanagari:wght@600;700&display=swap";
+    document.head.appendChild(link);
+  }, [selectedSlug]);
+
+  // Reset per-article reader chrome whenever the open article changes (direct URL nav included).
+  useEffect(() => {
+    setStickyBarDismissed(false);
+    setEndCtaVisible(false);
+    setFontMenuOpen(false);
+  }, [selectedSlug]);
 
   const handleCopyArticleLink = (art: NewsArticle) => {
     try {
@@ -191,13 +221,18 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     }
   }, [initialSlug]);
 
-  // Handle Scroll Progress & Section Highlighting for Active Article
+  // Scroll: progress bar is transform-driven (useScroll above); this listener only
+  // flips the sticky-bar threshold boolean and tracks the active ToC heading.
   useEffect(() => {
+    let lastPastTop = false;
     const handleScroll = () => {
       const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalHeight > 0) {
-        const currentProgress = (window.scrollY / totalHeight) * 100;
-        setReadingProgress(Math.min(100, Math.max(0, currentProgress)));
+      const pct =
+        totalHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / totalHeight) * 100)) : 0;
+      const past = pct >= 7;
+      if (past !== lastPastTop) {
+        lastPastTop = past;
+        setPastProgress(past);
       }
 
       // Check active heading section
@@ -211,22 +246,28 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           }
         });
         if (currentActive) {
-          setActiveSectionId(currentActive);
+          setActiveSectionId((prev) => (prev === currentActive ? prev : currentActive));
         }
       }
     };
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, [activeArticle]);
 
-  // Hide the mobile sticky practice bar while the final CTA is on screen
+  // Hide the mobile sticky practice bar once the final CTA is reached — latched:
+  // scrolling past it must not bring the bar back over related/author content.
   useEffect(() => {
     if (!selectedSlug || !activeArticle) return;
     const el = document.getElementById("article-end-cta");
     if (!el || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
-      ([entry]) => setEndCtaVisible(entry.isIntersecting),
+      ([entry]) => {
+        if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
+          setEndCtaVisible(true);
+        }
+      },
       { threshold: 0.12 }
     );
     observer.observe(el);
@@ -838,7 +879,8 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           <h2
             key={blk.id || idx}
             id={anchorId}
-            className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 mt-10 mb-4 pt-4 border-t border-slate-200 dark:border-ink-600 scroll-mt-24 font-hindi tracking-tight leading-snug break-words"
+            style={{ fontFamily: ARTICLE_DISPLAY_FONT }}
+            className="text-[22px] sm:text-2xl font-semibold text-slate-900 dark:text-slate-50 mt-10 mb-4 pt-5 border-t border-slate-200 dark:border-ink-600 scroll-mt-24 tracking-[-0.01em] leading-[1.35] break-words [overflow-wrap:anywhere]"
           >
             {blk.text}
           </h2>
@@ -1385,17 +1427,41 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     }
   };
 
-  // Exam-specific practice destination so every CTA matches the article's exam intent
+  // Exam-specific practice destination so every CTA matches the article's exam intent.
+  // Slug tokens win first (generic "Best App for RPSC RSSB" must not land on RAS);
+  // title/category words are only a fallback for articles without an exam slug.
   const getExamPracticeTarget = (art: NewsArticle | null | undefined) => {
-    const hay = `${art?.slug || ""} ${art?.category || ""} ${art?.title || ""} ${art?.focusKeyword || ""} ${(art?.tags || []).join(" ")}`.toLowerCase();
-    if (/\bras\b|rpsc|ras-/.test(hay) || hay.startsWith("ras")) return { href: "/exam/ras", short: "RAS", practiceLabel: "RAS PYQs" };
-    if (/reet/.test(hay)) return { href: "/exam/reet", short: "REET", practiceLabel: "REET PYQs" };
-    if (/cet/.test(hay)) return { href: "/exam/cet", short: "CET", practiceLabel: "CET PYQs" };
-    if (/patwar/.test(hay)) return { href: "/exam/patwar", short: "Patwar", practiceLabel: "Patwar PYQs" };
-    if (/high-court|ldc/.test(hay)) return { href: "/exam/high-court-ldc", short: "LDC", practiceLabel: "High Court LDC PYQs" };
-    if (/police|constable/.test(hay)) return { href: "/pyq-vault", short: "Police", practiceLabel: "Police PYQs" };
-    if (/computer|rscit/.test(hay)) return { href: "/topics", short: "Computer", practiceLabel: "Computer MCQs" };
+    const slug = (art?.slug || "").toLowerCase();
+    const hay = `${art?.category || ""} ${art?.title || ""} ${art?.focusKeyword || ""} ${(art?.tags || []).join(" ")}`.toLowerCase();
+    const slugHas = (w: string) => new RegExp(`(^|-)${w}(-|$)`).test(slug);
+    if (slugHas("ras")) return { href: "/exam/ras", short: "RAS", practiceLabel: "RAS PYQs" };
+    if (slugHas("reet")) return { href: "/exam/reet", short: "REET", practiceLabel: "REET PYQs" };
+    if (slugHas("cet")) return { href: "/exam/cet", short: "CET", practiceLabel: "CET PYQs" };
+    if (slugHas("patwar") || slugHas("patwari")) return { href: "/exam/patwar", short: "Patwar", practiceLabel: "Patwar PYQs" };
+    if (slugHas("ldc") || slug.includes("high-court")) return { href: "/exam/high-court-ldc", short: "LDC", practiceLabel: "High Court LDC PYQs" };
+    if (slugHas("police") || slugHas("constable")) return { href: "/pyq-vault", short: "Police", practiceLabel: "Police PYQs" };
+    if (slugHas("computer") || slugHas("rscit")) return { href: "/topics", short: "Computer", practiceLabel: "Computer MCQs" };
+    if (/\bras\b/.test(hay)) return { href: "/exam/ras", short: "RAS", practiceLabel: "RAS PYQs" };
+    if (/\breet\b/.test(hay)) return { href: "/exam/reet", short: "REET", practiceLabel: "REET PYQs" };
+    if (/\bcet\b/.test(hay)) return { href: "/exam/cet", short: "CET", practiceLabel: "CET PYQs" };
     return { href: "/pyq-vault", short: "Exam", practiceLabel: "PYQ Practice" };
+  };
+
+  // One-time scroll reveal for decorative article sections (never for body text/SEO content).
+  // Reduced-motion / low-end devices degrade to opacity-only via motionGate + MotionConfig.
+  const Reveal: React.FC<{ children: React.ReactNode; className?: string; delay?: number }> = ({ children, className, delay = 0 }) => {
+    const rich = motionGate.shouldAnimateRich();
+    return (
+      <motion.div
+        className={className}
+        initial={{ opacity: 0, y: rich ? 12 : 0 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-40px" }}
+        transition={{ duration: 0.3, delay, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {children}
+      </motion.div>
+    );
   };
 
   const renderCtaCard = (key: string | number, customTitle?: string, placement: "inline" | "end" = "inline") => {
@@ -1475,12 +1541,37 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   if (selectedSlug) {
     if (singleLoading) {
       return (
-        <FullScreenLoader
-          message="Loading article..."
-          submessage="Disha PYQ • Special Edition & Analysis"
-          onCancel={handleBackToList}
-          cancelLabel="Back to News"
-        />
+        <div className="min-h-full bg-slate-50 dark:bg-ink-900" aria-busy="true" aria-label="Loading article">
+          <div className="h-[52px] border-b border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-900" />
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-8">
+            <div className="max-w-[720px]">
+              <div className="h-3 w-44 rounded-full bg-slate-200 dark:bg-ink-700 animate-pulse" />
+              <div className="mt-5 space-y-3">
+                <div className="h-8 w-11/12 rounded-lg bg-slate-200 dark:bg-ink-700 animate-pulse" />
+                <div className="h-8 w-3/4 rounded-lg bg-slate-200 dark:bg-ink-700 animate-pulse" />
+                <div className="h-8 w-2/3 rounded-lg bg-slate-200 dark:bg-ink-700 animate-pulse" />
+              </div>
+              <div className="mt-4 h-4 w-2/3 rounded-full bg-slate-200 dark:bg-ink-700 animate-pulse" />
+              <div className="mt-6 flex items-center gap-3">
+                <div className="h-10 w-10 shrink-0 rounded-full bg-slate-200 dark:bg-ink-700 animate-pulse" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3 w-40 rounded-full bg-slate-200 dark:bg-ink-700 animate-pulse" />
+                  <div className="h-3 w-56 rounded-full bg-slate-200 dark:bg-ink-700 animate-pulse" />
+                </div>
+              </div>
+            </div>
+            <div className="mt-8 aspect-[16/9] w-full max-w-[720px] rounded-2xl bg-slate-200 dark:bg-ink-700 animate-pulse" />
+            <div className="mt-8 max-w-[720px] space-y-3">
+              {[100, 92, 96, 84, 95, 60].map((w, i) => (
+                <div
+                  key={i}
+                  className="h-4 rounded-full bg-slate-200 dark:bg-ink-700 animate-pulse"
+                  style={{ width: `${w}%` }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
       );
     }
 
@@ -1528,14 +1619,14 @@ export const NewsPage: React.FC<NewsPageProps> = ({
       <article className="min-h-full bg-slate-50 dark:bg-ink-900 text-slate-900 dark:text-slate-50 selection:bg-disha-purple selection:text-white overflow-x-hidden">
         {/* Institutional Sticky Top Bar + Reading Progress */}
         <header className="sticky top-0 md:top-14 z-40 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-ink-600">
-          <div className="h-[3px] bg-slate-100 dark:bg-ink-700 w-full">
-            <div
-              className="h-full bg-disha-purple dark:bg-disha-purple-light transition-[width] duration-150 ease-out"
-              style={{ width: `${readingProgress}%` }}
+          <div className="h-[3px] bg-slate-100 dark:bg-ink-700 w-full overflow-hidden">
+            <motion.div
+              className="h-full w-full origin-left bg-disha-purple dark:bg-disha-purple-light"
+              style={{ scaleX: progressSpring }}
             />
           </div>
 
-          <div className="px-3 sm:px-4 py-2 max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+          <div className="px-3 sm:px-4 h-[52px] max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 onClick={handleBackToList}
@@ -1551,24 +1642,85 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             </div>
 
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-              {/* Reader Font Size Controls (Mobile + Desktop) */}
-              <div className="flex items-center bg-slate-100 dark:bg-ink-700 rounded-xl p-0.5 border border-slate-200/70 dark:border-ink-600">
-                {(["sm", "md", "lg"] as const).map((sz, i) => (
-                  <button
-                    key={sz}
-                    type="button"
-                    onClick={() => setFontScale(sz)}
-                    className={`min-h-[44px] min-w-[36px] px-2 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+              {/* Reader font-size Aa popover (keeps the 52px header slim on mobile) */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setFontMenuOpen((v) => !v)}
+                  aria-haspopup="menu"
+                  aria-expanded={fontMenuOpen}
+                  aria-label="Text size options"
+                  title="Text size"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-ink-700 text-slate-700 dark:text-slate-200 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                >
+                  <span
+                    className="text-[15px] font-semibold leading-none"
+                    style={{ fontFamily: ARTICLE_DISPLAY_FONT }}
+                  >
+                    Aa
+                  </span>
+                </button>
+                <AnimatePresence>
+                  {fontMenuOpen && (
+                    <>
+                      <div
+                        className="fixed inset-0 z-10 cursor-default"
+                        onClick={() => setFontMenuOpen(false)}
+                        aria-hidden="true"
+                      />
+                      <motion.div
+                        role="menu"
+                        aria-label="Reader options"
+                        variants={popIn}
+                        initial="hidden"
+                        animate="show"
+                        exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }}
+                        className="absolute right-0 top-[calc(100%+8px)] z-20 w-60 rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-3 shadow-pop origin-top-right"
+                      >
+                        <p className="px-1 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
+                          Text size
+                        </p>
+                        <div className="mt-2 flex items-center gap-1 rounded-xl bg-slate-100 dark:bg-ink-700 p-0.5 border border-slate-200/70 dark:border-ink-600">
+                          {(["sm", "md", "lg"] as const).map((sz, i) => (
+                            <button
+                              key={sz}
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={fontScale === sz}
+                              onClick={() => {
+                                setFontScale(sz);
+                                setFontMenuOpen(false);
+                              }}
+                              className={`min-h-[44px] flex-1 px-2 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
  fontScale === sz
  ? "bg-white dark:bg-disha-purple text-disha-purple dark:text-white shadow-xs"
  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
  }`}
-                    title={`Text size: ${sz.toUpperCase()}`}
-                    aria-label={`Text size ${sz.toUpperCase()}`}
-                  >
-                    {i === 0 ? "A-" : i === 1 ? "A" : "A+"}
-                  </button>
-                ))}
+                              title={`Text size: ${sz.toUpperCase()}`}
+                              aria-label={`Text size ${sz.toUpperCase()}`}
+                            >
+                              {i === 0 ? "A-" : i === 1 ? "A" : "A+"}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="mt-2 border-t border-slate-200 dark:border-ink-600 pt-2">
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              handleCopyArticleLink(activeArticle);
+                              setFontMenuOpen(false);
+                            }}
+                            className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                          >
+                            {copiedLink ? <Check className="w-4 h-4 text-emerald-700" /> : <Tag className="w-4 h-4 text-slate-500 dark:text-slate-400" />}
+                            <span>{copiedLink ? "Link copied" : "Copy article link"}</span>
+                          </button>
+                        </div>
+                      </motion.div>
+                    </>
+                  )}
+                </AnimatePresence>
               </div>
 
               {isAdmin && onNavigateAdminNews && (
@@ -1581,16 +1733,6 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   <span className="hidden sm:inline">Edit</span>
                 </button>
               )}
-
-              <button
-                type="button"
-                onClick={() => handleCopyArticleLink(activeArticle)}
-                className="hidden sm:inline-flex items-center min-h-[44px] px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-ink-700 text-slate-600 dark:text-slate-300 transition-ui cursor-pointer text-xs gap-1.5 font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple sm:px-3.5"
-                title="Copy article link"
-              >
-                {copiedLink ? <Check className="w-4 h-4 text-emerald-700" /> : <Tag className="w-4 h-4 text-slate-500 dark:text-slate-400" />}
-                <span className="hidden md:inline">{copiedLink ? "Copied" : "Copy"}</span>
-              </button>
 
               <button
                 onClick={toggleDarkMode}
@@ -1626,8 +1768,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
 
         {/* Institutional Editorial Masthead Banner */}
         <section className="bg-white dark:bg-ink-900 border-b border-slate-200/80 dark:border-ink-600">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 min-w-0">
+          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-5 sm:py-8">
+          <motion.div variants={staggerContainer} initial="hidden" animate="show" className="max-w-[720px]">
+            <motion.nav variants={staggerItem} aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 min-w-0">
               <button type="button" onClick={onNavigateHome} className="font-semibold hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer shrink-0">
                 Home
               </button>
@@ -1637,36 +1780,36 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               </button>
               <ChevronRight className="w-3.5 h-3.5 shrink-0" />
               <span className="font-bold text-disha-purple dark:text-disha-purple-light truncate">{activeArticle.category}</span>
-            </nav>
+            </motion.nav>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-500 dark:text-slate-400 font-semibold">
-              <span className="px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple-deep dark:text-disha-purple-light font-extrabold">
-                {activeArticle.category}
-              </span>
-              <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-bold">
+            <motion.div variants={staggerItem} className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400 font-semibold">
+              <span className="inline-flex items-center gap-1 whitespace-nowrap text-emerald-700 dark:text-emerald-300 font-bold">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Verified Research
               </span>
-              <span className="inline-flex items-center gap-1">
+              <span className="inline-flex items-center gap-1 whitespace-nowrap">
                 <Clock className="w-3.5 h-3.5" />
                 {getReadingTime(activeArticle.content)}
               </span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">{publishedFormatted}</span>
-            </div>
+              <span className="whitespace-nowrap tabular-nums">· {publishedFormatted}</span>
+            </motion.div>
 
-            <h1 className="mt-4 text-2xl sm:text-3xl lg:text-[38px] font-extrabold text-slate-900 dark:text-slate-50 leading-[1.24] tracking-tight font-hindi break-words [overflow-wrap:anywhere] [text-wrap:balance]">
+            <motion.h1
+              variants={staggerItem}
+              style={{ fontFamily: ARTICLE_DISPLAY_FONT }}
+              className="mt-4 text-[clamp(1.65rem,5.2vw,2.375rem)] font-semibold text-slate-900 dark:text-slate-50 leading-[1.3] tracking-[-0.015em] break-words [overflow-wrap:anywhere] [text-wrap:balance]"
+            >
               {getDisplayArticleTitle(activeArticle)}
-            </h1>
+            </motion.h1>
 
             {activeArticle.excerpt && (
-              <p className="mt-3 text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-prose font-hindi break-words [overflow-wrap:anywhere]">
+              <motion.p variants={staggerItem} className="mt-3 text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-prose font-hindi break-words [overflow-wrap:anywhere]">
                 {activeArticle.excerpt}
-              </p>
+              </motion.p>
             )}
 
             {/* Author Row */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-ink-600">
+            <motion.div variants={staggerItem} className="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-ink-600">
               <div className="flex items-center gap-3 min-w-0">
                 {activeArticle.authorPhotoUrl ? (
                   <img
@@ -1698,7 +1841,8 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               <span className="hidden md:inline text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
                 {updatedFormatted && updatedFormatted !== publishedFormatted ? `Updated ${updatedFormatted}` : publishedFormatted}
               </span>
-            </div>
+            </motion.div>
+          </motion.div>
           </div>
         </section>
 
@@ -1712,8 +1856,13 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           {/* Featured Cover Image */}
           {activeArticle.coverImageUrl &&
             !activeArticle.coverImageUrl.includes("unsplash.com/photo-1599839575945") && (
-              <figure className="max-w-5xl mx-auto">
-                <div className="w-full aspect-[16/9] max-h-[420px] rounded-2xl overflow-hidden bg-slate-100 dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 shadow-sm">
+              <motion.figure
+                initial={{ opacity: 0, scale: 0.985 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="mx-auto w-full max-w-[720px] lg:mx-0"
+              >
+                <div className="w-full aspect-[16/9] rounded-2xl overflow-hidden bg-slate-100 dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 shadow-xs">
                   <img
                     src={activeArticle.coverImageUrl}
                     alt={activeArticle.title}
@@ -1732,11 +1881,12 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     }
                   />
                 </div>
-              </figure>
+              </motion.figure>
             )}
 
           {/* Immediate practice strip — exam-specific conversion right after the cover */}
-          <section aria-label="Start practice" className="mx-auto max-w-5xl rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 shadow-xs">
+          <Reveal className="mx-auto w-full max-w-[720px] lg:mx-0">
+          <section aria-label="Start practice" className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 shadow-xs">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-extrabold uppercase tracking-wider text-disha-purple-deep dark:text-disha-purple-light">Free Practice · Hindi + English</p>
@@ -1772,10 +1922,11 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               </div>
             </div>
           </section>
+          </Reveal>
 
           {/* Mobile Quick-Jump ToC (above article body on mobile) */}
           {tableOfContents.length > 0 && (
-            <div className="lg:hidden px-4 py-2 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
+            <div className="lg:hidden px-4 py-2 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600">
               <button
                 onClick={() => setTocOpen(!tocOpen)}
                 className="w-full min-h-[44px] flex items-center justify-between text-xs font-bold text-slate-900 dark:text-slate-50 cursor-pointer select-none"
@@ -1818,11 +1969,11 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             {/* Article Body Content */}
             <div
               className={`${
- tableOfContents.length > 0 ? "lg:col-span-8" : "lg:col-span-12 max-w-4xl mx-auto"
+ tableOfContents.length > 0 ? "lg:col-span-8" : "lg:col-span-12 max-w-[720px] mx-auto"
  } w-full min-w-0 space-y-6`}
             >
               <div
-                className={`bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600 p-4 sm:p-6 lg:p-8 shadow-xs ${
+                className={`bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 p-4 sm:p-6 lg:p-8 shadow-xs ${
  fontScale === "sm"
  ? "[&_p]:text-[14.5px] sm:[&_p]:text-[15px] [&_li]:text-[14.5px] sm:[&_li]:text-[15px]"
  : fontScale === "lg"
@@ -1942,12 +2093,15 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               </section>
 
               {/* Final conversion card */}
+              <Reveal>
               <div id="article-end-cta">
                 {renderCtaCard("end-cta", undefined, "end")}
               </div>
+              </Reveal>
 
               {/* Practice hubs — three flat cards, exam links as a quiet text row */}
-              <section aria-label="Related Exam Practice Links" className="mt-8 space-y-3">
+              <Reveal className="mt-8">
+              <section aria-label="Related Exam Practice Links" className="space-y-3">
                 <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50">
                   Practice Hubs
                 </h3>
@@ -2003,10 +2157,12 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   ))}
                 </p>
               </section>
+              </Reveal>
 
               {/* Related Articles / Related Section */}
               {relatedArticles.length > 0 && (
-                <section className="mt-10 pt-8 border-t border-slate-200 dark:border-ink-600 space-y-5">
+                <Reveal className="mt-10">
+                <section className="pt-8 border-t border-slate-200 dark:border-ink-600 space-y-5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center font-extrabold shrink-0">
@@ -2026,9 +2182,11 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {relatedArticles.map((relArt) => (
-                      <a
+                  <motion.div variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-40px" }} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {relatedArticles.map((relArt, relIdx) => (
+                      <motion.a
+                        variants={staggerItemCapped}
+                        custom={relIdx}
                         key={relArt.id}
                         href={`/news/${encodeURIComponent(relArt.slug)}`}
                         onClick={(e) => {
@@ -2039,7 +2197,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                       >
                         <div className="space-y-2">
                           {relArt.coverImageUrl ? (
-                            <div className="w-full aspect-[16/9] max-h-36 rounded-xl overflow-hidden bg-slate-100 dark:bg-ink-700">
+                            <div className="w-full aspect-[16/9] rounded-xl overflow-hidden bg-slate-100 dark:bg-ink-700">
                               <img
                                 src={relArt.coverImageUrl}
                                 alt={relArt.title}
@@ -2076,16 +2234,19 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                             })}
                           </span>
                           <span className="font-extrabold text-disha-purple dark:text-disha-purple-light flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                            Read →
+                            <span className="sr-only">Read article: </span>
+                            <ArrowRight className="w-4 h-4" aria-hidden="true" />
                           </span>
                         </div>
-                      </a>
+                      </motion.a>
                     ))}
-                  </div>
+                  </motion.div>
                 </section>
+                </Reveal>
               )}
 
               {/* Author Info Box Card */}
+              <Reveal>
               <div className="mt-8 p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center gap-4 shadow-xs">
                 {activeArticle.authorPhotoUrl ? (
                   <img
@@ -2116,9 +2277,11 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   </p>
                 </div>
               </div>
+              </Reveal>
 
               {/* Telegram — one quiet row, retention ke liye */}
               {SITE_CONFIG.telegramChannelUrl && (
+                <Reveal>
                 <a
                   href={SITE_CONFIG.telegramChannelUrl}
                   target="_blank"
@@ -2133,6 +2296,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                   </span>
                   <span className="shrink-0 text-xs font-bold text-[#0088cc] group-hover:translate-x-0.5 transition-transform">Join karein →</span>
                 </a>
+                </Reveal>
               )}
             </div>
 
@@ -2163,14 +2327,22 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                             setActiveSectionId(item.id);
                           }
                         }}
-                        className={`flex items-start gap-2 text-xs transition-colors rounded-xl px-2.5 py-2 leading-snug cursor-pointer ${
+                        className={`relative flex items-start gap-2 text-xs transition-colors rounded-xl px-2.5 py-2 leading-snug cursor-pointer ${
  activeSectionId === item.id
- ? "bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light font-extrabold"
+ ? "text-disha-purple dark:text-disha-purple-light font-extrabold"
  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-ink-700"
  } ${item.level === 3 ? "pl-5" : "font-bold"}`}
                       >
-                        <span className="font-mono font-bold shrink-0 opacity-80 tabular-nums">{item.numbering}</span>
-                        <span className="line-clamp-2">{item.text}</span>
+                        {activeSectionId === item.id && (
+                          <motion.span
+                            layoutId="article-toc-active"
+                            transition={springs.snappy}
+                            className="absolute inset-0 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="relative font-mono font-bold shrink-0 opacity-80 tabular-nums">{item.numbering}</span>
+                        <span className="relative line-clamp-2">{item.text}</span>
                       </a>
                     ))}
                   </nav>
@@ -2223,8 +2395,14 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         </motion.div>
 
         {/* Mobile sticky practice bar — appears after the cover, hides at the final CTA */}
-        {!stickyBarDismissed && readingProgress >= 7 && !endCtaVisible && (
-          <div
+        <AnimatePresence>
+        {!stickyBarDismissed && pastProgress && !endCtaVisible && (
+          <motion.div
+            key="article-sticky-bar"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={springs.snappy}
             className="fixed inset-x-0 z-40 md:hidden"
             style={{ bottom: "calc(70px + env(safe-area-inset-bottom, 0px))" }}
           >
@@ -2254,16 +2432,27 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
 
         {/* Fullscreen Image Lightbox */}
+        <AnimatePresence>
         {zoomedImage && (
-          <div
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
             className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
             onClick={() => setZoomedImage(null)}
           >
-            <div className="relative max-w-4xl max-h-[90vh]">
+            <motion.div
+              variants={popIn}
+              initial="hidden"
+              animate="show"
+              className="relative max-w-4xl max-h-[90vh]"
+            >
               <img
                 src={zoomedImage.url}
                 alt={zoomedImage.alt}
@@ -2276,12 +2465,14 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               <button
                 onClick={() => setZoomedImage(null)}
                 className="absolute -top-10 right-0 p-2 text-white hover:text-slate-300 cursor-pointer"
+                aria-label="Close image"
               >
                 <X className="w-6 h-6" />
               </button>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         )}
+        </AnimatePresence>
 
         {shareData && (
           <ShareModal

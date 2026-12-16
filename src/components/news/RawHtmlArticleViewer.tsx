@@ -78,6 +78,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
     tables.forEach((table) => {
       let scrollContainer: HTMLElement | null = null;
       let fadeIndicator: HTMLElement | null = null;
+      let hintIndicator: HTMLElement | null = null;
 
       const parent = table.parentElement;
       if (parent && parent.classList.contains("scroll")) {
@@ -107,6 +108,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           const hint = document.createElement("div");
           hint.className = "rx-table-scroll-hint";
           hint.innerHTML = `<span>↔</span> Swipe table horizontally`;
+          hintIndicator = hint;
 
           const inner = document.createElement("div");
           inner.className = "rx-table-inner-scroll";
@@ -143,6 +145,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
 
         const updateFade = () => {
           const isScrollable = targetScroll.scrollWidth > targetScroll.clientWidth;
+          hintIndicator?.parentElement?.classList.toggle("is-scrollable", isScrollable);
           const isAtEnd = targetScroll.scrollLeft + targetScroll.clientWidth >= targetScroll.scrollWidth - 6;
           if (!isScrollable || isAtEnd) {
             targetFade.classList.add("is-end");
@@ -414,6 +417,64 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         .dark .blogger-raw-html-content a {
           color: #A78BFA;
         }
+        /* Editorial figure/divider used by seo-generated articles */
+        .blogger-raw-html-content .seo-figure {
+          margin: 1.4em 0;
+        }
+        .blogger-raw-html-content .seo-figure img {
+          margin: 0;
+          border-radius: 14px;
+          border: 1px solid #e2e8f0;
+          box-shadow: none;
+        }
+        .dark .blogger-raw-html-content .seo-figure img {
+          border-color: #31275e;
+        }
+        .blogger-raw-html-content .seo-figure figcaption {
+          margin-top: 8px;
+          text-align: center;
+          font-size: 12px;
+          line-height: 1.5;
+          color: #64748b;
+          font-family: "Plus Jakarta Sans", "Hind", system-ui, sans-serif;
+        }
+        .dark .blogger-raw-html-content .seo-figure figcaption {
+          color: #94a3b8;
+        }
+        .blogger-raw-html-content hr.seo-divider {
+          width: 44px;
+          height: 3px;
+          margin: 28px auto;
+          border: none;
+          border-radius: 999px;
+          background: rgba(112, 69, 216, 0.45);
+        }
+        .dark .blogger-raw-html-content hr.seo-divider {
+          background: rgba(167, 139, 250, 0.5);
+        }
+        .blogger-raw-html-content blockquote {
+          margin: 1.4em 0;
+          padding: 14px 18px;
+          background: #f6f3ff;
+          border-left: 3px solid #7045d8;
+          border-radius: 0 12px 12px 0;
+          color: #334155;
+        }
+        .dark .blogger-raw-html-content blockquote {
+          background: #1b1536;
+          color: #cbd5e1;
+        }
+        @keyframes rx-mcq-pop {
+          0% { transform: scale(1); }
+          40% { transform: scale(1.015); }
+          100% { transform: scale(1); }
+        }
+        .rx-quiz li.mcq-option-correct,
+        .rx-mcq li.mcq-option-correct,
+        .rx-quiz li.mcq-option-wrong,
+        .rx-mcq li.mcq-option-wrong {
+          animation: rx-mcq-pop 180ms ease;
+        }
         /* Minimal, Premium Mobile & Website Typography for Standard HTML Articles */
         .blogger-raw-html-content {
           font-family: "Plus Jakarta Sans", "Hind", system-ui, -apple-system, sans-serif;
@@ -433,15 +494,40 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         .blogger-raw-html-content p {
           margin: 0 0 1.15em;
         }
+        .blogger-raw-html-content h1 {
+          font-family: 'Fraunces', 'Noto Serif Devanagari', Georgia, serif;
+          font-size: 1.55em;
+          font-weight: 700;
+          letter-spacing: -0.015em;
+          line-height: 1.3;
+          color: #0f172a;
+          margin: 1.4em 0 0.6em;
+          scroll-margin-top: 72px;
+        }
+        .dark .blogger-raw-html-content h1 {
+          color: #f8fafc;
+        }
         .blogger-raw-html-content h2 {
-          font-size: 1.22em;
-          font-weight: 800;
+          font-family: 'Fraunces', 'Noto Serif Devanagari', Georgia, serif;
+          font-size: 1.3em;
+          font-weight: 700;
+          letter-spacing: -0.01em;
           color: #0f172a;
           margin: 1.9em 0 0.7em;
-          padding-bottom: 0.4em;
+          padding-bottom: 0.45em;
           border-bottom: 1px solid #e2e8f0;
           line-height: 1.35;
           scroll-margin-top: 72px;
+          position: relative;
+        }
+        .blogger-raw-html-content h2::after {
+          content: "";
+          position: absolute;
+          left: 0;
+          bottom: -1px;
+          width: 44px;
+          height: 2px;
+          background: #7045d8;
         }
         .dark .blogger-raw-html-content h2 {
           color: #f8fafc;
@@ -562,6 +648,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           line-height: 1.92;
         }
         .rx h2 {
+          font-family: 'Fraunces', 'Noto Serif Devanagari', Georgia, serif;
           font-size: 1.35em;
           color: #0f172a;
           margin: 2.2em 0 0.8em;
@@ -974,7 +1061,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           text-align: right;
         }
         @media (max-width: 640px) {
-          .rx-table-scroll-hint {
+          .rx-table-scroll-container.is-scrollable .rx-table-scroll-hint {
             display: flex;
             align-items: center;
             justify-content: flex-end;
@@ -1041,15 +1128,13 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         .rx-faq-accordion {
           background: #ffffff;
           border: 1px solid #e2e8f0;
-          border-radius: 14px;
+          border-radius: 12px;
           margin: 12px 0;
           overflow: hidden;
-          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-          transition: border-color 0.2s ease, box-shadow 0.2s ease;
+          transition: border-color 0.2s ease;
         }
         .rx-faq-accordion:hover {
           border-color: #cbd5e1;
-          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
         }
         .rx-faq-header {
           width: 100%;

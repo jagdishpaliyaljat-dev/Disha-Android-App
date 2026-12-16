@@ -148,6 +148,12 @@ The palette pairs calm, low-fatigue reading canvases with a disciplined Royal Pu
 - **Label & Badge** (`600`, `0.6875rem–0.75rem`, `1.25` line-height): Micro-tags (`Live`, `2013–2025`, `VIP`, `FREE`) and navigation labels.
 - **Numeric Metric** (`600`, `1rem–1.125rem`, `JetBrains Mono`, `tabular-nums`): Attempted counts, accuracy percentages, and pricing figures.
 
+### Article Display Typography (Reserved)
+- **Stack:** `'Fraunces', 'Noto Serif Devanagari', Georgia, serif` — Latin runs render in Fraunces, Devanagari runs fall through to Noto Serif Devanagari, so mixed Hinglish headings stay visually unified.
+- **Usage:** Article-open headings only (`H1` clamp `27–38px` / `1.3`, body `H2` `20–22px` / `1.35`). Body text, tables, and all app UI stay Plus Jakarta Sans + Hind.
+- **Loading:** Route-scoped async stylesheet injected when an article opens (`display=swap`); app pages never download these families. Do not add them to the global font preload.
+- **Rejected:** Rozha One (single 400 display weight — hairlines fail at H2 sizes on budget screens) and Tiro Devanagari Hindi (400 only).
+
 ## Layout
 - **Container & Gutters:** Content sits inside a centered `1152px` (`max-w-6xl`) container with `12px` horizontal padding on mobile, `24px` at `sm` (`640px`), and `32px` at `lg` (`1024px`).
 - **Mobile-First Vertical Rhythm:** Mobile uses `10px` (`space-y-2.5`) vertical gaps and compact `12px` card padding so the header (`64px`), H1, Hero Banner (`188px`), Preparation Overview, and Row 1 of the Core 4-Card Grid fit cleanly into the initial mobile viewport.
