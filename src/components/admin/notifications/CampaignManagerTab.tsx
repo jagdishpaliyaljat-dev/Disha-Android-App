@@ -23,6 +23,7 @@ import {
   DeepLinkScreen,
   StudentSegmentType,
   NotificationAdminRole,
+  ChannelCapabilityStatus,
 } from '../../../types/smartNotifications';
 import {
   fetchCampaigns,
@@ -32,6 +33,7 @@ import {
   dispatchCampaign,
   estimateSegmentAudience,
   renderTemplateText,
+  fetchChannelCapabilities,
 } from '../../../services/notifications/smartNotificationService';
 import { triggerHaptic } from '../../../utils/audioFeedback';
 import { triggerAdminToast } from '../../../utils/adminToast';
@@ -71,6 +73,31 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
   const [category, setCategory] = useState('study');
   const [priority, setPriority] = useState<NotificationPriority>('normal');
   const [channels, setChannels] = useState<NotificationChannel[]>(['in_app', 'web_push']);
+  // null = capabilities not loaded yet (only in_app shown until then).
+  // Channels whose provider is not configured (web_push/Android/Email
+  // secrets missing) are hidden from the builder entirely.
+  const [channelCaps, setChannelCaps] = useState<Record<NotificationChannel, ChannelCapabilityStatus> | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchChannelCapabilities()
+      .then((caps) => {
+        if (cancelled) return;
+        setChannelCaps(caps);
+        setChannels((prev) => {
+          const filtered = prev.filter((ch) => caps[ch]?.configured);
+          return filtered.length > 0 ? filtered : ['in_app'];
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const visibleChannels = (['in_app', 'web_push', 'android_push', 'email'] as NotificationChannel[]).filter(
+    (ch) => ch === 'in_app' || channelCaps?.[ch]?.configured
+  );
   const [deepLinkScreen, setDeepLinkScreen] = useState<DeepLinkScreen>('pyq_vault');
   const [actionButtonLabel, setActionButtonLabel] = useState('अभ्यास शुरू करें');
   const [segmentType, setSegmentType] = useState<StudentSegmentType>('all');
@@ -153,7 +180,13 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
     setImageUrl(c.imageUrl || '');
     setCategory(c.category || 'study');
     setPriority(c.priority || 'normal');
-    setChannels(c.channels?.length ? c.channels : ['in_app', 'web_push']);
+    setChannels(
+      c.channels?.length
+        ? channelCaps
+          ? c.channels.filter((ch) => ch === 'in_app' || channelCaps[ch]?.configured)
+          : c.channels
+        : ['in_app', 'web_push']
+    );
     setDeepLinkScreen(c.deepLinkScreen || 'home');
     setActionButtonLabel(c.actionButtonLabel || 'अभी देखें');
     setSegmentType(c.targetSegment?.segmentType || 'all');
@@ -212,6 +245,10 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
         ? 'RUNNING'
         : 'DRAFT';
 
+    // Never persist channels whose provider is not configured.
+    const safeChannels = channelCaps
+      ? channels.filter((ch) => ch === 'in_app' || channelCaps[ch]?.configured)
+      : channels;
     const saveRes = await saveCampaign(
       {
         id: editingId,
@@ -224,7 +261,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
         category,
         priority,
         status,
-        channels,
+        channels: safeChannels.length > 0 ? safeChannels : ['in_app'],
         deepLinkScreen,
         actionButtonLabel,
         targetSegment: { segmentType, targetExam },
@@ -479,7 +516,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
               <div>
                 <label className="text-[11px] font-bold text-slate-500 block mb-1">Channels</label>
                 <div className="flex flex-wrap gap-1.5 pt-1">
-                  {(['in_app', 'web_push', 'android_push', 'email'] as NotificationChannel[]).map((ch) => (
+                  {visibleChannels.map((ch) => (
                     <button
                       key={ch}
                       type="button"
