@@ -16,12 +16,20 @@ interface StudentsMinimalProps {
   students: Student[];
   onSelectStudent: (studentId: string) => void;
   role: "admin" | "content_manager" | "finance_manager";
+  userProfile?: import("../types").UserProfile;
+  adminEmail?: string;
+  initialStudentId?: string;
+  onStudentCleared: () => void;
 }
 
 export const StudentsMinimal: React.FC<StudentsMinimalProps> = ({
   students,
   onSelectStudent,
   role,
+  userProfile,
+  adminEmail,
+  initialStudentId,
+  onStudentCleared,
 }) => {
   const [query, setQuery] = useState("");
   const [vipFilter, setVipFilter] = useState<'all' | 'vip' | 'free' | 'blocked'>("all");

@@ -99,6 +99,7 @@ const AppConfigurationHub = adminSafeLazy<any>(() => import("./admin/configCente
 const StudentCrmHub = adminSafeLazy<any>(() => import("./admin/crm/StudentCrmHub"), "StudentCrmHub");
 const PlanManagementDashboard = adminSafeLazy<any>(() => import("./admin/planManagement/PlanManagementDashboard"), "PlanManagementDashboard");
 const MonetizationHub = adminSafeLazy<any>(() => import("./admin/monetization/MonetizationHub"), "MonetizationHub");
+import { StudentsMinimal } from "./admin/students/StudentsMinimal";
 const AdminTestManagementSection = adminSafeLazy<any>(() => import("./admin/tests/AdminTestManagementSection"), "AdminTestManagementSection");
 
 interface AdminTabProps {
