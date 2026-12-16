@@ -171,7 +171,7 @@ export const SmartNotificationHub: React.FC<SmartNotificationHubProps> = ({
       {/* Grouped Navigation: Send tools aur Track/Settings tools alag-alag */}
       <nav
         aria-label="Alerts sections"
-        className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3 flex flex-col lg:flex-row gap-3 lg:gap-5"
+        className="admin-surface admin-shadow-card rounded-[20px] sm:rounded-3xl p-3.5 sm:p-4 flex flex-col lg:flex-row gap-3.5 lg:gap-5"
       >
         {NAV_GROUPS.map((group, gi) => (
           <React.Fragment key={group.title}>
@@ -182,7 +182,7 @@ export const SmartNotificationHub: React.FC<SmartNotificationHubProps> = ({
               <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500 px-1 pb-1.5">
                 {group.title}
               </p>
-              <div className="flex flex-wrap items-center gap-1">
+              <div className={`grid ${group.items.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} sm:flex sm:flex-wrap items-center gap-1.5`}>
                 {group.items.map((t) => {
                   const Icon = t.icon;
                   const active = activeTab === t.id;
@@ -196,10 +196,10 @@ export const SmartNotificationHub: React.FC<SmartNotificationHubProps> = ({
                         triggerHaptic('light');
                         setActiveTab(t.id);
                       }}
-                      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer min-h-[36px] ${
+                      className={`flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer min-h-[42px] active:scale-[0.98] ${
                         active
                           ? 'bg-disha-purple text-white shadow-xs'
-                          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700'
+                          : 'bg-slate-100/80 dark:bg-ink-900/60 text-slate-700 dark:text-slate-200 hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/10'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
