@@ -12,6 +12,9 @@ import {
   Smartphone,
   Mail,
   Bell,
+  FileText,
+  Sparkles,
+  Activity,
 } from 'lucide-react';
 import {
   NotificationAnalyticsSummary,
@@ -26,7 +29,19 @@ import {
 } from '../../../services/notifications/smartNotificationService';
 import { triggerHaptic } from '../../../utils/audioFeedback';
 
-export const NotificationDashboardTab: React.FC = () => {
+interface NotificationDashboardTabProps {
+  onNewCampaign?: () => void;
+  onOpenTemplates?: () => void;
+  onOpenAI?: () => void;
+  onViewLogs?: () => void;
+}
+
+export const NotificationDashboardTab: React.FC<NotificationDashboardTabProps> = ({
+  onNewCampaign,
+  onOpenTemplates,
+  onOpenAI,
+  onViewLogs,
+}) => {
   const [category, setCategory] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState<NotificationAnalyticsSummary | null>(null);
@@ -56,7 +71,7 @@ export const NotificationDashboardTab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* 1. FILTER & REFRESH HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
         <div className="flex items-center gap-2 flex-wrap">
           <BarChart3 className="w-4 h-4 text-disha-purple" />
           <span className="text-xs font-bold text-slate-700 dark:text-slate-300">श्रेणी फ़िल्टर:</span>
@@ -88,9 +103,44 @@ export const NotificationDashboardTab: React.FC = () => {
         </button>
       </div>
 
+      {/* 1b. QUICK ACTIONS */}
+      {(onNewCampaign || onOpenTemplates || onOpenAI || onViewLogs) && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {[
+            { label: 'New Campaign', desc: 'Compose aur bhejo', icon: Send, action: onNewCampaign, primary: true },
+            { label: 'Templates', desc: 'Ready-made messages', icon: FileText, action: onOpenTemplates },
+            { label: 'AI Suggest', desc: 'Smart campaign idea', icon: Sparkles, action: onOpenAI },
+            { label: 'Delivery Logs', desc: 'Sent / failed / suppressed', icon: Activity, action: onViewLogs },
+          ]
+            .filter((a) => a.action)
+            .map((a) => {
+              const Icon = a.icon;
+              return (
+                <button
+                  key={a.label}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('light');
+                    a.action?.();
+                  }}
+                  className={`text-left rounded-[20px] border p-3.5 cursor-pointer transition-ui active:scale-[0.98] ${
+                    a.primary
+                      ? 'bg-disha-purple border-disha-purple-deep text-white shadow-xs'
+                      : 'bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 hover:border-disha-purple/50'
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 mb-1.5 ${a.primary ? 'text-white' : 'text-disha-purple dark:text-disha-purple-light'}`} aria-hidden="true" />
+                  <span className={`block text-xs font-black ${a.primary ? 'text-white' : 'text-slate-900 dark:text-white'}`}>{a.label}</span>
+                  <span className={`block text-[10px] font-medium ${a.primary ? 'text-white/80' : 'text-slate-400'}`}>{a.desc}</span>
+                </button>
+              );
+            })}
+        </div>
+      )}
+
       {/* 2. KPI SUMMARY GRID */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
+        <div className="p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>कुल भेजे गए (Sent)</span>
             <Send className="w-4 h-4 text-disha-purple" />
@@ -103,7 +153,7 @@ export const NotificationDashboardTab: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
+        <div className="p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>सफल डिलीवरी (Delivered)</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -116,7 +166,7 @@ export const NotificationDashboardTab: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
+        <div className="p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>पढ़े गए (Read vs Unread)</span>
             <Eye className="w-4 h-4 text-disha-purple" />
@@ -129,7 +179,7 @@ export const NotificationDashboardTab: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
+        <div className="p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Click-Through Rate (CTR)</span>
             <MousePointer className="w-4 h-4 text-amber-500" />
@@ -145,7 +195,7 @@ export const NotificationDashboardTab: React.FC = () => {
 
       {/* 3. VERIFIED CHANNEL CAPABILITIES STATUS */}
       {capabilities && (
-        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
+        <div className="p-5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
           <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">
             चैनल क्षमता व कॉन्फ़िगरेशन स्थिति (Honest Channel Delivery Status)
           </h4>
@@ -195,7 +245,7 @@ export const NotificationDashboardTab: React.FC = () => {
       )}
 
       {/* 4. RECENT CAMPAIGNS PERFORMANCE TABLE */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
+      <div className="p-5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
         <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">
           अभियान-वार डिलीवरी रिपोर्ट (Campaign Analytics)
         </h4>
