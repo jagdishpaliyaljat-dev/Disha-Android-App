@@ -8,7 +8,6 @@ import {
   Share2,
   BookOpen,
   Sparkles,
-  Search,
   Tag,
   CheckCircle2,
   ExternalLink,
@@ -101,7 +100,6 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   const [selectedSlug, setSelectedSlug] = useState<string | null>(initialSlug || null);
   const [activeArticle, setActiveArticle] = useState<NewsArticle | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [searchQuery, setSearchQuery] = useState("");
   const [shareData, setShareData] = useState<ShareData | null>(null);
   const [readingProgress, setReadingProgress] = useState(0);
   const [tocOpen, setTocOpen] = useState(() => {
@@ -471,16 +469,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
 
   const filteredArticles = useMemo(() => {
     return articles.filter((a) => {
-      const matchCategory = selectedCategory === "All" || a.category === selectedCategory;
-      const q = searchQuery.toLowerCase().trim();
-      const matchQuery =
-        !q ||
-        a.title.toLowerCase().includes(q) ||
-        a.excerpt.toLowerCase().includes(q) ||
-        (a.hindiTitle && a.hindiTitle.toLowerCase().includes(q));
-      return matchCategory && matchQuery;
+      return selectedCategory === "All" || a.category === selectedCategory;
     });
-  }, [articles, selectedCategory, searchQuery]);
+  }, [articles, selectedCategory]);
 
   // Featured Hero Article (First published article marked featured or latest)
   const heroArticle = useMemo(() => {
@@ -488,13 +479,13 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     return filteredArticles.find((a) => a.isFeatured) || filteredArticles[0];
   }, [filteredArticles]);
 
-  // Remaining articles excluding hero article when on 'All' category and no search
+  // Remaining articles excluding hero article when on 'All' category
   const gridArticles = useMemo(() => {
-    if (!heroArticle || searchQuery.trim() || selectedCategory !== "All") {
+    if (!heroArticle || selectedCategory !== "All") {
       return filteredArticles;
     }
     return filteredArticles.filter((a) => a.id !== heroArticle.id);
-  }, [filteredArticles, heroArticle, searchQuery, selectedCategory]);
+  }, [filteredArticles, heroArticle, selectedCategory]);
 
   // Smart recommendation engine for Related Articles
   const relatedArticles = useMemo(() => {
@@ -2368,61 +2359,24 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         </div>
       </header>
 
-      {/* Academic Masthead Banner */}
+      {/* Category Filter Bar */}
       <section className="bg-white dark:bg-ink-900 border-b border-slate-200/80 dark:border-ink-600">
-        <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-1.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light text-[11px] font-extrabold ">
-                <BookOpen className="w-3.5 h-3.5" />
-                Academic Research &amp; Study Guides
-              </span>
-              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 dark:text-slate-50 tracking-tight font-hindi">
-                RPSC, RSSB, REET &amp; CET तैयारी गाइड्स
-              </h2>
-            </div>
-            <div className="text-xs font-bold text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
-              {articles.length} Published Guides
-            </div>
-          </div>
-
-          {/* Search Input & Category Filter Row */}
-          <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-            <div className="relative flex-1 max-w-lg">
-              <Search className="w-4 h-4 absolute left-3.5 top-3 text-disha-purple dark:text-disha-purple-light" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search Disha 2020, CET, REET, RAS, book reviews..."
-                className="w-full pl-10 pr-9 py-2.5 bg-[#F8FAFC] dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-2xl text-xs font-bold text-slate-900 dark:text-slate-50 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-disha-purple/30"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-3.5 top-3 text-slate-500 hover:text-disha-purple cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-
-            {/* Interactive Category Filter Buttons */}
-            <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-ui cursor-pointer active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+        <div className="max-w-6xl mx-auto px-4 py-3 sm:py-4">
+          {/* Interactive Category Filter Buttons */}
+          <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-ui cursor-pointer active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
  selectedCategory === cat
  ? "bg-disha-purple text-white shadow-xs"
  : "bg-[#F8FAFC] dark:bg-ink-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50"
  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
+              >
+                {cat}
+              </button>
+            ))}
           </div>
         </div>
       </section>
@@ -2430,7 +2384,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
       <div className="max-w-6xl mx-auto px-4 pt-6 space-y-6">
 
         {/* Featured Hero Article Banner */}
-        {!loading && heroArticle && selectedCategory === "All" && !searchQuery.trim() && (
+        {!loading && heroArticle && selectedCategory === "All" && (
           <div
             onClick={() => handleSelectArticle(heroArticle.slug)}
             className={`group relative bg-slate-50/70 dark:bg-ink-800 rounded-[20px] border border-slate-200/80 dark:border-ink-600 overflow-hidden hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-[border-color,box-shadow] cursor-pointer grid grid-cols-1 ${
@@ -2514,7 +2468,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               No exam news or guides found
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
-              Try clearing your search terms or picking another category.
+              Try picking another category.
             </p>
           </div>
         ) : (

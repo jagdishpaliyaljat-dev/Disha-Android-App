@@ -402,16 +402,15 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         </div>
       </header>
 
+      {/* Semantic H1 for screen readers and crawlers (visually hidden, hidden in native app) */}
+      {!isNativePlatform() && (
+        <h1 className="sr-only">
+          DishaPYQ — राजस्थान प्रतियोगी परीक्षाएं एवं PYQ अभ्यास
+        </h1>
+      )}
+
       {/* MAIN CONTENT CANVAS (outer App.tsx owns the single <main> landmark and bottom nav clearance) */}
       <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-2.5 sm:pt-4 space-y-2.5 sm:space-y-4 pb-2">
-        {/* Visible semantic H1 for web users and crawlers (hidden in native app) */}
-        {!isNativePlatform() && (
-          <div className="px-0.5">
-            <h1 className="text-base sm:text-2xl font-bold text-slate-900 dark:text-slate-50 font-hindi leading-snug text-balance">
-              DishaPYQ — राजस्थान प्रतियोगी परीक्षाएं एवं PYQ अभ्यास
-            </h1>
-          </div>
-        )}
 
         {/* 2. PROMINENT BANNER CAROUSEL (Fixed-height hero painted before async alerts for zero above-the-fold CLS) */}
         {isHomeSectionVisible("hero_banners") && (
