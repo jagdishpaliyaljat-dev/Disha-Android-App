@@ -130,8 +130,6 @@ interface AdminTabProps {
   onShowManageQuestions: () => void;
   onShowAIImport?: () => void;
   onShowHTMLImport?: () => void;
-  onShowManagePYQVault?: () => void;
-  onShowManageLiveTests?: () => void;
   onShowManageExamCategories: () => void;
   onShowManageBanners?: () => void;
   onExitAdmin?: () => void;

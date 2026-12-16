@@ -696,7 +696,6 @@ async function runAudit() {
     { name: 'AdminBannerManagementSection', file: 'src/components/admin/AdminBannerManagementSection.tsx' },
     { name: 'AdminUserManagementSection', file: 'src/components/admin/AdminUserManagementSection.tsx' },
     { name: 'AdminMessagesSection', file: 'src/components/admin/AdminMessagesSection.tsx' },
-    { name: 'AdminNotificationBroadcastSection', file: 'src/components/admin/AdminNotificationBroadcastSection.tsx' },
     { name: 'SupabaseDataExplorer', file: 'src/components/admin/SupabaseDataExplorer.tsx' },
     { name: 'SupabaseAuditConsole', file: 'src/components/admin/SupabaseAuditConsole.tsx' },
     { name: 'ProductionStabilityPanel', file: 'src/components/admin/ProductionStabilityPanel.tsx' },

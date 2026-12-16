@@ -25,8 +25,6 @@ describe('DishaPYQ Session Regression Suite (AdMob, Dialogs, SEO, Android)', () 
       'src/components/AddQuestionsModal.tsx',
       'src/components/LiveTestsTab.tsx',
       'src/components/ManageExamCategoriesModal.tsx',
-      'src/components/ManageLiveTestsModal.tsx',
-      'src/components/ManagePYQVaultModal.tsx',
       'src/components/ManageQuestionsDialogs.tsx',
       'src/components/admin/AdminAdMobControlSection.tsx',
       'src/components/admin/AdminMessagesSection.tsx',
