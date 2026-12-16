@@ -259,4 +259,24 @@ describe("Alerts hub redesign", () => {
       expect.objectContaining({ isTest: true })
     );
   });
+
+  it("builder hides unconfigured channels (android_push/email), shows configured ones", async () => {
+    await act(async () => {
+      root.render(
+        <CampaignManagerTab adminEmail="admin@disha.test" adminRole="super_admin" canDispatch={true} />
+      );
+    });
+    await flush();
+    await flush();
+
+    await clickButton("नया अभियान बनाएं");
+    await flush();
+
+    const channelBtnTexts = Array.from(container.querySelectorAll("button")).map((b) => b.textContent?.trim());
+    // Configured (mock caps: in_app + web_push true; android_push + email false)
+    expect(channelBtnTexts).toContain("in_app");
+    expect(channelBtnTexts).toContain("web_push");
+    expect(channelBtnTexts).not.toContain("android_push");
+    expect(channelBtnTexts).not.toContain("email");
+  });
 });
