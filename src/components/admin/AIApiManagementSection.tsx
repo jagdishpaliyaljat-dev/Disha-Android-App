@@ -588,65 +588,6 @@ export const AIApiManagementSection: React.FC = () => {
         ))}
       </div>
 
-      {/* Diagnostics & Event Stream */}
-      <div className="space-y-3">
-        <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 flex flex-wrap items-center justify-between gap-3 text-[10px] font-medium text-slate-500">
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-disha-purple" />
-              <span>Database Instance: <span className="font-bold text-slate-700">{(() => { try { return new URL(SUPABASE_URL).hostname.split(".")[0]; } catch { return "Supabase"; } })()}</span></span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Layer: <span className="font-bold text-slate-700">Multi-Cloud AI Gateway</span></span>
-            </div>
-          </div>
-
-          <button
-            onClick={() => setShowFailoverLog(!showFailoverLog)}
-            className="flex items-center gap-1 text-disha-purple hover:text-disha-purple-deep font-bold uppercase tracking-wider transition-colors"
-          >
-            <History className="w-3.5 h-3.5" />
-            <span>{showFailoverLog ? "Hide Logic Logs" : "View Logic Logs"}</span>
-          </button>
-        </div>
-
-        {showFailoverLog && (
-          <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-4 shadow-sm animate-in slide-in-from-top-2 duration-300">
-            <div className="flex items-center justify-between border-b border-slate-50 pb-3">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-900">Failover Event Stream</h4>
-              <span className="text-[10px] font-mono text-slate-400">Live Telemetry</span>
-            </div>
-
-            {(!telemetry?.recentEvents || telemetry.recentEvents.length === 0) ? (
-              <p className="py-6 text-center text-[11px] text-slate-400 italic">No recent failover events detected.</p>
-            ) : (
-              <div className="space-y-2 max-h-48 overflow-y-auto custom-scrollbar">
-                {telemetry.recentEvents.map((evt: any) => (
-                  <div key={evt.id} className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-[10px] flex items-center justify-between gap-3 font-mono">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${
-                        evt.status === "rate_limited" ? "bg-amber-100 text-amber-700" :
-                        evt.status === "available" ? "bg-emerald-100 text-emerald-700" :
-                        "bg-rose-100 text-rose-700"
-                      }`}>
-                        {evt.status || "event"}
-                      </span>
-                      <span className="text-slate-600 truncate">
-                        {evt.id}: {evt.error}
-                      </span>
-                    </div>
-                    <span className="text-slate-400 shrink-0">
-                      {evt.updatedAt ? new Date(evt.updatedAt).toLocaleTimeString() : ""}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mr-2 flex items-center gap-1.5">
@@ -654,7 +595,6 @@ export const AIApiManagementSection: React.FC = () => {
           Filter:
         </span>
         {[
-          { id: "all", label: "All Nodes", count: configs.length },
           { id: "gemini", label: "Gemini", count: configs.filter(c => (c.provider || "gemini") === "gemini").length },
           { id: "openai", label: "OpenAI", count: configs.filter(c => c.provider === "openai").length },
           { id: "claude", label: "Claude", count: configs.filter(c => c.provider === "claude").length },
@@ -678,28 +618,6 @@ export const AIApiManagementSection: React.FC = () => {
             </span>
           </button>
         ))}
-      </div>
-
-      {/* Shared Platform Key Announcement */}
-      <div className="p-4 rounded-[20px] bg-gradient-to-r from-purple-500/10 via-disha-purple/10 to-disha-purple/10 border border-purple-200 dark:border-purple-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-600/20">
-            <Globe className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                Platform Shared API for Users
-              </h4>
-              <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
-                Active & Shared
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              The primary key in this pool (#1 priority) powers all students in the user app. Students can also upload their own personal keys separately.
-            </p>
-          </div>
-        </div>
       </div>
 
       {/* Configured API Keys List — Phase 3 Redesign */}

@@ -237,64 +237,27 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Status & Publish Control Header */}
-      <div className="p-5 rounded-3xl bg-gradient-to-r from-disha-purple/10 via-disha-purple/5 to-transparent border border-disha-purple/20 space-y-4">
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="p-3 rounded-[20px] bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
-              <Shield className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-bold text-slate-800 dark:text-white">
-                  Dedicated Free Tier Control
-                </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500/15 text-emerald-600">
-                  {formData.status || syncMeta.status} • v{formData.configVersion || syncMeta.version}
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-disha-purple/15 text-disha-purple">
-                  Sync: {formData.syncSource === "cloud" ? "Supabase Live" : "Synced Local + Cloud"}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Enabled: <strong className="text-emerald-600">{enabledCount}</strong> • Disabled (Locked for Free):{" "}
-                <strong className="text-rose-600">{disabledCount}</strong> • Total: {ALL_DISHA_FEATURE_OPTIONS.length}
-              </p>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Last Saved: {formData.updatedAt ? new Date(formData.updatedAt).toLocaleString() : "Baseline"} •
-                Last Published: {formData.lastPublishedAt ? new Date(formData.lastPublishedAt).toLocaleString() : "Live"}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 self-stretch sm:self-auto">
-            <button
-              type="button"
-              onClick={() => handleSaveAction(false)}
-              disabled={isSaving}
-              className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-ink-600 bg-white dark:bg-ink-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            >
-              <Save className="w-3.5 h-3.5" />
-              <span>Save Draft</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSaveAction(true)}
-              disabled={isSaving}
-              className="px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold shadow-md shadow-disha-purple/20 flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50"
-            >
-              <Rocket className="w-4 h-4" />
-              <span>{isSaving ? "Saving & Publishing..." : "Save & Publish to Student Apps"}</span>
-            </button>
-          </div>
+      <div className="p-4 rounded-3xl bg-gradient-to-r from-disha-purple/10 via-disha-purple/5 to-transparent border border-disha-purple/20">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => handleSaveAction(false)}
+            disabled={isSaving}
+            className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-ink-600 bg-white dark:bg-ink-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <Save className="w-3.5 h-3.5" />
+            <span>Save Draft</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSaveAction(true)}
+            disabled={isSaving}
+            className="px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold shadow-md shadow-disha-purple/20 flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50"
+          >
+            <Rocket className="w-4 h-4" />
+            <span>{isSaving ? "Saving & Publishing..." : "Save & Publish to Student Apps"}</span>
+          </button>
         </div>
-
-        <input
-          type="text"
-          value={releaseNotes}
-          onChange={(e) => setReleaseNotes(e.target.value)}
-          placeholder="Optional change note for audit & rollback history (e.g. Restricted mock tests to 1/day)..."
-          className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-white/80 dark:bg-ink-900 text-xs"
-        />
       </div>
 
       {saveFeedback && (

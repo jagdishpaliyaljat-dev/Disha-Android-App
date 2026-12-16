@@ -226,9 +226,6 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
           <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
             VIP &amp; Plans
           </h2>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-black shrink-0">
-            Live Sync
-          </span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">

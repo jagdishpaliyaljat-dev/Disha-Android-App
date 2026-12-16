@@ -163,47 +163,31 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
 
   return (
     <div className="space-y-6">
-      {/* Top Banner */}
-      <div className="p-5 rounded-3xl bg-gradient-to-r from-violet-500/10 via-purple-500/5 to-transparent border border-violet-500/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="p-3 rounded-[20px] bg-violet-500/10 text-violet-600 dark:text-violet-400">
-            <Sliders className="w-6 h-6" />
-          </div>
-          <div>
-            <h2 className="text-base font-bold text-slate-800 dark:text-white">
-              डायनामिक फ़ीचर परमिशन मैट्रिक्स (Centralized Permission Matrix)
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              ऐप के सभी 21 मुख्य फ़ीचर्स के लिए मुफ़्त/VIP एक्सेस, दैनिक/मासिक सीमाएँ, और कस्टम लॉक संदेश प्रबंधित करें।
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Presets */}
-          <button
-            onClick={() => applyPreset("promo")}
-            className="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-ui cursor-pointer"
-            title="Temporarily make features free for promotions"
-          >
-            🎁 प्रोमो मोड (Promo Mode)
-          </button>
-          <button
-            onClick={() => applyPreset("strict_vip")}
-            className="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition-ui cursor-pointer"
-            title="Lock premium modules exclusively to VIP"
-          >
-            👑 स्ट्रिक्ट VIP (Strict VIP)
-          </button>
-          <button
-            onClick={handleSave}
-            disabled={isSaving}
-            className="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-md shadow-violet-500/20 flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50"
-          >
-            <Save className="w-4 h-4" />
-            <span>{isSaving ? "सहेज रहे हैं..." : "मैट्रिक्स सहेजें (Save)"}</span>
-          </button>
-        </div>
+      {/* Top Actions */}
+      <div className="p-4 rounded-3xl bg-gradient-to-r from-violet-500/10 via-purple-500/5 to-transparent border border-violet-500/20 flex items-center justify-end gap-2 flex-wrap">
+        {/* Presets */}
+        <button
+          onClick={() => applyPreset("promo")}
+          className="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-ui cursor-pointer"
+          title="Temporarily make features free for promotions"
+        >
+          🎁 प्रोमो मोड (Promo Mode)
+        </button>
+        <button
+          onClick={() => applyPreset("strict_vip")}
+          className="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition-ui cursor-pointer"
+          title="Lock premium modules exclusively to VIP"
+        >
+          👑 स्ट्रिक्ट VIP (Strict VIP)
+        </button>
+        <button
+          onClick={handleSave}
+          disabled={isSaving}
+          className="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-md shadow-violet-500/20 flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50"
+        >
+          <Save className="w-4 h-4" />
+          <span>{isSaving ? "सहेज रहे हैं..." : "मैट्रिक्स सहेजें (Save)"}</span>
+        </button>
       </div>
 
       {saveSuccess && (
@@ -213,37 +197,24 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
         </div>
       )}
 
-      {/* Filter Tabs & Search */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
-          {CATEGORY_TABS.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => {
-                triggerHaptic("light");
-                setSelectedCategory(tab.id);
-              }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-ui whitespace-nowrap cursor-pointer ${
-                selectedCategory === tab.id
-                  ? "bg-violet-600 text-white shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="relative min-w-[200px]">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="फ़ीचर खोजें..."
-            className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
-          />
-        </div>
+      {/* Filter Tabs */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-3 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600">
+        {CATEGORY_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => {
+              triggerHaptic("light");
+              setSelectedCategory(tab.id);
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-ui whitespace-nowrap cursor-pointer ${
+              selectedCategory === tab.id
+                ? "bg-violet-600 text-white shadow-xs"
+                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {/* Permission Matrix Table */}

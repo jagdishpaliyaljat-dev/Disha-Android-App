@@ -87,7 +87,7 @@ import {
   isSessionRevoked,
   mergeRemoteEnforcementIntoProfile,
 } from './utils/accountEnforcement';
-import { loadUserProfile, saveUserProfile, isUserAdmin, isProfileAuthenticated, updateDailyAppStreak } from './utils/userProfileStorage';
+import { loadUserProfile, saveUserProfile, isUserAdmin, isSuperAdmin, isProfileAuthenticated, updateDailyAppStreak } from './utils/userProfileStorage';
 import { createGuestUserProfile } from './utils/guestManager';
 import { setSentryUser, clearSentryUser } from './utils/sentryInit';
 import { resolvePathToNavigationState, buildCanonicalPath, isKnownTab, safeDecodeURIComponent } from './utils/routeNavigation';
@@ -219,6 +219,10 @@ import { HomeTab } from './components/HomeTab';
 const TopicsTab = safeLazy<typeof import('./components/TopicsTab').TopicsTab>(() => import('./components/TopicsTab'), 'TopicsTab');
 const ProfileTab = safeLazy<typeof import('./components/ProfileTab').ProfileTab>(() => import('./components/ProfileTab'), 'ProfileTab');
 const AdminTab = safeLazy<typeof import('./components/AdminTab').AdminTab>(() => import('./components/AdminTab'), 'AdminTab');
+const warmAdminChunks = () => {
+  void import('./components/AdminTab').catch(() => {});
+  void import('./components/admin/AdminDashboardSection').catch(() => {});
+};
 const PYQVaultTab = safeLazy<typeof import('./components/PYQVaultTab').PYQVaultTab>(() => import('./components/PYQVaultTab'), 'PYQVaultTab');
 const CurrentAffairsTab = safeLazy<typeof import('./components/currentAffairs/CurrentAffairsTab').CurrentAffairsTab>(() => import('./components/currentAffairs/CurrentAffairsTab'), 'CurrentAffairsTab');
 const LiveTestsTab = safeLazy<typeof import('./components/LiveTestsTab').LiveTestsTab>(() => import('./components/LiveTestsTab'), 'LiveTestsTab');
@@ -470,6 +474,7 @@ function AppContent({
   // stored profile alone (localStorage is forgeable). serverVerifiedAdmin
   // becomes true only after a LIVE Supabase session whose uid matches the
   // profile AND whose server-side profile/metadata confirms a staff role.
+  const verifiedAdminSessionRef = React.useRef<{ userId: string; verifiedAt: number } | null>(null);
   const [serverVerifiedAdmin, setServerVerifiedAdmin] = React.useState<boolean>(false);
   const [adminVerifyTimedOut, setAdminVerifyTimedOut] = React.useState<boolean>(false);
   React.useEffect(() => {
@@ -480,6 +485,7 @@ function AppContent({
       setAdminVerifyTimedOut(false);
       return;
     }
+    warmAdminChunks();
     (async () => {
       try {
         const { supabase, isSupabaseConfigured } = await import('./lib/supabase');
@@ -487,35 +493,71 @@ function AppContent({
           if (!cancelled) setServerVerifiedAdmin(false);
           return;
         }
-        // Bound total verification time: on slow/blocked networks getUser()
-        // can hang for 30s+, which previously trapped admins on the
-        // "Verifying staff access…" screen with no way out. On timeout we
-        // degrade to the locally cached session (signed JWT claims +
-        // uid match) — RLS still enforces real staff access server-side,
-        // so this only affects which UI shell renders.
+        // Fast path: if the live local Supabase session already matches this uid
+        // and carries a signed admin JWT claim, super-admin identity, or a
+        // recently-verified remote profile, open the admin UI immediately while
+        // still validating session integrity in the background.
+        const { data: { session } } = await supabase.auth.getSession();
+        const sessionUser: any = session?.user;
+        if (sessionUser && sessionUser.id === userProfile.id) {
+          const sessionMetaAdmin =
+            sessionUser.app_metadata?.role === 'admin' || sessionUser.app_metadata?.role === 'super_admin';
+          const sessionSuperAdmin =
+            isSuperAdmin(sessionUser.email) || isSuperAdmin(sessionUser.id);
+          const recentlyVerifiedRemote =
+            verifiedAdminSessionRef.current?.userId === sessionUser.id &&
+            Date.now() - verifiedAdminSessionRef.current.verifiedAt < 60_000;
+
+          if (sessionMetaAdmin || sessionSuperAdmin || recentlyVerifiedRemote) {
+            if (!cancelled) {
+              setAdminVerifyTimedOut(false);
+              setServerVerifiedAdmin(true);
+            }
+            // Non-blocking background check to revoke UI if server session was invalidated
+            void supabase.auth.getUser().then(({ data, error }) => {
+              if (!cancelled && !error && (!data?.user || data.user.id !== userProfile.id)) {
+                setServerVerifiedAdmin(false);
+              }
+            }).catch(() => {});
+            return;
+          }
+        }
+
+        // Parallel verification for staff roles stored only in profiles table:
+        // bound total wait to 4s so slow networks never trap admins.
         const verifyWithServer = (async () => {
+          const { fetchUserProfileFromSupabase } = await import('./utils/supabaseSyncService');
+          const prefetchedProfile = fetchUserProfileFromSupabase(userProfile.id).catch(() => null);
           const { data: { user } } = await supabase.auth.getUser();
           if (!user || user.id !== userProfile.id) return false;
-          const { fetchUserProfileFromSupabase } = await import('./utils/supabaseSyncService');
-          const remote: any = await fetchUserProfileFromSupabase(user.id).catch(() => null);
+          const remote: any = await (user.id === userProfile.id
+            ? prefetchedProfile
+            : fetchUserProfileFromSupabase(user.id).catch(() => null));
           const metaIsAdmin =
             user.app_metadata?.role === 'admin' || user.app_metadata?.role === 'super_admin';
-          return Boolean((remote && isUserAdmin(remote)) || metaIsAdmin);
+          const isVerified = Boolean(
+            (remote && isUserAdmin(remote)) ||
+            metaIsAdmin ||
+            isSuperAdmin(user.email) ||
+            isSuperAdmin(user.id)
+          );
+          if (isVerified) {
+            verifiedAdminSessionRef.current = { userId: user.id, verifiedAt: Date.now() };
+          }
+          return isVerified;
         })();
-        const timeout = new Promise<'timeout'>((resolve) => setTimeout(() => resolve('timeout'), 10000));
+        const timeout = new Promise<'timeout'>((resolve) => setTimeout(() => resolve('timeout'), 4000));
         const result = await Promise.race([verifyWithServer.then((v) => (v ? 'ok' as const : 'no' as const)), timeout]);
         if (cancelled) return;
         if (result === 'timeout') {
           setAdminVerifyTimedOut(true);
-          try {
-            const { data: { session } } = await supabase.auth.getSession();
-            const localUser: any = session?.user;
+          if (sessionUser && sessionUser.id === userProfile.id) {
             const localMetaAdmin =
-              localUser?.app_metadata?.role === 'admin' || localUser?.app_metadata?.role === 'super_admin';
-            if (localUser && localUser.id === userProfile.id && localMetaAdmin) {
+              sessionUser.app_metadata?.role === 'admin' || sessionUser.app_metadata?.role === 'super_admin';
+            if (localMetaAdmin || isSuperAdmin(sessionUser.email) || isSuperAdmin(sessionUser.id)) {
               setServerVerifiedAdmin(true);
             }
-          } catch {}
+          }
           return;
         }
         setAdminVerifyTimedOut(false);
@@ -2437,8 +2479,11 @@ function AppContent({
             typeof window === "undefined" ||
             window.location.pathname === "/" ||
             window.location.pathname === "/admin";
-          if (hasFastAdminRole && !preferStudentView && onRootOrAdminPath) {
-            setActiveTab("admin");
+          if (hasFastAdminRole) {
+            warmAdminChunks();
+            if (!preferStudentView && onRootOrAdminPath) {
+              setActiveTab("admin");
+            }
           }
 
           // 2. Fetch remote profile from Supabase in background to merge persistent database role & fields
@@ -2447,6 +2492,11 @@ function AppContent({
             remoteProfile = await fetchUserProfileFromSupabase(u.id);
           } catch (fetchErr) {
             console.warn("Could not fetch remote profile on session restore:", fetchErr);
+          }
+
+          if (remoteProfile && isUserAdmin(remoteProfile)) {
+            verifiedAdminSessionRef.current = { userId: u.id, verifiedAt: Date.now() };
+            warmAdminChunks();
           }
 
           const hasAdminRole = Boolean(hasFastAdminRole || remoteProfile?.role === "admin");
@@ -3962,6 +4012,7 @@ function AppContent({
             }
             setIsLoginOpen(false);
             if (isUserAdmin(profile)) {
+              warmAdminChunks();
               setActiveTab('admin');
             } else {
               setActiveTab(loginReturnTabRef.current || 'home');
@@ -4021,6 +4072,7 @@ function AppContent({
             }
             setIsLoginOpen(false);
             if (isUserAdmin(profile)) {
+              warmAdminChunks();
               setActiveTab('admin');
             } else {
               setActiveTab(loginReturnTabRef.current || 'home');
@@ -4772,6 +4824,7 @@ function AppContent({
               }
               setIsLoginOpen(false);
               if (isUserAdmin(profile)) {
+                warmAdminChunks();
                 setActiveTab('admin');
               } else {
                 setActiveTab(loginReturnTabRef.current || 'home');

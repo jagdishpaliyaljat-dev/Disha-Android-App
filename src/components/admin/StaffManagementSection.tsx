@@ -242,81 +242,50 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
         </div>
       )}
 
-      {/* Header Banner */}
-      <div className="bg-white dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-disha-purple to-purple-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <span>Staff Management &amp; Role-Based Access</span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#F5F0FF] text-disha-purple-deep dark:bg-[#2E1065]/50 dark:text-[#C4B5FD] border border-[#DDD6FE] dark:border-disha-purple-deep font-extrabold">
-                  Enterprise RBAC
-                </span>
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Predefined roles, granular capabilities, staff onboarding invitations, and live audit telemetry.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* View Tabs & Actions */}
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="p-1 bg-slate-100 dark:bg-slate-800/80 rounded-[20px] border border-slate-200 dark:border-slate-700 flex items-center">
-            <button
-              onClick={() => setActiveViewTab("staff")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui ${
-                activeViewTab === "staff"
-                  ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
-                  : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              Staff Directory ({staffList.length})
-            </button>
-            <button
-              onClick={() => setActiveViewTab("matrix")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui ${
-                activeViewTab === "matrix"
-                  ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
-                  : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              Permissions Matrix
-            </button>
-            <button
-              onClick={() => setActiveViewTab("audit")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui ${
-                activeViewTab === "audit"
-                  ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
-                  : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              Audit Trail ({auditLogs.length})
-            </button>
-          </div>
-
+      {/* View Tabs & Actions */}
+      <div className="bg-white dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 rounded-3xl p-4 sm:p-5 shadow-xs flex items-center justify-between gap-2.5 flex-wrap">
+        <div className="p-1 bg-slate-100 dark:bg-slate-800/80 rounded-[20px] border border-slate-200 dark:border-slate-700 flex items-center">
           <button
-            onClick={() => loadData(true)}
-            disabled={isLoading}
-            className="p-2.5 rounded-[20px] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-            title="Refresh Staff Directory"
+            onClick={() => setActiveViewTab("staff")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui ${
+              activeViewTab === "staff"
+                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
+                : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+            }`}
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
+            Staff Directory ({staffList.length})
           </button>
-
-          {isViewerSuper && (
-            <button
-              onClick={() => setShowInviteModal(true)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-[20px] bg-gradient-to-r from-disha-purple to-purple-600 hover:from-disha-purple-deep hover:to-purple-700 text-white font-extrabold text-xs shadow-xs transition-ui hover:shadow-md cursor-pointer"
-            >
-              <UserPlus className="w-4 h-4" />
-              <span>Invite Staff Member</span>
-            </button>
-          )}
+          <button
+            onClick={() => setActiveViewTab("matrix")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui ${
+              activeViewTab === "matrix"
+                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
+                : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            Permissions Matrix
+          </button>
+          <button
+            onClick={() => setActiveViewTab("audit")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui ${
+              activeViewTab === "audit"
+                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
+                : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            Audit Trail ({auditLogs.length})
+          </button>
         </div>
+
+        {isViewerSuper && (
+          <button
+            onClick={() => setShowInviteModal(true)}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-[20px] bg-gradient-to-r from-disha-purple to-purple-600 hover:from-disha-purple-deep hover:to-purple-700 text-white font-extrabold text-xs shadow-xs transition-ui hover:shadow-md cursor-pointer"
+          >
+            <UserPlus className="w-4 h-4" />
+            <span>Invite Staff Member</span>
+          </button>
+        )}
       </div>
 
       {loadError && staffList.length === 0 && (
@@ -389,31 +358,9 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
       {/* TAB 1: Staff Directory View */}
       {activeViewTab === "staff" && (
         <div className="space-y-4">
-          {/* Search & Filters */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-ink-800 p-3 rounded-[20px] border border-slate-200/80 dark:border-ink-600 shadow-xs">
-            <div className="relative w-full sm:w-80">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Search by name, email, or subject..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-ink-800/60 border border-slate-200 dark:border-ink-600 focus:outline-hidden focus:ring-2 focus:ring-disha-purple text-slate-900 dark:text-white"
-              />
-            </div>
-
+          {/* Filters */}
+          <div className="flex flex-col sm:flex-row items-center justify-end gap-3 bg-white dark:bg-ink-800 p-3 rounded-[20px] border border-slate-200/80 dark:border-ink-600 shadow-xs">
             <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto no-scrollbar">
-              <select
-                value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-ink-800/60 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-300 focus:outline-hidden"
-              >
-                <option value="all">All Roles</option>
-                <option value="super_admin">Super Admin</option>
-                <option value="sme_teacher">SME / Teacher</option>
-                <option value="content_reviewer">Content Reviewer</option>
-                <option value="support_agent">Support Agent</option>
-              </select>
 
               <select
                 value={statusFilter}

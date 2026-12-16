@@ -545,28 +545,8 @@ function downloadJsonFile(filename: string, content: string): void {
 
   return (
     <div className={`space-y-6 ${className}`}>
-      {/* Header Banner */}
-      <div className="bg-white dark:bg-ink-800 p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-ink-600 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-            <Archive className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                Disaster Recovery: Backup & Restore
-              </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                Production-Grade
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-              Full Supabase PostgreSQL tables, storage assets, and typed disaster recovery
-            </p>
-          </div>
-        </div>
-
-        {/* Sub-Tab Navigation Bar */}
+      {/* Sub-Tab Navigation Bar */}
+      <div className="bg-white dark:bg-ink-800 p-3 rounded-3xl border border-slate-200/80 dark:border-ink-600 shadow-xs flex items-center justify-between gap-4">
         <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800/80 rounded-[20px] border border-slate-200 dark:border-slate-700/60 overflow-x-auto max-w-full no-scrollbar self-start sm:self-auto">
           <button
             onClick={() => setActiveTab("dashboard")}
@@ -811,7 +791,7 @@ function downloadJsonFile(filename: string, content: string): void {
               </button>
             </AdminCard>
 
-            <AdminCard className="p-5 flex flex-col justify-between space-y-4 bg-gradient-to-br from-purple-50/50 to-pink-50/30 dark:from-slate-900 dark:to-ink-800">
+            <AdminCard className="p-5 flex flex-col justify-between space-y-4 bg-white dark:bg-ink-800">
               <div className="space-y-2">
                 <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shadow-md shadow-purple-500/20">
                   <Upload className="w-5 h-5" />
