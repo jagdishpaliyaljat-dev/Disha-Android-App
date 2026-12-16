@@ -13,9 +13,9 @@ interface Student {
 }
 
 interface StudentsMinimalProps {
-  students: Student[];
-  onSelectStudent: (studentId: string) => void;
-  role: "admin" | "content_manager" | "finance_manager";
+  students?: Student[];
+  onSelectStudent?: (studentId: string) => void;
+  role?: "admin" | "content_manager" | "finance_manager";
   userProfile?: import("../types").UserProfile;
   adminEmail?: string;
   initialStudentId?: string;
@@ -34,16 +34,16 @@ export const StudentsMinimal: React.FC<StudentsMinimalProps> = ({
   const [query, setQuery] = useState("");
   const [vipFilter, setVipFilter] = useState<'all' | 'vip' | 'free' | 'blocked'>("all");
 
-  const filtered = students.filter((s) => {
+  const filtered = students?.filter((s) => {
     const matchesSearch =
-      (s.displayName && s.displayName.toLowerCase().includes(query.toLowerCase())) ||
-      (s.email && s.email.toLowerCase().includes(query.toLowerCase())) ||
-      (s.phone && s.phone.toLowerCase().includes(query.toLowerCase()));
+      (s?.displayName && s?.displayName.toLowerCase().includes(query.toLowerCase())) ||
+      (s?.email && s?.email.toLowerCase().includes(query.toLowerCase())) ||
+      (s?.phone && s?.phone.toLowerCase().includes(query.toLowerCase()));
     const matchesVip =
       vipFilter === "all" ||
-      (vipFilter === "vip" && s.isPremium) ||
-      (vipFilter === "free" && !s.isPremium) ||
-      (vipFilter === "blocked" && s.accountStatus !== "active");
+      (vipFilter === "vip" && s?.isPremium) ||
+      (vipFilter === "free" && !s?.isPremium) ||
+      (vipFilter === "blocked" && s?.accountStatus !== "active");
 
     return matchesSearch && matchesVip;
   });
@@ -84,7 +84,7 @@ export const StudentsMinimal: React.FC<StudentsMinimalProps> = ({
           Students
         </h1>
         <p className="text-slate-500 dark:text-slate-400">
-          {students.length} learners
+          {students?.length ?? 0} learners
         </p>
       </div>
 
@@ -140,7 +140,7 @@ export const StudentsMinimal: React.FC<StudentsMinimalProps> = ({
       </div>
 
       {/* Student list */}
-      {filtered.length > 0 ? (
+      {filtered?.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px]">
             <thead>
@@ -153,13 +153,13 @@ export const StudentsMinimal: React.FC<StudentsMinimalProps> = ({
               </tr>
             </thead>
             <tbody>
-              {filtered.map((student) => {
+              {filtered?.map((student) => {
                 const initial =
-                  (student.displayName || "S").trim().charAt(0).toUpperCase();
+                  (student?.displayName || "S").trim().charAt(0).toUpperCase();
                 const lastActive =
-                  student.lastActiveAt &&
-                  Number.isFinite(student.lastActiveAt.getTime())
-                    ? new Date(student.lastActiveAt).toLocaleString(undefined, {
+                  student?.lastActiveAt &&
+                  Number.isFinite(student?.lastActiveAt.getTime())
+                    ? new Date(student?.lastActiveAt).toLocaleString(undefined, {
                         day: "2-digit",
                         month: "short",
                         hour: "2-digit",
@@ -169,30 +169,32 @@ export const StudentsMinimal: React.FC<StudentsMinimalProps> = ({
 
                 return (
                   <tr
-                    key={student.id}
+                    key={student?.id}
                     className="border-b border-slate-100 dark:border-ink-700 hover:bg-slate-50 dark:hover:bg-ink-700"
                   >
                     <td className="p-3 font-medium text-slate-900 dark:text-white">
-                      {student.displayName}
+                      {student?.displayName}
                     </td>
                     <td className="p-3 text-slate-600 dark:text-slate-300 truncate">
-                      {student.targetExam || "—"}
+                      {student?.targetExam || "—"}
                     </td>
                     <td className="p-3">
-                      {renderVipBadge(student.isPremium, student.accountStatus)}
+                      {renderVipBadge(student?.isPremium, student?.accountStatus)}
                     </td>
                     <td className="p-3 text-slate-500 dark:text-slate-400 text-xs">
                       {lastActive}
                     </td>
                     <td className="p-3">
-                      <button
-                        onClick={() => onSelectStudent(student.id)}
-                        className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-[10px] font-bold transition-ui cursor-pointer bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/20 hover:bg-disha-purple/15 dark:hover:text-disha-purple hover:text-disha-purple-dark`}
-                        aria-label={`View details for ${student.displayName}`}
-                      >
-                        <User className="w-3.5 h-3.5 shrink-0" />
-                        View
-                      </button>
+                      {onSelectStudent ? (
+                        <button
+                          onClick={() => onSelectStudent(student?.id)}
+                          className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-[10px] font-bold transition-ui cursor-pointer bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/20 hover:bg-disha-purple/15 dark:hover:text-disha-purple hover:text-disha-purple-dark`}
+                          aria-label={`View details for ${student?.displayName}`}
+                        >
+                          <User className="w-3.5 h-3.5 shrink-0" />
+                          View
+                        </button>
+                      ) : null}
                     </td>
                   </tr>
                 );

@@ -664,7 +664,7 @@
     "src/components/admin/planManagement/PlanManagementDashboard.tsx": "3c63777fde0f7a16f0c9c9e39771b6fb71b83e6915eb91811025827c7290fa02",
     "src/components/admin/planManagement/PlanOverviewTab.tsx": "8b70ee1ca76b6c305e038abc6b56cfc156173b2740f498eb075f2c3ec90f69fa",
     "src/components/admin/planManagement/UsageLimitConfigTab.tsx": "58f3f04bf4ddbff6f0c66a24d2ebd790a605ee22fcb1387c958aba2106a4118d",
-    "src/components/admin/students/StudentsMinimal.tsx": "79da216536727e61b3d36758d17cc8ad39a13ed7fb1abcd168ee1101223fa05a",
+    "src/components/admin/students/StudentsMinimal.tsx": "9178a8cd6f66261550c59da1587c452449fcac8152ad830176448b87c2c89b5a",
     "src/components/admin/tests/AdminTestManagementSection.tsx": "9959bf15c6594303aa60def7abbbcd5a15f060590f1754ab01b9d54bb361b445",
     "src/components/admin/tests/CoachingManagerPanel.tsx": "b01a9596506b7557df067a096ffd148f27c00fecf586b1f915667dbdf6b65b9a",
     "src/components/admin/tests/TestEditorModal.tsx": "286e0bfd4b6c31bf946ec78c3dcc0314bb922b8073984066cdb67ec867a95f5d",
@@ -1220,7 +1220,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-16T13:01:42.266Z",
+  "lastSealedAt": "2026-12-16T13:09:48.239Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
