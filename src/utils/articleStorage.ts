@@ -397,6 +397,33 @@ export function saveLocalArticles(articles: NewsArticle[]): void {
   }
 }
 
+async function loadPublishedArticlesFromR2(): Promise<any[] | null> {
+  try {
+    const { fetchR2News } = await import("./r2CurriculumLoader");
+    const r2News = await fetchR2News();
+    if (r2News && Array.isArray(r2News.articles) && r2News.articles.length > 0) {
+      return r2News.articles;
+    }
+  } catch {}
+  return null;
+}
+
+async function findArticleInR2BySlug(
+  cleanSlug: string,
+  deletedIds: Set<string>
+): Promise<NewsArticle | null> {
+  const articles = await loadPublishedArticlesFromR2();
+  const row = articles?.find(
+    (r: any) =>
+      r &&
+      ((r.slug || "").toLowerCase() === cleanSlug || String(r.id || "").toLowerCase() === cleanSlug)
+  );
+  if (row && !deletedIds.has(row.id)) {
+    return mapRowToArticle(row);
+  }
+  return null;
+}
+
 /**
  * Fetch all published articles for public readers and guests.
  */
@@ -409,31 +436,32 @@ export async function fetchPublishedArticles(): Promise<NewsArticle[]> {
   if (isSupabaseConfigured()) {
     try {
       // Students/guests read the Cloudflare R2 mirror first (zero Supabase reads);
-      // admins keep direct Supabase so fresh edits show instantly in preview.
+      // admins try direct Supabase first so fresh edits show instantly, with R2 fallback if Supabase fails.
       let cloudRows: any[] | null = null;
       let isAdminViewer = false;
       try {
         isAdminViewer = isUserAdmin(loadUserProfile());
       } catch {}
       if (!isAdminViewer) {
-        try {
-          const { fetchR2News } = await import("./r2CurriculumLoader");
-          const r2News = await fetchR2News();
-          if (r2News && Array.isArray(r2News.articles) && r2News.articles.length > 0) {
-            cloudRows = r2News.articles;
-          }
-        } catch {}
+        cloudRows = await loadPublishedArticlesFromR2();
       }
       if (!cloudRows) {
-        const result: any = await withTimeout(
-          supabase
-            .from("news_articles")
-            .select(ARTICLE_LIST_COLUMNS)
-            .eq("status", "published")
-            .order("created_at", { ascending: false }),
-          ADMIN_FETCH_TIMEOUT_MS
-        );
-        if (result && !result.error && Array.isArray(result.data)) cloudRows = result.data;
+        try {
+          const result: any = await withTimeout(
+            supabase
+              .from("news_articles")
+              .select(ARTICLE_LIST_COLUMNS)
+              .eq("status", "published")
+              .order("created_at", { ascending: false }),
+            ADMIN_FETCH_TIMEOUT_MS
+          );
+          if (result && !result.error && Array.isArray(result.data)) cloudRows = result.data;
+        } catch (err) {
+          console.warn("[ArticleStorage] Supabase published fetch failed, trying R2 fallback:", err);
+        }
+      }
+      if (!cloudRows && isAdminViewer) {
+        cloudRows = await loadPublishedArticlesFromR2();
       }
       if (cloudRows) {
         cloudRows.forEach((r) => {
@@ -481,33 +509,34 @@ export async function fetchArticleBySlug(slug: string): Promise<NewsArticle | nu
 
   if (isSupabaseConfigured()) {
     try {
-      // R2 mirror first for students/guests (see fetchPublishedArticles); admins go direct.
+      // R2 mirror first for students/guests (see fetchPublishedArticles); admins go direct with R2 fallback.
       let isAdminViewer = false;
       try {
         isAdminViewer = isUserAdmin(loadUserProfile());
       } catch {}
       if (!isAdminViewer) {
-        try {
-          const { fetchR2News } = await import("./r2CurriculumLoader");
-          const r2News = await fetchR2News();
-          const row = r2News?.articles?.find(
-            (r: any) =>
-              r &&
-              ((r.slug || "").toLowerCase() === cleanSlug || String(r.id || "").toLowerCase() === cleanSlug)
-          );
-          if (row && !deletedIds.has(row.id)) {
-            return mapRowToArticle(row);
-          }
-        } catch {}
+        const r2Art = await findArticleInR2BySlug(cleanSlug, deletedIds);
+        if (r2Art) return r2Art;
       }
-      const { data, error } = await supabase
-        .from("news_articles")
-        .select("*")
-        .or(`slug.eq.${cleanSlug},id.eq.${cleanSlug}`)
-        .maybeSingle();
-
-      if (!error && data && !deletedIds.has(data.id)) {
-        return mapRowToArticle(data);
+      try {
+        const result: any = await withTimeout(
+          supabase
+            .from("news_articles")
+            .select("*")
+            .or(`slug.eq.${cleanSlug},id.eq.${cleanSlug}`)
+            .maybeSingle(),
+          ADMIN_FETCH_TIMEOUT_MS
+        );
+        const { data, error } = result ?? { data: null, error: null };
+        if (!error && data && !deletedIds.has(data.id)) {
+          return mapRowToArticle(data);
+        }
+      } catch (err) {
+        console.warn("[ArticleStorage] Supabase slug fetch failed, trying R2 fallback:", err);
+      }
+      if (isAdminViewer) {
+        const r2Art = await findArticleInR2BySlug(cleanSlug, deletedIds);
+        if (r2Art) return r2Art;
       }
     } catch (err) {
       console.warn("[ArticleStorage] Cloud fetch slug notice:", err);

@@ -51,7 +51,7 @@ import { PWAUpdateToast } from './components/PWAUpdateToast';
 const QuestionLandingModal = React.lazy(() =>
   import('./components/QuestionLandingModal').then((m) => ({ default: m.QuestionLandingModal }))
 );
-import { OnboardingDialog } from './components/OnboardingDialog';
+const OnboardingDialog = safeLazy<typeof import('./components/OnboardingDialog').OnboardingDialog>(() => import('./components/OnboardingDialog').then((m) => ({ default: m.OnboardingDialog })), 'OnboardingDialog');
 import { AppLogo } from './components/AppLogo';
 import { UserAvatar } from './components/ui/UserAvatar';
 import { BootSplashScreen, ContentLoader, TabContentSkeleton } from './components/ui/LoadingScreen';
@@ -531,7 +531,35 @@ function AppContent({
     };
   }, [userProfile?.id, userProfile?.role, userProfile?.staffRole]);
   const [settings, setSettings] = React.useState<AppSettings>(() => loadSettingsFromStorage());
-  const [isAuthReady, setIsAuthReady] = React.useState(false);
+  const bootHasPendingCallbackRef = React.useRef<boolean | null>(null);
+  if (bootHasPendingCallbackRef.current === null) {
+    bootHasPendingCallbackRef.current =
+      typeof window !== 'undefined' &&
+      (window.location.search.includes('order_id=') ||
+        window.location.search.includes('subscription_id=') ||
+        window.location.search.includes('code=') ||
+        window.location.hash.includes('access_token='));
+  }
+  const [isAuthReady, setIsAuthReady] = React.useState<boolean>(() => {
+    if (bootHasPendingCallbackRef.current) return false;
+    const isLocalUserReady =
+      Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
+      userProfile?.id === 'guest' ||
+      safeGetLocalStorageItem('disha_guest_mode_active') === 'true';
+    if (isLocalUserReady) return true;
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        for (let i = 0; i < window.localStorage.length; i++) {
+          const k = window.localStorage.key(i);
+          if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+            const val = window.localStorage.getItem(k);
+            if (val && val !== 'null' && val !== '{}') return false;
+          }
+        }
+      }
+    } catch {}
+    return true;
+  });
   // P1 splash exit transition: 'boot' (splash gate) -> 'exiting' (splash fades
   // as an overlay for 320ms over the next screen) -> 'done'. Phase lives here
   // because App.tsx uses early returns for the auth/update/login gates.
@@ -571,15 +599,6 @@ function AppContent({
   // exempt — the splash covers token processing there. bootSplashShownRef
   // records whether the React splash gate actually rendered, so the exit
   // overlay and telemetry only fire on boots that truly showed it.
-  const bootHasPendingCallbackRef = React.useRef<boolean | null>(null);
-  if (bootHasPendingCallbackRef.current === null) {
-    bootHasPendingCallbackRef.current =
-      typeof window !== 'undefined' &&
-      (window.location.search.includes('order_id=') ||
-        window.location.search.includes('subscription_id=') ||
-        window.location.search.includes('code=') ||
-        window.location.hash.includes('access_token='));
-  }
   const isBootSplashExempt = () =>
     !bootHasPendingCallbackRef.current &&
     !isNativePlatform() &&
@@ -3983,7 +4002,9 @@ function AppContent({
       {bootSplashOverlay}
       <OverlayErrorBoundary viewName="System Overlays" fallbackComponent={null}>
         {/* P2: first-run onboarding auto-shows on native app only. */}
-        <OnboardingDialog allowAutoOnboarding={isNativePlatform()} />
+        <React.Suspense fallback={null}>
+          <OnboardingDialog allowAutoOnboarding={isNativePlatform()} />
+        </React.Suspense>
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <PWAUpdateToast />
         <OfflineIndicator />
