@@ -8,6 +8,7 @@ import {
   FileText,
   Activity,
   Sliders,
+  Bell,
 } from 'lucide-react';
 import {
   NotificationCampaign,
@@ -69,13 +70,25 @@ export const SmartNotificationHub: React.FC<SmartNotificationHubProps> = ({
   return (
     <div className="space-y-4">
       {/* Minimalist Header */}
-      <div className="flex items-center justify-between gap-2 px-1">
-        <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
-          Notifications
-        </h2>
-        <span className="px-2.5 py-1 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[10px] font-black uppercase tracking-wider">
-          {adminRole.replace('_', ' ')}
-        </span>
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+            <Bell className="w-4 h-4" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
+                Notifications
+              </h2>
+              <span className="px-2 py-0.5 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[10px] font-black uppercase tracking-wider shrink-0">
+                {adminRole.replace('_', ' ')}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              Campaigns, segments, automation aur delivery
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Responsive Segmented Navigation: 4x2 grid on mobile, single row on desktop */}
