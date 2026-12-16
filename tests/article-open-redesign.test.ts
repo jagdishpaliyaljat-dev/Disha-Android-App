@@ -51,6 +51,7 @@ describe("Article open premium redesign", () => {
   it("Pass-2: transform progress, latched sticky bar, editorial display font", () => {
     expect(news).toContain("scaleX: progressSpring");
     expect(news).toContain("entry.boundingClientRect.top < 0");
+    expect(news).toContain("endCtaLatchedRef");
     expect(news).toContain("ARTICLE_DISPLAY_FONT");
     expect(news).toContain("Fraunces");
     expect(news).toContain("Noto Serif Devanagari");
