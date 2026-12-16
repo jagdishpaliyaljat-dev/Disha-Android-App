@@ -373,26 +373,36 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
   return (
     <div className="space-y-4">
       {/* Minimalist Header */}
-      <div className="flex items-center justify-between gap-2 px-1">
-        <div className="flex items-center gap-2 flex-wrap min-w-0">
-          <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
-            Doubt Desk
-          </h3>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400">
-            {pendingCount} Pending
-          </span>
-          {underReviewCount > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light">
-              {underReviewCount} Review
-            </span>
-          )}
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+            <HelpCircle className="w-4 h-4" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
+                Doubt Desk
+              </h3>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
+                {pendingCount} Pending
+              </span>
+              {underReviewCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light shrink-0">
+                  {underReviewCount} Review
+                </span>
+              )}
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              Student question reports, review aur fixes
+            </p>
+          </div>
         </div>
 
         <button
           type="button"
           onClick={fetchReports}
           aria-label="Refresh reports"
-          className="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+          className="h-9 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-disha-purple" : ""}`} />
           <span className="hidden sm:inline">Refresh</span>

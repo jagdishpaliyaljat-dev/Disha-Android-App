@@ -29,6 +29,7 @@ import { AdminThemeToggle, type AdminThemeMode } from "./admin/AdminThemeToggle"
 import { AnimatePresence, motion } from "motion/react";
 import { motionTokens, safeEnterExit, springs } from "../lib/motion-tokens";
 import { AdminSegmentedControl } from "./admin/AdminSegmentedControl";
+import { EditorialTabsNav, type EditorialTabId } from "./admin/EditorialTabsNav";
 import type { SyncProgressState } from "./admin/SyncProgressModal";
 import { clearUserProfile } from "../utils/userProfileStorage";
 import { useBackHandler } from "../hooks/useBackHandler";
@@ -78,8 +79,6 @@ const AdminSyllabusSection = adminSafeLazy<any>(() => import("./admin/AdminSylla
 const AdminNewsSection = adminSafeLazy<any>(() => import("./admin/AdminNewsSectionV2"), "AdminNewsSection");
 const AdminBannerManagementSection = adminSafeLazy<any>(() => import("./admin/AdminBannerManagementSection"), "AdminBannerManagementSection");
 const AdminMessagesSection = adminSafeLazy<any>(() => import("./admin/AdminMessagesSection"), "AdminMessagesSection");
-const AdminCurrentAffairsSection = adminSafeLazy<any>(() => import("./admin/AdminCurrentAffairsSection"), "AdminCurrentAffairsSection");
-const AdminNotificationBroadcastSection = adminSafeLazy<any>(() => import("./admin/AdminNotificationBroadcastSection"), "AdminNotificationBroadcastSection");
 const SmartNotificationHub = adminSafeLazy<any>(() => import("./admin/notifications/SmartNotificationHub"), "SmartNotificationHub");
 const CrashReportsSection = adminSafeLazy<any>(() => import("./admin/CrashReportsSection"), "CrashReportsSection");
 const DishaAIDashboard = adminSafeLazy<any>(() => import("./admin/DishaAIDashboard"), "DishaAIDashboard");
@@ -282,10 +281,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [subTabTests, setSubTabTests] = React.useState<"mock" | "battle">(
     initialNav.pillar === "tests" && initialNav.subTab ? (initialNav.subTab as any) : "mock"
   );
-  const [subTabEditorial, setSubTabEditorial] = React.useState<"news" | "banners" | "directory" | "doubts" | "notifications" | "messages" | "current_affairs">(
-    initialNav.pillar === "editorial" && initialNav.subTab ? (initialNav.subTab as any) : "news"
+  const [subTabEditorial, setSubTabEditorial] = React.useState<EditorialTabId>(
+    initialNav.pillar === "editorial" && initialNav.subTab ? (initialNav.subTab as EditorialTabId) : "news"
   );
-  const [notifWorkspaceMode, setNotifWorkspaceMode] = React.useState<"smart" | "broadcast">("smart");
   const [subTabAI, setSubTabAI] = React.useState<"tokens" | "keys">(
     initialNav.pillar === "ai" && initialNav.subTab ? (initialNav.subTab as any) : "tokens"
   );
@@ -1073,7 +1071,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       doubts: rbacPermissions.canViewSupport,
       notifications: rbacPermissions.canSendBroadcasts,
       messages: rbacPermissions.canViewSupport,
-      current_affairs: rbacPermissions.canViewContent,
     };
     if (!editorialAllowed[subTabEditorial]) {
       const firstAllowed = (Object.keys(editorialAllowed) as Array<typeof subTabEditorial>).find(
@@ -1771,27 +1768,18 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* ============================================================== */}
             {activePillar === "editorial" && isActivePillarAllowed && (
               <div className="space-y-4">
-                <AdminSegmentedControl
-                  ariaLabel="Editorial tabs"
-                  compact
-                  options={[
-                    ...(rbacPermissions.canViewContent ? [{ id: "news", label: "Articles", icon: Newspaper }] : []),
-                    ...(rbacPermissions.canViewContent ? [{ id: "banners", label: "Banners", icon: ImageIcon }] : []),
-                    ...(rbacPermissions.canViewUsers ? [{ id: "directory", label: "Students", icon: Users }] : []),
-                    ...(rbacPermissions.canViewSupport ? [{ id: "doubts", label: "Doubts", icon: HelpCircle }] : []),
-                    ...(rbacPermissions.canSendBroadcasts ? [{ id: "notifications", label: "Alerts", icon: Bell }] : []),
-                    ...(rbacPermissions.canViewSupport ? [{ id: "messages", label: "Inbox", icon: Mail }] : []),
-                  ]}
+                <EditorialTabsNav
                   value={subTabEditorial}
-                  onChange={(id) => setSubTabEditorial(id as typeof subTabEditorial)}
+                  onChange={setSubTabEditorial}
+                  canViewContent={rbacPermissions.canViewContent}
+                  canViewUsers={rbacPermissions.canViewUsers}
+                  canViewSupport={rbacPermissions.canViewSupport}
+                  canSendBroadcasts={rbacPermissions.canSendBroadcasts}
                 />
 
                 <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Community Tools..." />}>
                   {subTabEditorial === "news" && rbacPermissions.canViewContent && (
                     <AdminNewsSection onBackToAdmin={() => handleSelectPillar("dashboard")} />
-                  )}
-                  {subTabEditorial === "current_affairs" && rbacPermissions.canViewContent && (
-                    <AdminCurrentAffairsSection />
                   )}
                   {subTabEditorial === "banners" && rbacPermissions.canViewContent && (
                     <AdminBannerManagementSection />
@@ -1822,37 +1810,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     />
                   )}
                   {subTabEditorial === "notifications" && rbacPermissions.canSendBroadcasts && (
-                    <div className="space-y-3">
-                      <div className="grid grid-cols-2 sm:inline-flex p-1 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600">
-                        <button
-                          type="button"
-                          onClick={() => setNotifWorkspaceMode("smart")}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
-                            notifWorkspaceMode === "smart"
-                              ? "bg-disha-purple text-white shadow-xs"
-                              : "text-slate-600 dark:text-slate-300"
-                          }`}
-                        >
-                          Smart Manager
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setNotifWorkspaceMode("broadcast")}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
-                            notifWorkspaceMode === "broadcast"
-                              ? "bg-disha-purple text-white shadow-xs"
-                              : "text-slate-600 dark:text-slate-300"
-                          }`}
-                        >
-                          Quick Broadcast
-                        </button>
-                      </div>
-                      {notifWorkspaceMode === "smart" ? (
-                        <SmartNotificationHub adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
-                      ) : (
-                        <AdminNotificationBroadcastSection />
-                      )}
-                    </div>
+                    <SmartNotificationHub adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
                   )}
                   {subTabEditorial === "messages" && rbacPermissions.canViewSupport && (
                     <AdminMessagesSection onBackToAdmin={() => handleSelectPillar("dashboard")} />
