@@ -6,15 +6,98 @@
  * Zero PII — user IDs are anonymized, no raw email/name sent.
  */
 
-import * as Sentry from "@sentry/react";
+import type { SeverityLevel } from "@sentry/react";
+
+type SentryModule = typeof import("@sentry/react");
+let sentryMod: SentryModule | null = null;
+let sentryLoadPromise: Promise<SentryModule | null> | null = null;
+let pendingUserId: string | null | undefined = undefined;
 
 const IS_PROD = import.meta.env.PROD;
 const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN as string | undefined;
 const APP_VERSION = import.meta.env.VITE_APP_VERSION ?? "1.0.15";
 
+function loadAndInitSentry(): Promise<SentryModule | null> {
+  if (!IS_PROD || !SENTRY_DSN) return Promise.resolve(null);
+  if (sentryMod) return Promise.resolve(sentryMod);
+  if (sentryLoadPromise) return sentryLoadPromise;
+
+  sentryLoadPromise = import("@sentry/react")
+    .then((Sentry) => {
+      sentryMod = Sentry;
+      Sentry.init({
+        dsn: SENTRY_DSN,
+        release: `disha-2020@${APP_VERSION}`,
+        environment: "production",
+
+        // Send 10% of performance traces (keeps quota low)
+        tracesSampleRate: 0.1,
+
+        // Integrations
+        integrations: [
+          Sentry.browserTracingIntegration(),
+          Sentry.extraErrorDataIntegration({ depth: 3 }),
+        ],
+
+        // Strip PII before sending
+        beforeSend(event) {
+          if (event.user) {
+            delete event.user.email;
+            delete event.user.username;
+            delete event.user.ip_address;
+          }
+          if (Array.isArray(event.breadcrumbs)) {
+            event.breadcrumbs = event.breadcrumbs.map((b) => ({
+              ...b,
+              data: b.data
+                ? Object.fromEntries(
+                    Object.entries(b.data).map(([k, v]) => [
+                      k,
+                      typeof v === "string" && /key|token|secret|password/i.test(k)
+                        ? "[REDACTED]"
+                        : v,
+                    ])
+                  )
+                : b.data,
+            }));
+          }
+          return event;
+        },
+
+        // Don't send errors from known benign sources
+        ignoreErrors: [
+          "ResizeObserver loop limit exceeded",
+          "ResizeObserver loop completed with undelivered notifications",
+          "Non-Error promise rejection captured with value: undefined",
+          "Object captured as promise rejection with keys: message",
+          "IndexedDB is not supported in this runtime environment",
+          "Network request failed",
+          "Failed to fetch",
+          "Load failed",
+        ],
+
+        // Don't report from these URL patterns
+        denyUrls: [
+          /extensions\//i,
+          /^chrome:\/\//i,
+          /^chrome-extension:\/\//i,
+        ],
+      });
+
+      if (pendingUserId !== undefined) {
+        Sentry.setUser(pendingUserId ? { id: pendingUserId } : null);
+      }
+      console.info(`[Sentry] Initialized — Disha PYQ v${APP_VERSION}`);
+      return Sentry;
+    })
+    .catch(() => null);
+
+  return sentryLoadPromise;
+}
+
 /**
- * Call once at app startup (before ReactDOM.createRoot).
- * Safe no-op if VITE_SENTRY_DSN is not configured.
+ * Schedule Sentry initialization after first paint so @sentry/react stays off
+ * the critical boot bundle. Safe no-op if VITE_SENTRY_DSN is not configured.
  */
 export function initSentry(): void {
   if (!IS_PROD || !SENTRY_DSN) {
@@ -26,71 +109,15 @@ export function initSentry(): void {
     return;
   }
 
-  Sentry.init({
-    dsn: SENTRY_DSN,
-    release: `disha-2020@${APP_VERSION}`,
-    environment: "production",
-
-    // Send 10% of performance traces (keeps quota low)
-    tracesSampleRate: 0.1,
-
-    // Capture 100% of crashes/errors
-    // (default replaysOnErrorSampleRate = 1.0 not needed without Session Replay)
-
-    // Integrations
-    integrations: [
-      Sentry.browserTracingIntegration(),
-      Sentry.extraErrorDataIntegration({ depth: 3 }),
-    ],
-
-    // Strip PII before sending
-    beforeSend(event) {
-      // Remove any user email/username from the event payload
-      if (event.user) {
-        delete event.user.email;
-        delete event.user.username;
-        delete event.user.ip_address;
-      }
-      // Strip API keys / tokens from breadcrumb data
-      if (Array.isArray(event.breadcrumbs)) {
-        event.breadcrumbs = event.breadcrumbs.map((b) => ({
-          ...b,
-          data: b.data
-            ? Object.fromEntries(
-                Object.entries(b.data).map(([k, v]) => [
-                  k,
-                  typeof v === "string" && /key|token|secret|password/i.test(k)
-                    ? "[REDACTED]"
-                    : v,
-                ])
-              )
-            : b.data,
-        }));
-      }
-      return event;
-    },
-
-    // Don't send errors from known benign sources
-    ignoreErrors: [
-      "ResizeObserver loop limit exceeded",
-      "ResizeObserver loop completed with undelivered notifications",
-      "Non-Error promise rejection captured with value: undefined",
-      "Object captured as promise rejection with keys: message",
-      "IndexedDB is not supported in this runtime environment",
-      "Network request failed",
-      "Failed to fetch",
-      "Load failed",
-    ],
-
-    // Don't report from these URL patterns
-    denyUrls: [
-      /extensions\//i,
-      /^chrome:\/\//i,
-      /^chrome-extension:\/\//i,
-    ],
-  });
-
-  console.info(`[Sentry] Initialized — Disha PYQ v${APP_VERSION}`);
+  if (typeof window !== "undefined" && typeof (window as any).requestIdleCallback === "function") {
+    (window as any).requestIdleCallback(() => {
+      void loadAndInitSentry();
+    }, { timeout: 2500 });
+  } else {
+    setTimeout(() => {
+      void loadAndInitSentry();
+    }, 0);
+  }
 }
 
 /**
@@ -99,7 +126,10 @@ export function initSentry(): void {
  */
 export function setSentryUser(userId: string): void {
   if (!IS_PROD || !SENTRY_DSN) return;
-  Sentry.setUser({ id: userId });
+  pendingUserId = userId;
+  if (sentryMod) {
+    sentryMod.setUser({ id: userId });
+  }
 }
 
 /**
@@ -107,7 +137,10 @@ export function setSentryUser(userId: string): void {
  */
 export function clearSentryUser(): void {
   if (!IS_PROD || !SENTRY_DSN) return;
-  Sentry.setUser(null);
+  pendingUserId = null;
+  if (sentryMod) {
+    sentryMod.setUser(null);
+  }
 }
 
 /**
@@ -119,11 +152,14 @@ export function captureSentryError(
   context?: Record<string, unknown>
 ): void {
   if (!IS_PROD || !SENTRY_DSN) return;
-  Sentry.withScope((scope) => {
-    if (context) {
-      scope.setExtras(context);
-    }
-    Sentry.captureException(error);
+  void loadAndInitSentry().then((Sentry) => {
+    if (!Sentry) return;
+    Sentry.withScope((scope) => {
+      if (context) {
+        scope.setExtras(context);
+      }
+      Sentry.captureException(error);
+    });
   });
 }
 
@@ -133,8 +169,8 @@ export function captureSentryError(
 export function addSentryBreadcrumb(
   message: string,
   category: string,
-  level: Sentry.SeverityLevel = "info"
+  level: SeverityLevel = "info"
 ): void {
-  if (!IS_PROD || !SENTRY_DSN) return;
-  Sentry.addBreadcrumb({ message, category, level });
+  if (!IS_PROD || !SENTRY_DSN || !sentryMod) return;
+  sentryMod.addBreadcrumb({ message, category, level });
 }
