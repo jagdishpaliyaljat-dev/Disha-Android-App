@@ -802,7 +802,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         title: "Dashboard",
         subtitle: "Live KPIs, analytics, accuracy heatmap & 21 category matrix",
         icon: LayoutDashboard,
-        category: "Workspace",
+        category: "Command",
         subItems: [
           { id: "dashboard:overview", label: "Overview", keywords: "home kpi summary stats", subTab: "overview" },
           { id: "dashboard:analytics", label: "Analytics", keywords: "metrics charts heatmap", subTab: "analytics" },
@@ -815,7 +815,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         subtitle: "Syllabus tree, question bank, unified import & QA station",
         icon: BookOpen,
         badge: `${totalQuestionsCount}`,
-        category: "Workspace",
+        category: "Content & Exams",
         subItems: [
           { id: "academic:syllabus", label: "Syllabus Tree", keywords: "subjects chapters topics", subTab: "syllabus" },
           { id: "academic:questions", label: "Question Bank", keywords: "mcq browse edit", subTab: "questions", badge: `${totalQuestionsCount}` },
@@ -832,7 +832,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         subtitle: "Mock test series, PYQ vault & coaching institutes",
         icon: Trophy,
         badge: testsStats.liveActiveCount > 0 ? `${testsStats.liveActiveCount} Live` : undefined,
-        category: "Exams & Community",
+        category: "Content & Exams",
         subItems: [
           { id: "tests:mock", label: "Mocks, PYQ & Coaching", keywords: "live tests pyq vault institutes", subTab: "mock" },
         ],
@@ -843,7 +843,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         title: "Editorial & Users",
         subtitle: "Articles CMS, app banners, students, doubt desk & broadcasts",
         icon: Users,
-        category: "Exams & Community",
+        category: "Users & Growth",
         subItems: [
           ...(rbacPermissions.canViewContent
             ? [
@@ -871,7 +871,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         title: "VIP & Payments",
         subtitle: "Cashfree gateway, plans, UPI orders, revenue & manual VIP grants",
         icon: CreditCard,
-        category: "Exams & Community",
+        category: "Users & Growth",
         subItems: [
           { id: "revenue:hub", label: "Payments & Orders", keywords: "cashfree upi monetization", subTab: "hub" },
           { id: "revenue:plans", label: "VIP & Plans", keywords: "pricing subscriptions grant", subTab: "plans" },
@@ -1410,10 +1410,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 {/* 2. Question Bank */}
                 {subTabAcademic === "questions" && (
                   <div className="space-y-4">
-                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                          <Database className="w-4.5 h-4.5" />
+                    <div className="admin-surface admin-shadow-card rounded-[20px] sm:rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light ring-1 ring-inset ring-disha-purple/20 flex items-center justify-center shrink-0">
+                          <Database className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
@@ -1434,7 +1434,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                         <button
                           type="button"
                           onClick={props.onShowManageQuestions}
-                          className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold rounded-xl transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                          className="min-h-[44px] px-4 bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                         >
                           <Search className="w-3.5 h-3.5" />
                           <span>Browse &amp; Edit</span>
@@ -1444,7 +1444,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           <button
                             type="button"
                             onClick={() => props.onShowAddQuestions(undefined, undefined, undefined, "paste")}
-                            className="h-9 px-3.5 bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-900 dark:text-white border border-slate-200 dark:border-ink-600 text-xs font-bold rounded-xl transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                            className="min-h-[44px] px-4 bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-900 dark:text-white border border-slate-200 dark:border-ink-600 text-xs font-bold rounded-xl transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                           >
                             <PlusCircle className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
                             <span>Add MCQ</span>
@@ -1454,19 +1454,19 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     </div>
 
                     {/* Subject Distribution */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                       {combinedSubjectsList.map((subj) => {
                         const stats = subjectStatsMap.get(subj.id) || { chapterCount: 0, questionCount: 0 };
                         return (
                           <div
                             key={subj.id}
-                            className="p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-2"
+                            className="admin-surface admin-shadow-card admin-lift p-4 rounded-[20px] flex items-center justify-between gap-3"
                           >
                             <div className="min-w-0">
-                              <p className="text-xs font-bold text-slate-900 dark:text-white truncate font-hindi">
+                              <p className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white truncate font-hindi">
                                 {subj.hindiName || subj.name}
                               </p>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                                 {stats.chapterCount} chapters · {stats.questionCount.toLocaleString()} MCQs
                               </p>
                             </div>
@@ -1474,7 +1474,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                               <button
                                 type="button"
                                 onClick={() => props.onShowAddQuestions(undefined, undefined, subj.id, "paste")}
-                                className="h-8 px-2.5 rounded-lg bg-disha-purple/10 hover:bg-disha-purple text-disha-purple hover:text-white dark:text-disha-purple-light text-[11px] font-bold transition-colors shrink-0 cursor-pointer"
+                                className="min-h-[38px] px-3 rounded-xl bg-disha-purple/10 hover:bg-disha-purple text-disha-purple hover:text-white dark:text-disha-purple-light text-xs font-bold transition-colors shrink-0 cursor-pointer active:scale-95"
                               >
                                 + Add
                               </button>
@@ -1488,10 +1488,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
                 {/* 3. Unified Import Hub */}
                 {subTabAcademic === "import" && rbacPermissions.canCreateQ && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col justify-between gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div className="admin-surface admin-shadow-card admin-lift rounded-[20px] sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
                       <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center shrink-0">
                           <FileSpreadsheet className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
@@ -1504,15 +1504,15 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       <button
                         type="button"
                         onClick={() => setShowExcelCsvImporter(true)}
-                        className="w-full h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer"
+                        className="w-full min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-ui active:scale-95 cursor-pointer"
                       >
                         Import Sheet
                       </button>
                     </div>
 
-                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col justify-between gap-3">
+                    <div className="admin-surface admin-shadow-card admin-lift rounded-[20px] sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
                       <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light ring-1 ring-inset ring-disha-purple/20 flex items-center justify-center shrink-0">
                           <Sparkles className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
@@ -1525,15 +1525,15 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       <button
                         type="button"
                         onClick={props.onShowAIImport}
-                        className="w-full h-9 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer"
+                        className="w-full min-h-[44px] rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-xs shadow-xs transition-ui active:scale-95 cursor-pointer"
                       >
                         Launch AI Parser
                       </button>
                     </div>
 
-                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col justify-between gap-3">
+                    <div className="admin-surface admin-shadow-card admin-lift rounded-[20px] sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
                       <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-1 ring-inset ring-amber-500/20 flex items-center justify-center shrink-0">
                           <FileCode className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
@@ -1546,15 +1546,15 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       <button
                         type="button"
                         onClick={props.onShowHTMLImport}
-                        className="w-full h-9 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer"
+                        className="w-full min-h-[44px] rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition-ui active:scale-95 cursor-pointer"
                       >
                         Open HTML Parser
                       </button>
                     </div>
 
-                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col justify-between gap-3">
+                    <div className="admin-surface admin-shadow-card admin-lift rounded-[20px] sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
                       <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 ring-1 ring-inset ring-slate-200 dark:ring-ink-600 flex items-center justify-center shrink-0">
                           <PlusCircle className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
@@ -1567,7 +1567,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       <button
                         type="button"
                         onClick={() => props.onShowAddQuestions(undefined, undefined, undefined, "paste")}
-                        className="w-full h-9 rounded-xl bg-slate-800 dark:bg-ink-700 hover:bg-slate-900 text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer"
+                        className="w-full min-h-[44px] rounded-xl bg-slate-800 dark:bg-ink-700 hover:bg-slate-900 text-white font-bold text-xs shadow-xs transition-ui active:scale-95 cursor-pointer"
                       >
                         Quick Add MCQ
                       </button>
@@ -1578,18 +1578,20 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 {/* 4. Content QA & Health Station */}
                 {subTabAcademic === "qa" && (
                   <div className="space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white dark:bg-ink-800 p-3 rounded-[20px] border border-slate-200 dark:border-ink-600">
-                      <div className="flex items-center gap-2 px-1">
-                        <Activity className="w-4 h-4 text-disha-purple" />
-                        <span className="text-xs font-bold text-slate-900 dark:text-white">Health Auditor</span>
+                    <div className="admin-surface admin-shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-[20px]">
+                      <div className="flex items-center gap-2.5 px-1">
+                        <div className="w-8 h-8 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                          <Activity className="w-4 h-4" />
+                        </div>
+                        <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Health Auditor</span>
                       </div>
 
                       {/* Utility Actions */}
-                      <div className="grid grid-cols-3 sm:flex items-center gap-1.5">
+                      <div className="grid grid-cols-3 sm:flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setShowDuplicateHubModal(true)}
-                          className="h-8 px-2.5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-amber-700 dark:text-amber-300 text-[11px] font-bold rounded-xl transition-ui cursor-pointer flex items-center justify-center gap-1 truncate"
+                          className="min-h-[40px] px-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-amber-700 dark:text-amber-300 text-xs font-bold rounded-xl transition-ui cursor-pointer flex items-center justify-center gap-1.5 truncate active:scale-95"
                         >
                           <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">Duplicates</span>
@@ -1598,7 +1600,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                         <button
                           type="button"
                           onClick={() => setShowRecycleBinModal(true)}
-                          className="h-8 px-2.5 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/50 text-sky-700 dark:text-sky-300 text-[11px] font-bold rounded-xl transition-ui cursor-pointer flex items-center justify-center gap-1 truncate"
+                          className="min-h-[40px] px-3 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/50 text-sky-700 dark:text-sky-300 text-xs font-bold rounded-xl transition-ui cursor-pointer flex items-center justify-center gap-1.5 truncate active:scale-95"
                         >
                           <ArchiveRestore className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">Bin ({props.questionsStore?.recycleBinQuestions?.length || 0})</span>
@@ -1608,7 +1610,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           <button
                             type="button"
                             onClick={() => setShowBulkDeleteModal(true)}
-                            className="h-8 px-2.5 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-[11px] font-bold rounded-xl transition-ui cursor-pointer flex items-center justify-center gap-1 truncate"
+                            className="min-h-[40px] px-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-xs font-bold rounded-xl transition-ui cursor-pointer flex items-center justify-center gap-1.5 truncate active:scale-95"
                           >
                             <Trash2 className="w-3.5 h-3.5 shrink-0" />
                             <span className="truncate">Bulk Del</span>
