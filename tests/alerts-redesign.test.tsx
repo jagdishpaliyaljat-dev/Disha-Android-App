@@ -1,75 +1,34 @@
 // @vitest-environment jsdom
-// Alerts (Smart Notification Hub) complete redesign: hub KPI strip,
-// grouped Send / Track & Settings navigation, New Campaign quick action,
-// dashboard quick actions, and Campaign Manager list search + per-campaign
-// stats + Edit-to-builder + Send-Test actions.
 import React, { act } from "react";
 import ReactDOM from "react-dom/client";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { SmartNotificationHub } from "../src/components/admin/notifications/SmartNotificationHub";
-import { CampaignManagerTab } from "../src/components/admin/notifications/CampaignManagerTab";
-import type { NotificationCampaign } from "../src/types/smartNotifications";
+import { AdminNotificationsPage } from "../src/components/admin/notifications/AdminNotificationsPage";
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
-const dispatchMock = vi.fn().mockResolvedValue({ success: true, deliveredCount: 1 });
-
-const baseCampaign: NotificationCampaign = {
-  id: "camp-draft",
-  name: "CET Mega Test Alert",
-  title: "CET Mega Test",
-  hindiTitle: "CET मेगा टेस्ट अलर्ट",
-  message: "Mega test is live",
-  hindiMessage: "मेगा टेस्ट शुरू हो गया है",
-  category: "test",
-  priority: "normal",
-  status: "DRAFT",
-  channels: ["in_app", "web_push"],
-  deepLinkScreen: "live_tests",
-  actionButtonLabel: "अभी देखें",
-  targetSegment: { segmentType: "all", targetExam: "all" },
-  estimatedAudience: 500,
-  abTestEnabled: false,
-  sentCount: 0,
-  deliveredCount: 0,
-  failedCount: 0,
-  readCount: 0,
-  clickCount: 0,
-  createdBy: "admin@disha.test",
-  createdAt: "2026-12-10T00:00:00.000Z",
-};
-
-const completedCampaign: NotificationCampaign = {
-  ...baseCampaign,
-  id: "camp-done",
-  name: "Revision Reminder Done",
-  hindiTitle: "रिवीज़न रिमाइंडर",
-  status: "COMPLETED",
-  sentCount: 1000,
-  deliveredCount: 800,
-  failedCount: 200,
-  readCount: 300,
-  clickCount: 80,
-};
-
-const summary = {
-  totalSent: 1000,
-  totalDelivered: 900,
-  totalFailed: 100,
-  totalRead: 400,
-  totalUnread: 500,
-  totalClicked: 80,
-  ctrPercent: 8,
-  activeScheduledCount: 3,
-  pendingCampaignsCount: 2,
-  dailyTrend: [],
-  channelStats: {
-    in_app: { sent: 500, delivered: 450, failed: 50 },
-    web_push: { sent: 300, delivered: 270, failed: 30 },
-    android_push: { sent: 200, delivered: 180, failed: 20 },
-    email: { sent: 0, delivered: 0, failed: 0 },
+const sendBroadcastMock = vi.fn().mockResolvedValue({ success: true, id: "bcast_1" });
+const fetchActiveBroadcastsMock = vi.fn().mockResolvedValue([
+  {
+    id: "bcast_old_1",
+    title: "Old Live Test",
+    hindiTitle: "पुराना लाइव टेस्ट",
+    message: "Test is live now",
+    hindiMessage: "टेस्ट अभी लाइव है",
+    category: "test",
+    priority: "normal",
+    targetExam: "all",
+    actionType: "start_test",
+    actionPayload: { tab: "live_tests" },
+    createdAt: "2026-12-15T10:00:00.000Z",
+    isActive: true,
   },
-};
+]);
+const deleteBroadcastMock = vi.fn().mockResolvedValue(true);
+const sendDirectMock = vi.fn().mockResolvedValue({ success: true });
+const searchStudentsMock = vi.fn().mockResolvedValue({
+  students: [{ id: "stu-1", displayName: "Aarav Sharma", email: "aarav@example.com", isPremium: false }],
+  total: 1,
+});
 
 vi.mock("../src/utils/audioFeedback", () => ({
   triggerHaptic: vi.fn(),
@@ -78,205 +37,147 @@ vi.mock("../src/utils/audioFeedback", () => ({
 
 vi.mock("../src/utils/adminToast", () => ({
   triggerAdminToast: vi.fn(),
-  triggerDatabaseSavedToast: vi.fn(),
 }));
 
-vi.mock("../src/services/notifications/smartNotificationService", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../src/services/notifications/smartNotificationService")>();
+vi.mock("../src/lib/supabase", () => ({
+  isSupabaseConfigured: () => false,
+  supabase: {
+    functions: { invoke: vi.fn().mockResolvedValue({ data: { success: true }, error: null }) },
+    from: () => ({
+      select: () => ({
+        order: () => ({
+          limit: () => Promise.resolve({ data: [], error: null }),
+        }),
+      }),
+    }),
+  },
+}));
+
+vi.mock("../src/utils/broadcastNotificationService", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../src/utils/broadcastNotificationService")>();
   return {
     ...actual,
-    fetchNotificationDashboardAnalytics: vi.fn(() => Promise.resolve(summary)),
-    fetchCampaigns: vi.fn(() => Promise.resolve([baseCampaign, completedCampaign])),
-    fetchChannelCapabilities: vi.fn(() =>
-      Promise.resolve({
-        in_app: { configured: true, label: "In-app inbox active" },
-        web_push: { configured: true, label: "Web push active" },
-        android_push: { configured: false, label: "FCM not configured" },
-        email: { configured: false, label: "Email not configured" },
-      })
-    ),
-    fetchTemplates: vi.fn().mockResolvedValue([]),
-    estimateSegmentAudience: vi.fn().mockResolvedValue({
-      segmentType: "all",
-      estimatedCount: 500,
-      userIds: [],
-      source: "local_fallback",
-    }),
-    dispatchCampaign: (...args: any[]) => dispatchMock(...args),
-    duplicateCampaign: vi.fn().mockResolvedValue({ success: true }),
-    updateCampaignStatus: vi.fn().mockResolvedValue({ success: true }),
-    saveCampaign: vi.fn(() => Promise.resolve({ success: true, campaign: baseCampaign })),
+    sendBroadcastNotification: (...args: any[]) => sendBroadcastMock(...args),
+    fetchActiveBroadcasts: (...args: any[]) => fetchActiveBroadcastsMock(...args),
+    deleteBroadcastNotification: (...args: any[]) => deleteBroadcastMock(...args),
   };
 });
 
-const flush = async () => {
-  await act(async () => {
-    await new Promise((r) => setTimeout(r, 50));
-  });
-};
+vi.mock("../src/services/admin/studentCrmService", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../src/services/admin/studentCrmService")>();
+  return {
+    ...actual,
+    searchStudentDirectory: (...args: any[]) => searchStudentsMock(...args),
+    sendDirectStudentNotification: (...args: any[]) => sendDirectMock(...args),
+  };
+});
 
-function setInputValue(input: HTMLInputElement, value: string) {
-  const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")!.set!;
-  setter.call(input, value);
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-}
-
-describe("Alerts hub redesign", () => {
+describe("AdminNotificationsPage (Minimal Standalone Notifications UI)", () => {
   let container: HTMLDivElement;
   let root: ReactDOM.Root;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    dispatchMock.mockResolvedValue({ success: true, deliveredCount: 1 });
     container = document.createElement("div");
     document.body.appendChild(container);
     root = ReactDOM.createRoot(container);
   });
 
   afterEach(() => {
-    act(() => root.unmount());
+    act(() => {
+      root.unmount();
+    });
     container.remove();
   });
 
-  const renderHub = async () => {
-    await act(async () => {
-      root.render(<SmartNotificationHub adminEmail="admin@disha.test" adminRole="super_admin" />);
+  it("renders minimal Send & History tabs without Exam Filter or Safety Guardrails", () => {
+    act(() => {
+      root.render(<AdminNotificationsPage adminEmail="admin@disha.test" />);
     });
-    await flush();
-    await flush();
-  };
 
-  const clickButton = async (text: string) => {
-    const btn = Array.from(container.querySelectorAll("button")).find((b) => b.textContent?.includes(text));
-    expect(btn, `button "${text}"`).toBeTruthy();
-    await act(async () => {
-      btn!.click();
-    });
-    await flush();
-  };
-
-  it("shows KPI strip and grouped Send / Track & Settings navigation", async () => {
-    await renderHub();
+    expect(container.textContent).toContain("Notifications");
     expect(container.textContent).toContain("Send");
-    expect(container.textContent).toContain("Track & Settings");
-    // KPI strip (hub-level analytics)
-    expect(container.textContent).toContain("1,000");
-    expect(container.textContent).toContain("90%");
-    expect(container.textContent).toContain("8.0%");
-    // Dashboard quick actions are present on Overview
-    expect(container.textContent).toContain("New Campaign");
-    expect(container.textContent).toContain("Delivery Logs");
+    expect(container.textContent).toContain("History");
+    expect(container.textContent).toContain("All Students");
+    expect(container.textContent).toContain("Direct Student");
+
+    // Explicitly removed per user request
+    expect(container.textContent).not.toContain("Target Exam");
+    expect(container.textContent).not.toContain("Quiet Hours");
+    expect(container.textContent).not.toContain("Safety Guardrails");
+    expect(container.textContent).not.toContain("A/B Test");
   });
 
-  it("New Campaign header CTA opens the campaign builder", async () => {
-    await renderHub();
-    // Header primary CTA (first New Campaign button is the header/dash quick action)
-    const cta = Array.from(container.querySelectorAll("button")).find(
-      (b) => b.textContent?.trim() === "New Campaign"
+  it("applies a quick template and dispatches a broadcast after confirmation", async () => {
+    act(() => {
+      root.render(<AdminNotificationsPage adminEmail="admin@disha.test" />);
+    });
+
+    const liveTestTpl = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Live Test")
     ) as HTMLButtonElement;
-    expect(cta, "New Campaign CTA").toBeTruthy();
-    await act(async () => {
-      cta.click();
+    expect(liveTestTpl).toBeTruthy();
+
+    act(() => {
+      liveTestTpl.click();
     });
-    await flush();
-    await flush();
-    expect(container.textContent).toContain("Campaign Manager");
-    expect(container.textContent).toContain("Campaign Name");
-  });
 
-  it("campaign list shows delivery stats and Edit loads the builder", async () => {
-    await act(async () => {
-      root.render(
-        <CampaignManagerTab adminEmail="admin@disha.test" adminRole="super_admin" canDispatch={true} />
-      );
+    const titleInput = container.querySelector("#notif-title") as HTMLInputElement;
+    expect(titleInput.value).toContain("लाइव टेस्ट");
+
+    const submitBtn = container.querySelector('button[type="submit"]') as HTMLButtonElement;
+    act(() => {
+      submitBtn.click();
     });
-    await flush();
-    await flush();
 
-    expect(container.textContent).toContain("CET Mega Test Alert");
-    // Completed campaign stats chips: 80% delivered, reads/clicks
-    expect(container.textContent).toContain("Delivered 80%");
-    expect(container.textContent).toContain("Read 300");
-    expect(container.textContent).toContain("Clicks 80");
-
-    const editBtn = Array.from(container.querySelectorAll("button")).find(
-      (b) => b.getAttribute("aria-label") === "Edit CET Mega Test Alert"
+    // Confirmation dialog opens
+    expect(container.textContent).toContain("Confirm Send");
+    const confirmBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Send Now")
     ) as HTMLButtonElement;
-    expect(editBtn, "edit campaign button").toBeTruthy();
-    await act(async () => {
-      editBtn.click();
-    });
-    await flush();
+    expect(confirmBtn).toBeTruthy();
 
-    const nameInput = Array.from(container.querySelectorAll("input")).find(
-      (i) => i.value === "CET Mega Test Alert"
-    ) as HTMLInputElement;
-    expect(nameInput, "builder loaded with campaign name").toBeTruthy();
+    await act(async () => {
+      confirmBtn.click();
+    });
+
+    expect(sendBroadcastMock).toHaveBeenCalledTimes(1);
+    expect(sendBroadcastMock.mock.calls[0][0]).toMatchObject({
+      targetExam: "all",
+      category: "test",
+    });
   });
 
-  it("campaign list search filters by name", async () => {
-    await act(async () => {
-      root.render(
-        <CampaignManagerTab adminEmail="admin@disha.test" adminRole="super_admin" canDispatch={true} />
-      );
+  it("switches to History tab and loads active broadcasts with Resend & Delete", async () => {
+    act(() => {
+      root.render(<AdminNotificationsPage adminEmail="admin@disha.test" />);
     });
-    await flush();
-    await flush();
 
-    const search = container.querySelector('input[aria-label="Search campaigns"]') as HTMLInputElement;
-    expect(search, "campaign search input").toBeTruthy();
-    await act(async () => {
-      setInputValue(search, "Revision Reminder");
-    });
-    await flush();
-
-    expect(container.textContent).toContain("Revision Reminder Done");
-    expect(container.textContent).not.toContain("CET Mega Test Alert");
-  });
-
-  it("Send Test button dispatches a test campaign", async () => {
-    await act(async () => {
-      root.render(
-        <CampaignManagerTab adminEmail="admin@disha.test" adminRole="super_admin" canDispatch={true} />
-      );
-    });
-    await flush();
-    await flush();
-
-    const testBtn = Array.from(container.querySelectorAll("button")).find(
-      (b) => b.getAttribute("aria-label") === "Send test alert for CET Mega Test Alert"
+    const historyTab = Array.from(container.querySelectorAll('[role="tab"]')).find((b) =>
+      b.textContent?.includes("History")
     ) as HTMLButtonElement;
-    expect(testBtn, "send test button").toBeTruthy();
+
     await act(async () => {
-      testBtn.click();
+      historyTab.click();
     });
-    await flush();
 
-    expect(dispatchMock).toHaveBeenCalledWith(
-      "camp-draft",
-      "admin@disha.test",
-      "super_admin",
-      expect.objectContaining({ isTest: true })
-    );
-  });
+    expect(fetchActiveBroadcastsMock).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain("पुराना लाइव टेस्ट");
 
-  it("builder hides unconfigured channels (android_push/email), shows configured ones", async () => {
+    const deleteIconBtn = container.querySelector('button[aria-label="Delete broadcast"]') as HTMLButtonElement;
+    act(() => {
+      deleteIconBtn.click();
+    });
+
+    const confirmDeleteBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent === "Confirm"
+    ) as HTMLButtonElement;
+    expect(confirmDeleteBtn).toBeTruthy();
+
     await act(async () => {
-      root.render(
-        <CampaignManagerTab adminEmail="admin@disha.test" adminRole="super_admin" canDispatch={true} />
-      );
+      confirmDeleteBtn.click();
     });
-    await flush();
-    await flush();
 
-    await clickButton("नया अभियान बनाएं");
-    await flush();
-
-    const channelBtnTexts = Array.from(container.querySelectorAll("button")).map((b) => b.textContent?.trim());
-    // Configured (mock caps: in_app + web_push true; android_push + email false)
-    expect(channelBtnTexts).toContain("in_app");
-    expect(channelBtnTexts).toContain("web_push");
-    expect(channelBtnTexts).not.toContain("android_push");
-    expect(channelBtnTexts).not.toContain("email");
+    expect(deleteBroadcastMock).toHaveBeenCalledWith("bcast_old_1");
   });
 });

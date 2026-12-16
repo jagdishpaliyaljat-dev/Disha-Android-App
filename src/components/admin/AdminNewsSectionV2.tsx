@@ -1,9 +1,6 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { apiFetch } from "../../utils/api";
 import { CardGridSkeleton } from "./AdminSkeletonLoaders";
-import { getActiveAICredentials } from "../../utils/aiTutorService";
-import { executeAICompletion } from "../../utils/aiProviderService";
 import {
   Newspaper,
   Plus,
@@ -13,52 +10,19 @@ import {
   CheckCircle2,
   AlertCircle,
   Clock,
-  Sparkles,
-  RefreshCw,
-  X,
-  FileText,
   Upload,
   ArrowLeft,
-  Search,
-  Filter,
-  ArrowUpDown,
   Pin,
   Star,
-  Copy,
-  Layers,
-  MoveUp,
-  MoveDown,
-  Globe,
-  Smartphone,
-  Monitor,
-  Wand2,
-  BookOpen,
-  HelpCircle,
-  Link,
-  Table,
-  Quote,
-  AlertTriangle,
-  Lightbulb,
-  CheckSquare,
-  Youtube,
-  Send,
-  ListOrdered,
-  Type,
-  Maximize2,
-  Check,
+  X,
   Tag,
-  Share2,
-  ChevronRight,
-  ChevronDown,
-  MoreVertical,
   FolderPlus,
+  Check,
 } from "lucide-react";
-import { NewsArticle, ArticleBlock, ArticleBlockType, FAQItem } from "../../types";
-import { ArticleSEOControlPanel } from "./ArticleSEOControlPanel";
+import { NewsArticle } from "../../types";
 import { ArticleBlockEditorModal } from "./ArticleBlockEditorModal";
 import { SmartArticleImportModal } from "./SmartArticleImportModal";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { AdminCard } from "./AdminCard";
 import {
   fetchAllArticlesAdmin,
   fetchArticleByIdAdmin,
@@ -73,7 +37,6 @@ import {
   deleteArticleCategory,
   DEFAULT_ARTICLE_CATEGORIES,
   SaveProgress,
-  migrateMissingSlugsAdmin,
 } from "../../utils/articleStorage";
 
 interface AdminNewsSectionProps {
@@ -94,113 +57,61 @@ export function AdminNewsSection({
   // Category Management State
   const [isManageCategoriesOpen, setIsManageCategoriesOpen] = React.useState(false);
   const [newCategoryInput, setNewCategoryInput] = React.useState("");
-  const [isCreatingCategoryInline, setIsCreatingCategoryInline] = React.useState(false);
-  const [inlineCategoryInput, setInlineCategoryInput] = React.useState("");
-
-  // Filters & Search
-  const [searchQuery, setSearchQuery] = React.useState("");
-  const [categoryFilter, setCategoryFilter] = React.useState<string>("all");
-  const [statusFilter, setStatusFilter] = React.useState<string>("all");
-  const [languageFilter, setLanguageFilter] = React.useState<string>("all");
-  const [sortBy, setSortBy] = React.useState<"date" | "views" | "title">("date");
-  const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
-
-  // Editor Modal State
-  const [isEditorOpen, setIsEditorOpen] = React.useState(false);
-  const [editingArticle, setEditingArticle] = React.useState<Partial<NewsArticle> | null>(null);
-  const [editorTab, setEditorTab] = React.useState<"blocks" | "seo" | "preview">("blocks");
-  const [previewDevice, setPreviewDevice] = React.useState<"mobile" | "desktop">("mobile");
-  const [isConfirmRefreshAllOpen, setIsConfirmRefreshAllOpen] = React.useState(false);
-  const [deleteConfirmTarget, setDeleteConfirmTarget] = React.useState<{ id: string; title: string } | null>(null);
-  const [isBulkDeleteConfirmOpen, setIsBulkDeleteConfirmOpen] = React.useState(false);
   const [categoryDeleteTarget, setCategoryDeleteTarget] = React.useState<string | null>(null);
 
-  // AI Modal State
-  const [isAiModalOpen, setIsAiModalOpen] = React.useState(false);
-  const [aiTopic, setAiTopic] = React.useState("");
-  const [aiExamTarget, setAiExamTarget] = React.useState("RPSC RAS & State Exams");
-  const [aiLanguage, setAiLanguage] = React.useState<"Hindi" | "English" | "Both">("Both");
-  const [aiCategory, setAiCategory] = React.useState("Economics & Survey");
-  const [aiGenerating, setAiGenerating] = React.useState(false);
+  // Selection & Bulk Actions
+  const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
+  const [isBulkDeleteConfirmOpen, setIsBulkDeleteConfirmOpen] = React.useState(false);
 
-  // Smart Article Import Modal State
+  // Editor & Import Modals
+  const [isEditorOpen, setIsEditorOpen] = React.useState(false);
+  const [editingArticle, setEditingArticle] = React.useState<Partial<NewsArticle> | null>(null);
   const [isSmartImportOpen, setIsSmartImportOpen] = React.useState(false);
-
   const [saveProgress, setSaveProgress] = React.useState<SaveProgress | null>(null);
 
-  const handleSaveImportedArticle = async (
-    articleToSave: Partial<NewsArticle>,
-    onProgress?: (progress: any) => void
-  ) => {
-    setActionLoading("import-save");
-    setSaveProgress({ percent: 0, stage: "metadata", currentBatch: 0, totalBatches: 1 });
-    try {
-      const saved = await saveArticleAdmin(articleToSave, (p) => {
-        setSaveProgress(p);
-        if (onProgress) onProgress(p);
-      });
-      setArticles(prev => {
-        const filtered = prev.filter(a => a.id !== saved.id);
-        return [saved, ...filtered];
-      });
-      setNotification({ type: "success", message: `Article "${saved.title}" saved & structured successfully!` });
-      setTimeout(() => setNotification(null), 3500);
-    } catch (err: any) {
-      setNotification({ type: "error", message: err.message || "Failed to save imported article." });
-      throw err;
-    } finally {
-      setActionLoading(null);
-      setSaveProgress(null);
-    }
-  };
+  // Confirm Dialogs
+  const [isConfirmRefreshAllOpen, setIsConfirmRefreshAllOpen] = React.useState(false);
+  const [deleteConfirmTarget, setDeleteConfirmTarget] = React.useState<{ id: string; title: string } | null>(null);
 
-  const loadData = async () => {
+  const showNotice = React.useCallback((type: "success" | "error", message: string, durationMs = 3000) => {
+    setNotification({ type, message });
+    setTimeout(() => setNotification(null), durationMs);
+  }, []);
+
+  const loadData = React.useCallback(async () => {
     setLoading(true);
     try {
       const [artList, catList] = await Promise.all([
         fetchAllArticlesAdmin(),
-        fetchArticleCategories()
+        fetchArticleCategories(),
       ]);
       setArticles(artList);
       setCategories(catList);
-      if (catList.length > 0 && !catList.includes(aiCategory)) {
-        setAiCategory(catList[0]);
-      }
     } catch (err: any) {
-      setNotification({ type: "error", message: err.message || "Failed to load articles." });
+      showNotice("error", err?.message || "Failed to load articles.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [showNotice]);
 
   React.useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
 
   const handleCreateCategory = async (catName: string) => {
     const name = catName.trim();
     if (!name) return;
-
     try {
       const updatedCats = await saveArticleCategory(name);
       setCategories(updatedCats);
       setNewCategoryInput("");
-      setInlineCategoryInput("");
-      setIsCreatingCategoryInline(false);
-
       if (editingArticle) {
-        setEditingArticle(prev => ({ ...prev, category: name }));
+        setEditingArticle((prev) => ({ ...prev, category: name }));
       }
-
-      setNotification({ type: "success", message: `Category "${name}" created successfully!` });
-      setTimeout(() => setNotification(null), 3000);
+      showNotice("success", `Category "${name}" created.`);
     } catch (err: any) {
-      setNotification({ type: "error", message: err.message || "Failed to create category." });
+      showNotice("error", err?.message || "Failed to create category.");
     }
-  };
-
-  const handleDeleteCategory = (catName: string) => {
-    setCategoryDeleteTarget(catName);
   };
 
   const executeDeleteCategory = async () => {
@@ -209,10 +120,9 @@ export function AdminNewsSection({
     try {
       const updatedCats = await deleteArticleCategory(catName);
       setCategories(updatedCats);
-      setNotification({ type: "success", message: `Category "${catName}" removed.` });
-      setTimeout(() => setNotification(null), 3000);
+      showNotice("success", `Category "${catName}" removed.`);
     } catch (err: any) {
-      setNotification({ type: "error", message: err.message || "Failed to delete category." });
+      showNotice("error", err?.message || "Failed to delete category.");
     } finally {
       setCategoryDeleteTarget(null);
     }
@@ -240,7 +150,6 @@ export function AdminNewsSection({
     try {
       const fullArt = await fetchArticleByIdAdmin(article.id);
       if (!fullArt) throw new Error("Article not found in cloud.");
-
       setEditingArticle({
         ...fullArt,
         content: fullArt.content || "",
@@ -248,59 +157,68 @@ export function AdminNewsSection({
       });
       setIsEditorOpen(true);
     } catch (err: any) {
-      setNotification({ type: "error", message: "Failed to load full article: " + err.message });
+      showNotice("error", "Failed to load article: " + (err?.message || "Unknown error"));
     } finally {
       setActionLoading(null);
     }
   };
 
-  const handleSave = async (articleToSave?: Partial<NewsArticle>, e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const handleSave = async (articleToSave?: Partial<NewsArticle>) => {
     const target = articleToSave || editingArticle;
-    if (!target?.title) {
-      setNotification({ type: "error", message: "Title is required." });
+    if (!target?.title?.trim()) {
+      showNotice("error", "Title is required.");
       return;
     }
 
     setActionLoading("save");
     setSaveProgress({ percent: 0, stage: "metadata", currentBatch: 0, totalBatches: 1 });
     try {
-      const saved = await saveArticleAdmin(target, (p) => {
-        setSaveProgress(p);
-      });
-      setArticles(prev => {
-        const filtered = prev.filter(a => a.id !== saved.id);
-        return [saved, ...filtered];
-      });
+      const saved = await saveArticleAdmin(target, (p) => setSaveProgress(p));
+      setArticles((prev) => [saved, ...prev.filter((a) => a.id !== saved.id)]);
       setIsEditorOpen(false);
       setEditingArticle(null);
-      setNotification({ type: "success", message: `Article "${saved.title}" saved successfully!` });
-      setTimeout(() => setNotification(null), 3000);
+      showNotice("success", `Article "${saved.title}" saved.`);
     } catch (err: any) {
-      setNotification({ type: "error", message: err.message || "Failed to save article." });
+      showNotice("error", err?.message || "Failed to save article.");
     } finally {
       setActionLoading(null);
       setSaveProgress(null);
     }
   };
 
-  const handleDelete = (id: string, title: string) => {
-    setDeleteConfirmTarget({ id, title });
+  const handleSaveImportedArticle = async (
+    articleToSave: Partial<NewsArticle>,
+    onProgress?: (progress: any) => void
+  ) => {
+    setActionLoading("import-save");
+    setSaveProgress({ percent: 0, stage: "metadata", currentBatch: 0, totalBatches: 1 });
+    try {
+      const saved = await saveArticleAdmin(articleToSave, (p) => {
+        setSaveProgress(p);
+        onProgress?.(p);
+      });
+      setArticles((prev) => [saved, ...prev.filter((a) => a.id !== saved.id)]);
+      showNotice("success", `Article "${saved.title}" imported.`);
+    } catch (err: any) {
+      showNotice("error", err?.message || "Failed to save imported article.");
+      throw err;
+    } finally {
+      setActionLoading(null);
+      setSaveProgress(null);
+    }
   };
 
   const executeDeleteArticle = async () => {
     if (!deleteConfirmTarget) return;
     const { id, title } = deleteConfirmTarget;
-
     setActionLoading(`delete-${id}`);
     try {
       await deleteArticleAdmin(id);
-      setArticles(prev => prev.filter(a => a.id !== id));
-      setSelectedIds(prev => prev.filter(item => item !== id));
-      setNotification({ type: "success", message: `Article "${title}" deleted successfully.` });
-      setTimeout(() => setNotification(null), 3000);
+      setArticles((prev) => prev.filter((a) => a.id !== id));
+      setSelectedIds((prev) => prev.filter((item) => item !== id));
+      showNotice("success", `Deleted "${title}".`);
     } catch (err: any) {
-      setNotification({ type: "error", message: err.message || "Failed to delete article." });
+      showNotice("error", err?.message || "Failed to delete article.");
     } finally {
       setActionLoading(null);
       setDeleteConfirmTarget(null);
@@ -308,102 +226,28 @@ export function AdminNewsSection({
   };
 
   const handleTogglePin = async (article: NewsArticle) => {
-    const updated = { ...article, isPinned: !article.isPinned, pinnedAt: !article.isPinned ? new Date().toISOString() : undefined };
+    const updated: NewsArticle = {
+      ...article,
+      isPinned: !article.isPinned,
+      pinnedAt: !article.isPinned ? new Date().toISOString() : undefined,
+    };
     try {
       await saveArticleAdmin(updated);
-      setArticles(prev => prev.map(a => (a.id === article.id ? updated : a)));
-      setNotification({ type: "success", message: updated.isPinned ? "Article pinned to top!" : "Article unpinned." });
-      setTimeout(() => setNotification(null), 2500);
+      setArticles((prev) => prev.map((a) => (a.id === article.id ? updated : a)));
+      showNotice("success", updated.isPinned ? "Pinned to top." : "Unpinned.", 2500);
     } catch (err: any) {
-      setNotification({ type: "error", message: "Failed to update pin status: " + err.message });
+      showNotice("error", "Failed to update pin: " + (err?.message || "Error"));
     }
   };
 
   const handleToggleFeature = async (article: NewsArticle) => {
-    const updated = { ...article, isFeatured: !article.isFeatured };
+    const updated: NewsArticle = { ...article, isFeatured: !article.isFeatured };
     try {
       await saveArticleAdmin(updated);
-      setArticles(prev => prev.map(a => (a.id === article.id ? updated : a)));
-      setNotification({ type: "success", message: updated.isFeatured ? "Article marked as featured!" : "Article unfeatured." });
-      setTimeout(() => setNotification(null), 2500);
+      setArticles((prev) => prev.map((a) => (a.id === article.id ? updated : a)));
+      showNotice("success", updated.isFeatured ? "Marked as featured." : "Removed from featured.", 2500);
     } catch (err: any) {
-      setNotification({ type: "error", message: "Failed to update featured status: " + err.message });
-    }
-  };
-
-  // Bulk Actions
-  const handleToggleSelect = (id: string) => {
-    setSelectedIds(prev =>
-      prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
-    );
-  };
-
-  const handleSelectAll = () => {
-    if (selectedIds.length === filteredArticles.length) {
-      setSelectedIds([]);
-    } else {
-      setSelectedIds(filteredArticles.map(a => a.id));
-    }
-  };
-
-  const handleBulkStatus = async (status: "published" | "draft") => {
-    if (selectedIds.length === 0) return;
-    try {
-      await bulkSaveArticlesAdmin(selectedIds, { status });
-      setArticles(prev => prev.map(a => selectedIds.includes(a.id) ? { ...a, status } : a));
-      setSelectedIds([]);
-      setNotification({ type: "success", message: `Updated ${selectedIds.length} article(s) to ${status}.` });
-      setTimeout(() => setNotification(null), 3000);
-    } catch (err: any) {
-      setNotification({ type: "error", message: "Bulk update failed: " + err.message });
-    }
-  };
-
-  const handleBulkDelete = () => {
-    if (selectedIds.length === 0) return;
-    setIsBulkDeleteConfirmOpen(true);
-  };
-
-  const executeBulkDeleteArticles = async () => {
-    if (selectedIds.length === 0) {
-      setIsBulkDeleteConfirmOpen(false);
-      return;
-    }
-
-    setActionLoading("bulk-delete");
-    try {
-      await bulkDeleteArticlesAdmin(selectedIds);
-      setArticles(prev => prev.filter(a => !selectedIds.includes(a.id)));
-      const count = selectedIds.length;
-      setSelectedIds([]);
-      setNotification({ type: "success", message: `Successfully deleted ${count} article(s).` });
-      setTimeout(() => setNotification(null), 3000);
-    } catch (err: any) {
-      setNotification({ type: "error", message: err.message || "Bulk delete failed." });
-    } finally {
-      setActionLoading(null);
-      setIsBulkDeleteConfirmOpen(false);
-    }
-  };
-
-  const handleInitiateRefreshAll = () => {
-    setIsConfirmRefreshAllOpen(true);
-  };
-
-  const executeRefreshAllDates = async () => {
-    setIsConfirmRefreshAllOpen(false);
-    setActionLoading("refresh-all-dates");
-    try {
-      const result = await bulkRefreshArticlesPublishDate();
-      await loadData(); // Reload to see the changes
-      setNotification({ type: "success", message: result.message || "All articles updated to today's date!" });
-      setTimeout(() => setNotification(null), 4000);
-    } catch (err: any) {
-      console.error("Refresh all dates error:", err);
-      setNotification({ type: "error", message: err.message || "Failed to force refresh dates." });
-      setTimeout(() => setNotification(null), 4000);
-    } finally {
-      setActionLoading(null);
+      showNotice("error", "Failed to update featured status: " + (err?.message || "Error"));
     }
   };
 
@@ -411,740 +255,499 @@ export function AdminNewsSection({
     setActionLoading(`refresh-date-${articleId}`);
     try {
       const updated = await refreshSingleArticleDate(articleId);
-      setArticles(prev => prev.map(a => a.id === articleId ? updated : a));
-      setNotification({ type: "success", message: `Updated date for "${updated.title}" to today!` });
-      setTimeout(() => setNotification(null), 3500);
+      setArticles((prev) => prev.map((a) => (a.id === articleId ? updated : a)));
+      showNotice("success", `Date synced for "${updated.title}".`);
     } catch (err: any) {
-      console.error("Single article date update error:", err);
-      setNotification({ type: "error", message: err.message || "Failed to update article date." });
-      setTimeout(() => setNotification(null), 3500);
+      showNotice("error", err?.message || "Failed to sync date.");
     } finally {
       setActionLoading(null);
     }
   };
 
-  const [isMigrateSlugsConfirmOpen, setIsMigrateSlugsConfirmOpen] = React.useState(false);
-
-  const handleMigrateSlugs = () => {
-    setIsMigrateSlugsConfirmOpen(true);
-  };
-
-  const executeMigrateSlugs = async () => {
-    setIsMigrateSlugsConfirmOpen(false);
-    setActionLoading("migrate-slugs");
+  const executeRefreshAllDates = async () => {
+    setIsConfirmRefreshAllOpen(false);
+    setActionLoading("refresh-all-dates");
     try {
-      const res = await migrateMissingSlugsAdmin();
+      const result = await bulkRefreshArticlesPublishDate();
       await loadData();
-      setNotification({ type: "success", message: `Successfully migrated ${res.count} articles with new slugs!` });
-      setTimeout(() => setNotification(null), 4000);
+      showNotice("success", result.message || "All article dates updated to today!", 4000);
     } catch (err: any) {
-      setNotification({ type: "error", message: err.message || "Migration failed." });
+      showNotice("error", err?.message || "Failed to refresh dates.", 4000);
     } finally {
       setActionLoading(null);
     }
   };
 
-  // AI Write Call (routed through active AI Gateway / provider pool)
-  const handleGenerateAiArticle = async () => {
-    if (!aiTopic.trim()) {
-      setNotification({ type: "error", message: "Please enter a topic for AI generation." });
-      return;
-    }
-    setAiGenerating(true);
-    try {
-      const creds = getActiveAICredentials();
-      if (!creds.configured) {
-        throw new Error("No active AI API key configured. Please add a key in AI Engine -> API Keys.");
-      }
-      const prompt = `Write a well-structured exam-prep news/current-affairs article for Indian competitive exams (${aiExamTarget || "RPSC / CET / SSC"}).
-Topic: ${aiTopic}
-Category: ${aiCategory || "General"}
-Language: ${aiLanguage || "hi"}
-Return ONLY valid JSON with keys: title, excerpt, content (HTML or markdown paragraphs), seoTitle, seoDescription, focusKeyword, slug, tags (array of strings).`;
-      const raw = await executeAICompletion({
-        provider: creds.provider,
-        apiKey: creds.apiKey,
-        model: creds.model,
-        prompt,
-        jsonMode: true,
-        temperature: 0.4,
-      });
-      const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-      const parsed = JSON.parse(cleaned);
-      const slugBase = (parsed.slug || parsed.title || aiTopic)
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "") || `article-${Date.now()}`;
-      setEditingArticle({
-        title: parsed.title || aiTopic,
-        excerpt: parsed.excerpt || "",
-        content: parsed.content || "",
-        seoTitle: parsed.seoTitle || parsed.title || aiTopic,
-        seoDescription: parsed.seoDescription || parsed.excerpt || "",
-        focusKeyword: parsed.focusKeyword || aiTopic,
-        slug: slugBase,
-        tags: Array.isArray(parsed.tags) ? parsed.tags : [],
-        category: aiCategory || "General",
-        language: (aiLanguage as any) || "hi",
-        status: "draft",
-      });
-      setIsAiModalOpen(false);
-      setIsEditorOpen(true);
-      setEditorTab("blocks");
-      setNotification({ type: "success", message: "AI article generated! Review and publish below." });
-      setTimeout(() => setNotification(null), 4000);
-    } catch (err: any) {
-      setNotification({ type: "error", message: "Error calling AI service: " + (err?.message || "Unknown error") });
-    } finally {
-      setAiGenerating(false);
+  // Selection & Bulk Actions
+  const handleToggleSelect = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const allSelected = articles.length > 0 && selectedIds.length === articles.length;
+
+  const handleSelectAll = () => {
+    if (allSelected) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(articles.map((a) => a.id));
     }
   };
 
-  // AI SEO Auto-Optimize (routed through active AI Gateway / provider pool)
-  const handleAiOptimizeSeo = async () => {
-    if (!editingArticle?.title) {
-      setNotification({ type: "error", message: "Please enter an article title first." });
-      return;
-    }
-    setAiGenerating(true);
+  const handleBulkStatus = async (status: "published" | "draft") => {
+    if (selectedIds.length === 0) return;
+    setActionLoading(`bulk-${status}`);
     try {
-      const creds = getActiveAICredentials();
-      if (!creds.configured) {
-        throw new Error("No active AI API key configured. Please add a key in AI Engine -> API Keys.");
-      }
-      const prompt = `Optimize SEO metadata for this competitive exam article.
-Title: ${editingArticle.title}
-Summary/Content: ${(editingArticle.excerpt || editingArticle.content || "").slice(0, 1200)}
-Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155 chars), focusKeyword, suggestedSlug, tags (array of 3-6 keywords).`;
-      const raw = await executeAICompletion({
-        provider: creds.provider,
-        apiKey: creds.apiKey,
-        model: creds.model,
-        prompt,
-        jsonMode: true,
-        temperature: 0.2,
-      });
-      const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-      const result = JSON.parse(cleaned);
-      setEditingArticle(prev => ({
-        ...prev,
-        seoTitle: result.seoTitle || prev?.seoTitle,
-        seoDescription: result.seoDescription || prev?.seoDescription,
-        focusKeyword: result.focusKeyword || prev?.focusKeyword,
-        slug: result.suggestedSlug || prev?.slug,
-        tags: Array.isArray(result.tags) ? result.tags : prev?.tags,
-      }));
-      setNotification({ type: "success", message: "SEO fields auto-optimized with AI!" });
-      setTimeout(() => setNotification(null), 3000);
+      await bulkSaveArticlesAdmin(selectedIds, { status });
+      const count = selectedIds.length;
+      setArticles((prev) => prev.map((a) => (selectedIds.includes(a.id) ? { ...a, status } : a)));
+      setSelectedIds([]);
+      showNotice("success", `Updated ${count} article(s) to ${status}.`);
     } catch (err: any) {
-      setNotification({ type: "error", message: "Error calling AI service: " + (err?.message || "Unknown error") });
+      showNotice("error", "Bulk update failed: " + (err?.message || "Error"));
     } finally {
-      setAiGenerating(false);
+      setActionLoading(null);
     }
   };
 
-  // Filtered Articles List
-  const filteredArticles = articles.filter(a => {
-    const q = searchQuery.toLowerCase().trim();
-    const matchSearch = !q || a.title.toLowerCase().includes(q) || (a.hindiTitle || "").toLowerCase().includes(q) || a.slug.includes(q);
-    const matchCategory = categoryFilter === "all" || a.category === categoryFilter;
-    const matchStatus = statusFilter === "all" || a.status === statusFilter;
-    const matchLang = languageFilter === "all" || a.language === languageFilter;
-    return matchSearch && matchCategory && matchStatus && matchLang;
-  }).sort((a, b) => {
-    if (a.isPinned && !b.isPinned) return -1;
-    if (!a.isPinned && b.isPinned) return 1;
-    if (sortBy === "views") return (b.views || 0) - (a.views || 0);
-    if (sortBy === "title") return a.title.localeCompare(b.title);
-    return new Date(b.publishedAt || b.createdAt).getTime() - new Date(a.publishedAt || a.createdAt).getTime();
-  });
-
-  // SEO Score Calculator
-  const calculateSeoScore = (art: Partial<NewsArticle>): number => {
-    let score = 0;
-    if (art.title && art.title.length >= 20 && art.title.length <= 70) score += 20;
-    if (art.seoDescription && art.seoDescription.length >= 120 && art.seoDescription.length <= 160) score += 20;
-    if (art.focusKeyword && art.focusKeyword.trim().length > 2) score += 15;
-    if (art.coverImageUrl) score += 10;
-    if (art.slug && !art.slug.includes(" ")) score += 10;
-    if (art.blocks && art.blocks.length >= 3) score += 15;
-    if (art.faqs && art.faqs.length >= 2) score += 10;
-    return Math.min(100, score);
+  const executeBulkDeleteArticles = async () => {
+    if (selectedIds.length === 0) {
+      setIsBulkDeleteConfirmOpen(false);
+      return;
+    }
+    setActionLoading("bulk-delete");
+    try {
+      await bulkDeleteArticlesAdmin(selectedIds);
+      const count = selectedIds.length;
+      setArticles((prev) => prev.filter((a) => !selectedIds.includes(a.id)));
+      setSelectedIds([]);
+      showNotice("success", `Deleted ${count} article(s).`);
+    } catch (err: any) {
+      showNotice("error", err?.message || "Bulk delete failed.");
+    } finally {
+      setActionLoading(null);
+      setIsBulkDeleteConfirmOpen(false);
+    }
   };
 
   return (
-    <div className="space-y-4 max-w-7xl mx-auto pb-20">
-      {/* 1. Minimalist Header & Quick Actions */}
-      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-            <Newspaper className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
-                Articles CMS
-              </h2>
-              <span className="px-2 py-0.5 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[10px] font-black shrink-0">
-                {articles.length} Total
-              </span>
+    <div className="min-h-full pb-24 space-y-4 overflow-x-hidden">
+      {/* 1. Sticky Mobile-First Top Bar */}
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-700 -mx-3 px-3 sm:mx-0 sm:px-4 py-3 rounded-b-2xl sm:rounded-2xl sm:border">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {onBackToAdmin && (
+              <button
+                type="button"
+                onClick={onBackToAdmin}
+                aria-label="Back to Admin"
+                className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 dark:bg-ink-800 hover:bg-slate-200/70 dark:hover:bg-ink-700 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0 transition-ui cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
+                  Articles
+                </h1>
+                <span className="px-2 py-0.5 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold tabular-nums shrink-0">
+                  {articles.length}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                Separate CMS for Exam News &amp; Guides
+              </p>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-              Manage exam updates, guides &amp; SEO articles
-            </p>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={() => setIsManageCategoriesOpen(true)}
-            className="h-9 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-xs font-bold transition-ui cursor-pointer"
-          >
-            Categories
-          </button>
-          <button
-            type="button"
-            onClick={handleInitiateRefreshAll}
-            disabled={actionLoading === "refresh-all-dates"}
-            className="h-9 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-          >
-            <Clock className="w-3.5 h-3.5" />
-            <span>{actionLoading === "refresh-all-dates" ? "Syncing..." : "Sync Dates"}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsSmartImportOpen(true)}
-            className="h-9 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer"
-          >
-            <Upload className="w-3.5 h-3.5" />
-            <span>Import</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsAiModalOpen(true)}
-            className="h-9 px-3 bg-slate-900 dark:bg-ink-700 text-white hover:opacity-90 rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>AI Write</span>
-          </button>
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="min-h-[44px] px-4 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs active:scale-95"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-4 h-4" />
             <span>New Article</span>
           </button>
         </div>
-      </div>
 
-      {/* 2. Search & Filter Bar */}
-      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5 space-y-3">
-        <div className="flex flex-col md:flex-row gap-2.5">
-          <div className="relative flex-1 min-w-0">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by title, slug or ID..."
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
-            />
-          </div>
-          <div className="grid grid-cols-3 md:flex items-center gap-2">
-            <select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              aria-label="Filter by category"
-              className="px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer"
-            >
-              <option value="all">All Categories</option>
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              aria-label="Filter by status"
-              className="px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer"
-            >
-              <option value="all">All Status</option>
-              <option value="published">Published</option>
-              <option value="draft">Drafts</option>
-            </select>
+        {/* Secondary Actions Row (wraps cleanly on mobile) */}
+        <div className="flex flex-wrap items-center gap-2 mt-3 pt-2.5 border-t border-slate-100 dark:border-ink-800">
+          <button
+            type="button"
+            onClick={() => setIsSmartImportOpen(true)}
+            className="min-h-[44px] px-3 bg-slate-100 dark:bg-ink-800 border border-slate-200 dark:border-ink-700 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Smart Import</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsManageCategoriesOpen(true)}
+            className="min-h-[44px] px-3 bg-slate-100 dark:bg-ink-800 border border-slate-200 dark:border-ink-700 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer"
+          >
+            <FolderPlus className="w-3.5 h-3.5" />
+            <span>Categories</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsConfirmRefreshAllOpen(true)}
+            disabled={actionLoading === "refresh-all-dates" || articles.length === 0}
+            className="min-h-[44px] px-3 bg-slate-100 dark:bg-ink-800 border border-slate-200 dark:border-ink-700 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <Clock className={`w-3.5 h-3.5 ${actionLoading === "refresh-all-dates" ? "animate-spin" : ""}`} />
+            <span>{actionLoading === "refresh-all-dates" ? "Syncing..." : "Refresh Dates"}</span>
+          </button>
+
+          {articles.length > 0 && (
             <button
               type="button"
-              onClick={loadData}
-              aria-label="Reload articles"
-              className="h-9 px-3 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer"
+              onClick={handleSelectAll}
+              className="min-h-[44px] px-3 ml-auto bg-slate-100 dark:bg-ink-800 border border-slate-200 dark:border-ink-700 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-xs font-bold transition-ui flex items-center gap-1.5 cursor-pointer"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+              <Check className="w-3.5 h-3.5" />
+              <span>{allSelected ? "Unselect All" : "Select All"}</span>
             </button>
-          </div>
+          )}
         </div>
+      </header>
 
-        {/* Bulk Selection */}
-        <AnimatePresence>
-          {selectedIds.length > 0 && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="overflow-hidden"
-            >
-              <div className="flex items-center justify-between p-2.5 bg-slate-900 dark:bg-ink-900 rounded-xl">
-                <span className="text-xs font-bold text-white ml-2">
-                  {selectedIds.length} selected
-                </span>
-                <div className="flex items-center gap-1.5">
+      {/* 2. Articles List (Mobile-First Cards) */}
+      {loading ? (
+        <CardGridSkeleton count={4} />
+      ) : articles.length === 0 ? (
+        <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-700 rounded-2xl p-8 text-center space-y-4">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center">
+            <Newspaper className="w-7 h-7" />
+          </div>
+          <div className="space-y-1">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">No Articles Yet</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Create your first article or import one using Smart Import.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleOpenCreate}
+            className="min-h-[44px] px-5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold transition-ui inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>New Article</span>
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {articles.map((article) => {
+            const isSelected = selectedIds.includes(article.id);
+            const isPublished = article.status === "published";
+            const isLoadingThis = actionLoading === `load-${article.id}`;
+            const isSyncingDate = actionLoading === `refresh-date-${article.id}`;
+            const dateLabel = new Date(article.publishedAt || article.createdAt).toLocaleDateString("en-IN", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            });
+
+            return (
+              <div
+                key={article.id}
+                className={`bg-white dark:bg-ink-800 border rounded-2xl p-3.5 space-y-3 transition-colors ${
+                  isSelected
+                    ? "border-disha-purple ring-1 ring-disha-purple/30"
+                    : "border-slate-200 dark:border-ink-700"
+                }`}
+              >
+                {/* Card Top: Checkbox + Cover + Title + Meta */}
+                <div className="flex items-start gap-3">
+                  <label className="min-w-[44px] min-h-[44px] -ml-2 -mt-1 flex items-center justify-center cursor-pointer shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => handleToggleSelect(article.id)}
+                      aria-label={`Select ${article.title}`}
+                      className="w-4 h-4 rounded border-slate-300 dark:border-ink-600 text-disha-purple focus:ring-disha-purple cursor-pointer"
+                    />
+                  </label>
+
+                  <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-700 overflow-hidden shrink-0">
+                    {article.coverImageUrl ? (
+                      <img
+                        src={article.coverImageUrl}
+                        alt={article.title || "Article cover"}
+                        width={48}
+                        height={48}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-slate-400">
+                        <Newspaper className="w-5 h-5" />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEdit(article)}
+                      className="text-left w-full text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
+                    >
+                      {article.title || "Untitled Article"}
+                    </button>
+
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-bold uppercase text-[10px] ${
+                          isPublished
+                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+                            : "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isPublished ? "bg-emerald-500" : "bg-amber-500"
+                          }`}
+                        />
+                        {article.status}
+                      </span>
+                      <span className="font-semibold text-slate-700 dark:text-slate-300 truncate max-w-[140px]">
+                        {article.category}
+                      </span>
+                      <span>•</span>
+                      <span className="tabular-nums">{article.views || 0} views</span>
+                      <span>•</span>
+                      <span className="tabular-nums">{dateLabel}</span>
+                    </div>
+
+                    {article.slug && (
+                      <p className="text-[11px] font-mono text-slate-400 dark:text-slate-500 truncate">
+                        /{article.slug}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Card Bottom: 44px Mobile-Friendly Action Buttons */}
+                <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-ink-700/70">
                   <button
                     type="button"
-                    onClick={() => handleBulkStatus("published")}
-                    className="px-3 py-1.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-lg text-[11px] font-bold cursor-pointer"
+                    onClick={() => handleOpenEdit(article)}
+                    disabled={isLoadingThis}
+                    className="min-h-[44px] px-3 rounded-xl bg-disha-purple/10 hover:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light text-xs font-bold flex items-center gap-1.5 transition-ui cursor-pointer disabled:opacity-50"
                   >
-                    Publish
+                    <Edit2 className="w-3.5 h-3.5" />
+                    <span>{isLoadingThis ? "Loading..." : "Edit"}</span>
                   </button>
+
+                  {onPreviewArticle && article.slug && (
+                    <button
+                      type="button"
+                      onClick={() => onPreviewArticle(article.slug)}
+                      className="min-h-[44px] px-3 rounded-xl bg-slate-100 dark:bg-ink-900 hover:bg-slate-200/70 dark:hover:bg-ink-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-ui cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Preview</span>
+                    </button>
+                  )}
+
                   <button
                     type="button"
-                    onClick={handleBulkDelete}
-                    className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[11px] font-bold cursor-pointer"
+                    onClick={() => handleTogglePin(article)}
+                    aria-label={article.isPinned ? "Unpin article" : "Pin article"}
+                    title={article.isPinned ? "Unpin" : "Pin"}
+                    className={`min-h-[44px] min-w-[44px] px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-ui cursor-pointer ${
+                      article.isPinned
+                        ? "bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light"
+                        : "bg-slate-100 dark:bg-ink-900 text-slate-500 dark:text-slate-400 hover:text-disha-purple"
+                    }`}
                   >
-                    Delete
+                    <Pin className="w-3.5 h-3.5" />
                   </button>
+
                   <button
                     type="button"
-                    onClick={() => setSelectedIds([])}
-                    aria-label="Clear selection"
-                    className="p-1.5 text-white/60 hover:text-white cursor-pointer"
+                    onClick={() => handleToggleFeature(article)}
+                    aria-label={article.isFeatured ? "Unfeature article" : "Feature article"}
+                    title={article.isFeatured ? "Featured" : "Mark Featured"}
+                    className={`min-h-[44px] min-w-[44px] px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-ui cursor-pointer ${
+                      article.isFeatured
+                        ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                        : "bg-slate-100 dark:bg-ink-900 text-slate-500 dark:text-slate-400 hover:text-amber-600"
+                    }`}
                   >
-                    <X className="w-4 h-4" />
+                    <Star className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleRefreshSingleArticleDate(article.id)}
+                    disabled={isSyncingDate}
+                    aria-label="Sync article date"
+                    title="Sync Date"
+                    className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-500 dark:text-slate-400 hover:text-disha-purple flex items-center justify-center transition-ui cursor-pointer disabled:opacity-50"
+                  >
+                    <Clock className={`w-3.5 h-3.5 ${isSyncingDate ? "animate-spin" : ""}`} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setDeleteConfirmTarget({ id: article.id, title: article.title })}
+                    aria-label={`Delete ${article.title}`}
+                    title="Delete"
+                    className="min-h-[44px] min-w-[44px] ml-auto px-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/50 flex items-center justify-center transition-ui cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+            );
+          })}
+        </div>
+      )}
 
-      {/* 3. Article Directory Content */}
-      <div className="space-y-4">
-        {loading ? (
-          <CardGridSkeleton count={4} cols={2} />
-        ) : filteredArticles.length === 0 ? (
-          <div className="py-16 text-center bg-white dark:bg-ink-800 border border-dashed border-slate-200 dark:border-ink-600 rounded-[20px] space-y-3">
-            <Search className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
-            <div className="space-y-1">
-              <p className="text-sm font-black text-slate-900 dark:text-white">No articles found</p>
-              <p className="text-xs text-slate-500">Try clearing filters or create a new article.</p>
+      {/* 3. Sticky Bottom Bulk Action Bar (appears when 1+ articles selected) */}
+      <AnimatePresence>
+        {selectedIds.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100vw-24px)] max-w-xl bg-slate-900 dark:bg-ink-800 text-white border border-slate-700 dark:border-ink-600 rounded-2xl p-2.5 shadow-2xl flex flex-wrap items-center justify-between gap-2"
+          >
+            <div className="flex items-center gap-2 pl-1.5">
+              <span className="text-xs font-bold tabular-nums">
+                {selectedIds.length} selected
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedIds([])}
+                className="min-h-[36px] px-2 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer"
+              >
+                Clear
+              </button>
             </div>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {/* MOBILE CARDS VIEW (< sm) */}
-            <div className="block sm:hidden space-y-2.5">
-              {filteredArticles.map(article => {
-                const isSelected = selectedIds.includes(article.id);
-                const statusColor = article.status === "published" ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400";
-                const statusDot = article.status === "published" ? "bg-emerald-500" : "bg-amber-500";
-                
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleBulkStatus("published")}
+                disabled={Boolean(actionLoading)}
+                className="min-h-[40px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+              >
+                Publish
+              </button>
+              <button
+                type="button"
+                onClick={() => handleBulkStatus("draft")}
+                disabled={Boolean(actionLoading)}
+                className="min-h-[40px] px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+              >
+                Draft
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsBulkDeleteConfirmOpen(true)}
+                disabled={Boolean(actionLoading)}
+                className="min-h-[40px] px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+              >
+                Delete
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 4. Manage Categories Modal */}
+      {isManageCategoriesOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white dark:bg-ink-800 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-ink-600 p-5 sm:p-6 space-y-5 max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-ink-700">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
+                  <FolderPlus className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    Article Categories
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Create or remove categories
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsManageCategoriesOpen(false)}
+                aria-label="Close categories modal"
+                className="min-h-[44px] min-w-[44px] rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleCreateCategory(newCategoryInput);
+              }}
+              className="flex gap-2"
+            >
+              <input
+                type="text"
+                value={newCategoryInput}
+                onChange={(e) => setNewCategoryInput(e.target.value)}
+                placeholder="e.g. Result & Answer Key"
+                className="flex-1 min-h-[44px] px-3.5 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-base sm:text-sm font-medium text-slate-900 dark:text-white"
+              />
+              <button
+                type="submit"
+                disabled={!newCategoryInput.trim()}
+                className="min-h-[44px] px-4 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 shrink-0"
+              >
+                Create
+              </button>
+            </form>
+
+            <div className="overflow-y-auto space-y-1.5 pr-1 flex-1">
+              {categories.map((cat) => {
+                const isDefault = DEFAULT_ARTICLE_CATEGORIES.includes(cat);
                 return (
                   <div
-                    key={article.id}
-                    className={`p-4 rounded-[20px] bg-white dark:bg-ink-800 border transition-[border-color,background-color,box-shadow,transform] ${
-                      isSelected ? "border-disha-purple shadow-sm" : "border-slate-200 dark:border-ink-600"
-                    } space-y-3`}
+                    key={cat}
+                    className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200/70 dark:border-ink-700 text-xs font-bold text-slate-800 dark:text-slate-200"
                   >
-                    <div className="flex items-start gap-4">
-                      <div className="pt-1">
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => handleToggleSelect(article.id)}
-                          className="w-5 h-5 rounded border-slate-200 text-slate-900 focus:ring-slate-900"
-                        />
-                      </div>
-                      
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-tight ${statusColor}`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${statusDot}`} />
-                            {article.status}
-                          </span>
-                          {article.isPinned && (
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tight flex items-center gap-1">
-                              <Pin className="w-3 h-3" /> Pinned
-                            </span>
-                          )}
-                        </div>
-                        
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
-                          {article.title}
-                        </h3>
-                        
-                        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400 font-medium">
-                          <span className="text-slate-700 dark:text-slate-200">{article.category}</span>
-                          <span>/</span>
-                          <span className="font-mono text-[10px] uppercase">/{article.slug.slice(0, 15)}...</span>
-                        </div>
-                      </div>
-
-                      {article.coverImageUrl && (
-                        <img
-                          src={article.coverImageUrl}
-                          alt={article.title || "Article thumbnail"}
-                          width={64}
-                          height={64}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-ink-600"
-                        />
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Tag className="w-3.5 h-3.5 text-disha-purple shrink-0" />
+                      <span className="truncate">{cat}</span>
+                      {isDefault && (
+                        <span className="text-[10px] px-2 py-0.5 bg-slate-200 dark:bg-ink-700 text-slate-600 dark:text-slate-300 rounded-full font-medium shrink-0">
+                          Default
+                        </span>
                       )}
                     </div>
-
-                    <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-ink-600/60">
-                      <div className="flex items-center gap-3 text-[10px] font-bold text-slate-400 uppercase tracking-tighter tabular-nums">
-                        <div className="flex items-center gap-1">
-                          <Eye className="w-3 h-3" />
-                          <span>{article.views || 0}</span>
-                        </div>
-                        <span>·</span>
-                        <span>{new Date(article.publishedAt || article.createdAt).toLocaleDateString()}</span>
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => handleRefreshSingleArticleDate(article.id)}
-                          disabled={actionLoading === `refresh-date-${article.id}`}
-                          className="p-2 text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-slate-50 dark:hover:bg-ink-900 rounded-lg transition-colors cursor-pointer"
-                          title="Sync Date"
-                        >
-                          <Clock className={`w-4 h-4 ${actionLoading === `refresh-date-${article.id}` ? "animate-spin" : ""}`} />
-                        </button>
-                        <button
-                          onClick={() => handleOpenEdit(article)}
-                          className="p-2 text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-slate-50 dark:hover:bg-ink-900 rounded-lg transition-colors cursor-pointer"
-                          title="Edit"
-                        >
-                          <Edit2 className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(article.id, article.title)}
-                          className="p-2 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors cursor-pointer"
-                          title="Delete"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
+                    {!isDefault && (
+                      <button
+                        type="button"
+                        onClick={() => setCategoryDeleteTarget(cat)}
+                        aria-label={`Delete category ${cat}`}
+                        className="min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-rose-500 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 );
               })}
             </div>
-
-            {/* DESKTOP TABLE VIEW (>= sm) — Phase 3 Redesign */}
-            <div className="hidden sm:block bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-slate-50 dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600">
-                      <th className="px-5 py-3.5 w-10">
-                        <input
-                          type="checkbox"
-                          checked={selectedIds.length === filteredArticles.length && filteredArticles.length > 0}
-                          onChange={handleSelectAll}
-                          className="w-4 h-4 rounded border-slate-300 dark:border-ink-600 text-disha-purple focus:ring-disha-purple"
-                        />
-                      </th>
-                      <th className="px-5 py-3.5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Article Identity</th>
-                      <th className="px-5 py-3.5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Status</th>
-                      <th className="px-5 py-3.5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Metrics</th>
-                      <th className="px-5 py-3.5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-ink-600/60">
-                    {filteredArticles.map(article => {
-                      const isSelected = selectedIds.includes(article.id);
-                      const statusColor = article.status === "published" ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400";
-                      const statusDot = article.status === "published" ? "bg-emerald-500" : "bg-amber-500";
-
-                      return (
-                        <tr key={article.id} className={`group hover:bg-slate-50/70 dark:hover:bg-ink-700/40 transition-colors ${isSelected ? 'bg-disha-purple/5 dark:bg-disha-purple/10' : ''}`}>
-                          <td className="px-5 py-3.5">
-                            <input
-                              type="checkbox"
-                              checked={isSelected}
-                              onChange={() => handleToggleSelect(article.id)}
-                              className="w-4 h-4 rounded border-slate-300 dark:border-ink-600 text-disha-purple focus:ring-disha-purple"
-                            />
-                          </td>
-                          <td className="px-5 py-3.5">
-                            <div className="flex items-center gap-3.5">
-                              <div className="w-11 h-11 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 overflow-hidden shrink-0">
-                                {article.coverImageUrl ? (
-                                  <img src={article.coverImageUrl} alt={article.title || "Article thumbnail"} width={44} height={44} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                                ) : (
-                                  <div className="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600">
-                                    <Newspaper className="w-5 h-5" />
-                                  </div>
-                                )}
-                              </div>
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-2 mb-0.5">
-                                  <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[300px]">{article.title}</span>
-                                  {article.isPinned && <Pin className="w-3 h-3 text-disha-purple dark:text-disha-purple-light" />}
-                                </div>
-                                <div className="flex items-center gap-2 text-[10px] font-medium text-slate-400 uppercase tracking-tighter">
-                                  <span className="text-slate-700 dark:text-slate-300">{article.category}</span>
-                                  <span>/</span>
-                                  <span className="font-mono">/{article.slug.slice(0, 20)}</span>
-                                </div>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-5 py-3.5">
-                            <div className="flex justify-center">
-                              <span className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-tight ${statusColor}`}>
-                                <span className={`w-1.5 h-1.5 rounded-full ${statusDot}`} />
-                                {article.status}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="px-5 py-3.5 text-right">
-                            <div className="flex flex-col items-end">
-                              <span className="text-xs font-bold text-slate-900 dark:text-white tabular-nums">{article.views || 0} views</span>
-                              <span className="text-[10px] font-medium text-slate-400 tabular-nums">
-                                {new Date(article.publishedAt || article.createdAt).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="px-5 py-3.5 text-right">
-                            <div className="flex items-center justify-end gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
-                              <button
-                                onClick={() => handleRefreshSingleArticleDate(article.id)}
-                                disabled={actionLoading === `refresh-date-${article.id}`}
-                                className="p-2 text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-slate-100 dark:hover:bg-ink-900 rounded-lg transition-ui cursor-pointer"
-                                title="Sync Date"
-                              >
-                                <Clock className={`w-3.5 h-3.5 ${actionLoading === `refresh-date-${article.id}` ? "animate-spin" : ""}`} />
-                              </button>
-                              <button
-                                onClick={() => handleTogglePin(article)}
-                                className={`p-2 rounded-lg transition-ui cursor-pointer ${article.isPinned ? 'text-disha-purple dark:text-disha-purple-light bg-disha-purple/10' : 'text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-slate-100 dark:hover:bg-ink-900'}`}
-                                title="Pin"
-                              >
-                                <Pin className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                onClick={() => handleOpenEdit(article)}
-                                className="p-2 text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-slate-100 dark:hover:bg-ink-900 rounded-lg transition-ui cursor-pointer"
-                                title="Edit"
-                              >
-                                <Edit2 className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                onClick={() => handleDelete(article.id, article.title)}
-                                className="p-2 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-ui cursor-pointer"
-                                title="Delete"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* 4. MANAGE CATEGORIES MODAL */}
-      {isManageCategoriesOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in">
-          <div className="bg-white dark:bg-ink-800 w-full max-w-md rounded-[20px] shadow-2xl border border-slate-200 dark:border-ink-600 p-6 sm:p-8 space-y-6 my-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-ink-600">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
-                  <FolderPlus className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                    Article Categories
-                  </h3>
-                  <p className="text-[11px] text-slate-400">
-                    Create, view, or remove news categories.
-                  </p>
-                </div>
-              </div>
-              <button onClick={() => setIsManageCategoriesOpen(false)} className="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Create Category Input */}
-            <form onSubmit={(e) => { e.preventDefault(); handleCreateCategory(newCategoryInput); }} className="space-y-2">
-              <label className="text-[10px] font-bold uppercase text-slate-500">Create New Category</label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={newCategoryInput}
-                  onChange={(e) => setNewCategoryInput(e.target.value)}
-                  placeholder="e.g. Result & Answer Key"
-                  className="flex-1 px-3.5 py-2 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-900 dark:text-white"
-                />
-                <button
-                  type="submit"
-                  disabled={!newCategoryInput.trim()}
-                  className="px-4 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
-                >
-                  Create
-                </button>
-              </div>
-            </form>
-
-            {/* Categories List */}
-            <div className="space-y-1.5 pt-2">
-              <label className="text-[10px] font-bold uppercase text-slate-500 block">Existing Categories ({categories.length})</label>
-              <div className="max-h-60 overflow-y-auto space-y-1.5 pr-1">
-                {categories.map((cat) => {
-                  const isDefault = DEFAULT_ARTICLE_CATEGORIES.includes(cat);
-                  return (
-                    <div
-                      key={cat}
-                      className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-ink-800/60 border border-slate-200/60 dark:border-ink-600 text-xs font-bold text-slate-800 dark:text-slate-200"
-                    >
-                      <div className="flex items-center gap-2">
-                        <Tag className="w-3.5 h-3.5 text-disha-purple" />
-                        <span>{cat}</span>
-                        {isDefault && (
-                          <span className="text-[9px] px-2 py-0.2 bg-slate-200 dark:bg-slate-800 text-slate-500 rounded-full font-medium">Default</span>
-                        )}
-                      </div>
-
-                      {!isDefault && (
-                        <button
-                          onClick={() => handleDeleteCategory(cat)}
-                          className="p-1 text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
-                          title="Delete Category"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
           </div>
         </div>
       )}
 
-      {/* 5. AI WRITE ASSIST MODAL */}
-      {isAiModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in">
-          <div className="bg-white dark:bg-ink-800 w-full max-w-lg rounded-[32px] shadow-2xl border border-slate-200 dark:border-ink-600 p-6 sm:p-8 space-y-6 my-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-ink-600">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
-                  <Sparkles className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                    AI Article Writer
-                  </h3>
-                  <p className="text-[11px] text-slate-400">
-                    Generates full structured blocks, FAQs, and SEO tags.
-                  </p>
-                </div>
-              </div>
-              <button onClick={() => setIsAiModalOpen(false)} className="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-3.5">
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase text-slate-500">Article Topic / Keyword *</label>
-                <input
-                  type="text"
-                  value={aiTopic}
-                  onChange={e => setAiTopic(e.target.value)}
-                  placeholder="e.g. Rajasthan Economic Survey 2023-24 Sectoral Highlights"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold uppercase text-slate-500">Exam Target</label>
-                  <input
-                    type="text"
-                    value={aiExamTarget}
-                    onChange={e => setAiExamTarget(e.target.value)}
-                    placeholder="RPSC RAS Pre & Mains"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold uppercase text-slate-500">Language</label>
-                  <select
-                    value={aiLanguage}
-                    onChange={e => setAiLanguage(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white"
-                  >
-                    <option value="Both">Both (Bilingual English + Hindi)</option>
-                    <option value="Hindi">Hindi Only</option>
-                    <option value="English">English Only</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase text-slate-500">Category</label>
-                <select
-                  value={aiCategory}
-                  onChange={e => setAiCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white"
-                >
-                  {categories.map(cat => (
-                    <option key={cat} value={cat}>{cat}</option>
-                  ))}
-                </select>
-              </div>
-
-              <button
-                onClick={handleGenerateAiArticle}
-                disabled={aiGenerating || !aiTopic.trim()}
-                className="w-full py-3 bg-gradient-to-r from-purple-600 to-disha-purple text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-md active:scale-95 disabled:opacity-50 cursor-pointer"
-              >
-                {aiGenerating ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Writing Article & Generating Blocks...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4 h-4 text-amber-300" />
-                    <span>Generate Complete Article Now</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-
-
-      {/* 7. REDESIGNED MOBILE & DESKTOP FRIENDLY SEO BLOCK EDITOR MODAL */}
+      {/* 5. Article Editor Modal (Blocks / SEO / Preview) */}
       {isEditorOpen && editingArticle && (
         <ArticleBlockEditorModal
           isOpen={isEditorOpen}
@@ -1158,12 +761,10 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
           actionLoading={actionLoading}
           saveProgress={saveProgress}
           handleCreateCategory={handleCreateCategory}
-          handleAiOptimizeSeo={handleAiOptimizeSeo}
-          aiGenerating={aiGenerating}
         />
       )}
 
-      {/* 8. SMART SEO ARTICLE IMPORT & STRUCTURING MODAL */}
+      {/* 6. Smart Import Modal */}
       {isSmartImportOpen && (
         <SmartArticleImportModal
           isOpen={isSmartImportOpen}
@@ -1174,41 +775,46 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
         />
       )}
 
-      {/* Floating Notification Toast */}
+      {/* 7. Toast Notification */}
       <AnimatePresence>
         {notification && (
           <motion.div
-            initial={{ opacity: 0, y: 50, scale: 0.9 }}
+            initial={{ opacity: 0, y: 40, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] w-[calc(100vw-32px)] max-w-md"
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[100] w-[calc(100vw-32px)] max-w-md"
           >
-            <div className={`p-4 rounded-[20px] shadow-2xl border flex items-start gap-3 ${
-              notification.type === 'success' 
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/90 dark:border-emerald-800 dark:text-emerald-200' 
-                : 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/90 dark:border-rose-800 dark:text-rose-200'
-            }`}>
-              {notification.type === 'success' ? (
+            <div
+              className={`p-3.5 rounded-2xl shadow-2xl border flex items-start gap-3 ${
+                notification.type === "success"
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/90 dark:border-emerald-800 dark:text-emerald-200"
+                  : "bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/90 dark:border-rose-800 dark:text-rose-200"
+              }`}
+            >
+              {notification.type === "success" ? (
                 <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-500 mt-0.5" />
               ) : (
                 <AlertCircle className="w-5 h-5 shrink-0 text-rose-500 mt-0.5" />
               )}
-              <div className="flex-1">
-                <p className="text-sm font-black leading-tight">{notification.message}</p>
-              </div>
-              <button onClick={() => setNotification(null)} className="p-1 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors">
-                <X className="w-4 h-4 opacity-50" />
+              <p className="flex-1 text-xs sm:text-sm font-bold leading-snug">{notification.message}</p>
+              <button
+                type="button"
+                onClick={() => setNotification(null)}
+                aria-label="Dismiss notification"
+                className="p-1 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg cursor-pointer"
+              >
+                <X className="w-4 h-4 opacity-60" />
               </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Confirm Refresh All Dates Modal Dialog */}
+      {/* 8. Confirm Dialogs */}
       <ConfirmDialog
         isOpen={isConfirmRefreshAllOpen}
         title="Refresh All Article Dates"
-        message="Are you sure you want to update publication dates for all published articles to today? This will refresh SEO freshness signals and show today's date across Disha PYQ."
+        message="Update publication dates for all published articles to today?"
         confirmText="Refresh All Dates"
         cancelText="Cancel"
         isDeleting={false}
@@ -1216,11 +822,10 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
         onClose={() => setIsConfirmRefreshAllOpen(false)}
       />
 
-      {/* Confirm Delete Single Article Dialog */}
       <ConfirmDialog
         isOpen={Boolean(deleteConfirmTarget)}
         title="Delete Article"
-        message={`Are you sure you want to permanently delete "${deleteConfirmTarget?.title || 'this article'}"? This action cannot be undone.`}
+        message={`Permanently delete "${deleteConfirmTarget?.title || "this article"}"? This action cannot be undone.`}
         confirmText="Delete Article"
         cancelText="Cancel"
         isDeleting={Boolean(actionLoading && deleteConfirmTarget && actionLoading === `delete-${deleteConfirmTarget.id}`)}
@@ -1228,11 +833,10 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
         onClose={() => setDeleteConfirmTarget(null)}
       />
 
-      {/* Confirm Bulk Delete Articles Dialog */}
       <ConfirmDialog
         isOpen={isBulkDeleteConfirmOpen}
         title="Bulk Delete Articles"
-        message={`Are you sure you want to delete ${selectedIds.length} selected article(s)? This action will remove them permanently.`}
+        message={`Permanently delete ${selectedIds.length} selected article(s)?`}
         confirmText={`Delete ${selectedIds.length} Articles`}
         cancelText="Cancel"
         isDeleting={actionLoading === "bulk-delete"}
@@ -1240,29 +844,16 @@ Return ONLY valid JSON with keys: seoTitle (<= 60 chars), seoDescription (<= 155
         onClose={() => setIsBulkDeleteConfirmOpen(false)}
       />
 
-      {/* Confirm Delete Category Dialog */}
       <ConfirmDialog
         isOpen={Boolean(categoryDeleteTarget)}
         title="Delete Category"
-        message={`Are you sure you want to delete category "${categoryDeleteTarget}"?`}
+        message={`Delete category "${categoryDeleteTarget}"?`}
         confirmText="Delete Category"
         cancelText="Cancel"
         isDeleting={false}
         onConfirm={executeDeleteCategory}
         onClose={() => setCategoryDeleteTarget(null)}
       />
-
-      {/* Confirm Migrate Slugs Dialog */}
-      <ConfirmDialog
-        isOpen={isMigrateSlugsConfirmOpen}
-        title="Migrate Missing Slugs"
-        message="This will automatically generate slugs for all articles that are missing them. Continue?"
-        confirmText="Continue"
-        cancelText="Cancel"
-        isDeleting={actionLoading === "migrate-slugs"}
-        onConfirm={executeMigrateSlugs}
-        onClose={() => setIsMigrateSlugsConfirmOpen(false)}
-      />
     </div>
   );
-};
+}

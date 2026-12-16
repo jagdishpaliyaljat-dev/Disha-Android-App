@@ -5,13 +5,12 @@ import {
   ChevronRight,
   Home,
   LogOut,
-  Search,
   X,
   type LucideIcon,
 } from "lucide-react";
 import type { AdminPillar } from "../AdminTab";
 import type { UserProfile } from "../../types";
-import { AdminThemeToggle, type AdminThemeMode } from "./AdminThemeToggle";
+import type { AdminThemeMode } from "./AdminThemeToggle";
 
 export interface AdminMenuSubItem {
   id: string;
@@ -20,7 +19,7 @@ export interface AdminMenuSubItem {
   subTab: string;
   badge?: string;
   isLive?: boolean;
-  featureOrConfig?: "features" | "ads" | "config_center";
+  featureOrConfig?: "ads";
 }
 
 export interface AdminMenuPillarItem {
@@ -30,14 +29,14 @@ export interface AdminMenuPillarItem {
   subtitle: string;
   icon: LucideIcon;
   badge?: string;
-  category: "Workspace" | "Exams & Community" | "AI & System";
+  category: "Workspace" | "Exams & Community" | "Users App Control" | "AI & System";
   subItems: AdminMenuSubItem[];
 }
 
 export interface AdminNavigationDestination {
   pillar: AdminPillar;
   subTab?: string;
-  featureOrConfig?: "features" | "ads" | "config_center";
+  featureOrConfig?: "ads";
 }
 
 export interface AdminNavigationMenuProps {
@@ -68,6 +67,7 @@ export interface AdminNavigationMenuProps {
 const MENU_CATEGORIES: ReadonlyArray<AdminMenuPillarItem["category"]> = [
   "Workspace",
   "Exams & Community",
+  "Users App Control",
   "AI & System",
 ];
 
@@ -117,18 +117,14 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
   userProfile,
   staffRole,
   isSuperAdmin,
-  isDark,
-  onToggleTheme,
-  themeMode,
-  onSetThemeMode,
+  isDark: _isDark,
+  onToggleTheme: _onToggleTheme,
+  themeMode: _themeMode,
+  onSetThemeMode: _onSetThemeMode,
   onExitAdmin,
   onSignOut,
 }) => {
-  const navThemeMode: AdminThemeMode = themeMode ?? (isDark ? "dark" : "light");
-  const [searchQuery, setSearchQuery] = React.useState("");
-  React.useEffect(() => {
-    if (!isMobileOpen) setSearchQuery("");
-  }, [isMobileOpen]);
+  const [searchQuery] = React.useState("");
 
   React.useEffect(() => {
     if (!isMobileOpen) return;
@@ -139,12 +135,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isMobileOpen, onCloseMobile]);
 
-  const filteredPillars = React.useMemo(
-    () => filterAdminMenuPillars(pillars, searchQuery),
-    [pillars, searchQuery]
-  );
-
-  const isSearching = searchQuery.trim().length > 0;
+  const filteredPillars = pillars;
   const roleLabel = isSuperAdmin ? "Super Admin" : staffRole ? staffRole.replace(/_/g, " ") : "Console";
   const adminName = userProfile?.name || "Administrator";
   const adminEmail = userProfile?.email || "admin@dishapyq.com";
@@ -160,13 +151,6 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
       return (
         <div className="px-3 py-10 text-center">
           <p className="text-sm text-slate-500 dark:text-slate-400">No match found</p>
-          <button
-            type="button"
-            onClick={() => setSearchQuery("")}
-            className="mt-3 text-sm font-semibold text-disha-purple dark:text-disha-purple-light cursor-pointer"
-          >
-            Clear search
-          </button>
         </div>
       );
     }
@@ -288,50 +272,11 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
           </div>
         )}
 
-        {!isDesktopCollapsed && (
-          <div className="px-3 pt-3 pb-1 shrink-0">
-            <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search menu..."
-                aria-label="Filter admin menu sections"
-                className="w-full h-10 pl-9 pr-9 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-disha-purple/25 focus:border-disha-purple"
-              />
-              {isSearching && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear filter"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
         <nav className="flex-1 overflow-y-auto px-3 py-4 no-scrollbar" aria-label="Admin Navigation">
           {renderNav(isDesktopCollapsed, false)}
         </nav>
 
         <div className="p-3 border-t border-slate-200 dark:border-ink-600 space-y-1 shrink-0">
-          {isDesktopCollapsed ? (
-            <div className="flex justify-center pb-1">
-              <AdminThemeToggle mode={navThemeMode} onCycle={onToggleTheme} variant="icon" />
-            </div>
-          ) : (
-            <AdminThemeToggle
-              mode={navThemeMode}
-              onCycle={onToggleTheme}
-              onSelect={onSetThemeMode}
-              variant="segmented"
-              className="mb-2"
-            />
-          )}
           {onExitAdmin && (
             <button
               type="button"
@@ -405,41 +350,11 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                 <p className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400 capitalize">{roleLabel}</p>
               </div>
 
-              <div className="px-4 pt-3 pb-2 shrink-0">
-                <div className="relative">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search menu..."
-                    aria-label="Jump to any admin section"
-                    className="w-full h-11 pl-9 pr-9 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-disha-purple/25 focus:border-disha-purple"
-                  />
-                  {isSearching && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery("")}
-                      aria-label="Clear search"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-              </div>
-
               <nav className="flex-1 overflow-y-auto px-3 py-3 no-scrollbar" aria-label="Mobile Admin Navigation">
                 {renderNav(false, true)}
               </nav>
 
               <div className="p-3 border-t border-slate-200 dark:border-ink-600 space-y-2 shrink-0 bg-white dark:bg-ink-900">
-                <AdminThemeToggle
-                  mode={navThemeMode}
-                  onCycle={onToggleTheme}
-                  onSelect={onSetThemeMode}
-                  variant="segmented"
-                />
                 {onExitAdmin && (
                   <button
                     type="button"

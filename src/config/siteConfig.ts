@@ -24,6 +24,9 @@ export const SITE_CONFIG = {
   bingSiteVerification: readSiteEnv("VITE_BING_SITE_VERIFICATION"),
   gaMeasurementId: readSiteEnv("VITE_GA_MEASUREMENT_ID") || "G-4FG18C4EE5",
   telegramChannelUrl: readSiteEnv("VITE_TELEGRAM_CHANNEL_URL") || "https://t.me/disha2020_official",
+  youtubeUrl: readSiteEnv("VITE_YOUTUBE_URL"),
+  instagramUrl: readSiteEnv("VITE_INSTAGRAM_URL"),
+  xUrl: readSiteEnv("VITE_X_URL"),
   vapidPublicKey: readSiteEnv("VITE_VAPID_PUBLIC_KEY") || "BIYcRSVpjKjM34DscUZB8BGLWstM9qqoW_f3ROUBrYSB3VSXeEbhjTTLHxO6fYLR6jVF2f0lwfPrYlCZD7CjD-U",
 };
 

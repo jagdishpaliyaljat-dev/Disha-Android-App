@@ -73,7 +73,7 @@ describe("ProfileTab UI & UX Flow", () => {
     expect(text).toContain("Profile");
     expect(text).toContain("राहुल शर्मा");
     expect(text).toContain("50%");
-    expect(text).toContain("0/50");
+    expect(text).not.toContain("Today Goal");
     expect(text).toContain("VIP Pass Active");
     expect(text).toContain("Valid until:");
 
@@ -221,10 +221,10 @@ describe("ProfileTab UI & UX Flow", () => {
     });
 
     const text = container.textContent || "";
-    // Level & XP strip (2 attempted -> Level 1, 23 Qs to next level)
-    expect(text).toContain("Level 1 Aspirant");
-    expect(text).toContain("23 Qs to next level");
-    expect(text).toContain("5 day streak");
+    // Level & Streak strip removed; Profile completion remains
+    expect(text).not.toContain("Level 1 Aspirant");
+    expect(text).not.toContain("Qs to next level");
+    expect(text).not.toContain("day streak");
     expect(text).toContain("Profile 3/4 complete");
 
     // Community deduped (P3): Invite Friends (ShareModal w/ WhatsApp+Telegram

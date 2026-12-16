@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from "react";
 import { Search, CheckCircle, AlertCircle, TrendingUp, User } from "lucide-react";
-import { UserProfile } from "../types";
+import { UserProfile } from "../../types";
 
 interface Student {
   id: string;

@@ -7,9 +7,10 @@ import {
   FileCode, Archive, LogOut, Timer, FileSpreadsheet, Home, Bot, Swords, ShieldAlert,
   ArchiveRestore, FileCheck, CalendarClock,
   Search, Stethoscope, BarChart3, Layers, Wrench,
-  CreditCard, Wallet, Crown, Image as ImageIcon, HelpCircle, Bell, Mail
+  CreditCard, Wallet, Crown, Image as ImageIcon, HelpCircle, Bell, Mail,
+  Sliders, Smartphone, Gauge, RotateCcw
 } from "lucide-react";
-import { Subject, Chapter, Topic, SubTopic, UserQuestionsStore, UserProfile } from "../types";
+import { Subject, Chapter, Topic, SubTopic, Question, UserQuestionsStore, UserProfile } from "../types";
 import { ConfirmDialog } from "./admin/ConfirmDialog";
 import {
   deleteSubject,
@@ -79,13 +80,18 @@ const AdminSyllabusSection = adminSafeLazy<any>(() => import("./admin/AdminSylla
 const AdminNewsSection = adminSafeLazy<any>(() => import("./admin/AdminNewsSectionV2"), "AdminNewsSection");
 const AdminBannerManagementSection = adminSafeLazy<any>(() => import("./admin/AdminBannerManagementSection"), "AdminBannerManagementSection");
 const AdminMessagesSection = adminSafeLazy<any>(() => import("./admin/AdminMessagesSection"), "AdminMessagesSection");
-const SmartNotificationHub = adminSafeLazy<any>(() => import("./admin/notifications/SmartNotificationHub"), "SmartNotificationHub");
+const AdminNotificationsPage = adminSafeLazy<any>(() => import("./admin/notifications/AdminNotificationsPage"), "AdminNotificationsPage");
 const DishaAIDashboard = adminSafeLazy<any>(() => import("./admin/DishaAIDashboard"), "DishaAIDashboard");
 const AIApiManagementSection = adminSafeLazy<any>(() => import("./admin/AIApiManagementSection"), "AIApiManagementSection");
 const ExportDataWidget = adminSafeLazy<any>(() => import("./admin/ExportDataWidget"), "ExportDataWidget");
 const BackupRestoreSection = adminSafeLazy<any>(() => import("./admin/BackupRestoreSection"), "BackupRestoreSection");
-const AdminFeatureControlSection = adminSafeLazy<any>(() => import("./admin/AdminFeatureControlSection"), "AdminFeatureControlSection");
 const AdminAdMobControlSection = adminSafeLazy<any>(() => import("./admin/AdminAdMobControlSection"), "AdminAdMobControlSection");
+const AppStatusControlPage = adminSafeLazy<any>(() => import("./admin/appControl/AppStatusControlPage"), "AppStatusControlPage");
+const NotificationCorePage = adminSafeLazy<any>(() => import("./admin/appControl/NotificationCorePage"), "NotificationCorePage");
+const ModulesControlPage = adminSafeLazy<any>(() => import("./admin/appControl/ModulesControlPage"), "ModulesControlPage");
+const HomeNavControlPage = adminSafeLazy<any>(() => import("./admin/appControl/HomeNavControlPage"), "HomeNavControlPage");
+const LimitsAdsControlPage = adminSafeLazy<any>(() => import("./admin/appControl/LimitsAdsControlPage"), "LimitsAdsControlPage");
+const UpdatesRollbackPage = adminSafeLazy<any>(() => import("./admin/appControl/UpdatesRollbackPage"), "UpdatesRollbackPage");
 const SyncProgressModal = adminSafeLazy<any>(() => import("./admin/SyncProgressModal"), "SyncProgressModal");
 const SyncConfirmationModal = adminSafeLazy<any>(() => import("./admin/SyncConfirmationModal"), "SyncConfirmationModal");
 const ExcelCsvQuestionImporter = adminSafeLazy<any>(() => import("./admin/ExcelCsvQuestionImporter"), "ExcelCsvQuestionImporter");
@@ -95,12 +101,11 @@ const DuplicateQuestionsHubModal = adminSafeLazy<any>(() => import("./admin/Dupl
 const QuestionRecycleBinModal = adminSafeLazy<any>(() => import("./admin/QuestionRecycleBinModal"), "QuestionRecycleBinModal");
 const StaffManagementSection = adminSafeLazy<any>(() => import("./admin/StaffManagementSection"), "StaffManagementSection");
 const QuestionHealthAuditor = adminSafeLazy<any>(() => import("./admin/QuestionHealthAuditor"), "QuestionHealthAuditor");
-const AppConfigurationHub = adminSafeLazy<any>(() => import("./admin/configCenter/AppConfigurationHub"), "AppConfigurationHub");
 const StudentCrmHub = adminSafeLazy<any>(() => import("./admin/crm/StudentCrmHub"), "StudentCrmHub");
 const PlanManagementDashboard = adminSafeLazy<any>(() => import("./admin/planManagement/PlanManagementDashboard"), "PlanManagementDashboard");
 const MonetizationHub = adminSafeLazy<any>(() => import("./admin/monetization/MonetizationHub"), "MonetizationHub");
-import { StudentsMinimal } from "./admin/students/StudentsMinimal";
 const AdminTestManagementSection = adminSafeLazy<any>(() => import("./admin/tests/AdminTestManagementSection"), "AdminTestManagementSection");
+const InlineQuestionBankExplorer = adminSafeLazy<any>(() => import("./admin/InlineQuestionBankExplorer"), "InlineQuestionBankExplorer");
 
 interface AdminTabProps {
   /** Master theme from App settings (single source of truth). Optional for tests/standalone mounts. */
@@ -131,6 +136,9 @@ interface AdminTabProps {
   onDeleteSubTopic?: (subTopicId: string) => Promise<void>;
   onEditSubTopic?: (subTopic: SubTopic) => Promise<void> | void;
   onBulkDeleteQuestions?: (questionIds: string[]) => Promise<void> | void;
+  onEditQuestion?: (updatedQuestion: Question) => void;
+  onDeleteQuestion?: (questionId: string) => void;
+  onBulkMoveQuestions?: (questionIds: string[], targetChapterId: string, targetTopicId: string, targetSubTopicId?: string) => Promise<void> | void;
   onLogout?: () => void;
 }
 
@@ -138,8 +146,17 @@ export type AdminPillar =
   | "dashboard"
   | "academic"
   | "tests"
+  | "students"
   | "editorial"
+  | "articles"
+  | "notifications"
   | "revenue"
+  | "app_status"
+  | "app_notifications"
+  | "app_modules"
+  | "app_layout"
+  | "app_limits"
+  | "app_updates"
   | "ai"
   | "system";
 
@@ -184,12 +201,12 @@ function resolvePillarAndSubTab(input: string | null): { pillar: AdminPillar; su
     case "content":
     case "news":
     case "articles":
-      return { pillar: "editorial", subTab: "news" };
+      return { pillar: "articles" };
     case "banners":
       return { pillar: "editorial", subTab: "banners" };
     case "users":
     case "students":
-      return { pillar: "editorial", subTab: "directory" };
+      return { pillar: "students" };
     case "reports":
     case "doubts":
       return { pillar: "editorial", subTab: "doubts" };
@@ -219,6 +236,11 @@ function resolvePillarAndSubTab(input: string | null): { pillar: AdminPillar; su
     case "payment":
     case "orders":
       return { pillar: "revenue" };
+    case "notifications":
+    case "alerts":
+    case "broadcast":
+    case "push":
+      return { pillar: "notifications", subTab: "send" };
     case "academic":
     case "editorial":
     case "system":
@@ -240,8 +262,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       if (p.includes("/admin/database") || h.includes("#admin/database") || p.includes("/admin/supabase") || h.includes("#admin/supabase")) {
         return { pillar: "system" as AdminPillar, subTab: "features" };
       }
-      if (p.includes("/admin/news") || h.includes("#admin/news")) {
-        return { pillar: "editorial" as AdminPillar, subTab: "news" };
+      if (p.includes("/admin/news") || h.includes("#admin/news") || p.includes("/admin/articles") || h.includes("#admin/articles")) {
+        return { pillar: "articles" as AdminPillar };
       }
       if (p.includes("/admin/content-health") || h.includes("#admin/content-health")) {
         return { pillar: "academic" as AdminPillar, subTab: "qa" };
@@ -251,6 +273,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       }
       if (p.includes("/admin/syllabus") || h.includes("#admin/syllabus")) {
         return { pillar: "academic" as AdminPillar, subTab: "syllabus" };
+      }
+      if (p.includes("/admin/notifications") || h.includes("#admin/notifications")) {
+        return { pillar: "notifications" as AdminPillar, subTab: "send" };
       }
     }
     return { pillar: "dashboard" as AdminPillar, subTab: "overview" };
@@ -267,7 +292,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   );
   const [subTabTests, setSubTabTests] = React.useState<"mock">("mock");
   const [subTabEditorial, setSubTabEditorial] = React.useState<EditorialTabId>(
-    initialNav.pillar === "editorial" && initialNav.subTab ? (initialNav.subTab as EditorialTabId) : "news"
+    initialNav.pillar === "editorial" && initialNav.subTab ? (initialNav.subTab as EditorialTabId) : "banners"
+  );
+  const [subTabNotifications, setSubTabNotifications] = React.useState<"send" | "history">(
+    initialNav.pillar === "notifications" && initialNav.subTab === "history" ? "history" : "send"
   );
   const [subTabAI, setSubTabAI] = React.useState<"tokens" | "keys">(
     initialNav.pillar === "ai" && initialNav.subTab ? (initialNav.subTab as any) : "tokens"
@@ -276,7 +304,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [subTabSystem, setSubTabSystem] = React.useState<"features" | "staff" | "backups">(
     initialNav.pillar === "system" && initialNav.subTab && initialNav.subTab !== "crashes" ? (initialNav.subTab as any) : "features"
   );
-  const [featureOrConfig, setFeatureOrConfig] = React.useState<"features" | "ads" | "config_center">("config_center");
+  const [featureOrConfig, setFeatureOrConfig] = React.useState<"ads">("ads");
 
   // Layout & Theme State
   // App settings are the single source of truth (darkMode + amoledBlack).
@@ -539,7 +567,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         staffRole === "admin" ||
         staffRole === "content_manager" ||
         hasPermission(p, "support", "manage"),
-      canViewEditorial: canViewContent || canViewUsers || canViewSupport,
+      canViewEditorial: canViewContent || canViewSupport,
       canViewRevenue: isSuperAdmin || staffRole === "admin" || staffRole === "finance_manager",
       canViewAI:
         isSuperAdmin ||
@@ -566,6 +594,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       if (pillar === "academic") setSubTabAcademic(subTab as any);
       if (pillar === "tests") setSubTabTests(subTab as any);
       if (pillar === "editorial") setSubTabEditorial(subTab as any);
+      if (pillar === "notifications") setSubTabNotifications(subTab as any);
       if (pillar === "revenue") setSubTabRevenue(subTab as any);
       if (pillar === "ai") setSubTabAI(subTab as any);
       if (pillar === "system") setSubTabSystem(subTab as any);
@@ -839,31 +868,58 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         ],
       },
       {
+        id: "students",
+        shortTitle: "Students",
+        title: "Students",
+        subtitle: "Registered students directory & 360° profiles",
+        icon: Users,
+        category: "Exams & Community",
+        subItems: [
+          { id: "students:main", label: "Students", keywords: "students crm profiles users registered", subTab: "main" },
+        ],
+      },
+      {
         id: "editorial",
         shortTitle: "Community",
-        title: "Editorial & Users",
-        subtitle: "Articles CMS, app banners, students, doubt desk & broadcasts",
+        title: "Editorial & Support",
+        subtitle: "App banners, doubt desk & inbox",
         icon: Users,
         category: "Exams & Community",
         subItems: [
           ...(rbacPermissions.canViewContent
             ? [
-                { id: "editorial:news", label: "Articles", keywords: "news blog seo cms", subTab: "news" },
                 { id: "editorial:banners", label: "Banners", keywords: "carousel promo", subTab: "banners" },
               ]
-            : []),
-          ...(rbacPermissions.canViewUsers
-            ? [{ id: "editorial:directory", label: "Students", keywords: "crm profiles users", subTab: "directory" }]
             : []),
           ...(rbacPermissions.canViewSupport
             ? [{ id: "editorial:doubts", label: "Doubts Desk", keywords: "reports flags", subTab: "doubts" }]
             : []),
-          ...(rbacPermissions.canSendBroadcasts
-            ? [{ id: "editorial:notifications", label: "Alerts & Push", keywords: "broadcast notifications", subTab: "notifications" }]
-            : []),
           ...(rbacPermissions.canViewSupport
             ? [{ id: "editorial:messages", label: "Inbox", keywords: "messages contact", subTab: "messages" }]
             : []),
+        ],
+      },
+      {
+        id: "articles",
+        shortTitle: "Articles",
+        title: "Articles",
+        subtitle: "Exam news, guides & SEO articles CMS",
+        icon: Newspaper,
+        category: "Exams & Community",
+        subItems: [
+          { id: "articles:main", label: "Articles", keywords: "news blog seo cms articles", subTab: "main" },
+        ],
+      },
+      {
+        id: "notifications",
+        shortTitle: "Notifications",
+        title: "Notifications",
+        subtitle: "Send student broadcasts, direct alerts & push notifications",
+        icon: Bell,
+        category: "Exams & Community",
+        subItems: [
+          { id: "notifications:send", label: "Send Alert", keywords: "notifications broadcast push direct alerts", subTab: "send" },
+          { id: "notifications:history", label: "Sent History", keywords: "logs history active broadcasts", subTab: "history" },
         ],
       },
       {
@@ -876,6 +932,72 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         subItems: [
           { id: "revenue:hub", label: "Payments & Orders", keywords: "cashfree upi monetization", subTab: "hub" },
           { id: "revenue:plans", label: "VIP & Plans", keywords: "pricing subscriptions grant", subTab: "plans" },
+        ],
+      },
+      {
+        id: "app_status",
+        shortTitle: "App Status",
+        title: "App Status & Emergency",
+        subtitle: "Maintenance mode, read-only lock & top notice strip",
+        icon: ShieldAlert,
+        category: "Users App Control",
+        subItems: [
+          { id: "app_status:main", label: "App Status & Emergency", keywords: "maintenance kill switch notice", subTab: "main" },
+        ],
+      },
+      {
+        id: "app_notifications",
+        shortTitle: "Notif Core",
+        title: "Notification Core",
+        subtitle: "Master push kill switch, channels, quiet hours & in-app popup",
+        icon: Bell,
+        category: "Users App Control",
+        subItems: [
+          { id: "app_notifications:main", label: "Notification Core", keywords: "push alerts popup quiet hours", subTab: "main" },
+        ],
+      },
+      {
+        id: "app_modules",
+        shortTitle: "Modules",
+        title: "Modules & Features",
+        subtitle: "12 app modules with ON, VIP Only, Maintenance & Hidden states",
+        icon: Sliders,
+        category: "Users App Control",
+        subItems: [
+          { id: "app_modules:main", label: "Modules & Features", keywords: "features toggle vip hidden", subTab: "main" },
+        ],
+      },
+      {
+        id: "app_layout",
+        shortTitle: "Home & Nav",
+        title: "Home & Nav Layout",
+        subtitle: "Bottom navigation tabs, home sections order & featured exams",
+        icon: Smartphone,
+        category: "Users App Control",
+        subItems: [
+          { id: "app_layout:main", label: "Home & Nav Layout", keywords: "bottom nav home sections order", subTab: "main" },
+        ],
+      },
+      {
+        id: "app_limits",
+        shortTitle: "Limits & Ads",
+        title: "Limits, VIP & Ads",
+        subtitle: "Free daily limits, guest cap, VIP paywall & master ad switches",
+        icon: Gauge,
+        category: "Users App Control",
+        subItems: [
+          { id: "app_limits:main", label: "Limits, VIP & Ads", keywords: "limits guest vip admob ads", subTab: "main" },
+        ],
+      },
+      {
+        id: "app_updates",
+        shortTitle: "Updates",
+        title: "Updates & Rollback",
+        subtitle: "Android/Web force update gate & 1-click config rollback",
+        icon: RotateCcw,
+        category: "Users App Control",
+        subItems: [
+          { id: "app_updates:main", label: "Updates & Rollback", keywords: "version force update history rollback", subTab: "main" },
         ],
       },
       {
@@ -900,26 +1022,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         icon: Settings,
         category: "AI & System",
         subItems: [
-          ...(rbacPermissions.canViewAppSettings
-            ? [
-                {
-                  id: "system:features:config_center",
-                  label: "Config Center",
-                  keywords: "app settings remote config",
-                  subTab: "features",
-                  featureOrConfig: "config_center" as const,
-                },
-              ]
-            : []),
           ...(rbacPermissions.canEditAppSettings
             ? [
-                {
-                  id: "system:features:features",
-                  label: "Feature Toggles",
-                  keywords: "flags switch",
-                  subTab: "features",
-                  featureOrConfig: "features" as const,
-                },
                 {
                   id: "system:features:ads",
                   label: "AdMob Ads",
@@ -958,10 +1062,23 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
           : `academic:${subTabAcademic}`;
       case "tests":
         return `tests:${subTabTests}`;
+      case "students":
+        return "students:main";
       case "editorial":
         return `editorial:${subTabEditorial}`;
+      case "articles":
+        return "articles:main";
+      case "notifications":
+        return `notifications:${subTabNotifications}`;
       case "revenue":
         return `revenue:${subTabRevenue}`;
+      case "app_status":
+      case "app_notifications":
+      case "app_modules":
+      case "app_layout":
+      case "app_limits":
+      case "app_updates":
+        return `${activePillar}:main`;
       case "ai":
         return `ai:${subTabAI}`;
       case "system":
@@ -977,6 +1094,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     subTabAcademic,
     subTabTests,
     subTabEditorial,
+    subTabNotifications,
     subTabRevenue,
     subTabAI,
     subTabSystem,
@@ -988,8 +1106,17 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       dashboard: true,
       academic: rbacPermissions.canViewAcademic,
       tests: rbacPermissions.canViewTests,
+      students: rbacPermissions.canViewUsers,
       editorial: rbacPermissions.canViewEditorial,
+      articles: rbacPermissions.canViewContent,
+      notifications: rbacPermissions.canSendBroadcasts,
       revenue: rbacPermissions.canViewRevenue,
+      app_status: rbacPermissions.canViewAppSettings,
+      app_notifications: rbacPermissions.canViewAppSettings,
+      app_modules: rbacPermissions.canViewAppSettings,
+      app_layout: rbacPermissions.canViewAppSettings,
+      app_limits: rbacPermissions.canViewAppSettings,
+      app_updates: rbacPermissions.canViewAppSettings,
       ai: rbacPermissions.canViewAI,
       system: rbacPermissions.canViewSystem,
     };
@@ -1010,11 +1137,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   React.useEffect(() => {
     if (activePillar !== "editorial") return;
     const editorialAllowed: Record<typeof subTabEditorial, boolean> = {
-      news: rbacPermissions.canViewContent,
       banners: rbacPermissions.canViewContent,
-      directory: rbacPermissions.canViewUsers,
       doubts: rbacPermissions.canViewSupport,
-      notifications: rbacPermissions.canSendBroadcasts,
       messages: rbacPermissions.canViewSupport,
     };
     if (!editorialAllowed[subTabEditorial]) {
@@ -1294,7 +1418,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                         if (user?.id) {
                           setSelectedCrmStudentId(user.id);
                         }
-                        handleSelectPillar("editorial", "directory");
+                        handleSelectPillar("students");
                       }}
                       onNavigateSection={(section: string) => {
                         const map: Record<string, [AdminPillar, string?]> = {
@@ -1303,9 +1427,11 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           activity: ["dashboard", "analytics"],
                           curriculum: ["academic", "syllabus"],
                           health: ["academic", "qa"],
-                          users: ["editorial", "directory"],
+                          users: ["students"],
+                          students: ["students"],
                           banners: ["editorial", "banners"],
-                          news: ["editorial", "news"],
+                          news: ["articles"],
+                          articles: ["articles"],
                           messages: ["editorial", "messages"],
                           reports: ["editorial", "doubts"],
                           doubts: ["editorial", "doubts"],
@@ -1330,8 +1456,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           reports: ["editorial", "doubts"],
                           doubts: ["editorial", "doubts"],
                           questions: ["academic", "questions"],
-                          students: ["editorial", "directory"],
-                          users: ["editorial", "directory"],
+                          students: ["students"],
+                          users: ["students"],
                           tests: ["tests", "mock"],
                           curriculum: ["academic", "syllabus"],
                           dashboard: ["dashboard", "overview"],
@@ -1408,88 +1534,24 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   </React.Suspense>
                 )}
 
-                {/* 2. Question Bank */}
+                {/* 2. Question Bank (Inline 4-level Subject -> Chapter -> Topic -> Sub-topic -> Manage Questions) */}
                 {subTabAcademic === "questions" && (
-                  <div className="space-y-4">
-                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                          <Database className="w-4.5 h-4.5"  />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
-                              Question Bank
-                            </h2>
-                            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light shrink-0">
-                              {totalQuestionsCount.toLocaleString()} MCQs
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                            {combinedSubjectsList.length} subjects · {combinedChaptersList.length} chapters
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={props.onShowManageQuestions}
-                          className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold rounded-xl transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
-                        >
-                          <Search className="w-3.5 h-3.5"  />
-                          <span>Browse &amp; Edit</span>
-                        </button>
-
-                        {rbacPermissions.canCreateQ && (
-                          <button
-                            type="button"
-                            onClick={() => props.onShowAddQuestions(undefined, undefined, undefined, "paste")}
-                            className="h-9 px-3.5 bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-900 dark:text-white border border-slate-200 dark:border-ink-600 text-xs font-bold rounded-xl transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
-                          >
-                            <PlusCircle className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light"  />
-                            <span>Add MCQ</span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Subject Distribution */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                      {combinedSubjectsList.map((subj) => {
-                        const stats = subjectStatsMap.get(subj.id) || { chapterCount: 0, questionCount: 0 };
-                        return (
-                          <div
-                            key={subj.id}
-                            className="p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-2"
-                          >
-                            <div className="min-w-0">
-                              <p className="text-xs font-bold text-slate-900 dark:text-white truncate font-hindi">
-                                {subj.hindiName || subj.name}
-                              </p>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                {stats.chapterCount} chapters · {stats.questionCount.toLocaleString()} MCQs
-                              </p>
-                            </div>
-                            {rbacPermissions.canCreateQ && (
-                              <button
-                                type="button"
-                                onClick={() => props.onShowAddQuestions(undefined, undefined, subj.id, "paste")}
-                                className="h-8 px-2.5 rounded-lg bg-disha-purple/10 hover:bg-disha-purple text-disha-purple hover:text-white dark:text-disha-purple-light text-[11px] font-bold transition-colors shrink-0 cursor-pointer"
-                              >
-                                + Add
-                              </button>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <React.Suspense fallback={<div className="p-8 text-center rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs text-slate-500">Loading Question Bank...</div>}>
+                    <InlineQuestionBankExplorer
+                      subjects={combinedSubjectsList}
+                      chapters={combinedChaptersList}
+                      totalQuestionsCount={totalQuestionsCount}
+                      onEditQuestion={props.onEditQuestion}
+                      onDeleteQuestion={props.onDeleteQuestion}
+                      onBulkDeleteQuestions={props.onBulkDeleteQuestions}
+                      onBulkMoveQuestions={props.onBulkMoveQuestions}
+                    />
+                  </React.Suspense>
                 )}
 
                 {/* 3. Unified Import Hub */}
                 {subTabAcademic === "import" && rbacPermissions.canCreateQ && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -1550,27 +1612,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                         className="w-full h-9 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer"
                       >
                         Open HTML Parser
-                      </button>
-                    </div>
-
-                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
-                          <PlusCircle className="w-5 h-5"  />
-                        </div>
-                        <div className="min-w-0">
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white">Quick Paste</h3>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                            Paste formatted lines or author individual MCQs.
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => props.onShowAddQuestions(undefined, undefined, undefined, "paste")}
-                        className="w-full h-9 rounded-xl bg-slate-800 dark:bg-ink-700 hover:bg-slate-900 text-white font-bold text-xs transition-ui active:scale-95 cursor-pointer"
-                      >
-                        Quick Add MCQ
                       </button>
                     </div>
                   </div>
@@ -1650,31 +1691,30 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* ============================================================== */}
             {/* PILLAR 4: EDITORIAL & LEARNERS                                 */}
             {/* ============================================================== */}
+            {activePillar === "students" && isActivePillarAllowed && (
+              <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Students..." />}>
+                <StudentCrmHub
+                  userProfile={props.userProfile}
+                  adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
+                  initialStudentId={selectedCrmStudentId}
+                  onStudentCleared={() => setSelectedCrmStudentId(null)}
+                />
+              </React.Suspense>
+            )}
+
             {activePillar === "editorial" && isActivePillarAllowed && (
               <div className="space-y-4">
                 <EditorialTabsNav
                   value={subTabEditorial}
                   onChange={setSubTabEditorial}
                   canViewContent={rbacPermissions.canViewContent}
-                  canViewUsers={rbacPermissions.canViewUsers}
                   canViewSupport={rbacPermissions.canViewSupport}
                   canSendBroadcasts={rbacPermissions.canSendBroadcasts}
                  />
 
                 <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Community Tools..."  />}>
-                  {subTabEditorial === "news" && rbacPermissions.canViewContent && (
-                    <AdminNewsSection onBackToAdmin={() => handleSelectPillar("dashboard")}  />
-                  )}
                   {subTabEditorial === "banners" && rbacPermissions.canViewContent && (
                     <AdminBannerManagementSection  />
-                  )}
-                  {subTabEditorial === "directory" && rbacPermissions.canViewUsers && (
-                    <StudentsMinimal
-                      userProfile={props.userProfile}
-                      adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
-                      initialStudentId={selectedCrmStudentId}
-                      onStudentCleared={() => setSelectedCrmStudentId(null)}
-                     />
                   )}
                   {subTabEditorial === "doubts" && rbacPermissions.canViewSupport && (
                     <QuestionReportDesk
@@ -1693,14 +1733,33 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       }}
                      />
                   )}
-                  {subTabEditorial === "notifications" && rbacPermissions.canSendBroadcasts && (
-                    <SmartNotificationHub adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}  />
-                  )}
                   {subTabEditorial === "messages" && rbacPermissions.canViewSupport && (
                     <AdminMessagesSection onBackToAdmin={() => handleSelectPillar("dashboard")}  />
                   )}
                 </React.Suspense>
               </div>
+            )}
+
+            {/* ============================================================== */}
+            {/* PILLAR: ARTICLES (STANDALONE SIDEBAR PAGE)                     */}
+            {/* ============================================================== */}
+            {activePillar === "articles" && isActivePillarAllowed && (
+              <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Articles CMS..." />}>
+                <AdminNewsSection onBackToAdmin={() => handleSelectPillar("dashboard")} />
+              </React.Suspense>
+            )}
+
+            {/* ============================================================== */}
+            {/* PILLAR: NOTIFICATIONS (STANDALONE PAGE)                        */}
+            {/* ============================================================== */}
+            {activePillar === "notifications" && isActivePillarAllowed && (
+              <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Notifications..." />}>
+                <AdminNotificationsPage
+                  adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
+                  activeTab={subTabNotifications}
+                  onTabChange={setSubTabNotifications}
+                />
+              </React.Suspense>
             )}
 
             {/* ============================================================== */}
@@ -1763,6 +1822,40 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             )}
 
             {/* ============================================================== */}
+            {/* USERS APP CONTROL (6 DEDICATED GROUP-WISE PAGES)               */}
+            {/* ============================================================== */}
+            {activePillar === "app_status" && isActivePillarAllowed && (
+              <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading App Status Control..." />}>
+                <AppStatusControlPage adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
+              </React.Suspense>
+            )}
+            {activePillar === "app_notifications" && isActivePillarAllowed && (
+              <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Notification Core..." />}>
+                <NotificationCorePage adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
+              </React.Suspense>
+            )}
+            {activePillar === "app_modules" && isActivePillarAllowed && (
+              <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Modules Control..." />}>
+                <ModulesControlPage adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
+              </React.Suspense>
+            )}
+            {activePillar === "app_layout" && isActivePillarAllowed && (
+              <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Home & Nav Layout..." />}>
+                <HomeNavControlPage adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
+              </React.Suspense>
+            )}
+            {activePillar === "app_limits" && isActivePillarAllowed && (
+              <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Limits & Ads Control..." />}>
+                <LimitsAdsControlPage adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
+              </React.Suspense>
+            )}
+            {activePillar === "app_updates" && isActivePillarAllowed && (
+              <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Updates & Rollback..." />}>
+                <UpdatesRollbackPage adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
+              </React.Suspense>
+            )}
+
+            {/* ============================================================== */}
             {/* PILLAR 6: CLOUD & SYSTEM SETTINGS                              */}
             {/* ============================================================== */}
             {activePillar === "system" && isActivePillarAllowed && (
@@ -1771,7 +1864,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 <AdminSegmentedControl
                   ariaLabel="System tabs"
                   options={[
-                    ...(rbacPermissions.canViewAppSettings ? [{ id: "features", label: "App", icon: Wrench }] : []),
+                    ...(rbacPermissions.canEditAppSettings ? [{ id: "features", label: "AdMob", icon: Wrench }] : []),
                     ...(rbacPermissions.canViewStaffSection ? [{ id: "staff", label: "Staff", icon: ShieldCheck }] : []),
                     ...(rbacPermissions.canViewBackups ? [{ id: "backups", label: "Backup", icon: Archive }] : []),
                   ]}
@@ -1780,38 +1873,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                  />
 
                 <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading System Tools..."  />}>
-                  {/* 1. App & Features */}
-                  {subTabSystem === "features" && rbacPermissions.canViewAppSettings && (
-                    <div className="space-y-4">
-                      <AdminSegmentedControl
-                        ariaLabel="App settings tabs"
-                        wrap
-                        options={[
-                          { id: "config_center", label: "Config Center" },
-                          ...(rbacPermissions.canEditAppSettings
-                            ? [
-                                { id: "features", label: "Features" },
-                                { id: "ads", label: "AdMob" },
-                              ]
-                            : []),
-                        ]}
-                        value={featureOrConfig}
-                        onChange={(id) => setFeatureOrConfig(id as typeof featureOrConfig)}
-                       />
-
-                      {featureOrConfig === "config_center" && (
-                        <AppConfigurationHub
-                          userProfile={props.userProfile}
-                          adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
-                         />
-                      )}
-                      {featureOrConfig === "features" && rbacPermissions.canEditAppSettings && (
-                        <AdminFeatureControlSection adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}  />
-                      )}
-                      {featureOrConfig === "ads" && rbacPermissions.canEditAppSettings && (
-                        <AdminAdMobControlSection adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}  />
-                      )}
-                    </div>
+                  {/* 1. AdMob Unit Settings */}
+                  {subTabSystem === "features" && rbacPermissions.canEditAppSettings && (
+                    <AdminAdMobControlSection adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}  />
                   )}
 
                   {/* 2. Staff & RBAC */}
