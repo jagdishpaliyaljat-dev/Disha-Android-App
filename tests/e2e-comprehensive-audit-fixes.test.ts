@@ -205,7 +205,7 @@ describe("E2E Comprehensive App Bug & Pattern Regression Suite", () => {
     it("zero runtime code or SQL migrations query nonexistent user_profiles or plan_audit_logs", () => {
       const targetFiles = [
         "src/services/payment/adOptimizationService.ts",
-        "src/components/admin/notifications/StudentSegmentationTab.tsx",
+        "src/components/admin/notifications/CampaignManagerTab.tsx",
         "supabase/functions/admob-reporting-sync/index.ts",
         "supabase/functions/smart-notification-dispatcher/index.ts",
         "supabase/migrations/20261201_admob_optimization_and_experiments.sql",

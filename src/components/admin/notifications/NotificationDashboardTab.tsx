@@ -1,20 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import {
-  BarChart3,
   Send,
   CheckCircle2,
-  XCircle,
   Eye,
   MousePointer,
-  Clock,
-  RefreshCw,
   Radio,
   Smartphone,
   Mail,
   Bell,
-  FileText,
-  Sparkles,
-  Activity,
 } from 'lucide-react';
 import {
   NotificationAnalyticsSummary,
@@ -27,22 +20,27 @@ import {
   fetchCampaigns,
   fetchChannelCapabilities,
 } from '../../../services/notifications/smartNotificationService';
-import { triggerHaptic } from '../../../utils/audioFeedback';
 
 interface NotificationDashboardTabProps {
   onNewCampaign?: () => void;
-  onOpenTemplates?: () => void;
-  onOpenAI?: () => void;
   onViewLogs?: () => void;
 }
 
+const CHANNEL_ROWS: Array<{
+  id: NotificationChannel;
+  name: string;
+  icon: React.FC<{ className?: string }>;
+}> = [
+  { id: 'in_app', name: 'In-App Inbox', icon: Bell },
+  { id: 'web_push', name: 'Web Push (PWA)', icon: Radio },
+  { id: 'android_push', name: 'Android Push (FCM)', icon: Smartphone },
+  { id: 'email', name: 'Email Channel', icon: Mail },
+];
+
 export const NotificationDashboardTab: React.FC<NotificationDashboardTabProps> = ({
   onNewCampaign,
-  onOpenTemplates,
-  onOpenAI,
   onViewLogs,
 }) => {
-  const [category, setCategory] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState<NotificationAnalyticsSummary | null>(null);
   const [campaigns, setCampaigns] = useState<NotificationCampaign[]>([]);
@@ -51,192 +49,146 @@ export const NotificationDashboardTab: React.FC<NotificationDashboardTabProps> =
     ChannelCapabilityStatus
   > | null>(null);
 
-  const loadData = async (cat: string) => {
-    setLoading(true);
-    const [ana, list, caps] = await Promise.all([
-      fetchNotificationDashboardAnalytics(cat),
-      fetchCampaigns(),
-      fetchChannelCapabilities(),
-    ]);
-    setSummary(ana);
-    setCampaigns(list);
-    setCapabilities(caps);
-    setLoading(false);
-  };
-
   useEffect(() => {
-    loadData(category);
-  }, [category]);
+    let cancelled = false;
+    (async () => {
+      const [ana, list, caps] = await Promise.all([
+        fetchNotificationDashboardAnalytics('all'),
+        fetchCampaigns(),
+        fetchChannelCapabilities(),
+      ]);
+      if (cancelled) return;
+      setSummary(ana);
+      setCampaigns(list);
+      setCapabilities(caps);
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const kpis = [
+    {
+      label: 'कुल भेजे गए',
+      value: (summary?.totalSent || 0).toLocaleString('en-IN'),
+      sub: `Scheduled: ${summary?.activeScheduledCount || 0} • Pending: ${summary?.pendingCampaignsCount || 0}`,
+      icon: Send,
+      valueCls: 'text-slate-900 dark:text-white',
+    },
+    {
+      label: 'सफल डिलीवरी',
+      value: (summary?.totalDelivered || 0).toLocaleString('en-IN'),
+      sub: `Failed: ${summary?.totalFailed || 0}`,
+      icon: CheckCircle2,
+      valueCls: 'text-emerald-600 dark:text-emerald-400',
+    },
+    {
+      label: 'पढ़े गए',
+      value: (summary?.totalRead || 0).toLocaleString('en-IN'),
+      sub: `Unread: ${summary?.totalUnread || 0}`,
+      icon: Eye,
+      valueCls: 'text-slate-900 dark:text-white',
+    },
+    {
+      label: 'Click-Through (CTR)',
+      value: `${(summary?.ctrPercent || 0).toFixed(1)}%`,
+      sub: `Clicks: ${summary?.totalClicked || 0}`,
+      icon: MousePointer,
+      valueCls: 'text-amber-600 dark:text-amber-400',
+    },
+  ];
 
   return (
-    <div className="space-y-6">
-      {/* 1. FILTER & REFRESH HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
-        <div className="flex items-center gap-2 flex-wrap">
-          <BarChart3 className="w-4 h-4 text-disha-purple" />
-          <span className="text-xs font-bold text-slate-700 dark:text-slate-300">श्रेणी फ़िल्टर:</span>
-          {['all', 'study', 'revision', 'test', 'exam', 'membership', 'offer'].map((cat) => (
-            <button
-              key={cat}
-              onClick={() => {
-                triggerHaptic('light');
-                setCategory(cat);
-              }}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold capitalize transition-ui cursor-pointer ${
-                category === cat
-                  ? 'bg-disha-purple text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-              }`}
+    <div className="space-y-3">
+      {/* KPI SUMMARY GRID (the single KPI location — hub strip removed) */}
+      <div className="grid grid-cols-2 gap-2.5" aria-label="Notification overview">
+        {kpis.map((k) => {
+          const Icon = k.icon;
+          return (
+            <div
+              key={k.label}
+              className="p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-1"
             >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        <button
-          onClick={() => loadData(category)}
-          disabled={loading}
-          className="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          रिफ्रेश
-        </button>
+              <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                <span>{k.label}</span>
+                <Icon className="w-4 h-4 text-disha-purple shrink-0" aria-hidden="true" />
+              </div>
+              <div className={`text-xl font-black ${k.valueCls}`}>
+                {loading ? '—' : k.value}
+              </div>
+              <div className="text-[10px] text-slate-400">{loading ? '' : k.sub}</div>
+            </div>
+          );
+        })}
       </div>
 
-      {/* 1b. QUICK ACTIONS */}
-      {(onNewCampaign || onOpenTemplates || onOpenAI || onViewLogs) && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-          {[
-            { label: 'New Campaign', desc: 'Compose aur bhejo', icon: Send, action: onNewCampaign, primary: true },
-            { label: 'Templates', desc: 'Ready-made messages', icon: FileText, action: onOpenTemplates },
-            { label: 'AI Suggest', desc: 'Smart campaign idea', icon: Sparkles, action: onOpenAI },
-            { label: 'Delivery Logs', desc: 'Sent / failed / suppressed', icon: Activity, action: onViewLogs },
-          ]
-            .filter((a) => a.action)
-            .map((a) => {
-              const Icon = a.icon;
-              return (
-                <button
-                  key={a.label}
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic('light');
-                    a.action?.();
-                  }}
-                  className={`text-left rounded-[20px] border p-3.5 cursor-pointer transition-ui active:scale-[0.98] ${
-                    a.primary
-                      ? 'bg-disha-purple border-disha-purple-deep text-white shadow-xs'
-                      : 'bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 hover:border-disha-purple/50'
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 mb-1.5 ${a.primary ? 'text-white' : 'text-disha-purple dark:text-disha-purple-light'}`} aria-hidden="true" />
-                  <span className={`block text-xs font-black ${a.primary ? 'text-white' : 'text-slate-900 dark:text-white'}`}>{a.label}</span>
-                  <span className={`block text-[10px] font-medium ${a.primary ? 'text-white/80' : 'text-slate-400'}`}>{a.desc}</span>
-                </button>
-              );
-            })}
+      {/* QUICK ACTIONS (only wired actions — Templates/AI were dead props) */}
+      {(onNewCampaign || onViewLogs) && (
+        <div className="grid grid-cols-2 gap-2.5">
+          {onNewCampaign && (
+            <button
+              type="button"
+              onClick={onNewCampaign}
+              className="min-h-[48px] text-left rounded-[20px] border p-3.5 cursor-pointer bg-disha-purple border-disha-purple-deep text-white active:scale-[0.98] transition-ui"
+            >
+              <span className="flex items-center gap-1.5 text-xs font-black">
+                <Send className="w-4 h-4" aria-hidden="true" /> New Campaign
+              </span>
+              <span className="block text-[10px] font-medium text-white/80 mt-0.5">
+                Compose करके भेजें
+              </span>
+            </button>
+          )}
+          {onViewLogs && (
+            <button
+              type="button"
+              onClick={onViewLogs}
+              className="min-h-[48px] text-left rounded-[20px] border p-3.5 cursor-pointer bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 active:scale-[0.98] transition-ui"
+            >
+              <span className="flex items-center gap-1.5 text-xs font-black text-slate-900 dark:text-white">
+                <Eye className="w-4 h-4 text-disha-purple" aria-hidden="true" /> Delivery Logs
+              </span>
+              <span className="block text-[10px] font-medium text-slate-400 mt-0.5">
+                Sent / failed / suppressed
+              </span>
+            </button>
+          )}
         </div>
       )}
 
-      {/* 2. KPI SUMMARY GRID */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>कुल भेजे गए (Sent)</span>
-            <Send className="w-4 h-4 text-disha-purple" />
-          </div>
-          <div className="text-2xl font-black text-slate-900 dark:text-white">
-            {summary?.totalSent.toLocaleString('en-IN') || 0}
-          </div>
-          <div className="text-[10px] text-slate-400">
-            Scheduled: {summary?.activeScheduledCount || 0} • Pending: {summary?.pendingCampaignsCount || 0}
-          </div>
-        </div>
-
-        <div className="p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>सफल डिलीवरी (Delivered)</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-          </div>
-          <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-            {summary?.totalDelivered.toLocaleString('en-IN') || 0}
-          </div>
-          <div className="text-[10px] text-rose-500 font-bold">
-            Failed: {summary?.totalFailed || 0}
-          </div>
-        </div>
-
-        <div className="p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>पढ़े गए (Read vs Unread)</span>
-            <Eye className="w-4 h-4 text-disha-purple" />
-          </div>
-          <div className="text-2xl font-black text-slate-900 dark:text-white">
-            {summary?.totalRead.toLocaleString('en-IN') || 0}
-          </div>
-          <div className="text-[10px] text-slate-400">
-            Unread: {summary?.totalUnread.toLocaleString('en-IN') || 0}
-          </div>
-        </div>
-
-        <div className="p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Click-Through Rate (CTR)</span>
-            <MousePointer className="w-4 h-4 text-amber-500" />
-          </div>
-          <div className="text-2xl font-black text-amber-600 dark:text-amber-400">
-            {summary?.ctrPercent.toFixed(1) || '0.0'}%
-          </div>
-          <div className="text-[10px] text-slate-400">
-            Clicks: {summary?.totalClicked.toLocaleString('en-IN') || 0}
-          </div>
-        </div>
-      </div>
-
-      {/* 3. VERIFIED CHANNEL CAPABILITIES STATUS */}
+      {/* CHANNEL STATUS — compact rows, no wide cards */}
       {capabilities && (
-        <div className="p-5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3">
+        <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-2">
           <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-            चैनल क्षमता व कॉन्फ़िगरेशन स्थिति (Honest Channel Delivery Status)
+            चैनल स्थिति (Channel Status)
           </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {[
-              { id: 'in_app' as NotificationChannel, name: 'In-App Inbox', icon: Bell },
-              { id: 'web_push' as NotificationChannel, name: 'Web Push (PWA)', icon: Radio },
-              { id: 'android_push' as NotificationChannel, name: 'Android Push (FCM)', icon: Smartphone },
-              { id: 'email' as NotificationChannel, name: 'Email Channel', icon: Mail },
-            ].map((ch) => {
+          <div className="divide-y divide-slate-100 dark:divide-slate-700/60">
+            {CHANNEL_ROWS.map((ch) => {
               const cap = capabilities[ch.id];
               const stat = summary?.channelStats[ch.id];
               const Icon = ch.icon;
               return (
-                <div
-                  key={ch.id}
-                  className={`p-3.5 rounded-[20px] border space-y-1.5 ${
-                    cap.configured
-                      ? 'bg-emerald-500/5 border-emerald-500/20'
-                      : 'bg-slate-50 dark:bg-ink-800/40 border-slate-200 dark:border-ink-600'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                      <Icon className="w-3.5 h-3.5 text-disha-purple" />
+                <div key={ch.id} className="py-2 flex items-center gap-2.5 min-w-0">
+                  <Icon className="w-4 h-4 text-disha-purple shrink-0" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-black text-slate-900 dark:text-white truncate">
                       {ch.name}
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 text-[9px] font-black rounded-full ${
-                        cap.configured
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
-                      }`}
-                    >
-                      {cap.configured ? 'Ready' : 'Not Configured'}
-                    </span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate">
+                      {cap.label} · Sent {stat?.sent || 0} · Deliv: {stat?.delivered || 0} · Fail:{' '}
+                      {stat?.failed || 0}
+                    </div>
                   </div>
-                  <p className="text-[10px] text-slate-500">{cap.label}</p>
-                  <div className="text-[10px] font-mono text-slate-600 dark:text-slate-300 pt-1">
-                    Sent: {stat?.sent || 0} • Deliv: {stat?.delivered || 0} • Fail: {stat?.failed || 0}
-                  </div>
+                  <span
+                    className={`px-2 py-1 text-[9px] font-black rounded-full shrink-0 ${
+                      cap.configured
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
+                    }`}
+                  >
+                    {cap.configured ? 'Ready' : 'Not Configured'}
+                  </span>
                 </div>
               );
             })}
@@ -244,55 +196,58 @@ export const NotificationDashboardTab: React.FC<NotificationDashboardTabProps> =
         </div>
       )}
 
-      {/* 4. RECENT CAMPAIGNS PERFORMANCE TABLE */}
-      <div className="p-5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
+      {/* RECENT CAMPAIGNS — cards instead of a wide table */}
+      <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-2.5">
         <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-          अभियान-वार डिलीवरी रिपोर्ट (Campaign Analytics)
+          अभियान प्रदर्शन (Campaign Analytics)
         </h4>
 
-        {campaigns.length === 0 ? (
+        {loading ? (
+          <p className="text-xs text-slate-500 py-4 text-center">लोड हो रहा है…</p>
+        ) : campaigns.length === 0 ? (
           <p className="text-xs text-slate-500 py-4 text-center">
-            अभी कोई अभियान नहीं बनाया गया है। "Campaign Manager" टैब से नया अभियान बनाएं।
+            अभी कोई अभियान नहीं बनाया गया है। "Campaigns" टैब से नया अभियान बनाएं।
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-700 text-[10px] font-black text-slate-400 uppercase">
-                  <th className="py-2.5 px-3">अभियान नाम</th>
-                  <th className="py-2.5 px-3">स्थिति</th>
-                  <th className="py-2.5 px-3 text-right">Sent</th>
-                  <th className="py-2.5 px-3 text-right">Delivered</th>
-                  <th className="py-2.5 px-3 text-right">Read</th>
-                  <th className="py-2.5 px-3 text-right">Clicked</th>
-                  <th className="py-2.5 px-3 text-right">CTR</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {campaigns.slice(0, 15).map((c) => {
-                  const ctr = c.deliveredCount > 0 ? ((c.clickCount / c.deliveredCount) * 100).toFixed(1) : '0.0';
-                  return (
-                    <tr key={c.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                      <td className="py-3 px-3 font-bold text-slate-900 dark:text-white">
-                        <div>{c.name}</div>
-                        <div className="text-[10px] text-slate-400">{c.hindiTitle}</div>
-                      </td>
-                      <td className="py-3 px-3">
-                        <span className="px-2 py-0.5 text-[9px] font-black rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
-                          {c.status}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-right font-mono">{c.sentCount}</td>
-                      <td className="py-3 px-3 text-right font-mono text-emerald-600">{c.deliveredCount}</td>
-                      <td className="py-3 px-3 text-right font-mono text-disha-purple">{c.readCount}</td>
-                      <td className="py-3 px-3 text-right font-mono text-amber-600">{c.clickCount}</td>
-                      <td className="py-3 px-3 text-right font-mono font-bold">{ctr}%</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          campaigns.slice(0, 15).map((c) => {
+            const ctr = c.deliveredCount > 0 ? ((c.clickCount / c.deliveredCount) * 100).toFixed(1) : '0.0';
+            return (
+              <div
+                key={c.id}
+                className="border border-slate-100 dark:border-slate-700/60 rounded-2xl p-3 space-y-1.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-xs font-black text-slate-900 dark:text-white truncate">
+                      {c.name}
+                    </div>
+                    <div className="text-[10px] text-slate-400 truncate">{c.hindiTitle}</div>
+                  </div>
+                  <span className="px-2 py-0.5 text-[9px] font-black rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light shrink-0">
+                    {c.status}
+                  </span>
+                </div>
+                <div className="grid grid-cols-5 gap-1 text-center">
+                  {[
+                    { label: 'Sent', value: c.sentCount },
+                    { label: 'Delivered', value: c.deliveredCount },
+                    { label: 'Read', value: c.readCount },
+                    { label: 'Clicked', value: c.clickCount },
+                    { label: 'CTR', value: `${ctr}%` },
+                  ].map((s) => (
+                    <div key={s.label} className="min-w-0">
+                      <div className="text-[11px] font-mono font-bold text-slate-800 dark:text-slate-100 truncate">
+                        {s.value}
+                      </div>
+                      <div className="text-[9px] font-bold uppercase text-slate-400 truncate">
+                        {s.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })
         )}
       </div>
     </div>

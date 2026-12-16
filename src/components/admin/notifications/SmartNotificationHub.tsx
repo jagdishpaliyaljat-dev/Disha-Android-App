@@ -1,33 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   BarChart3,
   Send,
-  Users,
-  Zap,
-  Brain,
-  FileText,
   Activity,
   Sliders,
   Bell,
   Plus,
-  CheckCircle2,
-  MousePointer,
-  Clock,
 } from 'lucide-react';
-import {
-  NotificationCampaign,
-  NotificationAdminRole,
-  NotificationAnalyticsSummary,
-} from '../../../types/smartNotifications';
-import {
-  getNotificationAdminPermissions,
-  fetchNotificationDashboardAnalytics,
-} from '../../../services/notifications/smartNotificationService';
+import { NotificationAdminRole } from '../../../types/smartNotifications';
+import { getNotificationAdminPermissions } from '../../../services/notifications/smartNotificationService';
 import { triggerHaptic } from '../../../utils/audioFeedback';
 
 import { NotificationDashboardTab } from './NotificationDashboardTab';
 import { CampaignManagerTab } from './CampaignManagerTab';
-import { StudentSegmentationTab } from './StudentSegmentationTab';
 import { DeliveryMonitorTab } from './DeliveryMonitorTab';
 import { NotificationGovernanceTab } from './NotificationGovernanceTab';
 
@@ -36,62 +21,27 @@ interface SmartNotificationHubProps {
   adminRole?: NotificationAdminRole;
 }
 
-type HubTab =
-  | 'dashboard'
-  | 'campaigns'
-  | 'segmentation'
-  | 'delivery'
-  | 'governance';
+// Mobile-first hub: Campaigns is the default landing tab (sending a
+// notification is the primary job). Segments was removed — the segment
+// picker + live audience count already live inside the campaign builder.
+type HubTab = 'campaigns' | 'dashboard' | 'delivery' | 'governance';
 
-const NAV_GROUPS: Array<{
-  title: string;
-  items: Array<{ id: HubTab; label: string; icon: React.FC<{ className?: string }> }>;
-}> = [
-  {
-    title: 'Send',
-    items: [
-      { id: 'campaigns', label: 'Campaigns', icon: Send },
-      { id: 'segmentation', label: 'Segments', icon: Users },
-    ],
-  },
-  {
-    title: 'Track & Settings',
-    items: [
-      { id: 'dashboard', label: 'Overview', icon: BarChart3 },
-      { id: 'delivery', label: 'Logs', icon: Activity },
-      { id: 'governance', label: 'Settings', icon: Sliders },
-    ],
-  },
+const HUB_TABS: Array<{ id: HubTab; label: string; icon: React.FC<{ className?: string }> }> = [
+  { id: 'campaigns', label: 'Campaigns', icon: Send },
+  { id: 'dashboard', label: 'Overview', icon: BarChart3 },
+  { id: 'delivery', label: 'Logs', icon: Activity },
+  { id: 'governance', label: 'Settings', icon: Sliders },
 ];
 
 export const SmartNotificationHub: React.FC<SmartNotificationHubProps> = ({
   adminEmail = 'Admin',
   adminRole: initialRole = 'super_admin',
 }) => {
-  const [activeTab, setActiveTab] = useState<HubTab>('dashboard');
-  const [adminRole, setAdminRole] = useState<NotificationAdminRole>(initialRole);
-  const [campaignDraft, setCampaignDraft] = useState<Partial<NotificationCampaign> | null>(null);
+  const [activeTab, setActiveTab] = useState<HubTab>('campaigns');
+  const [adminRole] = useState<NotificationAdminRole>(initialRole);
   const [composeSignal, setComposeSignal] = useState(0);
-  const [kpi, setKpi] = useState<NotificationAnalyticsSummary | null>(null);
 
   const perms = getNotificationAdminPermissions(adminRole);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchNotificationDashboardAnalytics('all')
-      .then((s) => {
-        if (!cancelled) setKpi(s);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const handleMoveToCampaign = (draft: Partial<NotificationCampaign>) => {
-    setCampaignDraft(draft);
-    setActiveTab('campaigns');
-  };
 
   const handleNewCampaign = () => {
     triggerHaptic('light');
@@ -99,36 +49,20 @@ export const SmartNotificationHub: React.FC<SmartNotificationHubProps> = ({
     setComposeSignal((s) => s + 1);
   };
 
-  const deliveredPct = kpi && kpi.totalSent > 0 ? Math.round((kpi.totalDelivered / kpi.totalSent) * 100) : 0;
-
-  const kpiItems = kpi
-    ? [
-        { label: 'Sent', value: kpi.totalSent.toLocaleString('en-IN'), icon: Send },
-        { label: 'Delivered', value: `${deliveredPct}%`, icon: CheckCircle2 },
-        { label: 'CTR', value: `${(kpi.ctrPercent || 0).toFixed(1)}%`, icon: MousePointer },
-        { label: 'Scheduled', value: String(kpi.activeScheduledCount || 0), icon: Clock },
-      ]
-    : [];
-
   return (
-    <div className="space-y-4">
-      {/* Minimalist Header */}
-      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 flex items-center justify-between gap-3">
+    <div className="space-y-3">
+      {/* Compact header: short title so nothing truncates on mobile. */}
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
             <Bell className="w-4 h-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
-                Notifications
-              </h2>
-              <span className="px-2 py-0.5 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[10px] font-black uppercase tracking-wider shrink-0">
-                {adminRole.replace('_', ' ')}
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-              Campaigns, segments, automation aur delivery
+            <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+              Alerts
+            </h2>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              {adminRole.replace('_', ' ')} · छात्रों को नोटिफिकेशन भेजें
             </p>
           </div>
         </div>
@@ -137,83 +71,57 @@ export const SmartNotificationHub: React.FC<SmartNotificationHubProps> = ({
           <button
             type="button"
             onClick={handleNewCampaign}
-            className="h-9 px-3.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-ui shrink-0"
+            className="min-h-[44px] px-3.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-ui shrink-0"
           >
-            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+            <Plus className="w-4 h-4" aria-hidden="true" />
             <span>New Campaign</span>
           </button>
         )}
       </div>
 
-      {/* KPI Strip */}
-      {kpiItems.length > 0 && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5" aria-label="Notification overview">
-          {kpiItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.label}
-                className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] px-3.5 py-3 flex items-center gap-2.5"
-              >
-                <span className="w-8 h-8 rounded-lg bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                  <Icon className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-black text-slate-900 dark:text-white truncate">{item.value}</span>
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">{item.label}</span>
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Grouped Navigation: Send tools aur Track/Settings tools alag-alag */}
+      {/* Single-row tab bar: horizontally scrollable, 44px targets, sticky
+          so switching sections never needs a long scroll back up. */}
       <nav
         aria-label="Alerts sections"
-        className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3 flex flex-col lg:flex-row gap-3 lg:gap-5"
+        className="sticky top-2 z-20 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-1.5 flex gap-1 overflow-x-auto"
       >
-        {NAV_GROUPS.map((group, gi) => (
-          <React.Fragment key={group.title}>
-            {gi > 0 && (
-              <div className="hidden lg:block w-px self-stretch bg-slate-200 dark:bg-ink-600" aria-hidden="true" />
-            )}
-            <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500 px-1 pb-1.5">
-                {group.title}
-              </p>
-              <div className="flex flex-wrap items-center gap-1">
-                {group.items.map((t) => {
-                  const Icon = t.icon;
-                  const active = activeTab === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      aria-pressed={active}
-                      aria-label={t.label}
-                      onClick={() => {
-                        triggerHaptic('light');
-                        setActiveTab(t.id);
-                      }}
-                      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer min-h-[36px] ${
-                        active
-                          ? 'bg-disha-purple text-white shadow-xs'
-                          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700'
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>{t.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </React.Fragment>
-        ))}
+        {HUB_TABS.map((t) => {
+          const Icon = t.icon;
+          const active = activeTab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              aria-pressed={active}
+              aria-label={t.label}
+              onClick={() => {
+                triggerHaptic('light');
+                setActiveTab(t.id);
+              }}
+              className={`flex-1 min-w-[76px] flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold transition-ui cursor-pointer min-h-[44px] active:scale-[0.98] whitespace-nowrap ${
+                active
+                  ? 'bg-disha-purple text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/10'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
       </nav>
 
       {/* TAB CONTENT */}
+      {activeTab === 'campaigns' && (
+        <CampaignManagerTab
+          adminEmail={adminEmail}
+          adminRole={adminRole}
+          readOnly={!perms.canCreateEditCampaign}
+          canDispatch={perms.canDispatchCampaign}
+          composeSignal={composeSignal}
+        />
+      )}
+
       {activeTab === 'dashboard' && (
         <NotificationDashboardTab
           onNewCampaign={handleNewCampaign}
@@ -221,29 +129,10 @@ export const SmartNotificationHub: React.FC<SmartNotificationHubProps> = ({
         />
       )}
 
-      {activeTab === 'campaigns' && (
-        <CampaignManagerTab
-          adminEmail={adminEmail}
-          adminRole={adminRole}
-          readOnly={!perms.canCreateEditCampaign}
-          canDispatch={perms.canDispatchCampaign}
-          initialDraft={campaignDraft}
-          onClearDraft={() => setCampaignDraft(null)}
-          composeSignal={composeSignal}
-        />
-      )}
-
-      {activeTab === 'segmentation' && (
-        <StudentSegmentationTab onCreateCampaignWithSegment={handleMoveToCampaign} />
-      )}
-
       {activeTab === 'delivery' && <DeliveryMonitorTab />}
 
       {activeTab === 'governance' && (
-        <NotificationGovernanceTab
-          adminEmail={adminEmail}
-          adminRole={adminRole}
-        />
+        <NotificationGovernanceTab adminEmail={adminEmail} adminRole={adminRole} />
       )}
     </div>
   );

@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-// Alerts (Smart Notification Hub) complete redesign: hub KPI strip,
-// grouped Send / Track & Settings navigation, New Campaign quick action,
-// dashboard quick actions, and Campaign Manager list search + per-campaign
-// stats + Edit-to-builder + Send-Test actions.
+// Alerts (Smart Notification Hub) mobile redesign (2026-12-16): Campaigns
+// is the default tab, single-row tab bar (no grouped nav, no Segments tab),
+// one KPI location on Overview, campaign list search + status select +
+// per-campaign stats + Edit-to-builder + More-actions sheet (Send-Test),
+// Send-Now confirmation sheet, human channel labels, and the ready-made
+// template picker in the builder.
 import React, { act } from "react";
 import ReactDOM from "react-dom/client";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -95,7 +97,22 @@ vi.mock("../src/services/notifications/smartNotificationService", async (importO
         email: { configured: false, label: "Email not configured" },
       })
     ),
-    fetchTemplates: vi.fn().mockResolvedValue([]),
+    fetchTemplates: vi.fn().mockResolvedValue([
+      {
+        id: "tpl_test_2",
+        templateKey: "weekend_mega_test",
+        category: "test",
+        name: "Weekend Mega Test",
+        titleEn: "Weekend Mega Test is Live: {{test_name}}",
+        titleHi: "वीकेंड मेगा टेस्ट शुरू: {{test_name}}",
+        messageEn: "Attempt {{test_name}} today.",
+        messageHi: "{{test_name}} आज ही दें।",
+        variables: ["test_name"],
+        defaultDeepLink: "live_tests",
+        defaultActionLabel: "टेस्ट शुरू करें",
+        isActive: true,
+      },
+    ]),
     estimateSegmentAudience: vi.fn().mockResolvedValue({
       segmentType: "all",
       estimatedCount: 500,
@@ -155,17 +172,40 @@ describe("Alerts hub redesign", () => {
     await flush();
   };
 
-  it("shows KPI strip and grouped Send / Track & Settings navigation", async () => {
+  it("defaults to Campaigns with single-row tabs (no groups, no Segments)", async () => {
     await renderHub();
-    expect(container.textContent).toContain("Send");
-    expect(container.textContent).toContain("Track & Settings");
-    // KPI strip (hub-level analytics)
-    expect(container.textContent).toContain("1,000");
-    expect(container.textContent).toContain("90%");
-    expect(container.textContent).toContain("8.0%");
-    // Dashboard quick actions are present on Overview
+    // Default landing is the campaign list now, not Overview statistics.
+    expect(container.textContent).toContain("Campaign Manager");
+    expect(container.textContent).toContain("CET Mega Test Alert");
+    // Old grouped navigation + Segments tab are gone.
+    expect(container.textContent).not.toContain("Track & Settings");
+    const labels = Array.from(container.querySelectorAll("button")).map((b) =>
+      b.getAttribute("aria-label")
+    );
+    expect(labels).not.toContain("Segments");
+    expect(labels).toContain("Campaigns");
+    expect(labels).toContain("Overview");
+    expect(labels).toContain("Logs");
+    expect(labels).toContain("Settings");
     expect(container.textContent).toContain("New Campaign");
-    expect(container.textContent).toContain("Templates");
+  });
+
+  it("Overview hosts the single KPI set (no duplicate hub strip)", async () => {
+    await renderHub();
+    const overviewBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.getAttribute("aria-label") === "Overview"
+    ) as HTMLButtonElement;
+    expect(overviewBtn, "overview tab").toBeTruthy();
+    await act(async () => {
+      overviewBtn.click();
+    });
+    await flush();
+    await flush();
+    expect(container.textContent).toContain("1,000");
+    expect(container.textContent).toContain("900");
+    expect(container.textContent).toContain("8.0%");
+    expect(container.textContent).toContain("Delivery Logs");
+    expect(container.textContent).toContain("Ready");
   });
 
   it("New Campaign header CTA opens the campaign builder", async () => {
@@ -234,7 +274,7 @@ describe("Alerts hub redesign", () => {
     expect(container.textContent).not.toContain("CET Mega Test Alert");
   });
 
-  it("Send Test button dispatches a test campaign", async () => {
+  it("Send Test lives in the More-actions sheet and dispatches a test campaign", async () => {
     await act(async () => {
       root.render(
         <CampaignManagerTab adminEmail="admin@disha.test" adminRole="super_admin" canDispatch={true} />
@@ -243,10 +283,19 @@ describe("Alerts hub redesign", () => {
     await flush();
     await flush();
 
+    const moreBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.getAttribute("aria-label") === "More actions for CET Mega Test Alert"
+    ) as HTMLButtonElement;
+    expect(moreBtn, "more actions button").toBeTruthy();
+    await act(async () => {
+      moreBtn.click();
+    });
+    await flush();
+
     const testBtn = Array.from(container.querySelectorAll("button")).find(
       (b) => b.getAttribute("aria-label") === "Send test alert for CET Mega Test Alert"
     ) as HTMLButtonElement;
-    expect(testBtn, "send test button").toBeTruthy();
+    expect(testBtn, "send test button in sheet").toBeTruthy();
     await act(async () => {
       testBtn.click();
     });
@@ -274,9 +323,95 @@ describe("Alerts hub redesign", () => {
 
     const channelBtnTexts = Array.from(container.querySelectorAll("button")).map((b) => b.textContent?.trim());
     // Configured (mock caps: in_app + web_push true; android_push + email false)
-    expect(channelBtnTexts).toContain("in_app");
-    expect(channelBtnTexts).toContain("web_push");
+    // shown with human labels, unconfigured ones hidden entirely.
+    expect(channelBtnTexts).toContain("App के अंदर");
+    expect(channelBtnTexts).toContain("Browser Push");
+    expect(channelBtnTexts).not.toContain("in_app");
+    expect(channelBtnTexts).not.toContain("web_push");
     expect(channelBtnTexts).not.toContain("android_push");
     expect(channelBtnTexts).not.toContain("email");
+  });
+
+  it("template picker applies a ready-made template into the builder", async () => {
+    await act(async () => {
+      root.render(
+        <CampaignManagerTab adminEmail="admin@disha.test" adminRole="super_admin" canDispatch={true} />
+      );
+    });
+    await flush();
+    await flush();
+
+    await clickButton("नया अभियान बनाएं");
+    await flush();
+    await clickButton("Template चुनें");
+    await flush();
+
+    const useBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.getAttribute("aria-label") === "Use template Weekend Mega Test"
+    ) as HTMLButtonElement;
+    expect(useBtn, "template use button").toBeTruthy();
+    await act(async () => {
+      useBtn.click();
+    });
+    await flush();
+
+    const titleInput = container.querySelector("#camp-title") as HTMLInputElement;
+    expect(titleInput, "hindi title input").toBeTruthy();
+    expect(titleInput.value).toContain("वीकेंड मेगा टेस्ट शुरू");
+    expect(container.textContent).toContain("Template: Weekend Mega Test");
+    // A/B split-testing UI is removed from the builder.
+    expect(container.textContent).not.toContain("A/B Split Testing");
+  });
+
+  it("Send Now requires confirmation before dispatching", async () => {
+    await act(async () => {
+      root.render(
+        <CampaignManagerTab adminEmail="admin@disha.test" adminRole="super_admin" canDispatch={true} />
+      );
+    });
+    await flush();
+    await flush();
+
+    await clickButton("नया अभियान बनाएं");
+    await flush();
+    await clickButton("Template चुनें");
+    await flush();
+    const useBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.getAttribute("aria-label") === "Use template Weekend Mega Test"
+    ) as HTMLButtonElement;
+    await act(async () => {
+      useBtn.click();
+    });
+    await flush();
+
+    const sendNowBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.includes("Send Now")
+    ) as HTMLButtonElement;
+    expect(sendNowBtn, "send now button").toBeTruthy();
+    await act(async () => {
+      sendNowBtn.click();
+    });
+    await flush();
+
+    // Nothing dispatched yet — confirmation sheet must be shown first.
+    expect(dispatchMock).not.toHaveBeenCalled();
+    expect(container.textContent).toContain("क्या आप वाकई यह नोटिफिकेशन भेजना चाहते हैं?");
+
+    const confirmBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.includes("हाँ, भेजें")
+    ) as HTMLButtonElement;
+    expect(confirmBtn, "confirm send button").toBeTruthy();
+    await act(async () => {
+      confirmBtn.click();
+    });
+    await flush();
+    await flush();
+
+    expect(dispatchMock).toHaveBeenCalledWith(
+      "camp-draft",
+      "admin@disha.test",
+      "super_admin",
+      expect.objectContaining({ isTest: false })
+    );
   });
 });
