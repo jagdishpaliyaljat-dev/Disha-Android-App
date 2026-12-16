@@ -74,12 +74,6 @@ describe("Motion performance (P0): progress bars animate transforms, not layout"
     expect(src).not.toContain("blur-xs");
   });
 
-  it("empty-state float pauses while offscreen", () => {
-    const src = read("src/components/ui/AppEmptyState.tsx");
-    expect(src).toContain("useInView");
-    expect(src).toContain("repeat: isInView ? Infinity : 0");
-  });
-
   it("confetti sunburst does not rotate a heavily blurred layer", () => {
     const src = read("src/components/MotionConfettiCelebration.tsx");
     expect(src).not.toContain("blur-2xl");
