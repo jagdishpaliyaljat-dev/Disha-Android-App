@@ -80,26 +80,21 @@ const AdminNewsSection = adminSafeLazy<any>(() => import("./admin/AdminNewsSecti
 const AdminBannerManagementSection = adminSafeLazy<any>(() => import("./admin/AdminBannerManagementSection"), "AdminBannerManagementSection");
 const AdminMessagesSection = adminSafeLazy<any>(() => import("./admin/AdminMessagesSection"), "AdminMessagesSection");
 const SmartNotificationHub = adminSafeLazy<any>(() => import("./admin/notifications/SmartNotificationHub"), "SmartNotificationHub");
-const CrashReportsSection = adminSafeLazy<any>(() => import("./admin/CrashReportsSection"), "CrashReportsSection");
 const DishaAIDashboard = adminSafeLazy<any>(() => import("./admin/DishaAIDashboard"), "DishaAIDashboard");
 const AIApiManagementSection = adminSafeLazy<any>(() => import("./admin/AIApiManagementSection"), "AIApiManagementSection");
 const ExportDataWidget = adminSafeLazy<any>(() => import("./admin/ExportDataWidget"), "ExportDataWidget");
 const BackupRestoreSection = adminSafeLazy<any>(() => import("./admin/BackupRestoreSection"), "BackupRestoreSection");
 const AdminFeatureControlSection = adminSafeLazy<any>(() => import("./admin/AdminFeatureControlSection"), "AdminFeatureControlSection");
 const AdminAdMobControlSection = adminSafeLazy<any>(() => import("./admin/AdminAdMobControlSection"), "AdminAdMobControlSection");
-const AdminPDFControlSection = adminSafeLazy<any>(() => import("./admin/AdminPDFControlSection"), "AdminPDFControlSection");
 const SyncProgressModal = adminSafeLazy<any>(() => import("./admin/SyncProgressModal"), "SyncProgressModal");
 const SyncConfirmationModal = adminSafeLazy<any>(() => import("./admin/SyncConfirmationModal"), "SyncConfirmationModal");
 const ExcelCsvQuestionImporter = adminSafeLazy<any>(() => import("./admin/ExcelCsvQuestionImporter"), "ExcelCsvQuestionImporter");
 const BulkQuestionDeleteModal = adminSafeLazy<any>(() => import("./admin/BulkQuestionDeleteModal"), "BulkQuestionDeleteModal");
 const QuestionReportDesk = adminSafeLazy<any>(() => import("./admin/QuestionReportDesk"), "QuestionReportDesk");
-const LiveBattleDashboard = adminSafeLazy<any>(() => import("./admin/LiveBattleDashboard"), "LiveBattleDashboard");
 const DuplicateQuestionsHubModal = adminSafeLazy<any>(() => import("./admin/DuplicateQuestionsHubModal"), "DuplicateQuestionsHubModal");
 const QuestionRecycleBinModal = adminSafeLazy<any>(() => import("./admin/QuestionRecycleBinModal"), "QuestionRecycleBinModal");
 const StaffManagementSection = adminSafeLazy<any>(() => import("./admin/StaffManagementSection"), "StaffManagementSection");
 const QuestionHealthAuditor = adminSafeLazy<any>(() => import("./admin/QuestionHealthAuditor"), "QuestionHealthAuditor");
-const OutdatedQuestionArchiver = adminSafeLazy<any>(() => import("./admin/OutdatedQuestionArchiver"), "OutdatedQuestionArchiver");
-const LeaderboardManagerSection = adminSafeLazy<any>(() => import("./admin/LeaderboardManagerSection"), "LeaderboardManagerSection");
 const AppConfigurationHub = adminSafeLazy<any>(() => import("./admin/configCenter/AppConfigurationHub"), "AppConfigurationHub");
 const StudentCrmHub = adminSafeLazy<any>(() => import("./admin/crm/StudentCrmHub"), "StudentCrmHub");
 const PlanManagementDashboard = adminSafeLazy<any>(() => import("./admin/planManagement/PlanManagementDashboard"), "PlanManagementDashboard");
@@ -269,13 +264,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [subTabAcademic, setSubTabAcademic] = React.useState<"syllabus" | "questions" | "import" | "qa">(
     initialNav.pillar === "academic" && initialNav.subTab ? (initialNav.subTab as any) : "syllabus"
   );
-  const [activeQATool, setActiveQATool] = React.useState<"duplicate" | "health" | "outdated" | "recycle" | "bulk">(() => {
-    const raw = (props.initialSection || (typeof window !== "undefined" ? window.location.pathname : "")).toLowerCase();
-    return raw.includes("outdated") || raw.includes("archiver") ? "outdated" : "health";
-  });
-  const [subTabTests, setSubTabTests] = React.useState<"mock" | "battle">(
-    initialNav.pillar === "tests" && initialNav.subTab ? (initialNav.subTab as any) : "mock"
-  );
+  const [subTabTests, setSubTabTests] = React.useState<"mock">("mock");
   const [subTabEditorial, setSubTabEditorial] = React.useState<EditorialTabId>(
     initialNav.pillar === "editorial" && initialNav.subTab ? (initialNav.subTab as EditorialTabId) : "news"
   );
@@ -283,11 +272,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     initialNav.pillar === "ai" && initialNav.subTab ? (initialNav.subTab as any) : "tokens"
   );
   const [subTabRevenue, setSubTabRevenue] = React.useState<"hub" | "plans">("hub");
-  const [subTabSystem, setSubTabSystem] = React.useState<"features" | "staff" | "crashes" | "backups">(
-    initialNav.pillar === "system" && initialNav.subTab ? (initialNav.subTab as any) : "features"
+  const [subTabSystem, setSubTabSystem] = React.useState<"features" | "staff" | "backups">(
+    initialNav.pillar === "system" && initialNav.subTab && initialNav.subTab !== "crashes" ? (initialNav.subTab as any) : "features"
   );
-  const [staffOrLeaderboard, setStaffOrLeaderboard] = React.useState<"staff" | "leaderboard">("staff");
-  const [featureOrConfig, setFeatureOrConfig] = React.useState<"features" | "ads" | "pdf" | "config_center">("config_center");
+  const [featureOrConfig, setFeatureOrConfig] = React.useState<"features" | "ads" | "config_center">("config_center");
 
   // Layout & Theme State
   // App settings are the single source of truth (darkMode + amoledBlack).
@@ -592,8 +580,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const handleSelectDestination = (dest: AdminNavigationDestination) => {
     handleSelectPillar(dest.pillar, dest.subTab);
     if (dest.featureOrConfig) setFeatureOrConfig(dest.featureOrConfig);
-    if (dest.staffOrLeaderboard) setStaffOrLeaderboard(dest.staffOrLeaderboard);
-    if (dest.activeQATool) setActiveQATool(dest.activeQATool);
   };
 
   const handleAdminSignOut = async () => {
@@ -836,27 +822,19 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
           ...(rbacPermissions.canCreateQ
             ? [{ id: "academic:import", label: "Import Hub", keywords: "excel csv ai html paste", subTab: "import" }]
             : []),
-          { id: "academic:qa:health", label: "Health Auditor", keywords: "qa duplicates audit recycle", subTab: "qa", activeQATool: "health" },
-          { id: "academic:qa:outdated", label: "2024–25 Facts", keywords: "outdated archiver", subTab: "qa", activeQATool: "outdated" },
+          { id: "academic:qa:health", label: "Health Auditor", keywords: "qa duplicates audit recycle", subTab: "qa" },
         ],
       },
       {
         id: "tests",
         shortTitle: "Tests",
-        title: "Tests & Battles",
-        subtitle: "Mock test series, PYQ vault, coaching & live battle arena",
+        title: "Test Management",
+        subtitle: "Mock test series, PYQ vault & coaching institutes",
         icon: Trophy,
         badge: testsStats.liveActiveCount > 0 ? `${testsStats.liveActiveCount} Live` : undefined,
         category: "Exams & Community",
         subItems: [
           { id: "tests:mock", label: "Mocks, PYQ & Coaching", keywords: "live tests pyq vault institutes", subTab: "mock" },
-          {
-            id: "tests:battle",
-            label: "Live Battle Arena",
-            keywords: "1v1 duel room",
-            subTab: "battle",
-            isLive: testsStats.liveActiveCount > 0,
-          },
         ],
       },
       {
@@ -948,13 +926,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   subTab: "features",
                   featureOrConfig: "ads" as const,
                 },
-                {
-                  id: "system:features:pdf",
-                  label: "PDF Control",
-                  keywords: "export watermark",
-                  subTab: "features",
-                  featureOrConfig: "pdf" as const,
-                },
               ]
             : []),
           ...(rbacPermissions.canViewStaffSection
@@ -964,19 +935,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   label: "Staff & RBAC",
                   keywords: "roles permissions team",
                   subTab: "staff",
-                  staffOrLeaderboard: "staff" as const,
-                },
-                {
-                  id: "system:staff:leaderboard",
-                  label: "Leaderboard",
-                  keywords: "ranks rewards",
-                  subTab: "staff",
-                  staffOrLeaderboard: "leaderboard" as const,
                 },
               ]
-            : []),
-          ...(rbacPermissions.canViewCrashes
-            ? [{ id: "system:crashes", label: "Crash Reports", keywords: "diagnostics errors logs", subTab: "crashes" }]
             : []),
           ...(rbacPermissions.canViewBackups
             ? [{ id: "system:backups", label: "Backup & Export", keywords: "restore json supabase", subTab: "backups" }]
@@ -993,7 +953,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         return `dashboard:${subTabDashboard}`;
       case "academic":
         return subTabAcademic === "qa"
-          ? `academic:qa:${activeQATool === "outdated" ? "outdated" : "health"}`
+          ? "academic:qa:health"
           : `academic:${subTabAcademic}`;
       case "tests":
         return `tests:${subTabTests}`;
@@ -1005,7 +965,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         return `ai:${subTabAI}`;
       case "system":
         if (subTabSystem === "features") return `system:features:${featureOrConfig}`;
-        if (subTabSystem === "staff") return `system:staff:${staffOrLeaderboard}`;
+        if (subTabSystem === "staff") return "system:staff:staff";
         return `system:${subTabSystem}`;
       default:
         return "dashboard:overview";
@@ -1014,14 +974,12 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     activePillar,
     subTabDashboard,
     subTabAcademic,
-    activeQATool,
     subTabTests,
     subTabEditorial,
     subTabRevenue,
     subTabAI,
     subTabSystem,
     featureOrConfig,
-    staffOrLeaderboard,
   ]);
 
   const visiblePillars = React.useMemo(() => {
@@ -1077,7 +1035,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     const systemAllowed: Record<typeof subTabSystem, boolean> = {
       features: rbacPermissions.canViewAppSettings,
       staff: rbacPermissions.canViewStaffSection,
-      crashes: rbacPermissions.canViewCrashes,
       backups: rbacPermissions.canViewBackups,
     };
     if (!systemAllowed[subTabSystem]) {
@@ -1275,7 +1232,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   subTabRevenue,
                   subTabSystem,
                   featureOrConfig,
-                  staffOrLeaderboard,
                 ].join(":")}
                 {...safeEnterExit(8)}
                 transition={{ duration: motionTokens.duration.normal, ease: motionTokens.easing.smooth }}
@@ -1622,34 +1578,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 {/* 4. Content QA & Health Station */}
                 {subTabAcademic === "qa" && (
                   <div className="space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white dark:bg-ink-800 p-2.5 rounded-[20px] border border-slate-200 dark:border-ink-600">
-                      {/* View Switcher */}
-                      <div className="grid grid-cols-2 sm:flex items-center gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl">
-                        <button
-                          type="button"
-                          onClick={() => setActiveQATool("health")}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-ui flex items-center justify-center gap-1.5 cursor-pointer ${
-                            activeQATool === "health"
-                              ? "bg-disha-purple text-white shadow-xs"
-                              : "text-slate-600 dark:text-slate-300"
-                          }`}
-                        >
-                          <Activity className="w-3.5 h-3.5" />
-                          <span>Health Auditor</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setActiveQATool("outdated")}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-ui flex items-center justify-center gap-1.5 cursor-pointer ${
-                            activeQATool === "outdated"
-                              ? "bg-disha-purple text-white shadow-xs"
-                              : "text-slate-600 dark:text-slate-300"
-                          }`}
-                        >
-                          <CalendarClock className="w-3.5 h-3.5 text-amber-500" />
-                          <span>2024–25 Facts</span>
-                        </button>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white dark:bg-ink-800 p-3 rounded-[20px] border border-slate-200 dark:border-ink-600">
+                      <div className="flex items-center gap-2 px-1">
+                        <Activity className="w-4 h-4 text-disha-purple" />
+                        <span className="text-xs font-bold text-slate-900 dark:text-white">Health Auditor</span>
                       </div>
 
                       {/* Utility Actions */}
@@ -1685,27 +1617,14 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       </div>
                     </div>
 
-                    {activeQATool === "health" && (
-                      <React.Suspense fallback={<AdminSectionLoader type="cards" title="Auditing Content Health..." />}>
-                        <QuestionHealthAuditor
-                          chapters={combinedChaptersList}
-                          subjects={combinedSubjectsList}
-                          questionsStore={props.questionsStore}
-                          onStoreUpdated={props.onStoreUpdated}
-                        />
-                      </React.Suspense>
-                    )}
-
-                    {activeQATool === "outdated" && (
-                      <React.Suspense fallback={<AdminSectionLoader type="cards" title="Checking Outdated Facts..." />}>
-                        <OutdatedQuestionArchiver
-                          chapters={combinedChaptersList}
-                          subjects={combinedSubjectsList}
-                          questionsStore={props.questionsStore}
-                          onStoreUpdated={props.onStoreUpdated}
-                        />
-                      </React.Suspense>
-                    )}
+                    <React.Suspense fallback={<AdminSectionLoader type="cards" title="Auditing Content Health..." />}>
+                      <QuestionHealthAuditor
+                        chapters={combinedChaptersList}
+                        subjects={combinedSubjectsList}
+                        questionsStore={props.questionsStore}
+                        onStoreUpdated={props.onStoreUpdated}
+                      />
+                    </React.Suspense>
                   </div>
                 )}
 
@@ -1713,41 +1632,17 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             )}
 
             {/* ============================================================== */}
-            {/* PILLAR 3: TESTS & BATTLE ARENA                                 */}
+            {/* PILLAR 3: TEST MANAGEMENT                                      */}
             {/* ============================================================== */}
             {activePillar === "tests" && isActivePillarAllowed && (
               <div className="space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <AdminSegmentedControl
-                    ariaLabel="Tests tabs"
-                    className="self-start"
-                    options={[
-                      { id: "mock", label: "Mocks, PYQ & Coaching", icon: Timer },
-                      {
-                        id: "battle",
-                        label: "Live Battle Arena",
-                        icon: Swords,
-                        badge: <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />,
-                      },
-                    ]}
-                    value={subTabTests}
-                    onChange={(id) => setSubTabTests(id as typeof subTabTests)}
+                <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Test Management..." />}>
+                  <AdminTestManagementSection
+                    chapters={combinedChaptersList}
+                    subjects={combinedSubjectsList}
+                    userProfile={props.userProfile}
                   />
-                </div>
-
-                {subTabTests === "battle" ? (
-                  <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Battle Telemetry..." />}>
-                    <LiveBattleDashboard />
-                  </React.Suspense>
-                ) : (
-                  <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Test Management..." />}>
-                    <AdminTestManagementSection
-                      chapters={combinedChaptersList}
-                      subjects={combinedSubjectsList}
-                      userProfile={props.userProfile}
-                    />
-                  </React.Suspense>
-                )}
+                </React.Suspense>
               </div>
             )}
 
@@ -1877,7 +1772,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   options={[
                     ...(rbacPermissions.canViewAppSettings ? [{ id: "features", label: "App", icon: Wrench }] : []),
                     ...(rbacPermissions.canViewStaffSection ? [{ id: "staff", label: "Staff", icon: ShieldCheck }] : []),
-                    ...(rbacPermissions.canViewCrashes ? [{ id: "crashes", label: "Crashes", icon: Terminal }] : []),
                     ...(rbacPermissions.canViewBackups ? [{ id: "backups", label: "Backup", icon: Archive }] : []),
                   ]}
                   value={subTabSystem}
@@ -1897,7 +1791,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                             ? [
                                 { id: "features", label: "Features" },
                                 { id: "ads", label: "AdMob" },
-                                { id: "pdf", label: "PDF" },
                               ]
                             : []),
                         ]}
@@ -1917,42 +1810,15 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       {featureOrConfig === "ads" && rbacPermissions.canEditAppSettings && (
                         <AdminAdMobControlSection adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
                       )}
-                      {featureOrConfig === "pdf" && rbacPermissions.canEditAppSettings && (
-                        <AdminPDFControlSection adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
-                      )}
                     </div>
                   )}
 
-                  {/* 3. Staff & Ranks */}
+                  {/* 2. Staff & RBAC */}
                   {subTabSystem === "staff" && rbacPermissions.canViewStaffSection && (
-                    <div className="space-y-4">
-                      <AdminSegmentedControl
-                        ariaLabel="Staff or leaderboard"
-                        className="max-w-xs"
-                        options={[
-                          { id: "staff", label: "Staff & RBAC" },
-                          { id: "leaderboard", label: "Leaderboard" },
-                        ]}
-                        value={staffOrLeaderboard}
-                        onChange={(id) => setStaffOrLeaderboard(id as typeof staffOrLeaderboard)}
-                      />
-
-                      {staffOrLeaderboard === "staff" ? (
-                        <StaffManagementSection currentUserProfile={props.userProfile} />
-                      ) : (
-                        <LeaderboardManagerSection />
-                      )}
-                    </div>
+                    <StaffManagementSection currentUserProfile={props.userProfile} />
                   )}
 
-                  {/* 3. Crashes */}
-                  {subTabSystem === "crashes" && rbacPermissions.canViewCrashes && (
-                    <div className="space-y-5">
-                      <CrashReportsSection />
-                    </div>
-                  )}
-
-                  {/* 5. Backups & Export */}
+                  {/* 3. Backups & Export */}
                   {subTabSystem === "backups" && rbacPermissions.canViewBackups && (
                     <div className="space-y-5">
                       <BackupRestoreSection userProfile={props.userProfile} />

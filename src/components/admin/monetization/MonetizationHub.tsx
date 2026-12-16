@@ -17,7 +17,6 @@ import { CashfreeIntelligenceTab } from "./CashfreeIntelligenceTab";
 import { SubscriptionManagementTab } from "./SubscriptionManagementTab";
 import { OrderManagementTab } from "./OrderManagementTab";
 import { GatewayManagementTab } from "./GatewayManagementTab";
-import { ReconciliationTab } from "./ReconciliationTab";
 import { RefundManagementTab } from "./RefundManagementTab";
 import { CouponManagementTab } from "./CouponManagementTab";
 
@@ -47,7 +46,6 @@ export type MonetizationTabId =
   | "orders"
   | "refunds"
   | "coupons"
-  | "reconcile"
   | "gateway"
   | "subscriptions";
 
@@ -204,7 +202,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
     }
   }, [autoRefreshTick, activeTab, loadAnalytics, loadOrders, loadSubscriptions, loadRefunds, loadCoupons]);
 
-  // Core Navigation Items (8 essential tabs)
+  // Core Navigation Items (7 essential tabs)
   const navItems: Array<{ id: MonetizationTabId; label: string; icon: React.FC<{ className?: string }> }> = [
     { id: "overview", label: "Revenue", icon: TrendingUp },
     { id: "orders", label: "Orders", icon: CreditCard },
@@ -212,7 +210,6 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
     { id: "cashfree-intel", label: "Cashfree", icon: Zap },
     { id: "coupons", label: "Coupons", icon: Tag },
     { id: "refunds", label: "Refunds", icon: ArrowDownLeft },
-    { id: "reconcile", label: "Reconcile", icon: RotateCcw },
     { id: "gateway", label: "Gateway", icon: Settings },
   ];
 
@@ -224,7 +221,6 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
       "cashfree-intel",
       "coupons",
       "refunds",
-      "reconcile",
       "gateway",
     ];
     setActiveTab(allowed.includes(tab as MonetizationTabId) ? (tab as MonetizationTabId) : "overview");
@@ -339,13 +335,6 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
       )}
 
       {/* Compliance & Controls */}
-      {activeTab === "reconcile" && (
-        <ReconciliationTab
-          showToast={showToast}
-          onRefreshOrders={loadOrders}
-        />
-      )}
-
       {activeTab === "gateway" && (
         <GatewayManagementTab
           gatewayConfig={gatewayConfig}
