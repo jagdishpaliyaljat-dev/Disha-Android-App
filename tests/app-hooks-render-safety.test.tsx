@@ -22,6 +22,7 @@ vi.mock('../src/lib/supabase', () => {
   };
   return {
     isSupabaseConfigured: () => false,
+    isRealUserId: (id: unknown) => typeof id === "string" && id.length >= 8 && id !== "guest",
     SUPABASE_URL: 'https://example.supabase.co',
     SUPABASE_ANON_KEY: 'anon',
     supabase: {

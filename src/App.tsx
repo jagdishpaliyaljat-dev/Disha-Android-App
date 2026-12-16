@@ -1515,6 +1515,15 @@ function AppContent({
 
   // Global event listener to sync tier upgrades and VIP subscriptions
   React.useEffect(() => {
+    // Loop guards (2026-12-16 flood fix): subscription events can be
+    // self-triggered (profile upsert -> realtime -> refresh -> event).
+    // Coalesce bursts, enforce a cooldown, and never mint a new profile
+    // object when the remote data is unchanged — a fresh object identity
+    // re-runs the [userProfile] sync effect and closes the cycle.
+    let subscriptionSyncInFlight = false;
+    let subscriptionSyncPending = false;
+    let lastSubscriptionSyncAt = 0;
+
     const handleTierUpdated = () => setUserProfile(loadUserProfile());
 
     const handleOpenPremium = (e: any) => {
@@ -1539,19 +1548,62 @@ function AppContent({
     };
 
     const handleSubscriptionUpdated = async () => {
-      await premium.refresh().catch(() => {});
-      await syncEntitlementSnapshotFromServer().catch(() => {});
-      if (userProfile?.id) {
-        try {
-          const { fetchUserProfileFromSupabase } = await import("./utils/supabaseSyncService");
-          const remote = await fetchUserProfileFromSupabase(userProfile.id);
-          if (remote) {
-            setUserProfile((prev: any) => ({ ...prev, ...remote }));
-            saveUserProfile(remote);
+      if (subscriptionSyncInFlight) {
+        subscriptionSyncPending = true;
+        return;
+      }
+      if (Date.now() - lastSubscriptionSyncAt < 3000) return;
+      subscriptionSyncInFlight = true;
+      try {
+        do {
+          subscriptionSyncPending = false;
+          lastSubscriptionSyncAt = Date.now();
+          await premium.refresh().catch(() => {});
+          await syncEntitlementSnapshotFromServer().catch(() => {});
+          if (userProfile?.id) {
+            try {
+              const { fetchUserProfileFromSupabase } = await import("./utils/supabaseSyncService");
+              const remote = await fetchUserProfileFromSupabase(userProfile.id);
+              if (remote) {
+                const isUnchangedValue = (key: string, a: any, b: any) => {
+                  if (key === "premiumUntil") {
+                    const na = a ? String(a) : null;
+                    const nb = b ? String(b) : null;
+                    if (!na && !nb) return true;
+                    if (!na || !nb) return false;
+                    const ta = Date.parse(na);
+                    const tb = Date.parse(nb);
+                    return Number.isFinite(ta) && Number.isFinite(tb) ? ta === tb : na === nb;
+                  }
+                  if (a && b && typeof a === "object" && typeof b === "object") {
+                    return JSON.stringify(a) === JSON.stringify(b);
+                  }
+                  return a === b;
+                };
+                let mergedChanged = false;
+                setUserProfile((prev: any) => {
+                  if (!prev) {
+                    mergedChanged = true;
+                    return remote;
+                  }
+                  const unchanged = Object.keys(remote).every(
+                    (key) => key === "updatedAt" || isUnchangedValue(key, prev[key], remote[key])
+                  );
+                  if (unchanged) return prev;
+                  mergedChanged = true;
+                  return { ...prev, ...remote };
+                });
+                if (mergedChanged) {
+                  saveUserProfile(remote);
+                }
+              }
+            } catch {}
+          } else {
+            setUserProfile(loadUserProfile());
           }
-        } catch {}
-      } else {
-        setUserProfile(loadUserProfile());
+        } while (subscriptionSyncPending);
+      } finally {
+        subscriptionSyncInFlight = false;
       }
     };
 

@@ -165,7 +165,7 @@ describe("Alerts hub redesign", () => {
     expect(container.textContent).toContain("8.0%");
     // Dashboard quick actions are present on Overview
     expect(container.textContent).toContain("New Campaign");
-    expect(container.textContent).toContain("Templates");
+    expect(container.textContent).toContain("Delivery Logs");
   });
 
   it("New Campaign header CTA opens the campaign builder", async () => {

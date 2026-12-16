@@ -1075,7 +1075,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         onSyncClick={handleSyncInit}
         onExitAdmin={props.onExitAdmin}
         onSignOut={handleAdminSignOut}
-      />
+       />
 
       {/* ===================================================================== */}
       {/* 3. MAIN WORKSPACE COLUMN                                              */}
@@ -1098,11 +1098,11 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 aria-controls="admin-mobile-menu"
                 className="lg:hidden group relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-slate-200/90 dark:border-[#3A2F66] bg-white/90 dark:bg-ink-800/90 text-slate-700 dark:text-slate-100 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_16px_rgba(15,23,42,0.04)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.25),0_8px_18px_rgba(0,0,0,0.18)] transition-ui duration-150 cursor-pointer hover:-translate-y-[1px] hover:border-slate-300 dark:hover:border-[#5B4A93] hover:bg-white dark:hover:bg-[#211A40] active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-ink-900"
               >
-                <span className="absolute inset-0 rounded-[14px] bg-gradient-to-b from-white/70 to-transparent dark:from-white/[0.06] pointer-events-none" aria-hidden="true" />
+                <span className="absolute inset-0 rounded-[14px] bg-gradient-to-b from-white/70 to-transparent dark:from-white/[0.06] pointer-events-none" aria-hidden="true"  />
                 <span className="relative flex flex-col items-start justify-center gap-[3px]" aria-hidden="true">
-                  <span className={`h-[1.75px] rounded-full bg-current transition-ui duration-150 ${isSidebarOpen ? "w-4" : "w-4"}`} />
-                  <span className={`h-[1.75px] rounded-full bg-current/80 transition-ui duration-150 ${isSidebarOpen ? "w-3" : "w-3"}`} />
-                  <span className={`h-[1.75px] rounded-full bg-current/60 transition-ui duration-150 ${isSidebarOpen ? "w-4" : "w-2.5"}`} />
+                  <span className={`h-[1.75px] rounded-full bg-current transition-ui duration-150 ${isSidebarOpen ? "w-4" : "w-4"}`}  />
+                  <span className={`h-[1.75px] rounded-full bg-current/80 transition-ui duration-150 ${isSidebarOpen ? "w-3" : "w-3"}`}  />
+                  <span className={`h-[1.75px] rounded-full bg-current/60 transition-ui duration-150 ${isSidebarOpen ? "w-4" : "w-2.5"}`}  />
                 </span>
               </button>
 
@@ -1136,7 +1136,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   title={pendingSyncCount > 0 ? `Push ${pendingSyncCount} pending local item(s) to Supabase` : "Sync to Supabase Cloud"}
                   aria-label="Cloud Sync"
                 >
-                  <RefreshCw className={`w-4 h-4 shrink-0 ${syncProgress && syncProgress.status === "syncing" ? "animate-spin" : ""}`} />
+                  <RefreshCw className={`w-4 h-4 shrink-0 ${syncProgress && syncProgress.status === "syncing" ? "animate-spin" : ""}`}  />
                   <span className="hidden sm:inline">{pendingSyncCount > 0 ? "Sync" : "Synced"}</span>
                   {pendingSyncCount > 0 && (
                     <span className="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-semibold leading-[18px] text-center bg-amber-500 text-white tabular-nums">
@@ -1146,7 +1146,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 </button>
               )}
 
-              <AdminThemeToggle mode={effectiveThemeMode} onCycle={toggleTheme} variant="icon" />
+              <AdminThemeToggle mode={effectiveThemeMode} onCycle={toggleTheme} variant="icon"  />
 
               <div className="relative" ref={adminMenuRef}>
                 <button
@@ -1159,7 +1159,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   <div className="w-7 h-7 rounded-full bg-disha-purple text-white flex items-center justify-center font-semibold text-xs">
                     {(props.userProfile?.name?.charAt(0) || "A").toUpperCase()}
                   </div>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block"  />
                 </button>
 
                 <AnimatePresence>
@@ -1190,7 +1190,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                         }}
                         className="w-full min-h-[44px] text-left px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 rounded-xl flex items-center gap-2 cursor-pointer"
                       >
-                        <Home className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
+                        <Home className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light"  />
                         <span>Student App</span>
                       </button>
                     )}
@@ -1200,7 +1200,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       onClick={handleAdminSignOut}
                       className="w-full min-h-[44px] text-left px-3 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl flex items-center gap-2 cursor-pointer"
                     >
-                      <LogOut className="w-3.5 h-3.5" />
+                      <LogOut className="w-3.5 h-3.5"  />
                       <span>Sign Out</span>
                     </button>
                     </motion.div>
@@ -1211,7 +1211,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
           </div>
         </header>
 
-        <AdminQuotaAlert />
+        <AdminQuotaAlert  />
 
         {/* MAIN SCROLLABLE CONTENT */}
         <div
@@ -1244,7 +1244,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {!isActivePillarAllowed && (
               <div className="bg-white dark:bg-ink-800 rounded-[20px] p-6 sm:p-8 border border-rose-200 dark:border-rose-900/50 text-center space-y-3">
                 <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
-                  <ShieldAlert className="w-6 h-6" />
+                  <ShieldAlert className="w-6 h-6"  />
                 </div>
                 <div className="space-y-1">
                   <h2 className="text-base font-black text-slate-900 dark:text-white">
@@ -1259,7 +1259,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   onClick={() => handleSelectPillar("dashboard", "overview")}
                   className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold cursor-pointer transition-colors"
                 >
-                  <LayoutDashboard className="w-3.5 h-3.5" />
+                  <LayoutDashboard className="w-3.5 h-3.5"  />
                   <span>Return to Overview</span>
                 </button>
               </div>
@@ -1279,9 +1279,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   ]}
                   value={subTabDashboard}
                   onChange={(id) => setSubTabDashboard(id as typeof subTabDashboard)}
-                />
+                 />
 
-                <React.Suspense fallback={<AdminSectionLoader type="page" title="Loading Dashboard..." />}>
+                <React.Suspense fallback={<AdminSectionLoader type="page" title="Loading Dashboard..."  />}>
                   {subTabDashboard === "overview" && (
                     <AdminDashboardSection
                       questionsStore={props.questionsStore}
@@ -1319,7 +1319,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                         }
                         handleSelectPillar(target[0], target[1]);
                       }}
-                    />
+                     />
                   )}
                   {subTabDashboard === "analytics" && (
                     <AdminAnalyticsDashboard
@@ -1343,7 +1343,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                         }
                         handleSelectPillar(target[0], target[1]);
                       }}
-                    />
+                     />
                   )}
                 </React.Suspense>
               </div>
@@ -1367,11 +1367,11 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   onChange={(id) =>
                     React.startTransition(() => setSubTabAcademic(id as typeof subTabAcademic))
                   }
-                />
+                 />
 
                 {/* 1. Syllabus Tree */}
                 {subTabAcademic === "syllabus" && (
-                  <React.Suspense fallback={<AdminSectionLoader type="tree" title="Loading Syllabus Tree..." />}>
+                  <React.Suspense fallback={<AdminSectionLoader type="tree" title="Loading Syllabus Tree..."  />}>
                     <AdminSyllabusSection
                       subjects={combinedSubjectsList}
                       chapters={combinedChaptersList}
@@ -1403,7 +1403,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       isDeletingCloud={isDeletingCloud}
                       syllabusViewTab={syllabusViewTab}
                       setSyllabusViewTab={setSyllabusViewTab}
-                    />
+                     />
                   </React.Suspense>
                 )}
 
@@ -1413,7 +1413,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                          <Database className="w-4.5 h-4.5" />
+                          <Database className="w-4.5 h-4.5"  />
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
@@ -1436,7 +1436,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           onClick={props.onShowManageQuestions}
                           className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold rounded-xl transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                         >
-                          <Search className="w-3.5 h-3.5" />
+                          <Search className="w-3.5 h-3.5"  />
                           <span>Browse &amp; Edit</span>
                         </button>
 
@@ -1446,7 +1446,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                             onClick={() => props.onShowAddQuestions(undefined, undefined, undefined, "paste")}
                             className="h-9 px-3.5 bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-900 dark:text-white border border-slate-200 dark:border-ink-600 text-xs font-bold rounded-xl transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                           >
-                            <PlusCircle className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
+                            <PlusCircle className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light"  />
                             <span>Add MCQ</span>
                           </button>
                         )}
@@ -1492,7 +1492,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                          <FileSpreadsheet className="w-5 h-5" />
+                          <FileSpreadsheet className="w-5 h-5"  />
                         </div>
                         <div className="min-w-0">
                           <h3 className="text-sm font-bold text-slate-900 dark:text-white">Excel / CSV</h3>
@@ -1513,7 +1513,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                          <Sparkles className="w-5 h-5" />
+                          <Sparkles className="w-5 h-5"  />
                         </div>
                         <div className="min-w-0">
                           <h3 className="text-sm font-bold text-slate-900 dark:text-white">AI Parser</h3>
@@ -1534,7 +1534,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                          <FileCode className="w-5 h-5" />
+                          <FileCode className="w-5 h-5"  />
                         </div>
                         <div className="min-w-0">
                           <h3 className="text-sm font-bold text-slate-900 dark:text-white">HTML Parser</h3>
@@ -1555,7 +1555,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 flex flex-col justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
-                          <PlusCircle className="w-5 h-5" />
+                          <PlusCircle className="w-5 h-5"  />
                         </div>
                         <div className="min-w-0">
                           <h3 className="text-sm font-bold text-slate-900 dark:text-white">Quick Paste</h3>
@@ -1580,7 +1580,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   <div className="space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white dark:bg-ink-800 p-3 rounded-[20px] border border-slate-200 dark:border-ink-600">
                       <div className="flex items-center gap-2 px-1">
-                        <Activity className="w-4 h-4 text-disha-purple" />
+                        <Activity className="w-4 h-4 text-disha-purple"  />
                         <span className="text-xs font-bold text-slate-900 dark:text-white">Health Auditor</span>
                       </div>
 
@@ -1591,7 +1591,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           onClick={() => setShowDuplicateHubModal(true)}
                           className="h-8 px-2.5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-amber-700 dark:text-amber-300 text-[11px] font-bold rounded-xl transition-ui cursor-pointer flex items-center justify-center gap-1 truncate"
                         >
-                          <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                          <ShieldAlert className="w-3.5 h-3.5 shrink-0"  />
                           <span className="truncate">Duplicates</span>
                         </button>
 
@@ -1600,7 +1600,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           onClick={() => setShowRecycleBinModal(true)}
                           className="h-8 px-2.5 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/50 text-sky-700 dark:text-sky-300 text-[11px] font-bold rounded-xl transition-ui cursor-pointer flex items-center justify-center gap-1 truncate"
                         >
-                          <ArchiveRestore className="w-3.5 h-3.5 shrink-0" />
+                          <ArchiveRestore className="w-3.5 h-3.5 shrink-0"  />
                           <span className="truncate">Bin ({props.questionsStore?.recycleBinQuestions?.length || 0})</span>
                         </button>
 
@@ -1610,20 +1610,20 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                             onClick={() => setShowBulkDeleteModal(true)}
                             className="h-8 px-2.5 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-[11px] font-bold rounded-xl transition-ui cursor-pointer flex items-center justify-center gap-1 truncate"
                           >
-                            <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                            <Trash2 className="w-3.5 h-3.5 shrink-0"  />
                             <span className="truncate">Bulk Del</span>
                           </button>
                         )}
                       </div>
                     </div>
 
-                    <React.Suspense fallback={<AdminSectionLoader type="cards" title="Auditing Content Health..." />}>
+                    <React.Suspense fallback={<AdminSectionLoader type="cards" title="Auditing Content Health..."  />}>
                       <QuestionHealthAuditor
                         chapters={combinedChaptersList}
                         subjects={combinedSubjectsList}
                         questionsStore={props.questionsStore}
                         onStoreUpdated={props.onStoreUpdated}
-                      />
+                       />
                     </React.Suspense>
                   </div>
                 )}
@@ -1636,12 +1636,12 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             {/* ============================================================== */}
             {activePillar === "tests" && isActivePillarAllowed && (
               <div className="space-y-5">
-                <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Test Management..." />}>
+                <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Test Management..."  />}>
                   <AdminTestManagementSection
                     chapters={combinedChaptersList}
                     subjects={combinedSubjectsList}
                     userProfile={props.userProfile}
-                  />
+                   />
                 </React.Suspense>
               </div>
             )}
@@ -1658,22 +1658,22 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   canViewUsers={rbacPermissions.canViewUsers}
                   canViewSupport={rbacPermissions.canViewSupport}
                   canSendBroadcasts={rbacPermissions.canSendBroadcasts}
-                />
+                 />
 
-                <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Community Tools..." />}>
+                <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Community Tools..."  />}>
                   {subTabEditorial === "news" && rbacPermissions.canViewContent && (
-                    <AdminNewsSection onBackToAdmin={() => handleSelectPillar("dashboard")} />
+                    <AdminNewsSection onBackToAdmin={() => handleSelectPillar("dashboard")}  />
                   )}
                   {subTabEditorial === "banners" && rbacPermissions.canViewContent && (
-                    <AdminBannerManagementSection />
+                    <AdminBannerManagementSection  />
                   )}
                   {subTabEditorial === "directory" && rbacPermissions.canViewUsers && (
-                    <StudentCrmHub
+                    <StudentsMinimal
                       userProfile={props.userProfile}
                       adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
                       initialStudentId={selectedCrmStudentId}
                       onStudentCleared={() => setSelectedCrmStudentId(null)}
-                    />
+                     />
                   )}
                   {subTabEditorial === "doubts" && rbacPermissions.canViewSupport && (
                     <QuestionReportDesk
@@ -1690,13 +1690,13 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           });
                         }
                       }}
-                    />
+                     />
                   )}
                   {subTabEditorial === "notifications" && rbacPermissions.canSendBroadcasts && (
-                    <SmartNotificationHub adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
+                    <SmartNotificationHub adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}  />
                   )}
                   {subTabEditorial === "messages" && rbacPermissions.canViewSupport && (
-                    <AdminMessagesSection onBackToAdmin={() => handleSelectPillar("dashboard")} />
+                    <AdminMessagesSection onBackToAdmin={() => handleSelectPillar("dashboard")}  />
                   )}
                 </React.Suspense>
               </div>
@@ -1718,13 +1718,13 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   ]}
                   value={subTabAI}
                   onChange={(id) => setSubTabAI(id as typeof subTabAI)}
-                />
+                 />
 
-                <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Disha AI..." />}>
+                <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Disha AI..."  />}>
                   {subTabAI === "keys" && rbacPermissions.canManageAIKeys ? (
-                    <AIApiManagementSection />
+                    <AIApiManagementSection  />
                   ) : (
-                    <DishaAIDashboard />
+                    <DishaAIDashboard  />
                   )}
                 </React.Suspense>
               </div>
@@ -1743,19 +1743,19 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   ]}
                   value={subTabRevenue}
                   onChange={(id) => setSubTabRevenue(id as typeof subTabRevenue)}
-                />
+                 />
 
                 {subTabRevenue === "hub" ? (
-                  <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Monetization Suite..." />}>
-                    <MonetizationHub
+                  <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Monetization Suite..."  />}>
+                    <MonetizationHub  
                       adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
-                    />
+                     />
                   </React.Suspense>
                 ) : (
-                  <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Plan Management..." />}>
+                  <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Plan Management..."  />}>
                     <PlanManagementDashboard
                       adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
-                    />
+                     />
                   </React.Suspense>
                 )}
               </div>
@@ -1776,9 +1776,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   ]}
                   value={subTabSystem}
                   onChange={(id) => setSubTabSystem(id as typeof subTabSystem)}
-                />
+                 />
 
-                <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading System Tools..." />}>
+                <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading System Tools..."  />}>
                   {/* 1. App & Features */}
                   {subTabSystem === "features" && rbacPermissions.canViewAppSettings && (
                     <div className="space-y-4">
@@ -1796,33 +1796,33 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                         ]}
                         value={featureOrConfig}
                         onChange={(id) => setFeatureOrConfig(id as typeof featureOrConfig)}
-                      />
+                       />
 
                       {featureOrConfig === "config_center" && (
                         <AppConfigurationHub
                           userProfile={props.userProfile}
                           adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
-                        />
+                         />
                       )}
                       {featureOrConfig === "features" && rbacPermissions.canEditAppSettings && (
-                        <AdminFeatureControlSection adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
+                        <AdminFeatureControlSection adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}  />
                       )}
                       {featureOrConfig === "ads" && rbacPermissions.canEditAppSettings && (
-                        <AdminAdMobControlSection adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
+                        <AdminAdMobControlSection adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}  />
                       )}
                     </div>
                   )}
 
                   {/* 2. Staff & RBAC */}
                   {subTabSystem === "staff" && rbacPermissions.canViewStaffSection && (
-                    <StaffManagementSection currentUserProfile={props.userProfile} />
+                    <StaffManagementSection currentUserProfile={props.userProfile}  />
                   )}
 
                   {/* 3. Backups & Export */}
                   {subTabSystem === "backups" && rbacPermissions.canViewBackups && (
                     <div className="space-y-5">
-                      <BackupRestoreSection userProfile={props.userProfile} />
-                      <ExportDataWidget questionsStore={props.questionsStore} />
+                      <BackupRestoreSection userProfile={props.userProfile}  />
+                      <ExportDataWidget questionsStore={props.questionsStore}  />
                     </div>
                   )}
                 </React.Suspense>
@@ -1924,7 +1924,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 }
               }
             }}
-          />
+           />
         </React.Suspense>
       )}
 
@@ -1942,7 +1942,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
               setShowBulkDeleteModal(false);
               setShowRecycleBinModal(true);
             }}
-          />
+           />
         </React.Suspense>
       )}
 
@@ -1955,7 +1955,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             chapters={combinedChaptersList}
             questionsStore={props.questionsStore}
             onStoreUpdated={props.onStoreUpdated}
-          />
+           />
         </React.Suspense>
       )}
 
@@ -1971,19 +1971,19 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 props.onStoreUpdated(loadUserQuestionsStore());
               }
             }}
-          />
+           />
         </React.Suspense>
       )}
 
       {syncProgress && (
         <React.Suspense fallback={null}>
-          <SyncProgressModal progress={syncProgress} onClose={() => setSyncProgress(null)} />
+          <SyncProgressModal progress={syncProgress} onClose={() => setSyncProgress(null)}  />
         </React.Suspense>
       )}
 
       {showConfirm && (
         <React.Suspense fallback={null}>
-          <SyncConfirmationModal itemCount={getSyncCost()} onConfirm={handleSyncClick} onClose={() => setShowConfirm(false)} />
+          <SyncConfirmationModal itemCount={getSyncCost()} onConfirm={handleSyncClick} onClose={() => setShowConfirm(false)}  />
         </React.Suspense>
       )}
 
@@ -2014,7 +2014,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         onClose={() => {
           if (!isDeletingCloud) setDeleteConfirmTarget(null);
         }}
-      />
+       />
 
       {/* ===================================================================== */}
       {/* 5. MOBILE BOTTOM NAVIGATION BAR (< lg)                                */}
@@ -2047,15 +2047,15 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       transition={springs.snappy}
                       className="absolute inset-0 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/16"
                       aria-hidden="true"
-                    />
+                     />
                   )}
                   <span
                     className={`absolute top-1.5 h-1 w-1 rounded-full transition-opacity z-10 ${
                       isActive ? "opacity-100 bg-disha-purple dark:bg-disha-purple-light" : "opacity-0"
                     }`}
                     aria-hidden="true"
-                  />
-                  <Icon className="w-[20px] h-[20px] relative z-10" strokeWidth={isActive ? 2 : 1.7} />
+                   />
+                  <Icon className="w-[20px] h-[20px] relative z-10" strokeWidth={isActive ? 2 : 1.7}  />
                   <span className={`relative z-10 text-xs leading-none tracking-tight truncate max-w-full ${isActive ? "font-semibold" : "font-medium"}`}>
                     {pillar.shortTitle}
                   </span>
@@ -2080,7 +2080,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   transition={springs.snappy}
                   className="absolute inset-0 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/16"
                   aria-hidden="true"
-                />
+                 />
               )}
               <span
                 className={`absolute top-1.5 h-1 w-1 rounded-full transition-opacity z-10 ${
@@ -2089,11 +2089,11 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     : "opacity-0"
                 }`}
                 aria-hidden="true"
-              />
+               />
               <span className="relative z-10 flex h-5 w-5 flex-col items-start justify-center gap-[3px]" aria-hidden="true">
-                <span className="h-[1.75px] w-[16px] rounded-full bg-current" />
-                <span className="h-[1.75px] w-[11px] rounded-full bg-current/75" />
-                <span className="h-[1.75px] w-[14px] rounded-full bg-current/55" />
+                <span className="h-[1.75px] w-[16px] rounded-full bg-current"  />
+                <span className="h-[1.75px] w-[11px] rounded-full bg-current/75"  />
+                <span className="h-[1.75px] w-[14px] rounded-full bg-current/55"  />
               </span>
               <span className={`relative z-10 text-xs leading-none tracking-tight ${isSidebarOpen ? "font-semibold" : "font-medium"}`}>Menu</span>
             </button>

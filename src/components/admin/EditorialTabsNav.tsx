@@ -19,10 +19,10 @@ interface NavItem {
 }
 
 const pillCls = (active: boolean) =>
-  `flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer min-h-[36px] ${
+  `flex items-center justify-center sm:justify-start gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer min-h-[44px] active:scale-[0.98] ${
     active
       ? "bg-disha-purple text-white shadow-xs"
-      : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700"
+      : "bg-slate-100/80 dark:bg-ink-900/60 text-slate-700 dark:text-slate-200 hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/10 hover:text-slate-900 dark:hover:text-white"
   }`;
 
 /**
@@ -57,7 +57,7 @@ export const EditorialTabsNav: React.FC<EditorialTabsNavProps> = ({
         <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500 px-1 pb-1.5">
           {title}
         </p>
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5">
           {items.map((item) => {
             const Icon = item.icon;
             const active = value === item.id;
@@ -83,13 +83,13 @@ export const EditorialTabsNav: React.FC<EditorialTabsNavProps> = ({
   return (
     <nav
       aria-label="Editorial tabs"
-      className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3 flex flex-col sm:flex-row gap-3 sm:gap-5"
+      className="admin-surface admin-shadow-card rounded-[20px] sm:rounded-3xl p-3.5 sm:p-4 flex flex-col sm:flex-row gap-3 sm:gap-5"
     >
-      {renderGroup("Content", contentItems)}
+      {renderGroup("Content & Media", contentItems)}
       {contentItems.length > 0 && peopleItems.length > 0 && (
-        <div className="hidden sm:block w-px self-stretch bg-slate-200 dark:bg-ink-600" aria-hidden="true" />
+        <div className="hidden sm:block w-px self-stretch bg-slate-200/80 dark:bg-ink-600" aria-hidden="true" />
       )}
-      {renderGroup("People", peopleItems)}
+      {renderGroup("People & Support", peopleItems)}
     </nav>
   );
 };

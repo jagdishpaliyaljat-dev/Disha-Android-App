@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured, isRealUserId } from "../../lib/supabase";
+import { hasSupabaseSession } from "../../lib/supabaseGuards";
 import { UserProfile } from "../../types";
 import { loadUserProfile } from "../../utils/userProfileStorage";
 import {
@@ -36,7 +37,7 @@ export async function getUserSubscription(
   userProfile?: UserProfile | null
 ): Promise<UserSubscriptionInfo> {
   const profile = userProfile !== undefined ? userProfile : loadUserProfile();
-  if (isSupabaseConfigured() && isRealUserId(profile?.id)) {
+  if (isSupabaseConfigured() && isRealUserId(profile?.id) && (await hasSupabaseSession())) {
     try {
       const { data, error } = await supabase.rpc("get_student_subscription_summary");
       if (!error && data && typeof data === "object") {

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { supabase, isSupabaseConfigured, isRealUserId } from "../lib/supabase";
+import { hasSupabaseSession, sameTimestamp } from "../lib/supabaseGuards";
 import { UserProfile } from "../types";
 import { loadUserProfile, saveUserProfile } from "../utils/userProfileStorage";
 import { syncEntitlementSnapshotFromServer } from "../services/payment/featureAccessService";
@@ -87,6 +88,8 @@ export const SubscriptionProvider: React.FC<{
   const profileId = isRealUserId(rawProfileId) ? rawProfileId : null;
   const isMounted = useRef(true);
   const skipSelfDispatchRef = useRef(false);
+  const fetchInFlightRef = useRef(false);
+  const fetchPendingRef = useRef(false);
   const expiresAtRef = useRef<string | null>(null);
 
   const [state, setState] = useState<Omit<SubscriptionSnapshot, "refresh">>(() => {
@@ -122,7 +125,7 @@ export const SubscriptionProvider: React.FC<{
       const changed =
         Boolean(currentProf.isPremium) !== next.isPremium ||
         (currentProf.premiumPlan || null) !== (next.planId || null) ||
-        (currentProf.premiumUntil || null) !== (next.expiresAt || null);
+        !sameTimestamp(currentProf.premiumUntil, next.expiresAt);
 
       if (changed) {
         const patched: UserProfile = {
@@ -143,7 +146,7 @@ export const SubscriptionProvider: React.FC<{
     []
   );
 
-  const fetchSubscription = useCallback(async () => {
+  const fetchSubscriptionOnce = useCallback(async () => {
     if (!isMounted.current) return;
 
     if (!profileId) {
@@ -170,6 +173,15 @@ export const SubscriptionProvider: React.FC<{
 
     if (!isSupabaseConfigured()) {
       setState((prev) => ({ ...prev, isLoading: false, lastChecked: Date.now() }));
+      return;
+    }
+
+    // Authenticated-only RPCs must never be called with the anon key
+    // (session not restored / expired) — that surfaces as permission denied
+    // and cascades into fallback queries. The auth-state listener re-runs
+    // this once a real session exists.
+    if (!(await hasSupabaseSession())) {
+      setState((prev) => ({ ...prev, isLoading: false }));
       return;
     }
 
@@ -326,6 +338,25 @@ export const SubscriptionProvider: React.FC<{
       }
     }
   }, [profileId, syncLocalProfileMirror]);
+
+  // Coalesce overlapping triggers (realtime + focus + event) into one
+  // in-flight fetch plus at most one follow-up run — prevents refresh storms.
+  const fetchSubscription = useCallback(async () => {
+    if (!isMounted.current) return;
+    if (fetchInFlightRef.current) {
+      fetchPendingRef.current = true;
+      return;
+    }
+    fetchInFlightRef.current = true;
+    try {
+      do {
+        fetchPendingRef.current = false;
+        await fetchSubscriptionOnce();
+      } while (fetchPendingRef.current && isMounted.current);
+    } finally {
+      fetchInFlightRef.current = false;
+    }
+  }, [fetchSubscriptionOnce]);
 
   useEffect(() => {
     isMounted.current = true;

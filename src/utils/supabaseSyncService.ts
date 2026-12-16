@@ -2623,6 +2623,11 @@ export async function fetchUserProfileFromSupabase(userId?: string): Promise<any
   }
 }
 
+// Last profiles upsert signature — identical payloads within the window are
+// skipped so profile-state churn cannot storm POST /profiles (each upsert
+// also fires realtime, which app listeners turn into more fetches).
+let lastProfileUpsert: { key: string; ts: number } | null = null;
+
 export async function syncUserProfileToSupabase(profile: any): Promise<boolean> {
   if (!isSupabaseConfigured() || !profile) return false;
   const uid = profile.id || profile.uid;
@@ -2704,9 +2709,26 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
       upsertPayload.phone = resolvedPhone;
     }
 
-    const { error } = await supabase.from("profiles").upsert(upsertPayload, { onConflict: "id" });
+    const syncSignature = [
+      uid,
+      upsertPayload.email || "",
+      upsertPayload.display_name || "",
+      upsertPayload.photo_url || "",
+      upsertPayload.role || "",
+      upsertPayload.staff_role || "",
+      upsertPayload.streak_days || 0,
+      upsertPayload.phone || "",
+    ].join("|");
+    const nowMs = Date.now();
+    const isDuplicateSync =
+      lastProfileUpsert?.key === syncSignature && nowMs - lastProfileUpsert.ts < 120_000;
 
-    if (error) throw error;
+    if (!isDuplicateSync) {
+      const { error } = await supabase.from("profiles").upsert(upsertPayload, { onConflict: "id" });
+
+      if (error) throw error;
+      lastProfileUpsert = { key: syncSignature, ts: nowMs };
+    }
 
     // Record one login/app session per browser/app session so Admin Login History stays populated
     try {

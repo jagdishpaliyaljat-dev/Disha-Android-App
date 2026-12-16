@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useContext } from "react";
 import { supabase, isSupabaseConfigured, isRealUserId } from "../lib/supabase";
+import { hasSupabaseSession } from "../lib/supabaseGuards";
 import { UserProfile } from "../types";
 import { loadUserProfile, saveUserProfile } from "../utils/userProfileStorage";
 import {
@@ -49,7 +50,8 @@ export function usePremium(userProfile?: UserProfile | null): PremiumState {
   const profileId = isRealUserId(rawProfileId) ? rawProfileId : undefined;
   const isMounted = useRef(true);
   const skipSelfDispatchRef = useRef(false);
-  const isFetchingRef = useRef(false);
+  const fetchInFlightRef = useRef(false);
+  const fetchPendingRef = useRef(false);
   const expiresAtRef = useRef<string | null>(null);
   expiresAtRef.current = state.expiresAt;
 
@@ -61,13 +63,11 @@ export function usePremium(userProfile?: UserProfile | null): PremiumState {
     return diff > 0 ? Math.ceil(diff / (1000 * 60 * 60 * 24)) : 0;
   };
 
-  const fetchSubscription = useCallback(async () => {
-    if (!isMounted.current || isFetchingRef.current) return;
-    isFetchingRef.current = true;
+  const fetchSubscriptionOnce = useCallback(async () => {
+    if (!isMounted.current) return;
 
     // If no user is logged in, mark as free
     if (!profileId) {
-      isFetchingRef.current = false;
       setState((prev) => ({
         ...prev,
         isPremium: false,
@@ -79,6 +79,13 @@ export function usePremium(userProfile?: UserProfile | null): PremiumState {
         isLoading: false,
         lastChecked: Date.now(),
       }));
+      return;
+    }
+
+    // Never query subscription tables/RPCs with the anon key — the session
+    // is restored asynchronously; without a token every call 401s.
+    if (isSupabaseConfigured() && !(await hasSupabaseSession())) {
+      setState((prev) => ({ ...prev, isLoading: false }));
       return;
     }
 
@@ -242,9 +249,28 @@ export function usePremium(userProfile?: UserProfile | null): PremiumState {
         setState((prev) => ({ ...prev, isLoading: false }));
       }
     } finally {
-      isFetchingRef.current = false;
+      // no-op: in-flight tracking lives in the coalescing wrapper below
     }
   }, [profileId]);
+
+  // Coalesce overlapping triggers (realtime + focus + event) into one
+  // in-flight fetch plus at most one follow-up run — prevents refresh storms.
+  const fetchSubscription = useCallback(async () => {
+    if (!isMounted.current) return;
+    if (fetchInFlightRef.current) {
+      fetchPendingRef.current = true;
+      return;
+    }
+    fetchInFlightRef.current = true;
+    try {
+      do {
+        fetchPendingRef.current = false;
+        await fetchSubscriptionOnce();
+      } while (fetchPendingRef.current && isMounted.current);
+    } finally {
+      fetchInFlightRef.current = false;
+    }
+  }, [fetchSubscriptionOnce]);
 
   useEffect(() => {
     isMounted.current = true;

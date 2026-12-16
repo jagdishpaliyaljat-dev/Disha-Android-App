@@ -9,6 +9,10 @@ const LEGACY_AUDIT_LOGS_KEY = "quizpro_admin_audit_logs_v1";
 let inMemoryAuditLogsCache: AdminAuditLog[] = [];
 let inMemoryUsersDirectory: UserProfile[] = [];
 
+// Identical directory upserts within the window are skipped — the second
+// profiles write per sync cycle otherwise doubles POST /profiles load.
+let lastRegisterUpsert: { key: string; ts: number } | null = null;
+
 export function getLocalUsersDirectory(): UserProfile[] {
   return inMemoryUsersDirectory;
 }
@@ -69,12 +73,28 @@ export async function registerUserToDirectory(profile: UserProfile): Promise<voi
       upsertRow.phone = resolvedPhone;
     }
 
-    const { error } = await supabase.from("profiles").upsert(
-      upsertRow,
-      { onConflict: "id" }
-    );
-    if (error) {
-      console.warn("registerUserToDirectory Supabase note:", error.message);
+    const registerSignature = [
+      upsertRow.id,
+      upsertRow.email || "",
+      upsertRow.display_name || "",
+      upsertRow.photo_url || "",
+      upsertRow.role || "",
+      upsertRow.phone || "",
+    ].join("|");
+    const registerNow = Date.now();
+    const isDuplicateRegister =
+      lastRegisterUpsert?.key === registerSignature && registerNow - lastRegisterUpsert.ts < 120_000;
+
+    if (!isDuplicateRegister) {
+      const { error } = await supabase.from("profiles").upsert(
+        upsertRow,
+        { onConflict: "id" }
+      );
+      if (error) {
+        console.warn("registerUserToDirectory Supabase note:", error.message);
+      } else {
+        lastRegisterUpsert = { key: registerSignature, ts: registerNow };
+      }
     }
   } catch (err) {
     console.warn("registerUserToDirectory skipped/offline:", err);
