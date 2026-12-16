@@ -4,7 +4,6 @@ import {
   FolderPlus,
   Layers,
   BookOpen,
-  ListFilter,
   Trash2,
   Edit3,
   ChevronRight,
@@ -2144,42 +2143,6 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white">
-              Syllabus Management
-            </h2>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light border border-disha-purple/20">
-              RPSC / Exam Standard
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-500 font-medium">
-            Arrange subjects, chapters, topics and sub-topics. Tap any serial number to change its order.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onShowManageSyllabus}
-            className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium rounded-xl shadow-xs hover:bg-slate-50 dark:hover:bg-slate-700 transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95"
-          >
-            <BookOpen className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-            <span>Full Tree</span>
-          </button>
-          <button
-            type="button"
-            onClick={onShowManageExamCategories}
-            className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium rounded-xl shadow-xs hover:bg-slate-50 dark:hover:bg-slate-700 transition-ui flex items-center gap-1.5 cursor-pointer active:scale-95"
-          >
-            <ListFilter className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-            <span>Categories</span>
-          </button>
-        </div>
-      </div>
-
       {/* Quick-add buttons for each curriculum level (context-aware when drilled down) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <button

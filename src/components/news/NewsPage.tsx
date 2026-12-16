@@ -2607,40 +2607,6 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             ))}
           </div>
         )}
-
-        {/* News Hub Contextual Internal Links */}
-        <section
-          aria-label="Exam Practice Hubs"
-          className="mt-8 bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 p-4 sm:p-5 space-y-2.5 shadow-xs"
-        >
-          <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50">
-            Explore Related PYQ Papers &amp; Mock Tests
-          </h2>
-          <div className="flex flex-wrap gap-2 text-xs font-bold">
-            {[
-              { href: "/pyq-vault", label: "Official PYQ Vault" },
-              { href: "/topics", label: "Topics & Syllabus MCQs" },
-              { href: "/live-tests", label: "Live OMR Tests" },
-              { href: "/test-series", label: "Test Series" },
-              { href: "/exam/ras", label: "RPSC RAS PYQs" },
-              { href: "/exam/reet", label: "REET Level 1 & 2" },
-              { href: "/exam/cet", label: "Rajasthan CET" },
-              { href: "/exam/patwar", label: "Patwar PYQs" },
-            ].map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleInternalLinkClick(item.href);
-                }}
-                className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 text-disha-purple dark:text-disha-purple-light hover:border-disha-purple transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-              >
-                {item.label}
-              </a>
-            ))}
-          </div>
-        </section>
       </div>
 
       {shareData && (

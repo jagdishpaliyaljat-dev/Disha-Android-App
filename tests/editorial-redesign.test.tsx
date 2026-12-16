@@ -48,13 +48,14 @@ describe("EditorialTabsNav", () => {
     cleanup?.();
   });
 
-  it("groups tabs under Content and People with all six destinations", () => {
+  it("groups tabs under Content and People with all five destinations", () => {
     const { container } = setup();
     expect(container.textContent).toContain("Content");
     expect(container.textContent).toContain("People");
-    for (const label of ["Articles", "Banners", "Students", "Doubts", "Alerts", "Inbox"]) {
+    for (const label of ["Articles", "Banners", "Students", "Doubts", "Inbox"]) {
       expect(container.textContent).toContain(label);
     }
+    expect(container.textContent).not.toContain("Alerts");
     expect(container.textContent).not.toContain("Current Affairs");
   });
 
@@ -102,10 +103,12 @@ describe("Editorial shell removals (AdminTab source)", () => {
     expect(adminTabSrc).not.toContain("AdminCurrentAffairsSection");
   });
 
-  it("Alerts renders only SmartNotificationHub (no Quick Broadcast toggle)", () => {
+  it("Notifications is a standalone AdminPillar rendering AdminNotificationsPage (no SmartNotificationHub)", () => {
     expect(adminTabSrc).not.toContain("Quick Broadcast");
     expect(adminTabSrc).not.toContain("notifWorkspaceMode");
     expect(adminTabSrc).not.toContain("AdminNotificationBroadcastSection");
-    expect(adminTabSrc).toContain("SmartNotificationHub");
+    expect(adminTabSrc).not.toContain("SmartNotificationHub");
+    expect(adminTabSrc).toContain("AdminNotificationsPage");
+    expect(adminTabSrc).toContain('activePillar === "notifications"');
   });
 });

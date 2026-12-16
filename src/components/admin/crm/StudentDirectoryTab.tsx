@@ -8,7 +8,6 @@ import {
   ShieldAlert,
   Lock,
   ArrowUpDown,
-  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import {
@@ -29,10 +28,11 @@ const QUICK_FILTERS: Array<{
   label: string;
   membership?: StudentDirectoryQuery['membership'];
   status?: StudentDirectoryQuery['status'];
+  todayOnly?: boolean;
 }> = [
   { id: 'all', label: 'All', membership: 'all', status: 'all' },
+  { id: 'today', label: 'Today', membership: 'all', status: 'all', todayOnly: true },
   { id: 'vip', label: 'VIP', membership: 'premium', status: 'all' },
-  { id: 'expiring', label: 'Expiring', membership: 'expiring_7d', status: 'all' },
   { id: 'free', label: 'Free', membership: 'free', status: 'all' },
   { id: 'blocked', label: 'Blocked', membership: 'all', status: 'blocked' },
 ];
@@ -46,14 +46,14 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
     sortBy: 'created_at',
     sortDir: 'desc',
     page: 1,
-    pageSize: 100,
+    pageSize: 50,
   });
 
   const [rows, setRows] = useState<StudentDirectoryRow[]>([]);
   const [total, setTotal] = useState(0);
   const [piiMasked, setPiiMasked] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [showFilters, setShowFilters] = useState(false);
+  const [todayOnly, setTodayOnly] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadDirectory = async (q: StudentDirectoryQuery) => {
@@ -87,35 +87,40 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
     });
   }, []);
 
+  const todayStr = new Date().toDateString();
+  const displayRows = React.useMemo(() => {
+    if (!todayOnly) return rows;
+    return rows.filter((r) => {
+      if (!r.registrationDate) return false;
+      const parsed = Date.parse(r.registrationDate);
+      return Number.isFinite(parsed) && new Date(parsed).toDateString() === todayStr;
+    });
+  }, [rows, todayOnly, todayStr]);
+
   const totalPages = Math.max(1, Math.ceil(total / query.pageSize));
   const duplicateEmailCounts = React.useMemo(() => {
     const counts = new Map<string, number>();
-    rows.forEach((r) => {
+    displayRows.forEach((r) => {
       const em = (r.email || '').trim().toLowerCase();
       if (em && em.includes('@')) {
         counts.set(em, (counts.get(em) || 0) + 1);
       }
     });
     return counts;
-  }, [rows]);
+  }, [displayRows]);
   const duplicateEmailTotal = Array.from(duplicateEmailCounts.values()).filter((c) => c > 1).length;
-  const activeFilterCount =
-    (query.status !== 'all' ? 1 : 0) +
-    (query.membership !== 'all' ? 1 : 0) +
-    (query.exam !== 'all' ? 1 : 0);
 
-  const activeQuickId =
-    query.status === 'blocked' && query.membership === 'all'
+  const activeQuickId = todayOnly
+    ? 'today'
+    : query.status === 'blocked' && query.membership === 'all'
       ? 'blocked'
       : query.status === 'all' && query.membership === 'premium'
         ? 'vip'
-        : query.status === 'all' && query.membership === 'expiring_7d'
-          ? 'expiring'
-          : query.status === 'all' && query.membership === 'free'
-            ? 'free'
-            : query.status === 'all' && query.membership === 'all'
-              ? 'all'
-              : '';
+        : query.status === 'all' && query.membership === 'free'
+          ? 'free'
+          : query.status === 'all' && query.membership === 'all'
+            ? 'all'
+            : '';
 
   return (
     <div className="space-y-3">
@@ -145,33 +150,31 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
 
           <button
             type="button"
-            onClick={() => setShowFilters((v) => !v)}
-            aria-label="Toggle filters"
-            className={`relative h-10 px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors ${
-              showFilters || activeFilterCount > 0
-                ? 'bg-disha-purple/10 border-disha-purple/40 text-disha-purple dark:text-disha-purple-light'
-                : 'border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300'
-            }`}
+            onClick={() => loadDirectory(query)}
+            disabled={loading}
+            aria-label="Refresh students"
+            className="h-10 w-10 rounded-xl border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 cursor-pointer hover:bg-slate-50 dark:hover:bg-ink-700 disabled:opacity-50"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Filters</span>
-            {activeFilterCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-disha-purple text-white text-[10px] font-black flex items-center justify-center">
-                {activeFilterCount}
-              </span>
-            )}
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
 
           <button
             type="button"
             onClick={() =>
-              setQuery((p) => ({ ...p, sortDir: p.sortDir === 'desc' ? 'asc' : 'desc', page: 1 }))
+              setQuery((p) => ({
+                ...p,
+                sortBy: p.sortBy === 'created_at' ? 'last_active' : 'created_at',
+                sortDir: 'desc',
+                page: 1,
+              }))
             }
             aria-label="Toggle sort order"
             className="h-10 px-3 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1 shrink-0 cursor-pointer"
           >
             <ArrowUpDown className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{query.sortDir === 'desc' ? 'Newest' : 'Oldest'}</span>
+            <span className="hidden sm:inline">
+              {query.sortBy === 'created_at' ? 'Newest' : 'Last Active'}
+            </span>
           </button>
         </div>
 
@@ -183,14 +186,17 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
               <button
                 key={f.id}
                 type="button"
-                onClick={() =>
+                onClick={() => {
+                  setTodayOnly(Boolean(f.todayOnly));
                   setQuery((p) => ({
                     ...p,
                     membership: f.membership ?? 'all',
                     status: f.status ?? 'all',
+                    sortBy: f.todayOnly ? 'created_at' : p.sortBy,
+                    sortDir: f.todayOnly ? 'desc' : p.sortDir,
                     page: 1,
-                  }))
-                }
+                  }));
+                }}
                 className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap cursor-pointer transition-ui ${
                   active
                     ? 'bg-disha-purple text-white'
@@ -202,53 +208,6 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
             );
           })}
         </div>
-
-        {/* Expandable Detailed Filters */}
-        {showFilters && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-ink-600">
-            <select
-              value={query.status}
-              onChange={(e) => setQuery((p) => ({ ...p, status: e.target.value as any, page: 1 }))}
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
-            >
-              <option value="all">All Statuses</option>
-              <option value="active">Active</option>
-              <option value="blocked">Blocked</option>
-              <option value="restricted">Restricted</option>
-              <option value="suspicious">Suspicious</option>
-              <option value="deletion_requested">Deletion Requested</option>
-            </select>
-
-            <select
-              value={query.membership}
-              onChange={(e) => setQuery((p) => ({ ...p, membership: e.target.value as any, page: 1 }))}
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
-            >
-              <option value="all">All Plans</option>
-              <option value="premium">Active VIP</option>
-              <option value="expiring_7d">Expiring in 7d</option>
-              <option value="expired">Expired VIP</option>
-              <option value="free">Free</option>
-            </select>
-
-            <select
-              value={query.exam}
-              onChange={(e) => setQuery((p) => ({ ...p, exam: e.target.value, page: 1 }))}
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
-            >
-              <option value="all">All Exams</option>
-              <option value="RPSC RAS">RPSC RAS</option>
-              <option value="CET">CET</option>
-              <option value="REET">REET</option>
-              <option value="Patwar">Patwar</option>
-              <option value="Police SI">Police SI</option>
-              <option value="LDC">LDC</option>
-              <option value="VDO">VDO</option>
-              <option value="SSC">SSC</option>
-              <option value="UPSC">UPSC</option>
-            </select>
-          </div>
-        )}
       </div>
 
       {loadError && (
@@ -267,7 +226,11 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
       {/* Minimalist Meta Strip */}
       <div className="flex items-center justify-between px-1 text-[11px] text-slate-500">
         <span>
-          {total > rows.length && rows.length > 0 ? (
+          {todayOnly ? (
+            <>
+              <strong>{displayRows.length}</strong> registered today
+            </>
+          ) : total > rows.length && rows.length > 0 ? (
             <>
               Showing <strong>{(query.page - 1) * query.pageSize + 1}–{Math.min(total, (query.page - 1) * query.pageSize + rows.length)}</strong> of <strong>{total}</strong> students
             </>
@@ -295,16 +258,20 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
           <RefreshCw className="w-4 h-4 animate-spin inline mr-2" />
           Loading students...
         </div>
-      ) : rows.length === 0 ? (
+      ) : displayRows.length === 0 ? (
         <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] py-12 text-center text-xs text-slate-400">
-          No students match your filters.
+          {todayOnly ? 'No students registered today yet.' : 'No students match your filters.'}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          {rows.map((st) => {
+          {displayRows.map((st) => {
             const initial = (st.displayName || 'S').trim().charAt(0).toUpperCase();
             const normalizedEmail = (st.email || '').trim().toLowerCase();
             const isDuplicateEmail = Boolean(normalizedEmail && (duplicateEmailCounts.get(normalizedEmail) || 0) > 1);
+            const contactLine =
+              st.email && st.phone
+                ? `${st.email} • ${st.phone}`
+                : st.email || st.phone || st.id.slice(0, 12);
             return (
               <button
                 key={st.id}
@@ -314,7 +281,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
               >
                 {/* Avatar */}
                 <div
-                  className={`w-11 h-11 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${
                     st.isPremium
                       ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30'
                       : 'bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light'
@@ -324,7 +291,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                 </div>
 
                 {/* Main Info */}
-                <div className="flex-1 min-w-0 space-y-1">
+                <div className="flex-1 min-w-0 space-y-0.5">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
                       {st.displayName}
@@ -358,25 +325,8 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                   </div>
 
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                    {st.email || st.phone || st.id.slice(0, 12)}
+                    {contactLine}
                   </p>
-
-                  <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-ink-900 text-[10px] font-bold text-slate-600 dark:text-slate-300 truncate max-w-[60%]">
-                      {st.targetExam}
-                    </span>
-                    <span className="text-[10px] text-slate-400 shrink-0">
-                      Last Open:{' '}
-                      {st.lastActiveAt && Number.isFinite(Date.parse(st.lastActiveAt))
-                        ? new Date(st.lastActiveAt).toLocaleString(undefined, {
-                            day: '2-digit',
-                            month: 'short',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })
-                        : '—'}
-                    </span>
-                  </div>
                 </div>
 
                 <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-disha-purple shrink-0 transition-colors" />

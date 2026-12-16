@@ -4535,6 +4535,11 @@ function AppContent({
               }}
               onShowManageExamCategories={() => setIsManageCategoriesOpen(true)}
               onBulkDeleteQuestions={(ids: string[]) => handleBulkDeleteQuestions(ids)}
+              onEditQuestion={(q: any) => handleEditQuestion(q)}
+              onDeleteQuestion={(id: string) => handleDeleteQuestion(id)}
+              onBulkMoveQuestions={(ids: string[], targetChId: string, targetTopId: string, targetSubId?: string) =>
+                handleBulkMoveQuestions(ids, targetChId, targetTopId, targetSubId)
+              }
               onLogout={handleLogout}
               onExitAdmin={() => {
                 safeSetSessionStorageItem("disha_admin_view_mode", "student");

@@ -1,10 +1,8 @@
 import * as React from "react";
 import {
   Users,
-  RefreshCw,
   ChevronRight,
   ArrowUpRight,
-  Bot,
   Timer,
   Database,
   AlertCircle,
@@ -22,11 +20,6 @@ import { springs, motionGate } from "../../lib/motion-tokens";
 import { AdminAnimatedNumber } from "./AdminAnimatedNumber";
 import { ListRowSkeleton } from "./AdminSkeletonLoaders";
 import { getTotalDisplayCount } from "../../utils/questionsStorage";
-import {
-  getAIUsageSummary,
-  fetchLiveAIUsageSummary,
-  AIUsageSummary,
-} from "../../utils/aiUsageTracker";
 import { AdminLiveUserPulseStrip } from "./AdminLiveUserPulseStrip";
 
 interface AdminDashboardSectionProps {
@@ -72,11 +65,6 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   React.useEffect(() => {
     return subscribeToProfilesChanges(() => setRefreshTrigger((prev) => prev + 1));
   }, []);
-  const [lastUpdatedAt, setLastUpdatedAt] = React.useState<Date>(new Date());
-
-  const [aiSummary, setAiSummary] = React.useState<AIUsageSummary>(() =>
-    getAIUsageSummary("7days")
-  );
 
   React.useEffect(() => {
     let mounted = true;
@@ -98,7 +86,6 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
           setLiveTestsCount(liveTestsRes.error ? 0 : liveTestsRes.count || 0);
           setCloudQuestionsCount(questionsRes.error ? 0 : questionsRes.count || 0);
           setPendingReportsCount(reportsRes.error ? 0 : reportsRes.count || 0);
-          setLastUpdatedAt(new Date());
         }
       } catch (e) {
         console.error("Failed to load dashboard data", e);
@@ -115,18 +102,6 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
     };
 
     loadData();
-    return () => {
-      mounted = false;
-    };
-  }, [refreshTrigger]);
-
-  React.useEffect(() => {
-    let mounted = true;
-    fetchLiveAIUsageSummary("7days")
-      .then((liveAiSummary) => {
-        if (mounted) setAiSummary(liveAiSummary);
-      })
-      .catch(() => {});
     return () => {
       mounted = false;
     };
@@ -151,8 +126,6 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
     }
   }, [refreshTrigger]);
 
-  const handleRefresh = () => setRefreshTrigger((prev) => prev + 1);
-
   const totalUsers = Math.max(userTotalCount, users.length);
   const totalQuestionsDisplay = Math.max(cloudQuestionsCount, localQuestionCount);
   const totalSubjectsDisplay = localSubjectCount;
@@ -164,11 +137,6 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
         new Date(a.lastLoginAt || a.createdAt || 0).getTime()
     )
     .slice(0, 5);
-
-  const lastUpdatedLabel = lastUpdatedAt.toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
   const kpiCards = [
     {
@@ -215,33 +183,10 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
     { label: "Tests", sec: "tests" as const },
     { label: "Doubts", sec: "reports" as const },
     { label: "Health", sec: "health" as const },
-    { label: "AI", sec: "ai-api" as const },
   ];
 
   return (
     <div className="space-y-4 animate-in fade-in duration-300">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
-            Dashboard
-          </h2>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="hidden sm:inline-flex items-center min-h-[36px] px-3 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-            {lastUpdatedLabel}
-          </span>
-          <button
-            type="button"
-            onClick={handleRefresh}
-            aria-label="Refresh dashboard"
-            title="Refresh"
-            className="w-11 h-11 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:text-disha-purple dark:hover:text-disha-purple-light hover:border-disha-purple/30 transition-colors flex items-center justify-center cursor-pointer active:scale-95"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-          </button>
-        </div>
-      </div>
-
       <AdminLiveUserPulseStrip
         onNavigateSection={(section) => {
           if (section === "students") {
@@ -320,9 +265,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-        <div className="xl:col-span-7 space-y-4">
-          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/90 dark:border-ink-600 overflow-hidden">
+      <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/90 dark:border-ink-600 overflow-hidden">
             <div className="px-4 sm:px-5 py-4 border-b border-slate-100 dark:border-ink-600 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Recent students</h3>
@@ -388,51 +331,6 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
               )}
             </div>
           </div>
-        </div>
-
-        <div className="xl:col-span-5 space-y-4">
-          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/90 dark:border-ink-600 p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/18 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                  <Bot className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white">AI usage</h4>
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                Live
-              </span>
-            </div>
-
-            <div className="mt-4 grid grid-cols-3 gap-3">
-              <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 p-3">
-                <p className="text-xs text-slate-500 dark:text-slate-400">Queries</p>
-                <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{aiSummary.totalMessages.toLocaleString("en-IN")}</p>
-              </div>
-              <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 p-3">
-                <p className="text-xs text-slate-500 dark:text-slate-400">Tokens</p>
-                <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{(aiSummary.totalTokens / 1000).toFixed(1)}k</p>
-              </div>
-              <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 p-3">
-                <p className="text-xs text-slate-500 dark:text-slate-400">Cost</p>
-                <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">₹{aiSummary.totalCostInr}</p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onNavigateSection?.("ai-api")}
-              className="mt-4 w-full min-h-[44px] rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2"
-            >
-              Open AI Engine
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };

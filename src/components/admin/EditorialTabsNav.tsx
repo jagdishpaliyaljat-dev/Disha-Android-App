@@ -1,15 +1,14 @@
 import React from "react";
-import { Newspaper, Image as ImageIcon, Users, HelpCircle, Bell, Mail } from "lucide-react";
+import { Image as ImageIcon, HelpCircle, Mail } from "lucide-react";
 
-export type EditorialTabId = "news" | "banners" | "directory" | "doubts" | "notifications" | "messages";
+export type EditorialTabId = "banners" | "doubts" | "messages";
 
 interface EditorialTabsNavProps {
   value: EditorialTabId;
   onChange: (id: EditorialTabId) => void;
   canViewContent: boolean;
-  canViewUsers: boolean;
   canViewSupport: boolean;
-  canSendBroadcasts: boolean;
+  canSendBroadcasts?: boolean;
 }
 
 interface NavItem {
@@ -33,20 +32,15 @@ export const EditorialTabsNav: React.FC<EditorialTabsNavProps> = ({
   value,
   onChange,
   canViewContent,
-  canViewUsers,
   canViewSupport,
-  canSendBroadcasts,
 }) => {
   const contentItems: NavItem[] = canViewContent
     ? [
-        { id: "news", label: "Articles", icon: Newspaper },
         { id: "banners", label: "Banners", icon: ImageIcon },
       ]
     : [];
   const peopleItems: NavItem[] = [
-    ...(canViewUsers ? [{ id: "directory", label: "Students", icon: Users } as NavItem] : []),
     ...(canViewSupport ? [{ id: "doubts", label: "Doubts", icon: HelpCircle } as NavItem] : []),
-    ...(canSendBroadcasts ? [{ id: "notifications", label: "Alerts", icon: Bell } as NavItem] : []),
     ...(canViewSupport ? [{ id: "messages", label: "Inbox", icon: Mail } as NavItem] : []),
   ];
 

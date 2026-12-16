@@ -1,0 +1,532 @@
+/**
+ * DISHA PYQ — Unified Users App Control Service
+ * Single source of truth for all 6 group-wise Users App Control pages.
+ * Syncs with Supabase `app_settings` and keeps legacy `feature_flags` /
+ * `app_configuration_live` keys synchronized for student app compatibility.
+ */
+
+import { useCallback, useEffect, useState } from "react";
+import { supabase, isSupabaseConfigured } from "../../lib/supabase";
+import {
+  ModuleKey,
+  UsersAppControlConfig,
+  UsersAppControlHistoryEntry,
+} from "../../types/usersAppControl";
+import { sendBroadcastNotification } from "../../utils/broadcastNotificationService";
+
+const LOCAL_CONFIG_KEY = "disha_users_app_control_v2";
+const LOCAL_HISTORY_KEY = "disha_users_app_control_history_v2";
+const CLOUD_CONFIG_KEY = "users_app_control_v2";
+const CLOUD_HISTORY_KEY = "users_app_control_history_v2";
+const UPDATE_EVENT = "disha-users-app-control-updated";
+
+export const DEFAULT_USERS_APP_CONTROL: UsersAppControlConfig = {
+  version: 1,
+  updatedAt: new Date().toISOString(),
+  updatedBy: "system",
+  status: {
+    maintenanceMode: false,
+    maintenanceTitle: "ऐप में सुधार कार्य चल रहा है",
+    maintenanceMessage:
+      "हम आपके लिए बेहतर परीक्षा अनुभव और नए प्रश्न तैयार कर रहे हैं। कृपया कुछ देर बाद प्रयास करें।",
+    estimatedEndTime: "",
+    allowAdminBypass: true,
+    bypassEmails: ["jagdishpaliyaljat@gmail.com", "zdpaliyal@gmail.com"],
+    readOnlyMode: false,
+    noticeStripEnabled: false,
+    noticeStripType: "info",
+    noticeStripText: "",
+    noticeStripActionTab: "home",
+  },
+  notifications: {
+    masterEnabled: true,
+    autoNotifyOnControlChange: false,
+    channels: {
+      examAlerts: true,
+      liveTestReminders: true,
+      dailyRevision: true,
+      vipOffers: true,
+    },
+    quietHoursEnabled: true,
+    quietStartHour: 22,
+    quietEndHour: 7,
+    dailyMaxPerUser: 4,
+    inAppPopup: {
+      enabled: false,
+      title: "महत्वपूर्ण सूचना",
+      message: "",
+      ctaText: "अभी देखें",
+      ctaTab: "live_tests",
+      frequency: "once",
+    },
+  },
+  modules: {
+    live_tests: {
+      key: "live_tests",
+      label: "Live Mock Tests",
+      hindiLabel: "लाइव मॉक टेस्ट व रैंक",
+      description: "Scheduled live tests and All-Rajasthan rank list",
+      category: "exams",
+      state: "on",
+      maintenanceMessage: "लाइव टेस्ट सिस्टम अपडेट हो रहा है।",
+    },
+    test_series: {
+      key: "test_series",
+      label: "Coaching Test Series",
+      hindiLabel: "कोचिंग टेस्ट सीरीज़",
+      description: "Premier institute test series and mock packs",
+      category: "exams",
+      state: "on",
+      maintenanceMessage: "टेस्ट सीरीज़ अभी उपलब्ध नहीं है।",
+    },
+    pyq_vault: {
+      key: "pyq_vault",
+      label: "PYQ Vault",
+      hindiLabel: "पिछले वर्षों के पेपर (PYQ)",
+      description: "Official previous year exam question papers",
+      category: "practice",
+      state: "on",
+      maintenanceMessage: "PYQ वॉल्ट अपडेट हो रहा है।",
+    },
+    custom_test: {
+      key: "custom_test",
+      label: "20-20 Custom Test",
+      hindiLabel: "कस्टम टेस्ट बिल्डर",
+      description: "Create custom practice tests by subject & count",
+      category: "practice",
+      state: "on",
+      maintenanceMessage: "कस्टम टेस्ट अभी बंद है।",
+    },
+    live_battle: {
+      key: "live_battle",
+      label: "1v1 Live Battle",
+      hindiLabel: "1v1 लाइव क्विज़ बैटल",
+      description: "Real-time multiplayer quiz battles",
+      category: "community",
+      state: "on",
+      maintenanceMessage: "लाइव बैटल मेंटेनेंस में है।",
+    },
+    disha_ai: {
+      key: "disha_ai",
+      label: "Disha AI Companion",
+      hindiLabel: "दिशा AI डाउट सॉल्वर",
+      description: "AI assistant, doubt solver & smart explanations",
+      category: "ai",
+      state: "on",
+      maintenanceMessage: "दिशा AI अभी अपडेट हो रहा है।",
+    },
+    ai_video_notes: {
+      key: "ai_video_notes",
+      label: "AI Video Notes",
+      hindiLabel: "YouTube वीडियो नोट्स AI",
+      description: "Generate notes, MCQs & PDF from YouTube lectures",
+      category: "ai",
+      state: "on",
+      maintenanceMessage: "AI वीडियो नोट्स अभी बंद है।",
+    },
+    omr_scanner: {
+      key: "omr_scanner",
+      label: "Paper & OMR Scanner",
+      hindiLabel: "पेपर व OMR स्कैनर",
+      description: "Scan physical papers and OMR sheets via camera",
+      category: "ai",
+      state: "on",
+      maintenanceMessage: "स्कैनर अभी मेंटेनेंस में है।",
+    },
+    news_articles: {
+      key: "news_articles",
+      label: "Exam News & Affairs",
+      hindiLabel: "परीक्षा न्यूज़ व करंट अफेयर्स",
+      description: "Latest exam circulars, syllabus & news",
+      category: "community",
+      state: "on",
+      maintenanceMessage: "न्यूज़ सेक्शन अपडेट हो रहा है।",
+    },
+    pdf_export: {
+      key: "pdf_export",
+      label: "PDF Download & Export",
+      hindiLabel: "PDF डाउनलोड व एक्सपोर्ट",
+      description: "Download printable PDFs of tests and notes",
+      category: "practice",
+      state: "on",
+      maintenanceMessage: "PDF एक्सपोर्ट अस्थायी रूप से बंद है।",
+    },
+    leaderboard: {
+      key: "leaderboard",
+      label: "Leaderboard & Ranks",
+      hindiLabel: "लीडरबोर्ड व स्टेट रैंक",
+      description: "Global and exam-wise student rankings",
+      category: "community",
+      state: "on",
+      maintenanceMessage: "लीडरबोर्ड अपडेट हो रहा है।",
+    },
+    guest_mode: {
+      key: "guest_mode",
+      label: "Guest Practice Mode",
+      hindiLabel: "गेस्ट मोड (बिना लॉगिन)",
+      description: "Allow instant practice without signing in",
+      category: "practice",
+      state: "on",
+      maintenanceMessage: "कृपया आगे बढ़ने के लिए लॉगिन करें।",
+    },
+  },
+  layout: {
+    bottomNavTabs: [
+      { id: "home", label: "Home", enabled: true, order: 1 },
+      { id: "tests", label: "Tests", enabled: true, order: 2 },
+      { id: "pyq", label: "PYQ", enabled: true, order: 3 },
+      { id: "news", label: "News", enabled: true, order: 4 },
+      { id: "profile", label: "Profile", enabled: true, order: 5 },
+    ],
+    homeSections: [
+      { id: "announcement_bar", label: "Top Notice Strip", enabled: true, order: 1 },
+      { id: "hero_banners", label: "Promotional Banners Carousel", enabled: true, order: 2 },
+      { id: "vip_strip", label: "VIP Pass Promotional Strip", enabled: true, order: 3 },
+      { id: "prep_overview", label: "Preparation Overview & Quick Matrix", enabled: true, order: 4 },
+      { id: "smart_lab", label: "Smart Practice & AI Tools", enabled: true, order: 5 },
+      { id: "featured_exams", label: "Featured Competitive Exams", enabled: true, order: 6 },
+    ],
+    featuredExams: ["RPSC RAS", "CET", "REET", "Patwar", "Police SI"],
+    specialBannerTag: "",
+  },
+  limitsAndAds: {
+    freeDailyAiQueries: 10,
+    freeDailyTests: 3,
+    freeDailyPdfExports: 2,
+    guestMaxQuestions: 15,
+    vipPaywallEnabled: true,
+    vipFreeTrialDays: 0,
+    adsMasterEnabled: true,
+    bannerAdsEnabled: true,
+    interstitialEveryNQuestions: 15,
+    rewardedUnlockEnabled: true,
+    adFreeForVip: true,
+  },
+  updates: {
+    android: {
+      latestVersion: "1.0.102",
+      minSupportedVersion: "1.0.50",
+      forceUpdate: false,
+      updateTitle: "Disha PYQ का नया अपडेट उपलब्ध है",
+      updateMessage: "बेहतर स्पीड, नए PYQ और टेस्ट अनुभव के लिए ऐप अपडेट करें।",
+      releaseNotes: "Performance improvements and bug fixes",
+      storeUrl: "https://play.google.com/store/apps/details?id=com.rajexam.prep",
+    },
+    web: {
+      latestVersion: "1.0.102",
+      minSupportedVersion: "1.0.50",
+      forceUpdate: false,
+      updateTitle: "नया वेब वर्ज़न उपलब्ध है",
+      updateMessage: "नए फीचर्स के लिए पेज रिफ्रेश करें।",
+      releaseNotes: "Web & PWA stability enhancements",
+      storeUrl: "https://dishapyq.online",
+    },
+  },
+};
+
+function mergeWithDefaults(partial?: Partial<UsersAppControlConfig> | null): UsersAppControlConfig {
+  if (!partial) return { ...DEFAULT_USERS_APP_CONTROL };
+
+  const mergedModules = { ...DEFAULT_USERS_APP_CONTROL.modules };
+  if (partial.modules) {
+    (Object.keys(DEFAULT_USERS_APP_CONTROL.modules) as ModuleKey[]).forEach((k) => {
+      if (partial.modules?.[k]) {
+        mergedModules[k] = { ...DEFAULT_USERS_APP_CONTROL.modules[k], ...partial.modules[k] };
+      }
+    });
+  }
+
+  return {
+    ...DEFAULT_USERS_APP_CONTROL,
+    ...partial,
+    status: { ...DEFAULT_USERS_APP_CONTROL.status, ...(partial.status || {}) },
+    notifications: {
+      ...DEFAULT_USERS_APP_CONTROL.notifications,
+      ...(partial.notifications || {}),
+      channels: {
+        ...DEFAULT_USERS_APP_CONTROL.notifications.channels,
+        ...(partial.notifications?.channels || {}),
+      },
+      inAppPopup: {
+        ...DEFAULT_USERS_APP_CONTROL.notifications.inAppPopup,
+        ...(partial.notifications?.inAppPopup || {}),
+      },
+    },
+    modules: mergedModules,
+    layout: {
+      ...DEFAULT_USERS_APP_CONTROL.layout,
+      ...(partial.layout || {}),
+      bottomNavTabs: partial.layout?.bottomNavTabs?.length
+        ? partial.layout.bottomNavTabs
+        : DEFAULT_USERS_APP_CONTROL.layout.bottomNavTabs,
+      homeSections: partial.layout?.homeSections?.length
+        ? partial.layout.homeSections
+        : DEFAULT_USERS_APP_CONTROL.layout.homeSections,
+      featuredExams: partial.layout?.featuredExams?.length
+        ? partial.layout.featuredExams
+        : DEFAULT_USERS_APP_CONTROL.layout.featuredExams,
+    },
+    limitsAndAds: {
+      ...DEFAULT_USERS_APP_CONTROL.limitsAndAds,
+      ...(partial.limitsAndAds || {}),
+    },
+    updates: {
+      android: {
+        ...DEFAULT_USERS_APP_CONTROL.updates.android,
+        ...(partial.updates?.android || {}),
+      },
+      web: {
+        ...DEFAULT_USERS_APP_CONTROL.updates.web,
+        ...(partial.updates?.web || {}),
+      },
+    },
+  };
+}
+
+export function getLocalUsersAppControl(): UsersAppControlConfig {
+  if (typeof localStorage === "undefined") return DEFAULT_USERS_APP_CONTROL;
+  try {
+    const raw = localStorage.getItem(LOCAL_CONFIG_KEY);
+    if (!raw) return DEFAULT_USERS_APP_CONTROL;
+    return mergeWithDefaults(JSON.parse(raw));
+  } catch {
+    return DEFAULT_USERS_APP_CONTROL;
+  }
+}
+
+function saveLocalUsersAppControl(config: UsersAppControlConfig): void {
+  if (typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(config));
+  } catch {}
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: config }));
+  }
+}
+
+export function getLocalUsersAppControlHistory(): UsersAppControlHistoryEntry[] {
+  if (typeof localStorage === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(LOCAL_HISTORY_KEY);
+    return raw ? (JSON.parse(raw) as UsersAppControlHistoryEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchUsersAppControl(): Promise<UsersAppControlConfig> {
+  if (!isSupabaseConfigured()) {
+    return getLocalUsersAppControl();
+  }
+  try {
+    const { data, error } = await supabase
+      .from("app_settings")
+      .select("value")
+      .eq("key", CLOUD_CONFIG_KEY)
+      .maybeSingle();
+
+    if (!error && data?.value && typeof data.value === "object") {
+      const merged = mergeWithDefaults(data.value as Partial<UsersAppControlConfig>);
+      saveLocalUsersAppControl(merged);
+      return merged;
+    }
+  } catch {
+    // Fallback to local cache
+  }
+  return getLocalUsersAppControl();
+}
+
+export async function fetchUsersAppControlHistory(): Promise<UsersAppControlHistoryEntry[]> {
+  if (!isSupabaseConfigured()) {
+    return getLocalUsersAppControlHistory();
+  }
+  try {
+    const { data, error } = await supabase
+      .from("app_settings")
+      .select("value")
+      .eq("key", CLOUD_HISTORY_KEY)
+      .maybeSingle();
+
+    if (!error && Array.isArray(data?.value)) {
+      const list = data.value as UsersAppControlHistoryEntry[];
+      if (typeof localStorage !== "undefined") {
+        try {
+          localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(list));
+        } catch {}
+      }
+      return list;
+    }
+  } catch {}
+  return getLocalUsersAppControlHistory();
+}
+
+export interface SaveControlNotifyOptions {
+  enabled: boolean;
+  title: string;
+  message: string;
+}
+
+export async function saveUsersAppControl(
+  nextConfig: UsersAppControlConfig,
+  adminEmail: string = "admin",
+  summary: string = "Updated Users App Control settings",
+  notifyOptions?: SaveControlNotifyOptions
+): Promise<{ success: boolean; config: UsersAppControlConfig; error?: string }> {
+  const stamped: UsersAppControlConfig = {
+    ...nextConfig,
+    version: (nextConfig.version || 1) + 1,
+    updatedAt: new Date().toISOString(),
+    updatedBy: adminEmail,
+  };
+
+  saveLocalUsersAppControl(stamped);
+
+  // Append history entry (keep latest 25)
+  const historyEntry: UsersAppControlHistoryEntry = {
+    id: `ctrl_${Date.now()}`,
+    version: stamped.version,
+    summary,
+    changedBy: adminEmail,
+    changedAt: stamped.updatedAt,
+    snapshot: stamped,
+  };
+  const nextHistory = [historyEntry, ...getLocalUsersAppControlHistory()].slice(0, 25);
+  if (typeof localStorage !== "undefined") {
+    try {
+      localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(nextHistory));
+    } catch {}
+  }
+
+  if (isSupabaseConfigured()) {
+    try {
+      // 1. Save main unified config
+      const { error } = await supabase.from("app_settings").upsert(
+        {
+          key: CLOUD_CONFIG_KEY,
+          value: stamped,
+          description: "Unified Users App Control configuration",
+          updated_at: stamped.updatedAt,
+          updated_by: adminEmail,
+        },
+        { onConflict: "key" }
+      );
+
+      if (error) {
+        return { success: false, config: stamped, error: error.message };
+      }
+
+      // 2. Save history
+      await supabase.from("app_settings").upsert(
+        {
+          key: CLOUD_HISTORY_KEY,
+          value: nextHistory,
+          description: "Users App Control rollback history",
+          updated_at: stamped.updatedAt,
+          updated_by: adminEmail,
+        },
+        { onConflict: "key" }
+      );
+
+      // 3. Keep legacy `feature_flags` key synced for Student App compatibility
+      const legacyFlags: Record<string, any> = {};
+      const mapKeys: ModuleKey[] = [
+        "disha_ai",
+        "live_battle",
+        "live_tests",
+        "pyq_vault",
+        "custom_test",
+        "news_articles",
+        "omr_scanner",
+        "pdf_export",
+        "guest_mode",
+        "ai_video_notes",
+      ];
+      mapKeys.forEach((k) => {
+        const mod = stamped.modules[k];
+        if (mod) {
+          legacyFlags[k] = {
+            key: k,
+            name: mod.label,
+            hindiName: mod.hindiLabel,
+            description: mod.description,
+            enabled: mod.state === "on" || mod.state === "vip_only",
+            maintenanceMessage: mod.maintenanceMessage,
+          };
+        }
+      });
+      await supabase.from("app_settings").upsert(
+        {
+          key: "feature_flags",
+          value: legacyFlags,
+          description: "Synced from Users App Control",
+          updated_at: stamped.updatedAt,
+          updated_by: adminEmail,
+        },
+        { onConflict: "key" }
+      );
+    } catch (err: any) {
+      return {
+        success: false,
+        config: stamped,
+        error: err?.message || "Cloud sync failed",
+      };
+    }
+  }
+
+  // Optional Fundamental Notification trigger on control change
+  if (notifyOptions?.enabled && notifyOptions.title.trim() && notifyOptions.message.trim()) {
+    try {
+      await sendBroadcastNotification({
+        title: notifyOptions.title.trim(),
+        hindiTitle: notifyOptions.title.trim(),
+        message: notifyOptions.message.trim(),
+        hindiMessage: notifyOptions.message.trim(),
+        category: "update",
+        priority: "high",
+        targetExam: "all",
+        actionType: "open_tab",
+        actionPayload: { tab: "home" },
+        sentBy: adminEmail,
+      });
+    } catch {
+      // Non-blocking
+    }
+  }
+
+  return { success: true, config: stamped };
+}
+
+export async function rollbackUsersAppControl(
+  entry: UsersAppControlHistoryEntry,
+  adminEmail: string = "admin"
+): Promise<{ success: boolean; config: UsersAppControlConfig; error?: string }> {
+  return saveUsersAppControl(
+    entry.snapshot,
+    adminEmail,
+    `Rollback to v${entry.version} (${entry.summary})`
+  );
+}
+
+export function useUsersAppControl() {
+  const [config, setConfig] = useState<UsersAppControlConfig>(() => getLocalUsersAppControl());
+  const [loading, setLoading] = useState<boolean>(true);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    const fresh = await fetchUsersAppControl();
+    setConfig(fresh);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    refresh();
+    const handler = (e: Event) => {
+      const custom = e as CustomEvent<UsersAppControlConfig>;
+      if (custom.detail) setConfig(custom.detail);
+    };
+    window.addEventListener(UPDATE_EVENT, handler);
+    return () => window.removeEventListener(UPDATE_EVENT, handler);
+  }, [refresh]);
+
+  return { config, setConfig, loading, refresh };
+}
