@@ -249,8 +249,6 @@ const ManageSyllabusModal = safeLazy<typeof import('./components/ManageSyllabusM
 const ManageQuestionsModal = safeLazy<typeof import('./components/ManageQuestionsModal').ManageQuestionsModal>(() => import('./components/ManageQuestionsModal'), 'ManageQuestionsModal');
 const ManageExamCategoriesModal = safeLazy<typeof import('./components/ManageExamCategoriesModal').ManageExamCategoriesModal>(() => import('./components/ManageExamCategoriesModal'), 'ManageExamCategoriesModal');
 const AIImportModal = safeLazy<typeof import('./components/AIImportModal').AIImportModal>(() => import('./components/AIImportModal'), 'AIImportModal');
-const ManagePYQVaultModal = safeLazy<typeof import('./components/ManagePYQVaultModal').ManagePYQVaultModal>(() => import('./components/ManagePYQVaultModal'), 'ManagePYQVaultModal');
-const ManageLiveTestsModal = safeLazy<typeof import('./components/ManageLiveTestsModal').ManageLiveTestsModal>(() => import('./components/ManageLiveTestsModal'), 'ManageLiveTestsModal');
 const TestSeriesPage = safeLazy<typeof import('./components/TestSeriesPage').TestSeriesPage>(() => import('./components/TestSeriesPage'), 'TestSeriesPage');
 const HTMLImportMCQModal = safeLazy<typeof import('./components/admin/HTMLImportMCQModal').HTMLImportMCQModal>(() => import('./components/admin/HTMLImportMCQModal'), 'HTMLImportMCQModal');
 const GlobalSearchModal = safeLazy<typeof import('./components/GlobalSearchModal').GlobalSearchModal>(() => import('./components/GlobalSearchModal'), 'GlobalSearchModal');
@@ -1716,8 +1714,6 @@ function AppContent({
   const [isManageQuestionsOpen, setIsManageQuestionsOpen] = React.useState(false);
   const [isManageCategoriesOpen, setIsManageCategoriesOpen] = React.useState(false);
   const [isAIImportOpen, setIsAIImportOpen] = React.useState(false);
-  const [isManagePYQVaultOpen, setIsManagePYQVaultOpen] = React.useState(false);
-  const [isManageLiveTestsOpen, setIsManageLiveTestsOpen] = React.useState(false);
   const [isHTMLImportOpen, setIsHTMLImportOpen] = React.useState(false);
   const [htmlImportChapterId, setHtmlImportChapterId] = React.useState<string | undefined>(undefined);
   const [htmlImportTopicId, setHtmlImportTopicId] = React.useState<string | undefined>(undefined);
@@ -1872,7 +1868,7 @@ function AppContent({
     isFullExamOpen || isCustomTestOpen || isExamAnalyzerOpen || activeTab === 'analyzer' ||
     isLiveBattleOpen || isPremiumModalOpen || isAddSubjectOpen || isAddChapterOpen ||
     isAddTopicOpen || isAddSubTopicOpen || isAddQuestionsOpen || isManageSyllabusOpen || isManageQuestionsOpen ||
-    isManageCategoriesOpen || isManagePYQVaultOpen || isManageLiveTestsOpen ||
+    isManageCategoriesOpen ||
     isAIImportOpen || isHTMLImportOpen || isGlobalSearchOpen || isKeyboardShortcutsOpen
   );
 
@@ -1924,8 +1920,6 @@ function AppContent({
     isManageSyllabusOpen,
     isManageQuestionsOpen,
     isManageCategoriesOpen,
-    isManagePYQVaultOpen,
-    isManageLiveTestsOpen,
     isAIImportOpen,
     isHTMLImportOpen,
     isGlobalSearchOpen,
@@ -2024,8 +2018,6 @@ function AppContent({
       if (s.isManageSyllabusOpen) { setIsManageSyllabusOpen(false); return; }
       if (s.isManageQuestionsOpen) { setIsManageQuestionsOpen(false); return; }
       if (s.isManageCategoriesOpen) { setIsManageCategoriesOpen(false); return; }
-      if (s.isManagePYQVaultOpen) { setIsManagePYQVaultOpen(false); return; }
-      if (s.isManageLiveTestsOpen) { setIsManageLiveTestsOpen(false); return; }
       if (s.isAIImportOpen) { setIsAIImportOpen(false); return; }
       if (s.isHTMLImportOpen) { setIsHTMLImportOpen(false); setHtmlImportSubTopicId(undefined); return; }
 
@@ -2705,8 +2697,6 @@ function AppContent({
       else if (isManageSyllabusOpen) activeModal = 'isManageSyllabusOpen';
       else if (isManageQuestionsOpen) activeModal = 'isManageQuestionsOpen';
       else if (isManageCategoriesOpen) activeModal = 'isManageCategoriesOpen';
-      else if (isManagePYQVaultOpen) activeModal = 'isManagePYQVaultOpen';
-      else if (isManageLiveTestsOpen) activeModal = 'isManageLiveTestsOpen';
       else if (isAIImportOpen) activeModal = 'isAIImportOpen';
       else if (isHTMLImportOpen) activeModal = 'isHTMLImportOpen';
 
@@ -2824,10 +2814,6 @@ function AppContent({
             setIsManageQuestionsOpen(false);
           } else if (modalName === 'isManageCategoriesOpen') {
             setIsManageCategoriesOpen(false);
-          } else if (modalName === 'isManagePYQVaultOpen') {
-            setIsManagePYQVaultOpen(false);
-          } else if (modalName === 'isManageLiveTestsOpen') {
-            setIsManageLiveTestsOpen(false);
           } else if (modalName === 'isAIImportOpen') {
             setIsAIImportOpen(false);
           } else if (modalName === 'isHTMLImportOpen') {
@@ -2868,8 +2854,6 @@ function AppContent({
     isManageSyllabusOpen,
     isManageQuestionsOpen,
     isManageCategoriesOpen,
-    isManagePYQVaultOpen,
-    isManageLiveTestsOpen,
     isAIImportOpen,
     isHTMLImportOpen,
     isStudentDrawerOpen,
@@ -4497,8 +4481,6 @@ function AppContent({
                 setHtmlImportSubTopicId(undefined);
                 setIsHTMLImportOpen(true);
               }}
-              onShowManagePYQVault={() => setIsManagePYQVaultOpen(true)}
-              onShowManageLiveTests={() => setIsManageLiveTestsOpen(true)}
               onShowManageExamCategories={() => setIsManageCategoriesOpen(true)}
               onBulkDeleteQuestions={(ids: string[]) => handleBulkDeleteQuestions(ids)}
               onLogout={handleLogout}
@@ -5120,27 +5102,6 @@ function AppContent({
             onImportQuestions={(questions: any, committed?: boolean, cloudSynced?: boolean) =>
               handleImportQuestions(questions, !!committed, cloudSynced)
             }
-          />
-        </OverlayErrorBoundary>
-      )}
-
-      {isManagePYQVaultOpen && (
-        <OverlayErrorBoundary viewName="Manage PYQ Vault Modal" onClose={() => setIsManagePYQVaultOpen(false)}>
-          <ManagePYQVaultModal
-            isOpen={isManagePYQVaultOpen}
-            chapters={combinedChapters}
-            subjects={combinedSubjects}
-            onClose={() => setIsManagePYQVaultOpen(false)}
-          />
-        </OverlayErrorBoundary>
-      )}
-
-      {isManageLiveTestsOpen && (
-        <OverlayErrorBoundary viewName="Manage Live Tests Modal" onClose={() => setIsManageLiveTestsOpen(false)}>
-          <ManageLiveTestsModal 
-            onClose={() => setIsManageLiveTestsOpen(false)} 
-            chapters={combinedChapters}
-            subjects={combinedSubjects}
           />
         </OverlayErrorBoundary>
       )}

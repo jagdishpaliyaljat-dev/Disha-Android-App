@@ -78,8 +78,6 @@ import { ManageSyllabusModal } from "../src/components/ManageSyllabusModal";
 import { AddQuestionsModal } from "../src/components/AddQuestionsModal";
 import { ManageQuestionsModal } from "../src/components/ManageQuestionsModal";
 import { AIImportModal } from "../src/components/AIImportModal";
-import { ManagePYQVaultModal } from "../src/components/ManagePYQVaultModal";
-import { ManageLiveTestsModal } from "../src/components/ManageLiveTestsModal";
 import { ManageExamCategoriesModal } from "../src/components/ManageExamCategoriesModal";
 import { AdminBannerManagementSection } from "../src/components/admin/AdminBannerManagementSection";
 
@@ -220,8 +218,6 @@ function AdminRegressionTestHarness({
   const [isManageCategoriesOpen, setIsManageCategoriesOpen] = useState(false);
   const [isManageBannersOpen, setIsManageBannersOpen] = useState(false);
   const [isAIImportOpen, setIsAIImportOpen] = useState(false);
-  const [isManagePYQVaultOpen, setIsManagePYQVaultOpen] = useState(false);
-  const [isManageLiveTestsOpen, setIsManageLiveTestsOpen] = useState(false);
 
   // In-memory curriculum state
   const [subjects, setSubjects] = useState<Subject[]>(mockSubjects);
@@ -278,14 +274,6 @@ function AdminRegressionTestHarness({
         onShowAIImport={() => {
           onActionAudit?.("show_ai_import");
           setIsAIImportOpen(true);
-        }}
-        onShowManagePYQVault={() => {
-          onActionAudit?.("show_manage_pyq_vault");
-          setIsManagePYQVaultOpen(true);
-        }}
-        onShowManageLiveTests={() => {
-          onActionAudit?.("show_manage_live_tests");
-          setIsManageLiveTestsOpen(true);
         }}
         onShowManageExamCategories={() => {
           onActionAudit?.("show_manage_categories");
@@ -429,33 +417,6 @@ function AdminRegressionTestHarness({
             chapters={chapters}
             subjects={subjects}
             questionsStore={mockQuestionsStore}
-          />
-        </div>
-      )}
-
-      {isManagePYQVaultOpen && (
-        <div id="modal-container-pyq-vault">
-          <ManagePYQVaultModal
-            isOpen={isManagePYQVaultOpen}
-            onClose={() => {
-              onActionAudit?.("close_pyq_vault");
-              setIsManagePYQVaultOpen(false);
-            }}
-            chapters={chapters}
-            subjects={subjects}
-          />
-        </div>
-      )}
-
-      {isManageLiveTestsOpen && (
-        <div id="modal-container-live-tests">
-          <ManageLiveTestsModal
-            onClose={() => {
-              onActionAudit?.("close_live_tests");
-              setIsManageLiveTestsOpen(false);
-            }}
-            chapters={chapters}
-            subjects={subjects}
           />
         </div>
       )}
@@ -857,97 +818,6 @@ async function runRegressionSuite() {
       id: "A7",
       name: "AI Import Workflow",
       buttonName: "AI Import",
-      clickExecuted: false,
-      handlerExecuted: false,
-      expectedUIAppeared: false,
-      operationCompleted: false,
-      status: "FAIL",
-    });
-  }
-
-  // Switch to Tests tab for PYQ and Live Tests
-  await act(async () => {
-    await switchTab("tests");
-  });
-
-  // 8. PYQ Vault (+ Add PYQ Paper)
-  const btnAddPYQ = findButtonByText("PYQ Paper");
-  if (btnAddPYQ) {
-    actionsAudit.length = 0;
-    await act(async () => {
-      click(btnAddPYQ);
-    });
-
-    const modalAppeared = !!dom.window.document.getElementById("modal-container-pyq-vault");
-    const handlerCalled = actionsAudit.some((a) => a.action === "show_manage_pyq_vault");
-
-    // Close
-    const closeBtn = dom.window.document.querySelector("#modal-container-pyq-vault button") as HTMLButtonElement;
-    if (closeBtn) {
-      await act(async () => {
-        click(closeBtn);
-      });
-    }
-
-    recordTest({
-      id: "A8",
-      name: "PYQ Vault Paper Management",
-      buttonName: "+ Add PYQ Paper",
-      clickExecuted: true,
-      handlerExecuted: handlerCalled,
-      expectedUIAppeared: modalAppeared,
-      operationCompleted: true,
-      status: handlerCalled && modalAppeared ? "PASS" : "FAIL",
-      details: "ManagePYQVaultModal mounted successfully.",
-    });
-  } else {
-    recordTest({
-      id: "A8",
-      name: "PYQ Vault Paper Management",
-      buttonName: "+ Add PYQ Paper",
-      clickExecuted: false,
-      handlerExecuted: false,
-      expectedUIAppeared: false,
-      operationCompleted: false,
-      status: "FAIL",
-    });
-  }
-
-  // 9. Live Tests (+ Add Live Test)
-  const btnAddLiveTest = findButtonByText("Live Test");
-  if (btnAddLiveTest) {
-    actionsAudit.length = 0;
-    await act(async () => {
-      click(btnAddLiveTest);
-    });
-
-    const modalAppeared = !!dom.window.document.getElementById("modal-container-live-tests");
-    const handlerCalled = actionsAudit.some((a) => a.action === "show_manage_live_tests");
-
-    // Close
-    const closeBtn = dom.window.document.querySelector("#modal-container-live-tests button") as HTMLButtonElement;
-    if (closeBtn) {
-      await act(async () => {
-        click(closeBtn);
-      });
-    }
-
-    recordTest({
-      id: "A9",
-      name: "Live Test Series Management",
-      buttonName: "+ Add Live Test",
-      clickExecuted: true,
-      handlerExecuted: handlerCalled,
-      expectedUIAppeared: modalAppeared,
-      operationCompleted: true,
-      status: handlerCalled && modalAppeared ? "PASS" : "FAIL",
-      details: "ManageLiveTestsModal mounted with live test configuration options.",
-    });
-  } else {
-    recordTest({
-      id: "A9",
-      name: "Live Test Series Management",
-      buttonName: "+ Add Live Test",
       clickExecuted: false,
       handlerExecuted: false,
       expectedUIAppeared: false,
