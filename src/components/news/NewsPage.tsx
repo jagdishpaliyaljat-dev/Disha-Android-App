@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { motion, AnimatePresence, useScroll, useSpring } from "motion/react";
 import { staggerContainer, staggerItem, staggerItemCapped, popIn } from "../../utils/motionPresets";
 import { springs, motionGate } from "../../lib/motion-tokens";
@@ -149,10 +149,12 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   }, [selectedSlug]);
 
   // Reset per-article reader chrome whenever the open article changes (direct URL nav included).
+  const endCtaLatchedRef = useRef<boolean>(false);
   useEffect(() => {
     setStickyBarDismissed(false);
     setEndCtaVisible(false);
     setFontMenuOpen(false);
+    endCtaLatchedRef.current = false;
   }, [selectedSlug]);
 
   const handleCopyArticleLink = (art: NewsArticle) => {
@@ -235,6 +237,16 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         setPastProgress(past);
       }
 
+      // Latch fallback: a fast fling/jump can skip the observer threshold entirely,
+      // so also latch from the scroll position once the final CTA enters the viewport.
+      if (!endCtaLatchedRef.current) {
+        const endEl = document.getElementById("article-end-cta");
+        if (endEl && endEl.getBoundingClientRect().top < window.innerHeight * 0.9) {
+          endCtaLatchedRef.current = true;
+          setEndCtaVisible(true);
+        }
+      }
+
       // Check active heading section
       if (activeArticle) {
         const headings = document.querySelectorAll("article h2[id], article h3[id]");
@@ -265,10 +277,11 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
+          endCtaLatchedRef.current = true;
           setEndCtaVisible(true);
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0 }
     );
     observer.observe(el);
     return () => observer.disconnect();

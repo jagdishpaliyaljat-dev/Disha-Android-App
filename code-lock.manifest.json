@@ -685,7 +685,7 @@
     "src/components/news/ArticleCallouts.tsx": "3e16c6520aaabbba716b71947378b05a7c040cffc8f939fb0907847db4df30cd",
     "src/components/news/ArticleTable.tsx": "68b902dbd8fd7abc5cde0fc2057d0cd7960c5d2495b31697199149dce63db9e4",
     "src/components/news/GfmMarkdown.tsx": "9770c263729a24cbee8699a41f4573ec6a919418820b410ba5a540371016ab8f",
-    "src/components/news/NewsPage.tsx": "f4267cfb65402b1af1a56a3599431b2207fde51728ce7ae2a0a19ec76e149175",
+    "src/components/news/NewsPage.tsx": "f4e6169a007f34f36acfb11cdcb44f2a905e9467fbb5f251c1115fbf77b6feac",
     "src/components/news/RawHtmlArticleViewer.tsx": "0d2098d612966ac6e425cde1daaf3b3feaa73094a7aa48faa640bb3f642cec6e",
     "src/components/notifications/DirectNotificationAlertModal.tsx": "987799a5c6e7fc49942af7e93eb60096032f7ed56c88b098e7a1f0379af41e70",
     "src/components/notifications/HomeBroadcastBanner.tsx": "daa28e59e4506422b770b25b1d8205d7e46bcadb17b7ec81c92653607c4e692d",
@@ -1031,7 +1031,7 @@
     "tests/app-config-center-and-crm.test.ts": "e351f1d1fd874cbcfa02037fd44691b246ad48538561e007c1ab6731072df421",
     "tests/app-config-leaderboard.test.ts": "e2cc038508e2283636bb072866e7671fe5e1867c0ad17a692e7cc5a5a51396d2",
     "tests/app-hooks-render-safety.test.tsx": "268417d2aa568e6abc55bb212472e97bca2bfa58ad76008b0f0888b6ea1f232b",
-    "tests/article-open-redesign.test.ts": "f4c0dbb51828d3e34418849d7a549bb7a555c05f18410ad21aad1574dcf987c2",
+    "tests/article-open-redesign.test.ts": "0d8f0cde365e047dcd3bfd45e88b000db5dace275975d5feb3a61343f6b5631e",
     "tests/audit-20261208-fixes.test.ts": "48a3cf83c95b3a9661631f4a82c7d11d03aa266bf230486d8ae27034850b33a4",
     "tests/back-navigation-comprehensive.test.tsx": "6c4be62ee868ba206bc79fe13f375cd8193cea5e5275760f84a846b64084d148",
     "tests/backup-restore-validation.test.ts": "cabcd111b766409294250c938e6759c909aa5690454f9e53640f29775bd5ab4b",
@@ -1191,7 +1191,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-16T20:56:57.911Z",
+  "lastSealedAt": "2026-12-16T21:06:01.012Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
