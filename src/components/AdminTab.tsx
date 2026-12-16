@@ -1350,6 +1350,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           banners: ["editorial", "banners"],
                           news: ["editorial", "news"],
                           messages: ["editorial", "messages"],
+                          reports: ["editorial", "doubts"],
+                          doubts: ["editorial", "doubts"],
                           tests: ["tests", "mock"],
                           battle: ["tests", "battle"],
                           "ai-api": ["ai", rbacPermissions.canManageAIKeys ? "keys" : "tokens"],

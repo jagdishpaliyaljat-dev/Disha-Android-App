@@ -1,28 +1,25 @@
 import * as React from "react";
 import {
   Users,
-  Image as ImageIcon,
   RefreshCw,
   ChevronRight,
   ArrowUpRight,
   Bot,
-  Swords,
+  Timer,
   Database,
+  AlertCircle,
 } from "lucide-react";
-import { UserProfile, AppBanner, UserQuestionsStore } from "../../types";
+import { UserProfile, UserQuestionsStore } from "../../types";
 import {
   fetchRegisteredUsers,
   getLocalUsersDirectory,
   fetchRegisteredUserCounts,
   subscribeToProfilesChanges,
 } from "../../utils/userManagementStorage";
-import { fetchAllBanners, getLocalBanners } from "../../utils/bannerStorage";
 import { supabase } from "../../lib/supabase";
 import { motion } from "motion/react";
 import { springs, motionGate } from "../../lib/motion-tokens";
 import { AdminAnimatedNumber } from "./AdminAnimatedNumber";
-import { RecentActivityWidget } from "./RecentActivityWidget";
-import { DatabaseStatusWidget, DatabaseInventoryCounts } from "./DatabaseStatusWidget";
 import { ListRowSkeleton } from "./AdminSkeletonLoaders";
 import { getTotalDisplayCount } from "../../utils/questionsStorage";
 import {
@@ -30,12 +27,6 @@ import {
   fetchLiveAIUsageSummary,
   AIUsageSummary,
 } from "../../utils/aiUsageTracker";
-import {
-  getBattleAnalyticsSummary,
-  fetchLiveBattleAnalyticsSummary,
-  BattleAnalyticsSummary,
-  initGlobalBattleMonitor,
-} from "../../utils/battleTracker";
 import { AdminLiveUserPulseStrip } from "./AdminLiveUserPulseStrip";
 
 interface AdminDashboardSectionProps {
@@ -54,6 +45,8 @@ interface AdminDashboardSectionProps {
       | "health"
       | "ai-api"
       | "battle"
+      | "reports"
+      | "doubts"
   ) => void;
   onSelectUser?: (user: UserProfile) => void;
   onOpenQARunner?: () => void;
@@ -65,13 +58,12 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   onSelectUser,
 }) => {
   const [users, setUsers] = React.useState<UserProfile[]>([]);
-  const [banners, setBanners] = React.useState<AppBanner[]>([]);
   const [userTotalCount, setUserTotalCount] = React.useState<number>(0);
-  const [databaseCounts, setDatabaseCounts] =
-    React.useState<DatabaseInventoryCounts | null>(null);
+  const [cloudQuestionsCount, setCloudQuestionsCount] = React.useState<number>(0);
   const [localSubjectCount, setLocalSubjectCount] = React.useState(0);
   const [localQuestionCount, setLocalQuestionCount] = React.useState(0);
   const [liveTestsCount, setLiveTestsCount] = React.useState(0);
+  const [pendingReportsCount, setPendingReportsCount] = React.useState(0);
   const [loading, setLoading] = React.useState(true);
   const [refreshTrigger, setRefreshTrigger] = React.useState(0);
 
@@ -85,37 +77,27 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   const [aiSummary, setAiSummary] = React.useState<AIUsageSummary>(() =>
     getAIUsageSummary("7days")
   );
-  const [battleSummary, setBattleSummary] = React.useState<BattleAnalyticsSummary>(() =>
-    getBattleAnalyticsSummary()
-  );
 
   React.useEffect(() => {
     let mounted = true;
     const loadData = async () => {
       setLoading(true);
       try {
-        const [usersRes, fetchedBanners, fetchedUserCounts] = await Promise.all([
+        const [usersRes, fetchedUserCounts, liveTestsRes, questionsRes, reportsRes] = await Promise.all([
           fetchRegisteredUsers(undefined, 120),
-          fetchAllBanners(),
           fetchRegisteredUserCounts(),
+          supabase.from("live_tests").select("id", { count: "exact", head: true }),
+          supabase.from("questions").select("id", { count: "exact", head: true }).is("deleted_at", null),
+          supabase.from("question_reports").select("id", { count: "exact", head: true }).eq("status", "pending"),
         ]);
         const fetchedUsers = Array.isArray(usersRes?.users) ? usersRes.users : [];
-
-        let resolvedLiveTestsCount = 0;
-        try {
-          const { count, error } = await supabase
-            .from("live_tests")
-            .select("id", { count: "exact", head: true });
-          if (!error) resolvedLiveTestsCount = count || 0;
-        } catch (err) {
-          console.warn("[AdminDashboard] Failed to fetch live_tests count", err);
-        }
 
         if (mounted) {
           setUsers(fetchedUsers);
           setUserTotalCount(fetchedUserCounts.totalRegistered || 0);
-          setBanners(fetchedBanners);
-          setLiveTestsCount(resolvedLiveTestsCount);
+          setLiveTestsCount(liveTestsRes.error ? 0 : liveTestsRes.count || 0);
+          setCloudQuestionsCount(questionsRes.error ? 0 : questionsRes.count || 0);
+          setPendingReportsCount(reportsRes.error ? 0 : reportsRes.count || 0);
           setLastUpdatedAt(new Date());
         }
       } catch (e) {
@@ -123,8 +105,9 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
         if (mounted) {
           setUsers(getLocalUsersDirectory());
           setUserTotalCount(0);
-          setBanners(getLocalBanners());
           setLiveTestsCount(0);
+          setCloudQuestionsCount(0);
+          setPendingReportsCount(0);
         }
       } finally {
         if (mounted) setLoading(false);
@@ -139,37 +122,15 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
 
   React.useEffect(() => {
     let mounted = true;
-
-    const refreshPulse = async () => {
-      try {
-        const [liveAiSummary, liveBattleSummary] = await Promise.all([
-          fetchLiveAIUsageSummary("7days"),
-          fetchLiveBattleAnalyticsSummary(),
-        ]);
-        if (!mounted) return;
-        setAiSummary(liveAiSummary);
-        setBattleSummary(liveBattleSummary);
-      } catch (err) {
-        console.warn("[AdminDashboard] Failed to refresh live pulse cards", err);
-      }
-    };
-
-    refreshPulse();
-    const timer = window.setInterval(refreshPulse, 15000);
+    fetchLiveAIUsageSummary("7days")
+      .then((liveAiSummary) => {
+        if (mounted) setAiSummary(liveAiSummary);
+      })
+      .catch(() => {});
     return () => {
       mounted = false;
-      clearInterval(timer);
     };
   }, [refreshTrigger]);
-
-  React.useEffect(() => {
-    const unsubscribe = initGlobalBattleMonitor(() => {
-      fetchLiveBattleAnalyticsSummary().then(setBattleSummary).catch(() => {});
-    });
-    return () => {
-      unsubscribe();
-    };
-  }, []);
 
   React.useEffect(() => {
     try {
@@ -193,9 +154,8 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   const handleRefresh = () => setRefreshTrigger((prev) => prev + 1);
 
   const totalUsers = Math.max(userTotalCount, users.length);
-  const activeBanners = banners.filter((b) => b.isActive).length;
-  const totalQuestionsDisplay = Math.max(databaseCounts?.mcqs ?? 0, localQuestionCount);
-  const totalSubjectsDisplay = Math.max(databaseCounts?.subjects ?? 0, localSubjectCount);
+  const totalQuestionsDisplay = Math.max(cloudQuestionsCount, localQuestionCount);
+  const totalSubjectsDisplay = localSubjectCount;
 
   const recentUsers = [...users]
     .sort(
@@ -230,31 +190,32 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
       action: () => onNavigateSection?.("curriculum"),
     },
     {
-      label: "Live Tests",
+      label: "Mock & Live Tests",
       num: liveTestsCount,
       val: liveTestsCount.toLocaleString("en-IN"),
-      icon: Swords,
-      tint: "text-amber-600 dark:text-amber-400",
-      bg: "bg-amber-500/10 dark:bg-amber-500/15",
-      action: () => onNavigateSection?.("battle"),
-    },
-    {
-      label: "Banners",
-      num: activeBanners,
-      val: activeBanners.toLocaleString("en-IN"),
-      icon: ImageIcon,
+      icon: Timer,
       tint: "text-sky-600 dark:text-sky-400",
       bg: "bg-sky-500/10 dark:bg-sky-500/15",
-      action: () => onNavigateSection?.("banners"),
+      action: () => onNavigateSection?.("tests"),
+    },
+    {
+      label: "Pending Reports",
+      num: pendingReportsCount,
+      val: pendingReportsCount.toLocaleString("en-IN"),
+      icon: AlertCircle,
+      tint: pendingReportsCount > 0 ? "text-rose-600 dark:text-rose-400" : "text-amber-600 dark:text-amber-400",
+      bg: pendingReportsCount > 0 ? "bg-rose-500/10 dark:bg-rose-500/15" : "bg-amber-500/10 dark:bg-amber-500/15",
+      action: () => onNavigateSection?.("reports"),
     },
   ] as const;
 
   const quickLinks = [
     { label: "Syllabus", sec: "curriculum" as const },
     { label: "Students", sec: "users" as const },
-    { label: "AI", sec: "ai-api" as const },
-    { label: "Battles", sec: "battle" as const },
+    { label: "Tests", sec: "tests" as const },
+    { label: "Doubts", sec: "reports" as const },
     { label: "Health", sec: "health" as const },
+    { label: "AI", sec: "ai-api" as const },
   ];
 
   return (
@@ -323,6 +284,25 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
           );
         })}
       </div>
+
+      {pendingReportsCount > 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-[20px] border border-amber-200 dark:border-amber-900/50 bg-amber-50/90 dark:bg-amber-950/25 p-3.5 sm:px-4">
+          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+            <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
+            <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+              {pendingReportsCount} pending question report{pendingReportsCount > 1 ? "s" : ""} waiting for review.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigateSection?.("reports")}
+            className="h-8 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+          >
+            <span>Review Doubts</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
         {quickLinks.map((item) => (
@@ -408,11 +388,6 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
               )}
             </div>
           </div>
-
-          <DatabaseStatusWidget
-            refreshTrigger={refreshTrigger}
-            onCountsLoaded={setDatabaseCounts}
-          />
         </div>
 
         <div className="xl:col-span-5 space-y-4">
@@ -456,49 +431,6 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
               <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>
-
-          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/90 dark:border-ink-600 p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                  <Swords className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white">Live battles</h4>
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                {battleSummary.liveNowPlayersCount} live
-              </span>
-            </div>
-
-            <div className="mt-4 grid grid-cols-3 gap-3">
-              <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 p-3">
-                <p className="text-xs text-slate-500 dark:text-slate-400">Rooms</p>
-                <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{battleSummary.liveNowRoomsCount}</p>
-              </div>
-              <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 p-3">
-                <p className="text-xs text-slate-500 dark:text-slate-400">Today</p>
-                <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">+{battleSummary.todayBattlesCount}</p>
-              </div>
-              <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 p-3">
-                <p className="text-xs text-slate-500 dark:text-slate-400">Accuracy</p>
-                <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{battleSummary.avgAccuracyPercent}%</p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onNavigateSection?.("battle")}
-              className="mt-4 w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-800 hover:bg-slate-100 dark:hover:bg-ink-700 text-slate-800 dark:text-slate-100 text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2"
-            >
-              Open Battle Monitor
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          <RecentActivityWidget refreshTrigger={refreshTrigger} />
         </div>
       </div>
     </div>
