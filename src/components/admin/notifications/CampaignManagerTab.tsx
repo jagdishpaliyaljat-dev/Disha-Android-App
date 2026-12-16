@@ -13,6 +13,8 @@ import {
   Sparkles,
   CheckCircle2,
   Users,
+  Edit3,
+  Search,
 } from 'lucide-react';
 import {
   NotificationCampaign,
@@ -41,6 +43,8 @@ interface CampaignManagerTabProps {
   canDispatch?: boolean;
   initialDraft?: Partial<NotificationCampaign> | null;
   onClearDraft?: () => void;
+  /** Increment to open a fresh campaign builder (hub "New Campaign" CTA). */
+  composeSignal?: number;
 }
 
 export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
@@ -50,6 +54,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
   canDispatch = true,
   initialDraft,
   onClearDraft,
+  composeSignal = 0,
 }) => {
   const [campaigns, setCampaigns] = useState<NotificationCampaign[]>([]);
   const [loading, setLoading] = useState(true);
@@ -114,6 +119,53 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
       setEstimatedAudience(res.estimatedCount);
     });
   }, [segmentType, targetExam, showBuilder]);
+
+  // Hub "New Campaign" CTA: open a fresh builder.
+  useEffect(() => {
+    if (composeSignal > 0) {
+      resetBuilder();
+      setShowBuilder(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [composeSignal]);
+
+  // Campaign list search + status filter
+  const [listSearch, setListSearch] = useState('');
+  const [listStatus, setListStatus] = useState<string>('all');
+  const visibleCampaigns = campaigns.filter((c) => {
+    if (listStatus !== 'all' && c.status !== listStatus) return false;
+    const q = listSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (c.name || '').toLowerCase().includes(q) ||
+      (c.hindiTitle || '').toLowerCase().includes(q) ||
+      (c.title || '').toLowerCase().includes(q)
+    );
+  });
+
+  const handleEditCampaign = (c: NotificationCampaign) => {
+    setEditingId(c.id);
+    setName(c.name || '');
+    setHindiTitle(c.hindiTitle || '');
+    setTitle(c.title || '');
+    setHindiMessage(c.hindiMessage || '');
+    setMessage(c.message || '');
+    setImageUrl(c.imageUrl || '');
+    setCategory(c.category || 'study');
+    setPriority(c.priority || 'normal');
+    setChannels(c.channels?.length ? c.channels : ['in_app', 'web_push']);
+    setDeepLinkScreen(c.deepLinkScreen || 'home');
+    setActionButtonLabel(c.actionButtonLabel || 'अभी देखें');
+    setSegmentType(c.targetSegment?.segmentType || 'all');
+    setTargetExam(c.targetSegment?.targetExam || 'all');
+    setScheduledAt(c.scheduledAt ? c.scheduledAt.slice(0, 16) : '');
+    setExpiresAt(c.expiresAt ? c.expiresAt.slice(0, 16) : '');
+    setAbEnabled(Boolean(c.abTestEnabled));
+    setVariantBTitle(c.abVariants?.B?.hindiTitle || '');
+    setVariantBMessage(c.abVariants?.B?.hindiMessage || '');
+    setShowBuilder(true);
+    triggerHaptic('light');
+  };
 
   const resetBuilder = () => {
     setEditingId(undefined);
@@ -271,15 +323,19 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
   return (
     <div className="space-y-6">
       {/* HEADER BAR */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
-        <div>
-          <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <Send className="w-4 h-4 text-disha-purple" />
-            अभियान प्रबंधक (Notification Campaign Manager)
-          </h3>
-          <p className="text-xs text-slate-500">
-            ड्राफ्ट बनाएं, शेड्यूल करें, A/B टेस्ट करें, प्रीव्यू देखें और टार्गेटेड छात्रों को भेजें।
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+            <Send className="w-4 h-4" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
+              Campaign Manager
+            </h3>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              ड्राफ्ट बनाएं, शेड्यूल करें, A/B टेस्ट करें, प्रीव्यू देखें और टार्गेटेड छात्रों को भेजें।
+            </p>
+          </div>
         </div>
 
         {!readOnly && (
@@ -299,7 +355,7 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
       {/* CAMPAIGN BUILDER + LIVE PREVIEW */}
       {showBuilder && !readOnly && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div className="lg:col-span-2 p-5 rounded-3xl bg-white dark:bg-ink-800 border border-disha-purple/30 shadow-md space-y-4">
+          <div className="lg:col-span-2 p-5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-[11px] font-bold text-slate-500 block mb-1">Campaign Name</label>
@@ -557,22 +613,66 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
 
       {/* EXISTING CAMPAIGNS LIST */}
       <div className="space-y-3">
+        {!loading && campaigns.length > 0 && (
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3 space-y-2.5">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+              <input
+                type="text"
+                value={listSearch}
+                onChange={(e) => setListSearch(e.target.value)}
+                placeholder="Search campaigns by name or title..."
+                aria-label="Search campaigns"
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-1">
+              {[
+                { id: 'all', label: 'All' },
+                { id: 'DRAFT', label: 'Draft' },
+                { id: 'SCHEDULED', label: 'Scheduled' },
+                { id: 'RUNNING', label: 'Running' },
+                { id: 'PAUSED', label: 'Paused' },
+                { id: 'COMPLETED', label: 'Completed' },
+                { id: 'CANCELLED', label: 'Cancelled' },
+              ].map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  aria-pressed={listStatus === st.id}
+                  onClick={() => setListStatus(st.id)}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-ui cursor-pointer ${
+                    listStatus === st.id
+                      ? 'bg-disha-purple text-white shadow-xs'
+                      : 'bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {loading ? (
           <div className="p-6 text-center text-xs text-slate-500">अभियान लोड हो रहे हैं...</div>
         ) : campaigns.length === 0 ? (
-          <div className="p-8 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-center text-xs text-slate-500">
+          <div className="p-8 rounded-[20px] bg-white dark:bg-ink-800 border border-dashed border-slate-200 dark:border-ink-600 text-center text-xs text-slate-500">
             कोई अभियान मौजूद नहीं है। ऊपर "नया अभियान बनाएं" बटन दबाएं।
           </div>
+        ) : visibleCampaigns.length === 0 ? (
+          <div className="p-8 rounded-[20px] bg-white dark:bg-ink-800 border border-dashed border-slate-200 dark:border-ink-600 text-center text-xs text-slate-500">
+            No campaigns match your search/filter.
+          </div>
         ) : (
-          campaigns.map((c) => (
+          visibleCampaigns.map((c) => (
             <div
               key={c.id}
-              className="p-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
-              <div className="space-y-1">
+              <div className="space-y-1.5 min-w-0">
                 <div className="flex items-center flex-wrap gap-2">
                   <h4 className="text-sm font-black text-slate-900 dark:text-white">{c.name}</h4>
-                  <span className="px-2 py-0.5 text-[9px] font-black rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
+                  <span className="px-2 py-0.5 text-[9px] font-black rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light uppercase">
                     {c.status}
                   </span>
                   {c.abTestEnabled && (
@@ -581,14 +681,47 @@ export const CampaignManagerTab: React.FC<CampaignManagerTabProps> = ({
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">{c.hindiTitle}</p>
-                <div className="text-[10px] text-slate-400 font-mono">
-                  Segment: {c.targetSegment.segmentType} • Sent: {c.sentCount} • Delivered: {c.deliveredCount} • Channels: {c.channels.join(', ')}
+                <p className="text-xs text-slate-600 dark:text-slate-300 font-medium truncate">{c.hindiTitle}</p>
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300">
+                    {c.targetSegment.segmentType}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300">
+                    Sent {c.sentCount} • Delivered {c.sentCount > 0 ? Math.round((c.deliveredCount / c.sentCount) * 100) : 0}%
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300">
+                    Read {c.readCount || 0} • Clicks {c.clickCount || 0}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300">
+                    {(c.channels || []).join(', ')}
+                  </span>
                 </div>
               </div>
 
               {!readOnly && (
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+                  {(c.status === 'DRAFT' || c.status === 'SCHEDULED' || c.status === 'PAUSED') && (
+                    <button
+                      onClick={() => handleEditCampaign(c)}
+                      className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-disha-purple cursor-pointer"
+                      title="Edit Campaign"
+                      aria-label={`Edit ${c.name}`}
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  {c.status !== 'CANCELLED' && (
+                    <button
+                      onClick={() =>
+                        dispatchCampaign(c.id, adminEmail, adminRole, { isTest: true }).then(() => loadList())
+                      }
+                      className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-amber-600 cursor-pointer"
+                      title="Send Test Alert"
+                      aria-label={`Send test alert for ${c.name}`}
+                    >
+                      <FlaskConical className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                   {c.status !== 'COMPLETED' && c.status !== 'CANCELLED' && canDispatch && (
                     <button
                       onClick={() => dispatchCampaign(c.id, adminEmail, adminRole).then(() => loadList())}
