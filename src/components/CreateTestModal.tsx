@@ -342,495 +342,633 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
     setManuallySelectedIds(new Set());
   };
 
+  // Filtered chapter and topic lists for empty-state handling
+  const filteredChapters = useMemo(() => {
+    const q = chapterSearchQuery.trim().toLowerCase();
+    if (!q) return chapters;
+    return chapters.filter(
+      (ch) =>
+        (ch.title || "").toLowerCase().includes(q) ||
+        (ch.hindiTitle || "").toLowerCase().includes(q)
+    );
+  }, [chapters, chapterSearchQuery]);
+
+  const hasMatchingTopics = useMemo(() => {
+    const q = topicSearchQuery.trim().toLowerCase();
+    return chapters.some((ch) =>
+      (ch.topics || []).some(
+        (t) =>
+          !q ||
+          (t.title || "").toLowerCase().includes(q) ||
+          (t.hindiTitle || "").toLowerCase().includes(q)
+      )
+    );
+  }, [chapters, topicSearchQuery]);
+
   if (!isOpen) return null;
+
+  const smartTargetCount = getActiveQuestionCount(activeQuestionPool.length);
 
   return (
     <div className="fixed inset-0 z-50 bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-full pt-[env(safe-area-inset-top,0px)] overflow-hidden">
-      <div 
+      <div
         role="dialog"
         aria-modal="true"
         aria-label="Create Test"
         className="bg-[#F8FAFC] dark:bg-ink-900 w-full h-full flex flex-col overflow-hidden animate-in fade-in duration-150"
       >
         {/* Top Header */}
-        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between bg-white dark:bg-ink-800 flex-shrink-0">
-          <div className="flex items-center gap-3">
-            {scope !== "options" && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (subMode === "custom-select") {
-                    setSubMode("smart");
-                  } else if (selectedTopic) {
-                    setSelectedTopic(null);
-                  } else if (selectedChapter) {
-                    setSelectedChapter(null);
-                  } else {
-                    setScope("options");
-                  }
-                }}
-                aria-label="Go back"
-                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
-            )}
-            <div className="w-10 h-10 rounded-xl bg-disha-purple flex items-center justify-center text-white shadow-sm shrink-0">
-              <Sparkles className="w-5 h-5 text-white" />
+        <div className="border-b border-slate-200/80 dark:border-ink-600 bg-white/95 dark:bg-ink-800/95 backdrop-blur-md flex-shrink-0">
+          <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              {scope !== "options" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (subMode === "custom-select") {
+                      setSubMode("smart");
+                    } else if (selectedTopic) {
+                      setSelectedTopic(null);
+                    } else if (selectedChapter) {
+                      setSelectedChapter(null);
+                    } else {
+                      setScope("options");
+                    }
+                  }}
+                  aria-label="Go back"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+              )}
+              <div className="w-10 h-10 rounded-2xl bg-disha-purple flex items-center justify-center text-white shadow-sm shadow-disha-purple/25 shrink-0">
+                <Sparkles className="w-5 h-5 text-white" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-bold text-slate-900 dark:text-slate-50 text-base sm:text-lg leading-tight truncate">
+                  {scope === "options"
+                    ? "Create Test"
+                    : scope === "all-chapters"
+                    ? "All Chapters Test"
+                    : scope === "chapter-wise"
+                    ? selectedChapter
+                      ? selectedChapter.title
+                      : "Chapter-wise Test"
+                    : selectedTopic
+                    ? selectedTopic.title
+                    : "Topic-wise Test"}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums mt-0.5 truncate">
+                  {bankLoading
+                    ? `Loading full question bank… (${questions.length} loaded)`
+                    : `${questions.length} Total MCQs Available`}
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-bold text-slate-900 dark:text-slate-50 text-sm sm:text-base">
-                {scope === "options"
-                  ? "Create Test"
-                  : scope === "all-chapters"
-                  ? "All Chapters Test"
-                  : scope === "chapter-wise"
-                  ? selectedChapter
-                    ? selectedChapter.title
-                    : "Chapter-wise Test"
-                  : selectedTopic
-                  ? selectedTopic.title
-                  : "Topic-wise Test"}
-              </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                {bankLoading
-                  ? `Loading full question bank… (${questions.length} loaded)`
-                  : `${questions.length} Total MCQs Available`}
-              </p>
-            </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="Close create test"
-            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
-          >
-            <X className="w-5 h-5" />
-          </button>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close create test"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-600 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto overscroll-y-contain p-3.5 sm:p-6 pb-[calc(env(safe-area-inset-bottom,16px)+36px)] sm:pb-8 space-y-4 overflow-x-hidden">
-          {scope === "options" && (
-            <div className="space-y-2.5">
-              <div className="p-3 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-[11px] text-slate-900 dark:text-slate-50 flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light flex-shrink-0" />
-                <span>
-                  All tests support <strong>Smart Balanced Selection</strong>, <strong>Custom Question Selection</strong>, and <strong>All Questions</strong>.
-                </span>
-              </div>
-
-              <button
-                onClick={() => handleSelectScope("all-chapters")}
-                className="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 hover:shadow-md transition-ui group flex items-center justify-between cursor-pointer"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center font-bold">
-                    <BookOpen className="w-4.5 h-4.5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple transition-colors">
-                      All Chapters Test
-                    </h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                      {bankLoading
-                        ? "Loading full question bank…"
-                        : `Full coverage (${questions.length} total questions)`}
-                    </p>
-                  </div>
+        <div className="flex-1 overflow-y-auto overscroll-y-contain overflow-x-hidden">
+          <div className="max-w-2xl mx-auto w-full p-4 sm:p-6 pb-[calc(env(safe-area-inset-bottom,16px)+36px)] sm:pb-10 space-y-4">
+            {scope === "options" && (
+              <div className="space-y-3">
+                <div className="p-3.5 bg-disha-purple/[0.06] dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/25 rounded-2xl text-xs text-slate-700 dark:text-slate-200 flex items-start sm:items-center gap-2.5 leading-relaxed">
+                  <Sparkles className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0 mt-0.5 sm:mt-0" />
+                  <span>
+                    All tests support <strong className="text-slate-900 dark:text-white">Smart Balanced Selection</strong>,{" "}
+                    <strong className="text-slate-900 dark:text-white">Custom Question Selection</strong>, and{" "}
+                    <strong className="text-slate-900 dark:text-white">All Questions</strong>.
+                  </span>
                 </div>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple transition-colors" />
-              </button>
 
-              <button
-                onClick={() => handleSelectScope("chapter-wise")}
-                className="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 hover:shadow-md transition-ui group flex items-center justify-between cursor-pointer"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-disha-purple/15 text-disha-purple flex items-center justify-center font-bold">
-                    <Layers className="w-4.5 h-4.5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple transition-colors">
-                      Chapter-wise Test
-                    </h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Focus on a specific chapter
-                    </p>
-                  </div>
-                </div>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple transition-colors" />
-              </button>
-
-              <button
-                onClick={() => handleSelectScope("topic")}
-                className="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 hover:shadow-md transition-ui group flex items-center justify-between cursor-pointer"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold">
-                    <Target className="w-4.5 h-4.5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple transition-colors">
-                      Topic-wise Test
-                    </h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Micro-targeted practice
-                    </p>
-                  </div>
-                </div>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple transition-colors" />
-              </button>
-            </div>
-          )}
-
-          {/* ────────────────────────────────────────── */}
-          {/* 2. CHAPTER PICKER (FOR CHAPTER-WISE & TOPIC) */}
-          {/* ────────────────────────────────────────── */}
-          {scope === "chapter-wise" && !selectedChapter && (
-            <div className="space-y-3">
-              <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  value={chapterSearchQuery}
-                  onChange={(e) => setChapterSearchQuery(e.target.value)}
-                  placeholder="Search chapters..."
-                  className="w-full pl-9 pr-3 py-2 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs focus:ring-2 focus:ring-disha-purple/30 dark:focus:ring-disha-purple-light/30 focus:outline-none text-slate-900 dark:text-slate-50"
-                />
-              </div>
-
-              <div className="space-y-2">
-                {chapters
-                  .filter((ch) =>
-                    (ch.title || "").toLowerCase().includes(chapterSearchQuery.toLowerCase()) ||
-                    (ch.hindiTitle || "").toLowerCase().includes(chapterSearchQuery.toLowerCase())
-                  )
-                  .map((ch) => {
-                    const embeddedCount = (ch.topics || []).flatMap((t) => t.questions || []).length;
-                    const qCount = embeddedCount > 0 ? embeddedCount : questions.filter((q) => q.chapterId === ch.id).length;
-                    return (
-                      <button
-                        key={ch.id}
-                        onClick={() => setSelectedChapter(ch)}
-                        className="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 hover:shadow-sm transition-ui flex items-center justify-between cursor-pointer"
-                      >
-                        <div>
-                          <span className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light uppercase">
-                            Chapter {ch.number}
-                          </span>
-                          <h4 className="text-xs font-bold text-slate-900 dark:text-slate-50">
-                            {ch.title}
-                          </h4>
-                          <span className="text-[11px] text-slate-500 font-hindi">
-                            {ch.hindiTitle}
-                          </span>
-                        </div>
-                        <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-ink-700 text-slate-900 dark:text-slate-300 text-xs font-semibold tabular-nums">
-                          {qCount} Questions
-                        </span>
-                      </button>
-                    );
-                  })}
-              </div>
-            </div>
-          )}
-
-          {scope === "topic" && !selectedTopic && (
-            <div className="space-y-3">
-              <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  value={topicSearchQuery}
-                  onChange={(e) => setTopicSearchQuery(e.target.value)}
-                  placeholder="Search topics..."
-                  className="w-full pl-9 pr-3 py-2 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs focus:ring-2 focus:ring-disha-purple/30 dark:focus:ring-disha-purple-light/30 focus:outline-none text-slate-900 dark:text-slate-50"
-                />
-              </div>
-
-              <div className="space-y-4">
-                {chapters.map((ch) => {
-                  const filteredTopics = (ch.topics || []).filter(
-                    (t) =>
-                      (t.title || "").toLowerCase().includes(topicSearchQuery.toLowerCase()) ||
-                      (t.hindiTitle || "").toLowerCase().includes(topicSearchQuery.toLowerCase())
-                  );
-                  if (filteredTopics.length === 0) return null;
-
-                  return (
-                    <div key={ch.id} className="space-y-1.5">
-                      <div className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light uppercase px-1">
-                        Chapter {ch.number}: {ch.title}
+                <div className="space-y-2.5 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectScope("all-chapters")}
+                    className="w-full text-left p-4 sm:p-4.5 rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 shadow-card hover:border-disha-purple/60 dark:hover:border-disha-purple-light/60 hover:shadow-md active:scale-[0.99] transition-[border-color,box-shadow,transform] group flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="w-11 h-11 rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                        <BookOpen className="w-5 h-5" />
                       </div>
-                      <div className="space-y-1.5">
-                        {filteredTopics.map((top, topIdx) => (
-                          <button
-                            key={`${top.id}-${topIdx}`}
-                            onClick={() => {
-                              setSelectedChapter(ch);
-                              setSelectedTopic(top);
-                            }}
-                            className="w-full text-left p-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 transition-ui flex items-center justify-between cursor-pointer"
-                          >
-                            <div>
-                              <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
-                                {top.title}
-                              </h5>
-                              <span className="text-[11px] text-slate-500 font-hindi">
-                                {top.hindiTitle}
-                              </span>
-                            </div>
-                            <span className="text-xs font-semibold text-slate-500 tabular-nums">
-                              {(top.questions || []).length > 0
-                                ? (top.questions || []).length
-                                : questions.filter((q) => q.topicId === top.id).length}{" "}
-                              Questions
-                            </span>
-                          </button>
-                        ))}
+                      <div className="min-w-0">
+                        <h4 className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
+                          All Chapters Test
+                        </h4>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                          {bankLoading
+                            ? "Loading full question bank…"
+                            : `Full syllabus coverage • ${questions.length} questions`}
+                        </p>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {(scope === "all-chapters" ||
-            (scope === "chapter-wise" && selectedChapter) ||
-            (scope === "topic" && selectedTopic)) && (
-            <div className="space-y-5">
-              {/* Mode Toggle */}
-              <div className="flex rounded-xl p-1 bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600">
-                <button
-                  onClick={() => setSubMode("smart")}
-                  className={`flex-1 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
-                    subMode === "smart"
-                      ? "bg-white dark:bg-ink-800 text-disha-purple dark:text-disha-purple-light shadow-sm"
-                      : "text-slate-600 dark:text-slate-400"
-                  }`}
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Smart Balanced Selection
-                </button>
-                <button
-                  onClick={() => {
-                    setSubMode("custom-select");
-                    if (manuallySelectedIds.size === 0) {
-                      const initialSet = new Set(
-                        activeQuestionPool.slice(0, 15).map((q) => q.id)
-                      );
-                      setManuallySelectedIds(initialSet);
-                    }
-                  }}
-                  className={`flex-1 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
-                    subMode === "custom-select"
-                      ? "bg-white dark:bg-ink-800 text-disha-purple dark:text-disha-purple-light shadow-sm"
-                      : "text-slate-600 dark:text-slate-400"
-                  }`}
-                >
-                  <CheckSquare className="w-3.5 h-3.5" />
-                  Custom Question Select
-                </button>
-              </div>
-
-              {subMode === "smart" && (
-                <div className="bg-white dark:bg-ink-800 rounded-[20px] p-5 border border-slate-200 dark:border-ink-600 shadow-sm space-y-5">
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-slate-50 uppercase tracking-wider">
-                      Select Question Count
-                    </h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Balanced mix of weak areas and revision concepts.
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    {[10, 15, 20, 25, 30, 50]
-                      .filter((cnt) => cnt <= activeQuestionPool.length)
-                      .map((cnt) => (
-                        <button
-                          key={cnt}
-                          onClick={() => {
-                            setSelectedQuestionCount(cnt);
-                            setIsCustomCount(false);
-                          }}
-                          className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer tabular-nums ${
-                            !isCustomCount && selectedQuestionCount === cnt
-                              ? "bg-disha-purple dark:bg-disha-purple text-white shadow-sm"
-                              : "bg-slate-100 dark:bg-ink-700 text-slate-900 dark:text-slate-300 hover:bg-slate-200/60"
-                          }`}
-                        >
-                          {cnt} Questions
-                        </button>
-                      ))}
-
-                    <button
-                      onClick={() => {
-                        setSelectedQuestionCount("all");
-                        setIsCustomCount(false);
-                      }}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer tabular-nums ${
-                        !isCustomCount && selectedQuestionCount === "all"
-                          ? "bg-disha-purple dark:bg-disha-purple text-white shadow-sm"
-                          : "bg-slate-100 dark:bg-ink-700 text-slate-900 dark:text-slate-300 hover:bg-slate-200/60"
-                      }`}
-                    >
-                      All Questions ({activeQuestionPool.length})
-                    </button>
-
-                    <button
-                      onClick={() => setIsCustomCount(true)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
-                        isCustomCount
-                          ? "bg-disha-purple dark:bg-disha-purple text-white shadow-sm"
-                          : "bg-slate-100 dark:bg-ink-700 text-slate-900 dark:text-slate-300 hover:bg-slate-200/60"
-                      }`}
-                    >
-                      Custom Count
-                    </button>
-                  </div>
-
-                  {isCustomCount && (
-                    <div className="p-3 bg-[#F8FAFC] dark:bg-ink-700 rounded-xl border border-slate-200 dark:border-ink-600 flex items-center gap-3">
-                      <span className="text-xs font-semibold text-slate-900 dark:text-slate-300 whitespace-nowrap tabular-nums">
-                        Enter count (1 - {activeQuestionPool.length}):
-                      </span>
-                      <input
-                        type="number"
-                        min={1}
-                        max={activeQuestionPool.length}
-                        value={customCountInput}
-                        onChange={(e) => setCustomCountInput(e.target.value)}
-                        className="w-24 px-3 py-1.5 bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-lg text-xs font-bold text-center text-slate-900 dark:text-slate-50 tabular-nums"
-                      />
-                    </div>
-                  )}
+                    <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-[color,transform] shrink-0" />
+                  </button>
 
                   <button
-                    onClick={handleStartSmartTest}
-                    className="w-full py-3 bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-disha-purple/20 dark:shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui active:scale-98 cursor-pointer"
+                    type="button"
+                    onClick={() => handleSelectScope("chapter-wise")}
+                    className="w-full text-left p-4 sm:p-4.5 rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 shadow-card hover:border-disha-purple/60 dark:hover:border-disha-purple-light/60 hover:shadow-md active:scale-[0.99] transition-[border-color,box-shadow,transform] group flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
-                    <Play className="w-4 h-4 fill-white" />
-                    Start Smart Test ({getActiveQuestionCount(activeQuestionPool.length)} Questions)
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="w-11 h-11 rounded-2xl bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                        <Layers className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
+                          Chapter-wise Test
+                        </h4>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          Focus on a specific chapter ({chapters.length} chapters)
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-[color,transform] shrink-0" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSelectScope("topic")}
+                    className="w-full text-left p-4 sm:p-4.5 rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 shadow-card hover:border-disha-purple/60 dark:hover:border-disha-purple-light/60 hover:shadow-md active:scale-[0.99] transition-[border-color,box-shadow,transform] group flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <Target className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
+                          Topic-wise Test
+                        </h4>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          Micro-targeted practice on a single topic
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-[color,transform] shrink-0" />
                   </button>
                 </div>
-              )}
+              </div>
+            )}
 
-              {subMode === "custom-select" && (
-                <div className="space-y-4">
-                  <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 shadow-sm space-y-3">
-                    <div className="flex flex-col sm:flex-row gap-2">
-                      <div className="relative flex-1">
-                        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                        <input
-                          type="text"
-                          value={questionSearchQuery}
-                          onChange={(e) => setQuestionSearchQuery(e.target.value)}
-                          placeholder="Search questions or concepts..."
-                          className="w-full pl-9 pr-3 py-2 bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-xl text-xs text-slate-900 dark:text-slate-50"
-                        />
-                      </div>
+            {/* ────────────────────────────────────────── */}
+            {/* 2. CHAPTER PICKER (FOR CHAPTER-WISE & TOPIC) */}
+            {/* ────────────────────────────────────────── */}
+            {scope === "chapter-wise" && !selectedChapter && (
+              <div className="space-y-3">
+                <div className="relative">
+                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={chapterSearchQuery}
+                    onChange={(e) => setChapterSearchQuery(e.target.value)}
+                    placeholder="Search chapters..."
+                    className="w-full min-h-[44px] pl-10 pr-9 py-2.5 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl text-xs sm:text-sm shadow-xs focus:ring-2 focus:ring-disha-purple/30 dark:focus:ring-disha-purple-light/30 focus:border-disha-purple focus:outline-none text-slate-900 dark:text-slate-50 placeholder:text-slate-400"
+                  />
+                  {chapterSearchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setChapterSearchQuery("")}
+                      aria-label="Clear chapter search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
 
-                      <select
-                        value={questionFilterTag}
-                        onChange={(e) => setQuestionFilterTag(e.target.value)}
-                        className="bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-xl text-xs px-3 py-2 text-slate-900 dark:text-slate-300"
-                      >
-                        <option value="all">All Tags</option>
-                        <option value="weak-area">Weak Areas</option>
-                        <option value="due-today">Revision Due</option>
-                      </select>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-ink-600 text-xs">
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={handleSelectAllQuestions}
-                          className="px-2.5 py-1 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light font-bold hover:opacity-80 cursor-pointer"
-                        >
-                          Select All ({filteredActiveQuestions.length})
-                        </button>
-                        <button
-                          onClick={handleDeselectAllQuestions}
-                          className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-400 cursor-pointer"
-                        >
-                          Clear
-                        </button>
-                      </div>
-
-                      <span className="font-bold text-disha-purple dark:text-disha-purple-light tabular-nums">
-                        {manuallySelectedIds.size} Selected
-                      </span>
-                    </div>
+                {filteredChapters.length === 0 ? (
+                  <div className="p-8 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-center space-y-2">
+                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                      No matching chapters found
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setChapterSearchQuery("")}
+                      className="text-xs font-bold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer"
+                    >
+                      Clear search
+                    </button>
                   </div>
+                ) : (
+                  <div className="space-y-2">
+                    {filteredChapters.map((ch) => {
+                      const embeddedCount = (ch.topics || []).flatMap((t) => t.questions || []).length;
+                      const qCount = embeddedCount > 0 ? embeddedCount : questions.filter((q) => q.chapterId === ch.id).length;
+                      return (
+                        <button
+                          key={ch.id}
+                          type="button"
+                          onClick={() => setSelectedChapter(ch)}
+                          className="w-full text-left p-4 rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 shadow-xs hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 hover:shadow-sm active:scale-[0.99] transition-[border-color,box-shadow,transform] flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <span className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light uppercase tracking-wide">
+                              Chapter {ch.number}
+                            </span>
+                            <h4 className="text-sm font-bold text-slate-900 dark:text-slate-50 mt-0.5 leading-snug">
+                              {ch.title}
+                            </h4>
+                            {ch.hindiTitle && (
+                              <span className="block text-xs text-slate-500 dark:text-slate-400 font-hindi mt-0.5">
+                                {ch.hindiTitle}
+                              </span>
+                            )}
+                          </div>
+                          <span className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-800 dark:text-slate-200 text-xs font-semibold tabular-nums whitespace-nowrap shrink-0">
+                            {qCount} MCQs
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
-                  <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
-                    {filteredActiveQuestions.map((q, idx) => {
-                      const isSelected = manuallySelectedIds.has(q.id);
-                      const perf = effectivePerfStore[q.id];
-                      const isWeak = perf && perf.lastResult === "wrong";
+            {scope === "topic" && !selectedTopic && (
+              <div className="space-y-3">
+                <div className="relative">
+                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={topicSearchQuery}
+                    onChange={(e) => setTopicSearchQuery(e.target.value)}
+                    placeholder="Search topics..."
+                    className="w-full min-h-[44px] pl-10 pr-9 py-2.5 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl text-xs sm:text-sm shadow-xs focus:ring-2 focus:ring-disha-purple/30 dark:focus:ring-disha-purple-light/30 focus:border-disha-purple focus:outline-none text-slate-900 dark:text-slate-50 placeholder:text-slate-400"
+                  />
+                  {topicSearchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setTopicSearchQuery("")}
+                      aria-label="Clear topic search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {!hasMatchingTopics ? (
+                  <div className="p-8 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-center space-y-2">
+                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                      No matching topics found
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setTopicSearchQuery("")}
+                      className="text-xs font-bold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer"
+                    >
+                      Clear search
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {chapters.map((ch) => {
+                      const q = topicSearchQuery.trim().toLowerCase();
+                      const filteredTopics = (ch.topics || []).filter(
+                        (t) =>
+                          !q ||
+                          (t.title || "").toLowerCase().includes(q) ||
+                          (t.hindiTitle || "").toLowerCase().includes(q)
+                      );
+                      if (filteredTopics.length === 0) return null;
 
                       return (
-                        <div
-                          key={`${q.id}-${idx}`}
-                          onClick={() => handleToggleQuestion(q.id)}
-                          className={`p-3.5 rounded-xl border transition-ui cursor-pointer shadow-xs space-y-2 ${
-                            isSelected
-                              ? "bg-disha-purple/5 dark:bg-disha-purple/10 border-disha-purple dark:border-disha-purple-light"
-                              : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 hover:border-disha-purple-light"
-                          }`}
-                        >
-                          <div className="flex items-start gap-3">
-                            <button
-                              type="button"
-                              className="mt-0.5 text-disha-purple dark:text-disha-purple-light flex-shrink-0"
-                            >
-                              {isSelected ? (
-                                <CheckSquare className="w-4 h-4 fill-disha-purple dark:fill-disha-purple text-white" />
-                              ) : (
-                                <Square className="w-4 h-4 text-slate-400" />
-                              )}
-                            </button>
-
-                            <div className="flex-1 space-y-1">
-                              <p className="text-xs font-medium text-slate-900 dark:text-slate-50 font-hindi leading-relaxed">
-                                {q.text}
-                              </p>
-
-                              <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                                {q.conceptName && (
-                                  <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light text-[11px] font-semibold">
-                                    {q.conceptName}
+                        <div key={ch.id} className="space-y-2">
+                          <div className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light uppercase tracking-wide px-1">
+                            Chapter {ch.number}: {ch.title}
+                          </div>
+                          <div className="space-y-2">
+                            {filteredTopics.map((top, topIdx) => {
+                              const tCount =
+                                (top.questions || []).length > 0
+                                  ? (top.questions || []).length
+                                  : questions.filter((item) => item.topicId === top.id).length;
+                              return (
+                                <button
+                                  key={`${top.id}-${topIdx}`}
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedChapter(ch);
+                                    setSelectedTopic(top);
+                                  }}
+                                  className="w-full text-left p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 shadow-xs hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 hover:shadow-sm active:scale-[0.99] transition-[border-color,box-shadow,transform] flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                                >
+                                  <div className="min-w-0 flex-1">
+                                    <h5 className="text-sm font-bold text-slate-900 dark:text-slate-50 leading-snug">
+                                      {top.title}
+                                    </h5>
+                                    {top.hindiTitle && (
+                                      <span className="block text-xs text-slate-500 dark:text-slate-400 font-hindi mt-0.5">
+                                        {top.hindiTitle}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <span className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 text-xs font-semibold tabular-nums whitespace-nowrap shrink-0">
+                                    {tCount} MCQs
                                   </span>
-                                )}
-                                {isWeak && (
-                                  <span className="px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 text-[11px] font-bold">
-                                    Weak Area
-                                  </span>
-                                )}
-                              </div>
-                            </div>
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
                       );
                     })}
                   </div>
+                )}
+              </div>
+            )}
 
+            {(scope === "all-chapters" ||
+              (scope === "chapter-wise" && selectedChapter) ||
+              (scope === "topic" && selectedTopic)) && (
+              <div className="space-y-4 sm:space-y-5">
+                {/* Mode Toggle */}
+                <div className="flex rounded-2xl p-1.5 bg-slate-100 dark:bg-ink-800/80 border border-slate-200 dark:border-ink-600 gap-1">
                   <button
-                    onClick={handleStartManualTest}
-                    disabled={manuallySelectedIds.size === 0}
-                    className="w-full py-3 bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition-ui active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    type="button"
+                    onClick={() => setSubMode("smart")}
+                    className={`flex-1 min-h-[40px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      subMode === "smart"
+                        ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light shadow-sm"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                    }`}
                   >
-                    <Play className="w-4 h-4 fill-white" />
-                    Start Test with Selected ({manuallySelectedIds.size} Questions)
+                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">Smart Balanced</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubMode("custom-select");
+                      if (manuallySelectedIds.size === 0) {
+                        const initialSet = new Set(
+                          activeQuestionPool.slice(0, 15).map((q) => q.id)
+                        );
+                        setManuallySelectedIds(initialSet);
+                      }
+                    }}
+                    className={`flex-1 min-h-[40px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      subMode === "custom-select"
+                        ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light shadow-sm"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                    }`}
+                  >
+                    <CheckSquare className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">Custom Select</span>
                   </button>
                 </div>
-              )}
-            </div>
-          )}
+
+                {subMode === "smart" && (
+                  <div className="bg-white dark:bg-ink-800 rounded-[20px] p-5 sm:p-6 border border-slate-200 dark:border-ink-600 shadow-card space-y-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h4 className="text-xs font-bold text-slate-900 dark:text-slate-50 uppercase tracking-wider">
+                          Select Question Count
+                        </h4>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                          Balanced mix of weak areas and revision concepts.
+                        </p>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-ink-700 text-xs font-semibold text-slate-700 dark:text-slate-200 tabular-nums whitespace-nowrap shrink-0">
+                        Pool: {activeQuestionPool.length}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {[10, 15, 20, 25, 30, 50]
+                        .filter((cnt) => cnt <= activeQuestionPool.length)
+                        .map((cnt) => (
+                          <button
+                            key={cnt}
+                            type="button"
+                            onClick={() => {
+                              setSelectedQuestionCount(cnt);
+                              setIsCustomCount(false);
+                            }}
+                            className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer tabular-nums ${
+                              !isCustomCount && selectedQuestionCount === cnt
+                                ? "bg-disha-purple text-white shadow-sm shadow-disha-purple/25"
+                                : "bg-slate-100 dark:bg-ink-700 text-slate-800 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-ink-600"
+                            }`}
+                          >
+                            {cnt} Questions
+                          </button>
+                        ))}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedQuestionCount("all");
+                          setIsCustomCount(false);
+                        }}
+                        className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer tabular-nums ${
+                          !isCustomCount && selectedQuestionCount === "all"
+                            ? "bg-disha-purple text-white shadow-sm shadow-disha-purple/25"
+                            : "bg-slate-100 dark:bg-ink-700 text-slate-800 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-ink-600"
+                        }`}
+                      >
+                        All ({activeQuestionPool.length})
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setIsCustomCount(true)}
+                        className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                          isCustomCount
+                            ? "bg-disha-purple text-white shadow-sm shadow-disha-purple/25"
+                            : "bg-slate-100 dark:bg-ink-700 text-slate-800 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-ink-600"
+                        }`}
+                      >
+                        Custom Count
+                      </button>
+                    </div>
+
+                    {isCustomCount && (
+                      <div className="p-3.5 bg-[#F8FAFC] dark:bg-ink-700/80 rounded-2xl border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3">
+                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
+                          Enter count (1 – {activeQuestionPool.length}):
+                        </span>
+                        <input
+                          type="number"
+                          min={1}
+                          max={Math.max(1, activeQuestionPool.length)}
+                          value={customCountInput}
+                          onChange={(e) => setCustomCountInput(e.target.value)}
+                          className="w-24 min-h-[40px] px-3 py-1.5 bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-sm font-bold text-center text-slate-900 dark:text-slate-50 tabular-nums focus:ring-2 focus:ring-disha-purple/30 focus:border-disha-purple focus:outline-none"
+                        />
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={smartTargetCount === 0}
+                      onClick={handleStartSmartTest}
+                      className="w-full min-h-[48px] py-3.5 px-5 bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm rounded-2xl shadow-lg shadow-disha-purple/25 flex items-center justify-center gap-2 transition-[background-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple focus-visible:ring-offset-2"
+                    >
+                      <Play className="w-4 h-4 fill-white" />
+                      <span>Start Smart Test ({smartTargetCount} Questions)</span>
+                    </button>
+                  </div>
+                )}
+
+                {subMode === "custom-select" && (
+                  <div className="space-y-4">
+                    <div className="bg-white dark:bg-ink-800 rounded-[20px] p-4 border border-slate-200 dark:border-ink-600 shadow-card space-y-3">
+                      <div className="flex flex-col sm:flex-row gap-2.5">
+                        <div className="relative flex-1">
+                          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                          <input
+                            type="text"
+                            value={questionSearchQuery}
+                            onChange={(e) => setQuestionSearchQuery(e.target.value)}
+                            placeholder="Search questions or concepts..."
+                            className="w-full min-h-[44px] pl-10 pr-8 py-2 bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:ring-2 focus:ring-disha-purple/30 focus:border-disha-purple focus:outline-none"
+                          />
+                          {questionSearchQuery && (
+                            <button
+                              type="button"
+                              onClick={() => setQuestionSearchQuery("")}
+                              aria-label="Clear question search"
+                              className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+
+                        <select
+                          value={questionFilterTag}
+                          onChange={(e) => setQuestionFilterTag(e.target.value)}
+                          className="min-h-[44px] bg-[#F8FAFC] dark:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-xl text-xs sm:text-sm font-medium px-3 py-2 text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-disha-purple/30 focus:border-disha-purple focus:outline-none cursor-pointer"
+                        >
+                          <option value="all">All Tags</option>
+                          <option value="weak-area">Weak Areas</option>
+                          <option value="due-today">Revision Due</option>
+                        </select>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2.5 border-t border-slate-200/80 dark:border-ink-600 text-xs">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handleSelectAllQuestions}
+                            className="px-3 py-1.5 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light font-bold hover:opacity-85 transition-opacity cursor-pointer"
+                          >
+                            Select All ({filteredActiveQuestions.length})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleDeselectAllQuestions}
+                            className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-200/70 dark:hover:bg-ink-600 transition-colors cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        </div>
+
+                        <span className="font-bold text-disha-purple dark:text-disha-purple-light tabular-nums">
+                          {manuallySelectedIds.size} Selected
+                        </span>
+                      </div>
+                    </div>
+
+                    {filteredActiveQuestions.length === 0 ? (
+                      <div className="p-8 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-center space-y-2">
+                        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                          No questions match your filter
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQuestionSearchQuery("");
+                            setQuestionFilterTag("all");
+                          }}
+                          className="text-xs font-bold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer"
+                        >
+                          Reset filters
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5 max-h-[420px] sm:max-h-[480px] overflow-y-auto pr-1">
+                        {filteredActiveQuestions.map((q, idx) => {
+                          const isSelected = manuallySelectedIds.has(q.id);
+                          const perf = effectivePerfStore[q.id];
+                          const isWeak = perf && perf.lastResult === "wrong";
+
+                          return (
+                            <div
+                              key={`${q.id}-${idx}`}
+                              onClick={() => handleToggleQuestion(q.id)}
+                              className={`p-3.5 sm:p-4 rounded-2xl border transition-[border-color,background-color,box-shadow] cursor-pointer shadow-xs space-y-2 ${
+                                isSelected
+                                  ? "bg-disha-purple/[0.06] dark:bg-disha-purple/15 border-disha-purple dark:border-disha-purple-light"
+                                  : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50"
+                              }`}
+                            >
+                              <div className="flex items-start gap-3">
+                                <button
+                                  type="button"
+                                  aria-label={isSelected ? "Deselect question" : "Select question"}
+                                  className="mt-0.5 text-disha-purple dark:text-disha-purple-light shrink-0"
+                                >
+                                  {isSelected ? (
+                                    <CheckSquare className="w-5 h-5 fill-disha-purple text-white" />
+                                  ) : (
+                                    <Square className="w-5 h-5 text-slate-400" />
+                                  )}
+                                </button>
+
+                                <div className="flex-1 min-w-0 space-y-1.5">
+                                  <p className="text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-50 font-hindi leading-relaxed">
+                                    {q.text}
+                                  </p>
+
+                                  {(q.conceptName || isWeak) && (
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      {q.conceptName && (
+                                        <span className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light text-[11px] font-semibold">
+                                          {q.conceptName}
+                                        </span>
+                                      )}
+                                      {isWeak && (
+                                        <span className="px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60 text-[11px] font-bold">
+                                          Weak Area
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleStartManualTest}
+                      disabled={manuallySelectedIds.size === 0}
+                      className="w-full min-h-[48px] py-3.5 px-5 bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm rounded-2xl shadow-lg shadow-disha-purple/25 flex items-center justify-center gap-2 transition-[background-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple focus-visible:ring-offset-2"
+                    >
+                      <Play className="w-4 h-4 fill-white" />
+                      <span>Start Test with Selected ({manuallySelectedIds.size} Questions)</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

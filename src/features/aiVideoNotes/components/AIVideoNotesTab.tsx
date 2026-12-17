@@ -5,8 +5,6 @@ import {
   Check,
   ChevronRight,
   ClipboardPaste,
-  FileDown,
-  Link2,
   Loader2,
   Play,
   Printer,
@@ -47,17 +45,17 @@ function Segmented<T extends string>({
 }) {
   return (
     <div>
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">{label}</p>
-      <div className="mt-2 flex gap-1 rounded-full bg-slate-100 dark:bg-ink-900 p-1">
+      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
+      <div className="mt-1.5 flex gap-1 rounded-xl bg-slate-100/90 dark:bg-ink-900 p-1">
         {options.map((opt) => (
           <button
             key={opt.value}
             type="button"
             onClick={() => onChange(opt.value)}
             aria-pressed={value === opt.value}
-            className={`min-h-[44px] flex-1 rounded-full px-1 text-xs font-bold transition-ui ${
+            className={`min-h-[38px] flex-1 rounded-lg px-2 text-xs font-semibold transition-ui ${
               value === opt.value
-                ? 'bg-disha-purple text-white shadow-xs'
+                ? 'bg-white dark:bg-ink-700 text-slate-900 dark:text-white shadow-2xs'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
             }`}
           >
@@ -102,6 +100,8 @@ export function AIVideoNotesTab({
   React.useEffect(() => {
     void refresh()
   }, [refresh])
+
+  const parsedLink = React.useMemo(() => parseYouTubeUrl(link), [link])
 
   const filtered = React.useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -247,132 +247,172 @@ export function AIVideoNotesTab({
   const RING_C = 2 * Math.PI * 52
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4">
-      {/* Flat Disha Hero — home view only (sub-views carry their own headers) */}
+    <div className="mx-auto w-full max-w-3xl px-3.5 sm:px-6 pt-3 sm:pt-5 pb-8">
+      {/* Minimal Header — home view only (sub-views carry their own headers) */}
       {view === 'home' && (
-        <section className="relative overflow-hidden rounded-[20px] bg-disha-purple p-5 text-white shadow-card">
-          <div aria-hidden className="absolute -right-10 -top-16 h-44 w-44 rounded-full bg-white/10" />
-          <div aria-hidden className="absolute -bottom-24 right-20 h-44 w-44 rounded-full bg-white/5" />
-          <div className="relative flex items-start gap-3">
+        <header className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={goHomeTab}
               aria-label="पीछे"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/25 text-white transition-ui active:scale-95"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200 transition-ui hover:border-slate-300 active:scale-95"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-4.5 w-4.5" />
             </button>
-            <div className="min-w-0 flex-1">
-              <h1 className="flex flex-wrap items-center gap-2 font-hindi text-xl font-black leading-tight">
-                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-white/15">
-                  <Youtube className="h-5 w-5" />
-                </span>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                <Youtube className="h-4.5 w-4.5" />
+              </span>
+              <h1 className="truncate font-hindi text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
                 Video Notes AI
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-black tracking-wide text-disha-purple-deep">
-                  FREE
-                </span>
               </h1>
-              <p className="mt-1.5 font-hindi text-[13px] leading-relaxed text-white/85">
-                किसी भी YouTube लेक्चर का लिंक डालो — टॉपर नोट्स, MCQ अभ्यास और PDF हैंडआउट तैयार।
-              </p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {['हिंदी · English · Hinglish', 'समय के साथ नोट्स', 'MCQ अभ्यास', 'A4 PDF'].map((chip) => (
-                  <span key={chip} className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-semibold text-white/90">
-                    {chip}
-                  </span>
-                ))}
-              </div>
             </div>
           </div>
-        </section>
+          <button
+            type="button"
+            onClick={() => void handleDemo()}
+            className="h-9 shrink-0 rounded-full border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3.5 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-ui hover:border-disha-purple/40 hover:text-disha-purple dark:hover:text-disha-purple-light active:scale-95"
+          >
+            डेमो
+          </button>
+        </header>
       )}
 
       {notice && view !== 'processing' && (
-        <div className="mt-3 flex items-start gap-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 p-3 text-sm text-emerald-800 dark:text-emerald-200">
-          <Check className="mt-0.5 h-4 w-4 shrink-0" />
+        <div className="mt-4 flex items-center gap-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5 text-xs font-medium text-emerald-800 dark:text-emerald-200">
+          <Check className="h-4 w-4 shrink-0" />
           <span className="flex-1">{notice}</span>
-          <button type="button" aria-label="बंद करो" onClick={() => setNotice(null)} className="shrink-0">
+          <button type="button" aria-label="बंद करो" onClick={() => setNotice(null)} className="shrink-0 opacity-70 hover:opacity-100">
             <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
       {view === 'home' && (
-        <div className="mt-4 space-y-4">
-          <section className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 shadow-card space-y-4">
-            <label htmlFor="ai-videonotes-link" className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-              YouTube video link
-            </label>
-            <div className="flex gap-2">
-              <div className="relative min-w-0 flex-1">
-                <Link2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
-                  id="ai-videonotes-link"
-                  type="url"
-                  inputMode="url"
-                  value={link}
-                  onChange={(e) => setLink(e.target.value)}
-                  placeholder="https://youtu.be/…"
-                  className="min-h-[52px] w-full rounded-2xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 pl-9 pr-3 text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-disha-purple"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={() => void handlePaste()}
-                className="flex min-h-[52px] shrink-0 items-center gap-1.5 rounded-2xl bg-slate-100 dark:bg-ink-700 px-3 text-xs font-bold text-slate-700 dark:text-slate-200"
-              >
-                <ClipboardPaste className="h-4 w-4" /> पेस्ट
-              </button>
+        <div className="mt-4 space-y-6">
+          <section className="rounded-[24px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-6 shadow-card space-y-4">
+            {/* Unified YouTube Link Bar */}
+            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 dark:border-ink-600 bg-slate-50/80 dark:bg-ink-900/90 p-1.5 pl-3.5 transition-ui focus-within:border-disha-purple focus-within:bg-white dark:focus-within:bg-ink-900 focus-within:ring-2 focus-within:ring-disha-purple/15">
+              <Youtube
+                className={`h-5 w-5 shrink-0 transition-ui ${
+                  parsedLink ? 'text-rose-500' : 'text-slate-400'
+                }`}
+              />
+              <input
+                id="ai-videonotes-link"
+                type="url"
+                inputMode="url"
+                aria-label="YouTube video link"
+                value={link}
+                onChange={(e) => {
+                  setLink(e.target.value)
+                  if (error) setError(null)
+                }}
+                placeholder="YouTube लिंक यहाँ पेस्ट करें…"
+                className="min-h-[44px] min-w-0 flex-1 bg-transparent text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none"
+              />
+              {link.trim() ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLink('')
+                    setError(null)
+                  }}
+                  aria-label="साफ़ करें"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-ui hover:bg-slate-200/60 dark:hover:bg-ink-700 hover:text-slate-700 dark:hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void handlePaste()}
+                  className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-ink-600 bg-white dark:bg-ink-800 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs transition-ui hover:border-slate-300 active:scale-95"
+                >
+                  <ClipboardPaste className="h-3.5 w-3.5" /> पेस्ट
+                </button>
+              )}
             </div>
 
-            <Segmented
-              label="नोट्स की भाषा"
-              value={language}
-              options={[
-                { value: 'hi', label: 'हिंदी' },
-                { value: 'en', label: 'English' },
-                { value: 'hinglish', label: 'Hinglish' },
-              ]}
-              onChange={(v) => setLanguage(v)}
-            />
-            <Segmented
-              label="स्टाइल"
-              value={style}
-              options={[
-                { value: 'detailed', label: 'विस्तृत नोट्स' },
-                { value: 'short', label: 'छोटा रिवीजन' },
-              ]}
-              onChange={(v) => setStyle(v)}
-            />
-            <Segmented
-              label="MCQ कितने हों?"
-              value={mcqChoice}
-              options={[
-                { value: '10', label: '10' },
-                { value: '20', label: '20' },
-                { value: '30', label: '30' },
-                { value: 'auto', label: 'ऑटो' },
-              ]}
-              onChange={(v) => setMcqChoice(v)}
-            />
+            {/* Instant Video Preview when valid link is detected */}
+            {parsedLink && (
+              <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 dark:border-ink-600 bg-slate-50/70 dark:bg-ink-900/60 p-2">
+                <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-xl bg-slate-200 dark:bg-ink-700">
+                  <img
+                    src={youtubeThumb(parsedLink.videoId, 'mq')}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-white">
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                  </span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">
+                    YouTube वीडियो तैयार
+                  </p>
+                  <p className="mt-0.5 truncate font-mono text-[11px] text-slate-400">
+                    {parsedLink.videoId}
+                  </p>
+                </div>
+                <span aria-hidden className="mr-2 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+              </div>
+            )}
+
+            {/* Compact Options Grid */}
+            <div className="space-y-3 pt-0.5">
+              <Segmented
+                label="भाषा"
+                value={language}
+                options={[
+                  { value: 'hi', label: 'हिंदी' },
+                  { value: 'en', label: 'English' },
+                  { value: 'hinglish', label: 'Hinglish' },
+                ]}
+                onChange={(v) => setLanguage(v)}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Segmented
+                  label="स्टाइल"
+                  value={style}
+                  options={[
+                    { value: 'detailed', label: 'विस्तृत' },
+                    { value: 'short', label: 'संक्षिप्त' },
+                  ]}
+                  onChange={(v) => setStyle(v)}
+                />
+                <Segmented
+                  label="MCQ"
+                  value={mcqChoice}
+                  options={[
+                    { value: '10', label: '10' },
+                    { value: '20', label: '20' },
+                    { value: '30', label: '30' },
+                    { value: 'auto', label: 'ऑटो' },
+                  ]}
+                  onChange={(v) => setMcqChoice(v)}
+                />
+              </div>
+            </div>
 
             {error && (
-              <div className="rounded-2xl bg-rose-500/10 border border-rose-500/25 p-3.5">
-                <p className="text-sm leading-relaxed text-rose-700 dark:text-rose-200">{error}</p>
-                <div className="mt-2.5 flex flex-wrap gap-2">
+              <div className="rounded-2xl bg-rose-500/10 border border-rose-500/25 p-3">
+                <p className="text-xs leading-relaxed text-rose-700 dark:text-rose-200">{error}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => void handleDemo()}
-                    className="min-h-[44px] rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-bold text-white transition-ui"
+                    className="min-h-[36px] rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3 text-xs font-semibold text-white transition-ui"
                   >
-                    डेमो नोट्स देखकर आज़माओ
+                    डेमो देखें
                   </button>
                   <button
                     type="button"
                     onClick={() => setError(null)}
-                    className="min-h-[44px] rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 px-3.5 text-xs font-bold text-slate-700 dark:text-slate-200 transition-ui"
+                    className="min-h-[36px] rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-ui"
                   >
-                    बंद करो
+                    बंद करें
                   </button>
                 </div>
               </div>
@@ -381,169 +421,134 @@ export function AIVideoNotesTab({
             <button
               type="button"
               onClick={() => void handleGenerate()}
-              className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep font-hindi text-base font-bold text-white transition-ui active:scale-[0.99]"
+              className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep font-hindi text-[15px] font-bold text-white shadow-xs transition-ui active:scale-[0.99]"
             >
-              <Sparkles className="h-5 w-5" /> नोट्स बनाओ
+              <Sparkles className="h-4.5 w-4.5" /> नोट्स बनाएँ
             </button>
-            <p className="text-center text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              नोट्स आपके ही फोन में सहेजे जाएंगे · हर छात्र के लिए मुफ़्त · लंबे वीडियो में कुछ मिनट लग सकते हैं
-            </p>
+
             {personalGeminiKey && (
-              <p className="text-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                आपकी अपनी Gemini key लगी है — लंबे वीडियो भी इसी से बनेंगे
+              <p className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                Personal Gemini Key सक्रिय
               </p>
             )}
           </section>
 
-          <div className="grid grid-cols-3 divide-x divide-slate-200 dark:divide-ink-600 rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 shadow-card overflow-hidden">
-            {[
-              { icon: Link2, title: 'लिंक डालो', desc: 'कोई भी लेक्चर' },
-              { icon: BookOpen, title: 'नोट्स + MCQ', desc: 'समय के साथ' },
-              { icon: FileDown, title: 'PDF निकालो', desc: 'A4 हैंडआउट' },
-            ].map((s, i) => (
-              <div key={s.title} className="p-3.5 text-center">
-                <span className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light">
-                  <s.icon className="h-4.5 w-4.5" />
-                </span>
-                <p className="mt-2 text-xs font-bold text-slate-800 dark:text-slate-100">
-                  <span className="text-disha-purple dark:text-disha-purple-light">{i + 1}.</span> {s.title}
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{s.desc}</p>
-              </div>
-            ))}
-          </div>
-
           {/* Library (device only) */}
-          <section className="space-y-2.5">
-            <div className="flex items-center justify-between gap-2 px-0.5">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                मेरे नोट्स <span className="text-slate-400 text-sm font-semibold">({records.length})</span>
+          <section className="space-y-3">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                मेरे नोट्स <span className="ml-1 text-xs font-medium text-slate-400">{records.length}</span>
               </h2>
-              <button
-                type="button"
-                onClick={() => void handleDemo()}
-                className="text-xs font-bold text-disha-purple dark:text-disha-purple-light"
-              >
-                डेमो देखो
-              </button>
             </div>
 
             {records.length > 0 && (
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="नोट्स खोजो…"
-                  aria-label="नोट्स खोजो"
-                  className="min-h-[44px] w-full rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 pl-9 pr-3 text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-disha-purple"
+                  placeholder="नोट्स खोजें…"
+                  aria-label="नोट्स खोजें"
+                  className="min-h-[42px] w-full rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 pl-10 pr-3 text-sm text-slate-900 dark:text-white outline-none focus:border-disha-purple focus:ring-2 focus:ring-disha-purple/15"
                 />
               </div>
             )}
 
             {filtered.length === 0 ? (
-              <div className="rounded-[20px] border border-dashed border-slate-300 dark:border-ink-600 bg-white/60 dark:bg-ink-800/60 p-6 text-center">
-                <BookOpen className="mx-auto h-8 w-8 text-slate-300 dark:text-slate-600" />
-                <p className="mt-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
+              <div className="rounded-[20px] border border-dashed border-slate-200 dark:border-ink-600 bg-white/50 dark:bg-ink-800/40 py-8 px-4 text-center">
+                <BookOpen className="mx-auto h-6 w-6 text-slate-300 dark:text-slate-600" />
+                <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
                   {records.length === 0 ? 'अभी कोई नोट्स नहीं हैं' : 'कोई नोट्स नहीं मिला'}
-                </p>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  {records.length === 0 ? 'ऊपर वीडियो का लिंक डालकर पहला नोट्स बनाओ — या डेमो आज़माओ।' : 'दूसरा शब्द खोजकर देखो।'}
                 </p>
               </div>
             ) : (
-              filtered.map((record) => {
-                const validThumb = /^[A-Za-z0-9_-]{11}$/.test(record.videoId)
-                const confirming = confirmDeleteId === record.id
-                return (
-                  <article
-                    key={record.id}
-                    className="flex gap-3 rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-3 shadow-card transition-ui active:scale-[0.995]"
-                  >
-                    <div className="relative h-[76px] w-[120px] shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-ink-700">
-                      {validThumb ? (
-                        <img
-                          src={youtubeThumb(record.videoId, 'mq')}
-                          alt=""
-                          loading="lazy"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-disha-purple to-disha-purple-deep text-white">
-                          <Play className="h-6 w-6" />
-                        </div>
-                      )}
-                      <span className="absolute inset-0 flex items-center justify-center">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/45 text-white">
-                          <Play className="ml-0.5 h-3.5 w-3.5" />
+              <div className="space-y-2.5">
+                {filtered.map((record) => {
+                  const validThumb = /^[A-Za-z0-9_-]{11}$/.test(record.videoId)
+                  const confirming = confirmDeleteId === record.id
+                  return (
+                    <article
+                      key={record.id}
+                      className="flex items-center gap-3.5 rounded-[20px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-800 p-3 shadow-card transition-ui"
+                    >
+                      <div className="relative h-[70px] w-[112px] shrink-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-ink-700">
+                        {validThumb ? (
+                          <img
+                            src={youtubeThumb(record.videoId, 'mq')}
+                            alt=""
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-disha-purple to-disha-purple-deep text-white">
+                            <Play className="h-5 w-5" />
+                          </div>
+                        )}
+                        <span className="absolute inset-0 flex items-center justify-center">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/45 text-white">
+                            <Play className="ml-0.5 h-3.5 w-3.5" />
+                          </span>
                         </span>
-                      </span>
-                      {record.data.durationSec > 0 && (
-                        <span className="absolute bottom-1.5 right-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-bold text-white">
-                          {formatDuration(record.data.durationSec, 'hi')}
-                        </span>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="line-clamp-2 font-hindi text-sm font-bold leading-snug text-slate-900 dark:text-white">{record.data.title}</h3>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                        <span className="rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 px-2 py-0.5 text-xs font-bold text-disha-purple dark:text-disha-purple-light">
-                          {langLabel(record.data.language)}
-                        </span>
-                        <span className="rounded-full bg-slate-100 dark:bg-ink-700 px-2 py-0.5 text-xs font-semibold text-slate-500 dark:text-slate-300">
-                          {record.data.sections.length} अध्याय
-                        </span>
-                        <span className="rounded-full bg-slate-100 dark:bg-ink-700 px-2 py-0.5 text-xs font-semibold text-slate-500 dark:text-slate-300">
-                          {record.data.mcqs.length} MCQ
-                        </span>
-                        <span className="text-xs text-slate-500 dark:text-slate-400">{relativeDate(record.createdAt, 'hi')}</span>
+                        {record.data.durationSec > 0 && (
+                          <span className="absolute bottom-1 right-1 rounded-md bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                            {formatDuration(record.data.durationSec, 'hi')}
+                          </span>
+                        )}
                       </div>
-                      {confirming ? (
-                        <div className="mt-2 flex items-center gap-2">
-                          <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">पक्का मिटाएँ?</span>
-                          <button
-                            type="button"
-                            onClick={() => void handleDelete(record.id)}
-                            className="min-h-[36px] rounded-lg bg-rose-600 px-3 text-xs font-bold text-white"
-                          >
-                            हाँ, मिटाओ
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="min-h-[36px] rounded-lg bg-slate-100 dark:bg-ink-700 px-3 text-xs font-bold text-slate-700 dark:text-slate-200"
-                          >
-                            रहने दो
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="mt-2 flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActive(record)
-                              setNotice(null)
-                              setView('notes')
-                            }}
-                            className="inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-bold text-white transition-ui active:scale-95"
-                          >
-                            खोलो <ChevronRight className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(record.id)}
-                            aria-label={`नोट्स मिटाओ: ${record.data.title}`}
-                            className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-300"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                )
-              })
+                      <div className="min-w-0 flex-1">
+                        <h3 className="line-clamp-2 font-hindi text-sm font-semibold leading-snug text-slate-900 dark:text-white">
+                          {record.data.title}
+                        </h3>
+                        <p className="mt-1 truncate text-[11px] text-slate-500 dark:text-slate-400">
+                          {langLabel(record.data.language)} · {record.data.sections.length} अध्याय · {record.data.mcqs.length} MCQ · {relativeDate(record.createdAt, 'hi')}
+                        </p>
+                        {confirming ? (
+                          <div className="mt-2 flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => void handleDelete(record.id)}
+                              className="min-h-[32px] rounded-lg bg-rose-600 px-3 text-xs font-semibold text-white"
+                            >
+                              मिटाएँ
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="min-h-[32px] rounded-lg bg-slate-100 dark:bg-ink-700 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                            >
+                              रद्द
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="mt-2 flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActive(record)
+                                setNotice(null)
+                                setView('notes')
+                              }}
+                              className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-semibold text-white transition-ui active:scale-95"
+                            >
+                              खोलो <ChevronRight className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(record.id)}
+                              aria-label={`नोट्स मिटाओ: ${record.data.title}`}
+                              className="flex h-[34px] w-[34px] items-center justify-center rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-300 transition-ui hover:text-rose-600 dark:hover:text-rose-400"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
             )}
           </section>
         </div>

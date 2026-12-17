@@ -564,13 +564,13 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             />
             )}
 
-            {/* Custom 20-20 Test */}
+            {/* Custom Test */}
             {isEnabled("custom_test") && (
             <HomeActionCard
               variant="grid"
               icon={Compass}
               iconClassName="bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light"
-              tag={vipEnabled && !isAdmin && !canAccess("custom_test", currentUserProfile).allowed ? "VIP" : "20-20"}
+              tag={vipEnabled && !isAdmin && !canAccess("custom_test", currentUserProfile).allowed ? "VIP" : undefined}
               tagClassName={
                 vipEnabled && !isAdmin && !canAccess("custom_test", currentUserProfile).allowed
                   ? "px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300"

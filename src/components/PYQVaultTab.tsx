@@ -19,7 +19,6 @@ import { RichText } from "./RichText";
 import { ParsedQuestion } from "./ParsedQuestion";
 import {
   FileText,
-  Filter,
   CheckCircle2,
   Clock,
   Award,
@@ -33,7 +32,6 @@ import {
   Share2,
   Folder,
   ChevronRight,
-  Search,
 } from "lucide-react";
 import ShareModal, { ShareData } from "./ShareModal";
 import { buildPYQShareData } from "../utils/shareService";
@@ -63,9 +61,6 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
   const [selectedFolderKey, setSelectedFolderKey] = React.useState<string | null>(null);
   const [attempts, setAttempts] = React.useState<PYQPaperAttempt[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
-
-  // Search
-  const [searchQuery, setSearchQuery] = React.useState<string>("");
 
   // Solution Viewer Modal
   const [viewingSolutionPaper, setViewingSolutionPaper] = React.useState<PYQPaper | null>(null);
@@ -161,20 +156,8 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
     };
   }, []);
 
-  // Filtered Papers List (Filtered by Search, sorted by serial order)
-  const filteredPapers = React.useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    const filtered = !q
-      ? papers
-      : papers.filter(
-          (paper) =>
-            (paper.title || "").toLowerCase().includes(q) ||
-            (paper.examBoard || "").toLowerCase().includes(q) ||
-            (paper.category || "").toLowerCase().includes(q) ||
-            (paper.paperYear || "").toLowerCase().includes(q)
-        );
-    return sortPYQPapers(filtered);
-  }, [papers, searchQuery]);
+  // Sorted Papers List (sorted by serial order)
+  const sortedPapers = React.useMemo(() => sortPYQPapers(papers), [papers]);
 
   // Group papers into Exam-Wise Folders (explicit folders first, then category fallback)
   const folderBuckets = React.useMemo(() => {
@@ -191,7 +174,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
       });
     }
 
-    for (const paper of filteredPapers) {
+    for (const paper of sortedPapers) {
       const key = resolvePaperFolderKey(paper, sortedFolders);
       let bucket = map.get(key);
       if (!bucket) {
@@ -210,14 +193,14 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
     }
 
     return Array.from(map.values()).filter((b) => b.papers.length > 0);
-  }, [filteredPapers, folders]);
+  }, [sortedPapers, folders]);
 
   const activeFolder = React.useMemo(
     () => (selectedFolderKey ? folderBuckets.find((b) => b.key === selectedFolderKey) || null : null),
     [selectedFolderKey, folderBuckets]
   );
 
-  const visiblePapers = activeFolder ? activeFolder.papers : filteredPapers;
+  const visiblePapers = activeFolder ? activeFolder.papers : sortedPapers;
 
   // Get best attempt for paper
   const getPaperBestAttempt = (paperId: string) => {
@@ -434,7 +417,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                   ? `${activeFolder.examBoard ? `${activeFolder.examBoard} · ` : ""}${visiblePapers.length} ${visiblePapers.length === 1 ? "Official Paper" : "Official Papers"}`
                   : isLoading
                   ? "Official Previous Year Papers"
-                  : `${folderBuckets.length} ${folderBuckets.length === 1 ? "Exam" : "Exams"} · ${filteredPapers.length} Official Papers`}
+                  : `${folderBuckets.length} ${folderBuckets.length === 1 ? "Exam" : "Exams"} · ${sortedPapers.length} Official Papers`}
               </p>
             </div>
           </div>
@@ -459,44 +442,6 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
         {/* Exam landing intro for /exam/:slug (web only, null otherwise) */}
         <SeoLandingStrip />
 
-        {/* SEARCH */}
-        {!isLoading && papers.length > 0 && (
-          <section aria-label="Search PYQ Papers">
-            <div className="relative flex items-center">
-              <Search
-                size={16}
-                className="absolute left-3.5 text-slate-400 dark:text-slate-400 pointer-events-none"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={
-                  activeFolder
-                    ? `Search papers in ${activeFolder.name}...`
-                    : "Search exam, paper title, or year (e.g. RAS, CET, 2024)..."
-                }
-                aria-label="Search previous year question papers"
-                className="w-full min-h-[44px] pl-10 pr-11 py-2.5 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-disha-purple focus:ring-2 focus:ring-disha-purple/20 transition-ui select-text"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic("light");
-                    setSearchQuery("");
-                  }}
-                  aria-label="Clear search"
-                  className="absolute right-1 w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                >
-                  <X size={16} />
-                </button>
-              )}
-            </div>
-          </section>
-        )}
-
         {/* 3. PREVIOUS YEAR PAPER CARDS LIST */}
         {isLoading ? (
           <div className="p-12 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col items-center shadow-xs">
@@ -508,7 +453,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
               Loading official question papers
             </p>
           </div>
-        ) : filteredPapers.length === 0 ? (
+        ) : sortedPapers.length === 0 ? (
           <div className="p-10 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col items-center shadow-xs">
             <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-ink-700 flex items-center justify-center text-disha-purple dark:text-disha-purple-light mb-3">
               <FileText size={28} />
@@ -519,11 +464,9 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
             <p className="text-slate-500 dark:text-slate-400 text-xs leading-relaxed mb-4 max-w-xs">
               {loadError && papers.length === 0
                 ? "Papers couldn't be loaded right now (slow connection). Please try again."
-                : searchQuery.trim()
-                ? `No question papers matched "${searchQuery.trim()}".`
                 : "No question papers available right now."}
             </p>
-            {loadError && papers.length === 0 ? (
+            {loadError && papers.length === 0 && (
               <button
                 type="button"
                 onClick={() => {
@@ -533,18 +476,6 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                 className="min-h-[44px] px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold active:scale-95 transition-ui shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 Retry Loading Papers
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic("light");
-                  setSearchQuery("");
-                  setSelectedFolderKey(null);
-                }}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold active:scale-95 transition-ui shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-              >
-                Show All Papers
               </button>
             )}
           </div>
@@ -559,10 +490,6 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                 (acc, p) => acc + (p.questionCount || (p.questions ? p.questions.length : 0)),
                 0
               );
-              const years = Array.from(new Set(bucket.papers.map((p) => p.paperYear).filter(Boolean))).sort((a, b) =>
-                b.localeCompare(a)
-              );
-              const yearLabel = years.length > 1 ? `${years[years.length - 1]}–${years[0]}` : years[0] || "";
               return (
                 <motion.button
                   key={bucket.key}
@@ -577,21 +504,9 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                   className="text-left bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600/80 p-4 shadow-xs hover:border-disha-purple/60 transition-ui flex flex-col justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   <div className="space-y-2.5 w-full">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
                       <div className="w-11 h-11 rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                         <Folder size={20} />
-                      </div>
-                      <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                        {bucket.examBoard && (
-                          <span className="bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light text-xs font-semibold px-2.5 py-1 rounded-lg">
-                            {bucket.examBoard}
-                          </span>
-                        )}
-                        {yearLabel && (
-                          <span className="bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 text-xs font-semibold px-2.5 py-1 rounded-lg tabular-nums">
-                            {yearLabel}
-                          </span>
-                        )}
                       </div>
                     </div>
 
@@ -621,33 +536,6 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
             })}
           </motion.div>
         ) : (
-          <div className="space-y-3.5">
-            <nav
-              aria-label="Folder breadcrumb"
-              className="flex items-center justify-between gap-2 bg-white dark:bg-ink-800 px-3 py-1.5 rounded-2xl border border-slate-200 dark:border-ink-600"
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic("light");
-                  setSelectedFolderKey(null);
-                }}
-                className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer shrink-0 px-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-              >
-                <ArrowLeft size={16} />
-                <span>All Exams</span>
-              </button>
-              <div className="flex items-center gap-1.5 min-w-0 pr-1">
-                <Folder size={14} className="text-disha-purple dark:text-disha-purple-light shrink-0" />
-                <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 truncate">
-                  {activeFolder.name}
-                </span>
-                <span className="bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light text-xs font-semibold px-2 py-0.5 rounded-lg tabular-nums shrink-0">
-                  {visiblePapers.length}
-                </span>
-              </div>
-            </nav>
-
             <motion.div
               className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4"
               initial="hidden"
@@ -752,8 +640,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                 </motion.article>
               );
             })}
-            </motion.div>
-          </div>
+          </motion.div>
         )}
       </div>
 

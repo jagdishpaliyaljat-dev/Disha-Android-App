@@ -31,6 +31,7 @@ import {
   Flag,
   Lock,
   Crown,
+  ArrowLeft,
 } from "lucide-react";
 import { QuestionReportModal } from "./QuestionReportModal";
 import { isFeatureVipLocked } from "../services/payment/premiumConfigService";
@@ -45,6 +46,7 @@ interface WrongTabProps {
   questions?: Question[];
   onSelectWrongChapter: (chapterId: string) => void;
   onStartSession: (session: MCQSession) => void;
+  onBack?: () => void;
   onToggleBookmark?: (questionId: string, tag?: BookmarkReasonTag | null) => void;
   onOpenPDFExport?: (config?: {
     chapterId?: string | null;
@@ -57,6 +59,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
   chapters = CHAPTERS_DATA,
   questions = ALL_QUESTIONS,
   onStartSession,
+  onBack,
   onToggleBookmark,
 }) => {
   const { toggleBookmark: contextToggleBookmark } = useProgress();
@@ -634,12 +637,28 @@ export const WrongTab: React.FC<WrongTabProps> = ({
     <div id="wrong-tab-view" className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900 overflow-y-auto select-none">
       {/* Header */}
       <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-600 sticky top-0 md:top-14 z-30 select-none pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="px-4 lg:px-8 py-3 min-h-[60px] flex items-center justify-between max-w-6xl mx-auto w-full">
-          <div className="min-w-0">
-            <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50 truncate">Mistake Bank</h1>
-            <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
-              Galtiyaan aur saved questions — yahan revise karo
-            </p>
+        <div className="px-4 lg:px-8 py-3 min-h-[60px] flex items-center justify-between gap-2.5 max-w-6xl mx-auto w-full">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {onBack && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic("light");
+                  onBack();
+                }}
+                className="w-11 h-11 rounded-xl bg-white dark:bg-ink-800 hover:border-disha-purple/50 flex items-center justify-center text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-ink-600 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                aria-label="Back"
+                title="Back"
+              >
+                <ArrowLeft className="w-4.5 h-4.5" />
+              </button>
+            )}
+            <div className="min-w-0">
+              <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50 truncate">Mistake Bank</h1>
+              <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
+                Galtiyaan aur saved questions — yahan revise karo
+              </p>
+            </div>
           </div>
           <button
             type="button"

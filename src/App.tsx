@@ -4487,6 +4487,7 @@ function AppContent({
             questions={combinedQuestions}
             chapters={combinedChapters}
             onStartSession={handleStartSession}
+            onBack={handleNavigateBackTab}
             onToggleBookmark={handleToggleBookmark}
             onSelectWrongChapter={(chapId: string) => setSelectedChapterId(chapId)}
           />
