@@ -8,7 +8,7 @@ language: "hi"
 ---
 # Best PYQ Book for Rajasthan GK 2026: Disha 2020 vs Others Comparison
 
-![Best PYQ Book for Rajasthan GK Comparison](/seo/articles/images/04-best-pyq-book-rajasthan-gk-comparison.jpg)
+![Best PYQ Book for Rajasthan GK Comparison](/seo/articles/images/04-best-pyq-book-comparison.jpg)
 
 **Last Updated: 17 December 2026** — RPSC और RSSB की **RAS, CET (Jan 2027), REET, Patwar और VDO** परीक्षाओं के नवीनतम ट्रेंड के अनुसार राजस्थान GK PYQ पुस्तकों की निष्पक्ष तुलना।
 

@@ -8,7 +8,7 @@ language: "hi"
 ---
 # Disha 2020 Rajasthan GK New Edition (2026–27) Review & Complete Guide
 
-![Disha 2020 Rajasthan GK New Edition Review](/seo/articles/images/01-disha-2020-rajasthan-gk-25th-edition-review.jpg)
+![Disha 2020 Rajasthan GK New Edition Review](/seo/articles/images/01-disha-2020-25th-edition-review.jpg)
 
 **Last Updated: 17 December 2026** — RPSC और RSSB की 2025–2026 परीक्षाओं के प्रश्नों के समावेश तथा **DishaPYQ Digital Practice** तुलना के साथ अपडेटेड।
 

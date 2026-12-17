@@ -8,7 +8,7 @@ language: "hi"
 ---
 # Rajasthan Police Constable PYQ & Pattern 2026: PDF Download Hindi
 
-![Rajasthan Police Constable PYQ Pattern 2026](/seo/articles/images/15-rajasthan-police-constable-pyq-2026.jpg)
+![Rajasthan Police Constable PYQ Pattern 2026](/seo/articles/images/15-rajasthan-police-pyq-2026.jpg)
 
 **Last Updated: 17 December 2026** — Rajasthan Police Constable परीक्षा के 150-प्रश्न लिखित पैटर्न, 1/4 नेगेटिव मार्किंग, कंप्यूटर + महिला एवं बाल अपराध/सामान्य ज्ञान अनुभाग और पिछले वर्षों के प्रश्नपत्रों के साथ अपडेटेड।
 
