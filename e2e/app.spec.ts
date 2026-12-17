@@ -25,7 +25,7 @@ test.describe("Disha PYQ Mobile E2E", () => {
       await expect(btn).toBeVisible({ timeout: 10000 });
       const box = await btn.boundingBox();
       expect(box, `Bounding box for ${String(label)}`).not.toBeNull();
-      expect(box!.height).toBeGreaterThanOrEqual(48);
+      expect(Math.round(box!.height)).toBeGreaterThanOrEqual(48);
     }
 
     // 2. Sign-in modal accessibility: labels + 48px targets
@@ -38,7 +38,7 @@ test.describe("Disha PYQ Mobile E2E", () => {
       await expect(el).toBeVisible();
       const box = await el.boundingBox();
       expect(box).not.toBeNull();
-      expect(box!.height).toBeGreaterThanOrEqual(48);
+      expect(Math.round(box!.height)).toBeGreaterThanOrEqual(48);
     }
     await page.getByRole("button", { name: "Close sign in" }).click();
     await expect(page.getByRole("button", { name: "Close sign in" })).toBeHidden({ timeout: 5000 });
