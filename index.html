@@ -167,6 +167,7 @@
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
     <link rel="llms" href="/llms.txt" />
     <link rel="preconnect" href="https://eaidivceejkdqsshlraj.supabase.co" crossorigin />
+    <link rel="preconnect" href="https://pub-951edd48de0a4ac8ae0aea0bd698cf77.r2.dev" crossorigin />
     <!-- Self-hosted IBM Plex subset fonts (public/fonts, @font-face in src/styles/fonts.css).
          Preload only the two faces first paint needs: Devanagari 600 (Hindi headings/questions)
          and Latin 600 (English headings). All other weights/subsets load on demand via unicode-range. -->
@@ -386,14 +387,31 @@
       ]
     }
     </script>
-    <!-- Google Analytics 4 (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4FG18C4EE5"></script>
+    <!-- Google Analytics 4 (gtag.js — deferred past initial paint/boot so 188KB GTM never blocks FCP/TBT) -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       window.gtag = gtag;
       gtag('js', new Date());
       gtag('config', 'G-4FG18C4EE5', { send_page_view: false, anonymize_ip: true });
+      (function() {
+        var loaded = false;
+        function loadGA() {
+          if (loaded) return;
+          loaded = true;
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-4FG18C4EE5';
+          document.head.appendChild(s);
+        }
+        window.addEventListener('load', function() {
+          if (typeof requestIdleCallback === 'function') {
+            requestIdleCallback(loadGA, { timeout: 2500 });
+          } else {
+            setTimeout(loadGA, 1500);
+          }
+        }, { once: true });
+      })();
     </script>
     <script>
       try {
