@@ -44,9 +44,6 @@ if (typeof window !== "undefined") {
   } catch (_) {}
 }
 
-// Purge all legacy test subjects, test data, and mock data immediately on boot
-ensureCleanSlateOnStartup();
-
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <AppErrorBoundary>
@@ -57,6 +54,20 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   </React.StrictMode>
 );
 
+// Purge legacy test/mock keys after initial mount so boot paint is never blocked
+if (typeof window !== "undefined") {
+  const runCleanSlate = () => {
+    try {
+      ensureCleanSlateOnStartup();
+    } catch (_) {}
+  };
+  if (typeof (window as any).requestIdleCallback === "function") {
+    (window as any).requestIdleCallback(runCleanSlate, { timeout: 1500 });
+  } else {
+    setTimeout(runCleanSlate, 0);
+  }
+}
+
 // Unified splash (P0): capacitor.config.ts sets launchAutoHide:false, so the
 // native splash stays until hidden here — after React's first paint replaced
 // the HTML boot splash with the visually identical BootSplashScreen.
@@ -64,7 +75,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 if (typeof window !== "undefined") {
   const hideNativeSplash = () => {
     import('@capacitor/splash-screen')
-      .then(({ SplashScreen }) => SplashScreen.hide({ fadeOutDuration: 300 }))
+      .then(({ SplashScreen }) => SplashScreen.hide({ fadeOutDuration: 150 }))
       .catch(() => {});
   };
   requestAnimationFrame(() => requestAnimationFrame(hideNativeSplash));

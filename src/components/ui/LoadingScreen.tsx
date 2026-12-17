@@ -35,7 +35,7 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
       role={exiting ? undefined : "status"}
       aria-live={exiting ? undefined : "polite"}
       aria-hidden={exiting || undefined}
-      className={`fixed inset-0 z-[999] bg-ink-900 dark:bg-ink-900 flex flex-col items-center justify-center p-6 text-center select-none transition-ui duration-300 ${exiting ? "opacity-0 scale-[1.03] pointer-events-none" : "opacity-100"}`}
+      className={`fixed inset-0 z-[999] bg-ink-900 dark:bg-ink-900 flex flex-col items-center justify-center p-6 text-center select-none transition-ui duration-150 ${exiting ? "opacity-0 scale-[1.02] pointer-events-none" : "opacity-100"}`}
     >
       <div className="relative flex flex-col items-center max-w-xs w-full">
         {/* Unified splash (P0): fixed deep-navy screen + steady white card with the

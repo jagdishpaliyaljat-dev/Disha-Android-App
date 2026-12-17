@@ -615,7 +615,7 @@ function AppContent({
       return;
     }
     setBootSplashPhase('exiting');
-    const exitTimer = setTimeout(() => setBootSplashPhase('done'), 320);
+    const exitTimer = setTimeout(() => setBootSplashPhase('done'), 150);
     return () => clearTimeout(exitTimer);
   }, [isAuthReady, bootSplashPhase]);
 
@@ -3967,7 +3967,7 @@ function AppContent({
       <BootSplashScreen
         message="आपका स्टडी स्पेस तैयार हो रहा है..."
         onContinue={() => setIsAuthReady(true)}
-        showContinueAfterMs={1500}
+        showContinueAfterMs={1000}
       />
     );
   }
