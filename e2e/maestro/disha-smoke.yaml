@@ -42,6 +42,7 @@ appId: com.rajexam.prep
     text: ".*PYQ.*"
     optional: true
 - takeScreenshot: "04-pyq"
+- back
 
 # Profile & App Settings
 - tapOn: "Profile"
