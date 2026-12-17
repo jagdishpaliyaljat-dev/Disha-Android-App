@@ -42,7 +42,14 @@ test.describe("Disha PYQ Mobile E2E", () => {
     }
     await page.getByRole("button", { name: "Close sign in" }).click();
 
-    // 3. Subjects tab -> Rajasthan History chapters load
+    // 3. Profile tab -> App Settings opens & closes
+    await page.getByTestId("nav-tab-profile").click();
+    await expect(page.getByRole("button", { name: "App & Practice Settings" })).toBeVisible({ timeout: 10000 });
+    await page.getByRole("button", { name: "App & Practice Settings" }).click();
+    await expect(page.getByText(/App Settings/i)).toBeVisible({ timeout: 10000 });
+    await page.getByRole("button", { name: /DONE/i }).click();
+
+    // 4. Subjects tab -> Rajasthan History chapters load
     await page.getByTestId("nav-tab-topics").click();
     await expect(page.getByText(/Curriculum & Subjects/i)).toBeVisible({ timeout: 10000 });
 
@@ -51,18 +58,10 @@ test.describe("Disha PYQ Mobile E2E", () => {
     await rajHistory.click();
     await expect(page.getByText(/प्राचीन स्थल और सभ्यताएँ/)).toBeVisible({ timeout: 10000 });
 
-    // 4. Back -> PYQ (Exam Wise) -> CET 12th Level
+    // 5. Back -> PYQ (Exam Wise) -> CET 12th Level
     await page.getByRole("button", { name: "Back" }).first().click();
     await page.getByText(/PYQ \(Exam Wise\)/i).first().click();
     await expect(page.getByText(/CET 12th Level/i).first()).toBeVisible({ timeout: 10000 });
-
-    // 5. Profile tab -> App Settings opens & closes
-    await page.getByRole("button", { name: "Back" }).first().click();
-    await page.getByTestId("nav-tab-profile").click();
-    await expect(page.getByRole("button", { name: "App & Practice Settings" })).toBeVisible({ timeout: 10000 });
-    await page.getByRole("button", { name: "App & Practice Settings" }).click();
-    await expect(page.getByText(/App Settings/i)).toBeVisible({ timeout: 10000 });
-    await page.getByRole("button", { name: /DONE/i }).click();
 
     expect(pageErrors, `Uncaught page errors: ${pageErrors.join("; ")}`).toEqual([]);
   });
