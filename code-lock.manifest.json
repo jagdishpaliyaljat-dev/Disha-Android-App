@@ -587,10 +587,10 @@
     "src/components/FullExamModal.tsx": "9b9b60d447fbe9f451d4b02068b25e3ab928991dd591b767070b38f2e6b0dd5b",
     "src/components/GlobalSearchModal.tsx": "a2adfbce31ebd8d595dba08f3ea464c606d7b28964af660dcab337d76f6e3d84",
     "src/components/GuestLoginPromptModal.tsx": "29362613e850a064ccafd27e1b1dbcddcdb0cc5ab6fcaf61a4dbc11301cbcdd4",
-    "src/components/HomeTab.tsx": "99103f1a30f4272e360a1253972712f68641544be249797a89121f67febcc54e",
+    "src/components/HomeTab.tsx": "aa0478be2e18578f3714d8be2a161ff3955ac90d8c7b873cde1de11f9c43090d",
     "src/components/KeyboardShortcutsModal.tsx": "453cbc1c02b3853b4eaeb9664be9b651b571b73c4d38e0d6b957aae822e9971a",
     "src/components/LiveTestsTab.tsx": "cdb09a251ed3c8bd7b1c28c13ae5ba4542233e432dec6ca03d3faed4bd19f482",
-    "src/components/LoginPage.tsx": "167c9ec0a96b373ee32c754f9b6073fd6aac0e965f28a3d96521d78d2dee60b4",
+    "src/components/LoginPage.tsx": "dea4fd3a85b7bd821577eccdead0ad6ed6b271863dd662524ecb656f59e41b84",
     "src/components/MCQQuestionBlocks.tsx": "e1718f22f28d4162388ee97640e4b523fc853496a9d9675fa136e3e1ded9ae16",
     "src/components/MCQSessionModal.tsx": "211d1e7cf0dd7d03b031c28de6d80136e263ff953b99003a4a62b960f7e5c372",
     "src/components/ManageExamCategoriesModal.tsx": "363d5a5c43a6fddc74a780bda91a8388768f87984fff4016ce92f8ff2ae39538",
@@ -1242,7 +1242,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-17T18:08:48.561Z",
+  "lastSealedAt": "2026-12-17T18:20:32.668Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

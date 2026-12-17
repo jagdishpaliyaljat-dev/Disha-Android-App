@@ -329,7 +329,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={handleOpenMenu}
-              className="w-11 h-11 rounded-[14px] bg-slate-50 dark:bg-ink-800 hover:bg-disha-purple/[0.06] dark:hover:bg-disha-purple-light/[0.10] flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-[background-color,border-color,transform] shrink-0 cursor-pointer border border-slate-200/90 dark:border-ink-600 hover:border-disha-purple/30 dark:hover:border-disha-purple-light/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="w-12 h-12 rounded-[14px] bg-slate-50 dark:bg-ink-800 hover:bg-disha-purple/[0.06] dark:hover:bg-disha-purple-light/[0.10] flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-[background-color,border-color,transform] shrink-0 cursor-pointer border border-slate-200/90 dark:border-ink-600 hover:border-disha-purple/30 dark:hover:border-disha-purple-light/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Open menu drawer"
             >
               <svg
@@ -354,7 +354,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={onOpenNotifications || (() => onNavigateTab?.("notifications"))}
-              className="relative w-11 h-11 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer border border-slate-200 dark:border-ink-600 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="relative w-12 h-12 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer border border-slate-200 dark:border-ink-600 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label={unreadNotificationsCount > 0 ? `Notifications, ${unreadNotificationsCount} unread` : "Notifications"}
             >
               <Bell className="w-5 h-5" />
@@ -366,7 +366,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={onToggleDarkMode}
-              className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-disha-purple-light active:scale-95 transition-[background-color,border-color,transform] cursor-pointer border border-slate-200 dark:border-ink-600 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-disha-purple-light active:scale-95 transition-[background-color,border-color,transform] cursor-pointer border border-slate-200 dark:border-ink-600 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label={!settings.darkMode ? "Switch to Charcoal Dark mode" : !settings.amoledBlack ? "Switch to AMOLED Black mode" : "Switch to Light mode"}
               title={!settings.darkMode ? "Switch to Charcoal Dark" : !settings.amoledBlack ? "Switch to AMOLED Black" : "Switch to Light"}
             >
@@ -383,7 +383,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               <button
                 type="button"
                 onClick={onOpenLogin}
-                className="flex items-center gap-1 min-h-[44px] px-3 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold shadow-xs transition-ui active:scale-95 cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="flex items-center gap-1 min-h-[48px] px-3 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold shadow-xs transition-ui active:scale-95 cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 aria-label="Login to DishaPYQ"
               >
                 <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -393,7 +393,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateTab?.("profile")}
-                className={`w-11 h-11 rounded-full flex items-center justify-center active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                className={`w-12 h-12 rounded-full flex items-center justify-center active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
  isVipActive
  ? "p-[2px] bg-amber-400 ring-2 ring-amber-400/40"
  : "ring-2 ring-disha-purple/40 hover:ring-disha-purple bg-slate-100 dark:bg-ink-700 overflow-hidden"

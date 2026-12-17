@@ -588,7 +588,7 @@ export function LoginPage({
               type="button"
               onClick={onClose}
               aria-label="Close sign in"
-              className="w-11 h-11 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="w-12 h-12 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <X className="w-5 h-5" />
             </button>
@@ -744,6 +744,7 @@ export function LoginPage({
                       id="login-email"
                       name="email"
                       type="email"
+                      aria-label={authMode === "reset" ? "Email address" : "Email or Mobile Number"}
                       inputMode={authMode === "reset" ? "email" : "text"}
                       autoComplete="username"
                       value={email}
@@ -807,7 +808,7 @@ export function LoginPage({
                         type="button"
                         disabled={isLoading}
                         onClick={() => switchMode("reset")}
-                        className="min-h-[44px] inline-flex items-center px-1 -my-2 text-xs font-semibold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-sm"
+                        className="min-h-[48px] inline-flex items-center px-1 -my-2 text-xs font-semibold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-sm"
                       >
                         Forgot password?
                       </button>
@@ -819,6 +820,7 @@ export function LoginPage({
                       id={authMode === "update-password" ? "login-new-password" : "login-password"}
                       name="password"
                       type={showPassword ? "text" : "password"}
+                      aria-label={authMode === "update-password" ? "New Password" : "Password"}
                       autoComplete={authMode === "signin" ? "current-password" : "new-password"}
                       minLength={6}
                       value={password}
@@ -835,7 +837,7 @@ export function LoginPage({
                       disabled={isLoading}
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                     </button>
