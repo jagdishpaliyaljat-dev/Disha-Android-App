@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T06:28:46.498Z",
+  "generatedAt": "2026-12-17T18:08:25.556Z",
   "articles": [
     {
       "file": "01-disha-2020-rajasthan-gk-25th-edition-review.md",
@@ -396,6 +396,18 @@
       "htmlBytes": 7278,
       "leftovers": [],
       "imageFile": "banner_9_reet_level_1_2.jpg"
+    },
+    {
+      "file": "34-rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi.md",
+      "slug": "rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi",
+      "titleChars": 55,
+      "seoTitleChars": 53,
+      "descChars": 136,
+      "words": 763,
+      "faqs": 5,
+      "htmlBytes": 10705,
+      "leftovers": [],
+      "imageFile": "34-cet-2026-question-paper.jpg"
     }
   ]
 }

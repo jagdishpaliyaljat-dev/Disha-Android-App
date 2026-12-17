@@ -292,6 +292,14 @@ const ARTICLE_CONFIG = {
     seoDesc:
       "REET Level 1 और Level 2 के हल किए गए प्रश्नपत्र (2025 PDF + Answer Key), विषय-वार वेटेज विश्लेषण और बिना नेगेटिव मार्किंग तैयारी रणनीति।",
   },
+  "34-rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi": {
+    dbSlug: "rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi",
+    category: "Exam Guides & Strategy",
+    focus: "Rajasthan CET 2026 question paper PDF",
+    seoTitle: "Rajasthan CET 2026 Paper PDF: All Shifts & Answer Key",
+    seoDesc:
+      "Rajasthan CET 2026 (12th Level) के सभी shifts के question paper PDF, answer key status, pattern और पिछले papers की पूरी guide हिंदी में।",
+  },
 };
 
 const esc = (s = "") =>
