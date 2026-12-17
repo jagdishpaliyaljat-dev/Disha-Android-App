@@ -70,7 +70,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
 
   return (
     <section
-      className="relative w-full overflow-hidden rounded-2xl h-[216px] sm:h-[224px] bg-disha-purple touch-pan-y border border-slate-200 dark:border-ink-600 shadow-xs select-none"
+      className="relative w-full overflow-hidden rounded-2xl h-[184px] sm:h-[190px] bg-disha-purple touch-pan-y border border-slate-200 dark:border-ink-600 shadow-xs select-none"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -124,7 +124,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                     }}
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col justify-start sm:justify-center px-4 sm:px-8 pt-3.5 pb-7 sm:py-5 text-white select-none relative z-10 overflow-hidden">
+                  <div className="w-full h-full flex flex-col justify-start sm:justify-center px-4 sm:px-8 pt-3 pb-6 sm:py-4 text-white select-none relative z-10 overflow-hidden">
                     {/* Subtle geometric compass arch motif in corner */}
                     <svg
                       viewBox="0 0 120 120"
