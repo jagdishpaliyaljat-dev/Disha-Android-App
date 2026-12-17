@@ -155,7 +155,7 @@ const ResultQuestionRow: React.FC<{
         >
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-mono font-bold tabular-nums text-[var(--disha-text-primary)]">
+              <span className="text-xs  font-bold tabular-nums text-[var(--disha-text-primary)]">
                 Q{item.number}
               </span>
               <span className={`inline-flex items-center gap-1 text-xs font-semibold ${meta.text}`}>
@@ -163,7 +163,7 @@ const ResultQuestionRow: React.FC<{
                 {meta.label}
               </span>
               {item.timeSeconds !== undefined && item.status !== "skipped" && (
-                <span className="text-[12px] font-mono tabular-nums text-[var(--disha-text-muted)] inline-flex items-center gap-1">
+                <span className="text-[12px]  tabular-nums text-[var(--disha-text-muted)] inline-flex items-center gap-1">
                   <Clock size={11} aria-hidden="true" />
                   {item.timeSeconds}s
                 </span>
@@ -236,7 +236,7 @@ const ResultQuestionRow: React.FC<{
                   className={`px-3 py-2.5 rounded-xl border flex items-start gap-2.5 ${rowClass}`}
                 >
                   <span
-                    className={`w-6 h-6 rounded-md flex items-center justify-center font-mono text-xs font-bold shrink-0 mt-px ${badgeClass}`}
+                    className={`w-6 h-6 rounded-md flex items-center justify-center tabular-nums text-xs font-bold shrink-0 mt-px ${badgeClass}`}
                   >
                     {OPTION_LABELS[displayIdx] || displayIdx + 1}
                   </span>
@@ -486,14 +486,14 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                   {scoreLabel}
                 </span>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-[var(--disha-text-primary)] leading-none">
+                  <span className="text-3xl sm:text-4xl font-bold  tabular-nums text-[var(--disha-text-primary)] leading-none">
                     {scoreValue}
                   </span>
-                  <span className="text-sm font-mono font-semibold text-[var(--disha-text-muted)]">
+                  <span className="text-sm tabular-nums font-semibold text-[var(--disha-text-muted)]">
                     / {scoreMax}
                   </span>
                   {scorePercentLabel && (
-                    <span className="ml-1 text-xs font-mono font-bold text-disha-purple dark:text-disha-purple-light">
+                    <span className="ml-1 text-xs tabular-nums font-bold text-disha-purple dark:text-disha-purple-light">
                       ({scorePercentLabel})
                     </span>
                   )}
@@ -504,7 +504,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                 <span className="text-xs font-medium text-[var(--disha-text-muted)] block mb-0.5">
                   Accuracy
                 </span>
-                <span className={`text-2xl sm:text-3xl font-bold font-mono tabular-nums leading-none ${accuracyTone}`}>
+                <span className={`text-2xl sm:text-3xl font-bold  tabular-nums leading-none ${accuracyTone}`}>
                   {clampedAccuracy}%
                 </span>
               </div>
@@ -515,7 +515,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
               <div className="space-y-2.5">
                 <div className="grid grid-cols-3 gap-2">
                   <div className="rounded-xl bg-[var(--disha-bg-subtle)] px-3 py-2 text-center">
-                    <span className="block text-base sm:text-lg font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-400 leading-tight">
+                    <span className="block text-base sm:text-lg font-bold  tabular-nums text-emerald-700 dark:text-emerald-400 leading-tight">
                       {correct}
                     </span>
                     <span className="block text-[12px] font-semibold text-[var(--disha-text-muted)]">
@@ -523,7 +523,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                     </span>
                   </div>
                   <div className="rounded-xl bg-[var(--disha-bg-subtle)] px-3 py-2 text-center">
-                    <span className="block text-base sm:text-lg font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400 leading-tight">
+                    <span className="block text-base sm:text-lg font-bold  tabular-nums text-rose-600 dark:text-rose-400 leading-tight">
                       {wrong}
                     </span>
                     <span className="block text-[12px] font-semibold text-[var(--disha-text-muted)]">
@@ -531,7 +531,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                     </span>
                   </div>
                   <div className="rounded-xl bg-[var(--disha-bg-subtle)] px-3 py-2 text-center">
-                    <span className="block text-base sm:text-lg font-bold font-mono tabular-nums text-[var(--disha-text-primary)] leading-tight">
+                    <span className="block text-base sm:text-lg font-bold  tabular-nums text-[var(--disha-text-primary)] leading-tight">
                       {skipped}
                     </span>
                     <span className="block text-[12px] font-semibold text-[var(--disha-text-muted)]">
@@ -560,30 +560,30 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
 
             {/* Compact Time & Marks Meta */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--disha-text-muted)] pt-0.5">
-              <span className="inline-flex items-center gap-1 font-mono font-semibold text-[var(--disha-text-secondary)]">
+              <span className="inline-flex items-center gap-1 tabular-nums font-semibold text-[var(--disha-text-secondary)]">
                 <Clock size={12} aria-hidden="true" />
                 {elapsedLabel}
               </span>
               {avgPerQuestionLabel && (
-                <span className="font-mono">{avgPerQuestionLabel}/Q avg</span>
+                <span className="tabular-nums">{avgPerQuestionLabel}/Q avg</span>
               )}
               {total > 0 && (
-                <span className="font-mono">
+                <span className="tabular-nums">
                   {attemptedCount}/{total} attempted
                 </span>
               )}
               {gainedLabel && (
-                <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                <span className="tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
                   +{gainedLabel}
                 </span>
               )}
               {lostLabel && (
-                <span className="font-mono font-semibold text-rose-600 dark:text-rose-400">
+                <span className="tabular-nums font-semibold text-rose-600 dark:text-rose-400">
                   −{lostLabel}
                 </span>
               )}
               {blankPenaltyLabel && (
-                <span className="font-mono font-semibold text-amber-700 dark:text-amber-300">
+                <span className="tabular-nums font-semibold text-amber-700 dark:text-amber-300">
                   −{blankPenaltyLabel} blank
                 </span>
               )}
@@ -620,7 +620,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                           {row.detail}
                         </span>
                       </div>
-                      <span className="shrink-0 text-xs sm:text-sm font-mono font-bold tabular-nums text-disha-purple dark:text-disha-purple-light">
+                      <span className="shrink-0 text-xs sm:text-sm  font-bold tabular-nums text-disha-purple dark:text-disha-purple-light">
                         {row.marks}
                       </span>
                     </div>
@@ -652,7 +652,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
             <div className="flex items-center justify-between gap-2 px-0.5">
               <div className="flex items-baseline gap-2">
                 <h3 className="text-sm font-bold text-[var(--disha-text-primary)]">Solutions</h3>
-                <span className="text-xs font-mono tabular-nums text-[var(--disha-text-muted)]">
+                <span className="text-xs  tabular-nums text-[var(--disha-text-muted)]">
                   {filteredQuestions.length}/{questions.length}
                 </span>
               </div>
@@ -690,7 +690,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                     }`}
                   >
                     <span className="truncate">{tab.label}</span>
-                    <span className="font-mono text-[12px] opacity-75">{counts[tab.id]}</span>
+                    <span className="tabular-nums text-[12px] opacity-75">{counts[tab.id]}</span>
                   </button>
                 );
               })}

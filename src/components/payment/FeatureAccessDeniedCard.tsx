@@ -57,11 +57,11 @@ export const FeatureAccessDeniedCard: React.FC<FeatureAccessDeniedCardProps> = (
           <div className="max-w-xs mx-auto p-3 rounded-2xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs space-y-1">
             <div className="flex justify-between font-bold text-slate-700 dark:text-slate-200">
               <span>{isMonthlyLimit ? "Monthly Usage" : isBookmarkCap ? "Saved Bookmarks" : "Daily Usage"}:</span>
-              <span className="font-mono">{activeUsed} / {activeLimit}</span>
+              <span className="tabular-nums">{activeUsed} / {activeLimit}</span>
             </div>
             <div className="flex justify-between text-slate-500 dark:text-slate-400">
               <span>Remaining:</span>
-              <span className="font-mono font-bold text-rose-600 dark:text-rose-400">{activeRemaining}</span>
+              <span className="tabular-nums font-bold text-rose-600 dark:text-rose-400">{activeRemaining}</span>
             </div>
             {resetIso && !isBookmarkCap && (
               <div className="pt-1 border-t border-slate-200 dark:border-ink-600 text-[12px] text-slate-500 flex items-center justify-center gap-1">

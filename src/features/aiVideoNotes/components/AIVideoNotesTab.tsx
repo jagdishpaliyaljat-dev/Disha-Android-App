@@ -352,7 +352,7 @@ export function AIVideoNotesTab({
                   <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">
                     YouTube वीडियो तैयार
                   </p>
-                  <p className="mt-0.5 truncate font-mono text-[12px] text-slate-400">
+                  <p className="mt-0.5 truncate tabular-nums text-[12px] text-slate-400">
                     {parsedLink.videoId}
                   </p>
                 </div>

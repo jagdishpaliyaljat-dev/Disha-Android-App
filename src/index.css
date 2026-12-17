@@ -1,17 +1,18 @@
 @import "tailwindcss";
+@import "./styles/fonts.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Plus Jakarta Sans', 'Hind', system-ui, -apple-system, sans-serif;
-  --font-hindi: 'Hind', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-handwriting: 'Kalam', 'Hind', cursive, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', 'Hind', system-ui, -apple-system, sans-serif;
+  --font-hindi: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', 'Hind', system-ui, sans-serif;
+  --font-handwriting: 'Kalam', 'IBM Plex Sans Devanagari', 'Hind', cursive, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Loaded families cap at 800 (Jakarta) / 700 (Hind): map font-black to the real
-     800 face instead of letting browsers synthesize a fake 900 (1,891 usages). */
-  --font-weight-extrabold: 800;
-  --font-weight-black: 800;
+  /* Plex loads up to 700 only: map font-extrabold/font-black onto the real
+     700 face instead of letting browsers synthesize a fake heavier weight. */
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
 
   /* Bend named scales onto the brand ramp so existing slate, purple and violet
      utilities render on-palette without touching component files. */

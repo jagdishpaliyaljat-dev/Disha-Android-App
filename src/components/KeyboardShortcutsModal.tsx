@@ -65,7 +65,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                       {item.keys.map((k) => (
                         <kbd
                           key={k}
-                          className="px-2 py-1 text-[12px] font-mono font-bold bg-white dark:bg-[#1E173D] border border-slate-300 dark:border-[#43357B] rounded-lg shadow-2xs text-slate-800 dark:text-slate-200"
+                          className="px-2 py-1 text-[12px] tabular-nums font-bold bg-white dark:bg-[#1E173D] border border-slate-300 dark:border-[#43357B] rounded-lg shadow-2xs text-slate-800 dark:text-slate-200"
                         >
                           {k}
                         </kbd>
@@ -74,7 +74,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                     {item.orKey && (
                       <>
                         <span className="text-[12px] text-slate-600 dark:text-slate-300">or</span>
-                        <kbd className="px-2 py-1 text-[12px] font-mono font-bold bg-white dark:bg-[#1E173D] border border-slate-300 dark:border-[#43357B] rounded-lg shadow-2xs text-slate-800 dark:text-slate-200">
+                        <kbd className="px-2 py-1 text-[12px] tabular-nums font-bold bg-white dark:bg-[#1E173D] border border-slate-300 dark:border-[#43357B] rounded-lg shadow-2xs text-slate-800 dark:text-slate-200">
                           {item.orKey}
                         </kbd>
                       </>

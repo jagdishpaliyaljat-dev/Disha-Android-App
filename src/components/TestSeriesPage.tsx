@@ -391,7 +391,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                   >
                     <div className="min-w-0 flex-1">
                       <h3 className="text-sm font-semibold leading-snug text-slate-900 dark:text-slate-50">
-                        <span className="mr-1.5 font-mono text-xs tabular-nums text-slate-400 dark:text-slate-500">{index + 1}.</span>
+                        <span className="mr-1.5  text-xs tabular-nums text-slate-400 dark:text-slate-500">{index + 1}.</span>
                         {test.title}
                       </h3>
                       <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">

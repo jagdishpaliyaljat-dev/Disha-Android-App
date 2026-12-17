@@ -594,7 +594,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
  : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/60 dark:hover:border-disha-purple-light/60"
  }`}
                   >
-                    <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0 font-mono tabular-nums">
+                    <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0  tabular-nums">
                       {chNum}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -758,7 +758,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
  }`}
                   >
                     <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-disha-purple dark:text-disha-purple-light font-mono font-semibold text-xs sm:text-sm shrink-0 tabular-nums">
+                      <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-disha-purple dark:text-disha-purple-light  font-semibold text-xs sm:text-sm shrink-0 tabular-nums">
                         {idx + 1}
                       </div>
                       <div className="text-left min-w-0">
@@ -840,7 +840,7 @@ function TopicListItem({
  }`}
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
-        <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0 font-mono tabular-nums">
+        <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0  tabular-nums">
           {topicNum}
         </div>
         <div className="min-w-0 flex-1">
@@ -907,7 +907,7 @@ function SubTopicListItem({
  }`}
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
-        <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0 font-mono tabular-nums">
+        <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0  tabular-nums">
           {subNum}
         </div>
         <div className="min-w-0 flex-1">

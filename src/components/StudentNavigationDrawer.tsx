@@ -281,7 +281,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                   ) : (
                     <div className="mt-3.5 grid grid-cols-3 divide-x divide-slate-200/80 dark:divide-ink-600/80 rounded-xl bg-slate-50/90 dark:bg-ink-800/60 border border-slate-200/70 dark:border-ink-600/70 py-2.5">
                       <div className="text-center px-2">
-                        <p className="text-[18px] font-semibold text-slate-900 dark:text-slate-50 font-mono tabular-nums leading-tight">
+                        <p className="text-[18px] font-semibold text-slate-900 dark:text-slate-50  tabular-nums leading-tight">
                           {attemptedCount}
                         </p>
                         <p className="text-[13px] font-medium text-slate-500 dark:text-slate-400 mt-1">
@@ -289,7 +289,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                         </p>
                       </div>
                       <div className="text-center px-2">
-                        <p className="text-[18px] font-semibold text-disha-purple dark:text-disha-purple-light font-mono tabular-nums leading-tight">
+                        <p className="text-[18px] font-semibold text-disha-purple dark:text-disha-purple-light  tabular-nums leading-tight">
                           {accuracy}%
                         </p>
                         <p className="text-[13px] font-medium text-slate-500 dark:text-slate-400 mt-1">
@@ -297,7 +297,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                         </p>
                       </div>
                       <div className="text-center px-2">
-                        <p className="text-[18px] font-semibold text-emerald-700 dark:text-emerald-400 font-mono tabular-nums leading-tight">
+                        <p className="text-[18px] font-semibold text-emerald-700 dark:text-emerald-400  tabular-nums leading-tight">
                           {correctCount}
                         </p>
                         <p className="text-[13px] font-medium text-slate-500 dark:text-slate-400 mt-1">

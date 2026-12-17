@@ -194,11 +194,11 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
           </div>
           <div className="grid grid-cols-3 divide-x divide-slate-200/80 dark:divide-ink-600 text-center">
             <div className="px-2">
-              <p className="text-lg font-bold font-mono tabular-nums">{myPlayer?.score || 0}</p>
+              <p className="text-lg font-bold  tabular-nums">{myPlayer?.score || 0}</p>
               <p className="text-[12px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">Total Score</p>
             </div>
             <div className="px-2">
-              <p className="text-lg font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+              <p className="text-lg font-bold  tabular-nums text-emerald-600 dark:text-emerald-400">
                 {myPlayer?.correctCount || 0}/{totalQuestions}
               </p>
               <p className="text-[12px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">
@@ -206,7 +206,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
               </p>
             </div>
             <div className="px-2">
-              <p className="text-lg font-bold font-mono tabular-nums text-orange-500 flex items-center justify-center gap-1">
+              <p className="text-lg font-bold  tabular-nums text-orange-500 flex items-center justify-center gap-1">
                 <Flame className="w-4 h-4 fill-current" aria-hidden="true" />
                 {myPlayer?.streak || 0}
               </p>
@@ -264,7 +264,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                     </span>
                   </span>
                   <span className="text-right shrink-0">
-                    <span className="text-base font-bold font-mono tabular-nums">{player.score}</span>
+                    <span className="text-base font-bold  tabular-nums">{player.score}</span>
                     <span className="block text-[12px] font-semibold text-slate-400 uppercase">pts</span>
                   </span>
                 </motion.li>

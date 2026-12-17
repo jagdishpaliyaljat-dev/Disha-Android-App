@@ -219,7 +219,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
                     Disha PYQ Question Bank Match
                   </span>
                   {questionMatch.bestMatchQuestionId && (
-                    <span className="text-xs font-mono text-disha-purple dark:text-disha-purple-light">
+                    <span className="text-xs tabular-nums text-disha-purple dark:text-disha-purple-light">
                       ID: {questionMatch.bestMatchQuestionId.slice(0, 10)}
                     </span>
                   )}

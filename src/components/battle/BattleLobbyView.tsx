@@ -182,7 +182,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
             Room Code
           </p>
           <div className="flex items-center justify-center gap-2 mt-1.5">
-            <span className="text-4xl font-bold tracking-[0.18em] font-mono tabular-nums">
+            <span className="text-4xl font-bold tracking-[0.18em]  tabular-nums">
               {roomConfig.roomCode}
             </span>
             <motion.button

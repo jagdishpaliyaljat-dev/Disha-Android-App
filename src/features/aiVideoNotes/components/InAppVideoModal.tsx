@@ -44,7 +44,7 @@ export function InAppVideoModal({
       >
         <div className="flex items-center justify-between gap-2 border-b border-slate-800 px-3.5 py-2.5">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-disha-purple px-2 py-0.5 font-mono text-[12px] font-bold text-white">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-disha-purple px-2 py-0.5 tabular-nums text-[12px] font-bold text-white">
               <Clock3 className="h-3 w-3" />
               {formatTime(sec)}
             </span>

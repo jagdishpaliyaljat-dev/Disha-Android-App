@@ -222,7 +222,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           code: ({ children, ...props }) => (
             <code
-              className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light font-mono text-[13px] break-all"
+              className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light tabular-nums text-[13px] break-all"
               {...props}
             >
               {children}

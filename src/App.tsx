@@ -4308,7 +4308,7 @@ function AppContent({
               </div>
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1.5 text-left">
                 <p className="font-semibold text-slate-700 dark:text-slate-300">Contact for Support & Appeals:</p>
-                <p className="font-mono text-disha-purple dark:text-disha-purple-light select-all">disha2020prep@gmail.com</p>
+                <p className="tabular-nums text-disha-purple dark:text-disha-purple-light select-all">disha2020prep@gmail.com</p>
               </div>
               <button
                 type="button"

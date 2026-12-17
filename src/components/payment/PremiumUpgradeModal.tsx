@@ -998,11 +998,11 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                       <div className="flex flex-col items-end shrink-0 pl-2">
                         <div className="flex items-baseline gap-1.5">
                           {strikePrice && (
-                            <span className="text-xs line-through text-slate-400 dark:text-slate-500 font-mono">
+                            <span className="text-xs line-through text-slate-400 dark:text-slate-500 tabular-nums">
                               {strikePrice}
                             </span>
                           )}
-                          <span className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white font-mono tabular-nums tracking-tight">
+                          <span className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white  tabular-nums tracking-tight">
                             ₹{plan.amount}
                           </span>
                         </div>
@@ -1061,7 +1061,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                     </p>
                     {premium.orders.slice(0, 3).map((ord) => (
                       <div key={ord.order_id} className="flex items-center justify-between text-[12px] opacity-90">
-                        <span className="font-mono truncate max-w-[150px]">{ord.order_id}</span>
+                        <span className="tabular-nums truncate max-w-[150px]">{ord.order_id}</span>
                         <span>₹{ord.amount} • {ord.status}</span>
                       </div>
                     ))}
@@ -1238,7 +1238,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                               <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                               <div>
                                 <div className="flex items-center gap-1.5">
-                                  <span className="font-mono font-bold text-xs text-emerald-700 dark:text-emerald-300 tracking-wider">
+                                  <span className="tabular-nums font-bold text-xs text-emerald-700 dark:text-emerald-300 tracking-wider">
                                     {appliedCoupon.code}
                                   </span>
                                   <span className="text-[12px] bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-bold px-1.5 py-0.5 rounded-full">
@@ -1272,7 +1272,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                                   if (couponError) setCouponError("");
                                 }}
                                 placeholder="Enter promo code (e.g. DISHA20)"
-                                className="flex-1 min-h-[44px] px-3 py-2 text-[16px] sm:text-xs font-mono font-bold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-purple-950/60 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 uppercase"
+                                className="flex-1 min-h-[44px] px-3 py-2 text-[16px] sm:text-xs tabular-nums font-bold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-purple-950/60 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 uppercase"
                               />
                               <button
                                 type="button"
@@ -1401,7 +1401,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                     decoding="async"
                   />
                   <div className="flex items-center gap-2 bg-purple-50 dark:bg-disha-purple/20 border border-purple-200 dark:border-disha-purple/40 px-3 py-1.5 rounded-xl mb-1">
-                    <span className="text-xs font-mono text-slate-800 dark:text-white/90">
+                    <span className="text-xs tabular-nums text-slate-800 dark:text-white/90">
                       {gateway?.upi?.upiId}
                     </span>
                     <button
@@ -1430,7 +1430,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                   value={utr}
                   onChange={(e) => setUtr(e.target.value)}
                   placeholder="12-digit UTR / Transaction ID"
-                  className="w-full px-4 py-3 rounded-xl text-xs font-mono font-bold border border-purple-200 dark:border-disha-purple/40 bg-slate-50 dark:bg-[#16102D] text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-amber-500 transition-colors"
+                  className="w-full px-4 py-3 rounded-xl text-xs tabular-nums font-bold border border-purple-200 dark:border-disha-purple/40 bg-slate-50 dark:bg-[#16102D] text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-amber-500 transition-colors"
                 />
                 <button
                   type="button"

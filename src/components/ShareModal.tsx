@@ -267,7 +267,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
                   readOnly
                   value={shareUrl}
                   aria-label="Direct share URL"
-                  className="flex-1 px-2.5 py-1 text-xs font-mono text-slate-700 dark:text-slate-300 bg-transparent border-none outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-lg select-all truncate"
+                  className="flex-1 px-2.5 py-1 text-xs tabular-nums text-slate-700 dark:text-slate-300 bg-transparent border-none outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-lg select-all truncate"
                 />
                 <button
                   onClick={handleCopyLink}

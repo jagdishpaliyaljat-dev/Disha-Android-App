@@ -2483,15 +2483,15 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               {/* Stats Row */}
               <div className="grid grid-cols-3 gap-2 pt-4 border-t border-slate-100 dark:border-slate-800">
                 <div className="flex flex-col items-center">
-                  <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{baseQuestions.length}</span>
+                  <span className="text-xl font-bold text-slate-900 dark:text-white tabular-nums">{baseQuestions.length}</span>
                   <span className="text-[12px] font-bold text-slate-400 ">Questions</span>
                 </div>
                 <div className="flex flex-col items-center">
-                  <span className="text-xl font-bold text-disha-purple dark:text-disha-purple-light font-mono">{isTestMode ? "Off" : "On"}</span>
+                  <span className="text-xl font-bold text-disha-purple dark:text-disha-purple-light tabular-nums">{isTestMode ? "Off" : "On"}</span>
                   <span className="text-[12px] font-bold text-slate-400 ">Feedback</span>
                 </div>
                 <div className="flex flex-col items-center">
-                  <span className="text-xl font-bold text-emerald-700 dark:text-emerald-400 font-mono">24/7</span>
+                  <span className="text-xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">24/7</span>
                   <span className="text-[12px] font-bold text-slate-400 ">Support</span>
                 </div>
               </div>
@@ -2682,7 +2682,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           <div className="flex items-center gap-1.5 shrink-0">
             <div className="min-h-[44px] flex items-center gap-1 px-2.5 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600">
               <Clock className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
-              <span className="text-xs font-bold text-slate-900 dark:text-slate-50 font-mono tabular-nums">
+              <span className="text-xs font-bold text-slate-900 dark:text-slate-50  tabular-nums">
                 {formatTime(elapsedSeconds)}
               </span>
             </div>
@@ -2863,7 +2863,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           className="flex-1 overflow-y-auto overscroll-contain px-3.5 sm:px-4 pt-4 pb-8 sm:pb-10 space-y-4 touch-pan-y"
         >
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="px-3 py-1 rounded-lg bg-disha-purple-deep text-white text-xs font-bold font-mono tabular-nums shadow-2xs">
+            <span className="px-3 py-1 rounded-lg bg-disha-purple-deep text-white text-xs font-bold  tabular-nums shadow-2xs">
               Q{currentIndex + 1} of {totalQuestions}
             </span>
 
@@ -2947,7 +2947,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                     className={`w-full text-left p-[0.68rem] sm:p-[0.85rem] rounded-2xl border-2 flex items-center justify-between gap-3.5 cursor-pointer relative active:scale-[0.99] transition-colors duration-150 ${optDelight.cardClass}`}
                   >
                     <div className="flex items-start gap-2.5 sm:gap-3 flex-1 min-w-0 relative z-10">
-                      <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-bold text-xs sm:text-[13px] font-mono transition-colors ${optDelight.labelClass}`}>
+                      <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-bold text-xs sm:text-[13px] tabular-nums transition-colors ${optDelight.labelClass}`}>
                         {optionLabels[idx]}
                       </span>
                       <div className={`flex-1 pt-0.5 font-hindi leading-relaxed font-semibold min-w-0 break-words [overflow-wrap:anywhere] ${optDelight.textClass} ${optionFontSizeClass}`}>
@@ -3185,7 +3185,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                           }
                           setShowPalette(false);
                         }}
-                        className={`aspect-square rounded-2xl border-2 flex items-center justify-center text-xs font-bold font-mono transition-ui relative cursor-pointer active:scale-90 ${bgClass}`}
+                        className={`aspect-square rounded-2xl border-2 flex items-center justify-center text-xs font-bold tabular-nums transition-ui relative cursor-pointer active:scale-90 ${bgClass}`}
                       >
                         {idx + 1}
                         {isBookmarked && (
@@ -3689,7 +3689,7 @@ function RedesignedLiveAndPYQTestView({
         <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Timer with Warning State */}
           <div
-            className={`min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 font-mono tabular-nums font-bold text-[13px] transition-ui shadow-2xs ${
+            className={`min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2  tabular-nums font-bold text-[13px] transition-ui shadow-2xs ${
  isTimeUrgent
  ? 'bg-rose-700 text-white border-rose-800'
  : 'bg-[#F8FAFC] dark:bg-ink-700 border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50'
@@ -3794,11 +3794,11 @@ function RedesignedLiveAndPYQTestView({
           <div className="lg:col-span-8 space-y-5">
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 font-mono tabular-nums">Question {currentIndex + 1} / {totalQuestions}</span>
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400  tabular-nums">Question {currentIndex + 1} / {totalQuestions}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-md text-xs font-bold font-mono tabular-nums">+{session.marksPerQuestion || (isLive ? 2 : 1)}.0</span>
-                <span className="bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 px-2 py-0.5 rounded-md text-[12px] font-bold font-mono tabular-nums">-{session.negativeMarking ?? (isLive ? 0.66 : 0.33)}</span>
+                <span className="bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-md text-xs font-bold  tabular-nums">+{session.marksPerQuestion || (isLive ? 2 : 1)}.0</span>
+                <span className="bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 px-2 py-0.5 rounded-md text-[12px] font-bold  tabular-nums">-{session.negativeMarking ?? (isLive ? 0.66 : 0.33)}</span>
               </div>
             </div>
 
@@ -3822,7 +3822,7 @@ function RedesignedLiveAndPYQTestView({
  : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 shadow-2xs"
  }`}
                   >
-                    <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-bold text-xs sm:text-[13px] font-mono transition-ui ${
+                    <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-bold text-xs sm:text-[13px] tabular-nums transition-ui ${
  isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300'
  }`}>
                       {optionLabels[idx]}
@@ -3920,7 +3920,7 @@ function RedesignedLiveAndPYQTestView({
                       key={`cbt-${q.id}`}
                       type="button"
                       onClick={() => setCurrentIndex(idx)}
-                      className={`h-11 rounded-xl flex items-center justify-center font-bold text-xs font-mono border-2 transition-ui cursor-pointer active:scale-95 ${bg} ${
+                      className={`h-11 rounded-xl flex items-center justify-center font-bold text-xs tabular-nums border-2 transition-ui cursor-pointer active:scale-95 ${bg} ${
  isCurr ? 'ring-2 ring-disha-purple dark:ring-disha-purple-light scale-105 z-10 !border-disha-purple dark:!border-disha-purple' : ''
  }`}
                       title={`Jump to Question ${idx + 1}`}
@@ -4059,7 +4059,7 @@ function RedesignedLiveAndPYQTestView({
                   <div key={item.label} className="bg-white dark:bg-ink-800 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-3 shadow-xs">
                     <div className={`w-3 h-3 rounded-full ${item.dotClass}`} />
                     <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                      {item.label}: <span className="text-slate-900 dark:text-white font-mono">{item.count}</span>
+                      {item.label}: <span className="text-slate-900 dark:text-white tabular-nums">{item.count}</span>
                     </span>
                   </div>
                 ))}
@@ -4107,7 +4107,7 @@ function RedesignedLiveAndPYQTestView({
                           setCurrentIndex(idx);
                           setShowPaletteDrawer(false);
                         }}
-                        className={`h-11 rounded-2xl flex items-center justify-center font-bold text-sm font-mono border-2 transition-ui active:scale-90 ${bg} ${isCurr ? 'ring-4 ring-disha-purple/30 scale-110 z-10 !border-disha-purple' : ''}`}
+                        className={`h-11 rounded-2xl flex items-center justify-center font-bold text-sm tabular-nums border-2 transition-ui active:scale-90 ${bg} ${isCurr ? 'ring-4 ring-disha-purple/30 scale-110 z-10 !border-disha-purple' : ''}`}
                       >
                         {idx + 1}
                       </button>
@@ -4120,7 +4120,7 @@ function RedesignedLiveAndPYQTestView({
               <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-ink-800 space-y-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
                 <div className="flex justify-between items-center px-1">
                   <span className="text-slate-500 dark:text-slate-400 font-bold text-[12px]">Submission Progress</span>
-                  <span className="text-slate-900 dark:text-white font-bold font-mono">{answeredCount} / {totalQuestions} Answered</span>
+                  <span className="text-slate-900 dark:text-white font-bold tabular-nums">{answeredCount} / {totalQuestions} Answered</span>
                 </div>
                 <button
                   onClick={() => {
@@ -4329,7 +4329,7 @@ const RedesignedTestInstructionsView: React.FC<RedesignedTestInstructionsViewPro
                   <item.icon className="w-4.5 h-4.5" />
                 </div>
                 <span className="text-[12px] font-bold text-slate-500 dark:text-slate-400 ">{item.label}</span>
-                <span className="text-sm font-bold text-slate-900 dark:text-slate-50 font-mono tabular-nums">{item.value}</span>
+                <span className="text-sm font-bold text-slate-900 dark:text-slate-50  tabular-nums">{item.value}</span>
               </div>
             ))}
           </div>
@@ -4349,7 +4349,7 @@ const RedesignedTestInstructionsView: React.FC<RedesignedTestInstructionsViewPro
                 "Results with detailed analysis shown instantly after submission."
               ].map((text, i) => (
                 <div key={i} className="flex gap-3">
-                  <div className="w-5 h-5 rounded-full bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light font-bold text-[12px] flex items-center justify-center shrink-0 mt-0.5 font-mono tabular-nums border border-slate-200 dark:border-ink-600">
+                  <div className="w-5 h-5 rounded-full bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light font-bold text-[12px] flex items-center justify-center shrink-0 mt-0.5  tabular-nums border border-slate-200 dark:border-ink-600">
                     {i + 1}
                   </div>
                   <p className="text-[12px] font-bold text-slate-600 dark:text-slate-300 leading-snug">{text}</p>

@@ -100,7 +100,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
               Terms of Service
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-mono">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 tabular-nums">
               Official URL: https://dishapyq.online/terms-of-service
             </p>
           </div>
@@ -682,7 +682,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
             </button>
           </div>
 
-          <div className="pt-2 text-[12px] text-slate-300 font-mono flex items-center justify-center gap-1.5">
+          <div className="pt-2 text-[12px] text-slate-300 tabular-nums flex items-center justify-center gap-1.5">
             <span>Website:</span>
             <a
               href="https://dishapyq.online"

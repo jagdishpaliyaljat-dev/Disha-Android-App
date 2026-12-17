@@ -158,14 +158,14 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-white/15 flex flex-col items-center justify-center shrink-0">
               <span className="text-xs font-semibold uppercase opacity-80 leading-none">Rank</span>
-              <span className="text-xs font-semibold font-mono leading-tight">#{userRank}</span>
+              <span className="text-xs font-semibold tabular-nums leading-tight">#{userRank}</span>
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold truncate">{userProfile?.name || "You"}</p>
               <p className="text-[12px] text-purple-100/90 mt-0.5">Your weekly standing</p>
             </div>
           </div>
-          <div className="text-right font-mono shrink-0">
+          <div className="text-right tabular-nums shrink-0">
             <span className="text-sm font-semibold block leading-tight">{entries[userRankIndex].totalPoints} pts</span>
             <span className="text-[12px] font-semibold text-emerald-300 block">{entries[userRankIndex].averageAccuracy}% acc</span>
           </div>
@@ -217,7 +217,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
                     ) : rank === 3 ? (
                       <Medal className="w-5 h-5 text-amber-700" aria-hidden="true" />
                     ) : (
-                      <span className="text-xs font-bold text-slate-400 font-mono">#{rank}</span>
+                      <span className="text-xs font-bold text-slate-400 tabular-nums">#{rank}</span>
                     )}
                   </div>
 
@@ -246,7 +246,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
                   </div>
                 </div>
 
-                <div className="text-right shrink-0 font-mono">
+                <div className="text-right shrink-0 tabular-nums">
                   <div className="text-xs font-semibold text-slate-900 dark:text-white">
                     {entry.totalPoints} <span className="text-[12px] font-semibold text-slate-400">pts</span>
                   </div>

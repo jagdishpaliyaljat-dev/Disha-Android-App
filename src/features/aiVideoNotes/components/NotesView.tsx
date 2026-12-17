@@ -56,7 +56,7 @@ function RedPlayPill({
   if (videoId.startsWith('disha_') && sec === 0) return null
   const label = formatTime(sec)
   const cls =
-    'inline-flex shrink-0 items-center gap-1 rounded-full bg-[#DC2626] px-2.5 py-0.5 font-mono text-xs font-bold leading-none text-white shadow-2xs'
+    'inline-flex shrink-0 items-center gap-1 rounded-full bg-[#DC2626] px-2.5 py-0.5 tabular-nums text-xs font-bold leading-none text-white shadow-2xs'
 
   if (!interactive || !isRealYouTubeId(videoId)) {
     return (
@@ -113,7 +113,7 @@ function VisualDiagramCard({ visual, forPrint }: { visual: SectionVisual; forPri
               key={i}
               className="flex items-center gap-2.5 font-handwriting text-[15px] text-slate-800 dark:text-slate-100"
             >
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1D4ED8] font-mono text-[12px] font-bold text-white">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1D4ED8] tabular-nums text-[12px] font-bold text-white">
                 {i + 1}
               </span>
               <span>{step}</span>
@@ -264,7 +264,7 @@ function SectionBlock({
               key={i}
               className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 dark:border-slate-600 dark:bg-slate-800"
             >
-              <p className="font-mono text-[12.5px] font-bold text-slate-900 dark:text-slate-100">
+              <p className="tabular-nums text-[12.5px] font-bold text-slate-900 dark:text-slate-100">
                 {f.name ? <span className="text-[#1D4ED8] dark:text-blue-300">{f.name}: </span> : null}
                 {f.formula}
               </p>
@@ -292,13 +292,13 @@ function SectionBlock({
             {section.questions.map((qa, i) => (
               <div key={i} className="space-y-1">
                 <p className="flex items-start gap-2 font-handwriting text-[15px] font-bold text-slate-900 dark:text-slate-100">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#6D28D9] font-mono text-[12px] font-bold text-[#6D28D9] dark:border-purple-300 dark:text-purple-300">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#6D28D9] tabular-nums text-[12px] font-bold text-[#6D28D9] dark:border-purple-300 dark:text-purple-300">
                     Q
                   </span>
                   <span>{qa.question}</span>
                 </p>
                 <p className="flex items-start gap-2 font-handwriting text-[14.5px] text-slate-800 dark:text-slate-200">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#15803D] font-mono text-[12px] font-bold text-[#15803D] dark:border-emerald-400 dark:text-emerald-400">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#15803D] tabular-nums text-[12px] font-bold text-[#15803D] dark:border-emerald-400 dark:text-emerald-400">
                     A
                   </span>
                   <span>{qa.answer}</span>

@@ -142,7 +142,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
               {matchedTotal} of {coverage.total} paper questions matched in DishaPYQ
             </p>
           </div>
-          <span className="text-2xl font-bold font-mono tabular-nums text-disha-purple dark:text-disha-purple-light shrink-0">
+          <span className="text-2xl font-bold  tabular-nums text-disha-purple dark:text-disha-purple-light shrink-0">
             {coverage.relatedCoverage}%
           </span>
         </div>
@@ -167,19 +167,19 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
           <div className="p-2.5 rounded-xl bg-[var(--disha-bg-subtle)] flex items-center justify-between gap-2">
             <span className="font-semibold text-emerald-700 dark:text-emerald-400">Exact</span>
-            <span className="font-bold font-mono tabular-nums text-[var(--disha-text-primary)]">{coverage.exact}</span>
+            <span className="font-bold  tabular-nums text-[var(--disha-text-primary)]">{coverage.exact}</span>
           </div>
           <div className="p-2.5 rounded-xl bg-[var(--disha-bg-subtle)] flex items-center justify-between gap-2">
             <span className="font-semibold text-disha-purple dark:text-disha-purple-light">Close</span>
-            <span className="font-bold font-mono tabular-nums text-[var(--disha-text-primary)]">{closeTotal}</span>
+            <span className="font-bold  tabular-nums text-[var(--disha-text-primary)]">{closeTotal}</span>
           </div>
           <div className="p-2.5 rounded-xl bg-[var(--disha-bg-subtle)] flex items-center justify-between gap-2">
             <span className="font-semibold text-[var(--disha-text-secondary)]">Concept</span>
-            <span className="font-bold font-mono tabular-nums text-[var(--disha-text-primary)]">{coverage.concept}</span>
+            <span className="font-bold  tabular-nums text-[var(--disha-text-primary)]">{coverage.concept}</span>
           </div>
           <div className="p-2.5 rounded-xl bg-[var(--disha-bg-subtle)] flex items-center justify-between gap-2">
             <span className="font-semibold text-[var(--disha-text-muted)]">Unmatched</span>
-            <span className="font-bold font-mono tabular-nums text-[var(--disha-text-primary)]">{coverage.unmatched}</span>
+            <span className="font-bold  tabular-nums text-[var(--disha-text-primary)]">{coverage.unmatched}</span>
           </div>
         </div>
 
@@ -317,18 +317,18 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center flex-wrap gap-1.5 text-xs min-w-0">
-                        <span className="px-2 py-0.5 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light font-bold font-mono text-xs tabular-nums shrink-0">
+                        <span className="px-2 py-0.5 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light font-bold  text-xs tabular-nums shrink-0">
                           Q{q.originalQuestionNumber || idx + 1}
                         </span>
                         <span className={`font-semibold ${categoryTextColor}`}>
                           {badgeText}
                         </span>
                         {q.matchScore > 0 && (
-                          <span className="text-[var(--disha-text-muted)] font-semibold text-xs font-mono tabular-nums">
+                          <span className="text-[var(--disha-text-muted)] font-semibold text-xs  tabular-nums">
                             · {q.matchScore}%
                           </span>
                         )}
-                        <span className="text-[var(--disha-text-muted)] text-xs font-mono tabular-nums">
+                        <span className="text-[var(--disha-text-muted)] text-xs  tabular-nums">
                           · P.{q.sourcePageNumber}
                         </span>
                         {q.processingStatus === "needs_review" && (
@@ -389,13 +389,13 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
                       <h4 className="text-xs font-bold text-[var(--disha-text-primary)] truncate">
                         {stats.name || chId}
                       </h4>
-                      <p className="text-xs text-[var(--disha-text-muted)] mt-0.5 font-mono tabular-nums">
+                      <p className="text-xs text-[var(--disha-text-muted)] mt-0.5  tabular-nums">
                         Exact: {stats.exact} • Close: {stats.nearExact + stats.similar} • Concept: {stats.concept}
                       </p>
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="text-xs font-semibold font-mono tabular-nums text-disha-purple dark:text-disha-purple-light">
+                      <span className="text-xs font-semibold  tabular-nums text-disha-purple dark:text-disha-purple-light">
                         {stats.total} Qs
                       </span>
                     </div>
