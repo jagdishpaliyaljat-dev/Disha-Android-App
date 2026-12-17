@@ -17,7 +17,6 @@ import {
   Eye,
   EyeOff,
   Check,
-  X,
   ArrowRightLeft,
   FileText,
 } from "lucide-react";
@@ -484,25 +483,25 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
     subtitle: string;
     actions?: React.ReactNode;
   }) => (
-    <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-3 min-w-0 flex-1">
+    <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div className="flex items-center gap-2.5 min-w-0 flex-1">
         {opts.onBack && (
           <button
             type="button"
             onClick={opts.onBack}
             aria-label="Go back"
-            className="h-10 w-10 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-disha-purple/50 cursor-pointer shrink-0"
+            className="h-9 w-9 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-disha-purple/50 cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
         )}
         <div className="min-w-0 flex-1">
           {opts.eyebrow && (
-            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400 truncate">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400 truncate">
               {opts.eyebrow}
             </p>
           )}
-          <h3 className="text-base font-black text-slate-900 dark:text-white truncate leading-tight">
+          <h3 className="text-[15px] font-black text-slate-900 dark:text-white truncate leading-tight">
             {opts.title}
           </h3>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
@@ -514,8 +513,230 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
     </div>
   );
 
+  if (modal) {
+    const formTitle =
+      modal.kind === "coaching"
+        ? modal.id
+          ? "Edit Coaching Folder"
+          : "New Coaching Folder"
+        : modal.kind === "exam"
+          ? modal.id
+            ? "Edit Exam Folder"
+            : "New Exam Folder"
+          : modal.id
+            ? "Edit Test Series"
+            : "New Test Series";
+
+    const formEyebrow =
+      modal.kind === "coaching"
+        ? "Coaching Institute"
+        : modal.kind === "exam"
+          ? orderedCoachings.find((c) => c.id === modal.coachingId)?.name || "Exam Folder"
+          : `${orderedCoachings.find((c) => c.id === modal.coachingId)?.name || "Coaching"} › ${exams.find((e) => e.id === modal.examId)?.examName || "Exam"}`;
+
+    return (
+      <div className="space-y-3">
+        {renderPageHeader({
+          onBack: () => setModal(null),
+          eyebrow: formEyebrow,
+          title: formTitle,
+          subtitle: "Fill details and save",
+        })}
+
+        <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-4">
+          {modal.kind === "coaching" && (
+            <div className="space-y-3">
+              <div>
+                <label className={labelCls}>Institute Name</label>
+                <input
+                  aria-label="Coaching name"
+                  value={modal.name}
+                  onChange={(e) => setModal({ ...modal, name: e.target.value })}
+                  placeholder="e.g. Utkarsh Classes"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Description (optional)</label>
+                <input
+                  aria-label="Coaching description"
+                  value={modal.description}
+                  onChange={(e) => setModal({ ...modal, description: e.target.value })}
+                  placeholder="e.g. RAS, REET & Rajasthan GK Mock Tests"
+                  className={inputCls}
+                />
+              </div>
+              <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={modal.isActive}
+                  onChange={(e) => setModal({ ...modal, isActive: e.target.checked })}
+                />
+                Visible to students
+              </label>
+            </div>
+          )}
+
+          {modal.kind === "exam" && (
+            <div className="space-y-3">
+              <div>
+                <label className={labelCls}>Coaching Folder</label>
+                <select
+                  aria-label="Exam coaching"
+                  value={modal.coachingId}
+                  onChange={(e) => setModal({ ...modal, coachingId: e.target.value })}
+                  className={inputCls}
+                >
+                  {orderedCoachings.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className={labelCls}>Exam Folder Name</label>
+                <input
+                  aria-label="Exam name"
+                  value={modal.examName}
+                  onChange={(e) => setModal({ ...modal, examName: e.target.value })}
+                  placeholder="e.g. RAS Pre"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Description (optional)</label>
+                <input
+                  aria-label="Exam description"
+                  value={modal.description}
+                  onChange={(e) => setModal({ ...modal, description: e.target.value })}
+                  placeholder="Optional note"
+                  className={inputCls}
+                />
+              </div>
+              <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={modal.isActive}
+                  onChange={(e) => setModal({ ...modal, isActive: e.target.checked })}
+                />
+                Visible to students
+              </label>
+            </div>
+          )}
+
+          {modal.kind === "series" && (
+            <div className="space-y-3">
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label className={labelCls}>Coaching Folder</label>
+                  <select
+                    aria-label="Series coaching"
+                    value={modal.coachingId}
+                    onChange={(e) => {
+                      const nextCid = e.target.value;
+                      const nextExams = exams.filter((ex) => ex.coachingId === nextCid);
+                      setModal({
+                        ...modal,
+                        coachingId: nextCid,
+                        examId: nextExams[0]?.id || "",
+                      });
+                    }}
+                    className={inputCls}
+                  >
+                    {orderedCoachings.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className={labelCls}>Exam Folder</label>
+                  <select
+                    aria-label="Series exam"
+                    value={modal.examId}
+                    onChange={(e) => setModal({ ...modal, examId: e.target.value })}
+                    className={inputCls}
+                  >
+                    <option value="">Select exam</option>
+                    {exams
+                      .filter((ex) => ex.coachingId === modal.coachingId)
+                      .map((ex) => (
+                        <option key={ex.id} value={ex.id}>
+                          {ex.examName}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className={labelCls}>Series Name</label>
+                <input
+                  aria-label="Series name"
+                  value={modal.seriesName}
+                  onChange={(e) => setModal({ ...modal, seriesName: e.target.value })}
+                  placeholder="e.g. RAS Pre 2026 Batch"
+                  className={inputCls}
+                />
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label className={labelCls}>Badge (optional)</label>
+                  <input
+                    aria-label="Series badge"
+                    value={modal.badge}
+                    onChange={(e) => setModal({ ...modal, badge: e.target.value })}
+                    placeholder="e.g. New / 2026"
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Description (optional)</label>
+                  <input
+                    aria-label="Series description"
+                    value={modal.description}
+                    onChange={(e) => setModal({ ...modal, description: e.target.value })}
+                    placeholder="e.g. 15 Full Mocks"
+                    className={inputCls}
+                  />
+                </div>
+              </div>
+              <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={modal.isActive}
+                  onChange={(e) => setModal({ ...modal, isActive: e.target.checked })}
+                />
+                Visible to students
+              </label>
+            </div>
+          )}
+
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-ink-700">
+            <button
+              type="button"
+              onClick={() => setModal(null)}
+              className="h-9 px-4 rounded-xl bg-slate-100 dark:bg-ink-900 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={savingModal}
+              onClick={handleSaveModal}
+              className="h-9 px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <Check className="w-3.5 h-3.5" /> {modal.id ? "Save Changes" : "Create"}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-3">
       {/* ── PAGE 1: LIST OF COACHING ───────────────────────────────────────── */}
       {currentLevel === 1 && (
         <>
@@ -558,7 +779,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                 return (
                   <div
                     key={coaching.id}
-                    className={`bg-white dark:bg-ink-800 border rounded-2xl p-3.5 flex flex-col gap-3 transition-ui hover:border-disha-purple/40 ${
+                    className={`bg-white dark:bg-ink-800 border rounded-2xl px-3.5 py-3 flex flex-col gap-2.5 transition-ui hover:border-disha-purple/40 ${
                       coaching.isActive
                         ? "border-slate-200 dark:border-ink-600"
                         : "border-amber-300/60 dark:border-amber-500/30 opacity-80"
@@ -593,7 +814,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                     </button>
 
                     {canManage && (
-                      <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-ink-700">
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-ink-700">
                         <button
                           type="button"
                           onClick={() => goLevel2(coaching.id)}
@@ -713,7 +934,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                 return (
                   <div
                     key={exam.id}
-                    className={`bg-white dark:bg-ink-800 border rounded-2xl p-3.5 flex flex-col gap-3 transition-ui hover:border-disha-purple/40 ${
+                    className={`bg-white dark:bg-ink-800 border rounded-2xl px-3.5 py-3 flex flex-col gap-2.5 transition-ui hover:border-disha-purple/40 ${
                       exam.isActive
                         ? "border-slate-200 dark:border-ink-600"
                         : "border-amber-300/60 dark:border-amber-500/30 opacity-80"
@@ -748,7 +969,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                     </button>
 
                     {canManage && (
-                      <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-ink-700">
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-ink-700">
                         <button
                           type="button"
                           onClick={() => goLevel3(activeCoaching.id, exam.id)}
@@ -871,7 +1092,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                 return (
                   <div
                     key={series.id}
-                    className={`bg-white dark:bg-ink-800 border rounded-2xl p-3.5 space-y-3 transition-ui hover:border-disha-purple/40 ${
+                    className={`bg-white dark:bg-ink-800 border rounded-2xl px-3.5 py-3 space-y-2.5 transition-ui hover:border-disha-purple/40 ${
                       series.isActive
                         ? "border-slate-200 dark:border-ink-600"
                         : "border-amber-300/60 dark:border-amber-500/30 opacity-80"
@@ -1184,227 +1405,6 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
               ))}
             </div>
           )}
-        </div>
-      )}
-
-      {/* ── CREATE / EDIT MODAL (COACHING / EXAM / SERIES) ───────────────── */}
-      {modal && (
-        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl shadow-xl p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                {modal.kind === "coaching" && <Folder className="w-4 h-4 text-disha-purple" />}
-                {modal.kind === "exam" && <Folder className="w-4 h-4 text-indigo-500" />}
-                {modal.kind === "series" && <Layers className="w-4 h-4 text-disha-purple" />}
-                {modal.kind === "coaching"
-                  ? modal.id
-                    ? "Edit Coaching Folder"
-                    : "New Coaching Folder"
-                  : modal.kind === "exam"
-                    ? modal.id
-                      ? "Edit Exam Folder"
-                      : "New Exam Folder"
-                    : modal.id
-                      ? "Edit Test Series"
-                      : "New Test Series"}
-              </h4>
-              <button
-                type="button"
-                onClick={() => setModal(null)}
-                aria-label="Close modal"
-                className="text-slate-400 hover:text-slate-600 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {modal.kind === "coaching" && (
-              <div className="space-y-3">
-                <div>
-                  <label className={labelCls}>Institute Name</label>
-                  <input
-                    aria-label="Coaching name"
-                    value={modal.name}
-                    onChange={(e) => setModal({ ...modal, name: e.target.value })}
-                    placeholder="e.g. Utkarsh Classes"
-                    className={inputCls}
-                  />
-                </div>
-                <div>
-                  <label className={labelCls}>Description (optional)</label>
-                  <input
-                    aria-label="Coaching description"
-                    value={modal.description}
-                    onChange={(e) => setModal({ ...modal, description: e.target.value })}
-                    placeholder="e.g. RAS, REET & Rajasthan GK Mock Tests"
-                    className={inputCls}
-                  />
-                </div>
-                <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={modal.isActive}
-                    onChange={(e) => setModal({ ...modal, isActive: e.target.checked })}
-                  />
-                  Visible to students
-                </label>
-              </div>
-            )}
-
-            {modal.kind === "exam" && (
-              <div className="space-y-3">
-                <div>
-                  <label className={labelCls}>Coaching Folder</label>
-                  <select
-                    aria-label="Exam coaching"
-                    value={modal.coachingId}
-                    onChange={(e) => setModal({ ...modal, coachingId: e.target.value })}
-                    className={inputCls}
-                  >
-                    {orderedCoachings.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className={labelCls}>Exam Folder Name</label>
-                  <input
-                    aria-label="Exam name"
-                    value={modal.examName}
-                    onChange={(e) => setModal({ ...modal, examName: e.target.value })}
-                    placeholder="e.g. RAS Pre"
-                    className={inputCls}
-                  />
-                </div>
-                <div>
-                  <label className={labelCls}>Description (optional)</label>
-                  <input
-                    aria-label="Exam description"
-                    value={modal.description}
-                    onChange={(e) => setModal({ ...modal, description: e.target.value })}
-                    placeholder="Optional note"
-                    className={inputCls}
-                  />
-                </div>
-                <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={modal.isActive}
-                    onChange={(e) => setModal({ ...modal, isActive: e.target.checked })}
-                  />
-                  Visible to students
-                </label>
-              </div>
-            )}
-
-            {modal.kind === "series" && (
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label className={labelCls}>Coaching Folder</label>
-                    <select
-                      aria-label="Series coaching"
-                      value={modal.coachingId}
-                      onChange={(e) => {
-                        const nextCid = e.target.value;
-                        const nextExams = exams.filter((ex) => ex.coachingId === nextCid);
-                        setModal({
-                          ...modal,
-                          coachingId: nextCid,
-                          examId: nextExams[0]?.id || "",
-                        });
-                      }}
-                      className={inputCls}
-                    >
-                      {orderedCoachings.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className={labelCls}>Exam Folder</label>
-                    <select
-                      aria-label="Series exam"
-                      value={modal.examId}
-                      onChange={(e) => setModal({ ...modal, examId: e.target.value })}
-                      className={inputCls}
-                    >
-                      <option value="">Select exam</option>
-                      {exams
-                        .filter((ex) => ex.coachingId === modal.coachingId)
-                        .map((ex) => (
-                          <option key={ex.id} value={ex.id}>
-                            {ex.examName}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label className={labelCls}>Series Name</label>
-                  <input
-                    aria-label="Series name"
-                    value={modal.seriesName}
-                    onChange={(e) => setModal({ ...modal, seriesName: e.target.value })}
-                    placeholder="e.g. RAS Pre 2026 Batch"
-                    className={inputCls}
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label className={labelCls}>Badge (optional)</label>
-                    <input
-                      aria-label="Series badge"
-                      value={modal.badge}
-                      onChange={(e) => setModal({ ...modal, badge: e.target.value })}
-                      placeholder="e.g. New / 2026"
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label className={labelCls}>Description (optional)</label>
-                    <input
-                      aria-label="Series description"
-                      value={modal.description}
-                      onChange={(e) => setModal({ ...modal, description: e.target.value })}
-                      placeholder="e.g. 15 Full Mocks"
-                      className={inputCls}
-                    />
-                  </div>
-                </div>
-                <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={modal.isActive}
-                    onChange={(e) => setModal({ ...modal, isActive: e.target.checked })}
-                  />
-                  Visible to students
-                </label>
-              </div>
-            )}
-
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-ink-700">
-              <button
-                type="button"
-                onClick={() => setModal(null)}
-                className="h-9 px-3.5 rounded-xl bg-slate-100 dark:bg-ink-900 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={savingModal}
-                onClick={handleSaveModal}
-                className="h-9 px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
-              >
-                <Check className="w-3.5 h-3.5" /> {modal.id ? "Save Changes" : "Create"}
-              </button>
-            </div>
-          </div>
         </div>
       )}
 

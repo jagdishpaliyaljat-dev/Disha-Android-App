@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Search, RefreshCw, Plus, Edit2, Trash2, Trophy, Copy, Clock, AlertTriangle,
   Radio, FileText, Building2, Download, X, ArrowUp, ArrowDown, ListOrdered,
-  Folder, FolderPlus,
+  Folder, FolderPlus, Check,
 } from "lucide-react";
 import { Chapter, Coaching, CoachingExam, CoachingTestSeries, LiveTest, LiveTestSubmission, PYQFolder, PYQPaper, Subject, UserProfile } from "../../../types";
 import {
@@ -62,6 +62,9 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
   const [showFolderManager, setShowFolderManager] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
   const [newFolderBoard, setNewFolderBoard] = useState("RSMSSB");
+  const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
+  const [editingFolderName, setEditingFolderName] = useState("");
+  const [editingFolderBoard, setEditingFolderBoard] = useState("RSMSSB");
   const [coachings, setCoachings] = useState<Coaching[]>([]);
   const [exams, setExams] = useState<CoachingExam[]>([]);
   const [seriesList, setSeriesList] = useState<CoachingTestSeries[]>([]);
@@ -119,8 +122,8 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
   }, [loadAll]);
 
   const filteredLive = useMemo(
-    () => filterLiveTests(liveTests, { query: searchQuery, status: statusFilter }),
-    [liveTests, searchQuery, statusFilter]
+    () => filterLiveTests(liveTests, { query: "", status: statusFilter }),
+    [liveTests, statusFilter]
   );
 
   const filteredPyq = useMemo(() => {
@@ -219,26 +222,65 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
   const handleAssignPaperFolder = async (paper: PYQPaper, folderId: string) => {
     const nextFolderId = folderId || undefined;
     if (paper.folderId === nextFolderId) return;
-    await savePYQPaper({ ...paper, folderId: nextFolderId });
-    setPyqPapers(await fetchPYQPapers());
-    const folderName = pyqFolders.find((f) => f.id === nextFolderId)?.name || "Auto (Category)";
-    triggerAdminToast("update", "Folder updated", `${paper.title} → ${folderName}`);
+    try {
+      const updated = await savePYQPaper({ ...paper, folderId: nextFolderId }, { strictCloud: true });
+      setPyqPapers(updated);
+      setPyqPapers(await fetchPYQPapers());
+      const folderName = pyqFolders.find((f) => f.id === nextFolderId)?.name || "Auto (Category)";
+      triggerAdminToast("update", "Folder updated", `${paper.title} → ${folderName}`);
+    } catch (err: any) {
+      triggerAdminToast("error", "Folder change failed", err?.message || "Could not update paper folder.");
+      setPyqPapers(await fetchPYQPapers());
+    }
   };
 
   const handleCreateFolder = async (e: React.FormEvent) => {
     e.preventDefault();
     const name = newFolderName.trim();
     if (!name) return;
-    const id = `pyq-folder-${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-    const next = await savePYQFolder({
-      id,
-      name,
-      examBoard: newFolderBoard,
-      sortOrder: pyqFolders.length + 1,
-    });
-    setPyqFolders(next);
-    setNewFolderName("");
-    triggerAdminToast("add", "Folder created", name);
+    try {
+      const id = `pyq-folder-${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+      const next = await savePYQFolder({
+        id,
+        name,
+        examBoard: newFolderBoard,
+        sortOrder: pyqFolders.length + 1,
+      });
+      setPyqFolders(next);
+      setNewFolderName("");
+      triggerAdminToast("add", "Folder created", name);
+    } catch (err: any) {
+      triggerAdminToast("error", "Create folder failed", err?.message || "Could not create folder.");
+    }
+  };
+
+  const handleStartEditFolder = (folder: PYQFolder) => {
+    setEditingFolderId(folder.id);
+    setEditingFolderName(folder.name);
+    setEditingFolderBoard(folder.examBoard || "RSMSSB");
+  };
+
+  const handleCancelEditFolder = () => {
+    setEditingFolderId(null);
+    setEditingFolderName("");
+  };
+
+  const handleSaveEditFolder = async (folder: PYQFolder) => {
+    const trimmed = editingFolderName.trim();
+    if (!trimmed) return;
+    try {
+      const next = await savePYQFolder({
+        ...folder,
+        name: trimmed,
+        examBoard: editingFolderBoard,
+      });
+      setPyqFolders(next);
+      setEditingFolderId(null);
+      setEditingFolderName("");
+      triggerAdminToast("update", "Folder renamed", trimmed);
+    } catch (err: any) {
+      triggerAdminToast("error", "Rename folder failed", err?.message || "Could not rename folder.");
+    }
   };
 
   const handleMoveFolder = async (index: number, delta: -1 | 1) => {
@@ -247,53 +289,65 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
     const reordered = [...pyqFolders];
     const [moved] = reordered.splice(index, 1);
     reordered.splice(target, 0, moved);
-    for (let i = 0; i < reordered.length; i++) {
-      await savePYQFolder({ ...reordered[i], sortOrder: i + 1 });
+    try {
+      for (let i = 0; i < reordered.length; i++) {
+        await savePYQFolder({ ...reordered[i], sortOrder: i + 1 });
+      }
+      setPyqFolders(await fetchPYQFolders());
+    } catch (err: any) {
+      triggerAdminToast("error", "Reorder failed", err?.message || "Could not reorder folders.");
     }
-    setPyqFolders(await fetchPYQFolders());
   };
 
   const handleDeleteFolder = async (folder: PYQFolder) => {
-    // Unassign papers in this folder first so nothing is orphaned
-    const affected = pyqPapers.filter((p) => p.folderId === folder.id);
-    for (const p of affected) {
-      await savePYQPaper({ ...p, folderId: undefined });
+    try {
+      // Unassign papers in this folder first so nothing is orphaned
+      const affected = pyqPapers.filter((p) => p.folderId === folder.id);
+      for (const p of affected) {
+        await savePYQPaper({ ...p, folderId: undefined });
+      }
+      const next = await deletePYQFolder(folder.id);
+      setPyqFolders(next);
+      if (selectedFolderFilter === folder.id) setSelectedFolderFilter("all");
+      if (affected.length > 0) setPyqPapers(await fetchPYQPapers());
+      triggerAdminToast("delete", "Folder deleted", folder.name);
+    } catch (err: any) {
+      triggerAdminToast("error", "Delete folder failed", err?.message || "Could not delete folder.");
     }
-    const next = await deletePYQFolder(folder.id);
-    setPyqFolders(next);
-    if (selectedFolderFilter === folder.id) setSelectedFolderFilter("all");
-    if (affected.length > 0) setPyqPapers(await fetchPYQPapers());
-    triggerAdminToast("delete", "Folder deleted", folder.name);
   };
 
   const handleAutoCreateFoldersFromCategories = async () => {
-    const existingByName = new Map(pyqFolders.map((f) => [f.name.trim().toLowerCase(), f]));
-    let createdCount = 0;
-    let currentFolders = [...pyqFolders];
+    try {
+      const existingByName = new Map(pyqFolders.map((f) => [f.name.trim().toLowerCase(), f]));
+      let createdCount = 0;
+      let currentFolders = [...pyqFolders];
 
-    for (const p of pyqPapers) {
-      const cat = (p.category || "").trim();
-      if (!cat) continue;
-      let folder = existingByName.get(cat.toLowerCase());
-      if (!folder) {
-        const id = `pyq-folder-${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-        currentFolders = await savePYQFolder({
-          id,
-          name: cat,
-          examBoard: p.examBoard || "RSMSSB",
-          sortOrder: currentFolders.length + 1,
-        });
-        folder = currentFolders.find((f) => f.id === id);
-        if (folder) existingByName.set(cat.toLowerCase(), folder);
-        createdCount += 1;
+      for (const p of pyqPapers) {
+        const cat = (p.category || "").trim();
+        if (!cat) continue;
+        let folder = existingByName.get(cat.toLowerCase());
+        if (!folder) {
+          const id = `pyq-folder-${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+          currentFolders = await savePYQFolder({
+            id,
+            name: cat,
+            examBoard: p.examBoard || "RSMSSB",
+            sortOrder: currentFolders.length + 1,
+          });
+          folder = currentFolders.find((f) => f.id === id);
+          if (folder) existingByName.set(cat.toLowerCase(), folder);
+          createdCount += 1;
+        }
+        if (folder && p.folderId !== folder.id) {
+          await savePYQPaper({ ...p, folderId: folder.id });
+        }
       }
-      if (folder && p.folderId !== folder.id) {
-        await savePYQPaper({ ...p, folderId: folder.id });
-      }
+      setPyqFolders(await fetchPYQFolders());
+      setPyqPapers(await fetchPYQPapers());
+      triggerAdminToast("add", "Folders synced", `${createdCount} new folder(s) created & papers assigned`);
+    } catch (err: any) {
+      triggerAdminToast("error", "Auto-create failed", err?.message || "Could not sync folders.");
     }
-    setPyqFolders(await fetchPYQFolders());
-    setPyqPapers(await fetchPYQPapers());
-    triggerAdminToast("add", "Folders synced", `${createdCount} new folder(s) created & papers assigned`);
   };
 
   const confirmDelete = async () => {
@@ -364,7 +418,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
     test.seriesId ? seriesList.find((s) => s.id === test.seriesId)?.seriesName : undefined;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Stats + tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <AdminSegmentedControl
@@ -377,35 +431,37 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
           value={tab}
           onChange={(id) => setTab(id as HubTab)}
         />
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={loadAll} aria-label="Refresh tests" className="h-9 w-9 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-center cursor-pointer">
-            <RefreshCw className={`w-4 h-4 text-slate-600 dark:text-slate-300 ${loading ? "animate-spin" : ""}`} />
-          </button>
-          {tab !== "coaching" && canCreate && (
-            <button
-              type="button"
-              onClick={() => setEditor({ kind: tab === "live" ? "live" : "pyq", initial: null })}
-              className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" /> New {tab === "live" ? "Test" : "PYQ Paper"}
+        {tab !== "coaching" && (
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={loadAll} aria-label="Refresh tests" className="h-9 w-9 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-center cursor-pointer">
+              <RefreshCw className={`w-4 h-4 text-slate-600 dark:text-slate-300 ${loading ? "animate-spin" : ""}`} />
             </button>
-          )}
-        </div>
+            {canCreate && (
+              <button
+                type="button"
+                onClick={() => setEditor({ kind: tab === "live" ? "live" : "pyq", initial: null })}
+                className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> New {tab === "live" ? "Test" : "PYQ Paper"}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {tab !== "coaching" && (
-        <div className="grid grid-cols-3 gap-2.5">
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl px-3.5 py-3">
-            <p className="text-[11px] font-bold text-slate-400">{tab === "live" ? "Live Tests" : "PYQ Papers"}</p>
-            <p className="text-base font-black text-slate-900 dark:text-white">{tab === "live" ? liveTests.length : pyqPapers.length}</p>
+        <div className="grid grid-cols-3 gap-2">
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl px-3 py-2">
+            <p className="text-[10px] font-bold text-slate-400 leading-tight">{tab === "live" ? "Live Tests" : "PYQ Papers"}</p>
+            <p className="text-sm font-black text-slate-900 dark:text-white leading-tight mt-0.5">{tab === "live" ? liveTests.length : pyqPapers.length}</p>
           </div>
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl px-3.5 py-3">
-            <p className="text-[11px] font-bold text-slate-400">{tab === "live" ? "Currently Live" : "Published"}</p>
-            <p className="text-base font-black text-slate-900 dark:text-white">{tab === "live" ? liveCount : pyqPapers.filter((p) => p.isPublished !== false).length}</p>
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl px-3 py-2">
+            <p className="text-[10px] font-bold text-slate-400 leading-tight">{tab === "live" ? "Currently Live" : "Published"}</p>
+            <p className="text-sm font-black text-slate-900 dark:text-white leading-tight mt-0.5">{tab === "live" ? liveCount : pyqPapers.filter((p) => p.isPublished !== false).length}</p>
           </div>
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl px-3.5 py-3">
-            <p className="text-[11px] font-bold text-slate-400">Total Attempts</p>
-            <p className="text-base font-black text-slate-900 dark:text-white">{tab === "live" ? totalAttempts : pyqPapers.reduce((a, p) => a + (p.attemptStats?.totalAttempts || 0), 0)}</p>
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl px-3 py-2">
+            <p className="text-[10px] font-bold text-slate-400 leading-tight">Total Attempts</p>
+            <p className="text-sm font-black text-slate-900 dark:text-white leading-tight mt-0.5">{tab === "live" ? totalAttempts : pyqPapers.reduce((a, p) => a + (p.attemptStats?.totalAttempts || 0), 0)}</p>
           </div>
         </div>
       )}
@@ -434,38 +490,37 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
         />
       ) : (
         <>
-          {/* Search + filters */}
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3 space-y-2.5">
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={tab === "live" ? "Search live tests or category…" : "Search PYQ papers, board, year…"}
-                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
-              />
+          {tab === "live" ? (
+            <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl p-1 grid grid-cols-5 gap-1">
+              {([
+                { id: "all", label: "All" },
+                { id: "live", label: "Live" },
+                { id: "upcoming", label: "Soon" },
+                { id: "ended", label: "Ended" },
+                { id: "draft", label: "Draft" },
+              ] as const).map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => setStatusFilter(st.id)}
+                  className={`py-1.5 px-1 rounded-lg text-[11px] font-bold cursor-pointer truncate ${statusFilter === st.id ? "bg-disha-purple text-white" : "text-slate-600 dark:text-slate-300"}`}
+                >
+                  {st.label}
+                </button>
+              ))}
             </div>
-            {tab === "live" ? (
-              <div className="grid grid-cols-5 gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl">
-                {([
-                  { id: "all", label: "All" },
-                  { id: "live", label: "Live" },
-                  { id: "upcoming", label: "Soon" },
-                  { id: "ended", label: "Ended" },
-                  { id: "draft", label: "Draft" },
-                ] as const).map((st) => (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => setStatusFilter(st.id)}
-                    className={`py-1.5 px-1 rounded-lg text-[11px] font-bold cursor-pointer truncate ${statusFilter === st.id ? "bg-disha-purple text-white" : "text-slate-600 dark:text-slate-300"}`}
-                  >
-                    {st.label}
-                  </button>
-                ))}
+          ) : (
+            <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3 space-y-2.5">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search PYQ papers, board, year…"
+                  className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
+                />
               </div>
-            ) : (
               <div className="space-y-2">
                 <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl">
                   {([
@@ -580,44 +635,106 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                       <div className="space-y-1.5">
                         {pyqFolders.map((f, fIdx) => {
                           const count = pyqPapers.filter((p) => p.folderId === f.id).length;
+                          const isEditing = editingFolderId === f.id;
                           return (
-                            <div key={f.id} className="flex items-center justify-between gap-2 bg-white dark:bg-ink-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-ink-600 text-xs">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span className="text-[10px] font-black text-disha-purple tabular-nums">#{fIdx + 1}</span>
-                                <span className="font-bold text-slate-900 dark:text-white truncate">{f.name}</span>
-                                {f.examBoard && (
-                                  <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">({f.examBoard})</span>
-                                )}
-                                <span className="text-[10px] font-semibold text-slate-400 tabular-nums">· {count} papers</span>
-                              </div>
-                              <div className="flex items-center gap-1 shrink-0">
-                                <button
-                                  type="button"
-                                  disabled={fIdx === 0}
-                                  onClick={() => handleMoveFolder(fIdx, -1)}
-                                  aria-label={`Move folder ${f.name} up`}
-                                  className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 disabled:opacity-35 flex items-center justify-center cursor-pointer"
-                                >
-                                  <ArrowUp className="w-3 h-3" />
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={fIdx === pyqFolders.length - 1}
-                                  onClick={() => handleMoveFolder(fIdx, 1)}
-                                  aria-label={`Move folder ${f.name} down`}
-                                  className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 disabled:opacity-35 flex items-center justify-center cursor-pointer"
-                                >
-                                  <ArrowDown className="w-3 h-3" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteFolder(f)}
-                                  aria-label={`Delete folder ${f.name}`}
-                                  className="h-7 w-7 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center cursor-pointer"
-                                >
-                                  <Trash2 className="w-3 h-3" />
-                                </button>
-                              </div>
+                            <div key={f.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white dark:bg-ink-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-ink-600 text-xs">
+                              {isEditing ? (
+                                <div className="flex flex-1 flex-wrap items-center gap-1.5">
+                                  <input
+                                    type="text"
+                                    value={editingFolderName}
+                                    onChange={(e) => setEditingFolderName(e.target.value)}
+                                    onKeyDown={(e) => {
+                                      if (e.key === "Enter") {
+                                        e.preventDefault();
+                                        void handleSaveEditFolder(f);
+                                      } else if (e.key === "Escape") {
+                                        handleCancelEditFolder();
+                                      }
+                                    }}
+                                    aria-label={`Edit name for folder ${f.name}`}
+                                    autoFocus
+                                    className="flex-1 min-w-[140px] px-2.5 py-1 bg-slate-50 dark:bg-ink-900 border border-disha-purple rounded-lg text-xs font-semibold text-slate-900 dark:text-white focus:outline-none"
+                                  />
+                                  <select
+                                    value={editingFolderBoard}
+                                    onChange={(e) => setEditingFolderBoard(e.target.value)}
+                                    aria-label={`Edit board for folder ${f.name}`}
+                                    className="px-2 py-1 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200"
+                                  >
+                                    <option value="RSMSSB">RSMSSB</option>
+                                    <option value="RPSC">RPSC</option>
+                                    <option value="UPSC">UPSC</option>
+                                    <option value="State Board">State Board</option>
+                                  </select>
+                                  <button
+                                    type="button"
+                                    disabled={!editingFolderName.trim()}
+                                    onClick={() => handleSaveEditFolder(f)}
+                                    aria-label={`Save folder ${f.name}`}
+                                    className="h-7 px-2.5 rounded-lg bg-disha-purple text-white font-bold flex items-center gap-1 disabled:opacity-50 cursor-pointer"
+                                  >
+                                    <Check className="w-3 h-3" />
+                                    <span>Save</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={handleCancelEditFolder}
+                                    aria-label="Cancel folder rename"
+                                    className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              ) : (
+                                <>
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <span className="text-[10px] font-black text-disha-purple tabular-nums">#{fIdx + 1}</span>
+                                    <span className="font-bold text-slate-900 dark:text-white truncate">{f.name}</span>
+                                    {f.examBoard && (
+                                      <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">({f.examBoard})</span>
+                                    )}
+                                    <span className="text-[10px] font-semibold text-slate-400 tabular-nums">· {count} papers</span>
+                                  </div>
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleStartEditFolder(f)}
+                                      aria-label={`Rename folder ${f.name}`}
+                                      title="Rename folder"
+                                      className="h-7 w-7 rounded-lg bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center cursor-pointer"
+                                    >
+                                      <Edit2 className="w-3 h-3" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={fIdx === 0}
+                                      onClick={() => handleMoveFolder(fIdx, -1)}
+                                      aria-label={`Move folder ${f.name} up`}
+                                      className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 disabled:opacity-35 flex items-center justify-center cursor-pointer"
+                                    >
+                                      <ArrowUp className="w-3 h-3" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={fIdx === pyqFolders.length - 1}
+                                      onClick={() => handleMoveFolder(fIdx, 1)}
+                                      aria-label={`Move folder ${f.name} down`}
+                                      className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 disabled:opacity-35 flex items-center justify-center cursor-pointer"
+                                    >
+                                      <ArrowDown className="w-3 h-3" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteFolder(f)}
+                                      aria-label={`Delete folder ${f.name}`}
+                                      className="h-7 w-7 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center cursor-pointer"
+                                    >
+                                      <Trash2 className="w-3 h-3" />
+                                    </button>
+                                  </div>
+                                </>
+                              )}
                             </div>
                           );
                         })}
@@ -626,18 +743,18 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                   </div>
                 )}
               </div>
-            )}
-          </div>
+            </div>
+          )}
 
           {tab === "live" && selectedLiveIds.size > 0 && canDelete && (
-            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-disha-purple/10 border border-disha-purple/30">
-              <span className="text-xs font-bold text-disha-purple">{selectedLiveIds.size} test(s) selected</span>
+            <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-disha-purple/10 border border-disha-purple/30">
+              <span className="text-xs font-bold text-disha-purple">{selectedLiveIds.size} selected</span>
               <button
                 type="button"
                 onClick={() => setPendingDelete({ kind: "live", ids: Array.from(selectedLiveIds) })}
-                className="h-8 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+                className="h-7 px-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
               >
-                <Trash2 className="w-3.5 h-3.5" /> Delete selected
+                <Trash2 className="w-3 h-3" /> Delete
               </button>
             </div>
           )}
@@ -660,10 +777,10 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                 )}
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-1.5">
                 {filteredLive.map((test) => (
-                  <div key={test.id} className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-start gap-2.5 min-w-0">
+                  <div key={test.id} className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-start gap-2 min-w-0 flex-1">
                       {canDelete && (
                         <input
                           type="checkbox"
@@ -677,33 +794,32 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                               return next;
                             })
                           }
-                          className="mt-1 rounded accent-disha-purple shrink-0"
+                          className="mt-0.5 rounded accent-disha-purple shrink-0"
                         />
                       )}
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${statusBadge(test.status)}`}>{test.status}</span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">{test.examCategory}</span>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex items-center gap-1 flex-wrap">
+                          <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-black uppercase leading-none ${statusBadge(test.status)}`}>{test.status}</span>
+                          <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold leading-none bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">{test.examCategory}</span>
                           {seriesNameFor(test) && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">{seriesNameFor(test)}</span>
+                            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold leading-none bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">{seriesNameFor(test)}</span>
                           )}
                         </div>
-                        <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">{test.title}</h3>
-                        <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                        <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate leading-snug">{test.title}</h3>
+                        <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 leading-tight">
                           <span>{test.questionCount} Qs</span>
-                          <span>·</span>
-                          <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {test.durationMinutes}m</span>
-                          <span>·</span>
+                          <span>{test.durationMinutes}m</span>
                           <span>{test.totalMarks} Marks</span>
-                          <span>·</span>
                           <span>{test.participantCount || 0} Attempts</span>
-                          {test.startTime && (<><span>·</span><span>{new Date(test.startTime).toLocaleString()}</span></>)}
+                          {test.startTime && (
+                            <span>{new Date(test.startTime).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+                          )}
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center justify-end gap-1.5 shrink-0 flex-wrap">
-                      <button type="button" onClick={() => openResults(test)} className="h-8 px-2.5 bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light hover:bg-disha-purple hover:text-white rounded-xl text-[11px] font-bold cursor-pointer flex items-center gap-1">
-                        <Trophy className="w-3.5 h-3.5" /> Results
+                    <div className="flex items-center justify-end gap-1 shrink-0">
+                      <button type="button" onClick={() => openResults(test)} className="h-7 px-2 bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light hover:bg-disha-purple hover:text-white rounded-lg text-[11px] font-bold cursor-pointer flex items-center gap-1">
+                        <Trophy className="w-3 h-3" /> Results
                       </button>
                       {canEdit && (
                         <>
@@ -711,24 +827,24 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                             aria-label={`Change status of ${test.title}`}
                             value={test.status}
                             onChange={(e) => handleStatusChange(test, e.target.value as LiveTest["status"])}
-                            className="h-8 px-1.5 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                            className="h-7 px-1.5 rounded-lg bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
                           >
                             <option value="live">Live</option>
                             <option value="upcoming">Upcoming</option>
                             <option value="ended">Ended</option>
                             <option value="draft">Draft</option>
                           </select>
-                          <button type="button" aria-label={`Duplicate ${test.title}`} onClick={() => handleDuplicateLive(test)} className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer">
-                            <Copy className="w-3.5 h-3.5" />
+                          <button type="button" aria-label={`Duplicate ${test.title}`} onClick={() => handleDuplicateLive(test)} className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer">
+                            <Copy className="w-3 h-3" />
                           </button>
-                          <button type="button" aria-label={`Edit ${test.title}`} onClick={() => openEditLive(test)} className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer">
-                            <Edit2 className="w-3.5 h-3.5" />
+                          <button type="button" aria-label={`Edit ${test.title}`} onClick={() => openEditLive(test)} className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer">
+                            <Edit2 className="w-3 h-3" />
                           </button>
                         </>
                       )}
                       {canDelete && (
-                        <button type="button" aria-label={`Delete ${test.title}`} onClick={() => setPendingDelete({ kind: "live", ids: [test.id] })} className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white flex items-center justify-center cursor-pointer">
-                          <Trash2 className="w-3.5 h-3.5" />
+                        <button type="button" aria-label={`Delete ${test.title}`} onClick={() => setPendingDelete({ kind: "live", ids: [test.id] })} className="h-7 w-7 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white flex items-center justify-center cursor-pointer">
+                          <Trash2 className="w-3 h-3" />
                         </button>
                       )}
                     </div>
