@@ -16,6 +16,7 @@ export function prefetchCoreRoutes(): void {
       () => import("../components/TopicsTab"),
       () => import("../components/LiveTestsTab"),
       () => import("../components/PYQVaultTab"),
+      () => import("../components/ProfileTab"),
     ];
 
     let current = 0;
@@ -28,7 +29,7 @@ export function prefetchCoreRoutes(): void {
         })
         .finally(() => {
           if (typeof window !== "undefined") {
-            window.setTimeout(executeNext, 1000);
+            window.setTimeout(executeNext, 300);
           }
         });
     };
@@ -36,10 +37,10 @@ export function prefetchCoreRoutes(): void {
     executeNext();
   };
 
-  // Schedule during browser idle time or fallback well after initial render
+  // Schedule during browser idle time or fallback shortly after initial render
   if (typeof (window as any).requestIdleCallback === "function") {
-    (window as any).requestIdleCallback(runPrefetch, { timeout: 5000 });
+    (window as any).requestIdleCallback(runPrefetch, { timeout: 2000 });
   } else {
-    setTimeout(runPrefetch, 3500);
+    setTimeout(runPrefetch, 1200);
   }
 }
