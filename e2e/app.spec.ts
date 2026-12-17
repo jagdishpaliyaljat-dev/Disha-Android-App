@@ -43,7 +43,7 @@ test.describe("Disha PYQ Mobile E2E", () => {
     await page.getByRole("button", { name: "Close sign in" }).click();
 
     // 3. Subjects tab -> Rajasthan History chapters load
-    await page.getByRole("button", { name: "Subjects" }).click();
+    await page.getByTestId("nav-tab-topics").click();
     await expect(page.getByText(/Curriculum & Subjects/i)).toBeVisible({ timeout: 10000 });
 
     const rajHistory = page.getByText(/राजस्थान इतिहास/).first();
