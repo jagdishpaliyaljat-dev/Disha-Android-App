@@ -18,7 +18,7 @@
     ".github/workflows/cashfree-reconcile.yml": "6bbef26c5736a8ac8461da9cb9b9a66200674ad9a0c195a56175e8f3c49c3313",
     ".github/workflows/cleanup-science-orphans.yml": "34f162104955a53cac97c771a41fa7445116d2a9dba19351f2eb3b7f13281ae9",
     ".github/workflows/cloudflare-pages-test.yml": "b0b3638338e201ad212f263a746c3c99fe6c232629ddda0f39de9e1922142732",
-    ".github/workflows/e2e-maestro.yml": "7b289a25c4e1f3c0bce761bfbcf9b46166a27af54c12a84a14164d2a975e2e55",
+    ".github/workflows/e2e-maestro.yml": "8c7e7fdb7b2548c844ea3749f511956f58f464c8da38286fa928681ce541665d",
     ".github/workflows/e2e-playwright.yml": "a7184cd891f7d2b061fc782afc27c26c11720b1143ae7c23e84801082c19281b",
     ".github/workflows/lighthouse.yml": "b7af4c2511437afa0a9233f62de854a182ee303ae11fd75f031abc6cb527f4b7",
     ".github/workflows/notification-scheduled-dispatch.yml": "60f2171342181d498b7d36c0a7fc3b74641cfea5db03c340f6e466cd8bd59abd",
@@ -165,7 +165,7 @@
     "docs/superpowers/specs/2026-12-04-vercel-edge-cache-offload-design.md": "fd6c829cf4ef2eead7f3cb7b917ccbabc35e114f9f3220fbcc833f04c1dc550f",
     "docs/superpowers/specs/2026-12-07-login-screen-redesign-design.md": "6f664cf0250b81d1dad6e272645549ea057b46a324ba439c45e776fc86175ada",
     "e2e/app.spec.ts": "1e4b4b82f92499a6de08965d8f40ccb1f0b0a343b11fc3ce8059e7c6c359199e",
-    "e2e/maestro/disha-smoke.yaml": "6b59b89f332e514cd691da8381c9f0c2188fe994917b015eed976d1f3776673c",
+    "e2e/maestro/disha-smoke.yaml": "9dbdb271de08184796aef910521d59a1beaf65ec20c0becdd64c4175f9dfc125",
     "eslint.config.js": "b3a6113908b93b6ccf95e885f277bf12d2f9932e12587674da1f4aca33ac6f68",
     "functions/_middleware.js": "81408ab0f157021905293ca2fa497f43a9fba3dca8ee2729479a5019c23796d8",
     "functions/_shared/vercel-adapter.js": "193768957336d8f0bc0d29e9444ee974751c97b96c612f65032c97601b0d30bc",
@@ -1246,7 +1246,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-17T19:39:49.076Z",
+  "lastSealedAt": "2026-12-17T19:44:14.415Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
