@@ -1,97 +1,94 @@
 ---
-title: "Rajasthan CET Graduate Previous Year Papers: GK Questions और Paper Pattern Hindi Me | DishaPYQ"
+title: "Rajasthan CET Graduate Previous Year Papers Hindi: 2022–2024 PDF & 2026 Plan"
 slug: "rajasthan-cet-graduate-previous-year-papers-hindi"
-meta_description: "Rajasthan CET Graduate Level previous year papers, exam pattern और GK important questions की पूरी जानकारी हिंदी में। CET Graduate के PYQ topic-wise practice, Rajasthan GK weightage और free online mock test की guide DishaPYQ पर पढ़ें।"
-primary_keywords: ["Rajasthan CET graduate previous year paper", "CET graduate GK questions Hindi", "Rajasthan CET PYQ practice", "CET 12th level previous year paper", "CET important questions 2026"]
+primary_keywords: ["Rajasthan CET graduate previous year papers", "CET graduation level question paper PDF", "CET graduate 2026 exam", "RSSB CET graduate PYQ", "CET graduate syllabus Hindi"]
+focus_keyword: "Rajasthan CET graduate previous year papers"
+meta_description: "Rajasthan CET Graduate Level previous year papers (2024 व 2022) Google Drive PDF डाउनलोड करें। 16–18 जनवरी 2027 परीक्षा का 150 प्रश्न pattern, weightage और 30-day प्लान पढ़ें।"
 language: "hi"
 ---
+# Rajasthan CET Graduate Previous Year Papers Hindi: PDF Download & 2026–27 Strategy
 
-# Rajasthan CET Graduate Previous Year Papers: Pattern, GK Weightage और Practice Guide
+![Rajasthan CET Graduate Previous Year Papers Hindi](/seo/articles/images/13-rajasthan-cet-graduate.jpg)
 
-**Rajasthan CET (Common Eligibility Test)** का Graduate Level उन अभ्यर्थियों के लिए द्वार है जिनकी एक ही score कई राजकीय भर्तियों में काम आती है — इसलिए यहाँ competition का स्तर हर साल बढ़ता जा रहा है। यदि आप **Rajasthan CET graduate previous year papers** हल करके pattern समझ लें, तो तैयारी दोगुनी तेज़ हो जाती है। इस लेख में CET Graduate का paper pattern, GK का असली weightage, 12th level से अंतर, और [DishaPYQ](https://dishapyq.online/exam/cet) पर हिंदी व्याख्या के साथ free PYQ practice का पूरा plan मिलेगा।
+**Last Updated: 17 December 2026** — RSSB द्वारा **16 दिसंबर 2026** को जारी **CET Graduation Level 2026** एडमिट कार्ड निर्देश (परीक्षा तिथि: **16, 17, 18 जनवरी 2027**) तथा **CET Graduate 2024 व 2022** के आधिकारिक प्रश्नपत्रों के साथ अपडेटेड।
 
----
-
-
-![Rajasthan CET Graduate Previous Year Papers और GK Questions | DishaPYQ](/seo/articles/images/13-rajasthan-cet-graduate.jpg)
-*Image Caption: **Rajasthan CET Graduate** | Previous Year Papers | DishaPYQ.online*
-
----
-## CET Graduate Level क्या है और क्यों महत्वपूर्ण है?
-
-CET एक **qualifying साझा पात्रता परीक्षा** है — इसके माध्यम से राज्य की कई भर्तियों के लिए पात्रता तय होती है, जिसके बाद संबंधित भर्ती की अलग प्रक्रिया होती है। Graduate Level स्नातक अभ्यर्थियों के लिए है, जबकि Senior Secondary (12th) Level इंटरमीडिएट अभ्यर्थियों के लिए होता है। दोनों के patterns में प्रश्न-संख्या और विषय-गहराई का अंतर होता है, इसलिए अपने level के अनुसार ही तैयारी करनी चाहिए।
-
-CET की सबसे बड़ी विशेषता इसका **GK-heavy स्वरूप** है। Graduate level में सामान्य ज्ञान — विशेषकर राजस्थान GK — का हिस्सा निर्णायक होता है, क्योंकि यही score आगे की भर्तियों की पहली छँटनी बनता है। जो अभ्यर्थी GK को हल्के में लेकर केवल reasoning/maths पर ध्यान देता है, वह वहीं पिछड़ जाता है जहाँ सबसे ज़्यादा प्रश्न होते हैं।
+**Rajasthan CET Graduate Level** परीक्षा उन सभी स्नातक (Graduate) अभ्यर्थियों के लिए अनिवार्य पात्रता परीक्षा है जो राजस्थान में Patwar, VDO (ग्राम विकास अधिकारी), Junior Accountant, Tehsil Revenue Accountant, Hostel Superintendent और Platoon Commander जैसी प्रमुख भर्तियों में शामिल होना चाहते हैं। इस गाइड में आपको **2024 और 2022 के आधिकारिक CET Graduate Master Question Papers (Google Drive PDF)**, जनवरी 2027 परीक्षा का सटीक पैटर्न और विषय-वार वेटेज विश्लेषण मिलेगा।
 
 ---
 
-## CET Graduate Paper Pattern: एक नज़र में
+## 📋 CET Graduation Level Quick Summary
 
-| पहलू | Graduate Level | Senior Secondary (12th) Level |
+| विवरण | आधिकारिक जानकारी |
+|---|---|
+| **परीक्षा का नाम** | Common Eligibility Test (Graduation Level) — RSSB |
+| **CET 2026 परीक्षा तिथि** | **16, 17 एवं 18 जनवरी 2027** (कुल 5 शिफ्ट) |
+| **शिफ्ट समय** | 16 & 17 Jan: `09:00–12:00` व `14:30–17:30`; 18 Jan: सुबह की शिफ्ट |
+| **कुल प्रश्न व अंक** | 150 प्रश्न / 300 अंक (प्रत्येक प्रश्न 2 अंक) |
+| **नेगेटिव मार्किंग** | 1/3 अंक (गलत उत्तर पर) |
+| **5वाँ विकल्प (E)** | लागू (अनुत्तरित प्रश्न में E भरना अनिवार्य) |
+| **पात्र प्रमुख भर्तियाँ** | Patwar, VDO, Junior Accountant, Hostel Superintendent आदि |
+
+---
+
+## 📥 CET Graduate Previous Year Papers PDF Download (Google Drive)
+
+नीचे दिए गए सभी प्रश्नपत्र **RSSB** के आधिकारिक Master Question Papers हैं, जिन्हें आप सीधे **Google Drive** से डाउनलोड कर सकते हैं:
+
+| परीक्षा व अवधि | पेपर सेट | PDF डाउनलोड |
 |---|---|---|
-| प्रश्नों की प्रकृति | Graduate स्तर के MCQ | 12th स्तर के MCQ |
-| GK का हिस्सा | बड़ा — Rajasthan GK सहित | बड़ा — Rajasthan GK सहित |
-| अन्य sections | Hindi, English, Reasoning, Numerical Ability, Basic Computer (notification अनुसार) | समान प्रकार के basic sections |
-| तैयारी का केंद्र | GK गहराई + speed | GK व्यापकता + basics की मज़बूती |
+| **CET Graduate 2024** (27–28 Sep) | Master Paper A11 | [Paper A11 PDF](https://drive.google.com/file/d/1jIM5bWKNDok-LrTp5n38pzEz_ceVao3o/view?usp=sharing) |
+| **CET Graduate 2024** (27–28 Sep) | Master Paper A15 | [Paper A15 PDF](https://drive.google.com/file/d/12xQn0FRcmqLeB9c0VVc4Q810v3dAUToq/view?usp=sharing) |
+| **CET Graduate 2022** (07–08 Jan 2023) | Master Paper 131A | [Paper 131A PDF](https://drive.google.com/file/d/1drlgfgz-dohDmm0nXTGBZYlbCdUoQZp_/view?usp=sharing) |
 
-> नोट: प्रश्नों की कुल संख्या, marks योजना और negative marking की पुष्टि हमेशा latest official notification से करें — यहाँ दिया गया ढाँचा पिछले papers के रुझान पर आधारित planning guide है।
-
-CET 2026 cycle की exam date, syllabus और admit card की latest जानकारी के लिए [Rajasthan CET 2026 exam date guide](https://dishapyq.online/news/rajasthan-cet-2026-exam-date-syllabus-admit-card) पढ़ें।
-
-### GK में सबसे ज़्यादा कहाँ से प्रश्न आते हैं?
-
-पिछले papers के विश्लेषण से राजस्थान GK के निम्न क्षेत्रों में पुनरावृत्ति सबसे ज़्यादा दिखती है:
-
-- **इतिहास:** प्राचीन सभ्यताएँ, राजवंश, 1857 की क्रांति, एकीकरण — [Rajasthan History practice](https://dishapyq.online/topics/rajasthan-history) से इन्हें तैयार करें।
-- **भूगोल:** नदियाँ, बाँध, जलवायु, खनिज, जिले — [Rajasthan Geography](https://dishapyq.online/topics/rajasthan-geography) के sets से।
-- **राजव्यवस्था:** मुख्यमंत्री, विधानसभा, पंचायती राज, संवैधानिक अनुच्छेद — [Rajasthan Polity](https://dishapyq.online/topics/rajasthan-polity) से।
-- **अर्थव्यवस्था:** आर्थिक समीक्षा और budget के आँकड़े — [Rajasthan Economy](https://dishapyq.online/topics/rajasthan-economy) से, latest data के साथ।
-- **कला-संस्कृति और current affairs:** लोकनृत्य, त्योहार, योजनाएँ और हाल के समाचार — [Current Affairs](https://dishapyq.online/topics/current-affairs) की रोज़ की practice से।
+> **टिप:** दिसंबर 2026 में हुई 12वीं स्तर की परीक्षा के नवीनतम प्रश्न देखने के लिए हमारा [Rajasthan CET PYQ PDF Hub](https://dishapyq.online/news/rajasthan-cet-previous-year-paper-pdf-hindi) भी देखें — इससे आपको RSSB के 2026 के नए प्रश्नों की भाषा का सटीक अंदाज़ा मिल जाएगा।
 
 ---
 
-## Previous Year Papers से तैयारी की सही विधि
+## 📊 CET Graduate Subject-Wise Weightage (PYQ Analysis)
 
-केवल papers download करके रखना पर्याप्त नहीं है। प्रभावी विधि तीन चरणों में है। **पहला चरण — pattern पहचान:** Graduate level के पिछले papers में यह गिनें कि GK, reasoning, maths और language से कितने प्रश्न आए; उसी अनुपात में अपना समय बाँटें। **दूसरा चरण — topic-wise practice:** कमज़ोर विषयों के sets अलग से हल करें और हर गलत प्रश्न की व्याख्या पढ़ें। **तीसरा चरण — timed mocks:** आख़िरी सप्ताहों में पूर्ण mock tests देकर speed और negative-marking balance सुधारें।
+2022 और 2024 के **CET Graduate previous year papers** के आधार पर 150 प्रश्नों का संभावित विभाजन इस प्रकार रहता है:
 
-[DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) में CET के papers structured रूप में मिलते हैं, और topic-wise practice में हर प्रश्न के साथ हिंदी व्याख्या उपलब्ध है। Mistake Bank में जमा गलत प्रश्नों का नियमित revision ही वह कदम है जो "जानता हूँ" को "परीक्षा में बनता है" में बदलता है।
-
----
-
-## CET Graduate के लिए 30-दिन का संक्षिप्त Plan
-
-- **पहला सप्ताह:** GK के राजस्थान-विशेष topics (इतिहास, भूगोल, राजव्यवस्था) के PYQ sets।
-- **दूसरा सप्ताह:** Economy, art-culture, general science और current affairs की रोज़ revision।
-- **तीसरा सप्ताह:** Reasoning, numerical ability और language sections की speed practice।
-- **चौथा सप्ताह:** Full-length timed mocks + Mistake Bank revision + कमज़ोर topics पर अंतिम focus।
-
-यदि समय और कम है, तो भी क्रम न बदलें — GK पहले, speed बाद में। CET में GK की व्यापकता ही cutoff से ऊपर ले जाती है।
+| विषय / खंड | संभावित प्रश्न | मुख्य फोकस टॉपिक्स |
+|---|---|---|
+| **राजस्थान इतिहास, कला-संस्कृति व परंपरा** | 18 – 22 | प्रमुख राजवंश, 1857 की क्रांति, प्रजामंडल, किले, मंदिर, मेले, लोक नृत्य |
+| **राजस्थान भूगोल एवं अर्थव्यवस्था** | 18 – 22 | भौतिक प्रदेश, नदियाँ-झीलें, सिंचाई परियोजनाएँ, जनगणना, बजट व योजनाएँ |
+| **भारत का इतिहास, भूगोल, संविधान व अर्थव्यवस्था** | 22 – 28 | राष्ट्रीय आंदोलन, संविधान संशोधन, पंचायती राज, भारतीय कृषि व उद्योग |
+| **विज्ञान एवं प्रौद्योगिकी** | 15 – 18 | दैनिक विज्ञान, रोग, पोषण, अंतरिक्ष/रक्षा तकनीक, पर्यावरण |
+| **तार्किक विवेचन एवं मानसिक योग्यता (Reasoning & Maths)** | 25 – 30 | कोडिंग-डिकोडिंग, प्रतिशत, लाभ-हानि, अनुपात, चक्रवृद्धि ब्याज, डेटा इंटरप्रिटेशन |
+| **सामान्य हिंदी एवं अंग्रेजी** | 20 – 22 | संधि, समास, उपसर्ग-प्रत्यय, पारिभाषिक शब्दावली, Tense, Voice, Narration |
+| **कंप्यूटर एवं करंट अफेयर्स** | 16 – 20 | MS Office, शॉर्टकट कीज़, नेटवर्किंग, राजस्थान व राष्ट्रीय समसामयिकी |
 
 ---
 
-## अक्सर पूछे जाने वाले प्रश्न (FAQ)
+## 🛠️ CET Graduate 2026–27 पास करने के 5 प्रैक्टिकल कदम
 
-### Rajasthan CET Graduate में कुल कितने प्रश्न आते हैं?
-प्रश्न-संख्या और marks योजना latest notification में दी जाती है और स्तर के अनुसार बदल सकती है। तैयारी से पहले official notification से Graduate level का pattern ज़रूर confirm करें।
-
-### CET Graduate और 12th Level में क्या अंतर है?
-Graduate level स्नातकों के लिए है और इसमें GK की गहराई व प्रश्न-स्तर Graduate अपेक्षाओं के अनुसार होता है, जबकि 12th level इंटरमीडिएट अभ्यर्थियों के लिए basic स्तर पर केंद्रित है। दोनों में Rajasthan GK महत्वपूर्ण है।
-
-### CET में GK की तैयारी कैसे करें?
-Topic-wise PYQ practice सबसे असरदार है — इतिहास, भूगोल, राजव्यवस्था, अर्थव्यवस्था और current affairs को अलग-अलग sets में हल करें और गलतियों की व्याख्या पढ़ें।
-
-### CET previous year papers कहाँ से practice करें?
-PDF pattern समझने के लिए उपयोगी हैं, लेकिन marks timed practice से आते हैं। DishaPYQ पर CET के PYQ sets हिंदी व्याख्या के साथ उपलब्ध हैं।
-
-### CET practice DishaPYQ पर free है?
-Free Plan (₹0) में topic-wise practice उपलब्ध है; unlimited mock tests के लिए VIP ₹1 trial, ₹10/माह या ₹149/वर्ष में मिलता है।
+1. **पहले 2024 के दोनों पेपर हल करें** — ऊपर दिए गए `Paper A11` और `Paper A15` को 3 घंटे के टाइमर के साथ हल करके अपना बेसलाइन स्कोर जाँचें।
+2. **राजस्थान GK को प्राथमिकता दें** — कुल पेपर का लगभग 35–40% हिस्सा राजस्थान-केंद्रित होता है; [DishaPYQ Rajasthan GK](https://dishapyq.online/topics/rajasthan-history) से रोज़ 50 प्रश्न दोहराएँ।
+3. **Maths-Reasoning और Hindi-English में सटीकता बढ़ाएँ** — ये 45–50 प्रश्न ऐसे हैं जहाँ आप बिना तुक्के के 85%+ स्कोर कर सकते हैं।
+4. **1/3 नेगेटिव मार्किंग और Option E का अभ्यास करें** — 16–18 जनवरी 2027 की परीक्षा में तुक्केबाज़ी से बचें; [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर 5-option OMR मॉक दें।
+5. **अंतिम 15 दिनों में करंट अफेयर्स लॉक करें** — राजस्थान की फ्लैगशिप योजनाएँ, आर्थिक समीक्षा और खेल पुरस्कार ज़रूर पढ़ें।
 
 ---
 
-## Mock Test के बाद Analysis कैसे करें
+## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
-Mock test का असली मूल्य test के बाद के विश्लेषण में है, test देने में नहीं। हर mock के बाद तीन बातें लिखें: कुल score, section-wise accuracy, और वे प्रश्न जिनमें समय अत्यधिक लगा। यदि GK में accuracy कम है, तो अगले सप्ताह का अधिकांश समय उसी के revision को दें; यदि reasoning में समय-प्रबंधन बिगड़ रहा है, तो गति के अलग sets हल करें। Negative marking वाले प्रश्नों की अलग सूची बनाएँ — किन प्रश्नों में आपने अनुमान लगाया और किनमें certainty थी। यह छोटी-सी आदत कुछ ही mocks में आपकी रणनीति को बदल देती है, क्योंकि आप जानने लगते हैं कि अंक कहाँ फँस रहे हैं और कहाँ बह रहे हैं।
+| स्रोत विवरण | सत्यापन तिथि | आधिकारिक लिंक |
+|---|---|---|
+| **RSSB Old Question Papers (CET Graduate)** | 17 December 2026 | [rssb.rajasthan.gov.in/oldpapers](https://rssb.rajasthan.gov.in/oldpapers) |
+| **RSSB CET Graduate 2026 Admit Card Notice (16 Dec 2026)** | 17 December 2026 | [rssb.rajasthan.gov.in](https://rssb.rajasthan.gov.in) |
 
-## निष्कर्ष
+---
 
-**Rajasthan CET Graduate** में सफलता का सूत्र है: pattern समझो, GK को गंभीरता से लो, और PYQ practice को रोज़ की आदत बनाओ। Rajasthan GK के topics को अलग-अलग तैयार करके, कमज़ोर sections को Mistake Bank से सुधारकर और timed mocks से speed बनाकर आप cutoff से सुरक्षित आगे रहेंगे। शुरुआत आज ही [DishaPYQ CET hub](https://dishapyq.online/exam/cet) पर पहले diagnostic set से कीजिए।
+## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+
+### CET Graduation Level 2026 की परीक्षा कब है?
+RSSB के आधिकारिक कार्यक्रम के अनुसार **CET Graduation Level 2026** परीक्षा **16, 17 और 18 जनवरी 2027** को कुल 5 शिफ्टों में आयोजित की जाएगी।
+
+### CET Graduate में कौन-कौन सी भर्तियाँ शामिल हैं?
+CET Graduation Level स्कोर के आधार पर आप Patwar, VDO, Junior Accountant, Tehsil Revenue Accountant, Hostel Superintendent Grade II और Platoon Commander जैसी भर्तियों के लिए पात्र होते हैं।
+
+### CET Graduate 2024 का आधिकारिक पेपर PDF कहाँ मिलेगा?
+आप ऊपर दी गई Google Drive तालिका से CET Graduate 2024 (Master Paper A11, A15) और 2022 (Paper 131A) के आधिकारिक PDF सीधे डाउनलोड कर सकते हैं।
+
+### CET Graduate में नेगेटिव मार्किंग और 5वाँ विकल्प कैसे काम करता है?
+प्रत्येक गलत उत्तर पर 1/3 अंक कटते हैं। यदि आप कोई प्रश्न हल नहीं कर रहे हैं, तो OMR शीट में 5वाँ विकल्प (`E`) भरना अनिवार्य है।

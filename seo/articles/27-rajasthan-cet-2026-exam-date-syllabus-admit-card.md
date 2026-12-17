@@ -1,136 +1,127 @@
 ---
-title: "Rajasthan CET 2026 Exam Date, Syllabus और Admit Card: पूरी जानकारी | DishaPYQ"
+title: "Rajasthan CET 2026 Exam Date, Syllabus & Admit Card: Complete Guide Hindi"
 slug: "rajasthan-cet-2026-exam-date-syllabus-admit-card"
-meta_description: "Rajasthan CET 2026 की exam date, syllabus, admit card, pattern और qualifying marks — Graduate Level 16–18 जनवरी 2027 (tentative), 150 प्रश्न, 300 marks और 40% qualifying की पूरी जानकारी हिंदी में।"
-primary_keywords: ["Rajasthan CET 2026 exam date", "CET 2026 syllabus", "CET admit card 2026", "Rajasthan CET graduate level date", "CET 2026 notification"]
+primary_keywords: ["Rajasthan CET 2026", "CET exam date 2026", "CET syllabus Hindi", "CET admit card 2026", "RSSB CET 2026"]
+focus_keyword: "Rajasthan CET 2026"
+meta_description: "Rajasthan CET 2026 Graduation Level exam date 16–18 जनवरी 2027, Admit Card नोटिस (16 Dec 2026), 150 प्रश्न pattern, syllabus और 12th Level पेपर PDF हिंदी में।"
 language: "hi"
 ---
+# Rajasthan CET 2026: Exam Date, Syllabus, Pattern और Admit Card Guide
 
-# Rajasthan CET 2026 Exam Date, Syllabus और Admit Card: पूरी जानकारी
+![Rajasthan CET 2026 Exam Date Syllabus Admit Card](/seo/articles/images/27-cet-2026-exam-date.jpg)
 
-**Rajasthan CET 2026** की सबसे बड़ी update यह है कि दोनों स्तरों की परीक्षाएँ अब नए calendar के हिसाब से होंगी। Senior Secondary (12th Level) परीक्षा 1–3 December 2026 को हो चुकी है, जबकि Graduate Level परीक्षा **16–18 January 2027** को प्रस्तावित है। इस guide में आपको दोनों स्तरों की exam date, पूरा syllabus, exam pattern, qualifying marks, admit card निकालने का तरीका और [DishaPYQ](https://dishapyq.online/exam/cet) पर practice plan मिलेगा। dates board की press note (28 September 2026) पर आधारित हैं और tentative मानी जाएँगी — अंतिम पुष्टि हमेशा RSSB की website से करें।
+**Last Updated: 17 December 2026** — RSSB द्वारा **16 दिसंबर 2026** को जारी **CET Graduation Level 2026 Admit Card निर्देश** और 1–3 दिसंबर 2026 को संपन्न **12th Level CET** के आधिकारिक विवरण के आधार पर अपडेटेड।
 
----
-
-![Rajasthan CET 2026 Exam Date | DishaPYQ](/seo/articles/images/27-cet-2026-exam-date.jpg)
-*Image Caption: **CET 2026 Exam Date** | Syllabus और Admit Card जानकारी | DishaPYQ.online*
+**Rajasthan CET 2026** (समान पात्रता परीक्षा) राजस्थान कर्मचारी चयन बोर्ड (RSSB) द्वारा आयोजित राज्य-स्तरीय पात्रता परीक्षा है। इसके बिना आप राजस्थान की प्रमुख Group C भर्तियों — जैसे Patwar, VDO, Junior Accountant, LDC, Constable और Forest Guard — के मुख्य फॉर्म नहीं भर सकते। इस गाइड में आपको **Graduation Level (16–18 जनवरी 2027)** व **12th Level** की आधिकारिक तिथियाँ, 150 प्रश्नों का सही पैटर्न, संपूर्ण सिलेबस और एडमिट कार्ड डाउनलोड करने के चरणबद्ध निर्देश मिलेंगे।
 
 ---
 
-## CET 2026 की Key Dates
+## 📋 Rajasthan CET 2026 Quick Summary (एक नज़र में)
 
-| Event | CET Senior Secondary (12th) | CET Graduate Level |
+| विवरण | Senior Secondary (12th) Level | Graduation Level |
 |---|---|---|
-| Advertisement | 08/2026 (23 June 2026) | 09/2026 (1 July 2026) |
-| आवेदन की अवधि | 23 July 2026 तक बंद | 2 August 2026 तक बंद |
-| Revised exam date | 1–3 December 2026 (हो चुकी) | 16–18 January 2027 (प्रस्तावित) |
-| Shifts | दो shifts प्रतिदिन | 16–17 Jan दो shifts, 18 Jan एक सुबह shift |
-| Admit card | 26 November से SSO पर उपलब्ध | अभी जारी नहीं; परीक्षा से पहले SSO पर आएगा |
+| **आयोजक संस्था** | राजस्थान कर्मचारी चयन बोर्ड (RSSB) | राजस्थान कर्मचारी चयन बोर्ड (RSSB) |
+| **परीक्षा तिथि (Exam Date)** | **1, 2 एवं 3 दिसंबर 2026** (6 शिफ्ट, संपन्न) | **16, 17 एवं 18 जनवरी 2027** (5 शिफ्ट) |
+| **Admit Card स्थिति** | 26 नवंबर 2026 को जारी | **16 दिसंबर 2026** को नोटिस/निर्देश जारी |
+| **कुल प्रश्न व अंक** | 150 प्रश्न / 300 अंक | 150 प्रश्न / 300 अंक |
+| **समयावधि** | 3 घंटे (180 मिनट) | 3 घंटे (180 मिनट) |
+| **नेगेटिव मार्किंग** | 1/3 अंक (गलत उत्तर पर) | 1/3 अंक (गलत उत्तर पर) |
+| **5वाँ विकल्प नियम** | लागू (Option E अनिवार्य) | लागू (Option E अनिवार्य) |
+| **आधिकारिक वेबसाइट** | [rssb.rajasthan.gov.in](https://rssb.rajasthan.gov.in) | [rssb.rajasthan.gov.in](https://rssb.rajasthan.gov.in) |
 
-> नोट: dates RSSB की 28 September 2026 की press note पर आधारित हैं और board इन्हें tentative मानता है। कोई भी बदलाव हो तो board की website और SSO पर notice ज़रूर देखें।
+> **ताज़ा अपडेट (16 दिसंबर 2026):** RSSB ने **Common Eligibility Test (Graduation Level) 2026** के लिए Admit Card जारी होने की तिथि व महत्वपूर्ण परीक्षा निर्देश जारी कर दिए हैं। परीक्षा **16 व 17 जनवरी 2027** को दो-दो शिफ्ट (`09:00 AM–12:00 PM` व `02:30 PM–05:30 PM`) तथा **18 जनवरी 2027** को सुबह की शिफ्ट में आयोजित होगी।
 
-CET एक qualifying परीक्षा है — इसे पास करने से नौकरी नहीं मिलती, लेकिन इसके बिना आप Patwari, VDO, Junior Accountant जैसी posts की main परीक्षा में बैठ ही नहीं सकते। इसलिए Graduate Level के अभ्यर्थियों के पास अब तैयारी के लिए लगभग एक महीना बचा है।
+---
 
-## Exam Pattern: दोनों स्तरों की तुलना
+## 📊 CET 2026 Exam Pattern: 150 प्रश्न vs 120 प्रश्न का सच
 
-| पहलू | Senior Secondary (12th) | Graduate Level |
+कई पुराने ब्लॉग और AI सारांश अभी भी **120 प्रश्न** लिखते हैं, जो कि पुरानी अफवाह/भ्रम है। RSSB की आधिकारिक परीक्षा योजना के अनुसार **CET 12th Level और Graduation Level दोनों में 150 प्रश्न (300 अंक, 3 घंटे)** पूछे जाते हैं:
+
+| मानक | आधिकारिक विवरण (RSSB) |
+|---|---|
+| **प्रश्नों की संख्या** | **150 बहुविकल्पीय प्रश्न (MCQ)** |
+| **अधिकतम अंक** | **300 अंक** (प्रत्येक प्रश्न 2 अंक का) |
+| **परीक्षा समय** | **3 घंटे** |
+| **नेगेटिव मार्किंग** | गलत उत्तर पर **1/3 अंक** की कटौती |
+| **5वाँ विकल्प (E)** | यदि प्रश्न नहीं करना है तो **E** भरें; 10% से अधिक खाली प्रश्न छोड़ने पर अयोग्यता (Disqualification) |
+
+---
+
+## 📚 Rajasthan CET 2026 Syllabus (दोनों स्तरों का विषय-वार विवरण)
+
+### 1. CET Graduation Level Syllabus
+- **भारतीय राष्ट्रीय आंदोलन पर विशेष बल के साथ राजस्थान और भारत का इतिहास**
+- **राजस्थान का इतिहास, कला, संस्कृति, साहित्य, परंपरा और विरासत**
+- **भारत का भूगोल एवं राजस्थान का भूगोल**
+- **राजस्थान पर विशेष बल के साथ भारतीय राजनीतिक व्यवस्था (Polity)**
+- **भारत की अर्थव्यवस्था एवं राजस्थान की अर्थव्यवस्था**
+- **विज्ञान एवं प्रौद्योगिकी (Science & Technology)**
+- **तार्किक विवेचन एवं मानसिक योग्यता (Reasoning & Basic Numeracy)**
+- **सामान्य हिंदी एवं सामान्य अंग्रेजी**
+- **कंप्यूटर का ज्ञान (Computer Knowledge)**
+- **समसामयिक घटनाएँ (Current Affairs — राजस्थान, राष्ट्रीय एवं अंतरराष्ट्रीय)**
+
+### 2. CET Senior Secondary (12th) Level Syllabus
+- **राजस्थान का इतिहास, कला, संस्कृति, साहित्य, परंपरा एवं विरासत**
+- **भारत एवं राजस्थान का भूगोल**
+- **राजस्थान की राजनीतिक एवं प्रशासनिक व्यवस्था**
+- **राजस्थान की अर्थव्यवस्था**
+- **दैनिक विज्ञान (Everyday Science)**
+- **तार्किक विवेचन एवं मानसिक योग्यता** (वैदिक गणित, क्षेत्रमिति, त्रिकोणमिति, निर्देशांक ज्यामिति, सांख्यिकी सहित)
+- **सामान्य हिंदी एवं सामान्य अंग्रेजी**
+- **कंप्यूटर का ज्ञान एवं समसामयिक घटनाएँ**
+
+---
+
+## 📥 Rajasthan CET 2026 Admit Card Download Steps
+
+अपना **CET 2026 E-Admit Card** डाउनलोड करने के लिए नीचे दिए गए 6 आसान चरणों का पालन करें (डाक से कोई एडमिट कार्ड नहीं भेजा जाता):
+
+1. **आधिकारिक पोर्टल खोलें** — [rssb.rajasthan.gov.in](https://rssb.rajasthan.gov.in) या [recruitment.rajasthan.gov.in](https://recruitment.rajasthan.gov.in) पर जाएँ।
+2. **Admit Card सेक्शन चुनें** — होमपेज पर **Admit Card** लिंक पर क्लिक करें या अपनी **Rajasthan SSO ID** से लॉगिन करें।
+3. **परीक्षा का नाम चुनें** — सूची में से **Common Eligibility Test (Graduation Level) 2026** चुनें।
+4. **विवरण दर्ज करें** — अपना **Application Number**, **Date of Birth** (DD/MM/YYYY) और कैप्चा कोड भरें।
+5. **Admit Card डाउनलोड करें** — **Get Admit Card** पर क्लिक करें और PDF अपने डिवाइस में सेव करें।
+6. **प्रिंट और दस्तावेज़ तैयार रखें** — परीक्षा केंद्र पर A4 प्रिंटआउट, मूल फोटो पहचान पत्र (आधार/पैन/ड्राइविंग लाइसेंस) और पासपोर्ट फोटो साथ ले जाएँ।
+
+---
+
+## 📅 30-दिन का CET Graduation Level Final Revision Plan (16–18 Jan 2027)
+
+यदि आप **16–18 जनवरी 2027** को होने वाली **CET Graduation Level** परीक्षा देने जा रहे हैं, तो अंतिम 30 दिनों की रणनीति यह होनी चाहिए:
+
+| सप्ताह | मुख्य लक्ष्य | दैनिक अभ्यास |
 |---|---|---|
-| कुल प्रश्न | 120 | 150 |
-| कुल marks | 240 | 300 |
-| समय | 2 घंटे 30 मिनट | 3 घंटे |
-| हर प्रश्न के marks | 2 | 2 |
-| गलत उत्तर | 1/3 कटौती | 1/3 कटौती |
-| Qualifying marks | 40% (SC/ST को 5% तक छूट) | 40% (SC/ST को 5% तक छूट) |
-| Score की validity | result से 3 साल | result से 3 साल |
+| **सप्ताह 1** | **CET 2024 व 2022 के पुराने पेपर हल करना** | रोज़ 1 पुराना पेपर टाइमर के साथ ([CET PYQ PDF यहाँ देखें](https://dishapyq.online/news/rajasthan-cet-previous-year-paper-pdf-hindi)) |
+| **सप्ताह 2** | **राजस्थान GK + करंट अफेयर्स रिवीज़न** | [Rajasthan GK Notes](https://dishapyq.online/topics/rajasthan-history) + पिछले 8 महीनों के करंट अफेयर्स |
+| **सप्ताह 3** | **Maths, Reasoning, Computer & Hindi/English** | [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) पर टॉपिक-वार 100 MCQ रोज़ |
+| **सप्ताह 4** | **फुल-लेंथ OMR मॉक टेस्ट (5th Option E)** | [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर 4 फुल मॉक + गलतियों का रिवीज़न |
 
-ध्यान दें: CET 2024 cycle में गलत उत्तर पर कटौती नहीं थी, लेकिन CET 2026 में हर गलत उत्तर पर उस प्रश्न के marks का 1/3 कटेगा। यानी Graduate Level में एक गलत उत्तर का मतलब 2/3 mark की कटौती। इसलिए अंधाधुंध guess न करें — 5वें विकल्प (E) का नियम और guessing की strategy [5th Option (E) OMR guide](https://dishapyq.online/news/rpsc-5th-option-e-omr-mock-test-guide) में विस्तार से दी गई है।
+---
 
-## Graduate Level Syllabus (14 Areas)
+## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
-Graduation स्तर के पेपर में कुल 14 विषय-क्षेत्रों से प्रश्न आते हैं:
+| स्रोत विवरण | सत्यापन तिथि | आधिकारिक लिंक |
+|---|---|---|
+| **RSSB मुख्य पोर्टल व ताज़ा नोटिस (16 Dec 2026)** | 17 December 2026 | [rssb.rajasthan.gov.in](https://rssb.rajasthan.gov.in) |
+| **RSSB Admit Card पोर्टल** | 17 December 2026 | [recruitment.rajasthan.gov.in](https://recruitment.rajasthan.gov.in) |
+| **RSSB Old Question Papers Archive** | 17 December 2026 | [rssb.rajasthan.gov.in/oldpapers](https://rssb.rajasthan.gov.in/oldpapers) |
 
-1. भारतीय राष्ट्रीय आंदोलन पर विशेष बल के साथ भारत और राजस्थान का इतिहास
-2. राजस्थान का इतिहास, कला, संस्कृति, साहित्य, परंपरा और विरासत
-3. भारत का भूगोल
-4. राजस्थान का भूगोल
-5. राजस्थान पर विशेष बल के साथ भारतीय राजव्यवस्था
-6. भारत की अर्थव्यवस्था
-7. राजस्थान की अर्थव्यवस्था
-8. विज्ञान और प्रौद्योगिकी
-9. तार्किक विवेचन और मानसिक योग्यता (Reasoning & Maths)
-10. समसामयिक घटनाएँ और नागरिक कर्तव्य (Current Affairs)
-11. लोक स्वास्थ्य (Public Health)
-12. कंप्यूटर ज्ञान
-13. सामान्य हिंदी
-14. सामान्य English
+---
 
-## Senior Secondary Syllabus (11 Areas)
+## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
-12th स्तर के पेपर में 11 विषय-क्षेत्र आते हैं — राजस्थान का इतिहास, कला और संस्कृति; भारत और राजस्थान का भूगोल; राजस्थान पर विशेष बल के साथ भारतीय राजव्यवस्था; राजस्थान की अर्थव्यवस्था; दैनिक विज्ञान; Reasoning और Maths; Current Affairs; लोक स्वास्थ्य; कंप्यूटर ज्ञान; और सामान्य हिंदी व English।
+### Rajasthan CET Graduation Level 2026 की परीक्षा तिथि क्या है?
+RSSB द्वारा जारी आधिकारिक कार्यक्रम के अनुसार Rajasthan CET Graduation Level 2026 की परीक्षा **16, 17 और 18 जनवरी 2027** को कुल 5 शिफ्टों में आयोजित की जाएगी।
 
-दोनों स्तरों में Rajasthan GK का हिस्सा सबसे बड़ा है। [Rajasthan History](https://dishapyq.online/topics/rajasthan-history) और [Rajasthan Geography](https://dishapyq.online/topics/rajasthan-geography) पर topic-wise practice करें, और [Current Affairs](https://dishapyq.online/topics/current-affairs) रोज़ follow करें।
+### Rajasthan CET 2026 में कुल कितने प्रश्न और कितने अंक होते हैं?
+CET 12th Level और Graduation Level दोनों परीक्षाओं में कुल **150 प्रश्न** पूछे जाते हैं, जो **300 अंकों** के होते हैं। परीक्षा के लिए 3 घंटे का समय मिलता है।
 
-## Admit Card कैसे डाउनलोड करें?
+### क्या Rajasthan CET 2026 में नेगेटिव मार्किंग है?
+हाँ, CET 2026 के नियमों के अनुसार प्रत्येक गलत उत्तर पर **1/3 अंक** की नेगेटिव मार्किंग लागू है। साथ ही अनुत्तरित प्रश्नों के लिए OMR शीट में 5वाँ विकल्प (`E`) भरना अनिवार्य है।
 
-CET का admit card **सिर्फ़ online** आता है — डाक से कुछ नहीं भेजा जाता। Graduate Level का admit card अभी जारी नहीं हुआ है; यह परीक्षा से कुछ दिन पहले SSO पर उपलब्ध होगा।
+### Rajasthan CET 12th Level 2026 की परीक्षा कब हुई थी?
+Rajasthan CET Senior Secondary (12th Level) 2026 की परीक्षा **1, 2 और 3 दिसंबर 2026** को 6 शिफ्टों में सफलतापूर्वक आयोजित की जा चुकी है और इसके प्रश्नपत्र RSSB वेबसाइट पर उपलब्ध हैं।
 
-1. अपने SSO ID से login करें।
-2. Citizen Apps (G2C) में **Recruitment Portal** खोलें।
-3. **Get Admit Card** विकल्प चुनें और CET (Graduation Level) 2026 select करें।
-4. Application number और जन्मतिथि डालकर admit card download करें।
-5. Print निकालकर रखें और परीक्षा के दिन original photo ID साथ ले जाएँ।
-
-Admit card पर आपका exam shift, reporting time और centre ज़रूर मिलेगा। आमतौर पर centre पर परीक्षा से 2 घंटे पहले पहुँचना होता है और gate एक घंटे पहले बंद हो जाता है — यह जानकारी admit card पर छपी होगी।
-
-## आयु सीमा और Qualifying Marks
-
-CET 2026 के लिए अभ्यर्थी 1 January 2027 को कम से कम 18 वर्ष का और 40 वर्ष से कम होना चाहिए। ऊपरी आयु सीमा में महिलाओं और आरक्षित वर्गों (Rajasthan निवासी) को छूट मिलती है — सामान्य वर्ग की महिलाओं को 5 वर्ष, आरक्षित वर्ग के पुरुषों को 5 वर्ष और आरक्षित वर्ग की महिलाओं को 10 वर्ष तक। पूरी detail advertisement में दी गई है।
-
-Qualifying के लिए **40% marks** चाहिए — यानी Graduate Level में 120/300। SC और ST अभ्यर्थियों को 5 प्रतिशत अंकों तक की छूट मिल सकती है, यानी न्यूनतम 35%। Score result की तारीख़ से **3 साल तक valid** रहता है, और attempts की कोई सीमा नहीं है — आपका सबसे अच्छा valid score माना जाता है।
-
-एक ज़रूरी बात: **CET 2024 के scores expire हो चुके हैं** (Graduation 11 February 2026, Senior Secondary 16 February 2026)। इसलिए 2024 में qualify किए अभ्यर्थियों को भी 2026 cycle में फिर से परीक्षा देनी पड़ेगी।
-
-## CET पास करने के बाद क्या होता है?
-
-CET खुद कोई भर्ती नहीं है। Qualifying score के साथ आप उन posts की **main परीक्षा** में बैठ सकते हैं जिनके लिए CET अनिवार्य है।
-
-- **Graduate Level (12 सेवाएँ):** Platoon Commander, Patwari (Revenue व Irrigation), Junior Accountant, Tehsil Revenue Accountant, Supervisor (Women Empowerment व ICDS), Deputy Jailer, Hostel Superintendent Grade II, Gram Vikas Adhikari आदि।
-- **Senior Secondary (14 सेवाएँ):** Forester, Hostel Superintendent (Minority), Jamadar Grade II, Police Constable, Secretariat/Board/RPSC Clerk Grade II, Junior Assistant आदि।
-
-हर post की main परीक्षा अपने नियमों से अलग-अलग होती है, इसलिए CET के बाद भी तैयारी जारी रहती है। VDO के लिए [RSSB VDO PYQ guide](https://dishapyq.online/news/rssb-vdo-previous-year-papers-hindi) और Patwari के लिए [Patwar PYQ guide](https://dishapyq.online/news/patwar-previous-year-papers-answer-key-hindi) पढ़ें।
-
-## अब बचे समय में तैयारी कैसे करें?
-
-Graduate Level परीक्षा January 2027 में प्रस्तावित है, इसलिए अब लगभग 30 दिन बचे हैं। इस समय का सबसे अच्छा उपयोग timed PYQ practice है:
-
-1. [CET exam hub](https://dishapyq.online/exam/cet) खोलें और Graduate Level चुनें।
-2. [PYQ Vault](https://dishapyq.online/pyq-vault) से 2022–2024 के papers timed हल करें।
-3. हर test के बाद section-wise score और error log बनाएं।
-4. [Live Tests](https://dishapyq.online/live-tests) पर full mock देकर 40% qualifying से ऊपर की position जांचें।
-5. [CET PYQ PDF practice guide](https://dishapyq.online/news/rajasthan-cet-previous-year-paper-pdf-hindi) से PDF + OMR practice का तरीका पढ़ें।
-
-## अक्सर पूछे जाने वाले प्रश्न (FAQ)
-
-### Rajasthan CET 2026 Graduate Level exam date क्या है?
-
-RSSB की revised press note के अनुसार Graduate Level परीक्षा 16–18 January 2027 को प्रस्तावित है (16–17 को दो shifts, 18 को एक सुबह shift)। dates tentative हैं, इसलिए अंतिम पुष्टि board की website से करें।
-
-### CET 2026 का admit card कब आएगा?
-
-Graduate Level का admit card अभी जारी नहीं हुआ है। यह परीक्षा से पहले SSO login पर Recruitment Portal में उपलब्ध होगा — डाक से नहीं भेजा जाता। Senior Secondary का admit card 26 November 2026 से उपलब्ध था।
-
-### CET 2026 में qualifying marks कितने हैं?
-
-40% marks — Graduate Level में 120/300। SC और ST अभ्यर्थियों को 5 प्रतिशत अंकों तक की छूट मिल सकती है (न्यूनतम 35%)। Score result से 3 साल तक valid रहता है।
-
-### क्या CET 2024 का score चल पाएगा?
-
-नहीं। CET 2024 के scores expire हो चुके हैं — Graduation 11 February 2026 और Senior Secondary 16 February 2026 को। 2026 cycle के लिए नए सिरे से परीक्षा देनी होगी।
-
-### CET 2026 में negative marking है?
-
-हाँ। CET 2026 में गलत उत्तर पर उस प्रश्न के marks का 1/3 कटता है। CET 2024 में यह नियम नहीं था, इसलिए पुराने papers से practice करते समय उस साल की instruction sheet ज़रूर देखें।
-
-## निष्कर्ष
-
-Rajasthan CET 2026 में Senior Secondary परीक्षा हो चुकी है और Graduate Level परीक्षा 16–18 January 2027 को प्रस्तावित है। Pattern 150 प्रश्न, 300 marks और 40% qualifying का है, score 3 साल valid रहेगा, और admit card SSO से ही download होगा। बचे हुए समय में timed PYQ practice और error log पर काम करें — यही qualifying score पक्का करने का सबसे भरोसेमंद तरीका है।
+### Rajasthan CET Admit Card 2026 कैसे डाउनलोड करें?
+आप RSSB की आधिकारिक वेबसाइट (`rssb.rajasthan.gov.in`) के Admit Card सेक्शन या अपनी **SSO ID** के माध्यम से Application Number व Date of Birth डालकर अपना E-Admit Card डाउनलोड कर सकते हैं।

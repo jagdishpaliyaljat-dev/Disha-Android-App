@@ -1,139 +1,94 @@
 ---
-title: "Rajasthan CET Previous Year Paper PDF: Download, Pattern और सही Practice | DishaPYQ"
+title: "Rajasthan CET Previous Year Paper PDF Hindi: 12th & Graduate Download"
 slug: "rajasthan-cet-previous-year-paper-pdf-hindi"
-meta_description: "Rajasthan CET previous year paper PDF से practice करें — 150 प्रश्न, 300 marks pattern, section-wise weightage, OMR पर 5वाँ विकल्प E और 30-day revision plan।"
-primary_keywords: ["Rajasthan CET previous year paper PDF", "CET PYQ PDF", "Rajasthan CET question paper", "CET graduate paper PDF", "Rajasthan CET practice"]
+primary_keywords: ["Rajasthan CET previous year paper PDF", "CET PYQ PDF Hindi", "CET 12th level question paper 2026", "CET graduate paper PDF", "RSSB CET old paper"]
+focus_keyword: "Rajasthan CET previous year paper PDF"
+meta_description: "Rajasthan CET Previous Year Paper PDF (12th Level Dec 2026 व Graduate 2024/2022) Google Drive से डाउनलोड करें। 150 प्रश्न pattern, विषय-वार weightage और PYQ प्लान पढ़ें।"
 language: "hi"
 ---
+# Rajasthan CET Previous Year Paper PDF Hindi: 12th & Graduate Level Download
 
-# Rajasthan CET Previous Year Paper PDF: Download, Pattern और सही Practice
+![Rajasthan CET Previous Year Paper PDF Hindi](/seo/articles/images/23-cet-previous-year-paper.jpg)
 
-**Rajasthan CET previous year paper PDF** जब आपके पास हो, तो सबसे बड़ा सवाल यह होता है कि उसका इस्तेमाल सही कैसे करें। बहुत से अभ्यर्थी PDF डाउनलोड करके एक बार पढ़ लेते हैं और आगे बढ़ जाते हैं — यही सबसे आम गलती है। CET का पेपर 150 प्रश्नों और 300 marks का होता है, जिसमें speed और accuracy दोनों मायने रखती हैं। इस guide में आपको latest CET pattern, section-wise weightage, PDF से timed OMR practice का 5-step तरीका, 5वें विकल्प (E) का नियम और [DishaPYQ](https://dishapyq.online/exam/cet) पर free online practice का पूरा plan मिलेगा।
+**Last Updated: 17 December 2026** — RSSB द्वारा 1–3 दिसंबर 2026 को आयोजित **CET 12th Level 2026** के आधिकारिक प्रश्नपत्रों और **CET Graduation Level (2024 व 2022)** के Master Question Papers के साथ अपडेटेड।
 
----
-
-![Rajasthan CET Previous Year Paper PDF | DishaPYQ](/seo/articles/images/23-cet-previous-year-paper.jpg)
-*Image Caption: **CET PYQ PDF** | हिंदी में डाउनलोड व अभ्यास | DishaPYQ.online*
+यदि आप **Rajasthan CET previous year paper PDF** हिंदी में ढूँढ रहे हैं, तो अब आपको अलग-अलग वेबसाइटों पर भटकने की ज़रूरत नहीं है। नीचे दी गई तालिका में **RSSB के आधिकारिक प्रश्नपत्र** (12वीं स्तर दिसंबर 2026 तथा स्नातक स्तर 2024 व 2022) सीधे **Google Drive PDF** के रूप में दिए गए हैं। साथ ही आप 150-प्रश्न पैटर्न, विषय-वार वेटेज और [DishaPYQ](https://dishapyq.online/exam/cet) पर ऑनलाइन अभ्यास करने की पूरी रणनीति भी पढ़ सकते हैं।
 
 ---
 
-## Rajasthan CET का Exam Pattern
+## 📋 CET Paper & Pattern Quick Overview
 
-CET (Common Eligibility Test) RSSB आयोजित करता है और इसके दो स्तर हैं — Graduate Level और 12th Level। नीचे Graduate Level का latest published pattern दिया गया है।
-
-| पहलू | CET Graduate Level का विवरण |
+| मानक | विवरण |
 |---|---|
-| कुल प्रश्न | 150 (सभी MCQ) |
-| कुल marks | 300 (हर प्रश्न 2 marks) |
-| समय | 3 घंटे |
-| विकल्प | हर प्रश्न में 5 विकल्प (A–E) |
-| गलत उत्तर | उस प्रश्न के marks का 1/3 कटौती (CET 2026) |
-| खाली प्रश्न | option E भरना ज़रूरी; पूरी तरह खाली छोड़ने पर 1/3 कटौती |
-| 10% से ज़्यादा खाली | अयोग्यता का जोखिम |
+| **परीक्षा स्तर** | 1. Senior Secondary (12th) Level &nbsp;\|&nbsp; 2. Graduation Level |
+| **कुल प्रश्न व अंक** | 150 प्रश्न / 300 अंक (प्रत्येक प्रश्न 2 अंक) |
+| **समय** | 3 घंटे (180 मिनट) |
+| **नेगेटिव मार्किंग** | 1/3 अंक (गलत उत्तर पर) |
+| **5वाँ विकल्प नियम** | प्रत्येक अनुत्तरित प्रश्न के लिए OMR में Option `E` भरना अनिवार्य |
+| **आगामी परीक्षा** | CET Graduation Level: **16, 17, 18 जनवरी 2027** |
 
-> नोट: CET Graduate और 12th Level का pattern अलग हो सकता है। Marks, समय और OMR नियम की अंतिम पुष्टि RSSB की latest notification और instruction sheet से करें।
+---
 
-CET 2026 की exam date (Graduate Level 16–18 जनवरी 2027, tentative) और admit card की जानकारी [CET 2026 exam date guide](https://dishapyq.online/news/rajasthan-cet-2026-exam-date-syllabus-admit-card) में मिलेगी।
+## 📥 Rajasthan CET Previous Year Paper PDF Download (Google Drive)
 
-CET 2026 में गलत उत्तर पर उस प्रश्न के marks का 1/3 कटता है, इसलिए अंधाधुंध guess न करें — पहले वे प्रश्न हल करें जिनमें भरोसा है, फिर 50-50 वाले प्रश्नों पर सोचें, और बाकी में option E भरें। ध्यान रखें कि 2024 cycle में RSSB ने negative marking हटा दी थी, इसलिए पुराने papers का score आज के pattern से अलग हो सकता है। हर paper हल करते समय उसी साल की instruction sheet देखें।
+नीचे दिए गए सभी प्रश्नपत्र **RSSB (राजस्थान कर्मचारी चयन बोर्ड)** की आधिकारिक वेबसाइट से सत्यापित हैं और तेज़ डाउनलोड के लिए **Google Drive** पर होस्ट किए गए हैं:
 
-## Section-wise Weightage (CET Graduate Level)
-
-| Section | प्रश्न | Marks |
+| स्तर व वर्ष | शिफ्ट / कोड | PDF डाउनलोड |
 |---|---|---|
-| General Science, Indian History, Polity, Geography, GK, Current Affairs | 38 | 76 |
-| Rajasthan Geography, History, Culture और Polity | 30 | 60 |
-| General Hindi और General English | 22 | 44 |
-| Mental Ability, Reasoning और Numerical Efficiency | 45 | 90 |
-| Basic Computer | 15 | 30 |
-| **कुल** | **150** | **300** |
+| **12th Level (2026)** (01 Dec) | Evening Set 01 (601P) | [01 Dec Eve PDF](https://drive.google.com/file/d/1wzlExUBVyz8rP7E7UoiFfI2J7bI7ACVr/view?usp=sharing) |
+| **12th Level (2026)** (02 Dec) | Morning Set 08 (56Z) | [02 Dec Morn PDF](https://drive.google.com/file/d/1B-zLXwB6aa6WSb-8pE24UeyjwPS9ROX2/view?usp=sharing) |
+| **Graduate (2024)** (Nov 2024) | Master Paper A11 | [2024 A11 PDF](https://drive.google.com/file/d/1jIM5bWKNDok-LrTp5n38pzEz_ceVao3o/view?usp=sharing) |
+| **Graduate (2024)** (Nov 2024) | Master Paper A15 | [2024 A15 PDF](https://drive.google.com/file/d/12xQn0FRcmqLeB9c0VVc4Q810v3dAUToq/view?usp=sharing) |
+| **Graduate (2022)** (Jan 2023) | Master Paper 131A | [2022 131A PDF](https://drive.google.com/file/d/1drlgfgz-dohDmm0nXTGBZYlbCdUoQZp_/view?usp=sharing) |
 
-इस table से एक बात साफ़ है — Mental Ability और Reasoning का हिस्सा सबसे बड़ा है (90 marks), और Rajasthan GK का 60 marks। इसलिए PDF practice करते समय इन दोनों sections को अलग-अलग score करें। पूरे pattern और syllabus की detail [Rajasthan CET Graduate Previous Year Papers guide](https://dishapyq.online/news/rajasthan-cet-graduate-previous-year-papers-hindi) में पढ़ सकते हैं।
+> **सुझाव:** Graduation Level की विशेष रणनीति और शिफ्ट-वार विश्लेषण के लिए हमारा [CET Graduate Previous Year Papers Guide](https://dishapyq.online/news/rajasthan-cet-graduate-previous-year-papers-hindi) पढ़ें।
 
-## PDF से सही Practice करने का 5-Step तरीका
+---
 
-### Step 1: PDF को print करें या OMR sheet साथ रखें
+## 📊 CET Subject-Wise Weightage Analysis (150 प्रश्नों का विभाजन)
 
-PDF को screen पर पढ़ना practice नहीं, reading है। असली practice के लिए पेपर print करें या कम से कम OMR sheet अलग से लेकर बैठें। हर प्रश्न का उत्तर OMR पर भरें, ताकि 5वें विकल्प (E) की आदत बने।
+पिछले CET पेपर्स (2022, 2024 और दिसंबर 2026) के विश्लेषण के अनुसार प्रश्नपत्र का संतुलन इस प्रकार रहता है:
 
-### Step 2: पहला paper बिना timer के हल करें
-
-पहले एक पुराना paper बिना समय की सीमा के हल करें। मकसद यह देखना है कि किस section में आपकी accuracy कम है। इस stage में explanation पढ़ना ज़रूरी है, इसलिए answer key सामने रखें।
-
-### Step 3: दूसरे paper से 3 घंटे का timer लगाएं
-
-अब हर paper 3 घंटे में हल करें। बीच में रुकें नहीं और answer key न देखें। Test खत्म होने के बाद ही checking करें। शुरुआत में समय कम पड़ेगा, लेकिन तीसरे-चौथे paper तक speed संभल जाएगी।
-
-### Step 4: Section-wise score निकालें
-
-हर test के बाद पाँचों sections का अलग score लिखें। अगर Computer में 12/15 और Reasoning में 28/45 है, तो आपको पता है कि अगला हफ़्ता किस पर देना है। Overall score से ज़्यादा section-wise score काम आता है।
-
-### Step 5: Error Log बनाएं
-
-हर गलत प्रश्न के तीन column लिखें — प्रश्न, सही उत्तर, और गलती का कारण (concept भूला, question गलत पढ़ा, या guess गलत था)। हफ़्ते के अंत में सिर्फ़ यही log दोहराएं। यही आपका personal revision notes है।
-
-## PDF Practice बनाम Online Practice
-
-| पहलू | PDF Practice | Online Practice |
+| विषय / खंड | संभावित प्रश्न | तैयारी की प्राथमिकता |
 |---|---|---|
-| OMR की आदत | अच्छी, अगर OMR sheet साथ हो | App में automatic |
-| Answer key और explanation | अलग से देखनी पड़ती है | उसी जगह मिलती है |
-| Timed test | खुद timer लगाना होता है | Automatic timer |
-| Merit rank | नहीं | All-Rajasthan merit |
-| Analysis | खुद करना होता है | Section-wise auto analysis |
-| Best use | पहला और आख़िरी revision | रोज़ की timed practice |
+| **राजस्थान इतिहास, कला-संस्कृति, भूगोल व राजव्यवस्था** | 45 – 55 प्रश्न | अति उच्च (सबसे बड़ा स्कोरिंग हिस्सा) |
+| **भारत का GK (इतिहास, भूगोल, संविधान, अर्थव्यवस्था)** | 20 – 25 प्रश्न | उच्च |
+| **दैनिक विज्ञान / विज्ञान एवं प्रौद्योगिकी** | 15 – 18 प्रश्न | उच्च |
+| **तार्किक विवेचन एवं गणित (Reasoning & Maths)** | 25 – 30 प्रश्न | अति उच्च (सटीकता से पूरे अंक) |
+| **सामान्य हिंदी एवं सामान्य अंग्रेजी** | 20 – 22 प्रश्न | उच्च (कम समय में तेज़ हल) |
+| **कंप्यूटर ज्ञान एवं करंट अफेयर्स** | 15 – 20 प्रश्न | उच्च |
 
-सबसे अच्छा तरीका hybrid है — हफ़्ते में 1 paper PDF पर OMR के साथ हल करें, और बाकी दिन [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) पर online timed practice करें। Online practice में हर प्रश्न की हिंदी explanation और [Live Tests](https://dishapyq.online/live-tests) पर merit rank मिलती है, जिससे आपकी असली position पता चलती है।
+---
 
-## किन PDFs से बचें?
+## 🛠️ CET Old Paper PDF से स्कोर बढ़ाने के 5 स्टेप्स
 
-- **पुराने pattern वाली PDF:** अगर PDF में 150 प्रश्न नहीं हैं या marks scheme अलग है, तो वह outdated हो सकती है।
-- **गलत answer key वाली PDF:** कई websites पर answer key गलत होती है। Official answer key या verified explanation वाली सामग्री ही इस्तेमाल करें।
-- **बिना explanation वाली PDF:** सिर्फ़ उत्तर देखकर आगे बढ़ने से गलती का कारण नहीं पता चलता।
-- **बहुत ज़्यादा PDF इकट्ठा करना:** 20 PDF डाउनलोड करने से ज़्यादा फायदा 5 PDF को पूरी तरह हल करने में है।
+1. **सही लेवल का पेपर चुनें** — यदि आप जनवरी 2027 में Graduation CET दे रहे हैं, तो पहले 2024 व 2022 के Graduate पेपर्स और साथ में दिसंबर 2026 के 12th Level पेपर्स से राजस्थान GK व करंट अफेयर्स का नया ट्रेंड देखें।
+2. **3 घंटे का टाइमर लगाकर हल करें** — बिना रुके एक बैठक में 150 प्रश्न हल करें ताकि 180 मिनट में टाइम मैनेजमेंट की आदत बने।
+3. **OMR 5th Option (E) का अभ्यास करें** — [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर 5-विकल्प नियम के साथ मॉक टेस्ट दें।
+4. **कठिन और दोहराए गए टॉपिक्स नोट करें** — राजस्थान के किले, मेले, नदियाँ, योजनाएँ और कंप्यूटर शॉर्टकट कीज़ हर शिफ्ट में पूछे जाते हैं।
+5. **टॉपिक-वार अभ्यास करें** — कमज़ोर विषयों को [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) पर टॉपिक-वार हल करके पक्का करें।
 
-## 30-Day PDF Revision Plan
+---
 
-| दिन | काम |
-|---|---|
-| 1–7 | 2019–2021 के 3 papers, बिना timer, explanation के साथ |
-| 8–14 | 2022–2023 के 3 papers, timed, section-wise score |
-| 15–21 | 2024–2025 के latest papers, OMR के साथ |
-| 22–27 | Weak sections का revision + 2 full mocks |
-| 28–30 | Error log + latest paper का दोबारा analysis |
+## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
-अगर आपके पास कम समय है, तो कम से कम 3 papers पूरी तरह हल करें — एक बिना timer, एक timed, और एक exam simulation के रूप में।
+| स्रोत विवरण | सत्यापन तिथि | आधिकारिक लिंक |
+|---|---|---|
+| **RSSB Old Question Papers Archive** | 17 December 2026 | [rssb.rajasthan.gov.in/oldpapers](https://rssb.rajasthan.gov.in/oldpapers) |
+| **RSSB CET 2026 Notifications & Instructions** | 17 December 2026 | [rssb.rajasthan.gov.in](https://rssb.rajasthan.gov.in) |
 
-## वे 5 गलतियाँ जो PDF practice में होती हैं
+---
 
-- **PDF को सिर्फ़ पढ़ना:** बिना उत्तर भरे practice का असर आधा रह जाता है।
-- **Timer न लगाना:** CET में 150 प्रश्न 3 घंटे में करने हैं, speed के बिना score नहीं बनता।
-- **Explanation न पढ़ना:** गलत उत्तर का कारण जाने बिना वही गलती दोहराती है।
-- **OMR पर E न भरना:** खाली प्रश्न पर कटौती और 10% से ज़्यादा खाली पर अयोग्यता का जोखिम है।
-- **सिर्फ़ Rajasthan GK पर ध्यान देना:** Reasoning और Computer के marks भी बड़े हैं।
+## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
-## अक्सर पूछे जाने वाले प्रश्न (FAQ)
+### Rajasthan CET के पिछले वर्ष के पेपर PDF में कहाँ से डाउनलोड करें?
+आप इस पेज पर दी गई Google Drive तालिका से दिसंबर 2026 (12th Level) और 2024/2022 (Graduate Level) के आधिकारिक RSSB प्रश्नपत्र सीधे डाउनलोड कर सकते हैं।
 
-### Rajasthan CET previous year paper PDF कहाँ से डाउनलोड करें?
+### क्या CET 12th Level और Graduate Level के सिलेबस में अंतर है?
+हाँ, दोनों का मुख्य ढाँचा (राजस्थान GK, विज्ञान, गणित, हिंदी, अंग्रेजी, कंप्यूटर) समान है, लेकिन Graduation Level में भारत का इतिहास/अर्थव्यवस्था और प्रश्नों का कठिनाई स्तर थोड़ा अधिक होता है।
 
-DishaPYQ के [PYQ Vault](https://dishapyq.online/pyq-vault) पर CET Graduate और 12th Level के papers साल-वार मिलते हैं। आप चाहें तो PDF के बजाय सीधे online timed practice भी कर सकते हैं, जिसमें answer key और हिंदी explanation साथ मिलती है।
+### CET 2026 में कितने अंक लाने पर सुरक्षित माना जाता है?
+सामान्यतः 150 प्रश्नों (300 अंकों) में से 180–210+ अंक (लगभग 60–70%) लाने वाले अभ्यर्थी अधिकांश Group C भर्तियों (जैसे Patwar, VDO, LDC) की मुख्य परीक्षा के लिए सुरक्षित स्थिति में रहते हैं।
 
-### CET Graduate Level में कितने प्रश्न और marks होते हैं?
-
-CET Graduate Level में 150 प्रश्न होते हैं और कुल 300 marks होते हैं। हर प्रश्न 2 marks का होता है और समय 3 घंटे मिलता है। CET 2026 में गलत उत्तर पर 2/3 mark (प्रश्न के marks का 1/3) की कटौती होती है, और OMR पर हर प्रश्न के लिए एक विकल्प भरना ज़रूरी है।
-
-### क्या CET में 5वाँ विकल्प (E) भरना ज़रूरी है?
-
-हाँ। जिस प्रश्न को attempt नहीं करना है, उसके लिए option E भरें। पाँचों विकल्प पूरी तरह खाली छोड़ने पर कटौती का नियम है और 10% से ज़्यादा प्रश्न खाली छोड़ने पर अयोग्यता का जोखिम रहता है। Latest instruction sheet से पुष्टि करें।
-
-### CET की तैयारी के लिए कितने साल के papers हल करें?
-
-कम से कम 5 साल के papers हल करें। अगर समय कम है, तो 3 papers — एक बिना timer, एक timed और एक exam simulation — भी बहुत फायदा देते हैं। ज़रूरी है कि हर paper के बाद explanation और error log हो।
-
-### क्या CET और REET का pattern एक जैसा है?
-
-नहीं। CET में 150 प्रश्न 300 marks के होते हैं और CET 2026 में गलत उत्तर पर 1/3 कटौती है, जबकि REET में 150 प्रश्न 150 marks के होते हैं और गलत उत्तर पर कटौती नहीं होती। दोनों में 5 विकल्प और option E का नियम लागू होता है, लेकिन नियम हर exam की official notification से अलग से पढ़ें।
-
-## निष्कर्ष
-
-Rajasthan CET previous year paper PDF तभी काम आती है जब आप उसे OMR, timer और explanation के साथ हल करें। पहले pattern और section-wise weightage समझें, फिर 30-day plan से papers हल करें। PDF से OMR की आदत बनाएं और online practice से analysis करें। जब हर test के बाद section-wise score और error log बनेगा, तो आपकी तैयारी अंदाज़ों से निकलकर मापने योग्य बन जाएगी।
+### क्या CET 2026 में 5वाँ विकल्प (E) भरना ज़रूरी है?
+हाँ, RSSB के नियमों के अनुसार यदि आप किसी प्रश्न का उत्तर नहीं देना चाहते तो 5वाँ गोला (`E`) भरना आवश्यक है। 10% से अधिक प्रश्न बिना कोई गोला भरे छोड़ने पर परिणाम निरस्त हो सकता है।

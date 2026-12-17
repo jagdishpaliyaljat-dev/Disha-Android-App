@@ -513,14 +513,14 @@ function convertBody(body) {
       const header = rows[0] || [];
       const bodyRows = rows.slice(1).filter((r) => r.some(Boolean));
       out.push(
-        `<div class="scroll"><table><thead><tr>${header
+        `<table><thead><tr>${header
           .map((c) => `<th>${inline(c)}</th>`)
           .join("")}</tr></thead><tbody>${bodyRows
           .map(
             (r) =>
               `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`
           )
-          .join("")}</tbody></table></div>`
+          .join("")}</tbody></table>`
       );
       continue;
     }

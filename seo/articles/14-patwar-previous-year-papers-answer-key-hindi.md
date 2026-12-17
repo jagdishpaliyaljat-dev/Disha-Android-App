@@ -1,99 +1,92 @@
 ---
-title: "Patwar Previous Year Papers with Answer Key: Rajasthan GK Practice Hindi Me | DishaPYQ"
+title: "Patwar Previous Year Papers with Answer Key Hindi: 2021–2025 PDF Download"
 slug: "patwar-previous-year-papers-answer-key-hindi"
-meta_description: "Rajasthan Patwar previous year papers with answer key — paper pattern, Rajasthan GK important topics और topic-wise PYQ practice हिंदी में। Patwar exam के लिए GK, Maths, Hindi और Reasoning की तैयारी रणनीति DishaPYQ पर पढ़ें।"
-primary_keywords: ["Patwar previous year paper", "Rajasthan Patwar PYQ answer key", "Patwar GK questions Hindi", "Patwar exam pattern", "RSMSSB Patwar old papers"]
+primary_keywords: ["Patwar previous year paper", "Rajasthan Patwar PYQ PDF", "Patwar 2025 question paper", "Patwar exam pattern Hindi", "RSSB Patwar old paper"]
+focus_keyword: "Patwar previous year paper"
+meta_description: "Rajasthan Patwar previous year papers (2025 व 2021) Google Drive PDF डाउनलोड करें। Patwar exam pattern, subject-wise weightage, answer key और PYQ रणनीति हिंदी में।"
 language: "hi"
 ---
+# Patwar Previous Year Papers with Answer Key Hindi: 2021–2025 PDF & Pattern Guide
 
-# Patwar Previous Year Papers with Answer Key: Pattern और तैयारी Guide
+![Patwar Previous Year Papers Answer Key Hindi](/seo/articles/images/14-patwar-previous-year-papers.jpg)
 
-**Rajasthan Patwar** परीक्षा में selection का आधार **Rajasthan GK** की मज़बूत पकड़ है — और यही वह क्षेत्र है जहाँ से सबसे ज़्यादा प्रश्न बार-बार पूछे जाते हैं। यदि आप **Patwar previous year papers** को answer key के साथ timer लगाकर हल करें, तो pattern अपने-आप साफ़ हो जाता है: कौन से topics से प्रश्न repeat होते हैं, कहाँ factual speed काम आती है, और किन sections में negative marking से बचना है। इस लेख में Patwar का pattern, GK के सबसे scoring topics, और [DishaPYQ](https://dishapyq.online/exam/patwar) पर हिंदी व्याख्या के साथ free practice का पूरा plan मिलेगा।
+**Last Updated: 17 December 2026** — RSSB द्वारा आयोजित **Patwar 2025** (17 अगस्त 2025, Shift I व II) और **Patwar 2021** के आधिकारिक Master Question Papers के साथ अपडेटेड।
 
----
-
-
-![Patwar Previous Year Papers with Answer Key — Rajasthan GK | DishaPYQ](/seo/articles/images/14-patwar-previous-year-papers.jpg)
-*Image Caption: **Patwar PYQ Papers** | With Answer Key | DishaPYQ.online*
-
----
-## Patwar परीक्षा का स्वरूप समझें
-
-Patwar भर्ती revenue विभाग के अंतर्गत पटवारी पद के लिए होती है और इसका आयोजन कर्मचारी चयन बोर्ड (RSSB/RSMSSB) द्वारा किया जाता है। परीक्षा वस्तुनिष्ठ MCQ प्रकार की होती है, जिसमें सामान्य ज्ञान (विशेषकर राजस्थान GK), गणित, हिंदी, अंग्रेज़ी और तर्कशक्ति जैसे sections notification के अनुसार शामिल होते हैं। चूँकि पटवारी का कार्य ही ज़मीनी/राजस्व स्तर की जानकारी से जुड़ा है, इसलिए प्रश्नपत्र में राजस्थान के भूगोल, प्रशासन और स्थानीय तथ्यों का weightage स्वाभाविक रूप से ऊँचा रहता है।
-
-सबसे ज़रूरी बात: Patwar में **तथ्यात्मक गति** निर्णायक है। यहाँ लंबे reasoning वाले कम, सीधे तथ्य वाले प्रश्न ज़्यादा होते हैं — जिन्हें केवल नियमित revision और PYQ practice से ही तेज़ी से हल किया जा सकता है।
+**Rajasthan Patwar** परीक्षा राजस्थान की सबसे लोकप्रिय राजस्व एवं प्रशासनिक भर्तियों में से एक है। इसमें चयन का सबसे बड़ा आधार **Rajasthan GK**, **सामान्य विज्ञान/भारत GK**, **गणित-रीजनिंग**, **हिंदी-अंग्रेज़ी** और **कंप्यूटर** का संतुलित स्कोर होता है। नीचे आपको **Patwar 2025 व 2021 के आधिकारिक प्रश्नपत्र (Google Drive PDF)**, पूरा परीक्षा पैटर्न, विषय-वार वेटेज और [DishaPYQ Patwar Hub](https://dishapyq.online/exam/patwar) पर ऑनलाइन अभ्यास की पूरी योजना मिलेगी।
 
 ---
 
-## Patwar Paper Pattern: Section-wise रुझान
+## 📋 Rajasthan Patwar Exam Quick Overview
 
-| Section | क्या पूछा जाता है | तैयारी टिप्पणी |
+| विवरण | आधिकारिक जानकारी |
+|---|---|
+| **आयोजक संस्था** | राजस्थान कर्मचारी चयन बोर्ड (RSSB) |
+| **पात्रता (Eligibility)** | स्नातक (Graduation) + RSCIT / समकक्ष कंप्यूटर योग्यता + CET (Graduation Level) |
+| **कुल प्रश्न व अंक** | 150 प्रश्न / 300 अंक (प्रत्येक प्रश्न 2 अंक) |
+| **समयावधि** | 3 घंटे (180 मिनट) |
+| **नेगेटिव मार्किंग** | 1/3 अंक (गलत उत्तर पर) |
+| **आधिकारिक वेबसाइट** | [rssb.rajasthan.gov.in](https://rssb.rajasthan.gov.in) |
+
+---
+
+## 📥 Patwar Previous Year Papers PDF Download (Google Drive)
+
+नीचे दिए गए सभी प्रश्नपत्र **RSSB** की आधिकारिक वेबसाइट से सत्यापित हैं और तेज़ डाउनलोड के लिए **Google Drive** पर उपलब्ध हैं:
+
+| परीक्षा व शिफ्ट | पेपर कोड | PDF डाउनलोड |
 |---|---|---|
-| Rajasthan GK | इतिहास, भूगोल, राजव्यवस्था, अर्थव्यवस्था, कला-संस्कृति | सबसे बड़ा scoring क्षेत्र — गहराई से तैयार करें |
-| General Knowledge (India/World) | राष्ट्रीय-अंतर्राष्ट्रीय तथ्य, पुरस्कार, खेल | Current affairs के साथ मिलाकर पढ़ें |
-| Mathematics | Arithmetic, percentage, averaging, geometry basics | Speed practice ज़रूरी है |
-| Hindi | व्याकरण, मुहावरे, पर्यायवाची-विलोम | Rule-based प्रश्न — revision से पक्के होते हैं |
-| English | Grammar, vocabulary, comprehension | Basic grammar की रोज़ practice |
-| Reasoning | Series, coding, blood relations, directions | Pattern-recognition की practice |
-
-> प्रश्नों की संख्या, marks और समय-सीमा की पुष्टि हमेशा latest official notification से करें — ऊपर का ढाँचा पिछले papers के रुझान पर आधारित planning guide है।
-
-### Rajasthan GK के सबसे scoring topics
-
-- **भूगोल:** नदियाँ, बाँध, सिंचाई परियोजनाएँ, खनिज, जिले और उनके मुख्यालय — [Rajasthan Geography practice](https://dishapyq.online/topics/rajasthan-geography) से तैयार करें।
-- **इतिहास:** प्राचीन सभ्यताएँ, राजवंश, 1857, एकीकरण — [Rajasthan History](https://dishapyq.online/topics/rajasthan-history) के sets से।
-- **कला-संस्कृति:** लोकनृत्य, मेले-त्योहार, हस्तशिल्प, चित्रकला शैलियाँ — सीधे तथ्य, highest return per hour।
-- **राजव्यवस्था और अर्थव्यवस्था:** मुख्यमंत्री-विधानसभा तथ्य, आर्थिक समीक्षा के आँकड़े — [Rajasthan Polity](https://dishapyq.online/topics/rajasthan-polity) और [Rajasthan Economy](https://dishapyq.online/topics/rajasthan-economy) से।
+| **Patwar 2025** (17 Aug, Shift I) | Master Paper SPZ8 | [Shift 1 PDF](https://drive.google.com/file/d/114A3njZNWrofxj_HlROj97o60jHPMT8T/view?usp=sharing) |
+| **Patwar 2025** (17 Aug, Shift II) | Master Paper DQ69 | [Shift 2 PDF](https://drive.google.com/file/d/1zuqj439TzbEx3LmHR1OMQ_flWbAfdq9r/view?usp=sharing) |
+| **Patwar 2021** (23 Oct 2021) | Code 104(A) | [2021 PDF](https://drive.google.com/file/d/1ke2R1h_mN3TdG5u_q_4gXkc_p9CCKK5o/view?usp=sharing) |
 
 ---
 
-## Answer Key के साथ सही Practice विधि
+## 📊 Rajasthan Patwar Exam Pattern & Subject Weightage
 
-Answer key होना अपने-आप में पर्याप्त नहीं है — उसका उपयोग करने का तरीका तय करता है कि marks बढ़ेंगे या नहीं:
+Patwar परीक्षा में 5 प्रमुख खंड होते हैं और कुल **150 प्रश्न (300 अंक)** पूछे जाते हैं:
 
-1. **पहले बिना key के हल करें:** timer लगाकर paper दें, फिर key से तुलना करें। केवल key देखकर "समझ आ गया" कहना आत्म-धोखा है।
-2. **गलतियों को वर्गीकृत करें:** knowledge gap (विषय नहीं आता) बनाम silly mistake (जानते हुए ग़लत) — दोनों का इलाज अलग है।
-3. **व्याख्या पढ़ें, केवल उत्तर नहीं:** सही विकल्प क्यों सही है, यह समझना ही अगली बार उसी pattern का प्रश्न बनाता है।
-4. **Mistake Bank दोहराएँ:** गलत हुए प्रश्नों को सप्ताह में दो बार revise करें जब तक वे सही न होने लगें।
+| खंड | विषय | प्रश्न व अंक |
+|---|---|---|
+| **भाग A** | भारत का GK, विज्ञान, इतिहास, भूगोल, संविधान व करंट अफेयर्स | ~38 Q / 76 अंक (25%) |
+| **भाग B** | राजस्थान का भूगोल, इतिहास, कला-संस्कृति व राजव्यवस्था | ~30 Q / 60 अंक (20%) |
+| **भाग C** | सामान्य हिंदी एवं सामान्य अंग्रेजी | ~22 Q / 44 अंक (15%) |
+| **भाग D** | मानसिक योग्यता एवं बुनियादी गणित (Reasoning & Maths) | ~45 Q / 90 अंक (30%) |
+| **भाग E** | बेसिक कंप्यूटर (Basic Computer) | ~15 Q / 30 अंक (10%) |
+| **कुल** | **सभी 5 खंड** | **150 Q / 300 अंक** |
 
-[DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) में Patwar-pattern के प्रश्न topic-wise sets में उपलब्ध हैं, जहाँ हर प्रश्न के साथ हिंदी व्याख्या मिलती है — answer key से तुलना और revision, दोनों एक ही जगह हो जाते हैं।
-
----
-
-## Patwar के लिए 21-दिन का Crash Revision Plan
-
-- **दिन 1–7:** Rajasthan GK के चारों स्तंभ — इतिहास, भूगोल, राजव्यवस्था, अर्थव्यवस्था के PYQ sets।
-- **दिन 8–12:** कला-संस्कृति, general science और current affairs की रोज़ revision।
-- **दिन 13–17:** Maths, Hindi, English और Reasoning की speed practice।
-- **दिन 18–21:** पूर्ण timed mocks + Mistake Bank की अंतिम दोहराई + हल्की revision।
-
-यदि समय और कम है तो क्रम न बदलें — GK पहले, क्योंकि वहीं से सबसे ज़्यादा प्रश्न और सबसे तेज़ marks मिलते हैं।
+> **रणनीतिक बात:** Patwar में **Reasoning & Maths (30%)** और **Computer (10%)** मिलकर **40% (120 अंक)** तय करते हैं। इन दोनों हिस्सों में अभ्यास से 90%+ सटीकता लाना सबसे आसान होता है।
 
 ---
 
-## अक्सर पूछे जाने वाले प्रश्न (FAQ)
+## 🛠️ Patwar PYQ से तैयारी के 5 ज़रूरी स्टेप्स
 
-### Patwar previous year papers कहाँ से practice करें?
-Official papers pattern समझने के लिए देखें, लेकिन marks timed topic-wise practice से आते हैं। DishaPYQ पर Patwar-pattern के PYQ sets हिंदी व्याख्या के साथ उपलब्ध हैं।
-
-### Patwar में सबसे ज़्यादा प्रश्न किस विषय से आते हैं?
-Rajasthan GK का हिस्सा सबसे बड़ा रहता है — इतिहास, भूगोल, राजव्यवस्था, अर्थव्यवस्था और कला-संस्कृति। इसके बाद गणित, हिंदी और reasoning के sections आते हैं (notification अनुसार पुष्टि करें)।
-
-### Patwar की तैयारी बिना coaching के हो सकती है?
-हाँ — यह तथ्यात्मक MCQ परीक्षा है। Topic-wise PYQ practice, नियमित revision और timed mocks से structured self-study पूरी तरह संभव है।
-
-### Patwar answer key से practice कैसे करें?
-पहले timer के साथ paper हल करें, फिर key से तुलना करके गलतियों की व्याख्या पढ़ें और उन्हें revise करें। केवल key देखकर पढ़ना प्रभावी नहीं है।
-
-### Patwar practice DishaPYQ पर free है?
-Free Plan (₹0) में topic-wise practice उपलब्ध है; unlimited tests के लिए VIP ₹1 trial, ₹10/माह या ₹149/वर्ष में मिलता है।
+1. **2025 के दोनों शिफ्ट पेपर हल करें** — Shift I (`SPZ8`) और Shift II (`DQ69`) से यह समझें कि RSSB अब कथन-कारण (Statement-based) और मिलान वाले प्रश्न किस स्तर के पूछ रहा है।
+2. **Maths & Reasoning के टाइम-सेविंग ट्रिक्स बनाएँ** — 45 प्रश्नों को 50–55 मिनट में हल करने का अभ्यास करें।
+3. **Computer के 15 पक्के प्रश्न न छोड़ें** — MS Word, Excel, PowerPoint, Shortcut Keys और Networking के पुराने प्रश्नों के लिए हमारा [CET, Patwari & VDO Computer MCQ Guide](https://dishapyq.online/news/cet-patwari-vdo-computer-mcq-pyq-hindi) पढ़ें।
+4. **Rajasthan GK में तथ्य रटने के बजाय PYQ दोहराएँ** — [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) पर राजस्थान इतिहास व भूगोल के सेट हल करें।
+5. **1/3 नेगेटिव मार्किंग से बचें** — [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर फुल-लेंथ मॉक टेस्ट देकर अपनी सटीकता (Accuracy) 80%+ पर लाएँ।
 
 ---
 
-## Answer Key देखते समय ये 3 गलतियाँ न करें
+## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
-पहली गलती — केवल सही option देखकर आगे बढ़ जाना। क्यों बाक़ी तीन विकल्प ग़लत हैं, यह समझे बिना अगली बार वही भ्रम दोहराया जाता है। दूसरी गलती — गलत हुए प्रश्नों को बिना revise किए छोड़ देना; वास्तव में वही प्रश्न आपके सबसे तेज़ marks लौटाते हैं, क्योंकि वे आपकी personal कमज़ोरी को उजागर करते हैं। तीसरी गलती — answer key को ही अंतिम सत्य मान लेना जब प्रश्न विवादित लगे; ऐसे प्रश्नों में official key और अपनी व्याख्या दोनों जाँचें। इन तीनों से बचकर practice करने से हर paper आपकी तैयारी का सच्चा मापदंड बन जाता है।
+| स्रोत विवरण | सत्यापन तिथि | आधिकारिक लिंक |
+|---|---|---|
+| **RSSB Old Question Papers (Patwar 2025 & 2021)** | 17 December 2026 | [rssb.rajasthan.gov.in/oldpapers](https://rssb.rajasthan.gov.in/oldpapers) |
+| **RSSB मुख्य वेबसाइट** | 17 December 2026 | [rssb.rajasthan.gov.in](https://rssb.rajasthan.gov.in) |
 
-## निष्कर्ष
+---
 
-**Patwar previous year papers** के साथ answer key का सही उपयोग ही selection की कुंजी है: पहले स्वयं हल करें, फिर तुलना करें, फिर व्याख्या समझकर दोहराएँ। Rajasthan GK को सबसे बड़ा scoring क्षेत्र मानकर तैयारी बाँटें, और रोज़ छोटी practice से factual speed बनाएँ। शुरुआत आज ही [DishaPYQ Patwar hub](https://dishapyq.online/exam/patwar) पर पहले diagnostic set से कीजिए।
+## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+
+### Rajasthan Patwar परीक्षा में कुल कितने प्रश्न और कितने अंक होते हैं?
+Rajasthan Patwar परीक्षा में कुल **150 प्रश्न** और **300 अंक** होते हैं। परीक्षा की अवधि 3 घंटे की होती है।
+
+### क्या Patwar परीक्षा में नेगेटिव मार्किंग होती है?
+हाँ, Patwar परीक्षा में प्रत्येक गलत उत्तर पर **1/3 अंक** की नेगेटिव मार्किंग होती है।
+
+### Patwar 2025 और 2021 के आधिकारिक पेपर PDF कहाँ से डाउनलोड करें?
+आप इस लेख में दी गई Google Drive तालिका से Patwar 2025 (Shift 1 & 2) और Patwar 2021 के आधिकारिक RSSB प्रश्नपत्र सीधे डाउनलोड कर सकते हैं।
+
+### Patwar बनने के लिए कौन सा कंप्यूटर डिप्लोमा/सर्टिफिकेट ज़रूरी है?
+आवेदन के लिए मान्यता प्राप्त संस्थान से **RSCIT** या इसके समकक्ष कंप्यूटर योग्यता (जैसे O-Level, COPA, BCA/B.Tech CS या 12वीं में कंप्यूटर विषय) होना आवश्यक है।

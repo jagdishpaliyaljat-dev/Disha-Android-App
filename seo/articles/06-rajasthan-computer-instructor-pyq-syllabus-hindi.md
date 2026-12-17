@@ -1,96 +1,94 @@
 ---
-title: "Rajasthan Computer Instructor PYQ, Syllabus और Practice Guide Hindi Me | DishaPYQ"
+title: "Rajasthan Computer Instructor PYQ, Syllabus & 2026 Paper PDF Hindi"
 slug: "rajasthan-computer-instructor-pyq-syllabus-hindi"
-meta_description: "Rajasthan Computer Instructor (Basic & Senior) syllabus, exam pattern और previous year questions की पूरी जानकारी हिंदी में। Computer PYQ topic-wise practice, MS Office, Networking और DBMS प्रश्नों के व्याख्यात्मक हल DishaPYQ पर।"
-primary_keywords: ["Rajasthan Computer Instructor PYQ", "Computer Instructor syllabus Hindi", "Rajasthan Computer Instructor previous year paper", "Computer MCQ Hindi", "Basic Computer Instructor exam"]
+primary_keywords: ["Rajasthan Computer Instructor PYQ", "Computer Instructor syllabus Hindi", "Basic Computer Instructor previous year paper", "Senior Computer Instructor PYQ PDF", "RSSB Computer Instructor 2026"]
+focus_keyword: "Rajasthan Computer Instructor PYQ"
+meta_description: "Rajasthan Computer Instructor (Basic & Senior) 2026 के आधिकारिक Question Papers Google Drive PDF से डाउनलोड करें। Paper 1 & 2 pattern, syllabus और 40% qualifying rule पढ़ें।"
 language: "hi"
 ---
+# Rajasthan Computer Instructor PYQ, Syllabus और 2026 Official Paper PDF
 
-# Rajasthan Computer Instructor PYQ, Syllabus और ऑनलाइन Practice Guide
+![Rajasthan Computer Instructor PYQ Syllabus Hindi](/seo/articles/images/06-computer-instructor-pyq-syllabus.jpg)
 
-यदि आप **Rajasthan Computer Instructor** परीक्षा की तैयारी कर रहे हैं, तो सबसे तेज़ रास्ता है — syllabus को sections में बाँटकर हर section के **previous year questions (PYQ)** हल करना, क्योंकि **Computer Instructor PYQ** हर बार fundamentals, MS Office, networking और database जैसे तय topics से ही आते हैं। इस लेख में आपको पूरा syllabus pattern, topic-wise तैयारी रणनीति और [DishaPYQ](https://dishapyq.online/topics) पर हिंदी व अंग्रेज़ी दोनों में **Computer MCQ practice** का तरीका मिलेगा, ताकि आप केवल notes पढ़ने के बजाय असली परीक्षा-स्तर के प्रश्नों से अभ्यास कर सकें।
+**Last Updated: 17 December 2026** — RSSB द्वारा **18 सितंबर 2026** को जारी **Basic & Senior Computer Instructor 2026** के आधिकारिक Master Question Papers तथा 16 दिसंबर 2026 के दस्तावेज़ सत्यापन अपडेट के साथ अपडेटेड।
 
----
-
-
-![Rajasthan Computer Instructor PYQ Syllabus Hindi — Computer Lab Practice | DishaPYQ](/seo/articles/images/06-computer-instructor-pyq-syllabus.jpg)
-*Image Caption: **Computer Instructor PYQ** | Syllabus और Practice Guide | DishaPYQ.online*
-
----
-## Rajasthan Computer Instructor परीक्षा क्या है?
-
-राजस्थान में **Basic Computer Instructor** (कक्षा 3 से 8 के लिए) और **Senior Computer Instructor** (कक्षा 9 से 12 के लिए) की भर्ती शिक्षा विभाग द्वारा आयोजित की जाती है। दोनों स्तरों के प्रश्नपत्रों का केंद्र **कंप्यूटर विज्ञान** होता है, हालांकि Basic और Senior स्तर के syllabus की गहराई अलग-अलग होती है। अभ्यर्थी अक्सर सिर्फ़ theory पढ़ते हैं और परीक्षा हॉल में पहली बार MCQ देखते हैं — यही सबसे बड़ी गलती है, क्योंकि यह परीक्षा ज़्यादातर **तथ्यात्मक MCQ** पर आधारित होती है जहाँ बार-बार practice ही speed और accuracy बनाती है।
-
-परीक्षा में सफलता का मंत्र सीधा है: **पहले syllabus को छोटे-छोटे topics में तोड़ो, फिर हर topic के PYQ हल करो, फिर गलत प्रश्नों को revise करो।** DishaPYQ पर Computer विषय के प्रश्न topic-wise उपलब्ध हैं, जिनमें हर प्रश्न के साथ हिंदी व्याख्या मिलती है, इसलिए कमज़ोर topic पहचानना और सुधारना आसान हो जाता है।
+**Rajasthan Computer Instructor (कंप्यूटर अनुदेशक)** — बेसिक (Basic) और वरिष्ठ (Senior) — राजस्थान के सरकारी स्कूलों में तकनीकी शिक्षा के लिए सबसे बड़ी कंप्यूटर-आधारित भर्ती है। चूँकि इस परीक्षा में **दोनों पेपरों में अलग-अलग न्यूनतम योग्यता अंक (40% / आरक्षित वर्ग को छूट)** और कठिन तकनीकी पाठ्यक्रम होता है, इसलिए **Computer Instructor PYQ** हल करना सफलता की सबसे पहली शर्त है। इस गाइड में आपको **2026 के आधिकारिक पेपर (Google Drive PDF)**, Paper 1 व Paper 2 का पूरा पैटर्न और टॉपिक-वार सिलेबस मिलेगा।
 
 ---
 
-## Computer Instructor Syllabus: Section-wise तैयारी Plan
+## 📋 Computer Instructor Exam Quick Overview
 
-नीचे दिए गए sections लगभग हर स्तर के syllabus को cover करते हैं। परीक्षा से पहले latest official notification से sections की पुष्टि ज़रूर करें, क्योंकि विभाग कभी-कभी topics का क्रम या weightage बदल देता है।
-
-| Section | मुख्य Topics | तैयारी का तरीका |
+| विवरण | Basic Computer Instructor (BCI) | Senior Computer Instructor (SCI) |
 |---|---|---|
-| Computer Fundamentals | Computer की परिभाषा, इतिहास, generation, hardware-software, input-output devices | रोज़ 20-25 MCQ, परिभाषाएँ रटने के बजाय उदाहरणों से याद करें |
-| MS Office | MS Word, Excel, PowerPoint — shortcuts, menus, formulas | Excel formulas और Word shortcuts की अलग list बनाकर revise करें |
-| Internet & Web | Browser, email, search engines, web basics, online services | RSCIT-pattern प्रश्नों से अभ्यास करें |
-| Networking & DBMS | LAN/WAN, protocols, database, SQL basics, keys | Diagrams के साथ concepts clear करें, फिर PYQ |
-| Operating System | Windows basics, file management, utilities | Practical terms पर ध्यान दें |
-| Cyber Security | Virus, malware, passwords, safe browsing | Current-affairs style प्रश्नों पर नज़र रखें |
-
-### Basic और Senior स्तर में अंतर समझें
-
-**Basic Computer Instructor** में प्रश्न fundamentals, MS Office और internet literacy पर ज़्यादा केंद्रित होते हैं, जबकि **Senior Computer Instructor** में programming basics, database, networking और operating system की गहराई अपेक्षाकृत अधिक होती है। यदि आप जानते हैं कि आप किस स्तर के लिए आवेदन कर रहे हैं, तो वही syllabus उठाकर तैयारी शुरू करें — दोनों स्तरों के प्रश्न मिलाकर पढ़ने से समय बर्बाद होता है।
+| **आयोजक संस्था** | राजस्थान कर्मचारी चयन बोर्ड (RSSB) | राजस्थान कर्मचारी चयन बोर्ड (RSSB) |
+| **कुल पेपर** | 2 पेपर (Paper I + Paper II) | 2 पेपर (Paper I + Paper II) |
+| **कुल प्रश्न व अंक** | 100 + 100 = **200 प्रश्न / 200 अंक** | 100 + 100 = **200 प्रश्न / 200 अंक** |
+| **प्रत्येक पेपर का समय** | 2 घंटे (Paper I) + 2 घंटे (Paper II) | 2 घंटे (Paper I) + 2 घंटे (Paper II) |
+| **नेगेटिव मार्किंग** | 1/3 अंक (गलत उत्तर पर) | 1/3 अंक (गलत उत्तर पर) |
+| **न्यूनतम अर्हक अंक** | प्रत्येक पेपर में **40%** (SC/ST को 5% छूट = 35%) | प्रत्येक पेपर में **40%** (SC/ST को 5% छूट = 35%) |
 
 ---
 
-## Previous Year Questions क्यों सबसे ज़रूरी हैं?
+## 📥 Computer Instructor 2026 Official Paper PDF Download (Google Drive)
 
-**Rajasthan Computer Instructor previous year paper** के प्रश्नों का pattern देखने से तीन बातें साफ़ होती हैं। पहला, MS Office के shortcuts और Excel functions से हर बार प्रश्न आते हैं, इसलिए इन्हें अलग से रटना चाहिए। दूसरा, networking के basic terms (IP address, protocol, bandwidth) लगभग हर paper में पूछे जाते हैं। तीसरा, computer history और generations से सीधे तथ्यात्मक प्रश्न बनते हैं जो revision से ही बनते हैं।
+RSSB ने **18 सितंबर 2026** को Basic & Senior Computer Instructor 2026 के आधिकारिक Master Question Papers जारी किए हैं, जिन्हें आप सीधे **Google Drive** से डाउनलोड कर सकते हैं:
 
-PYQ हल करने का सही क्रम यह है: पहले बिना देखे timer लगाकर paper हल करें, फिर answer key से तुलना करें, और अंत में गलत हुए प्रश्नों की व्याख्या पढ़ें। यदि आप किताब की बजाय ऑनलाइन practice करते हैं, तो [DishaPYQ App](https://dishapyq.online/) पर topic-wise sets में यही क्रम आसानी से follow हो जाता है — हर प्रश्न के साथ विकल्प, सही उत्तर और हिंदी व्याख्या तुरंत मिलती है, और गलत प्रश्न Mistake Bank में revise के लिए जमा हो जाते हैं।
-
----
-
-## Topic-wise तैयारी: कहाँ सबसे ज़्यादा अंक छिपे हैं?
-
-अनुभव बताता है कि **Computer MCQ Hindi** practice में तीन areas सबसे ज़्यादा return देते हैं:
-
-1. **MS Office shortcuts और functions** — Word में `Ctrl + B/I/U`, Excel में `SUM`, `AVERAGE`, `VLOOKUP` जैसे प्रश्न बार-बार आते हैं। इनकी एक छोटी-सी list बनाकर रोज़ सुबह revise करें।
-2. **Internet और email basics** — browser, bookmarks, email protocol जैसे शब्द हर paper में होते हैं और इन्हें एक दिन में cover किया जा सकता है।
-3. **DBMS basics** — table, row, column, primary key, SQL की शुरुआती commands। Senior स्तर के लिए यह section निर्णायक हो सकता है।
-
-इसके अलावा **Rajasthan GK** जैसा कोई सामान्य section यदि आपके level के pattern में शामिल हो, तो उसे अलग से [Rajasthan GK topics](https://dishapyq.online/topics/rajasthan-geography) पर revise करें, क्योंकि Computer के साथ GK भी कई राजस्थान परीक्षाओं में पूछा जाता है।
+| परीक्षा व तिथि | पेपर कोड | PDF डाउनलोड |
+|---|---|---|
+| **Computer Instructor 2026** (18 Sep) | Master Paper 25RK | [Paper 25RK PDF](https://drive.google.com/file/d/17XOjw3EaaMrL2uxaHTcc1RGbN2LkY6S0/view?usp=sharing) |
+| **Computer Instructor 2026** (18 Sep) | Master Paper DU15 | [Paper DU15 PDF](https://drive.google.com/file/d/1LMAPw99njcYuQf0qe1LKj0xVZZGOsK5W/view?usp=sharing) |
 
 ---
 
-## DishaPYQ पर Computer Practice कैसे करें?
+## 📊 Exam Pattern & Complete Syllabus (Paper I & Paper II)
 
-1. [DishaPYQ](https://dishapyq.online/) पर free account बनाएँ — कोई charge नहीं लगता।
-2. **Topics** section में Computer से जुड़े topics चुनें और पहला set हल करें।
-3. हर गलत प्रश्न की व्याख्या पढ़ें और उसे bookmark करें ताकि revision list बन जाए।
-4. सप्ताह में एक बार timed mock test देकर speed check करें — परीक्षा में समय प्रबंधन ही असली परीक्षा है।
-5. यदि AI से doubt पूछना हो या unlimited tests चाहिए, तो **Disha VIP** के ₹1 (7-day trial), ₹10/माह या ₹149/वर्ष प्लान उपलब्ध हैं; बुनियादी practice हमेशा **Free (₹0)** में जारी रहती है।
+### Paper I: General Knowledge & Aptitude (100 प्रश्न | 100 अंक | 2 घंटे)
+- **राजस्थान की कला एवं संस्कृति, इतिहास, भूगोल, सामान्य विज्ञान और राजस्थान का करंट अफेयर्स**
+- **सामान्य मानसिक योग्यता (General Ability):** तार्किक विवेचन, निर्णय क्षमता, समस्या समाधान, डेटा व्याख्या (Data Interpretation) एवं कक्षा 10 स्तर की बुनियादी संख्यात्मक दक्षता।
 
-## अक्सर पूछे जाने वाले प्रश्न (FAQ)
+### Paper II: Technical Computer Science & Pedagogy (100 प्रश्न | 100 अंक | 2 घंटे)
 
-### Rajasthan Computer Instructor के लिए syllabus कहाँ से लें?
-सबसे भरोसेमंद तरीका official notification है। इस लेख के sections उसी pattern पर आधारित हैं, लेकिन आवेदन से पहले विभाग की latest विज्ञप्ति से topics और level (Basic/Senior) की पुष्टि ज़रूर करें।
-
-### Computer Instructor PYQ कहाँ से हल करें?
-PYQ किताबों के साथ-साथ ऑनलाइन topic-wise sets सबसे प्रभावी रहते हैं, क्योंकि timer और instant व्याख्या मिलती है। [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) में previous papers और topic practice दोनों मिलते हैं।
-
-### क्या Computer Instructor की तैयारी बिना coaching के हो सकती है?
-हाँ — यह परीक्षा तथ्यात्मक MCQ पर आधारित है, इसलिए structured self-study, PYQ practice और disciplined revision से तैयारी पूरी तरह संभव है। Coaching की बजाय नियमित practice sets पर ध्यान दें।
-
-### MS Office से कितने प्रश्न आते हैं और कैसे तैयार हों?
-MS Office से shortcuts, menus और Excel formulas पर प्रश्न नियमित आते हैं। Shortcut list बनाकर रोज़ revise करना और Excel functions की छोटी-छोटी practice sets हल करना सबसे कारगर तरीका है।
-
-### DishaPYQ पर Computer practice free है?
-हाँ, Free Plan (₹0) में topic-wise practice उपलब्ध है। Unlimited mock tests, AI doubt tutor और ad-free experience के लिए VIP प्लान ₹1 trial, ₹10/माह या ₹149/वर्ष में मिलते हैं।
+| विषय / मॉड्यूल | मुख्य टॉपिक्स (Basic & Senior) | प्राथमिकता |
+|---|---|---|
+| **Pedagogy & Mental Ability** | कंप्यूटर शिक्षण विधियाँ, ICT इन एजुकेशन, डेटा इंटरप्रिटेशन | उच्च |
+| **Computer Fundamentals & OS** | नंबर सिस्टम, लॉजिक गेट्स, CPU आर्किटेक्चर, Process, Scheduling, Deadlock, Memory Management | अति उच्च |
+| **Data Structures & Algorithms** | Array, Stack, Queue, Linked List, Tree, Graph, Sorting & Searching, Time Complexity | अति उच्च |
+| **Programming (C, C++, Java, Python)** | Pointers, OOPs, Inheritance, Polymorphism, Exception Handling, HTML/CSS/XML/JS | उच्च |
+| **DBMS & SQL** | ER Model, Normalization (1NF–BCNF), SQL Queries, Keys, Transactions (ACID) | अति उच्च |
+| **Computer Networks & Security** | OSI & TCP/IP Model, IP Addressing, Subnetting, Routing, Firewalls, Cryptography | अति उच्च |
+| **Software Engineering & SAD** | SDLC Models, Testing, UML, System Analysis & Design | मध्यम |
 
 ---
 
-## निष्कर्ष
+## 🛠️ Computer Instructor PYQ तैयारी के 5 ज़रूरी स्टेप्स
 
-**Rajasthan Computer Instructor** की तैयारी का असली रहस्य syllabus की लंबाई नहीं, बल्कि PYQ की नियमित practice है। Fundamentals, MS Office, networking और DBMS — इन चारों areas को topic-wise हल करें, गलतियों को revise करें और timed tests से speed बनाएँ। शुरुआत आज ही [DishaPYQ](https://dishapyq.online/) पर free practice से करें — पहला set हल करके देखिए कि आपका सबसे कमज़ोर topic कौन-सा है, फिर वहीँ से तैयारी शुरू कीजिए।
+1. **दोनों 2026 पेपर्स से स्तर समझें** — `Code 25RK` और `Code DU15` को हल करके देखें कि Paper I (GK) और Paper II (Technical) में किस तरह के प्रश्न पूछे गए हैं।
+2. **40% पेपर-वार कटऑफ का ध्यान रखें** — कई तकनीकी छात्र Paper II में अच्छा स्कोर कर लेते हैं लेकिन Paper I (राजस्थान GK) में 40% से चूक जाते हैं। दोनों को बराबर समय दें।
+3. **MS Office, Networking & DBMS पक्का करें** — सबसे ज़्यादा सीधे प्रश्न इन्हीं से आते हैं; अभ्यास के लिए [MS Office, Networking & DBMS MCQ Guide](https://dishapyq.online/news/ms-office-networking-dbms-computer-mcq-hindi) देखें।
+4. **नेगेटिव मार्किंग (1/3) से बचें** — तकनीकी प्रश्नों में बिना गणना या कॉन्सेप्ट पक्का किए तुक्का न लगाएँ।
+5. **टॉपिक-वार मॉक अभ्यास करें** — [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) और [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर राजस्थान GK व कंप्यूटर के सेट नियमित हल करें।
+
+---
+
+## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+
+| स्रोत विवरण | सत्यापन तिथि | आधिकारिक लिंक |
+|---|---|---|
+| **RSSB Old Question Papers (Computer Instructor 2026)** | 17 December 2026 | [rssb.rajasthan.gov.in/oldpapers](https://rssb.rajasthan.gov.in/oldpapers) |
+| **RSSB Computer Instructor 2026 DV Notice (16 Dec 2026)** | 17 December 2026 | [rssb.rajasthan.gov.in](https://rssb.rajasthan.gov.in) |
+
+---
+
+## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+
+### Rajasthan Computer Instructor परीक्षा में कितने पेपर होते हैं?
+इस परीक्षा में 2 पेपर होते हैं: Paper I (सामान्य ज्ञान व मानसिक योग्यता — 100 अंक) और Paper II (कंप्यूटर विज्ञान व पेडागोजी — 100 अंक)। दोनों के लिए 2-2 घंटे का समय मिलता है।
+
+### क्या दोनों पेपरों में अलग-अलग 40% अंक लाना अनिवार्य है?
+हाँ, सामान्य व ओबीसी वर्ग के लिए प्रत्येक पेपर में न्यूनतम 40% अंक (तथा SC/ST वर्ग के लिए 35% अंक) प्राप्त करना अनिवार्य है।
+
+### Computer Instructor 2026 के पुराने पेपर PDF कहाँ से डाउनलोड करें?
+आप ऊपर दी गई Google Drive तालिका से 18 सितंबर 2026 को जारी आधिकारिक पेपर (`Code 25RK` और `Code DU15`) सीधे डाउनलोड कर सकते हैं।
+
+### Computer Instructor की तैयारी में सबसे ज़्यादा वेटेज किस विषय का रहता है?
+Paper II में DBMS, Computer Networks, Operating System, Data Structures और Programming (C/C++/OOPs) से सबसे अधिक प्रश्न पूछे जाते हैं, जबकि Paper I में राजस्थान GK निर्णायक होता है।

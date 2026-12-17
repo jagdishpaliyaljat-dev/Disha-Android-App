@@ -577,26 +577,42 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         .blogger-raw-html-content table {
           border-collapse: collapse;
           width: 100%;
-          min-width: 500px;
-          margin: 0;
+          min-width: 0;
+          max-width: 100%;
+          margin: 14px 0;
           display: table;
+          table-layout: auto;
           font-size: 13.5px;
-          line-height: 1.55;
+          line-height: 1.5;
         }
         .blogger-raw-html-content th {
           background: #f8fafc;
           color: #0f172a;
           text-align: left;
-          padding: 11px 14px;
+          padding: 10px 12px;
           font-weight: 700;
           border-bottom: 2px solid #e2e8f0;
-          white-space: nowrap;
+          white-space: normal;
+          overflow-wrap: break-word;
+          word-break: normal;
         }
         .blogger-raw-html-content td {
-          padding: 11px 14px;
+          padding: 10px 12px;
           border-top: 1px solid #f1f5f9;
           vertical-align: top;
           color: #334155;
+          overflow-wrap: break-word;
+          word-break: normal;
+        }
+        @media (max-width: 640px) {
+          .blogger-raw-html-content table {
+            font-size: 12.5px;
+            line-height: 1.45;
+          }
+          .blogger-raw-html-content th,
+          .blogger-raw-html-content td {
+            padding: 8px 8px;
+          }
         }
         .blogger-raw-html-content tr:nth-child(even) td {
           background: #fafbfc;
@@ -1071,7 +1087,8 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         .rx table {
           border-collapse: collapse !important;
           width: 100%;
-          min-width: 480px;
+          min-width: 0;
+          max-width: 100%;
           margin: 0 !important;
           display: table;
         }
@@ -1079,21 +1096,29 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           background: #5b32bf !important;
           color: #ffffff !important;
           text-align: left;
-          padding: 13px 16px;
+          padding: 11px 12px;
           font-weight: 700;
           border-bottom: 2px solid #7045d8;
           font-size: 0.92em;
-          white-space: nowrap;
+          white-space: normal;
+          overflow-wrap: break-word;
         }
         .rx td {
-          padding: 12px 16px;
+          padding: 10px 12px;
           border-top: 1px solid #e2e8f0;
           font-size: 0.92em;
           vertical-align: top;
           color: #334155;
           word-break: normal;
           overflow-wrap: break-word;
-          line-height: 1.6;
+          line-height: 1.55;
+        }
+        @media (max-width: 640px) {
+          .rx th,
+          .rx td {
+            padding: 8px 8px;
+            font-size: 0.85em;
+          }
         }
         .rx th:first-child,
         .rx td:first-child {
