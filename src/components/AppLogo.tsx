@@ -104,7 +104,7 @@ export const AppLogo: React.FC<AppLogoProps> = ({
             PYQ
           </span>
         </div>
-        <div className={`mt-1.5 text-xs font-extrabold tracking-[0.16em] uppercase shrink-0 whitespace-nowrap ${titleClasses}`}>
+        <div className={`mt-1.5 text-xs font-bold tracking-[0.16em] uppercase shrink-0 whitespace-nowrap ${titleClasses}`}>
           PREVIOUS YEAR QUESTIONS
         </div>
         {showTagline && (
