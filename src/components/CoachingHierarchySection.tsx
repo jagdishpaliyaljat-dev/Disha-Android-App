@@ -14,7 +14,7 @@ import {
 } from "../utils/coachingHierarchyStorage";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
 import { sortTestsBySeriesOrder, testBelongsToSeries } from "./admin/tests/testManagementUtils";
-import { ArrowLeft, Play, Layers, ChevronRight, Folder, Building2, FileText } from "lucide-react";
+import { ArrowLeft, Play, Layers, ChevronRight, Folder, FileText } from "lucide-react";
 
 interface CoachingHierarchySectionProps {
   liveTests: LiveTest[];
@@ -387,7 +387,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
         </div>
         {orderedCoachings.length > 0 && (
           <span className="shrink-0 rounded-full bg-disha-purple/10 px-2.5 py-1 text-[11px] font-bold tabular-nums text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
-            {orderedCoachings.length} Institutes
+            {orderedCoachings.length} Folders
           </span>
         )}
       </div>
@@ -395,9 +395,9 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
       <div className="space-y-2.5">
         {orderedCoachings.length === 0 ? (
           renderEmpty({
-            icon: Building2,
-            title: "No coaching institutes yet",
-            desc: "Institute test series will appear here once added. You can practice subject-wise or with official PYQ papers meanwhile.",
+            icon: Folder,
+            title: "No coaching folders yet",
+            desc: "Institute test series folders will appear here once added. You can practice subject-wise or with official PYQ papers meanwhile.",
           })
         ) : (
           orderedCoachings.map((coaching) => (
@@ -412,21 +412,17 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
               className={rowClassName}
             >
               <div className={iconClassName}>
-                <span className="text-base font-extrabold text-disha-purple dark:text-disha-purple-light">
-                  {coaching.name.charAt(0)}
-                </span>
+                <Folder size={19} />
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-50">
+                <h3 className="truncate text-sm font-bold text-slate-900 dark:text-slate-50">
                   {coaching.name}
                 </h3>
-                {coaching.description && (
-                  <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
-                    {coaching.description}
-                  </p>
-                )}
+                <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
+                  {coaching.description || "Open coaching folder"}
+                </p>
               </div>
-              <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500" />
+              <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500 group-hover:text-disha-purple transition-ui" />
             </button>
           ))
         )}
