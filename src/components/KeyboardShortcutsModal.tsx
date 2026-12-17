@@ -50,7 +50,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
 
         {shortcutGroups.map((group) => (
           <div key={group.title} className="space-y-2">
-            <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <h4 className="text-[12px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {group.title}
             </h4>
             <div className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-slate-50/60 dark:bg-ink-900/60 divide-y divide-slate-200 dark:divide-ink-600 overflow-hidden">
@@ -65,7 +65,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                       {item.keys.map((k) => (
                         <kbd
                           key={k}
-                          className="px-2 py-1 text-[11px] font-mono font-bold bg-white dark:bg-[#1E173D] border border-slate-300 dark:border-[#43357B] rounded-lg shadow-2xs text-slate-800 dark:text-slate-200"
+                          className="px-2 py-1 text-[12px] font-mono font-bold bg-white dark:bg-[#1E173D] border border-slate-300 dark:border-[#43357B] rounded-lg shadow-2xs text-slate-800 dark:text-slate-200"
                         >
                           {k}
                         </kbd>
@@ -73,8 +73,8 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                     </div>
                     {item.orKey && (
                       <>
-                        <span className="text-[11px] text-slate-600 dark:text-slate-300">or</span>
-                        <kbd className="px-2 py-1 text-[11px] font-mono font-bold bg-white dark:bg-[#1E173D] border border-slate-300 dark:border-[#43357B] rounded-lg shadow-2xs text-slate-800 dark:text-slate-200">
+                        <span className="text-[12px] text-slate-600 dark:text-slate-300">or</span>
+                        <kbd className="px-2 py-1 text-[12px] font-mono font-bold bg-white dark:bg-[#1E173D] border border-slate-300 dark:border-[#43357B] rounded-lg shadow-2xs text-slate-800 dark:text-slate-200">
                           {item.orKey}
                         </kbd>
                       </>

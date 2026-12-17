@@ -606,16 +606,16 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     {userName}
                   </h2>
                   {isAdmin ? (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold border border-disha-purple/20">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[12px] font-bold border border-disha-purple/20">
                       <Crown size={10} className="text-amber-700 dark:text-amber-400" />
                       Admin
                     </span>
                   ) : !isAuthenticated ? (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[11px] font-bold border border-amber-500/20">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[12px] font-bold border border-amber-500/20">
                       Guest
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold border border-disha-purple/20">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[12px] font-bold border border-disha-purple/20">
                       Aspirant
                     </span>
                   )}
@@ -638,7 +638,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               </div>
 
               {activeProfile?.email && !isSyntheticPhoneEmail(activeProfile.email) && (
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate">
+                <div className="flex items-center gap-1.5 text-[12px] font-medium text-slate-600 dark:text-slate-300 truncate">
                   <Mail size={12} className="shrink-0" />
                   <span className="truncate">{activeProfile.email}</span>
                   <CheckCircle2 size={12} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
@@ -646,7 +646,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               )}
 
               {(activeProfile?.phone || isSyntheticPhoneEmail(activeProfile?.email)) && (
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate">
+                <div className="flex items-center gap-1.5 text-[12px] font-medium text-slate-600 dark:text-slate-300 truncate">
                   <Phone size={12} className="shrink-0" />
                   <span className="truncate">
                     {activeProfile?.phone || formatIdentifierForDisplay(activeProfile?.email)}
@@ -665,7 +665,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   setInitialEditFocus("exam");
                   setShowEditProfileModal(true);
                 }}
-                className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/70 dark:bg-ink-900/70 border border-disha-purple/15 hover:bg-disha-purple/10 text-[11px] font-semibold text-disha-purple dark:text-disha-purple-light max-w-full transition-ui cursor-pointer"
+                className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/70 dark:bg-ink-900/70 border border-disha-purple/15 hover:bg-disha-purple/10 text-[12px] font-semibold text-disha-purple dark:text-disha-purple-light max-w-full transition-ui cursor-pointer"
               >
                 <Target size={13} className="text-disha-purple dark:text-disha-purple-light shrink-0" />
                 <span className="truncate">{activeProfile?.targetExam || "RPSC RAS Pre"}</span>
@@ -687,11 +687,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             >
               <div className="flex items-center gap-2 min-w-0">
                 <Mail size={14} className="text-amber-700 dark:text-amber-400 shrink-0" />
-                <span className="text-[11px] font-semibold text-amber-900 dark:text-amber-200 truncate">
+                <span className="text-[12px] font-semibold text-amber-900 dark:text-amber-200 truncate">
                   Add your email for password reset
                 </span>
               </div>
-              <span className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light shrink-0">
+              <span className="text-[12px] font-bold text-disha-purple dark:text-disha-purple-light shrink-0">
                 Add Email →
               </span>
             </button>
@@ -703,7 +703,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               <div className="text-[13px] font-bold text-slate-900 dark:text-slate-50 tabular-nums">
                 {attemptedCount}
               </div>
-              <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+              <div className="text-[12px] font-bold text-slate-600 dark:text-slate-300">
                 Solved
               </div>
             </div>
@@ -711,13 +711,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               <div className="text-[13px] font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                 {accuracyPercent}%
               </div>
-              <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+              <div className="text-[12px] font-bold text-slate-600 dark:text-slate-300">
                 Accuracy
               </div>
             </div>
           </div>
 
-          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-ink-600/60 flex items-center justify-end text-[11px]">
+          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-ink-600/60 flex items-center justify-end text-[12px]">
             <span className="font-semibold text-slate-500 dark:text-slate-400">
               Profile {profileCompletion.done}/{profileCompletion.total} complete
             </span>
@@ -726,7 +726,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           {/* Guest Mode Sign-In Banner */}
           {!isAuthenticated && (
             <div className="mt-2 pt-2 border-t border-slate-100 dark:border-ink-600/60 flex items-center justify-between gap-3">
-              <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
                 Sign in to sync your progress, bookmarks, and live rank.
               </p>
               <button
@@ -792,7 +792,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             4. GROUP 1: COMMUNITY & FEEDBACK
         ───────────────────────────────────────────────────────────── */}
         <section className="space-y-1.5">
-          <h3 className="text-xs font-extrabold tracking-widest uppercase text-slate-600 dark:text-slate-300 px-1">
+          <h3 className="text-xs font-semibold tracking-widest uppercase text-slate-600 dark:text-slate-300 px-1">
             Community & Sharing
           </h3>
           <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-ink-600/60">
@@ -865,7 +865,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             5. GROUP 2: LEGAL & TRANSPARENCY (With Section Header)
         ───────────────────────────────────────────────────────────── */}
         <section className="space-y-1.5">
-          <h3 className="text-xs font-extrabold tracking-widest uppercase text-slate-600 dark:text-slate-300 px-1">
+          <h3 className="text-xs font-semibold tracking-widest uppercase text-slate-600 dark:text-slate-300 px-1">
             Legal & Support
           </h3>
           <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden transition-ui">
@@ -993,7 +993,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             6. GROUP 3: ACCOUNT & DATA (Safe Controls Separated from Danger Zone)
         ───────────────────────────────────────────────────────────── */}
         <section className="space-y-2.5">
-          <h3 className="text-xs font-extrabold tracking-widest uppercase text-slate-600 dark:text-slate-300 px-1">
+          <h3 className="text-xs font-semibold tracking-widest uppercase text-slate-600 dark:text-slate-300 px-1">
             Account &amp; Data
           </h3>
 

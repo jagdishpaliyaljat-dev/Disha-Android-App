@@ -48,7 +48,7 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
             <div className="flex items-center gap-2">
               <History className="w-5 h-5 text-disha-purple dark:text-disha-purple-light" />
               <div>
-                <h3 className="text-sm font-black text-[var(--disha-text-primary)]">
+                <h3 className="text-sm font-semibold text-[var(--disha-text-primary)]">
                   Past Exam Paper Analyses
                 </h3>
                 <p className="text-xs font-medium text-[var(--disha-text-muted)]">
@@ -119,7 +119,7 @@ export const AnalysesHistoryModal: React.FC<AnalysesHistoryModalProps> = ({
                         }}
                         className="cursor-pointer flex-1 min-w-0"
                       >
-                        <h4 className="text-xs sm:text-sm font-black text-[var(--disha-text-primary)] leading-tight">
+                        <h4 className="text-xs sm:text-sm font-semibold text-[var(--disha-text-primary)] leading-tight">
                           {a.examName} ({a.paperYear})
                         </h4>
                         <div className="flex items-center gap-2 mt-1 text-xs tabular-nums text-[var(--disha-text-muted)]">

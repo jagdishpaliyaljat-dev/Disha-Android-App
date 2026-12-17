@@ -80,7 +80,7 @@ export const ArticleTable: React.FC<ArticleTableProps> = ({
       {caption && (
         <div className="px-4 py-2.5 bg-slate-50 dark:bg-ink-700 border-b border-slate-200 dark:border-ink-600 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light font-hindi flex items-center justify-between">
           <span>{caption}</span>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
+          <span className="text-[12px] text-slate-500 dark:text-slate-400 font-normal">
             Swipe horizontally on mobile ↔
           </span>
         </div>
@@ -105,7 +105,7 @@ export const ArticleTable: React.FC<ArticleTableProps> = ({
                       <th
                         key={hi}
                         scope="col"
-                        className={`p-3.5 sm:p-4 font-bold uppercase tracking-wider text-[11px] sm:text-xs text-white font-hindi ${alignClass}`}
+                        className={`p-3.5 sm:p-4 font-bold uppercase tracking-wider text-[12px] sm:text-xs text-white font-hindi ${alignClass}`}
                       >
                         {headerText}
                       </th>
@@ -153,7 +153,7 @@ export const ArticleTable: React.FC<ArticleTableProps> = ({
         )}
       </div>
 
-      <div className="px-3.5 py-1.5 bg-slate-50 dark:bg-ink-700 border-t border-slate-200 dark:border-ink-600 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+      <div className="px-3.5 py-1.5 bg-slate-50 dark:bg-ink-700 border-t border-slate-200 dark:border-ink-600 flex items-center justify-between text-[12px] text-slate-500 dark:text-slate-400 tabular-nums">
         <span>{rows.length} {rows.length === 1 ? "Row" : "Rows"}</span>
         <span className="hidden sm:inline font-semibold text-disha-purple dark:text-disha-purple-light">Disha PYQ Exam Research Table</span>
       </div>

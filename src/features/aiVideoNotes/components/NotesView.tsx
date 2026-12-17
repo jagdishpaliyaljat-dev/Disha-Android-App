@@ -56,12 +56,12 @@ function RedPlayPill({
   if (videoId.startsWith('disha_') && sec === 0) return null
   const label = formatTime(sec)
   const cls =
-    'inline-flex shrink-0 items-center gap-1 rounded-full bg-[#DC2626] px-2.5 py-0.5 font-mono text-[11px] font-bold leading-none text-white shadow-2xs'
+    'inline-flex shrink-0 items-center gap-1 rounded-full bg-[#DC2626] px-2.5 py-0.5 font-mono text-xs font-bold leading-none text-white shadow-2xs'
 
   if (!interactive || !isRealYouTubeId(videoId)) {
     return (
       <span className={cls}>
-        <span aria-hidden className="text-[8px]">▶</span>
+        <span aria-hidden className="text-[12px]">▶</span>
         {label}
       </span>
     )
@@ -73,7 +73,7 @@ function RedPlayPill({
       onClick={() => onOpenVideo?.(sec)}
       className={`${cls} transition-opacity hover:opacity-90 active:scale-95`}
     >
-      <span aria-hidden className="text-[8px]">▶</span>
+      <span aria-hidden className="text-[12px]">▶</span>
       {label}
     </button>
   )
@@ -113,7 +113,7 @@ function VisualDiagramCard({ visual, forPrint }: { visual: SectionVisual; forPri
               key={i}
               className="flex items-center gap-2.5 font-handwriting text-[15px] text-slate-800 dark:text-slate-100"
             >
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1D4ED8] font-mono text-[11px] font-bold text-white">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1D4ED8] font-mono text-[12px] font-bold text-white">
                 {i + 1}
               </span>
               <span>{step}</span>
@@ -292,13 +292,13 @@ function SectionBlock({
             {section.questions.map((qa, i) => (
               <div key={i} className="space-y-1">
                 <p className="flex items-start gap-2 font-handwriting text-[15px] font-bold text-slate-900 dark:text-slate-100">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#6D28D9] font-mono text-[10px] font-bold text-[#6D28D9] dark:border-purple-300 dark:text-purple-300">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#6D28D9] font-mono text-[12px] font-bold text-[#6D28D9] dark:border-purple-300 dark:text-purple-300">
                     Q
                   </span>
                   <span>{qa.question}</span>
                 </p>
                 <p className="flex items-start gap-2 font-handwriting text-[14.5px] text-slate-800 dark:text-slate-200">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#15803D] font-mono text-[10px] font-bold text-[#15803D] dark:border-emerald-400 dark:text-emerald-400">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#15803D] font-mono text-[12px] font-bold text-[#15803D] dark:border-emerald-400 dark:text-emerald-400">
                     A
                   </span>
                   <span>{qa.answer}</span>
@@ -653,7 +653,7 @@ export function NotesView({
         />
       </article>
 
-      <p className="px-1 text-center text-[11px] text-slate-400 dark:text-slate-500">
+      <p className="px-1 text-center text-[12px] text-slate-400 dark:text-slate-500">
         नोट्स आपके फोन में सहेजे गए हैं · समय पर दबाने से वीडियो यहीं ऐप में खुलेगा
       </p>
 

@@ -201,7 +201,7 @@ export const ArticleCalloutBox: React.FC<ArticleCalloutBoxProps> = ({
       <div className="shrink-0 pt-0.5">{config.icon}</div>
       <div className="space-y-1.5 text-sm sm:text-base leading-relaxed flex-1 min-w-0 break-words">
         <span
-          className={`font-black uppercase tracking-wider text-[11px] block select-none ${config.badgeClass}`}
+          className={`font-semibold uppercase tracking-wider text-[12px] block select-none ${config.badgeClass}`}
         >
           {displayTitle}
         </span>

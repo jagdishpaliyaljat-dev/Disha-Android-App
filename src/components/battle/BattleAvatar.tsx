@@ -207,7 +207,7 @@ export const BattleAvatar: React.FC<BattleAvatarProps> = ({
       ) : (
         <span className="font-bold select-none flex items-center justify-center text-slate-800 dark:text-slate-200">
           {isUrl && hasError ? (
-            <span className="text-[11px] uppercase font-bold text-slate-600 dark:text-slate-400">
+            <span className="text-[12px] uppercase font-bold text-slate-600 dark:text-slate-400">
               {name.charAt(0) || "P"}
             </span>
           ) : (
@@ -218,7 +218,7 @@ export const BattleAvatar: React.FC<BattleAvatarProps> = ({
 
       {showBadge && matchedChar && (
         <div
-          className="absolute -bottom-1 -right-1 z-10 px-1 py-0.2 rounded-full text-[11px] font-extrabold text-white shadow-xs ring-1 ring-white/70"
+          className="absolute -bottom-1 -right-1 z-10 px-1 py-0.2 rounded-full text-[12px] font-semibold text-white shadow-xs ring-1 ring-white/70"
           style={{ backgroundColor: matchedChar.accentColor }}
         >
           {matchedChar.badge}

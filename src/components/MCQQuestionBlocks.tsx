@@ -85,13 +85,13 @@ export const MatchFollowingBlock: React.FC<{
     <div className="my-4 sm:my-6 w-full border border-slate-200 dark:border-slate-800 rounded-xl sm:rounded-3xl overflow-hidden bg-white dark:bg-[#0D1425] shadow-sm">
       <div className="grid grid-cols-2 divide-x divide-slate-100 dark:divide-slate-800/60">
         <div className="bg-slate-50/80 dark:bg-slate-900/40 px-[0.675rem] sm:px-[1.125rem] py-[0.675rem] sm:py-[0.9rem] border-b border-slate-200 dark:border-slate-800/60">
-          <span className="text-[11px] sm:text-[11px] font-bold text-disha-purple dark:text-disha-purple-light flex items-center gap-1.5 sm:gap-2">
+          <span className="text-[12px] sm:text-[12px] font-bold text-disha-purple dark:text-disha-purple-light flex items-center gap-1.5 sm:gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-disha-purple shrink-0" />
             <span className="whitespace-normal leading-tight font-bold">{lTitle}</span>
           </span>
         </div>
         <div className="bg-slate-50/80 dark:bg-slate-900/40 px-[0.675rem] sm:px-[1.125rem] py-[0.675rem] sm:py-[0.9rem] border-b border-slate-200 dark:border-slate-800/60">
-          <span className="text-[11px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 sm:gap-2">
+          <span className="text-[12px] sm:text-[12px] font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 sm:gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
             <span className="whitespace-normal leading-tight font-bold">{rTitle}</span>
           </span>
@@ -103,7 +103,7 @@ export const MatchFollowingBlock: React.FC<{
           return (
             <React.Fragment key={idx}>
               <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/40' : ''}`}>
-                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center text-[11px] sm:text-[11px] font-bold font-mono border border-disha-purple/20 dark:border-disha-purple-light/30 mt-0.5">
+                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center text-[12px] sm:text-[12px] font-bold font-mono border border-disha-purple/20 dark:border-disha-purple-light/30 mt-0.5">
                   {leftParsed.badge}
                 </span>
                 <div className="text-[1.07rem] sm:text-[1.2rem] font-bold text-slate-800 dark:text-slate-200 leading-relaxed break-words overflow-hidden w-full">
@@ -111,7 +111,7 @@ export const MatchFollowingBlock: React.FC<{
                 </div>
               </div>
               <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/40' : ''}`}>
-                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[11px] sm:text-[11px] font-bold font-mono border border-emerald-100/50 dark:border-emerald-800/50 mt-0.5">
+                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[12px] sm:text-[12px] font-bold font-mono border border-emerald-100/50 dark:border-emerald-800/50 mt-0.5">
                   {rightParsed.badge || getRoman(idx + 1)}
                 </span>
                 <div className="text-[1.07rem] sm:text-[1.2rem] font-bold text-slate-800 dark:text-slate-200 leading-relaxed break-words overflow-hidden w-full">
@@ -137,13 +137,13 @@ export const AssertionReasonBlock: React.FC<{ assertion: string; reason: string 
     <div className="space-y-2.5 sm:space-y-3.5 my-2.5 sm:my-3 w-full">
       {cleanA && (
         <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-900 dark:text-slate-100 font-bold leading-[1.4] sm:leading-relaxed break-words">
-          <span className="text-disha-purple dark:text-disha-purple-light font-extrabold mr-2">Assertion (A):</span>
+          <span className="text-disha-purple dark:text-disha-purple-light font-semibold mr-2">Assertion (A):</span>
           <RichText text={cleanA} inline enablePronunciation={true} />
         </div>
       )}
       {cleanR && (
         <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-900 dark:text-slate-100 font-bold leading-[1.4] sm:leading-relaxed break-words">
-          <span className="text-amber-700 dark:text-amber-400 font-extrabold mr-2">Reason (R):</span>
+          <span className="text-amber-700 dark:text-amber-400 font-semibold mr-2">Reason (R):</span>
           <RichText text={cleanR} inline enablePronunciation={true} />
         </div>
       )}
@@ -159,7 +159,7 @@ export const PassageBlock: React.FC<{ passage: string; title?: string }> = ({ pa
     <div className="my-4 sm:my-6 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-[28px] p-[0.9rem] sm:p-[1.575rem]">
       <div className="flex items-center gap-2 mb-3 sm:mb-4">
         <FileText className="w-4 h-4 text-slate-400" />
-        <h3 className="text-[11px] sm:text-xs font-bold text-slate-500 ">{title}</h3>
+        <h3 className="text-[12px] sm:text-xs font-bold text-slate-500 ">{title}</h3>
       </div>
       <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-800 dark:text-slate-200 leading-[1.5] sm:leading-relaxed border-l-4 border-disha-purple dark:border-disha-purple-light pl-3.5 sm:pl-4 py-0.5 sm:py-1 font-bold">
         <RichText text={passage} enablePronunciation={true} />
@@ -176,7 +176,7 @@ export const SequenceBlock: React.FC<{ items: (string | { number?: number; text:
 
   return (
     <div className="space-y-2 sm:space-y-2.5 my-2.5 sm:my-3.5 w-full">
-      <div className="text-[11px] sm:text-[11px] font-bold text-disha-purple dark:text-disha-purple-light pb-0.5 flex items-center gap-1.5">
+      <div className="text-[12px] sm:text-[12px] font-bold text-disha-purple dark:text-disha-purple-light pb-0.5 flex items-center gap-1.5">
         <Layers className="w-3.5 h-3.5 text-disha-purple" />
         <span>Arrange in Sequence:</span>
       </div>
@@ -213,7 +213,7 @@ export const SequenceBlock: React.FC<{ items: (string | { number?: number; text:
 export const DataTableBlock: React.FC<{ headers: string[]; rows: { cells: string[] }[] }> = ({ headers, rows }) => {
   return (
     <div className="my-4 sm:my-5 w-full overflow-hidden border border-slate-200/90 dark:border-slate-800 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-950">
-      <div className="bg-slate-50/80 dark:bg-slate-900/60 px-[0.7875rem] sm:px-[0.9rem] py-[0.45rem] border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400">
+      <div className="bg-slate-50/80 dark:bg-slate-900/60 px-[0.7875rem] sm:px-[0.9rem] py-[0.45rem] border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[12px] font-bold text-slate-500 dark:text-slate-400">
         <span className="flex items-center gap-1.5 font-mono">
           <TableIcon className="w-3.5 h-3.5 text-teal-500" />
           <span>Data Table</span>
@@ -224,7 +224,7 @@ export const DataTableBlock: React.FC<{ headers: string[]; rows: { cells: string
           <thead>
             <tr className="bg-slate-100/60 dark:bg-slate-900/40">
               {headers.map((h, i) => (
-                <th key={i} className="px-3.5 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 border-b border-slate-200/80 dark:border-slate-800">
+                <th key={i} className="px-3.5 sm:px-4 py-2.5 sm:py-3 text-[12px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 border-b border-slate-200/80 dark:border-slate-800">
                   <RichText text={h} inline />
                 </th>
               ))}

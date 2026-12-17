@@ -106,7 +106,7 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
           </div>
 
           {/* Heading */}
-          <h3 className="text-lg font-black text-slate-900 dark:text-white mb-1.5">
+          <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1.5">
             {showFeedbackForm
               ? "Send Direct Feedback"
               : userScorePercent
@@ -162,7 +162,7 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
               />
               <button
                 onClick={handleSendFeedback}
-                className="w-full py-3 px-4 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl font-black text-xs flex items-center justify-center gap-2 cursor-pointer transition-ui active:scale-98"
+                className="w-full py-3 px-4 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-ui active:scale-98"
               >
                 <Send size={14} />
                 <span>Submit Feedback</span>
@@ -178,7 +178,7 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
             <div className="space-y-2.5">
               <button
                 onClick={handleOpenPlayStore}
-                className="w-full py-4 px-4 bg-gradient-to-r from-disha-purple via-disha-purple-deep to-disha-purple hover:brightness-110 text-white rounded-[14px] font-black text-xs uppercase tracking-wider shadow-xl shadow-disha-purple/25 flex items-center justify-center gap-2 cursor-pointer transition-[filter,transform] active:scale-98"
+                className="w-full py-4 px-4 bg-gradient-to-r from-disha-purple via-disha-purple-deep to-disha-purple hover:brightness-110 text-white rounded-[14px] font-semibold text-xs uppercase tracking-wider shadow-xl shadow-disha-purple/25 flex items-center justify-center gap-2 cursor-pointer transition-[filter,transform] active:scale-98"
               >
                 <span>Rate on Google Play</span>
                 <ExternalLink size={16} />

@@ -141,7 +141,7 @@ export const AppModal: React.FC<AppModalProps> = ({
                   )}
                   <div className="min-w-0">
                     {title && (
-                      <h3 id={titleId} className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-50 tracking-tight truncate font-hindi">
+                      <h3 id={titleId} className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50 tracking-tight truncate font-hindi">
                         {title}
                       </h3>
                     )}

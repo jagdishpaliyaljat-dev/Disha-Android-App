@@ -498,7 +498,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
               </span>
             )}
             {bookmarkTagMeta && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 text-[11px] font-medium shrink-0">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 text-[12px] font-medium shrink-0">
                 {bookmarkTagMeta.shortLabel}
               </span>
             )}
@@ -975,7 +975,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                   <p className="text-disha-purple dark:text-disha-purple-light font-bold text-xs tabular-nums">
                     DAY 3 → 7 → 21 → 45 → 75
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-bold mt-0.5">
+                  <p className="text-[12px] text-slate-500 dark:text-slate-400 font-bold mt-0.5">
                     Scientific Mastery Intervals
                   </p>
                 </div>

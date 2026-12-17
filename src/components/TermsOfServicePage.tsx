@@ -87,7 +87,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
         {/* Hero Section */}
         <div className="bg-white dark:bg-ink-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 rounded-full text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 rounded-full text-[12px] font-bold text-disha-purple dark:text-disha-purple-light">
               <Scale className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
               <span>Legal Agreement &amp; User Terms</span>
             </div>
@@ -97,7 +97,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           </div>
 
           <div className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
               Terms of Service
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-mono">
@@ -118,10 +118,10 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           {/* Quick Jump / Table of Contents */}
           <div className="pt-2">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 Table of Contents (16 Sections)
               </span>
-              <span className="text-[11px] text-disha-purple dark:text-disha-purple-light font-semibold">
+              <span className="text-[12px] text-disha-purple dark:text-disha-purple-light font-semibold">
                 Tap to jump
               </span>
             </div>
@@ -139,7 +139,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
                         : "bg-white dark:bg-slate-900/40 border-slate-200/70 dark:border-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50"
                     }`}
                   >
-                    <span className="w-5 h-5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-black text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
+                    <span className="w-5 h-5 rounded-md bg-slate-100 dark:bg-slate-800 text-[12px] font-semibold text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
                       {sec.num}
                     </span>
                     <Icon className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
@@ -157,9 +157,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">01</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">01</span>
             <BookOpen className="w-5 h-5" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               1. About DishaPYQ
             </h2>
           </div>
@@ -188,9 +188,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">02</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">02</span>
             <UserCheck className="w-5 h-5" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               2. Eligibility and User Responsibilities
             </h2>
           </div>
@@ -227,9 +227,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">03</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">03</span>
             <AlertTriangle className="w-5 h-5 text-amber-500" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               3. Educational Purpose and Disclaimer
             </h2>
           </div>
@@ -264,9 +264,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">04</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">04</span>
             <Lock className="w-5 h-5" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               4. User Accounts
             </h2>
           </div>
@@ -303,9 +303,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">05</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">05</span>
             <ShieldCheck className="w-5 h-5" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               5. Acceptable Use
             </h2>
           </div>
@@ -340,9 +340,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">06</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">06</span>
             <Copyright className="w-5 h-5" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               6. Intellectual Property Rights
             </h2>
           </div>
@@ -366,9 +366,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">07</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">07</span>
             <MessageSquare className="w-5 h-5" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               7. User Content and Feedback
             </h2>
           </div>
@@ -389,9 +389,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">08</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">08</span>
             <Award className="w-5 h-5" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               8. Practice Questions, Mock Tests, and Scores
             </h2>
           </div>
@@ -416,9 +416,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">09</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">09</span>
             <ExternalLink className="w-5 h-5" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               9. Third-Party Services and External Links
             </h2>
           </div>
@@ -439,9 +439,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">10</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">10</span>
             <Server className="w-5 h-5" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               10. Service Availability, Modifications, and Termination
             </h2>
           </div>
@@ -465,9 +465,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">11</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">11</span>
             <HelpCircle className="w-5 h-5" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               11. Disclaimer of Warranties
             </h2>
           </div>
@@ -493,9 +493,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">12</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">12</span>
             <ShieldAlert className="w-5 h-5" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               12. Limitation of Liability
             </h2>
           </div>
@@ -516,9 +516,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">13</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">13</span>
             <Scale className="w-5 h-5" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               13. Indemnification
             </h2>
           </div>
@@ -550,9 +550,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">14</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">14</span>
             <Gavel className="w-5 h-5" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               14. Governing Law and Dispute Resolution
             </h2>
           </div>
@@ -573,9 +573,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">15</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">15</span>
             <RefreshCw className="w-5 h-5" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               15. Changes to These Terms
             </h2>
           </div>
@@ -599,9 +599,9 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 scroll-mt-20"
         >
           <div className="flex items-center gap-2.5 text-disha-purple dark:text-disha-purple-light">
-            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-black">16</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">16</span>
             <Mail className="w-5 h-5" />
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               16. Contact Information
             </h2>
           </div>
@@ -613,7 +613,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60 space-y-1">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Website</span>
+                <span className="text-[12px] font-bold uppercase tracking-wider text-slate-400">Website</span>
                 <div>
                   <a
                     href="https://dishapyq.online"
@@ -628,7 +628,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60 space-y-1">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Official Support Email</span>
+                <span className="text-[12px] font-bold uppercase tracking-wider text-slate-400">Official Support Email</span>
                 <div>
                   <a
                     href="mailto:contact@dishapyq.online"
@@ -657,7 +657,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
         {/* Bottom CTA Card */}
         <section className="bg-gradient-to-br from-ink-800 via-[#2A1E5C] to-disha-purple-deep text-white rounded-3xl p-6 sm:p-8 shadow-md space-y-4 text-center">
           <div className="space-y-1.5 max-w-md mx-auto">
-            <h2 className="text-lg sm:text-xl font-black tracking-tight">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight">
               Ready to Prepare for Your Exams?
             </h2>
             <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
@@ -668,7 +668,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <button
               onClick={onStartPracticing}
-              className="w-full sm:w-auto px-6 py-3 bg-[#FF7A00] hover:bg-[#E06C00] text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-lg shadow-orange-500/30 transition-ui active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto px-6 py-3 bg-[#FF7A00] hover:bg-[#E06C00] text-white font-semibold text-xs sm:text-sm rounded-xl shadow-lg shadow-orange-500/30 transition-ui active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Start Practicing</span>
               <ArrowRight className="w-4 h-4" />
@@ -682,7 +682,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
             </button>
           </div>
 
-          <div className="pt-2 text-[11px] text-slate-300 font-mono flex items-center justify-center gap-1.5">
+          <div className="pt-2 text-[12px] text-slate-300 font-mono flex items-center justify-center gap-1.5">
             <span>Website:</span>
             <a
               href="https://dishapyq.online"
@@ -737,7 +737,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
             </button>
           </div>
 
-          <p className="text-[11px] text-slate-400 dark:text-slate-500">
+          <p className="text-[12px] text-slate-400 dark:text-slate-500">
             © 2026 DishaPYQ. All rights reserved. Online MCQ Practice Platform.
           </p>
         </footer>

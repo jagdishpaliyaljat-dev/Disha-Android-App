@@ -154,7 +154,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight truncate">
                   Report Question &amp; Answer Key
                 </h3>
-                <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-[12px] font-bold text-slate-500 dark:text-slate-400 truncate">
                   Report Discrepancy, Typo or Objection
                 </p>
               </div>
@@ -204,7 +204,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
 
                 {/* Question Preview Box */}
                 <div className="bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 rounded-[20px] p-3.5 space-y-2">
-                  <div className="flex items-center justify-between gap-2 flex-wrap text-[11px]">
+                  <div className="flex items-center justify-between gap-2 flex-wrap text-[12px]">
                     <span className="px-2 py-0.5 rounded-md font-mono font-bold bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
                       QID: {question.id.slice(0, 8)}
                     </span>
@@ -215,7 +215,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                     )}
                   </div>
                   <div className="text-xs sm:text-sm font-hindi font-bold text-slate-800 dark:text-slate-200 line-clamp-3 leading-relaxed">
-                    <ParsedQuestion text={question.text} fontSizeClass="text-xs sm:text-sm" question={question} />
+                    <ParsedQuestion text={question.text} fontSizeClass="text-sm sm:text-base leading-relaxed font-semibold" question={question} />
                   </div>
                 </div>
 
@@ -255,7 +255,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                             <div className="text-xs font-bold leading-tight flex items-center gap-1.5">
                               <span>{meta.en}</span>
                             </div>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                               {meta.description}
                             </p>
                           </div>
@@ -278,7 +278,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                     maxLength={1000}
                     className="w-full p-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500 placeholder:text-slate-400 resize-none"
                   />
-                  <div className="text-right text-[11px] text-slate-400 mt-1">
+                  <div className="text-right text-[12px] text-slate-400 mt-1">
                     {comment.length}/1000 chars
                   </div>
                 </div>

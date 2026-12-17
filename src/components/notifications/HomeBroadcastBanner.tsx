@@ -129,7 +129,7 @@ export const HomeBroadcastBanner: React.FC<HomeBroadcastBannerProps> = ({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
             <span
-              className={`text-[11px] font-bold px-2 py-0.5 rounded-full leading-tight ${
+              className={`text-xs font-bold px-2 py-0.5 rounded-full leading-tight ${
                 isUrgent
                   ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200'
                   : 'bg-disha-purple/15 text-disha-purple-deep dark:bg-disha-purple/30 dark:text-disha-purple-light'

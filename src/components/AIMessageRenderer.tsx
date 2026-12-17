@@ -49,7 +49,7 @@ export const AIMessageRenderer: React.FC<AIMessageRendererProps> = ({
             </p>
           ),
           strong: ({ node, children, ...props }) => (
-            <strong className="font-extrabold text-slate-900 dark:text-slate-100" {...props}>
+            <strong className="font-semibold text-slate-900 dark:text-slate-100" {...props}>
               {children}
             </strong>
           ),
@@ -59,7 +59,7 @@ export const AIMessageRenderer: React.FC<AIMessageRendererProps> = ({
             </em>
           ),
           h1: ({ node, children, ...props }) => (
-            <h1 className="font-black text-[15.5px] sm:text-[17.5px] text-slate-900 dark:text-slate-100 mt-3 mb-1.5 border-b border-violet-100 dark:border-violet-900/40 dark:border-slate-700/60 pb-1" {...props}>
+            <h1 className="font-semibold text-[15.5px] sm:text-[17.5px] text-slate-900 dark:text-slate-100 mt-3 mb-1.5 border-b border-violet-100 dark:border-violet-900/40 dark:border-slate-700/60 pb-1" {...props}>
               {children}
             </h1>
           ),
@@ -135,7 +135,7 @@ export const AIMessageRenderer: React.FC<AIMessageRendererProps> = ({
             </tr>
           ),
           th: ({ node, children, ...props }) => (
-            <th className="p-2 sm:p-2.5 font-bold uppercase text-[11px] sm:text-[12px] tracking-wider" {...props}>
+            <th className="p-2 sm:p-2.5 font-bold uppercase text-[12px] sm:text-[12px] tracking-wider" {...props}>
               {children}
             </th>
           ),

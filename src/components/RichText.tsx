@@ -35,7 +35,7 @@ const PronounceableWord: React.FC<{ word: string }> = React.memo(({ word }) => {
       }}
       className={`inline cursor-pointer select-text transition-colors duration-150 ${
         isPlaying
-          ? 'text-disha-purple dark:text-disha-purple-light font-extrabold underline decoration-disha-purple/80 underline-offset-2'
+          ? 'text-disha-purple dark:text-disha-purple-light font-semibold underline decoration-disha-purple/80 underline-offset-2'
           : 'hover:text-disha-purple dark:hover:text-disha-purple-light hover:underline hover:decoration-disha-purple/60 underline-offset-2'
       }`}
       title={`Tap to listen: ${word} (British English)`}
@@ -210,7 +210,7 @@ export const RichText: React.FC<RichTextProps> = React.memo(({
               ) : (
                 <div className="p-3 sm:p-4 border border-disha-purple/20 dark:border-disha-purple-light/30 rounded-2xl bg-disha-purple/5 dark:bg-disha-purple/10 flex flex-col gap-1.5 shadow-2xs">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-purple text-white font-bold text-[11px]">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-purple text-white font-bold text-[12px]">
                       <Ruler className="w-3 h-3" aria-hidden="true" /> Diagram
                     </span>
                   </div>

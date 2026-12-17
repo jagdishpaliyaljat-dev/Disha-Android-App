@@ -37,8 +37,8 @@ export const DrivePdfViewerModal: React.FC<DrivePdfViewerModalProps> = ({
             <FileText size={18} />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm font-extrabold truncate">{title}</h2>
-            <p className="text-[11px] text-slate-300 flex items-center gap-1">
+            <h2 className="text-sm font-semibold truncate">{title}</h2>
+            <p className="text-[12px] text-slate-300 flex items-center gap-1">
               <ShieldCheck size={11} className="text-emerald-400" />
               <span>In-App View Only</span>
             </p>

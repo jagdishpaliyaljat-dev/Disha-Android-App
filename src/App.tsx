@@ -4253,7 +4253,7 @@ function AppContent({
                 <button
                   type="button"
                   onClick={() => setIsLoginOpen(true)}
-                  className="flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-[14px] bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-extrabold shadow-xs transition-[background-color,transform,box-shadow] active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  className="flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-[14px] bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold shadow-xs transition-[background-color,transform,box-shadow] active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Sign In</span>
@@ -4287,7 +4287,7 @@ function AppContent({
                 <Ban className="w-8 h-8" />
               </div>
               <div className="space-y-2">
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
                   {userProfile?.accountRestrictedUntil && Date.parse(userProfile.accountRestrictedUntil) > Date.now() && !userProfile?.blocked
                     ? "Account Temporarily Restricted"
                     : "Account Suspended"}
@@ -5265,14 +5265,14 @@ function AppContent({
               <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
                 <AlertCircle className="w-7 h-7" />
               </div>
-              <h2 className="text-lg font-black text-slate-900 dark:text-white">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 {appConfig.maintenance.title || 'Scheduled Maintenance'}
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 {appConfig.maintenance.message}
               </p>
               {appConfig.maintenance.estimatedEndTime && (
-                <p className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
+                <p className="text-[12px] font-bold text-disha-purple dark:text-disha-purple-light">
                   Estimated Resume: {appConfig.maintenance.estimatedEndTime}
                 </p>
               )}
@@ -5359,7 +5359,7 @@ function AppContent({
                   <h3 className="text-[15px] font-bold text-slate-900 dark:text-slate-50 truncate">
                     Weekly Rankings
                   </h3>
-                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                  <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 truncate">
                     Disha PYQ Top Aspirants
                   </p>
                 </div>

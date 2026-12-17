@@ -130,7 +130,7 @@ export const CheckoutBridgeView: React.FC<CheckoutBridgeViewProps> = ({ onNaviga
             <p className="text-xs text-slate-400 mb-6 leading-relaxed max-w-xs">
               Google Pay, PhonePe, Paytm, कार्ड्स व नेटबैंकिंग लोड हो रहे हैं। कृपया प्रतीक्षा करें।
             </p>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[12px] text-slate-500">
               पेज को रिफ्रेश या बंद न करें।
             </p>
           </>

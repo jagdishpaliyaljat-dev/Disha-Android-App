@@ -436,7 +436,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.35 }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-mono shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-mono shadow-sm"
             >
               <Zap className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
               <span>100% ACCURACY • FLAWLESS SCORE</span>
@@ -446,7 +446,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.45 }}
-              className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-tight"
+              className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight"
             >
               Outstanding Achievement!
             </motion.h2>
@@ -469,10 +469,10 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
             className="mt-5 p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-violet-500/10 border border-amber-200 dark:border-amber-900/50 flex items-center justify-around gap-2"
           >
             <div className="text-center">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block">
                 Accuracy
               </span>
-              <span className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
+              <span className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">
                 {accuracy}%
               </span>
             </div>
@@ -480,10 +480,10 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
             <div className="w-px h-8 bg-slate-200 dark:bg-slate-700" />
 
             <div className="text-center">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block">
                 Correct
               </span>
-              <span className="text-xl sm:text-2xl font-black text-disha-purple dark:text-disha-purple-light font-mono">
+              <span className="text-xl sm:text-2xl font-bold text-disha-purple dark:text-disha-purple-light font-mono">
                 {totalQuestions} / {totalQuestions}
               </span>
             </div>
@@ -491,10 +491,10 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
             <div className="w-px h-8 bg-slate-200 dark:bg-slate-700" />
 
             <div className="text-center">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block">
                 Wrong
               </span>
-              <span className="text-xl sm:text-2xl font-black text-slate-400 font-mono">
+              <span className="text-xl sm:text-2xl font-bold text-slate-400 font-mono">
                 0
               </span>
             </div>
@@ -517,7 +517,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
 
             <button
               onClick={onClose}
-              className="w-full flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-ui active:scale-[0.98] cursor-pointer"
+              className="w-full flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-ui active:scale-[0.98] cursor-pointer"
             >
               <span>View Detailed Solutions</span>
               <ArrowRight className="w-4 h-4" />

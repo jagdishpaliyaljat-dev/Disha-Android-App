@@ -194,7 +194,7 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-50 tracking-tight">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
                 {isChunk
                   ? "App Update Ready"
                   : this.props.fallbackTitle || "DishaPYQ — System Auto-Repair"}
@@ -206,7 +206,7 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
               </p>
               {this.state.errorEventId && (
                 <div className="pt-1">
-                  <span className="text-[11px] font-mono font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
+                  <span className="text-[12px] font-mono font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
                     Reference: {this.state.errorEventId}
                   </span>
                 </div>
@@ -217,7 +217,7 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
               <button
                 type="button"
                 onClick={this.handleSelfHealingRecovery}
-                className="w-full min-h-[44px] py-3 px-4 bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:brightness-105 text-white font-black rounded-xl text-xs shadow-md shadow-disha-purple/25 transition-ui active:scale-95 cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="w-full min-h-[44px] py-3 px-4 bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:brightness-105 text-white font-semibold rounded-xl text-xs shadow-md shadow-disha-purple/25 transition-ui active:scale-95 cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 <span>1-Tap Auto-Repair &amp; Launch</span>
               </button>
@@ -247,7 +247,7 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
                   <button
                     type="button"
                     onClick={() => this.setState((prev) => ({ showDetails: !prev.showDetails }))}
-                    className="text-[11px] font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 underline cursor-pointer"
+                    className="text-[12px] font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 underline cursor-pointer"
                   >
                     {this.state.showDetails ? "Hide Error Details" : "Show Error Details"}
                   </button>
@@ -255,17 +255,17 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
                     <button
                       type="button"
                       onClick={this.handleCopyDiagnostics}
-                      className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer"
+                      className="text-[12px] font-bold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer"
                     >
                       {this.state.copiedReport ? "Copied!" : "Copy Report"}
                     </button>
                   )}
                 </div>
                 {this.state.showDetails && (
-                  <div className="mt-2 p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-[11px] font-mono text-rose-600 dark:text-rose-400 break-all select-text max-h-36 overflow-y-auto">
+                  <div className="mt-2 p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-[12px] font-mono text-rose-600 dark:text-rose-400 break-all select-text max-h-36 overflow-y-auto">
                     <p className="font-bold">{this.state.error.name}: {this.state.error.message}</p>
                     {this.state.error.stack && (
-                      <p className="mt-1 text-[11px] text-slate-400 opacity-80 whitespace-pre-wrap">{this.state.error.stack.slice(0, 500)}</p>
+                      <p className="mt-1 text-[12px] text-slate-400 opacity-80 whitespace-pre-wrap">{this.state.error.stack.slice(0, 500)}</p>
                     )}
                   </div>
                 )}

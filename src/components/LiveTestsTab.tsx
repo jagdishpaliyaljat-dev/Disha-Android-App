@@ -380,7 +380,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
             </button>
           )}
           <div className="min-w-0 flex-1">
-            <h1 className="text-[17px] sm:text-xl font-extrabold tracking-tight leading-tight truncate">
+            <h1 className="text-[17px] sm:text-xl font-bold tracking-tight leading-tight truncate">
               Live Tests &amp; Test Series
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
@@ -438,7 +438,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 <span className="truncate">{tab.label}</span>
                 {tab.count > 0 && (
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums shrink-0 ${
+                    className={`px-1.5 py-0.5 rounded-full text-[12px] font-bold tabular-nums shrink-0 ${
                       isActive
                         ? "bg-white/20 text-white"
                         : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300"
@@ -567,7 +567,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                         {/* Top strip: status · exam · access · share */}
                         <div className="flex items-center gap-1.5">
                           <span
-                            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold ${
                               isUpcomingTest
                                 ? "bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light"
                                 : "bg-red-500/10 text-red-700 dark:text-red-400"
@@ -576,21 +576,21 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                             <span className={`h-1.5 w-1.5 rounded-full ${isUpcomingTest ? "bg-disha-purple dark:bg-disha-purple-light" : "bg-red-500"}`} />
                             {isUpcomingTest ? "UPCOMING" : "LIVE"}
                           </span>
-                          <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
+                          <span className="min-w-0 flex-1 truncate text-[12px] font-bold text-disha-purple dark:text-disha-purple-light">
                             {test.examCategory || "General Exam"}
                           </span>
                           {isTestLocked ? (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-disha-gold/15 px-2 py-0.5 text-[10px] font-extrabold text-disha-gold-deep dark:text-disha-gold">
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-disha-gold/15 px-2 py-0.5 text-[12px] font-semibold text-disha-gold-deep dark:text-disha-gold">
                               <Lock size={10} />
                               VIP
                             </span>
                           ) : isVipUser ? (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-disha-gold/15 px-2 py-0.5 text-[10px] font-extrabold text-disha-gold-deep dark:text-disha-gold">
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-disha-gold/15 px-2 py-0.5 text-[12px] font-semibold text-disha-gold-deep dark:text-disha-gold">
                               <Crown size={10} />
                               VIP
                             </span>
                           ) : (
-                            <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400">
+                            <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[12px] font-semibold text-emerald-700 dark:text-emerald-400">
                               FREE
                             </span>
                           )}
@@ -630,14 +630,14 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                                 Option E
                               </span>
                               {existingSub && (
-                                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[12px] font-bold text-emerald-700 dark:text-emerald-400">
                                   <CheckCircle2 size={11} className="shrink-0" />
                                   {existingSub.score}/{existingSub.totalMarks} · {existingSub.accuracy.toFixed(0)}%
                                 </span>
                               )}
                             </p>
                             {test.instructions && (
-                              <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-400 dark:text-slate-500">
+                              <p className="mt-0.5 line-clamp-1 text-[12px] text-slate-400 dark:text-slate-500">
                                 {test.instructions}
                               </p>
                             )}
@@ -679,7 +679,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                                     );
                                   }
                                 }}
-                                className="flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-disha-gold px-4 text-xs font-extrabold text-ink-900 transition-ui hover:bg-disha-gold-deep active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple sm:w-auto"
+                                className="flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-disha-gold px-4 text-xs font-semibold text-ink-900 transition-ui hover:bg-disha-gold-deep active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple sm:w-auto"
                               >
                                 <Lock size={14} />
                                 <span>Unlock VIP</span>
@@ -689,7 +689,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleStartLiveTest(test)}
-                                className="group flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-disha-purple px-4 text-xs font-extrabold text-white transition-ui hover:bg-disha-purple-deep active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple sm:w-auto"
+                                className="group flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-disha-purple px-4 text-xs font-semibold text-white transition-ui hover:bg-disha-purple-deep active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple sm:w-auto"
                               >
                                 {fetchingTestId === test.id ? (
                                   <RefreshCw size={14} className="animate-spin" />

@@ -216,7 +216,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
           chapters.length === 0 ? (
             <div className="p-8 text-center rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-2">
               <Newspaper className="w-10 h-10 text-disha-purple dark:text-disha-purple-light mx-auto opacity-80" />
-              <h2 className="text-sm font-extrabold">No Current Affairs Chapters Yet</h2>
+              <h2 className="text-sm font-semibold">No Current Affairs Chapters Yet</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Chapters, topics, MCQs and study PDFs added from Admin Panel will appear here.
               </p>
@@ -236,9 +236,9 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <h2 className="text-sm font-extrabold truncate">{chap.title}</h2>
+                        <h2 className="text-sm font-semibold truncate">{chap.title}</h2>
                         {chap.month_tag && (
-                          <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold shrink-0">
+                          <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[12px] font-bold shrink-0">
                             {chap.month_tag}
                           </span>
                         )}
@@ -275,7 +275,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                       <BookOpen size={18} />
                     </div>
                     <div className="min-w-0">
-                      <h2 className="text-sm font-extrabold truncate">{topic.title}</h2>
+                      <h2 className="text-sm font-semibold truncate">{topic.title}</h2>
                       {topic.description && (
                         <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
                           {topic.description}
@@ -305,7 +305,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                   className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3"
                 >
                   <div>
-                    <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                    <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
                       {sub.title}
                     </h2>
                     {sub.summary && (

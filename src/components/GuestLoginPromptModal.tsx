@@ -93,11 +93,11 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
               {/* Score — typography-led, no illustration */}
               {hasScore && scoreSummary && (
                 <div className="flex flex-col items-center">
-                  <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500">
+                  <span className="text-[12px] font-bold text-slate-400 dark:text-slate-500">
                     आपका स्कोर
                   </span>
                   <div className="flex items-center gap-2.5 mt-1.5">
-                    <span className="text-[34px] leading-none font-extrabold font-mono tracking-tight text-slate-900 dark:text-white">
+                    <span className="text-[34px] leading-none font-semibold font-mono tracking-tight text-slate-900 dark:text-white">
                       {scoreSummary.correct}
                       <span className="text-lg font-bold text-slate-400 dark:text-slate-500">
                         /{scoreSummary.total}
@@ -119,7 +119,7 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
 
               <h3
                 id="guest-login-title"
-                className="text-[21px] font-extrabold leading-snug tracking-tight mt-4"
+                className="text-[21px] font-semibold leading-snug tracking-tight mt-4"
               >
                 अपना स्कोर सुरक्षित करें
               </h3>
@@ -141,7 +141,7 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
                       <h4 className="text-[13px] font-bold text-slate-900 dark:text-white leading-tight">
                         {benefit.title}
                       </h4>
-                      <p className="text-[11px] text-slate-400 dark:text-slate-500 leading-tight mt-0.5">
+                      <p className="text-xs text-slate-400 dark:text-slate-500 leading-tight mt-0.5">
                         {benefit.desc}
                       </p>
                     </div>

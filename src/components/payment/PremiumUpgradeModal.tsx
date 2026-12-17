@@ -830,7 +830,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
 
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/20 dark:border-disha-purple-light/25">
               <Crown className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
-              <span className="text-xs font-extrabold tracking-wide text-disha-purple dark:text-disha-purple-light">
+              <span className="text-xs font-semibold tracking-wide text-disha-purple dark:text-disha-purple-light">
                 Disha VIP Pass
               </span>
             </div>
@@ -856,7 +856,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                 <Sparkles size={12} />
                 <span>RPSC • RSMSSB • CET 2026-27</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
                 Complete Exam VIP Pass
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-medium max-w-sm mx-auto">
@@ -973,12 +973,12 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                         {/* Title, Inline Badge & Subtitle */}
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
+                            <span className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight truncate">
                               {displayTitle}
                             </span>
                             {badgeLabel && (
                               <span
-                                className={`px-2 py-0.5 rounded-md text-[11px] font-bold tracking-tight ${
+                                className={`px-2 py-0.5 rounded-md text-[12px] font-bold tracking-tight ${
                                   isBestValue
                                     ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
                                     : "bg-disha-purple/10 text-disha-purple dark:bg-disha-purple-light/15 dark:text-disha-purple-light"
@@ -1002,12 +1002,12 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                               {strikePrice}
                             </span>
                           )}
-                          <span className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white font-mono tabular-nums tracking-tight">
+                          <span className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white font-mono tabular-nums tracking-tight">
                             ₹{plan.amount}
                           </span>
                         </div>
                         {isYearly && (
-                          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          <span className="text-[12px] font-semibold text-emerald-600 dark:text-emerald-400">
                             ₹12/month
                           </span>
                         )}
@@ -1041,7 +1041,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                         ? `आपका ${premium.planName || "VIP"} प्लान सक्रिय है!`
                         : `नवीनीकरण उपलब्ध (${premium.planName || "VIP"})`}
                     </span>
-                    <p className="text-[11px] opacity-90 mt-0.5">
+                    <p className="text-[12px] opacity-90 mt-0.5">
                       स्थिति: {premium.state || "ACTIVE"} • मान्य:{" "}
                       {premium.expiresAt
                         ? new Date(premium.expiresAt).toLocaleDateString("hi-IN", {
@@ -1056,11 +1056,11 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                 </div>
                 {Array.isArray(premium.orders) && premium.orders.length > 0 && (
                   <div className="pt-2 border-t border-current/15 space-y-1">
-                    <p className="text-[11px] font-bold uppercase tracking-wider opacity-75">
+                    <p className="text-[12px] font-bold uppercase tracking-wider opacity-75">
                       हाल के ऑर्डर व भुगतान (Payment History)
                     </p>
                     {premium.orders.slice(0, 3).map((ord) => (
-                      <div key={ord.order_id} className="flex items-center justify-between text-[11px] opacity-90">
+                      <div key={ord.order_id} className="flex items-center justify-between text-[12px] opacity-90">
                         <span className="font-mono truncate max-w-[150px]">{ord.order_id}</span>
                         <span>₹{ord.amount} • {ord.status}</span>
                       </div>
@@ -1130,7 +1130,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                 {status === "verifying" ? (
                   <div className="flex flex-col gap-2 w-full">
                     <div className="p-3.5 rounded-[20px] bg-purple-50/95 dark:bg-disha-purple/20 border border-purple-200 dark:border-disha-purple/40 backdrop-blur-sm text-center space-y-2 shadow-xs">
-                      <div className="flex items-center justify-center gap-2 text-slate-900 dark:text-white font-black text-sm">
+                      <div className="flex items-center justify-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
                         <Loader2 className="w-5 h-5 animate-spin text-disha-purple dark:text-amber-400" />
                         <span>Verifying payment...</span>
                       </div>
@@ -1241,11 +1241,11 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                                   <span className="font-mono font-bold text-xs text-emerald-700 dark:text-emerald-300 tracking-wider">
                                     {appliedCoupon.code}
                                   </span>
-                                  <span className="text-[11px] bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-bold px-1.5 py-0.5 rounded-full">
+                                  <span className="text-[12px] bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-bold px-1.5 py-0.5 rounded-full">
                                     ₹{appliedCoupon.discount_amount} off applied
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                                <p className="text-[12px] text-emerald-600 dark:text-emerald-400">
                                   {appliedCoupon.discount_type === "PERCENTAGE"
                                     ? `${appliedCoupon.discount_value}% discount`
                                     : `₹${appliedCoupon.discount_value} flat discount`}
@@ -1288,7 +1288,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                               </button>
                             </div>
                             {couponError && (
-                              <p className="text-[11px] text-red-500 dark:text-red-400 font-medium">
+                              <p className="text-[12px] text-red-500 dark:text-red-400 font-medium">
                                 {couponError}
                               </p>
                             )}
@@ -1329,7 +1329,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
             </AnimatePresence>
 
             {/* UPI Alternative & Legal Links */}
-            <div className="flex items-center justify-between px-1 text-[11px] text-slate-400 dark:text-purple-300/50">
+            <div className="flex items-center justify-between px-1 text-[12px] text-slate-400 dark:text-purple-300/50">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -1417,7 +1417,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                       )}
                     </button>
                   </div>
-                  <span className="text-[11px] text-slate-500 dark:text-purple-200/60">
+                  <span className="text-[12px] text-slate-500 dark:text-purple-200/60">
                     ₹{effectiveAmount} • {gateway?.upi?.payeeName}
                   </span>
                 </div>
@@ -1437,12 +1437,12 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                   data-testid="premium-submit-utr-btn"
                   onClick={handleSubmitUtr}
                   disabled={isBusy || utr.trim().length < 6}
-                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-disha-purple to-amber-500 hover:brightness-110 text-white font-extrabold text-xs tracking-wide transition-ui cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-disha-purple to-amber-500 hover:brightness-110 text-white font-semibold text-xs tracking-wide transition-ui cursor-pointer disabled:opacity-50"
                 >
                   Submit UTR
                 </button>
                 {upiOrderId && (
-                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 text-center font-medium">
+                  <p className="text-[12px] text-emerald-600 dark:text-emerald-400 text-center font-medium">
                     Order ID: {upiOrderId.slice(-8)} submitted for verification.
                   </p>
                 )}
@@ -1541,10 +1541,10 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                 className="w-14 h-14 rounded-full border-[3px] border-purple-300 dark:border-purple-400/25 border-t-disha-purple dark:border-t-amber-400 shadow-[0_0_30px_rgba(112,69,216,0.3)] dark:shadow-[0_0_30px_rgba(112,69,216,0.5)]"
               />
               <div className="text-center space-y-1.5 px-8">
-                <p className="text-slate-900 dark:text-white font-black text-sm tracking-wide">
+                <p className="text-slate-900 dark:text-white font-semibold text-sm tracking-wide">
                   सुरक्षित पेमेंट गेटवे खुल रहा है...
                 </p>
-                <p className="text-purple-700 dark:text-purple-200/70 text-[11px]">
+                <p className="text-purple-700 dark:text-purple-200/70 text-[12px]">
                   कृपया प्रतीक्षा करें
                 </p>
               </div>

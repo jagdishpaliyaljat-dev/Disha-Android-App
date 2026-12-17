@@ -315,16 +315,16 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
       </button>
       <div className="flex-1 min-w-0">
         {opts.eyebrow && (
-          <span className="block truncate text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+          <span className="block truncate text-[12px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
             {opts.eyebrow}
           </span>
         )}
-        <h1 className="truncate text-[19px] font-extrabold leading-tight text-slate-900 dark:text-slate-50">
+        <h1 className="truncate text-[19px] font-semibold leading-tight text-slate-900 dark:text-slate-50">
           {opts.title}
         </h1>
       </div>
       {opts.countLabel && (
-        <span className="shrink-0 rounded-full bg-disha-purple/10 px-2.5 py-1 text-[11px] font-bold tabular-nums text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
+        <span className="shrink-0 rounded-full bg-disha-purple/10 px-2.5 py-1 text-[12px] font-bold tabular-nums text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
           {opts.countLabel}
         </span>
       )}
@@ -397,7 +397,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                       <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
                         <span>{testMeta(test)}</span>
                         {sub && (
-                          <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                          <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[12px] font-bold text-emerald-700 dark:text-emerald-400">
                             {sub.score}/{sub.totalMarks} · {sub.accuracy.toFixed(0)}%
                           </span>
                         )}
@@ -476,7 +476,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                           {series.seriesName}
                         </h3>
                         {series.badge && (
-                          <span className="shrink-0 rounded-full bg-disha-purple/10 px-2 py-0.5 text-[10px] font-extrabold text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light">
+                          <span className="shrink-0 rounded-full bg-disha-purple/10 px-2 py-0.5 text-[12px] font-semibold text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light">
                             {series.badge}
                           </span>
                         )}

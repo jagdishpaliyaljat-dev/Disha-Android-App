@@ -83,7 +83,7 @@ export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = (
             <FileCheck className="w-3.5 h-3.5" />
             <span>Review</span>
           </div>
-          <h2 className="text-lg font-black text-[var(--disha-text-primary)] mt-1 tracking-tight">
+          <h2 className="text-lg font-bold text-[var(--disha-text-primary)] mt-1 tracking-tight">
             {questions.length} questions mile
           </h2>
           <p className="text-sm text-[var(--disha-text-secondary)] mt-1">
@@ -114,7 +114,7 @@ export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = (
             >
               <div className="flex items-center justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-8 h-8 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light font-black text-xs flex items-center justify-center shrink-0 tabular-nums">
+                  <span className="w-8 h-8 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light font-semibold text-xs flex items-center justify-center shrink-0 tabular-nums">
                     {q.originalQuestionNumber || idx + 1}
                   </span>
                   <div className="min-w-0">
@@ -156,7 +156,7 @@ export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = (
                     <label className="text-xs font-bold uppercase tracking-wide text-[var(--disha-text-muted)] block">Options</label>
                     {editOptions.map((opt, optIdx) => (
                       <div key={optIdx} className="flex items-center gap-2">
-                        <span className="w-6 text-xs font-black text-disha-purple dark:text-disha-purple-light">{String.fromCharCode(65 + optIdx)}</span>
+                        <span className="w-6 text-xs font-semibold text-disha-purple dark:text-disha-purple-light">{String.fromCharCode(65 + optIdx)}</span>
                         <input
                           type="text"
                           value={opt}
@@ -182,7 +182,7 @@ export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {q.extractedOptions.map((opt, i) => (
                         <div key={i} className="px-3 py-2 rounded-xl bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] text-xs text-[var(--disha-text-secondary)] flex gap-2">
-                          <span className="font-black text-disha-purple dark:text-disha-purple-light shrink-0">{String.fromCharCode(65 + i)}.</span>
+                          <span className="font-semibold text-disha-purple dark:text-disha-purple-light shrink-0">{String.fromCharCode(65 + i)}.</span>
                           <span className="min-w-0 break-words">{opt}</span>
                         </div>
                       ))}
@@ -207,7 +207,7 @@ export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = (
           <button
             onClick={() => onProceedToMatch(questions)}
             disabled={isMatching || questions.length === 0}
-            className="flex-1 py-3.5 px-5 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white font-black text-sm flex items-center justify-center gap-2 shadow-sm transition-ui disabled:opacity-60"
+            className="flex-1 py-3.5 px-5 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-ui disabled:opacity-60"
           >
             {isMatching ? (
               <>

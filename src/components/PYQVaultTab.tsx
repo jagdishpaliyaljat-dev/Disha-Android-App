@@ -727,7 +727,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                           )}
                         </div>
                         <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600">
-                          <ParsedQuestion text={q.text} fontSizeClass="text-sm sm:text-base" question={q} />
+                          <ParsedQuestion text={q.text} fontSizeClass="text-base sm:text-lg leading-relaxed font-semibold" question={q} />
                         </div>
                       </div>
 

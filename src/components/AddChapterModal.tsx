@@ -104,10 +104,10 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
               <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
                 Add New Chapter
               </h2>
-              <p className="text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400">
+              <p className="text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400">
                 Chapter Creation
               </p>
             </div>
@@ -133,7 +133,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
             {/* Subject Selector */}
             {subjects.length > 0 && (
               <div>
-                <label className="block text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1.5 sm:mb-2">
+                <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5 sm:mb-2">
                   Target Subject <span className="text-rose-500">*</span>
                 </label>
                 <select
@@ -153,7 +153,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
             {/* Chapter Number & Title */}
             <div className="grid grid-cols-4 gap-3 sm:gap-4">
               <div className="col-span-1">
-                <label className="block text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1.5 sm:mb-2">
+                <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5 sm:mb-2">
                   No.
                 </label>
                 <input
@@ -165,11 +165,11 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
                   inputMode="numeric"
                   autoComplete="off"
                   onChange={(e) => setChapterNumber(parseInt(e.target.value) || nextNum)}
-                  className="w-full h-12 sm:h-14 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-mono font-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-center"
+                  className="w-full h-12 sm:h-14 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-mono font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-center"
                 />
               </div>
               <div className="col-span-3">
-                <label className="block text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1.5 sm:mb-2">
+                <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5 sm:mb-2">
                   Title (English) <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -190,7 +190,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
 
             {/* Hindi Title */}
             <div>
-              <label className="block text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1.5 sm:mb-2">
+              <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5 sm:mb-2">
                 Alternative Title (Optional)
               </label>
               <input
@@ -213,7 +213,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
             type="button"
             id="btn-cancel-add-chapter"
             onClick={onClose}
-            className="flex-1 py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95"
+            className="flex-1 py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95"
           >
             Cancel
           </button>
@@ -221,7 +221,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
             form="add-chapter-form"
             type="submit"
             id="btn-submit-add-chapter"
-            className="flex-1 py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
+            className="flex-1 py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold uppercase tracking-widest shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
           >
             <Plus className="w-5 h-5 stroke-[3]" />
             <span>Save</span>

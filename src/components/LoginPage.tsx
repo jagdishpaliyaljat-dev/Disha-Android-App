@@ -610,16 +610,16 @@ export function LoginPage({
               <AppLogo size="lg" variant="icon" showText={false} />
             </motion.div>
             <motion.div variants={staggerItem} className="mt-3 flex items-center gap-2">
-              <span className="text-sm font-extrabold tracking-[0.2em] text-slate-900 dark:text-white">
+              <span className="text-sm font-semibold tracking-[0.2em] text-slate-900 dark:text-white">
                 DISHA
               </span>
-              <span className="px-2.5 py-0.5 rounded-lg bg-disha-purple-deep text-white text-xs font-extrabold tracking-widest leading-none">
+              <span className="px-2.5 py-0.5 rounded-lg bg-disha-purple-deep text-white text-xs font-semibold tracking-widest leading-none">
                 PYQ
               </span>
             </motion.div>
             <motion.h1
               variants={staggerItem}
-              className="mt-3 text-xl sm:text-2xl leading-tight font-extrabold tracking-tight text-slate-900 dark:text-white"
+              className="mt-3 text-xl sm:text-2xl leading-tight font-bold tracking-tight text-slate-900 dark:text-white"
             >
               {headingText.includes("DISHA PYQ") ? "Sign in to DishaPYQ" : headingText}
             </motion.h1>

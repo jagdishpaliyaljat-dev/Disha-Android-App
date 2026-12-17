@@ -150,7 +150,7 @@ export const SmartBookmarkButton: React.FC<SmartBookmarkButtonProps> = ({
         </motion.span>
         {activeMeta && (
           <span
-            className="absolute -top-1.5 -right-1.5 w-4.5 h-4.5 rounded-full bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-[11px] leading-none flex items-center justify-center shadow-xs pointer-events-none"
+            className="absolute -top-1.5 -right-1.5 w-4.5 h-4.5 rounded-full bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs leading-none flex items-center justify-center shadow-xs pointer-events-none"
             aria-hidden="true"
           >
             {activeMeta.emoji}
@@ -166,7 +166,7 @@ export const SmartBookmarkButton: React.FC<SmartBookmarkButtonProps> = ({
           }`}
         >
           <div className="flex items-center justify-between px-1">
-            <span className="text-[11px] font-black text-disha-purple dark:text-disha-purple-light">
+            <span className="text-[12px] font-semibold text-disha-purple dark:text-disha-purple-light">
               Bookmark Reason Tag
             </span>
             <button
@@ -194,9 +194,9 @@ export const SmartBookmarkButton: React.FC<SmartBookmarkButtonProps> = ({
                   }`}
                 >
                   <div className="min-w-0">
-                    <div className="font-black leading-tight truncate">{tag.shortLabel}</div>
+                    <div className="font-semibold leading-tight truncate">{tag.shortLabel}</div>
                     <div
-                      className={`text-[11px] truncate mt-0.5 ${
+                      className={`text-[12px] truncate mt-0.5 ${
                         isSelected ? "text-white/85" : "text-slate-500 dark:text-slate-400"
                       }`}
                     >
@@ -213,7 +213,7 @@ export const SmartBookmarkButton: React.FC<SmartBookmarkButtonProps> = ({
             <button
               type="button"
               onClick={handleRemoveBookmark}
-              className="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 text-xs font-black flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Remove Bookmark</span>

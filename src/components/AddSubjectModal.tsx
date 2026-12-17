@@ -130,10 +130,10 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
               <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
                 Add New Subject
               </h2>
-              <p className="text-[11px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400">
+              <p className="text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400">
                 Syllabus Architecture
               </p>
             </div>
@@ -157,7 +157,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
 
           <form id="add-subject-form" onSubmit={handleSubmit} className="space-y-4 text-left">
             <div>
-              <label className="block text-[11px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1.5">
+              <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5">
                 Subject Name <span className="text-rose-500">*</span>
               </label>
               <input
@@ -176,7 +176,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1.5">
+              <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5">
                 English Title (Subject Name)
               </label>
               <input
@@ -191,7 +191,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1.5">
+              <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5">
                 Description
               </label>
               <input
@@ -207,7 +207,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
 
             {/* Icon Picker */}
             <div>
-              <label className="block text-[11px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">
+              <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-2">
                 Subject Icon
               </label>
               <div className="grid grid-cols-5 gap-2">
@@ -235,7 +235,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
 
             {/* Color Picker */}
             <div>
-              <label className="block text-[11px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">
+              <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-2">
                 Theme Color
               </label>
               <div className="flex items-center gap-3">
@@ -264,7 +264,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
             type="button"
             id="btn-cancel-add-subject"
             onClick={onClose}
-            className="flex-1 py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95"
+            className="flex-1 py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95"
           >
             Cancel
           </button>
@@ -273,7 +273,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
             type="submit"
             id="btn-submit-add-subject"
             disabled={isLoading}
-            className={`flex-1 py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+            className={`flex-1 py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold uppercase tracking-widest shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             {isLoading ? (
               "Saving..."

@@ -138,10 +138,10 @@ export const OnboardingDialog: React.FC<OnboardingDialogProps> = ({ allowAutoOnb
                     <SlideIcon className="w-6 h-6" />
                   </div>
                   <div>
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-disha-purple dark:text-disha-purple-light block">
+                    <span className="text-[12px] font-semibold uppercase tracking-wider text-disha-purple dark:text-disha-purple-light block">
                       {currentSlide.kicker}
                     </span>
-                    <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-50 leading-snug">
+                    <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50 leading-snug">
                       {currentSlide.title}
                     </h2>
                   </div>
@@ -199,7 +199,7 @@ export const OnboardingDialog: React.FC<OnboardingDialogProps> = ({ allowAutoOnb
                         triggerHaptic("light");
                         setSlideIndex((prev) => prev + 1);
                       }}
-                      className="min-h-[44px] px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-disha-purple/25 border border-disha-purple-light/30 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="min-h-[44px] px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-disha-purple/25 border border-disha-purple-light/30 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       <span>Next</span>
                       <ArrowRight className="w-4 h-4" />
@@ -208,7 +208,7 @@ export const OnboardingDialog: React.FC<OnboardingDialogProps> = ({ allowAutoOnb
                     <button
                       type="button"
                       onClick={completeOnboarding}
-                      className="min-h-[44px] px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-disha-purple/30 border border-disha-purple-light/30 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="min-h-[44px] px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-disha-purple/30 border border-disha-purple-light/30 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       <BookOpen className="w-4 h-4" />
                       <span>Start Practice</span>
