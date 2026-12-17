@@ -138,7 +138,7 @@ describe("Coaching folder hierarchy & reordering", () => {
     expect(sorted.map((t) => t.id)).toEqual(["t2", "t1"]);
   });
 
-  it("admin panel reorders coaching folders, exam folders, series, and tests", async () => {
+  it("admin panel drills down 4 levels and reorders coaching folders, exam folders, series, and tests", async () => {
     await act(async () => {
       root.render(
         <CoachingManagerPanel
@@ -150,25 +150,40 @@ describe("Coaching folder hierarchy & reordering", () => {
     });
     await flush();
 
-    // Move Utkarsh Classes down
+    // Level 1: Coaching Folders — Move Utkarsh Classes down
     const moveCoachingDown = container.querySelector('button[aria-label="Move Utkarsh Classes down"]') as HTMLButtonElement;
     expect(moveCoachingDown).toBeTruthy();
     await act(async () => { moveCoachingDown.click(); });
     expect(mocks.reorderCoachings).toHaveBeenCalledWith(["c2", "c1"]);
 
-    // Move RAS Pre exam down
+    // Open Utkarsh Classes -> Level 2: Exam Folders
+    const openUtkarsh = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Utkarsh Classes")
+    )!;
+    await act(async () => { openUtkarsh.click(); });
+
     const moveExamDown = container.querySelector('button[aria-label="Move RAS Pre down"]') as HTMLButtonElement;
     expect(moveExamDown).toBeTruthy();
     await act(async () => { moveExamDown.click(); });
     expect(mocks.reorderCoachingExams).toHaveBeenCalledWith("c1", ["e2", "e1"]);
 
-    // Move RAS 2026 Batch series down
+    // Open RAS Pre -> Level 3: Test Series
+    const openExam = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("RAS Pre")
+    )!;
+    await act(async () => { openExam.click(); });
+
     const moveSeriesDown = container.querySelector('button[aria-label="Move RAS 2026 Batch down"]') as HTMLButtonElement;
     expect(moveSeriesDown).toBeTruthy();
     await act(async () => { moveSeriesDown.click(); });
     expect(mocks.reorderCoachingTestSeries).toHaveBeenCalledWith("c1", "e1", ["s2", "s1"]);
 
-    // Move Mock Test Beta up inside s1
+    // Open RAS 2026 Batch -> Level 4: Tests inside Series
+    const openSeries = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("RAS 2026 Batch")
+    )!;
+    await act(async () => { openSeries.click(); });
+
     const moveTestUp = container.querySelector('button[aria-label="Move Mock Test Beta up"]') as HTMLButtonElement;
     expect(moveTestUp).toBeTruthy();
     await act(async () => { moveTestUp.click(); });

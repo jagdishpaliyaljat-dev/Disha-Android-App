@@ -317,8 +317,15 @@ describe("AdminTestManagementSection", () => {
     await flush();
     await flush();
     expect(container.textContent).toContain("Utkarsh Classes");
+    await clickByText("Utkarsh Classes");
+    await flush();
+    expect(container.textContent).toContain("RAS Pre");
+    await clickByText("RAS Pre");
+    await flush();
     expect(container.textContent).toContain("RAS Pre 2026 Batch");
-    // Linked via series testIds chip.
+    await clickByText("RAS Pre 2026 Batch");
+    await flush();
+    // Linked via series testIds.
     expect(container.textContent).toContain("RAS Pre Mock 1");
 
     await clickByText("New Test");
@@ -334,6 +341,12 @@ describe("AdminTestManagementSection", () => {
     await renderHub();
     await clickByText("Coaching Institute");
     await flush();
+    await flush();
+    await clickByText("Utkarsh Classes");
+    await flush();
+    await clickByText("RAS Pre");
+    await flush();
+    await clickByText("RAS Pre 2026 Batch");
     await flush();
     await clickByText("New Test");
     await flush();
