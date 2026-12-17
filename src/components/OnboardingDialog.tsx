@@ -124,7 +124,7 @@ export const OnboardingDialog: React.FC<OnboardingDialogProps> = ({ allowAutoOnb
                 <button
                   type="button"
                   onClick={completeOnboarding}
-                  className="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-ink-700 transition-colors cursor-pointer flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  className="min-h-[48px] px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-ink-700 transition-colors cursor-pointer flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   <span>Skip</span>
                   <X className="w-3.5 h-3.5" />
@@ -199,7 +199,7 @@ export const OnboardingDialog: React.FC<OnboardingDialogProps> = ({ allowAutoOnb
                         triggerHaptic("light");
                         setSlideIndex((prev) => prev + 1);
                       }}
-                      className="min-h-[44px] px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-disha-purple/25 border border-disha-purple-light/30 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="min-h-[48px] px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-disha-purple/25 border border-disha-purple-light/30 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       <span>Next</span>
                       <ArrowRight className="w-4 h-4" />
@@ -208,7 +208,7 @@ export const OnboardingDialog: React.FC<OnboardingDialogProps> = ({ allowAutoOnb
                     <button
                       type="button"
                       onClick={completeOnboarding}
-                      className="min-h-[44px] px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-disha-purple/30 border border-disha-purple-light/30 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="min-h-[48px] px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-disha-purple/30 border border-disha-purple-light/30 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       <BookOpen className="w-4 h-4" />
                       <span>Start Practice</span>

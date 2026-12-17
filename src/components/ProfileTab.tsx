@@ -530,7 +530,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   window.history.back();
                 }
               }}
-              className="md:hidden w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-800 hover:bg-slate-200 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition-ui cursor-pointer shrink-0"
+              className="md:hidden w-12 h-12 rounded-xl bg-slate-100 dark:bg-ink-800 hover:bg-slate-200 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition-ui cursor-pointer shrink-0"
               aria-label="Back to Home"
             >
               <ArrowLeft className="w-4.5 h-4.5" />
@@ -635,7 +635,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     setInitialEditFocus("name");
                     setShowEditProfileModal(true);
                   }}
-                  className="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-transparent border border-slate-200 dark:border-ink-600 hover:border-disha-purple/40 hover:bg-disha-purple/10 text-slate-700 dark:text-slate-200 hover:text-disha-purple text-xs font-bold flex items-center gap-1 transition-ui cursor-pointer shrink-0"
+                  className="min-h-[48px] px-3 py-2 rounded-lg bg-transparent border border-slate-200 dark:border-ink-600 hover:border-disha-purple/40 hover:bg-disha-purple/10 text-slate-700 dark:text-slate-200 hover:text-disha-purple text-xs font-bold flex items-center gap-1 transition-ui cursor-pointer shrink-0"
                 >
                   <Edit2 size={13} />
                   <span>Edit</span>
@@ -670,7 +670,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   setInitialEditFocus("exam");
                   setShowEditProfileModal(true);
                 }}
-                className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/70 dark:bg-ink-900/70 border border-disha-purple/15 hover:bg-disha-purple/10 text-[12px] font-semibold text-disha-purple dark:text-disha-purple-light max-w-full transition-ui cursor-pointer"
+                className="min-h-[48px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100/70 dark:bg-ink-900/70 border border-disha-purple/15 hover:bg-disha-purple/10 text-[12px] font-semibold text-disha-purple dark:text-disha-purple-light max-w-full transition-ui cursor-pointer"
               >
                 <Target size={13} className="text-disha-purple dark:text-disha-purple-light shrink-0" />
                 <span className="truncate">{activeProfile?.targetExam || "RPSC RAS Pre"}</span>
