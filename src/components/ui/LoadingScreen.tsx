@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 export interface BootSplashScreenProps {
   message?: string;
@@ -15,7 +15,7 @@ export interface BootSplashScreenProps {
  * visually matching index.html #initial-app-splash for zero-flash hydration.
  */
 export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
-  message = "Preparing your study workspace...",
+  message = "Preparing your study workspace…",
   onContinue,
   showContinueAfterMs = 1500,
   exiting = false,
@@ -37,11 +37,11 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
       aria-hidden={exiting || undefined}
       className={`fixed inset-0 z-[999] bg-ink-900 dark:bg-ink-900 flex flex-col items-center justify-center p-6 text-center select-none transition-ui duration-300 ${exiting ? "opacity-0 scale-[1.03] pointer-events-none" : "opacity-100"}`}
     >
-      <div className={`relative flex flex-col items-center max-w-xs w-full ${exiting ? "" : "disha-splash-stage"}`}>
-        {/* Unified splash (P0): fixed deep-navy screen + one white card with the
-            wordmark logo — identical to index.html #initial-app-splash and the
-            native Android splash, so boot has zero visual jumps on any layer. */}
-        <div className="relative rounded-[28px] bg-white px-6 py-5 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.55)] flex items-center justify-center mb-5 border border-white/15 disha-splash-float">
+      <div className="relative flex flex-col items-center max-w-xs w-full">
+        {/* Unified splash (P0): fixed deep-navy screen + steady white card with the
+            wordmark logo — identical to index.html #initial-app-splash so boot has
+            zero visual jumps or re-enter flicker on handoff. */}
+        <div className="relative rounded-[20px] bg-white px-[22px] py-[18px] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)] flex items-center justify-center mb-5 border border-white/12">
           <picture className="flex items-center justify-center">
             <source srcSet="/brand-logo-transparent.webp" type="image/webp" />
             <img
@@ -55,7 +55,7 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
           </picture>
         </div>
 
-        <div className="w-36 h-1 rounded-full bg-ink-700 overflow-hidden mb-3">
+        <div className="w-32 h-[3px] rounded-full bg-ink-700 overflow-hidden mb-3">
           <div className="h-full rounded-full disha-splash-bar" />
         </div>
 
@@ -67,7 +67,7 @@ export const BootSplashScreen: React.FC<BootSplashScreenProps> = ({
           <button
             type="button"
             onClick={onContinue}
-            className="mt-5 min-h-[44px] px-5 inline-flex items-center justify-center rounded-xl text-xs font-bold text-disha-purple-light bg-disha-purple-light/10 hover:bg-disha-purple-light/15 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple-light focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900"
+            className="mt-5 min-h-[44px] px-5 inline-flex items-center justify-center rounded-xl text-sm font-semibold text-disha-purple-light bg-disha-purple-light/10 hover:bg-disha-purple-light/15 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple-light focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900"
           >
             Continue without waiting →
           </button>
@@ -123,7 +123,7 @@ export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
                 />
               </picture>
             ) : (
-              <Sparkles className="w-5 h-5 text-disha-purple dark:text-disha-purple-light" />
+              <BookOpen className="w-5 h-5 text-disha-purple dark:text-disha-purple-light" />
             )}
           </div>
         </div>

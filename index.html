@@ -437,21 +437,19 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        animation: disha-html-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: disha-html-enter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
       #initial-app-splash .splash-card {
         position: relative;
-        border-radius: 28px;
+        border-radius: 20px;
         background: #FFFFFF;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.35);
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 20px 24px;
+        padding: 18px 22px;
         margin-bottom: 20px;
-        animation: disha-html-float 2.8s ease-in-out infinite;
-        will-change: transform;
       }
       #initial-app-splash .splash-logo {
         width: min(58vw, 230px);
@@ -460,8 +458,8 @@
         display: block;
       }
       #initial-app-splash .splash-track {
-        width: 144px;
-        height: 4px;
+        width: 128px;
+        height: 3px;
         border-radius: 9999px;
         background: #241D48;
         overflow: hidden;
@@ -471,7 +469,7 @@
         width: 45%;
         height: 100%;
         border-radius: 9999px;
-        background: linear-gradient(90deg, #7045D8 0%, #A78BFA 100%);
+        background: #A78BFA;
         animation: disha-html-slide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       }
       #initial-app-splash .splash-sub {
@@ -481,12 +479,8 @@
         color: #A39DBE;
       }
       @keyframes disha-html-enter {
-        from { opacity: 0; transform: scale(0.94) translateY(6px); }
-        to { opacity: 1; transform: scale(1) translateY(0); }
-      }
-      @keyframes disha-html-float {
-        0%, 100% { transform: translateY(0px) scale(1); }
-        50% { transform: translateY(-3px) scale(1.015); }
+        from { opacity: 0; transform: scale(0.97); }
+        to { opacity: 1; transform: scale(1); }
       }
       @keyframes disha-html-slide {
         0% { transform: translateX(-100%); }
@@ -494,8 +488,7 @@
         100% { transform: translateX(220%); }
       }
       @media (prefers-reduced-motion: reduce) {
-        #initial-app-splash .splash-stage,
-        #initial-app-splash .splash-card { animation: none; transform: none; }
+        #initial-app-splash .splash-stage { animation: none; transform: none; }
         #initial-app-splash .splash-bar { animation: none; width: 100%; transform: none; }
       }
 /* SPLASH_CSS:END */

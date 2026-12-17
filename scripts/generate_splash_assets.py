@@ -108,7 +108,7 @@ HTML_SPLASH_CSS = """\
            (native / PWA / web / React) so there is no color jump at boot. */
         background-color: #130E26;
         color: #F8FAFC;
-        font-family: 'Plus Jakarta Sans', 'Hind', system-ui, -apple-system, sans-serif;
+        font-family: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', 'Hind', system-ui, -apple-system, sans-serif;
         user-select: none;
       }
       #initial-app-splash .splash-stage {
@@ -116,21 +116,19 @@ HTML_SPLASH_CSS = """\
         display: flex;
         flex-direction: column;
         align-items: center;
-        animation: disha-html-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: disha-html-enter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
       #initial-app-splash .splash-card {
         position: relative;
-        border-radius: 28px;
+        border-radius: 20px;
         background: #FFFFFF;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.55), 0 0 32px -4px rgba(167, 139, 250, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.35);
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 20px 24px;
+        padding: 18px 22px;
         margin-bottom: 20px;
-        animation: disha-html-float 2.8s ease-in-out infinite;
-        will-change: transform;
       }
       #initial-app-splash .splash-logo {
         width: min(58vw, 230px);
@@ -139,8 +137,8 @@ HTML_SPLASH_CSS = """\
         display: block;
       }
       #initial-app-splash .splash-track {
-        width: 144px;
-        height: 4px;
+        width: 128px;
+        height: 3px;
         border-radius: 9999px;
         background: #241D48;
         overflow: hidden;
@@ -150,7 +148,7 @@ HTML_SPLASH_CSS = """\
         width: 45%;
         height: 100%;
         border-radius: 9999px;
-        background: linear-gradient(90deg, #7045D8 0%, #A78BFA 100%);
+        background: #A78BFA;
         animation: disha-html-slide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       }
       #initial-app-splash .splash-sub {
@@ -160,12 +158,8 @@ HTML_SPLASH_CSS = """\
         color: #A39DBE;
       }
       @keyframes disha-html-enter {
-        from { opacity: 0; transform: scale(0.94) translateY(6px); }
-        to { opacity: 1; transform: scale(1) translateY(0); }
-      }
-      @keyframes disha-html-float {
-        0%, 100% { transform: translateY(0px) scale(1); }
-        50% { transform: translateY(-3px) scale(1.015); }
+        from { opacity: 0; transform: scale(0.97); }
+        to { opacity: 1; transform: scale(1); }
       }
       @keyframes disha-html-slide {
         0% { transform: translateX(-100%); }
@@ -173,40 +167,12 @@ HTML_SPLASH_CSS = """\
         100% { transform: translateX(220%); }
       }
       @media (prefers-reduced-motion: reduce) {
-        #initial-app-splash .splash-stage,
-        #initial-app-splash .splash-card { animation: none; transform: none; }
+        #initial-app-splash .splash-stage { animation: none; transform: none; }
         #initial-app-splash .splash-bar { animation: none; width: 100%; transform: none; }
       }"""
 
 REACT_SPLASH_CSS = """\
-  /* Smooth Boot Splash Logo Entrance & Float */
-  @keyframes disha-splash-enter {
-    from {
-      opacity: 0;
-      transform: scale(0.94) translateY(6px);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-  }
-  @keyframes disha-splash-float {
-    0%, 100% {
-      transform: translateY(0px) scale(1);
-    }
-    50% {
-      transform: translateY(-3px) scale(1.015);
-    }
-  }
-  .disha-splash-stage {
-    animation: disha-splash-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .disha-splash-float {
-    animation: disha-splash-float 2.8s ease-in-out infinite;
-    will-change: transform;
-  }
-
-  /* Smooth Indeterminate Boot Splash Progress Bar */
+  /* Steady Boot Splash Handoff & Progress Bar (no bobbing, no re-enter flicker) */
   @keyframes disha-splash-slide {
     0% {
       transform: translateX(-100%);
@@ -220,17 +186,12 @@ REACT_SPLASH_CSS = """\
   }
   .disha-splash-bar {
     width: 45%;
-    background: linear-gradient(90deg, #7045D8 0%, #A78BFA 100%);
+    background: #A78BFA;
     animation: disha-splash-slide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     will-change: transform;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .disha-splash-stage,
-    .disha-splash-float {
-      animation: none;
-      transform: none;
-    }
     .disha-splash-bar {
       animation: none;
       width: 100%;
