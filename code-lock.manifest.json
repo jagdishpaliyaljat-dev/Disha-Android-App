@@ -621,7 +621,7 @@
     "src/components/SmartBookmarkButton.tsx": "067bb6e0a6a74ccf974eaf5a6eeed49fb3c3eda6965e94742fbcf0978f3d9cde",
     "src/components/StudentNavigationDrawer.tsx": "bc7d1ab1e0317b18077d9966b680e61dacde9a2fb1034ee7ffde37ba3a770ab7",
     "src/components/TermsOfServicePage.tsx": "d764c6aff5b117b8dfeff1a2569558f69f7cfe2f9b3695f8d16ba1de503b9a30",
-    "src/components/TestResultView.tsx": "4eedd971d8c10b52190e02aa6dfdbb019739a847f0f51ced65b5fba0ef11956b",
+    "src/components/TestResultView.tsx": "fbd0e333dd28e5508827dcfd1d917f2b4ac5810f09a2a3f357ed8091cb7cda5f",
     "src/components/TestSeriesPage.tsx": "012af1d13dec4ad973951fdcba1c373bf8d1332dd9424ea00fe946505dcf5cf2",
     "src/components/ToastNotification.tsx": "ac45a270910ad0fd7e0a04eb0c5d4b234f8d962ea6e5a7123ffbcae4e3558659",
     "src/components/TopicInteractionModal.tsx": "60f44b442e67d20934225cc85da201c8b1434fb229f683fafe6176227ec84978",
@@ -1242,7 +1242,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-17T18:28:02.259Z",
+  "lastSealedAt": "2026-12-17T18:33:01.474Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

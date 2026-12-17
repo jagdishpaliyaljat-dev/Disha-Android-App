@@ -171,7 +171,7 @@ const ResultQuestionRow: React.FC<{
             </div>
 
             {!expanded && (
-              <p className="text-sm font-medium text-[var(--disha-text-primary)] leading-snug mt-1 line-clamp-2">
+              <p className="font-hindi text-sm font-medium text-[var(--disha-text-primary)] leading-snug mt-1 line-clamp-2">
                 {stripHtml(item.text)}
               </p>
             )}
@@ -240,7 +240,7 @@ const ResultQuestionRow: React.FC<{
                   >
                     {OPTION_LABELS[displayIdx] || displayIdx + 1}
                   </span>
-                  <div className="font-hindi flex-1 min-w-0 leading-snug text-xs sm:text-sm font-medium pt-0.5">
+                  <div className="font-hindi flex-1 min-w-0 leading-snug text-sm font-medium pt-0.5">
                     <RichText text={item.options[originalIdx] || ""} enablePronunciation={true} />
                   </div>
                   {isThisCorrect && (
@@ -268,9 +268,9 @@ const ResultQuestionRow: React.FC<{
             <div className="rounded-xl bg-[var(--disha-bg-subtle)] p-3">
               <div className="flex items-center gap-1.5 mb-1">
                 <FileText size={13} className="text-disha-purple dark:text-disha-purple-light" aria-hidden="true" />
-                <h4 className="text-xs font-bold text-[var(--disha-text-primary)]">Explanation</h4>
+                <h4 className="text-sm font-semibold text-[var(--disha-text-primary)]">Explanation</h4>
               </div>
-              <div className="text-xs sm:text-sm text-[var(--disha-text-secondary)] font-hindi leading-relaxed">
+              <div className="text-sm text-[var(--disha-text-secondary)] font-hindi leading-relaxed">
                 <RichText text={item.explanation} enablePronunciation={true} />
               </div>
             </div>
@@ -284,10 +284,10 @@ const ResultQuestionRow: React.FC<{
                 aria-hidden="true"
               />
               <div className="min-w-0">
-                <span className="text-xs font-bold text-[var(--disha-text-primary)] block mb-0.5">
+                <span className="text-sm font-semibold text-[var(--disha-text-primary)] block mb-0.5">
                   Key Takeaway
                 </span>
-                <p className="font-hindi text-xs sm:text-sm text-[var(--disha-text-secondary)] leading-relaxed">
+                <p className="font-hindi text-sm text-[var(--disha-text-secondary)] leading-relaxed">
                   {item.importantFact}
                 </p>
               </div>
@@ -426,11 +426,11 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
           </button>
 
           <div className="flex-1 min-w-0 text-center">
-            <h2 className="text-sm font-bold text-[var(--disha-text-primary)] tracking-tight truncate">
+            <h2 className="text-base sm:text-lg font-semibold text-[var(--disha-text-primary)] tracking-tight truncate">
               {headerTitle}
             </h2>
             {headerSubtitle && (
-              <p className="text-[12px] font-medium text-[var(--disha-text-muted)] truncate mt-0.5">
+              <p className="text-xs font-medium text-[var(--disha-text-muted)] truncate mt-0.5">
                 {headerSubtitle}
               </p>
             )}
