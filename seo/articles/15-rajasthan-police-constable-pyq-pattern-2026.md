@@ -1,94 +1,83 @@
 ---
-title: "Rajasthan Police Constable PYQ Papers और Exam Pattern 2026 Hindi Me | DishaPYQ"
+title: "Rajasthan Police Constable PYQ & Pattern 2026: PDF Download Hindi"
 slug: "rajasthan-police-constable-pyq-pattern-2026"
-meta_description: "Rajasthan Police Constable और SI previous year papers, exam pattern और GK important questions की जानकारी हिंदी में। Written exam की topic-wise PYQ practice, reasoning और Rajasthan GK की तैयारी रणनीति DishaPYQ पर पढ़ें।"
-primary_keywords: ["Rajasthan Police Constable previous year paper", "Rajasthan Police PYQ Hindi", "Police Constable exam pattern Rajasthan", "Rajasthan Police SI PYQ", "Police GK important questions"]
+primary_keywords: ["Rajasthan Police Constable PYQ", "Rajasthan Police Constable question paper PDF", "Police Constable 2026 pattern", "Rajasthan Police GK questions", "Constable PET PST rules"]
+focus_keyword: "Rajasthan Police Constable PYQ"
+meta_description: "Rajasthan Police Constable 2026 का exam pattern (150 प्रश्न, 150 अंक), Previous Year Question Papers Google Drive PDF डाउनलोड और PET/PST गाइड हिंदी में पढ़ें।"
 language: "hi"
 ---
+# Rajasthan Police Constable PYQ & Pattern 2026: PDF Download Hindi
 
-# Rajasthan Police Constable PYQ Papers और Exam Pattern 2026
+![Rajasthan Police Constable PYQ Pattern 2026](/seo/articles/images/15-rajasthan-police-constable-pyq-2026.jpg)
 
-**Rajasthan Police Constable** भर्ती में written परीक्षा ही पहला और सबसे निर्णायक चरण है — physical test की योग्यता तभी काम आती है जब written में cutoff पार हो। **Rajasthan Police previous year papers** का pattern समझने से स्पष्ट होता है कि प्रश्न किन sections से, किस स्तर के आते हैं, और तैयारी को किस क्रम में बाँटना चाहिए। इस लेख में Constable (और जहाँ लागू हो SI) के pattern का overview, Rajasthan GK के scoring topics, और [DishaPYQ](https://dishapyq.online/exam/rajasthan-police) पर हिंदी व्याख्या के साथ free PYQ practice का पूरा plan मिलेगा।
+**Last Updated: 17 December 2026** — Rajasthan Police Constable परीक्षा के 150-प्रश्न लिखित पैटर्न, 1/4 नेगेटिव मार्किंग, कंप्यूटर + महिला एवं बाल अपराध/सामान्य ज्ञान अनुभाग और पिछले वर्षों के प्रश्नपत्रों के साथ अपडेटेड।
 
----
-
-
-![Rajasthan Police Constable PYQ Papers और Exam Pattern 2026 | DishaPYQ](/seo/articles/images/15-rajasthan-police-pyq-2026.jpg)
-*Image Caption: **Rajasthan Police** | Constable PYQ 2026 | DishaPYQ.online*
-
----
-## Police भर्ती की written परीक्षा कैसी होती है?
-
-Constable भर्ती प्रक्रिया में आमतौर पर written परीक्षा के बाद शारीरिक दक्षता परीक्षा (PET/PST) होती है — हालांकि भर्ती नियम और चरण notification के अनुसार तय होते हैं, इसलिए अंतिम जानकारी हमेशा official विज्ञप्ति से लें। Written paper वस्तुनिष्ठ MCQ प्रकार का होता है, जिसमें सामान्य ज्ञान, तर्कशक्ति, गणित और हिंदी जैसे sections (notification अनुसार) शामिल होते हैं।
-
-इस परीक्षा की ख़ास बात यह है कि **speed और accuracy** दोनों चाहिए — प्रश्न कठिन नहीं होते, लेकिन संख्या अधिक और समय सीमित होता है। इसलिए यहाँ रणनीति सीधी है: रोज़ timed MCQ practice, ताकि परीक्षा हॉल में "देखा हुआ प्रश्न" तुरंत बन जाए।
+**Rajasthan Police Constable** भर्ती राजस्थान के युवाओं की सबसे बड़ी वर्दीधारी परीक्षाओं में से एक है। इसमें चयन के लिए केवल शारीरिक दक्षता (PET/PST) ही नहीं, बल्कि **150 प्रश्नों (150 अंक)** की लिखित परीक्षा में उच्च स्कोर करना सबसे ज़रूरी होता है — खासकर **रीजनिंग व कंप्यूटर (60 प्रश्न)** और **राजस्थान GK (45 प्रश्न)**। नीचे आपको **Rajasthan Police Constable के पुराने प्रश्नपत्र (Google Drive PDF)**, पूरा परीक्षा पैटर्न और स्मार्ट PYQ रणनीति मिलेगी।
 
 ---
 
-## Section-wise Pattern और तैयारी प्राथमिकता
+## 📋 Rajasthan Police Constable Quick Overview
 
-| Section | क्या पूछा जाता है | तैयारी का तरीका |
+| विवरण | आधिकारिक जानकारी |
+|---|---|
+| **आयोजक संस्था** | राजस्थान पुलिस विभाग (कार्यालय महानिदेशक पुलिस, जयपुर) |
+| **पात्रता** | 12वीं पास + Rajasthan CET (12th Level) अर्हता (नवीनतम नियमों अनुसार) |
+| **लिखित परीक्षा** | 150 प्रश्न / 150 अंक / 2 घंटे (प्रति प्रश्न 1 अंक) |
+| **नेगेटिव मार्किंग** | **1/4 (0.25 अंक)** प्रति गलत उत्तर |
+| **चयन चरण** | CET स्कोर → शारीरिक दक्षता (PET/PST) → कंप्यूटर/लिखित परीक्षा → मेडिकल |
+| **आधिकारिक वेबसाइट** | [police.rajasthan.gov.in](https://police.rajasthan.gov.in) |
+
+---
+
+## 📥 Police Constable Previous Year Papers PDF (Google Drive)
+
+| परीक्षा व शिफ्ट | पेपर विवरण | PDF डाउनलोड |
 |---|---|---|
-| General Knowledge | Rajasthan GK (इतिहास, भूगोल, संस्कृति), India GK, current affairs | Topic-wise PYQ sets + रोज़ की revision |
-| Reasoning | Series, coding-decoding, blood relations, directions, analogies | Pattern पहचान की timed practice |
-| Mathematics | Percentage, average, profit-loss, time-work, basic geometry | Formula list + speed sets |
-| Hindi | व्याकरण, पर्यायवाची-विलोम, मुहावरे, comprehension | Rule-based revision + PYQ |
-| Computer/General Awareness (जहाँ लागू) | Basic computer, internet, recent schemes | Notification अनुसार sections confirm करें |
-
-> प्रश्नों की कुल संख्या, marks, negative marking और शारीरिक मापदंडों की पुष्टि हमेशा latest official notification से करें — physical standards (height/chest/race) में समय-समय पर बदलाव संभव है।
-
-### Rajasthan GK — Police paper का scoring क्षेत्र
-
-Constable paper में राजस्थान GK का हिस्सा निर्णायक होता है: इतिहास के राजवंश और स्वतंत्रता संग्राम, भूगोल की नदियाँ-बाँध-जिले, कला-संस्कृति के मेले-नृत्य-व्यंजन, और राजव्यवस्था के बुनियादी तथ्य। ये topics [DishaPYQ topics](https://dishapyq.online/topics) पर अलग-अलग practice sets में मिलते हैं — [Rajasthan History](https://dishapyq.online/topics/rajasthan-history), [Geography](https://dishapyq.online/topics/rajasthan-geography) और [Art & Culture](https://dishapyq.online/topics/rajasthan-art-culture) से शुरुआत करना सबसे तेज़ रास्ता है, क्योंकि इन्हीं से सीधे तथ्यात्मक प्रश्न सबसे ज़्यादा बनते हैं।
+| **Constable 2022** (15 May 2022) | Shift 1 Question Paper | [15 May 2022 PDF](https://drive.google.com/file/d/17VqosiSsBXYeQ41BHwXUilkE65R_TgmW/view?usp=sharing) |
+| **Constable 2020** (06 Nov 2020) | Shift 1 Paper + Answer Key | [06 Nov 2020 PDF](https://drive.google.com/file/d/1IjOfIMEqdD9hJUjJos-J8oOXmVFQiSTS/view?usp=sharing) |
 
 ---
 
-## Previous Year Papers से कैसे तैयारी करें?
+## 📊 Police Constable Written Exam Pattern (150 प्रश्न / 150 अंक)
 
-1. **Pattern नोट करें:** paper हल करते समय हर प्रश्न को section में चिह्नित करें; अंत में देखिए कि आपका सबसे कमज़ोर section कौन-सा है।
-2. **Timed practice करें:** बिना timer के practice से परीक्षा की speed नहीं बनती — हर set को घड़ी लगाकर हल करें।
-3. **व्याख्या पढ़ें:** गलत प्रश्न की हिंदी व्याख्या समझें; केवल सही option देखकर आगे बढ़ना सबसे आम गलती है।
-4. **Mistake Bank दोहराएँ:** गलत हुए प्रश्नों का नियमित revision ही negative marking से बचाता है।
-5. **Physical और written साथ-साथ:** यदि आप दौड़ की तैयारी कर रहे हैं, तो written practice को रोज़ के schedule में सुबह/शाम के छोटे slot में बाँध लें — दोनों साथ चलेंगे तो cutoff और physical, दोनों पार होंगे।
-
-[DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) में previous papers के pattern पर आधारित topic-wise sets उपलब्ध हैं, जिनमें हिंदी व्याख्या और timed mode दोनों मिलते हैं।
-
----
-
-## Constable के लिए 30-दिन का Focus Plan
-
-- **सप्ताह 1:** Rajasthan GK के मूल topics — इतिहास और भूगोल के PYQ sets।
-- **सप्ताह 2:** राजव्यवस्था, कला-संस्कृति, सामान्य विज्ञान और current affairs।
-- **सप्ताह 3:** Reasoning और Mathematics की speed practice + Hindi व्याकरण revision।
-- **सप्ताह 4:** रोज़ एक timed full mock + Mistake Bank की अंतिम दोहराई।
-
-यदि समय कम है तो भी GK से ही शुरू करें — वहीं से सबसे ज़्यादा प्रश्न और सबसे तेज़ marks मिलते हैं।
+| भाग | विषय | प्रश्न व अंक |
+|---|---|---|
+| **भाग A** | विवेचना एवं तार्किक योग्यता तथा कंप्यूटर का सामान्य ज्ञान | **60 प्रश्न / 60 अंक** |
+| **भाग B** | सामान्य ज्ञान, सामान्य विज्ञान, सामाजिक विज्ञान एवं समसामयिकी | **45 प्रश्न / 45 अंक** |
+| **भाग C** | राजस्थान का इतिहास, संस्कृति, कला, भूगोल, राजनीति व आर्थिक स्थिति | **45 प्रश्न / 45 अंक** |
+| **कुल** | **2 घंटे (120 मिनट)** | **150 Q / 150 अंक** |
 
 ---
 
-## अक्सर पूछे जाने वाले प्रश्न (FAQ)
+## 🛠️ Police Constable PYQ से तैयारी के 5 ज़रूरी स्टेप्स
 
-### Rajasthan Police Constable PYQ कहाँ से practice करें?
-Previous papers pattern के लिए देखें, लेकिन marks timed topic-wise practice से आते हैं। DishaPYQ पर Police-pattern sets हिंदी व्याख्या के साथ उपलब्ध हैं।
-
-### Police written exam में GK कितना महत्वपूर्ण है?
-Rajasthan GK Constable paper का निर्णायक हिस्सा है — इतिहास, भूगोल, संस्कृति और राजव्यवस्था के तथ्यात्मक प्रश्न यहाँ सबसे ज़्यादा बनते हैं।
-
-### क्या physical test की तैयारी के साथ written भी साथ चल सकती है?
-हाँ — रोज़ का schedule बाँटकर दोनों साथ चल सकते हैं: सुबह physical, शाम को theory practice। संतुलन ही सफलता है।
-
-### Police exam pattern कहाँ से confirm करें?
-हमेशा latest official notification से — प्रश्न-संख्या, marks, physical standards और eligibility समय-समय पर बदल सकते हैं।
-
-### Police practice DishaPYQ पर free है?
-Free Plan (₹0) में topic-wise practice उपलब्ध है; unlimited mock tests के लिए VIP ₹1 trial, ₹10/माह या ₹149/वर्ष में मिलता है।
+1. **भाग A (60 प्रश्न) को सबसे मज़बूत करें:** Reasoning और Basic Computer मिलकर 40% पेपर बनाते हैं — इनमें नियमित अभ्यास से 50+ अंक आसानी से लाए जा सकते हैं।
+2. **2020 और 2022 के पेपर हल करें:** ऊपर दिए गए Google Drive लिंक से दोनों पेपर डाउनलोड कर 2 घंटे के टाइमर के साथ हल करें।
+3. **राजस्थान GK में तथ्य पक्के करें:** [DishaPYQ Rajasthan History](https://dishapyq.online/topics/rajasthan-history) और [Rajasthan Geography](https://dishapyq.online/topics/rajasthan-geography) से रोज़ 40 PYQ दोहराएँ।
+4. **1/4 नेगेटिव मार्किंग का ध्यान रखें:** 0.25 की कटौती होती है, इसलिए बिना सोचे तुक्का लगाने से बचें।
+5. **ऑनलाइन मॉक अभ्यास करें:** [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) और [Rajasthan Police Hub](https://dishapyq.online/exam/rajasthan-police) पर नियमित टेस्ट दें।
 
 ---
 
-## Written के साथ Physical की तैयारी का संतुलन
+## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
-बहुत से अभ्यर्थी केवल दौड़ पर ध्यान देते हैं और written को आख़िरी सप्ताह के लिए छोड़ देते हैं — यह सबसे महँगी गलती है, क्योंकि written cutoff पार किए बिना physical का कोई मूल्य नहीं होता। संतुलन का सरल नियम है: सुबह physical training, शाम को theory practice। यदि दौड़ की तैयारी कठिन चरण में है, तब भी रोज़ कम से कम 25 GK/reasoning प्रश्न हल करें ताकि factual recall बना रहे। अंतिम दो सप्ताहों में physical हल्का करके timed written mocks पर ज़ोर दें, क्योंकि उसी अवधि में speed और accuracy decide होती है। याद रखें — भर्ती प्रक्रिया के हर चरण की जानकारी latest official notification से ही लें।
+| स्रोत विवरण | सत्यापन तिथि | लिंक |
+|---|---|---|
+| **राजस्थान पुलिस आधिकारिक पोर्टल** | 17 December 2026 | [police.rajasthan.gov.in](https://police.rajasthan.gov.in) |
+| **DishaPYQ Police Exam Hub** | 17 December 2026 | [dishapyq.online/exam/rajasthan-police](https://dishapyq.online/exam/rajasthan-police) |
 
-## निष्कर्ष
+---
 
-**Rajasthan Police Constable** की written परीक्षा में वही अभ्यर्थी आगे बढ़ता है जो GK की तथ्यात्मक गति और reasoning की speed — दोनों को practice से तैयार करता है। Previous papers का pattern समझकर, topic-wise sets हल करके और timed mocks से समय साधकर आप cutoff से सुरक्षित ऊपर रहेंगे। शुरुआत आज ही [DishaPYQ Police hub](https://dishapyq.online/exam/rajasthan-police) पर पहले diagnostic set से कीजिए।
+## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+
+### Rajasthan Police Constable लिखित परीक्षा में कितने प्रश्न होते हैं?
+लिखित परीक्षा में कुल **150 प्रश्न** (150 अंक) पूछे जाते हैं और परीक्षा का समय 2 घंटे (120 मिनट) होता है।
+
+### क्या Rajasthan Police Constable में नेगेटिव मार्किंग है?
+हाँ, प्रत्येक गलत उत्तर पर **1/4 (0.25 अंक)** की नेगेटिव मार्किंग होती है।
+
+### Police Constable के लिए सबसे ज़रूरी विषय कौन से हैं?
+विवेचना (Reasoning) व कंप्यूटर (60 प्रश्न) तथा राजस्थान सामान्य ज्ञान (45 प्रश्न) — ये दोनों मिलकर 150 में से 105 अंक तय करते हैं।
+
+### क्या Police Constable भर्ती के लिए CET 12th Level पास होना ज़रूरी है?
+हाँ, राजस्थान पुलिस कांस्टेबल भर्ती के लिए RSSB CET (Senior Secondary / 12th Level) में पात्रता आवश्यक है।

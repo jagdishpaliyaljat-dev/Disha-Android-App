@@ -1,88 +1,81 @@
 ---
-title: "2nd Grade Teacher Previous Year Papers: Senior Teacher PYQ Practice Hindi Me | DishaPYQ"
+title: "RPSC 2nd Grade Teacher Previous Year Papers Hindi: 2025–26 PDF"
 slug: "2nd-grade-teacher-previous-year-papers-hindi"
-meta_description: "RPSC 2nd Grade Teacher (Senior Teacher) previous year papers, paper pattern और GK preparation की जानकारी हिंदी में। SST, Science, Maths, Hindi विषयों के PYQ practice और pedagogy तैयारी रणनीति DishaPYQ पर पढ़ें।"
-primary_keywords: ["2nd grade teacher previous year paper", "RPSC Senior Teacher PYQ Hindi", "2nd grade teacher syllabus pattern", "Rajasthan teacher GK questions", "Senior Teacher previous year paper"]
+primary_keywords: ["2nd grade teacher previous year papers", "RPSC 2nd grade GK paper PDF", "RPSC Sr Teacher 2025 paper", "2nd grade teacher syllabus Hindi", "RPSC Grade 2 old papers"]
+focus_keyword: "2nd grade teacher previous year papers"
+meta_description: "RPSC 2nd Grade Teacher (Sr. Teacher 2025–26) के आधिकारिक GK (Group A, B) और Subject Papers Google Drive PDF डाउनलोड करें। 500 अंक pattern और तैयारी गाइड हिंदी में।"
 language: "hi"
 ---
+# RPSC 2nd Grade Teacher Previous Year Papers Hindi: 2025–26 Official PDF
 
-# 2nd Grade Teacher Previous Year Papers: Senior Teacher की तैयारी Guide
+![RPSC 2nd Grade Teacher Previous Year Papers Hindi](/seo/articles/images/17-2nd-grade-teacher-pyq.jpg)
 
-**RPSC 2nd Grade Teacher (Senior Teacher)** परीक्षा कक्षा 6–10 के शिक्षकों के चयन के लिए होती है, और यहाँ कड़ी प्रतिस्पर्धा का कारण एक ही है — अभ्यर्थी हज़ारों में होते हैं, लेकिन चयन **विषय-ज्ञान + pedagogy + GK** के संतुलित प्रदर्शन पर तय होता है। यदि आप **2nd grade teacher previous year papers** को सही विधि से हल करें, तो pattern अपने-आप स्पष्ट हो जाता है। इस लेख में आपको paper pattern का framework, विषय-वार रणनीति, और [DishaPYQ](https://dishapyq.online/exam/2nd-grade-teacher) पर हिंदी व्याख्या के साथ free practice का पूरा रास्ता मिलेगा।
+**Last Updated: 17 December 2026** — RPSC द्वारा **24 जुलाई 2026** को जारी **Sr. Teacher (Sec. Edu.) Comp. Exam 2025** के आधिकारिक प्रश्नपत्रों (Group A, Group B व Subject) के साथ अपडेटेड।
 
----
-
-
-![2nd Grade Teacher Previous Year Papers — Senior Teacher PYQ Hindi | DishaPYQ](/seo/articles/images/17-2nd-grade-teacher-pyq.jpg)
-*Image Caption: **2nd Grade Teacher** | Senior Teacher PYQ | DishaPYQ.online*
-
----
-## 2nd Grade Teacher परीक्षा का स्वरूप
-
-Senior Teacher भर्ती में अभ्यर्थी अपने चुने हुए विषय (Hindi, English, Mathematics, Science, Social Studies, Sanskrit आदि) के आधार पर परीक्षा देता है, जिसके साथ सामान्य ज्ञान और शैक्षणिक अभिक्षमता (pedagogy) के घटक notification के अनुसार शामिल होते हैं। REET से इसका मूलभूत अंतर **गहराई** है: REET पात्रता तय करती है, जबकि 2nd Grade भर्ती सीधे merit पर चयन करती है — इसलिए यहाँ हर section के अंक मायने रखते हैं।
-
-इसलिए तैयारी का सूत्र तीन स्तरों पर चलता है: **(1)** अपने विषय की मज़बूत पकड़, **(2)** pedagogy की समझ, और **(3)** सामान्य ज्ञान — विशेषकर Rajasthan GK — में नुकसान-रहित प्रदर्शन। जो अभ्यर्थी केवल विषय पढ़ता है, वह अन्य दो घटकों में पिछड़कर selection से कुछ अंकों दूर रह जाता है।
+**RPSC 2nd Grade Teacher (वरिष्ठ अध्यापक)** परीक्षा राजस्थान के माध्यमिक विद्यालयों (कक्षा 9–10) में शिक्षक बनने का प्रमुख माध्यम है। इसमें कुल **500 अंकों** के दो पेपर होते हैं — **Paper I (GK & Educational Psychology — 200 अंक)** और **Paper II (संबंधित विषय — 300 अंक)**। नीचे आपको **RPSC Sr. Teacher 2025–26 के नवीनतम आधिकारिक प्रश्नपत्र (Google Drive PDF)** और सटीक पैटर्न मिलेगा।
 
 ---
 
-## Paper Pattern: Framework एक नज़र में
+## 📋 RPSC 2nd Grade (Sr. Teacher) Quick Overview
 
-| घटक | क्या परखा जाता है | तैयारी प्राथमिकता |
+| विवरण | आधिकारिक जानकारी |
+|---|---|
+| **आयोजक संस्था** | राजस्थान लोक सेवा आयोग (RPSC), अजमेर |
+| **कुल पेपर व अंक** | Paper I (200 अंक) + Paper II (300 अंक) = **500 अंक** |
+| **नेगेटिव मार्किंग** | **1/3 अंक** प्रति गलत उत्तर (5वाँ विकल्प `5` अनिवार्य) |
+| **न्यूनतम अर्हक अंक** | प्रत्येक पेपर में **40%** (SC/ST को 5% छूट = 35%) |
+| **आधिकारिक वेबसाइट** | [rpsc.rajasthan.gov.in](https://rpsc.rajasthan.gov.in) |
+
+---
+
+## 📥 RPSC 2nd Grade Previous Year Papers PDF (Google Drive)
+
+| परीक्षा व तिथि | पेपर विवरण | PDF डाउनलोड |
 |---|---|---|
-| Subject Paper | चुने गए विषय का गहन ज्ञान | सबसे अधिक समय — merit का आधार |
-| Pedagogy | शिक्षण विधियाँ, अधिगम सिद्धांत, classroom व्यवहार | Previous papers से pattern समझकर तैयार करें |
-| General Knowledge | Rajasthan GK + सामान्य जागरूकता | Topic-wise revision से सुरक्षित score |
-| Language Ability (जहाँ लागू) | Hindi/English proficiency (notification अनुसार) | नियमित PYQ practice |
-
-> अंतिम जानकारी के लिए हमेशा latest official notification देखें — sections और marks योजना विज्ञप्ति में ही निश्चित होते हैं।
-
-### विषय चुनना और उसकी गहराई
-
-Social Studies में इतिहास-भूगोल-राजव्यवस्था का संतुलन चाहिए; Science में physics-chemistry-biology के concepts की application; Mathematics में speed के साथ accuracy; Hindi में साहित्य और व्याकरण दोनों। हर विषय की previous papers में आवृत्ति अलग-अलग units पर केंद्रित दिखती है — अपना विषय चुनकर **उच्च-आवृत्ति units** पहले पक्के करना ही सबसे तेज़ रणनीति है।
+| **2nd Grade 2025** (24 Jul 2026) | Paper I — G.K. (Group A) | [GK Group A PDF](https://drive.google.com/file/d/15mHWdg9DMe43EIIh38-NQPK9jzVHncoo/view?usp=sharing) |
+| **2nd Grade 2025** (24 Jul 2026) | Paper I — G.K. (Group B) | [GK Group B PDF](https://drive.google.com/file/d/18DvcH0TwIdjDUNIOxG4jLeoaIKHVoHFI/view?usp=sharing) |
+| **2nd Grade 2025** (24 Jul 2026) | Paper II — Hindi Subject | [Hindi Paper II PDF](https://drive.google.com/file/d/1bxnuE4wWCJUeF6pAuHNXe67jd6XFyOro/view?usp=sharing) |
 
 ---
 
-## Previous Year Papers से पढ़ने की सही विधि
+## 📊 RPSC 2nd Grade Exam Pattern (Paper I + Paper II)
 
-1. **Timer के साथ हल करें:** paper को असली परीक्षा-स्थिति में दें, फिर answer key से तुलना करें।
-2. **गलतियों को वर्गीकृत करें:** knowledge gap, confusion, कैलकुलेशन/silly mistake — इलाज हर बार अलग होता है।
-3. **Pedagogy को theories से जोड़ें:** नाम-वार सिद्धांतकारों के प्रश्नों को उदाहरणों से समझें; केवल रटने से scenario-based प्रश्न नहीं बनते।
-4. **Rajasthan GK तैयार रखें:** [History](https://dishapyq.online/topics/rajasthan-history), [Geography](https://dishapyq.online/topics/rajasthan-geography), [Polity](https://dishapyq.online/topics/rajasthan-polity) और [Current Affairs](https://dishapyq.online/topics/current-affairs) की topic-wise practice से सामान्य घटक सुरक्षित करें।
-5. **Mistake Bank दोहराएँ:** गलत प्रश्नों को सप्ताह में दो बार revise करें जब तक वे सही न होने लगें।
-
-[DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) में previous papers के pattern पर practice sets हिंदी व्याख्या के साथ उपलब्ध हैं, जिससे हर गलती का कारण तुरंत समझ आता है।
+| पेपर | विषय व प्रश्न | अंक व समय |
+|---|---|---|
+| **Paper I (GK)** | राजस्थान GK (80 अंक), राजस्थान करंट अफेयर्स (20 अंक), विश्व व भारत GK (60 अंक), शिक्षा मनोविज्ञान (40 अंक) — **100 प्रश्न** | **200 अंक** (2 घंटे) |
+| **Paper II (Subject)** | संबंधित विषय (माध्यमिक व स्नातक स्तर + शिक्षण विधियाँ — **150 प्रश्न**) | **300 अंक** (2.5 घंटे) |
 
 ---
 
-## REET के साथ तैयारी का संतुलन
+## 🛠️ RPSC 2nd Grade PYQ से तैयारी के 5 ज़रूरी स्टेप्स
 
-बहुत से अभ्यर्थी REET और 2nd Grade की तैयारी साथ-साथ करते हैं — pedagogy और GK घटक दोनों में साझा हैं, इसलिए साझा revision समय बचाता है। लेकिन अंतर याद रखें: REET पात्रता है (level-based), 2nd Grade merit-आधारित चयन है, जहाँ विषय की गहराई ही निर्णायक बनती है। इसलिए साझा topics को एक जगह तैयार करके, विषय-विशेष अभ्यास को अलग समय दें। इसी संतुलन से दोनों परीक्षाओं की तैयारी एक-दूसरे को मज़बूत करती है, कमज़ोर नहीं।
-
----
-
-## अक्सर पूछे जाने वाले प्रश्न (FAQ)
-
-### 2nd Grade Teacher previous year papers कहाँ से practice करें?
-Official papers से pattern समझें और फिर topic-wise timed sets से practice करें। DishaPYQ पर 2nd Grade-pattern PYQ practice हिंदी व्याख्या के साथ उपलब्ध है।
-
-### 2nd Grade और REET में क्या अंतर है?
-REET शिक्षक पात्रता है (Level 1/2), जबकि 2nd Grade Senior Teacher भर्ती merit पर चयन करती है। Pedagogy और GK साझा हैं, लेकिन विषय-गहराई 2nd Grade में निर्णायक होती है।
-
-### Senior Teacher में सबसे ज़्यादा ध्यान किस पर दें?
-अपने विषय की गहराई पर — क्योंकि चयन उसी पर टिकता है। साथ में pedagogy और Rajasthan GK को संतुलित रूप से तैयार करें ताकि कुल अंकों में नुकसान न हो।
-
-### 2nd Grade का syllabus कहाँ से confirm करें?
-हमेशा latest official notification से — subjects, sections और marks योजना वहीं अंतिम रूप से दी होती है।
-
-### 2nd Grade practice DishaPYQ पर free है?
-Free Plan (₹0) में topic-wise practice उपलब्ध है; unlimited mock tests के लिए VIP ₹1 trial, ₹10/माह या ₹149/वर्ष में मिलता है।
+1. **Paper I में राजस्थान GK + शिक्षा मनोविज्ञान को साधें:** ये दोनों मिलाकर 200 में से **120 अंक (60%)** तय करते हैं।
+2. **2025–26 के नवीनतम ग्रुप पेपर्स हल करें:** ऊपर दिए गए Group A व Group B के GK पेपर हल करके RPSC के नए प्रश्न स्तर को समझें।
+3. **40% पेपर-वार कटऑफ सुनिश्चित करें:** Paper I और Paper II दोनों में अलग-अलग न्यूनतम 40% अंक लाना आवश्यक है।
+4. **RBSE/NCERT कक्षा 9–12 की किताबें पढ़ें:** Paper II के अधिकांश अवधारणात्मक प्रश्न इन्हीं पुस्तकों पर आधारित होते हैं।
+5. **ऑनलाइन PYQ अभ्यास करें:** [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) पर राजस्थान इतिहास, कला-संस्कृति व भूगोल के सेट हल करें।
 
 ---
 
-## सप्ताह-चक्र से तैयारी को आदत बनाएँ
+## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
-2nd Grade की तैयारी में निरंतरता ही सबसे बड़ा हथियार है। सप्ताह की शुरुआत अपने विषय के सबसे कमज़ोर unit के PYQ set से करें, मध्य में pedagogy के scenario प्रश्नों का अभ्यास जोड़ें, और सप्ताहांत में Rajasthan GK की revision के साथ एक timed mock दें। हर mock के बाद Mistake Bank अवश्य देखिए — वही प्रश्न दोहराइए जिनमें गलती हुई हो, नए sets से पहले। यदि किसी सप्ताह practice छूट भी जाए, तो guilt में समय बर्बाद न करें; अगले दिन का set दोगुने ध्यान से हल करें। छोटी रोज़ की practice ही merit-list तक पहुँचाती है, क्योंकि selection कुल अंकों के अंतर से तय होता है और वह अंतर रोज़ के 25–50 प्रश्नों से बनता है।
+| स्रोत विवरण | सत्यापन तिथि | लिंक |
+|---|---|---|
+| **RPSC Official Question Papers (Sr. Teacher 2025)** | 17 December 2026 | [rpsc.rajasthan.gov.in/viewcommon?Slice=QP&Pie=344](https://rpsc.rajasthan.gov.in/viewcommon?Slice=QP&Pie=344) |
+| **RPSC मुख्य पोर्टल** | 17 December 2026 | [rpsc.rajasthan.gov.in](https://rpsc.rajasthan.gov.in) |
 
-## निष्कर्ष
+---
 
-**2nd Grade Teacher** में सफलता का रहस्य है: विषय की गहराई, pedagogy की समझ, और GK में संतुलित मजबूती — तीनों को previous papers की नियमित practice से साधना। Pattern समझकर, कमज़ोर units चिह्नित करके और timed mocks से गति बनाकर आप merit-list में अपनी जगह पक्की कर सकते हैं। शुरुआत आज ही [DishaPYQ 2nd Grade hub](https://dishapyq.online/exam/2nd-grade-teacher) पर पहले diagnostic set से कीजिए।
+## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+
+### RPSC 2nd Grade परीक्षा में कुल कितने अंक होते हैं?
+इस परीक्षा में Paper I (GK — 200 अंक) और Paper II (Subject — 300 अंक) मिलाकर कुल **500 अंक** होते हैं।
+
+### RPSC 2nd Grade Paper I में राजस्थान GK का कितना वेटेज है?
+Paper I के 200 अंकों में से 80 अंक राजस्थान भूगोल, इतिहास, संस्कृति व राजव्यवस्था से और 20 अंक राजस्थान करंट अफेयर्स से (कुल 100 अंक) आते हैं।
+
+### 2nd Grade 2025–26 के आधिकारिक पेपर PDF कहाँ से डाउनलोड करें?
+आप ऊपर दी गई Google Drive तालिका से 24 जुलाई 2026 को जारी RPSC Sr. Teacher 2025 के Group A, Group B GK और Hindi पेपर सीधे डाउनलोड कर सकते हैं।
+
+### क्या दोनों पेपरों में 40% अंक लाना अनिवार्य है?
+हाँ, सामान्य वर्ग को प्रत्येक पेपर में न्यूनतम 40% अंक (SC/ST को 35%) लाना अनिवार्य है।
