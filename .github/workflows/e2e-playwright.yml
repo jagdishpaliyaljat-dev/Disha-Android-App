@@ -40,6 +40,7 @@ jobs:
 
       - name: Run Playwright Mobile E2E
         run: |
+          ln -sfn /tmp/pw/node_modules/@playwright node_modules/@playwright
           pnpm preview --host 127.0.0.1 --port 4173 &
           SERVER_PID=$!
           trap "kill $SERVER_PID 2>/dev/null || true" EXIT
@@ -47,7 +48,7 @@ jobs:
             if curl -sf http://127.0.0.1:4173 >/dev/null 2>&1; then break; fi
             sleep 1
           done
-          E2E_BASE_URL=http://127.0.0.1:4173 NODE_PATH=/tmp/pw/node_modules /tmp/pw/node_modules/.bin/playwright test e2e/app.spec.ts --reporter=list,html
+          E2E_BASE_URL=http://127.0.0.1:4173 /tmp/pw/node_modules/.bin/playwright test e2e/app.spec.ts --reporter=list,html
 
       - name: Upload Playwright report
         if: always()

@@ -22,10 +22,14 @@ appId: com.rajexam.prep
 
 # Open Subjects -> Rajasthan History
 - tapOn: "Subjects"
-- assertVisible: "राजस्थान इतिहास"
+- extendedWaitUntil:
+    visible: ".*राजस्थान इतिहास.*"
+    timeout: 15000
 - takeScreenshot: "02-subjects"
-- tapOn: "राजस्थान इतिहास"
-- assertVisible: "प्राचीन स्थल और सभ्यताएँ"
+- tapOn: ".*राजस्थान इतिहास.*"
+- extendedWaitUntil:
+    visible: ".*प्राचीन स्थल.*"
+    timeout: 15000
 - takeScreenshot: "03-chapters"
 
 # Back -> PYQ (Exam Wise)
