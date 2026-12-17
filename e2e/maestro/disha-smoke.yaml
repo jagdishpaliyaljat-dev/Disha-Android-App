@@ -3,19 +3,19 @@ appId: com.rajexam.prep
 - launchApp
 - waitForAnimationToEnd
 
-# Dismiss sign-in or onboarding if shown
-- runFlow:
-    when:
-      visible: "Continue as Guest"
-    commands:
-      - tapOn: "Continue as Guest"
-      - waitForAnimationToEnd
-- runFlow:
-    when:
-      visible: "Skip"
-    commands:
-      - tapOn: "Skip"
-      - waitForAnimationToEnd
+# Dismiss sign-in or onboarding if shown (handles slower API 29 timing)
+- tapOn:
+    text: "Continue as Guest"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Skip"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Skip"
+    optional: true
+- waitForAnimationToEnd
 
 # Verify Home screen
 - extendedWaitUntil:
@@ -46,6 +46,14 @@ appId: com.rajexam.prep
     text: ".*PYQ.*"
     optional: true
 - takeScreenshot: "04-pyq"
+- tapOn:
+    text: ".*CET 12th.*"
+    optional: true
+- tapOn:
+    text: "Practice"
+    optional: true
+- takeScreenshot: "04b-mcq"
+- back
 - back
 
 # Profile & App Settings
