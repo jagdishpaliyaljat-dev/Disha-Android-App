@@ -21,6 +21,21 @@
         "value": "plus jakarta sans",
         "createdAt": "2026-12-15T15:55:40.474Z",
         "reason": "Committed primary UI font in DESIGN.md"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "kalam",
+        "createdAt": "2026-12-16T19:28:27.307Z",
+        "reason": "Intentional Devanagari and Latin handwritten font for AI Video Notes notebook redesign"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/features/aiVideoNotes/components/NotesView.tsx"
+        ],
+        "createdAt": "2026-12-16T20:59:15.809Z",
+        "reason": "Matches user-uploaded reference Disha PDF callout boxes"
       }
     ]
   }

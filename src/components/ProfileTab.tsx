@@ -568,13 +568,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         {/* 1. HERO ASPIRANT IDENTITY & STATS CARD */}
         <section
           aria-label="Aspirant Profile Summary"
-          className="bg-white dark:bg-ink-800 p-4 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-card relative overflow-hidden"
+          className="bg-white dark:bg-ink-800 p-3 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-card relative overflow-hidden"
         >
-          <div className="flex items-start gap-3.5">
+          <div className="flex items-start gap-3">
             {/* Circular Avatar with Premium Gold Ring for VIP */}
             <div className="relative shrink-0">
               <div
-                className={`w-14 h-14 rounded-full transition-ui ${
+                className={`w-11 h-11 rounded-full transition-ui ${
  isVipActive
  ? "p-[2px] ring-2 ring-amber-400/50"
  : "p-0.5 shadow-xs"
@@ -591,31 +591,31 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               {isVipActive && (
                 <span
                   title="VIP Member"
-                  className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full text-white flex items-center justify-center shadow-xs border-2 border-white dark:border-ink-800 bg-disha-purple"
+                  className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full text-white flex items-center justify-center shadow-xs border-2 border-white dark:border-ink-800 bg-disha-purple"
                 >
-                  <Crown size={10} />
+                  <Crown size={9} />
                 </span>
               )}
             </div>
 
             {/* Profile Info */}
-            <div className="flex-1 min-w-0 space-y-1.5">
+            <div className="flex-1 min-w-0 space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 flex-wrap min-w-0">
-                  <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50 tracking-tight truncate leading-tight">
+                <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50 tracking-tight truncate leading-tight">
                     {userName}
                   </h2>
                   {isAdmin ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold border border-disha-purple/20">
-                      <Crown size={11} className="text-amber-700 dark:text-amber-400" />
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold border border-disha-purple/20">
+                      <Crown size={10} className="text-amber-700 dark:text-amber-400" />
                       Admin
                     </span>
                   ) : !isAuthenticated ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-bold border border-amber-500/20">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[11px] font-bold border border-amber-500/20">
                       Guest
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold border border-disha-purple/20">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold border border-disha-purple/20">
                       Aspirant
                     </span>
                   )}
@@ -630,28 +630,28 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     setInitialEditFocus("name");
                     setShowEditProfileModal(true);
                   }}
-                  className="min-h-[44px] px-3 py-2 rounded-xl bg-transparent border border-slate-200 dark:border-ink-600 hover:border-disha-purple/40 hover:bg-disha-purple/10 text-slate-700 dark:text-slate-200 hover:text-disha-purple text-xs font-bold flex items-center gap-1.5 transition-ui cursor-pointer shrink-0"
+                  className="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-transparent border border-slate-200 dark:border-ink-600 hover:border-disha-purple/40 hover:bg-disha-purple/10 text-slate-700 dark:text-slate-200 hover:text-disha-purple text-xs font-bold flex items-center gap-1 transition-ui cursor-pointer shrink-0"
                 >
-                  <Edit2 size={14} />
+                  <Edit2 size={13} />
                   <span>Edit</span>
                 </button>
               </div>
 
               {activeProfile?.email && !isSyntheticPhoneEmail(activeProfile.email) && (
-                <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
-                  <Mail size={13} className="shrink-0" />
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate">
+                  <Mail size={12} className="shrink-0" />
                   <span className="truncate">{activeProfile.email}</span>
-                  <CheckCircle2 size={13} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
+                  <CheckCircle2 size={12} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
                 </div>
               )}
 
               {(activeProfile?.phone || isSyntheticPhoneEmail(activeProfile?.email)) && (
-                <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
-                  <Phone size={13} className="shrink-0" />
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate">
+                  <Phone size={12} className="shrink-0" />
                   <span className="truncate">
                     {activeProfile?.phone || formatIdentifierForDisplay(activeProfile?.email)}
                   </span>
-                  <CheckCircle2 size={13} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
+                  <CheckCircle2 size={12} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
                 </div>
               )}
 
@@ -665,9 +665,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   setInitialEditFocus("exam");
                   setShowEditProfileModal(true);
                 }}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100/70 dark:bg-ink-900/70 border border-disha-purple/15 hover:bg-disha-purple/10 text-xs font-semibold text-disha-purple dark:text-disha-purple-light max-w-full transition-ui cursor-pointer"
+                className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/70 dark:bg-ink-900/70 border border-disha-purple/15 hover:bg-disha-purple/10 text-[11px] font-semibold text-disha-purple dark:text-disha-purple-light max-w-full transition-ui cursor-pointer"
               >
-                <Target size={14} className="text-disha-purple dark:text-disha-purple-light shrink-0" />
+                <Target size={13} className="text-disha-purple dark:text-disha-purple-light shrink-0" />
                 <span className="truncate">{activeProfile?.targetExam || "RPSC RAS Pre"}</span>
               </button>
             </div>
@@ -683,41 +683,41 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 setInitialEditFocus("email");
                 setShowEditProfileModal(true);
               }}
-              className="mt-2.5 min-h-[44px] w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50/90 dark:bg-amber-950/30 text-left hover:bg-amber-100/70 dark:hover:bg-amber-950/50 transition-ui cursor-pointer"
+              className="mt-2 min-h-[36px] w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-50/90 dark:bg-amber-950/30 text-left hover:bg-amber-100/70 dark:hover:bg-amber-950/50 transition-ui cursor-pointer"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <Mail size={15} className="text-amber-700 dark:text-amber-400 shrink-0" />
-                <span className="text-xs font-semibold text-amber-900 dark:text-amber-200 truncate">
+                <Mail size={14} className="text-amber-700 dark:text-amber-400 shrink-0" />
+                <span className="text-[11px] font-semibold text-amber-900 dark:text-amber-200 truncate">
                   Add your email for password reset
                 </span>
               </div>
-              <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light shrink-0">
+              <span className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light shrink-0">
                 Add Email →
               </span>
             </button>
           )}
 
           {/* 2-Pill Study Stats Summary Strip (Flat Tonal Insets) */}
-          <div className="mt-3.5 pt-3.5 border-t border-slate-100 dark:border-ink-600/60 grid grid-cols-2 gap-2">
-            <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-2 py-2.5 text-center">
-              <div className="text-sm font-bold text-slate-900 dark:text-slate-50 tabular-nums">
+          <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-ink-600/60 grid grid-cols-2 gap-2">
+            <div className="rounded-lg bg-slate-100/70 dark:bg-ink-900/70 px-2 py-1.5 text-center">
+              <div className="text-[13px] font-bold text-slate-900 dark:text-slate-50 tabular-nums">
                 {attemptedCount}
               </div>
-              <div className="text-xs font-bold text-slate-600 dark:text-slate-300">
+              <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
                 Solved
               </div>
             </div>
-            <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-2 py-2.5 text-center">
-              <div className="text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+            <div className="rounded-lg bg-slate-100/70 dark:bg-ink-900/70 px-2 py-1.5 text-center">
+              <div className="text-[13px] font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                 {accuracyPercent}%
               </div>
-              <div className="text-xs font-bold text-slate-600 dark:text-slate-300">
+              <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
                 Accuracy
               </div>
             </div>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-ink-600/60 flex items-center justify-end text-xs">
+          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-ink-600/60 flex items-center justify-end text-[11px]">
             <span className="font-semibold text-slate-500 dark:text-slate-400">
               Profile {profileCompletion.done}/{profileCompletion.total} complete
             </span>
@@ -725,8 +725,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
           {/* Guest Mode Sign-In Banner */}
           {!isAuthenticated && (
-            <div className="mt-3 pt-3 border-t border-slate-100 dark:border-ink-600/60 flex items-center justify-between gap-3">
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
+            <div className="mt-2 pt-2 border-t border-slate-100 dark:border-ink-600/60 flex items-center justify-between gap-3">
+              <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
                 Sign in to sync your progress, bookmarks, and live rank.
               </p>
               <button
@@ -735,9 +735,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   triggerHaptic("medium");
                   onOpenLogin?.();
                 }}
-                className="min-h-[44px] px-3.5 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold shadow-xs active:scale-95 transition-ui flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="min-h-[36px] px-3 py-1.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-lg text-xs font-bold shadow-xs active:scale-95 transition-ui flex items-center gap-1.5 cursor-pointer shrink-0"
               >
-                <LogIn size={14} />
+                <LogIn size={13} />
                 <span>Sign In</span>
               </button>
             </div>

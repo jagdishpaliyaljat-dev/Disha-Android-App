@@ -37,7 +37,7 @@ import {
 } from "lucide-react";
 import { InlineSpinner } from "./ui/LoadingScreen";
 import { motion, AnimatePresence } from "motion/react";
-import { Question, Subject, Chapter, Topic, SubTopic, UserQuestionsStore, PYQPaper, LiveTest, ExamHistoryEntry, QuestionClassification, Coaching, CoachingExam, CoachingTestSeries } from "../types";
+import { Question, Subject, Chapter, Topic, SubTopic, UserQuestionsStore, PYQFolder, PYQPaper, LiveTest, ExamHistoryEntry, QuestionClassification, Coaching, CoachingExam, CoachingTestSeries } from "../types";
 import {
   processJSONImport,
   smartJSONImport,
@@ -56,6 +56,7 @@ import {
 import { commitQuestions, formatDatabaseError, promiseWithTimeout } from "../lib/mcqImport/commit";
 import { loadLastMcqImportSelection, saveLastMcqImportSelection } from "../lib/mcqImport/lastSelection";
 import { loadLocalPYQPapers, fetchPYQPapers, savePYQPaper } from "../utils/pyqStorage";
+import { loadLocalPYQFolders, fetchPYQFolders } from "../utils/pyqFolderStorage";
 import { loadLocalLiveTests, fetchLiveTests, saveLiveTest } from "../utils/liveTestStorage";
 import {
   fetchCoachings,
@@ -328,6 +329,8 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
   const [importDestination, setImportDestination] = useState<"curriculum" | "pyq" | "live" | "coaching">(initialDestination || "curriculum");
   const [pyqPapersList, setPyqPapersList] = useState<PYQPaper[]>([]);
   const [selectedPyqPaperId, setSelectedPyqPaperId] = useState<string>("new");
+  const [pyqFoldersList, setPyqFoldersList] = useState<PYQFolder[]>([]);
+  const [selectedPyqFolderId, setSelectedPyqFolderId] = useState<string>("");
   const [liveTestsList, setLiveTestsList] = useState<LiveTest[]>([]);
   const [selectedLiveTestId, setSelectedLiveTestId] = useState<string>("");
   const [saveToPYQVault, setSaveToPYQVault] = useState(false);
@@ -393,6 +396,13 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
           if (local.length > 0 && !selectedPyqPaperId) setSelectedPyqPaperId(local[0].id);
         }
       }
+
+      try {
+        const localFolders = loadLocalPYQFolders();
+        if (isMounted && localFolders.length > 0) setPyqFoldersList(localFolders);
+        const folders = await fetchPYQFolders();
+        if (isMounted) setPyqFoldersList(folders);
+      } catch {}
 
       try {
         const lives = await fetchLiveTests();
@@ -1707,13 +1717,15 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
         const resolvedNegative = Math.max(0, Number(pyqNegativeMarking) || 0);
         if (targetId === "new") {
           const paperTitle = newPYQTitle.trim() || `${bulkExamName || "Official"} PYQ Paper ${bulkExamYear || new Date().getFullYear()}`;
+          const chosenFolder = pyqFoldersList.find((f) => f.id === selectedPyqFolderId);
           const newPaper: PYQPaper = {
             id: `pyq-admin-${crypto.randomUUID()}`,
             title: paperTitle,
             hindiTitle: paperTitle,
-            examBoard: bulkExamName || "RSSB / RPSC",
+            examBoard: bulkExamName || chosenFolder?.examBoard || "RSSB / RPSC",
             paperYear: bulkExamYear || new Date().getFullYear().toString(),
-            category: bulkExamName || "General Studies",
+            category: bulkExamName || chosenFolder?.name || "General Studies",
+            folderId: selectedPyqFolderId || undefined,
             description: `Official question paper created via Admin Import for ${paperTitle}`,
             durationMinutes: resolvedDuration,
             totalMarks: Math.round(finalQuestions.length * resolvedMarks),
@@ -1895,13 +1907,15 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
         try {
           if (selectedPYQPaperId === "new" || !selectedPYQPaperId) {
             const paperTitle = newPYQTitle.trim() || `${selectedSubject?.name || "Official"} PYQ Paper ${new Date().getFullYear()}`;
+            const chosenFolder = pyqFoldersList.find((f) => f.id === selectedPyqFolderId);
             const newPaper: PYQPaper = {
               id: `pyq-admin-${crypto.randomUUID()}`,
               title: paperTitle,
               hindiTitle: paperTitle,
-              examBoard: "RPSC",
+              examBoard: chosenFolder?.examBoard || "RPSC",
               paperYear: new Date().getFullYear().toString(),
-              category: selectedSubject?.name || "General Studies",
+              category: chosenFolder?.name || selectedSubject?.name || "General Studies",
+              folderId: selectedPyqFolderId || undefined,
               description: `Official question paper created via Admin Import for ${paperTitle}`,
               durationMinutes: 180,
               totalMarks: finalQuestions.length * 2,
@@ -2210,6 +2224,21 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
 
                   {(selectedPyqPaperId === "new" || !selectedPyqPaperId) && (
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div className="sm:col-span-3 space-y-1">
+                        <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">Exam Folder (PYQ Vault)</label>
+                        <select
+                          value={selectedPyqFolderId}
+                          onChange={(e) => setSelectedPyqFolderId(e.target.value)}
+                          className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white cursor-pointer"
+                        >
+                          <option value="">Auto (from Exam Name / Category)</option>
+                          {pyqFoldersList.map((f) => (
+                            <option key={f.id} value={f.id}>
+                              {f.name}{f.examBoard ? ` (${f.examBoard})` : ""}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                       <div className="sm:col-span-3 space-y-1">
                         <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">New Paper Title</label>
                         <input
@@ -2698,13 +2727,27 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
                       ))}
                     </select>
                     {selectedPYQPaperId === "new" && (
-                      <input
-                        type="text"
-                        placeholder="Enter New Paper Title..."
-                        value={newPYQTitle}
-                        onChange={(e) => setNewPYQTitle(e.target.value)}
-                        className="w-full p-2.5 bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white"
-                      />
+                      <div className="space-y-2">
+                        <input
+                          type="text"
+                          placeholder="Enter New Paper Title..."
+                          value={newPYQTitle}
+                          onChange={(e) => setNewPYQTitle(e.target.value)}
+                          className="w-full p-2.5 bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white"
+                        />
+                        <select
+                          value={selectedPyqFolderId}
+                          onChange={(e) => setSelectedPyqFolderId(e.target.value)}
+                          className="w-full p-2.5 bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white cursor-pointer"
+                        >
+                          <option value="">Folder: Auto (from Category)</option>
+                          {pyqFoldersList.map((f) => (
+                            <option key={f.id} value={f.id}>
+                              Folder: {f.name}{f.examBoard ? ` (${f.examBoard})` : ""}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     )}
                   </div>
                 )}

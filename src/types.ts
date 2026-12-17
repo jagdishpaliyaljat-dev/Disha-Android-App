@@ -539,6 +539,16 @@ export interface LiveTestSubmission {
   rank?: number;
 }
 
+export interface PYQFolder {
+  id: string;
+  name: string;
+  examBoard?: string;
+  description?: string;
+  sortOrder?: number;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export interface PYQPaper {
   id: string;
   title: string;
@@ -558,6 +568,8 @@ export interface PYQPaper {
   pdfUrl?: string;
   officialKeyReleased?: boolean;
   isPublished?: boolean;
+  sortOrder?: number;
+  folderId?: string;
   createdAt: string;
   updatedAt?: string;
   attemptStats?: {

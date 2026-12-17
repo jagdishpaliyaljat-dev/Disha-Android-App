@@ -3,6 +3,7 @@ import { safeSetLocalStorageItem } from "./safeStorage";
 import { isTestOrMockPYQ } from "./cleanSlate";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { withTimeout, ADMIN_FETCH_TIMEOUT_MS } from "./timeoutRace";
+import { sortPYQPapers } from "./pyqSort";
 
 const PYQ_PAPERS_STORAGE_KEY = "remix_rajprep_pyq_papers_v2";
 const PYQ_ATTEMPTS_STORAGE_KEY = "remix_rajprep_pyq_attempts_v2";
@@ -32,6 +33,8 @@ export function mapRowToPYQPaper(r: any): PYQPaper {
     pdfUrl: r.pdf_url || undefined,
     officialKeyReleased: Boolean(r.official_key_released),
     isPublished: r.is_published !== false,
+    sortOrder: r.sort_order != null && Number(r.sort_order) > 0 ? Number(r.sort_order) : undefined,
+    folderId: r.folder_id || undefined,
     attemptStats: r.attempt_stats || undefined,
     createdAt: r.created_at || new Date().toISOString(),
     updatedAt: r.updated_at || undefined,
@@ -58,6 +61,8 @@ export function mapPYQPaperToRow(p: PYQPaper): any {
     pdf_url: p.pdfUrl || null,
     official_key_released: Boolean(p.officialKeyReleased),
     is_published: p.isPublished !== false,
+    sort_order: p.sortOrder ?? 0,
+    folder_id: p.folderId || null,
     attempt_stats: p.attemptStats || null,
     created_at: p.createdAt || new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -193,7 +198,16 @@ export async function savePYQPaper(paper: Partial<PYQPaper> & { id: string }): P
       const row = mapPYQPaperToRow(updatedPaper);
       const { error } = await supabase.from("pyq_papers").upsert(row);
       if (error) {
-        console.warn("[PYQStorage] Cloud upsert warning:", error.message);
+        const msg = (error.message || "").toLowerCase();
+        if (msg.includes("sort_order") || msg.includes("folder_id")) {
+          const { sort_order: _s, folder_id: _f, ...rowFallback } = row;
+          const retry = await supabase.from("pyq_papers").upsert(rowFallback);
+          if (retry.error) {
+            console.warn("[PYQStorage] Cloud upsert warning:", retry.error.message);
+          }
+        } else {
+          console.warn("[PYQStorage] Cloud upsert warning:", error.message);
+        }
       }
     } catch (cloudErr) {
       console.warn("[PYQStorage] Cloud save exception:", cloudErr);
@@ -247,7 +261,7 @@ export async function fetchPYQPapers(): Promise<PYQPaper[]> {
         for (const cp of cloudPapers) {
           mergedMap.set(cp.id, cp);
         }
-        const mergedList = Array.from(mergedMap.values());
+        const mergedList = sortPYQPapers(Array.from(mergedMap.values()));
         saveLocalPYQPapers(mergedList);
         return mergedList;
       }
@@ -256,24 +270,22 @@ export async function fetchPYQPapers(): Promise<PYQPaper[]> {
     }
   }
 
-  return localList.filter((p) => !deletedIds.has(p.id));
+  return sortPYQPapers(localList.filter((p) => !deletedIds.has(p.id)));
 }
 
 export function subscribeToPublishedPYQPapers(
   callback: (papers: PYQPaper[]) => void
 ): () => void {
   const deletedIds = new Set(getDeletedPYQIds());
-  const initial = loadLocalPYQPapers()
-    .filter((p) => !deletedIds.has(p.id) && p.isPublished !== false)
-    .sort((a, b) => (parseInt(b.paperYear || "0", 10) || 0) - (parseInt(a.paperYear || "0", 10) || 0));
+  const initial = sortPYQPapers(
+    loadLocalPYQPapers().filter((p) => !deletedIds.has(p.id) && p.isPublished !== false)
+  );
   callback(initial);
 
   // Fetch fresh from cloud asynchronously
   fetchPYQPapers()
     .then((fresh) => {
-      const published = fresh
-        .filter((p) => p.isPublished !== false)
-        .sort((a, b) => (parseInt(b.paperYear || "0", 10) || 0) - (parseInt(a.paperYear || "0", 10) || 0));
+      const published = sortPYQPapers(fresh.filter((p) => p.isPublished !== false));
       callback(published);
     })
     .catch(() => {});
@@ -288,9 +300,7 @@ export function subscribeToPublishedPYQPapers(
           { event: "*", schema: "public", table: "pyq_papers" },
           () => {
             fetchPYQPapers().then((fresh) => {
-              const published = fresh
-                .filter((p) => p.isPublished !== false)
-                .sort((a, b) => (parseInt(b.paperYear || "0", 10) || 0) - (parseInt(a.paperYear || "0", 10) || 0));
+              const published = sortPYQPapers(fresh.filter((p) => p.isPublished !== false));
               callback(published);
             }).catch(() => {});
           }

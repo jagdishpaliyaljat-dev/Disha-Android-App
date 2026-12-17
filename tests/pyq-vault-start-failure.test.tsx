@@ -88,6 +88,17 @@ describe("PYQVaultTab start failure (P1-8 regression)", () => {
     });
     await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
 
+    // Open the exam-wise folder first if cards are grouped inside folders
+    if (!container.querySelector("#btn-start-pyq-pyq_fail_1")) {
+      const folderBtn = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find((b) =>
+        (b.textContent || "").includes("1 Paper") || (b.textContent || "").includes("Papers")
+      );
+      if (folderBtn) {
+        await act(async () => { folderBtn.click(); });
+        await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+      }
+    }
+
     const examBtn = container.querySelector<HTMLButtonElement>("#btn-start-pyq-pyq_fail_1");
     expect(examBtn, "exam start button").toBeTruthy();
     await act(async () => { examBtn!.click(); });

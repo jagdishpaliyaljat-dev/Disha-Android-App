@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { X, AlertTriangle, CheckCircle2 } from "lucide-react";
-import { Chapter, Coaching, CoachingExam, CoachingTestSeries, LiveTest, PYQPaper, Question, Subject } from "../../../types";
+import { Chapter, Coaching, CoachingExam, CoachingTestSeries, LiveTest, PYQFolder, PYQPaper, Question, Subject } from "../../../types";
 import { fetchExamCategories } from "../../../utils/categoryStorage";
 import { saveLiveTest } from "../../../utils/liveTestStorage";
 import { savePYQPaper } from "../../../utils/pyqStorage";
+import { fetchPYQFolders } from "../../../utils/pyqFolderStorage";
 import { triggerAdminToast } from "../../../utils/adminToast";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { TestQuestionManager } from "./TestQuestionManager";
@@ -79,6 +80,11 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
   const [pyqCategory, setPyqCategory] = useState(pyqInitial?.category || "General Studies");
   const [description, setDescription] = useState(pyqInitial?.description || "");
   const [isPublished, setIsPublished] = useState(pyqInitial ? pyqInitial.isPublished !== false : true);
+  const [sortOrder, setSortOrder] = useState<string>(
+    pyqInitial?.sortOrder && pyqInitial.sortOrder > 0 ? String(pyqInitial.sortOrder) : ""
+  );
+  const [folderId, setFolderId] = useState<string>(pyqInitial?.folderId || "");
+  const [pyqFolders, setPyqFolders] = useState<PYQFolder[]>([]);
 
   // Coaching tags (live tests only)
   const [coachingId, setCoachingId] = useState(liveInitial?.coachingId || presetTags?.coachingId || "");
@@ -96,6 +102,13 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
         if (!cancelled) setCategories(cats);
       })
       .catch(() => {});
+    if (!isLive) {
+      fetchPYQFolders()
+        .then((f) => {
+          if (!cancelled) setPyqFolders(f);
+        })
+        .catch(() => {});
+    }
     return () => {
       cancelled = true;
     };
@@ -166,6 +179,8 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
           questionCount: questions.length,
           questions,
           isPublished,
+          sortOrder: sortOrder.trim() ? Math.max(0, parseInt(sortOrder, 10) || 0) : undefined,
+          folderId: folderId || undefined,
           officialKeyReleased: pyqInitial?.officialKeyReleased || false,
           attemptStats: pyqInitial?.attemptStats || { totalAttempts: 0, averageScore: 0, highestScore: 0 },
           createdAt: pyqInitial?.createdAt || now,
@@ -305,6 +320,28 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
                     <select value={isPublished ? "published" : "draft"} onChange={(e) => setIsPublished(e.target.value === "published")} className={inputCls}>
                       <option value="published">Published</option>
                       <option value="draft">Draft (Admin Only)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Serial #</label>
+                    <input
+                      type="number"
+                      min={1}
+                      value={sortOrder}
+                      onChange={(e) => setSortOrder(e.target.value)}
+                      placeholder="Auto (1, 2, 3…)"
+                      className={textInputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Exam Folder</label>
+                    <select value={folderId} onChange={(e) => setFolderId(e.target.value)} className={inputCls}>
+                      <option value="">Auto (from Category)</option>
+                      {pyqFolders.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.name}{f.examBoard ? ` (${f.examBoard})` : ""}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </>

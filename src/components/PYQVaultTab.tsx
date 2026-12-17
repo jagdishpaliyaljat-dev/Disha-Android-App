@@ -2,7 +2,7 @@ import React from "react";
 import { Capacitor } from "@capacitor/core";
 import { motion, AnimatePresence } from "motion/react";
 import { staggerItemCapped, pressSpring } from "../utils/motionPresets";
-import { PYQPaper, PYQPaperAttempt, MCQSession, Question, ActiveTab } from "../types";
+import { PYQFolder, PYQPaper, PYQPaperAttempt, MCQSession, Question, ActiveTab } from "../types";
 import {
   fetchPYQPapers,
   loadLocalPYQAttempts,
@@ -10,6 +10,7 @@ import {
   savePYQPaper,
   subscribeToPublishedPYQPapers,
 } from "../utils/pyqStorage";
+import { subscribeToPYQFolders, resolvePaperFolderKey, sortPYQFolders } from "../utils/pyqFolderStorage";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
 import { navigateInApp } from "../utils/routeNavigation";
 import { canAccess, trackFeatureUsage } from "../services/payment/featureAccessService";
@@ -34,6 +35,8 @@ import {
   RefreshCw,
   ArrowLeft,
   Share2,
+  Folder,
+  ChevronRight,
 } from "lucide-react";
 import ShareModal, { ShareData } from "./ShareModal";
 import { buildPYQShareData } from "../utils/shareService";
@@ -41,6 +44,7 @@ import { InlineSpinner } from "./ui/LoadingScreen";
 import { showAppToast } from "../utils/adminToast";
 import { useBackHandler } from "../hooks/useBackHandler";
 import { SeoLandingStrip } from "./seo/SeoLandingStrip";
+import { sortPYQPapers, formatCleanPYQTitle } from "../utils/pyqSort";
 
 interface PYQVaultTabProps {
   onStartSession: (session: MCQSession) => void;
@@ -58,6 +62,8 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
   onOpenAdminManage,
 }) => {
   const [papers, setPapers] = React.useState<PYQPaper[]>([]);
+  const [folders, setFolders] = React.useState<PYQFolder[]>([]);
+  const [selectedFolderKey, setSelectedFolderKey] = React.useState<string | null>(null);
   const [attempts, setAttempts] = React.useState<PYQPaperAttempt[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
@@ -77,6 +83,9 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
   });
 
   useBackHandler(Boolean(viewingSolutionPaper), () => setViewingSolutionPaper(null));
+  useBackHandler(Boolean(selectedFolderKey && !viewingSolutionPaper && !shareModalConfig.isOpen), () =>
+    setSelectedFolderKey(null)
+  );
   useBackHandler(shareModalConfig.isOpen, () =>
     setShareModalConfig((prev) => ({ ...prev, isOpen: false }))
   );
@@ -135,6 +144,8 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
       }
     });
 
+    const unsubscribeFolders = subscribeToPYQFolders(setFolders);
+
     const localAttempts = loadLocalPYQAttempts();
     setAttempts(localAttempts);
 
@@ -150,6 +161,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
     return () => {
       clearTimeout(loadTimeout);
       unsubscribe();
+      unsubscribeFolders();
     };
   }, []);
 
@@ -171,16 +183,60 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
     return ["all", ...boards];
   }, [papers]);
 
-  // Filtered Papers List (Filtered by Exam & Year)
+  // Filtered Papers List (Filtered by Exam & Year, sorted by serial order)
   const filteredPapers = React.useMemo(() => {
-    return papers.filter((paper) => {
+    const filtered = papers.filter((paper) => {
       const matchExam =
         selectedExamBoard === "all" ||
         (paper.examBoard || "").trim().toLowerCase() === selectedExamBoard.toLowerCase();
       const matchYear = selectedYear === "all" || paper.paperYear === selectedYear;
       return matchExam && matchYear;
     });
+    return sortPYQPapers(filtered);
   }, [papers, selectedExamBoard, selectedYear]);
+
+  // Group papers into Exam-Wise Folders (explicit folders first, then category fallback)
+  const folderBuckets = React.useMemo(() => {
+    const sortedFolders = sortPYQFolders(folders);
+    const map = new Map<string, { key: string; name: string; examBoard?: string; description?: string; papers: PYQPaper[] }>();
+
+    for (const f of sortedFolders) {
+      map.set(f.id, {
+        key: f.id,
+        name: f.name,
+        examBoard: f.examBoard,
+        description: f.description,
+        papers: [],
+      });
+    }
+
+    for (const paper of filteredPapers) {
+      const key = resolvePaperFolderKey(paper, sortedFolders);
+      let bucket = map.get(key);
+      if (!bucket) {
+        const label = key.startsWith("cat:")
+          ? (paper.category || "Other Papers").trim()
+          : "Other Papers";
+        bucket = {
+          key,
+          name: label,
+          examBoard: paper.examBoard,
+          papers: [],
+        };
+        map.set(key, bucket);
+      }
+      bucket.papers.push(paper);
+    }
+
+    return Array.from(map.values()).filter((b) => b.papers.length > 0);
+  }, [filteredPapers, folders]);
+
+  const activeFolder = React.useMemo(
+    () => (selectedFolderKey ? folderBuckets.find((b) => b.key === selectedFolderKey) || null : null),
+    [selectedFolderKey, folderBuckets]
+  );
+
+  const visiblePapers = activeFolder ? activeFolder.papers : filteredPapers;
 
   // Get best attempt for paper
   const getPaperBestAttempt = (paperId: string) => {
@@ -200,7 +256,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
     ) {
       return `${paper.examBoard || "Official"} ${paper.paperYear || ""} Previous Year Question Paper`.trim();
     }
-    return t.trim();
+    return formatCleanPYQTitle(t);
   };
 
   // Handler to Start PYQ Paper in Practice or Full Exam Simulation Mode
@@ -428,6 +484,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                     onClick={() => {
                       triggerHaptic("light");
                       setSelectedExamBoard(board);
+                      setSelectedFolderKey(null);
                     }}
                     className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-semibold transition-ui shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
  isActive
@@ -492,38 +549,128 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
               </button>
             )}
           </div>
-        ) : (
+        ) : !activeFolder ? (
           <motion.div
-            className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3"
             initial="hidden"
             animate="show"
           >
-            {filteredPapers.map((paper, idx) => {
+            {folderBuckets.map((bucket, idx) => {
+              const totalQs = bucket.papers.reduce(
+                (acc, p) => acc + (p.questionCount || (p.questions ? p.questions.length : 0)),
+                0
+              );
+              const years = Array.from(new Set(bucket.papers.map((p) => p.paperYear).filter(Boolean))).sort((a, b) =>
+                b.localeCompare(a)
+              );
+              const yearLabel = years.length > 1 ? `${years[years.length - 1]}–${years[0]}` : years[0] || "";
+              return (
+                <motion.button
+                  key={bucket.key}
+                  type="button"
+                  custom={idx}
+                  variants={staggerItemCapped}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => {
+                    triggerHaptic("light");
+                    setSelectedFolderKey(bucket.key);
+                  }}
+                  className="text-left bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600/80 p-3.5 shadow-xs hover:border-disha-purple/50 transition-ui flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                      <Folder size={20} />
+                    </div>
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {bucket.examBoard && (
+                          <span className="bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[10px] font-bold px-1.5 py-0.5 rounded-md">
+                            {bucket.examBoard}
+                          </span>
+                        )}
+                        {yearLabel && (
+                          <span className="bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 text-[10px] font-semibold px-1.5 py-0.5 rounded-md tabular-nums">
+                            {yearLabel}
+                          </span>
+                        )}
+                      </div>
+                      <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
+                        {bucket.name}
+                      </h2>
+                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                        {bucket.papers.length} {bucket.papers.length === 1 ? "Paper" : "Papers"} · {totalQs} Qs
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight size={18} className="text-slate-400 shrink-0" />
+                </motion.button>
+              );
+            })}
+          </motion.div>
+        ) : (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2 bg-white dark:bg-ink-800 px-3 py-2 rounded-2xl border border-slate-200 dark:border-ink-600">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic("light");
+                  setSelectedFolderKey(null);
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer shrink-0 py-1 px-1.5 rounded-lg"
+              >
+                <ArrowLeft size={15} />
+                <span>All Folders</span>
+              </button>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <Folder size={14} className="text-disha-purple dark:text-disha-purple-light shrink-0" />
+                <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 truncate">
+                  {activeFolder.name}
+                </span>
+                <span className="bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums shrink-0">
+                  {visiblePapers.length}
+                </span>
+              </div>
+            </div>
+            <motion.div
+              className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3"
+              initial="hidden"
+              animate="show"
+            >
+              {visiblePapers.map((paper, idx) => {
               const bestAttempt = getPaperBestAttempt(paper.id);
               const safeTitle = getSafePaperTitle(paper);
               const questionCount =
                 paper.questionCount || (paper.questions ? paper.questions.length : 0);
               const durationMinutes = paper.durationMinutes || 180;
               const totalMarks = paper.totalMarks || (questionCount > 0 ? questionCount * 2 : 200);
+              const serialNum = paper.sortOrder && paper.sortOrder > 0 ? paper.sortOrder : idx + 1;
 
               return (
                 <motion.article
                   key={paper.id}
                   custom={idx}
                   variants={staggerItemCapped}
-                  className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 p-4 shadow-card space-y-3 transition-ui hover:border-disha-purple/40"
+                  className="bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600/80 p-3 shadow-xs space-y-2 transition-ui hover:border-disha-purple/50"
                 >
-                  <div className="flex justify-between items-center gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                      <span className="bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-xs font-semibold px-2 py-0.5 rounded-md">
+                  <div className="flex justify-between items-center gap-1.5">
+                    <div className="flex items-center gap-1 min-w-0 flex-wrap">
+                      <span className="bg-slate-100 dark:bg-ink-700/80 text-slate-600 dark:text-slate-300 text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums">
+                        #{serialNum}
+                      </span>
+                      <span className="bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[10px] font-bold px-1.5 py-0.5 rounded-md">
                         {paper.examBoard || "RPSC"}
                       </span>
-                      <span className="bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 text-xs font-semibold px-2 py-0.5 rounded-md tabular-nums">
+                      <span className="bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 text-[10px] font-semibold px-1.5 py-0.5 rounded-md tabular-nums">
                         {paper.paperYear || "2023"}
                       </span>
+                      {paper.category && paper.category.toLowerCase() !== "general studies" && (
+                        <span className="bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[10px] font-semibold px-1.5 py-0.5 rounded-md truncate max-w-[125px]">
+                          {paper.category}
+                        </span>
+                      )}
                       {bestAttempt && (
-                        <span className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-xs font-semibold px-2 py-0.5 rounded-md tabular-nums">
-                          Best: {bestAttempt.score}/{bestAttempt.totalMarks}
+                        <span className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold px-1.5 py-0.5 rounded-md tabular-nums">
+                          {bestAttempt.score}/{bestAttempt.totalMarks}
                         </span>
                       )}
                     </div>
@@ -531,43 +678,49 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                     <button
                       type="button"
                       onClick={() => handleSharePYQ(paper)}
-                      className="w-11 h-11 rounded-xl text-slate-500 dark:text-slate-400 hover:text-disha-purple hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-center transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="w-7 h-7 rounded-lg text-slate-400 dark:text-slate-400 hover:text-disha-purple hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-center transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                       title="Share PYQ Paper"
                       aria-label="Share paper"
                     >
-                      <Share2 size={18} />
+                      <Share2 size={15} />
                     </button>
                   </div>
 
-                  <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 leading-snug font-hindi">
+                  <h2 className="text-[13px] sm:text-sm font-bold text-slate-900 dark:text-slate-50 leading-snug font-hindi line-clamp-2">
                     {safeTitle}
                   </h2>
 
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                     <span className="inline-flex items-center gap-1">
-                      <HelpCircle size={14} className="text-disha-purple dark:text-disha-purple-light" />
+                      <HelpCircle size={12} className="text-disha-purple dark:text-disha-purple-light" />
                       {questionCount} Qs
                     </span>
-                    <span className="text-slate-300 dark:text-slate-600">•</span>
+                    <span className="text-slate-300 dark:text-slate-600">·</span>
                     <span className="inline-flex items-center gap-1">
-                      <Clock size={14} className="text-emerald-700 dark:text-emerald-400" />
+                      <Clock size={12} className="text-emerald-700 dark:text-emerald-400" />
                       {durationMinutes}m
                     </span>
-                    <span className="text-slate-300 dark:text-slate-600">•</span>
+                    <span className="text-slate-300 dark:text-slate-600">·</span>
                     <span className="inline-flex items-center gap-1">
-                      <Award size={14} className="text-amber-700 dark:text-amber-400" />
+                      <Award size={12} className="text-amber-700 dark:text-amber-400" />
                       {totalMarks} Marks
                     </span>
+                    {Number(paper.negativeMarking) > 0 && (
+                      <>
+                        <span className="text-slate-300 dark:text-slate-600">·</span>
+                        <span className="text-rose-600 dark:text-rose-400">-{paper.negativeMarking}</span>
+                      </>
+                    )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="grid grid-cols-2 gap-2 pt-0.5">
                     <button
                       type="button"
                       disabled={Boolean(fetchingPaperId)}
                       onClick={() => handleStartPYQExam(paper, "practice")}
-                      className="min-h-[44px] bg-emerald-600 hover:bg-emerald-700 active:scale-95 disabled:opacity-60 text-white py-2.5 px-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                      className="h-9 bg-emerald-600 hover:bg-emerald-700 active:scale-95 disabled:opacity-60 text-white py-1.5 px-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                     >
-                      <BookOpen size={14} />
+                      <BookOpen size={13} />
                       <span>Practice</span>
                     </button>
 
@@ -576,12 +729,12 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                       id={`btn-start-pyq-${paper.id}`}
                       disabled={Boolean(fetchingPaperId)}
                       onClick={() => handleStartPYQExam(paper, "exam")}
-                      className="min-h-[44px] bg-disha-purple hover:bg-disha-purple-deep active:scale-95 disabled:opacity-60 text-white py-2.5 px-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="h-9 bg-disha-purple hover:bg-disha-purple-deep active:scale-95 disabled:opacity-60 text-white py-1.5 px-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       {fetchingPaperId === paper.id ? (
                          <InlineSpinner size="xs" />
                       ) : (
-                         <Play size={14} fill="currentColor" />
+                         <Play size={13} fill="currentColor" />
                       )}
                       <span>{fetchingPaperId === paper.id ? "Loading..." : "Exam"}</span>
                     </button>
@@ -589,7 +742,8 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                 </motion.article>
               );
             })}
-          </motion.div>
+            </motion.div>
+          </div>
         )}
       </div>
 

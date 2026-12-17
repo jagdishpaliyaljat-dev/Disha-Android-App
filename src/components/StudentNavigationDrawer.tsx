@@ -2,25 +2,22 @@ import React, { useEffect, useRef } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import {
   X,
-  FileText,
+  BookOpen,
+  Globe,
   RotateCcw,
-  Target,
+  ClipboardCheck,
+  Zap,
   Trophy,
   BarChart3,
-  Scan,
+  ScanLine,
+  MonitorPlay,
   Newspaper,
   Info,
-  Youtube,
   HelpCircle,
   ShieldCheck,
   Flame,
   Download,
-  Moon,
-  Sun,
-  Sparkles,
   ArrowRight,
-  Globe,
-  Layers,
   LogOut,
   type LucideIcon,
 } from "lucide-react";
@@ -64,7 +61,6 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
   userProfile,
   isAuthenticated,
   isAdmin,
-  settings,
   attemptedCount,
   accuracy,
   correctCount,
@@ -73,11 +69,9 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
   onOpenLeaderboard,
   onOpenExamAnalyzer,
   onOpenLogin,
-  onSetThemeMode,
   onLogout,
 }) => {
   const userName = !isAuthenticated ? "Guest Aspirant" : userProfile?.name || "Aspirant";
-  const themeMode: "light" | "dark" | "amoled" = settings?.amoledBlack ? "amoled" : settings?.darkMode ? "dark" : "light";
   const { isInstallable, install } = usePWAInstall();
   const prefersReducedMotion = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -130,7 +124,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
     {
       label: "Practice",
       items: [
-        { label: "PYQ Vault", icon: FileText, tab: "pyq_vault" },
+        { label: "PYQ Vault", icon: BookOpen, tab: "pyq_vault" },
         { label: "Current Affairs", icon: Globe, tab: "current_affairs" },
         { label: "Mistake Bank", icon: RotateCcw, tab: "wrong" },
       ],
@@ -138,8 +132,8 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
     {
       label: "Compete & Progress",
       items: [
-        { label: "Test Series", icon: Layers, tab: "test_series" },
-        { label: "Live Quiz Battle", icon: Target, action: onOpenLiveBattle },
+        { label: "Test Series", icon: ClipboardCheck, tab: "test_series" },
+        { label: "Live Quiz Battle", icon: Zap, action: onOpenLiveBattle },
         { label: "Weekly Leaderboard", icon: Trophy, action: onOpenLeaderboard },
         { label: "Performance Reports", icon: BarChart3, tab: "analytics" },
       ],
@@ -147,8 +141,8 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
     {
       label: "Tools & Info",
       items: [
-        { label: "Paper Scanner / OMR", icon: Scan, action: onOpenExamAnalyzer },
-        { label: "Video Notes AI (FREE)", icon: Youtube, tab: "ai_notes" },
+        { label: "Paper Scanner / OMR", icon: ScanLine, action: onOpenExamAnalyzer },
+        { label: "Video Notes AI (FREE)", icon: MonitorPlay, tab: "ai_notes" },
         { label: "Exam News & Guides", icon: Newspaper, tab: "news" },
         { label: "About Disha PYQ", icon: Info, tab: "about" },
         { label: "Help & Support", icon: HelpCircle, tab: "contact" },
@@ -173,25 +167,25 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
           })
         }
         aria-current={isCurrent ? "page" : undefined}
-        className={`group w-full min-h-[48px] flex items-center gap-3.5 px-3 py-2 rounded-xl text-left transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+        className={`group w-full min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
           isCurrent
-            ? "bg-disha-purple/10 dark:bg-disha-purple-light/10"
-            : "hover:bg-slate-100 dark:hover:bg-ink-800 active:bg-slate-200/70 dark:active:bg-ink-700"
+            ? "bg-disha-purple/[0.08] dark:bg-disha-purple-light/[0.12] border-disha-purple/15 dark:border-disha-purple-light/20"
+            : "border-transparent hover:bg-slate-100/80 dark:hover:bg-ink-800/80 active:bg-slate-200/70 dark:active:bg-ink-700"
         }`}
       >
         <Icon
-          className={`w-5 h-5 shrink-0 ${
+          className={`w-[18px] h-[18px] shrink-0 transition-colors ${
             isCurrent
               ? "text-disha-purple dark:text-disha-purple-light"
-              : "text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300"
+              : "text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200"
           }`}
-          strokeWidth={1.8}
+          strokeWidth={isCurrent ? 2 : 1.7}
         />
         <span
-          className={`text-sm truncate ${
+          className={`text-[13.5px] leading-tight truncate ${
             isCurrent
-              ? "font-semibold text-disha-purple dark:text-disha-purple-light"
-              : "font-medium text-slate-700 dark:text-slate-200"
+              ? "font-semibold text-disha-purple-deep dark:text-disha-purple-light"
+              : "font-medium text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white"
           }`}
         >
           {item.label}
@@ -225,30 +219,30 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
             animate={prefersReducedMotion ? { opacity: 1 } : { x: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { x: "-100%" }}
             transition={prefersReducedMotion ? { duration: 0.15 } : { type: "spring", damping: 32, stiffness: 280 }}
-            className="relative w-[85vw] max-w-[320px] bg-white dark:bg-ink-900 h-full flex flex-col shadow-2xl z-10 overflow-hidden border-r border-slate-200/70 dark:border-ink-600"
+            className="relative w-[84vw] max-w-[312px] bg-white dark:bg-ink-900 h-full flex flex-col shadow-2xl z-10 overflow-hidden border-r border-slate-200/90 dark:border-ink-600"
           >
-            {/* Flat header — no purple flood, no overlapping card */}
-            <div className="relative px-5 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-4 border-b border-slate-200/70 dark:border-ink-600">
+            {/* Identity header */}
+            <div className="relative px-4 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-4 border-b border-slate-200/80 dark:border-ink-600">
               <button
                 ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
-                className="absolute top-3 right-3 w-11 h-11 rounded-full hover:bg-slate-100 dark:hover:bg-ink-800 flex items-center justify-center text-slate-500 dark:text-slate-400 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="absolute top-3 right-3 w-10 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-ink-800 flex items-center justify-center text-slate-500 dark:text-slate-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 aria-label="Close drawer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-[18px] h-[18px]" strokeWidth={1.75} />
               </button>
 
               {!isAuthenticated ? (
                 <button
                   type="button"
                   onClick={() => navigateAndClose(onOpenLogin)}
-                  className="flex items-center gap-3.5 text-left pr-12 py-1 rounded-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  className="flex items-center gap-3 text-left pr-11 py-1 rounded-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   aria-label="Sign in to Disha PYQ"
                 >
                   {avatar}
                   <span className="min-w-0">
-                    <span className="block text-[15px] font-semibold text-slate-900 dark:text-slate-50 truncate leading-tight">
+                    <span className="block text-[15.5px] font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50 truncate leading-tight">
                       Guest Aspirant
                     </span>
                     <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1 leading-tight">
@@ -258,19 +252,21 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                 </button>
               ) : (
                 <>
-                  <div className="flex items-center gap-3.5 pr-12 py-1">
+                  <div className="flex items-center gap-3 pr-11 py-0.5">
                     {avatar}
                     <div className="min-w-0">
-                      <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-50 truncate leading-tight">
+                      <h3 className="text-[15.5px] font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50 truncate leading-tight">
                         {userName}
                       </h3>
                       <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-1 leading-tight">
-                        <span>{isAdmin ? "Admin" : "Aspirant"}</span>
+                        <span className="font-medium text-slate-600 dark:text-slate-300">
+                          {isAdmin ? "Admin" : "Aspirant"}
+                        </span>
                         {(userProfile?.streakDays ?? 0) > 0 && (
                           <>
-                            <span aria-hidden="true">·</span>
-                            <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium">
-                              <Flame className="w-3.5 h-3.5" />
+                            <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
+                            <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium tabular-nums">
+                              <Flame className="w-3.5 h-3.5" strokeWidth={2} />
                               {userProfile?.streakDays} day streak
                             </span>
                           </>
@@ -283,18 +279,18 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     <button
                       type="button"
                       onClick={() => navigateAndClose(() => onNavigateTab("topics"))}
-                      className="mt-3.5 inline-flex items-center gap-1.5 min-h-[44px] px-1 text-sm font-semibold text-disha-purple dark:text-disha-purple-light rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="mt-3.5 w-full min-h-[42px] px-3 rounded-xl bg-slate-50 dark:bg-ink-800/80 border border-slate-200/80 dark:border-ink-600/80 hover:border-disha-purple/40 dark:hover:border-disha-purple-light/40 flex items-center justify-between text-[13px] font-semibold text-disha-purple-deep dark:text-disha-purple-light transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
-                      Pehla test shuru karo
-                      <ArrowRight className="w-4 h-4" />
+                      <span>Pehla test shuru karo</span>
+                      <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} />
                     </button>
                   ) : (
-                    <div className="mt-4 grid grid-cols-3 divide-x divide-slate-200 dark:divide-ink-600">
+                    <div className="mt-3.5 grid grid-cols-3 divide-x divide-slate-200/80 dark:divide-ink-600/80 rounded-xl bg-slate-50/90 dark:bg-ink-800/60 border border-slate-200/70 dark:border-ink-600/70 py-2.5">
                       <div className="text-center px-2">
                         <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-50 font-mono tabular-nums leading-tight">
                           {attemptedCount}
                         </p>
-                        <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">
+                        <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1">
                           Solved
                         </p>
                       </div>
@@ -302,7 +298,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                         <p className="text-[15px] font-semibold text-disha-purple dark:text-disha-purple-light font-mono tabular-nums leading-tight">
                           {accuracy}%
                         </p>
-                        <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">
+                        <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1">
                           Accuracy
                         </p>
                       </div>
@@ -310,7 +306,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                         <p className="text-[15px] font-semibold text-emerald-700 dark:text-emerald-400 font-mono tabular-nums leading-tight">
                           {correctCount}
                         </p>
-                        <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">
+                        <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1">
                           Correct
                         </p>
                       </div>
@@ -320,36 +316,33 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
               )}
             </div>
 
-            {/* Scrollable navigation — min-h-0 lets the list actually use the remaining height */}
+            {/* Scrollable navigation */}
             <nav aria-label="Primary" className="flex-1 min-h-0 overflow-y-auto px-3 py-3">
               {isInstallable && (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await install();
-                    onClose();
-                  }}
-                  className="w-full min-h-[48px] flex items-center gap-3.5 px-3 py-2 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/10 border border-disha-purple/20 dark:border-disha-purple-light/25 text-left transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                  aria-label="Install Disha PYQ Web App"
-                >
-                  <Download className="w-5 h-5 shrink-0 text-disha-purple dark:text-disha-purple-light" />
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-sm font-semibold text-disha-purple-deep dark:text-disha-purple-light leading-tight truncate">
-                      Install Web App
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await install();
+                      onClose();
+                    }}
+                    className="mb-3 w-full min-h-[46px] flex items-center gap-3 px-3 py-2 rounded-xl bg-disha-purple/[0.08] dark:bg-disha-purple-light/[0.12] border border-disha-purple/20 dark:border-disha-purple-light/25 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                    aria-label="Install Disha PYQ Web App"
+                  >
+                    <Download className="w-[18px] h-[18px] text-disha-purple dark:text-disha-purple-light shrink-0" strokeWidth={1.75} />
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-[13.5px] font-semibold text-disha-purple-deep dark:text-disha-purple-light leading-tight truncate">
+                        Install Web App
+                      </span>
+                      <span className="block text-[11.5px] text-slate-500 dark:text-slate-400 leading-tight truncate mt-0.5">
+                        Offline practice on home screen
+                      </span>
                     </span>
-                    <span className="block text-xs text-slate-500 dark:text-slate-400 leading-tight truncate">
-                      Offline practice on home screen
-                    </span>
-                  </span>
-                  <span className="text-xs font-semibold bg-disha-purple/15 dark:bg-disha-purple-light/20 text-disha-purple-deep dark:text-disha-purple-light px-2 py-0.5 rounded-full shrink-0">
-                    Install
-                  </span>
-                </button>
+                  </button>
               )}
 
               {groups.map((group) => (
-                <div key={group.label} className="mt-4 first:mt-1">
-                  <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400 px-3 pb-1.5">
+                <div key={group.label} className="mt-5 first:mt-1">
+                  <h4 className="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400 px-3 pb-1.5">
                     {group.label}
                   </h4>
                   <div className="space-y-0.5">{group.items.map(renderItem)}</div>
@@ -357,8 +350,8 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
               ))}
 
               {isAdmin && (
-                <div className="mt-4">
-                  <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400 px-3 pb-1.5">
+                <div className="mt-5">
+                  <h4 className="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400 px-3 pb-1.5">
                     Admin
                   </h4>
                   <div className="space-y-0.5">
@@ -368,46 +361,19 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
               )}
             </nav>
 
-            {/* Compact footer */}
-            <div className="border-t border-slate-200/70 dark:border-ink-600 px-4 py-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))]">
-              <div className="space-y-2.5">
-                {onSetThemeMode && (
-                  <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600" role="group" aria-label="Theme mode">
-                    {([
-                      { mode: "light", label: "Light", Icon: Sun },
-                      { mode: "dark", label: "Dark", Icon: Moon },
-                      { mode: "amoled", label: "AMOLED", Icon: Sparkles },
-                    ] as const).map(({ mode, label, Icon }) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => onSetThemeMode(mode)}
-                        aria-pressed={themeMode === mode}
-                        className={`min-h-[44px] rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
-                          themeMode === mode
-                            ? "bg-disha-purple text-white shadow-xs"
-                            : "text-slate-600 dark:text-slate-300 active:scale-95"
-                        }`}
-                      >
-                        <Icon className="w-4 h-4" />
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {isAuthenticated && (
-                  <button
-                    type="button"
-                    onClick={() => navigateAndClose(onLogout)}
-                    className="w-full min-h-[44px] px-3 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/70 dark:bg-rose-950/20 hover:bg-rose-100/80 dark:hover:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center justify-center gap-2 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                  >
-                    <LogOut className="w-4 h-4 shrink-0" />
-                    <span>Sign Out</span>
-                  </button>
-                )}
+            {/* Footer — Sign Out only (theme mode switcher removed) */}
+            {isAuthenticated && (
+              <div className="border-t border-slate-200/80 dark:border-ink-600 px-3 py-2.5 pb-[calc(10px+env(safe-area-inset-bottom,0px))]">
+                <button
+                  type="button"
+                  onClick={() => navigateAndClose(onLogout)}
+                  className="group w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center gap-3 text-[13.5px] font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/30 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                >
+                  <LogOut className="w-[18px] h-[18px] shrink-0" strokeWidth={1.7} />
+                  <span>Sign Out</span>
+                </button>
               </div>
-            </div>
+            )}
           </motion.div>
         </div>
       )}

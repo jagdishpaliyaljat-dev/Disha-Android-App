@@ -25,7 +25,6 @@ import {
   ALL_QUESTIONS,
 } from "../data/questions";
 import {
-  Menu,
   Bell,
   Settings,
   FileText,
@@ -330,10 +329,22 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={handleOpenMenu}
-              className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-[background-color,border-color,transform] shrink-0 cursor-pointer border border-slate-200 dark:border-ink-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="w-11 h-11 rounded-[14px] bg-slate-50 dark:bg-ink-800 hover:bg-disha-purple/[0.06] dark:hover:bg-disha-purple-light/[0.10] flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-[background-color,border-color,transform] shrink-0 cursor-pointer border border-slate-200/90 dark:border-ink-600 hover:border-disha-purple/30 dark:hover:border-disha-purple-light/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Open menu drawer"
             >
-              <Menu className="w-5 h-5" />
+              <svg
+                className="w-5 h-5"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.85"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <line x1="3.5" y1="5.5" x2="16.5" y2="5.5" />
+                <line x1="3.5" y1="10" x2="12.5" y2="10" />
+                <line x1="3.5" y1="14.5" x2="15" y2="14.5" />
+              </svg>
             </button>
             <AppLogo size="sm" variant="horizontal" showIcon={false} showTagline={false} />
           </div>

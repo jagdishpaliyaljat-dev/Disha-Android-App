@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { SyllabusSelectionModal } from "../AddQuestionsModal";
-import { Chapter, Coaching, CoachingExam, CoachingTestSeries, LiveTest, PYQPaper, Question, Subject, Topic, SubTopic, UserQuestionsStore } from "../../types";
+import { Chapter, Coaching, CoachingExam, CoachingTestSeries, LiveTest, PYQFolder, PYQPaper, Question, Subject, Topic, SubTopic, UserQuestionsStore } from "../../types";
 import {
   ParsedHtmlMCQ,
   HtmlImportSummary,
@@ -53,6 +53,7 @@ import {
 } from "../../utils/coachingHierarchyStorage";
 import { testBelongsToSeries } from "./tests/testManagementUtils";
 import { fetchPYQPapers, loadLocalPYQPapers, savePYQPaper } from "../../utils/pyqStorage";
+import { fetchPYQFolders, loadLocalPYQFolders } from "../../utils/pyqFolderStorage";
 import { fetchExamCategories } from "../../utils/categoryStorage";
 import {
   deduplicateQuestions,
@@ -143,6 +144,8 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
   const [newPaperBoard, setNewPaperBoard] = useState<string>("RPSC");
   const [newPaperYear, setNewPaperYear] = useState<string>(new Date().getFullYear().toString());
   const [newPaperCategory, setNewPaperCategory] = useState<string>("General Studies");
+  const [pyqFoldersList, setPyqFoldersList] = useState<PYQFolder[]>([]);
+  const [newPaperFolderId, setNewPaperFolderId] = useState<string>("");
 
   // Coaching Institute Test Series Target State
   const [coachingsList, setCoachingsList] = useState<Coaching[]>([]);
@@ -321,6 +324,14 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
       fetchPYQPapers()
         .then((papers) => {
           if (papers && papers.length > 0) setPyqPapersList(papers);
+        })
+        .catch(() => {});
+
+      const localFolders = loadLocalPYQFolders();
+      if (localFolders.length > 0) setPyqFoldersList(localFolders);
+      fetchPYQFolders()
+        .then((folders) => {
+          if (folders && folders.length > 0) setPyqFoldersList(folders);
         })
         .catch(() => {});
 
@@ -974,14 +985,16 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           }
         } else if (pyqMode === "new") {
           targetPaperTitle = newPaperTitle.trim() || `Previous Year Paper (${newPaperYear})`;
+          const chosenFolder = pyqFoldersList.find((f) => f.id === newPaperFolderId);
           const newPaper: PYQPaper = {
             id: `pyq_paper_${Date.now()}`,
             title: targetPaperTitle,
             hindiTitle: targetPaperTitle,
             description: `${targetPaperTitle} Official Previous Year Question Paper`,
-            examBoard: newPaperBoard,
+            examBoard: newPaperBoard || chosenFolder?.examBoard || "RPSC",
             paperYear: newPaperYear,
-            category: newPaperCategory,
+            category: chosenFolder?.name || newPaperCategory,
+            folderId: newPaperFolderId || undefined,
             durationMinutes: 180,
             totalMarks: 200,
             marksPerQuestion: 1.33,
@@ -1694,6 +1707,23 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                           placeholder="2024"
                           className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
                         />
+                      </div>
+                      <div className="sm:col-span-4">
+                        <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                          Exam Folder (PYQ Vault)
+                        </label>
+                        <select
+                          value={newPaperFolderId}
+                          onChange={(e) => setNewPaperFolderId(e.target.value)}
+                          className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer"
+                        >
+                          <option value="">Auto (from Category)</option>
+                          {pyqFoldersList.map((f) => (
+                            <option key={f.id} value={f.id}>
+                              {f.name}{f.examBoard ? ` (${f.examBoard})` : ""}
+                            </option>
+                          ))}
+                        </select>
                       </div>
                     </div>
                   )}

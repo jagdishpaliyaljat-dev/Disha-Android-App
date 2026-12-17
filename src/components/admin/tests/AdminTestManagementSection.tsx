@@ -1,13 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Search, RefreshCw, Plus, Edit2, Trash2, Trophy, Copy, Clock, AlertTriangle,
-  Radio, FileText, Building2, Download, X,
+  Radio, FileText, Building2, Download, X, ArrowUp, ArrowDown, ListOrdered,
+  Folder, FolderPlus,
 } from "lucide-react";
-import { Chapter, Coaching, CoachingExam, CoachingTestSeries, LiveTest, LiveTestSubmission, PYQPaper, Subject, UserProfile } from "../../../types";
+import { Chapter, Coaching, CoachingExam, CoachingTestSeries, LiveTest, LiveTestSubmission, PYQFolder, PYQPaper, Subject, UserProfile } from "../../../types";
 import {
   fetchLiveTests, saveLiveTest, deleteLiveTest, fetchLiveTestSubmissions, hydrateLiveTestForAdmin,
 } from "../../../utils/liveTestStorage";
 import { fetchPYQPapers, savePYQPaper, deletePYQPaper } from "../../../utils/pyqStorage";
+import { fetchPYQFolders, savePYQFolder, deletePYQFolder, resolvePaperFolderKey } from "../../../utils/pyqFolderStorage";
 import { fetchCoachings, fetchCoachingExams, fetchCoachingTestSeries } from "../../../utils/coachingHierarchyStorage";
 import { triggerAdminToast } from "../../../utils/adminToast";
 import { hasPermission } from "../../../utils/rbac";
@@ -16,6 +18,7 @@ import { ConfirmDialog } from "../ConfirmDialog";
 import { TestEditorModal, TestEditorPreset } from "./TestEditorModal";
 import { CoachingManagerPanel } from "./CoachingManagerPanel";
 import { cloneLiveTest, clonePYQPaper, filterLiveTests } from "./testManagementUtils";
+import { sortPYQPapers } from "../../../utils/pyqSort";
 
 interface AdminTestManagementSectionProps {
   chapters?: Chapter[];
@@ -54,6 +57,11 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
   const [tab, setTab] = useState<HubTab>("live");
   const [liveTests, setLiveTests] = useState<LiveTest[]>([]);
   const [pyqPapers, setPyqPapers] = useState<PYQPaper[]>([]);
+  const [pyqFolders, setPyqFolders] = useState<PYQFolder[]>([]);
+  const [selectedFolderFilter, setSelectedFolderFilter] = useState<string>("all");
+  const [showFolderManager, setShowFolderManager] = useState(false);
+  const [newFolderName, setNewFolderName] = useState("");
+  const [newFolderBoard, setNewFolderBoard] = useState("RSMSSB");
   const [coachings, setCoachings] = useState<Coaching[]>([]);
   const [exams, setExams] = useState<CoachingExam[]>([]);
   const [seriesList, setSeriesList] = useState<CoachingTestSeries[]>([]);
@@ -98,6 +106,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
       setCoachings(c);
       setExams(e);
       setSeriesList(s);
+      fetchPYQFolders().then(setPyqFolders).catch(() => {});
     } catch (err: any) {
       setLoadError(err?.message || "Failed to load tests.");
     } finally {
@@ -116,9 +125,15 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
 
   const filteredPyq = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return pyqPapers.filter((p) => {
+    const list = pyqPapers.filter((p) => {
       if (pyqFilter === "published" && p.isPublished === false) return false;
       if (pyqFilter === "draft" && p.isPublished !== false) return false;
+      if (selectedFolderFilter === "unassigned") {
+        if (p.folderId && pyqFolders.some((f) => f.id === p.folderId)) return false;
+      } else if (selectedFolderFilter !== "all") {
+        const resolved = resolvePaperFolderKey(p, pyqFolders);
+        if (p.folderId !== selectedFolderFilter && resolved !== selectedFolderFilter) return false;
+      }
       if (!q) return true;
       return (
         (p.title || "").toLowerCase().includes(q) ||
@@ -127,7 +142,8 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
         (p.category || "").toLowerCase().includes(q)
       );
     });
-  }, [pyqPapers, searchQuery, pyqFilter]);
+    return sortPYQPapers(list);
+  }, [pyqPapers, pyqFolders, searchQuery, pyqFilter, selectedFolderFilter]);
 
   const liveCount = liveTests.filter((t) => t.status === "live").length;
   const totalAttempts = liveTests.reduce((acc, t) => acc + (t.participantCount || 0), 0);
@@ -163,6 +179,121 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
     await savePYQPaper({ ...paper, isPublished: paper.isPublished === false });
     setPyqPapers(await fetchPYQPapers());
     triggerAdminToast("update", "PYQ updated", paper.title);
+  };
+
+  const handleSetPyqSerial = async (paper: PYQPaper, rawValue: string) => {
+    const parsed = parseInt(rawValue, 10);
+    const nextOrder = Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+    if (nextOrder === paper.sortOrder) return;
+    await savePYQPaper({ ...paper, sortOrder: nextOrder });
+    setPyqPapers(await fetchPYQPapers());
+    triggerAdminToast("update", "Serial updated", `#${nextOrder ?? "Auto"} · ${paper.title}`);
+  };
+
+  const handleMovePyq = async (index: number, delta: -1 | 1) => {
+    const targetIdx = index + delta;
+    if (targetIdx < 0 || targetIdx >= filteredPyq.length) return;
+    // Normalize current filtered list to 1..N first so swapping is always deterministic
+    const reordered = [...filteredPyq];
+    const [moved] = reordered.splice(index, 1);
+    reordered.splice(targetIdx, 0, moved);
+    for (let i = 0; i < reordered.length; i++) {
+      const desired = i + 1;
+      if (reordered[i].sortOrder !== desired) {
+        await savePYQPaper({ ...reordered[i], sortOrder: desired });
+      }
+    }
+    setPyqPapers(await fetchPYQPapers());
+    triggerAdminToast("update", "Serial order updated", moved.title);
+  };
+
+  const handleAutoNumberPyq = async () => {
+    const sorted = sortPYQPapers(pyqPapers.map((p) => ({ ...p, sortOrder: undefined })));
+    for (let i = 0; i < sorted.length; i++) {
+      await savePYQPaper({ ...sorted[i], sortOrder: i + 1 });
+    }
+    setPyqPapers(await fetchPYQPapers());
+    triggerAdminToast("update", "All PYQ serials fixed", `Numbered #1 to #${sorted.length} in chronological order`);
+  };
+
+  const handleAssignPaperFolder = async (paper: PYQPaper, folderId: string) => {
+    const nextFolderId = folderId || undefined;
+    if (paper.folderId === nextFolderId) return;
+    await savePYQPaper({ ...paper, folderId: nextFolderId });
+    setPyqPapers(await fetchPYQPapers());
+    const folderName = pyqFolders.find((f) => f.id === nextFolderId)?.name || "Auto (Category)";
+    triggerAdminToast("update", "Folder updated", `${paper.title} → ${folderName}`);
+  };
+
+  const handleCreateFolder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const name = newFolderName.trim();
+    if (!name) return;
+    const id = `pyq-folder-${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+    const next = await savePYQFolder({
+      id,
+      name,
+      examBoard: newFolderBoard,
+      sortOrder: pyqFolders.length + 1,
+    });
+    setPyqFolders(next);
+    setNewFolderName("");
+    triggerAdminToast("add", "Folder created", name);
+  };
+
+  const handleMoveFolder = async (index: number, delta: -1 | 1) => {
+    const target = index + delta;
+    if (target < 0 || target >= pyqFolders.length) return;
+    const reordered = [...pyqFolders];
+    const [moved] = reordered.splice(index, 1);
+    reordered.splice(target, 0, moved);
+    for (let i = 0; i < reordered.length; i++) {
+      await savePYQFolder({ ...reordered[i], sortOrder: i + 1 });
+    }
+    setPyqFolders(await fetchPYQFolders());
+  };
+
+  const handleDeleteFolder = async (folder: PYQFolder) => {
+    // Unassign papers in this folder first so nothing is orphaned
+    const affected = pyqPapers.filter((p) => p.folderId === folder.id);
+    for (const p of affected) {
+      await savePYQPaper({ ...p, folderId: undefined });
+    }
+    const next = await deletePYQFolder(folder.id);
+    setPyqFolders(next);
+    if (selectedFolderFilter === folder.id) setSelectedFolderFilter("all");
+    if (affected.length > 0) setPyqPapers(await fetchPYQPapers());
+    triggerAdminToast("delete", "Folder deleted", folder.name);
+  };
+
+  const handleAutoCreateFoldersFromCategories = async () => {
+    const existingByName = new Map(pyqFolders.map((f) => [f.name.trim().toLowerCase(), f]));
+    let createdCount = 0;
+    let currentFolders = [...pyqFolders];
+
+    for (const p of pyqPapers) {
+      const cat = (p.category || "").trim();
+      if (!cat) continue;
+      let folder = existingByName.get(cat.toLowerCase());
+      if (!folder) {
+        const id = `pyq-folder-${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+        currentFolders = await savePYQFolder({
+          id,
+          name: cat,
+          examBoard: p.examBoard || "RSMSSB",
+          sortOrder: currentFolders.length + 1,
+        });
+        folder = currentFolders.find((f) => f.id === id);
+        if (folder) existingByName.set(cat.toLowerCase(), folder);
+        createdCount += 1;
+      }
+      if (folder && p.folderId !== folder.id) {
+        await savePYQPaper({ ...p, folderId: folder.id });
+      }
+    }
+    setPyqFolders(await fetchPYQFolders());
+    setPyqPapers(await fetchPYQPapers());
+    triggerAdminToast("add", "Folders synced", `${createdCount} new folder(s) created & papers assigned`);
   };
 
   const confirmDelete = async () => {
@@ -335,21 +466,165 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl">
-                {([
-                  { id: "all", label: "All" },
-                  { id: "published", label: "Published" },
-                  { id: "draft", label: "Draft" },
-                ] as const).map((st) => (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => setPyqFilter(st.id)}
-                    className={`py-1.5 px-1 rounded-lg text-[11px] font-bold cursor-pointer ${pyqFilter === st.id ? "bg-disha-purple text-white" : "text-slate-600 dark:text-slate-300"}`}
-                  >
-                    {st.label}
-                  </button>
-                ))}
+              <div className="space-y-2">
+                <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl">
+                  {([
+                    { id: "all", label: "All" },
+                    { id: "published", label: "Published" },
+                    { id: "draft", label: "Draft" },
+                  ] as const).map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => setPyqFilter(st.id)}
+                      className={`py-1.5 px-1 rounded-lg text-[11px] font-bold cursor-pointer ${pyqFilter === st.id ? "bg-disha-purple text-white" : "text-slate-600 dark:text-slate-300"}`}
+                    >
+                      {st.label}
+                    </button>
+                  ))}
+                </div>
+                {canEdit && (
+                  <div className="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => setShowFolderManager((v) => !v)}
+                      className="h-7 px-2.5 rounded-lg bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Folder className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
+                      {showFolderManager ? "Hide Folders" : `Manage Folders (${pyqFolders.length})`}
+                    </button>
+                    {pyqPapers.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={handleAutoNumberPyq}
+                        className="h-7 px-2.5 rounded-lg bg-disha-purple/10 hover:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                      >
+                        <ListOrdered className="w-3.5 h-3.5" /> Auto-Serial (1–{pyqPapers.length})
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {pyqFolders.length > 0 && (
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedFolderFilter("all")}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer ${selectedFolderFilter === "all" ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300"}`}
+                    >
+                      All Folders
+                    </button>
+                    {pyqFolders.map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setSelectedFolderFilter(f.id)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer inline-flex items-center gap-1 ${selectedFolderFilter === f.id ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300"}`}
+                      >
+                        <Folder className="w-3 h-3" /> {f.name}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedFolderFilter("unassigned")}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer ${selectedFolderFilter === "unassigned" ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300"}`}
+                    >
+                      Unassigned
+                    </button>
+                  </div>
+                )}
+
+                {showFolderManager && canEdit && (
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-xs font-black text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5">
+                        <FolderPlus className="w-3.5 h-3.5 text-disha-purple" /> Exam-Wise PYQ Folders
+                      </span>
+                      {pyqPapers.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleAutoCreateFoldersFromCategories}
+                          className="h-7 px-2.5 rounded-lg bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold cursor-pointer"
+                        >
+                          Auto-Create from Categories
+                        </button>
+                      )}
+                    </div>
+                    <form onSubmit={handleCreateFolder} className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        value={newFolderName}
+                        onChange={(e) => setNewFolderName(e.target.value)}
+                        placeholder="Folder name (e.g. CET 12th Level, RAS Pre)"
+                        className="flex-1 px-3 py-1.5 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white"
+                      />
+                      <select
+                        value={newFolderBoard}
+                        onChange={(e) => setNewFolderBoard(e.target.value)}
+                        className="px-2.5 py-1.5 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200"
+                      >
+                        <option value="RSMSSB">RSMSSB</option>
+                        <option value="RPSC">RPSC</option>
+                        <option value="UPSC">UPSC</option>
+                        <option value="State Board">State Board</option>
+                      </select>
+                      <button
+                        type="submit"
+                        disabled={!newFolderName.trim()}
+                        className="h-8 px-3 bg-disha-purple text-white rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer shrink-0"
+                      >
+                        + Add Folder
+                      </button>
+                    </form>
+                    {pyqFolders.length > 0 && (
+                      <div className="space-y-1.5">
+                        {pyqFolders.map((f, fIdx) => {
+                          const count = pyqPapers.filter((p) => p.folderId === f.id).length;
+                          return (
+                            <div key={f.id} className="flex items-center justify-between gap-2 bg-white dark:bg-ink-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-ink-600 text-xs">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="text-[10px] font-black text-disha-purple tabular-nums">#{fIdx + 1}</span>
+                                <span className="font-bold text-slate-900 dark:text-white truncate">{f.name}</span>
+                                {f.examBoard && (
+                                  <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">({f.examBoard})</span>
+                                )}
+                                <span className="text-[10px] font-semibold text-slate-400 tabular-nums">· {count} papers</span>
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  disabled={fIdx === 0}
+                                  onClick={() => handleMoveFolder(fIdx, -1)}
+                                  aria-label={`Move folder ${f.name} up`}
+                                  className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 disabled:opacity-35 flex items-center justify-center cursor-pointer"
+                                >
+                                  <ArrowUp className="w-3 h-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={fIdx === pyqFolders.length - 1}
+                                  onClick={() => handleMoveFolder(fIdx, 1)}
+                                  aria-label={`Move folder ${f.name} down`}
+                                  className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 disabled:opacity-35 flex items-center justify-center cursor-pointer"
+                                >
+                                  <ArrowDown className="w-3 h-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteFolder(f)}
+                                  aria-label={`Delete folder ${f.name}`}
+                                  className="h-7 w-7 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center cursor-pointer"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -475,14 +750,28 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
             </div>
           ) : (
             <div className="space-y-2.5">
-              {filteredPyq.map((paper) => (
+              {filteredPyq.map((paper, idx) => {
+                const serialDisplay = paper.sortOrder && paper.sortOrder > 0 ? paper.sortOrder : idx + 1;
+                return (
                 <div key={paper.id} className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light tabular-nums">
+                        #{serialDisplay}
+                      </span>
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${paper.isPublished === false ? "bg-slate-100 dark:bg-ink-900 text-slate-500" : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"}`}>
                         {paper.isPublished === false ? "Draft" : "Published"}
                       </span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">{paper.examBoard} {paper.paperYear}</span>
+                      {(() => {
+                        const assigned = pyqFolders.find((f) => f.id === paper.folderId);
+                        const label = assigned?.name || (paper.category ? `Auto: ${paper.category}` : "Unassigned");
+                        return (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 inline-flex items-center gap-1">
+                            <Folder className="w-2.5 h-2.5" /> {label}
+                          </span>
+                        );
+                      })()}
                     </div>
                     <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">{paper.title}</h3>
                     <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
@@ -492,9 +781,55 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                       <span>{paper.attemptStats?.totalAttempts || 0} Attempts</span>
                     </div>
                   </div>
-                  <div className="flex items-center justify-end gap-1.5 shrink-0">
+                  <div className="flex items-center justify-end gap-1.5 shrink-0 flex-wrap">
                     {canEdit && (
                       <>
+                        <select
+                          aria-label={`Assign folder for ${paper.title}`}
+                          value={paper.folderId || ""}
+                          onChange={(e) => handleAssignPaperFolder(paper, e.target.value)}
+                          className="h-8 max-w-[140px] px-2 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                        >
+                          <option value="">Auto (Category)</option>
+                          {pyqFolders.map((f) => (
+                            <option key={f.id} value={f.id}>{f.name}</option>
+                          ))}
+                        </select>
+                        <div className="flex items-center gap-1 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl px-1.5 h-8">
+                          <span className="text-[10px] font-bold text-slate-400">#</span>
+                          <input
+                            type="number"
+                            min={1}
+                            aria-label={`Serial number for ${paper.title}`}
+                            defaultValue={paper.sortOrder && paper.sortOrder > 0 ? paper.sortOrder : idx + 1}
+                            key={`${paper.id}-${paper.sortOrder ?? "auto"}-${idx}`}
+                            onBlur={(e) => handleSetPyqSerial(paper, e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.currentTarget.blur();
+                              }
+                            }}
+                            className="w-10 bg-transparent text-[11px] font-bold text-slate-900 dark:text-white text-center focus:outline-none tabular-nums"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          aria-label={`Move ${paper.title} up`}
+                          disabled={idx === 0}
+                          onClick={() => handleMovePyq(idx, -1)}
+                          className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple disabled:opacity-35 flex items-center justify-center cursor-pointer"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Move ${paper.title} down`}
+                          disabled={idx === filteredPyq.length - 1}
+                          onClick={() => handleMovePyq(idx, 1)}
+                          className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple disabled:opacity-35 flex items-center justify-center cursor-pointer"
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        </button>
                         <button type="button" onClick={() => handleTogglePyqPublished(paper)} className="h-8 px-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-[11px] font-bold cursor-pointer">
                           {paper.isPublished === false ? "Publish" : "Unpublish"}
                         </button>
@@ -507,7 +842,8 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                     )}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </>

@@ -200,11 +200,10 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
       expect(home).toContain("Daily practice aur accuracy score");
     });
 
-    it("student drawer exposes Light/Dark/AMOLED segmented theme control", () => {
+    it("student drawer does not render Light/Dark/AMOLED mode switcher buttons", () => {
       const drawer = read("src/components/StudentNavigationDrawer.tsx");
-      expect(drawer).toContain('aria-label="Theme mode"');
-      expect(drawer).toContain("onSetThemeMode");
-      expect(drawer).toContain("AMOLED");
+      expect(drawer).not.toContain('aria-label="Theme mode"');
+      expect(drawer).not.toContain("AMOLED");
       const app = read("src/App.tsx");
       expect(app).toContain("onSetThemeMode={handleSetThemeMode}");
       expect(app).toContain("syncNativeStatusBar");
