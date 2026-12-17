@@ -58,13 +58,10 @@ test.describe("Disha PYQ Mobile E2E", () => {
     await page.getByText(/PYQ \(Exam Wise\)/i).first().click();
     await expect(page.getByText(/CET 12th Level/i).first()).toBeVisible({ timeout: 10000 });
 
-    // 5. Back to Subjects -> Profile tab -> App Settings
+    // 5. Tests tab -> Live Tests loads cleanly
     await page.getByRole("button", { name: "Back" }).first().click();
-    await page.getByTestId("nav-tab-profile").click();
-    await expect(page.getByRole("button", { name: "App & Practice Settings" })).toBeVisible({ timeout: 15000 });
-    await page.getByRole("button", { name: "App & Practice Settings" }).click();
-    await expect(page.getByText(/App Settings/i)).toBeVisible({ timeout: 10000 });
-    await page.getByRole("button", { name: /DONE/i }).click();
+    await page.getByTestId("nav-tab-live_tests").click();
+    await expect(page.getByText(/Live Test|Mock Test|Tests/i).first()).toBeVisible({ timeout: 10000 });
 
     expect(pageErrors, `Uncaught page errors: ${pageErrors.join("; ")}`).toEqual([]);
   });
