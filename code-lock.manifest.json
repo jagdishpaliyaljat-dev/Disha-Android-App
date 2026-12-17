@@ -670,7 +670,7 @@
     "src/components/admin/planManagement/PlanOverviewTab.tsx": "782df6b3c40538a986cdee60351c5c9a2dd4747b3d78831ae6011be3216397bf",
     "src/components/admin/planManagement/UsageLimitConfigTab.tsx": "58f3f04bf4ddbff6f0c66a24d2ebd790a605ee22fcb1387c958aba2106a4118d",
     "src/components/admin/tests/AdminTestManagementSection.tsx": "759863a0f27bc544982a9fd3c7c92846994a0bda30e521cc1da2026527fbd8b2",
-    "src/components/admin/tests/CoachingManagerPanel.tsx": "a0ea9e35a2f9673d3deac4db7abcf6b468b00c865f9c8793454b9c6abd7e344e",
+    "src/components/admin/tests/CoachingManagerPanel.tsx": "22a95c327d6b2f4e134f0cd2c6be739b4ced602ca69eedc1e6c2e348c4552e9b",
     "src/components/admin/tests/TestEditorModal.tsx": "56906b1cb9453a40101daf344145a9665b5e9f5dd03b92cf043cb44a2ab322fe",
     "src/components/admin/tests/TestQuestionManager.tsx": "8c94ddc5d1004980529b1c6bf39278675ff9f7575e5d68fc79c59f32f49d535a",
     "src/components/admin/tests/testManagementUtils.ts": "6217295670645f6b3eddb8dc8080d4adfce2be3a0fda2556befea9a1ccdea65b",
@@ -1208,7 +1208,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-17T09:01:14.674Z",
+  "lastSealedAt": "2026-12-17T09:10:53.123Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

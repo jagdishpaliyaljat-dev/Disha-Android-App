@@ -18,7 +18,6 @@ import {
   EyeOff,
   Check,
   X,
-  Search,
   ArrowRightLeft,
   FileText,
 } from "lucide-react";
@@ -78,11 +77,10 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
   const [seriesList, setSeriesList] = useState<CoachingTestSeries[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // 4-Level Folder Drill-Down Navigation
+  // 4-Level Separate Page Navigation
   const [selectedCoachingId, setSelectedCoachingId] = useState<string | null>(null);
   const [selectedExamId, setSelectedExamId] = useState<string | null>(null);
   const [selectedSeriesId, setSelectedSeriesId] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
 
   // Modals & Actions
   const [modal, setModal] = useState<ModalState>(null);
@@ -171,68 +169,16 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
         ? 2
         : 1;
 
-  // Filtered views by searchQuery
-  const q = searchQuery.trim().toLowerCase();
-  const visibleCoachings = useMemo(
-    () =>
-      !q
-        ? orderedCoachings
-        : orderedCoachings.filter(
-            (c) =>
-              c.name.toLowerCase().includes(q) ||
-              (c.description || "").toLowerCase().includes(q)
-          ),
-    [orderedCoachings, q]
-  );
-
-  const visibleExams = useMemo(
-    () =>
-      !q
-        ? orderedExams
-        : orderedExams.filter(
-            (e) =>
-              e.examName.toLowerCase().includes(q) ||
-              (e.description || "").toLowerCase().includes(q)
-          ),
-    [orderedExams, q]
-  );
-
-  const visibleSeries = useMemo(
-    () =>
-      !q
-        ? orderedSeries
-        : orderedSeries.filter(
-            (s) =>
-              s.seriesName.toLowerCase().includes(q) ||
-              (s.description || "").toLowerCase().includes(q) ||
-              (s.badge || "").toLowerCase().includes(q)
-          ),
-    [orderedSeries, q]
-  );
-
   const activeSeriesTests = useMemo(() => {
     if (!activeSeries) return [];
     return linkedTestsForSeries(activeSeries);
   }, [activeSeries, linkedTestsForSeries]);
-
-  const visibleTests = useMemo(
-    () =>
-      !q
-        ? activeSeriesTests
-        : activeSeriesTests.filter(
-            (t) =>
-              t.title.toLowerCase().includes(q) ||
-              (t.examCategory || "").toLowerCase().includes(q)
-          ),
-    [activeSeriesTests, q]
-  );
 
   // Navigation handlers
   const goLevel1 = () => {
     setSelectedCoachingId(null);
     setSelectedExamId(null);
     setSelectedSeriesId(null);
-    setSearchQuery("");
     setShowLinkPicker(false);
     setMovingTest(null);
   };
@@ -241,7 +187,6 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
     setSelectedCoachingId(coachingId);
     setSelectedExamId(null);
     setSelectedSeriesId(null);
-    setSearchQuery("");
     setShowLinkPicker(false);
     setMovingTest(null);
   };
@@ -250,7 +195,6 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
     setSelectedCoachingId(coachingId);
     setSelectedExamId(examId);
     setSelectedSeriesId(null);
-    setSearchQuery("");
     setShowLinkPicker(false);
     setMovingTest(null);
   };
@@ -259,7 +203,6 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
     setSelectedCoachingId(coachingId);
     setSelectedExamId(examId);
     setSelectedSeriesId(seriesId);
-    setSearchQuery("");
     setShowLinkPicker(false);
     setMovingTest(null);
   };
@@ -534,478 +477,410 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
     : [];
   const otherSeries = activeSeries ? seriesList.filter((s) => s.id !== activeSeries.id) : [];
 
-  return (
-    <div className="space-y-3.5">
-      {/* ── TOP BREADCRUMB + SEARCH + CONTEXTUAL CTA ──────────────────────── */}
-      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3.5 space-y-3">
-        {/* Breadcrumb & Primary Action Row */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            {currentLevel > 1 && (
-              <button
-                type="button"
-                onClick={handleBack}
-                aria-label="Go back"
-                className="h-9 w-9 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-disha-purple/50 cursor-pointer shrink-0"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-            )}
-            <nav aria-label="Folder breadcrumb" className="flex items-center gap-1 flex-wrap text-xs font-bold min-w-0">
-              <button
-                type="button"
-                onClick={goLevel1}
-                className={`px-2 py-1 rounded-lg cursor-pointer transition-ui ${
-                  currentLevel === 1
-                    ? "bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light"
-                    : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                }`}
-              >
-                Coaching Folders
-              </button>
-
-              {activeCoaching && (
-                <>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0" />
-                  <button
-                    type="button"
-                    onClick={() => goLevel2(activeCoaching.id)}
-                    className={`px-2 py-1 rounded-lg truncate max-w-[160px] cursor-pointer transition-ui ${
-                      currentLevel === 2
-                        ? "bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light"
-                        : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                    }`}
-                  >
-                    {activeCoaching.name}
-                  </button>
-                </>
-              )}
-
-              {activeCoaching && activeExam && (
-                <>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0" />
-                  <button
-                    type="button"
-                    onClick={() => goLevel3(activeCoaching.id, activeExam.id)}
-                    className={`px-2 py-1 rounded-lg truncate max-w-[160px] cursor-pointer transition-ui ${
-                      currentLevel === 3
-                        ? "bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light"
-                        : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                    }`}
-                  >
-                    {activeExam.examName}
-                  </button>
-                </>
-              )}
-
-              {activeSeries && (
-                <>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0" />
-                  <span className="px-2 py-1 rounded-lg bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light truncate max-w-[180px]">
-                    {activeSeries.seriesName}
-                  </span>
-                </>
-              )}
-            </nav>
-          </div>
-
-          {canManage && (
-            <div className="flex items-center gap-2 shrink-0">
-              {currentLevel === 1 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setModal({
-                      kind: "coaching",
-                      id: null,
-                      name: "",
-                      description: "",
-                      isActive: true,
-                    })
-                  }
-                  className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
-                >
-                  <Plus className="w-3.5 h-3.5" /> New Coaching Folder
-                </button>
-              )}
-              {currentLevel === 2 && activeCoaching && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setModal({
-                      kind: "exam",
-                      id: null,
-                      coachingId: activeCoaching.id,
-                      examName: "",
-                      description: "",
-                      isActive: true,
-                    })
-                  }
-                  className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
-                >
-                  <Plus className="w-3.5 h-3.5" /> New Exam Folder
-                </button>
-              )}
-              {currentLevel === 3 && activeCoaching && activeExam && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setModal({
-                      kind: "series",
-                      id: null,
-                      coachingId: activeCoaching.id,
-                      examId: activeExam.id,
-                      seriesName: "",
-                      description: "",
-                      badge: "",
-                      isActive: true,
-                    })
-                  }
-                  className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
-                >
-                  <Plus className="w-3.5 h-3.5" /> New Test Series
-                </button>
-              )}
-              {currentLevel === 4 && activeSeries && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setShowLinkPicker((v) => !v)}
-                    className="h-9 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 hover:border-disha-purple/50"
-                  >
-                    <Link2 className="w-3.5 h-3.5" /> Link Test
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onCreateTestInSeries(activeSeries)}
-                    className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
-                  >
-                    <FlaskConical className="w-3.5 h-3.5" /> New Test
-                  </button>
-                </>
-              )}
-            </div>
+  const renderPageHeader = (opts: {
+    onBack?: () => void;
+    eyebrow?: string;
+    title: string;
+    subtitle: string;
+    actions?: React.ReactNode;
+  }) => (
+    <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        {opts.onBack && (
+          <button
+            type="button"
+            onClick={opts.onBack}
+            aria-label="Go back"
+            className="h-10 w-10 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-disha-purple/50 cursor-pointer shrink-0"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+        )}
+        <div className="min-w-0 flex-1">
+          {opts.eyebrow && (
+            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400 truncate">
+              {opts.eyebrow}
+            </p>
           )}
-        </div>
-
-        {/* Search & Summary Strip */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={
-                currentLevel === 1
-                  ? "Search coaching folders…"
-                  : currentLevel === 2
-                    ? `Search exam folders in ${activeCoaching?.name}…`
-                    : currentLevel === 3
-                      ? `Search test series in ${activeExam?.examName}…`
-                      : `Search tests in ${activeSeries?.seriesName}…`
-              }
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
-            />
-          </div>
-          <span className="text-[11px] font-bold text-slate-400 tabular-nums px-1">
-            {currentLevel === 1 && `${orderedCoachings.length} Coachings · ${exams.length} Exams · ${seriesList.length} Series`}
-            {currentLevel === 2 && `${orderedExams.length} Exam Folders`}
-            {currentLevel === 3 && `${orderedSeries.length} Test Series`}
-            {currentLevel === 4 && `${activeSeriesTests.length} Linked Tests`}
-          </span>
+          <h3 className="text-base font-black text-slate-900 dark:text-white truncate leading-tight">
+            {opts.title}
+          </h3>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+            {opts.subtitle}
+          </p>
         </div>
       </div>
+      {opts.actions && <div className="flex items-center gap-2 shrink-0">{opts.actions}</div>}
+    </div>
+  );
 
-      {/* ── LEVEL 1: COACHING INSTITUTE FOLDERS ──────────────────────────── */}
+  return (
+    <div className="space-y-3.5">
+      {/* ── PAGE 1: LIST OF COACHING ───────────────────────────────────────── */}
       {currentLevel === 1 && (
-        visibleCoachings.length === 0 ? (
-          <div className="bg-white dark:bg-ink-800 border border-dashed border-slate-300 dark:border-ink-600 rounded-2xl p-8 text-center space-y-2">
-            <Folder className="w-9 h-9 text-disha-purple mx-auto opacity-75" />
-            <p className="text-sm font-bold text-slate-900 dark:text-white">
-              {q ? "No matching coaching folders" : "No coaching folders yet"}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {q ? "Try a different search term." : "Create your first coaching institute folder to organize exams and test series."}
-            </p>
-          </div>
-        ) : (
-          <div className="grid md:grid-cols-2 gap-3">
-            {visibleCoachings.map((coaching, idx) => {
-              const examCount = exams.filter((e) => e.coachingId === coaching.id).length;
-              const seriesCount = seriesList.filter((s) => s.coachingId === coaching.id).length;
+        <>
+          {renderPageHeader({
+            title: "Coaching Institutes",
+            subtitle: `${orderedCoachings.length} coaching folders`,
+            actions: canManage && (
+              <button
+                type="button"
+                onClick={() =>
+                  setModal({
+                    kind: "coaching",
+                    id: null,
+                    name: "",
+                    description: "",
+                    isActive: true,
+                  })
+                }
+                className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+              >
+                <Plus className="w-3.5 h-3.5" /> New Coaching Folder
+              </button>
+            ),
+          })}
 
-              return (
-                <div
-                  key={coaching.id}
-                  className={`bg-white dark:bg-ink-800 border rounded-2xl p-3.5 flex flex-col justify-between gap-3 transition-ui hover:border-disha-purple/40 ${
-                    coaching.isActive
-                      ? "border-slate-200 dark:border-ink-600"
-                      : "border-amber-300/60 dark:border-amber-500/30 opacity-80"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => goLevel2(coaching.id)}
-                    className="flex items-center gap-3 text-left w-full cursor-pointer group"
+          {orderedCoachings.length === 0 ? (
+            <div className="bg-white dark:bg-ink-800 border border-dashed border-slate-300 dark:border-ink-600 rounded-2xl p-8 text-center space-y-2">
+              <Folder className="w-9 h-9 text-disha-purple mx-auto opacity-75" />
+              <p className="text-sm font-bold text-slate-900 dark:text-white">No coaching folders yet</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Create your first coaching institute folder to organize exams and test series.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {orderedCoachings.map((coaching, idx) => {
+                const examCount = exams.filter((e) => e.coachingId === coaching.id).length;
+                const seriesCount = seriesList.filter((s) => s.coachingId === coaching.id).length;
+
+                return (
+                  <div
+                    key={coaching.id}
+                    className={`bg-white dark:bg-ink-800 border rounded-2xl p-3.5 flex flex-col gap-3 transition-ui hover:border-disha-purple/40 ${
+                      coaching.isActive
+                        ? "border-slate-200 dark:border-ink-600"
+                        : "border-amber-300/60 dark:border-amber-500/30 opacity-80"
+                    }`}
                   >
-                    <div className="w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0 group-hover:bg-disha-purple/15">
-                      <Folder className="w-5 h-5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[11px] font-mono text-slate-400 tabular-nums">#{idx + 1}</span>
-                        <h4 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
-                          {coaching.name}
-                        </h4>
-                        {!coaching.isActive && (
-                          <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 text-[10px] font-bold">
-                            Hidden
-                          </span>
-                        )}
+                    <button
+                      type="button"
+                      onClick={() => goLevel2(coaching.id)}
+                      className="flex items-center gap-3 text-left w-full cursor-pointer group"
+                    >
+                      <div className="w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0 group-hover:bg-disha-purple/15">
+                        <Folder className="w-5 h-5" />
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                        {coaching.description ? `${coaching.description} · ` : ""}
-                        {examCount} exam folders · {seriesCount} series
-                      </p>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-disha-purple shrink-0" />
-                  </button>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] font-mono text-slate-400 tabular-nums">#{idx + 1}</span>
+                          <h4 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                            {coaching.name}
+                          </h4>
+                          {!coaching.isActive && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 text-[10px] font-bold">
+                              Hidden
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          {coaching.description ? `${coaching.description} · ` : ""}
+                          {examCount} exam folders · {seriesCount} series
+                        </p>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-disha-purple shrink-0" />
+                    </button>
 
-                  {canManage && (
-                    <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-ink-700">
-                      <button
-                        type="button"
-                        onClick={() => goLevel2(coaching.id)}
-                        className="text-[11px] font-bold text-disha-purple hover:underline cursor-pointer inline-flex items-center gap-1"
-                      >
-                        <FolderOpen className="w-3.5 h-3.5" /> Open Folder
-                      </button>
-                      <div className="flex items-center gap-1">
+                    {canManage && (
+                      <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-ink-700">
                         <button
                           type="button"
-                          disabled={idx === 0 || Boolean(q)}
-                          onClick={() => moveCoaching(coaching.id, -1)}
-                          aria-label={`Move ${coaching.name} up`}
-                          title="Move up"
-                          className={iconBtnCls}
+                          onClick={() => goLevel2(coaching.id)}
+                          className="text-[11px] font-bold text-disha-purple hover:underline cursor-pointer inline-flex items-center gap-1"
                         >
-                          <ArrowUp className="w-3.5 h-3.5" />
+                          <FolderOpen className="w-3.5 h-3.5" /> Open Exams
                         </button>
-                        <button
-                          type="button"
-                          disabled={idx === visibleCoachings.length - 1 || Boolean(q)}
-                          onClick={() => moveCoaching(coaching.id, 1)}
-                          aria-label={`Move ${coaching.name} down`}
-                          title="Move down"
-                          className={iconBtnCls}
-                        >
-                          <ArrowDown className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleCoachingActive(coaching)}
-                          aria-label={coaching.isActive ? `Hide ${coaching.name}` : `Show ${coaching.name}`}
-                          className={iconBtnCls}
-                        >
-                          {coaching.isActive ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-amber-500" />}
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Edit ${coaching.name}`}
-                          onClick={() =>
-                            setModal({
-                              kind: "coaching",
-                              id: coaching.id,
-                              name: coaching.name,
-                              description: coaching.description || "",
-                              isActive: coaching.isActive,
-                            })
-                          }
-                          className={iconBtnCls}
-                        >
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Delete ${coaching.name}`}
-                          onClick={() =>
-                            setPendingDelete({ kind: "coaching", id: coaching.id, label: coaching.name })
-                          }
-                          className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center cursor-pointer hover:bg-rose-500/20"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => moveCoaching(coaching.id, -1)}
+                            aria-label={`Move ${coaching.name} up`}
+                            title="Move up"
+                            className={iconBtnCls}
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === orderedCoachings.length - 1}
+                            onClick={() => moveCoaching(coaching.id, 1)}
+                            aria-label={`Move ${coaching.name} down`}
+                            title="Move down"
+                            className={iconBtnCls}
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleCoachingActive(coaching)}
+                            aria-label={coaching.isActive ? `Hide ${coaching.name}` : `Show ${coaching.name}`}
+                            className={iconBtnCls}
+                          >
+                            {coaching.isActive ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-amber-500" />}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Edit ${coaching.name}`}
+                            onClick={() =>
+                              setModal({
+                                kind: "coaching",
+                                id: coaching.id,
+                                name: coaching.name,
+                                description: coaching.description || "",
+                                isActive: coaching.isActive,
+                              })
+                            }
+                            className={iconBtnCls}
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Delete ${coaching.name}`}
+                            onClick={() =>
+                              setPendingDelete({ kind: "coaching", id: coaching.id, label: coaching.name })
+                            }
+                            className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center cursor-pointer hover:bg-rose-500/20"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
 
-      {/* ── LEVEL 2: EXAM FOLDERS INSIDE SELECTED COACHING ───────────────── */}
+      {/* ── PAGE 2: LIST OF EXAM ───────────────────────────────────────────── */}
       {currentLevel === 2 && activeCoaching && (
-        visibleExams.length === 0 ? (
-          <div className="bg-white dark:bg-ink-800 border border-dashed border-slate-300 dark:border-ink-600 rounded-2xl p-8 text-center space-y-2">
-            <Folder className="w-9 h-9 text-indigo-500 mx-auto opacity-75" />
-            <p className="text-sm font-bold text-slate-900 dark:text-white">
-              {q ? "No matching exam folders" : `No exam folders in ${activeCoaching.name}`}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Add exam folders like RAS Pre, REET, Patwar inside this coaching folder.
-            </p>
-          </div>
-        ) : (
-          <div className="grid md:grid-cols-2 gap-3">
-            {visibleExams.map((exam, idx) => {
-              const sCount = seriesList.filter((s) => s.examId === exam.id).length;
+        <>
+          {renderPageHeader({
+            onBack: handleBack,
+            eyebrow: "Exam Folders",
+            title: activeCoaching.name,
+            subtitle: `${orderedExams.length} exam folders`,
+            actions: canManage && (
+              <button
+                type="button"
+                onClick={() =>
+                  setModal({
+                    kind: "exam",
+                    id: null,
+                    coachingId: activeCoaching.id,
+                    examName: "",
+                    description: "",
+                    isActive: true,
+                  })
+                }
+                className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+              >
+                <Plus className="w-3.5 h-3.5" /> New Exam Folder
+              </button>
+            ),
+          })}
 
-              return (
-                <div
-                  key={exam.id}
-                  className={`bg-white dark:bg-ink-800 border rounded-2xl p-3.5 flex flex-col justify-between gap-3 transition-ui hover:border-disha-purple/40 ${
-                    exam.isActive
-                      ? "border-slate-200 dark:border-ink-600"
-                      : "border-amber-300/60 dark:border-amber-500/30 opacity-80"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => goLevel3(activeCoaching.id, exam.id)}
-                    className="flex items-center gap-3 text-left w-full cursor-pointer group"
+          {orderedExams.length === 0 ? (
+            <div className="bg-white dark:bg-ink-800 border border-dashed border-slate-300 dark:border-ink-600 rounded-2xl p-8 text-center space-y-2">
+              <Folder className="w-9 h-9 text-indigo-500 mx-auto opacity-75" />
+              <p className="text-sm font-bold text-slate-900 dark:text-white">
+                No exam folders in {activeCoaching.name}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Add exam folders like RAS Pre, REET, Patwar inside this coaching folder.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {orderedExams.map((exam, idx) => {
+                const sCount = seriesList.filter((s) => s.examId === exam.id).length;
+
+                return (
+                  <div
+                    key={exam.id}
+                    className={`bg-white dark:bg-ink-800 border rounded-2xl p-3.5 flex flex-col gap-3 transition-ui hover:border-disha-purple/40 ${
+                      exam.isActive
+                        ? "border-slate-200 dark:border-ink-600"
+                        : "border-amber-300/60 dark:border-amber-500/30 opacity-80"
+                    }`}
                   >
-                    <div className="w-11 h-11 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                      <Folder className="w-5 h-5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[11px] font-mono text-slate-400 tabular-nums">#{idx + 1}</span>
-                        <h4 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
-                          {exam.examName}
-                        </h4>
-                        {!exam.isActive && (
-                          <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 text-[10px] font-bold">
-                            Hidden
-                          </span>
-                        )}
+                    <button
+                      type="button"
+                      onClick={() => goLevel3(activeCoaching.id, exam.id)}
+                      className="flex items-center gap-3 text-left w-full cursor-pointer group"
+                    >
+                      <div className="w-11 h-11 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                        <Folder className="w-5 h-5" />
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                        {exam.description ? `${exam.description} · ` : ""}
-                        {sCount} test series
-                      </p>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-disha-purple shrink-0" />
-                  </button>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] font-mono text-slate-400 tabular-nums">#{idx + 1}</span>
+                          <h4 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                            {exam.examName}
+                          </h4>
+                          {!exam.isActive && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 text-[10px] font-bold">
+                              Hidden
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          {exam.description ? `${exam.description} · ` : ""}
+                          {sCount} test series
+                        </p>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-disha-purple shrink-0" />
+                    </button>
 
-                  {canManage && (
-                    <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-ink-700">
-                      <button
-                        type="button"
-                        onClick={() => goLevel3(activeCoaching.id, exam.id)}
-                        className="text-[11px] font-bold text-disha-purple hover:underline cursor-pointer inline-flex items-center gap-1"
-                      >
-                        <FolderOpen className="w-3.5 h-3.5" /> Open Exam
-                      </button>
-                      <div className="flex items-center gap-1">
+                    {canManage && (
+                      <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-ink-700">
                         <button
                           type="button"
-                          disabled={idx === 0 || Boolean(q)}
-                          onClick={() => moveExam(exam.id, -1)}
-                          aria-label={`Move ${exam.examName} up`}
-                          title="Move up"
-                          className={iconBtnCls}
+                          onClick={() => goLevel3(activeCoaching.id, exam.id)}
+                          className="text-[11px] font-bold text-disha-purple hover:underline cursor-pointer inline-flex items-center gap-1"
                         >
-                          <ArrowUp className="w-3.5 h-3.5" />
+                          <FolderOpen className="w-3.5 h-3.5" /> Open Test Series
                         </button>
-                        <button
-                          type="button"
-                          disabled={idx === visibleExams.length - 1 || Boolean(q)}
-                          onClick={() => moveExam(exam.id, 1)}
-                          aria-label={`Move ${exam.examName} down`}
-                          title="Move down"
-                          className={iconBtnCls}
-                        >
-                          <ArrowDown className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleExamActive(exam)}
-                          aria-label={exam.isActive ? `Hide ${exam.examName}` : `Show ${exam.examName}`}
-                          className={iconBtnCls}
-                        >
-                          {exam.isActive ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-amber-500" />}
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Edit ${exam.examName}`}
-                          onClick={() =>
-                            setModal({
-                              kind: "exam",
-                              id: exam.id,
-                              coachingId: exam.coachingId,
-                              examName: exam.examName,
-                              description: exam.description || "",
-                              isActive: exam.isActive,
-                            })
-                          }
-                          className={iconBtnCls}
-                        >
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Delete ${exam.examName}`}
-                          onClick={() =>
-                            setPendingDelete({ kind: "exam", id: exam.id, label: exam.examName })
-                          }
-                          className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center cursor-pointer hover:bg-rose-500/20"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => moveExam(exam.id, -1)}
+                            aria-label={`Move ${exam.examName} up`}
+                            title="Move up"
+                            className={iconBtnCls}
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === orderedExams.length - 1}
+                            onClick={() => moveExam(exam.id, 1)}
+                            aria-label={`Move ${exam.examName} down`}
+                            title="Move down"
+                            className={iconBtnCls}
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleExamActive(exam)}
+                            aria-label={exam.isActive ? `Hide ${exam.examName}` : `Show ${exam.examName}`}
+                            className={iconBtnCls}
+                          >
+                            {exam.isActive ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-amber-500" />}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Edit ${exam.examName}`}
+                            onClick={() =>
+                              setModal({
+                                kind: "exam",
+                                id: exam.id,
+                                coachingId: exam.coachingId,
+                                examName: exam.examName,
+                                description: exam.description || "",
+                                isActive: exam.isActive,
+                              })
+                            }
+                            className={iconBtnCls}
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Delete ${exam.examName}`}
+                            onClick={() =>
+                              setPendingDelete({ kind: "exam", id: exam.id, label: exam.examName })
+                            }
+                            className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center cursor-pointer hover:bg-rose-500/20"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
 
-      {/* ── LEVEL 3: TEST SERIES INSIDE SELECTED EXAM FOLDER ─────────────── */}
+      {/* ── PAGE 3: LIST OF TEST SERIES ────────────────────────────────────── */}
       {currentLevel === 3 && activeCoaching && activeExam && (
-        visibleSeries.length === 0 ? (
-          <div className="bg-white dark:bg-ink-800 border border-dashed border-slate-300 dark:border-ink-600 rounded-2xl p-8 text-center space-y-2">
-            <Layers className="w-9 h-9 text-disha-purple mx-auto opacity-75" />
-            <p className="text-sm font-bold text-slate-900 dark:text-white">
-              {q ? "No matching test series" : `No test series in ${activeExam.examName}`}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Create a test series inside this exam folder, then add or link live tests.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-2.5">
-            {visibleSeries.map((series, idx) => {
-              const linkedCount = linkedTestsForSeries(series).length;
+        <>
+          {renderPageHeader({
+            onBack: handleBack,
+            eyebrow: activeCoaching.name,
+            title: activeExam.examName,
+            subtitle: `${orderedSeries.length} test series`,
+            actions: canManage && (
+              <button
+                type="button"
+                onClick={() =>
+                  setModal({
+                    kind: "series",
+                    id: null,
+                    coachingId: activeCoaching.id,
+                    examId: activeExam.id,
+                    seriesName: "",
+                    description: "",
+                    badge: "",
+                    isActive: true,
+                  })
+                }
+                className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+              >
+                <Plus className="w-3.5 h-3.5" /> New Test Series
+              </button>
+            ),
+          })}
 
-              return (
-                <div
-                  key={series.id}
-                  className={`bg-white dark:bg-ink-800 border rounded-2xl p-3.5 space-y-3 transition-ui hover:border-disha-purple/40 ${
-                    series.isActive
-                      ? "border-slate-200 dark:border-ink-600"
-                      : "border-amber-300/60 dark:border-amber-500/30 opacity-80"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-3">
+          {orderedSeries.length === 0 ? (
+            <div className="bg-white dark:bg-ink-800 border border-dashed border-slate-300 dark:border-ink-600 rounded-2xl p-8 text-center space-y-2">
+              <Layers className="w-9 h-9 text-disha-purple mx-auto opacity-75" />
+              <p className="text-sm font-bold text-slate-900 dark:text-white">
+                No test series in {activeExam.examName}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Create a test series inside this exam folder, then add or link live tests.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {orderedSeries.map((series, idx) => {
+                const linkedCount = linkedTestsForSeries(series).length;
+
+                return (
+                  <div
+                    key={series.id}
+                    className={`bg-white dark:bg-ink-800 border rounded-2xl p-3.5 space-y-3 transition-ui hover:border-disha-purple/40 ${
+                      series.isActive
+                        ? "border-slate-200 dark:border-ink-600"
+                        : "border-amber-300/60 dark:border-amber-500/30 opacity-80"
+                    }`}
+                  >
                     <button
                       type="button"
                       onClick={() => goLevel4(activeCoaching.id, activeExam.id, series.id)}
-                      className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer group"
+                      className="flex items-center gap-3 min-w-0 w-full text-left cursor-pointer group"
                     >
                       <div className="w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                         <Layers className="w-5 h-5" />
@@ -1034,97 +909,122 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                       </div>
                       <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-disha-purple shrink-0" />
                     </button>
-                  </div>
 
-                  {canManage && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-ink-700">
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => goLevel4(activeCoaching.id, activeExam.id, series.id)}
-                          className="h-8 px-3 rounded-xl bg-slate-100 dark:bg-ink-900 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-disha-purple cursor-pointer inline-flex items-center gap-1.5"
-                        >
-                          <FileText className="w-3.5 h-3.5" /> Manage Tests ({linkedCount})
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onCreateTestInSeries(series)}
-                          className="h-8 px-3 rounded-xl bg-disha-purple text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1 hover:bg-disha-purple-deep"
-                        >
-                          <FlaskConical className="w-3.5 h-3.5" /> New Test
-                        </button>
+                    {canManage && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-ink-700">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => goLevel4(activeCoaching.id, activeExam.id, series.id)}
+                            className="h-8 px-3 rounded-xl bg-slate-100 dark:bg-ink-900 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-disha-purple cursor-pointer inline-flex items-center gap-1.5"
+                          >
+                            <FileText className="w-3.5 h-3.5" /> Manage Tests ({linkedCount})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onCreateTestInSeries(series)}
+                            className="h-8 px-3 rounded-xl bg-disha-purple text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1 hover:bg-disha-purple-deep"
+                          >
+                            <FlaskConical className="w-3.5 h-3.5" /> New Test
+                          </button>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => moveSeries(series.id, -1)}
+                            aria-label={`Move ${series.seriesName} up`}
+                            title="Move up"
+                            className={iconBtnCls}
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === orderedSeries.length - 1}
+                            onClick={() => moveSeries(series.id, 1)}
+                            aria-label={`Move ${series.seriesName} down`}
+                            title="Move down"
+                            className={iconBtnCls}
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleSeriesActive(series)}
+                            aria-label={series.isActive ? `Hide ${series.seriesName}` : `Show ${series.seriesName}`}
+                            className={iconBtnCls}
+                          >
+                            {series.isActive ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-amber-500" />}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Edit ${series.seriesName}`}
+                            onClick={() =>
+                              setModal({
+                                kind: "series",
+                                id: series.id,
+                                coachingId: series.coachingId,
+                                examId: series.examId,
+                                seriesName: series.seriesName,
+                                description: series.description || "",
+                                badge: series.badge || "",
+                                isActive: series.isActive,
+                              })
+                            }
+                            className={iconBtnCls}
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Delete ${series.seriesName}`}
+                            onClick={() =>
+                              setPendingDelete({ kind: "series", id: series.id, label: series.seriesName })
+                            }
+                            className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center cursor-pointer hover:bg-rose-500/20"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          disabled={idx === 0 || Boolean(q)}
-                          onClick={() => moveSeries(series.id, -1)}
-                          aria-label={`Move ${series.seriesName} up`}
-                          title="Move up"
-                          className={iconBtnCls}
-                        >
-                          <ArrowUp className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={idx === visibleSeries.length - 1 || Boolean(q)}
-                          onClick={() => moveSeries(series.id, 1)}
-                          aria-label={`Move ${series.seriesName} down`}
-                          title="Move down"
-                          className={iconBtnCls}
-                        >
-                          <ArrowDown className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleSeriesActive(series)}
-                          aria-label={series.isActive ? `Hide ${series.seriesName}` : `Show ${series.seriesName}`}
-                          className={iconBtnCls}
-                        >
-                          {series.isActive ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-amber-500" />}
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Edit ${series.seriesName}`}
-                          onClick={() =>
-                            setModal({
-                              kind: "series",
-                              id: series.id,
-                              coachingId: series.coachingId,
-                              examId: series.examId,
-                              seriesName: series.seriesName,
-                              description: series.description || "",
-                              badge: series.badge || "",
-                              isActive: series.isActive,
-                            })
-                          }
-                          className={iconBtnCls}
-                        >
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Delete ${series.seriesName}`}
-                          onClick={() =>
-                            setPendingDelete({ kind: "series", id: series.id, label: series.seriesName })
-                          }
-                          className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center cursor-pointer hover:bg-rose-500/20"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
 
-      {/* ── LEVEL 4: TESTS INSIDE SELECTED TEST SERIES ───────────────────── */}
-      {currentLevel === 4 && activeSeries && (
+      {/* ── PAGE 4: TESTS INSIDE SELECTED TEST SERIES ──────────────────────── */}
+      {currentLevel === 4 && activeCoaching && activeExam && activeSeries && (
         <div className="space-y-3">
+          {renderPageHeader({
+            onBack: handleBack,
+            eyebrow: `${activeCoaching.name} › ${activeExam.examName}`,
+            title: activeSeries.seriesName,
+            subtitle: `${activeSeriesTests.length} linked tests`,
+            actions: canManage && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowLinkPicker((v) => !v)}
+                  className="h-9 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 hover:border-disha-purple/50"
+                >
+                  <Link2 className="w-3.5 h-3.5" /> Link Test
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onCreateTestInSeries(activeSeries)}
+                  className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+                >
+                  <FlaskConical className="w-3.5 h-3.5" /> New Test
+                </button>
+              </>
+            ),
+          })}
+
           {canManage && showLinkPicker && (
             <div className="bg-white dark:bg-ink-800 border-2 border-disha-purple/30 rounded-2xl p-3.5 flex flex-wrap items-center gap-2.5">
               <select
@@ -1158,11 +1058,11 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
             </div>
           )}
 
-          {visibleTests.length === 0 ? (
+          {activeSeriesTests.length === 0 ? (
             <div className="bg-white dark:bg-ink-800 border border-dashed border-slate-300 dark:border-ink-600 rounded-2xl p-8 text-center space-y-2">
               <FileText className="w-9 h-9 text-disha-purple mx-auto opacity-75" />
               <p className="text-sm font-bold text-slate-900 dark:text-white">
-                {q ? "No matching tests" : `No tests in ${activeSeries.seriesName} yet`}
+                No tests in {activeSeries.seriesName} yet
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Use &ldquo;New Test&rdquo; or &ldquo;Link Test&rdquo; above to add tests here.
@@ -1170,7 +1070,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
             </div>
           ) : (
             <div className="space-y-2">
-              {visibleTests.map((test, idx) => (
+              {activeSeriesTests.map((test, idx) => (
                 <div
                   key={test.id}
                   className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl px-3.5 py-3 space-y-2.5"
@@ -1197,7 +1097,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
-                          disabled={idx === 0 || Boolean(q)}
+                          disabled={idx === 0}
                           onClick={() => moveTestInSeries(test.id, -1)}
                           aria-label={`Move ${test.title} up`}
                           title="Move test up"
@@ -1207,7 +1107,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                         </button>
                         <button
                           type="button"
-                          disabled={idx === visibleTests.length - 1 || Boolean(q)}
+                          disabled={idx === activeSeriesTests.length - 1}
                           onClick={() => moveTestInSeries(test.id, 1)}
                           aria-label={`Move ${test.title} down`}
                           title="Move test down"
