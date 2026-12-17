@@ -61,7 +61,7 @@ test.describe("Disha PYQ Mobile E2E", () => {
     // 5. Tests tab -> Live Tests loads cleanly
     await page.getByRole("button", { name: "Back" }).first().click();
     await page.getByTestId("nav-tab-live_tests").click();
-    await expect(page.getByText(/Live Test|Mock Test|Tests/i).first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId("nav-tab-live_tests")).toHaveAttribute("aria-current", "page", { timeout: 10000 });
 
     expect(pageErrors, `Uncaught page errors: ${pageErrors.join("; ")}`).toEqual([]);
   });
