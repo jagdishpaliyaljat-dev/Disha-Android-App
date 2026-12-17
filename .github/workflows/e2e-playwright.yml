@@ -34,8 +34,9 @@ jobs:
 
       - name: Install Playwright Chromium (CI only)
         run: |
-          npm install --no-save @playwright/test
-          npx playwright install chromium --with-deps
+          mkdir -p /tmp/pw
+          npm install --prefix /tmp/pw @playwright/test
+          /tmp/pw/node_modules/.bin/playwright install chromium --with-deps
 
       - name: Run Playwright Mobile E2E
         run: |
@@ -46,7 +47,7 @@ jobs:
             if curl -sf http://127.0.0.1:4173 >/dev/null 2>&1; then break; fi
             sleep 1
           done
-          E2E_BASE_URL=http://127.0.0.1:4173 npx playwright test e2e/app.spec.ts --reporter=list,html
+          E2E_BASE_URL=http://127.0.0.1:4173 NODE_PATH=/tmp/pw/node_modules /tmp/pw/node_modules/.bin/playwright test e2e/app.spec.ts --reporter=list,html
 
       - name: Upload Playwright report
         if: always()
