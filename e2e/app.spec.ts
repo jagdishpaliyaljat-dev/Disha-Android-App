@@ -45,6 +45,8 @@ test.describe("Disha PYQ Mobile E2E", () => {
 
     // 3. Profile tab -> App Settings opens & closes
     await page.getByTestId("nav-tab-profile").click();
+    await expect(page.getByTestId("nav-tab-profile")).toHaveAttribute("aria-current", "page", { timeout: 5000 });
+    expect(pageErrors, `Uncaught page errors after Profile tap: ${pageErrors.join("; ")}`).toEqual([]);
     await expect(page.getByRole("button", { name: "App & Practice Settings" })).toBeVisible({ timeout: 15000 });
     await page.getByRole("button", { name: "App & Practice Settings" }).click();
     await expect(page.getByText(/App Settings/i)).toBeVisible({ timeout: 10000 });
