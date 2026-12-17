@@ -22,7 +22,7 @@ const config: CapacitorConfig = {
       // Unified splash (P0): stays until main.tsx hides it after first render,
       // so native -> HTML splash -> React splash is one seamless screen.
       launchAutoHide: false,
-      launchFadeOutDuration: 300,
+      launchFadeOutDuration: 150,
       backgroundColor: "#130E26",
       androidScaleType: "CENTER_CROP",
       showSpinner: false

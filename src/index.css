@@ -154,6 +154,7 @@
     max-width: 100%;
     overflow-wrap: break-word;
     touch-action: manipulation;
+    overscroll-behavior: none;
   }
 
   h1,
@@ -190,6 +191,14 @@
   button,
   a,
   [role="button"],
+  nav,
+  header {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
   input,
   select,
   textarea {
