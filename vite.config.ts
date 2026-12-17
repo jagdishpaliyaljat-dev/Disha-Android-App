@@ -348,6 +348,7 @@ export default defineConfig(({ command }) => {
       target: 'chrome74',
       cssTarget: 'chrome74',
       cssMinify: true,
+      sourcemap: command === 'build' ? 'hidden' : false,
       modulePreload: { polyfill: false },
       chunkSizeWarningLimit: 1200,
       rollupOptions: command === 'build' ? {

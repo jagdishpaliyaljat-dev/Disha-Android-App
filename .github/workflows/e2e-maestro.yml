@@ -59,10 +59,10 @@ jobs:
             adb install -r Disha.PYQ.apk
             mkdir -p maestro-results
             adb logcat -c
-            set +e
-            maestro test e2e/maestro/disha-smoke.yaml --debug-output maestro-results
-            RC=$?
+            RC=0
+            maestro test e2e/maestro/disha-smoke.yaml --debug-output maestro-results || RC=$?
             adb logcat -d > maestro-results/logcat.txt || true
+            grep -E "FATAL EXCEPTION|AndroidRuntime|chromium|SIGSEGV|Force finishing" maestro-results/logcat.txt | tail -n 40 || true
             exit $RC
 
       - name: Upload Maestro screenshots & logs
