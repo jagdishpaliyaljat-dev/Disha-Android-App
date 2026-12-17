@@ -43,7 +43,21 @@ appId: com.rajexam.prep
     optional: true
 - takeScreenshot: "04-pyq"
 
-# Profile & Settings
+# Profile & App Settings
 - tapOn: "Profile"
 - assertVisible: "Profile"
 - takeScreenshot: "05-profile"
+- tapOn:
+    text: ".*Settings.*"
+    optional: true
+- extendedWaitUntil:
+    visible: "App Settings"
+    timeout: 10000
+- takeScreenshot: "06-settings"
+- tapOn: "DONE"
+
+# Disha AI Tutor
+- tapOn:
+    text: ".*Disha AI.*"
+    optional: true
+- takeScreenshot: "07-disha-ai"
