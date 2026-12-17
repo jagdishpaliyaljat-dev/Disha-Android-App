@@ -601,7 +601,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           border-top: 1px solid #f1f5f9;
           vertical-align: top;
           color: #334155;
-          overflow-wrap: break-word;
+          overflow-wrap: anywhere;
           word-break: normal;
         }
         @media (max-width: 640px) {
@@ -1110,7 +1110,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           vertical-align: top;
           color: #334155;
           word-break: normal;
-          overflow-wrap: break-word;
+          overflow-wrap: anywhere;
           line-height: 1.55;
         }
         @media (max-width: 640px) {
