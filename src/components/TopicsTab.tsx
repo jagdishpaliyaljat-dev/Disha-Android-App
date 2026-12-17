@@ -1527,9 +1527,11 @@ function TopicDetailView({
               </span>
             </div>
             <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-ink-900 overflow-hidden">
-              <div
-                className="h-full w-full origin-left rounded-full bg-disha-purple transition-ui"
-                style={{ transform: `scaleX(${Math.min(100, topicStats.masteryPct) / 100})` }}
+              <motion.div
+                className="h-full w-full origin-left rounded-full bg-disha-purple"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: Math.min(100, topicStats.masteryPct) / 100 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               />
             </div>
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-1.5 font-medium tabular-nums">
