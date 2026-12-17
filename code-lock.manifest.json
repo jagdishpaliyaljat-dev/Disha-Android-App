@@ -164,7 +164,7 @@
     "docs/superpowers/specs/2026-11-30-premium-plans-minimalist-sheet-design.md": "fa82504a7436aac62e9ea710c2d466cbbe3646cf6bfcca76a8aa9fd74806aff1",
     "docs/superpowers/specs/2026-12-04-vercel-edge-cache-offload-design.md": "fd6c829cf4ef2eead7f3cb7b917ccbabc35e114f9f3220fbcc833f04c1dc550f",
     "docs/superpowers/specs/2026-12-07-login-screen-redesign-design.md": "6f664cf0250b81d1dad6e272645549ea057b46a324ba439c45e776fc86175ada",
-    "e2e/app.spec.ts": "733b66428590f38c0e7b5a1ac8e347039b3af64419d766b3f77aa82956a69884",
+    "e2e/app.spec.ts": "9ce5fd5a9583c58ac9d723e0f23dc2e40fd3a3eca498ae13156daf7d222d702d",
     "e2e/maestro/disha-smoke.yaml": "98e144bfa346134c9df212da2849e92c385454af0da13db014f5bdff8b48b7b4",
     "eslint.config.js": "b3a6113908b93b6ccf95e885f277bf12d2f9932e12587674da1f4aca33ac6f68",
     "functions/_middleware.js": "81408ab0f157021905293ca2fa497f43a9fba3dca8ee2729479a5019c23796d8",
@@ -1246,7 +1246,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-17T19:07:44.787Z",
+  "lastSealedAt": "2026-12-17T19:10:14.241Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
