@@ -1,0 +1,45 @@
+appId: com.rajexam.prep
+---
+- launchApp
+- waitForAnimationToEnd
+
+# Dismiss sign-in or onboarding if shown
+- runFlow:
+    when:
+      visible: "Continue as Guest"
+    commands:
+      - tapOn: "Continue as Guest"
+- runFlow:
+    when:
+      visible: "Skip"
+    commands:
+      - tapOn: "Skip"
+
+# Verify Home screen
+- assertVisible: "Home"
+- assertVisible: "Subjects"
+- takeScreenshot: "01-home"
+
+# Open Subjects -> Rajasthan History
+- tapOn: "Subjects"
+- assertVisible: "राजस्थान इतिहास"
+- takeScreenshot: "02-subjects"
+- tapOn: "राजस्थान इतिहास"
+- assertVisible: "प्राचीन स्थल और सभ्यताएँ"
+- takeScreenshot: "03-chapters"
+
+# Back -> PYQ (Exam Wise)
+- tapOn:
+    id: ".*"
+    label: "Back"
+    optional: true
+- back
+- tapOn:
+    text: ".*PYQ.*"
+    optional: true
+- takeScreenshot: "04-pyq"
+
+# Profile & Settings
+- tapOn: "Profile"
+- assertVisible: "Profile"
+- takeScreenshot: "05-profile"
