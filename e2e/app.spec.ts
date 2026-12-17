@@ -57,7 +57,8 @@ test.describe("Disha PYQ Mobile E2E", () => {
     await expect(page.getByText(/CET 12th Level/i).first()).toBeVisible({ timeout: 10000 });
 
     // 5. Profile tab -> App Settings opens & closes
-    await page.getByRole("button", { name: "Profile" }).click();
+    await page.getByRole("button", { name: "Back" }).first().click();
+    await page.getByRole("button", { name: "Profile", exact: true }).last().click();
     await expect(page.getByRole("button", { name: "Edit Profile" })).toBeVisible({ timeout: 10000 });
     const editBox = await page.getByRole("button", { name: "Edit Profile" }).boundingBox();
     expect(editBox!.height).toBeGreaterThanOrEqual(48);
