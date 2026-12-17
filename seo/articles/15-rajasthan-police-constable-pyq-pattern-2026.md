@@ -1,18 +1,18 @@
 ---
-title: "Rajasthan Police Constable PYQ & Pattern 2026: PDF Download Hindi"
+title: "Rajasthan Police Constable PYQ & Pattern 2026: PDF, PET & Syllabus"
 slug: "rajasthan-police-constable-pyq-pattern-2026"
-primary_keywords: ["Rajasthan Police Constable PYQ", "Rajasthan Police Constable question paper PDF", "Police Constable 2026 pattern", "Rajasthan Police GK questions", "Constable PET PST rules"]
+primary_keywords: ["Rajasthan Police Constable PYQ", "Rajasthan Police Constable question paper PDF", "Police Constable 2026 pattern", "Rajasthan Police PET PST height race", "Constable syllabus Hindi"]
 focus_keyword: "Rajasthan Police Constable PYQ"
-meta_description: "Rajasthan Police Constable 2026 का exam pattern (150 प्रश्न, 150 अंक), Previous Year Question Papers Google Drive PDF डाउनलोड और PET/PST गाइड हिंदी में पढ़ें।"
+meta_description: "Rajasthan Police Constable 2026 का पूरा exam pattern (150 प्रश्न, 150 अंक), PET/PST मानक (5 km दौड़, 168 cm हाइट), विस्तृत syllabus और Google Drive PYQ PDFs हिंदी में।"
 language: "hi"
 ---
-# Rajasthan Police Constable PYQ & Pattern 2026: PDF Download Hindi
+# Rajasthan Police Constable PYQ & Pattern 2026: PDF, PET/PST व Syllabus Guide
 
-![Rajasthan Police Constable PYQ Pattern 2026](/seo/articles/images/15-rajasthan-police-pyq-2026.jpg)
+![Rajasthan Police Constable PYQ Pattern 2026](/seo/articles/images/15-rajasthan-police-constable-pyq-2026.jpg)
 
-**Last Updated: 17 December 2026** — Rajasthan Police Constable परीक्षा के 150-प्रश्न लिखित पैटर्न, 1/4 नेगेटिव मार्किंग, कंप्यूटर + महिला एवं बाल अपराध/सामान्य ज्ञान अनुभाग और पिछले वर्षों के प्रश्नपत्रों के साथ अपडेटेड।
+**Last Updated: 17 December 2026** — राजस्थान पुलिस विभाग के नवीनतम **150-प्रश्न CBT/लिखित पैटर्न**, **PET/PST शारीरिक मानक (5 किमी दौड़, ऊँचाई, सीना/वजन)**, **CET 12th Level पात्रता** और पिछले वर्षों के प्रश्नपत्रों के साथ संपूर्ण गाइड।
 
-**Rajasthan Police Constable** भर्ती राजस्थान के युवाओं की सबसे बड़ी वर्दीधारी परीक्षाओं में से एक है। इसमें चयन के लिए केवल शारीरिक दक्षता (PET/PST) ही नहीं, बल्कि **150 प्रश्नों (150 अंक)** की लिखित परीक्षा में उच्च स्कोर करना सबसे ज़रूरी होता है — खासकर **रीजनिंग व कंप्यूटर (60 प्रश्न)** और **राजस्थान GK (45 प्रश्न)**। नीचे आपको **Rajasthan Police Constable के पुराने प्रश्नपत्र (Google Drive PDF)**, पूरा परीक्षा पैटर्न और स्मार्ट PYQ रणनीति मिलेगी।
+**Rajasthan Police Constable** भर्ती राजस्थान की सबसे बड़ी वर्दीधारी परीक्षाओं में से एक है, जिसमें लाखों अभ्यर्थी हिस्सा लेते हैं। इस परीक्षा में अंतिम चयन केवल दौड़ पास करने से नहीं होता, बल्कि **150 प्रश्नों (150 अंक)** की लिखित परीक्षा में उच्च स्कोर लाना निर्णायक होता है — विशेषकर **विवेचना एवं कंप्यूटर (60 प्रश्न)** और **राजस्थान GK (45 प्रश्न)**। इस गाइड में आपको **Rajasthan Police Constable के पुराने प्रश्नपत्र (Google Drive PDF)**, पूरा विषय-वार सिलेबस, **PET/PST शारीरिक दक्षता मानक** और 6-सप्ताह का प्रैक्टिकल स्टडी प्लान मिलेगा।
 
 ---
 
@@ -21,41 +21,79 @@ language: "hi"
 | विवरण | आधिकारिक जानकारी |
 |---|---|
 | **आयोजक संस्था** | राजस्थान पुलिस विभाग (कार्यालय महानिदेशक पुलिस, जयपुर) |
-| **पात्रता** | 12वीं पास + Rajasthan CET (12th Level) अर्हता (नवीनतम नियमों अनुसार) |
-| **लिखित परीक्षा** | 150 प्रश्न / 150 अंक / 2 घंटे (प्रति प्रश्न 1 अंक) |
+| **शैक्षणिक योग्यता** | 12वीं पास + Rajasthan CET (Senior Secondary / 12th Level) अर्हता |
+| **लिखित परीक्षा** | 150 प्रश्न / 150 अंक / 2 घंटे (120 मिनट) |
 | **नेगेटिव मार्किंग** | **1/4 (0.25 अंक)** प्रति गलत उत्तर |
-| **चयन चरण** | CET स्कोर → शारीरिक दक्षता (PET/PST) → कंप्यूटर/लिखित परीक्षा → मेडिकल |
+| **चयन प्रक्रिया** | CET स्कोर शॉर्टलिस्ट → PET/PST → लिखित/CBT परीक्षा → मेडिकल |
 | **आधिकारिक वेबसाइट** | [police.rajasthan.gov.in](https://police.rajasthan.gov.in) |
 
 ---
 
 ## 📥 Police Constable Previous Year Papers PDF (Google Drive)
 
+नीचे दिए गए लिंक से आप **Rajasthan Police Constable** के पिछले वर्षों के प्रश्नपत्र सीधे Google Drive से डाउनलोड कर सकते हैं:
+
 | परीक्षा व शिफ्ट | पेपर विवरण | PDF डाउनलोड |
 |---|---|---|
 | **Constable 2022** (15 May 2022) | Shift 1 Question Paper | [15 May 2022 PDF](https://drive.google.com/file/d/17VqosiSsBXYeQ41BHwXUilkE65R_TgmW/view?usp=sharing) |
 | **Constable 2020** (06 Nov 2020) | Shift 1 Paper + Answer Key | [06 Nov 2020 PDF](https://drive.google.com/file/d/1IjOfIMEqdD9hJUjJos-J8oOXmVFQiSTS/view?usp=sharing) |
 
+> **टिप:** इन पेपरों के साथ-साथ [CET 12th Level 2026 PDFs](https://dishapyq.online/news/rajasthan-cet-previous-year-paper-pdf-hindi) भी हल करें क्योंकि नवीनतम राजस्थान GK और कंप्यूटर प्रश्नों का स्तर बिल्कुल समान है।
+
 ---
 
-## 📊 Police Constable Written Exam Pattern (150 प्रश्न / 150 अंक)
+## 📊 Written Exam Pattern & Detailed Syllabus (150 प्रश्न / 150 अंक)
 
 | भाग | विषय | प्रश्न व अंक |
 |---|---|---|
 | **भाग A** | विवेचना एवं तार्किक योग्यता तथा कंप्यूटर का सामान्य ज्ञान | **60 प्रश्न / 60 अंक** |
 | **भाग B** | सामान्य ज्ञान, सामान्य विज्ञान, सामाजिक विज्ञान एवं समसामयिकी | **45 प्रश्न / 45 अंक** |
 | **भाग C** | राजस्थान का इतिहास, संस्कृति, कला, भूगोल, राजनीति व आर्थिक स्थिति | **45 प्रश्न / 45 अंक** |
-| **कुल** | **2 घंटे (120 मिनट)** | **150 Q / 150 अंक** |
+| **कुल** | **2 घंटे (120 मिनट), 1/4 नेगेटिव मार्किंग** | **150 Q / 150 अंक** |
+
+### विषय-वार महत्वपूर्ण टॉपिक्स (Syllabus Breakdown)
+1. **भाग A — रीजनिंग व कंप्यूटर (60 अंक — सबसे बड़ा स्कोरिंग हिस्सा):**
+   - **रीजनिंग:** सादृश्यता, कोडिंग-डिकोडिंग, दिशा परीक्षण, रक्त संबंध, वेन आरेख, श्रृंखला, कथन-निष्कर्ष।
+   - **कंप्यूटर:** कंप्यूटर का परिचय, इनपुट-आउटपुट डिवाइस, मेमोरी (RAM/ROM), MS Word, Excel, PowerPoint, शॉर्टकट कीज़ और इंटरनेट/साइबर सुरक्षा। (अभ्यास के लिए [Computer Shortcut Keys Guide](https://dishapyq.online/news/computer-fundamentals-shortcut-keys-full-forms-hindi) देखें।)
+2. **भाग B — भारत GK, विज्ञान, महिला एवं बाल अपराध व करंट अफेयर्स (45 अंक):**
+   - भारतीय इतिहास, संविधान, भूगोल, सामान्य विज्ञान (रोग, पोषण, बल, प्रकाश), समसामयिक घटनाएँ और **महिला एवं बच्चों के विरुद्ध अपराध से संबंधित कानूनी प्रावधान** (POCSO Act, दहेज निषेध, घरेलू हिंसा अधिनियम)।
+3. **भाग C — राजस्थान GK (45 अंक):**
+   - राजस्थान के प्रमुख राजवंश, 1857 की क्रांति, प्रजामंडल, एकीकरण, किले, मंदिर, लोक देवता, मेले, नदियाँ-झीलें, सिंचाई, खनिज, वन्यजीव अभयारण्य और पंचायती राज।
 
 ---
 
-## 🛠️ Police Constable PYQ से तैयारी के 5 ज़रूरी स्टेप्स
+## 🏃 PET & PST Physical Standards (शारीरिक दक्षता व मापदंड)
 
-1. **भाग A (60 प्रश्न) को सबसे मज़बूत करें:** Reasoning और Basic Computer मिलकर 40% पेपर बनाते हैं — इनमें नियमित अभ्यास से 50+ अंक आसानी से लाए जा सकते हैं।
-2. **2020 और 2022 के पेपर हल करें:** ऊपर दिए गए Google Drive लिंक से दोनों पेपर डाउनलोड कर 2 घंटे के टाइमर के साथ हल करें।
-3. **राजस्थान GK में तथ्य पक्के करें:** [DishaPYQ Rajasthan History](https://dishapyq.online/topics/rajasthan-history) और [Rajasthan Geography](https://dishapyq.online/topics/rajasthan-geography) से रोज़ 40 PYQ दोहराएँ।
-4. **1/4 नेगेटिव मार्किंग का ध्यान रखें:** 0.25 की कटौती होती है, इसलिए बिना सोचे तुक्का लगाने से बचें।
-5. **ऑनलाइन मॉक अभ्यास करें:** [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) और [Rajasthan Police Hub](https://dishapyq.online/exam/rajasthan-police) पर नियमित टेस्ट दें।
+लिखित परीक्षा से पहले या बाद में (भर्ती विज्ञापन के अनुसार) अभ्यर्थियों को शारीरिक मापदंड (PST/PMT) और दौड़ (PET) पास करना अनिवार्य होता है। **5 किमी दौड़ समय पर पूरी न करने पर अभ्यर्थी सीधे अयोग्य हो जाता है।**
+
+### 1. PET (5 किलोमीटर दौड़ समय मानक)
+
+| श्रेणी / वर्ग | दौड़ दूरी | अधिकतम समय |
+|---|---|---|
+| **पुरुष (सामान्य / अन्य)** | 5 किलोमीटर | **25 मिनट** |
+| **महिला (सामान्य / अन्य)** | 5 किलोमीटर | **35 मिनट** |
+| **भूतपूर्व सैनिक / सहरिया / अनुसूचित जनजाति (नोटिफिकेशन अनुसार)** | 5 किलोमीटर | **30 मिनट** |
+
+### 2. PST / PMT (ऊँचाई, सीना व वजन)
+
+| श्रेणी | न्यूनतम ऊँचाई | सीना (पुरुष) / वजन (महिला) |
+|---|---|---|
+| **सामान्य / TSP पुरुष** | **168 सेमी** | 81 सेमी (बिना फुलाए) / **86 सेमी** (कम से कम 5 सेमी फुलाव) |
+| **सामान्य / TSP महिला** | **152 सेमी** | न्यूनतम वजन **47.5 किग्रा** |
+| **सहरिया / अधिसूचित जनजातीय पुरुष** | **160 सेमी** | 74 सेमी / 79 सेमी |
+| **सहरिया / अधिसूचित जनजातीय महिला** | **145 सेमी** | न्यूनतम वजन **43 किग्रा** |
+
+*मेडिकल मानक: दोनों आँखों की दृष्टि बिना चश्मे के **6/6** होना अपेक्षित है।*
+
+---
+
+## 📅 6-सप्ताह का Police Constable PYQ & Physical Plan
+
+| सप्ताह | लिखित तैयारी (3–4 घंटे/दिन) | शारीरिक अभ्यास |
+|---|---|---|
+| **सप्ताह 1–2** | भाग A (रीजनिंग + कंप्यूटर) के रोज़ 50 PYQ + बेसिक नोट्स | रोज़ 2–3 किमी हल्की दौड़ व स्ट्रेचिंग |
+| **सप्ताह 3–4** | [DishaPYQ Rajasthan GK](https://dishapyq.online/topics/rajasthan-history) + विज्ञान व महिला-बाल अपराध नियम | सप्ताह में 3 दिन 5 किमी टाइम ट्रायल |
+| **सप्ताह 5–6** | 2020 व 2022 के पुराने पेपर + [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर फुल मॉक | 25 मिनट (पुरुष) / 35 मिनट (महिला) टारगेट लॉक |
 
 ---
 
@@ -64,20 +102,26 @@ language: "hi"
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
 | **राजस्थान पुलिस आधिकारिक पोर्टल** | 17 December 2026 | [police.rajasthan.gov.in](https://police.rajasthan.gov.in) |
-| **DishaPYQ Police Exam Hub** | 17 December 2026 | [dishapyq.online/exam/rajasthan-police](https://dishapyq.online/exam/rajasthan-police) |
+| **DishaPYQ Rajasthan Police Exam Hub** | 17 December 2026 | [dishapyq.online/exam/rajasthan-police](https://dishapyq.online/exam/rajasthan-police) |
 
 ---
 
 ## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
-### Rajasthan Police Constable लिखित परीक्षा में कितने प्रश्न होते हैं?
-लिखित परीक्षा में कुल **150 प्रश्न** (150 अंक) पूछे जाते हैं और परीक्षा का समय 2 घंटे (120 मिनट) होता है।
+### Rajasthan Police Constable लिखित परीक्षा में कितने प्रश्न और कितने अंक होते हैं?
+लिखित परीक्षा में कुल **150 प्रश्न** (150 अंक) पूछे जाते हैं और परीक्षा की अवधि 2 घंटे (120 मिनट) होती है।
 
-### क्या Rajasthan Police Constable में नेगेटिव मार्किंग है?
+### क्या Rajasthan Police Constable में नेगेटिव मार्किंग होती है?
 हाँ, प्रत्येक गलत उत्तर पर **1/4 (0.25 अंक)** की नेगेटिव मार्किंग होती है।
 
-### Police Constable के लिए सबसे ज़रूरी विषय कौन से हैं?
-विवेचना (Reasoning) व कंप्यूटर (60 प्रश्न) तथा राजस्थान सामान्य ज्ञान (45 प्रश्न) — ये दोनों मिलकर 150 में से 105 अंक तय करते हैं।
+### Rajasthan Police Constable के लिए न्यूनतम ऊँचाई और दौड़ कितनी होती है?
+सामान्य पुरुष अभ्यर्थियों के लिए ऊँचाई **168 सेमी** और **5 किमी दौड़ 25 मिनट** में पूरी करनी होती है, जबकि सामान्य महिला अभ्यर्थियों के लिए ऊँचाई **152 सेमी** और **5 किमी दौड़ 35 मिनट** में तय करनी होती है।
 
 ### क्या Police Constable भर्ती के लिए CET 12th Level पास होना ज़रूरी है?
-हाँ, राजस्थान पुलिस कांस्टेबल भर्ती के लिए RSSB CET (Senior Secondary / 12th Level) में पात्रता आवश्यक है।
+हाँ, राजस्थान पुलिस कांस्टेबल भर्ती के लिए RSSB द्वारा आयोजित **CET (Senior Secondary / 12th Level)** में अर्हता प्राप्त करना आवश्यक है।
+
+### भाग A (रीजनिंग और कंप्यूटर) में अधिकतम अंक कैसे लाएँ?
+पिछले 5 वर्षों के PYQ सेट हल करें और MS Office शॉर्टकट कीज़ व कोडिंग-डिकोडिंग/श्रृंखला का रोज़ अभ्यास करें। ये 60 प्रश्न सबसे ज़्यादा स्कोरिंग होते हैं।
+
+### Police Constable के पुराने पेपर PDF हिंदी में कहाँ मिलेंगे?
+आप ऊपर दी गई Google Drive तालिका से 2022 और 2020 के प्रश्नपत्र सीधे डाउनलोड कर सकते हैं और [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) पर ऑनलाइन प्रैक्टिस कर सकते हैं।
