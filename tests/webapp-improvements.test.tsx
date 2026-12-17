@@ -193,11 +193,11 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
 
     it("guest overview, tap targets and labels stay accessible", () => {
       const home = read("src/components/HomeTab.tsx");
-      expect(home).toContain("Sign in karke apni progress save karo");
+      expect(home).toContain("साइन इन करके अपनी प्रगति सेव करें");
       expect(home).toContain("min-h-[44px]");
       expect(home).toContain("unread");
       expect(home).not.toMatch(/>\s*DAILY\s*</);
-      expect(home).toContain("Daily practice aur accuracy score");
+      expect(home).toContain("दैनिक अभ्यास और सटीकता स्कोर");
     });
 
     it("student drawer does not render Light/Dark/AMOLED mode switcher buttons", () => {

@@ -145,7 +145,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                         {banner.badge}
                       </span>
                     )}
-                    <h2 className="text-base sm:text-xl font-semibold leading-tight max-w-[95%] line-clamp-2 shrink-0">
+                    <h2 className="text-lg sm:text-xl font-semibold leading-tight max-w-[95%] line-clamp-2 shrink-0">
                       {banner.title}
                     </h2>
                     {banner.subtitle && (
@@ -160,7 +160,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                           e.stopPropagation();
                           if (banner.actionTab) onNavigateTab?.(banner.actionTab);
                         }}
-                        className="mt-2 inline-flex items-center gap-1.5 self-start min-h-[44px] text-xs sm:text-sm font-semibold bg-white text-disha-purple-deep px-4 py-2 rounded-xl shadow-xs shrink-0 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="mt-2 inline-flex items-center gap-1.5 self-start min-h-[44px] text-sm font-semibold bg-white text-disha-purple-deep px-4 py-2 rounded-xl shadow-xs shrink-0 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         {banner.actionLabel}
                       </button>
