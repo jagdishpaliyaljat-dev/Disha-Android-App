@@ -45,11 +45,13 @@ appId: com.rajexam.prep
 
 # Profile & App Settings
 - tapOn: "Profile"
-- assertVisible: "Profile"
-- takeScreenshot: "05-profile"
-- tapOn: "App & Practice Settings"
 - extendedWaitUntil:
-    visible: "App Settings"
+    visible: "Settings"
+    timeout: 15000
+- takeScreenshot: "05-profile"
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: ".*App Settings.*"
     timeout: 10000
 - takeScreenshot: "06-settings"
 - tapOn: "DONE"
