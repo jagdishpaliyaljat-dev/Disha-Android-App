@@ -899,9 +899,17 @@ function SubTopicListItem({
       type="button"
       variants={staggerItem}
       whileTap={{ scale: 0.99 }}
-      onClick={isLocked ? (onOpenPremium || (() => {})) : onClickSubTopic}
+      onClick={
+        qCount === 0
+          ? () => showAppToast("इस टॉपिक के सवाल जल्द जोड़े जा रहे हैं — तब तक दूसरे टॉपिक्स से अभ्यास करें।", "info")
+          : isLocked
+          ? (onOpenPremium || (() => {}))
+          : onClickSubTopic
+      }
       className={`w-full text-left bg-white dark:bg-ink-800 border rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-ui shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
- isLocked
+ qCount === 0
+ ? "border-slate-200 dark:border-ink-600 opacity-75 cursor-default"
+ : isLocked
  ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
  : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/50 dark:hover:border-disha-purple-light/60"
  }`}
@@ -925,14 +933,20 @@ function SubTopicListItem({
               {secondary}
             </p>
           )}
-          <p className={`text-xs font-medium mt-0.5 tabular-nums ${qCount === 0 ? "text-amber-700 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}>
-            {qCount === 0 ? "Coming Soon" : (<><AnimatedCount value={qCount} /> {qCount === 1 ? "Question" : "Questions"}</>)}
+          <p className={`text-xs font-medium mt-0.5 tabular-nums ${qCount === 0 ? "text-slate-500 dark:text-slate-400" : "text-slate-500 dark:text-slate-400"}`}>
+            {qCount === 0 ? "सवाल जल्द आ रहे हैं" : (<><AnimatedCount value={qCount} /> {qCount === 1 ? "Question" : "Questions"}</>)}
           </p>
         </div>
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
-        <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui" />
+        {qCount === 0 ? (
+          <span className="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-medium whitespace-nowrap">
+            Coming Soon
+          </span>
+        ) : (
+          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui" />
+        )}
       </div>
     </motion.button>
   );
@@ -1485,7 +1499,7 @@ function TopicDetailView({
         {questionCount === 0 && (
           <section className="rounded-[20px] border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/20 p-4 shadow-card flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-300/50 dark:border-amber-700/50 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
-              <Sparkles className="w-5 h-5" />
+              <Clock className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white font-hindi">
@@ -1648,7 +1662,7 @@ function TopicDetailView({
         {(topic.introText || topic.seoDescription) && (
           <section className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 sm:p-5 shadow-card space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
-              <Sparkles className="w-4 h-4" />
+              <BookOpen className="w-4 h-4" />
               <span>Key Concepts &amp; Exam Pointers</span>
             </div>
             <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-hindi">
