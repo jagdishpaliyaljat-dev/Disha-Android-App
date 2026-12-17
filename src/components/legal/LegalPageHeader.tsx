@@ -61,11 +61,11 @@ export const LegalPageHeader: React.FC<LegalPageHeaderProps> = ({
             <>
               <AppLogo size="sm" />
               <div className="flex flex-col min-w-0">
-                <span className="text-sm font-black text-slate-900 dark:text-slate-50 leading-tight tracking-tight truncate">
+                <span className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight tracking-tight truncate">
                   DISHA{" "}
                   <span className="text-disha-purple dark:text-disha-purple-light">PYQ</span>
                 </span>
-                <span className="text-[11px] text-disha-purple dark:text-disha-purple-light font-semibold leading-none truncate">
+                <span className="text-xs text-disha-purple dark:text-disha-purple-light font-semibold leading-none truncate">
                   {title}
                 </span>
               </div>

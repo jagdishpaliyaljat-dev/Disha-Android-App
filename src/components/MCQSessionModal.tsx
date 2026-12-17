@@ -1148,20 +1148,22 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     }
   };
 
-  // Typography sizing classes from settings (Compact refinement: Reduced by exactly 20%)
+  // Typography sizing classes from settings. Hindi/Devanagari needs relaxed
+  // leading (1.625) so matras/conjuncts never clip; weight comes from the
+  // ParsedQuestion / option base classes (semibold) — no duplicate weights.
   const questionFontSizeClass =
     settings.textSize === "S"
-      ? "text-[0.965rem] sm:text-[1.03rem] leading-snug font-bold"
+      ? "text-[0.965rem] sm:text-[1.03rem] leading-relaxed"
       : settings.textSize === "L"
-      ? "text-[1.24rem] sm:text-[1.37rem] leading-snug font-bold"
-      : "text-[1.10rem] sm:text-[1.22rem] leading-snug font-extrabold";
+      ? "text-[1.24rem] sm:text-[1.37rem] leading-relaxed"
+      : "text-[1.10rem] sm:text-[1.22rem] leading-relaxed";
 
   const optionFontSizeClass =
     settings.textSize === "S"
-      ? "text-[0.87rem] sm:text-[0.92rem] leading-snug font-bold"
+      ? "text-[0.87rem] sm:text-[0.92rem] leading-relaxed font-semibold"
       : settings.textSize === "L"
-      ? "text-[1.03rem] sm:text-[1.15rem] leading-snug font-extrabold"
-      : "text-[0.965rem] sm:text-[1.03rem] leading-snug font-bold";
+      ? "text-[1.03rem] sm:text-[1.15rem] leading-relaxed font-semibold"
+      : "text-[0.965rem] sm:text-[1.03rem] leading-relaxed font-semibold";
 
   // Progress percentage
   const totalQuestions = questions.length;
@@ -2116,7 +2118,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                       <AlertCircle className="w-4 h-4 shrink-0" />
                       <span>RPSC Rule Notice: Disqualified!</span>
                     </div>
-                    <p className="text-[11px] sm:text-xs leading-relaxed text-rose-700 dark:text-rose-300">
+                    <p className="text-xs sm:text-xs leading-relaxed text-rose-700 dark:text-rose-300">
                       You left <strong>{liveBlank} question(s)</strong> completely blank without filling Option E ({((liveBlank / Math.max(1, totalQuestionsLive)) * 100).toFixed(1)}%). Under official RPSC guidelines, leaving over 10% questions blank leads to disqualification.
                     </p>
                   </div>
@@ -2421,7 +2423,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50 truncate">
               Session Setup
             </h2>
-            <p className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light ">{isTestMode ? "Exam Mode" : "Practice Mode"}</p>
+            <p className="text-[12px] font-bold text-disha-purple dark:text-disha-purple-light ">{isTestMode ? "Exam Mode" : "Practice Mode"}</p>
           </div>
           <div className="w-11" />
           </div>
@@ -2482,22 +2484,22 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               <div className="grid grid-cols-3 gap-2 pt-4 border-t border-slate-100 dark:border-slate-800">
                 <div className="flex flex-col items-center">
                   <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{baseQuestions.length}</span>
-                  <span className="text-[11px] font-bold text-slate-400 ">Questions</span>
+                  <span className="text-[12px] font-bold text-slate-400 ">Questions</span>
                 </div>
                 <div className="flex flex-col items-center">
                   <span className="text-xl font-bold text-disha-purple dark:text-disha-purple-light font-mono">{isTestMode ? "Off" : "On"}</span>
-                  <span className="text-[11px] font-bold text-slate-400 ">Feedback</span>
+                  <span className="text-[12px] font-bold text-slate-400 ">Feedback</span>
                 </div>
                 <div className="flex flex-col items-center">
                   <span className="text-xl font-bold text-emerald-700 dark:text-emerald-400 font-mono">24/7</span>
-                  <span className="text-[11px] font-bold text-slate-400 ">Support</span>
+                  <span className="text-[12px] font-bold text-slate-400 ">Support</span>
                 </div>
               </div>
             </div>
 
             {/* Config Section */}
             <div className="space-y-4">
-              <h4 className="text-[11px] font-bold text-slate-400 px-1">Environment Config</h4>
+              <h4 className="text-[12px] font-bold text-slate-400 px-1">Environment Config</h4>
               
               {/* Shuffle Toggle */}
               <button 
@@ -2516,7 +2518,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                   </div>
                   <div>
                     <span className="text-[13px] font-bold text-slate-900 dark:text-white block tracking-tight">Shuffle Content</span>
-                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Randomize question order</span>
+                    <span className="text-[12px] font-bold text-slate-500 dark:text-slate-400 block">Randomize question order</span>
                   </div>
                 </div>
                 <div className={`w-12 h-6 rounded-full relative p-1 transition-colors ${shuffleQuestions ? "bg-disha-purple" : "bg-slate-300 dark:bg-slate-700"}`}>
@@ -2830,7 +2832,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                         )}
                         <span>Display Theme</span>
                       </span>
-                      <span className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
+                      <span className="text-[12px] font-bold text-disha-purple dark:text-disha-purple-light">
                         {!settings.darkMode ? "Light" : settings.amoledBlack ? "AMOLED" : "Dark"}
                       </span>
                     </button>
@@ -2877,11 +2879,11 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                     animate={{ scale: [1, 1.08, 1], opacity: 1, x: 0 }}
                     exit={{ scale: 0.75, opacity: 0 }}
                     transition={{ duration: 0.3 }}
-                    className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white shadow-md border ${badge.borderClass} ${badge.shadowClass} ${badge.gradientClass} select-none bg-disha-purple`}
+                    className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-bold text-white shadow-md border ${badge.borderClass} ${badge.shadowClass} ${badge.gradientClass} select-none bg-disha-purple`}
                   >
                     <span className="text-xs">{badge.icon}</span>
                     <span className="">{badge.label}</span>
-                    <span className="text-[11px] font-hindi font-bold opacity-90 hidden xs:inline">{badge.subLabel}</span>
+                    <span className="text-[12px] font-hindi font-bold opacity-90 hidden xs:inline">{badge.subLabel}</span>
                   </motion.div>
                 );
               })()}
@@ -2948,7 +2950,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                       <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-bold text-xs sm:text-[13px] font-mono transition-colors ${optDelight.labelClass}`}>
                         {optionLabels[idx]}
                       </span>
-                      <div className={`flex-1 pt-0.5 font-hindi leading-snug font-bold min-w-0 break-words [overflow-wrap:anywhere] ${optDelight.textClass} ${optionFontSizeClass}`}>
+                      <div className={`flex-1 pt-0.5 font-hindi leading-relaxed font-semibold min-w-0 break-words [overflow-wrap:anywhere] ${optDelight.textClass} ${optionFontSizeClass}`}>
                         <RichText text={opt.text} enablePronunciation={true} />
                       </div>
                     </div>
@@ -3139,7 +3141,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white ">Question Navigator</h3>
-                    <p className="text-[11px] font-bold text-slate-500 ">Jump to any question</p>
+                    <p className="text-[12px] font-bold text-slate-500 ">Jump to any question</p>
                   </div>
                 </div>
                 <button
@@ -3198,19 +3200,19 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 <div className="mt-8 grid grid-cols-2 gap-4 pt-6 border-t border-slate-100 dark:border-slate-800">
                   <div className="flex items-center gap-2.5">
                     <div className="w-4 h-4 rounded bg-disha-purple" />
-                    <span className="text-[11px] font-bold text-slate-500 ">Current</span>
+                    <span className="text-[12px] font-bold text-slate-500 ">Current</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <div className="w-4 h-4 rounded bg-slate-800 dark:bg-slate-700" />
-                    <span className="text-[11px] font-bold text-slate-500 ">Answered</span>
+                    <span className="text-[12px] font-bold text-slate-500 ">Answered</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <div className="w-4 h-4 rounded bg-emerald-600" />
-                    <span className="text-[11px] font-bold text-slate-500 ">Correct</span>
+                    <span className="text-[12px] font-bold text-slate-500 ">Correct</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <div className="w-4 h-4 rounded bg-rose-500" />
-                    <span className="text-[11px] font-bold text-slate-500 ">Incorrect</span>
+                    <span className="text-[12px] font-bold text-slate-500 ">Incorrect</span>
                   </div>
                 </div>
               </div>
@@ -3796,13 +3798,13 @@ function RedesignedLiveAndPYQTestView({
               </div>
               <div className="flex items-center gap-2">
                 <span className="bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-md text-xs font-bold font-mono tabular-nums">+{session.marksPerQuestion || (isLive ? 2 : 1)}.0</span>
-                <span className="bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 px-2 py-0.5 rounded-md text-[11px] font-bold font-mono tabular-nums">-{session.negativeMarking ?? (isLive ? 0.66 : 0.33)}</span>
+                <span className="bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 px-2 py-0.5 rounded-md text-[12px] font-bold font-mono tabular-nums">-{session.negativeMarking ?? (isLive ? 0.66 : 0.33)}</span>
               </div>
             </div>
 
             <div key={currentQuestion?.id} className="bg-white dark:bg-ink-800 p-[1.06rem] sm:p-[1.7rem] rounded-[26px] border border-slate-200 dark:border-ink-600 shadow-2xs">
-              <div className="text-[1.10rem] sm:text-[1.22rem] font-bold text-slate-900 dark:text-slate-50 leading-snug font-hindi">
-                <ParsedQuestion text={currentQuestion?.text || ""} fontSizeClass="text-[1.10rem] sm:text-[1.22rem]" question={currentQuestion} />
+              <div className="text-[1.10rem] sm:text-[1.22rem] font-semibold text-slate-900 dark:text-slate-50 leading-relaxed font-hindi">
+                <ParsedQuestion text={currentQuestion?.text || ""} fontSizeClass="text-[1.10rem] sm:text-[1.22rem] leading-relaxed font-semibold" question={currentQuestion} />
               </div>
             </div>
 
@@ -3825,7 +3827,7 @@ function RedesignedLiveAndPYQTestView({
  }`}>
                       {optionLabels[idx]}
                     </span>
-                    <div className={`flex-1 pt-0.5 font-hindi font-bold min-w-0 break-words [overflow-wrap:anywhere] text-[0.965rem] sm:text-[1.03rem] leading-snug ${
+                    <div className={`flex-1 pt-0.5 font-hindi font-semibold min-w-0 break-words [overflow-wrap:anywhere] text-[0.965rem] sm:text-[1.03rem] leading-relaxed ${
  isSelected ? 'text-white' : 'text-slate-900 dark:text-slate-50'
  }`}>
                       <RichText text={opt.text} enablePronunciation={true} />
@@ -3852,13 +3854,13 @@ function RedesignedLiveAndPYQTestView({
                 </div>
                 <div>
                   <h3 className="text-xs font-bold text-slate-900 dark:text-slate-50">Question Palette</h3>
-                  <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{answeredCount} / {totalQuestions} Answered</p>
+                  <p className="text-[12px] font-bold text-slate-500 dark:text-slate-400">{answeredCount} / {totalQuestions} Answered</p>
                 </div>
               </div>
             </div>
 
             {/* Status Legend */}
-            <div className="grid grid-cols-2 gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300 pb-3 border-b border-slate-200/60 dark:border-ink-600/60">
+            <div className="grid grid-cols-2 gap-2 text-[12px] font-bold text-slate-600 dark:text-slate-300 pb-3 border-b border-slate-200/60 dark:border-ink-600/60">
               <div className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-md bg-emerald-600 shrink-0" />
                 <span>Answered ({answeredCount})</span>
@@ -3980,7 +3982,7 @@ function RedesignedLiveAndPYQTestView({
           <button
             onClick={handleClearResponse}
             disabled={selectedOptionIndex === null}
-            className="flex-1 h-12 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600 font-bold text-[11px] disabled:opacity-30 active:scale-95 transition-ui flex flex-col items-center justify-center gap-0.5"
+            className="flex-1 h-12 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600 font-bold text-[12px] disabled:opacity-30 active:scale-95 transition-ui flex flex-col items-center justify-center gap-0.5"
           >
             <RotateCcw size={14} />
             <span>Clear</span>
@@ -4035,7 +4037,7 @@ function RedesignedLiveAndPYQTestView({
                   </div>
                   <div>
                     <h3 className="font-bold text-slate-900 dark:text-white text-sm">Exam Navigator</h3>
-                    <p className="text-[11px] font-bold text-slate-500 ">Global Question Status</p>
+                    <p className="text-[12px] font-bold text-slate-500 ">Global Question Status</p>
                   </div>
                 </div>
                 <button
@@ -4117,7 +4119,7 @@ function RedesignedLiveAndPYQTestView({
               {/* Submit CTA */}
               <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-ink-800 space-y-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
                 <div className="flex justify-between items-center px-1">
-                  <span className="text-slate-500 dark:text-slate-400 font-bold text-[11px]">Submission Progress</span>
+                  <span className="text-slate-500 dark:text-slate-400 font-bold text-[12px]">Submission Progress</span>
                   <span className="text-slate-900 dark:text-white font-bold font-mono">{answeredCount} / {totalQuestions} Answered</span>
                 </div>
                 <button
@@ -4273,7 +4275,7 @@ const RedesignedTestInstructionsView: React.FC<RedesignedTestInstructionsViewPro
           <h1 className="text-sm font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
             {session.title}
           </h1>
-          <p className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light ">Disha PYQ Examination</p>
+          <p className="text-[12px] font-bold text-disha-purple dark:text-disha-purple-light ">Disha PYQ Examination</p>
         </div>
         <div className="w-11" />
         </div>
@@ -4285,11 +4287,11 @@ const RedesignedTestInstructionsView: React.FC<RedesignedTestInstructionsViewPro
           {/* Badge Section */}
           <div className="flex justify-center">
             {isLive ? (
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 shadow-md">
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-[12px] font-bold bg-amber-500 text-slate-950 shadow-md">
                 <Flame className="w-4 h-4 fill-current" /> LIVE MOCK TEST
               </span>
             ) : (
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-[11px] font-bold bg-disha-purple text-white shadow-md">
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-[12px] font-bold bg-disha-purple text-white shadow-md">
                 <FileText className="w-4 h-4" /> OFFICIAL PYQ PAPER
               </span>
             )}
@@ -4306,7 +4308,7 @@ const RedesignedTestInstructionsView: React.FC<RedesignedTestInstructionsViewPro
                   <h3 className="text-sm font-bold leading-tight">
                     {pyqDetails ? `${pyqDetails.examBoard} ${pyqDetails.paperYear}` : "Live Exam Session"}
                   </h3>
-                  <p className="text-[11px] text-white/80 font-bold mt-0.5">
+                  <p className="text-[12px] text-white/80 font-bold mt-0.5">
                     {pyqDetails?.category || liveDetails?.examCategory || "Official Content"}
                   </p>
                 </div>
@@ -4326,7 +4328,7 @@ const RedesignedTestInstructionsView: React.FC<RedesignedTestInstructionsViewPro
                 <div className="w-8 h-8 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 flex items-center justify-center text-disha-purple dark:text-disha-purple-light mb-0.5">
                   <item.icon className="w-4.5 h-4.5" />
                 </div>
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 ">{item.label}</span>
+                <span className="text-[12px] font-bold text-slate-500 dark:text-slate-400 ">{item.label}</span>
                 <span className="text-sm font-bold text-slate-900 dark:text-slate-50 font-mono tabular-nums">{item.value}</span>
               </div>
             ))}
@@ -4347,7 +4349,7 @@ const RedesignedTestInstructionsView: React.FC<RedesignedTestInstructionsViewPro
                 "Results with detailed analysis shown instantly after submission."
               ].map((text, i) => (
                 <div key={i} className="flex gap-3">
-                  <div className="w-5 h-5 rounded-full bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5 font-mono tabular-nums border border-slate-200 dark:border-ink-600">
+                  <div className="w-5 h-5 rounded-full bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light font-bold text-[12px] flex items-center justify-center shrink-0 mt-0.5 font-mono tabular-nums border border-slate-200 dark:border-ink-600">
                     {i + 1}
                   </div>
                   <p className="text-[12px] font-bold text-slate-600 dark:text-slate-300 leading-snug">{text}</p>
@@ -4372,7 +4374,7 @@ const RedesignedTestInstructionsView: React.FC<RedesignedTestInstructionsViewPro
             </div>
             <div className="flex-1">
               <span className="text-[13px] font-bold text-slate-900 dark:text-slate-50 block">Ready to Begin?</span>
-              <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mt-0.5">I have read and understood all the test rules and guidelines.</span>
+              <span className="text-[12px] font-bold text-slate-600 dark:text-slate-300 block mt-0.5">I have read and understood all the test rules and guidelines.</span>
             </div>
           </button>
         </div>

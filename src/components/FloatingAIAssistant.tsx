@@ -37,7 +37,7 @@ export const FloatingAIAssistant: React.FC<FloatingAIAssistantProps> = ({ onOpen
 
         {/* AI Brand Label & Live Status Indicator */}
         <div className="relative flex items-center gap-1.5 leading-none">
-          <span className="text-xs tracking-tight font-black text-white whitespace-nowrap">
+          <span className="text-xs tracking-tight font-semibold text-white whitespace-nowrap">
             Disha AI
           </span>
           <span

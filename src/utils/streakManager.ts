@@ -116,7 +116,7 @@ export function getOptionMicroDelightStyles({
         return {
           cardClass: "bg-amber-600 border-amber-600 shadow-lg shadow-amber-600/20 scale-[1.02]",
           labelClass: "bg-white/20 text-white",
-          textClass: "text-white font-black",
+          textClass: "text-white font-semibold",
           hasRippleGlow: false,
           animationType: "selected-neutral",
         };
@@ -124,7 +124,7 @@ export function getOptionMicroDelightStyles({
       return {
         cardClass: "bg-blue-600 border-blue-600 shadow-lg shadow-blue-600/20 scale-[1.02]",
         labelClass: "bg-white/20 text-white",
-        textClass: "text-white font-black",
+        textClass: "text-white font-semibold",
         hasRippleGlow: false,
         animationType: "selected-neutral",
       };
@@ -144,7 +144,7 @@ export function getOptionMicroDelightStyles({
       return {
         cardClass: "bg-emerald-50 dark:bg-emerald-950/25 border-emerald-500 ring-2 ring-emerald-500/30 relative",
         labelClass: "bg-emerald-600 text-white shadow-sm shadow-emerald-600/30",
-        textClass: "text-emerald-950 dark:text-emerald-100 font-black",
+        textClass: "text-emerald-950 dark:text-emerald-100 font-semibold",
         hasRippleGlow: true,
         animationType: isSelected ? "correct-bounce" : "revealed",
       };
@@ -164,7 +164,7 @@ export function getOptionMicroDelightStyles({
       return {
         cardClass: "bg-rose-50 dark:bg-rose-950/20 border-rose-500 ring-2 ring-rose-500/20 shadow-sm shadow-rose-500/10",
         labelClass: "bg-rose-600 text-white shadow-sm shadow-rose-600/30",
-        textClass: "text-rose-950 dark:text-rose-100 font-black",
+        textClass: "text-rose-950 dark:text-rose-100 font-semibold",
         hasRippleGlow: false,
         animationType: "wrong-shake",
       };
@@ -185,7 +185,7 @@ export function getOptionMicroDelightStyles({
     return {
       cardClass: "bg-disha-purple/10 border-disha-purple ring-2 ring-disha-purple/20 shadow-md shadow-disha-purple/10",
       labelClass: "bg-disha-purple text-white",
-      textClass: "text-disha-purple dark:text-disha-purple-light font-black",
+      textClass: "text-disha-purple dark:text-disha-purple-light font-semibold",
       hasRippleGlow: false,
       animationType: "selected-neutral",
     };

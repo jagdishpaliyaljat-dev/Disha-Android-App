@@ -451,7 +451,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-disha-purple dark:text-disha-purple-light">
                   Disha PYQ
                 </p>
-                <h1 className="text-base sm:text-lg font-black text-[var(--disha-text-primary)] tracking-tight truncate">
+                <h1 className="text-base sm:text-lg font-bold text-[var(--disha-text-primary)] tracking-tight truncate">
                   Exam Analyzer
                 </h1>
               </div>

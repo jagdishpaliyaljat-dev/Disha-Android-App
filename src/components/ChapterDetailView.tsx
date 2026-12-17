@@ -349,7 +349,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
             <h1 className="text-sm font-bold text-slate-900 dark:text-slate-50 truncate max-w-[200px] sm:max-w-md font-hindi">
               {getChapterDisplayName(chapter)}
             </h1>
-            <p className="text-[11px] font-bold text-disha-purple dark:text-disha-purple-light uppercase tracking-widest mt-0.5 tabular-nums">
+            <p className="text-[12px] font-bold text-disha-purple dark:text-disha-purple-light uppercase tracking-widest mt-0.5 tabular-nums">
               Chapter {chapter.number}
             </p>
           </div>
@@ -372,13 +372,13 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
             <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-300/50 dark:border-amber-700/50 flex items-center justify-center text-amber-600 dark:text-amber-400">
               <Sparkles className="w-6 h-6" />
             </div>
-            <h3 className="text-sm font-extrabold text-slate-900 dark:text-white font-hindi">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white font-hindi">
               इस चैप्टर के टॉपिक्स जल्द आ रहे हैं
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-xs">
               हम इस चैप्टर के टॉपिक्स और सवाल जोड़ रहे हैं। तब तक बाकी चैप्टर्स से अभ्यास जारी रखें।
             </p>
-            <span className="shrink-0 px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-black uppercase tracking-wider">
+            <span className="shrink-0 px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[12px] font-semibold uppercase tracking-wider">
               Coming Soon
             </span>
           </div>
@@ -411,7 +411,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
               className="w-full bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl p-3.5 shadow-xs hover:border-disha-purple/50 dark:hover:border-disha-purple-light/60 active:scale-[0.99] transition-ui flex items-center justify-between group cursor-pointer min-h-[56px]"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1 pr-3">
-                <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-black text-disha-purple dark:text-disha-purple-light shrink-0 font-mono tabular-nums">
+                <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0 font-mono tabular-nums">
                   {topicNum}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -419,7 +419,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                     {topic.isPremium && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
                     <span className="truncate">{getTopicDisplayName(topic)}</span>
                   </h4>
-                  <p className={`text-[11px] font-bold uppercase tracking-wider mt-0.5 tabular-nums ${qCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-600 dark:text-slate-300"}`}>
+                  <p className={`text-[12px] font-bold uppercase tracking-wider mt-0.5 tabular-nums ${qCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-600 dark:text-slate-300"}`}>
                     {qCount === 0
                       ? subTopicsCount > 0
                         ? `${subTopicsCount} ${subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · Coming Soon`

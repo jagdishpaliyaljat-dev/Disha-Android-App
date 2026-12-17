@@ -56,7 +56,7 @@ export class RouteErrorBoundary extends React.Component<
             <AlertTriangle className="w-8 h-8 stroke-[2]" />
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
             Section Temporarily Unavailable
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
@@ -67,7 +67,7 @@ export class RouteErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={this.handleReset}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:brightness-105 text-white font-black text-xs uppercase tracking-wider shadow-[0_4px_14px_rgba(244,123,32,0.35)] border border-disha-purple-light/40 active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-disha-purple to-disha-purple-deep hover:brightness-105 text-white font-semibold text-xs uppercase tracking-wider shadow-[0_4px_14px_rgba(244,123,32,0.35)] border border-disha-purple-light/40 active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Retry</span>

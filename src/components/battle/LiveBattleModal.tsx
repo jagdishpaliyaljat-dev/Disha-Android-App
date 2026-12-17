@@ -1594,7 +1594,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
               {scheduledBattles.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between px-1">
-                    <span className="text-xs font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light flex items-center gap-1.5">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-disha-purple dark:text-disha-purple-light flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Scheduled &amp; Live Battles</span>
                     </span>
@@ -1625,18 +1625,18 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               {isLiveNow ? (
-                                <span className="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-xs font-black uppercase flex items-center gap-1">
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-xs font-semibold uppercase flex items-center gap-1">
                                   <span className="w-1.5 h-1.5 rounded-full bg-white" aria-hidden="true" />
                                   LIVE • Q{pos.currentQuestionIndex + 1}/{sb.questionCount}
                                 </span>
                               ) : (
-                                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-xs font-black font-mono">
+                                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-xs font-semibold font-mono">
                                   Starts in {countdownLabel}
                                 </span>
                               )}
                               <span className="text-xs font-mono text-slate-600 dark:text-slate-400">#{sb.roomCode}</span>
                             </div>
-                            <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate mt-1">
+                            <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate mt-1">
                               {sb.title}
                             </p>
                             <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -1646,7 +1646,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleJoinScheduledBattle(sb)}
-                            className={`min-h-11 px-4 py-2 rounded-xl text-xs font-black shrink-0 cursor-pointer transition-ui active:scale-95 ${
+                            className={`min-h-11 px-4 py-2 rounded-xl text-xs font-semibold shrink-0 cursor-pointer transition-ui active:scale-95 ${
                               isLiveNow
                                 ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
                                 : isArmed
@@ -1674,7 +1674,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                     triggerHaptic("light");
                     setActiveTab("create");
                   }}
-                  className={`flex-1 min-h-12 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50 ${
+                  className={`flex-1 min-h-12 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50 ${
                     activeTab === "create"
                       ? "bg-disha-purple text-white"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -1693,7 +1693,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                     triggerHaptic("light");
                     setActiveTab("join");
                   }}
-                  className={`flex-1 min-h-12 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50 ${
+                  className={`flex-1 min-h-12 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50 ${
                     activeTab === "join"
                       ? "bg-disha-purple text-white"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -2050,7 +2050,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                     whileTap={{ scale: 0.97 }}
                     transition={pressSpring}
                     onClick={handleCreateRoom}
-                    className="w-full min-h-[56px] mt-2 flex items-center justify-center gap-2 px-6 rounded-[20px] bg-disha-purple hover:bg-disha-purple-deep text-white font-extrabold text-base cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-disha-purple/40"
+                    className="w-full min-h-[56px] mt-2 flex items-center justify-center gap-2 px-6 rounded-[20px] bg-disha-purple hover:bg-disha-purple-deep text-white font-semibold text-base cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-disha-purple/40"
                   >
                     <span>Create Room & Get Code</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -2086,7 +2086,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                         }}
                         placeholder="e.g. 849201"
                         maxLength={6}
-                        className="w-full text-center text-3xl font-mono font-extrabold tracking-widest text-disha-purple dark:text-disha-purple-light bg-white dark:bg-ink-700 border-2 border-slate-300 dark:border-ink-600 rounded-[14px] py-3.5 px-4 focus:outline-none focus:ring-2 focus:ring-disha-purple shadow-inner"
+                        className="w-full text-center text-3xl font-mono font-bold tracking-widest text-disha-purple dark:text-disha-purple-light bg-white dark:bg-ink-700 border-2 border-slate-300 dark:border-ink-600 rounded-[14px] py-3.5 px-4 focus:outline-none focus:ring-2 focus:ring-disha-purple shadow-inner"
                       />
 
                       <button
@@ -2114,7 +2114,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                     transition={pressSpring}
                     onClick={() => handleJoinRoom()}
                     disabled={!inputRoomCode || inputRoomCode.length < 4}
-                    className={`w-full min-h-[56px] flex items-center justify-center gap-2 px-6 rounded-[20px] font-extrabold text-base transition-ui focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-disha-purple/40 ${
+                    className={`w-full min-h-[56px] flex items-center justify-center gap-2 px-6 rounded-[20px] font-semibold text-base transition-ui focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-disha-purple/40 ${
                       inputRoomCode && inputRoomCode.length >= 4
                         ? "bg-disha-purple hover:bg-disha-purple-deep text-white cursor-pointer"
                         : "bg-slate-200 dark:bg-ink-700 text-slate-500 dark:text-slate-400 cursor-not-allowed"

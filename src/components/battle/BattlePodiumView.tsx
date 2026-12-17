@@ -114,13 +114,13 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
       <div className="relative">
         <BattleAvatar avatar={player.avatar} name={player.name} size={rank === 1 ? "xl" : "lg"} />
         <span
-          className={`absolute -bottom-1 -right-1 text-[11px] font-bold rounded-full w-6 h-6 flex items-center justify-center border-2 border-white dark:border-ink-900 ${RANK_CHIP[rank - 1]}`}
+          className={`absolute -bottom-1 -right-1 text-[12px] font-bold rounded-full w-6 h-6 flex items-center justify-center border-2 border-white dark:border-ink-900 ${RANK_CHIP[rank - 1]}`}
         >
           {rank}
         </span>
       </div>
       <span className="text-xs font-bold truncate w-full text-center mt-2">{player.name}</span>
-      <span className="text-[11px] font-medium text-slate-400 tabular-nums">{player.score} pts</span>
+      <span className="text-[12px] font-medium text-slate-400 tabular-nums">{player.score} pts</span>
       <motion.div
         initial={{ scaleY: 0 }}
         animate={{ scaleY: 1 }}
@@ -128,7 +128,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
         style={{ transformOrigin: "bottom" }}
         className={`w-full ${heightClass} rounded-t-[20px] mt-2.5 flex items-start justify-center pt-3 ${barClass}`}
       >
-        <span className="text-[10px] font-bold uppercase tracking-wider text-center px-1">{label}</span>
+        <span className="text-[12px] font-bold uppercase tracking-wider text-center px-1">{label}</span>
       </motion.div>
     </div>
   );
@@ -195,13 +195,13 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
           <div className="grid grid-cols-3 divide-x divide-slate-200/80 dark:divide-ink-600 text-center">
             <div className="px-2">
               <p className="text-lg font-bold font-mono tabular-nums">{myPlayer?.score || 0}</p>
-              <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">Total Score</p>
+              <p className="text-[12px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">Total Score</p>
             </div>
             <div className="px-2">
               <p className="text-lg font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
                 {myPlayer?.correctCount || 0}/{totalQuestions}
               </p>
-              <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">
+              <p className="text-[12px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">
                 Correct ({myAccuracy}%)
               </p>
             </div>
@@ -210,7 +210,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                 <Flame className="w-4 h-4 fill-current" aria-hidden="true" />
                 {myPlayer?.streak || 0}
               </p>
-              <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">Best Streak</p>
+              <p className="text-[12px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">Best Streak</p>
             </div>
           </div>
         </motion.section>
@@ -234,7 +234,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                 >
                   {isMe && <span aria-hidden="true" className="absolute inset-y-2.5 left-0 w-[3px] rounded-full bg-disha-purple" />}
                   <span
-                    className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-[11px] font-bold tabular-nums ${
+                    className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-[12px] font-bold tabular-nums ${
                       idx < 3 ? RANK_CHIP[idx] : "bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-400"
                     }`}
                   >
@@ -245,7 +245,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                     <span className="flex items-center gap-1.5">
                       <span className="text-sm font-semibold truncate">{player.name}</span>
                       {isMe && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light shrink-0">
+                        <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light shrink-0">
                           You
                         </span>
                       )}
@@ -265,7 +265,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                   </span>
                   <span className="text-right shrink-0">
                     <span className="text-base font-bold font-mono tabular-nums">{player.score}</span>
-                    <span className="block text-[10px] font-semibold text-slate-400 uppercase">pts</span>
+                    <span className="block text-[12px] font-semibold text-slate-400 uppercase">pts</span>
                   </span>
                 </motion.li>
               );

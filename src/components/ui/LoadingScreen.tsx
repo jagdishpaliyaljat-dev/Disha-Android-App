@@ -128,7 +128,7 @@ export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
           </div>
         </div>
 
-        <span className="text-xs font-extrabold text-disha-purple dark:text-disha-purple-light mb-1">
+        <span className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light mb-1">
           DishaPYQ
         </span>
 

@@ -76,7 +76,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
       ) : (
         /* Bulletproof Local Fallback: Always renders offline with zero dependencies */
         <div
-          className={`w-full h-full flex items-center justify-center bg-gradient-to-br ${bgGradient} text-white font-black text-sm sm:text-base uppercase tracking-tight shadow-inner`}
+          className={`w-full h-full flex items-center justify-center bg-gradient-to-br ${bgGradient} text-white font-semibold text-sm sm:text-base uppercase tracking-tight shadow-inner`}
         >
           {initial ? (
             <span>{initial}</span>

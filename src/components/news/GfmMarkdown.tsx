@@ -100,7 +100,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
                   {children}
                 </table>
               </div>
-              <div className="px-3.5 py-1.5 bg-slate-50 dark:bg-ink-900 border-t border-slate-200 dark:border-ink-600 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
+              <div className="px-3.5 py-1.5 bg-slate-50 dark:bg-ink-900 border-t border-slate-200 dark:border-ink-600 flex items-center justify-between text-[12px] text-slate-600 dark:text-slate-300">
                 <span className="font-semibold text-disha-purple dark:text-disha-purple-light">Disha PYQ Exam Research Table</span>
                 <span className="hidden sm:inline">Swipe horizontally on mobile ↔</span>
               </div>
@@ -133,7 +133,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           th: ({ children, ...props }) => (
             <th
               scope="col"
-              className="p-3.5 sm:p-4 font-black uppercase tracking-wider text-[11px] sm:text-xs text-white font-hindi"
+              className="p-3.5 sm:p-4 font-semibold uppercase tracking-wider text-[12px] sm:text-xs text-white font-hindi"
               {...props}
             >
               {children}
@@ -149,7 +149,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           h1: ({ children, ...props }) => (
             <h2
-              className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-50 font-hindi mt-8 mb-4 pb-2 border-b border-slate-200/80 dark:border-ink-600 flex items-center gap-2.5"
+              className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 font-hindi mt-8 mb-4 pb-2 border-b border-slate-200/80 dark:border-ink-600 flex items-center gap-2.5"
               {...props}
             >
               <span className="w-1.5 h-6 rounded-full bg-disha-purple dark:bg-disha-purple-light shrink-0" />
@@ -158,7 +158,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           h2: ({ children, ...props }) => (
             <h2
-              className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-50 font-hindi mt-8 mb-3.5 pb-2 border-b border-slate-200/80 dark:border-ink-600 flex items-center gap-2.5 scroll-mt-24"
+              className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50 font-hindi mt-8 mb-3.5 pb-2 border-b border-slate-200/80 dark:border-ink-600 flex items-center gap-2.5 scroll-mt-24"
               {...props}
             >
               <span className="w-1.5 h-5 rounded-full bg-disha-purple dark:bg-disha-purple-light shrink-0" />
@@ -167,7 +167,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           h3: ({ children, ...props }) => (
             <h3
-              className="text-base sm:text-lg font-extrabold text-slate-800 dark:text-slate-100 font-hindi mt-6 mb-2.5 scroll-mt-24"
+              className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 font-hindi mt-6 mb-2.5 scroll-mt-24"
               {...props}
             >
               {children}
@@ -251,7 +251,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
                 onClick={handleClick}
                 target={!isInternal ? "_blank" : "_self"}
                 rel={!isInternal ? "noopener noreferrer" : undefined}
-                className="text-disha-purple dark:text-disha-purple-light font-extrabold underline underline-offset-4 hover:text-disha-purple-deep dark:hover:text-disha-purple-deep transition-colors cursor-pointer"
+                className="text-disha-purple dark:text-disha-purple-light font-semibold underline underline-offset-4 hover:text-disha-purple-deep dark:hover:text-disha-purple-deep transition-colors cursor-pointer"
                 {...props}
               >
                 {children}
@@ -259,7 +259,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
             );
           },
           strong: ({ children, ...props }) => (
-            <strong className="font-extrabold text-slate-900 dark:text-slate-50" {...props}>
+            <strong className="font-semibold text-slate-900 dark:text-slate-50" {...props}>
               {children}
             </strong>
           ),

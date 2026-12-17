@@ -78,7 +78,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple-deep dark:text-disha-purple-light text-xs font-bold">
               Paper Analysis
             </span>
-            <h1 className="text-xl font-black tracking-tight text-[var(--disha-text-primary)] mt-2 leading-tight">
+            <h1 className="text-xl font-bold tracking-tight text-[var(--disha-text-primary)] mt-2 leading-tight">
               {analysis.examName} <span className="text-[var(--disha-text-muted)]">({analysis.paperYear})</span>
             </h1>
             <p className="text-xs sm:text-sm text-[var(--disha-text-secondary)] mt-1">
@@ -122,7 +122,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
               )}
               <span>PDF</span>
               {!pdfAccess.allowed && (
-                <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold leading-none">
+                <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-semibold leading-none">
                   VIP
                 </span>
               )}
@@ -142,7 +142,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
               {matchedTotal} of {coverage.total} paper questions matched in DishaPYQ
             </p>
           </div>
-          <span className="text-2xl font-black font-mono tabular-nums text-disha-purple dark:text-disha-purple-light shrink-0">
+          <span className="text-2xl font-bold font-mono tabular-nums text-disha-purple dark:text-disha-purple-light shrink-0">
             {coverage.relatedCoverage}%
           </span>
         </div>
@@ -223,7 +223,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
           role="tab"
           aria-selected={activeTab === "questions"}
           onClick={() => setActiveTab("questions")}
-          className={`min-h-[44px] py-2 px-4 text-xs font-black border-b-2 transition-ui cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+          className={`min-h-[44px] py-2 px-4 text-xs font-semibold border-b-2 transition-ui cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
             activeTab === "questions"
               ? "border-disha-purple dark:border-disha-purple-light text-disha-purple dark:text-disha-purple-light"
               : "border-transparent text-[var(--disha-text-muted)] hover:text-[var(--disha-text-primary)]"
@@ -237,7 +237,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
           role="tab"
           aria-selected={activeTab === "breakdowns"}
           onClick={() => setActiveTab("breakdowns")}
-          className={`min-h-[44px] py-2 px-4 text-xs font-black border-b-2 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+          className={`min-h-[44px] py-2 px-4 text-xs font-semibold border-b-2 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
             activeTab === "breakdowns"
               ? "border-disha-purple dark:border-disha-purple-light text-disha-purple dark:text-disha-purple-light"
               : "border-transparent text-[var(--disha-text-muted)] hover:text-[var(--disha-text-primary)]"
@@ -320,7 +320,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
                         <span className="px-2 py-0.5 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light font-bold font-mono text-xs tabular-nums shrink-0">
                           Q{q.originalQuestionNumber || idx + 1}
                         </span>
-                        <span className={`font-black ${categoryTextColor}`}>
+                        <span className={`font-semibold ${categoryTextColor}`}>
                           {badgeText}
                         </span>
                         {q.matchScore > 0 && (
@@ -375,7 +375,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
           {/* Chapter / Subject Breakdown Table */}
           {analysis.chapterBreakdown && Object.keys(analysis.chapterBreakdown).length > 0 ? (
             <div className="bg-[var(--disha-bg-surface)] rounded-[20px] p-4 border border-[var(--disha-border-subtle)] shadow-xs space-y-3">
-              <h3 className="text-xs font-black uppercase text-disha-purple dark:text-disha-purple-light tracking-wider">
+              <h3 className="text-xs font-semibold uppercase text-disha-purple dark:text-disha-purple-light tracking-wider">
                 Chapter-Wise Coverage Breakdown
               </h3>
 
@@ -395,7 +395,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="text-xs font-black font-mono tabular-nums text-disha-purple dark:text-disha-purple-light">
+                      <span className="text-xs font-semibold font-mono tabular-nums text-disha-purple dark:text-disha-purple-light">
                         {stats.total} Qs
                       </span>
                     </div>

@@ -371,11 +371,11 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
 
             <div className="truncate">
               <div className="flex items-center gap-2">
-                <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-50 tracking-tight leading-tight truncate">
+                <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50 tracking-tight leading-tight truncate">
                   Notifications
                 </h1>
                 {unreadCount > 0 && (
-                  <span className="px-2 py-0.5 text-xs font-black rounded-full bg-disha-purple text-white leading-tight shadow-sm shrink-0">
+                  <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-disha-purple text-white leading-tight shadow-sm shrink-0">
                     {unreadCount}
                   </span>
                 )}
@@ -440,7 +440,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               }`}
             >
               <span>All</span>
-              <span className="text-xs px-1.5 py-0.2 rounded-md bg-black/10 dark:bg-white/10 font-extrabold">
+              <span className="text-xs px-1.5 py-0.2 rounded-md bg-black/10 dark:bg-white/10 font-semibold">
                 {notifications.length}
               </span>
             </button>
@@ -522,7 +522,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
             <div className="w-16 h-16 rounded-3xl bg-slate-100 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light flex items-center justify-center mx-auto mb-3.5 border border-slate-200 dark:border-ink-600">
               <Bell className="w-8 h-8 stroke-[1.8]" />
             </div>
-            <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-50">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50">
               No Notifications
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto mt-1.5 leading-relaxed">
@@ -677,7 +677,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   <BellRing className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-50">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50">
                     Notification Settings
                   </h3>
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -729,7 +729,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     type="time"
                     value={settings.reminderTime}
                     onChange={(e) => handleTimeChange(e.target.value)}
-                    className="min-h-[44px] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-xs font-extrabold text-slate-900 dark:text-slate-50 focus:outline-hidden focus:ring-2 focus:ring-disha-purple"
+                    className="min-h-[44px] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-xs font-semibold text-slate-900 dark:text-slate-50 focus:outline-hidden focus:ring-2 focus:ring-disha-purple"
                   />
                 </div>
               )}

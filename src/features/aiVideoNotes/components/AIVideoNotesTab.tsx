@@ -264,7 +264,7 @@ export function AIVideoNotesTab({
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
                 <Youtube className="h-4.5 w-4.5" />
               </span>
-              <h1 className="truncate font-hindi text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+              <h1 className="truncate font-hindi text-lg font-bold tracking-tight text-slate-900 dark:text-white">
                 Video Notes AI
               </h1>
             </div>
@@ -352,7 +352,7 @@ export function AIVideoNotesTab({
                   <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">
                     YouTube वीडियो तैयार
                   </p>
-                  <p className="mt-0.5 truncate font-mono text-[11px] text-slate-400">
+                  <p className="mt-0.5 truncate font-mono text-[12px] text-slate-400">
                     {parsedLink.videoId}
                   </p>
                 </div>
@@ -427,7 +427,7 @@ export function AIVideoNotesTab({
             </button>
 
             {personalGeminiKey && (
-              <p className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+              <p className="flex items-center justify-center gap-1.5 text-[12px] font-medium text-emerald-600 dark:text-emerald-400">
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 Personal Gemini Key सक्रिय
               </p>
@@ -492,7 +492,7 @@ export function AIVideoNotesTab({
                           </span>
                         </span>
                         {record.data.durationSec > 0 && (
-                          <span className="absolute bottom-1 right-1 rounded-md bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                          <span className="absolute bottom-1 right-1 rounded-md bg-black/75 px-1.5 py-0.5 text-[12px] font-semibold text-white">
                             {formatDuration(record.data.durationSec, 'hi')}
                           </span>
                         )}
@@ -501,7 +501,7 @@ export function AIVideoNotesTab({
                         <h3 className="line-clamp-2 font-hindi text-sm font-semibold leading-snug text-slate-900 dark:text-white">
                           {record.data.title}
                         </h3>
-                        <p className="mt-1 truncate text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="mt-1 truncate text-[12px] text-slate-500 dark:text-slate-400">
                           {langLabel(record.data.language)} · {record.data.sections.length} अध्याय · {record.data.mcqs.length} MCQ · {relativeDate(record.createdAt, 'hi')}
                         </p>
                         {confirming ? (
@@ -643,7 +643,7 @@ export function AIVideoNotesTab({
               </svg>
               <div className="flex h-full flex-col items-center justify-center">
                 <Trophy className="h-5 w-5 text-amber-500" />
-                <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+                <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
                   {resultCorrect}<span className="text-base text-slate-400">/{resultTotal}</span>
                 </p>
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">सही उत्तर</p>
@@ -692,7 +692,7 @@ export function AIVideoNotesTab({
                 if (!mcq) return null
                 return (
                   <article key={pos} className="rounded-[18px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4">
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{mcq.question}</p>
+                    <p className="text-base font-semibold leading-relaxed text-slate-900 dark:text-white">{mcq.question}</p>
                     {picked !== null && picked !== undefined && (
                       <p className="mt-1.5 text-sm text-rose-600 dark:text-rose-400">आपका उत्तर: {mcq.options[picked]}</p>
                     )}

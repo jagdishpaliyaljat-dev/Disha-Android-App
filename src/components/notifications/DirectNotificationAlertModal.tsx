@@ -171,13 +171,13 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
           </div>
           <div className="min-w-0 flex-1 pt-0.5">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-full border border-disha-purple/20 bg-disha-purple/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-disha-purple dark:border-disha-purple-light/25 dark:bg-disha-purple/25 dark:text-disha-purple-light">
+              <span className="inline-flex items-center gap-1 rounded-full border border-disha-purple/20 bg-disha-purple/10 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-disha-purple dark:border-disha-purple-light/25 dark:bg-disha-purple/25 dark:text-disha-purple-light">
                 <BadgeCheck className="h-3 w-3" />
                 Disha Admin
               </span>
               {priorityPill && (
                 <span
-                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${
+                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider ${
                     isUrgent
                       ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400'
                       : 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
@@ -188,7 +188,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
               )}
             </div>
             {relativeTime && (
-              <div className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+              <div className="mt-1.5 flex items-center gap-1 text-[12px] font-medium text-slate-400 dark:text-slate-500">
                 <Clock3 className="h-3 w-3" />
                 <span>{relativeTime}</span>
               </div>
@@ -211,7 +211,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
         <div className="relative overflow-y-auto px-5 pb-2 pt-3 sm:px-6">
           <h3
             id="direct-notif-title"
-            className="text-[17px] font-extrabold leading-snug tracking-tight text-slate-900 dark:text-white"
+            className="text-[17px] font-semibold leading-snug tracking-tight text-slate-900 dark:text-white"
           >
             {title}
           </h3>
@@ -234,7 +234,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
               e.stopPropagation();
               void handlePrimary();
             }}
-            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep text-[15px] font-black text-white shadow-lg shadow-disha-purple/25 transition-ui hover:from-disha-purple-deep hover:to-[#4C28A6] active:scale-[0.98]"
+            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep text-[15px] font-semibold text-white shadow-lg shadow-disha-purple/25 transition-ui hover:from-disha-purple-deep hover:to-[#4C28A6] active:scale-[0.98]"
           >
             {notification.actionType === 'open_link' && notification.actionData?.url ? (
               <ExternalLink className="h-4.5 w-4.5" />
@@ -256,7 +256,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
             <Clock3 className="h-4 w-4" />
             <span>बाद में देखूँगा</span>
           </button>
-          <p className="mt-1 text-center text-[11px] text-slate-400 dark:text-slate-500">
+          <p className="mt-1 text-center text-[12px] text-slate-400 dark:text-slate-500">
             कार्ड पर tap करने से यह Admin को पढ़ा हुआ दिखेगा
           </p>
         </div>

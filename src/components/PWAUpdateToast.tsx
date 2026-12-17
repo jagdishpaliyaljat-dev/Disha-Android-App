@@ -32,13 +32,13 @@ const PWAUpdateToastInner: React.FC = () => {
         <Sparkles className="w-5 h-5" />
       </div>
       <div className="flex-1 min-w-0">
-        <h4 className="text-xs font-black uppercase tracking-wider text-disha-purple-light">Update Available</h4>
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-disha-purple-light">Update Available</h4>
         <p className="text-xs text-slate-300 mt-0.5 truncate">A new version of Disha PYQ is ready.</p>
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <button
           onClick={() => updateServiceWorker(true)}
-          className="min-h-[44px] px-3.5 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition-ui active:scale-95 cursor-pointer"
+          className="min-h-[44px] px-3.5 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-ui active:scale-95 cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Reload</span>

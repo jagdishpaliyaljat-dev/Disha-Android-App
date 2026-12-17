@@ -321,16 +321,16 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
                   Add New Topic
                 </h2>
                 {sessionCreatedTopics.length > 0 && (
-                  <span className="text-[10px] font-mono font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50 px-2 py-0.5 rounded-full">
+                  <span className="text-[12px] font-mono font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50 px-2 py-0.5 rounded-full">
                     +{sessionCreatedTopics.length} Added
                   </span>
                 )}
               </div>
-              <p className="text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400">
+              <p className="text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400">
                 Hierarchical Syllabus Workflow
               </p>
             </div>
@@ -347,7 +347,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
 
         {/* Visual Breadcrumb / Hierarchy Indicator */}
         <div className="bg-slate-50 dark:bg-slate-900/60 px-5 sm:px-6 py-2.5 border-b border-slate-100 dark:border-slate-800/60 flex items-center gap-2 text-xs font-bold overflow-x-auto no-scrollbar shrink-0">
-          <span className="text-slate-400 text-[10px] uppercase tracking-wider shrink-0 font-black">Path:</span>
+          <span className="text-slate-400 text-[12px] uppercase tracking-wider shrink-0 font-semibold">Path:</span>
           <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 min-w-0">
             <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-blue-600 dark:text-blue-400 truncate max-w-[120px]">
               {currentSubject?.name || "Subject"}
@@ -357,7 +357,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
               {currentChapter ? `Ch ${currentChapter.number}: ${currentChapter.title || currentChapter.hindiTitle}` : "No Chapter"}
             </span>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 font-black">
+            <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 font-semibold">
               {title.trim() ? title.trim() : "New Topic"}
             </span>
           </div>
@@ -378,10 +378,10 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
                   <Check className="w-4 h-4 stroke-[3]" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs sm:text-sm font-black text-emerald-900 dark:text-emerald-200 leading-tight">
+                  <p className="text-xs sm:text-sm font-semibold text-emerald-900 dark:text-emerald-200 leading-tight">
                     Topic &ldquo;{successInfo.topicTitle}&rdquo; successfully added!
                   </p>
-                  <p className="text-[11px] text-emerald-700 dark:text-emerald-400 mt-0.5">
+                  <p className="text-[12px] text-emerald-700 dark:text-emerald-400 mt-0.5">
                     Saved under <span className="font-bold">{successInfo.chapterName}</span>. Enter another topic name below to continue adding, or click <strong>Done</strong>.
                   </p>
                 </div>
@@ -409,10 +409,10 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
             ══════════════════════════════════════════════════════ */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="block text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400">
+                <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400">
                   Step 1: Select Subject <span className="text-rose-500">*</span>
                 </label>
-                <span className="text-[10px] font-bold text-slate-400">
+                <span className="text-[12px] font-bold text-slate-400">
                   {normalizedSubjects.length} Available
                 </span>
               </div>
@@ -460,10 +460,10 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
             ══════════════════════════════════════════════════════ */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="block text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400">
+                <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400">
                   Step 2: Select Chapter <span className="text-rose-500">*</span>
                 </label>
-                <span className="text-[10px] font-bold text-slate-400">
+                <span className="text-[12px] font-bold text-slate-400">
                   {availableChapters.length} in this Subject
                 </span>
               </div>
@@ -474,7 +474,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
                   <div className="flex items-start gap-2.5">
                     <BookOpen className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                     <div className="text-xs">
-                      <p className="font-black text-amber-900 dark:text-amber-200">
+                      <p className="font-semibold text-amber-900 dark:text-amber-200">
                         No chapters found in &ldquo;{currentSubject?.name}&rdquo;
                       </p>
                       <p className="text-amber-700 dark:text-amber-400 mt-0.5">
@@ -490,7 +490,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
                         onClose();
                         onOpenAddChapter(selectedSubjectId);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-black shadow-sm transition-ui cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition-ui cursor-pointer"
                     >
                       <FolderPlus className="w-3.5 h-3.5" />
                       <span>Create Chapter in {currentSubject?.name}</span>
@@ -542,7 +542,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
             ══════════════════════════════════════════════════════ */}
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800/60 space-y-4">
               <div>
-                <label className="block text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1.5">
+                <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5">
                   Step 3: Topic Title (English) <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
@@ -562,7 +562,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
                     className="w-full h-12 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 disabled:opacity-50"
                   />
                   {title.trim() && (
-                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-1 text-[10px] font-mono text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md pointer-events-none">
+                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-1 text-[12px] font-mono text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md pointer-events-none">
                       <CornerDownLeft className="w-3 h-3" />
                       <span>Enter to Save</span>
                     </div>
@@ -572,7 +572,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
 
               {/* Optional Hindi / Alternative Title */}
               <div>
-                <label className="block text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1.5">
+                <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5">
                   Alternative Title (Hindi, Optional)
                 </label>
                 <input
@@ -592,10 +592,10 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
             {sessionCreatedTopics.length > 0 && (
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <span className="text-[12px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Added this session ({sessionCreatedTopics.length}):
                   </span>
-                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
+                  <span className="text-[12px] text-emerald-600 dark:text-emerald-400 font-bold">
                     Saved to Cloud & Store
                   </span>
                 </div>
@@ -623,7 +623,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
                 type="button"
                 id="btn-done-add-topic"
                 onClick={onClose}
-                className="flex-1 py-3.5 sm:py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
+                className="flex-1 py-3.5 sm:py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold uppercase tracking-widest text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
               >
                 <Check className="w-4 h-4 text-emerald-500 stroke-[3]" />
                 <span>Done ({sessionCreatedTopics.length} Added)</span>
@@ -633,7 +633,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
                 type="submit"
                 id="btn-submit-add-topic"
                 disabled={isSaving || availableChapters.length === 0 || !title.trim()}
-                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
+                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-semibold uppercase tracking-widest shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
               >
                 {isSaving ? (
                   <>
@@ -654,7 +654,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
                 type="button"
                 id="btn-cancel-add-topic"
                 onClick={onClose}
-                className="flex-1 py-3.5 sm:py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95"
+                className="flex-1 py-3.5 sm:py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95"
               >
                 Cancel
               </button>
@@ -663,7 +663,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
                 type="submit"
                 id="btn-submit-add-topic"
                 disabled={isSaving || availableChapters.length === 0 || !title.trim()}
-                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-black uppercase tracking-widest shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
+                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-semibold uppercase tracking-widest shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
               >
                 {isSaving ? (
                   <>

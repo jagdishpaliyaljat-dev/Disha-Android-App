@@ -178,7 +178,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
           className="px-5 pt-6 pb-5 text-center border-b border-slate-100 dark:border-ink-600/60"
           aria-label="Room code and invite"
         >
-          <p className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+          <p className="text-[12px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
             Room Code
           </p>
           <div className="flex items-center justify-center gap-2 mt-1.5">
@@ -218,7 +218,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
           <SectionLabel
             trailing={
               !isHost ? (
-                <span className="text-[11px] font-semibold text-slate-400 normal-case tracking-normal">Host configured</span>
+                <span className="text-[12px] font-semibold text-slate-400 normal-case tracking-normal">Host configured</span>
               ) : undefined
             }
           >
@@ -227,7 +227,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
 
           {/* Question source */}
           <div>
-            <SectionLabel trailing={<span className="text-[11px] font-medium text-slate-400 normal-case tracking-normal">{sourceCurrentLabel}</span>}>
+            <SectionLabel trailing={<span className="text-[12px] font-medium text-slate-400 normal-case tracking-normal">{sourceCurrentLabel}</span>}>
               Question Source
             </SectionLabel>
             {isHost ? (
@@ -258,7 +258,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                       }`}
                     >
                       <span className="block text-xs font-bold">{opt.label}</span>
-                      <span className="text-[11px] text-slate-400 block truncate">{hint}</span>
+                      <span className="text-[12px] text-slate-400 block truncate">{hint}</span>
                     </button>
                   );
                 })}
@@ -397,7 +397,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
           <div className="mt-5">
             <SectionLabel
               trailing={
-                <span className="flex items-center gap-1 text-[11px] font-medium text-slate-400 normal-case tracking-normal">
+                <span className="flex items-center gap-1 text-[12px] font-medium text-slate-400 normal-case tracking-normal">
                   <Clock className="w-3.5 h-3.5" />
                   {roomConfig.timePerQuestionSec || 10} seconds
                 </span>
@@ -433,7 +433,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
           {/* Total questions — segmented track */}
           <div className="mt-5">
             <SectionLabel
-              trailing={<span className="text-[11px] font-medium text-slate-400 normal-case tracking-normal">{roomConfig.questionCount} Questions</span>}
+              trailing={<span className="text-[12px] font-medium text-slate-400 normal-case tracking-normal">{roomConfig.questionCount} Questions</span>}
             >
               Total Questions
             </SectionLabel>
@@ -517,7 +517,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                   <span>+ Add Bot</span>
                 </button>
               ) : (
-                <span className="text-[11px] font-medium text-slate-400 normal-case tracking-normal">
+                <span className="text-[12px] font-medium text-slate-400 normal-case tracking-normal">
                   {players.length} Active
                 </span>
               )
@@ -567,27 +567,27 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                   <span className="flex-1 min-w-0 flex items-center gap-1.5">
                     <span className="text-sm font-semibold truncate">{player.name}</span>
                     {isMe && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light shrink-0">
+                      <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light shrink-0">
                         You
                       </span>
                     )}
                     {player.isBot && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-300 shrink-0">
+                      <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-300 shrink-0">
                         AI
                       </span>
                     )}
                   </span>
                   {player.isHost ? (
-                    <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50 px-2.5 py-1 rounded-full shrink-0">
+                    <span className="text-[12px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50 px-2.5 py-1 rounded-full shrink-0">
                       Host
                     </span>
                   ) : player.isReady || player.isBot ? (
-                    <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full shrink-0">
+                    <span className="flex items-center gap-1 text-[12px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full shrink-0">
                       <Check className="w-3 h-3" />
                       <span>Ready</span>
                     </span>
                   ) : (
-                    <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-ink-700 px-2.5 py-1 rounded-full shrink-0">
+                    <span className="text-[12px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-ink-700 px-2.5 py-1 rounded-full shrink-0">
                       Waiting
                     </span>
                   )}
@@ -660,7 +660,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                 </button>
               </div>
             ) : (
-              <p className="text-center text-[11px] text-slate-400 dark:text-slate-500 mt-2 tabular-nums">
+              <p className="text-center text-[12px] text-slate-400 dark:text-slate-500 mt-2 tabular-nums">
                 {roomConfig.timePerQuestionSec || 10}s per question • {roomConfig.questionCount} questions • {readyCount}/{players.length} ready
               </p>
             )}

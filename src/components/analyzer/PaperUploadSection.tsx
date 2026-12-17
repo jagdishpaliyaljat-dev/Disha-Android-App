@@ -325,7 +325,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
             <Sparkles className="w-5 h-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-black text-[var(--disha-text-primary)] tracking-tight">
+            <h2 className="text-lg font-bold text-[var(--disha-text-primary)] tracking-tight">
               Paper scan karo, match pao
             </h2>
             <p className="text-sm text-[var(--disha-text-secondary)] mt-1 leading-relaxed">
@@ -494,7 +494,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
                   {file.type === "image" ? (
                     <div className="relative aspect-[4/3] bg-[var(--disha-bg-subtle)]">
                       <img src={file.previewUrl} alt={`Page ${file.pageNumber}`} className="w-full h-full object-cover" loading="lazy" decoding="async" />
-                      <span className="absolute top-2 left-2 bg-[var(--disha-bg-surface)]/95 text-[var(--disha-text-primary)] text-xs font-black px-2 py-1 rounded-lg border border-[var(--disha-border-subtle)] tabular-nums">
+                      <span className="absolute top-2 left-2 bg-[var(--disha-bg-surface)]/95 text-[var(--disha-text-primary)] text-xs font-semibold px-2 py-1 rounded-lg border border-[var(--disha-border-subtle)] tabular-nums">
                         {file.pageNumber}
                       </span>
                     </div>
@@ -530,7 +530,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
       <div className="bg-[var(--disha-bg-surface)] rounded-3xl border border-[var(--disha-border-subtle)] p-4 shadow-xs space-y-4">
         <div className="flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-disha-purple" />
-          <h3 className="text-sm font-black text-[var(--disha-text-primary)]">Exam details</h3>
+          <h3 className="text-sm font-semibold text-[var(--disha-text-primary)]">Exam details</h3>
         </div>
 
         <div className="space-y-2">
@@ -632,7 +632,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
       <button
         onClick={handleSubmit}
         disabled={isLoading}
-        className="w-full py-4 px-5 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.99] text-white font-black text-base flex items-center justify-center gap-2.5 shadow-sm transition-ui disabled:opacity-60 disabled:pointer-events-none"
+        className="w-full py-4 px-5 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.99] text-white font-semibold text-base flex items-center justify-center gap-2.5 shadow-sm transition-ui disabled:opacity-60 disabled:pointer-events-none"
       >
         {isLoading ? (
           <>

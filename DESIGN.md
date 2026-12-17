@@ -148,6 +148,8 @@ The palette pairs calm, low-fatigue reading canvases with a disciplined Royal Pu
 - **Label & Badge** (`600`, `0.6875rem–0.75rem`, `1.25` line-height): Micro-tags (`Live`, `2013–2025`, `VIP`, `FREE`) and navigation labels.
 - **Numeric Metric** (`600`, `1rem–1.125rem`, `JetBrains Mono`, `tabular-nums`): Attempted counts, accuracy percentages, and pricing figures.
 
+**Phase 0 discipline (2026-12-17, enforced by `tests/ui-design-tokens.test.ts`):** User-facing surfaces keep a **12px floor** — `text-[8px]`–`text-[11px]` are banned outside owner-internal admin tools. The **800 faces are banned in user UI** (`font-black`/`font-extrabold` → `font-semibold`, or `font-bold` for display sizes ≥18px); the only exception is the `AppLogo` brand wordmark. Question text (the most-read text in the app) renders at **17px+ with `leading-relaxed` (1.625)** so Devanagari matras/conjuncts never clip — `ParsedQuestion` defaults to `font-semibold`, and every question surface (practice, full exam, PYQ vault, results) passes a relaxed-leading size class. Admin tools (`src/components/admin/**`, import/manage modals) are exempt until a later pass.
+
 ### Article Display Typography (Reserved)
 - **Stack:** `'Fraunces', 'Noto Serif Devanagari', Georgia, serif` — Latin runs render in Fraunces, Devanagari runs fall through to Noto Serif Devanagari, so mixed Hinglish headings stay visually unified.
 - **Usage:** Article-open headings only (`H1` clamp `27–38px` / `1.3`, body `H2` `20–22px` / `1.35`). Body text, tables, and all app UI stay Plus Jakarta Sans + Hind.

@@ -45,7 +45,7 @@ export const FeatureAccessDeniedCard: React.FC<FeatureAccessDeniedCardProps> = (
       </div>
 
       <div className="space-y-1">
-        <h3 className="text-base font-black text-slate-900 dark:text-white">{title}</h3>
+        <h3 className="text-base font-semibold text-slate-900 dark:text-white">{title}</h3>
         <p className="text-xs text-slate-600 dark:text-slate-300 max-w-md mx-auto leading-relaxed">
           {access.message || "यह सुविधा वर्तमान प्लान में प्रतिबंधित है।"}
         </p>
@@ -64,7 +64,7 @@ export const FeatureAccessDeniedCard: React.FC<FeatureAccessDeniedCardProps> = (
               <span className="font-mono font-bold text-rose-600 dark:text-rose-400">{activeRemaining}</span>
             </div>
             {resetIso && !isBookmarkCap && (
-              <div className="pt-1 border-t border-slate-200 dark:border-ink-600 text-[11px] text-slate-500 flex items-center justify-center gap-1">
+              <div className="pt-1 border-t border-slate-200 dark:border-ink-600 text-[12px] text-slate-500 flex items-center justify-center gap-1">
                 <Clock className="w-3 h-3" />
                 <span>Resets: {new Date(resetIso).toLocaleString()}</span>
               </div>
@@ -76,7 +76,7 @@ export const FeatureAccessDeniedCard: React.FC<FeatureAccessDeniedCardProps> = (
         <button
           type="button"
           onClick={handleUpgrade}
-          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-disha-purple to-amber-500 text-white text-xs font-black shadow-card inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-disha-purple to-amber-500 text-white text-xs font-semibold shadow-card inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
         >
           <Crown className="w-4 h-4 text-amber-200" />
           <span>VIP पास से अनलॉक करें</span>

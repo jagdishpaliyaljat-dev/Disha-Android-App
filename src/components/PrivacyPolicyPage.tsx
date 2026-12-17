@@ -75,12 +75,12 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
       <div className="max-w-3xl mx-auto w-full px-4 pt-6 space-y-6">
         {/* Hero & Document Metadata Card */}
         <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light text-[11px] font-black uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light text-[12px] font-semibold uppercase tracking-wider">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Legal &amp; Privacy</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-snug">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
             Privacy Policy
           </h1>
 
@@ -104,7 +104,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
 
           {/* Quick Table of Contents for Fast Navigation */}
           <div className="pt-2">
-            <h2 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2.5">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2.5">
               Table of Contents
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
@@ -114,7 +114,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
                   onClick={() => scrollToSection(sec.id)}
                   className="flex items-center min-h-[44px] gap-2 px-3 py-2 rounded-xl text-left font-semibold text-slate-600 dark:text-slate-300 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-violet-50/50 dark:hover:bg-slate-800/60 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
-                  <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500 w-5 shrink-0">
+                  <span className="text-[12px] font-mono text-slate-400 dark:text-slate-500 w-5 shrink-0">
                     {sec.num}.
                   </span>
                   <span className="truncate">{sec.title}</span>
@@ -134,8 +134,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
               <Database className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 01</span>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <span className="text-[12px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 01</span>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 1. Information We Collect
               </h2>
             </div>
@@ -149,7 +149,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
             {/* Subsection A */}
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 space-y-2">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span className="w-5 h-5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-mono font-black flex items-center justify-center">A</span>
+                <span className="w-5 h-5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-mono font-semibold flex items-center justify-center">A</span>
                 Personal Information
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -166,7 +166,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
             {/* Subsection B */}
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 space-y-2">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span className="w-5 h-5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-mono font-black flex items-center justify-center">B</span>
+                <span className="w-5 h-5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-mono font-semibold flex items-center justify-center">B</span>
                 Study and Activity Information
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -184,7 +184,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
             {/* Subsection C */}
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 space-y-2">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span className="w-5 h-5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-mono font-black flex items-center justify-center">C</span>
+                <span className="w-5 h-5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-mono font-semibold flex items-center justify-center">C</span>
                 Technical Information
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -215,8 +215,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
               <FileText className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 02</span>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <span className="text-[12px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 02</span>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 2. How We Use Your Information
               </h2>
             </div>
@@ -263,8 +263,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
               <UserCheck className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 03</span>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <span className="text-[12px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 03</span>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 3. Account Information and Authentication
               </h2>
             </div>
@@ -293,8 +293,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
               <Eye className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 04</span>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <span className="text-[12px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 04</span>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 4. Cookies and Similar Technologies
               </h2>
             </div>
@@ -327,8 +327,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
               <Lock className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 05</span>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <span className="text-[12px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 05</span>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 5. Data Storage and Security
               </h2>
             </div>
@@ -354,8 +354,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
               <Share2 className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 06</span>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <span className="text-[12px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 06</span>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 6. Sharing and Disclosure of Information
               </h2>
             </div>
@@ -408,8 +408,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
               <ExternalLink className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 07</span>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <span className="text-[12px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 07</span>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 7. Third-Party Links and Services
               </h2>
             </div>
@@ -430,8 +430,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 08</span>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <span className="text-[12px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 08</span>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 8. Data Retention
               </h2>
             </div>
@@ -463,8 +463,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 09</span>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <span className="text-[12px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 09</span>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 9. Your Privacy Rights and Choices
               </h2>
             </div>
@@ -497,7 +497,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
             id="account-deletion"
             className="p-4 sm:p-5 rounded-2xl bg-violet-50/70 dark:bg-ink-700/70 border border-disha-purple/20 dark:border-ink-600 space-y-3 scroll-mt-20"
           >
-            <div className="flex items-center gap-2 text-sm font-black text-disha-purple dark:text-disha-purple-light">
+            <div className="flex items-center gap-2 text-sm font-semibold text-disha-purple dark:text-disha-purple-light">
               <Trash2 className="w-4 h-4 shrink-0" />
               <span>How to Request Account & Data Deletion (Google Play Compliance)</span>
             </div>
@@ -506,15 +506,15 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
             </p>
             <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
               <div className="flex items-start gap-2">
-                <span className="font-black text-disha-purple dark:text-disha-purple-light shrink-0">1. In-App:</span>
+                <span className="font-semibold text-disha-purple dark:text-disha-purple-light shrink-0">1. In-App:</span>
                 <span>Open Profile Tab → Settings & Privacy → Tap <strong>"Clear Data & Delete Account"</strong>.</span>
               </div>
               <div className="flex items-start gap-2">
-                <span className="font-black text-disha-purple dark:text-disha-purple-light shrink-0">2. By Email:</span>
+                <span className="font-semibold text-disha-purple dark:text-disha-purple-light shrink-0">2. By Email:</span>
                 <span>Send an email to <a href="mailto:disha2020prep@gmail.com?subject=Account%20Deletion%20Request" className="font-mono text-disha-purple dark:text-disha-purple-light underline font-bold">disha2020prep@gmail.com</a> with subject <em>"Account Deletion Request"</em> from your registered email address.</span>
               </div>
             </div>
-            <div className="pt-2 text-[11px] text-slate-500 dark:text-slate-400 border-t border-disha-purple/15 space-y-1">
+            <div className="pt-2 text-[12px] text-slate-500 dark:text-slate-400 border-t border-disha-purple/15 space-y-1">
               <p><strong>Data Deleted:</strong> Your profile details, email, full name, avatar, quiz attempt logs, mock test scores, and bookmark history are permanently purged within 30 days of request.</p>
               <p><strong>Data Retained:</strong> Only fully anonymized, aggregate metrics that cannot be linked to any individual user are retained for exam question difficulty calibration.</p>
             </div>
@@ -535,8 +535,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
               <Baby className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 10</span>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <span className="text-[12px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 10</span>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 10. Children's Privacy
               </h2>
             </div>
@@ -562,8 +562,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 11</span>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <span className="text-[12px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 11</span>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 11. Educational and Performance Data
               </h2>
             </div>
@@ -584,8 +584,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
               <RefreshCw className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 12</span>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <span className="text-[12px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 12</span>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 12. Changes to This Privacy Policy
               </h2>
             </div>
@@ -611,8 +611,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
               <Mail className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 13</span>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <span className="text-[12px] font-mono font-bold text-slate-400 dark:text-slate-500">Section 13</span>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 13. Contact Us
               </h2>
             </div>
@@ -668,7 +668,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
 
         {/* CTA & Quick Jump Section */}
         <section className="bg-gradient-to-br from-ink-800 via-[#2A1E5C] to-disha-purple-deep rounded-3xl p-6 sm:p-8 text-white text-center space-y-4 shadow-xl">
-          <h3 className="text-lg sm:text-xl font-black text-white">
+          <h3 className="text-lg sm:text-xl font-bold text-white">
             Ready to Practice?
           </h3>
           <p className="text-xs sm:text-sm text-slate-200 max-w-md mx-auto leading-relaxed">
@@ -733,7 +733,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
             </button>
           </div>
 
-          <p className="text-[11px] text-slate-400 dark:text-slate-500">
+          <p className="text-[12px] text-slate-400 dark:text-slate-500">
             © 2026 DishaPYQ. All rights reserved. Online MCQ Practice Platform.
           </p>
         </footer>

@@ -109,12 +109,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({
       <div className="max-w-2xl mx-auto w-full px-4 pt-6 space-y-6">
         {/* 1. Hero & Welcome Section */}
         <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light text-[11px] font-black uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/20 dark:border-disha-purple-light/30 text-disha-purple dark:text-disha-purple-light text-[12px] font-semibold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
             <span>About Disha PYQ</span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-50 tracking-tight leading-snug">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 tracking-tight leading-snug">
             Welcome to Disha PYQ — Previous Year Questions &amp; Precision Learning!
           </h1>
 
@@ -151,7 +151,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         <section className="bg-slate-100 dark:bg-ink-800 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-2.5">
           <div className="flex items-center gap-2 text-disha-purple dark:text-disha-purple-light">
             <Target className="w-5 h-5" />
-            <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">
+            <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50">
               Our Mission
             </h2>
           </div>
@@ -163,7 +163,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         {/* 3. What We Offer */}
         <section className="space-y-3.5">
           <div className="px-1">
-            <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-50 tracking-tight">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50 tracking-tight">
               What We Offer
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
@@ -176,9 +176,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               <caption className="sr-only">DishaPYQ Free Plan vs Disha VIP Feature Comparison</caption>
               <thead>
                 <tr className="bg-slate-50 dark:bg-ink-700 border-b border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50">
-                  <th scope="col" className="py-2.5 px-3 font-black">Feature / Rule</th>
-                  <th scope="col" className="py-2.5 px-3 font-black">Free Plan (₹0)</th>
-                  <th scope="col" className="py-2.5 px-3 font-black">Disha VIP (₹1 / ₹10 / ₹149)</th>
+                  <th scope="col" className="py-2.5 px-3 font-semibold">Feature / Rule</th>
+                  <th scope="col" className="py-2.5 px-3 font-semibold">Free Plan (₹0)</th>
+                  <th scope="col" className="py-2.5 px-3 font-semibold">Disha VIP (₹1 / ₹10 / ₹149)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200/70 dark:divide-ink-600 text-slate-700 dark:text-slate-200">
@@ -213,10 +213,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-xs font-black text-slate-900 dark:text-slate-50">
+                    <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-50">
                       {item.title}
                     </h3>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
                       {item.description}
                     </p>
                   </div>
@@ -230,7 +230,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-2.5">
           <div className="flex items-center gap-2 text-disha-purple dark:text-disha-purple-light">
             <Eye className="w-5 h-5" />
-            <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">
+            <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50">
               Our Vision
             </h2>
           </div>
@@ -243,14 +243,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-3.5">
           <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 className="w-5 h-5" />
-            <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">
+            <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50">
               Frequently Asked Questions (Why Choose DishaPYQ?)
             </h2>
           </div>
 
           <div className="space-y-3 pt-1">
             <div>
-              <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">
+              <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Which exams are supported on DishaPYQ?
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
@@ -258,7 +258,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               </p>
             </div>
             <div>
-              <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">
+              <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Does DishaPYQ work offline and support bilingual Hindi &amp; English?
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
@@ -266,7 +266,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               </p>
             </div>
             <div>
-              <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">
+              <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
                 What are Disha VIP pricing plans?
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
@@ -291,7 +291,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-2.5">
           <div className="flex items-center gap-2 text-disha-purple dark:text-disha-purple-light">
             <HeartHandshake className="w-5 h-5" />
-            <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">
+            <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50">
               Our Commitment
             </h2>
           </div>
@@ -304,7 +304,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-2.5">
           <div className="flex items-center gap-2 text-disha-purple dark:text-disha-purple-light">
             <ShieldAlert className="w-5 h-5" />
-            <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">
+            <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50">
               Source &amp; Verification Policy
             </h2>
           </div>
@@ -320,11 +320,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         <section className="bg-slate-100 dark:bg-ink-800 rounded-3xl p-5 sm:p-6 border border-disha-purple/25 dark:border-disha-purple-light/25 shadow-2xs space-y-2.5">
           <div className="flex items-center gap-2 text-disha-purple dark:text-disha-purple-light">
             <ShieldAlert className="w-5 h-5 shrink-0" />
-            <h2 className="text-sm sm:text-base font-black tracking-tight text-slate-900 dark:text-slate-50">
+            <h2 className="text-sm sm:text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
               Important Disclaimer
             </h2>
           </div>
-          <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="text-xs sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
             Disha PYQ is an independent educational practice platform. Unless explicitly stated, it is not affiliated with or endorsed by any government authority, examination board, or recruitment organization. Users should verify official examination notifications, syllabi, and rules through the relevant official sources.
           </p>
         </section>
@@ -332,7 +332,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         {/* 8. Get Started with Disha PYQ (Bottom CTA) */}
         <section className="bg-gradient-to-br from-disha-purple to-disha-purple-deep text-white rounded-3xl p-6 sm:p-8 shadow-md space-y-4 text-center">
           <div className="space-y-1.5 max-w-md mx-auto">
-            <h2 className="text-lg sm:text-xl font-black tracking-tight">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight">
               Get Started with Disha PYQ
             </h2>
             <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
@@ -344,7 +344,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             <button
               type="button"
               onClick={onStartPracticing}
-              className="w-full sm:w-auto min-h-[44px] px-6 py-3 bg-white text-disha-purple hover:bg-slate-100 font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition-ui active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] px-6 py-3 bg-white text-disha-purple hover:bg-slate-100 font-semibold text-xs sm:text-sm rounded-xl shadow-md transition-ui active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Start Practicing</span>
               <ArrowRight className="w-4 h-4" />
@@ -423,7 +423,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             </a>
           </div>
 
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+          <p className="text-[12px] text-slate-500 dark:text-slate-400">
             © 2026 Disha PYQ. All rights reserved. Competitive Exam Preparation Platform.
           </p>
         </footer>
