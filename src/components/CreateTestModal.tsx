@@ -698,7 +698,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setSubMode("smart")}
-                    className={`flex-1 min-h-[40px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    className={`flex-1 min-h-[40px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
                       subMode === "smart"
                         ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light shadow-sm"
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
@@ -718,7 +718,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                         setManuallySelectedIds(initialSet);
                       }
                     }}
-                    className={`flex-1 min-h-[40px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    className={`flex-1 min-h-[40px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
                       subMode === "custom-select"
                         ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light shadow-sm"
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
@@ -756,7 +756,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                               setSelectedQuestionCount(cnt);
                               setIsCustomCount(false);
                             }}
-                            className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer tabular-nums ${
+                            className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-ui cursor-pointer tabular-nums ${
                               !isCustomCount && selectedQuestionCount === cnt
                                 ? "bg-disha-purple text-white shadow-sm shadow-disha-purple/25"
                                 : "bg-slate-100 dark:bg-ink-700 text-slate-800 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-ink-600"
@@ -772,7 +772,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                           setSelectedQuestionCount("all");
                           setIsCustomCount(false);
                         }}
-                        className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer tabular-nums ${
+                        className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-ui cursor-pointer tabular-nums ${
                           !isCustomCount && selectedQuestionCount === "all"
                             ? "bg-disha-purple text-white shadow-sm shadow-disha-purple/25"
                             : "bg-slate-100 dark:bg-ink-700 text-slate-800 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-ink-600"
@@ -784,7 +784,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setIsCustomCount(true)}
-                        className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                        className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-ui cursor-pointer ${
                           isCustomCount
                             ? "bg-disha-purple text-white shadow-sm shadow-disha-purple/25"
                             : "bg-slate-100 dark:bg-ink-700 text-slate-800 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-ink-600"
