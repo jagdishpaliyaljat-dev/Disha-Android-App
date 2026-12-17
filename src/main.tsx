@@ -5,10 +5,13 @@ import { Disha2020Provider } from './context/Disha2020Provider';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { ensureCleanSlateOnStartup } from './utils/cleanSlate';
 import { initSentry } from './utils/sentryInit';
+import { initPostHog } from './utils/posthogInit';
 import './index.css';
 
 // Initialize Sentry crash reporting FIRST (before any React render)
 initSentry();
+// Schedule PostHog product analytics after first paint
+initPostHog();
 
 // Capture incoming app-handover OAuth redirects only when explicitly targeting /auth-callback or ?app_handover=1
 if (typeof window !== "undefined") {

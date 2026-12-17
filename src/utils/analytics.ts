@@ -1,6 +1,7 @@
 import { SITE_CONFIG } from "../config/siteConfig";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { isNativePlatform } from "./mobileAuthService";
+import { capturePostHogEvent, setPostHogAdminOptOut } from "./posthogInit";
 
 declare global {
   interface Window {
@@ -238,7 +239,11 @@ export async function trackPageView(
   if (getAnalyticsConsent() !== "granted") return;
 
   // Exclude admin users and admin routes
-  if (options?.isUserAdmin || pagePath.startsWith("/admin")) {
+  if (options?.isUserAdmin) {
+    setPostHogAdminOptOut(true);
+    return;
+  }
+  if (pagePath.startsWith("/admin")) {
     return;
   }
 
@@ -257,6 +262,18 @@ export async function trackPageView(
           device: getDeviceCategory(),
         });
       }
+
+      // 1b. Fire PostHog $pageview event
+      capturePostHogEvent("$pageview", {
+        $current_url: window.location.href,
+        page_path: pagePath,
+        page_title: pageTitle,
+        platform: getAppPlatform(),
+        district: getVisitorDistrict(),
+        traffic_source: getTrafficSource(),
+        device: getDeviceCategory(),
+        is_logged_in: options?.isLoggedIn || false,
+      });
     }
 
     // 2. Log throttled aggregated counter in Firestore
@@ -353,7 +370,11 @@ export function trackCustomEvent(
   eventParams?: Record<string, any>,
   isUserAdmin?: boolean
 ): void {
-  if (getAnalyticsConsent() !== "granted" || isUserAdmin) return;
+  if (isUserAdmin) {
+    setPostHogAdminOptOut(true);
+    return;
+  }
+  if (getAnalyticsConsent() !== "granted") return;
 
   try {
     const platform = getAppPlatform();
@@ -369,6 +390,8 @@ export function trackCustomEvent(
     if (typeof window !== "undefined" && window.gtag) {
       window.gtag("event", eventName, payload);
     }
+
+    capturePostHogEvent(eventName, payload);
   } catch (err) {
     console.warn(`Custom event ${eventName} error:`, err);
   }

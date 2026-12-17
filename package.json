@@ -41,6 +41,7 @@
     "@supabase/supabase-js": "^2.119.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
+    "posthog-js": "^1.466.2",
     "canvas-confetti": "^1.9.4",
     "capacitor-plugin-cashfree-pg": "^0.1.0",
     "d3": "^7.9.0",

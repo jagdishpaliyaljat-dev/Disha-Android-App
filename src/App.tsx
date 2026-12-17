@@ -90,6 +90,7 @@ import {
 import { loadUserProfile, saveUserProfile, isUserAdmin, isSuperAdmin, isProfileAuthenticated, updateDailyAppStreak } from './utils/userProfileStorage';
 import { createGuestUserProfile } from './utils/guestManager';
 import { setSentryUser, clearSentryUser } from './utils/sentryInit';
+import { identifyPostHogUser, resetPostHogUser, setPostHogAdminOptOut } from './utils/posthogInit';
 import { resolvePathToNavigationState, buildCanonicalPath, isKnownTab, safeDecodeURIComponent } from './utils/routeNavigation';
 import { getCanonicalOrigin, updateSEOHead, buildQuestionQAPageSchemas } from './utils/seoHelper';
 import { getSEOForRoute, isLegalInfoTab, isPublicWebSEOTab } from './utils/routeSeoConfig';
@@ -2468,6 +2469,12 @@ function AppContent({
           setIsAuthenticated(true);
           saveProfile(fastProfile);
           setSentryUser(fastProfile.id);
+          if (fastProfile.role === 'admin' || fastProfile.role === 'super_admin') {
+            setPostHogAdminOptOut(true);
+          } else {
+            setPostHogAdminOptOut(false);
+            identifyPostHogUser(fastProfile.id, { role: fastProfile.role });
+          }
           if (!preserveLoginModal) {
             setIsLoginOpen(false);
           }
@@ -2650,10 +2657,17 @@ function AppContent({
             setUserProfile(currentProfile);
             setIsAuthenticated(true);
             setSentryUser(currentProfile.id);
+            if (currentProfile.role === 'admin' || currentProfile.role === 'super_admin') {
+              setPostHogAdminOptOut(true);
+            } else {
+              setPostHogAdminOptOut(false);
+              identifyPostHogUser(currentProfile.id, { role: currentProfile.role });
+            }
           } else {
             setUserProfile(currentProfile);
             setIsAuthenticated(false);
             clearSentryUser();
+            resetPostHogUser();
           }
         }
       };
@@ -3430,6 +3444,7 @@ function AppContent({
     setUserProfile(null);
     setIsAuthenticated(false);
     clearSentryUser();
+    resetPostHogUser();
     setActiveTab('home');
   };
 
