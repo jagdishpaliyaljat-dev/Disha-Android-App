@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import {
   ArrowLeft,
+  Award,
   Check,
   ChevronDown,
   Clock,
@@ -10,7 +11,6 @@ import {
   Home,
   Lightbulb,
   Share2,
-  Sparkles,
   TrendingUp,
   X,
 } from "lucide-react";
@@ -461,10 +461,10 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
             {/* Context + Verdict */}
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--disha-text-muted)]">
+                <p className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
                   {statusLabel}
                 </p>
-                <h1 className="text-lg sm:text-xl font-bold text-[var(--disha-text-primary)] leading-snug tracking-tight mt-0.5">
+                <h1 className="text-lg sm:text-xl font-semibold font-hindi text-[var(--disha-text-primary)] leading-snug tracking-tight mt-0.5">
                   {title}
                 </h1>
                 {subtitle && (
@@ -473,7 +473,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
               </div>
               {isPerfect && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-bold shrink-0">
-                  <Sparkles size={12} aria-hidden="true" />
+                  <Award size={12} aria-hidden="true" />
                   100%
                 </span>
               )}
@@ -606,7 +606,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
             {/* Subject-wise Breakdown */}
             {subjectRows && subjectRows.length > 0 && (
               <div className="pt-3 border-t border-[var(--disha-border-subtle)]">
-                <h3 className="text-xs font-bold text-[var(--disha-text-muted)] mb-1.5">
+                <h3 className="text-sm font-semibold text-[var(--disha-text-muted)] mb-1.5">
                   Subject-wise
                 </h3>
                 <div className="divide-y divide-[var(--disha-border-subtle)]">
@@ -640,7 +640,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
               <button
                 type="button"
                 onClick={guestSignIn.onSignIn}
-                className="min-h-[44px] px-3.5 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="min-h-[44px] px-3.5 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-sm font-semibold shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 Sign In
               </button>
@@ -651,7 +651,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
           <section id="solutions-audit-section" className="space-y-3 pb-2">
             <div className="flex items-center justify-between gap-2 px-0.5">
               <div className="flex items-baseline gap-2">
-                <h3 className="text-sm font-bold text-[var(--disha-text-primary)]">Solutions</h3>
+                <h3 className="text-base font-semibold text-[var(--disha-text-primary)]">Solutions</h3>
                 <span className="text-xs  tabular-nums text-[var(--disha-text-muted)]">
                   {filteredQuestions.length}/{questions.length}
                 </span>
@@ -704,7 +704,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setFilter("all")}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold transition-ui cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-sm font-semibold transition-ui cursor-pointer"
                 >
                   Show All Questions
                 </button>
@@ -736,7 +736,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
             <button
               type="button"
               onClick={primaryAction.onClick}
-              className="flex-1 h-12 px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="flex-1 h-12 px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               {primaryAction.label}
             </button>
@@ -744,7 +744,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className={`h-12 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+            className={`h-12 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
               primaryAction
                 ? "w-[38%] bg-[var(--disha-bg-subtle)] text-[var(--disha-text-primary)]"
                 : "flex-1 bg-disha-purple hover:bg-disha-purple-deep text-white"

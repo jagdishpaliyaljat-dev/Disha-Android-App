@@ -430,7 +430,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
+              <h1 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white tracking-tight truncate">
                 Analysis Report
               </h1>
               <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 truncate">
@@ -460,7 +460,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                 triggerHaptic("light");
                 setActiveTab("overview");
               }}
-              className={`min-h-[44px] py-2 px-2 rounded-lg text-xs font-bold transition-ui cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+              className={`min-h-[44px] py-2 px-2 rounded-lg text-sm font-semibold transition-ui cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                 activeTab === "overview"
                   ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-white shadow-card"
                   : "text-slate-600 dark:text-slate-300"
@@ -477,7 +477,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                 triggerHaptic("light");
                 setActiveTab("weakness");
               }}
-              className={`min-h-[44px] py-2 px-2 rounded-lg text-xs font-bold transition-ui cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+              className={`min-h-[44px] py-2 px-2 rounded-lg text-sm font-semibold transition-ui cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                 activeTab === "weakness"
                   ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-white shadow-card"
                   : "text-slate-600 dark:text-slate-300"
@@ -499,7 +499,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                 triggerHaptic("light");
                 setActiveTab("subjects");
               }}
-              className={`min-h-[44px] py-2 px-2 rounded-lg text-xs font-bold transition-ui cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+              className={`min-h-[44px] py-2 px-2 rounded-lg text-sm font-semibold transition-ui cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                 activeTab === "subjects"
                   ? "bg-white dark:bg-ink-700 text-disha-purple dark:text-white shadow-card"
                   : "text-slate-600 dark:text-slate-300"
@@ -524,10 +524,10 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                       <Target className="w-7 h-7" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1 space-y-1">
-                      <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                      <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                         No Attempts Yet
                       </h2>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                         Start your first 10 PYQs to generate your readiness score, accuracy breakdown, and weak-topic diagnosis.
                       </p>
                     </div>
@@ -535,7 +535,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateTab("topics")}
-                    className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                    className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-sm font-semibold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
                     <Zap className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Start Practice</span>
@@ -604,7 +604,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                         onNavigateTab("topics");
                       }
                     }}
-                    className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                    className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-sm font-semibold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
                     <Zap className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>
@@ -668,7 +668,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <section className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                  <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
                     <TrendingUp className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" aria-hidden="true" /> Last 7 Days Activity
                   </h2>
                   <span className="text-xs font-bold text-slate-600 dark:text-slate-400">Questions / day</span>
@@ -758,8 +758,8 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
           <div className="space-y-3">
             <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" aria-hidden="true" /> Smart Remedial Drill
+                <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <Target className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" aria-hidden="true" /> Smart Remedial Drill
                 </h2>
                 <p className="text-xs text-slate-600 dark:text-slate-400">
                   15 targeted questions built from your weakest topics &amp; mistakes.
@@ -769,7 +769,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                 type="button"
                 disabled={stats.totalPracticed === 0}
                 onClick={handleStartRemedialPractice}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-40 text-white text-xs font-bold cursor-pointer shrink-0 transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-40 text-white text-sm font-semibold cursor-pointer shrink-0 transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 Start 15-Q Drill
               </button>
@@ -798,7 +798,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2">
+                        <h3 className="text-sm font-semibold font-hindi text-slate-900 dark:text-white line-clamp-2">
                           {topic.name}
                         </h3>
                         <span className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-400 text-xs font-bold  tabular-nums shrink-0">
@@ -872,7 +872,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                     className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                      <h3 className="text-sm font-semibold font-hindi text-slate-900 dark:text-white truncate">
                         {sub.subject.name}
                       </h3>
                       <span className="text-xs font-bold  text-disha-purple dark:text-disha-purple-light shrink-0 tabular-nums">
