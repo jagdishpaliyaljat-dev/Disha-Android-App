@@ -53,6 +53,7 @@ interface ExcelCsvQuestionImporterProps {
   initialSubTopicId?: string;
   onClose: () => void;
   onImportQuestions: (questions: Question[], newTopic?: Topic) => void;
+  fullScreen?: boolean;
 }
 
 interface ParsedRow {
@@ -83,6 +84,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
   initialSubTopicId,
   onClose,
   onImportQuestions,
+  fullScreen = false,
 }) => {
   const [selectedSubjectId, setSelectedSubjectId] = React.useState<string>(initialSubjectId || subjects[0]?.id || "");
   const [selectedChapterId, setSelectedChapterId] = React.useState<string>(initialChapterId || "");
@@ -560,8 +562,8 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
   const selectedCount = parsedRows.filter(r => r.selected && r.status !== "error").length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-ink-900 w-full max-w-4xl max-h-[92vh] rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl flex flex-col overflow-hidden">
+    <div className={fullScreen ? "fixed inset-0 z-[230] flex flex-col w-full h-[100dvh] bg-white dark:bg-ink-900 overflow-hidden" : "fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/80 backdrop-blur-sm animate-in fade-in duration-200"}>
+      <div className={fullScreen ? "bg-white dark:bg-ink-900 w-full h-full flex flex-col overflow-hidden" : "bg-white dark:bg-ink-900 w-full max-w-4xl max-h-[92vh] rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl flex flex-col overflow-hidden"}>
         {/* Header */}
         <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-ink-600 flex items-center justify-between shrink-0 bg-slate-50/50 dark:bg-ink-800/50">
           <div className="flex items-center gap-3">

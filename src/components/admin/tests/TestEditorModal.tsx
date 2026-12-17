@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { X, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { Chapter, Coaching, CoachingExam, CoachingTestSeries, LiveTest, PYQFolder, PYQPaper, Question, Subject } from "../../../types";
 import { fetchExamCategories } from "../../../utils/categoryStorage";
 import { saveLiveTest } from "../../../utils/liveTestStorage";
@@ -199,9 +199,17 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-xs flex flex-col justify-end sm:justify-center p-0 sm:p-4 overflow-hidden">
-      <div className="bg-[#F8FAFC] dark:bg-ink-900 border-t sm:border border-slate-200 dark:border-ink-600 rounded-t-3xl sm:rounded-3xl w-full max-w-4xl max-h-[94dvh] sm:max-h-[92vh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
-        <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-2 shrink-0">
+    <div className="fixed inset-0 z-[200] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-[100dvh] overflow-hidden">
+      <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={() => setShowDiscardConfirm(true)}
+            aria-label="Back"
+            className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
           <div className="min-w-0">
             <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight truncate">
               {initial ? `Edit ${isLive ? "Live Test" : "PYQ Paper"}` : `Create ${isLive ? "Live Test" : "PYQ Paper"}`}
@@ -210,19 +218,20 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
               {isLive ? "Timed mock exam with ranking & negative marking" : "Official previous-year paper with answer key"}
             </p>
           </div>
-          <button type="button" onClick={() => setShowDiscardConfirm(true)} aria-label="Close editor" className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-500 flex items-center justify-center cursor-pointer shrink-0">
-            <X className="w-4 h-4" />
-          </button>
         </div>
+      </div>
 
-        {errorMsg && (
-          <div className="mx-4 mt-3 px-3.5 py-2.5 rounded-xl flex items-center gap-2 text-xs font-bold border bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 shrink-0">
+      {errorMsg && (
+        <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 pt-3 shrink-0">
+          <div className="px-3.5 py-2.5 rounded-xl flex items-center gap-2 text-xs font-bold border bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200">
             <AlertTriangle className="w-4 h-4 shrink-0" /> <span>{errorMsg}</span>
           </div>
-        )}
+        </div>
+      )}
 
-        <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
-          <div className="bg-white dark:bg-ink-800 p-4 rounded-2xl border border-slate-200 dark:border-ink-600 space-y-3">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5">
+        <div className="max-w-5xl mx-auto w-full space-y-4">
+          <div className="bg-white dark:bg-ink-800 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-ink-600 space-y-3.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sm:col-span-2">
                 <label className={labelCls}>Test Title *</label>
@@ -380,7 +389,7 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
             )}
           </div>
 
-          <div className="p-4 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
+          <div className="p-4 sm:p-5 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
             <TestQuestionManager
               questions={questions}
               onChange={setQuestions}
@@ -399,8 +408,10 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
             />
           </div>
         </div>
+      </div>
 
-        <div className="px-4 sm:px-5 py-3 bg-white dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 flex items-center gap-2.5 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="px-4 sm:px-6 py-3 bg-white dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="max-w-5xl mx-auto w-full flex items-center gap-2.5">
           <button type="button" onClick={() => setShowDiscardConfirm(true)} className="flex-1 h-10 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer">
             Cancel
           </button>

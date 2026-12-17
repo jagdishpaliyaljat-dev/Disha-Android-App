@@ -131,13 +131,9 @@ export async function savePYQFolder(folder: Partial<PYQFolder> & { id: string })
   saveLocalPYQFolders(next);
 
   if (isSupabaseConfigured()) {
-    try {
-      const { error } = await supabase.from("pyq_folders").upsert(mapPYQFolderToRow(updated));
-      if (error) {
-        console.warn("[PYQFolderStorage] Cloud upsert warning:", error.message);
-      }
-    } catch (err) {
-      console.warn("[PYQFolderStorage] Cloud upsert exception:", err);
+    const { error } = await supabase.from("pyq_folders").upsert(mapPYQFolderToRow(updated));
+    if (error) {
+      throw new Error(error.message || "Failed to save PYQ folder to database.");
     }
   }
 
@@ -150,13 +146,9 @@ export async function deletePYQFolder(folderId: string): Promise<PYQFolder[]> {
   addDeletedFolderId(folderId);
 
   if (isSupabaseConfigured()) {
-    try {
-      const { error } = await supabase.from("pyq_folders").delete().eq("id", folderId);
-      if (error) {
-        console.warn("[PYQFolderStorage] Cloud delete warning:", error.message);
-      }
-    } catch (err) {
-      console.warn("[PYQFolderStorage] Cloud delete exception:", err);
+    const { error } = await supabase.from("pyq_folders").delete().eq("id", folderId);
+    if (error) {
+      throw new Error(error.message || "Failed to delete PYQ folder from database.");
     }
   }
 

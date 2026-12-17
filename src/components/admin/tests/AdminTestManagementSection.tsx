@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Search, RefreshCw, Plus, Edit2, Trash2, Trophy, Copy, Clock, AlertTriangle,
-  Radio, FileText, Building2, Download, X, ArrowUp, ArrowDown, ListOrdered,
+  Radio, FileText, Building2, Download, X, ArrowLeft, ArrowUp, ArrowDown, ListOrdered,
   Folder, FolderPlus, Check,
 } from "lucide-react";
 import { Chapter, Coaching, CoachingExam, CoachingTestSeries, LiveTest, LiveTestSubmission, PYQFolder, PYQPaper, Subject, UserProfile } from "../../../types";
@@ -418,7 +418,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
     test.seriesId ? seriesList.find((s) => s.id === test.seriesId)?.seriesName : undefined;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {/* Stats + tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <AdminSegmentedControl
@@ -450,18 +450,18 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
       </div>
 
       {tab !== "coaching" && (
-        <div className="grid grid-cols-3 gap-2">
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl px-3 py-2">
-            <p className="text-[10px] font-bold text-slate-400 leading-tight">{tab === "live" ? "Live Tests" : "PYQ Papers"}</p>
-            <p className="text-sm font-black text-slate-900 dark:text-white leading-tight mt-0.5">{tab === "live" ? liveTests.length : pyqPapers.length}</p>
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3 sm:p-3.5">
+            <p className="text-[11px] font-bold text-slate-400 leading-tight">{tab === "live" ? "Live Tests" : "PYQ Papers"}</p>
+            <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight mt-1 tabular-nums">{tab === "live" ? liveTests.length : pyqPapers.length}</p>
           </div>
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl px-3 py-2">
-            <p className="text-[10px] font-bold text-slate-400 leading-tight">{tab === "live" ? "Currently Live" : "Published"}</p>
-            <p className="text-sm font-black text-slate-900 dark:text-white leading-tight mt-0.5">{tab === "live" ? liveCount : pyqPapers.filter((p) => p.isPublished !== false).length}</p>
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3 sm:p-3.5">
+            <p className="text-[11px] font-bold text-slate-400 leading-tight">{tab === "live" ? "Currently Live" : "Published"}</p>
+            <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight mt-1 tabular-nums">{tab === "live" ? liveCount : pyqPapers.filter((p) => p.isPublished !== false).length}</p>
           </div>
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl px-3 py-2">
-            <p className="text-[10px] font-bold text-slate-400 leading-tight">Total Attempts</p>
-            <p className="text-sm font-black text-slate-900 dark:text-white leading-tight mt-0.5">{tab === "live" ? totalAttempts : pyqPapers.reduce((a, p) => a + (p.attemptStats?.totalAttempts || 0), 0)}</p>
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3 sm:p-3.5">
+            <p className="text-[11px] font-bold text-slate-400 leading-tight">Total Attempts</p>
+            <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight mt-1 tabular-nums">{tab === "live" ? totalAttempts : pyqPapers.reduce((a, p) => a + (p.attemptStats?.totalAttempts || 0), 0)}</p>
           </div>
         </div>
       )}
@@ -510,18 +510,18 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
               ))}
             </div>
           ) : (
-            <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3 space-y-2.5">
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search PYQ papers, board, year…"
-                  className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
-                />
-              </div>
-              <div className="space-y-2">
+            <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3.5 sm:p-4 space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-[1fr_260px] gap-2.5 items-center">
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search PYQ papers, board, year…"
+                    className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
+                  />
+                </div>
                 <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl">
                   {([
                     { id: "all", label: "All" },
@@ -538,211 +538,58 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                     </button>
                   ))}
                 </div>
-                {canEdit && (
-                  <div className="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => setShowFolderManager((v) => !v)}
-                      className="h-7 px-2.5 rounded-lg bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <Folder className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
-                      {showFolderManager ? "Hide Folders" : `Manage Folders (${pyqFolders.length})`}
-                    </button>
-                    {pyqPapers.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={handleAutoNumberPyq}
-                        className="h-7 px-2.5 rounded-lg bg-disha-purple/10 hover:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
-                      >
-                        <ListOrdered className="w-3.5 h-3.5" /> Auto-Serial (1–{pyqPapers.length})
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {pyqFolders.length > 0 && (
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedFolderFilter("all")}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer ${selectedFolderFilter === "all" ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300"}`}
-                    >
-                      All Folders
-                    </button>
-                    {pyqFolders.map((f) => (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => setSelectedFolderFilter(f.id)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer inline-flex items-center gap-1 ${selectedFolderFilter === f.id ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300"}`}
-                      >
-                        <Folder className="w-3 h-3" /> {f.name}
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => setSelectedFolderFilter("unassigned")}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer ${selectedFolderFilter === "unassigned" ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300"}`}
-                    >
-                      Unassigned
-                    </button>
-                  </div>
-                )}
-
-                {showFolderManager && canEdit && (
-                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="text-xs font-black text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5">
-                        <FolderPlus className="w-3.5 h-3.5 text-disha-purple" /> Exam-Wise PYQ Folders
-                      </span>
-                      {pyqPapers.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={handleAutoCreateFoldersFromCategories}
-                          className="h-7 px-2.5 rounded-lg bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold cursor-pointer"
-                        >
-                          Auto-Create from Categories
-                        </button>
-                      )}
-                    </div>
-                    <form onSubmit={handleCreateFolder} className="flex flex-col sm:flex-row gap-2">
-                      <input
-                        type="text"
-                        value={newFolderName}
-                        onChange={(e) => setNewFolderName(e.target.value)}
-                        placeholder="Folder name (e.g. CET 12th Level, RAS Pre)"
-                        className="flex-1 px-3 py-1.5 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white"
-                      />
-                      <select
-                        value={newFolderBoard}
-                        onChange={(e) => setNewFolderBoard(e.target.value)}
-                        className="px-2.5 py-1.5 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200"
-                      >
-                        <option value="RSMSSB">RSMSSB</option>
-                        <option value="RPSC">RPSC</option>
-                        <option value="UPSC">UPSC</option>
-                        <option value="State Board">State Board</option>
-                      </select>
-                      <button
-                        type="submit"
-                        disabled={!newFolderName.trim()}
-                        className="h-8 px-3 bg-disha-purple text-white rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer shrink-0"
-                      >
-                        + Add Folder
-                      </button>
-                    </form>
-                    {pyqFolders.length > 0 && (
-                      <div className="space-y-1.5">
-                        {pyqFolders.map((f, fIdx) => {
-                          const count = pyqPapers.filter((p) => p.folderId === f.id).length;
-                          const isEditing = editingFolderId === f.id;
-                          return (
-                            <div key={f.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white dark:bg-ink-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-ink-600 text-xs">
-                              {isEditing ? (
-                                <div className="flex flex-1 flex-wrap items-center gap-1.5">
-                                  <input
-                                    type="text"
-                                    value={editingFolderName}
-                                    onChange={(e) => setEditingFolderName(e.target.value)}
-                                    onKeyDown={(e) => {
-                                      if (e.key === "Enter") {
-                                        e.preventDefault();
-                                        void handleSaveEditFolder(f);
-                                      } else if (e.key === "Escape") {
-                                        handleCancelEditFolder();
-                                      }
-                                    }}
-                                    aria-label={`Edit name for folder ${f.name}`}
-                                    autoFocus
-                                    className="flex-1 min-w-[140px] px-2.5 py-1 bg-slate-50 dark:bg-ink-900 border border-disha-purple rounded-lg text-xs font-semibold text-slate-900 dark:text-white focus:outline-none"
-                                  />
-                                  <select
-                                    value={editingFolderBoard}
-                                    onChange={(e) => setEditingFolderBoard(e.target.value)}
-                                    aria-label={`Edit board for folder ${f.name}`}
-                                    className="px-2 py-1 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200"
-                                  >
-                                    <option value="RSMSSB">RSMSSB</option>
-                                    <option value="RPSC">RPSC</option>
-                                    <option value="UPSC">UPSC</option>
-                                    <option value="State Board">State Board</option>
-                                  </select>
-                                  <button
-                                    type="button"
-                                    disabled={!editingFolderName.trim()}
-                                    onClick={() => handleSaveEditFolder(f)}
-                                    aria-label={`Save folder ${f.name}`}
-                                    className="h-7 px-2.5 rounded-lg bg-disha-purple text-white font-bold flex items-center gap-1 disabled:opacity-50 cursor-pointer"
-                                  >
-                                    <Check className="w-3 h-3" />
-                                    <span>Save</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={handleCancelEditFolder}
-                                    aria-label="Cancel folder rename"
-                                    className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
-                                  >
-                                    <X className="w-3 h-3" />
-                                  </button>
-                                </div>
-                              ) : (
-                                <>
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <span className="text-[10px] font-black text-disha-purple tabular-nums">#{fIdx + 1}</span>
-                                    <span className="font-bold text-slate-900 dark:text-white truncate">{f.name}</span>
-                                    {f.examBoard && (
-                                      <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">({f.examBoard})</span>
-                                    )}
-                                    <span className="text-[10px] font-semibold text-slate-400 tabular-nums">· {count} papers</span>
-                                  </div>
-                                  <div className="flex items-center gap-1 shrink-0">
-                                    <button
-                                      type="button"
-                                      onClick={() => handleStartEditFolder(f)}
-                                      aria-label={`Rename folder ${f.name}`}
-                                      title="Rename folder"
-                                      className="h-7 w-7 rounded-lg bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center cursor-pointer"
-                                    >
-                                      <Edit2 className="w-3 h-3" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={fIdx === 0}
-                                      onClick={() => handleMoveFolder(fIdx, -1)}
-                                      aria-label={`Move folder ${f.name} up`}
-                                      className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 disabled:opacity-35 flex items-center justify-center cursor-pointer"
-                                    >
-                                      <ArrowUp className="w-3 h-3" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={fIdx === pyqFolders.length - 1}
-                                      onClick={() => handleMoveFolder(fIdx, 1)}
-                                      aria-label={`Move folder ${f.name} down`}
-                                      className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 disabled:opacity-35 flex items-center justify-center cursor-pointer"
-                                    >
-                                      <ArrowDown className="w-3 h-3" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleDeleteFolder(f)}
-                                      aria-label={`Delete folder ${f.name}`}
-                                      className="h-7 w-7 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center cursor-pointer"
-                                    >
-                                      <Trash2 className="w-3 h-3" />
-                                    </button>
-                                  </div>
-                                </>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )}
               </div>
+
+              {pyqFolders.length > 0 && (
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedFolderFilter("all")}
+                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer ${selectedFolderFilter === "all" ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300"}`}
+                  >
+                    All Folders
+                  </button>
+                  {pyqFolders.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setSelectedFolderFilter(f.id)}
+                      className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer inline-flex items-center gap-1 ${selectedFolderFilter === f.id ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300"}`}
+                    >
+                      <Folder className="w-3 h-3" /> {f.name}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedFolderFilter("unassigned")}
+                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer ${selectedFolderFilter === "unassigned" ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300"}`}
+                  >
+                    Unassigned
+                  </button>
+                </div>
+              )}
+
+              {canEdit && (
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-ink-700/70 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => setShowFolderManager(true)}
+                    className="h-8.5 px-3 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:border-disha-purple/50"
+                  >
+                    <Folder className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
+                    Manage Folders ({pyqFolders.length})
+                  </button>
+                  {pyqPapers.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={handleAutoNumberPyq}
+                      className="h-8.5 px-3 rounded-xl bg-disha-purple/10 hover:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                    >
+                      <ListOrdered className="w-3.5 h-3.5" /> Auto-Serial (1–{pyqPapers.length})
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
@@ -865,12 +712,12 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
               )}
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {filteredPyq.map((paper, idx) => {
                 const serialDisplay = paper.sortOrder && paper.sortOrder > 0 ? paper.sortOrder : idx + 1;
                 return (
-                <div key={paper.id} className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="min-w-0 space-y-1">
+                <div key={paper.id} className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-3">
+                  <div className="min-w-0 space-y-1.5">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light tabular-nums">
                         #{serialDisplay}
@@ -889,7 +736,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                         );
                       })()}
                     </div>
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">{paper.title}</h3>
+                    <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">{paper.title}</h3>
                     <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
                       <span>{paper.questionCount} Qs</span><span>·</span>
                       <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {paper.durationMinutes}m</span><span>·</span>
@@ -897,21 +744,21 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                       <span>{paper.attemptStats?.totalAttempts || 0} Attempts</span>
                     </div>
                   </div>
-                  <div className="flex items-center justify-end gap-1.5 shrink-0 flex-wrap">
-                    {canEdit && (
-                      <>
+                  <div className="pt-3 border-t border-slate-100 dark:border-ink-700/70 flex flex-wrap items-center justify-between gap-2">
+                    {canEdit ? (
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <select
                           aria-label={`Assign folder for ${paper.title}`}
                           value={paper.folderId || ""}
                           onChange={(e) => handleAssignPaperFolder(paper, e.target.value)}
-                          className="h-8 max-w-[140px] px-2 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                          className="h-8 max-w-[160px] px-2.5 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
                         >
                           <option value="">Auto (Category)</option>
                           {pyqFolders.map((f) => (
                             <option key={f.id} value={f.id}>{f.name}</option>
                           ))}
                         </select>
-                        <div className="flex items-center gap-1 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl px-1.5 h-8">
+                        <div className="flex items-center gap-1 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl px-2 h-8">
                           <span className="text-[10px] font-bold text-slate-400">#</span>
                           <input
                             type="number"
@@ -946,16 +793,22 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
                         </button>
-                        <button type="button" onClick={() => handleTogglePyqPublished(paper)} className="h-8 px-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-[11px] font-bold cursor-pointer">
-                          {paper.isPublished === false ? "Publish" : "Unpublish"}
-                        </button>
-                        <button type="button" aria-label={`Duplicate ${paper.title}`} onClick={() => handleDuplicatePyq(paper)} className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer"><Copy className="w-3.5 h-3.5" /></button>
-                        <button type="button" aria-label={`Edit ${paper.title}`} onClick={() => setEditor({ kind: "pyq", initial: paper })} className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer"><Edit2 className="w-3.5 h-3.5" /></button>
-                      </>
-                    )}
-                    {canDelete && (
-                      <button type="button" aria-label={`Delete ${paper.title}`} onClick={() => setPendingDelete({ kind: "pyq", ids: [paper.id] })} className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white flex items-center justify-center cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
-                    )}
+                      </div>
+                    ) : <span />}
+                    <div className="flex items-center gap-1.5 ml-auto">
+                      {canEdit && (
+                        <>
+                          <button type="button" onClick={() => handleTogglePyqPublished(paper)} className="h-8 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-[11px] font-bold cursor-pointer">
+                            {paper.isPublished === false ? "Publish" : "Unpublish"}
+                          </button>
+                          <button type="button" aria-label={`Duplicate ${paper.title}`} onClick={() => handleDuplicatePyq(paper)} className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer"><Copy className="w-3.5 h-3.5" /></button>
+                          <button type="button" aria-label={`Edit ${paper.title}`} onClick={() => setEditor({ kind: "pyq", initial: paper })} className="h-8 px-3 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light hover:bg-disha-purple hover:text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"><Edit2 className="w-3.5 h-3.5" /> Edit</button>
+                        </>
+                      )}
+                      {canDelete && (
+                        <button type="button" aria-label={`Delete ${paper.title}`} onClick={() => setPendingDelete({ kind: "pyq", ids: [paper.id] })} className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white flex items-center justify-center cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
+                      )}
+                    </div>
                   </div>
                 </div>
                 );
@@ -965,34 +818,227 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
         </>
       )}
 
-      {/* Results drawer */}
-      {resultsTest && (
-        <div className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white dark:bg-ink-800 border-t sm:border border-slate-200 dark:border-ink-600 rounded-t-3xl sm:rounded-3xl w-full max-w-xl max-h-[88dvh] flex flex-col p-4 sm:p-5 space-y-3 shadow-2xl">
-            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-ink-600">
+      {/* Manage Folders — Full-Screen Page */}
+      {showFolderManager && canEdit && (
+        <div className="fixed inset-0 z-[200] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-[100dvh] overflow-hidden">
+          <div className="px-4 py-3.5 sm:px-6 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setShowFolderManager(false)}
+                aria-label="Back to PYQ papers"
+                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
               <div className="min-w-0">
-                <h3 className="text-sm font-black text-slate-900 dark:text-white">Leaderboard &amp; Results</h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{resultsTest.title}</p>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button type="button" onClick={exportResultsCsv} disabled={submissions.length === 0} className="h-8 px-2.5 bg-disha-purple text-white rounded-xl text-[11px] font-bold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1">
-                  <Download className="w-3.5 h-3.5" /> CSV
-                </button>
-                <button type="button" onClick={() => setResultsTest(null)} aria-label="Close results" className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-500 flex items-center justify-center cursor-pointer">
-                  <X className="w-4 h-4" />
-                </button>
+                <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
+                  Exam-Wise PYQ Folders
+                </h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  {pyqFolders.length} folder(s) · Organize papers &amp; display order
+                </p>
               </div>
             </div>
-            <div className="flex-1 overflow-y-auto space-y-2">
+            {pyqPapers.length > 0 && (
+              <button
+                type="button"
+                onClick={handleAutoCreateFoldersFromCategories}
+                className="h-9 px-3 rounded-xl bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 text-xs font-bold cursor-pointer shrink-0"
+              >
+                Auto-Create from Categories
+              </button>
+            )}
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
+            <div className="max-w-4xl mx-auto w-full space-y-4">
+              <form
+                onSubmit={handleCreateFolder}
+                className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-3"
+              >
+                <span className="text-xs font-black text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5">
+                  <FolderPlus className="w-4 h-4 text-disha-purple" /> Create New Folder
+                </span>
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <input
+                    type="text"
+                    value={newFolderName}
+                    onChange={(e) => setNewFolderName(e.target.value)}
+                    placeholder="Folder name (e.g. CET 12th Level, RAS Pre)"
+                    className="flex-1 px-3.5 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
+                  />
+                  <select
+                    value={newFolderBoard}
+                    onChange={(e) => setNewFolderBoard(e.target.value)}
+                    className="px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                  >
+                    <option value="RSMSSB">RSMSSB</option>
+                    <option value="RPSC">RPSC</option>
+                    <option value="UPSC">UPSC</option>
+                    <option value="State Board">State Board</option>
+                  </select>
+                  <button
+                    type="submit"
+                    disabled={!newFolderName.trim()}
+                    className="h-10 px-4 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer shrink-0"
+                  >
+                    + Add Folder
+                  </button>
+                </div>
+              </form>
+
+              {pyqFolders.length === 0 ? (
+                <div className="py-12 text-center bg-white dark:bg-ink-800 border border-dashed border-slate-200 dark:border-ink-600 rounded-2xl text-xs font-semibold text-slate-400">
+                  No folders yet. Create one above or auto-create from existing categories.
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {pyqFolders.map((f, fIdx) => {
+                    const count = pyqPapers.filter((p) => p.folderId === f.id).length;
+                    const isEditing = editingFolderId === f.id;
+                    return (
+                      <div key={f.id} className="bg-white dark:bg-ink-800 p-3.5 rounded-2xl border border-slate-200 dark:border-ink-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                        {isEditing ? (
+                          <div className="flex flex-1 flex-wrap items-center gap-2">
+                            <input
+                              type="text"
+                              value={editingFolderName}
+                              onChange={(e) => setEditingFolderName(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  e.preventDefault();
+                                  void handleSaveEditFolder(f);
+                                } else if (e.key === "Escape") {
+                                  handleCancelEditFolder();
+                                }
+                              }}
+                              aria-label={`Edit name for folder ${f.name}`}
+                              autoFocus
+                              className="flex-1 min-w-[160px] px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-disha-purple rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none"
+                            />
+                            <select
+                              value={editingFolderBoard}
+                              onChange={(e) => setEditingFolderBoard(e.target.value)}
+                              aria-label={`Edit board for folder ${f.name}`}
+                              className="px-2.5 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200"
+                            >
+                              <option value="RSMSSB">RSMSSB</option>
+                              <option value="RPSC">RPSC</option>
+                              <option value="UPSC">UPSC</option>
+                              <option value="State Board">State Board</option>
+                            </select>
+                            <button
+                              type="button"
+                              disabled={!editingFolderName.trim()}
+                              onClick={() => handleSaveEditFolder(f)}
+                              aria-label={`Save folder ${f.name}`}
+                              className="h-8 px-3 rounded-xl bg-disha-purple text-white font-bold flex items-center gap-1 disabled:opacity-50 cursor-pointer"
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                              <span>Save</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleCancelEditFolder}
+                              aria-label="Cancel folder rename"
+                              className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-disha-purple/15 text-disha-purple tabular-nums">#{fIdx + 1}</span>
+                              <span className="text-sm font-bold text-slate-900 dark:text-white truncate">{f.name}</span>
+                              {f.examBoard && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">{f.examBoard}</span>
+                              )}
+                              <span className="text-[11px] font-semibold text-slate-400 tabular-nums">· {count} papers</span>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => handleStartEditFolder(f)}
+                                aria-label={`Rename folder ${f.name}`}
+                                title="Rename folder"
+                                className="h-8 w-8 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center cursor-pointer"
+                              >
+                                <Edit2 className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={fIdx === 0}
+                                onClick={() => handleMoveFolder(fIdx, -1)}
+                                aria-label={`Move folder ${f.name} up`}
+                                className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 disabled:opacity-35 flex items-center justify-center cursor-pointer"
+                              >
+                                <ArrowUp className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={fIdx === pyqFolders.length - 1}
+                                onClick={() => handleMoveFolder(fIdx, 1)}
+                                aria-label={`Move folder ${f.name} down`}
+                                className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 disabled:opacity-35 flex items-center justify-center cursor-pointer"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteFolder(f)}
+                                aria-label={`Delete folder ${f.name}`}
+                                className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Results — Full-Screen Page */}
+      {resultsTest && (
+        <div className="fixed inset-0 z-[200] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-[100dvh] overflow-hidden">
+          <div className="px-4 py-3.5 sm:px-6 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setResultsTest(null)}
+                aria-label="Back to tests"
+                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">Leaderboard &amp; Results</h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{resultsTest.title}</p>
+              </div>
+            </div>
+            <button type="button" onClick={exportResultsCsv} disabled={submissions.length === 0} className="h-9 px-3 bg-disha-purple text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 shrink-0">
+              <Download className="w-3.5 h-3.5" /> CSV
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
+            <div className="max-w-4xl mx-auto w-full space-y-2.5">
               {loadingSubmissions ? (
-                <div className="py-8 flex justify-center"><RefreshCw className="w-5 h-5 text-disha-purple animate-spin" /></div>
+                <div className="py-12 flex justify-center"><RefreshCw className="w-5 h-5 text-disha-purple animate-spin" /></div>
               ) : submissions.length === 0 ? (
-                <p className="text-xs text-slate-400 text-center py-8 font-semibold">No submissions yet for this test.</p>
+                <p className="text-xs text-slate-400 text-center py-12 font-semibold bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">No submissions yet for this test.</p>
               ) : (
                 submissions.map((sub, idx) => (
-                  <div key={sub.submissionId} className="p-3 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-6 text-center font-mono font-black text-disha-purple dark:text-disha-purple-light">#{idx + 1}</span>
+                  <div key={sub.submissionId} className="p-3.5 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-7 text-center font-mono font-black text-disha-purple dark:text-disha-purple-light">#{idx + 1}</span>
                       <span className="font-bold text-slate-900 dark:text-white truncate">{sub.userName || "Student"}</span>
                     </div>
                     <div className="text-right shrink-0">

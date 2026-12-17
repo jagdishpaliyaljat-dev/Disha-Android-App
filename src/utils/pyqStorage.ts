@@ -172,7 +172,10 @@ export function clearDeletedPYQIds(): void {
   } catch {}
 }
 
-export async function savePYQPaper(paper: Partial<PYQPaper> & { id: string }): Promise<PYQPaper[]> {
+export async function savePYQPaper(
+  paper: Partial<PYQPaper> & { id: string },
+  options?: { strictCloud?: boolean }
+): Promise<PYQPaper[]> {
   const current = loadLocalPYQPapers();
   const idx = current.findIndex((p) => p.id === paper.id);
 
@@ -198,6 +201,9 @@ export async function savePYQPaper(paper: Partial<PYQPaper> & { id: string }): P
       const row = mapPYQPaperToRow(updatedPaper);
       const { error } = await supabase.from("pyq_papers").upsert(row);
       if (error) {
+        if (options?.strictCloud) {
+          throw new Error(error.message || "Failed to save PYQ paper to database.");
+        }
         const msg = (error.message || "").toLowerCase();
         if (msg.includes("sort_order") || msg.includes("folder_id")) {
           const { sort_order: _s, folder_id: _f, ...rowFallback } = row;
@@ -210,6 +216,7 @@ export async function savePYQPaper(paper: Partial<PYQPaper> & { id: string }): P
         }
       }
     } catch (cloudErr) {
+      if (options?.strictCloud) throw cloudErr;
       console.warn("[PYQStorage] Cloud save exception:", cloudErr);
     }
   }

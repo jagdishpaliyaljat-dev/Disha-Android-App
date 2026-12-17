@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import {
-  X, Plus, Trash2, Edit2, ChevronUp, ChevronDown, Search, Database,
+  X, ArrowLeft, Plus, Trash2, Edit2, ChevronUp, ChevronDown, Search, Database,
   FileSpreadsheet, FileCode, Sparkles, Zap, AlertTriangle, Check,
 } from "lucide-react";
 import { Chapter, Question, Subject } from "../../../types";
@@ -342,10 +342,35 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
         </p>
       )}
 
-      {showManualAdd &&
-        renderDraftForm(manualDraft, setManualDraft, manualError, handleAddManual, "Add Question", () =>
-          setShowManualAdd(false)
-        )}
+      {showManualAdd && (
+        <div className="fixed inset-0 z-[230] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-[100dvh] overflow-hidden">
+          <div className="px-4 py-3.5 sm:px-6 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowManualAdd(false)}
+              aria-label="Back to paper editor"
+              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <div className="min-w-0">
+              <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
+                Add Single Question
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                Enter question text, options, correct answer, and explanation
+              </p>
+            </div>
+          </div>
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+            <div className="max-w-3xl mx-auto w-full">
+              {renderDraftForm(manualDraft, setManualDraft, manualError, handleAddManual, "Add Question", () =>
+                setShowManualAdd(false)
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {selectedIndexes.size > 0 && (
         <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-disha-purple/10 border border-disha-purple/30">
@@ -407,11 +432,39 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
                   </button>
                 </span>
               </div>
-              {editingIndex === idx &&
-                renderDraftForm(editDraft, setEditDraft, editError, saveEdit, "Save Question", () => {
-                  setEditingIndex(null);
-                  setEditError(null);
-                })}
+              {editingIndex === idx && (
+                <div className="fixed inset-0 z-[230] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-[100dvh] overflow-hidden">
+                  <div className="px-4 py-3.5 sm:px-6 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center gap-3 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingIndex(null);
+                        setEditError(null);
+                      }}
+                      aria-label="Back to paper editor"
+                      className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+                    >
+                      <ArrowLeft className="w-4 h-4" />
+                    </button>
+                    <div className="min-w-0">
+                      <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
+                        Edit Question #{idx + 1}
+                      </h3>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        Update question text, options, correct answer, and explanation
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+                    <div className="max-w-3xl mx-auto w-full">
+                      {renderDraftForm(editDraft, setEditDraft, editError, saveEdit, "Save Question", () => {
+                        setEditingIndex(null);
+                        setEditError(null);
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -423,86 +476,118 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
         )
       )}
 
-      {/* QUESTION BANK PICKER */}
+      {/* QUESTION BANK PICKER — FULL-SCREEN PAGE */}
       {showPicker && (
-        <div className="fixed inset-0 z-[230] bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white dark:bg-ink-800 border-t sm:border border-slate-200 dark:border-ink-600 rounded-t-3xl sm:rounded-3xl w-full max-w-xl max-h-[88dvh] flex flex-col p-4 sm:p-5 space-y-3 shadow-2xl">
-            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-ink-600">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                Pick Questions ({pickerStaged.length} staged)
-              </h3>
-              <button type="button" onClick={() => setShowPicker(false)} aria-label="Close question picker" className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-500 flex items-center justify-center cursor-pointer">
-                <X className="w-4 h-4" />
+        <div className="fixed inset-0 z-[230] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-[100dvh] overflow-hidden">
+          <div className="px-4 py-3.5 sm:px-6 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setShowPicker(false)}
+                aria-label="Back to paper editor"
+                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
+                  Pick Questions from Bank
+                </h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  {pickerStaged.length} staged · {filteredBankQuestions.length} matching questions
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+            <div className="max-w-4xl mx-auto w-full space-y-3.5">
+              <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3.5 space-y-2.5">
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={pickerSearch}
+                    onChange={(e) => setPickerSearch(e.target.value)}
+                    placeholder="Search question bank..."
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <select aria-label="Filter by subject" value={pickerSubjectId} onChange={(e) => { setPickerSubjectId(e.target.value); setPickerChapterId(""); setPickerTopicId(""); }} className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white cursor-pointer">
+                    <option value="">All Subjects</option>
+                    {subjects.map((s) => (<option key={s.id} value={s.id}>{s.name}</option>))}
+                  </select>
+                  <select aria-label="Filter by chapter" value={pickerChapterId} onChange={(e) => { setPickerChapterId(e.target.value); setPickerTopicId(""); }} className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white cursor-pointer">
+                    <option value="">All Chapters</option>
+                    {pickerChapters.map((c) => (<option key={c.id} value={c.id}>{c.title}</option>))}
+                  </select>
+                  <select aria-label="Filter by topic" value={pickerTopicId} onChange={(e) => setPickerTopicId(e.target.value)} className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white cursor-pointer">
+                    <option value="">All Topics</option>
+                    {pickerTopics.map((t) => (<option key={t.id} value={t.id}>{t.title}</option>))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                {filteredBankQuestions.slice(0, 200).map((q, idx) => {
+                  const alreadyInTest = questions.some((tq) => tq.id === q.id);
+                  const isStaged = pickerStaged.some((sq) => sq.id === q.id);
+                  return (
+                    <button
+                      key={`${q.id}-${idx}`}
+                      type="button"
+                      disabled={alreadyInTest}
+                      onClick={() =>
+                        setPickerStaged((prev) =>
+                          isStaged ? prev.filter((sq) => sq.id !== q.id) : deduplicateQuestions([...prev, q])
+                        )
+                      }
+                      className={`w-full text-left p-3.5 rounded-2xl border text-xs cursor-pointer flex items-start gap-3 transition-ui ${
+                        alreadyInTest
+                          ? "opacity-40 bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600"
+                          : isStaged
+                            ? "bg-disha-purple/10 border-disha-purple font-semibold"
+                            : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600"
+                      }`}
+                    >
+                      <input type="checkbox" checked={isStaged || alreadyInTest} readOnly className="mt-0.5 rounded accent-disha-purple" />
+                      <span className="flex-1 leading-relaxed">
+                        {q.text || q.question}
+                        {alreadyInTest && <span className="block text-[10px] text-slate-400 font-bold mt-1">Already in test</span>}
+                      </span>
+                    </button>
+                  );
+                })}
+                {filteredBankQuestions.length === 0 && (
+                  <p className="text-xs text-slate-400 text-center py-12 font-semibold bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
+                    No bank questions match the filters.
+                  </p>
+                )}
+                {filteredBankQuestions.length > 200 && (
+                  <p className="text-[11px] text-slate-400 text-center py-2">Showing first 200 — narrow the search/filters.</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="px-4 sm:px-6 py-3 bg-white dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="max-w-4xl mx-auto w-full flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowPicker(false)}
+                className="flex-1 h-10 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => { appendQuestions(pickerStaged); setShowPicker(false); }}
+                className="flex-[2] h-10 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer"
+              >
+                Add Selected ({pickerStaged.length})
               </button>
             </div>
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={pickerSearch}
-                onChange={(e) => setPickerSearch(e.target.value)}
-                placeholder="Search question bank..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
-              />
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              <select aria-label="Filter by subject" value={pickerSubjectId} onChange={(e) => { setPickerSubjectId(e.target.value); setPickerChapterId(""); setPickerTopicId(""); }} className="px-2 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-[11px] font-bold text-slate-900 dark:text-white cursor-pointer">
-                <option value="">All Subjects</option>
-                {subjects.map((s) => (<option key={s.id} value={s.id}>{s.name}</option>))}
-              </select>
-              <select aria-label="Filter by chapter" value={pickerChapterId} onChange={(e) => { setPickerChapterId(e.target.value); setPickerTopicId(""); }} className="px-2 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-[11px] font-bold text-slate-900 dark:text-white cursor-pointer">
-                <option value="">All Chapters</option>
-                {pickerChapters.map((c) => (<option key={c.id} value={c.id}>{c.title}</option>))}
-              </select>
-              <select aria-label="Filter by topic" value={pickerTopicId} onChange={(e) => setPickerTopicId(e.target.value)} className="px-2 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-[11px] font-bold text-slate-900 dark:text-white cursor-pointer">
-                <option value="">All Topics</option>
-                {pickerTopics.map((t) => (<option key={t.id} value={t.id}>{t.title}</option>))}
-              </select>
-            </div>
-            <div className="flex-1 overflow-y-auto space-y-1.5 pr-1">
-              {filteredBankQuestions.slice(0, 200).map((q, idx) => {
-                const alreadyInTest = questions.some((tq) => tq.id === q.id);
-                const isStaged = pickerStaged.some((sq) => sq.id === q.id);
-                return (
-                  <button
-                    key={`${q.id}-${idx}`}
-                    type="button"
-                    disabled={alreadyInTest}
-                    onClick={() =>
-                      setPickerStaged((prev) =>
-                        isStaged ? prev.filter((sq) => sq.id !== q.id) : deduplicateQuestions([...prev, q])
-                      )
-                    }
-                    className={`w-full text-left p-2.5 rounded-xl border text-xs cursor-pointer flex items-start gap-2.5 transition-ui ${
-                      alreadyInTest
-                        ? "opacity-40 bg-slate-50 dark:bg-ink-900 border-slate-200 dark:border-ink-600"
-                        : isStaged
-                          ? "bg-disha-purple/10 border-disha-purple font-semibold"
-                          : "bg-slate-50 dark:bg-ink-900 border-slate-200 dark:border-ink-600"
-                    }`}
-                  >
-                    <input type="checkbox" checked={isStaged || alreadyInTest} readOnly className="mt-0.5 rounded accent-disha-purple" />
-                    <span className="flex-1 leading-snug">
-                      {q.text || q.question}
-                      {alreadyInTest && <span className="block text-[10px] text-slate-400 font-bold mt-0.5">Already in test</span>}
-                    </span>
-                  </button>
-                );
-              })}
-              {filteredBankQuestions.length === 0 && (
-                <p className="text-xs text-slate-400 text-center py-8 font-semibold">No bank questions match the filters.</p>
-              )}
-              {filteredBankQuestions.length > 200 && (
-                <p className="text-[11px] text-slate-400 text-center py-2">Showing first 200 — narrow the search/filters.</p>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => { appendQuestions(pickerStaged); setShowPicker(false); }}
-              className="w-full h-10 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer"
-            >
-              Add Selected ({pickerStaged.length})
-            </button>
           </div>
         </div>
       )}
@@ -512,6 +597,7 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
           chapters={chapters}
           subjects={subjects}
           initialMethod={importMethod}
+          fullScreen
           onClose={() => setShowBulkImport(false)}
           onImportQuestions={(newQs) => appendQuestions(newQs)}
         />
@@ -554,6 +640,7 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
         <ExcelCsvQuestionImporter
           subjects={subjects}
           chapters={chapters}
+          fullScreen
           onClose={() => setShowExcelImport(false)}
           onImportQuestions={async (newQuestions: any[]) => appendQuestions(newQuestions as Question[])}
         />
