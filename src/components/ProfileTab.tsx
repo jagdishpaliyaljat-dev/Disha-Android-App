@@ -564,7 +564,12 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       {/* ─────────────────────────────────────────────────────────────
           2. MAIN CONTENT CONTAINER (PRIORITIZED ARCHITECTURE)
       ───────────────────────────────────────────────────────────── */}
-      <div className="px-4 sm:px-6 lg:px-8 pt-5 space-y-5 max-w-5xl mx-auto w-full">
+      <motion.div
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        className="px-4 sm:px-6 lg:px-8 pt-5 space-y-5 max-w-5xl mx-auto w-full"
+      >
         {/* 1. HERO ASPIRANT IDENTITY & STATS CARD */}
         <section
           aria-label="Aspirant Profile Summary"
@@ -792,7 +797,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             4. GROUP 1: COMMUNITY & FEEDBACK
         ───────────────────────────────────────────────────────────── */}
         <section className="space-y-1.5">
-          <h3 className="text-xs font-semibold tracking-widest uppercase text-slate-600 dark:text-slate-300 px-1">
+          <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-300 px-1">
             Community & Sharing
           </h3>
           <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-ink-600/60">
@@ -865,7 +870,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             5. GROUP 2: LEGAL & TRANSPARENCY (With Section Header)
         ───────────────────────────────────────────────────────────── */}
         <section className="space-y-1.5">
-          <h3 className="text-xs font-semibold tracking-widest uppercase text-slate-600 dark:text-slate-300 px-1">
+          <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-300 px-1">
             Legal & Support
           </h3>
           <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden transition-ui">
@@ -993,7 +998,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             6. GROUP 3: ACCOUNT & DATA (Safe Controls Separated from Danger Zone)
         ───────────────────────────────────────────────────────────── */}
         <section className="space-y-2.5">
-          <h3 className="text-xs font-semibold tracking-widest uppercase text-slate-600 dark:text-slate-300 px-1">
+          <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-300 px-1">
             Account &amp; Data
           </h3>
 
@@ -1205,7 +1210,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             </p>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* ─────────────────────────────────────────────────────────────
           4. POPUPS & ACTION MODALS
