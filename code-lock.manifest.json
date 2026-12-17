@@ -785,6 +785,7 @@
     "src/types/usersAppControl.ts": "6385c0bd71b008eb4c9772f0264634a13498f9d905925dfaddef853bda2a5d8b",
     "src/utils/UniversalSmartParser.ts": "c88edcb114e62a8e892d8399aff1d57715934881a747adb35a671ceb6e3faf2f",
     "src/utils/__tests__/UniversalSmartParser.test.ts": "f592e8c47bb2c4c283e5fa7e234acd2ae100d4f84a8fb1fcdec0a8d9197ea174",
+    "src/utils/__tests__/articleRefresh.test.ts": "095ecd43722dab2c84e7b546763025bd55e44023214f94ab8efba06f6667c39b",
     "src/utils/__tests__/articleViews.test.ts": "158430645bf7d4f8cc3821adc76b3bb69e96cae6ea80dc1f4282e6ce0c6d95ab",
     "src/utils/__tests__/comprehensive_test_suite.ts": "52eb1e8163027b1ba1a671ff5eaea23926914cd5f0caded27a5815fa12905f0a",
     "src/utils/__tests__/mcqChemistryTestSamples.ts": "52b0589845c6b8d9fb4921fabc6d3f435386d860e7c8faa6adef8a9991f200a2",
@@ -807,7 +808,7 @@
     "src/utils/analytics.ts": "5301ec78c29cfe37bd1c253e3c198938e947992b5b7efb1876e3fa7d89bc05f0",
     "src/utils/api.ts": "5652f3c6f89a665f98f4d775f3fc257d03b7db65341666fcea87ffbfdb71a677",
     "src/utils/appConfigService.ts": "75c07e04ee9955ef0515cdfd56da4557a89288e7025dbe4fcccba6728ca58662",
-    "src/utils/articleStorage.ts": "f457191a39fe594cfe3a2c9708dd8a58b3be4a76abaf3d37ea1e0f710b050a31",
+    "src/utils/articleStorage.ts": "1132c268483ffe0048270cbdd61b340083fd406be83852cf23b8a8ecf55a2910",
     "src/utils/audioFeedback.ts": "4f2419315ab858f507c734158ae5e90066305499b2d3a2bf35a05bc43fdc2195",
     "src/utils/authIdentifier.ts": "259c0990764a32e7729f8b79a236adb7557ac21ac98bcc24caa81d535665932f",
     "src/utils/bannerStorage.ts": "40591d1579111ec1e8bd41d1fa160ff5f9d7cd3032b1e31a634a9604baa2ca15",
@@ -1210,7 +1211,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-17T09:48:21.652Z",
+  "lastSealedAt": "2026-12-17T09:53:31.922Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

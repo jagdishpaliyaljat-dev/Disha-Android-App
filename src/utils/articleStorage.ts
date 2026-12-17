@@ -813,12 +813,35 @@ export async function bulkRefreshArticlesPublishDate(): Promise<{ success: boole
     return a;
   });
 
+  const publishedCount = updatedArticles.filter(a => a.status === "published").length;
+
+  if (isSupabaseConfigured()) {
+    const result: any = await withTimeout(
+      supabase
+        .from("news_articles")
+        .update({ published_at: now, updated_at: now })
+        .eq("status", "published")
+        .select("id"),
+      ADMIN_FETCH_TIMEOUT_MS
+    );
+    if (result?.error) {
+      throw new Error(result.error.message || "Failed to refresh article dates in cloud.");
+    }
+    if (Array.isArray(result?.data) && result.data.length === 0 && publishedCount > 0) {
+      throw new Error("No published articles were updated in cloud. Please re-login as admin and try again.");
+    }
+  }
+
   saveLocalArticles(updatedArticles);
-  const count = updatedArticles.filter(a => a.status === "published").length;
+
+  if (typeof window !== "undefined") {
+    updateSitemapFileOnServer().catch(() => {});
+  }
+
   return {
     success: true,
-    count,
-    message: `Successfully refreshed ${count} article${count === 1 ? "" : "s"} to today's date!`,
+    count: publishedCount,
+    message: `Successfully refreshed ${publishedCount} article${publishedCount === 1 ? "" : "s"} to today's date!`,
   };
 }
 
