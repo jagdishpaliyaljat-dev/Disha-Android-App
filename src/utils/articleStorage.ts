@@ -546,6 +546,60 @@ export async function fetchArticleBySlug(slug: string): Promise<NewsArticle | nu
   return null;
 }
 
+const viewedArticleSlugsInMemory = new Set<string>();
+
+/**
+ * Atomically increment the view counter for a live article (once per browser session).
+ */
+export async function incrementArticleViews(slug: string): Promise<number | null> {
+  const cleanSlug = (slug || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  if (!cleanSlug) return null;
+
+  const sessionKey = `disha_article_viewed_${cleanSlug}`;
+  if (viewedArticleSlugsInMemory.has(cleanSlug)) {
+    return null;
+  }
+  try {
+    if (typeof window !== "undefined" && window.sessionStorage?.getItem(sessionKey)) {
+      viewedArticleSlugsInMemory.add(cleanSlug);
+      return null;
+    }
+  } catch {}
+
+  viewedArticleSlugsInMemory.add(cleanSlug);
+  try {
+    if (typeof window !== "undefined" && window.sessionStorage) {
+      window.sessionStorage.setItem(sessionKey, "1");
+    }
+  } catch {}
+
+  // Keep local fallback cache in sync for offline/local-only reads
+  try {
+    const local = getLocalArticles();
+    const idx = local.findIndex((a) => a.slug.toLowerCase() === cleanSlug || a.id.toLowerCase() === cleanSlug);
+    if (idx !== -1) {
+      local[idx] = { ...local[idx], views: (local[idx].views || 0) + 1 };
+      saveLocalArticles(local);
+    }
+  } catch {}
+
+  if (!isSupabaseConfigured()) return null;
+
+  try {
+    const { data, error } = await supabase.rpc("increment_article_views", {
+      p_slug: cleanSlug,
+    });
+    if (error) {
+      console.warn("[ArticleStorage] increment_article_views notice:", error.message);
+      return null;
+    }
+    return typeof data === "number" ? data : Number(data) || null;
+  } catch (err) {
+    console.warn("[ArticleStorage] increment_article_views error:", err);
+    return null;
+  }
+}
+
 /**
  * Admin: Fetch all articles including drafts and scheduled
  */
@@ -696,8 +750,8 @@ export async function saveArticleAdmin(
 
   if (isSupabaseConfigured()) {
     try {
-      const row = mapArticleToRow(fullArticle);
-      const { error } = await supabase.from("news_articles").upsert(row);
+      const { views: _omitViews, ...upsertRow } = mapArticleToRow(fullArticle);
+      const { error } = await supabase.from("news_articles").upsert(upsertRow);
       if (error) {
         console.warn("[ArticleStorage] Cloud upsert notice:", error.message);
       }

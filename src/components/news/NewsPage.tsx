@@ -54,7 +54,10 @@ import {
   fetchArticleBySlug,
   fetchArticleCategories,
   injectInternalLinks,
+  incrementArticleViews,
 } from "../../utils/articleStorage";
+import { trackArticleView } from "../../utils/analytics";
+import { isUserAdmin, loadUserProfile } from "../../utils/userProfileStorage";
 import ShareModal, { ShareData } from "../ShareModal";
 import { updateSEOHead, getCanonicalOrigin } from "../../utils/seoHelper";
 import { SITE_CONFIG } from "../../config/siteConfig";
@@ -328,6 +331,15 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         const origin = getCanonicalOrigin();
 
         if (art) {
+          const isLiveArticle =
+            art.status === "published" ||
+            (art.status === "scheduled" && !!art.scheduledFor && new Date(art.scheduledFor).getTime() <= Date.now());
+          if (isLiveArticle && art.slug) {
+            incrementArticleViews(art.slug).catch(() => {});
+            try {
+              trackArticleView(art.slug, art.language || "en", isUserAdmin(loadUserProfile()));
+            } catch {}
+          }
           const fullUrl = `${origin}/news/${art.slug}`;
           const jsonLdSchemas: object[] = [
             {
