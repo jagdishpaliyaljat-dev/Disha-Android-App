@@ -848,7 +848,7 @@
     "src/utils/contactStorage.ts": "023701a9b6b21a9124285bb204e2d7a1f45ee83601016cd34b7bcd8315c629ea",
     "src/utils/contentHash.ts": "c8a9c2655448b2fad85cb2a421329bfdfb1c45953773eeba24b121e616e3fe4a",
     "src/utils/crossTabSync.ts": "4cbf84d39d64bf594bf2d68d5ea2d141186c64a3704ca3325c409de4a6a85148",
-    "src/utils/curriculumUtils.ts": "d21ae4feffd1894efecf5fb524a7e732d6a8ddf5411968ba8fc745e08355c342",
+    "src/utils/curriculumUtils.ts": "3d4dfc43314e7815b1b8e2b8793f107bcb8336221484c7dfac6d3fea1105f1a9",
     "src/utils/dataIntegrityEngine.ts": "4e0772052a0803a67bb04b52479cda7d5a2df1fb627bc93fd645f3c7db2fb6e2",
     "src/utils/diagramStorage.ts": "8e0f99695d8af7d6d79f4baf4c3582008101176009532ac239693af5126f842a",
     "src/utils/directNotificationService.ts": "06eba7db40975d3095bb877eb78c773151eab949965840510cd5754924a5edcb",
@@ -1238,7 +1238,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-17T14:30:27.669Z",
+  "lastSealedAt": "2026-12-17T14:43:57.013Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

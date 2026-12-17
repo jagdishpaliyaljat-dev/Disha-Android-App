@@ -98,7 +98,7 @@ export function getChapterDisplayName(chapter?: Partial<Chapter> | null): string
     resolved = title || hindiTitle || "Untitled Chapter";
   }
 
-  return stripLeadingSerial(resolved);
+  return stripLeadingSerial(resolved).replace(/\[\s+/g, "[").replace(/\s+\]/g, "]");
 }
 
 export function getChapterSecondaryTitle(chapter?: Partial<Chapter> | null): string | null {
@@ -132,7 +132,7 @@ export function getTopicDisplayName(topic?: Partial<Topic> | null): string {
     resolved = title || hindiTitle || "Untitled Topic";
   }
 
-  return stripLeadingSerial(resolved);
+  return stripLeadingSerial(resolved).replace(/\[\s+/g, "[").replace(/\s+\]/g, "]");
 }
 
 export function getTopicSecondaryTitle(topic?: Partial<Topic> | null): string | null {
@@ -166,7 +166,7 @@ export function getSubTopicDisplayName(subTopic?: Partial<SubTopic> | null): str
     resolved = title || hindiTitle || "Untitled Sub-Topic";
   }
 
-  return stripLeadingSerial(resolved);
+  return stripLeadingSerial(resolved).replace(/\[\s+/g, "[").replace(/\s+\]/g, "]");
 }
 
 export function getSubTopicSecondaryTitle(subTopic?: Partial<SubTopic> | null): string | null {
