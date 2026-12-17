@@ -252,6 +252,46 @@ const ARTICLE_CONFIG = {
     seoDesc:
       "Disha 20-20 Rajasthan GK किताब और DishaPYQ ऐप का परिचय — विषय, परीक्षाएँ, किताब + ऐप को साथ इस्तेमाल करने का 5-step तरीका हिंदी में जानें।",
   },
+  "29-computer-fundamentals-shortcut-keys-full-forms-hindi": {
+    dbSlug: "computer-fundamentals-shortcut-keys-full-forms-hindi",
+    category: "Computer & IT",
+    focus: "Computer Shortcut Keys Full Forms Hindi",
+    seoTitle: "Computer Shortcut Keys A-Z & Full Forms Hindi",
+    seoDesc:
+      "Computer Fundamentals, A to Z Shortcut Keys और महत्वपूर्ण Full Forms हिंदी में — CET, Patwar, RSCIT, VDO और Computer Instructor के लिए संपूर्ण गाइड।",
+  },
+  "30-disha-2020-rajasthan-history-culture-geography-review": {
+    dbSlug: "disha-2020-rajasthan-history-culture-geography-review",
+    category: "Rajasthan GK",
+    focus: "Disha 2020 Rajasthan History Culture Geography",
+    seoTitle: "Disha 20-20 History, Culture & Geography Guide",
+    seoDesc:
+      "दिशा 20-20 राजस्थान इतिहास, कला-संस्कृति और भूगोल विषय-वार PYQ गाइड — RAS, CET, REET, Patwar और 2nd Grade के लिए स्मार्ट अभ्यास प्लान।",
+  },
+  "31-rpsc-rssb-most-repeated-rajasthan-gk-questions-pyq": {
+    dbSlug: "rpsc-rssb-most-repeated-rajasthan-gk-questions-pyq",
+    category: "Rajasthan GK",
+    focus: "RPSC RSSB Most Repeated Rajasthan GK",
+    seoTitle: "RPSC & RSSB Most Repeated Rajasthan GK PYQ",
+    seoDesc:
+      "RPSC और RSSB की परीक्षाओं में पिछले 10 वर्षों से बार-बार पूछे जाने वाले Rajasthan GK प्रश्न (PYQ) और टॉपिक-वार रिवीज़न गाइड हिंदी में।",
+  },
+  "32-rajasthan-cet-previous-year-question-paper-answers-bilingual": {
+    dbSlug: "rajasthan-cet-previous-year-question-paper-answers-bilingual",
+    category: "Exam Guides & Strategy",
+    focus: "Rajasthan CET Question Paper Answers 2026",
+    seoTitle: "Rajasthan CET Question Paper with Answers 2026",
+    seoDesc:
+      "Rajasthan CET (12th व Graduate) 2026–27 Previous Year Question Papers with Answers, Google Drive PDF और 150 प्रश्न पैटर्न हिंदी-अंग्रेज़ी में।",
+  },
+  "33-reet-previous-year-question-paper-level-1-2-solved-mcq": {
+    dbSlug: "reet-previous-year-question-paper-level-1-2-solved-mcq",
+    category: "Exam Guides & Strategy",
+    focus: "REET Previous Year Paper Solved MCQ",
+    seoTitle: "REET Level 1 & 2 Solved PYQ & Analysis 2026",
+    seoDesc:
+      "REET Level 1 और Level 2 के हल किए गए प्रश्नपत्र (2025 PDF + Answer Key), विषय-वार वेटेज विश्लेषण और बिना नेगेटिव मार्किंग तैयारी रणनीति।",
+  },
 };
 
 const esc = (s = "") =>

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T06:09:07.403Z",
+  "generatedAt": "2026-12-17T06:14:49.866Z",
   "articles": [
     {
       "file": "01-disha-2020-rajasthan-gk-25th-edition-review.md",
@@ -40,24 +40,24 @@
     {
       "file": "04-best-pyq-book-rajasthan-gk-comparison.md",
       "slug": "best-pyq-book-rajasthan-gk-disha-2020-vs-others",
-      "titleChars": 89,
+      "titleChars": 57,
       "seoTitleChars": 57,
       "descChars": 142,
-      "words": 662,
-      "faqs": 2,
-      "htmlBytes": 8729,
+      "words": 322,
+      "faqs": 4,
+      "htmlBytes": 4775,
       "leftovers": [],
-      "imageFile": "04-best-pyq-book-comparison.jpg"
+      "imageFile": "04-best-pyq-book-rajasthan-gk-comparison.jpg"
     },
     {
       "file": "05-disha-2020-book-kaise-padhe-online-pyq-app-guide.md",
       "slug": "disha-2020-rajasthan-gk-book-kaise-padhe-online-pyq-app-guide",
-      "titleChars": 89,
+      "titleChars": 60,
       "seoTitleChars": 48,
       "descChars": 140,
-      "words": 591,
-      "faqs": 2,
-      "htmlBytes": 6499,
+      "words": 341,
+      "faqs": 4,
+      "htmlBytes": 4698,
       "leftovers": [],
       "imageFile": "05-disha-2020-kaise-padhe-app-guide.jpg"
     },
@@ -328,14 +328,74 @@
     {
       "file": "28-about-disha-20-20.md",
       "slug": "about-disha-20-20",
-      "titleChars": 70,
+      "titleChars": 58,
       "seoTitleChars": 43,
       "descChars": 138,
-      "words": 702,
-      "faqs": 5,
-      "htmlBytes": 8728,
+      "words": 240,
+      "faqs": 4,
+      "htmlBytes": 3903,
       "leftovers": [],
       "imageFile": "28-about-disha-20-20.jpg"
+    },
+    {
+      "file": "29-computer-fundamentals-shortcut-keys-full-forms-hindi.md",
+      "slug": "computer-fundamentals-shortcut-keys-full-forms-hindi",
+      "titleChars": 59,
+      "seoTitleChars": 45,
+      "descChars": 148,
+      "words": 466,
+      "faqs": 4,
+      "htmlBytes": 5319,
+      "leftovers": [],
+      "imageFile": "banner_15_computer_shortcuts.jpg"
+    },
+    {
+      "file": "30-disha-2020-rajasthan-history-culture-geography-review.md",
+      "slug": "disha-2020-rajasthan-history-culture-geography-review",
+      "titleChars": 64,
+      "seoTitleChars": 46,
+      "descChars": 134,
+      "words": 310,
+      "faqs": 4,
+      "htmlBytes": 5375,
+      "leftovers": [],
+      "imageFile": "banner_2_rajasthan_gk_subjects.jpg"
+    },
+    {
+      "file": "31-rpsc-rssb-most-repeated-rajasthan-gk-questions-pyq.md",
+      "slug": "rpsc-rssb-most-repeated-rajasthan-gk-questions-pyq",
+      "titleChars": 63,
+      "seoTitleChars": 42,
+      "descChars": 134,
+      "words": 322,
+      "faqs": 4,
+      "htmlBytes": 5484,
+      "leftovers": [],
+      "imageFile": "banner_7_most_repeated_raj_gk.jpg"
+    },
+    {
+      "file": "32-rajasthan-cet-previous-year-question-paper-answers-bilingual.md",
+      "slug": "rajasthan-cet-previous-year-question-paper-answers-bilingual",
+      "titleChars": 61,
+      "seoTitleChars": 46,
+      "descChars": 142,
+      "words": 327,
+      "faqs": 4,
+      "htmlBytes": 4837,
+      "leftovers": [],
+      "imageFile": "banner_8_rajasthan_cet_2026.jpg"
+    },
+    {
+      "file": "33-reet-previous-year-question-paper-level-1-2-solved-mcq.md",
+      "slug": "reet-previous-year-question-paper-level-1-2-solved-mcq",
+      "titleChars": 58,
+      "seoTitleChars": 43,
+      "descChars": 136,
+      "words": 333,
+      "faqs": 4,
+      "htmlBytes": 4664,
+      "leftovers": [],
+      "imageFile": "banner_9_reet_level_1_2.jpg"
     }
   ]
 }
