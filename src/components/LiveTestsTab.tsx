@@ -383,7 +383,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
             <h1 className="text-[17px] sm:text-xl font-bold tracking-tight leading-tight truncate">
               Live Tests &amp; Test Series
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
               Timed mock tests · Exam-pattern practice
             </p>
           </div>
@@ -637,7 +637,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                               )}
                             </p>
                             {test.instructions && (
-                              <p className="mt-0.5 line-clamp-1 text-[12px] text-slate-400 dark:text-slate-500">
+                              <p className="mt-0.5 line-clamp-2 text-[12px] text-slate-400 dark:text-slate-500">
                                 {test.instructions}
                               </p>
                             )}
@@ -658,7 +658,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleStartLiveTest(test)}
-                                className="flex h-11 w-full cursor-pointer items-center justify-center whitespace-nowrap rounded-xl border border-disha-purple px-4 text-xs font-bold text-disha-purple transition-ui hover:bg-disha-purple hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple sm:w-auto dark:border-disha-purple-light dark:text-disha-purple-light dark:hover:bg-disha-purple dark:hover:text-white"
+                                className="flex h-11 w-full cursor-pointer items-center justify-center whitespace-nowrap rounded-xl border border-disha-purple px-4 text-sm font-semibold text-disha-purple transition-ui hover:bg-disha-purple hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple sm:w-auto dark:border-disha-purple-light dark:text-disha-purple-light dark:hover:bg-disha-purple dark:hover:text-white"
                               >
                                 Re-attempt
                               </button>
@@ -679,7 +679,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                                     );
                                   }
                                 }}
-                                className="flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-disha-gold px-4 text-xs font-semibold text-ink-900 transition-ui hover:bg-disha-gold-deep active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple sm:w-auto"
+                                className="flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-disha-gold px-4 text-sm font-semibold text-ink-900 transition-ui hover:bg-disha-gold-deep active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple sm:w-auto"
                               >
                                 <Lock size={14} />
                                 <span>Unlock VIP</span>
@@ -689,7 +689,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleStartLiveTest(test)}
-                                className="group flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-disha-purple px-4 text-xs font-semibold text-white transition-ui hover:bg-disha-purple-deep active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple sm:w-auto"
+                                className="group flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-disha-purple px-4 text-sm font-semibold text-white transition-ui hover:bg-disha-purple-deep active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple sm:w-auto"
                               >
                                 {fetchingTestId === test.id ? (
                                   <RefreshCw size={14} className="animate-spin" />

@@ -443,7 +443,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                       Preparation Overview
                     </h2>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
-                      Daily practice aur accuracy score
+                      दैनिक अभ्यास और सटीकता स्कोर
                     </p>
                   </div>
                 </div>
@@ -455,37 +455,37 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               {!isAuthenticated ? (
                 <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-3 py-2.5">
                   <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                    Sign in karke apni progress save karo — attempted questions, accuracy aur practice history har device par milegi.
+                    साइन इन करके अपनी प्रगति सेव करें — हल किए गए प्रश्न, सटीकता और अभ्यास इतिहास हर डिवाइस पर मिलेगा।
                   </p>
                   <div className="mt-2.5 flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={onOpenLogin}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold shadow-xs transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-sm font-semibold shadow-xs transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       <LogIn className="w-4 h-4 shrink-0" />
-                      Sign In — free hai
+                      साइन इन करें (मुफ़्त)
                     </button>
                     <button
                       type="button"
                       onClick={() => onNavigateTab?.("topics")}
-                      className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-semibold text-slate-900 dark:text-slate-50 transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-sm font-semibold text-slate-900 dark:text-slate-50 transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
-                      Pehle practice karo
+                      पहले अभ्यास करें
                     </button>
                   </div>
                 </div>
               ) : attemptedCount === 0 ? (
                 <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-3 py-2.5">
                   <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                    Abhi tak koi question attempt nahi kiya. Pehla test aaj hi shuru karo — progress yahan dikhegi.
+                    अभी तक कोई प्रश्न हल नहीं किया है। आज पहला अभ्यास शुरू करें — आपकी प्रगति यहाँ दिखेगी।
                   </p>
                   <button
                     type="button"
                     onClick={() => onNavigateTab?.("topics")}
-                    className="mt-2.5 inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold shadow-xs transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                    className="mt-2.5 inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-sm font-semibold shadow-xs transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
-                    Pehla PYQ practice shuru karo
+                    पहला PYQ अभ्यास शुरू करें
                     <ChevronRight className="w-4 h-4 shrink-0" />
                   </button>
                 </div>
@@ -763,7 +763,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   FREE
                 </span>
               }
-              description="YouTube link se topper notes, MCQ aur PDF"
+              description="YouTube लिंक से टॉपर नोट्स, MCQ और PDF"
               onClick={() => onNavigateTab?.("ai_notes")}
             />
             )}
