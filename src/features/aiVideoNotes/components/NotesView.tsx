@@ -19,7 +19,7 @@ const SECTION_INKS = [
   },
   {
     text: 'text-[#6D28D9] dark:text-violet-400',
-    wave: 'text-[#A78BFA] dark:text-violet-400',
+    wave: 'text-disha-purple-light dark:text-violet-400',
   },
 ] as const
 
