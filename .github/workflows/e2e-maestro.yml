@@ -58,7 +58,7 @@ jobs:
           script: |
             adb install -r Disha.PYQ.apk
             mkdir -p maestro-results
-            adb logcat -c
+            adb logcat -c || true
             RC=0
             maestro test e2e/maestro/disha-smoke.yaml --debug-output maestro-results || RC=$?
             adb logcat -d > maestro-results/logcat.txt || true

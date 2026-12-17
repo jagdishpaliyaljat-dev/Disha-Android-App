@@ -28,10 +28,15 @@ test.describe("Disha PYQ Mobile E2E", () => {
       expect(Math.round(box!.height)).toBeGreaterThanOrEqual(48);
     }
 
-    // 2. Sign-in modal accessibility: labels + 48px targets
+    // 2. Sign-in modal accessibility + Auth/OTP/Reset UI flow
     await page.getByRole("button", { name: "Login to DishaPYQ" }).click();
-    await expect(page.getByRole("textbox", { name: /Email or Mobile Number/i })).toBeVisible();
-    await expect(page.getByLabel(/Password/i).first()).toBeVisible();
+    const emailInput = page.getByRole("textbox", { name: /Email or Mobile Number/i });
+    const passInput = page.getByLabel(/Password/i).first();
+    await expect(emailInput).toBeVisible();
+    await expect(passInput).toBeVisible();
+    await emailInput.fill("9876543210");
+    await passInput.fill("TestPass123");
+    await expect(emailInput).toHaveValue("9876543210");
 
     for (const name of ["Close sign in", /Show password/i, "Forgot password?"]) {
       const el = page.getByRole("button", { name }).first();
@@ -40,6 +45,8 @@ test.describe("Disha PYQ Mobile E2E", () => {
       expect(box).not.toBeNull();
       expect(Math.round(box!.height)).toBeGreaterThanOrEqual(48);
     }
+    await page.getByRole("button", { name: "Forgot password?" }).click();
+    await expect(page.getByText(/Reset your password/i)).toBeVisible({ timeout: 5000 });
     await page.getByRole("button", { name: "Close sign in" }).click();
     await expect(page.getByRole("button", { name: "Close sign in" })).toBeHidden({ timeout: 5000 });
     await page.waitForTimeout(400);
