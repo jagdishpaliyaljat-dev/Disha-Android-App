@@ -222,7 +222,12 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
       expect(drawer).not.toContain("-mt-4");
       expect(drawer).not.toContain("bg-teal");
       expect(drawer).not.toContain("Core Learning");
-      expect(drawer).toContain("Compete & Progress");
+      // 2026-12-17 drawer slimming (4ec5d5e): the old multi-group menu was
+      // intentionally reduced to one flat "Menu" group of secondary items.
+      expect(drawer).not.toContain("Compete & Progress");
+      expect(drawer).toContain('label: "Menu"');
+      expect(drawer).toContain('"Test Series"');
+      expect(drawer).toContain('"Weekly Leaderboard"');
       expect(drawer).toContain("min-h-0");
       expect(drawer).toContain("Progress save karne ke liye sign in karo");
     });

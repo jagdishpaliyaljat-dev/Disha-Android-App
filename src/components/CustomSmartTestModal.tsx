@@ -274,7 +274,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                     type="button"
                     id={`btn-count-${count}`}
                     onClick={() => setQuestionCountType(count)}
-                    className={`min-h-[44px] py-2 px-1 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer tabular-nums ${
+                    className={`min-h-[44px] py-2 px-1 rounded-xl font-bold text-xs sm:text-sm transition-ui cursor-pointer tabular-nums ${
                       questionCountType === count
                         ? "bg-disha-purple text-white shadow-sm shadow-disha-purple/25"
                         : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-800 dark:text-slate-200 hover:border-disha-purple/40"
@@ -288,7 +288,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                   type="button"
                   id="btn-count-custom"
                   onClick={() => setQuestionCountType("custom")}
-                  className={`min-h-[44px] py-2 px-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${
+                  className={`min-h-[44px] py-2 px-1.5 rounded-xl font-bold text-xs transition-ui cursor-pointer ${
                     questionCountType === "custom"
                       ? "bg-disha-purple text-white shadow-sm shadow-disha-purple/25"
                       : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-800 dark:text-slate-200 hover:border-disha-purple/40"
@@ -359,7 +359,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                           type="button"
                           id={`btn-diff-${diff.id}`}
                           onClick={() => setDifficulty(diff.id as any)}
-                          className={`min-h-[42px] py-2 px-1 rounded-xl text-xs font-bold transition-all cursor-pointer capitalize ${
+                          className={`min-h-[42px] py-2 px-1 rounded-xl text-xs font-bold transition-ui cursor-pointer capitalize ${
                             difficulty === diff.id
                               ? "bg-disha-purple text-white shadow-sm shadow-disha-purple/25"
                               : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:border-disha-purple/40"
