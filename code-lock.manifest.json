@@ -12,12 +12,12 @@
   "files": {
     ".agent/skills/strict-minimal-scope/SKILL.md": "493739c974feb0166d92e8270b9e8080bd2e86a59e905c1aaf3b30c7fcdbb3f8",
     ".env.example": "e39e7fda31026ef56fd05cdcfc9434dd65927fbd978c37d32d8428adac96854d",
-    ".github/workflows/build-aab.yml": "362eaa1e976ef294afd5dd9f4982d56dd342dd6136dc3212c1c4dd253ee9a864",
-    ".github/workflows/build-apk.yml": "5732094d3bfa918a802d40ceb7184bac04e6273ae1f6fb54b3b8769cbfb9486e",
+    ".github/workflows/build-aab.yml": "067a385023aa7e8a99f229d0cee6520950ab893617b3c1d68ebaf66aeba2cc43",
+    ".github/workflows/build-apk.yml": "1984b2cc11bb127b306d7fc614f213ebf89b1dd6b7df0edd1a942b2c0c8499fd",
     ".github/workflows/build-check.yml": "363bc11ff31c3ff923673d253bc7df4e05cac7f9326bbe0ee0726439f6ec505f",
     ".github/workflows/cashfree-reconcile.yml": "6bbef26c5736a8ac8461da9cb9b9a66200674ad9a0c195a56175e8f3c49c3313",
     ".github/workflows/cleanup-science-orphans.yml": "34f162104955a53cac97c771a41fa7445116d2a9dba19351f2eb3b7f13281ae9",
-    ".github/workflows/cloudflare-pages-test.yml": "b0b3638338e201ad212f263a746c3c99fe6c232629ddda0f39de9e1922142732",
+    ".github/workflows/cloudflare-pages-test.yml": "c7dd52b735ea6f909a2b11c9be24befd8f6439998ddb15e865e1c82b533b4a2e",
     ".github/workflows/e2e-maestro.yml": "8c7e7fdb7b2548c844ea3749f511956f58f464c8da38286fa928681ce541665d",
     ".github/workflows/e2e-playwright.yml": "a7184cd891f7d2b061fc782afc27c26c11720b1143ae7c23e84801082c19281b",
     ".github/workflows/lighthouse.yml": "b7af4c2511437afa0a9233f62de854a182ee303ae11fd75f031abc6cb527f4b7",
@@ -165,7 +165,7 @@
     "docs/superpowers/specs/2026-12-04-vercel-edge-cache-offload-design.md": "fd6c829cf4ef2eead7f3cb7b917ccbabc35e114f9f3220fbcc833f04c1dc550f",
     "docs/superpowers/specs/2026-12-07-login-screen-redesign-design.md": "6f664cf0250b81d1dad6e272645549ea057b46a324ba439c45e776fc86175ada",
     "e2e/app.spec.ts": "1e4b4b82f92499a6de08965d8f40ccb1f0b0a343b11fc3ce8059e7c6c359199e",
-    "e2e/maestro/disha-smoke.yaml": "af710f7cb2e9f993c263a818578723c2afa67d5ea1bbe007746e683b1a4dc794",
+    "e2e/maestro/disha-smoke.yaml": "7490f9735b59d23240484100bf1843bddedb724be02651e3d48c36b389045fee",
     "eslint.config.js": "b3a6113908b93b6ccf95e885f277bf12d2f9932e12587674da1f4aca33ac6f68",
     "functions/_middleware.js": "81408ab0f157021905293ca2fa497f43a9fba3dca8ee2729479a5019c23796d8",
     "functions/_shared/vercel-adapter.js": "193768957336d8f0bc0d29e9444ee974751c97b96c612f65032c97601b0d30bc",
@@ -1242,11 +1242,11 @@
     "tests/weekly-leaderboard-cloud.test.tsx": "2dddbfa842fec2bc72e161eb806284a8e925cc570b974157c27528703e75fcbe",
     "tests/window-open-noopener.test.ts": "fd5e8e4afcadcca2ba98f0b99f7e4388b83d88ab0c35cbdfba70c57ddaf0d5d3",
     "tsconfig.json": "ebe4a92888aff06f79df6c1789b061008786efff8640f4ea742aa3a7b9c3871f",
-    "vite.config.ts": "9d39d7da80c5bac1816981acac2f13d463e760faf8988d6eabb9c73fd6767a1f",
+    "vite.config.ts": "f90f397e2ae2a583fa4b2953524d36bdf89a556e410b0181544b6f4137df1d5c",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-17T19:52:55.467Z",
+  "lastSealedAt": "2026-12-17T19:57:01.814Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

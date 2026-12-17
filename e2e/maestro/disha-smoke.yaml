@@ -9,15 +9,19 @@ appId: com.rajexam.prep
       visible: "Continue as Guest"
     commands:
       - tapOn: "Continue as Guest"
+      - waitForAnimationToEnd
 - runFlow:
     when:
       visible: "Skip"
     commands:
       - tapOn: "Skip"
+      - waitForAnimationToEnd
 
 # Verify Home screen
+- extendedWaitUntil:
+    visible: "Subjects"
+    timeout: 15000
 - assertVisible: "Home"
-- assertVisible: "Subjects"
 - takeScreenshot: "01-home"
 
 # Open Subjects -> Rajasthan History
