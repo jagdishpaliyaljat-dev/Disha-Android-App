@@ -607,7 +607,7 @@
     "src/components/ParsedQuestion.tsx": "8a40fca9316d0b1bfb064cff35f8186d9a9670354c52e9304a2ffccd68eee7f0",
     "src/components/PlayStoreReviewPromptModal.tsx": "535173dd085c866cff371c7c49a74b27003f23d328a33b85c3463fd0643b2575",
     "src/components/PrivacyPolicyPage.tsx": "e0d2ee485b8bfd19540282f183f3653967abca0085365bcff7e77d553e5d34e7",
-    "src/components/ProfileTab.tsx": "30c7f5c9c0c37fc233b64faff5d0333d10a6c41ec138f97636f1837b6898d452",
+    "src/components/ProfileTab.tsx": "f8cd68800a9692d231cd3380eda4c1269cfa23c4aab6cbd2f910d4f86d5ad97d",
     "src/components/QuestionLandingModal.tsx": "e6ff106c97dc1f75b0c72087498015dae56185adf890f99733fec25f256bdabb",
     "src/components/QuestionReportModal.tsx": "d159d65e75f4179a8dd8518b732e3c2ebce481483c35f15d43ea7d8dd3ede1cb",
     "src/components/QuestionTable.tsx": "90a550fa0d8f6848d4eead0cedf45bbf26fd3673029f1aaa6278bb7c06e1186d",
@@ -1238,7 +1238,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-17T15:11:54.535Z",
+  "lastSealedAt": "2026-12-17T15:17:55.498Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
