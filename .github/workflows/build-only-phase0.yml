@@ -6,7 +6,8 @@ name: Build Only (Phase 0 check)
 # ran. This workflow only builds. Remove after verification.
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [typography-phase0-2026-12-17]
 
 jobs:
   build:
