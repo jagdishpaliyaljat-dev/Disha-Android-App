@@ -62,8 +62,8 @@ describe("Website & Web App SEO Audit Fixes", () => {
       // Shared animation values must not drift between the two copies.
       expect(html).toContain("disha-html-slide 1.25s");
       expect(css).toContain("disha-splash-slide 1.25s");
-      expect(html).toContain("disha-html-float 2.8s");
-      expect(css).toContain("disha-splash-float 2.8s");
+      expect(html).not.toContain("disha-html-float");
+      expect(css).not.toContain("disha-splash-float");
       expect(html).toContain("background-color: #130E26");
       // Dead glow animation from the pre-P0 design stays removed.
       expect(css).not.toContain("disha-splash-glow");
