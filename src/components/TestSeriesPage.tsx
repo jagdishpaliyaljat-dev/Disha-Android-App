@@ -19,6 +19,7 @@ import {
   fetchLiveTestSubmissions,
 } from "../utils/liveTestStorage";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
+import { sortTestsBySeriesOrder, testBelongsToSeries } from "./admin/tests/testManagementUtils";
 import { canAccess, consumeFeatureQuota, isUserActivePremium } from "../services/payment/featureAccessService";
 import { showAppToast } from "../utils/adminToast";
 import {
@@ -27,7 +28,7 @@ import {
   RefreshCw,
   Layers,
   ChevronRight,
-  Award,
+  Folder,
   Building2,
   FileText,
 } from "lucide-react";
@@ -144,12 +145,12 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
       .sort((a, b) => (a.order || 0) - (b.order || 0));
   }, [seriesList, coachingId, examId]);
 
-  // Tests matching active series
+  // Tests matching active series (ordered by series.testIds when present)
   const seriesTests = useMemo(() => {
     if (!activeSeries) return [];
-    return liveTests.filter((t) => {
-      if (activeSeries.testIds && activeSeries.testIds.length > 0) {
-        return activeSeries.testIds.includes(t.id);
+    const matched = liveTests.filter((t) => {
+      if ((activeSeries.testIds && activeSeries.testIds.length > 0) || t.seriesId) {
+        return testBelongsToSeries(t, activeSeries.id, activeSeries.testIds || []);
       }
       // Audit P0-1: this previously ended with `|| true`, so EVERY live test
       // appeared in EVERY series. Match only on exam category / title, and
@@ -162,6 +163,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
         t.title?.toLowerCase().includes(examName)
       );
     });
+    return sortTestsBySeriesOrder(matched, activeSeries.testIds || []);
   }, [liveTests, activeSeries, activeExam]);
 
   // Start Live Test session
@@ -292,9 +294,9 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
   };
 
   const rowClassName =
-    "w-full min-h-[60px] px-3.5 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-left flex items-center gap-3 cursor-pointer active:scale-[0.99] transition-ui hover:border-disha-purple/40 dark:hover:border-disha-purple-light/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
+    "group w-full min-h-[64px] px-4 py-3.5 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200/90 dark:border-ink-600 text-left flex items-center gap-3.5 cursor-pointer active:scale-[0.99] transition-ui hover:border-disha-purple/50 hover:shadow-sm dark:hover:border-disha-purple-light/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
   const iconClassName =
-    "w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0";
+    "w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0 transition-ui group-hover:bg-disha-purple/15 dark:group-hover:bg-disha-purple/25";
 
   const renderHeader = (opts: {
     onBack: () => void;
@@ -451,33 +453,47 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 ),
               })
             ) : (
-              orderedSeriesList.map((series) => (
-                <button
-                  key={series.id}
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic("light");
-                    playClickSound();
-                    onNavigate(coachingId, examId, series.id);
-                  }}
-                  className={rowClassName}
-                >
-                  <div className={iconClassName}>
-                    <Layers size={18} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-50">
-                      {series.seriesName}
-                    </h3>
-                    {series.description && (
+              orderedSeriesList.map((series) => {
+                const testCount = liveTests.filter((t) =>
+                  testBelongsToSeries(t, series.id, series.testIds || [])
+                ).length;
+                return (
+                  <button
+                    key={series.id}
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic("light");
+                      playClickSound();
+                      onNavigate(coachingId, examId, series.id);
+                    }}
+                    className={rowClassName}
+                  >
+                    <div className={iconClassName}>
+                      <Layers size={18} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h3 className="truncate text-sm font-bold text-slate-900 dark:text-slate-50">
+                          {series.seriesName}
+                        </h3>
+                        {series.badge && (
+                          <span className="shrink-0 rounded-full bg-disha-purple/10 px-2 py-0.5 text-[10px] font-extrabold text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light">
+                            {series.badge}
+                          </span>
+                        )}
+                      </div>
                       <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
-                        {series.description}
+                        {series.description
+                          ? `${series.description}${testCount > 0 ? ` · ${testCount} Tests` : ""}`
+                          : testCount > 0
+                            ? `${testCount} ${testCount === 1 ? "Test" : "Tests"} available`
+                            : "Open test series"}
                       </p>
-                    )}
-                  </div>
-                  <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500" />
-                </button>
-              ))
+                    </div>
+                    <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500 group-hover:text-disha-purple transition-ui" />
+                  </button>
+                );
+              })
             )}
           </section>
         </div>
@@ -495,9 +511,9 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
           <section className="space-y-2.5">
             {orderedExams.length === 0 ? (
               renderEmpty({
-                icon: Award,
-                title: "No exams for this institute yet",
-                desc: "Exams will appear here once they are added.",
+                icon: Folder,
+                title: "No exam folders for this institute yet",
+                desc: "Exam folders will appear here once they are added.",
               })
             ) : (
               orderedExams.map((exam) => (
@@ -512,12 +528,19 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                   className={rowClassName}
                 >
                   <div className={iconClassName}>
-                    <Award size={18} />
+                    <Folder size={18} />
                   </div>
-                  <h3 className="flex-1 min-w-0 truncate text-sm font-semibold text-slate-900 dark:text-slate-50">
-                    {exam.examName}
-                  </h3>
-                  <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500" />
+                  <div className="flex-1 min-w-0">
+                    <h3 className="truncate text-sm font-bold text-slate-900 dark:text-slate-50">
+                      {exam.examName}
+                    </h3>
+                    {exam.description && (
+                      <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
+                        {exam.description}
+                      </p>
+                    )}
+                  </div>
+                  <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500 group-hover:text-disha-purple transition-ui" />
                 </button>
               ))
             )}

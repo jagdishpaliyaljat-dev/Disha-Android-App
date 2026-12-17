@@ -1,0 +1,216 @@
+// @vitest-environment jsdom
+import React, { act } from "react";
+import ReactDOM from "react-dom/client";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { CoachingManagerPanel } from "../src/components/admin/tests/CoachingManagerPanel";
+import { CoachingHierarchySection } from "../src/components/CoachingHierarchySection";
+import { moveItemById, sortTestsBySeriesOrder } from "../src/components/admin/tests/testManagementUtils";
+
+(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+
+const COACHINGS = [
+  { id: "c1", name: "Utkarsh Classes", isActive: true, order: 0, createdAt: "", updatedAt: "" },
+  { id: "c2", name: "Kalam Academy", isActive: true, order: 1, createdAt: "", updatedAt: "" },
+];
+const EXAMS = [
+  { id: "e1", coachingId: "c1", examName: "RAS Pre", isActive: true, order: 0, createdAt: "", updatedAt: "" },
+  { id: "e2", coachingId: "c1", examName: "REET Level 1", isActive: true, order: 1, createdAt: "", updatedAt: "" },
+];
+const SERIES = [
+  {
+    id: "s1",
+    coachingId: "c1",
+    examId: "e1",
+    seriesName: "RAS 2026 Batch",
+    badge: "New",
+    testIds: ["t1", "t2"],
+    isActive: true,
+    order: 0,
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: "s2",
+    coachingId: "c1",
+    examId: "e1",
+    seriesName: "RAS Mains",
+    testIds: [],
+    isActive: true,
+    order: 1,
+    createdAt: "",
+    updatedAt: "",
+  },
+];
+const LIVE_TESTS: any[] = [
+  {
+    id: "t1",
+    title: "Mock Test Alpha",
+    examCategory: "RAS Pre",
+    status: "live",
+    durationMinutes: 120,
+    totalMarks: 200,
+    marksPerQuestion: 2,
+    negativeMarking: 0.66,
+    questionCount: 100,
+    questions: [],
+    createdAt: "",
+  },
+  {
+    id: "t2",
+    title: "Mock Test Beta",
+    examCategory: "RAS Pre",
+    status: "live",
+    durationMinutes: 120,
+    totalMarks: 200,
+    marksPerQuestion: 2,
+    negativeMarking: 0.66,
+    questionCount: 100,
+    questions: [],
+    createdAt: "",
+  },
+];
+
+const mocks = vi.hoisted(() => ({
+  reorderCoachings: vi.fn(async () => {}),
+  reorderCoachingExams: vi.fn(async () => {}),
+  reorderCoachingTestSeries: vi.fn(async () => {}),
+  updateCoachingTestSeries: vi.fn(async () => {}),
+}));
+
+vi.mock("../src/utils/coachingHierarchyStorage", () => ({
+  fetchCoachings: async () => COACHINGS,
+  fetchCoachingExams: async () => EXAMS,
+  fetchCoachingTestSeries: async () => SERIES,
+  subscribeToCoachings: (cb: any) => { cb(COACHINGS); return () => {}; },
+  subscribeToCoachingExams: (cid: string, cb: any) => {
+    cb(EXAMS.filter((e) => e.coachingId === cid));
+    return () => {};
+  },
+  subscribeToCoachingTestSeries: (cid: string, eid: string, cb: any) => {
+    cb(SERIES.filter((s) => s.coachingId === cid && s.examId === eid));
+    return () => {};
+  },
+  addCoaching: vi.fn(async (c: any) => ({ id: "c-new", ...c })),
+  updateCoaching: vi.fn(async () => {}),
+  deleteCoaching: vi.fn(async () => ({ success: true, message: "ok" })),
+  addCoachingExam: vi.fn(async (e: any) => ({ id: "e-new", ...e })),
+  updateCoachingExam: vi.fn(async () => {}),
+  deleteCoachingExam: vi.fn(async () => ({ success: true, message: "ok" })),
+  addCoachingTestSeries: vi.fn(async (s: any) => ({ id: "s-new", ...s })),
+  updateCoachingTestSeries: mocks.updateCoachingTestSeries,
+  deleteCoachingTestSeries: vi.fn(async () => ({ success: true, message: "ok" })),
+  reorderCoachings: mocks.reorderCoachings,
+  reorderCoachingExams: mocks.reorderCoachingExams,
+  reorderCoachingTestSeries: mocks.reorderCoachingTestSeries,
+}));
+
+vi.mock("../src/utils/liveTestStorage", () => ({
+  saveLiveTest: vi.fn(async (t: any) => [t]),
+}));
+
+vi.mock("../src/utils/adminToast", () => ({
+  triggerAdminToast: vi.fn(),
+}));
+
+const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+
+describe("Coaching folder hierarchy & reordering", () => {
+  let container: HTMLDivElement;
+  let root: ReactDOM.Root;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = ReactDOM.createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  it("moveItemById and sortTestsBySeriesOrder preserve explicit ordering", () => {
+    const moved = moveItemById(COACHINGS, "c2", -1);
+    expect(moved.map((c) => c.id)).toEqual(["c2", "c1"]);
+
+    const sorted = sortTestsBySeriesOrder(LIVE_TESTS, ["t2", "t1"]);
+    expect(sorted.map((t) => t.id)).toEqual(["t2", "t1"]);
+  });
+
+  it("admin panel reorders coaching folders, exam folders, series, and tests", async () => {
+    await act(async () => {
+      root.render(
+        <CoachingManagerPanel
+          liveTests={LIVE_TESTS}
+          canManage={true}
+          onCreateTestInSeries={vi.fn()}
+        />
+      );
+    });
+    await flush();
+
+    // Move Utkarsh Classes down
+    const moveCoachingDown = container.querySelector('button[aria-label="Move Utkarsh Classes down"]') as HTMLButtonElement;
+    expect(moveCoachingDown).toBeTruthy();
+    await act(async () => { moveCoachingDown.click(); });
+    expect(mocks.reorderCoachings).toHaveBeenCalledWith(["c2", "c1"]);
+
+    // Move RAS Pre exam down
+    const moveExamDown = container.querySelector('button[aria-label="Move RAS Pre down"]') as HTMLButtonElement;
+    expect(moveExamDown).toBeTruthy();
+    await act(async () => { moveExamDown.click(); });
+    expect(mocks.reorderCoachingExams).toHaveBeenCalledWith("c1", ["e2", "e1"]);
+
+    // Move RAS 2026 Batch series down
+    const moveSeriesDown = container.querySelector('button[aria-label="Move RAS 2026 Batch down"]') as HTMLButtonElement;
+    expect(moveSeriesDown).toBeTruthy();
+    await act(async () => { moveSeriesDown.click(); });
+    expect(mocks.reorderCoachingTestSeries).toHaveBeenCalledWith("c1", "e1", ["s2", "s1"]);
+
+    // Move Mock Test Beta up inside s1
+    const moveTestUp = container.querySelector('button[aria-label="Move Mock Test Beta up"]') as HTMLButtonElement;
+    expect(moveTestUp).toBeTruthy();
+    await act(async () => { moveTestUp.click(); });
+    expect(mocks.updateCoachingTestSeries).toHaveBeenCalledWith("s1", { testIds: ["t2", "t1"] });
+  });
+
+  it("student CoachingHierarchySection drills down Coaching -> Exam -> Series -> ordered Tests", async () => {
+    await act(async () => {
+      root.render(
+        <CoachingHierarchySection
+          liveTests={[LIVE_TESTS[1], LIVE_TESTS[0]]}
+          submissions={[]}
+          onStartLiveTest={vi.fn()}
+          onStartSession={vi.fn()}
+        />
+      );
+    });
+    await flush();
+
+    expect(container.textContent).toContain("Utkarsh Classes");
+    expect(container.textContent).toContain("Kalam Academy");
+
+    const utkarshBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Utkarsh Classes")
+    )!;
+    await act(async () => { utkarshBtn.click(); });
+    expect(container.textContent).toContain("RAS Pre");
+
+    const rasBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("RAS Pre")
+    )!;
+    await act(async () => { rasBtn.click(); });
+    expect(container.textContent).toContain("RAS 2026 Batch");
+    expect(container.textContent).toContain("New");
+
+    const seriesBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("RAS 2026 Batch")
+    )!;
+    await act(async () => { seriesBtn.click(); });
+
+    const headings = Array.from(container.querySelectorAll("h3")).map((h) => h.textContent);
+    expect(headings[0]).toContain("Mock Test Alpha");
+    expect(headings[1]).toContain("Mock Test Beta");
+  });
+});

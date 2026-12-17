@@ -153,3 +153,33 @@ export function testBelongsToSeries(
 ): boolean {
   return test.seriesId === seriesId || seriesTestIds.includes(test.id);
 }
+
+/** Moves an item one step up (-1) or down (+1) by id, returning a new array. */
+export function moveItemById<T extends { id: string }>(
+  items: T[],
+  id: string,
+  direction: -1 | 1
+): T[] {
+  const index = items.findIndex((item) => item.id === id);
+  const target = index + direction;
+  if (index < 0 || target < 0 || target >= items.length) return items;
+  const next = [...items];
+  const [moved] = next.splice(index, 1);
+  next.splice(target, 0, moved);
+  return next;
+}
+
+/** Sorts tests in a series by their explicit position in series.testIds, preserving fallback order for others. */
+export function sortTestsBySeriesOrder(
+  tests: LiveTest[],
+  seriesTestIds: string[] = []
+): LiveTest[] {
+  if (!seriesTestIds || seriesTestIds.length === 0) return tests;
+  const rank = new Map(seriesTestIds.map((id, idx) => [id, idx]));
+  return [...tests].sort((a, b) => {
+    const ra = rank.has(a.id) ? rank.get(a.id)! : Number.MAX_SAFE_INTEGER;
+    const rb = rank.has(b.id) ? rank.get(b.id)! : Number.MAX_SAFE_INTEGER;
+    if (ra !== rb) return ra - rb;
+    return 0;
+  });
+}

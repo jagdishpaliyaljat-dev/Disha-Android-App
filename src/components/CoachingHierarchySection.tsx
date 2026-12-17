@@ -13,7 +13,8 @@ import {
   subscribeToCoachingTestSeries,
 } from "../utils/coachingHierarchyStorage";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
-import { ArrowLeft, Play, Layers, ChevronRight, Award, Building2, FileText } from "lucide-react";
+import { sortTestsBySeriesOrder, testBelongsToSeries } from "./admin/tests/testManagementUtils";
+import { ArrowLeft, Play, Layers, ChevronRight, Folder, Building2, FileText } from "lucide-react";
 
 interface CoachingHierarchySectionProps {
   liveTests: LiveTest[];
@@ -123,9 +124,9 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
   };
 
   const rowClassName =
-    "w-full min-h-[60px] px-3.5 py-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-left flex items-center gap-3 cursor-pointer active:scale-[0.99] transition-ui hover:border-disha-purple/40 dark:hover:border-disha-purple-light/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
+    "group w-full min-h-[64px] px-4 py-3.5 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200/90 dark:border-ink-600 text-left flex items-center gap-3.5 cursor-pointer active:scale-[0.99] transition-ui hover:border-disha-purple/50 hover:shadow-sm dark:hover:border-disha-purple-light/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
   const iconClassName =
-    "w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0";
+    "w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0 transition-ui group-hover:bg-disha-purple/15 dark:group-hover:bg-disha-purple/25";
 
   const renderHeader = (opts: {
     onBack: () => void;
@@ -189,9 +190,9 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
   // LEVEL 4: TESTS INSIDE SELECTED TEST SERIES
   // ──────────────────────────────────────────
   if (selectedCoaching && selectedExam && selectedSeries) {
-    const seriesTests = liveTests.filter((t) => {
-      if (selectedSeries.testIds && selectedSeries.testIds.length > 0) {
-        return selectedSeries.testIds.includes(t.id);
+    const matchedTests = liveTests.filter((t) => {
+      if ((selectedSeries.testIds && selectedSeries.testIds.length > 0) || t.seriesId) {
+        return testBelongsToSeries(t, selectedSeries.id, selectedSeries.testIds || []);
       }
       const examName = selectedExam.examName?.trim().toLowerCase();
       if (!examName) return false;
@@ -200,6 +201,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
         t.title?.toLowerCase().includes(examName)
       );
     });
+    const seriesTests = sortTestsBySeriesOrder(matchedTests, selectedSeries.testIds || []);
 
     return (
       <div className="mx-auto w-full max-w-3xl space-y-3">
@@ -271,33 +273,47 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
           {orderedSeriesList.length === 0 ? (
             renderEmpty({ icon: Layers, title: "No test series for this exam yet", desc: "Series for this exam will appear here once published." })
           ) : (
-            orderedSeriesList.map((series) => (
-              <button
-                key={series.id}
-                type="button"
-                onClick={() => {
-                  triggerHaptic("light");
-                  playClickSound();
-                  setSelectedSeries(series);
-                }}
-                className={rowClassName}
-              >
-                <div className={iconClassName}>
-                  <Layers size={18} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-50">
-                    {series.seriesName}
-                  </h3>
-                  {series.description && (
+            orderedSeriesList.map((series) => {
+              const testCount = liveTests.filter((t) =>
+                testBelongsToSeries(t, series.id, series.testIds || [])
+              ).length;
+              return (
+                <button
+                  key={series.id}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic("light");
+                    playClickSound();
+                    setSelectedSeries(series);
+                  }}
+                  className={rowClassName}
+                >
+                  <div className={iconClassName}>
+                    <Layers size={18} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="truncate text-sm font-bold text-slate-900 dark:text-slate-50">
+                        {series.seriesName}
+                      </h3>
+                      {series.badge && (
+                        <span className="shrink-0 rounded-full bg-disha-purple/10 px-2 py-0.5 text-[10px] font-extrabold text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light">
+                          {series.badge}
+                        </span>
+                      )}
+                    </div>
                     <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
-                      {series.description}
+                      {series.description
+                        ? `${series.description}${testCount > 0 ? ` · ${testCount} Tests` : ""}`
+                        : testCount > 0
+                          ? `${testCount} ${testCount === 1 ? "Test" : "Tests"} available`
+                          : "Open test series"}
                     </p>
-                  )}
-                </div>
-                <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500" />
-              </button>
-            ))
+                  </div>
+                  <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500 group-hover:text-disha-purple transition-ui" />
+                </button>
+              );
+            })
           )}
         </div>
       </div>
@@ -320,7 +336,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
 
         <div className="space-y-2.5">
           {orderedExams.length === 0 ? (
-            renderEmpty({ icon: Award, title: "No exams for this institute yet", desc: "Exams will appear here once they are added." })
+            renderEmpty({ icon: Folder, title: "No exam folders for this institute yet", desc: "Exam folders will appear here once they are added." })
           ) : (
             orderedExams.map((exam) => (
               <button
@@ -334,12 +350,19 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                 className={rowClassName}
               >
                 <div className={iconClassName}>
-                  <Award size={18} />
+                  <Folder size={18} />
                 </div>
-                <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900 dark:text-slate-50">
-                  {exam.examName}
-                </h3>
-                <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500" />
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-sm font-bold text-slate-900 dark:text-slate-50">
+                    {exam.examName}
+                  </h3>
+                  {exam.description && (
+                    <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
+                      {exam.description}
+                    </p>
+                  )}
+                </div>
+                <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500 group-hover:text-disha-purple transition-ui" />
               </button>
             ))
           )}

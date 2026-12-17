@@ -371,10 +371,29 @@ export async function updateCoachingExam(id: string, updates: Partial<CoachingEx
   const index = current.findIndex((e) => e.id === id);
   if (index === -1) return;
 
+  const prevCoachingId = current[index].coachingId;
   const now = new Date().toISOString();
   current[index] = { ...current[index], ...updates, updatedAt: now };
   saveLocalData(LOCAL_KEY_EXAMS, current);
   await cloudUpsert("coaching_exams", examToRow(current[index]));
+
+  // Keep child test series aligned when an exam folder is moved to another coaching.
+  if (updates.coachingId && updates.coachingId !== prevCoachingId) {
+    const series = loadLocalData<CoachingTestSeries>(LOCAL_KEY_SERIES, DEFAULT_SERIES);
+    const affected: CoachingTestSeries[] = [];
+    const nextSeries = series.map((s) => {
+      if (s.examId !== id) return s;
+      const updated = { ...s, coachingId: updates.coachingId!, updatedAt: now };
+      affected.push(updated);
+      return updated;
+    });
+    if (affected.length > 0) {
+      saveLocalData(LOCAL_KEY_SERIES, nextSeries);
+      for (const s of affected) {
+        await cloudUpsert("coaching_test_series", seriesToRow(s));
+      }
+    }
+  }
 }
 
 export async function deleteCoachingExam(id: string): Promise<{ success: boolean; message: string }> {
@@ -467,4 +486,66 @@ export async function deleteCoachingTestSeries(id: string): Promise<{ success: b
   saveLocalData(LOCAL_KEY_SERIES, updated);
   await cloudDelete("coaching_test_series", "id", id);
   return { success: true, message: "Test series deleted successfully" };
+}
+
+// ── Reordering helpers (persisted locally + cloud display_order) ─────────────
+
+function applyOrderedIds<T extends { id: string; order: number; updatedAt: string }>(
+  items: T[],
+  orderedIds: string[],
+  inScope: (item: T) => boolean
+): { nextAll: T[]; changed: T[] } {
+  const rank = new Map(orderedIds.map((id, idx) => [id, idx]));
+  const scoped = items.filter(inScope).sort((a, b) => {
+    const ra = rank.has(a.id) ? rank.get(a.id)! : Number.MAX_SAFE_INTEGER;
+    const rb = rank.has(b.id) ? rank.get(b.id)! : Number.MAX_SAFE_INTEGER;
+    if (ra !== rb) return ra - rb;
+    return (a.order || 0) - (b.order || 0);
+  });
+  const now = new Date().toISOString();
+  const updatedById = new Map<string, T>();
+  const changed: T[] = [];
+  scoped.forEach((item, idx) => {
+    if (item.order !== idx) {
+      const next = { ...item, order: idx, updatedAt: now };
+      updatedById.set(item.id, next);
+      changed.push(next);
+    } else {
+      updatedById.set(item.id, item);
+    }
+  });
+  const nextAll = items.map((item) => updatedById.get(item.id) ?? item);
+  return { nextAll, changed };
+}
+
+export async function reorderCoachings(orderedIds: string[]): Promise<void> {
+  const current = loadLocalData<Coaching>(LOCAL_KEY_COACHING, DEFAULT_COACHINGS);
+  const { nextAll, changed } = applyOrderedIds(current, orderedIds, () => true);
+  if (changed.length === 0) return;
+  saveLocalData(LOCAL_KEY_COACHING, nextAll);
+  for (const c of changed) await cloudUpsert("coachings", coachingToRow(c));
+}
+
+export async function reorderCoachingExams(coachingId: string, orderedIds: string[]): Promise<void> {
+  const current = loadLocalData<CoachingExam>(LOCAL_KEY_EXAMS, DEFAULT_EXAMS);
+  const { nextAll, changed } = applyOrderedIds(current, orderedIds, (e) => e.coachingId === coachingId);
+  if (changed.length === 0) return;
+  saveLocalData(LOCAL_KEY_EXAMS, nextAll);
+  for (const e of changed) await cloudUpsert("coaching_exams", examToRow(e));
+}
+
+export async function reorderCoachingTestSeries(
+  coachingId: string,
+  examId: string,
+  orderedIds: string[]
+): Promise<void> {
+  const current = loadLocalData<CoachingTestSeries>(LOCAL_KEY_SERIES, DEFAULT_SERIES);
+  const { nextAll, changed } = applyOrderedIds(
+    current,
+    orderedIds,
+    (s) => s.coachingId === coachingId && s.examId === examId
+  );
+  if (changed.length === 0) return;
+  saveLocalData(LOCAL_KEY_SERIES, nextAll);
+  for (const s of changed) await cloudUpsert("coaching_test_series", seriesToRow(s));
 }
