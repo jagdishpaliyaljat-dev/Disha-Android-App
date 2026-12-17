@@ -436,7 +436,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           font-size: 12px;
           line-height: 1.5;
           color: #64748b;
-          font-family: "Plus Jakarta Sans", "Hind", system-ui, sans-serif;
+          font-family: "IBM Plex Sans", "IBM Plex Sans Devanagari", "Hind", system-ui, sans-serif;
         }
         .dark .blogger-raw-html-content .seo-figure figcaption {
           color: #94a3b8;
@@ -477,7 +477,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         }
         /* Minimal, Premium Mobile & Website Typography for Standard HTML Articles */
         .blogger-raw-html-content {
-          font-family: "Plus Jakarta Sans", "Hind", system-ui, -apple-system, sans-serif;
+          font-family: "IBM Plex Sans", "IBM Plex Sans Devanagari", "Hind", system-ui, -apple-system, sans-serif;
           font-size: ${bodyFs}px;
           line-height: 1.82;
           color: #1e293b;
@@ -635,7 +635,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
 
         /* ───────────── FULL-FIDELITY .rx ARTICLE SYSTEM ───────────── */
         .rx {
-          font-family: "Plus Jakarta Sans", "Hind", system-ui, -apple-system, sans-serif;
+          font-family: "IBM Plex Sans", "IBM Plex Sans Devanagari", "Hind", system-ui, -apple-system, sans-serif;
           color: #1e293b;
           line-height: 1.92;
           font-size: ${rxFs}px;

@@ -373,7 +373,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                   Add New Sub-Topic
                 </h2>
                 {sessionCreatedSubTopics.length > 0 && (
-                  <span className="text-[12px] font-mono font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50 px-2 py-0.5 rounded-full">
+                  <span className="text-[12px] tabular-nums font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50 px-2 py-0.5 rounded-full">
                     +{sessionCreatedSubTopics.length} Added
                   </span>
                 )}
@@ -658,7 +658,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                     className="w-full h-12 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500/50 disabled:opacity-50"
                   />
                   {title.trim() && (
-                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-1 text-[12px] font-mono text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md pointer-events-none">
+                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-1 text-[12px] tabular-nums text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md pointer-events-none">
                       <CornerDownLeft className="w-3 h-3" />
                       <span>Enter to Save</span>
                     </div>

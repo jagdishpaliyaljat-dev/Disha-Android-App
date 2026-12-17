@@ -818,7 +818,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         );
       } else if (token.startsWith("`") && token.endsWith("`") && token.length >= 2) {
         parts.push(
-          <code key={idx} className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-ink-700 text-xs font-mono font-bold text-disha-purple dark:text-disha-purple-light border border-slate-200 dark:border-ink-600">
+          <code key={idx} className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-ink-700 text-xs tabular-nums font-bold text-disha-purple dark:text-disha-purple-light border border-slate-200 dark:border-ink-600">
             {token.slice(1, -1)}
           </code>
         );
@@ -1307,7 +1307,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                       {badge}
                     </span>
                     <span className="text-slate-200 dark:text-ink-600">·</span>
-                    <span className="font-mono text-slate-600 dark:text-slate-300 tabular-nums">
+                    <span className=" text-slate-600 dark:text-slate-300 tabular-nums">
                       {sizeInfo}
                     </span>
                   </div>
@@ -1980,7 +1980,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
  item.level === 3 ? "pl-5" : "font-bold"
  } text-slate-700 dark:text-slate-200 hover:bg-disha-purple/10`}
                     >
-                      <span className="font-mono font-bold shrink-0 text-disha-purple dark:text-disha-purple-light">{item.numbering}</span>
+                      <span className="tabular-nums font-bold shrink-0 text-disha-purple dark:text-disha-purple-light">{item.numbering}</span>
                       <span className="truncate">{item.text}</span>
                     </a>
                   ))}
@@ -2366,7 +2366,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                             aria-hidden="true"
                           />
                         )}
-                        <span className="relative font-mono font-bold shrink-0 opacity-80 tabular-nums">{item.numbering}</span>
+                        <span className="relative  font-bold shrink-0 opacity-80 tabular-nums">{item.numbering}</span>
                         <span className="relative line-clamp-2">{item.text}</span>
                       </a>
                     ))}

@@ -20,10 +20,11 @@ const BRAND_HEX =
   /\[#(?:7045D8|5B32BF|A78BFA|130E26|1B1536|241D48|31275E)\]/i;
 const STONE = /\bstone-\d{2,3}\b/;
 
-// Phase 0 typography discipline (2026-12-17): user-facing surfaces keep a
-// 12px text floor and stay off the 800 faces (font-black/font-extrabold).
-// Owner-internal admin tools are exempt; AppLogo keeps font-black only for
-// the DISHA brand wordmark.
+// Phase 0+1 typography discipline (2026-12-17): user-facing surfaces keep a
+// 12px text floor, stay off the 800 faces (font-black/font-extrabold), load
+// fonts self-hosted (IBM Plex subsets in public/fonts — no Google Fonts), and
+// use Plex tabular figures instead of a mono font. Owner-internal admin
+// tools are exempt.
 const ADMIN_TOOL_BASENAMES = new Set([
   "AdminTab.tsx",
   "AIImportModal.tsx",
@@ -40,6 +41,7 @@ function isUserFacing(file: string): boolean {
 }
 const SUB_12PX = /(?:^|[\s:{`'"])(?:[a-zA-Z][\w-]*:)*text-\[(?:8|9|10|11)px\]/;
 const WEIGHT_800 = /\bfont-(?:black|extrabold)\b/;
+const MONO_CLASS = /\bfont-mono\b/;
 
 describe("UI design tokens (Phase 2)", () => {
   const files = walk(path.join(ROOT, "src"));
@@ -66,14 +68,33 @@ describe("UI design tokens (Phase 2)", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("keeps 800-weight faces out of user-facing UI (AppLogo brand excepted)", () => {
+  it("keeps 800-weight faces out of user-facing UI", () => {
     const offenders = files.filter(
       (file) =>
-        isUserFacing(file) &&
-        path.basename(file) !== "AppLogo.tsx" &&
-        WEIGHT_800.test(fs.readFileSync(file, "utf8"))
+        isUserFacing(file) && WEIGHT_800.test(fs.readFileSync(file, "utf8"))
     );
     expect(offenders).toEqual([]);
+  });
+
+  it("keeps mono font classes out of user-facing UI (Plex tabular-nums instead)", () => {
+    const offenders = files.filter(
+      (file) =>
+        isUserFacing(file) && MONO_CLASS.test(fs.readFileSync(file, "utf8"))
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("loads IBM Plex self-hosted only (no Google Fonts anywhere in the shell)", () => {
+    const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+    expect(indexHtml).not.toContain("fonts.googleapis.com");
+    expect(indexHtml).not.toContain("fonts.gstatic.com");
+    expect(indexHtml).toContain("/fonts/plex-sans-devanagari-devanagari-600.woff2");
+    const indexCss = fs.readFileSync(path.join(ROOT, "src/index.css"), "utf8");
+    expect(indexCss).toContain("'IBM Plex Sans'");
+    expect(indexCss).toContain("'IBM Plex Sans Devanagari'");
+    expect(indexCss).toContain('@import "./styles/fonts.css";');
+    expect(indexCss).not.toContain("JetBrains Mono");
+    expect(indexCss).not.toContain("Plus Jakarta Sans");
   });
 
   it("routes all five legal documents through the shared header", () => {

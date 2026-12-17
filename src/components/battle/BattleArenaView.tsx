@@ -152,7 +152,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
             aria-label={`${timeRemainingSec} seconds remaining`}
           >
             <Timer className={`w-4 h-4 ${isUrgent ? "text-rose-500" : "text-slate-600 dark:text-slate-400"}`} aria-hidden="true" />
-            <span className="font-mono text-base font-bold">{timeRemainingSec}</span>
+            <span className="tabular-nums text-base font-bold">{timeRemainingSec}</span>
           </span>
 
           <motion.button
@@ -170,7 +170,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
           >
             <Trophy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Rank #{myRank}</span>
-            <span className="opacity-75 font-mono text-xs">({players.length})</span>
+            <span className="opacity-75 tabular-nums text-xs">({players.length})</span>
           </motion.button>
         </div>
 
@@ -206,7 +206,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                     : "bg-slate-50 dark:bg-ink-800 border-slate-200/70 dark:border-ink-600 text-slate-600 dark:text-slate-300"
                 }`}
               >
-                <span className={`text-xs font-mono tabular-nums ${isMe ? "text-white/80" : "text-slate-600 dark:text-slate-400"}`}>
+                <span className={`text-xs  tabular-nums ${isMe ? "text-white/80" : "text-slate-600 dark:text-slate-400"}`}>
                   {idx + 1}
                 </span>
                 <span className="relative inline-flex">
@@ -219,7 +219,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                   )}
                 </span>
                 <span className="max-w-[64px] truncate">{player.name}</span>
-                <span className={`font-mono font-bold tabular-nums ${isMe ? "text-white" : "text-slate-900 dark:text-slate-50"}`}>
+                <span className={` font-bold tabular-nums ${isMe ? "text-white" : "text-slate-900 dark:text-slate-50"}`}>
                   {player.score}
                 </span>
                 {player.streak >= 2 && (
@@ -366,7 +366,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                 className={`w-full min-h-[60px] sm:min-h-[64px] flex items-center justify-between gap-3 p-3.5 rounded-[20px] border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/60 disabled:cursor-default ${!hasLockedAnswer && !isRevealing ? "cursor-pointer" : ""} ${cardStyles}`}
               >
                 <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <span className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center font-mono font-bold text-sm ${badgeStyles}`}>
+                  <span className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center tabular-nums font-bold text-sm ${badgeStyles}`}>
                     {OPTION_LETTERS[idx]}
                   </span>
                   <span className="font-hindi text-base leading-snug break-words [overflow-wrap:anywhere] flex-1">
@@ -494,7 +494,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                     className={`relative flex items-center gap-3 px-5 py-3 border-b border-slate-100 dark:border-ink-600/50 last:border-0 ${isMe ? "bg-disha-purple/5 dark:bg-disha-purple/15" : ""}`}
                   >
                     {isMe && <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-disha-purple" />}
-                    <span className="w-7 text-center font-mono tabular-nums text-xs text-slate-600 dark:text-slate-400 shrink-0">
+                    <span className="w-7 text-center  tabular-nums text-xs text-slate-600 dark:text-slate-400 shrink-0">
                       #{idx + 1}
                     </span>
                     <BattleAvatar avatar={p.avatar} name={p.name} size="md" />
@@ -512,7 +512,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                         {p.streak}
                       </span>
                     )}
-                    <span className="text-sm font-bold font-mono tabular-nums shrink-0">
+                    <span className="text-sm font-bold  tabular-nums shrink-0">
                       {p.score} <span className="text-slate-600 dark:text-slate-400 font-sans font-medium text-xs">pts</span>
                     </span>
                   </motion.div>

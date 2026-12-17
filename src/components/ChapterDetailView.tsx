@@ -411,7 +411,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
               className="w-full bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl p-3.5 shadow-xs hover:border-disha-purple/50 dark:hover:border-disha-purple-light/60 active:scale-[0.99] transition-ui flex items-center justify-between group cursor-pointer min-h-[56px]"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1 pr-3">
-                <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0 font-mono tabular-nums">
+                <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0  tabular-nums">
                   {topicNum}
                 </div>
                 <div className="min-w-0 flex-1">

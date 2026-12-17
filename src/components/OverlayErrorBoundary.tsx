@@ -103,7 +103,7 @@ export class OverlayErrorBoundary extends React.Component<
                   {this.state.showDetails ? "Hide Error Details" : "Show Error Details"}
                 </button>
                 {this.state.showDetails && (
-                  <div className="mt-2 p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-[12px] font-mono text-rose-600 dark:text-rose-400 break-all select-text max-h-32 overflow-y-auto">
+                  <div className="mt-2 p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-[12px] tabular-nums text-rose-600 dark:text-rose-400 break-all select-text max-h-32 overflow-y-auto">
                     <p className="font-bold">{this.state.error.name}: {this.state.error.message}</p>
                     {this.state.error.stack && (
                       <p className="mt-1 text-[12px] text-slate-400 opacity-80 whitespace-pre-wrap">{this.state.error.stack.slice(0, 300)}</p>

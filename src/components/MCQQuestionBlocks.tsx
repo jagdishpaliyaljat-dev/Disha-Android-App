@@ -103,7 +103,7 @@ export const MatchFollowingBlock: React.FC<{
           return (
             <React.Fragment key={idx}>
               <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/40' : ''}`}>
-                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center text-[12px] sm:text-[12px] font-bold font-mono border border-disha-purple/20 dark:border-disha-purple-light/30 mt-0.5">
+                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center text-[12px] sm:text-[12px] font-bold tabular-nums border border-disha-purple/20 dark:border-disha-purple-light/30 mt-0.5">
                   {leftParsed.badge}
                 </span>
                 <div className="text-[1.07rem] sm:text-[1.2rem] font-bold text-slate-800 dark:text-slate-200 leading-relaxed break-words overflow-hidden w-full">
@@ -111,7 +111,7 @@ export const MatchFollowingBlock: React.FC<{
                 </div>
               </div>
               <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/40' : ''}`}>
-                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[12px] sm:text-[12px] font-bold font-mono border border-emerald-100/50 dark:border-emerald-800/50 mt-0.5">
+                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[12px] sm:text-[12px] font-bold tabular-nums border border-emerald-100/50 dark:border-emerald-800/50 mt-0.5">
                   {rightParsed.badge || getRoman(idx + 1)}
                 </span>
                 <div className="text-[1.07rem] sm:text-[1.2rem] font-bold text-slate-800 dark:text-slate-200 leading-relaxed break-words overflow-hidden w-full">
@@ -193,7 +193,7 @@ export const SequenceBlock: React.FC<{ items: (string | { number?: number; text:
               key={idx}
               className="bg-slate-100/70 dark:bg-ink-900/70 p-2.5 sm:p-3 rounded-xl flex items-start gap-2.5 sm:gap-3"
             >
-              <span className="w-[1.35rem] h-[1.35rem] sm:w-[1.575rem] sm:h-[1.575rem] rounded-lg sm:rounded-xl bg-violet-50 dark:bg-violet-950/70 border border-violet-200/60 dark:border-violet-800/50 flex items-center justify-center text-xs font-bold text-disha-purple dark:text-disha-purple-light font-mono shrink-0 mt-0.5">
+              <span className="w-[1.35rem] h-[1.35rem] sm:w-[1.575rem] sm:h-[1.575rem] rounded-lg sm:rounded-xl bg-violet-50 dark:bg-violet-950/70 border border-violet-200/60 dark:border-violet-800/50 flex items-center justify-center text-xs font-bold text-disha-purple dark:text-disha-purple-light tabular-nums shrink-0 mt-0.5">
                 {displayNumber}.
               </span>
               <div className="text-[13.9px] sm:text-[15px] font-bold text-slate-900 dark:text-slate-100 leading-[1.5] sm:leading-relaxed pt-0.5 flex-1 min-w-0">
@@ -214,7 +214,7 @@ export const DataTableBlock: React.FC<{ headers: string[]; rows: { cells: string
   return (
     <div className="my-4 sm:my-5 w-full overflow-hidden border border-slate-200/90 dark:border-slate-800 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-950">
       <div className="bg-slate-50/80 dark:bg-slate-900/60 px-[0.7875rem] sm:px-[0.9rem] py-[0.45rem] border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[12px] font-bold text-slate-500 dark:text-slate-400">
-        <span className="flex items-center gap-1.5 font-mono">
+        <span className="flex items-center gap-1.5 tabular-nums">
           <TableIcon className="w-3.5 h-3.5 text-teal-500" />
           <span>Data Table</span>
         </span>

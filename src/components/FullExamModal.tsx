@@ -829,7 +829,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
               <p className="text-xs font-bold text-disha-purple dark:text-disha-purple-light leading-none mb-1">
                 Question
               </p>
-              <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-mono leading-none">
+              <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white tabular-nums leading-none">
                 {currentIdx + 1} / {activeQuestionIds.length}
               </p>
             </div>
@@ -838,7 +838,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
           {/* Center: Live Countdown Timer - Prominent on Mobile */}
           <div className="absolute left-1/2 -translate-x-1/2 flex items-center">
             <div
-              className={`px-3 sm:px-5 py-1.5 rounded-2xl border flex items-center gap-1.5 font-mono font-bold text-sm sm:text-lg tracking-tighter shadow-xs transition-ui duration-300 ${
+              className={`px-3 sm:px-5 py-1.5 rounded-2xl border flex items-center gap-1.5 tabular-nums font-bold text-sm sm:text-lg tracking-tighter shadow-xs transition-ui duration-300 ${
  isTimeUrgent
  ? "bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 animate-pulse scale-105"
  : "bg-slate-100 dark:bg-ink-700 border-slate-200 dark:border-ink-600 text-slate-800 dark:text-slate-100"
@@ -887,11 +887,11 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
         {/* SWIPEABLE QUESTION NAVIGATION BAR */}
         <div className="w-full bg-white dark:bg-ink-800 border-b border-slate-200/80 dark:border-ink-600 py-2 px-3 shrink-0 z-20 shadow-2xs">
           <div className="flex items-center justify-between gap-2 mb-1 px-1">
-            <span className="text-[12px] font-bold text-slate-500 dark:text-slate-400 font-mono flex items-center gap-1">
+            <span className="text-[12px] font-bold text-slate-500 dark:text-slate-400 tabular-nums flex items-center gap-1">
               <span>OMR Navigation</span>
               <span className="text-disha-purple dark:text-disha-purple-light font-bold">({currentIdx + 1}/{activeQuestionIds.length})</span>
             </span>
-            <div className="flex items-center gap-2 text-[12px] font-bold text-slate-400 font-mono">
+            <div className="flex items-center gap-2 text-[12px] font-bold text-slate-400 tabular-nums">
               <span className="flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-disha-purple inline-block" /> Active
               </span>
@@ -934,7 +934,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                     }
                   }}
                   onClick={() => setCurrentIdx(idx)}
-                  className={`shrink-0 min-w-[38px] h-[36px] px-2.5 rounded-xl border-2 text-xs font-mono font-bold flex items-center justify-center transition-ui cursor-pointer relative active:scale-90 ${bgClass}`}
+                  className={`shrink-0 min-w-[38px] h-[36px] px-2.5 rounded-xl border-2 text-xs tabular-nums font-bold flex items-center justify-center transition-ui cursor-pointer relative active:scale-90 ${bgClass}`}
                   title={`Question ${idx + 1}`}
                 >
                   {idx + 1}
@@ -964,7 +964,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2 text-xs font-mono font-bold">
+                  <div className="flex items-center gap-2 text-xs tabular-nums font-bold">
                     <span className="text-emerald-700 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/30 px-2.5 py-1 rounded-xl">
                       +1.00 Marks
                     </span>
@@ -979,7 +979,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                   <div className="absolute top-0 left-0 w-1 h-full bg-disha-purple" />
                   <div className="flex flex-col gap-3">
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-lg bg-disha-purple text-white font-mono font-bold text-[12px] tracking-tighter">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-disha-purple text-white tabular-nums font-bold text-[12px] tracking-tighter">
                         Question {currentIdx + 1}
                       </span>
                     </div>
@@ -1006,7 +1006,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
  }`}
                       >
                         <div
-                          className={`w-[1.91rem] h-[1.91rem] sm:w-[2.1rem] sm:h-[2.1rem] rounded-xl font-bold font-mono text-xs sm:text-sm flex items-center justify-center shrink-0 transition-ui duration-300 ${
+                          className={`w-[1.91rem] h-[1.91rem] sm:w-[2.1rem] sm:h-[2.1rem] rounded-xl font-bold tabular-nums text-xs sm:text-sm flex items-center justify-center shrink-0 transition-ui duration-300 ${
  isSelected
  ? "bg-disha-purple text-white shadow-lg shadow-disha-purple/30"
  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 group-hover:bg-disha-purple/10 dark:group-hover:bg-disha-purple/20 group-hover:text-disha-purple transition-colors"
@@ -1151,7 +1151,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                           setCurrentIdx(idx);
                           setShowPaletteDrawer(false);
                         }}
-                        className={`h-10 rounded-xl font-mono text-xs font-bold flex items-center justify-center transition-ui cursor-pointer ${bgClass} ${
+                        className={`h-10 rounded-xl tabular-nums text-xs font-bold flex items-center justify-center transition-ui cursor-pointer ${bgClass} ${
  isCurrent ? "ring-3 ring-disha-purple ring-offset-2 scale-105" : ""
  }`}
                       >
@@ -1201,25 +1201,25 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
               <div className="bg-slate-50 dark:bg-slate-900/40 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-2 text-xs">
                 <div className="flex justify-between items-center text-slate-600 dark:text-slate-400">
                   <span>Total Questions:</span>
-                  <span className="font-mono font-bold text-slate-900 dark:text-white">
+                  <span className="tabular-nums font-bold text-slate-900 dark:text-white">
                     {activeQuestionIds.length}
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-emerald-700 font-bold">
                   <span>Answered:</span>
-                  <span className="font-mono">{paletteCounts.answered}</span>
+                  <span className="tabular-nums">{paletteCounts.answered}</span>
                 </div>
                 <div className="flex justify-between items-center text-rose-600 font-bold">
                   <span>Not Answered:</span>
-                  <span className="font-mono">{paletteCounts.notAnswered + paletteCounts.notVisited}</span>
+                  <span className="tabular-nums">{paletteCounts.notAnswered + paletteCounts.notVisited}</span>
                 </div>
                 <div className="flex justify-between items-center text-purple-600 font-bold">
                   <span>Marked for Review:</span>
-                  <span className="font-mono">{paletteCounts.markedReview + paletteCounts.answeredAndMarked}</span>
+                  <span className="tabular-nums">{paletteCounts.markedReview + paletteCounts.answeredAndMarked}</span>
                 </div>
                 <div className="flex justify-between items-center text-amber-700 font-bold pt-1 border-t border-slate-200 dark:border-slate-800">
                   <span>Time Remaining:</span>
-                  <span className="font-mono">{formatCountdown(remainingSeconds)}</span>
+                  <span className="tabular-nums">{formatCountdown(remainingSeconds)}</span>
                 </div>
               </div>
 

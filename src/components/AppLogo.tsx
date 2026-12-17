@@ -94,17 +94,17 @@ export const AppLogo: React.FC<AppLogoProps> = ({
         )}
         <div className="flex items-center gap-2 leading-none shrink-0 whitespace-nowrap">
           <span
-            className={`font-black tracking-tight shrink-0 whitespace-nowrap ${brandWordClasses} ${
+            className={`font-bold tracking-tight shrink-0 whitespace-nowrap ${brandWordClasses} ${
               size === "hero" ? "text-3xl sm:text-4xl" : size === "xl" ? "text-2xl" : "text-xl"
             }`}
           >
             DISHA
           </span>
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-disha-purple-deep to-disha-purple text-white font-black tracking-wide text-sm sm:text-base shadow-xs shrink-0 whitespace-nowrap">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-disha-purple-deep to-disha-purple text-white font-bold tracking-wide text-sm sm:text-base shadow-xs shrink-0 whitespace-nowrap">
             PYQ
           </span>
         </div>
-        <div className={`mt-1.5 text-xs font-extrabold tracking-[0.16em] uppercase shrink-0 whitespace-nowrap ${titleClasses}`}>
+        <div className={`mt-1.5 text-xs font-bold tracking-[0.16em] uppercase shrink-0 whitespace-nowrap ${titleClasses}`}>
           PREVIOUS YEAR QUESTIONS
         </div>
         {showTagline && (
@@ -127,7 +127,7 @@ export const AppLogo: React.FC<AppLogoProps> = ({
       <div className="flex flex-col min-w-0 shrink">
         <div className="flex items-center gap-1.5 leading-none min-w-0 whitespace-nowrap">
           <span
-            className={`font-black tracking-tight truncate ${titleClasses} ${
+            className={`font-bold tracking-tight truncate ${titleClasses} ${
               size === "hero"
                 ? "text-2xl"
                 : size === "xl"
@@ -139,7 +139,7 @@ export const AppLogo: React.FC<AppLogoProps> = ({
           >
             DISHA
           </span>
-          <span className="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-md bg-disha-purple text-white font-black text-xs tracking-wide shadow-2xs shrink-0 whitespace-nowrap">
+          <span className="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-md bg-disha-purple text-white font-bold text-xs tracking-wide shadow-2xs shrink-0 whitespace-nowrap">
             PYQ
           </span>
         </div>

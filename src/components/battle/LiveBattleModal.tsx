@@ -1515,7 +1515,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                       <User className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" aria-hidden="true" />
                       <span>Player Name</span>
                     </label>
-                    <span className="text-xs text-slate-600 dark:text-slate-400 font-mono tabular-nums">
+                    <span className="text-xs text-slate-600 dark:text-slate-400  tabular-nums">
                       {playerName.length}/20
                     </span>
                   </div>
@@ -1630,11 +1630,11 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                                   LIVE • Q{pos.currentQuestionIndex + 1}/{sb.questionCount}
                                 </span>
                               ) : (
-                                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-xs font-semibold font-mono">
+                                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-xs font-semibold tabular-nums">
                                   Starts in {countdownLabel}
                                 </span>
                               )}
-                              <span className="text-xs font-mono text-slate-600 dark:text-slate-400">#{sb.roomCode}</span>
+                              <span className="text-xs tabular-nums text-slate-600 dark:text-slate-400">#{sb.roomCode}</span>
                             </div>
                             <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate mt-1">
                               {sb.title}
@@ -2086,7 +2086,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                         }}
                         placeholder="e.g. 849201"
                         maxLength={6}
-                        className="w-full text-center text-3xl font-mono font-bold tracking-widest text-disha-purple dark:text-disha-purple-light bg-white dark:bg-ink-700 border-2 border-slate-300 dark:border-ink-600 rounded-[14px] py-3.5 px-4 focus:outline-none focus:ring-2 focus:ring-disha-purple shadow-inner"
+                        className="w-full text-center text-3xl tabular-nums font-bold tracking-widest text-disha-purple dark:text-disha-purple-light bg-white dark:bg-ink-700 border-2 border-slate-300 dark:border-ink-600 rounded-[14px] py-3.5 px-4 focus:outline-none focus:ring-2 focus:ring-disha-purple shadow-inner"
                       />
 
                       <button
@@ -2187,7 +2187,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                 initial={{ scale: 0.7, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 320, damping: 22 }}
-                className="text-7xl sm:text-8xl font-bold font-mono tabular-nums text-white"
+                className="text-7xl sm:text-8xl font-bold  tabular-nums text-white"
                 aria-label={`Starting in ${countdownNum}`}
               >
                 {countdownNum}

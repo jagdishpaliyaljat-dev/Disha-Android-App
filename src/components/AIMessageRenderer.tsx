@@ -97,13 +97,13 @@ export const AIMessageRenderer: React.FC<AIMessageRendererProps> = ({
             const isBlock = codeClass || (typeof children === "string" && children.includes("\n"));
             if (!isBlock) {
               return (
-                <code className="px-1.5 py-0.5 rounded-md bg-violet-50 dark:bg-slate-800 text-disha-purple dark:text-disha-purple-light font-mono text-[12px] sm:text-[13.5px] font-semibold border border-violet-100 dark:border-violet-900/40 dark:border-slate-700" {...props}>
+                <code className="px-1.5 py-0.5 rounded-md bg-violet-50 dark:bg-slate-800 text-disha-purple dark:text-disha-purple-light tabular-nums text-[12px] sm:text-[13.5px] font-semibold border border-violet-100 dark:border-violet-900/40 dark:border-slate-700" {...props}>
                   {children}
                 </code>
               );
             }
             return (
-              <pre className="p-3 my-2 rounded-xl bg-slate-900 text-slate-100 font-mono text-[12px] sm:text-[13.5px] overflow-x-auto border border-slate-800">
+              <pre className="p-3 my-2 rounded-xl bg-slate-900 text-slate-100 tabular-nums text-[12px] sm:text-[13.5px] overflow-x-auto border border-slate-800">
                 <code className={codeClass} {...props}>
                   {children}
                 </code>

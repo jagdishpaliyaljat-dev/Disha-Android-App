@@ -24,27 +24,27 @@ colors:
   crimson-alert: "#ef4444"
 typography:
   headline:
-    fontFamily: "Plus Jakarta Sans, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 700
     lineHeight: 1.375
   title:
-    fontFamily: "Plus Jakarta Sans, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.25
   body:
-    fontFamily: "Plus Jakarta Sans, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "Plus Jakarta Sans, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 600
     lineHeight: 1.25
   numeric:
-    fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 600
     lineHeight: 1.25
@@ -113,7 +113,7 @@ The system adapts cleanly across three calibrated lighting modes—Daylight Slat
 - **60/30/10 Visual Budget:** 60% calm neutral canvas and card surfaces, 30% Royal Purple institutional brand actions, and 10% Emerald/Amber semantic rewards and status.
 - **Flat Hairline Layering:** Depth comes from crisp 1px borders and subtle tonal inset panels rather than heavy drop shadows.
 - **Mobile-First Ergonomics:** Every interactive button and link enforces a minimum 44px touch target with compositor-only transitions (`150ms` cubic-bezier).
-- **Bilingual Clarity:** `Plus Jakarta Sans` pairs with `Hind` for Devanagari legibility and `JetBrains Mono` for tabular scores and timers.
+- **Bilingual Clarity:** One superfamily — `IBM Plex Sans` (Latin) + `IBM Plex Sans Devanagari` (Hindi) — so mixed Hinglish headings share weights and x-height; scores and timers use the same Plex with `tabular-nums`.
 
 ## Colors
 The palette pairs calm, low-fatigue reading canvases with a disciplined Royal Purple brand anchor and high-contrast semantic accents.
@@ -138,7 +138,7 @@ The palette pairs calm, low-fatigue reading canvases with a disciplined Royal Pu
 **The Contrast-Safe Badge Rule.** White text on small pill badges (`PYQ`, `Live Arena`) must use Royal Purple Deep (`#5b32bf`) or darkened ink scrims (`rgba(19, 14, 38, 0.45)`) rather than light lavender gradients, ensuring >= 4.5:1 contrast.
 
 ## Typography
-**Display / Body / Numeric Fonts:** `Plus Jakarta Sans` handles UI structure and Latin copy, `Hind` renders Devanagari Hindi headings and exam questions cleanly, and `JetBrains Mono` formats scores, counts, and timers with tabular alignment.
+**Display / Body / Numeric Fonts:** `IBM Plex Sans` handles UI structure and Latin copy while `IBM Plex Sans Devanagari` renders Hindi headings and exam questions — one matched superfamily (same weights, harmonised proportions), self-hosted as subset woff2 in `public/fonts/` with `@font-face` in `src/styles/fonts.css`. Browsers download only the subsets/weights actually rendered (unicode-range), so the Kalam handwriting faces load only when AI handwritten notes open. Scores, counts, and timers use Plex `tabular-nums` — no separate mono family in user UI (admin keeps a `ui-monospace` fallback stack).
 
 ### Hierarchy
 - **Headline (`h1`)** (`700`, `1rem` mobile / `1.5rem` desktop, `1.375` line-height, balanced wrap): Primary page title above the hero band.
@@ -146,13 +146,15 @@ The palette pairs calm, low-fatigue reading canvases with a disciplined Royal Pu
 - **Card Title (`h3`)** (`600`, `1rem`, `1.25` line-height): Action card titles inside `HomeActionCard`.
 - **Body & Description (`p`)** (`400–500`, `0.75rem–0.875rem`, `1.375–1.5` line-height, `pretty` wrap): Card descriptions, guest guidance, and SEO summaries; body copy never drops below `12px`.
 - **Label & Badge** (`600`, `0.6875rem–0.75rem`, `1.25` line-height): Micro-tags (`Live`, `2013–2025`, `VIP`, `FREE`) and navigation labels.
-- **Numeric Metric** (`600`, `1rem–1.125rem`, `JetBrains Mono`, `tabular-nums`): Attempted counts, accuracy percentages, and pricing figures.
+- **Numeric Metric** (`600`, `1rem–1.125rem`, IBM Plex with `tabular-nums`): Attempted counts, accuracy percentages, and pricing figures.
 
-**Phase 0 discipline (2026-12-17, enforced by `tests/ui-design-tokens.test.ts`):** User-facing surfaces keep a **12px floor** — `text-[8px]`–`text-[11px]` are banned outside owner-internal admin tools. The **800 faces are banned in user UI** (`font-black`/`font-extrabold` → `font-semibold`, or `font-bold` for display sizes ≥18px); the only exception is the `AppLogo` brand wordmark. Question text (the most-read text in the app) renders at **17px+ with `leading-relaxed` (1.625)** so Devanagari matras/conjuncts never clip — `ParsedQuestion` defaults to `font-semibold`, and every question surface (practice, full exam, PYQ vault, results) passes a relaxed-leading size class. Admin tools (`src/components/admin/**`, import/manage modals) are exempt until a later pass.
+**Phase 0 discipline (2026-12-17, enforced by `tests/ui-design-tokens.test.ts`):** User-facing surfaces keep a **12px floor** — `text-[8px]`–`text-[11px]` are banned outside owner-internal admin tools. The **800 faces are banned in user UI** (`font-black`/`font-extrabold` → `font-semibold`, or `font-bold` for display sizes ≥18px). Question text (the most-read text in the app) renders at **17px+ with `leading-relaxed` (1.625)** so Devanagari matras/conjuncts never clip — `ParsedQuestion` defaults to `font-semibold`, and every question surface (practice, full exam, PYQ vault, results) passes a relaxed-leading size class. Admin tools (`src/components/admin/**`, import/manage modals) are exempt until a later pass.
+
+**Phase 1 family swap (2026-12-17):** The global families are now the self-hosted IBM Plex superfamily above — no Google Fonts requests anywhere in the shell (works offline in the APK; only `plex-sans-devanagari-devanagari-600` and `plex-sans-latin-600` are preloaded). Loaded weights cap at 700, and `--font-weight-extrabold`/`--font-weight-black` map onto the real 700 face so browsers never synthesise a fake heavier weight; the `AppLogo` wordmark is `font-bold` like any other display text. `font-mono` is banned in user UI (Plex `tabular-nums` covers scores/timers); Kalam remains only for AI handwritten notes, downloaded on first use.
 
 ### Article Display Typography (Reserved)
 - **Stack:** `'Fraunces', 'Noto Serif Devanagari', Georgia, serif` — Latin runs render in Fraunces, Devanagari runs fall through to Noto Serif Devanagari, so mixed Hinglish headings stay visually unified.
-- **Usage:** Article-open headings only (`H1` clamp `27–38px` / `1.3`, body `H2` `20–22px` / `1.35`). Body text, tables, and all app UI stay Plus Jakarta Sans + Hind.
+- **Usage:** Article-open headings only (`H1` clamp `27–38px` / `1.3`, body `H2` `20–22px` / `1.35`). Body text, tables, and all app UI stay IBM Plex Sans + IBM Plex Sans Devanagari.
 - **Loading:** Route-scoped async stylesheet injected when an article opens (`display=swap`); app pages never download these families. Do not add them to the global font preload.
 - **Rejected:** Rozha One (single 400 display weight — hairlines fail at H2 sizes on budget screens) and Tiro Devanagari Hindi (400 only).
 

@@ -39,7 +39,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
       <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3 max-w-md leading-relaxed">
         The link you followed may be broken, or the page may have been moved. 
         {currentPath && (
-          <span className="block mt-1 font-mono text-[12px] text-slate-400 dark:text-slate-500 break-all">
+          <span className="block mt-1 tabular-nums text-[12px] text-slate-400 dark:text-slate-500 break-all">
             Requested: {currentPath}
           </span>
         )}

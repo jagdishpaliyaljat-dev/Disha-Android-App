@@ -495,7 +495,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                     <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                       Attempted
                     </p>
-                    <p className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-50 font-mono tabular-nums">
+                    <p className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-50  tabular-nums">
                       {attemptedCount}
                     </p>
                   </div>
@@ -503,7 +503,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                     <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                       Accuracy
                     </p>
-                    <p className="text-base sm:text-lg font-semibold text-disha-purple dark:text-disha-purple-light font-mono tabular-nums">
+                    <p className="text-base sm:text-lg font-semibold text-disha-purple dark:text-disha-purple-light  tabular-nums">
                       {accuracy}%
                     </p>
                   </div>
@@ -511,7 +511,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                     <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
                       Correct
                     </p>
-                    <p className="text-base sm:text-lg font-semibold text-emerald-700 dark:text-emerald-400 font-mono tabular-nums">
+                    <p className="text-base sm:text-lg font-semibold text-emerald-700 dark:text-emerald-400  tabular-nums">
                       {correctCount}
                     </p>
                   </div>

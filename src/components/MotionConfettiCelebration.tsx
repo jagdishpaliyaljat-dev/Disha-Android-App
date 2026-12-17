@@ -436,7 +436,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.35 }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-mono shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 tabular-nums shadow-sm"
             >
               <Zap className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
               <span>100% ACCURACY • FLAWLESS SCORE</span>
@@ -472,7 +472,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
               <span className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block">
                 Accuracy
               </span>
-              <span className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+              <span className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                 {accuracy}%
               </span>
             </div>
@@ -483,7 +483,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
               <span className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block">
                 Correct
               </span>
-              <span className="text-xl sm:text-2xl font-bold text-disha-purple dark:text-disha-purple-light font-mono">
+              <span className="text-xl sm:text-2xl font-bold text-disha-purple dark:text-disha-purple-light tabular-nums">
                 {totalQuestions} / {totalQuestions}
               </span>
             </div>
@@ -494,7 +494,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
               <span className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block">
                 Wrong
               </span>
-              <span className="text-xl sm:text-2xl font-bold text-slate-400 font-mono">
+              <span className="text-xl sm:text-2xl font-bold text-slate-400 tabular-nums">
                 0
               </span>
             </div>

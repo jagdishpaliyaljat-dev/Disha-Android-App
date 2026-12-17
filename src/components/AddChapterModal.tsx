@@ -165,7 +165,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
                   inputMode="numeric"
                   autoComplete="off"
                   onChange={(e) => setChapterNumber(parseInt(e.target.value) || nextNum)}
-                  className="w-full h-12 sm:h-14 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-mono font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-center"
+                  className="w-full h-12 sm:h-14 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm tabular-nums font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-center"
                 />
               </div>
               <div className="col-span-3">

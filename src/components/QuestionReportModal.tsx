@@ -205,7 +205,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                 {/* Question Preview Box */}
                 <div className="bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 rounded-[20px] p-3.5 space-y-2">
                   <div className="flex items-center justify-between gap-2 flex-wrap text-[12px]">
-                    <span className="px-2 py-0.5 rounded-md font-mono font-bold bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
+                    <span className="px-2 py-0.5 rounded-md tabular-nums font-bold bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
                       QID: {question.id.slice(0, 8)}
                     </span>
                     {(question.exam || question.year) && (

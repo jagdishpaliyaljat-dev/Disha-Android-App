@@ -97,14 +97,14 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
                     आपका स्कोर
                   </span>
                   <div className="flex items-center gap-2.5 mt-1.5">
-                    <span className="text-[34px] leading-none font-semibold font-mono tracking-tight text-slate-900 dark:text-white">
+                    <span className="text-[34px] leading-none font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
                       {scoreSummary.correct}
                       <span className="text-lg font-bold text-slate-400 dark:text-slate-500">
                         /{scoreSummary.total}
                       </span>
                     </span>
                     {scoreSummary.accuracy !== undefined && (
-                      <span className="px-2.5 py-1 rounded-full bg-disha-purple/10 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light text-xs font-bold font-mono">
+                      <span className="px-2.5 py-1 rounded-full bg-disha-purple/10 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light text-xs font-bold tabular-nums">
                         {Math.round(scoreSummary.accuracy)}% सटीकता
                       </span>
                     )}

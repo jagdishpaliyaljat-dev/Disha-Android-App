@@ -825,7 +825,7 @@ export function generateDisha2020PDFHTML(
               <svg viewBox="0 0 200 200" class="logo-svg">
                 <circle cx="100" cy="95" r="52" fill="#F4F1FA" stroke="#7045D8" stroke-width="5" />
                 <rect x="48" y="80" width="104" height="42" rx="12" fill="#7045D8" />
-                <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="900" font-family="Plus Jakarta Sans, sans-serif">PYQ</text>
+                <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="IBM Plex Sans, sans-serif">PYQ</text>
               </svg>
             </div>
             <div class="cover-brand-name">DISHA <span style="color:#7045D8;">PYQ</span></div>
@@ -1010,7 +1010,7 @@ export function generateDisha2020PDFHTML(
               <svg viewBox="0 0 200 200" class="header-logo-svg">
                 <circle cx="100" cy="95" r="52" fill="${primarySoftBg}" stroke="${primaryAccent}" stroke-width="8" />
                 <rect x="48" y="80" width="104" height="42" rx="12" fill="${primaryAccent}" />
-                <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="900" font-family="Plus Jakarta Sans, sans-serif">PYQ</text>
+                <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="IBM Plex Sans, sans-serif">PYQ</text>
               </svg>
               <div class="header-brand-name">DISHA <span style="color:${primaryBright};">PYQ</span></div>
             </div>
@@ -1238,7 +1238,7 @@ export function generateDisha2020PDFHTML(
     }
 
     body {
-      font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', system-ui, sans-serif;
       font-size: ${meta.fontSize === "large" ? "11.5pt" : "10.3pt"};
       line-height: 1.38;
       color: ${textMain};
