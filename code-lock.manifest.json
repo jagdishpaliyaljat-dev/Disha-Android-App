@@ -657,7 +657,7 @@
     "src/components/admin/ArticleBlockEditorModal.tsx": "b65a2f63e896d57dba8d0e1202e1b81dda52d0d76faa7d9414bc19b2dcb46c3e",
     "src/components/admin/ArticleSectionReorderDnd.tsx": "a473e15a327f1b9468181af27ffe0bacbb6f1be7747b340ffbf3b5bfd1b12a82",
     "src/components/admin/AutoLinkRulesManagerModal.tsx": "49f583ecf8b68660ef3a48dd9a7bd0b969c30a71499431d7ebdf494e8d6bd2f4",
-    "src/components/admin/BackupRestoreSection.tsx": "8e6d69c8fd3735512cf956529d5628a5efd770cfa5ccec3b3c64d9a43db80288",
+    "src/components/admin/BackupRestoreSection.tsx": "d754599ab71c75cf1afc0ebd2ac77f02607aa49ec278570778351ed844eac821",
     "src/components/admin/BulkQuestionDeleteModal.tsx": "701296ff02760df64d5dfb7c305d174ec0b27dea58afa3dbc12213b2ff2ac477",
     "src/components/admin/ConfirmDialog.tsx": "dc2869fb3d8915d18c2e536d037e453bc02b890bb1ac741daf3245b0b697b46a",
     "src/components/admin/DirectPushStatusChip.tsx": "c89e385cf02cd4d180379a8c18bb5d93740f6dbe3af18f8e32dd387d4ea82e48",
@@ -1053,7 +1053,7 @@
     "tests/admin-mcq-management.test.ts": "3ebc79a35a8792575e0e215f0a21a06160e69b22a6691df70186a84be51f025c",
     "tests/admin-navigation-menu.test.tsx": "0dd4adfdb77d58c3cd43f80683bd36345755200bea88b0359d1439f358a62e9c",
     "tests/admin-notification-broadcast.test.ts": "ebe10faf8a9d64c3a73243a2d33bc7fe082d7f0c748dff4508bf145f6d73dadc",
-    "tests/admin-panel-content.test.ts": "109cf2bd14caf3abba1aab3c8aac27794b9a22d206d8d3ebf392b52efb23d559",
+    "tests/admin-panel-content.test.ts": "787a92e08a58bc81bd26465bd9e3175ce1c8f43d2b6f82f813ab8c66941943d4",
     "tests/admin-panel-features.test.ts": "94e4ea1f8c7f51b995906eb79f016d21bc463485da43e75f5c5dbb4514a9164b",
     "tests/admin-panel-redesign.test.tsx": "e7203c02251650bb8eccdd46fa93a565925c6f38ead844dd1bced51c11af85dd",
     "tests/admin-premium-theme.test.ts": "9f78d6afc72749477e4a085b4a9791d043b44df6898526d7a65ab54ed2f8c5b9",
@@ -1249,7 +1249,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-18T11:04:39.355Z",
+  "lastSealedAt": "2026-12-18T11:13:41.912Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

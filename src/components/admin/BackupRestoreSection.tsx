@@ -853,14 +853,18 @@ function downloadJsonFile(filename: string, content: string): void {
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <a
-                        href={`/api/admin/backup/download/${backup.backupId}`}
-                        download={backup.filename}
-                        className="p-2 rounded-xl text-disha-purple hover:bg-[#F5F0FF] dark:hover:bg-[#2E1065]/40 transition-colors"
-                        title="Download ZIP"
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const cols = Object.keys(backup.collectionCounts || {});
+                          runClientBackupExport(cols.length > 0 ? cols : CORE_BACKUP_TABLES);
+                        }}
+                        disabled={isRunningExport}
+                        className="p-2 rounded-xl text-disha-purple hover:bg-[#F5F0FF] dark:hover:bg-[#2E1065]/40 transition-colors disabled:opacity-50"
+                        title="Re-export Backup JSON"
                       >
                         <Download className="w-4 h-4" />
-                      </a>
+                      </button>
                       <button
                         onClick={() => setSelectedBackupForDetails(backup)}
                         className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"

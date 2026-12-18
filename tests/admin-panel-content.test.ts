@@ -294,8 +294,8 @@ describe("Admin Panel — Content, SEO & Wiring", () => {
       }
     });
 
-    it("ADM-WIRE-03 QATestRunnerModal and AdminErrorBoundary files exist", () => {
-      expect(fs.existsSync(path.resolve(process.cwd(), "src/components/QATestRunnerModal.tsx"))).toBe(true);
+    it("ADM-WIRE-03 AdminTab and AdminErrorBoundary files exist", () => {
+      expect(fs.existsSync(path.resolve(process.cwd(), "src/components/AdminTab.tsx"))).toBe(true);
       expect(fs.existsSync(path.resolve(process.cwd(), "src/components/admin/AdminErrorBoundary.tsx"))).toBe(true);
     });
   });
