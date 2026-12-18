@@ -33,6 +33,9 @@ android {
     }
     buildTypes {
         debug {
+            if (file('release.keystore').exists() && System.getenv('KEYSTORE_PASSWORD')) {
+                signingConfig signingConfigs.release
+            }
         }
         release {
             minifyEnabled true
