@@ -502,14 +502,23 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
       }
     }
 
-    // Hydrate curriculum hierarchy from Cloudflare R2 CDN (primary student source, zero Supabase reads)
-    if (
-      storeSaveGeneration === hydrationStartGeneration &&
-      ((inMemoryQuestionsStore.customSubjects?.length || 0) === 0 || (inMemoryQuestionsStore.cloudCacheQuestions?.length || 0) < 5000)
-    ) {
+    // Hydrate curriculum hierarchy from Cloudflare R2 CDN (primary student source, zero Supabase reads).
+    // Always check lightweight manifest.json so existing users with >=5000 cached questions
+    // still receive newly published subjects, chapters, topics, subtopics, and updated counts.
+    if (storeSaveGeneration === hydrationStartGeneration) {
       try {
         const { fetchR2Curriculum, fetchR2Manifest, resolveR2CurriculumCounts } = await import("./r2CurriculumLoader");
-        const [r2Raw, r2Manifest] = await Promise.all([fetchR2Curriculum(), fetchR2Manifest()]);
+        const r2Manifest = await fetchR2Manifest();
+        const storedCurriculumHash = safeGetLocalStorageItem("disha2020_r2_curriculum_hash_v1");
+        const needsCurriculumFetch =
+          (inMemoryQuestionsStore.customSubjects?.length || 0) === 0 ||
+          (inMemoryQuestionsStore.cloudCacheQuestions?.length || 0) < 5000 ||
+          !r2Manifest?.curriculumHash ||
+          r2Manifest.curriculumHash !== storedCurriculumHash;
+
+        const r2Raw = needsCurriculumFetch
+          ? await fetchR2Curriculum(r2Manifest?.curriculumHash)
+          : null;
         const r2 = r2Raw ? resolveR2CurriculumCounts(r2Raw, r2Manifest) : null;
         if (storeSaveGeneration !== hydrationStartGeneration) {
           return Object.assign({}, inMemoryQuestionsStore, {
@@ -518,6 +527,11 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
           });
         }
         if (r2 && Array.isArray(r2.subjects) && r2.subjects.length > 0) {
+          if (r2Manifest?.curriculumHash) {
+            try {
+              safeSetLocalStorageItem("disha2020_r2_curriculum_hash_v1", r2Manifest.curriculumHash);
+            } catch {}
+          }
           const current = inMemoryQuestionsStore;
           const deletedSubTopSet = new Set(current.deletedSubTopicIds || []);
           const r2Subjects: Subject[] = (r2.subjects || []).map((s: any) => ({
@@ -1316,7 +1330,9 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
       if (!isMatchingTopic) {
         return false;
       }
-      return !q.chapterId || q.chapterId === ch.id || !q.subjectId || q.subjectId === ch.subjectId;
+      const chapterOk = !q.chapterId || q.chapterId === ch.id;
+      const subjectOk = !q.subjectId || !ch.subjectId || q.subjectId === ch.subjectId;
+      return chapterOk && subjectOk;
     }
 
     // 2. Direct Chapter + Topic match (only if topicId was empty on question and topic is default)
@@ -3213,8 +3229,22 @@ function refreshTopicQuestionsInBackground(topicId: string): void {
     try {
       const { fetchR2TopicQuestions } = await import("./r2CurriculumLoader");
       const r2Qs = await fetchR2TopicQuestions(topicId);
-      if (!r2Qs || r2Qs.length === 0) return;
-      const normalized = r2Qs.map((q: any) => normalizeR2QuestionRow(q)).filter((q) => q && q.id);
+      let normalized = (r2Qs || []).map((q: any) => normalizeR2QuestionRow(q)).filter((q) => q && q.id);
+
+      // Fallback to Supabase if R2 topic chunk is not yet published (e.g. brand-new topic before cron)
+      if (normalized.length === 0) {
+        try {
+          const { isSupabaseConfigured } = await import("../lib/supabase");
+          if (isSupabaseConfigured()) {
+            const { fetchQuestionsByTopic } = await import("./supabaseSyncService");
+            const sbQs = await fetchQuestionsByTopic(topicId);
+            if (Array.isArray(sbQs) && sbQs.length > 0) {
+              normalized = sbQs.filter((q) => q && q.id);
+            }
+          }
+        } catch {}
+      }
+
       if (normalized.length === 0) return;
       const serverIds = new Set(normalized.map((q) => q.id));
       const storeNow = loadUserQuestionsStore();

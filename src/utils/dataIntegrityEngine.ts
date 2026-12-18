@@ -223,10 +223,32 @@ export function resolveCanonicalForeignKeys(
       }
     }
 
-    // 2. Question has an orphaned/unmapped topicId (e.g. one of the 31 legacy questions)
+    // 2. Question has an orphaned/unmapped topicId
     const origSub = (q.subjectId || "").toLowerCase().trim();
     const origChap = (q.chapterId || "").toLowerCase().trim();
     const origTop = (q.topicId || "").toLowerCase().trim();
+
+    // If the question already has an explicit non-legacy topicId that simply isn't in
+    // topicMap yet (e.g. newly added topic before curriculum cache refreshes),
+    // NEVER overwrite its topicId/chapterId/subjectId with another topic!
+    const LEGACY_PLACEHOLDER_TOPICS = new Set([
+      "",
+      "gen",
+      "history",
+      "art_culture",
+      "geography",
+      "economy",
+      "environment",
+    ]);
+    if (origTop && !LEGACY_PLACEHOLDER_TOPICS.has(origTop)) {
+      if (q.chapterId && chapterMap.has(q.chapterId) && !q.subjectId) {
+        const ch = chapterMap.get(q.chapterId)!;
+        if (ch.subjectId) {
+          return { ...q, subjectId: ch.subjectId };
+        }
+      }
+      return q;
+    }
 
     let targetChapter: Chapter | undefined;
     let targetTopic: Topic | undefined;
@@ -274,8 +296,8 @@ export function resolveCanonicalForeignKeys(
       targetChapter = allChaptersList.find((c) => c.subjectId === q.subjectId && (c.topics || []).length > 0);
     }
 
-    // Final fallback: first chapter that has at least 1 canonical topic
-    if (!targetChapter) {
+    // Final fallback: only pick first global chapter if the question has no valid registered subjectId
+    if (!targetChapter && (!q.subjectId || !subjectMap.has(q.subjectId))) {
       targetChapter = allChaptersList.find((c) => (c.topics || []).length > 0) || allChaptersList[0];
     }
 

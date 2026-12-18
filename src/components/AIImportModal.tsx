@@ -689,7 +689,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
       ? fetchedChapters 
       : fetchedChapters.filter(c => String(c.subjectId) === String(newSubId) || (c as any).subject === newSubId);
     
-    const firstCh = matched[0] || fetchedChapters[0];
+    const firstCh = matched[0];
     if (firstCh) {
       setSelectedChapterId(String(firstCh.id));
       // Topic will be handled by useEffect or subsequent chapter change

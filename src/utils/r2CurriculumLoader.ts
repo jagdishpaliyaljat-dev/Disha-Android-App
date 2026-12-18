@@ -33,12 +33,13 @@ function buildCdnUrl(path: string): string {
   return `${base}/${cleanPath}`;
 }
 
-async function fetchCdnJson<T>(path: string, timeoutMs = 8000): Promise<T | null> {
+async function fetchCdnJson<T>(path: string, timeoutMs = 8000, init?: RequestInit): Promise<T | null> {
   if (!isR2CurriculumEnabled()) return null;
   try {
     const res = await fetch(buildCdnUrl(path), {
       method: 'GET',
       headers: { Accept: 'application/json' },
+      ...init,
       signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
         ? AbortSignal.timeout(timeoutMs)
         : undefined,
@@ -51,16 +52,17 @@ async function fetchCdnJson<T>(path: string, timeoutMs = 8000): Promise<T | null
 }
 
 export async function fetchR2Manifest(): Promise<R2Manifest | null> {
-  return fetchCdnJson<R2Manifest>('manifest.json', 6000);
+  return fetchCdnJson<R2Manifest>('manifest.json', 6000, { cache: 'no-cache' });
 }
 
-export async function fetchR2Curriculum(): Promise<{
+export async function fetchR2Curriculum(versionHash?: string): Promise<{
   subjects: any[];
   chapters: any[];
   topics: any[];
   subtopics: any[];
 } | null> {
-  return fetchCdnJson('curriculum.json', 8000);
+  const path = versionHash ? `curriculum.json?v=${encodeURIComponent(versionHash)}` : 'curriculum.json';
+  return fetchCdnJson(path, 8000);
 }
 
 export interface R2CurriculumRows {
