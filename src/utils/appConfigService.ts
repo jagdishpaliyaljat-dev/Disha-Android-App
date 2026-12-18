@@ -278,48 +278,115 @@ class AppConfigService {
   public async fetchFromCloud(): Promise<GlobalAppConfig> {
     try {
       if (!supabase) return this.config;
-      const { data, error } = await supabase
+      const { data: rows, error } = await supabase
         .from('app_settings')
-        .select('value, updated_at, updated_by')
-        .eq('key', 'app_global_configuration_live')
-        .maybeSingle();
+        .select('key, value, updated_at, updated_by')
+        .in('key', ['app_global_configuration_live', 'users_app_control_v2']);
 
-      if (!error && data && data.value) {
-        const val = data.value as any;
-        const mapped: Partial<GlobalAppConfig> = {
-          version: val.versions?.web?.latestVersion || val.versions?.android?.latestVersion || this.config.version,
-          minSupportedVersion: val.versions?.android?.minSupportedVersion || this.config.minSupportedVersion,
-          maintenance: val.maintenance ? { ...this.config.maintenance, ...val.maintenance } : this.config.maintenance,
-          broadcast: val.announcement
-            ? {
-                ...this.config.broadcast,
-                enabled: Boolean(val.announcement.enabled),
-                type: val.announcement.type || 'info',
-                message: val.announcement.message || '',
-                actionText: val.announcement.actionText,
-              }
-            : this.config.broadcast,
-          versionControl: val.versions?.android
-            ? {
-                latestVersion: val.versions.android.latestVersion || this.config.versionControl?.latestVersion || CURRENT_PKG_VERSION,
-                minSupportedVersion: val.versions.android.minSupportedVersion || '1.0.50',
-                forceUpdate: Boolean(val.versions.android.forceUpdate),
-                downloadUrl: val.versions.android.downloadUrl || 'https://play.google.com/store/apps/details?id=com.rajexam.prep',
-                releaseNotes: val.versions.android.releaseNotes || '',
-                title: val.versions.android.updateTitle || 'New Update Available!',
-                message: val.versions.android.updateMessage || '',
-              }
-            : this.config.versionControl,
-          centerVersions: val.versions || this.config.centerVersions,
-          killSwitches: val.killSwitches ? { ...(this.config.killSwitches || {}), ...val.killSwitches } : this.config.killSwitches,
-          updatedAt: data.updated_at || val.updatedAt || this.config.updatedAt,
-          updatedBy: data.updated_by || val.updatedBy || this.config.updatedBy,
-        };
-        this.config = { ...this.config, ...mapped };
-        if (typeof localStorage !== 'undefined') {
-          localStorage.setItem(APP_CONFIG_STORAGE_KEY, JSON.stringify(this.config));
+      if (!error && Array.isArray(rows) && rows.length > 0) {
+        const liveRow = rows.find((r: any) => r.key === 'app_global_configuration_live');
+        const controlRow = rows.find((r: any) => r.key === 'users_app_control_v2');
+
+        const liveTs = liveRow?.updated_at ? Date.parse(liveRow.updated_at) : 0;
+        const controlTs = controlRow?.updated_at ? Date.parse(controlRow.updated_at) : 0;
+        const useControlOverlay = Boolean(
+          controlRow?.value && (!liveRow?.value || controlTs >= liveTs)
+        );
+
+        let val: any = liveRow?.value ? { ...(liveRow.value as any) } : {};
+        let effectiveUpdatedAt = liveRow?.updated_at;
+        let effectiveUpdatedBy = liveRow?.updated_by;
+
+        if (useControlOverlay) {
+          const ctrl = controlRow!.value as any;
+          const mapPlatform = (u: any, prev: any = {}) =>
+            u
+              ? {
+                  ...prev,
+                  latestVersion: u.latestVersion ?? prev.latestVersion,
+                  minSupportedVersion: u.minSupportedVersion ?? prev.minSupportedVersion,
+                  forceUpdate: Boolean(u.forceUpdate),
+                  updateTitle: u.updateTitle ?? prev.updateTitle,
+                  updateMessage: u.updateMessage ?? prev.updateMessage,
+                  releaseNotes: u.releaseNotes ?? prev.releaseNotes,
+                  downloadUrl: u.storeUrl ?? u.downloadUrl ?? prev.downloadUrl,
+                }
+              : prev;
+
+          val = {
+            ...val,
+            maintenance: ctrl.status
+              ? {
+                  ...(val.maintenance || {}),
+                  enabled: Boolean(ctrl.status.maintenanceMode),
+                  title: ctrl.status.maintenanceTitle ?? val.maintenance?.title,
+                  message: ctrl.status.maintenanceMessage ?? val.maintenance?.message,
+                  estimatedEndTime: ctrl.status.estimatedEndTime ?? val.maintenance?.estimatedEndTime,
+                  whitelistedEmails: ctrl.status.bypassEmails ?? val.maintenance?.whitelistedEmails,
+                }
+              : val.maintenance,
+            announcement: ctrl.status
+              ? {
+                  ...(val.announcement || {}),
+                  enabled: Boolean(ctrl.status.noticeStripEnabled),
+                  type: ctrl.status.noticeStripType ?? val.announcement?.type,
+                  message: ctrl.status.noticeStripText ?? val.announcement?.message,
+                }
+              : val.announcement,
+            killSwitches: ctrl.status
+              ? {
+                  ...(val.killSwitches || {}),
+                  globalReadOnlyMode: Boolean(ctrl.status.readOnlyMode),
+                }
+              : val.killSwitches,
+            versions: ctrl.updates
+              ? {
+                  ...(val.versions || {}),
+                  android: mapPlatform(ctrl.updates.android, val.versions?.android),
+                  web: mapPlatform(ctrl.updates.web, val.versions?.web),
+                }
+              : val.versions,
+          };
+          effectiveUpdatedAt = controlRow!.updated_at || effectiveUpdatedAt;
+          effectiveUpdatedBy = controlRow!.updated_by || effectiveUpdatedBy;
         }
-        this.notify();
+
+        if (Object.keys(val).length > 0) {
+          const mapped: Partial<GlobalAppConfig> = {
+            version: val.versions?.web?.latestVersion || val.versions?.android?.latestVersion || this.config.version,
+            minSupportedVersion: val.versions?.android?.minSupportedVersion || this.config.minSupportedVersion,
+            maintenance: val.maintenance ? { ...this.config.maintenance, ...val.maintenance } : this.config.maintenance,
+            broadcast: val.announcement
+              ? {
+                  ...this.config.broadcast,
+                  enabled: Boolean(val.announcement.enabled),
+                  type: val.announcement.type || 'info',
+                  message: val.announcement.message || '',
+                  actionText: val.announcement.actionText,
+                }
+              : this.config.broadcast,
+            versionControl: val.versions?.android
+              ? {
+                  latestVersion: val.versions.android.latestVersion || this.config.versionControl?.latestVersion || CURRENT_PKG_VERSION,
+                  minSupportedVersion: val.versions.android.minSupportedVersion || '1.0.50',
+                  forceUpdate: Boolean(val.versions.android.forceUpdate),
+                  downloadUrl: val.versions.android.downloadUrl || 'https://play.google.com/store/apps/details?id=com.rajexam.prep',
+                  releaseNotes: val.versions.android.releaseNotes || '',
+                  title: val.versions.android.updateTitle || 'New Update Available!',
+                  message: val.versions.android.updateMessage || '',
+                }
+              : this.config.versionControl,
+            centerVersions: val.versions || this.config.centerVersions,
+            killSwitches: val.killSwitches ? { ...(this.config.killSwitches || {}), ...val.killSwitches } : this.config.killSwitches,
+            updatedAt: effectiveUpdatedAt || val.updatedAt || this.config.updatedAt,
+            updatedBy: effectiveUpdatedBy || val.updatedBy || this.config.updatedBy,
+          };
+          this.config = { ...this.config, ...mapped };
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(APP_CONFIG_STORAGE_KEY, JSON.stringify(this.config));
+          }
+          this.notify();
+        }
       }
     } catch {
       // Fallback to local

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Globe, History, RotateCcw, Smartphone } from "lucide-react";
+import { AlertTriangle, Globe, History, RotateCcw, Smartphone } from "lucide-react";
 import {
   fetchUsersAppControlHistory,
   rollbackUsersAppControl,
@@ -12,6 +12,11 @@ import {
   UsersAppControlHistoryEntry,
 } from "../../../types/usersAppControl";
 import { triggerAdminToast } from "../../../utils/adminToast";
+import {
+  CURRENT_APP_VERSION,
+  checkAppUpdateStatus,
+  validateVersionControl,
+} from "../../../utils/versionUtils";
 import { UsersAppControlLayout } from "./UsersAppControlLayout";
 
 interface Props {
@@ -84,12 +89,43 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
     Icon: React.ComponentType<{ className?: string }>
   ) => {
     const p = draft.updates[platform];
+    const preview = checkAppUpdateStatus(CURRENT_APP_VERSION, undefined, platform, {
+      [platform]: { ...p, downloadUrl: p.storeUrl },
+    });
+    const guardrailWarning = validateVersionControl(
+      {
+        latestVersion: p.latestVersion,
+        minSupportedVersion: p.minSupportedVersion,
+        forceUpdate: p.forceUpdate,
+      },
+      CURRENT_APP_VERSION
+    );
     return (
       <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Icon className="w-5 h-5 text-disha-purple dark:text-disha-purple-light" />
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">{title}</h3>
+            <div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">{title}</h3>
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Current Build: v{CURRENT_APP_VERSION} ·{" "}
+                <span
+                  className={
+                    preview.isHardLock
+                      ? "text-rose-600 dark:text-rose-400 font-bold"
+                      : preview.status === "UPDATE_AVAILABLE"
+                      ? "text-amber-600 dark:text-amber-400 font-bold"
+                      : "text-emerald-600 dark:text-emerald-400 font-semibold"
+                  }
+                >
+                  {preview.isHardLock
+                    ? "Force Lock Active"
+                    : preview.status === "UPDATE_AVAILABLE"
+                    ? "Soft Update Popup"
+                    : "No Popup (Up-to-date)"}
+                </span>
+              </p>
+            </div>
           </div>
           <button
             type="button"
@@ -103,6 +139,13 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
             {p.forceUpdate ? "Force Update: ON" : "Soft Update"}
           </button>
         </div>
+
+        {guardrailWarning && (
+          <div className="flex items-start gap-2 rounded-xl border border-amber-300/70 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 p-2.5 text-xs text-amber-800 dark:text-amber-200">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+            <span>{guardrailWarning}</span>
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-2.5">
           <div>

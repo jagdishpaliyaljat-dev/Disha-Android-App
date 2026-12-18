@@ -70,7 +70,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
 
   return (
     <section
-      className="relative w-full overflow-hidden rounded-2xl h-[184px] sm:h-[190px] bg-disha-purple touch-pan-y border border-slate-200 dark:border-ink-600 shadow-xs select-none"
+      className="relative w-full overflow-hidden rounded-2xl h-[148px] sm:h-[152px] bg-disha-purple touch-pan-y border border-slate-200 dark:border-ink-600 shadow-xs select-none"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -124,11 +124,11 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                     }}
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col justify-start sm:justify-center px-4 sm:px-8 pt-3 pb-6 sm:py-4 text-white select-none relative z-10 overflow-hidden">
+                  <div className="w-full h-full flex flex-col justify-start sm:justify-center px-4 sm:px-7 pt-2.5 pb-5 sm:py-3 text-white select-none relative z-10 overflow-hidden">
                     {/* Subtle geometric compass arch motif in corner */}
                     <svg
                       viewBox="0 0 120 120"
-                      className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-20 h-20 sm:w-28 sm:h-28 opacity-15 pointer-events-none"
+                      className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-16 h-16 sm:w-24 sm:h-24 opacity-15 pointer-events-none"
                       aria-hidden="true"
                     >
                       <path
@@ -141,15 +141,15 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                     </svg>
 
                     {banner.badge && (
-                      <span className="inline-flex items-center self-start text-[12px] font-semibold px-2.5 py-0.5 rounded-lg bg-ink-900/45 text-white border border-white/25 mb-1 shadow-xs shrink-0">
+                      <span className="inline-flex items-center self-start text-[11px] font-semibold px-2 py-0.5 rounded-md bg-ink-900/45 text-white border border-white/25 mb-1 shadow-xs shrink-0">
                         {banner.badge}
                       </span>
                     )}
-                    <h2 className="text-lg sm:text-xl font-semibold leading-tight max-w-[95%] line-clamp-2 shrink-0">
+                    <h2 className="text-base sm:text-lg font-semibold leading-tight max-w-[95%] line-clamp-1 sm:line-clamp-2 shrink-0">
                       {banner.title}
                     </h2>
                     {banner.subtitle && (
-                      <p className="text-xs sm:text-sm font-medium text-white/95 mt-1 max-w-[95%] leading-snug line-clamp-2 shrink-0">
+                      <p className="text-xs font-medium text-white/95 mt-0.5 max-w-[95%] leading-snug line-clamp-1 sm:line-clamp-2 shrink-0">
                         {banner.subtitle}
                       </p>
                     )}
@@ -160,7 +160,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                           e.stopPropagation();
                           if (banner.actionTab) onNavigateTab?.(banner.actionTab);
                         }}
-                        className="mt-2 inline-flex items-center gap-1.5 self-start min-h-[44px] text-sm font-semibold bg-white text-disha-purple-deep px-4 py-2 rounded-xl shadow-xs shrink-0 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="mt-1.5 inline-flex items-center gap-1.5 self-start min-h-[36px] text-xs sm:text-sm font-semibold bg-white text-disha-purple-deep px-3.5 py-1.5 rounded-xl shadow-xs shrink-0 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         {banner.actionLabel}
                       </button>

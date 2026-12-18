@@ -464,6 +464,69 @@ export async function saveUsersAppControl(
         },
         { onConflict: "key" }
       );
+
+      // 4. Keep `app_global_configuration_live` synced so Student App force-update & maintenance gates react immediately
+      const { data: existingLive } = await supabase
+        .from("app_settings")
+        .select("value")
+        .eq("key", "app_global_configuration_live")
+        .maybeSingle();
+
+      const liveBase =
+        existingLive?.value && typeof existingLive.value === "object"
+          ? (existingLive.value as Record<string, any>)
+          : {};
+
+      const toCenterVersion = (u: UsersAppControlConfig["updates"]["android"], prev: Record<string, any> = {}) => ({
+        ...prev,
+        latestVersion: u.latestVersion,
+        minSupportedVersion: u.minSupportedVersion,
+        forceUpdate: Boolean(u.forceUpdate),
+        updateTitle: u.updateTitle,
+        updateMessage: u.updateMessage,
+        releaseNotes: u.releaseNotes,
+        downloadUrl: u.storeUrl,
+      });
+
+      const syncedLiveValue = {
+        ...liveBase,
+        maintenance: {
+          ...(liveBase.maintenance || {}),
+          enabled: Boolean(stamped.status.maintenanceMode),
+          title: stamped.status.maintenanceTitle,
+          message: stamped.status.maintenanceMessage,
+          estimatedEndTime: stamped.status.estimatedEndTime,
+          whitelistedEmails: stamped.status.bypassEmails,
+        },
+        announcement: {
+          ...(liveBase.announcement || {}),
+          enabled: Boolean(stamped.status.noticeStripEnabled),
+          type: stamped.status.noticeStripType,
+          message: stamped.status.noticeStripText,
+        },
+        killSwitches: {
+          ...(liveBase.killSwitches || {}),
+          globalReadOnlyMode: Boolean(stamped.status.readOnlyMode),
+        },
+        versions: {
+          ...(liveBase.versions || {}),
+          android: toCenterVersion(stamped.updates.android, liveBase.versions?.android),
+          web: toCenterVersion(stamped.updates.web, liveBase.versions?.web),
+        },
+        updatedAt: stamped.updatedAt,
+        updatedBy: adminEmail,
+      };
+
+      await supabase.from("app_settings").upsert(
+        {
+          key: "app_global_configuration_live",
+          value: syncedLiveValue,
+          description: "Synced from Users App Control",
+          updated_at: stamped.updatedAt,
+          updated_by: adminEmail,
+        },
+        { onConflict: "key" }
+      );
     } catch (err: any) {
       return {
         success: false,

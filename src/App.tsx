@@ -115,6 +115,7 @@ import { loadSettingsFromStorage, saveSettingsToStorage, loadProgressFromStorage
 import { clearNotificationsStorage, loadNotifications, saveNotifications, loadDirectPopupShownIds, markDirectPopupShown } from './utils/notificationsStorage';
 import { getTodayDateString, calculateNextProgress } from './utils/revision';
 import { appConfigService, GlobalAppConfig } from './utils/appConfigService';
+import { AppUpdateModal } from './components/AppUpdateModal';
 import { CURRENT_APP_VERSION, checkAppUpdateStatus } from './utils/versionUtils';
 import { trackPageView, detectAndCacheDistrict, trackQuizStart, trackQuizComplete, trackCustomEvent } from './utils/analytics';
 import { triggerHaptic } from './utils/audioFeedback';
@@ -262,7 +263,6 @@ const PremiumUpgradeModal = safeLazy<typeof import('./components/payment/Premium
 const WeeklyLeaderboard = safeLazy<typeof import('./components/WeeklyLeaderboard').WeeklyLeaderboard>(() => import('./components/WeeklyLeaderboard'), 'WeeklyLeaderboard');
 const DishaAITutorModal = safeLazy<typeof import('./components/DishaAITutorModal').DishaAITutorModal>(() => import('./components/DishaAITutorModal'), 'DishaAITutorModal');
 const KeyboardShortcutsModal = safeLazy<typeof import('./components/KeyboardShortcutsModal').KeyboardShortcutsModal>(() => import('./components/KeyboardShortcutsModal'), 'KeyboardShortcutsModal');
-const AppUpdateModal = safeLazy<typeof import('./components/AppUpdateModal').AppUpdateModal>(() => import('./components/AppUpdateModal'), 'AppUpdateModal');
 const DirectNotificationAlertModal = safeLazy<typeof import('./components/notifications/DirectNotificationAlertModal').DirectNotificationAlertModal>(() => import('./components/notifications/DirectNotificationAlertModal'), 'DirectNotificationAlertModal');
 
 export default function App() {
@@ -4045,13 +4045,10 @@ function AppContent({
       <MotionConfig reducedMotion="user">
         <div className="min-h-screen bg-[#0E0A19] text-slate-50 flex items-center justify-center">
           {bootSplashOverlay}
-          {/* P1: lightweight loader here — the full boot splash is only for app start. */}
-          <React.Suspense fallback={<div className="dark"><ContentLoader message="ऐप अपडेट जांचा जा रहा है..." /></div>}>
-            <AppUpdateModal
-              isOpen={true}
-              updateInfo={updateInfo}
-            />
-          </React.Suspense>
+          <AppUpdateModal
+            isOpen={true}
+            updateInfo={updateInfo}
+          />
         </div>
       </MotionConfig>
     );
