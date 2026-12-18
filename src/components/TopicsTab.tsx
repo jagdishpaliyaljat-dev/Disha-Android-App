@@ -267,19 +267,19 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
       let qCount = 0;
       let cCount = 0;
       (ch.topics || []).forEach((t) => {
+        let localTopicCount = 0;
         if (Array.isArray(t.questions) && t.questions.length > 0) {
           for (let i = 0; i < t.questions.length; i++) {
             const q = t.questions[i] as any;
             if (q && !deletedSet.has(q.id)) {
-              qCount++;
+              localTopicCount++;
               if (progressStore[q.id]?.status === "correct") {
                 cCount++;
               }
             }
           }
-        } else {
-          qCount += t.questionCount || 0;
         }
+        qCount += Math.max(localTopicCount, t.questionCount || 0);
       });
       if (qCount === 0) qCount = ch.questionCount || 0;
       accMap.set(resolvedSubjectId, {
@@ -563,17 +563,13 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
           <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5" variants={staggerContainer} initial="hidden" animate="show">
             {subjectChapters.map((chapter, idx) => {
               const chNum = idx + 1;
-              const chQuestionCount =
+              const chQuestionCount = Math.max(
                 (chapter.topics || []).reduce(
-                  (sum, t) =>
-                    sum +
-                    (t.questions && t.questions.length > 0
-                      ? t.questions.length
-                      : t.questionCount || 0),
+                  (sum, t) => sum + Math.max(t.questions?.length || 0, t.questionCount || 0),
                   0
-                ) ||
-                chapter.questionCount ||
-                0;
+                ),
+                chapter.questionCount || 0
+              );
 
               return (
                 <React.Fragment key={`${chapter.id || 'ch'}-${idx}`}>
@@ -821,10 +817,7 @@ function TopicListItem({
 }: TopicListItemProps) {
   const topicNum = idx + 1;
   const subTopicsCount = Array.isArray(topic.subTopics) ? topic.subTopics.length : 0;
-  const qCount =
-    topic.questions && topic.questions.length > 0
-      ? topic.questions.length
-      : topic.questionCount || 0;
+  const qCount = Math.max(topic.questions?.length || 0, topic.questionCount || 0);
 
   return (
     <motion.button
