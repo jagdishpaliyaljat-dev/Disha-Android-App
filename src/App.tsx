@@ -2776,7 +2776,7 @@ function AppContent({
     return registerCapacitorBackListener(() => {
       if (isUpdateModalOpen && updateInfo.isHardLock) {
         return {
-          activeModal: null,
+          activeModal: 'hardUpdate',
           hasLocalBack: false,
           isDrawerOpen: false,
           activeTab: 'home',

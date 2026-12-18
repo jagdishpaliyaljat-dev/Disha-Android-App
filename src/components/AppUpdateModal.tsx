@@ -62,6 +62,10 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
         await Browser.open({ url });
         return;
       }
+      if (url.startsWith(window.location.origin) || url.includes('dishapyq.online')) {
+        window.location.reload();
+        return;
+      }
     } catch {}
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -102,7 +106,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                 type="button"
                 onClick={onDismiss}
                 aria-label="Close update dialog"
-                className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="absolute top-3 right-3 z-10 w-12 h-12 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -204,7 +208,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                   <button
                     type="button"
                     onClick={onDismiss}
-                    className="w-full py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/[0.04] transition-colors cursor-pointer"
+                    className="w-full min-h-[48px] py-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/[0.04] transition-colors cursor-pointer"
                   >
                     Remind Me Later
                   </button>

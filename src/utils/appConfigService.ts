@@ -362,15 +362,6 @@ class AppConfigService {
           },
           web: {
             ...(base.versions?.web || {}),
-            ...(cfg.versionControl ? {
-              latestVersion: cfg.versionControl.latestVersion,
-              minSupportedVersion: cfg.versionControl.minSupportedVersion,
-              forceUpdate: cfg.versionControl.forceUpdate,
-              downloadUrl: base.versions?.web?.downloadUrl || 'https://dishapyq.online',
-              releaseNotes: cfg.versionControl.releaseNotes,
-              updateTitle: cfg.versionControl.title,
-              updateMessage: cfg.versionControl.message,
-            } : {}),
           },
         },
         updatedAt: cfg.updatedAt,
