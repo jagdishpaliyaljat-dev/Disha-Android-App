@@ -268,15 +268,21 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
         }
       }
 
-      if (extraQs.length === 0) {
+      const expectedTopicCount = !isUnassigned && typeof topic.questionCount === "number" ? topic.questionCount : 0;
+      if (extraQs.length === 0 || expectedTopicCount > extraQs.length) {
         try {
-          const [{ fetchR2TopicQuestions }, { normalizeR2QuestionRow }] = await Promise.all([
+          const [{ fetchR2TopicQuestions }, { normalizeR2QuestionRow, mergeQuestionsIntoStore }] = await Promise.all([
             import("../utils/r2CurriculumLoader"),
             import("../utils/questionsStorage"),
           ]);
           const fromR2 = await fetchR2TopicQuestions(topic.id);
           if (fromR2 && fromR2.length > 0) {
-            extraQs = scopeFilter(fromR2.map(normalizeR2QuestionRow));
+            const normalizedR2 = fromR2.map(normalizeR2QuestionRow);
+            const scopedR2 = scopeFilter(normalizedR2);
+            if (scopedR2.length > extraQs.length) {
+              extraQs = scopedR2;
+              mergeQuestionsIntoStore(normalizedR2.filter((q) => q && q.id));
+            }
           }
         } catch (e) {
           console.error("Failed to fetch R2 questions for topic in chapter detail view", e);

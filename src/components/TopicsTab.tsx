@@ -1108,7 +1108,8 @@ function TopicDetailView({
           }
         }
 
-        if (validQuestions.length === 0) {
+        const expectedSubCount = typeof subTopic.questionCount === "number" ? subTopic.questionCount : 0;
+        if (validQuestions.length === 0 || expectedSubCount > validQuestions.length) {
           try {
             const [{ fetchR2QuestionsBySubTopic }, { normalizeR2QuestionRow }] = await Promise.all([
               import("../utils/r2CurriculumLoader"),
@@ -1116,7 +1117,10 @@ function TopicDetailView({
             ]);
             const r2SubQs = await fetchR2QuestionsBySubTopic(subTopic.id);
             if (r2SubQs && r2SubQs.length > 0) {
-              validQuestions = r2SubQs.map(normalizeR2QuestionRow).filter(isCompleteQ);
+              const normalizedR2 = r2SubQs.map(normalizeR2QuestionRow).filter(isCompleteQ);
+              if (normalizedR2.length > validQuestions.length) {
+                validQuestions = normalizedR2;
+              }
             }
           } catch (r2Err) {
             console.warn("[TopicsTab] R2 sub-topic fetch notice:", r2Err);
@@ -1155,15 +1159,21 @@ function TopicDetailView({
           }
         }
 
-        if (validQuestions.length === 0) {
+        const expectedTopicCount = !isUnassignedBucket && typeof topic.questionCount === "number" ? topic.questionCount : 0;
+        if (validQuestions.length === 0 || expectedTopicCount > validQuestions.length) {
           try {
-            const [{ fetchR2TopicQuestions }, { normalizeR2QuestionRow }] = await Promise.all([
+            const [{ fetchR2TopicQuestions }, { normalizeR2QuestionRow, mergeQuestionsIntoStore }] = await Promise.all([
               import("../utils/r2CurriculumLoader"),
               import("../utils/questionsStorage"),
             ]);
             const r2Qs = await fetchR2TopicQuestions(topic.id);
             if (r2Qs && r2Qs.length > 0) {
-              validQuestions = filterQuestionsForScope(r2Qs.map(normalizeR2QuestionRow));
+              const normalizedR2 = r2Qs.map(normalizeR2QuestionRow);
+              const scopedR2 = filterQuestionsForScope(normalizedR2);
+              if (scopedR2.length > validQuestions.length) {
+                validQuestions = scopedR2;
+                mergeQuestionsIntoStore(normalizedR2.filter((q) => q && q.id));
+              }
             }
           } catch (r2Err) {
             console.warn("[TopicsTab] R2 topic fetch notice:", r2Err);
