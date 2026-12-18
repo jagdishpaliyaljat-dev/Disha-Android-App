@@ -1012,7 +1012,10 @@ export function deleteSubject(store: UserQuestionsStore, subjectId: string): Use
 }
 
 // Save user custom questions store to localStorage + IndexedDB
-export function saveUserQuestionsStore(store: UserQuestionsStore): void {
+export function saveUserQuestionsStore(
+  store: UserQuestionsStore,
+  options?: { changedQuestions?: Question[]; skipQuestionBankCacheMirror?: boolean }
+): void {
   // CRITICAL: Always sanitize store to guarantee zero mock or test items
   const { sanitized } = sanitizeUserQuestionsStore(store);
   const cleanStore = sanitized;
@@ -1030,12 +1033,17 @@ export function saveUserQuestionsStore(store: UserQuestionsStore): void {
     cleanStore.customSubTopics || []
   ).catch(() => {});
 
-  // Mirror questions to persistent localforage IndexedDB question bank
-  const allCurrentQs = [...(cleanStore.customQuestions || []), ...(cleanStore.cloudCacheQuestions || [])];
-  if (allCurrentQs.length > 0) {
-    import("./questionBankCache").then(({ saveQuestionsToCache }) => {
-      saveQuestionsToCache(allCurrentQs, { source: "user" }).catch(() => {});
-    }).catch(() => {});
+  // Mirror only changed questions (when known) to localforage questionBankCache
+  // to avoid rewriting hundreds of untouched topic bundles on every small import.
+  if (!options?.skipQuestionBankCacheMirror) {
+    const questionsToMirror = options?.changedQuestions
+      ? options.changedQuestions
+      : [...(cleanStore.customQuestions || []), ...(cleanStore.cloudCacheQuestions || [])];
+    if (questionsToMirror.length > 0) {
+      import("./questionBankCache").then(({ saveQuestionsToCache }) => {
+        saveQuestionsToCache(questionsToMirror, { source: "user" }).catch(() => {});
+      }).catch(() => {});
+    }
   }
 
   try {
@@ -1124,8 +1132,7 @@ export function mergeQuestionsIntoStore(questionsToAdd: Question[]): UserQuestio
     cloudCacheQuestions: nextCloudCache,
   };
 
-  saveUserQuestionsStore(updatedStore);
-  dispatchStoreUpdated(updatedStore);
+  saveUserQuestionsStore(updatedStore, { changedQuestions: questionsToAdd });
   return updatedStore;
 }
 

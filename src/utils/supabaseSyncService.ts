@@ -1659,7 +1659,10 @@ export async function deleteSubTopicFromSupabase(subtopicId: string): Promise<{ 
   };
 }
 
-export async function upsertQuestionsToSupabase(questions: Question[]): Promise<{
+export async function upsertQuestionsToSupabase(
+  questions: Question[],
+  options?: { skipInitialLocalWrite?: boolean }
+): Promise<{
   success: boolean;
   count: number;
   cloudSynced: boolean;
@@ -1682,11 +1685,13 @@ export async function upsertQuestionsToSupabase(questions: Question[]): Promise<
 
   await openLocalDatabase();
 
-  // Always save locally to IndexedDB immediately so all imported questions are available offline
-  try {
-    await idbPutBatch(STORES.MCQS, uniqueQuestions.map(q => ({ ...q, isUserAdded: true, syncStatus: q.syncStatus || 'pending' })));
-  } catch (idbErr) {
-    console.warn('[LocalDB] Failed to save questions locally:', idbErr);
+  // Always save locally to IndexedDB immediately unless caller already persisted the pending batch
+  if (!options?.skipInitialLocalWrite) {
+    try {
+      await idbPutBatch(STORES.MCQS, uniqueQuestions.map(q => ({ ...q, isUserAdded: true, syncStatus: q.syncStatus || 'pending' })));
+    } catch (idbErr) {
+      console.warn('[LocalDB] Failed to save questions locally:', idbErr);
+    }
   }
 
   try {
@@ -1754,7 +1759,7 @@ export async function upsertQuestionsToSupabase(questions: Question[]): Promise<
 
   if (isSupabaseConfigured()) {
     try {
-      const BATCH_SIZE = 40;
+      const BATCH_SIZE = 150;
       const isTransientSyncError = (err: any): boolean => {
         const msg = String(err?.message || err || '').toLowerCase();
         return /timed?\s*out|abort|network|failed to fetch|load failed|fetch|connection|502|503|504/.test(msg);

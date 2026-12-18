@@ -326,7 +326,7 @@ export const commitQuestions = async (
   // 4. Cloud sync — background by default (never blocks the UI); strict when requested.
   if (isSupabaseConfigured()) {
     const syncToCloud = async (): Promise<void> => {
-      const sbRes = await upsertQuestionsToSupabase(uniqueQuestions);
+      const sbRes = await upsertQuestionsToSupabase(uniqueQuestions, { skipInitialLocalWrite: true });
       if (!sbRes.cloudSynced) {
         const syncErr: any = new Error(
           (sbRes as any).cloudErrorMessage || sbRes.message || "Cloud sync failed."
@@ -334,30 +334,28 @@ export const commitQuestions = async (
         syncErr.code = (sbRes as any).cloudErrorCode || "cloud-sync-failed";
         throw syncErr;
       }
-      // Read-back verification: confirm every question is actually present in
-      // Supabase before reporting cloud success (guards silent partial writes).
+      // Read-back verification (parallel chunks): confirm every question is actually
+      // present in Supabase before reporting cloud success (guards silent partial writes).
       {
         const ids = uniqueQuestions.map((q) => q.id);
-        let found = 0;
-        for (let i = 0; i < ids.length; i += 200) {
-          const chunk = ids.slice(i, i + 200);
-          const { data, error } = await supabase.from("questions").select("id").in("id", chunk);
-          if (error) throw error;
-          found += data?.length || 0;
+        const verifyChunks: string[][] = [];
+        for (let i = 0; i < ids.length; i += 500) {
+          verifyChunks.push(ids.slice(i, i + 500));
         }
+        const verifyResults = await Promise.all(
+          verifyChunks.map(async (chunk) => {
+            const { data, error } = await supabase.from("questions").select("id").in("id", chunk);
+            if (error) throw error;
+            return data?.length || 0;
+          })
+        );
+        const found = verifyResults.reduce((sum, n) => sum + n, 0);
         if (found !== ids.length) {
           const verifyErr: any = new Error(`Cloud read-back mismatch: expected ${ids.length} questions, found ${found}.`);
           verifyErr.code = "verify-mismatch";
           throw verifyErr;
         }
       }
-      // Update local syncStatus now that cloud confirmed
-      try {
-        await idbPutBatch(
-          STORES.MCQS,
-          uniqueQuestions.map((q) => ({ ...q, isUserAdded: Boolean(q.isUserAdded), syncStatus: "synced" }))
-        );
-      } catch {}
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("disha2020_import_cloud_synced", {
           detail: { batchId, count: sbRes.count },
