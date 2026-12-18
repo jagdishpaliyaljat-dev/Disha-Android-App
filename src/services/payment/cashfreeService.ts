@@ -685,7 +685,7 @@ export async function initiateCashfreePayment(
     });
   } catch (err: any) {
     console.error("[Cashfree] Payment initiation error:", err);
-    captureSentryError(err, { flow: "cashfree_payment_initiation", planId: plan?.id, isAutoPay: Boolean(options?.isAutoPay) });
+    captureSentryError(err, { flow: "cashfree_payment_initiation", planId });
     onStatusUpdate?.("failed", err.message || "कुछ गड़बड़ हुई");
     return { success: false, error: err.message };
   }
