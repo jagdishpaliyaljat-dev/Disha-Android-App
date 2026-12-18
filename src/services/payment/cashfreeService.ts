@@ -2,6 +2,7 @@ import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from "../../lib/supabase";
 import confetti from "canvas-confetti";
 import { Capacitor, CapacitorHttp } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
+import { captureSentryError } from "../../utils/sentryInit";
 
 import {
   buildCashfreeReturnUrl,
@@ -259,6 +260,7 @@ async function invokePaymentEdgeFunction(
     }
     return { data: null, errorMsg: proxyRes.data?.error || `Payment proxy error (${proxyRes.status})` };
   } catch (fallbackErr: any) {
+    captureSentryError(fallbackErr, { flow: "cashfree_edge_function", fnName });
     return {
       data: null,
       errorMsg: fallbackErr?.message || "Unable to reach payment server. Check your internet connection.",
@@ -683,6 +685,7 @@ export async function initiateCashfreePayment(
     });
   } catch (err: any) {
     console.error("[Cashfree] Payment initiation error:", err);
+    captureSentryError(err, { flow: "cashfree_payment_initiation", planId: plan?.id, isAutoPay: Boolean(options?.isAutoPay) });
     onStatusUpdate?.("failed", err.message || "कुछ गड़बड़ हुई");
     return { success: false, error: err.message };
   }
@@ -763,6 +766,7 @@ async function callCashfreeSubscription<T = any>(
     if (data?.error) return { success: false, error: data.error };
     return { success: true, data: data as T };
   } catch (err: any) {
+    captureSentryError(err, { flow: "cashfree_subscription_action", action });
     return { success: false, error: err?.message || "AutoPay request failed" };
   }
 }

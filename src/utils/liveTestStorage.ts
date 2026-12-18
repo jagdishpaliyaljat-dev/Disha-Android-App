@@ -3,6 +3,7 @@ import { deduplicateQuestions } from "./questionsStorage";
 import { isUserAdmin, loadUserProfile } from "./userProfileStorage";
 import { safeSetLocalStorageItem } from "./safeStorage";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { captureSentryError, addSentryBreadcrumb } from "./sentryInit";
 
 const LIVE_TESTS_STORAGE_KEY = "remix_rajprep_live_tests_v1";
 const LIVE_SUBMISSIONS_STORAGE_KEY = "remix_rajprep_live_submissions_v1";
@@ -444,6 +445,7 @@ export function subscribeToLiveTests(
 }
 
 export async function submitLiveTestSubmission(submission: LiveTestSubmission): Promise<void> {
+  addSentryBreadcrumb("Submitting live test", "test.submit");
   const local = loadLocalLiveSubmissions();
   const existingIdx = local.findIndex(
     (s) => s.submissionId === submission.submissionId || (s.testId === submission.testId && s.userId === submission.userId)
@@ -490,6 +492,7 @@ export async function submitLiveTestSubmission(submission: LiveTestSubmission): 
       }
     } catch (err) {
       console.warn("[LiveTestStorage] Supabase submission sync error:", err);
+      captureSentryError(err, { flow: "live_test_submission", testId: submission.testId });
     }
   }
 }

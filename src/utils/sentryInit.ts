@@ -15,7 +15,39 @@ let pendingUserId: string | null | undefined = undefined;
 
 const IS_PROD = import.meta.env.PROD;
 const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN as string | undefined;
-const APP_VERSION = import.meta.env.VITE_APP_VERSION ?? "1.0.15";
+const APP_VERSION = import.meta.env.VITE_APP_VERSION ?? "1.0.173";
+
+interface QueuedBootError {
+  error: unknown;
+  source: "window.onerror" | "unhandledrejection";
+}
+const bootErrorQueue: QueuedBootError[] = [];
+let bootListenersAttached = false;
+
+function handleBootError(event: ErrorEvent): void {
+  if (bootErrorQueue.length < 10) {
+    bootErrorQueue.push({
+      error: event.error ?? new Error(event.message || "Boot window error"),
+      source: "window.onerror",
+    });
+  }
+}
+
+function handleBootRejection(event: PromiseRejectionEvent): void {
+  if (bootErrorQueue.length < 10) {
+    bootErrorQueue.push({
+      error: event.reason ?? new Error("Boot unhandled rejection"),
+      source: "unhandledrejection",
+    });
+  }
+}
+
+function detachBootListeners(): void {
+  if (!bootListenersAttached || typeof window === "undefined") return;
+  window.removeEventListener("error", handleBootError);
+  window.removeEventListener("unhandledrejection", handleBootRejection);
+  bootListenersAttached = false;
+}
 
 function loadAndInitSentry(): Promise<SentryModule | null> {
   if (!IS_PROD || !SENTRY_DSN) return Promise.resolve(null);
@@ -33,10 +65,18 @@ function loadAndInitSentry(): Promise<SentryModule | null> {
         // Send 10% of performance traces (keeps quota low)
         tracesSampleRate: 0.1,
 
+        // Record Session Replay only when an error occurs (zero PII)
+        replaysSessionSampleRate: 0,
+        replaysOnErrorSampleRate: 1.0,
+
         // Integrations
         integrations: [
           Sentry.browserTracingIntegration(),
           Sentry.extraErrorDataIntegration({ depth: 3 }),
+          Sentry.replayIntegration({
+            maskAllText: true,
+            blockAllMedia: true,
+          }),
         ],
 
         // Strip PII before sending
@@ -87,6 +127,18 @@ function loadAndInitSentry(): Promise<SentryModule | null> {
       if (pendingUserId !== undefined) {
         Sentry.setUser(pendingUserId ? { id: pendingUserId } : null);
       }
+
+      // Flush any boot-time errors captured before lazy Sentry init completed
+      detachBootListeners();
+      while (bootErrorQueue.length > 0) {
+        const queued = bootErrorQueue.shift();
+        if (!queued) continue;
+        Sentry.withScope((scope) => {
+          scope.setExtra("bootErrorSource", queued.source);
+          Sentry.captureException(queued.error);
+        });
+      }
+
       console.info(`[Sentry] Initialized — Disha PYQ v${APP_VERSION}`);
       return Sentry;
     })
@@ -107,6 +159,13 @@ export function initSentry(): void {
       console.warn("[Sentry] VITE_SENTRY_DSN not configured. Crash reporting disabled.");
     }
     return;
+  }
+
+  // Buffer early boot-time crashes until lazy Sentry.init() finishes
+  if (typeof window !== "undefined" && !bootListenersAttached) {
+    window.addEventListener("error", handleBootError);
+    window.addEventListener("unhandledrejection", handleBootRejection);
+    bootListenersAttached = true;
   }
 
   if (typeof window !== "undefined" && typeof (window as any).requestIdleCallback === "function") {

@@ -4,7 +4,7 @@ import App from './App';
 import { Disha2020Provider } from './context/Disha2020Provider';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { ensureCleanSlateOnStartup } from './utils/cleanSlate';
-import { initSentry } from './utils/sentryInit';
+import { initSentry, captureSentryError } from './utils/sentryInit';
 import { initPostHog } from './utils/posthogInit';
 import './index.css';
 
@@ -47,7 +47,17 @@ if (typeof window !== "undefined") {
   } catch (_) {}
 }
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+ReactDOM.createRoot(document.getElementById('root')!, {
+  onUncaughtError: (error, errorInfo) => {
+    captureSentryError(error, { hook: "react.onUncaughtError", componentStack: errorInfo?.componentStack });
+  },
+  onCaughtError: (error, errorInfo) => {
+    captureSentryError(error, { hook: "react.onCaughtError", componentStack: errorInfo?.componentStack });
+  },
+  onRecoverableError: (error, errorInfo) => {
+    captureSentryError(error, { hook: "react.onRecoverableError", componentStack: errorInfo?.componentStack });
+  },
+}).render(
   <React.StrictMode>
     <AppErrorBoundary>
       <Disha2020Provider>

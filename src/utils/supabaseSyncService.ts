@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { captureSentryError } from "./sentryInit";
 import { Subject, Chapter, Topic, SubTopic, Question } from "../types";
 import { 
   openLocalDatabase, 
@@ -532,6 +533,7 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
       return result;
     } catch (err: any) {
       console.warn("[Supabase] syncCurriculumAuthoritative warning:", err.message);
+      captureSentryError(err, { flow: "curriculum_sync" });
       return result;
     }
   })().finally(() => {
