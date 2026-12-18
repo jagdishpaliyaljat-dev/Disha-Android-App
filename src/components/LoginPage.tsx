@@ -547,10 +547,12 @@ export function LoginPage({
   };
 
   const handleContinueAsGuest = () => {
-    if (activeActionRef.current !== null) return;
-    triggerHaptic("medium");
+    setActionState(null);
+    try {
+      triggerHaptic("medium");
+    } catch {}
     const guest = createGuestUserProfile();
-    onLoginSuccess(guest);
+    onLoginSuccessRef.current(guest);
   };
 
   const headingText =
@@ -919,8 +921,7 @@ export function LoginPage({
               <button
                 type="button"
                 onClick={handleContinueAsGuest}
-                disabled={isLoading}
-                className="inline-flex items-center gap-2 min-h-[44px] px-2 text-sm font-bold text-disha-purple dark:text-disha-purple-light hover:underline transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-xl"
+                className="inline-flex items-center gap-2 min-h-[44px] px-2 text-sm font-bold text-disha-purple dark:text-disha-purple-light hover:underline transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-xl"
               >
                 <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Continue as Guest</span>

@@ -4024,13 +4024,16 @@ function AppContent({
             saveUserProfile(profile);
             if (isAuth) {
               safeRemoveLocalStorageItem('disha_guest_mode_active');
+            } else {
+              safeSetLocalStorageItem('disha_guest_mode_active', 'true');
             }
             setIsLoginOpen(false);
             if (isUserAdmin(profile)) {
               warmAdminChunks();
               setActiveTab('admin');
             } else {
-              setActiveTab(loginReturnTabRef.current || 'home');
+              const returnTab = loginReturnTabRef.current && loginReturnTabRef.current !== 'admin' ? loginReturnTabRef.current : 'home';
+              setActiveTab(returnTab);
             }
           }}
         />
@@ -4087,7 +4090,8 @@ function AppContent({
               warmAdminChunks();
               setActiveTab('admin');
             } else {
-              setActiveTab(loginReturnTabRef.current || 'home');
+              const returnTab = loginReturnTabRef.current && loginReturnTabRef.current !== 'admin' ? loginReturnTabRef.current : 'home';
+              setActiveTab(returnTab);
             }
           }}
         />
@@ -4840,7 +4844,8 @@ function AppContent({
                 warmAdminChunks();
                 setActiveTab('admin');
               } else {
-                setActiveTab(loginReturnTabRef.current || 'home');
+                const returnTab = loginReturnTabRef.current && loginReturnTabRef.current !== 'admin' ? loginReturnTabRef.current : 'home';
+                setActiveTab(returnTab);
               }
             }}
           />
