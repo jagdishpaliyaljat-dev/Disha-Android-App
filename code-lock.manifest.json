@@ -657,7 +657,7 @@
     "src/components/admin/ArticleBlockEditorModal.tsx": "b65a2f63e896d57dba8d0e1202e1b81dda52d0d76faa7d9414bc19b2dcb46c3e",
     "src/components/admin/ArticleSectionReorderDnd.tsx": "a473e15a327f1b9468181af27ffe0bacbb6f1be7747b340ffbf3b5bfd1b12a82",
     "src/components/admin/AutoLinkRulesManagerModal.tsx": "49f583ecf8b68660ef3a48dd9a7bd0b969c30a71499431d7ebdf494e8d6bd2f4",
-    "src/components/admin/BackupRestoreSection.tsx": "d754599ab71c75cf1afc0ebd2ac77f02607aa49ec278570778351ed844eac821",
+    "src/components/admin/BackupRestoreSection.tsx": "966a9aa8da8d4432779b45a5b19d1d1aae65e33ac39a2508118c7b8266205ee0",
     "src/components/admin/BulkQuestionDeleteModal.tsx": "701296ff02760df64d5dfb7c305d174ec0b27dea58afa3dbc12213b2ff2ac477",
     "src/components/admin/ConfirmDialog.tsx": "dc2869fb3d8915d18c2e536d037e453bc02b890bb1ac741daf3245b0b697b46a",
     "src/components/admin/DirectPushStatusChip.tsx": "c89e385cf02cd4d180379a8c18bb5d93740f6dbe3af18f8e32dd387d4ea82e48",
@@ -1249,7 +1249,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-18T11:21:31.366Z",
+  "lastSealedAt": "2026-12-18T11:26:37.158Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

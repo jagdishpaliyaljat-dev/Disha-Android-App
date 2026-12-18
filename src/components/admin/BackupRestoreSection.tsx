@@ -855,11 +855,8 @@ function downloadJsonFile(filename: string, content: string): void {
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
-                        onClick={() => {
-                          const cols = Object.keys(backup.collectionCounts || {});
-                          runClientBackupExport(cols.length > 0 ? cols : CORE_BACKUP_TABLES);
-                        }}
-                        disabled={isRunningExport}
+                        onClick={() => runClientBackupExport(CORE_BACKUP_TABLES)}
+                        disabled={activeJob?.status === "running"}
                         className="p-2 rounded-xl text-disha-purple hover:bg-[#F5F0FF] dark:hover:bg-[#2E1065]/40 transition-colors disabled:opacity-50"
                         title="Re-export Backup JSON"
                       >
