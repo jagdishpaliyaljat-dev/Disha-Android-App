@@ -69,6 +69,7 @@ import {
   saveSubTopicToSupabase,
 } from "../../utils/supabaseSyncService";
 import { getSubTopicDisplayName } from "../../utils/curriculumUtils";
+import { getLatestTopicForChapter, getLatestSubTopicForTopic } from "../../utils/curriculumLatestHelper";
 
 export type HTMLImportDestination = "question_bank" | "live_test" | "pyq_paper" | "coaching_series";
 
@@ -605,16 +606,31 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
     }
   };
 
-  // Auto-select first chapter/topic if available
+  // Auto-select first chapter and latest topic + latest sub-topic if available
   useEffect(() => {
     if (availableChapters.length > 0 && (!selectedChapterId || !availableChapters.some(c => c.id === selectedChapterId))) {
       setSelectedChapterId(availableChapters[0].id);
     }
   }, [selectedSubjectId, availableChapters, selectedChapterId]);
 
+  const resolveLatestSubTopicIdForTopic = (topic?: Topic): string => {
+    if (!topic) return "";
+    let extraSubs: SubTopic[] = [...(questionsStore?.customSubTopics || []), ...localCreatedSubTopics];
+    try {
+      const localStore = loadUserQuestionsStore();
+      if (localStore?.customSubTopics?.length) {
+        extraSubs = [...extraSubs, ...localStore.customSubTopics];
+      }
+    } catch {}
+    const latestSub = getLatestSubTopicForTopic(topic, extraSubs);
+    return latestSub ? latestSub.id : "";
+  };
+
   useEffect(() => {
     if (selectedChapterId && availableTopics.length > 0 && (!selectedTopicId || !availableTopics.some(t => t.id === selectedTopicId))) {
-      setSelectedTopicId(availableTopics[0].id);
+      const latestTopic = getLatestTopicForChapter(availableTopics) || availableTopics[0];
+      setSelectedTopicId(latestTopic.id);
+      setSelectedSubTopicId(resolveLatestSubTopicIdForTopic(latestTopic));
     }
   }, [selectedChapterId, availableTopics, selectedTopicId]);
 
@@ -2512,7 +2528,8 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           else if (selectingField === "chapter") handleChapterChange(id);
           else if (selectingField === "topic") {
             setSelectedTopicId(id);
-            setSelectedSubTopicId("");
+            const chosenTopic = availableTopics.find((t) => t.id === id);
+            setSelectedSubTopicId(resolveLatestSubTopicIdForTopic(chosenTopic));
           }
         }}
       />

@@ -26,52 +26,61 @@ import { triggerDatabaseSavedToast, triggerAdminToast } from '../utils/adminToas
 export const useCurriculumManager = (
   questionsStore: UserQuestionsStore,
   setQuestionsStore: React.Dispatch<React.SetStateAction<UserQuestionsStore>>,
-  saveUserQuestionsStore: (store: UserQuestionsStore) => void,
+  saveUserQuestionsStore: (
+    store: UserQuestionsStore,
+    options?: { skipQuestionBankCacheMirror?: boolean }
+  ) => void,
   addToast: (type: 'success' | 'error' | 'info', title: string, message: string) => void
 ) => {
 
   const handleAddSubject = useCallback(async (newSubject: Subject) => {
+    const nextStore = addSubject(questionsStore, newSubject);
+    setQuestionsStore(nextStore);
+    saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
     addToast('info', 'Saving...', 'Saving subject...');
-    const res = await saveSubjectToSupabase(newSubject);
-    if (res.success) {
-      const nextStore = addSubject(questionsStore, newSubject);
-      setQuestionsStore(nextStore);
-      saveUserQuestionsStore(nextStore);
-      if (res.cloudSynced) {
-        addToast('success', 'Backend Sync Success', res.message);
-        triggerDatabaseSavedToast({
-          title: "Subject Saved!",
-          message: `Subject "${newSubject.name || newSubject.hindiName}" saved to Supabase and live!`,
-          itemName: newSubject.name,
-        });
+    saveSubjectToSupabase(newSubject).then((res) => {
+      if (res.success) {
+        if (res.cloudSynced) {
+          addToast('success', 'Backend Sync Success', res.message);
+          triggerDatabaseSavedToast({
+            title: "Subject Saved!",
+            message: `Subject "${newSubject.name || newSubject.hindiName}" saved to Supabase and live!`,
+            itemName: newSubject.name,
+          });
+        } else {
+          addToast('info', 'Saved Locally', res.message);
+        }
       } else {
-        addToast('info', 'Saved Locally', res.message);
+        addToast('error', 'Save Error', res.message);
       }
-    } else {
-      addToast('error', 'Save Error', res.message);
-    }
+    }).catch((err: any) => {
+      addToast('error', 'Save Error', err?.message || 'Failed to save subject');
+    });
   }, [questionsStore, setQuestionsStore, saveUserQuestionsStore, addToast]);
 
   const handleEditSubject = useCallback(async (updatedSubject: Subject) => {
+    const nextStore = editSubject(questionsStore, updatedSubject);
+    setQuestionsStore(nextStore);
+    saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
     addToast('info', 'Saving...', 'Saving subject...');
-    const res = await saveSubjectToSupabase(updatedSubject);
-    if (res.success) {
-      const nextStore = editSubject(questionsStore, updatedSubject);
-      setQuestionsStore(nextStore);
-      saveUserQuestionsStore(nextStore);
-      if (res.cloudSynced) {
-        addToast('success', 'Backend Sync Success', res.message);
-        triggerDatabaseSavedToast({
-          title: "Subject Updated!",
-          message: `Subject "${updatedSubject.name || updatedSubject.hindiName}" updated in Supabase!`,
-          itemName: updatedSubject.name,
-        });
+    saveSubjectToSupabase(updatedSubject).then((res) => {
+      if (res.success) {
+        if (res.cloudSynced) {
+          addToast('success', 'Backend Sync Success', res.message);
+          triggerDatabaseSavedToast({
+            title: "Subject Updated!",
+            message: `Subject "${updatedSubject.name || updatedSubject.hindiName}" updated in Supabase!`,
+            itemName: updatedSubject.name,
+          });
+        } else {
+          addToast('info', 'Saved Locally', res.message);
+        }
       } else {
-        addToast('info', 'Saved Locally', res.message);
+        addToast('error', 'Save Error', res.message);
       }
-    } else {
-      addToast('error', 'Save Error', res.message);
-    }
+    }).catch((err: any) => {
+      addToast('error', 'Save Error', err?.message || 'Failed to update subject');
+    });
   }, [questionsStore, setQuestionsStore, saveUserQuestionsStore, addToast]);
 
   const handleDeleteSubject = useCallback(async (subjectId: string) => {
@@ -80,7 +89,7 @@ export const useCurriculumManager = (
     if (res.success) {
       const nextStore = deleteSubject(questionsStore, subjectId);
       setQuestionsStore(nextStore);
-      saveUserQuestionsStore(nextStore);
+      saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
       if (res.cloudSynced) {
         addToast('success', 'Backend Sync Success', res.message);
         triggerAdminToast(
@@ -101,25 +110,29 @@ export const useCurriculumManager = (
       ...newChapter,
       isUserAdded: true,
     };
+    // Optimistic local-first save so UI/modal updates immediately without waiting for network
+    const nextStore = addChapter(questionsStore, chapterToSave);
+    setQuestionsStore(nextStore);
+    saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
     addToast('info', 'Saving...', 'Saving chapter...');
-    const res = await saveChapterToSupabase(chapterToSave);
-    if (res.success) {
-      const nextStore = addChapter(questionsStore, chapterToSave);
-      setQuestionsStore(nextStore);
-      saveUserQuestionsStore(nextStore);
-      if (res.cloudSynced) {
-        addToast('success', 'Backend Sync Success', res.message);
-        triggerDatabaseSavedToast({
-          title: "Chapter Saved!",
-          message: `Chapter "${chapterToSave.title || chapterToSave.hindiTitle}" saved to Supabase and live!`,
-          itemName: chapterToSave.title,
-        });
+    saveChapterToSupabase(chapterToSave).then((res) => {
+      if (res.success) {
+        if (res.cloudSynced) {
+          addToast('success', 'Backend Sync Success', res.message);
+          triggerDatabaseSavedToast({
+            title: "Chapter Saved!",
+            message: `Chapter "${chapterToSave.title || chapterToSave.hindiTitle}" saved to Supabase and live!`,
+            itemName: chapterToSave.title,
+          });
+        } else {
+          addToast('info', 'Saved Locally', res.message);
+        }
       } else {
-        addToast('info', 'Saved Locally', res.message);
+        addToast('error', 'Save Error', res.message);
       }
-    } else {
-      addToast('error', 'Save Error', res.message);
-    }
+    }).catch((err: any) => {
+      addToast('error', 'Save Error', err?.message || 'Failed to save chapter');
+    });
   }, [questionsStore, setQuestionsStore, saveUserQuestionsStore, addToast]);
 
   const handleEditChapter = useCallback(async (updatedChapter: Chapter) => {
@@ -127,25 +140,29 @@ export const useCurriculumManager = (
       ...updatedChapter,
       isUserAdded: true,
     };
+    // Optimistic local-first save so UI updates immediately without waiting for network
+    const nextStore = editChapter(questionsStore, chapterToSave);
+    setQuestionsStore(nextStore);
+    saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
     addToast('info', 'Saving...', 'Saving chapter...');
-    const res = await saveChapterToSupabase(chapterToSave);
-    if (res.success) {
-      const nextStore = editChapter(questionsStore, chapterToSave);
-      setQuestionsStore(nextStore);
-      saveUserQuestionsStore(nextStore);
-      if (res.cloudSynced) {
-        addToast('success', 'Backend Sync Success', res.message);
-        triggerDatabaseSavedToast({
-          title: "Chapter Updated!",
-          message: `Chapter "${chapterToSave.title || chapterToSave.hindiTitle}" updated in Supabase!`,
-          itemName: chapterToSave.title,
-        });
+    saveChapterToSupabase(chapterToSave).then((res) => {
+      if (res.success) {
+        if (res.cloudSynced) {
+          addToast('success', 'Backend Sync Success', res.message);
+          triggerDatabaseSavedToast({
+            title: "Chapter Updated!",
+            message: `Chapter "${chapterToSave.title || chapterToSave.hindiTitle}" updated in Supabase!`,
+            itemName: chapterToSave.title,
+          });
+        } else {
+          addToast('info', 'Saved Locally', res.message);
+        }
       } else {
-        addToast('info', 'Saved Locally', res.message);
+        addToast('error', 'Save Error', res.message);
       }
-    } else {
-      addToast('error', 'Save Error', res.message);
-    }
+    }).catch((err: any) => {
+      addToast('error', 'Save Error', err?.message || 'Failed to update chapter');
+    });
   }, [questionsStore, setQuestionsStore, saveUserQuestionsStore, addToast]);
 
   const handleDeleteChapter = useCallback(async (chapterId: string) => {
@@ -154,7 +171,7 @@ export const useCurriculumManager = (
     if (res.success) {
       const nextStore = deleteChapter(questionsStore, chapterId);
       setQuestionsStore(nextStore);
-      saveUserQuestionsStore(nextStore);
+      saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
       if (res.cloudSynced) {
         addToast('success', 'Backend Sync Success', res.message);
         triggerAdminToast(
@@ -195,26 +212,30 @@ export const useCurriculumManager = (
       isUserAdded: true,
     };
 
+    // Optimistic local-first save so AddTopicModal & UI update immediately without blocking on network
+    const nextStore = addTopic(questionsStore, topicWithCh, chapterId);
+    setQuestionsStore(nextStore);
+    saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
     addToast('info', 'Saving...', 'Saving topic...');
-    const res = await saveTopicToSupabase(topicWithCh);
-    if (res.success) {
-      // Use the canonical addTopic from questionsStorage to guarantee state & IDB consistency
-      const nextStore = addTopic(questionsStore, topicWithCh, chapterId);
-      setQuestionsStore(nextStore);
-      saveUserQuestionsStore(nextStore);
-      if (res.cloudSynced) {
-        addToast('success', 'Backend Sync Success', res.message);
-        triggerDatabaseSavedToast({
-          title: "Topic Saved!",
-          message: `Topic "${topicWithCh.title || topicWithCh.hindiTitle}" saved to Supabase and live!`,
-          itemName: topicWithCh.title,
-        });
+
+    saveTopicToSupabase(topicWithCh).then((res) => {
+      if (res.success) {
+        if (res.cloudSynced) {
+          addToast('success', 'Backend Sync Success', res.message);
+          triggerDatabaseSavedToast({
+            title: "Topic Saved!",
+            message: `Topic "${topicWithCh.title || topicWithCh.hindiTitle}" saved to Supabase and live!`,
+            itemName: topicWithCh.title,
+          });
+        } else {
+          addToast('info', 'Saved Locally', res.message);
+        }
       } else {
-        addToast('info', 'Saved Locally', res.message);
+        addToast('error', 'Save Error', res.message);
       }
-    } else {
-      addToast('error', 'Save Error', res.message);
-    }
+    }).catch((err: any) => {
+      addToast('error', 'Save Error', err?.message || 'Failed to save topic');
+    });
   }, [questionsStore, setQuestionsStore, saveUserQuestionsStore, addToast]);
 
   const handleEditTopic = useCallback(async (updatedTopic: Topic, chapterId?: string) => {
@@ -243,25 +264,30 @@ export const useCurriculumManager = (
       isUserAdded: true,
     };
 
+    // Optimistic local-first save so UI updates immediately without blocking on network
+    const nextStore = editTopic(questionsStore, enrichedTopic);
+    setQuestionsStore(nextStore);
+    saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
     addToast('info', 'Saving...', 'Saving topic...');
-    const res = await saveTopicToSupabase(enrichedTopic);
-    if (res.success) {
-      const nextStore = editTopic(questionsStore, enrichedTopic);
-      setQuestionsStore(nextStore);
-      saveUserQuestionsStore(nextStore);
-      if (res.cloudSynced) {
-        addToast('success', 'Backend Sync Success', res.message);
-        triggerDatabaseSavedToast({
-          title: "Topic Updated!",
-          message: `Topic "${updatedTopic.title || updatedTopic.hindiTitle}" updated in Supabase!`,
-          itemName: updatedTopic.title,
-        });
+
+    saveTopicToSupabase(enrichedTopic).then((res) => {
+      if (res.success) {
+        if (res.cloudSynced) {
+          addToast('success', 'Backend Sync Success', res.message);
+          triggerDatabaseSavedToast({
+            title: "Topic Updated!",
+            message: `Topic "${updatedTopic.title || updatedTopic.hindiTitle}" updated in Supabase!`,
+            itemName: updatedTopic.title,
+          });
+        } else {
+          addToast('info', 'Saved Locally', res.message);
+        }
       } else {
-        addToast('info', 'Saved Locally', res.message);
+        addToast('error', 'Save Error', res.message);
       }
-    } else {
-      addToast('error', 'Save Error', res.message);
-    }
+    }).catch((err: any) => {
+      addToast('error', 'Save Error', err?.message || 'Failed to update topic');
+    });
   }, [questionsStore, setQuestionsStore, saveUserQuestionsStore, addToast]);
 
   const handleDeleteTopic = useCallback(async (topicId: string, chapterId?: string) => {
@@ -270,7 +296,7 @@ export const useCurriculumManager = (
     if (res.success) {
       const nextStore = deleteTopic(questionsStore, topicId);
       setQuestionsStore(nextStore);
-      saveUserQuestionsStore(nextStore);
+      saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
       if (res.cloudSynced) {
         addToast('success', 'Backend Sync Success', res.message);
         triggerAdminToast(

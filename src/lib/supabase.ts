@@ -178,7 +178,8 @@ const fetchWithTimeout: typeof fetch = async (input, init) => {
   const urlStr = typeof input === 'string' ? input : (input instanceof Request ? input.url : String(input || ''));
   const isAuthRequest = urlStr.includes('/auth/v1/');
   const method = String(init?.method || 'GET').toUpperCase();
-  const isIdempotent = method === 'GET' || method === 'HEAD';
+  const isIdempotentUpsert = method === 'POST' && urlStr.includes('on_conflict=');
+  const isIdempotent = method === 'GET' || method === 'HEAD' || method === 'PUT' || isIdempotentUpsert;
   const fullTimeoutMs = isIdempotent
     ? SUPABASE_READ_TIMEOUT_MS
     : isAuthRequest

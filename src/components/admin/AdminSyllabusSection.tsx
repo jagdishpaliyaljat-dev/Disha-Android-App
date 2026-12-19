@@ -496,7 +496,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           editedSubjects: nextEditedSubjects,
           customSubjects: nextCustomSubjects,
         };
-        saveUserQuestionsStore(nextStore);
+        saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
         onStoreUpdated(nextStore);
         Promise.all(reordered.map((s) => saveSubjectToSupabase(s).catch(() => {}))).catch(() => {});
       }
@@ -538,7 +538,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           editedChapters: nextEditedChapters,
           customChapters: nextCustomChapters,
         };
-        saveUserQuestionsStore(nextStore);
+        saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
         onStoreUpdated(nextStore);
         Promise.all(reordered.map((c) => saveChapterToSupabase(c).catch(() => {}))).catch(() => {});
       }
@@ -572,7 +572,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         onEditChapter(updatedChapter);
       } else if (questionsStore && onStoreUpdated) {
         const nextStore = editChapter(questionsStore, updatedChapter);
-        saveUserQuestionsStore(nextStore);
+        saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
         onStoreUpdated(nextStore);
       }
 
@@ -650,7 +650,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           customTopics: nextCustomTopics,
           customChapters: nextCustomChapters,
         };
-        saveUserQuestionsStore(nextStore);
+        saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
         onStoreUpdated(nextStore);
       } else if (onEditSubTopic) {
         reordered.forEach((st) => onEditSubTopic(st));
@@ -754,7 +754,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         onEditSubject(updatedSubj);
       } else if (questionsStore && onStoreUpdated) {
         const nextStore = editSubject(questionsStore, updatedSubj);
-        saveUserQuestionsStore(nextStore);
+        saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
         onStoreUpdated(nextStore);
       }
       triggerAdminToast("update", "Subject Saved", `Updated "${english || hindi}".`);
@@ -768,7 +768,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         onEditChapter(updatedChap);
       } else if (questionsStore && onStoreUpdated) {
         const nextStore = editChapter(questionsStore, updatedChap);
-        saveUserQuestionsStore(nextStore);
+        saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
         onStoreUpdated(nextStore);
       }
       triggerAdminToast("update", "Chapter Saved", `Updated "${english || hindi}".`);
@@ -782,7 +782,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         onEditTopic(updatedTop);
       } else if (questionsStore && onStoreUpdated) {
         const nextStore = editTopic(questionsStore, updatedTop);
-        saveUserQuestionsStore(nextStore);
+        saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
         onStoreUpdated(nextStore);
       }
       triggerAdminToast("update", "Topic Saved", `Updated "${english || hindi}".`);
@@ -796,7 +796,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         onEditSubTopic(updatedSubTop);
       } else if (questionsStore && onStoreUpdated) {
         const nextStore = editSubTopic(questionsStore, updatedSubTop);
-        saveUserQuestionsStore(nextStore);
+        saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
         onStoreUpdated(nextStore);
       }
       triggerAdminToast("update", "Sub-Topic Saved", `Updated "${english || hindi}".`);
@@ -822,7 +822,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           c.id === chapter.id ? { ...c, topics: (c.topics || []).filter((t) => t.id !== topic.id) } : c
         ),
       };
-      saveUserQuestionsStore(nextStore);
+      saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
       onStoreUpdated(nextStore);
       triggerAdminToast("delete", "Topic Removed", `Topic "${getTopicDisplayName(topic)}" removed.`);
     }
@@ -836,7 +836,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     }
     if (questionsStore && onStoreUpdated) {
       const nextStore = deleteSubTopic(questionsStore, subTopic.id);
-      saveUserQuestionsStore(nextStore);
+      saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
       onStoreUpdated(nextStore);
       triggerAdminToast(
         "delete",

@@ -36,6 +36,7 @@ import {
   Building2
 } from "lucide-react";
 import { InlineSpinner } from "./ui/LoadingScreen";
+import { getLatestTopicForChapter, getLatestSubTopicForTopic } from "../utils/curriculumLatestHelper";
 import { motion, AnimatePresence } from "motion/react";
 import { Question, Subject, Chapter, Topic, SubTopic, UserQuestionsStore, PYQFolder, PYQPaper, LiveTest, ExamHistoryEntry, QuestionClassification, Coaching, CoachingExam, CoachingTestSeries } from "../types";
 import {
@@ -677,11 +678,34 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
       if (!exists) {
         // Only auto-reset if it's not a newly created topic that might still be syncing
         if (!selectedTopicId.startsWith('topic_')) {
-          setSelectedTopicId(availableTopics[0].id);
+          const latestTopic = getLatestTopicForChapter(availableTopics) || availableTopics[0];
+          setSelectedTopicId(String(latestTopic.id));
+          let extraSubs: SubTopic[] = [...(questionsStore?.customSubTopics || [])];
+          try {
+            const localStore = loadUserQuestionsStore();
+            if (localStore?.customSubTopics?.length) {
+              extraSubs = [...extraSubs, ...localStore.customSubTopics];
+            }
+          } catch {}
+          const latestSub = getLatestSubTopicForTopic(latestTopic, extraSubs);
+          setSelectedSubTopicId(latestSub ? String(latestSub.id) : "");
         }
       }
     }
   }, [availableTopics, selectedTopicId, hasLoadedSyllabus, savedSelection]);
+
+  const resolveLatestSubTopicIdForTopic = (topic?: Topic): string => {
+    if (!topic) return "";
+    let extraSubs: SubTopic[] = [...(questionsStore?.customSubTopics || [])];
+    try {
+      const localStore = loadUserQuestionsStore();
+      if (localStore?.customSubTopics?.length) {
+        extraSubs = [...extraSubs, ...localStore.customSubTopics];
+      }
+    } catch {}
+    const latestSub = getLatestSubTopicForTopic(topic, extraSubs);
+    return latestSub ? String(latestSub.id) : "";
+  };
 
   const handleSubjectChange = (newSubId: string) => {
     setSelectedSubjectId(newSubId);
@@ -692,23 +716,23 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
     const firstCh = matched[0];
     if (firstCh) {
       setSelectedChapterId(String(firstCh.id));
-      // Topic will be handled by useEffect or subsequent chapter change
-      const topics = firstCh.topics || [];
-      setSelectedTopicId(topics.length > 0 ? String(topics[0].id) : "");
+      const latestTopic = getLatestTopicForChapter(firstCh.topics || []);
+      setSelectedTopicId(latestTopic ? String(latestTopic.id) : "");
+      setSelectedSubTopicId(resolveLatestSubTopicIdForTopic(latestTopic));
     } else {
       setSelectedChapterId("");
       setSelectedTopicId("");
+      setSelectedSubTopicId("");
     }
-    setSelectedSubTopicId("");
   };
 
   const handleChapterChange = (newChId: string) => {
     const chIdStr = String(newChId);
     setSelectedChapterId(chIdStr);
     const ch = fetchedChapters.find(c => String(c.id) === chIdStr);
-    const topics = ch?.topics || [];
-    setSelectedTopicId(topics.length > 0 ? String(topics[0].id) : "");
-    setSelectedSubTopicId("");
+    const latestTopic = getLatestTopicForChapter(ch?.topics || []);
+    setSelectedTopicId(latestTopic ? String(latestTopic.id) : "");
+    setSelectedSubTopicId(resolveLatestSubTopicIdForTopic(latestTopic));
   };
 
   const selectedSubject = useMemo(
@@ -3933,7 +3957,8 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
           else if (selectingField === "chapter") handleChapterChange(id);
           else if (selectingField === "topic") {
             setSelectedTopicId(id);
-            setSelectedSubTopicId("");
+            const chosenTopic = availableTopics.find((t) => String(t.id) === String(id));
+            setSelectedSubTopicId(resolveLatestSubTopicIdForTopic(chosenTopic));
           }
         }}
       />

@@ -20,6 +20,7 @@ import { parseRawMcqText, validateMathSyntax } from "../utils/questionParser";
 import { UniversalSmartParser } from "../utils/UniversalSmartParser";
 import { detectQuestionExams } from "../lib/mcqImport/examDetector";
 import { checkBatchForFuzzyDuplicates, calculateQuestionSimilarity } from "../utils/questionSimilarity";
+import { getLatestTopicForChapter, getLatestSubTopicForTopic } from "../utils/curriculumLatestHelper";
 import {
   X,
   Upload,
@@ -337,7 +338,10 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
       const firstCh = availableChapters[0] || fetchedChapters[0];
       if (firstCh) {
         setSelectedChapterId(firstCh.id);
-        setSelectedTopicId(firstCh.topics?.[0]?.id || "");
+        const latestTopic = getLatestTopicForChapter(firstCh.topics || []);
+        setSelectedTopicId(latestTopic?.id || "");
+        const latestSub = getLatestSubTopicForTopic(latestTopic);
+        setSelectedSubTopicId(latestSub?.id || "");
       }
     }
   }, [availableChapters, selectedChapterId, fetchedChapters]);
@@ -359,7 +363,7 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
   const [isSavingNewSubTopic, setIsSavingNewSubTopic] = useState<boolean>(false);
   const [addSubTopicError, setAddSubTopicError] = useState<string | null>(null);
 
-  // When subject changes, auto-select first chapter of that subject and reset topic
+  // When subject changes, auto-select first chapter of that subject and its latest topic + sub-topic
   const handleSubjectChange = (newSubjectId: string) => {
     setSelectedSubjectId(newSubjectId);
     const targetChapters =
@@ -368,24 +372,30 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
     if (nextList.length > 0) {
       const firstCh = nextList[0];
       setSelectedChapterId(firstCh.id);
-      setSelectedTopicId(firstCh.topics?.[0]?.id || "");
+      const latestTopic = getLatestTopicForChapter(firstCh.topics || []);
+      setSelectedTopicId(latestTopic?.id || "");
+      const latestSub = getLatestSubTopicForTopic(latestTopic);
+      setSelectedSubTopicId(latestSub?.id || "");
     } else {
       setSelectedChapterId("");
       setSelectedTopicId("");
+      setSelectedSubTopicId("");
     }
-    setSelectedSubTopicId("");
   };
 
-  // When chapter changes, auto-select its first topic and reset topic
+  // When chapter changes, auto-select its latest topic and latest sub-topic
   const handleChapterChange = (chapterId: string) => {
     setSelectedChapterId(chapterId);
     const ch = fetchedChapters.find((c) => c.id === chapterId);
-    if (ch && ch.topics && ch.topics.length > 0) {
-      setSelectedTopicId(ch.topics[0].id);
+    const latestTopic = getLatestTopicForChapter(ch?.topics || []);
+    if (latestTopic) {
+      setSelectedTopicId(latestTopic.id);
+      const latestSub = getLatestSubTopicForTopic(latestTopic);
+      setSelectedSubTopicId(latestSub?.id || "");
     } else {
       setSelectedTopicId("");
+      setSelectedSubTopicId("");
     }
-    setSelectedSubTopicId("");
   };
 
   const selectedTopic = useMemo(
@@ -3930,7 +3940,9 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
           else if (selectingField === "chapter") handleChapterChange(id);
           else if (selectingField === "topic") {
             setSelectedTopicId(id);
-            setSelectedSubTopicId("");
+            const chosenTopic = selectedChapter?.topics?.find((t) => t.id === id);
+            const latestSub = getLatestSubTopicForTopic(chosenTopic);
+            setSelectedSubTopicId(latestSub?.id || "");
           }
         }}
       />

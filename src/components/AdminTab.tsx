@@ -787,7 +787,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
   const handleEditChapter = async (chap: Chapter) => {
     const nextStore = editChapter(props.questionsStore, chap);
-    saveUserQuestionsStore(nextStore);
+    saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
     props.onStoreUpdated?.(nextStore);
     try {
       const { saveChapterToSupabase } = await import("../utils/supabaseSyncService");
@@ -800,7 +800,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
   const handleEditTopic = async (top: Topic) => {
     const nextStore = editTopic(props.questionsStore, top);
-    saveUserQuestionsStore(nextStore);
+    saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
     props.onStoreUpdated?.(nextStore);
     try {
       const { saveTopicToSupabase } = await import("../utils/supabaseSyncService");
@@ -817,7 +817,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       return;
     }
     const nextStore = editSubTopic(props.questionsStore, subTop);
-    saveUserQuestionsStore(nextStore);
+    saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
     props.onStoreUpdated?.(nextStore);
     try {
       const { saveSubTopicToSupabase } = await import("../utils/supabaseSyncService");

@@ -20,6 +20,7 @@ import { detectQuestionExams } from "../../lib/mcqImport/examDetector";
 import { getSubTopicDisplayName } from "../../utils/curriculumUtils";
 import { addSubTopic, loadUserQuestionsStore, saveUserQuestionsStore } from "../../utils/questionsStorage";
 import { saveSubTopicToSupabase } from "../../utils/supabaseSyncService";
+import { getLatestTopicForChapter, getLatestSubTopicForTopic } from "../../utils/curriculumLatestHelper";
 
 export function resolveSubTopicFromRow(
   topic: Topic | undefined | null,
@@ -144,12 +145,16 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
   React.useEffect(() => {
     if (availableTopics.length > 0) {
       if (!selectedTopicId || selectedTopicId === "new_topic" || !availableTopics.some(t => t.id === selectedTopicId)) {
-        setSelectedTopicId(availableTopics[0].id);
+        const latestTopic = getLatestTopicForChapter(availableTopics) || availableTopics[0];
+        setSelectedTopicId(latestTopic.id);
         setIsCustomTopic(false);
+        const latestSub = getLatestSubTopicForTopic(latestTopic, localCreatedSubTopics);
+        setSelectedSubTopicId(latestSub ? latestSub.id : "");
       }
     } else {
       setSelectedTopicId("new_topic");
       setIsCustomTopic(true);
+      setSelectedSubTopicId("");
       if (!newTopicName && selectedChapter) {
         setNewTopicName(`${selectedChapter.title || selectedChapter.hindiTitle} - Topic 1`);
       }
@@ -615,7 +620,22 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
               </label>
               <select
                 value={selectedChapterId}
-                onChange={(e) => setSelectedChapterId(e.target.value)}
+                onChange={(e) => {
+                  const nextChId = e.target.value;
+                  setSelectedChapterId(nextChId);
+                  const nextCh = chapters.find((c) => c.id === nextChId);
+                  const latestTopic = getLatestTopicForChapter(nextCh?.topics || []);
+                  if (latestTopic) {
+                    setIsCustomTopic(false);
+                    setSelectedTopicId(latestTopic.id);
+                    const latestSub = getLatestSubTopicForTopic(latestTopic, localCreatedSubTopics);
+                    setSelectedSubTopicId(latestSub ? latestSub.id : "");
+                  } else {
+                    setSelectedTopicId("new_topic");
+                    setIsCustomTopic(true);
+                    setSelectedSubTopicId("");
+                  }
+                }}
                 className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 cursor-pointer"
               >
                 {availableChapters.map(c => (
@@ -634,12 +654,15 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                   type="button"
                   onClick={() => {
                     setIsCustomTopic(!isCustomTopic);
-                    setSelectedSubTopicId("");
                     setShowAddSubTopicInput(false);
                     if (!isCustomTopic) {
                       setSelectedTopicId("new_topic");
+                      setSelectedSubTopicId("");
                     } else if (availableTopics.length > 0) {
-                      setSelectedTopicId(availableTopics[0].id);
+                      const latestTopic = getLatestTopicForChapter(availableTopics) || availableTopics[0];
+                      setSelectedTopicId(latestTopic.id);
+                      const latestSub = getLatestSubTopicForTopic(latestTopic, localCreatedSubTopics);
+                      setSelectedSubTopicId(latestSub ? latestSub.id : "");
                     }
                   }}
                   className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-0.5"
@@ -653,13 +676,17 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                 <select
                   value={selectedTopicId}
                   onChange={(e) => {
-                    setSelectedSubTopicId("");
                     setShowAddSubTopicInput(false);
                     if (e.target.value === "new_topic") {
                       setIsCustomTopic(true);
                       setSelectedTopicId("new_topic");
+                      setSelectedSubTopicId("");
                     } else {
-                      setSelectedTopicId(e.target.value);
+                      const nextTopicId = e.target.value;
+                      setSelectedTopicId(nextTopicId);
+                      const chosenTopic = availableTopics.find((t) => t.id === nextTopicId);
+                      const latestSub = getLatestSubTopicForTopic(chosenTopic, localCreatedSubTopics);
+                      setSelectedSubTopicId(latestSub ? latestSub.id : "");
                     }
                   }}
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 cursor-pointer"
