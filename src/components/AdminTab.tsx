@@ -630,12 +630,13 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   };
 
   const getSyncCost = () => {
-    const customQ = props.questionsStore?.customQuestions?.length || 0;
+    const isPending = (item: any) => item && item.syncStatus !== "synced" && (item.syncStatus === "pending" || item.isUserAdded === true);
+    const customQ = (props.questionsStore?.customQuestions || []).filter(isPending).length;
     const editedQ = Object.keys(props.questionsStore?.editedQuestions || {}).length;
     const deletedQ = props.questionsStore?.deletedQuestionIds?.length || 0;
-    const customS = (props.questionsStore?.customSubjects || []).filter((s: any) => s?.syncStatus === "pending" || s?.isUserAdded).length;
-    const customC = (props.questionsStore?.customChapters || []).filter((c: any) => c?.syncStatus === "pending" || c?.isUserAdded).length;
-    const customT = (props.questionsStore?.customTopics || []).filter((t: any) => t?.syncStatus === "pending" || t?.isUserAdded).length;
+    const customS = (props.questionsStore?.customSubjects || []).filter(isPending).length;
+    const customC = (props.questionsStore?.customChapters || []).filter(isPending).length;
+    const customT = (props.questionsStore?.customTopics || []).filter(isPending).length;
     return Math.max(pendingSyncCount, customQ + editedQ + deletedQ + customS + customC + customT);
   };
 

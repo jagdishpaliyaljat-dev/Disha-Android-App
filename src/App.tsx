@@ -2272,6 +2272,7 @@ function AppContent({
       .catch(() => {});
 
     const pushPendingAdminData = () => {
+      if (!isUserAdmin(latestLifecycleStateRef.current.userProfile)) return;
       import('./utils/supabaseSyncService')
         .then(async ({ getPendingCloudSyncCount, executeSupabaseBulkSync }) => {
           const pending = await getPendingCloudSyncCount();
@@ -2279,7 +2280,6 @@ function AppContent({
             const res = await executeSupabaseBulkSync();
             if (res?.updatedStore) {
               setQuestionsStore(res.updatedStore);
-              saveUserQuestionsStore(res.updatedStore);
             }
           }
         })

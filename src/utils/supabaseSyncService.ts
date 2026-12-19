@@ -3548,13 +3548,22 @@ async function collectPendingLocalSyncData(storeInput?: any): Promise<PendingLoc
   const deletedQIds = Array.from(new Set<string>(store.deletedQuestionIds || [])).filter(Boolean);
   const deletedQSet = new Set<string>(deletedQIds);
 
+  const syncedIdbSubIds = new Set(idbSubjects.filter((s: any) => s?.syncStatus === "synced").map((s) => s.id));
+  const syncedIdbChapIds = new Set(idbChapters.filter((c: any) => c?.syncStatus === "synced").map((c) => c.id));
+  const syncedIdbTopicIds = new Set(idbTopics.filter((t: any) => t?.syncStatus === "synced").map((t) => t.id));
+  const syncedIdbSubTopicIds = new Set(idbSubTopics.filter((st: any) => st?.syncStatus === "synced").map((st) => st.id));
+  const syncedIdbMcqIds = new Set(idbMcqs.filter((q: any) => q?.syncStatus === "synced").map((q) => q.id));
+
   const subMap = new Map<string, Subject>();
   [
     ...(store.customSubjects || []),
     ...Object.values(store.editedSubjects || {}),
     ...idbSubjects.filter(isPendingRecord),
   ].forEach((s: any) => {
-    if (s?.id && !deletedSubSet.has(s.id) && (isPendingRecord(s) || store.editedSubjects?.[s.id])) {
+    if (!s?.id || deletedSubSet.has(s.id)) return;
+    const isEdited = Boolean(store.editedSubjects?.[s.id]);
+    if (syncedIdbSubIds.has(s.id) && !isEdited && s.syncStatus !== "pending") return;
+    if (isPendingRecord(s) || isEdited) {
       subMap.set(s.id, s);
     }
   });
@@ -3565,7 +3574,10 @@ async function collectPendingLocalSyncData(storeInput?: any): Promise<PendingLoc
     ...Object.values(store.editedChapters || {}),
     ...idbChapters.filter(isPendingRecord),
   ].forEach((c: any) => {
-    if (c?.id && !deletedChapSet.has(c.id) && (isPendingRecord(c) || store.editedChapters?.[c.id])) {
+    if (!c?.id || deletedChapSet.has(c.id)) return;
+    const isEdited = Boolean(store.editedChapters?.[c.id]);
+    if (syncedIdbChapIds.has(c.id) && !isEdited && c.syncStatus !== "pending") return;
+    if (isPendingRecord(c) || isEdited) {
       chapMap.set(c.id, c);
     }
   });
@@ -3576,7 +3588,10 @@ async function collectPendingLocalSyncData(storeInput?: any): Promise<PendingLoc
     ...Object.values(store.editedTopics || {}),
     ...idbTopics.filter(isPendingRecord),
   ].forEach((t: any) => {
-    if (t?.id && !deletedTopicSet.has(t.id) && (isPendingRecord(t) || store.editedTopics?.[t.id])) {
+    if (!t?.id || deletedTopicSet.has(t.id)) return;
+    const isEdited = Boolean(store.editedTopics?.[t.id]);
+    if (syncedIdbTopicIds.has(t.id) && !isEdited && t.syncStatus !== "pending") return;
+    if (isPendingRecord(t) || isEdited) {
       topicMap.set(t.id, t);
     }
   });
@@ -3587,7 +3602,10 @@ async function collectPendingLocalSyncData(storeInput?: any): Promise<PendingLoc
     ...Object.values(store.editedSubTopics || {}),
     ...idbSubTopics.filter(isPendingRecord),
   ].forEach((st: any) => {
-    if (st?.id && !deletedSubTopicSet.has(st.id) && (isPendingRecord(st) || store.editedSubTopics?.[st.id])) {
+    if (!st?.id || deletedSubTopicSet.has(st.id)) return;
+    const isEdited = Boolean(store.editedSubTopics?.[st.id]);
+    if (syncedIdbSubTopicIds.has(st.id) && !isEdited && st.syncStatus !== "pending") return;
+    if (isPendingRecord(st) || isEdited) {
       subTopicMap.set(st.id, st);
     }
   });
@@ -3599,9 +3617,10 @@ async function collectPendingLocalSyncData(storeInput?: any): Promise<PendingLoc
     ...Object.values(store.editedQuestions || {}),
     ...idbMcqs.filter(isPendingRecord),
   ].forEach((q: any) => {
-    if (q?.id && !deletedQSet.has(q.id)) {
-      qMap.set(q.id, q);
-    }
+    if (!q?.id || deletedQSet.has(q.id)) return;
+    const isEdited = Boolean(store.editedQuestions?.[q.id]);
+    if (syncedIdbMcqIds.has(q.id) && !isEdited && q.syncStatus !== "pending") return;
+    qMap.set(q.id, q);
   });
 
   const subjects = Array.from(subMap.values());
@@ -3631,10 +3650,23 @@ export async function getPendingCloudSyncCount(storeInput?: any): Promise<number
   }
 }
 
+let activeBulkSyncPromise: Promise<{ success: boolean; totalImported: number; errorDetails: string[]; updatedStore?: any }> | null = null;
+
+async function runInBatches<T>(items: T[], batchSize: number, fn: (item: T) => Promise<void>): Promise<void> {
+  for (let i = 0; i < items.length; i += batchSize) {
+    await Promise.all(items.slice(i, i + batchSize).map((item) => fn(item)));
+  }
+}
+
 export async function executeSupabaseBulkSync(
   storeInput?: any,
   onProgress?: (state: any) => void
 ): Promise<{ success: boolean; totalImported: number; errorDetails: string[]; updatedStore?: any }> {
+  if (activeBulkSyncPromise) {
+    return activeBulkSyncPromise;
+  }
+
+  const runSync = async (): Promise<{ success: boolean; totalImported: number; errorDetails: string[]; updatedStore?: any }> => {
   try {
     const { saveUserQuestionsStore } = await import("./questionsStorage");
     const pending = await collectPendingLocalSyncData(storeInput);
@@ -3707,14 +3739,14 @@ export async function executeSupabaseBulkSync(
       errorDetails: []
     });
 
-    for (const s of subjects) {
+    await runInBatches(subjects, 5, async (s) => {
       const sRes = await saveSubjectToSupabase(s);
       if (sRes.success && sRes.cloudSynced) {
         syncedSubjectIds.add(s.id);
       } else {
         syncErrors.push(`Subject "${s.name}": ${sRes.message}`);
       }
-    }
+    });
 
     onProgress?.({
       status: "syncing",
@@ -3733,30 +3765,30 @@ export async function executeSupabaseBulkSync(
       errorDetails: [...syncErrors]
     });
 
-    for (const c of chapters) {
+    await runInBatches(chapters, 5, async (c) => {
       const cRes = await saveChapterToSupabase(c);
       if (cRes.success && cRes.cloudSynced) {
         syncedChapterIds.add(c.id);
       } else {
         syncErrors.push(`Chapter "${c.title}": ${cRes.message}`);
       }
-    }
-    for (const t of topics) {
+    });
+    await runInBatches(topics, 5, async (t) => {
       const tRes = await saveTopicToSupabase(t);
       if (tRes.success && tRes.cloudSynced) {
         syncedTopicIds.add(t.id);
       } else {
         syncErrors.push(`Topic "${t.title}": ${tRes.message}`);
       }
-    }
-    for (const st of subTopics) {
+    });
+    await runInBatches(subTopics, 5, async (st) => {
       const stRes = await saveSubTopicToSupabase(st);
       if (stRes.success && stRes.cloudSynced) {
         syncedSubTopicIds.add(st.id);
       } else {
         syncErrors.push(`Sub-Topic "${st.title}": ${stRes.message}`);
       }
-    }
+    });
 
     onProgress?.({
       status: "syncing",
@@ -3868,7 +3900,11 @@ export async function executeSupabaseBulkSync(
     };
 
     try {
-      saveUserQuestionsStore(updatedStore);
+      saveUserQuestionsStore(updatedStore, { skipQuestionBankCacheMirror: true });
+      if (syncErrors.length === 0) {
+        const { recordCloudSyncSuccess } = await import("./syncStorage");
+        recordCloudSyncSuccess();
+      }
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("disha_cloud_sync_completed", { detail: { updatedStore } }));
       }
@@ -3954,4 +3990,10 @@ export async function executeSupabaseBulkSync(
       errorDetails: [err?.message || "Sync error"]
     };
   }
+  };
+
+  activeBulkSyncPromise = runSync().finally(() => {
+    activeBulkSyncPromise = null;
+  });
+  return activeBulkSyncPromise;
 }

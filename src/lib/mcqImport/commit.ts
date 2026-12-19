@@ -339,6 +339,8 @@ export const commitQuestions = async (
         mergeQuestionsIntoStore(
           uniqueQuestions.map((q) => ({ ...q, syncStatus: "synced" }))
         );
+        const { recordCloudSyncSuccess } = await import("../../utils/syncStorage");
+        recordCloudSyncSuccess();
       } catch {}
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("disha2020_import_cloud_synced", {
