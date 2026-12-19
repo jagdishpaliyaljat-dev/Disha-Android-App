@@ -2304,6 +2304,40 @@ function AppContent({
       }
     };
 
+    const handleImportCloudSynced = (ev: Event) => {
+      const detail = (ev as CustomEvent)?.detail;
+      const syncedIds = new Set<string>(Array.isArray(detail?.questionIds) ? detail.questionIds : []);
+      if (syncedIds.size === 0) return;
+      setQuestionsStore((prev) => {
+        const cacheMap = new Map<string, Question>();
+        (prev.cloudCacheQuestions || []).forEach((q) => q?.id && cacheMap.set(q.id, q));
+        (prev.customQuestions || []).forEach((q) => {
+          if (q?.id && syncedIds.has(q.id)) {
+            cacheMap.set(q.id, { ...q, syncStatus: "synced" });
+          }
+        });
+        const existing = cacheMap;
+        syncedIds.forEach((id) => {
+          const cur = existing.get(id);
+          if (cur) existing.set(id, { ...cur, syncStatus: "synced" });
+        });
+        const nextStore: UserQuestionsStore = {
+          ...prev,
+          cloudCacheQuestions: Array.from(cacheMap.values()),
+          customQuestions: (prev.customQuestions || []).filter((q) => !syncedIds.has(q.id)),
+        };
+        saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
+        return nextStore;
+      });
+      addToast('success', 'Cloud Sync Complete', `${detail?.count || syncedIds.size} question(s) synced to Supabase!`);
+    };
+
+    const handleImportCloudFailed = (ev: Event) => {
+      const detail = (ev as CustomEvent)?.detail;
+      const errMsg = detail?.error || 'Saved locally; check admin login / internet and run Cloud Sync.';
+      addToast('error', 'Cloud Sync Pending', errMsg);
+    };
+
     const startupSyncTimer =
       typeof navigator !== 'undefined' && navigator.onLine
         ? setTimeout(pushPendingAdminData, 4000)
@@ -2313,12 +2347,16 @@ function AppContent({
     window.addEventListener('pagehide', flushStateOnBackground);
     window.addEventListener('online', handleOnline);
     window.addEventListener('disha_cloud_sync_completed', handleCloudSyncCompleted);
+    window.addEventListener('disha2020_import_cloud_synced', handleImportCloudSynced);
+    window.addEventListener('disha2020_import_cloud_failed', handleImportCloudFailed);
     return () => {
       if (startupSyncTimer) clearTimeout(startupSyncTimer);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pagehide', flushStateOnBackground);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('disha_cloud_sync_completed', handleCloudSyncCompleted);
+      window.removeEventListener('disha2020_import_cloud_synced', handleImportCloudSynced);
+      window.removeEventListener('disha2020_import_cloud_failed', handleImportCloudFailed);
     };
   }, []);
 
