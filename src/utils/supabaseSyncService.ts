@@ -1709,8 +1709,8 @@ export async function upsertQuestionsToSupabase(
     for (const q of uniqueQuestions) {
       if (q.topicId) affectedTopics.add(q.topicId);
     }
-    for (const tid of affectedTopics) {
-      await invalidateTopicCache(tid);
+    if (affectedTopics.size > 0) {
+      await Promise.all(Array.from(affectedTopics).map((tid) => invalidateTopicCache(tid).catch(() => {})));
     }
   } catch (_) {}
 
@@ -1740,22 +1740,30 @@ export async function upsertQuestionsToSupabase(
       const topIds = Array.from(new Set(chunk.map(q => normalizeFkId(q.topicId)).filter((x): x is string => Boolean(x))));
       const subTopIds = Array.from(new Set(chunk.map(q => normalizeFkId(q.subtopicId ?? (q as any).subtopic_id)).filter((x): x is string => Boolean(x))));
 
-      for (const sId of subIds) {
-        const sub = allSubs.find(s => s.id === sId) || await idbGet<Subject>(STORES.SUBJECTS, sId);
-        if (sub) await saveSubjectToSupabase(sub);
-      }
-      for (const cId of chapIds) {
-        const chap = allChaps.find(c => c.id === cId) || await idbGet<Chapter>(STORES.CHAPTERS, cId);
-        if (chap) await saveChapterToSupabase(chap);
-      }
-      for (const tId of topIds) {
-        const top = allTops.find(t => t.id === tId) || await idbGet<Topic>(STORES.TOPICS, tId);
-        if (top) await saveTopicToSupabase(top);
-      }
-      for (const stId of subTopIds) {
-        const subTop = allSubTops.find(st => st.id === stId) || await idbGet<SubTopic>(STORES.SUBTOPICS, stId);
-        if (subTop) await saveSubTopicToSupabase(subTop);
-      }
+      await Promise.all(
+        subIds.map(async (sId) => {
+          const sub = allSubs.find(s => s.id === sId) || await idbGet<Subject>(STORES.SUBJECTS, sId);
+          if (sub) await saveSubjectToSupabase(sub);
+        })
+      );
+      await Promise.all(
+        chapIds.map(async (cId) => {
+          const chap = allChaps.find(c => c.id === cId) || await idbGet<Chapter>(STORES.CHAPTERS, cId);
+          if (chap) await saveChapterToSupabase(chap);
+        })
+      );
+      await Promise.all(
+        topIds.map(async (tId) => {
+          const top = allTops.find(t => t.id === tId) || await idbGet<Topic>(STORES.TOPICS, tId);
+          if (top) await saveTopicToSupabase(top);
+        })
+      );
+      await Promise.all(
+        subTopIds.map(async (stId) => {
+          const subTop = allSubTops.find(st => st.id === stId) || await idbGet<SubTopic>(STORES.SUBTOPICS, stId);
+          if (subTop) await saveSubTopicToSupabase(subTop);
+        })
+      );
     } catch (parentSyncErr) {
       console.warn('[Supabase] Parent curriculum auto-sync notice:', parentSyncErr);
     }
@@ -1768,7 +1776,7 @@ export async function upsertQuestionsToSupabase(
 
   if (isSupabaseConfigured()) {
     try {
-      const BATCH_SIZE = 150;
+      const BATCH_SIZE = 250;
       const isTransientSyncError = (err: any): boolean => {
         const msg = String(err?.message || err || '').toLowerCase();
         return /timed?\s*out|abort|network|failed to fetch|load failed|fetch|connection|502|503|504/.test(msg);

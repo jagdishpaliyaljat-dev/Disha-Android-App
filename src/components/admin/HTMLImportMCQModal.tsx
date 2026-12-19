@@ -1138,9 +1138,14 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
         });
       } else {
         // Question Bank (Default)
-        const result = await commitQuestions(targetQuestions, batchId, (prog) => {
-          setCommitProgress(prog);
-        });
+        const result = await commitQuestions(
+          targetQuestions,
+          batchId,
+          (prog) => {
+            setCommitProgress(prog);
+          },
+          { requireCloudSync: false }
+        );
 
         if (!result.success) {
           throw new Error(result.error || "Failed to commit questions to the database.");

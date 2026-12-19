@@ -1556,9 +1556,14 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
 
 
       // Requirement 5: writeBatch with max 400 docs and progress callback
-      const commitResult = await commitQuestions(nonDuplicateQuestions, batchId, (progress) => {
-        setBulkSaveProgress(progress.progressText);
-      });
+      const commitResult = await commitQuestions(
+        nonDuplicateQuestions,
+        batchId,
+        (progress) => {
+          setBulkSaveProgress(progress.progressText);
+        },
+        { requireCloudSync: false }
+      );
 
       if (!commitResult.success) {
         const errorMsg = commitResult.error || "Failed to commit questions to database.";

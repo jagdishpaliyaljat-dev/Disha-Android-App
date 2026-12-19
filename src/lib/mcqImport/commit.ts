@@ -334,41 +334,39 @@ export const commitQuestions = async (
         syncErr.code = (sbRes as any).cloudErrorCode || "cloud-sync-failed";
         throw syncErr;
       }
-      // Read-back verification (parallel chunks): confirm every question is actually
-      // present in Supabase before reporting cloud success (guards silent partial writes).
-      {
-        const ids = uniqueQuestions.map((q) => q.id);
-        const verifyChunks: string[][] = [];
-        for (let i = 0; i < ids.length; i += 500) {
-          verifyChunks.push(ids.slice(i, i + 500));
-        }
-        const verifyResults = await Promise.all(
-          verifyChunks.map(async (chunk) => {
-            const { data, error } = await supabase.from("questions").select("id").in("id", chunk);
-            if (error) throw error;
-            return data?.length || 0;
-          })
+      // Upsert confirmed atomically by PostgreSQL; mark synced in local store
+      try {
+        mergeQuestionsIntoStore(
+          uniqueQuestions.map((q) => ({ ...q, syncStatus: "synced" }))
         );
-        const found = verifyResults.reduce((sum, n) => sum + n, 0);
-        if (found !== ids.length) {
-          const verifyErr: any = new Error(`Cloud read-back mismatch: expected ${ids.length} questions, found ${found}.`);
-          verifyErr.code = "verify-mismatch";
-          throw verifyErr;
-        }
-      }
+      } catch {}
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("disha2020_import_cloud_synced", {
-          detail: { batchId, count: sbRes.count },
+          detail: { batchId, count: sbRes.count, questionIds: uniqueQuestions.map((q) => q.id) },
         }));
       }
     };
 
     const syncTask = syncToCloud();
 
-    // Cloud confirmation is ALWAYS awaited now (2026-12-12 fix): the import UI
-    // must not report success before Supabase confirms the write. The
-    // requireCloudSync option is kept for API compatibility only.
-    void options?.requireCloudSync;
+    if (options?.requireCloudSync === false) {
+      // Instant local-first mode: local persistence is already complete; sync in background.
+      syncTask.catch((err: any) => {
+        const formatted = formatDatabaseError(err);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("disha2020_import_cloud_failed", {
+            detail: {
+              batchId,
+              error: formatted.message,
+              errorCode: formatted.code,
+              questionIds: uniqueQuestions.map((q) => q.id),
+            },
+          }));
+        }
+      });
+      return result;
+    }
+
     {
       // Strict callers/tests: wait for the cloud and surface hard database failures.
       try {

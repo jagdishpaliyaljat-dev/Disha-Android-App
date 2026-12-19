@@ -1952,11 +1952,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   customChapters: updatedChapters
                 };
                 props.onStoreUpdated(initialStore);
-                saveUserQuestionsStore(initialStore);
+                saveUserQuestionsStore(initialStore, { changedQuestions: pendingQuestions });
 
-                // Sync newTopic & questions to Supabase
-                try {
-                  const { saveTopicToSupabase, upsertQuestionsToSupabase } = await import("../utils/supabaseSyncService");
+                // Sync newTopic & questions to Supabase in background without blocking UI
+                import("../utils/supabaseSyncService").then(async ({ saveTopicToSupabase, upsertQuestionsToSupabase }) => {
                   if (newTopic) {
                     await saveTopicToSupabase(newTopic);
                   }
@@ -1971,8 +1970,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       customQuestions: (initialStore.customQuestions || []).filter((q: any) => !syncedIds.has(q.id)),
                       cloudCacheQuestions: Array.from(cacheMap.values()),
                     };
-                    props.onStoreUpdated(syncedStore);
-                    saveUserQuestionsStore(syncedStore);
+                    props.onStoreUpdated?.(syncedStore);
+                    saveUserQuestionsStore(syncedStore, { skipQuestionBankCacheMirror: true });
                     triggerAdminToast(
                       "success",
                       "Excel Import Complete",
@@ -1985,13 +1984,13 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       syncRes.cloudErrorMessage || syncRes.message || `${pendingQuestions.length} questions saved locally. Run Cloud Sync to upload.`
                     );
                   }
-                } catch (syncErr: any) {
+                }).catch((syncErr: any) => {
                   triggerAdminToast(
                     "info",
                     "Saved Locally (Cloud Sync Pending)",
                     syncErr?.message || `${pendingQuestions.length} questions saved locally. Run Cloud Sync to upload.`
                   );
-                }
+                });
               }
             }}
            />

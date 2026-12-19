@@ -3747,7 +3747,7 @@ function AppContent({
           cloudCacheQuestions: dedupedCache,
           customQuestions: updatedCustom,
         };
-        saveUserQuestionsStore(nextStore);
+        saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
         return nextStore;
       });
       addToast('success', 'Import Success', `${newQuestions.length} question(s) added and synced!`);
@@ -3761,7 +3761,7 @@ function AppContent({
     }
 
     if (alreadyCommitted) {
-      // Committed locally ONLY (cloudSynced === false): keep safely in customQuestions so sync never wipes them
+      // Committed locally FIRST (background cloud sync may be in flight): keep safely in customQuestions
       const pendingQuestions: Question[] = newQuestions.map((q) => ({
         ...q,
         isUserAdded: true,
@@ -3775,13 +3775,13 @@ function AppContent({
           ...prev,
           customQuestions: Array.from(customMap.values()),
         };
-        saveUserQuestionsStore(nextStore);
+        saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
         return nextStore;
       });
       addToast(
         'info',
-        'Saved Locally (Pending Cloud Sync)',
-        `${newQuestions.length} question(s) saved locally. Use Cloud Sync when connected to upload to Supabase.`
+        'Saved Locally (Syncing...)',
+        `${newQuestions.length} question(s) saved locally. Cloud sync is running in the background.`
       );
       return;
     }
@@ -3799,12 +3799,11 @@ function AppContent({
         ...prev,
         customQuestions: Array.from(customMap.values()),
       };
-      saveUserQuestionsStore(nextStore);
+      saveUserQuestionsStore(nextStore, { changedQuestions: pendingDrafts });
       return nextStore;
     });
 
-    try {
-      const { upsertQuestionsToSupabase } = await import('./utils/supabaseSyncService');
+    import('./utils/supabaseSyncService').then(async ({ upsertQuestionsToSupabase }) => {
       const commitRes = await upsertQuestionsToSupabase(pendingDrafts);
       if (commitRes.success && commitRes.cloudSynced) {
         setQuestionsStore((prev) => {
@@ -3817,7 +3816,7 @@ function AppContent({
             cloudCacheQuestions: Array.from(cacheMap.values()),
             customQuestions: (prev.customQuestions || []).filter((q) => !newIds.has(q.id)),
           };
-          saveUserQuestionsStore(nextStore);
+          saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
           return nextStore;
         });
         addToast('success', 'Backend Sync Success', commitRes.message);
@@ -3832,9 +3831,9 @@ function AppContent({
       } else {
         addToast('error', 'Save Notice', commitRes.message || 'Failed to save questions');
       }
-    } catch (saveErr: any) {
+    }).catch((saveErr: any) => {
       addToast('error', 'Save Error', saveErr?.message || 'Error saving questions to cloud');
-    }
+    });
   };
 
   const handleEditQuestion = async (updatedQuestion: Question) => {

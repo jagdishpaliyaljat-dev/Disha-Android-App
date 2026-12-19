@@ -1988,10 +1988,15 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
       setProcessingStatus("Connecting to database and committing questions...");
 
       const batchId = `batch_${Date.now()}`;
-      const commitResult = await commitQuestions(dedupedFinalQuestions, batchId, (progress) => {
-        setCommitProgressText(progress.progressText);
-        setProcessingStatus(`Saving to database: ${progress.progressText}`);
-      });
+      const commitResult = await commitQuestions(
+        dedupedFinalQuestions,
+        batchId,
+        (progress) => {
+          setCommitProgressText(progress.progressText);
+          setProcessingStatus(`Saving to database: ${progress.progressText}`);
+        },
+        { requireCloudSync: false }
+      );
 
       if (commitResult.success) {
         saveLastMcqImportSelection({
