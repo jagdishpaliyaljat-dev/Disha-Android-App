@@ -384,35 +384,35 @@ const BUNDLED_NEWS_FALLBACKS = new Set([
 const EXAM_HUB_CONTENT = {
   "reet": {
     overview: "REET (Rajasthan Eligibility Examination for Teachers) makes teachers eligible for Classes 1-5 (Level 1) and Classes 6-8 (Level 2). Level 1 practice centres on Hindi, English, Sanskrit, Mathematics and Environmental Studies with child pedagogy. Level 2 adds one language (Hindi, English or Sanskrit) and a chosen subject such as Social Studies, Science, Mathematics or Hindi, along with pedagogy. Topic-wise bilingual PYQ practice is the fastest way to revise both levels before the exam.",
-    topics: [["REET Level 1 PYQ Papers (Class 1-5)", "/exam/reet/level-1"], ["REET Level 2 PYQ Papers (Class 6-8)", "/exam/reet/level-2"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["General Science", "/topics/general-science"], ["Hindi Grammar", "/topics/hindi-grammar"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["REET Level 1 PYQ Papers (Class 1-5)", "/exam/reet/level-1"], ["REET Level 2 PYQ Papers (Class 6-8)", "/exam/reet/level-2"], ["REET Level 1 & 2 Solved PYQ Paper PDF", "/news/reet-previous-year-question-paper-level-1-2-solved-mcq"], ["REET Level 1 Old Papers (Hindi PDF)", "/news/reet-level-1-previous-year-papers-hindi"], ["REET Level 2 Old Papers (Hindi PDF)", "/news/reet-level-2-previous-year-papers-hindi"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["General Science", "/topics/general-science"], ["Hindi Grammar", "/topics/hindi-grammar"], ["Current Affairs", "/topics/current-affairs"]],
   },
   "reet/level-1": {
     overview: "REET Level 1 covers Classes 1-5: Child Development & Pedagogy, Hindi, English, Sanskrit (as language option), Mathematics and Environmental Studies. The pedagogy section carries the weight shared with Level 2, while language and EVS questions reward NCERT-level factual revision. Practising Level 1 previous papers separately keeps primary-teacher concepts distinct from the subject-heavy Level 2 pattern.",
-    topics: [["REET Level 2 PYQ Papers (Class 6-8)", "/exam/reet/level-2"], ["General Science", "/topics/general-science"], ["Hindi Grammar", "/topics/hindi-grammar"], ["Rajasthan History", "/topics/rajasthan-history"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["REET Level 2 PYQ Papers (Class 6-8)", "/exam/reet/level-2"], ["REET Level 1 Previous Year Papers PDF (Hindi)", "/news/reet-level-1-previous-year-papers-hindi"], ["REET Level 1 & 2 Solved PYQ Analysis", "/news/reet-previous-year-question-paper-level-1-2-solved-mcq"], ["General Science", "/topics/general-science"], ["Hindi Grammar", "/topics/hindi-grammar"], ["Rajasthan History", "/topics/rajasthan-history"], ["Current Affairs", "/topics/current-affairs"]],
   },
   "reet/level-2": {
     overview: "REET Level 2 covers Classes 6-8: Child Development & Pedagogy plus one language (Hindi, English or Sanskrit) and a chosen subject — Social Studies, Science, Mathematics or Hindi. Subject depth decides merit here, so Level 2 papers must be practised subject-wise rather than as one mixed bank. Level 1 aspirants can still reuse the pedagogy and language revision from this level.",
-    topics: [["REET Level 1 PYQ Papers (Class 1-5)", "/exam/reet/level-1"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["General Science", "/topics/general-science"], ["Hindi Grammar", "/topics/hindi-grammar"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["REET Level 1 PYQ Papers (Class 1-5)", "/exam/reet/level-1"], ["REET Level 2 Previous Year Papers PDF (Hindi)", "/news/reet-level-2-previous-year-papers-hindi"], ["REET Level 1 & 2 Solved PYQ Analysis", "/news/reet-previous-year-question-paper-level-1-2-solved-mcq"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["General Science", "/topics/general-science"], ["Hindi Grammar", "/topics/hindi-grammar"], ["Current Affairs", "/topics/current-affairs"]],
   },
   "cet/graduate": {
     overview: "Rajasthan CET Graduate Level is the common eligibility test for graduate-level state posts through RSSB. The paper leans on General Knowledge with a strong Rajasthan GK component, language, mathematics and reasoning sections as notified for the level. Because one graduate-level score serves many recruitments, broad topic coverage across Rajasthan GK subjects matters most.",
-    topics: [["CET 12th Level PYQ Papers", "/exam/cet/12th"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Economy", "/topics/rajasthan-economy"], ["Hindi Grammar", "/topics/hindi-grammar"]],
+    topics: [["CET 12th Level PYQ Papers", "/exam/cet/12th"], ["Rajasthan CET Previous Year Paper PDF (Hindi)", "/news/rajasthan-cet-previous-year-paper-pdf-hindi"], ["Rajasthan CET 2026 Exam Date & Syllabus", "/news/rajasthan-cet-2026-exam-date-syllabus-admit-card"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Economy", "/topics/rajasthan-economy"], ["Hindi Grammar", "/topics/hindi-grammar"]],
   },
   "cet/12th": {
     overview: "Rajasthan CET 12th (Senior Secondary) Level is the common eligibility test for intermediate-level state posts through RSSB. Its syllabus overlaps the graduate level on GK and Rajasthan GK, but the difficulty of language and mathematics sections follows the 12th-level notification. Keep the two levels separate while practising so the level-specific pattern stays clear.",
-    topics: [["CET Graduate Level PYQ Papers", "/exam/cet/graduate"], ["General Science", "/topics/general-science"], ["Hindi Grammar", "/topics/hindi-grammar"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["CET Graduate Level PYQ Papers", "/exam/cet/graduate"], ["Rajasthan CET Previous Year Paper PDF (Hindi)", "/news/rajasthan-cet-previous-year-paper-pdf-hindi"], ["Rajasthan CET 2026 Exam Date & Syllabus", "/news/rajasthan-cet-2026-exam-date-syllabus-admit-card"], ["General Science", "/topics/general-science"], ["Hindi Grammar", "/topics/hindi-grammar"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Current Affairs", "/topics/current-affairs"]],
   },
   "ras": {
     overview: "The RPSC RAS Prelims General Studies paper draws heavily on Rajasthan-specific knowledge: history, polity, geography, economy, art and culture, plus Indian history, polity, geography, science and current affairs. Because the Rajasthan GK share is large, separate topic-wise practice for Rajasthan subjects gives a clear edge over generic GS-only preparation. DishaPYQ separates Rajasthan GK topics so every topic can be revised on its own.",
-    topics: [["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Polity", "/topics/rajasthan-polity"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Rajasthan Economy", "/topics/rajasthan-economy"], ["Art & Culture", "/topics/rajasthan-art-culture"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["RAS Previous Year Question Paper PDF (Hindi)", "/news/ras-previous-year-question-paper-hindi"], ["RPSC RAS Prelims Subject-Wise Weightage", "/news/rpsc-ras-prelims-previous-year-papers-subject-weightage"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Polity", "/topics/rajasthan-polity"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Rajasthan Economy", "/topics/rajasthan-economy"], ["Art & Culture", "/topics/rajasthan-art-culture"], ["Current Affairs", "/topics/current-affairs"]],
   },
   "cet": {
     overview: "Rajasthan CET is the common eligibility test through which candidates qualify for many state posts, offered at Graduate level and 12th (Senior Secondary) level. The papers lean heavily on General Knowledge with a strong Rajasthan GK component, alongside language, mathematics and reasoning sections as notified for the level. Since one CET score serves multiple recruitments, broad topic coverage matters more than deep study of a single subject.",
-    topics: [["CET Graduate Level PYQ Papers", "/exam/cet/graduate"], ["CET 12th Level PYQ Papers", "/exam/cet/12th"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Economy", "/topics/rajasthan-economy"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"]],
+    topics: [["CET Graduate Level PYQ Papers", "/exam/cet/graduate"], ["CET 12th Level PYQ Papers", "/exam/cet/12th"], ["Rajasthan CET Previous Year Paper PDF (Hindi)", "/news/rajasthan-cet-previous-year-paper-pdf-hindi"], ["Rajasthan CET 2026 Exam Date & Syllabus", "/news/rajasthan-cet-2026-exam-date-syllabus-admit-card"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Economy", "/topics/rajasthan-economy"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"]],
   },
   "patwar": {
     overview: "Rajasthan Patwari (and allied VDO/LDC-style) recruitment tests General Knowledge with a strong Rajasthan GK and current-affairs weight, plus Hindi, English, Mathematics and reasoning sections as per the official notification. Village-level administration questions reward factual Rajasthan GK revision, so practising previous-year Patwar-pattern MCQs topic-wise is more effective than reading long notes.",
-    topics: [["Rajasthan GK History", "/topics/rajasthan-history"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["Rajasthan Patwar Previous Year Papers & Answer Key", "/news/patwar-previous-year-papers-answer-key-hindi"], ["Patwari, VDO & CET Computer MCQ PYQ (Hindi)", "/news/cet-patwari-vdo-computer-mcq-pyq-hindi"], ["Rajasthan GK History", "/topics/rajasthan-history"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
   },
   "ssc": {
     overview: "SSC CGL, CHSL and GD papers combine General Awareness, General Intelligence & Reasoning, Quantitative Aptitude and English Comprehension (as notified per exam). The GK/GS sections reward repeated previous-paper themes — science, polity, geography and current affairs — which is why topic-wise bilingual practice with explanations transfers directly from Rajasthan-exam preparation. Timed mock practice matters as much as coverage because SSC marking is speed-sensitive.",
@@ -424,7 +424,7 @@ const EXAM_HUB_CONTENT = {
   },
   "vdo": {
     overview: "RSSB VDO (Gram Vikas Adhikari) recruitment tests General Knowledge with a strong Rajasthan GK and current-affairs weight, plus Hindi, English, Mathematics and reasoning sections as per the official notification — largely the same pattern family as Patwar. Village-development and panchayat-raj facts reward focused Rajasthan GK revision, so practising previous-pattern MCQs topic-wise in Hindi and English is the highest-return preparation.",
-    topics: [["Rajasthan Patwar PYQ Papers", "/exam/patwar"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["Rajasthan Patwar PYQ Papers", "/exam/patwar"], ["RSSB VDO Previous Year Papers PDF (Hindi)", "/news/rssb-vdo-previous-year-papers-hindi"], ["VDO & Patwar Computer MCQ PYQ (Hindi)", "/news/cet-patwari-vdo-computer-mcq-pyq-hindi"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
   },
   "rajasthan-police": {
     overview: "Rajasthan Police Constable and Sub-Inspector (SI) papers combine reasoning and mathematics, General Knowledge of Rajasthan and India, Hindi, and computer awareness sections as notified. Physical tests decide eligibility separately, but the written paper is where most candidates lose marks, so timed topic-wise MCQ practice with negative marking awareness improves both speed and accuracy.",
@@ -440,7 +440,7 @@ const EXAM_HUB_CONTENT = {
   },
   "high-court-ldc": {
     overview: "Rajasthan High Court LDC recruitment tests General Knowledge, Hindi, English and mathematics/reasoning sections as notified, with later stages as applicable. Format accuracy matters: practising previous-pattern MCQs in Hindi and English reduces silly mistakes on language sections, which decide merit in clerical recruitments.",
-    topics: [["Rajasthan Polity", "/topics/rajasthan-polity"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["High Court LDC Previous Year Paper PDF (Hindi)", "/news/high-court-ldc-previous-year-papers-hindi"], ["Rajasthan Polity", "/topics/rajasthan-polity"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
   },
 };
 
@@ -543,7 +543,7 @@ function renderPrimaryNavHtml() {
 }
 
 function renderRelatedLinksHtml(cleanRoute) {
-  const candidates = [
+  const hubCandidates = [
     { href: "/pyq-vault", label: "Official PYQ Vault (2013–2026 Papers)" },
     { href: "/live-tests", label: "Live Mock Tests & 5th Option (E) OMR" },
     { href: "/topics", label: "Subject & Chapter-wise Bilingual MCQs" },
@@ -561,7 +561,22 @@ function renderRelatedLinksHtml(cleanRoute) {
     { href: "/topics/hindi-grammar", label: "Hindi Grammar PYQs (व्याकरण)" },
     { href: "/topics/general-science", label: "General Science PYQs (विज्ञान)" },
     { href: "/news", label: "Latest RPSC & RSSB Exam Alerts" },
-  ].filter((item) => item.href !== cleanRoute);
+  ];
+
+  const guideCandidates = [
+    { href: "/news/reet-previous-year-question-paper-level-1-2-solved-mcq", label: "REET Level 1 & 2 Solved PYQ Paper PDF" },
+    { href: "/news/ras-previous-year-question-paper-hindi", label: "RPSC RAS Previous Year Question Paper PDF" },
+    { href: "/news/rajasthan-cet-previous-year-paper-pdf-hindi", label: "Rajasthan CET Previous Year Paper PDF" },
+    { href: "/news/patwar-previous-year-papers-answer-key-hindi", label: "Rajasthan Patwar Old Papers & Answer Key" },
+    { href: "/news/rssb-vdo-previous-year-papers-hindi", label: "RSSB VDO Previous Year Papers PDF" },
+    { href: "/news/high-court-ldc-previous-year-papers-hindi", label: "High Court LDC Previous Year Paper PDF" },
+    { href: "/news/rscit-important-questions-2026-model-paper-hindi", label: "RSCIT Important Questions 2026 Model Paper" },
+    { href: "/news/disha-2020-rajasthan-gk-new-edition-2026-review", label: "Disha 2020 Rajasthan GK New Edition Review" },
+  ];
+
+  const isNews = cleanRoute.startsWith("/news/");
+  const pool = isNews ? [...guideCandidates, ...hubCandidates] : hubCandidates;
+  const candidates = pool.filter((item) => item.href !== cleanRoute);
 
   const links = candidates
     .slice(0, 12)
@@ -842,10 +857,22 @@ function renderHomeExtraHtml() {
       <li><a href="${SITE_URL}/exam/ras">RPSC RAS PYQs &amp; Mock Tests</a></li>
       <li><a href="${SITE_URL}/exam/cet">Rajasthan CET PYQs &amp; Mock Tests</a></li>
       <li><a href="${SITE_URL}/exam/patwar">Rajasthan Patwar PYQs</a></li>
+      <li><a href="${SITE_URL}/exam/vdo">RSSB VDO PYQs &amp; Mock Tests</a></li>
       <li><a href="${SITE_URL}/exam/rajasthan-police">Rajasthan Police Constable &amp; SI PYQs</a></li>
       <li><a href="${SITE_URL}/exam/1st-grade-teacher">RPSC 1st Grade (स्कूल व्याख्याता) PYQs</a></li>
       <li><a href="${SITE_URL}/exam/2nd-grade-teacher">RPSC 2nd Grade (वरिष्ठ अध्यापक) PYQs</a></li>
       <li><a href="${SITE_URL}/exam/high-court-ldc">Rajasthan High Court LDC PYQs</a></li>
+    </ul>
+    <h3>Popular PYQ Papers &amp; Study Guides</h3>
+    <ul>
+      <li><a href="${SITE_URL}/news/reet-previous-year-question-paper-level-1-2-solved-mcq">REET Previous Year Question Paper (Level 1 &amp; 2) Solved PDF</a></li>
+      <li><a href="${SITE_URL}/news/ras-previous-year-question-paper-hindi">RPSC RAS Previous Year Question Paper PDF (Hindi)</a></li>
+      <li><a href="${SITE_URL}/news/rajasthan-cet-previous-year-paper-pdf-hindi">Rajasthan CET Previous Year Paper PDF (Graduate &amp; 12th)</a></li>
+      <li><a href="${SITE_URL}/news/patwar-previous-year-papers-answer-key-hindi">Rajasthan Patwar Previous Year Papers &amp; Answer Key</a></li>
+      <li><a href="${SITE_URL}/news/rssb-vdo-previous-year-papers-hindi">RSSB VDO Previous Year Papers PDF (Hindi)</a></li>
+      <li><a href="${SITE_URL}/news/high-court-ldc-previous-year-papers-hindi">High Court LDC Previous Year Paper PDF (2023 Solved)</a></li>
+      <li><a href="${SITE_URL}/news/rscit-important-questions-2026-model-paper-hindi">RSCIT Important Questions 2026 in Hindi (Model Paper PDF)</a></li>
+      <li><a href="${SITE_URL}/news/disha-2020-rajasthan-gk-new-edition-2026-review">Disha 2020 Rajasthan GK New Edition 2026 Review</a></li>
     </ul>
   </section>
   <section aria-label="Frequently Asked Questions" style="margin-top: 24px;">
@@ -1156,12 +1183,41 @@ export default async function handler(req, res) {
     return parts.join("\n");
   };
 
+  // CTR-optimized SEO overrides for high-impression / rising GSC slugs (<=60 char title, <=160 char description)
+  const CTR_SEO_OVERRIDES = {
+    "rscit-important-questions-2026-model-paper-hindi": {
+      title: "RSCIT Important Questions 2026 in Hindi (Model Paper PDF)",
+      description: "RSCIT 2026 Most Important Questions Hindi: VMOU Model Paper PDF, 35 प्रश्न (70 अंक, No Negative Marking) व Free Online Quiz — DishaPYQ।",
+    },
+    "disha-20-20-all-subjects-hindi-science-computer-reet": {
+      title: "Disha 20-20 PYQ Books 2026: Computer, Hindi, GK & REET",
+      description: "Disha 20-20 Computer, Rajasthan GK, Hindi, Science व REET PYQ Books का पूरा रिव्यू (2026 Edition) — किस परीक्षा के लिए कौन सी बेस्ट है?",
+    },
+    "high-court-ldc-previous-year-papers-hindi": {
+      title: "High Court LDC Previous Year Paper PDF Hindi (2023 Solved)",
+      description: "Rajasthan High Court LDC 2023 Paper PDF Download: 300 अंक लिखित सिलेबस, 100 अंक Typing Test और Free Online PYQ Quiz हिंदी में।",
+    },
+    "best-pyq-book-rajasthan-gk-disha-2020-vs-others": {
+      title: "Best PYQ Book for Rajasthan GK 2026: Disha 2020 vs Nath",
+      description: "Disha 2020 vs Nath, Moomal & Lakshya (2026 Edition): कीमत, प्रश्न संख्या और RAS, CET, REET, Patwar के लिए कौन सी PYQ किताब बेस्ट है?",
+    },
+    "ms-office-networking-dbms-computer-mcq-hindi": {
+      title: "Computer MCQ Hindi: MS Office, Networking & DBMS PYQ PDF",
+      description: "MS Word, Excel, PowerPoint, Networking व DBMS के Top 50+ Previous Year Questions (व्याख्या सहित) — Patwar, VDO, CET व RSCIT के लिए।",
+    },
+    "reet-previous-year-question-paper-level-1-2-solved-mcq": {
+      title: "REET Previous Year Question Paper (Level 1 & 2) Solved PDF",
+      description: "REET Previous Year Paper Level 1 & 2 (2025 Solved PDF + Answer Key): विषय-वार वेटेज, 5th Option नियम और Free Online PYQ Mock Test।",
+    },
+  };
+  const seoOverride = CTR_SEO_OVERRIDES[cleanSlug] || null;
+
   const isFound = Boolean(article || BUNDLED_NEWS_FALLBACKS.has(cleanSlug));
   const title = isFound
-    ? (article?.seo_title || (article?.title ? `${article.title} — DishaPYQ` : DEFAULT_TITLE))
+    ? (seoOverride?.title || article?.seo_title || (article?.title ? `${article.title} — DishaPYQ` : DEFAULT_TITLE))
     : "Article Not Found — DishaPYQ";
   const description = isFound
-    ? (article?.seo_description || article?.excerpt || DEFAULT_DESC)
+    ? (seoOverride?.description || article?.seo_description || article?.excerpt || DEFAULT_DESC)
     : "The requested article could not be found or has been unlisted on DishaPYQ.";
   const image = article?.og_image_url || article?.cover_image_url || DEFAULT_IMAGE;
   const canonicalUrl = isFound ? `${SITE_URL}${targetPath}` : `${SITE_URL}/news`;
