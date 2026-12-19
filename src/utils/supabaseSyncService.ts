@@ -140,7 +140,8 @@ export async function fetchAllServerQuestions(): Promise<any[]> {
       .is("deleted_at", null);
 
     if (error) {
-      throw new Error(`Could not get questions count: ${error.message}`);
+      const detail = [error.message, error.code, error.details, error.hint].filter(Boolean).join(" | ") || "Empty HEAD/network error";
+      throw new Error(`Could not get questions count: ${detail}`);
     }
 
     const total = typeof count === "number" && count > 0 ? count : 10000;
@@ -165,7 +166,8 @@ export async function fetchAllServerQuestions(): Promise<any[]> {
     const allQuestions: any[] = [];
     for (const res of results) {
       if (res.error) {
-        throw new Error(`Failed to fetch questions page: ${res.error.message}`);
+        const detail = [res.error.message, res.error.code, res.error.details].filter(Boolean).join(" | ") || "Unknown query error";
+        throw new Error(`Failed to fetch questions page: ${detail}`);
       }
       if (res.data && Array.isArray(res.data)) {
         allQuestions.push(...res.data);
@@ -532,8 +534,14 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
       lastCurriculumSyncResult = result;
       return result;
     } catch (err: any) {
-      console.warn("[Supabase] syncCurriculumAuthoritative warning:", err.message);
-      captureSentryError(err, { flow: "curriculum_sync" });
+      const msg = String(err?.message || err || "");
+      const isOfflineOrNetworkBlip =
+        (typeof navigator !== "undefined" && navigator.onLine === false) ||
+        /Failed to fetch|NetworkError|Load failed|Network request failed/i.test(msg);
+      console.warn("[Supabase] syncCurriculumAuthoritative warning:", msg);
+      if (!isOfflineOrNetworkBlip) {
+        captureSentryError(err, { flow: "curriculum_sync" });
+      }
       return result;
     }
   })().finally(() => {
