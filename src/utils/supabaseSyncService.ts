@@ -537,7 +537,7 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
       const msg = String(err?.message || err || "");
       const isOfflineOrNetworkBlip =
         (typeof navigator !== "undefined" && navigator.onLine === false) ||
-        /Failed to fetch|NetworkError|Load failed|Network request failed/i.test(msg);
+        /Failed to fetch|NetworkError|Load failed|Network request failed|Empty HEAD\/network error/i.test(msg);
       console.warn("[Supabase] syncCurriculumAuthoritative warning:", msg);
       if (!isOfflineOrNetworkBlip) {
         captureSentryError(err, { flow: "curriculum_sync" });

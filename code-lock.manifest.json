@@ -668,7 +668,7 @@
     "src/components/admin/ExportDataWidget.tsx": "22c807f8ffb7a80a2067ea133f5fd75396ce0d2976578136b473092a6a6f5a91",
     "src/components/admin/HTMLImportMCQModal.tsx": "fd8332fbc3cb629b1b21f7a0c291acf95358fe9c0f3c05f9fb5d695f833b7960",
     "src/components/admin/ImportTemplatesModal.tsx": "af2789c65ea64237a7960dc3469f518217c91adddeafc7f585ebfdb7a6ce7ca3",
-    "src/components/admin/InlineQuestionBankExplorer.tsx": "b549e8e6daf01fb3e147d481e9389369529a338dec5d88cd4217e56dceda9f12",
+    "src/components/admin/InlineQuestionBankExplorer.tsx": "d5680511a472c1c9e6cc8b70ad100b7ec87fa47ea01bc90816d1d73d9ddba0f5",
     "src/components/admin/QuestionHealthAuditor.tsx": "9f426c68f56a3019ef1130869be2863f6b5f1cd1155aaf1ececa63ae4a91b026",
     "src/components/admin/QuestionRecycleBinModal.tsx": "9662b1f6fe8698cad9674559fde9de080adb25effa77993434dea29b6fe50c84",
     "src/components/admin/QuestionReportDesk.tsx": "0a9d3595085ac083c542ac15e220684b193302776621c1ecf29ae4575a583147",
@@ -929,7 +929,7 @@
     "src/utils/streakManager.ts": "ef6b51c680035dff574e0478639962defd4ae19a071c0428e434b93bb231f06e",
     "src/utils/studentBackupService.ts": "3045a26e02ff2ead481648dca6e99e6a5d4fa6061c70d6f723b81d6fcfd4d378",
     "src/utils/studentWriteBuffer.ts": "16b67e9cb67740dddffa6acd693e19303138a3e11f88c5803dc8611a28101606",
-    "src/utils/supabaseSyncService.ts": "71d5f560498677facbe8358b3c7a91171ce7dd8701f636f022ddc8f337f8fdb9",
+    "src/utils/supabaseSyncService.ts": "c186cc49d64d2064b44fb8e729e2561fdfb0d37d768221e995e6bdc1f9d649d9",
     "src/utils/svgSanitizer.ts": "c3784297d43079b0a54e660762f6269929985f11b92fe82edb9336209eeaf22b",
     "src/utils/swipeNavigation.ts": "77fd5a0ff09a2130bd9fa92a0d5412fb2dac0c21ff4b1a13692b0e44ab4e9fcc",
     "src/utils/syncCheckpointRegistry.ts": "22232d142cbe1ec433403df75e198b79bd8c579cb81e731b6e98a555a3575f0b",
@@ -1254,7 +1254,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-20T07:41:11.949Z",
+  "lastSealedAt": "2026-12-20T07:58:02.796Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

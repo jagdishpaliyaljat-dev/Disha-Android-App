@@ -270,10 +270,10 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
     if (debouncedQuestionSearch) {
       const lower = debouncedQuestionSearch.toLowerCase();
       list = list.filter((q) => {
-        const textMatch = q.question.toLowerCase().includes(lower);
-        const idMatch = q.id.toLowerCase().includes(lower);
-        const examMatch = (q.exam || "").toLowerCase().includes(lower);
-        const optionsMatch = q.options?.some((o) => o.toLowerCase().includes(lower));
+        const textMatch = String(q.question || "").toLowerCase().includes(lower);
+        const idMatch = String(q.id || "").toLowerCase().includes(lower);
+        const examMatch = String(q.exam || "").toLowerCase().includes(lower);
+        const optionsMatch = q.options?.some((o) => String(o || "").toLowerCase().includes(lower));
         return textMatch || idMatch || examMatch || optionsMatch;
       });
     }
