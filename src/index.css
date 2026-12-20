@@ -794,26 +794,91 @@
 }
 .ai-notes-print-sheet {
   background-color: #FFFFFF;
+  color: #0F172A;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
+}
+.ai-notes-print-sheet .ai-notes-print-header {
+  display: block;
 }
 @media print {
   .ai-notes-print-sheet {
     max-width: 100% !important;
+    width: 100% !important;
     padding: 0 !important;
     margin: 0 !important;
     box-shadow: none !important;
     border: none !important;
     border-radius: 0 !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    font-family: var(--font-hindi) !important;
   }
+  /* Override global `header { display: none !important }` for the PDF document cover header */
+  .ai-notes-print-sheet header,
+  .ai-notes-print-sheet .ai-notes-print-header {
+    display: block !important;
+  }
+  /* Remove global forced `border: 1px solid #e2e8f0` on every section/article */
   .ai-notes-print-sheet section,
   .ai-notes-print-sheet article {
-    border-color: inherit !important;
-    page-break-inside: avoid;
-    break-inside: avoid;
+    border: none !important;
+    box-shadow: none !important;
+    page-break-inside: auto;
+    break-inside: auto;
+  }
+  /* Keep individual cards, tables, diagrams, callouts and MCQs intact across pages */
+  .ai-notes-print-sheet .ai-print-card,
+  .ai-notes-print-sheet .ai-print-avoid-break,
+  .ai-notes-print-sheet table,
+  .ai-notes-print-sheet tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  /* Keep headings attached to their first paragraph/card */
+  .ai-notes-print-sheet h1,
+  .ai-notes-print-sheet h2,
+  .ai-notes-print-sheet h3,
+  .ai-notes-print-sheet h4,
+  .ai-notes-print-sheet .ai-print-keep-with-next {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+  /* Preserve intentional button/pill/link styling instead of global black underline */
+  .ai-notes-print-sheet a {
+    text-decoration: none !important;
+    color: inherit !important;
+  }
+  .ai-notes-print-sheet a.ai-print-pill {
+    color: #FFFFFF !important;
+    background-color: #DC2626 !important;
+  }
+  .ai-notes-print-sheet .ai-print-footer-inline {
+    display: none !important;
   }
   @page {
-    size: A4;
-    margin: 10mm 12mm;
+    size: A4 portrait;
+    margin: 14mm 14mm 16mm 14mm;
+    @bottom-left {
+      content: "DishaPYQ · dishapyq.online · AI Video Notes";
+      font-family: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', sans-serif;
+      font-size: 8.5pt;
+      color: #64748B;
+      border-top: 0.5pt solid #E2E8F0;
+      padding-top: 4pt;
+      width: 100%;
+    }
+    @bottom-right {
+      content: "पृष्ठ " counter(page) " / " counter(pages);
+      font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
+      font-size: 8.5pt;
+      font-weight: 600;
+      color: #475569;
+      border-top: 0.5pt solid #E2E8F0;
+      padding-top: 4pt;
+    }
+  }
+  @page :first {
+    margin-top: 12mm;
   }
 }
