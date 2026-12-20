@@ -95,15 +95,27 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
   const myPlayer = players.find((p) => p.id === myPlayerId);
   const shareInfo = getBattleShareInfo(roomConfig.roomCode, roomConfig.timePerQuestionSec || 10);
 
-  const customQuestions = useMemo(() => getUserCustomQuestionsList(), []);
-  const availableSubjects = useMemo(() => getAvailableSubjectsList(), []);
+  const customQuestions = useMemo(
+    () => (roomConfig.questionSource === "custom_bank" ? getUserCustomQuestionsList() : []),
+    [roomConfig.questionSource]
+  );
+  const availableSubjects = useMemo(
+    () => (roomConfig.questionSource === "subject" ? getAvailableSubjectsList() : []),
+    [roomConfig.questionSource]
+  );
   const availableChapters = useMemo(
-    () => getAvailableChaptersList(roomConfig.selectedSubjectId),
-    [roomConfig.selectedSubjectId]
+    () =>
+      roomConfig.questionSource === "chapter" || roomConfig.questionSource === "topic"
+        ? getAvailableChaptersList(roomConfig.selectedSubjectId)
+        : [],
+    [roomConfig.questionSource, roomConfig.selectedSubjectId]
   );
   const availableTopics = useMemo(
-    () => getAvailableTopicsList(roomConfig.selectedChapterId),
-    [roomConfig.selectedChapterId]
+    () =>
+      roomConfig.questionSource === "topic"
+        ? getAvailableTopicsList(roomConfig.selectedChapterId)
+        : [],
+    [roomConfig.questionSource, roomConfig.selectedChapterId]
   );
 
   const handleCopyCode = async () => {
@@ -164,7 +176,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
         <h2 className="flex-1 text-center text-base font-bold tracking-tight">Battle Lobby</h2>
 
         <span className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 text-xs font-semibold shrink-0">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
           {players.length} Live
         </span>
       </header>

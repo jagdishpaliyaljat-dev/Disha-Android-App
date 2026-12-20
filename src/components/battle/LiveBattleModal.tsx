@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
   X,
+  ArrowLeft,
   Swords,
   Users,
   Sparkles,
@@ -34,7 +35,7 @@ import {
   BOT_OPPONENTS,
   getBattleQuestions,
   calculateRoundScore,
-  getUserCustomQuestionsList,
+  getUserCustomQuestionsCount,
   getAvailableSubjectsList,
   getAvailableChaptersList,
   getAvailableTopicsList,
@@ -1406,21 +1407,27 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
     setShowExitConfirm(false);
   };
 
-  const customQuestions = useMemo(() => getUserCustomQuestionsList(), []);
-  const availableSubjects = useMemo(() => getAvailableSubjectsList(), []);
+  const customQuestionsCount = useMemo(() => getUserCustomQuestionsCount(), []);
+  const availableSubjects = useMemo(
+    () => (questionSource === "subject" ? getAvailableSubjectsList() : []),
+    [questionSource]
+  );
   const availableChapters = useMemo(
-    () => getAvailableChaptersList(selectedSubjectId),
-    [selectedSubjectId]
+    () =>
+      questionSource === "chapter" || questionSource === "topic"
+        ? getAvailableChaptersList(selectedSubjectId)
+        : [],
+    [questionSource, selectedSubjectId]
   );
   const availableTopics = useMemo(
-    () => getAvailableTopicsList(selectedChapterId),
-    [selectedChapterId]
+    () => (questionSource === "topic" ? getAvailableTopicsList(selectedChapterId) : []),
+    [questionSource, selectedChapterId]
   );
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-0 sm:p-4">
       {/* Floating Emojis Canvas Overlay */}
       <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
         {floatingEmojis.map((e) => (
@@ -1458,135 +1465,104 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
         {/* Phase: Initial Screen (Create or Join) */}
         {phase === "initial" && (
           <div className="flex flex-col h-full overflow-y-auto">
-            {/* Minimal Header */}
-            <div className="bg-[var(--disha-bg-surface)] p-5 sm:p-6 pt-[max(1.5rem,env(safe-area-inset-top))] text-center relative border-b border-slate-200/70 dark:border-ink-600">
-              <motion.button
+            {/* Compact Sticky Header with Back Button */}
+            <header className="sticky top-0 z-20 shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600">
+              <button
                 type="button"
-                whileTap={{ scale: 0.92 }}
-                transition={pressSpring}
                 onClick={onClose}
-                className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 z-10 w-11 h-11 flex items-center justify-center rounded-full text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-ink-700 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50"
-                title="Close"
-                aria-label="Close live battle"
+                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-800 dark:text-slate-100 flex items-center justify-center shrink-0 transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                title="Back"
+                aria-label="Back"
               >
-                <X className="w-5 h-5" />
-              </motion.button>
-
-              <motion.div
-                variants={popIn}
-                initial="hidden"
-                animate="show"
-                className="inline-flex items-center justify-center p-3 rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light mb-3"
-              >
-                <Swords className="w-6 h-6" aria-hidden="true" />
-              </motion.div>
-
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-disha-purple-deep text-white text-xs font-bold tracking-wide">
-                  Live Arena
-                </span>
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-tight truncate">
+                  Live Quiz Battle
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  1v1 Real-time Quiz • Speed + accuracy
+                </p>
               </div>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-disha-purple/10 text-disha-purple-deep dark:bg-disha-purple/25 dark:text-disha-purple-light text-xs font-semibold shrink-0">
+                <Swords className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Arena</span>
+              </span>
+            </header>
 
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 mt-3">
-                Live Quiz Battle
-              </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400 max-w-xs mx-auto mt-1 leading-relaxed">
-                Fast-paced real-time competition • Speed + accuracy scoring
-              </p>
-            </div>
-
-            {/* Profile Avatar & Name Card (Avatar picker collapsed by default) */}
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              animate="show"
-              className="p-4 bg-[var(--disha-bg-surface)] border-b border-slate-200 dark:border-ink-600 space-y-3"
-            >
-              <div className="flex items-center gap-3">
-                <BattleAvatar
-                  avatar={selectedAvatar}
-                  name={playerName}
-                  size="lg"
-                  showBadge
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between mb-1">
-                    <label htmlFor="battle-player-name" className="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1">
-                      <User className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" aria-hidden="true" />
-                      <span>Player Name</span>
-                    </label>
-                    <span className="text-xs text-slate-600 dark:text-slate-400  tabular-nums">
-                      {playerName.length}/20
-                    </span>
-                  </div>
-                  <input
-                    id="battle-player-name"
-                    type="text"
-                    value={playerName}
-                    onChange={(e) => setPlayerName(e.target.value)}
-                    maxLength={20}
-                    placeholder="Enter your name..."
-                    className="w-full text-sm font-bold text-slate-800 dark:text-slate-50 bg-slate-50 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-disha-purple transition-ui"
+            {/* Compact Player Profile Row */}
+            <div className="px-4 pt-3.5 pb-1">
+              <div className="p-3 rounded-[16px] bg-slate-50 dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 space-y-2.5">
+                <div className="flex items-center gap-2.5">
+                  <BattleAvatar
+                    avatar={selectedAvatar}
+                    name={playerName}
+                    size="md"
+                    showBadge
                   />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-                  Battle Avatar
-                </span>
-                <button
-                  type="button"
-                  aria-expanded={showAvatarPicker}
-                  onClick={() => {
-                    triggerHaptic("light");
-                    setShowAvatarPicker((prev) => !prev);
-                  }}
-                  className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-disha-purple/10 text-xs font-bold text-disha-purple dark:text-disha-purple-light transition-ui cursor-pointer"
-                >
-                  {showAvatarPicker ? "Hide Avatars" : "Change Avatar"}
-                </button>
-              </div>
-
-              {/* Collapsible Anime Character Selector Strip */}
-              {showAvatarPicker && (
-                <div>
-                  <div className="text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 flex items-center justify-between">
-                    <span>Choose Avatar:</span>
-                    <span className="text-xs text-disha-purple dark:text-disha-purple-light font-bold">16 Characters</span>
+                  <div className="flex-1 min-w-0">
+                    <label htmlFor="battle-player-name" className="sr-only">
+                      Player Name
+                    </label>
+                    <input
+                      id="battle-player-name"
+                      type="text"
+                      value={playerName}
+                      onChange={(e) => setPlayerName(e.target.value)}
+                      maxLength={20}
+                      placeholder="Your name..."
+                      className="w-full min-h-[44px] text-sm font-semibold text-slate-900 dark:text-slate-50 bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl px-3 focus:outline-none focus:ring-2 focus:ring-disha-purple transition-ui"
+                    />
                   </div>
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-                    {ANIME_CHARACTERS.map((char) => {
-                      const isSelected = selectedAvatar === char.avatarUrl;
-                      return (
-                        <button
-                          key={char.id}
-                          type="button"
-                          onClick={() => {
-                            triggerHaptic("light");
-                            setSelectedAvatar(char.avatarUrl);
-                          }}
-                          className={`flex-shrink-0 flex flex-col items-center p-2 min-w-[68px] min-h-[44px] rounded-2xl border transition-ui cursor-pointer ${
-                            isSelected
-                              ? "bg-disha-purple/10 dark:bg-disha-purple/25 border-disha-purple dark:border-disha-purple-light ring-2 ring-disha-purple/20"
-                              : "bg-slate-50 dark:bg-ink-700 hover:bg-slate-100 dark:hover:bg-ink-600 border-slate-200 dark:border-ink-600"
-                          }`}
-                        >
-                          <BattleAvatar
-                            avatar={char.avatarUrl}
-                            name={char.name}
-                            size="md"
-                          />
-                          <span className="text-xs font-bold text-slate-700 dark:text-slate-200 mt-1 max-w-[60px] truncate text-center">
-                            {char.name}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <button
+                    type="button"
+                    aria-expanded={showAvatarPicker}
+                    onClick={() => {
+                      triggerHaptic("light");
+                      setShowAvatarPicker((prev) => !prev);
+                    }}
+                    className="min-h-[44px] px-3 rounded-xl bg-white dark:bg-ink-700 border border-slate-200 dark:border-ink-600 hover:bg-slate-100 dark:hover:bg-ink-600 text-xs font-semibold text-disha-purple-deep dark:text-disha-purple-light shrink-0 transition-ui cursor-pointer"
+                  >
+                    {showAvatarPicker ? "Hide" : "Avatar"}
+                  </button>
                 </div>
-              )}
-            </motion.div>
+
+                {/* Collapsible Avatar Selector */}
+                {showAvatarPicker && (
+                  <div className="pt-1 border-t border-slate-200/70 dark:border-ink-600">
+                    <div className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none">
+                      {ANIME_CHARACTERS.map((char) => {
+                        const isSelected = selectedAvatar === char.avatarUrl;
+                        return (
+                          <button
+                            key={char.id}
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic("light");
+                              setSelectedAvatar(char.avatarUrl);
+                            }}
+                            className={`flex-shrink-0 flex flex-col items-center p-2 min-w-[64px] min-h-[44px] rounded-xl border transition-ui cursor-pointer ${
+                              isSelected
+                                ? "bg-disha-purple/10 dark:bg-disha-purple/25 border-disha-purple dark:border-disha-purple-light"
+                                : "bg-white dark:bg-ink-700 hover:bg-slate-100 dark:hover:bg-ink-600 border-slate-200 dark:border-ink-600"
+                            }`}
+                          >
+                            <BattleAvatar
+                              avatar={char.avatarUrl}
+                              name={char.name}
+                              size="sm"
+                            />
+                            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1 max-w-[56px] truncate text-center">
+                              {char.name}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
 
             {/* Mode Switch: Host Room vs Join Room */}
             <div className="p-4 flex-1 space-y-4">
@@ -1663,45 +1639,41 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                 </div>
               )}
 
-              <div className="flex bg-slate-100 dark:bg-ink-700 p-1.5 rounded-[22px] border border-slate-200 dark:border-ink-600 shadow-inner" role="tablist" aria-label="Battle mode">
-                <motion.button
+              <div className="flex bg-slate-100 dark:bg-ink-800 p-1 rounded-2xl border border-slate-200/80 dark:border-ink-600" role="tablist" aria-label="Battle mode">
+                <button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === "create"}
-                  whileTap={{ scale: 0.97 }}
-                  transition={pressSpring}
                   onClick={() => {
                     triggerHaptic("light");
                     setActiveTab("create");
                   }}
-                  className={`flex-1 min-h-12 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50 ${
+                  className={`flex-1 min-h-[44px] py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50 ${
                     activeTab === "create"
-                      ? "bg-disha-purple text-white"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                      ? "bg-disha-purple text-white shadow-xs"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
-                  <Swords className={`w-4 h-4 ${activeTab === "create" ? "text-amber-300" : "text-disha-purple dark:text-disha-purple-light"}`} />
-                  <span>Host Room</span>
-                </motion.button>
-                <motion.button
+                  <Swords className="w-4 h-4" />
+                  <span>Create Room</span>
+                </button>
+                <button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === "join"}
-                  whileTap={{ scale: 0.97 }}
-                  transition={pressSpring}
                   onClick={() => {
                     triggerHaptic("light");
                     setActiveTab("join");
                   }}
-                  className={`flex-1 min-h-12 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50 ${
+                  className={`flex-1 min-h-[44px] py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50 ${
                     activeTab === "join"
-                      ? "bg-disha-purple text-white"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                      ? "bg-disha-purple text-white shadow-xs"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
-                  <Users className={`w-4 h-4 ${activeTab === "join" ? "text-amber-300" : "text-disha-purple dark:text-disha-purple-light"}`} />
+                  <Users className="w-4 h-4" />
                   <span>Join Room</span>
-                </motion.button>
+                </button>
               </div>
 
               {activeTab === "create" ? (
@@ -1726,7 +1698,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() => setQuestionSource("curated")}
@@ -1808,7 +1780,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                       >
                         <span className="block font-bold">Custom Bank</span>
                         <span className="text-xs text-slate-600 dark:text-slate-400 block truncate">
-                          {customQuestions.length} Qs
+                          {customQuestionsCount} Qs
                         </span>
                       </button>
                     </div>
@@ -1969,7 +1941,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                               : "bg-white dark:bg-ink-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-ink-600 hover:bg-slate-100 dark:hover:bg-ink-600"
                           }`}
                         >
-                          {sec}s {sec === 10 && "⚡"}
+                          {sec}s{sec === 10 ? " (Recommended)" : ""}
                         </button>
                       ))}
                     </div>
@@ -2168,10 +2140,10 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
             <button
               type="button"
               onClick={() => setShowExitConfirm(true)}
-              aria-label="Cancel battle"
+              aria-label="Back from countdown"
               className="absolute top-[max(1rem,env(safe-area-inset-top))] left-4 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-              <X className="w-5 h-5" />
+              <ArrowLeft className="w-5 h-5" />
             </button>
 
             {/* Top Pill */}
@@ -2261,7 +2233,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
         {/* Safety Exit Confirmation Modal */}
         {showExitConfirm && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
             <motion.div
               role="dialog"
               aria-modal="true"

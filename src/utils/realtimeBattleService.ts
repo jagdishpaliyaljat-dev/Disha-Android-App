@@ -349,6 +349,21 @@ export const BOT_OPPONENTS: Omit<BattlePlayer, "id">[] = [
   },
 ];
 
+// Cheap count-only helper for initial setup UI (avoids formatting all questions on modal mount)
+export function getUserCustomQuestionsCount(): number {
+  try {
+    const store = loadUserQuestionsStore();
+    if (store && Array.isArray(store.customQuestions)) {
+      return store.customQuestions.filter(
+        (q) => q && (q.text || (q as any).question) && Array.isArray(q.options) && q.options.length >= 2
+      ).length;
+    }
+  } catch {
+    // Ignore hydration error
+  }
+  return 0;
+}
+
 // Helper to get user's custom questions formatted as BattleQuestion
 export function getUserCustomQuestionsList(): BattleQuestion[] {
   try {
@@ -364,7 +379,7 @@ export function getUserCustomQuestionsList(): BattleQuestion[] {
   return [];
 }
 
-// Helper to get available subjects list for live battle selection
+// Helper to get available subjects list for live battle selection (O(N) counting)
 export function getAvailableSubjectsList(): { id: string; title: string; count: number }[] {
   try {
     const subjects = getCombinedSubjects();
@@ -372,14 +387,15 @@ export function getAvailableSubjectsList(): { id: string; title: string; count: 
     const allQuestions = getCombinedQuestions(chapters);
 
     if (subjects.length > 0) {
-      return subjects.map((sub) => {
-        const count = allQuestions.filter((q) => q.subjectId === sub.id).length;
-        return {
-          id: sub.id,
-          title: sub.hindiName || sub.name,
-          count,
-        };
-      });
+      const counts = new Map<string, number>();
+      for (const q of allQuestions) {
+        if (q.subjectId) counts.set(q.subjectId, (counts.get(q.subjectId) || 0) + 1);
+      }
+      return subjects.map((sub) => ({
+        id: sub.id,
+        title: sub.hindiName || sub.name,
+        count: counts.get(sub.id) || 0,
+      }));
     }
 
     // Default Fallback Subjects
@@ -395,38 +411,44 @@ export function getAvailableSubjectsList(): { id: string; title: string; count: 
   }
 }
 
-// Helper to get available chapters list for question selection
+// Helper to get available chapters list for question selection (O(N) counting)
 export function getAvailableChaptersList(subjectId?: string): { id: string; title: string; count: number; subjectId?: string }[] {
   try {
     const chapters = getCombinedChapters();
     const allQuestions = getCombinedQuestions(chapters);
+    const counts = new Map<string, number>();
+    for (const q of allQuestions) {
+      if (q.chapterId) counts.set(q.chapterId, (counts.get(q.chapterId) || 0) + 1);
+    }
     const targetChapters = subjectId
       ? chapters.filter((c) => !c.subjectId || c.subjectId === subjectId)
       : chapters;
 
     if (targetChapters.length > 0) {
-      return targetChapters.map((ch) => {
-        const count = allQuestions.filter((q) => q.chapterId === ch.id).length;
-        return {
-          id: ch.id,
-          title: ch.hindiTitle || ch.title || `Chapter ${ch.number || ""}`,
-          count,
-          subjectId: ch.subjectId,
-        };
-      });
+      return targetChapters.map((ch) => ({
+        id: ch.id,
+        title: ch.hindiTitle || ch.title || `Chapter ${ch.number || ""}`,
+        count: counts.get(ch.id) || 0,
+        subjectId: ch.subjectId,
+      }));
     }
 
     // Fallback from custom chapters in store
     const store = loadUserQuestionsStore();
     const list: { id: string; title: string; count: number; subjectId?: string }[] = [];
     if (store && Array.isArray(store.customChapters)) {
+      const customCounts = new Map<string, number>();
+      if (Array.isArray(store.customQuestions)) {
+        for (const q of store.customQuestions) {
+          if (q.chapterId) customCounts.set(q.chapterId, (customCounts.get(q.chapterId) || 0) + 1);
+        }
+      }
       store.customChapters.forEach((ch) => {
         if (ch && ch.id) {
-          const count = store.customQuestions?.filter((q) => q.chapterId === ch.id)?.length || 0;
           list.push({
             id: ch.id,
             title: ch.hindiTitle || ch.title || `Chapter ${ch.number || ""}`,
-            count,
+            count: customCounts.get(ch.id) || 0,
             subjectId: ch.subjectId,
           });
         }
@@ -438,11 +460,15 @@ export function getAvailableChaptersList(subjectId?: string): { id: string; titl
   }
 }
 
-// Helper to get available topics list for topic question selection
+// Helper to get available topics list for topic question selection (O(N) counting)
 export function getAvailableTopicsList(chapterId?: string): { id: string; title: string; count: number; chapterId: string }[] {
   try {
     const chapters = getCombinedChapters();
     const allQuestions = getCombinedQuestions(chapters);
+    const counts = new Map<string, number>();
+    for (const q of allQuestions) {
+      if (q.topicId) counts.set(q.topicId, (counts.get(q.topicId) || 0) + 1);
+    }
     const targetChapters = chapterId
       ? chapters.filter((c) => c.id === chapterId)
       : chapters;
@@ -451,11 +477,10 @@ export function getAvailableTopicsList(chapterId?: string): { id: string; title:
     targetChapters.forEach((ch) => {
       if (Array.isArray(ch.topics)) {
         ch.topics.forEach((top) => {
-          const count = allQuestions.filter((q) => q.topicId === top.id).length;
           list.push({
             id: top.id,
             title: top.hindiTitle || top.title,
-            count,
+            count: counts.get(top.id) || 0,
             chapterId: ch.id,
           });
         });

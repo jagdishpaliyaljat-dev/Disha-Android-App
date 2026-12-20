@@ -5,6 +5,7 @@ import {
   Crown,
   RotateCcw,
   Home,
+  ArrowLeft,
   Share2,
   Flame,
   CheckCircle2,
@@ -135,8 +136,20 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
 
   return (
     <div className="flex flex-col h-full bg-white dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none overflow-y-auto">
-      {/* Flat header */}
-      <header className="px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-5 text-center border-b border-slate-200/70 dark:border-ink-600">
+      {/* Flat header with Back button */}
+      <header className="relative px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-5 text-center border-b border-slate-200/70 dark:border-ink-600">
+        <button
+          type="button"
+          onClick={() => {
+            triggerHaptic("light");
+            playClickSound();
+            onExit();
+          }}
+          aria-label="Back"
+          className="absolute top-[max(0.875rem,env(safe-area-inset-top))] left-3 w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
         <motion.div
           variants={popIn}
           initial="hidden"
