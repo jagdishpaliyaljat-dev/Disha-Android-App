@@ -431,7 +431,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                   type="button"
                   data-testid="modal-practice-mode-btn"
                   onClick={() => handleStart(false)}
-                  className="group w-full min-h-[68px] p-3 rounded-xl bg-slate-50/80 dark:bg-[#150F2E] hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 border border-slate-200 dark:border-ink-600 border-l-4 border-l-emerald-600 shadow-2xs active:scale-[0.98] flex items-center justify-between gap-2 transition-ui cursor-pointer text-left"
+                  className="group w-full min-h-[68px] p-3 rounded-xl bg-slate-50/80 dark:bg-[#150F2E] hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/50 shadow-2xs active:scale-[0.98] flex items-center justify-between gap-2 transition-ui cursor-pointer text-left"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -457,7 +457,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                   type="button"
                   data-testid="modal-test-mode-btn"
                   onClick={() => handleStart(true)}
-                  className="group w-full min-h-[68px] p-3 rounded-xl bg-slate-50/80 dark:bg-[#150F2E] hover:bg-purple-50/50 dark:hover:bg-ink-700/60 border border-slate-200 dark:border-ink-600 border-l-4 border-l-disha-purple shadow-2xs active:scale-[0.98] flex items-center justify-between gap-2 transition-ui cursor-pointer text-left"
+                  className="group w-full min-h-[68px] p-3 rounded-xl bg-slate-50/80 dark:bg-[#150F2E] hover:bg-purple-50/50 dark:hover:bg-ink-700/60 border border-disha-purple/30 dark:border-disha-purple/40 shadow-2xs active:scale-[0.98] flex items-center justify-between gap-2 transition-ui cursor-pointer text-left"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <div className="w-8 h-8 rounded-lg bg-disha-purple/10 border border-disha-purple/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">

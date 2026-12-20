@@ -40,7 +40,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
 
         if (result.success || result.isPremium) {
           setStatus("success");
-          setMessage("बधाई हो! आपका VIP पास सक्रिय हो गया है! 🎉");
+          setMessage("आपका VIP पास सक्रिय हो गया है।");
           triggerSuccessCelebration();
 
           // Try redirecting back into the mobile app if on Android/iOS

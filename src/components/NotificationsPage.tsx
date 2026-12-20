@@ -457,7 +457,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
             >
               <span>Unread</span>
               {unreadCount > 0 ? (
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-amber-400" />
               ) : null}
             </button>
 

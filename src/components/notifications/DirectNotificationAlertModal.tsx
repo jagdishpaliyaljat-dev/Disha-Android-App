@@ -152,10 +152,6 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
           <span className="h-1.5 w-12 rounded-full bg-slate-300 dark:bg-ink-600" />
         </div>
 
-        {/* Subtle Brand Ambient Glow */}
-        <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-disha-purple/10 blur-3xl dark:bg-disha-purple/20" />
-        <div className="pointer-events-none absolute -bottom-10 -left-8 h-24 w-24 rounded-full bg-amber-400/10 blur-3xl" />
-
         {/* Header */}
         <div className="relative flex shrink-0 items-start gap-3 px-5 pt-4 sm:px-6">
           <div

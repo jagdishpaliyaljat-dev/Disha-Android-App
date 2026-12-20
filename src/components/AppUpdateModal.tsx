@@ -81,32 +81,23 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
           onClick={() => {
             if (canDismiss && onDismiss) onDismiss();
           }}
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 backdrop-blur-xl"
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-slate-950/60 backdrop-blur-sm"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 16 }}
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 16 }}
-            transition={{ type: 'spring', damping: 26, stiffness: 360 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[400px] rounded-[28px] bg-gradient-to-b from-[#1F1735] via-[#150F25] to-[#0E0A19] border border-white/15 shadow-[0_24px_80px_-12px_rgba(112,69,216,0.45)] overflow-hidden text-center"
+            className="relative w-full max-w-[400px] rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-pop overflow-hidden text-center"
           >
-            {/* Top Luminous Edge & Ambient Glows */}
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent pointer-events-none" />
-            <div
-              className={`absolute -top-20 left-1/2 -translate-x-1/2 w-56 h-56 rounded-full blur-3xl pointer-events-none ${
-                isHardLock ? 'bg-amber-500/20' : 'bg-disha-purple/30'
-              }`}
-            />
-            <div className="absolute -bottom-24 -right-12 w-48 h-48 rounded-full bg-fuchsia-600/15 blur-3xl pointer-events-none" />
-
             {/* Dismiss Button (Soft Update or Admin Preview only) */}
             {canDismiss && onDismiss && (
               <button
                 type="button"
                 onClick={onDismiss}
                 aria-label="Close update dialog"
-                className="absolute top-3 right-3 z-10 w-12 h-12 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="absolute top-3 right-3 z-10 w-11 h-11 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-ink-700 dark:hover:bg-ink-600 text-slate-600 dark:text-slate-200 flex items-center justify-center transition-ui cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -114,70 +105,74 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
 
             <div className="relative p-6 sm:p-7">
               {/* Status Pill */}
-              <div className="mb-5 flex justify-center">
+              <div className="mb-4 flex justify-center">
                 <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold uppercase tracking-[0.14em] border ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
                     isHardLock
-                      ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-                      : 'bg-disha-purple/20 text-purple-200 border-disha-purple/40'
+                      ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/50'
+                      : 'bg-disha-purple/10 text-disha-purple-deep border-disha-purple/20 dark:bg-disha-purple/20 dark:text-purple-200 dark:border-disha-purple/35'
                   }`}
                 >
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
-                      isHardLock ? 'bg-rose-400 animate-pulse' : 'bg-emerald-400'
+                      isHardLock ? 'bg-rose-500' : 'bg-emerald-500'
                     }`}
                   />
-                  {isHardLock ? 'Mandatory Update' : 'New Release'}
+                  {isHardLock ? 'Mandatory update' : 'New release'}
                 </span>
               </div>
 
-              {/* Hero Squircle Emblem */}
-              <div className="relative mx-auto mb-4 w-16 h-16 rounded-2xl bg-gradient-to-br from-[#8B5CF6] via-disha-purple to-amber-400 p-[1.5px] shadow-lg shadow-disha-purple/30">
-                <div className="w-full h-full rounded-[14.5px] bg-[#161026] flex items-center justify-center">
-                  {isHardLock ? (
-                    <ShieldAlert className="w-8 h-8 text-amber-400" />
-                  ) : (
-                    <Rocket className="w-8 h-8 text-purple-300" />
-                  )}
-                </div>
+              {/* Hero Icon Container */}
+              <div
+                className={`mx-auto mb-4 w-14 h-14 rounded-2xl flex items-center justify-center border ${
+                  isHardLock
+                    ? 'bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-950/40 dark:border-amber-800/40 dark:text-amber-300'
+                    : 'bg-disha-purple/10 border-disha-purple/20 text-disha-purple dark:bg-disha-purple/20 dark:border-disha-purple/35 dark:text-purple-200'
+                }`}
+              >
+                {isHardLock ? (
+                  <ShieldAlert className="w-7 h-7" />
+                ) : (
+                  <Rocket className="w-7 h-7" />
+                )}
               </div>
 
               {/* Version Comparison Pill */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-[12px] tabular-nums font-bold mb-4">
-                <span className="text-slate-400">v{updateInfo.currentVersion}</span>
-                <ArrowRight className="w-3 h-3 text-slate-500" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-ink-900 text-xs tabular-nums font-semibold mb-4">
+                <span className="text-slate-600 dark:text-slate-300">v{updateInfo.currentVersion}</span>
+                <ArrowRight className="w-3 h-3 text-slate-400" />
                 <span
-                  className={`font-semibold ${
-                    isHardLock ? 'text-amber-300' : 'text-emerald-300'
-                  }`}
+                  className={
+                    isHardLock ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'
+                  }
                 >
                   v{updateInfo.latestVersion}
                 </span>
               </div>
 
               {/* Title & Subtitle */}
-              <h2 className="text-xl font-bold text-white tracking-tight leading-snug mb-2">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-snug mb-2">
                 {updateInfo.title ||
-                  (isHardLock ? 'Critical Update Required' : 'New Update Available!')}
+                  (isHardLock ? 'Critical Update Required' : 'New Update Available')}
               </h2>
-              <p className="text-[13px] text-slate-300/90 leading-relaxed mb-5">
+              <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
                 {updateInfo.message}
               </p>
 
-              {/* Release Notes Card */}
+              {/* Release Notes Panel (flat inset) */}
               {updateInfo.releaseNotes && updateInfo.releaseNotes.length > 0 && (
-                <div className="mb-6 p-4 rounded-[20px] bg-white/[0.04] border border-white/10 text-left">
-                  <div className="flex items-center gap-1.5 text-[12px] font-semibold text-amber-300/90 uppercase tracking-[0.12em] mb-2.5">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>What&apos;s New</span>
+                <div className="mb-5 p-4 rounded-xl bg-slate-50 dark:bg-ink-900/70 text-left">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2.5">
+                    <Sparkles className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
+                    <span>What&apos;s new</span>
                   </div>
                   <ul className="space-y-2 max-h-36 overflow-y-auto pr-1">
                     {updateInfo.releaseNotes.map((note, idx) => (
                       <li
                         key={idx}
-                        className="flex items-start gap-2.5 text-xs text-slate-200/95 leading-snug"
+                        className="flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-200 leading-snug"
                       >
-                        <span className="w-4 h-4 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="w-4 h-4 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
                           <Check className="w-2.5 h-2.5 stroke-[3]" />
                         </span>
                         <span>{note}</span>
@@ -193,22 +188,22 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                   type="button"
                   whileTap={{ scale: 0.98 }}
                   onClick={handleUpdateClick}
-                  className={`w-full py-3.5 px-5 rounded-[14px] font-semibold text-sm tracking-wide flex items-center justify-center gap-2 transition-[background-color,filter,transform] cursor-pointer shadow-lg ${
+                  className={`w-full min-h-[44px] py-3 px-5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-ui cursor-pointer shadow-xs ${
                     isHardLock
-                      ? 'bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-amber-500/25'
-                      : 'bg-gradient-to-r from-[#8B5CF6] via-disha-purple to-disha-purple-deep hover:from-[#9D74F7] hover:to-[#6D41D8] text-white shadow-disha-purple/35'
+                      ? 'bg-amber-500 hover:bg-amber-600 text-slate-950'
+                      : 'bg-disha-purple hover:bg-disha-purple-deep text-white'
                   }`}
                 >
-                  <Download className="w-4 h-4 stroke-[2.5]" />
+                  <Download className="w-4 h-4 stroke-[2.25]" />
                   <span>Update Now</span>
-                  <ExternalLink className="w-3.5 h-3.5 opacity-75" />
+                  <ExternalLink className="w-3.5 h-3.5 opacity-80" />
                 </motion.button>
 
                 {canDismiss && onDismiss && (
                   <button
                     type="button"
                     onClick={onDismiss}
-                    className="w-full min-h-[48px] py-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/[0.04] transition-colors cursor-pointer"
+                    className="w-full min-h-[44px] py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-ink-700 transition-ui cursor-pointer"
                   >
                     Remind Me Later
                   </button>
@@ -216,7 +211,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
               </div>
 
               {isPreview && (
-                <div className="mt-4 pt-3 border-t border-white/10 text-[12px] tabular-nums text-amber-300/80">
+                <div className="mt-4 pt-3 border-t border-slate-200 dark:border-ink-600 text-xs tabular-nums text-amber-700 dark:text-amber-300">
                   Admin Preview Mode
                 </div>
               )}

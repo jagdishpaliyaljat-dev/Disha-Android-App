@@ -604,7 +604,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                           <button
                             type="button"
                             onClick={() => handleShareLiveTest(test)}
-                            className="flex h-10 w-10 -my-1.5 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-ui hover:bg-disha-purple/10 hover:text-disha-purple active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple dark:text-slate-400 dark:hover:text-disha-purple-light"
+                            className="flex h-11 w-11 -my-2 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-ui hover:bg-disha-purple/10 hover:text-disha-purple active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple dark:text-slate-400 dark:hover:text-disha-purple-light"
                             title="Share Test"
                             aria-label="Share test"
                           >

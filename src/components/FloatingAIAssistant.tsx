@@ -41,7 +41,7 @@ export const FloatingAIAssistant: React.FC<FloatingAIAssistantProps> = ({ onOpen
             Disha AI
           </span>
           <span
-            className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0 ring-1 ring-emerald-300/50"
+            className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"
             title="AI Mentor Online"
             aria-hidden="true"
           />

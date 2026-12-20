@@ -122,7 +122,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
     const testId = `smart-test-${Date.now()}`;
 
     const session: MCQSession = {
-      title: "⭐ Custom Smart Test",
+      title: "Custom Smart Test",
       subtitle: sub,
       questionIds: finalQuestions.map((q) => q.id),
       source: "custom-smart",

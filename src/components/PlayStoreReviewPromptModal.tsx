@@ -97,11 +97,11 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
           </button>
 
           {/* Icon Badge */}
-          <div className="w-16 h-16 mx-auto mb-3.5 rounded-2xl bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-amber-500/30">
+          <div className="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-amber-500 flex items-center justify-center text-white shadow-xs">
             {showFeedbackForm ? (
-              <MessageSquareHeart size={30} />
+              <MessageSquareHeart size={28} />
             ) : (
-              <Sparkles size={32} className="animate-pulse" />
+              <Sparkles size={28} />
             )}
           </div>
 
@@ -137,7 +137,7 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
                   size={34}
                   className={
                     star <= rating
-                      ? "text-amber-400 fill-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]"
+                      ? "text-amber-500 fill-amber-400"
                       : "text-slate-200 dark:text-slate-700"
                   }
                 />

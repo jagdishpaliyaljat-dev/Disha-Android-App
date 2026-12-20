@@ -30,7 +30,7 @@ export const DishaAIIcon: React.FC<DishaAIIconProps> = ({
       viewBox="0 0 48 48"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={`shrink-0 select-none ${glow ? "filter drop-shadow-[0_0_9px_rgba(56,189,248,0.405)]" : ""} ${className}`}
+      className={`shrink-0 select-none ${className}`}
       aria-hidden="true"
     >
       <defs>

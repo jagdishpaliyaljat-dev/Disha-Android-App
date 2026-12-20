@@ -45,7 +45,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
     >
       <div className="space-y-5 py-1">
         <p className="text-xs text-slate-600 dark:text-slate-300">
-          Disha PYQ supports desktop keyboard shortcuts for faster navigation and seamless test practice.
+          Disha PYQ supports desktop keyboard shortcuts for faster navigation and smooth test practice.
         </p>
 
         {shortcutGroups.map((group) => (

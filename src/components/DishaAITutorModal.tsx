@@ -1108,13 +1108,13 @@ ${stepsMarkdown}
                       )}
 
                       {/* Audio Read-Aloud & Copy Buttons */}
-                      <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/60 dark:border-ink-600/60 text-[11.5px] text-slate-400">
+                      <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/60 dark:border-ink-600/60 text-xs text-slate-400">
                         <span>{msg.timestamp}</span>
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => handleCopyMessage(msg.id, msg.content)}
-                            className="flex items-center gap-1 min-h-[40px] px-2.5 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-ink-700 text-slate-500 dark:text-slate-200 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                            className="flex items-center gap-1 min-h-[44px] px-2.5 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-ink-700 text-slate-500 dark:text-slate-200 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                             title="Copy answer"
                           >
                             {copiedId === msg.id ? (

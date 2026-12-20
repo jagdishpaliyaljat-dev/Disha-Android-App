@@ -497,7 +497,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
     activatedRef.current = true;
     isVerifyingRef.current = false;
     setStatus("success");
-    setMessage("VIP पास सक्रिय हो गया! 🎉");
+    setMessage("VIP पास सक्रिय हो गया है।");
     triggerHaptic("success");
     triggerSuccessCelebration();
     premium.refresh().catch(() => {});
@@ -687,7 +687,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
             })
           );
           setStatus("success");
-          setMessage("आपका VIP पास सफलतापूर्वक रिस्टोर हो गया! 🎉");
+          setMessage("आपका VIP पास सफलतापूर्वक रिस्टोर हो गया है।");
           triggerHaptic("success");
           setTimeout(() => {
             onSuccess?.();
@@ -718,7 +718,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
           })
         );
         setStatus("success");
-        setMessage("आपका VIP पास सफलतापूर्वक रिस्टोर हो गया! 🎉");
+        setMessage("आपका VIP पास सफलतापूर्वक रिस्टोर हो गया है।");
         triggerHaptic("success");
         setTimeout(() => {
           onSuccess?.();
@@ -1527,7 +1527,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-5 bg-gradient-to-b from-purple-100/95 via-white/98 to-purple-50/95 dark:from-[#241653] dark:via-[#150F2B] dark:to-black pointer-events-none"
+              className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-5 bg-white/95 dark:bg-ink-900/95 pointer-events-none"
             >
               <motion.div
                 initial={{ scale: 0.7, opacity: 0 }}
@@ -1538,7 +1538,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                   scale: { duration: 0.35, ease: "easeOut" },
                   opacity: { duration: 0.35, ease: "easeOut" },
                 }}
-                className="w-14 h-14 rounded-full border-[3px] border-purple-300 dark:border-purple-400/25 border-t-disha-purple dark:border-t-amber-400 shadow-[0_0_30px_rgba(112,69,216,0.3)] dark:shadow-[0_0_30px_rgba(112,69,216,0.5)]"
+                className="w-14 h-14 rounded-full border-[3px] border-slate-200 dark:border-ink-600 border-t-disha-purple dark:border-t-disha-purple-light"
               />
               <div className="text-center space-y-1.5 px-8">
                 <p className="text-slate-900 dark:text-white font-semibold text-sm tracking-wide">

@@ -158,7 +158,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
                     {getHindiSubtitle(questionMatch.primaryMatchCategory)}
                   </span>
                 </div>
-                <p className="text-[11.5px] leading-relaxed opacity-95">
+                <p className="text-xs leading-relaxed opacity-95">
                   {questionMatch.matchExplanation || "Evaluated by Disha PYQ AI Question Matcher."}
                 </p>
               </div>
