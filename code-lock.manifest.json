@@ -750,9 +750,9 @@
     "src/data/defaultArticles.ts": "0debb512c054e4f24552b671e54b7477eec8a0379cffa64598051561671789de",
     "src/data/questions.ts": "f4d189fb43f5ac1a53d44a444e13cef91ab91129410096072907f016a66af5dd",
     "src/features/aiVideoNotes/components/AIVideoNotesTab.tsx": "e8c74e12ed7eb2756169688b803bd148ff2a54f77b7cdf6a484e185cf3a9c705",
-    "src/features/aiVideoNotes/components/InAppVideoModal.tsx": "cf1df8f53a42e209b6ca74dcd072dccd7be61a41ac29d5df8336bd3f32a57125",
-    "src/features/aiVideoNotes/components/NotesView.tsx": "3e3e88ba111a8c6af70d2dde98da26efcd0d199e6050307f50584a192223d043",
-    "src/features/aiVideoNotes/components/PracticeView.tsx": "0bddcbc3c5af22402654b2f6f0cf58bf0a3ea4958e234e10bcb67d7fa3b084c8",
+    "src/features/aiVideoNotes/components/InAppVideoModal.tsx": "033842ac11682fc42b5114680196a6232f9b744ae638904672691e294315b947",
+    "src/features/aiVideoNotes/components/NotesView.tsx": "7a574f3c62c5dee136e0743cef7907a865930c8a471cf98f0054e602c893c539",
+    "src/features/aiVideoNotes/components/PracticeView.tsx": "d1ac16f7851e120c54e7c92c72a42f113d8a558bcb6b150d5048b485ec0cffeb",
     "src/features/aiVideoNotes/lib/ai/prompts.ts": "b9d2cdd74df90a6a189c513294697aca0bf356f39e894d0e3bb94ce17e620722",
     "src/features/aiVideoNotes/lib/ai/schema.test.ts": "14c65681777887210088c331703353f7dc6976a13d32545acd921a665ac3fa27",
     "src/features/aiVideoNotes/lib/ai/schema.ts": "ba669f4b8d1434a5cafdca8c5ce4f876853cdeec6a2e3fc918be9580bf1c605f",
@@ -1256,7 +1256,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-20T15:34:06.867Z",
+  "lastSealedAt": "2026-12-20T17:41:17.876Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

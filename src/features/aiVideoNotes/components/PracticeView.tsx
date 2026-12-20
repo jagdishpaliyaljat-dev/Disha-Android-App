@@ -201,14 +201,13 @@ export function PracticeView({
         )}
       </button>
 
-      {videoAt !== null && (
-        <InAppVideoModal
-          videoId={record.data.videoId}
-          startSec={videoAt}
-          title={record.data.title}
-          onClose={() => setVideoAt(null)}
-        />
-      )}
+      <InAppVideoModal
+        videoId={record.data.videoId}
+        startSec={videoAt ?? 0}
+        title={record.data.title}
+        isOpen={videoAt !== null}
+        onClose={() => setVideoAt(null)}
+      />
     </div>
   )
 }

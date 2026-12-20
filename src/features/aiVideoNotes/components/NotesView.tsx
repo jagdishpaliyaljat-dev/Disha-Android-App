@@ -806,14 +806,13 @@ export function NotesView({
         नोट्स आपके फोन में सहेजे गए हैं · समय पर दबाने से वीडियो यहीं ऐप में खुलेगा
       </p>
 
-      {videoAt !== null && (
-        <InAppVideoModal
-          videoId={data.videoId}
-          startSec={videoAt}
-          title={data.title}
-          onClose={() => setVideoAt(null)}
-        />
-      )}
+      <InAppVideoModal
+        videoId={data.videoId}
+        startSec={videoAt ?? 0}
+        title={data.title}
+        isOpen={videoAt !== null}
+        onClose={() => setVideoAt(null)}
+      />
     </div>
   )
 }
