@@ -1810,14 +1810,21 @@ Deno.serve(async (req: Request) => {
 
     // Modes: "full" = one-shot (native Gemini or transcript fallback),
     // "plan" = report caption chunks, "chunk" = generate one chunk.
+    // "plan" is a lightweight check and MUST NOT consume the "full"
+    // generation burst slot (otherwise a plan -> full fallback always 429s).
     // Chunk calls belong to an already-planned generation, so they skip
     // the burst guard and the daily-cap gate (the completed generation
     // is counted once, on its final chunk — see chunk handler below).
     const vnMode = body.mode === "plan" || body.mode === "chunk" ? String(body.mode) : "full";
     const vnIsChunkCall = vnMode === "chunk";
+    const vnIsPlanCall = vnMode === "plan";
 
-    // Burst guard: one (multi-minute) generation per minute per student.
-    if (!vnIsChunkCall && isChatRateLimited(`video-notes:${vnRateKey}`, 1)) {
+    // Burst guard: lightweight plan allows retries; full generation is 1/min per student.
+    if (vnIsPlanCall) {
+      if (isChatRateLimited(`video-notes-plan:${vnRateKey}`, 6)) {
+        return json({ error: "Bahut zyada requests. Thodi der baad dobara try karo." }, 429);
+      }
+    } else if (!vnIsChunkCall && isChatRateLimited(`video-notes:${vnRateKey}`, 1)) {
       return json({ error: "Ek samay par ek hi video notes banta hai. Thodi der baad dobara try karo." }, 429);
     }
 
