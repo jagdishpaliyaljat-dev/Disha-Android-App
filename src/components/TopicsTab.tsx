@@ -50,7 +50,7 @@ import {
 } from "lucide-react";
 import ShareModal, { ShareData } from "./ShareModal";
 import { buildTopicShareData } from "../utils/shareService";
-import { sortSubjectsByTargetExam, isSubjectRecommendedForExam } from "../utils/examPersonalization";
+import { sortSubjectsByTargetExam } from "../utils/examPersonalization";
 import { loadUserProfile, isUserAdmin, isProfileAuthenticated } from "../utils/userProfileStorage";
 import { canAccess, consumeFeatureQuota } from "../services/payment/featureAccessService";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
@@ -777,11 +777,6 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                                 </span>
                               )}
                             </h2>
-                            {isAuthenticated && isSubjectRecommendedForExam(subject.name || subject.hindiName || '', targetExam) && (
-                              <span className="shrink-0 px-2 py-0.5 rounded-full bg-disha-purple/14 border border-disha-purple/25 text-disha-purple dark:bg-disha-purple-light/20 dark:text-disha-purple-light text-xs font-semibold">
-                                Target
-                              </span>
-                            )}
                           </div>
                           <p className="text-xs font-medium mt-0.5 tabular-nums text-slate-600 dark:text-slate-300">
                             {stats.questionsCount > 0 ? (<><AnimatedCount value={stats.questionsCount} /> {stats.questionsCount === 1 ? "Question" : "Questions"}{stats.progressPct > 0 ? ` · ${stats.progressPct}% Mastered` : ""}</>) : stats.chaptersCount > 0 ? `${stats.chaptersCount} ${stats.chaptersCount === 1 ? "Chapter" : "Chapters"}` : "Tap to explore"}
