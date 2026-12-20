@@ -337,7 +337,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
     >
       {/* Toast Notification Popup */}
       {toastMessage && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm bg-slate-900/95 dark:bg-ink-800/95 text-white text-xs font-semibold px-4 py-3 rounded-[20px] shadow-xl backdrop-blur-md border border-slate-700/50 dark:border-ink-600 animate-in fade-in slide-in-from-top-4 flex items-center justify-between gap-3">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm bg-slate-900 dark:bg-ink-800 text-white text-xs font-semibold px-4 py-3 rounded-[20px] shadow-xl border border-slate-700/50 dark:border-ink-600 animate-in fade-in slide-in-from-top-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 truncate">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
             <span className="truncate">{toastMessage}</span>
@@ -354,7 +354,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
       )}
 
       {/* MOBILE-OPTIMIZED TOP APP BAR */}
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 pt-[env(safe-area-inset-top,0px)] transition-colors shadow-card">
+      <header className="sticky top-0 z-30 bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 pt-[env(safe-area-inset-top,0px)] transition-colors shadow-card">
         <div className="px-3.5 sm:px-5 py-2.5">
         <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
           {/* Back button with 44px touch target */}

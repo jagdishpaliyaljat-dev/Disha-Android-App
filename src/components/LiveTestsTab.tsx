@@ -363,7 +363,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
       className="flex flex-col w-full min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none antialiased pb-2"
       id="tests-hub-mobile-view"
     >
-      <header className="sticky top-0 md:top-14 z-30 bg-white/95 dark:bg-ink-800/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 transition-ui pt-[env(safe-area-inset-top,0px)] md:pt-0">
+      <header className="sticky top-0 md:top-14 z-30 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 transition-ui pt-[env(safe-area-inset-top,0px)] md:pt-0">
         <div className="px-3.5 sm:px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center gap-2.5 max-w-6xl mx-auto w-full">
           {(onBack || onNavigateTab) && (
             <button

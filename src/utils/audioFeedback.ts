@@ -2,6 +2,22 @@
 
 let audioCtx: AudioContext | null = null;
 
+/**
+ * Defer audio / haptic work off the synchronous click/tap handler so React
+ * state updates and visual feedback paint on the very next frame without
+ * waiting on Android WebView AudioContext initialization or JNI vibrate IPC.
+ */
+function deferFeedback(fn: () => void): void {
+  if (typeof window === "undefined") return;
+  window.setTimeout(() => {
+    try {
+      fn();
+    } catch {
+      // Ignore audio/vibration errors on restricted environments
+    }
+  }, 0);
+}
+
 function getAudioContext(): AudioContext | null {
   try {
     if (!audioCtx && typeof window !== "undefined") {
@@ -26,12 +42,12 @@ function getAudioContext(): AudioContext | null {
  */
 export function playCorrectSound(enabled: boolean = true): void {
   if (!enabled) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
+  deferFeedback(() => {
+    const ctx = getAudioContext();
+    if (!ctx) return;
 
-  try {
     const now = ctx.currentTime;
-    
+
     // First tone (G5: 784Hz)
     const osc1 = ctx.createOscillator();
     const gain1 = ctx.createGain();
@@ -55,9 +71,7 @@ export function playCorrectSound(enabled: boolean = true): void {
     gain2.connect(ctx.destination);
     osc2.start(now + 0.1);
     osc2.stop(now + 0.35);
-  } catch {
-    // Ignore audio autoplay restrictions
-  }
+  });
 }
 
 /**
@@ -65,28 +79,26 @@ export function playCorrectSound(enabled: boolean = true): void {
  */
 export function playWrongSound(enabled: boolean = true): void {
   if (!enabled) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
+  deferFeedback(() => {
+    const ctx = getAudioContext();
+    if (!ctx) return;
 
-  try {
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    
+
     osc.type = "triangle";
     osc.frequency.setValueAtTime(240, now);
     osc.frequency.linearRampToValueAtTime(180, now + 0.22);
-    
+
     gain.gain.setValueAtTime(0.07, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-    
+
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.22);
-  } catch {
-    // Ignore audio restrictions
-  }
+  });
 }
 
 /**
@@ -94,26 +106,24 @@ export function playWrongSound(enabled: boolean = true): void {
  */
 export function playClickSound(enabled: boolean = true): void {
   if (!enabled) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
+  deferFeedback(() => {
+    const ctx = getAudioContext();
+    if (!ctx) return;
 
-  try {
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    
+
     osc.type = "sine";
     osc.frequency.setValueAtTime(600, now);
     gain.gain.setValueAtTime(0.04, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-    
+
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.05);
-  } catch {
-    // Ignore
-  }
+  });
 }
 
 /**
@@ -187,7 +197,7 @@ export function triggerHaptic(
   if (!enabled || typeof navigator === "undefined" || !("vibrate" in navigator)) {
     return;
   }
-  try {
+  deferFeedback(() => {
     if (type === "light") {
       navigator.vibrate(10);
     } else if (type === "medium") {
@@ -197,9 +207,7 @@ export function triggerHaptic(
     } else if (type === "warning" || type === "error") {
       navigator.vibrate([25, 40, 25]);
     }
-  } catch {
-    // Ignore devices that don't support vibration
-  }
+  });
 }
 
 export const playSuccessSound = playCorrectSound;

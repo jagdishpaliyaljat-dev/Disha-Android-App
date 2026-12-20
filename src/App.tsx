@@ -4149,7 +4149,7 @@ function AppContent({
 
       {/* Desktop Top Navigation Header */}
       <OverlayErrorBoundary viewName="Desktop Navigation Header" fallbackComponent={null}>
-        <header className="hidden md:block sticky top-0 z-40 bg-white/90 dark:bg-ink-900/90 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 select-none shadow-xs">
+        <header className="hidden md:block sticky top-0 z-40 bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 select-none shadow-xs">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
             {/* Brand Logo */}
             <button

@@ -818,7 +818,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
 
           {/* ───────────────────────────────────────────────────────────── */}
           {/* 1. TOP APP BAR */}
-          <header className="relative flex items-center justify-between px-4 sm:px-6 pt-4 pb-3 border-b border-slate-200/80 dark:border-ink-600 z-20 shrink-0 bg-white/90 dark:bg-ink-900/90 backdrop-blur-md">
+          <header className="relative flex items-center justify-between px-4 sm:px-6 pt-4 pb-3 border-b border-slate-200/80 dark:border-ink-600 z-20 shrink-0 bg-white dark:bg-ink-900">
             <button
               onClick={handleDismiss}
               disabled={isBusy}
@@ -1112,7 +1112,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
           {/* ───────────────────────────────────────────────────────────── */}
           {/* 3. FIXED BOTTOM STICKY CTA BAR (Testbook / PW Style)          */}
           {/* ───────────────────────────────────────────────────────────── */}
-          <footer className="relative px-4 sm:px-6 pt-3 pb-5 border-t border-slate-100 dark:border-white/5 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md z-20 shrink-0 space-y-2.5">
+          <footer className="relative px-4 sm:px-6 pt-3 pb-5 border-t border-slate-100 dark:border-white/5 bg-white dark:bg-ink-900 z-20 shrink-0 space-y-2.5">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={
@@ -1129,7 +1129,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
               >
                 {status === "verifying" ? (
                   <div className="flex flex-col gap-2 w-full">
-                    <div className="p-3.5 rounded-[20px] bg-purple-50/95 dark:bg-disha-purple/20 border border-purple-200 dark:border-disha-purple/40 backdrop-blur-sm text-center space-y-2 shadow-xs">
+                    <div className="p-3.5 rounded-[20px] bg-purple-50 dark:bg-disha-purple/20 border border-purple-200 dark:border-disha-purple/40 text-center space-y-2 shadow-xs">
                       <div className="flex items-center justify-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
                         <Loader2 className="w-5 h-5 animate-spin text-disha-purple dark:text-amber-400" />
                         <span>Verifying payment...</span>
@@ -1158,7 +1158,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                   </div>
                 ) : status === "ready_to_pay" ? (
                   <div className="flex flex-col gap-2 w-full">
-                    <div className="p-3.5 rounded-[20px] bg-purple-50/95 dark:bg-disha-purple/20 border border-purple-200 dark:border-purple-400/40 backdrop-blur-md text-center space-y-2 shadow-md">
+                    <div className="p-3.5 rounded-[20px] bg-purple-50 dark:bg-disha-purple/20 border border-purple-200 dark:border-purple-400/40 text-center space-y-2 shadow-md">
                       <div className="flex items-center justify-center gap-2 text-slate-900 dark:text-white font-bold text-sm">
                         <CheckCircle2 className="w-5 h-5 text-emerald-500 dark:text-emerald-400" />
                         <span>Checkout Window Opened</span>
@@ -1372,7 +1372,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 30 }}
-              className="absolute inset-0 bg-white/98 dark:bg-ink-900/98 border border-slate-200 dark:border-ink-600 backdrop-blur-xl z-30 p-6 flex flex-col justify-between"
+              className="absolute inset-0 bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 z-30 p-6 flex flex-col justify-between"
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
@@ -1456,7 +1456,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 30 }}
-              className="absolute inset-0 bg-white/98 dark:bg-ink-900/98 border border-slate-200 dark:border-ink-600 backdrop-blur-xl z-30 p-6 flex flex-col"
+              className="absolute inset-0 bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 z-30 p-6 flex flex-col"
             >
               <div className="flex items-center justify-between mb-4">
                 <span className="text-xs font-bold text-amber-600 dark:text-amber-400 tracking-wide uppercase">

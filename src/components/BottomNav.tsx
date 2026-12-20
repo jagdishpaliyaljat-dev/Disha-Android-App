@@ -118,10 +118,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             >
               <span className="relative flex items-center justify-center w-10 h-10">
                 {isActive && (
-                  <motion.span
-                    layoutId="bottom-nav-active-pill"
-                    transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.8 }}
-                    className="absolute inset-0 rounded-xl bg-disha-purple/12 dark:bg-disha-purple-light/20"
+                  <span
+                    className="absolute inset-0 rounded-xl bg-disha-purple/12 dark:bg-disha-purple-light/20 transition-ui"
                   />
                 )}
                 <span
