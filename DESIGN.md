@@ -2,26 +2,28 @@
 name: DishaPYQ
 description: Calm, structured PYQ and mock-test workspace for Rajasthan and national competitive exams.
 colors:
-  royal-purple: "#7045d8"
-  royal-purple-deep: "#5b32bf"
-  lavender-tint: "#a78bfa"
-  canvas-light: "#f8fafc"
+  royal-purple: "#6d28d9"
+  royal-purple-deep: "#4c1d95"
+  lavender-tint: "#b497ff"
+  canvas-light: "#f4f2fa"
   surface-light: "#ffffff"
-  subtle-light: "#f1f5f9"
-  border-light: "#e2e8f0"
-  text-primary-light: "#0f172a"
-  text-secondary-light: "#475569"
-  text-muted-light: "#64748b"
-  ink-canvas: "#130e26"
-  ink-surface: "#1b1536"
-  ink-elevated: "#241d48"
-  ink-border: "#31275e"
+  subtle-light: "#ede9f7"
+  border-light: "#ddd6ee"
+  text-primary-light: "#110d24"
+  text-secondary-light: "#3d365c"
+  text-muted-light: "#5b547a"
+  ink-canvas: "#0f0b1f"
+  ink-surface: "#191233"
+  ink-elevated: "#241b47"
+  ink-border: "#3a2e6e"
   amoled-canvas: "#000000"
-  amoled-surface: "#070709"
-  amoled-border: "#171720"
-  emerald-reward: "#10b981"
+  amoled-surface: "#0b0912"
+  amoled-border: "#2a2242"
+  indigo-accent: "#4f46e5"
+  emerald-reward: "#059669"
   amber-vip: "#f59e0b"
-  crimson-alert: "#ef4444"
+  crimson-alert: "#e11d48"
+  sky-info: "#0284c7"
 typography:
   headline:
     fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
@@ -119,23 +121,25 @@ The system adapts cleanly across three calibrated lighting modes—Daylight Slat
 The palette pairs calm, low-fatigue reading canvases with a disciplined Royal Purple brand anchor and high-contrast semantic accents.
 
 ### Primary
-- **Royal Purple** (`#7045d8`): Primary CTAs, active navigation highlights, and featured hero banner surfaces.
-- **Royal Purple Deep** (`#5b32bf`): Hover states for primary buttons, high-contrast badge fills (`PYQ`), and active text on light tints.
-- **Lavender Tint** (`#a78bfa`): Dark-mode active icons, links, and secondary highlights on Charcoal Ink or AMOLED surfaces.
+- **Royal Purple** (`#6d28d9`): Primary CTAs, active navigation highlights, and featured hero banner surfaces (6.9:1 contrast with white text).
+- **Royal Purple Deep** (`#4c1d95`): Hover states for primary buttons, high-contrast badge fills (`PYQ`), and active text on light tints (10.6:1 contrast with white text).
+- **Lavender Tint** (`#b497ff`): Dark-mode active icons, links, and secondary highlights on Charcoal Ink or AMOLED surfaces.
 
-### Secondary & Semantic
-- **Emerald Reward** (`#10b981`): Correct answer counts, `FREE` badges, and positive revision states (paired with `#047857` / `#34d399` text for WCAG AA).
-- **Amber VIP** (`#f59e0b`): `VIP` access pills, `From ₹1` indicators, and Daily Current Affairs accents.
-- **Crimson Alert** (`#ef4444`): Urgent broadcast banners and critical validation states.
+### Secondary & Category Accents
+- **Indigo** (`#4f46e5`): Custom Test, test series highlights, and paired hero gradient end-stop.
+- **Emerald Reward** (`#059669`): Correct answer counts, `FREE` badges, Mistake Bank/Revision, and positive mastery states (paired with `#047857` / `#34d399` text for WCAG AA).
+- **Amber VIP** (`#f59e0b` / `#d97706`): `VIP` access pills, `From ₹1` indicators, Paper Scanner, and Daily Current Affairs accents.
+- **Rose / Crimson** (`#e11d48`): Urgent broadcast banners, `LIVE` status dots, AI Diagnosis Radar, Video Notes AI, and wrong-answer feedback.
+- **Sky Info** (`#0284c7`): Secondary subject/topic accents and informational indicators.
 
-### Neutral
-- **Canvas & Surface (Light):** Soft Slate Canvas (`#f8fafc`), Pure Surface (`#ffffff`), Subtle Inset (`#f1f5f9`), Hairline Border (`#e2e8f0`), Primary Ink (`#0f172a`), Secondary Slate (`#475569`), Muted Slate (`#64748b`).
-- **Canvas & Surface (Charcoal Dark):** Deep Ink Canvas (`#130e26`), Ink Surface (`#1b1536`), Elevated Ink (`#241d48`), Ink Border (`#31275e`).
-- **Canvas & Surface (AMOLED Black):** Pure Pitch Black (`#000000`), Obsidian Surface (`#070709`), Dark Hairline Border (`#171720`).
+### Neutral (Tinted for Crisp Separation)
+- **Canvas & Surface (Light):** Soft Pearl-Lavender Canvas (`#f4f2fa`), Pure Surface (`#ffffff`), Subtle Tinted Inset (`#ede9f7`), Crisp Hairline Border (`#ddd6ee`), Primary Ink (`#110d24`), Secondary Ink (`#3d365c`), Muted Ink (`#5b547a`).
+- **Canvas & Surface (Charcoal Dark):** Deep Ink Canvas (`#0f0b1f`), Ink Surface (`#191233`), Elevated Ink (`#241b47`), Crisp Ink Border (`#3a2e6e`).
+- **Canvas & Surface (AMOLED Black):** Pure Pitch Black (`#000000`), Obsidian-Violet Surface (`#0b0912`), Defined Hairline Border (`#2a2242`).
 
-**The 60/30/10 Authority Rule.** Keep 60% of every screen on neutral canvas/surface tokens, 30% on Royal Purple brand anchors, and reserve Emerald, Amber, and Crimson strictly for the 10% of elements communicating status, accuracy, or VIP gating.
+**The 60/30/10 Authority Rule.** Keep 60% of every screen on crisp tinted neutral canvas/surface tokens, 30% on rich Royal Purple brand anchors and tasteful hero/CTA gradients, and reserve Indigo, Emerald, Amber, Rose, and Sky for category icon containers, status pills, mastery feedback, and VIP gating.
 
-**The Contrast-Safe Badge Rule.** White text on small pill badges (`PYQ`, `Live Arena`) must use Royal Purple Deep (`#5b32bf`) or darkened ink scrims (`rgba(19, 14, 38, 0.45)`) rather than light lavender gradients, ensuring >= 4.5:1 contrast.
+**The Contrast-Safe Badge Rule.** White text on small pill badges (`PYQ`, `Live Arena`) must use Royal Purple Deep (`#4c1d95`) or darkened ink scrims (`rgba(15, 11, 31, 0.50)`) rather than light lavender gradients, ensuring >= 4.5:1 contrast.
 
 ## Typography
 **Display / Body / Numeric Fonts:** `IBM Plex Sans` handles UI structure and Latin copy while `IBM Plex Sans Devanagari` renders Hindi headings and exam questions — one matched superfamily (same weights, harmonised proportions), self-hosted as subset woff2 in `public/fonts/` with `@font-face` in `src/styles/fonts.css`. Browsers download only the subsets/weights actually rendered (unicode-range), so the Kalam handwriting faces load only when AI handwritten notes open. Scores, counts, and timers use Plex `tabular-nums` — no separate mono family in user UI (admin keeps a `ui-monospace` fallback stack).

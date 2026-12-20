@@ -349,7 +349,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
         vipEnabled && Boolean(activeTopic.isPremium) && !isPremiumUser && !isAdmin;
 
       return (
-        <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900" id="subtopics-explorer">
+        <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="subtopics-explorer">
           <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
             <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center gap-3 max-w-6xl mx-auto w-full">
               <button
@@ -476,7 +476,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   // ─────────────────────────────────────────────────────────────
   if (activeChapter) {
     return (
-      <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900" id="topics-explorer">
+      <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="topics-explorer">
         <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
           <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center gap-3 max-w-6xl mx-auto w-full">
             <button
@@ -534,7 +534,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   // ─────────────────────────────────────────────────────────────
   if (activeSubject) {
     return (
-      <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900" id="subject-chapters">
+      <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="subject-chapters">
         <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
           <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center gap-3 max-w-6xl mx-auto w-full">
             <button
@@ -632,7 +632,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   // LEVEL 1: ALL SUBJECTS
   // ─────────────────────────────────────────────────────────────
   return (
-    <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900" id="all-subjects">
+    <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="all-subjects">
       <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 select-none shadow-card pt-[env(safe-area-inset-top,0px)] md:pt-0">
         <div className="max-w-6xl mx-auto w-full px-3.5 sm:px-4 lg:px-8 py-2.5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
@@ -734,6 +734,14 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
 
             return filteredSubjects.map((subject, idx) => {
               const stats = subjectStatsMap.get(subject.id) || { chaptersCount: 0, questionsCount: 0, progressPct: 0 };
+              const subjectColor = [
+                { badge: "bg-disha-purple/14 dark:bg-disha-purple/30 border-disha-purple/25 text-disha-purple dark:text-disha-purple-light", bar: "bg-disha-purple" },
+                { badge: "bg-indigo-500/14 dark:bg-indigo-500/25 border-indigo-500/25 text-indigo-700 dark:text-indigo-300", bar: "bg-indigo-600" },
+                { badge: "bg-emerald-500/14 dark:bg-emerald-500/25 border-emerald-500/25 text-emerald-700 dark:text-emerald-300", bar: "bg-emerald-600" },
+                { badge: "bg-amber-500/16 dark:bg-amber-500/25 border-amber-500/30 text-amber-800 dark:text-amber-300", bar: "bg-amber-500" },
+                { badge: "bg-sky-500/14 dark:bg-sky-500/25 border-sky-500/25 text-sky-700 dark:text-sky-300", bar: "bg-sky-600" },
+                { badge: "bg-rose-500/14 dark:bg-rose-500/25 border-rose-500/25 text-rose-700 dark:text-rose-300", bar: "bg-rose-600" },
+              ][idx % 6];
               return (
                 <React.Fragment key={`${subject.id || 'sub'}-${idx}`}>
                   <motion.button
@@ -747,40 +755,49 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                       }
                       onSelectSubject(subject.id);
                     }}
-                    className={`bg-white dark:bg-ink-800 border rounded-[20px] py-3.5 px-4 flex items-center justify-between gap-3 sm:gap-4 group transition-ui shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                    className={`bg-white dark:bg-ink-800 border rounded-[20px] py-3.5 px-4 flex flex-col gap-2 group transition-ui shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
  vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin
- ? "border-amber-300 dark:border-amber-700/60 opacity-80 cursor-pointer"
- : "border-slate-200 dark:border-ink-600 cursor-pointer hover:border-disha-purple/60 dark:hover:border-disha-purple-light/60"
+ ? "border-amber-300 dark:border-amber-700/60 opacity-85 cursor-pointer"
+ : "border-[var(--disha-border-subtle)] dark:border-ink-600 cursor-pointer hover:border-disha-purple/70 dark:hover:border-disha-purple-light/70"
  }`}
                   >
-                    <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-disha-purple dark:text-disha-purple-light  font-semibold text-xs sm:text-sm shrink-0 tabular-nums">
-                        {idx + 1}
-                      </div>
-                      <div className="text-left min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-ui leading-snug flex items-center gap-1.5">
-                            {vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin && <Lock className="w-4 h-4 text-amber-700 shrink-0" />}
-                            {getSubjectDisplayName(subject)}
-                            {vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin && (
-                              <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-xs font-semibold">
-                                Premium
+                    <div className="w-full flex items-center justify-between gap-3 sm:gap-4">
+                      <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                        <div className={`w-10 h-10 rounded-xl border flex items-center justify-center font-semibold text-xs sm:text-sm shrink-0 tabular-nums ${subjectColor.badge}`}>
+                          {idx + 1}
+                        </div>
+                        <div className="text-left min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-ui leading-snug flex items-center gap-1.5">
+                              {vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin && <Lock className="w-4 h-4 text-amber-700 shrink-0" />}
+                              {getSubjectDisplayName(subject)}
+                              {vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin && (
+                                <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/18 text-amber-800 dark:text-amber-300 text-xs font-semibold">
+                                  Premium
+                                </span>
+                              )}
+                            </h2>
+                            {isAuthenticated && isSubjectRecommendedForExam(subject.name || subject.hindiName || '', targetExam) && (
+                              <span className="shrink-0 px-2 py-0.5 rounded-full bg-disha-purple/14 border border-disha-purple/25 text-disha-purple dark:bg-disha-purple-light/20 dark:text-disha-purple-light text-xs font-semibold">
+                                Target
                               </span>
                             )}
-                            
-                          </h2>
-                          {isAuthenticated && isSubjectRecommendedForExam(subject.name || subject.hindiName || '', targetExam) && (
-                            <span className="shrink-0 px-2 py-0.5 rounded-lg bg-disha-purple/10 text-disha-purple dark:bg-disha-purple-light/20 dark:text-disha-purple-light text-xs font-semibold ">
-                              Target
-                            </span>
-                          )}
+                          </div>
+                          <p className="text-xs font-medium mt-0.5 tabular-nums text-slate-600 dark:text-slate-300">
+                            {stats.questionsCount > 0 ? (<><AnimatedCount value={stats.questionsCount} /> {stats.questionsCount === 1 ? "Question" : "Questions"}{stats.progressPct > 0 ? ` · ${stats.progressPct}% Mastered` : ""}</>) : stats.chaptersCount > 0 ? `${stats.chaptersCount} ${stats.chaptersCount === 1 ? "Chapter" : "Chapters"}` : "Tap to explore"}
+                          </p>
                         </div>
-                        <p className="text-xs font-medium mt-0.5 tabular-nums text-slate-500 dark:text-slate-400">
-                          {stats.questionsCount > 0 ? (<><AnimatedCount value={stats.questionsCount} /> {stats.questionsCount === 1 ? "Question" : "Questions"}{stats.progressPct > 0 ? ` · ${stats.progressPct}% Mastered` : ""}</>) : stats.chaptersCount > 0 ? `${stats.chaptersCount} ${stats.chaptersCount === 1 ? "Chapter" : "Chapters"}` : "Tap to explore"}
-                        </p>
                       </div>
+                      <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui shrink-0" />
                     </div>
-                    <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui shrink-0" />
+                    {stats.progressPct > 0 && (
+                      <div className="w-full h-1.5 rounded-full bg-[var(--disha-bg-subtle)] dark:bg-ink-700 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${subjectColor.bar} transition-[width] duration-300`}
+                          style={{ width: `${Math.min(100, Math.max(4, stats.progressPct))}%` }}
+                        />
+                      </div>
+                    )}
                   </motion.button>
                 </React.Fragment>
               );

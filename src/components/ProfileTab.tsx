@@ -509,7 +509,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
   return (
     <div
-      className="flex flex-col w-full min-h-full bg-slate-50 dark:bg-ink-900 pb-2 selection:bg-disha-purple selection:text-white"
+      className="flex flex-col w-full min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900 pb-2 selection:bg-disha-purple selection:text-white"
       id="profile-tab"
     >
       {/* ─────────────────────────────────────────────────────────────
@@ -573,7 +573,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         {/* 1. HERO ASPIRANT IDENTITY & STATS CARD */}
         <section
           aria-label="Aspirant Profile Summary"
-          className="bg-white dark:bg-ink-800 p-3 rounded-2xl border border-slate-200 dark:border-ink-600 shadow-card relative overflow-hidden"
+          className="bg-white dark:bg-ink-800 p-3.5 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600 shadow-card relative overflow-hidden"
         >
           <div className="flex items-start gap-3">
             {/* Circular Avatar with Premium Gold Ring for VIP */}
@@ -670,7 +670,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   setInitialEditFocus("exam");
                   setShowEditProfileModal(true);
                 }}
-                className="min-h-[48px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100/70 dark:bg-ink-900/70 border border-disha-purple/15 hover:bg-disha-purple/10 text-[12px] font-semibold text-disha-purple dark:text-disha-purple-light max-w-full transition-ui cursor-pointer"
+                className="min-h-[48px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/25 hover:bg-disha-purple/15 text-[12px] font-semibold text-disha-purple-deep dark:text-disha-purple-light max-w-full transition-ui cursor-pointer"
               >
                 <Target size={13} className="text-disha-purple dark:text-disha-purple-light shrink-0" />
                 <span className="truncate">{activeProfile?.targetExam || "RPSC RAS Pre"}</span>
@@ -704,19 +704,19 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
           {/* 2-Pill Study Stats Summary Strip (Flat Tonal Insets) */}
           <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-ink-600/60 grid grid-cols-2 gap-2">
-            <div className="rounded-lg bg-slate-100/70 dark:bg-ink-900/70 px-2 py-1.5 text-center">
-              <div className="text-[13px] font-bold text-slate-900 dark:text-slate-50 tabular-nums">
+            <div className="rounded-xl bg-sky-500/10 dark:bg-sky-500/15 px-2.5 py-2 text-center">
+              <div className="text-sm font-bold text-sky-700 dark:text-sky-300 tabular-nums">
                 {attemptedCount}
               </div>
-              <div className="text-[12px] font-bold text-slate-600 dark:text-slate-300">
+              <div className="text-[12px] font-semibold text-sky-900 dark:text-sky-200">
                 Solved
               </div>
             </div>
-            <div className="rounded-lg bg-slate-100/70 dark:bg-ink-900/70 px-2 py-1.5 text-center">
-              <div className="text-[13px] font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+            <div className="rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 px-2.5 py-2 text-center">
+              <div className="text-sm font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
                 {accuracyPercent}%
               </div>
-              <div className="text-[12px] font-bold text-slate-600 dark:text-slate-300">
+              <div className="text-[12px] font-semibold text-emerald-900 dark:text-emerald-200">
                 Accuracy
               </div>
             </div>
@@ -755,8 +755,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             aria-label="VIP Pass Status"
             className={`relative overflow-hidden p-4 rounded-[20px] border shadow-card flex items-center justify-between gap-3 ${
  isVipActive
- ? "bg-gradient-to-r from-emerald-700 to-emerald-800 border-emerald-500/40 text-white"
- : "bg-gradient-to-r from-disha-purple-deep to-ink-800 border-disha-purple/40 text-white"
+ ? "disha-vip-active-gradient border-emerald-400/40 text-white"
+ : "disha-vip-gradient border-disha-purple/40 text-white"
  }`}
           >
             <div className="flex items-center gap-3 min-w-0">

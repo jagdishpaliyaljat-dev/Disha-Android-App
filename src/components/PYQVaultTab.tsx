@@ -383,7 +383,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
 
   return (
     <div
-      className="flex flex-col w-full min-h-full bg-[#F8FAFC] dark:bg-ink-900 pb-2 text-slate-900 dark:text-slate-50 select-none antialiased"
+      className="flex flex-col w-full min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900 pb-2 text-slate-900 dark:text-slate-50 select-none antialiased"
       id="pyq-vault-view"
     >
       <header className="sticky top-0 md:top-14 z-30 bg-white/95 dark:bg-ink-800/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 transition-ui pt-[env(safe-area-inset-top,0px)] md:pt-0">
@@ -490,6 +490,14 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                 (acc, p) => acc + (p.questionCount || (p.questions ? p.questions.length : 0)),
                 0
               );
+              const folderPalette = [
+                "bg-disha-purple/14 dark:bg-disha-purple/30 text-disha-purple dark:text-disha-purple-light border border-disha-purple/25",
+                "bg-indigo-500/14 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25",
+                "bg-emerald-500/14 dark:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25",
+                "bg-amber-500/16 dark:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30",
+                "bg-sky-500/14 dark:bg-sky-500/25 text-sky-700 dark:text-sky-300 border border-sky-500/25",
+                "bg-rose-500/14 dark:bg-rose-500/25 text-rose-700 dark:text-rose-300 border border-rose-500/25",
+              ][idx % 6];
               return (
                 <motion.button
                   key={bucket.key}
@@ -501,11 +509,11 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                     triggerHaptic("light");
                     setSelectedFolderKey(bucket.key);
                   }}
-                  className="text-left bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600/80 p-4 shadow-xs hover:border-disha-purple/60 transition-ui flex flex-col justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  className="text-left bg-white dark:bg-ink-800 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600/90 p-4 shadow-card hover:border-disha-purple/70 dark:hover:border-disha-purple-light/70 transition-ui flex flex-col justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   <div className="space-y-2.5 w-full">
                     <div className="flex items-center gap-2">
-                      <div className="w-11 h-11 rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                      <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${folderPalette}`}>
                         <Folder size={20} />
                       </div>
                     </div>
@@ -522,8 +530,8 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                     </div>
                   </div>
 
-                  <div className="w-full bg-slate-50 dark:bg-ink-900/60 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
+                  <div className="w-full bg-[var(--disha-bg-subtle)] dark:bg-ink-900/75 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
                       {bucket.papers.length} {bucket.papers.length === 1 ? "Paper" : "Papers"} · {totalQs} Qs
                     </span>
                     <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-disha-purple dark:text-disha-purple-light shrink-0">
@@ -555,19 +563,19 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                   key={paper.id}
                   custom={idx}
                   variants={staggerItemCapped}
-                  className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600/80 p-4 shadow-xs flex flex-col justify-between gap-3 transition-ui hover:border-disha-purple/50"
+                  className="bg-white dark:bg-ink-800 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600/90 p-4 shadow-card flex flex-col justify-between gap-3 transition-ui hover:border-disha-purple/70 dark:hover:border-disha-purple-light/70"
                 >
                   <div className="space-y-2.5">
                     <div className="flex justify-between items-start gap-2">
                       <div className="flex items-center gap-1.5 min-w-0 flex-wrap pt-1">
-                        <span className="bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-2 py-0.5 rounded-lg tabular-nums">
+                        <span className="bg-[var(--disha-bg-subtle)] dark:bg-ink-700 text-slate-800 dark:text-slate-100 text-xs font-bold px-2 py-0.5 rounded-lg tabular-nums">
                           #{serialNum}
                         </span>
-                        <span className="bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light text-xs font-semibold px-2 py-0.5 rounded-lg">
+                        <span className="bg-disha-purple/14 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light border border-disha-purple/20 text-xs font-semibold px-2 py-0.5 rounded-lg">
                           {paper.examBoard || "RPSC"} · {paper.paperYear || "2023"}
                         </span>
                         {bestAttempt && (
-                          <span className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-xs font-semibold px-2 py-0.5 rounded-lg tabular-nums">
+                          <span className="bg-emerald-500/14 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25 text-xs font-semibold px-2 py-0.5 rounded-lg tabular-nums">
                             Best: {bestAttempt.score}/{bestAttempt.totalMarks}
                           </span>
                         )}
@@ -590,7 +598,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                   </div>
 
                   <div className="space-y-3">
-                    <div className="bg-slate-50 dark:bg-ink-900/60 rounded-xl px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums">
+                    <div className="bg-[var(--disha-bg-subtle)] dark:bg-ink-900/75 rounded-xl px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-700 dark:text-slate-200 tabular-nums">
                       <span className="inline-flex items-center gap-1.5">
                         <HelpCircle size={13} className="text-disha-purple dark:text-disha-purple-light shrink-0" />
                         {questionCount} Qs
@@ -615,7 +623,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                         type="button"
                         disabled={Boolean(fetchingPaperId)}
                         onClick={() => handleStartPYQExam(paper, "practice")}
-                        className="min-h-[44px] bg-slate-100 hover:bg-slate-200/80 dark:bg-ink-700 dark:hover:bg-ink-600 border border-slate-200 dark:border-ink-600 active:scale-95 disabled:opacity-60 text-slate-900 dark:text-slate-50 py-2 px-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                        className="min-h-[44px] bg-indigo-500/10 hover:bg-indigo-500/16 dark:bg-indigo-500/20 dark:hover:bg-indigo-500/30 border border-indigo-500/25 active:scale-95 disabled:opacity-60 text-indigo-800 dark:text-indigo-200 py-2 px-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                       >
                         <BookOpen size={14} />
                         <span>Practice</span>
@@ -626,7 +634,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                         id={`btn-start-pyq-${paper.id}`}
                         disabled={Boolean(fetchingPaperId)}
                         onClick={() => handleStartPYQExam(paper, "exam")}
-                        className="min-h-[44px] bg-disha-purple hover:bg-disha-purple-deep active:scale-95 disabled:opacity-60 text-white py-2 px-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                        className="min-h-[44px] disha-btn-gradient active:scale-95 disabled:opacity-60 text-white py-2 px-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 shadow-card transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                       >
                         {fetchingPaperId === paper.id ? (
                            <InlineSpinner size="xs" />

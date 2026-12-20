@@ -360,7 +360,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
 
   return (
     <div
-      className="flex flex-col w-full min-h-full bg-slate-50 dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none antialiased pb-2"
+      className="flex flex-col w-full min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none antialiased pb-2"
       id="tests-hub-mobile-view"
     >
       <header className="sticky top-0 md:top-14 z-30 bg-white/95 dark:bg-ink-800/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 transition-ui pt-[env(safe-area-inset-top,0px)] md:pt-0">
@@ -438,7 +438,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                   <motion.span
                     layoutId="live-tests-subtab-pill"
                     transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.8 }}
-                    className="absolute inset-0 rounded-xl bg-disha-purple"
+                    className="absolute inset-0 rounded-xl disha-btn-gradient shadow-xs"
                   />
                 )}
                 <Icon size={15} className="relative z-10 shrink-0" />
@@ -535,8 +535,8 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                           }}
                           className={`min-h-[44px] shrink-0 px-4 rounded-full border text-xs font-bold transition-ui cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                             isActive
-                              ? "border-transparent bg-disha-purple text-white"
-                              : "border-slate-200 bg-white text-slate-600 hover:border-disha-purple/50 hover:text-disha-purple dark:border-ink-600 dark:bg-ink-800 dark:text-slate-300 dark:hover:text-disha-purple-light"
+                              ? "border-transparent disha-btn-gradient text-white shadow-xs"
+                              : "border-[var(--disha-border-subtle)] bg-white text-slate-700 hover:border-disha-purple/60 hover:text-disha-purple dark:border-ink-600 dark:bg-ink-800 dark:text-slate-200 dark:hover:text-disha-purple-light"
                           }`}
                         >
                           {cat === "all" ? "All exams" : cat}
@@ -569,18 +569,18 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                         initial="hidden"
                         animate="show"
                         custom={index}
-                        className="rounded-2xl border border-slate-200 bg-white px-3.5 py-3 transition-ui hover:border-disha-purple/40 dark:border-ink-600 dark:bg-ink-800 dark:hover:border-disha-purple-light/40"
+                        className="rounded-2xl border border-[var(--disha-border-subtle)] bg-white px-3.5 py-3 shadow-card transition-ui hover:border-disha-purple/60 dark:border-ink-600 dark:bg-ink-800 dark:hover:border-disha-purple-light/60"
                       >
                         {/* Top strip: status · exam · access · share */}
                         <div className="flex items-center gap-1.5">
                           <span
-                            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold ${
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-semibold ${
                               isUpcomingTest
-                                ? "bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light"
-                                : "bg-red-500/10 text-red-700 dark:text-red-400"
+                                ? "bg-indigo-500/14 border-indigo-500/25 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300"
+                                : "bg-rose-500/14 border-rose-500/25 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
                             }`}
                           >
-                            <span className={`h-1.5 w-1.5 rounded-full ${isUpcomingTest ? "bg-disha-purple dark:bg-disha-purple-light" : "bg-red-500 animate-pulse"}`} />
+                            <span className={`h-1.5 w-1.5 rounded-full ${isUpcomingTest ? "bg-indigo-600 dark:bg-indigo-400" : "bg-rose-600 dark:bg-rose-400 animate-pulse"}`} />
                             {isUpcomingTest ? "UPCOMING" : "LIVE"}
                           </span>
                           <span className="min-w-0 flex-1 truncate text-[12px] font-bold text-disha-purple dark:text-disha-purple-light">
@@ -696,7 +696,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleStartLiveTest(test)}
-                                className="group flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-disha-purple px-4 text-sm font-semibold text-white transition-ui hover:bg-disha-purple-deep active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple sm:w-auto"
+                                className="group flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl disha-btn-gradient px-4 text-sm font-semibold text-white shadow-card transition-ui active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple sm:w-auto"
                               >
                                 {fetchingTestId === test.id ? (
                                   <RefreshCw size={14} className="animate-spin" />

@@ -59,7 +59,7 @@ export function getStreakBadgeTier(streak: number): StreakBadgeInfo | null {
       icon: "👑",
       label: `${streak} IN A ROW!`,
       subLabel: "अजेय महारथी!",
-      gradientClass: "from-amber-500 via-rose-500 to-purple-600",
+      gradientClass: "from-amber-500 via-orange-500 to-rose-600",
       borderClass: "border-amber-300 dark:border-amber-400",
       shadowClass: "shadow-amber-500/30",
     };
@@ -71,9 +71,9 @@ export function getStreakBadgeTier(streak: number): StreakBadgeInfo | null {
       icon: "⚡",
       label: `${streak}x SUPER STREAK!`,
       subLabel: "शानदार तैयारी!",
-      gradientClass: "from-violet-600 via-indigo-600 to-blue-500",
-      borderClass: "border-violet-300 dark:border-violet-400",
-      shadowClass: "shadow-violet-500/30",
+      gradientClass: "from-emerald-600 via-teal-600 to-sky-600",
+      borderClass: "border-emerald-300 dark:border-emerald-400",
+      shadowClass: "shadow-emerald-500/30",
     };
   }
 
@@ -122,7 +122,7 @@ export function getOptionMicroDelightStyles({
         };
       }
       return {
-        cardClass: "bg-blue-600 border-blue-600 shadow-lg shadow-blue-600/20 scale-[1.02]",
+        cardClass: "bg-disha-purple border-disha-purple shadow-lg shadow-disha-purple/25 scale-[1.01]",
         labelClass: "bg-white/20 text-white",
         textClass: "text-white font-semibold",
         hasRippleGlow: false,
@@ -142,7 +142,7 @@ export function getOptionMicroDelightStyles({
   if (isSubmitted) {
     if (isCorrectOption) {
       return {
-        cardClass: "bg-emerald-50 dark:bg-emerald-950/25 border-emerald-500 ring-2 ring-emerald-500/30 relative",
+        cardClass: "bg-emerald-50 dark:bg-emerald-950/35 border-emerald-500 ring-2 ring-emerald-500/35 relative",
         labelClass: "bg-emerald-600 text-white shadow-sm shadow-emerald-600/30",
         textClass: "text-emerald-950 dark:text-emerald-100 font-semibold",
         hasRippleGlow: true,
@@ -183,9 +183,9 @@ export function getOptionMicroDelightStyles({
   // Practice Mode Unsubmitted State
   if (isSelected) {
     return {
-      cardClass: "bg-disha-purple/10 border-disha-purple ring-2 ring-disha-purple/20 shadow-md shadow-disha-purple/10",
+      cardClass: "bg-disha-purple/14 dark:bg-disha-purple/25 border-disha-purple ring-2 ring-disha-purple/30 shadow-md shadow-disha-purple/15",
       labelClass: "bg-disha-purple text-white",
-      textClass: "text-disha-purple dark:text-disha-purple-light font-semibold",
+      textClass: "text-disha-purple-deep dark:text-disha-purple-light font-semibold",
       hasRippleGlow: false,
       animationType: "selected-neutral",
     };

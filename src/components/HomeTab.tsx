@@ -92,7 +92,7 @@ type HomeActionCardProps = {
 };
 
 const HOME_CARD_BASE =
-  "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light hover:shadow-card shadow-card cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
+  "bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 hover:border-disha-purple/70 dark:hover:border-disha-purple-light/70 active:border-disha-purple hover:shadow-card shadow-card cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
 
 const HomeActionCard: React.FC<HomeActionCardProps> = ({
   variant,
@@ -318,7 +318,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
 
   return (
     <div
-      className="flex flex-col w-full min-h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50"
+      className="flex flex-col w-full min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900 text-slate-900 dark:text-slate-50"
       id="home-container"
     >
       {/* 1. OPTIMIZED COMPACT BRAND HEADER (Mobile: fixed 64px inner height to prevent CLS) */}
@@ -431,11 +431,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         {/* 3. TOP SUMMARY & QUICK 2x2 ACTION MATRIX (Responsive 1-col mobile, 12-col desktop) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
           {/* Performance Summary Card */}
-          <section className="lg:col-span-5 bg-white dark:bg-ink-800 rounded-[20px] p-3 sm:p-4 border border-slate-200 dark:border-ink-600 shadow-xs flex flex-col justify-between">
+          <section className="lg:col-span-5 bg-white dark:bg-ink-800 rounded-[20px] p-3 sm:p-4 border border-[var(--disha-border-subtle)] dark:border-ink-600 shadow-card flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-2 sm:mb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-disha-purple/14 dark:bg-disha-purple-light/20 border border-disha-purple/20 dark:border-disha-purple-light/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                     <BarChart2 className="w-5 h-5" />
                   </div>
                   <div>
@@ -447,13 +447,13 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
+                <span className="px-2.5 py-0.5 rounded-full bg-disha-purple/12 dark:bg-disha-purple-light/18 text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
                   {!isAuthenticated ? "Guest" : accuracy >= 70 ? "Strong" : accuracy >= 40 ? "On Track" : "Building"}
                 </span>
               </div>
 
               {!isAuthenticated ? (
-                <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-3 py-2.5">
+                <div className="rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-ink-900/75 px-3 py-2.5">
                   <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                     साइन इन करके अपनी प्रगति सेव करें — हल किए गए प्रश्न, सटीकता और अभ्यास इतिहास हर डिवाइस पर मिलेगा।
                   </p>
@@ -461,7 +461,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                     <button
                       type="button"
                       onClick={onOpenLogin}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-sm font-semibold shadow-xs transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl disha-btn-gradient text-white text-sm font-semibold shadow-card transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       <LogIn className="w-4 h-4 shrink-0" />
                       साइन इन करें (मुफ़्त)
@@ -469,21 +469,21 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigateTab?.("topics")}
-                      className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-sm font-semibold text-slate-900 dark:text-slate-50 transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 hover:border-disha-purple/50 text-sm font-semibold text-slate-900 dark:text-slate-50 transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       पहले अभ्यास करें
                     </button>
                   </div>
                 </div>
               ) : attemptedCount === 0 ? (
-                <div className="rounded-xl bg-slate-100/70 dark:bg-ink-900/70 px-3 py-2.5">
+                <div className="rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-ink-900/75 px-3 py-2.5">
                   <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                     अभी तक कोई प्रश्न हल नहीं किया है। आज पहला अभ्यास शुरू करें — आपकी प्रगति यहाँ दिखेगी।
                   </p>
                   <button
                     type="button"
                     onClick={() => onNavigateTab?.("topics")}
-                    className="mt-2.5 inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-sm font-semibold shadow-xs transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                    className="mt-2.5 inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl disha-btn-gradient text-white text-sm font-semibold shadow-card transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
                     पहला PYQ अभ्यास शुरू करें
                     <ChevronRight className="w-4 h-4 shrink-0" />
@@ -491,27 +491,27 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 </div>
               ) : (
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-100/70 dark:bg-ink-900/70">
-                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
+                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-sky-500/10 dark:bg-sky-500/15">
+                    <p className="text-xs font-medium text-sky-900 dark:text-sky-200 mb-0.5 leading-tight truncate">
                       Attempted
                     </p>
-                    <p className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-50  tabular-nums">
+                    <p className="text-base sm:text-lg font-semibold text-sky-700 dark:text-sky-300 tabular-nums">
                       {attemptedCount}
                     </p>
                   </div>
-                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-100/70 dark:bg-ink-900/70">
-                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
+                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15">
+                    <p className="text-xs font-medium text-disha-purple-deep dark:text-disha-purple-light mb-0.5 leading-tight truncate">
                       Accuracy
                     </p>
-                    <p className="text-base sm:text-lg font-semibold text-disha-purple dark:text-disha-purple-light  tabular-nums">
+                    <p className="text-base sm:text-lg font-semibold text-disha-purple dark:text-disha-purple-light tabular-nums">
                       {accuracy}%
                     </p>
                   </div>
-                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-slate-100/70 dark:bg-ink-900/70">
-                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-0.5 leading-tight truncate">
+                  <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15">
+                    <p className="text-xs font-medium text-emerald-900 dark:text-emerald-200 mb-0.5 leading-tight truncate">
                       Correct
                     </p>
-                    <p className="text-base sm:text-lg font-semibold text-emerald-700 dark:text-emerald-400  tabular-nums">
+                    <p className="text-base sm:text-lg font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                       {correctCount}
                     </p>
                   </div>
@@ -529,9 +529,9 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <HomeActionCard
               variant="grid"
               icon={FileText}
-              iconClassName="bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light"
+              iconClassName="bg-disha-purple/14 dark:bg-disha-purple/30 text-disha-purple dark:text-disha-purple-light border border-disha-purple/25 dark:border-disha-purple-light/30"
               tag="2013–2025"
-              tagClassName="text-disha-purple dark:text-disha-purple-light"
+              tagClassName="px-2 py-0.5 rounded-full bg-disha-purple/12 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light"
               title="Official PYQ Vault"
               description="RAS, REET, CET & Patwar papers"
               onClick={() => onNavigateTab?.("pyq_vault")}
@@ -543,9 +543,9 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <HomeActionCard
               variant="grid"
               icon={Newspaper}
-              iconClassName="bg-amber-500/12 text-amber-700 dark:text-amber-400"
+              iconClassName="bg-amber-500/16 dark:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30"
               tag="Daily"
-              tagClassName="text-amber-700 dark:text-amber-400"
+              tagClassName="px-2 py-0.5 rounded-full bg-amber-500/16 dark:bg-amber-500/25 text-amber-800 dark:text-amber-300"
               title="Current Affairs"
               description="Daily GK, MCQs & PDFs"
               onClick={() => {
@@ -569,12 +569,12 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <HomeActionCard
               variant="grid"
               icon={Compass}
-              iconClassName="bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light"
+              iconClassName="bg-indigo-500/14 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25"
               tag={vipEnabled && !isAdmin && !canAccess("custom_test", currentUserProfile).allowed ? "VIP" : undefined}
               tagClassName={
                 vipEnabled && !isAdmin && !canAccess("custom_test", currentUserProfile).allowed
-                  ? "px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                  : "text-disha-purple dark:text-disha-purple-light"
+                  ? "px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/30"
+                  : "text-indigo-700 dark:text-indigo-300"
               }
               title="Custom Test"
               description="Select subjects & count"
@@ -604,9 +604,9 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <HomeActionCard
               variant="grid"
               icon={FileX}
-              iconClassName="bg-emerald-600/12 dark:bg-emerald-600/20 text-emerald-700 dark:text-emerald-400"
+              iconClassName="bg-emerald-500/14 dark:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25"
               tag="Revision"
-              tagClassName="text-emerald-700 dark:text-emerald-400"
+              tagClassName="px-2 py-0.5 rounded-full bg-emerald-500/14 dark:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300"
               title="Mistake Bank"
               description="Bookmarks & wrong questions"
               onClick={() => onNavigateTab?.("wrong")}
@@ -657,27 +657,27 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           <button
             type="button"
             onClick={() => onOpenPremium()}
-            className="w-full text-left relative overflow-hidden rounded-[20px] px-3 py-2.5 sm:px-3.5 bg-white dark:bg-ink-800 border border-disha-purple/25 dark:border-disha-purple-light/25 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 shadow-xs flex items-center justify-between gap-2.5 active:scale-[0.99] transition-[border-color,box-shadow,transform] cursor-pointer group"
+            className="w-full text-left relative overflow-hidden rounded-[20px] px-3.5 py-3 sm:px-4 disha-vip-gradient border border-disha-purple/40 shadow-card flex items-center justify-between gap-2.5 active:scale-[0.99] transition-[border-color,box-shadow,transform] cursor-pointer group"
           >
             <div className="relative flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-disha-purple/12 dark:bg-disha-purple/30 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 text-amber-300 flex items-center justify-center shrink-0">
                 <Crown className="w-5 h-5" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white truncate">
+                  <h2 className="text-sm sm:text-base font-semibold text-white truncate">
                     Disha VIP Pass
                   </h2>
-                  <span className="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[12px] font-medium shrink-0">
+                  <span className="px-2 py-0.5 rounded-full bg-amber-400 text-ink-900 text-xs font-semibold shrink-0">
                     From ₹1
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-xs text-white/90 truncate">
                   Ad-Free • AI Tutor • Live Tests
                 </p>
               </div>
             </div>
-            <span className="relative shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-disha-purple group-hover:bg-disha-purple-deep text-white text-xs font-medium shadow-xs transition-colors">
+            <span className="relative shrink-0 inline-flex items-center gap-1 min-h-[36px] px-3.5 py-1.5 rounded-xl bg-white text-disha-purple-deep group-hover:bg-purple-50 text-xs font-semibold shadow-xs transition-colors">
               Upgrade
               <ChevronRight className="w-3.5 h-3.5" />
             </span>
@@ -699,11 +699,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <HomeActionCard
               variant="list"
               icon={Swords}
-              iconClassName="border bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light border-disha-purple/20"
+              iconClassName="border bg-indigo-500/14 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border-indigo-500/25"
               title="1v1 Live Quiz Battle"
               titleBadge={
                 vipEnabled && !isAdmin && !canAccess("live_battle", currentUserProfile).allowed ? (
-                  <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:text-amber-200 border border-amber-500/30">
                     VIP
                   </span>
                 ) : undefined
@@ -717,7 +717,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <HomeActionCard
               variant="list"
               icon={Target}
-              iconClassName="bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20"
+              iconClassName="bg-rose-500/14 dark:bg-rose-500/25 text-rose-700 dark:text-rose-300 border border-rose-500/25"
               title="AI Diagnosis Radar"
               description="Identify & strengthen weak topics"
               onClick={() => onNavigateTab?.("analytics")}
@@ -728,11 +728,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <HomeActionCard
               variant="list"
               icon={Scan}
-              iconClassName="border bg-amber-500/12 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/25"
+              iconClassName="border bg-amber-500/16 dark:bg-amber-500/25 text-amber-800 dark:text-amber-300 border-amber-500/30"
               title="Paper & OMR Scanner"
               titleBadge={
                 vipEnabled && !isAdmin && !canAccess("omr_scanner", currentUserProfile).allowed ? (
-                  <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:text-amber-200 border border-amber-500/30">
                     VIP
                   </span>
                 ) : undefined
@@ -756,10 +756,10 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <HomeActionCard
               variant="list"
               icon={Youtube}
-              iconClassName="border bg-rose-500/10 dark:bg-rose-400/10 text-rose-600 dark:text-rose-400 border-rose-500/25"
+              iconClassName="border bg-rose-500/14 dark:bg-rose-500/25 text-rose-700 dark:text-rose-300 border-rose-500/25"
               title="Video Notes AI"
               titleBadge={
-                <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                <span className="rounded-full bg-emerald-500/16 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 border border-emerald-500/25">
                   FREE
                 </span>
               }

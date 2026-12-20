@@ -16,46 +16,47 @@
 
   /* Bend named scales onto the brand ramp so existing slate, purple and violet
      utilities render on-palette without touching component files. */
-  --color-slate-800: #1B1536;
-  --color-slate-900: #130E26;
+  --color-slate-800: #191233;
+  --color-slate-900: #0F0B1F;
   --color-slate-950: #000000;
-  --color-purple-400: #A78BFA;
-  --color-purple-500: #7045D8;
-  --color-purple-600: #5B32BF;
-  --color-purple-700: #4C26A6;
-  --color-purple-950: #130E26;
-  --color-violet-400: #A78BFA;
-  --color-violet-500: #7045D8;
-  --color-violet-600: #5B32BF;
-  --color-violet-700: #4C26A6;
+  --color-purple-400: #B497FF;
+  --color-purple-500: #6D28D9;
+  --color-purple-600: #5B21B6;
+  --color-purple-700: #4C1D95;
+  --color-purple-950: #0F0B1F;
+  --color-violet-400: #B497FF;
+  --color-violet-500: #6D28D9;
+  --color-violet-600: #5B21B6;
+  --color-violet-700: #4C1D95;
 
   /* Mode-aware card/pop shadows driven by the --disha-shadow-* tokens below. */
   --shadow-card: var(--disha-shadow-card);
   --shadow-pop: var(--disha-shadow-pop);
 
-  /* 30% Primary Institutional Brand */
-  --color-disha-purple: #7045D8;
-  --color-disha-purple-deep: #5B32BF;
-  --color-disha-purple-light: #A78BFA;
+  /* 30% Primary Institutional Brand (Richer Royal Purple) */
+  --color-disha-purple: #6D28D9;
+  --color-disha-purple-deep: #4C1D95;
+  --color-disha-purple-light: #B497FF;
 
-  /* Neutral ink ramp for dark chrome and surfaces (same values as the
-     legacy raw hexes, now semantic so pages stop carrying literals). */
-  --color-ink-900: #130E26;
-  --color-ink-800: #1B1536;
-  --color-ink-700: #241D48;
-  --color-ink-600: #31275E;
+  /* Neutral ink ramp for dark chrome and surfaces (richer indigo depth). */
+  --color-ink-900: #0F0B1F;
+  --color-ink-800: #191233;
+  --color-ink-700: #241B47;
+  --color-ink-600: #3A2E6E;
 
   /* 60% Canvas & Surface */
-  --color-disha-bg-dark: #130E26;
-  --color-disha-bg-light: #F8FAFC;
+  --color-disha-bg-dark: #0F0B1F;
+  --color-disha-bg-light: #F4F2FA;
   --color-disha-white: #FFFFFF;
 
-  /* 10% High-Impact Accents */
-  --color-disha-emerald: #10B981;
-  --color-disha-emerald-deep: #059669;
+  /* Vibrant Category & Semantic Accents */
+  --color-disha-indigo: #4F46E5;
+  --color-disha-emerald: #059669;
+  --color-disha-emerald-deep: #047857;
   --color-disha-gold: #F59E0B;
   --color-disha-gold-deep: #D97706;
-  --color-disha-crimson: #EF4444;
+  --color-disha-crimson: #E11D48;
+  --color-disha-sky: #0284C7;
 
   /* Layered soft shadows (student surfaces) */
   --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05), 0 4px 14px -6px rgb(15 23 42 / 0.08);
@@ -66,76 +67,82 @@
 @layer base {
   :root {
     color-scheme: light;
-    /* 60% Eye-Comfort Canvas & Clean Slate Surfaces */
-    --disha-bg-canvas: #F8FAFC;
+    /* 60% Crisp Pearl-Lavender Tinted Canvas & Elevated White Surfaces */
+    --disha-bg-canvas: #F4F2FA;
     --disha-bg-surface: #FFFFFF;
-    --disha-bg-subtle: #F1F5F9;
-    --disha-border-subtle: #E2E8F0;
-    --disha-text-primary: #0F172A;
-    --disha-text-secondary: #475569;
-    /* #64748B on white = ~4.9:1 (WCAG AA); #94A3B8 was only 2.56:1 */
-    --disha-text-muted: #64748B;
+    --disha-bg-subtle: #EDE9F7;
+    --disha-border-subtle: #DDD6EE;
+    --disha-text-primary: #110D24;
+    --disha-text-secondary: #3D365C;
+    /* #5B547A on white = ~6.8:1 (WCAG AA+) */
+    --disha-text-muted: #5B547A;
 
-    /* 30% Institutional Royal Purple Identity */
-    --disha-accent-primary: #7045D8;
-    --disha-accent-secondary: #A78BFA;
+    /* 30% Rich Institutional Royal Purple Identity */
+    --disha-accent-primary: #6D28D9;
+    --disha-accent-secondary: #8B5CF6;
 
-    /* 10% High-Impact Trust & Rewards */
-    --disha-accent-emerald: #10B981;
-    --disha-accent-gold: #F59E0B;
+    /* Vibrant Category & Semantic Accents */
+    --disha-accent-indigo: #4F46E5;
+    --disha-accent-emerald: #059669;
+    --disha-accent-gold: #D97706;
+    --disha-accent-rose: #E11D48;
+    --disha-accent-sky: #0284C7;
 
-    /* Premium admin surfaces (dropdowns/modals/popovers) */
+    /* Premium surfaces (dropdowns/modals/popovers) */
     --disha-bg-elevated: #FFFFFF;
-    --disha-scrim: rgb(15 23 42 / 0.45);
-    --disha-focus-ring: rgb(112 69 216 / 0.35);
-    --disha-shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
-    --disha-shadow-pop: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 16px 40px -12px rgb(15 23 42 / 0.20);
+    --disha-scrim: rgb(17 13 36 / 0.48);
+    --disha-focus-ring: rgb(109 40 217 / 0.4);
+    --disha-shadow-card: 0 1px 2px rgb(76 29 149 / 0.05), 0 8px 24px -12px rgb(76 29 149 / 0.14);
+    --disha-shadow-pop: 0 4px 14px -2px rgb(76 29 149 / 0.10), 0 18px 40px -12px rgb(76 29 149 / 0.22);
 
     /* Skeleton loading pair (base block + softer block) */
-    --disha-skeleton-base: #E2E8F0;
-    --disha-skeleton-soft: #EDF1F7;
+    --disha-skeleton-base: #E2DCF0;
+    --disha-skeleton-soft: #EDE9F7;
   }
 
   :root.dark {
     color-scheme: dark;
-    /* 60% High-Contrast Deep Charcoal-Purple Canvas */
-    --disha-bg-canvas: #130E26;
-    --disha-bg-surface: #1B1536;
-    --disha-bg-subtle: #241D48;
-    --disha-border-subtle: #31275E;
-    --disha-text-primary: #F8FAFC;
-    --disha-text-secondary: #CBD5E1;
-    --disha-text-muted: #94A3B8;
+    /* 60% Rich Deep Royal-Indigo Canvas & Clearly Separated Surfaces */
+    --disha-bg-canvas: #0F0B1F;
+    --disha-bg-surface: #191233;
+    --disha-bg-subtle: #241B47;
+    --disha-border-subtle: #3A2E6E;
+    --disha-text-primary: #F8F7FC;
+    --disha-text-secondary: #D4CEF0;
+    --disha-text-muted: #A39BC7;
 
-    /* 30% Institutional Royal Purple Identity */
-    --disha-accent-primary: #7045D8;
-    --disha-accent-secondary: #A78BFA;
+    /* 30% Rich Institutional Royal Purple Identity */
+    --disha-accent-primary: #7C3AED;
+    --disha-accent-secondary: #B497FF;
 
-    /* 10% High-Impact Trust & Rewards */
-    --disha-accent-emerald: #10B981;
-    --disha-accent-gold: #F59E0B;
+    /* Vibrant Category & Semantic Accents */
+    --disha-accent-indigo: #818CF8;
+    --disha-accent-emerald: #34D399;
+    --disha-accent-gold: #FBBF24;
+    --disha-accent-rose: #FB7185;
+    --disha-accent-sky: #38BDF8;
 
-    --disha-bg-elevated: #241D48;
-    --disha-scrim: rgb(0 0 0 / 0.62);
-    --disha-focus-ring: rgb(167 139 250 / 0.45);
-    --disha-shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 28px -12px rgb(0 0 0 / 0.55);
-    --disha-shadow-pop: 0 6px 16px -4px rgb(0 0 0 / 0.5), 0 20px 44px -12px rgb(0 0 0 / 0.65);
+    --disha-bg-elevated: #241B47;
+    --disha-scrim: rgb(0 0 0 / 0.65);
+    --disha-focus-ring: rgb(180 151 255 / 0.5);
+    --disha-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -12px rgb(0 0 0 / 0.6);
+    --disha-shadow-pop: 0 6px 18px -4px rgb(0 0 0 / 0.55), 0 22px 44px -12px rgb(0 0 0 / 0.72);
 
-    --disha-skeleton-base: #241D48;
-    --disha-skeleton-soft: #1B1536;
+    --disha-skeleton-base: #241B47;
+    --disha-skeleton-soft: #191233;
   }
 
   :root.dark.amoled-black {
-    /* 100% Pure Pitch Black Canvas for OLED Displays */
+    /* 100% Pure Pitch Black Canvas with Luminous Indigo-Tinted Surfaces */
     --disha-bg-canvas: #000000;
-    --disha-bg-surface: #070709;
-    --disha-bg-subtle: #0F0F14;
-    --disha-border-subtle: #1C1C24;
-    --disha-bg-elevated: #0F0F14;
-    --disha-skeleton-base: #171720;
-    --disha-skeleton-soft: #0F0F14;
-    --disha-shadow-card: 0 1px 2px rgb(0 0 0 / 0.6), 0 10px 28px -12px rgb(0 0 0 / 0.8);
-    --disha-shadow-pop: 0 6px 16px -4px rgb(0 0 0 / 0.7), 0 20px 44px -12px rgb(0 0 0 / 0.9);
+    --disha-bg-surface: #0B0912;
+    --disha-bg-subtle: #151122;
+    --disha-border-subtle: #2A2242;
+    --disha-bg-elevated: #151122;
+    --disha-skeleton-base: #1D1730;
+    --disha-skeleton-soft: #100C1C;
+    --disha-shadow-card: 0 1px 2px rgb(0 0 0 / 0.65), 0 10px 28px -12px rgb(109 40 217 / 0.18);
+    --disha-shadow-pop: 0 6px 18px -4px rgb(0 0 0 / 0.75), 0 20px 44px -12px rgb(109 40 217 / 0.25);
   }
 
   html {
@@ -257,11 +264,11 @@
 
   html.dark.amoled-black [class*="dark:bg-ink-800"],
   html.dark.amoled-black [class*="dark:bg-ink-700"] {
-    background-color: #070709 !important;
+    background-color: #0B0912 !important;
   }
 
   html.dark.amoled-black [class*="dark:border-ink-600"] {
-    border-color: #171720 !important;
+    border-color: #2A2242 !important;
   }
 
   html.dark.amoled-black .dark\:border-\[\#2D264E\],
@@ -383,6 +390,23 @@
     box-shadow: var(--disha-shadow-card);
   }
 
+  /* Subtle, tasteful brand gradients (WCAG AA+ contrast verified with white text) */
+  .disha-hero-gradient {
+    background-image: linear-gradient(135deg, #4C1D95 0%, #6D28D9 52%, #4F46E5 100%);
+  }
+  .disha-btn-gradient {
+    background-image: linear-gradient(135deg, #6D28D9 0%, #5B21B6 100%);
+  }
+  .disha-btn-gradient:hover {
+    background-image: linear-gradient(135deg, #5B21B6 0%, #4C1D95 100%);
+  }
+  .disha-vip-gradient {
+    background-image: linear-gradient(135deg, #4C1D95 0%, #6D28D9 55%, #3730A3 100%);
+  }
+  .disha-vip-active-gradient {
+    background-image: linear-gradient(135deg, #047857 0%, #059669 60%, #0D9488 100%);
+  }
+
   /* 30% Institutional Call-to-Action (CTA) Design System */
   .disha-btn-primary,
   .disha-cta-primary {
@@ -390,7 +414,8 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    background-color: #7045D8;
+    background-color: #6D28D9;
+    background-image: linear-gradient(135deg, #6D28D9 0%, #5B21B6 100%);
     color: #ffffff !important;
     font-weight: 700;
     font-size: 0.875rem;
@@ -398,7 +423,7 @@
     padding: 0.625rem 1.25rem;
     min-height: 44px;
     border-radius: 0.875rem; /* 14px */
-    border: 1px solid rgba(167, 139, 250, 0.35);
+    border: 1px solid rgba(196, 181, 253, 0.35);
     box-shadow: var(--disha-shadow-card);
     transition: transform 180ms cubic-bezier(0.4, 0, 0.2, 1), background-color 180ms cubic-bezier(0.4, 0, 0.2, 1), border-color 180ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 180ms cubic-bezier(0.4, 0, 0.2, 1);
     cursor: pointer;
@@ -408,31 +433,34 @@
   }
   .disha-btn-primary:hover,
   .disha-cta-primary:hover {
-    background-color: #5B32BF;
-    border-color: rgba(167, 139, 250, 0.6);
+    background-color: #5B21B6;
+    background-image: linear-gradient(135deg, #5B21B6 0%, #4C1D95 100%);
+    border-color: rgba(196, 181, 253, 0.6);
     box-shadow: var(--disha-shadow-pop);
   }
   .disha-btn-primary:active,
   .disha-cta-primary:active {
-    background-color: #4C26A6;
+    background-color: #4C1D95;
     transform: scale(0.98);
     box-shadow: var(--disha-shadow-card);
   }
   .disha-btn-primary:focus-visible,
   .disha-cta-primary:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(112, 69, 216, 0.35);
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.4);
   }
   .dark .disha-btn-primary,
   .dark .disha-cta-primary {
-    background-color: #7045D8;
-    border-color: rgba(167, 139, 250, 0.4);
-    box-shadow: 0 2px 10px -1px rgba(0, 0, 0, 0.5);
+    background-color: #6D28D9;
+    background-image: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%);
+    border-color: rgba(196, 181, 253, 0.42);
+    box-shadow: 0 2px 12px -1px rgba(0, 0, 0, 0.55);
   }
   .dark .disha-btn-primary:hover,
   .dark .disha-cta-primary:hover {
-    background-color: #5B32BF;
-    border-color: rgba(167, 139, 250, 0.7);
+    background-color: #5B21B6;
+    background-image: linear-gradient(135deg, #6D28D9 0%, #4C1D95 100%);
+    border-color: rgba(196, 181, 253, 0.72);
   }
   .disha-btn-primary:disabled,
   .disha-cta-primary:disabled,

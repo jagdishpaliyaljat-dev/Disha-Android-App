@@ -2873,12 +2873,12 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         </header>
 
         {/* Progress Tracker */}
-        <div className="w-full h-1.5 bg-slate-200 dark:bg-ink-700 relative shrink-0">
+        <div className="w-full h-2 bg-[var(--disha-bg-subtle)] dark:bg-ink-700 relative shrink-0 overflow-hidden">
           <motion.div
             initial={{ scaleX: 0 }}
             animate={{ scaleX: progressPercent / 100 }}
             transition={{ type: "spring", stiffness: 220, damping: 28 }}
-            className="absolute top-0 left-0 h-full w-full origin-left rounded-r-full bg-disha-purple dark:bg-disha-purple-light"
+            className="absolute top-0 left-0 h-full w-full origin-left rounded-r-full bg-gradient-to-r from-disha-purple via-indigo-500 to-emerald-500"
           />
         </div>
 
@@ -3024,9 +3024,9 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               ref={explanationRef}
               className="space-y-4 pt-3"
             >
-                <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 sm:p-6 shadow-xs">
+                <div className="bg-white dark:bg-ink-800 border border-disha-purple/25 dark:border-disha-purple-light/25 rounded-[20px] p-4 sm:p-6 shadow-card">
                   <div className="flex items-center gap-2.5 mb-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 flex items-center justify-center text-disha-purple dark:text-disha-purple-light">
+                    <div className="w-10 h-10 rounded-xl bg-disha-purple/14 dark:bg-disha-purple-light/20 border border-disha-purple/25 flex items-center justify-center text-disha-purple dark:text-disha-purple-light">
                       <FileText size={20} />
                     </div>
                     <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">Mastery Keys</h3>
@@ -3112,7 +3112,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                       const prevAnswer = sessionResults[nextQ?.id]?.selectedIndex;
                       setSelectedOptionIndex(prevAnswer !== undefined ? prevAnswer : null);
                     }}
-                    className="flex-1 h-12 sm:h-14 bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white rounded-2xl font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 active:scale-95 transition-ui cursor-pointer"
+                    className="flex-1 h-12 sm:h-14 disha-btn-gradient text-white rounded-2xl font-bold text-xs sm:text-sm shadow-card flex items-center justify-center gap-2 active:scale-95 transition-ui cursor-pointer"
                   >
                     <span>Next Question</span>
                     <ArrowRight size={18} />
@@ -3153,7 +3153,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                   <button
                     type="button"
                     onClick={handleNextQuestionPractice}
-                    className="flex-1 h-12 sm:h-14 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-2xl font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 active:scale-95 transition-ui cursor-pointer min-w-0 px-3"
+                    className="flex-1 h-12 sm:h-14 disha-btn-gradient text-white rounded-2xl font-bold text-xs sm:text-sm shadow-card flex items-center justify-center gap-2 active:scale-95 transition-ui cursor-pointer min-w-0 px-3"
                   >
                     <span className="truncate">{currentIndex < questions.length - 1 ? "Next Question" : "View Final Result"}</span>
                     <ArrowRight size={18} className="shrink-0" />

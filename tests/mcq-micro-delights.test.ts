@@ -145,7 +145,7 @@ describe("Phase 1: MCQ Micro-Delights & Combo Streak Manager", () => {
       });
 
       expect(styles.hasRippleGlow).toBe(false);
-      expect(styles.cardClass).toContain("border-blue-600");
+      expect(styles.cardClass).toContain("border-disha-purple");
       expect(styles.animationType).toBe("selected-neutral");
     });
   });

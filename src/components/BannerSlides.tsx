@@ -70,7 +70,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
 
   return (
     <section
-      className="relative w-full overflow-hidden rounded-2xl h-[148px] sm:h-[152px] bg-disha-purple touch-pan-y border border-slate-200 dark:border-ink-600 shadow-xs select-none"
+      className="relative w-full overflow-hidden rounded-2xl h-[148px] sm:h-[152px] disha-hero-gradient touch-pan-y border border-disha-purple/25 dark:border-disha-purple-light/25 shadow-card select-none"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -107,7 +107,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                   duration: 0.3,
                   ease: [0.4, 0, 0.2, 1],
                 }}
-                className="absolute inset-0 w-full h-full bg-disha-purple cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+                className="absolute inset-0 w-full h-full disha-hero-gradient cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
               >
                 {banner.imageUrl && !failedImageIds[banner.id] ? (
                   <img
@@ -141,7 +141,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                     </svg>
 
                     {banner.badge && (
-                      <span className="inline-flex items-center self-start text-xs font-semibold px-2 py-0.5 rounded-md bg-ink-900/45 text-white border border-white/25 mb-1 shadow-xs shrink-0">
+                      <span className="inline-flex items-center self-start text-xs font-semibold px-2.5 py-0.5 rounded-full bg-ink-900/55 text-white border border-white/30 mb-1 shadow-xs shrink-0">
                         {banner.badge}
                       </span>
                     )}
