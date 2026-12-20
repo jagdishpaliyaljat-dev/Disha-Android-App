@@ -135,4 +135,46 @@ describe("PDF Book Layout & Question Bank Optimization", () => {
     const pageCountMatch = html.match(/class="a4-page answer-key-page"/g);
     expect(pageCountMatch?.length).toBe(1);
   });
+
+  it("renders premium editorial cover, chapter-topic section dividers, and OMR bubbles", () => {
+    const q1: Question = {
+      id: "q_sec_1",
+      text: "मेवाड़ के किस शासक ने कीर्तिस्तंभ बनवाया?",
+      options: ["राणा कुम्भा", "राणा सांगा", "महाराणा प्रताप", "राणा उदयसिंह"],
+      correctIndex: 0,
+      chapterTitle: "मेवाड़ का इतिहास",
+      topicTitle: "राणा कुम्भा",
+    } as any;
+
+    const q2: Question = {
+      id: "q_sec_2",
+      text: "हल्दीघाटी का युद्ध कब हुआ?",
+      options: ["1576", "1527", "1544", "1568"],
+      correctIndex: 0,
+      chapterTitle: "मेवाड़ का इतिहास",
+      topicTitle: "महाराणा प्रताप",
+    } as any;
+
+    const html = generateDisha2020PDFHTML([q1, q2], {
+      subjectTitle: "राजस्थान इतिहास",
+      filterType: "all",
+      format: "question_paper_omr",
+      layout: "compact",
+      fontSize: "normal",
+      includeCoverPage: true,
+      showPageNumbers: true,
+      showHeaderFooter: true,
+      includeTestInstructions: true,
+      includeSubjectTopicNames: true,
+      includeBlankAnswerSheet: true,
+    });
+
+    expect(html).toContain("cover-frame");
+    expect(html).toContain("section-divider-pill");
+    expect(html).toContain("मेवाड़ का इतिहास");
+    expect(html).toContain("राणा कुम्भा");
+    expect(html).toContain("महाराणा प्रताप");
+    expect(html).toContain("omr-bubble");
+    expect(html).toContain("Plus Jakarta Sans");
+  });
 });

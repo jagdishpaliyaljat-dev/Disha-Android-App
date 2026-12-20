@@ -202,7 +202,14 @@ export function filterQuestionsForExport(
       if (!p?.bookmarked) continue;
     }
 
-    uniqueQuestions.push(item.q);
+    const enrichedQ: Question = (item.chapterName || item.topicName)
+      ? ({
+          ...item.q,
+          ...(item.chapterName && !(item.q as any).chapterTitle ? { chapterTitle: item.chapterName } : {}),
+          ...(item.topicName && !(item.q as any).topicTitle ? { topicTitle: item.topicName } : {}),
+        } as Question)
+      : item.q;
+    uniqueQuestions.push(enrichedQ);
   }
 
   const totalCandidateCount = uniqueQuestions.length;
@@ -761,24 +768,26 @@ export function generateDisha2020PDFHTML(
   const documentHeaderTitle = meta.customTitle || meta.testTitle || "DishaPYQ • PRACTICE PAPER";
   const totalMarks = meta.maxMarks || (questions.length * 2);
   const durationMins = meta.durationMinutes || 60;
-  const optionLetters = ["A", "B", "C", "D"];
+  const optionLetters = ["A", "B", "C", "D", "E"];
 
   const isSolutionsMode = meta.format === "detailed_solutions";
   const isCompact = meta.layout === "compact";
   const isBW = meta.colorMode === "bw";
 
-  // Theme tokens: Royal Violet Color Mode vs High-Contrast Black & White Print Mode
-  const primaryAccent = isBW ? "#000000" : "#5B32BF";
-  const primaryBright = isBW ? "#111111" : "#7045D8";
-  const primarySoftBg = isBW ? "#F1F5F9" : "#F3EFFE";
-  const borderMain = isBW ? "#000000" : "#CBD5E1";
-  const borderMuted = isBW ? "#64748B" : "#E2E8F0";
+  // Theme tokens: Editorial Royal Indigo + Warm Gold vs High-Contrast Black & White Print Mode
+  const primaryAccent = isBW ? "#0F172A" : "#3730A3";
+  const primaryBright = isBW ? "#000000" : "#4F46E5";
+  const primaryDeep = isBW ? "#000000" : "#1E1B4B";
+  const primarySoftBg = isBW ? "#F1F5F9" : "#EEF2FF";
+  const warmAccent = isBW ? "#1E293B" : "#B45309";
+  const warmSoftBg = isBW ? "#F8FAFC" : "#FFFBEB";
+  const borderMain = isBW ? "#0F172A" : "#CBD5E1";
+  const borderMuted = isBW ? "#94A3B8" : "#E2E8F0";
   const textMain = isBW ? "#000000" : "#0F172A";
   const textMuted = isBW ? "#334155" : "#475569";
-  const correctBadgeBg = isBW ? "#000000" : "#16A34A";
-  const correctText = isBW ? "#000000" : "#15803D";
-  const correctLightBg = isBW ? "#E2E8F0" : "#DCFCE7";
-  const pagePreviewBg = isBW ? "#E2E8F0" : "#F1F5F9";
+  const correctText = isBW ? "#000000" : "#047857";
+  const correctSoftBg = isBW ? "#E2E8F0" : "#ECFDF5";
+  const pagePreviewBg = isBW ? "#E2E8F0" : "#E2E8F0";
 
   // Chunk questions into page buckets using fontSize parameter
   const questionPageBuckets = meta.format !== "answer_key"
@@ -802,114 +811,108 @@ export function generateDisha2020PDFHTML(
   // 1. COVER PAGE HTML
   let coverPageHTML = "";
   if (hasCover) {
-    const coverPageNumberStr = `Page ${currentOverallPageNum} of ${totalDocumentPages}`;
+    const coverPageNumberStr = meta.showPageNumbers ? `Page ${currentOverallPageNum} of ${totalDocumentPages}` : "";
     currentOverallPageNum++;
 
     coverPageHTML = `
       <section class="a4-page cover-page">
-        <!-- Top Header -->
-        <div class="cover-top-header">
-          <div class="dot-grid-pattern">
-            <svg width="44" height="32" viewBox="0 0 44 32">
-              <circle cx="6" cy="6" r="2.5" fill="#E3DEF2"/>
-              <circle cx="18" cy="6" r="2.5" fill="#E3DEF2"/>
-              <circle cx="30" cy="6" r="2.5" fill="#E3DEF2"/>
-              <circle cx="6" cy="18" r="2.5" fill="#7045D8"/>
-              <circle cx="18" cy="18" r="2.5" fill="#7045D8"/>
-              <circle cx="30" cy="18" r="2.5" fill="#7045D8"/>
-            </svg>
-          </div>
-
-          <div class="cover-logo-center">
-            <div class="cover-logo-icon">
-              <svg viewBox="0 0 200 200" class="logo-svg">
-                <circle cx="100" cy="95" r="52" fill="#F4F1FA" stroke="#7045D8" stroke-width="5" />
-                <rect x="48" y="80" width="104" height="42" rx="12" fill="#7045D8" />
-                <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="IBM Plex Sans, sans-serif">PYQ</text>
-              </svg>
+        <div class="cover-frame">
+          <!-- Top Editorial Masthead -->
+          <div class="cover-top-header">
+            <div class="cover-logo-row">
+              <div class="cover-logo-icon">
+                <svg viewBox="0 0 200 200" class="logo-svg">
+                  <circle cx="100" cy="95" r="56" fill="${primarySoftBg}" stroke="${primaryAccent}" stroke-width="6" />
+                  <rect x="44" y="76" width="112" height="44" rx="12" fill="${primaryAccent}" />
+                  <text x="100" y="106" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">PYQ</text>
+                </svg>
+              </div>
+              <div>
+                <div class="cover-brand-name">DISHA <span style="color:${primaryBright};">PYQ</span></div>
+                <div class="cover-brand-sub">Rajasthan Competitive Exams Edition</div>
+              </div>
             </div>
-            <div class="cover-brand-name">DISHA <span style="color:#7045D8;">PYQ</span></div>
-          </div>
 
-          <div class="cover-top-stack">
-            <span>Previous Year Questions</span>
-            <span>Precision Learning</span>
-            <span>DishaPYQ</span>
-          </div>
-        </div>
-
-        <!-- Title Banner -->
-        <div class="cover-hero-title-box">
-          <div class="cover-tag-badge">OFFICIAL PRACTICE WORKBOOK</div>
-          <h1 class="cover-main-title">${escapeHTML(documentHeaderTitle)}</h1>
-          <div class="cover-subtitle-pill">${escapeHTML(subjectHeaderName)} • ${escapeHTML(topicOrSubName)}</div>
-        </div>
-
-        <!-- 3 Stat Cards -->
-        <div class="cover-stats-row">
-          <div class="cover-stat-card">
-            <div class="stat-icon blue-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <div class="cover-top-stack">
+              <span class="cover-edition-pill">RPSC • RSMSSB • CET • REET</span>
+              <span class="cover-edition-meta">Precision Question Bank</span>
             </div>
-            <div class="stat-num">${questions.length}</div>
-            <div class="stat-lbl">TOTAL QUESTIONS</div>
           </div>
 
-          <div class="cover-stat-card">
-            <div class="stat-icon blue-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <!-- Framed Hero Title Card -->
+          <div class="cover-hero-title-box">
+            <div class="cover-tag-badge">OFFICIAL PRACTICE WORKBOOK</div>
+            <h1 class="cover-main-title">${escapeHTML(documentHeaderTitle)}</h1>
+            <div class="cover-subtitle-pill">${escapeHTML(subjectHeaderName)} • ${escapeHTML(topicOrSubName)}</div>
+            ${meta.examName ? `<div class="cover-exam-chip">Exam Focus: ${escapeHTML(meta.examName)}${meta.examYear ? ` (${escapeHTML(meta.examYear)})` : ""}</div>` : ""}
+          </div>
+
+          <!-- 3 Stat Cards -->
+          <div class="cover-stats-row">
+            <div class="cover-stat-card">
+              <div class="stat-top-bar"></div>
+              <div class="stat-icon blue-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              </div>
+              <div class="stat-num">${questions.length}</div>
+              <div class="stat-lbl">TOTAL QUESTIONS</div>
             </div>
-            <div class="stat-num">${durationMins}</div>
-            <div class="stat-lbl">TIME (MINUTES)</div>
-          </div>
 
-          <div class="cover-stat-card">
-            <div class="stat-icon orange-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>
+            <div class="cover-stat-card">
+              <div class="stat-top-bar"></div>
+              <div class="stat-icon blue-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div class="stat-num">${durationMins}</div>
+              <div class="stat-lbl">TIME (MINUTES)</div>
             </div>
-            <div class="stat-num">${totalMarks}</div>
-            <div class="stat-lbl">MAXIMUM MARKS</div>
-          </div>
-        </div>
 
-        <!-- Instructions Card -->
-        <div class="cover-instructions-box">
-          <div class="cover-inst-header">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${primaryAccent}" stroke-width="2.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            <span>Important Exam Instructions</span>
-          </div>
-          <ol class="cover-inst-list">
-            <li>Each question has four options, with only one correct answer.</li>
-            <li>All questions carry equal marks. Read each question carefully before answering.</li>
-            <li>Answer key and explanations are provided at the end of the test sheet.</li>
-            <li>Maintain strict time discipline and self-evaluate your accuracy rate.</li>
-            <li>Consistent revision and deliberate practice are key to achieving a top score.</li>
-          </ol>
-        </div>
-
-        <!-- Student Personalization Box (If present) -->
-        ${
-          meta.studentName || meta.rollNumber
-            ? `
-            <div class="candidate-info-strip">
-              <div><strong>Candidate Name:</strong> ${escapeHTML(meta.studentName || "____________________")}</div>
-              <div><strong>Roll Number:</strong> ${escapeHTML(meta.rollNumber || "____________________")}</div>
+            <div class="cover-stat-card">
+              <div class="stat-top-bar stat-top-bar-warm"></div>
+              <div class="stat-icon orange-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>
+              </div>
+              <div class="stat-num">${totalMarks}</div>
+              <div class="stat-lbl">MAXIMUM MARKS</div>
             </div>
+          </div>
+
+          ${
+            meta.includeTestInstructions
+              ? `
+          <!-- Instructions Card -->
+          <div class="cover-instructions-box">
+            <div class="cover-inst-header">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="${primaryAccent}" stroke-width="2.3"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span>Important Exam Instructions (महत्वपूर्ण निर्देश)</span>
+            </div>
+            <ol class="cover-inst-list">
+              <li>प्रत्येक प्रश्न के चार/पाँच विकल्प दिए गए हैं, जिनमें से केवल एक सही उत्तर है।</li>
+              <li>सभी प्रश्न समान अंकों के हैं। उत्तर चिह्नित करने से पहले प्रश्न को ध्यानपूर्वक पढ़ें।</li>
+              <li>सटीक स्व-मूल्यांकन के लिए निर्धारित समय-सीमा का पालन करें।</li>
+              <li>नियमित अभ्यास और त्वरित पुनरावृत्ति (Revision) शीर्ष रैंक की कुंजी है।</li>
+            </ol>
+          </div>
           `
-            : ""
-        }
+              : ""
+          }
 
-        <!-- Cover Footer Wave & Tagline -->
-        <div class="cover-footer-waves-container">
-          <svg class="cover-wave-svg" viewBox="0 0 500 110" preserveAspectRatio="none">
-            <path d="M0,110 L500,110 L500,50 C380,90 280,20 0,60 Z" fill="${isBW ? "#E2E8F0" : "#C4B5FD"}" />
-            <path d="M0,110 L500,110 L500,65 C350,95 250,35 0,75 Z" fill="${isBW ? "#94A3B8" : "#8B5CF6"}" />
-            <path d="M0,110 L500,110 L500,75 C320,100 220,45 0,85 Z" fill="${primaryBright}" />
-            <path d="M0,110 L500,110 L500,85 C300,105 180,60 0,95 Z" fill="${primaryAccent}" />
-          </svg>
-          <div class="cover-footer-content-row">
-            <div class="cover-foot-tag">${escapeHTML(meta.instructionsText || "DishaPYQ • Previous Year Questions & Precision Learning")}</div>
-            <div class="cover-foot-num">${coverPageNumberStr}</div>
+          <!-- Student Personalization Box (If present) -->
+          ${
+            meta.studentName || meta.rollNumber
+              ? `
+              <div class="candidate-info-strip">
+                <div><strong>Candidate Name:</strong> ${escapeHTML(meta.studentName || "____________________")}</div>
+                <div><strong>Roll Number:</strong> ${escapeHTML(meta.rollNumber || "____________________")}</div>
+              </div>
+            `
+              : ""
+          }
+
+          <!-- Clean Editorial Cover Footer -->
+          <div class="cover-footer-bar">
+            <div class="cover-foot-tag">${escapeHTML(meta.instructionsText || "DishaPYQ • dishapyq.online • Precision Exam Preparation")}</div>
+            ${coverPageNumberStr ? `<div class="cover-foot-num">${coverPageNumberStr}</div>` : ""}
           </div>
         </div>
       </section>
@@ -919,16 +922,37 @@ export function generateDisha2020PDFHTML(
   // 2. QUESTION PAGES HTML
   let questionPagesHTML = "";
   let currentQuestionIndex = 0;
+  let lastSectionKey = "";
 
   if (meta.format !== "answer_key") {
     questionPageBuckets.forEach((bucket, bIdx) => {
-      const pageNumberStr = `Page ${currentOverallPageNum} of ${totalDocumentPages}`;
+      const pageNumberStr = meta.showPageNumbers ? `Page ${currentOverallPageNum} of ${totalDocumentPages}` : "";
       currentOverallPageNum++;
 
       const questionsMarkup = bucket
         .map((q) => {
           currentQuestionIndex++;
           const qNum = currentQuestionIndex;
+
+          // Section Arrangement Header (Chapter • Topic) when Subject/Topic grouping is active
+          let sectionDividerMarkup = "";
+          if (meta.includeSubjectTopicNames) {
+            const chLabel = String((q as any).chapterTitle || "").trim();
+            const topLabel = String((q as any).topicTitle || "").trim();
+            const secKey = `${chLabel}::${topLabel}`;
+            if ((chLabel || topLabel) && secKey !== lastSectionKey) {
+              lastSectionKey = secKey;
+              const labelText = chLabel && topLabel && chLabel !== topLabel
+                ? `${chLabel}  ›  ${topLabel}`
+                : (topLabel || chLabel);
+              sectionDividerMarkup = `
+                <div class="section-divider-pill">
+                  <span class="section-divider-dot"></span>
+                  <span class="section-divider-text">${escapeHTML(labelText)}</span>
+                </div>
+              `;
+            }
+          }
 
           // Options Markup with Multi-tier Book Layout
           const safeOptions = Array.isArray(q.options) && q.options.length > 0
@@ -937,9 +961,6 @@ export function generateDisha2020PDFHTML(
                 ? [(q as any).options]
                 : ["Option A", "Option B", "Option C", "Option D"]);
 
-          // Tier 1: 4 options and all <= 18 chars -> opts-inline-four (1 row)
-          // Tier 2: all <= 38 chars -> opts-two-by-two (2 rows)
-          // Tier 3: opts-vertical
           const maxOptLen = Math.max(...safeOptions.map((o) => String(o || "").trim().length));
           const optionLayoutClass =
             safeOptions.length === 4 && maxOptLen <= 18
@@ -963,7 +984,7 @@ export function generateDisha2020PDFHTML(
             })
             .join("");
 
-          // Explanation Box (Solutions mode only - Ultra-Compact Academic Style)
+          // Explanation Box (Solutions mode only - Editorial Academic Style)
           let explanationMarkup = "";
           if (isSolutionsMode) {
             const expText = q.explanation && q.explanation.trim().length > 0
@@ -992,6 +1013,7 @@ export function generateDisha2020PDFHTML(
           }
 
           return `
+            ${sectionDividerMarkup}
             <article class="mcq-card">
               ${renderParsedQuestionHTML(q.text, meta.fontSize, q, qNum)}
               <div class="${optionLayoutClass}">
@@ -1005,20 +1027,26 @@ export function generateDisha2020PDFHTML(
 
       questionPagesHTML += `
         <section class="a4-page question-page">
+          ${
+            meta.showHeaderFooter
+              ? `
           <header class="paper-top-header">
             <div class="logo-wrapper">
               <svg viewBox="0 0 200 200" class="header-logo-svg">
                 <circle cx="100" cy="95" r="52" fill="${primarySoftBg}" stroke="${primaryAccent}" stroke-width="8" />
                 <rect x="48" y="80" width="104" height="42" rx="12" fill="${primaryAccent}" />
-                <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="IBM Plex Sans, sans-serif">PYQ</text>
+                <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">PYQ</text>
               </svg>
               <div class="header-brand-name">DISHA <span style="color:${primaryBright};">PYQ</span></div>
             </div>
             <div class="header-right-title">
               <div class="hdr-main-title">${escapeHTML(documentHeaderTitle)}</div>
-              <div class="hdr-sub">${escapeHTML(subjectHeaderName)} • ${escapeHTML(topicOrSubName)}</div>
+              <div class="hdr-sub">${escapeHTML(subjectHeaderName)}${meta.includeSubjectTopicNames && topicOrSubName ? ` • ${escapeHTML(topicOrSubName)}` : ""}</div>
             </div>
           </header>
+          `
+              : ""
+          }
 
           ${
             !hasCover && bIdx === 0
@@ -1027,7 +1055,7 @@ export function generateDisha2020PDFHTML(
               <div class="exam-strip-title">${escapeHTML(documentHeaderTitle)}</div>
               <div class="exam-strip-details">
                 <span><strong>विषय:</strong> ${escapeHTML(subjectHeaderName)}</span>
-                ${topicOrSubName ? `<span><strong>अध्याय/टॉपिक:</strong> ${escapeHTML(topicOrSubName)}</span>` : ""}
+                ${meta.includeSubjectTopicNames && topicOrSubName ? `<span><strong>अध्याय/टॉपिक:</strong> ${escapeHTML(topicOrSubName)}</span>` : ""}
                 <span><strong>कुल प्रश्न:</strong> ${questions.length}</span>
                 <span><strong>समय:</strong> ${durationMins} मिनट</span>
                 <span><strong>पूर्णांक:</strong> ${totalMarks}</span>
@@ -1041,10 +1069,16 @@ export function generateDisha2020PDFHTML(
             ${questionsMarkup}
           </main>
 
+          ${
+            meta.showHeaderFooter || pageNumberStr
+              ? `
           <footer class="paper-footer">
-            <span>${escapeHTML(meta.instructionsText || "DishaPYQ • Previous Year Questions & Precision Learning")}</span>
-            <span class="footer-page-num">${pageNumberStr}</span>
+            <span>${meta.showHeaderFooter ? escapeHTML(meta.instructionsText || "DishaPYQ • dishapyq.online • Precision Exam Practice") : ""}</span>
+            ${pageNumberStr ? `<span class="footer-page-num">${pageNumberStr}</span>` : ""}
           </footer>
+          `
+              : ""
+          }
         </section>
       `;
     });
@@ -1053,7 +1087,7 @@ export function generateDisha2020PDFHTML(
   // 3. BLANK ANSWER SHEET (OMR) PAGE
   let omrPageHTML = "";
   if (hasOMR) {
-    const pageNumberStr = `Page ${currentOverallPageNum} of ${totalDocumentPages}`;
+    const pageNumberStr = meta.showPageNumbers ? `Page ${currentOverallPageNum} of ${totalDocumentPages}` : "";
     currentOverallPageNum++;
 
     const halfCount = Math.ceil(questions.length / 2);
@@ -1064,11 +1098,11 @@ export function generateDisha2020PDFHTML(
       const qNumLeft = i + 1;
       leftRowsHTML += `
         <tr>
-          <td class="omr-qnum">Q${qNumLeft}</td>
-          <td><span class="omr-circle">○</span></td>
-          <td><span class="omr-circle">○</span></td>
-          <td><span class="omr-circle">○</span></td>
-          <td><span class="omr-circle">○</span></td>
+          <td class="omr-qnum">${qNumLeft}</td>
+          <td><span class="omr-bubble">A</span></td>
+          <td><span class="omr-bubble">B</span></td>
+          <td><span class="omr-bubble">C</span></td>
+          <td><span class="omr-bubble">D</span></td>
         </tr>
       `;
 
@@ -1076,11 +1110,11 @@ export function generateDisha2020PDFHTML(
       if (qNumRight <= questions.length) {
         rightRowsHTML += `
           <tr>
-            <td class="omr-qnum">Q${qNumRight}</td>
-            <td><span class="omr-circle">○</span></td>
-            <td><span class="omr-circle">○</span></td>
-            <td><span class="omr-circle">○</span></td>
-            <td><span class="omr-circle">○</span></td>
+            <td class="omr-qnum">${qNumRight}</td>
+            <td><span class="omr-bubble">A</span></td>
+            <td><span class="omr-bubble">B</span></td>
+            <td><span class="omr-bubble">C</span></td>
+            <td><span class="omr-bubble">D</span></td>
           </tr>
         `;
       }
@@ -1091,10 +1125,11 @@ export function generateDisha2020PDFHTML(
         <header class="paper-top-header">
           <div class="logo-wrapper">
             <svg viewBox="0 0 200 200" class="header-logo-svg">
-              <circle cx="100" cy="95" r="52" fill="#F4F1FA" stroke="#7045D8" stroke-width="6" />
-              <rect x="48" y="80" width="104" height="42" rx="12" fill="#7045D8" />
+              <circle cx="100" cy="95" r="52" fill="${primarySoftBg}" stroke="${primaryAccent}" stroke-width="6" />
+              <rect x="48" y="80" width="104" height="42" rx="12" fill="${primaryAccent}" />
+              <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">PYQ</text>
             </svg>
-            <div class="header-brand-name">DISHA <span style="color:#7045D8;">PYQ</span></div>
+            <div class="header-brand-name">DISHA <span style="color:${primaryBright};">PYQ</span></div>
           </div>
           <div class="header-right-title">
             <div class="hdr-main-title">RESPONSE SHEET (OMR)</div>
@@ -1104,8 +1139,8 @@ export function generateDisha2020PDFHTML(
 
         <div class="omr-fields-card">
           <div class="omr-field-row">
-            <div><strong>Candidate Name:</strong> ____________________________</div>
-            <div><strong>Roll No:</strong> _______________</div>
+            <div><strong>Candidate Name:</strong> ${escapeHTML(meta.studentName || "____________________________")}</div>
+            <div><strong>Roll No:</strong> ${escapeHTML(meta.rollNumber || "_______________")}</div>
           </div>
           <div class="omr-field-row" style="margin-top:6px;">
             <div><strong>Date:</strong> _______________</div>
@@ -1131,7 +1166,7 @@ export function generateDisha2020PDFHTML(
 
         <footer class="paper-footer">
           <span>DishaPYQ • Official Response Sheet</span>
-          <span class="footer-page-num">${pageNumberStr}</span>
+          ${pageNumberStr ? `<span class="footer-page-num">${pageNumberStr}</span>` : ""}
         </footer>
       </section>
     `;
@@ -1144,7 +1179,7 @@ export function generateDisha2020PDFHTML(
     const keyPagesCount = Math.ceil(questions.length / questionsPerKeyPage);
 
     for (let pIdx = 0; pIdx < keyPagesCount; pIdx++) {
-      const pageNumberStr = `Page ${currentOverallPageNum} of ${totalDocumentPages}`;
+      const pageNumberStr = meta.showPageNumbers ? `Page ${currentOverallPageNum} of ${totalDocumentPages}` : "";
       currentOverallPageNum++;
 
       const pageQuestions = questions.slice(pIdx * questionsPerKeyPage, (pIdx + 1) * questionsPerKeyPage);
@@ -1192,6 +1227,7 @@ export function generateDisha2020PDFHTML(
               <svg viewBox="0 0 200 200" class="header-logo-svg">
                 <circle cx="100" cy="95" r="52" fill="${primarySoftBg}" stroke="${primaryAccent}" stroke-width="6" />
                 <rect x="48" y="80" width="104" height="42" rx="12" fill="${primaryAccent}" />
+                <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">PYQ</text>
               </svg>
               <div class="header-brand-name">DISHA <span style="color:${primaryBright};">PYQ</span></div>
             </div>
@@ -1209,7 +1245,7 @@ export function generateDisha2020PDFHTML(
 
           <footer class="paper-footer">
             <span>DishaPYQ • Verified Answer Key</span>
-            <span class="footer-page-num">${pageNumberStr}</span>
+            ${pageNumberStr ? `<span class="footer-page-num">${pageNumberStr}</span>` : ""}
           </footer>
         </section>
       `;
@@ -1238,9 +1274,9 @@ export function generateDisha2020PDFHTML(
     }
 
     body {
-      font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', system-ui, sans-serif;
-      font-size: ${meta.fontSize === "large" ? "11.5pt" : "10.3pt"};
-      line-height: 1.38;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      font-size: ${meta.fontSize === "large" ? "11.2pt" : "10pt"};
+      line-height: 1.4;
       color: ${textMain};
       background-color: ${pagePreviewBg};
       padding: 12px 0;
@@ -1255,13 +1291,13 @@ export function generateDisha2020PDFHTML(
       box-sizing: border-box;
       background: #FFFFFF;
       margin: 0 auto 14px auto;
-      padding: 7mm 8mm;
+      padding: 7.5mm 8.5mm;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       border: 1px solid ${borderMuted};
-      box-shadow: 0 4px 12px rgba(23, 25, 35, 0.08);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
       page-break-after: always;
       break-after: page;
     }
@@ -1276,7 +1312,7 @@ export function generateDisha2020PDFHTML(
         width: 210mm;
         height: 297mm;
         max-height: 297mm;
-        padding: 7mm 8mm;
+        padding: 7.5mm 8.5mm;
         border: none;
         box-shadow: none;
         page-break-after: always;
@@ -1287,51 +1323,100 @@ export function generateDisha2020PDFHTML(
     /* First Page Exam Strip (When Cover Page is disabled) */
     .first-page-exam-strip {
       border: 1.5px solid ${primaryAccent};
+      border-top: 3.5px solid ${primaryAccent};
       background: ${primarySoftBg};
       border-radius: 6px;
-      padding: 4px 8px;
-      margin-bottom: 6px;
+      padding: 5px 10px;
+      margin-bottom: 7px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
     }
 
     .exam-strip-title {
       font-size: 10.5pt;
       font-weight: 900;
-      color: ${primaryAccent};
+      color: ${primaryDeep};
       text-align: center;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.2px;
     }
 
     .exam-strip-details {
       display: flex;
       justify-content: space-around;
       flex-wrap: wrap;
-      gap: 2px 10px;
-      font-size: 7.6pt;
+      gap: 2px 12px;
+      font-size: 7.8pt;
       color: ${textMain};
       font-weight: 600;
       border-top: 0.5px solid ${borderMuted};
-      padding-top: 2px;
+      padding-top: 3px;
     }
 
-    /* COVER PAGE STYLES */
+    /* Section Arrangement Divider (Chapter › Topic) */
+    .section-divider-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: ${primarySoftBg};
+      border: 1px solid ${borderMain};
+      border-radius: 6px;
+      padding: 3.5px 9px;
+      margin: 4px 0 4px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .section-divider-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: ${warmAccent};
+      flex-shrink: 0;
+    }
+
+    .section-divider-text {
+      font-size: 8.2pt;
+      font-weight: 800;
+      color: ${primaryDeep};
+      letter-spacing: 0.1px;
+    }
+
+    /* COVER PAGE STYLES (Editorial Frame) */
+    .cover-page {
+      padding: 8mm;
+    }
+
+    .cover-frame {
+      flex: 1;
+      border: 1.5px solid ${borderMain};
+      border-top: 5px solid ${primaryAccent};
+      border-radius: 10px;
+      padding: 16px 18px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #FFFFFF;
+    }
+
     .cover-top-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid ${borderMuted};
     }
 
-    .cover-logo-center {
+    .cover-logo-row {
       display: flex;
-      flex-direction: column;
       align-items: center;
+      gap: 10px;
     }
 
     .cover-logo-icon {
-      width: 70px;
-      height: 70px;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
     }
 
     .logo-svg {
@@ -1340,61 +1425,92 @@ export function generateDisha2020PDFHTML(
     }
 
     .cover-brand-name {
-      font-size: 24pt;
+      font-size: 20pt;
       font-weight: 900;
-      color: ${primaryAccent};
+      color: ${primaryDeep};
       letter-spacing: -0.5px;
       line-height: 1;
-      margin-top: 2px;
+    }
+
+    .cover-brand-sub {
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: ${textMuted};
+      margin-top: 3px;
+      letter-spacing: 0.3px;
     }
 
     .cover-top-stack {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
+      gap: 3px;
+    }
+
+    .cover-edition-pill {
       font-size: 7pt;
-      font-weight: 900;
+      font-weight: 800;
+      color: ${primaryAccent};
+      background: ${primarySoftBg};
+      border: 1px solid ${borderMuted};
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.6px;
+    }
+
+    .cover-edition-meta {
+      font-size: 7pt;
+      font-weight: 700;
       color: ${textMuted};
-      letter-spacing: 1.5px;
-      line-height: 1.3;
+      letter-spacing: 0.4px;
     }
 
     .cover-hero-title-box {
       text-align: center;
-      margin: 16px 0 10px 0;
+      background: ${primarySoftBg};
+      border: 1px solid ${borderMuted};
+      border-radius: 12px;
+      padding: 20px 16px;
+      margin: 10px 0;
     }
 
     .cover-tag-badge {
       display: inline-block;
       font-size: 7.5pt;
       font-weight: 900;
-      color: ${primaryAccent};
-      background: ${primarySoftBg};
-      border: 1px solid ${primaryAccent};
+      color: #FFFFFF;
+      background: ${primaryAccent};
       padding: 4px 14px;
       border-radius: 999px;
       letter-spacing: 1px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .cover-main-title {
-      font-size: 26pt;
+      font-size: 23pt;
       font-weight: 900;
-      color: ${primaryAccent};
-      letter-spacing: -0.5px;
-      line-height: 1.15;
+      color: ${primaryDeep};
+      letter-spacing: -0.4px;
+      line-height: 1.2;
     }
 
     .cover-subtitle-pill {
       display: inline-block;
-      font-size: 11pt;
+      font-size: 10.5pt;
       font-weight: 800;
-      color: ${textMain};
-      background: ${primarySoftBg};
-      padding: 6px 18px;
+      color: ${primaryAccent};
+      background: #FFFFFF;
+      padding: 6px 16px;
       border-radius: 999px;
-      border: 1px solid ${borderMuted};
+      border: 1px solid ${borderMain};
       margin-top: 10px;
+    }
+
+    .cover-exam-chip {
+      margin-top: 8px;
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: ${warmAccent};
     }
 
     /* Stats Cards */
@@ -1402,43 +1518,60 @@ export function generateDisha2020PDFHTML(
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      margin: 12px 0;
+      margin: 8px 0;
     }
 
     .cover-stat-card {
+      position: relative;
+      overflow: hidden;
       background: #FFFFFF;
-      border: 1.5px solid ${borderMuted};
-      border-radius: 12px;
-      padding: 12px 8px;
+      border: 1px solid ${borderMain};
+      border-radius: 10px;
+      padding: 12px 8px 10px 8px;
       text-align: center;
     }
 
+    .stat-top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: ${primaryAccent};
+    }
+
+    .stat-top-bar-warm {
+      background: ${warmAccent};
+    }
+
     .blue-icon { color: ${primaryAccent}; }
-    .orange-icon { color: ${primaryBright}; }
+    .orange-icon { color: ${warmAccent}; }
 
     .stat-num {
-      font-size: 22pt;
+      font-size: 21pt;
       font-weight: 900;
-      color: ${primaryAccent};
+      color: ${primaryDeep};
       line-height: 1.1;
-      margin-top: 2px;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
     }
 
     .stat-lbl {
-      font-size: 7.5pt;
+      font-size: 7.2pt;
       font-weight: 800;
       color: ${textMuted};
-      letter-spacing: 0.5px;
-      margin-top: 2px;
+      letter-spacing: 0.6px;
+      margin-top: 3px;
     }
 
     /* Instructions Box */
     .cover-instructions-box {
-      background: ${primarySoftBg};
+      background: #F8FAFC;
       border: 1px solid ${borderMuted};
-      border-radius: 12px;
-      padding: 12px 16px;
-      margin: 8px 0;
+      border-left: 3.5px solid ${primaryAccent};
+      border-radius: 8px;
+      padding: 11px 14px;
+      margin: 6px 0;
     }
 
     .cover-inst-header {
@@ -1447,7 +1580,7 @@ export function generateDisha2020PDFHTML(
       gap: 6px;
       font-size: 9.5pt;
       font-weight: 900;
-      color: ${primaryAccent};
+      color: ${primaryDeep};
       margin-bottom: 6px;
     }
 
@@ -1469,43 +1602,29 @@ export function generateDisha2020PDFHTML(
       padding: 8px 14px;
       border-radius: 8px;
       font-size: 8.5pt;
-      color: ${primaryAccent};
+      color: ${primaryDeep};
       margin-top: 6px;
     }
 
-    /* Wave Container */
-    .cover-footer-waves-container {
-      position: relative;
-      margin-left: -12mm;
-      margin-right: -12mm;
-      margin-bottom: -10mm;
-      height: 80px;
-    }
-
-    .cover-wave-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .cover-footer-content-row {
-      position: absolute;
-      bottom: 12px;
-      left: 16px;
-      right: 16px;
+    .cover-footer-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      background: ${primaryDeep};
       color: #FFFFFF;
-      font-size: 8.5pt;
-      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 8.2pt;
+      font-weight: 700;
+      margin-top: 8px;
     }
 
     .cover-foot-tag { color: #FFFFFF; }
     .cover-foot-num {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.18);
       padding: 2px 10px;
       border-radius: 999px;
+      font-weight: 800;
     }
 
     /* QUESTION PAGE STYLES */
@@ -1514,14 +1633,14 @@ export function generateDisha2020PDFHTML(
       justify-content: space-between;
       align-items: center;
       border-bottom: 1.5px solid ${primaryAccent};
-      padding-bottom: 4px;
-      margin-bottom: 6px;
+      padding-bottom: 5px;
+      margin-bottom: 7px;
     }
 
     .logo-wrapper {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
     .header-logo-svg {
@@ -1530,9 +1649,10 @@ export function generateDisha2020PDFHTML(
     }
 
     .header-brand-name {
-      font-size: 13pt;
+      font-size: 12.5pt;
       font-weight: 900;
-      color: ${primaryAccent};
+      color: ${primaryDeep};
+      letter-spacing: -0.3px;
     }
 
     .header-right-title {
@@ -1543,11 +1663,11 @@ export function generateDisha2020PDFHTML(
       font-size: 9pt;
       font-weight: 900;
       color: ${primaryAccent};
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
     }
 
     .hdr-sub {
-      font-size: 7.5pt;
+      font-size: 7.4pt;
       font-weight: 700;
       color: ${textMuted};
     }
@@ -1563,7 +1683,7 @@ export function generateDisha2020PDFHTML(
     .page-main-content.book-two-col {
       display: block;
       column-count: 2;
-      column-gap: 5mm;
+      column-gap: 5.5mm;
       column-rule: 1px solid ${borderMuted};
     }
 
@@ -1587,19 +1707,23 @@ export function generateDisha2020PDFHTML(
     }
 
     .q-text-block {
-      font-size: ${meta.fontSize === "large" ? "11.5pt" : "10.3pt"};
+      font-size: ${meta.fontSize === "large" ? "11pt" : "9.8pt"};
       font-weight: 700;
-      line-height: 1.42;
+      line-height: 1.44;
       color: ${textMain};
       margin-bottom: 4px;
-      text-align: justify;
+      text-align: left;
     }
 
     .q-num-inline {
+      display: inline-block;
       font-weight: 900;
       color: ${primaryAccent};
+      background: ${primarySoftBg};
+      border-radius: 4px;
+      padding: 0 4px;
       margin-right: 4px;
-      font-size: ${meta.fontSize === "large" ? "11.8pt" : "10.5pt"};
+      font-size: ${meta.fontSize === "large" ? "10.8pt" : "9.6pt"};
     }
 
     .q-text-inline {
@@ -1608,12 +1732,12 @@ export function generateDisha2020PDFHTML(
 
     .exam-tag {
       display: inline-block;
-      font-size: 8pt;
+      font-size: 7.4pt;
       font-weight: 800;
-      color: ${isBW ? "#000000" : "#5B32BF"};
-      background: ${primarySoftBg};
+      color: ${warmAccent};
+      background: ${warmSoftBg};
       border: 0.5px solid ${borderMuted};
-      padding: 0px 4px;
+      padding: 0px 5px;
       border-radius: 3px;
       margin-left: 4px;
       vertical-align: middle;
@@ -1622,12 +1746,13 @@ export function generateDisha2020PDFHTML(
 
     /* Assertion & Reason (कथन एवं कारण) */
     .book-ar-box {
-      background: ${isBW ? "#FAFAFA" : "#FBF9FE"};
+      background: #F8FAFC;
+      border: 0.5px solid ${borderMuted};
       border-left: 2.5px solid ${primaryAccent};
-      border-radius: 3px;
+      border-radius: 4px;
       padding: 4px 7px;
       margin: 4px 0 5px 0;
-      font-size: ${meta.fontSize === "large" ? "10.8pt" : "9.6pt"};
+      font-size: ${meta.fontSize === "large" ? "10.4pt" : "9.3pt"};
       line-height: 1.38;
     }
 
@@ -1652,7 +1777,9 @@ export function generateDisha2020PDFHTML(
     /* Multiple Statements (कथन 1, 2, 3) */
     .book-statements-box {
       margin: 4px 0 5px 2px;
-      font-size: ${meta.fontSize === "large" ? "10.8pt" : "9.6pt"};
+      padding-left: 6px;
+      border-left: 1.5px solid ${borderMuted};
+      font-size: ${meta.fontSize === "large" ? "10.4pt" : "9.3pt"};
       line-height: 1.38;
     }
 
@@ -1678,7 +1805,7 @@ export function generateDisha2020PDFHTML(
     .book-match-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: ${meta.fontSize === "large" ? "10.4pt" : "9.3pt"};
+      font-size: ${meta.fontSize === "large" ? "10pt" : "9pt"};
       line-height: 1.34;
     }
 
@@ -1690,10 +1817,10 @@ export function generateDisha2020PDFHTML(
 
     .book-match-table th {
       background: ${primarySoftBg};
-      color: ${primaryAccent};
+      color: ${primaryDeep};
       font-weight: 800;
       text-align: center;
-      font-size: 9pt;
+      font-size: 8.6pt;
     }
 
     .book-match-table td {
@@ -1702,7 +1829,7 @@ export function generateDisha2020PDFHTML(
     }
 
     .book-instruction {
-      font-size: 9.4pt;
+      font-size: 9pt;
       font-weight: 800;
       color: ${primaryAccent};
       margin: 3px 0 2px 0;
@@ -1723,17 +1850,17 @@ export function generateDisha2020PDFHTML(
     .opts-inline-four {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 3px 5px;
+      gap: 3px 6px;
       margin: 4px 0 2px 0;
-      font-size: ${meta.fontSize === "large" ? "10.8pt" : "9.6pt"};
+      font-size: ${meta.fontSize === "large" ? "10.4pt" : "9.3pt"};
     }
 
     .opts-two-by-two {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 3px 7px;
+      gap: 3px 8px;
       margin: 4px 0 2px 0;
-      font-size: ${meta.fontSize === "large" ? "10.8pt" : "9.6pt"};
+      font-size: ${meta.fontSize === "large" ? "10.4pt" : "9.3pt"};
     }
 
     .opts-vertical {
@@ -1741,13 +1868,13 @@ export function generateDisha2020PDFHTML(
       flex-direction: column;
       gap: 3px;
       margin: 4px 0 2px 0;
-      font-size: ${meta.fontSize === "large" ? "10.8pt" : "9.6pt"};
+      font-size: ${meta.fontSize === "large" ? "10.4pt" : "9.3pt"};
     }
 
     .opt-item {
       display: flex;
       align-items: baseline;
-      gap: 3px;
+      gap: 3.5px;
       color: ${textMain};
       font-weight: 600;
       line-height: 1.34;
@@ -1757,7 +1884,7 @@ export function generateDisha2020PDFHTML(
       font-weight: 800;
       color: ${primaryAccent};
       flex-shrink: 0;
-      font-size: 0.95em;
+      font-size: 0.94em;
     }
 
     .opt-txt {
@@ -1766,6 +1893,9 @@ export function generateDisha2020PDFHTML(
 
     .opt-item-correct {
       color: ${correctText};
+      background: ${correctSoftBg};
+      border-radius: 4px;
+      padding: 1px 4px;
       font-weight: 800;
     }
 
@@ -1775,13 +1905,14 @@ export function generateDisha2020PDFHTML(
 
     /* Solutions Mode Book-Style Explanation Box */
     .book-exp-box {
-      margin-top: 4px;
-      padding: 4px 7px;
-      background: ${primarySoftBg};
-      border-left: 2px solid ${primaryAccent};
-      border-radius: 3px;
-      font-size: ${meta.fontSize === "large" ? "10.2pt" : "9pt"};
-      line-height: 1.36;
+      margin-top: 5px;
+      padding: 5px 8px;
+      background: #F8FAFC;
+      border: 0.5px solid ${borderMuted};
+      border-left: 2.5px solid ${correctText};
+      border-radius: 4px;
+      font-size: ${meta.fontSize === "large" ? "9.8pt" : "8.8pt"};
+      line-height: 1.38;
       color: ${textMain};
     }
 
@@ -1790,32 +1921,38 @@ export function generateDisha2020PDFHTML(
     }
 
     .exp-ans-tag {
+      display: inline-block;
       font-weight: 900;
       color: ${correctText};
-      margin-right: 3px;
+      background: ${correctSoftBg};
+      padding: 0 4px;
+      border-radius: 3px;
+      margin-right: 4px;
     }
 
     .exp-fact-line {
-      margin-top: 2px;
-      color: ${isBW ? "#000000" : "#92400E"};
+      margin-top: 3px;
+      padding-top: 2px;
+      border-top: 0.5px dashed ${borderMuted};
+      color: ${warmAccent};
       font-weight: 600;
     }
 
     .fact-tag {
       font-weight: 800;
-      color: ${isBW ? "#000000" : "#B45309"};
+      color: ${warmAccent};
     }
 
     /* OMR Sheet */
     .omr-fields-card {
       background: ${primarySoftBg};
-      border: 1px solid ${borderMuted};
+      border: 1px solid ${borderMain};
       border-radius: 8px;
       padding: 10px 14px;
       margin-bottom: 12px;
       font-size: 9pt;
       font-weight: 600;
-      color: ${primaryAccent};
+      color: ${primaryDeep};
     }
 
     .omr-field-row {
@@ -1836,27 +1973,39 @@ export function generateDisha2020PDFHTML(
     }
 
     .omr-table th, .omr-table td {
-      border: 1px solid ${borderMuted};
-      padding: 4px 6px;
+      border: 0.5px solid ${borderMuted};
+      padding: 3.5px 5px;
       text-align: center;
     }
 
+    .omr-table tbody tr:nth-child(even) {
+      background: #F8FAFC;
+    }
+
     .omr-table th {
-      background: ${primaryAccent};
+      background: ${primaryDeep};
       color: #FFFFFF;
       font-weight: 800;
     }
 
     .omr-qnum {
       font-weight: 800;
-      color: ${primaryAccent};
+      color: ${primaryDeep};
       background: ${primarySoftBg};
-      width: 45px;
+      width: 40px;
     }
 
-    .omr-circle {
-      font-size: 11pt;
-      color: ${textMuted};
+    .omr-bubble {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1px solid ${primaryAccent};
+      font-size: 6.5pt;
+      font-weight: 800;
+      color: ${primaryAccent};
     }
 
     /* Answer Key 5-Column Grid */
@@ -1882,8 +2031,12 @@ export function generateDisha2020PDFHTML(
       text-align: center;
     }
 
+    .ans-col-table tbody tr:nth-child(even) {
+      background: #F8FAFC;
+    }
+
     .ans-col-table th {
-      background: ${primaryAccent};
+      background: ${primaryDeep};
       color: #FFFFFF;
       font-weight: 800;
       font-size: 7.2pt;
@@ -1898,7 +2051,7 @@ export function generateDisha2020PDFHTML(
 
     .ans-col-table .ans-val {
       font-weight: 900;
-      color: ${primaryBright};
+      color: ${primaryAccent};
       width: 52%;
     }
 
@@ -1910,17 +2063,17 @@ export function generateDisha2020PDFHTML(
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 7.5pt;
+      font-size: 7.4pt;
       font-weight: 700;
       color: ${textMuted};
     }
 
     .footer-page-num {
       font-weight: 900;
-      color: ${primaryAccent};
+      color: ${primaryDeep};
       background: ${primarySoftBg};
       border: 0.5px solid ${borderMuted};
-      padding: 1px 6px;
+      padding: 1px 7px;
       border-radius: 999px;
     }
   </style>

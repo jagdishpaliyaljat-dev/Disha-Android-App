@@ -36,6 +36,15 @@
         ],
         "createdAt": "2026-12-16T20:59:15.809Z",
         "reason": "Matches user-uploaded reference Disha PDF callout boxes"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-17T15:34:21.044Z",
+        "reason": "Splash loading progress bar slide, not a text marquee"
       }
     ]
   }

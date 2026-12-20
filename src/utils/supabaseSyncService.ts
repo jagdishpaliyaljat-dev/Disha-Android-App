@@ -3739,7 +3739,7 @@ export async function executeSupabaseBulkSync(
       errorDetails: []
     });
 
-    await runInBatches(subjects, 5, async (s) => {
+    await runInBatches(subjects, 2, async (s) => {
       const sRes = await saveSubjectToSupabase(s);
       if (sRes.success && sRes.cloudSynced) {
         syncedSubjectIds.add(s.id);
@@ -3765,24 +3765,33 @@ export async function executeSupabaseBulkSync(
       errorDetails: [...syncErrors]
     });
 
-    await runInBatches(chapters, 5, async (c) => {
-      const cRes = await saveChapterToSupabase(c);
+    await runInBatches(chapters, 2, async (c) => {
+      let cRes = await saveChapterToSupabase(c);
+      if (!cRes.cloudSynced && /timed?\s*out|network/i.test(cRes.message || "")) {
+        cRes = await saveChapterToSupabase(c);
+      }
       if (cRes.success && cRes.cloudSynced) {
         syncedChapterIds.add(c.id);
       } else {
         syncErrors.push(`Chapter "${c.title}": ${cRes.message}`);
       }
     });
-    await runInBatches(topics, 5, async (t) => {
-      const tRes = await saveTopicToSupabase(t);
+    await runInBatches(topics, 2, async (t) => {
+      let tRes = await saveTopicToSupabase(t);
+      if (!tRes.cloudSynced && /timed?\s*out|network/i.test(tRes.message || "")) {
+        tRes = await saveTopicToSupabase(t);
+      }
       if (tRes.success && tRes.cloudSynced) {
         syncedTopicIds.add(t.id);
       } else {
         syncErrors.push(`Topic "${t.title}": ${tRes.message}`);
       }
     });
-    await runInBatches(subTopics, 5, async (st) => {
-      const stRes = await saveSubTopicToSupabase(st);
+    await runInBatches(subTopics, 2, async (st) => {
+      let stRes = await saveSubTopicToSupabase(st);
+      if (!stRes.cloudSynced && /timed?\s*out|network/i.test(stRes.message || "")) {
+        stRes = await saveSubTopicToSupabase(st);
+      }
       if (stRes.success && stRes.cloudSynced) {
         syncedSubTopicIds.add(st.id);
       } else {

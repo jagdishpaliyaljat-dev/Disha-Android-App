@@ -364,7 +364,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 <p className="text-xs font-medium text-disha-purple dark:text-disha-purple-light truncate">
                   {getSubjectDisplayName(activeSubject)} · {getChapterDisplayName(activeChapter)}
                 </p>
-                <h1 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate font-hindi">
+                <h1 className="text-sm font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
                   {getTopicDisplayName(activeTopic)}
                 </h1>
               </div>
@@ -494,7 +494,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               <p className="text-xs font-medium text-disha-purple dark:text-disha-purple-light truncate">
                 {activeSubject?.name || "Subject"} · Chapter {activeChapter.number || 1}
               </p>
-              <h1 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate font-hindi">
+              <h1 className="text-sm font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
                 {getChapterDisplayName(activeChapter)}
               </h1>
             </div>
@@ -552,7 +552,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               <p className="text-xs font-medium text-disha-purple dark:text-disha-purple-light truncate">
                 Disha PYQ Syllabus
               </p>
-              <h1 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate font-hindi">
+              <h1 className="text-sm font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
                 {getSubjectDisplayName(activeSubject)}
               </h1>
             </div>
@@ -594,7 +594,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                       {chNum}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h2 className="text-sm font-medium text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-ui font-hindi truncate flex items-center gap-1.5">
+                      <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-ui font-hindi truncate flex items-center gap-1.5">
                         {vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin && <Lock className="w-3.5 h-3.5 text-amber-700 shrink-0" />}
                         {getChapterDisplayName(chapter)}
                         {vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin && (
@@ -759,7 +759,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                       </div>
                       <div className="text-left min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-ui leading-snug flex items-center gap-1.5">
+                          <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 truncate group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-ui leading-snug flex items-center gap-1.5">
                             {vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin && <Lock className="w-4 h-4 text-amber-700 shrink-0" />}
                             {getSubjectDisplayName(subject)}
                             {vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin && (
@@ -837,7 +837,7 @@ function TopicListItem({
           {topicNum}
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-medium text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-ui font-hindi truncate flex items-center gap-1.5">
+          <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-ui font-hindi truncate flex items-center gap-1.5">
             {isLocked && <Lock className="w-3.5 h-3.5 text-amber-700 shrink-0" />}
             {getTopicDisplayName(topic)}
             {isLocked && (
@@ -912,7 +912,7 @@ function SubTopicListItem({
           {subNum}
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-medium text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-ui font-hindi truncate flex items-center gap-1.5">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-ui font-hindi truncate flex items-center gap-1.5">
             {isLocked && <Lock className="w-3.5 h-3.5 text-amber-700 shrink-0" />}
             <span className="truncate">{getSubTopicDisplayName(subTopic)}</span>
             {isLocked && (
@@ -1424,7 +1424,7 @@ function TopicDetailView({
                   </>
                 )}
               </div>
-              <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white truncate font-hindi">
+              <h1 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate font-hindi">
                 {displayTitle}
               </h1>
             </div>

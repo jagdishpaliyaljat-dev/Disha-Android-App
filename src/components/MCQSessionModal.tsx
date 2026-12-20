@@ -1590,7 +1590,10 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
   // ────────────────── STANDARD PRACTICE MODE HANDLERS ──────────────────
   // Exactly: Question → Answer (select option) → Result → Full Analysis → Next Question
-  const handleSelectOptionPractice = (selectedOriginalIndex: number) => {
+  const handleSelectOptionPractice = (
+    selectedOriginalIndex: number,
+    burstOrigin?: { x: number; y: number }
+  ) => {
     if (isSubmitted || !currentQuestion) return;
 
     setSelectedOptionIndex(selectedOriginalIndex);
@@ -1642,6 +1645,31 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     } else if (isCorrect) {
       playCorrectSound(settings.soundEffects !== false);
       triggerHaptic("success", settings.hapticFeedback !== false);
+
+      // Telegram Quiz-style instant confetti burst from the tapped option
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      if (!prefersReducedMotion) {
+        try {
+          const origin = burstOrigin || { x: 0.5, y: 0.55 };
+          const colors = ["#10B981", "#F59E0B", "#3B82F6", "#EC4899", "#8B5CF6"];
+          confetti({
+            particleCount: hasStreakCelebration ? 65 : 45,
+            spread: hasStreakCelebration ? 90 : 70,
+            startVelocity: hasStreakCelebration ? 32 : 28,
+            gravity: 1.05,
+            scalar: 0.85,
+            ticks: 75,
+            origin,
+            colors,
+            zIndex: 9999,
+            disableForReducedMotion: true,
+          });
+        } catch {
+          // Ignore confetti canvas errors on unsupported devices
+        }
+      }
     } else {
       playWrongSound(settings.soundEffects !== false);
       triggerHaptic("warning", settings.hapticFeedback !== false);
@@ -2937,11 +2965,19 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                         : { x: 0, scale: 1 }
                     }
                     transition={{ duration: 0.4, ease: "easeOut" }}
-                    onClick={() => {
+                    onClick={(e) => {
                       if (isTestMode) {
                         handleOptionSelectTestMode(opt.originalIndex);
                       } else {
-                        handleSelectOptionPractice(opt.originalIndex);
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const origin =
+                          typeof window !== "undefined" && window.innerWidth > 0 && window.innerHeight > 0
+                            ? {
+                                x: Math.min(0.95, Math.max(0.05, (rect.left + rect.width / 2) / window.innerWidth)),
+                                y: Math.min(0.95, Math.max(0.05, (rect.top + rect.height / 2) / window.innerHeight)),
+                              }
+                            : undefined;
+                        handleSelectOptionPractice(opt.originalIndex, origin);
                       }
                     }}
                     className={`w-full text-left p-[0.68rem] sm:p-[0.85rem] rounded-2xl border-2 flex items-center justify-between gap-3.5 cursor-pointer relative active:scale-[0.99] transition-colors duration-150 ${optDelight.cardClass}`}

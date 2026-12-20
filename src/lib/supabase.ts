@@ -178,9 +178,10 @@ const fetchWithTimeout: typeof fetch = async (input, init) => {
   const urlStr = typeof input === 'string' ? input : (input instanceof Request ? input.url : String(input || ''));
   const isAuthRequest = urlStr.includes('/auth/v1/');
   const method = String(init?.method || 'GET').toUpperCase();
+  const isReadMethod = method === 'GET' || method === 'HEAD';
   const isIdempotentUpsert = method === 'POST' && urlStr.includes('on_conflict=');
-  const isIdempotent = method === 'GET' || method === 'HEAD' || method === 'PUT' || isIdempotentUpsert;
-  const fullTimeoutMs = isIdempotent
+  const canFastProbeDirect = isReadMethod || method === 'PUT' || isIdempotentUpsert;
+  const fullTimeoutMs = isReadMethod
     ? SUPABASE_READ_TIMEOUT_MS
     : isAuthRequest
     ? SUPABASE_AUTH_TIMEOUT_MS
@@ -210,7 +211,7 @@ const fetchWithTimeout: typeof fetch = async (input, init) => {
   // misleading "timed out after 4s" errors even when the proxy retry was
   // also in flight. Reads keep the short probe so ISP-blocked networks fail
   // over to the proxy quickly.
-  const directTimeoutMs = proxiedInput && isIdempotent && !isAuthRequest
+  const directTimeoutMs = proxiedInput && canFastProbeDirect && !isAuthRequest
     ? DIRECT_PROBE_TIMEOUT_MS
     : fullTimeoutMs;
 
