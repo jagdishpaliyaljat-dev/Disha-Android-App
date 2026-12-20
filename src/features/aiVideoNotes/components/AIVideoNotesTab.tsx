@@ -346,7 +346,7 @@ export function AIVideoNotesTab({
               >
                 <Coins className="h-3.5 w-3.5 text-amber-500" />
                 <span className="tabular-nums">{coins}</span>
-                <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-200">+{coinRules.coinsPerRewardedAd}</span>
+                <span className="text-[12px] font-semibold text-amber-700 dark:text-amber-200">+{coinRules.coinsPerRewardedAd}</span>
               </button>
             )}
             <button

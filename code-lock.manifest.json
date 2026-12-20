@@ -749,7 +749,7 @@
     "src/contexts/SubscriptionContext.tsx": "2cf67820d7db92cde4d11ecb9c4d4c885b89f51847116f4c0e600b52340f7047",
     "src/data/defaultArticles.ts": "0debb512c054e4f24552b671e54b7477eec8a0379cffa64598051561671789de",
     "src/data/questions.ts": "f4d189fb43f5ac1a53d44a444e13cef91ab91129410096072907f016a66af5dd",
-    "src/features/aiVideoNotes/components/AIVideoNotesTab.tsx": "fa989ac8c65ce3eac083af43af07782d7fbf2c5b0b58379aaf3a4e703834bb72",
+    "src/features/aiVideoNotes/components/AIVideoNotesTab.tsx": "bf06a565ac4d50dc4495536443874ecb095b1ca77dea97beb695f25136af5271",
     "src/features/aiVideoNotes/components/InAppVideoModal.tsx": "cf1df8f53a42e209b6ca74dcd072dccd7be61a41ac29d5df8336bd3f32a57125",
     "src/features/aiVideoNotes/components/NotesView.tsx": "0cd7bf03f61838593bb84e64038760bac8637eb1bb11635b93ce3155e0f89d44",
     "src/features/aiVideoNotes/components/PracticeView.tsx": "0bddcbc3c5af22402654b2f6f0cf58bf0a3ea4958e234e10bcb67d7fa3b084c8",
@@ -1256,7 +1256,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-20T09:43:01.094Z",
+  "lastSealedAt": "2026-12-20T09:47:14.005Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
