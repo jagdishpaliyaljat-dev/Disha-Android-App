@@ -70,7 +70,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
 
   return (
     <section
-      className="relative w-full overflow-hidden rounded-2xl h-[148px] sm:h-[152px] disha-hero-gradient touch-pan-y border border-disha-purple/25 dark:border-disha-purple-light/25 shadow-card select-none"
+      className="relative w-full overflow-hidden rounded-2xl h-[148px] sm:h-[152px] bg-disha-purple disha-hero-gradient touch-pan-y border border-disha-purple/25 dark:border-disha-purple-light/25 shadow-card select-none"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
