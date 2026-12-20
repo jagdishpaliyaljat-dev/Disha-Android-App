@@ -1903,11 +1903,6 @@ function AppContent({
 
   // In-app session close that cleans up URL and selected topic state
   const handleCloseSession = React.useCallback(() => {
-    const isPro = Boolean(premium.isPremium);
-    import('./utils/admobService').then(({ recordQuizCompletionAndMaybeShowAd }) => {
-      recordQuizCompletionAndMaybeShowAd(isPro).catch(() => {});
-    });
-
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       if (url.searchParams.has('session')) {

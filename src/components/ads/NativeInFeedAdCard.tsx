@@ -67,7 +67,7 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
       <div className="my-2 p-3 rounded-2xl bg-gradient-to-r from-amber-500/10 via-purple-500/10 to-indigo-500/10 border border-amber-500/30 dark:border-amber-500/20 shadow-xs flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className="px-1.5 py-0.5 text-[12px] font-semibold uppercase tracking-wider rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30">
-            प्रायोजित Ad
+            दिशा VIP
           </span>
           <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
             दिशा VIP 20-20 टेस्ट सीरीज
@@ -88,9 +88,9 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider rounded-md bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30">
-            प्रायोजित / Sponsored Ad
+            दिशा VIP
           </span>
-          <span className="text-[12px] text-slate-400 font-medium">Google AdMob Feed</span>
+          <span className="text-[12px] text-slate-400 font-medium">विशेष ऑफर</span>
         </div>
         <Sparkles className="w-4 h-4 text-amber-500" />
       </div>

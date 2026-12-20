@@ -174,7 +174,13 @@ export const DEFAULT_ADMOB_CONFIG: AdMobConfig = {
       mock_test_pass: { labelHi: '1 मॉक टेस्ट पास', amount: 1, dailyLimit: 2 },
       pdf_download: { labelHi: '1 PDF डाउनलोड अनलॉक', amount: 1, dailyLimit: 5 },
       ad_free_hour: { labelHi: '1 घंटा Ad-Free अनुभव', amount: 1, dailyLimit: 1 },
+      video_notes_coins: { labelHi: '5 वीडियो नोट्स कॉइन्स', amount: 5, dailyLimit: 8 },
     },
+  },
+  videoNotesCoins: {
+    newUserCoins: 10,
+    coinsPerRewardedAd: 5,
+    minutesPerCoin: 10,
   },
   privacyCompliance: {
     umpEnabled: true,
@@ -506,7 +512,21 @@ function mergeAdMobConfig(raw: Partial<AdMobConfig> & Record<string, any>): AdMo
     formats: { ...DEFAULT_ADMOB_CONFIG.formats, ...(raw.formats || {}) },
     screenPlacements: { ...DEFAULT_ADMOB_CONFIG.screenPlacements, ...(raw.screenPlacements || {}) },
     frequencyControl: { ...DEFAULT_ADMOB_CONFIG.frequencyControl, ...(raw.frequencyControl || {}) },
-    rewardedConfig: { ...DEFAULT_ADMOB_CONFIG.rewardedConfig, ...(raw.rewardedConfig || {}) },
+    rewardedConfig: {
+      ...DEFAULT_ADMOB_CONFIG.rewardedConfig,
+      ...(raw.rewardedConfig || {}),
+      rewards: {
+        ...DEFAULT_ADMOB_CONFIG.rewardedConfig.rewards,
+        ...(raw.rewardedConfig?.rewards || {}),
+      },
+    },
+    videoNotesCoins: {
+      newUserCoins: 10,
+      coinsPerRewardedAd: 5,
+      minutesPerCoin: 10,
+      ...(DEFAULT_ADMOB_CONFIG.videoNotesCoins || {}),
+      ...(raw.videoNotesCoins || {}),
+    },
     privacyCompliance: { ...DEFAULT_ADMOB_CONFIG.privacyCompliance, ...(raw.privacyCompliance || {}) },
     banner: { ...DEFAULT_ADMOB_CONFIG.banner, ...(raw.banner || {}) },
     interstitial: { ...DEFAULT_ADMOB_CONFIG.interstitial, ...(raw.interstitial || {}) },
@@ -1085,7 +1105,10 @@ export async function triggerRewardedAd(
   }
 
   const rewardConfig = currentConfig.rewardedConfig?.rewards?.[rewardType];
-  const rewardAmount = rewardConfig?.amount || currentConfig.rewarded?.rewardDoubtsCount || 5;
+  const rewardAmount =
+    rewardType === 'video_notes_coins' && currentConfig.videoNotesCoins?.coinsPerRewardedAd
+      ? Math.max(1, currentConfig.videoNotesCoins.coinsPerRewardedAd)
+      : rewardConfig?.amount || currentConfig.rewarded?.rewardDoubtsCount || 5;
 
   if (!Capacitor.isNativePlatform()) {
     incrementDailyAdCount('rewarded');

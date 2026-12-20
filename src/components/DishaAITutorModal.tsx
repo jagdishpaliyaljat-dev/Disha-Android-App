@@ -422,7 +422,9 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           showAppToast("Rewarded video ads are currently disabled by admin.", "info", "AdMob");
           return;
         }
-        await triggerRewardedAd('ai_doubts', (amount) => {
+        await triggerRewardedAd('ai_doubts', async (amount) => {
+          const { grantBonusDailyQuota } = await import("../services/payment/featureAccessService");
+          grantBonusDailyQuota("ai_tutor", amount);
           showAppToast(` +${amount} Free AI Doubts credited!`, "success", "Reward Unlocked");
           setMessages((prev) => [
             ...prev,
@@ -845,7 +847,9 @@ ${stepsMarkdown}
                   const { isAdFreeEntitled } = await import("../services/payment/featureAccessService");
                   const profile = loadUserProfile();
                   const isPro = isAdFreeEntitled(profile);
-                  const adStarted = await triggerRewardedAd('ai_doubts', (amount) => {
+                  const adStarted = await triggerRewardedAd('ai_doubts', async (amount) => {
+                    const { grantBonusDailyQuota } = await import("../services/payment/featureAccessService");
+                    grantBonusDailyQuota("ai_tutor", amount);
                     showAppToast(` +${amount} Free AI Doubts credited!`, "success", "Reward Unlocked");
                   }, isPro, profile?.id || (profile as any)?.uid);
                   if (!adStarted) {

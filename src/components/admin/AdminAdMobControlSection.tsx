@@ -796,6 +796,55 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
             ))}
           </div>
 
+          {/* Video Notes Coin Economy */}
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 sm:p-5 space-y-3">
+            <div>
+              <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
+                Video Notes Coin Economy
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                YouTube Video Notes के लिए शुरुआती कॉइन्स, Ad रिवॉर्ड और प्रति कॉइन मिनट कंट्रोल करें
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              {[
+                { key: 'newUserCoins' as const, label: 'New User Coins', min: 0, fallback: 10 },
+                { key: 'coinsPerRewardedAd' as const, label: 'Coins / Full Video Ad', min: 1, fallback: 5 },
+                { key: 'minutesPerCoin' as const, label: 'Minutes / 1 Coin', min: 1, fallback: 10 },
+              ].map(({ key, label, min, fallback }) => {
+                const currentCoinsCfg = config.videoNotesCoins || {
+                  newUserCoins: 10,
+                  coinsPerRewardedAd: 5,
+                  minutesPerCoin: 10,
+                };
+                return (
+                  <div key={key} className="space-y-1">
+                    <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                      {label}
+                    </label>
+                    <input
+                      type="number"
+                      min={min}
+                      value={currentCoinsCfg[key] ?? fallback}
+                      onChange={(e) => {
+                        const parsed = Number(e.target.value);
+                        const num = Number.isFinite(parsed) ? Math.max(min, parsed) : fallback;
+                        updateConfig({
+                          ...config,
+                          videoNotesCoins: {
+                            ...currentCoinsCfg,
+                            [key]: num,
+                          },
+                        });
+                      }}
+                      className="w-full px-3 py-2 rounded-xl text-sm font-bold bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-white focus:outline-none focus:border-disha-purple"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] divide-y divide-slate-100 dark:divide-ink-600">
             <div className="p-4 flex items-center justify-between gap-4">
               <div className="flex items-center gap-2.5">

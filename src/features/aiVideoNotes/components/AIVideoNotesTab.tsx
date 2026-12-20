@@ -5,6 +5,7 @@ import {
   Check,
   ChevronRight,
   ClipboardPaste,
+  Coins,
   Loader2,
   Play,
   Printer,
@@ -12,10 +13,21 @@ import {
   Sparkles,
   Trash2,
   Trophy,
+  Video,
   X,
   Youtube,
 } from 'lucide-react'
 import type { ActiveTab } from '../../../types'
+import { loadUserProfile } from '../../../utils/userProfileStorage'
+import { isAdFreeEntitled } from '../../../services/payment/featureAccessService'
+import { triggerRewardedAd } from '../../../utils/admobService'
+import {
+  addVideoNotesCoins,
+  calculateVideoCoinCost,
+  getVideoNotesCoinRules,
+  getVideoNotesCoins,
+  spendVideoNotesCoins,
+} from '../lib/coins'
 import { buildDemoNotes, deleteNote, findCachedNote, generateNotesViaGateway, listNotes, saveAttempt, saveNote } from '../lib/engine'
 import { formatDuration, relativeDate, sleep, youtubeThumb } from '../lib/format'
 import { parseYouTubeUrl } from '../lib/youtube'
@@ -92,6 +104,22 @@ export function AIVideoNotesTab({
   const [practiceIndices, setPracticeIndices] = React.useState<number[]>([])
   const [lastResult, setLastResult] = React.useState<PracticeResultData | null>(null)
   const abortRef = React.useRef<AbortController | null>(null)
+  const userProfile = React.useMemo(() => loadUserProfile(), [])
+  const userId = userProfile?.id || (userProfile as { uid?: string } | null)?.uid || 'guest'
+  const isPro = isAdFreeEntitled(userProfile)
+  const [coins, setCoins] = React.useState<number>(() => getVideoNotesCoins(userId))
+  const [coinRules, setCoinRules] = React.useState(() => getVideoNotesCoinRules())
+  const [isWatchingAd, setIsWatchingAd] = React.useState(false)
+
+  React.useEffect(() => {
+    setCoins(getVideoNotesCoins(userId))
+    const syncRules = () => {
+      setCoinRules(getVideoNotesCoinRules())
+      setCoins(getVideoNotesCoins(userId))
+    }
+    window.addEventListener('disha_admob_config_changed', syncRules)
+    return () => window.removeEventListener('disha_admob_config_changed', syncRules)
+  }, [userId])
 
   const refresh = React.useCallback(async () => {
     setRecords(await listNotes())
@@ -158,8 +186,13 @@ export function AIVideoNotesTab({
     const cached = await findCachedNote(parsed.videoId, language, style, mcqCount)
     if (cached) {
       setActive(cached)
-      setNotice('यह वीडियो पहले ही नोट्स में बना हुआ है — दोबारा समय नहीं लगा।')
+      setNotice('यह वीडियो पहले ही नोट्स में बना हुआ है — दोबारा समय नहीं लगा (0 कॉइन)।')
       setView('notes')
+      return
+    }
+
+    if (!isPro && coins < 1) {
+      setError('नोट्स बनाने के लिए कम से कम 1 कॉइन चाहिए। पूरा वीडियो Ad देखकर +5 मुफ्त कॉइन्स प्राप्त करें।')
       return
     }
 
@@ -184,8 +217,41 @@ export function AIVideoNotesTab({
           )
         }
       )
-      return saveNote(notes)
+      const saved = await saveNote(notes)
+      if (!isPro) {
+        const cost = calculateVideoCoinCost(saved.data.durationSec)
+        const { spent, remaining } = spendVideoNotesCoins(cost, userId)
+        setCoins(remaining)
+        setNotice(`नोट्स तैयार! ${spent} कॉइन उपयोग हुए • शेष बैलेंस: ${remaining} कॉइन्स`)
+      }
+      return saved
     })
+  }
+
+  const handleWatchAdForCoins = async () => {
+    if (isWatchingAd) return
+    setIsWatchingAd(true)
+    try {
+      const adStarted = await triggerRewardedAd(
+        'video_notes_coins',
+        (amount) => {
+          const earned = amount || coinRules.coinsPerRewardedAd
+          const next = addVideoNotesCoins(earned, userId)
+          setCoins(next)
+          setError(null)
+          setNotice(`पूरा Ad देखने के लिए धन्यवाद! +${earned} कॉइन्स मिले • कुल बैलेंस: ${next} कॉइन्स`)
+        },
+        isPro,
+        userId
+      )
+      if (!adStarted) {
+        setNotice('अभी वीडियो Ad उपलब्ध नहीं है या एडमिन द्वारा बंद है।')
+      }
+    } catch {
+      setNotice('वीडियो Ad लोड नहीं हो सका। थोड़ी देर बाद दोबारा कोशिश करें।')
+    } finally {
+      setIsWatchingAd(false)
+    }
   }
 
   const handleDemo = async () => {
@@ -269,13 +335,28 @@ export function AIVideoNotesTab({
               </h1>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => void handleDemo()}
-            className="h-9 shrink-0 rounded-full border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3.5 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-ui hover:border-disha-purple/40 hover:text-disha-purple dark:hover:text-disha-purple-light active:scale-95"
-          >
-            डेमो
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {!isPro && (
+              <button
+                type="button"
+                onClick={() => void handleWatchAdForCoins()}
+                disabled={isWatchingAd}
+                title={`पूरा वीडियो Ad देखें और +${coinRules.coinsPerRewardedAd} कॉइन्स पाएँ`}
+                className="flex h-9 items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-3 text-xs font-bold text-amber-800 dark:text-amber-300 transition-ui hover:bg-amber-500/15 active:scale-95 disabled:opacity-60"
+              >
+                <Coins className="h-3.5 w-3.5 text-amber-500" />
+                <span className="tabular-nums">{coins}</span>
+                <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-200">+{coinRules.coinsPerRewardedAd}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => void handleDemo()}
+              className="h-9 shrink-0 rounded-full border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3.5 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-ui hover:border-disha-purple/40 hover:text-disha-purple dark:hover:text-disha-purple-light active:scale-95"
+            >
+              डेमो
+            </button>
+          </div>
         </header>
       )}
 
@@ -400,6 +481,16 @@ export function AIVideoNotesTab({
               <div className="rounded-2xl bg-rose-500/10 border border-rose-500/25 p-3">
                 <p className="text-xs leading-relaxed text-rose-700 dark:text-rose-200">{error}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
+                  {!isPro && (
+                    <button
+                      type="button"
+                      onClick={() => void handleWatchAdForCoins()}
+                      disabled={isWatchingAd}
+                      className="min-h-[36px] flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3 text-xs font-semibold text-white transition-ui disabled:opacity-60"
+                    >
+                      <Video className="h-3.5 w-3.5" /> पूरा Ad देखें (+{coinRules.coinsPerRewardedAd} कॉइन्स)
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => void handleDemo()}
@@ -415,6 +506,26 @@ export function AIVideoNotesTab({
                     बंद करें
                   </button>
                 </div>
+              </div>
+            )}
+
+            {!isPro && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-500/25 bg-amber-500/8 px-3.5 py-2.5">
+                <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
+                  <Coins className="h-4 w-4 shrink-0 text-amber-500" />
+                  <span>
+                    <strong className="tabular-nums">{coins} कॉइन्स</strong> · {coinRules.minutesPerCoin} मिनट वीडियो = 1 कॉइन
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleWatchAdForCoins()}
+                  disabled={isWatchingAd}
+                  className="flex min-h-[34px] items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3 text-xs font-bold text-white shadow-2xs transition-ui active:scale-95 disabled:opacity-60"
+                >
+                  <Video className="h-3.5 w-3.5" />
+                  {isWatchingAd ? 'Ad लोड हो रहा है…' : `पूरा Ad देखें (+${coinRules.coinsPerRewardedAd} कॉइन्स)`}
+                </button>
               </div>
             )}
 

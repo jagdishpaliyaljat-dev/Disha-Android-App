@@ -267,6 +267,35 @@ export function getLocalFeatureUsage(featureKey: string): number {
   return inMemoryUsage[key] || 0;
 }
 
+/** Check local daily bonus granted via rewarded ads */
+export function getLocalFeatureBonus(featureKey: string): number {
+  const { todayKey } = getQuotaResetBoundaries();
+  const key = `disha_feature_bonus_${featureKey}_${todayKey}`;
+  if (typeof localStorage !== "undefined") {
+    try {
+      const val = localStorage.getItem(key);
+      if (val !== null && val !== undefined) return Math.max(0, Number(val) || 0);
+    } catch {}
+  }
+  return Math.max(0, inMemoryUsage[key] || 0);
+}
+
+/** Credit bonus daily quota (e.g., after watching a rewarded video ad) */
+export function grantBonusDailyQuota(featureKey: string, bonusAmount: number): number {
+  const safeBonus = Math.max(0, Math.floor(Number(bonusAmount) || 0));
+  if (safeBonus <= 0) return getLocalFeatureBonus(featureKey);
+  const { todayKey } = getQuotaResetBoundaries();
+  const key = `disha_feature_bonus_${featureKey}_${todayKey}`;
+  const nextBonus = getLocalFeatureBonus(featureKey) + safeBonus;
+  inMemoryUsage[key] = nextBonus;
+  if (typeof localStorage !== "undefined") {
+    try {
+      localStorage.setItem(key, String(nextBonus));
+    } catch {}
+  }
+  return nextBonus;
+}
+
 /** Check local monthly usage */
 export function getLocalMonthlyUsage(featureKey: string): number {
   const { monthKey } = getQuotaResetBoundaries();
@@ -744,8 +773,11 @@ export function canAccess(
 
   // 4. Daily Limit Check
   const usedToday = getLocalFeatureUsage(featureKey);
-  if (dailyLimit !== null && dailyLimit !== undefined) {
-    if (dailyLimit === 0) {
+  const bonusToday = getLocalFeatureBonus(featureKey);
+  const effectiveDailyLimit =
+    dailyLimit !== null && dailyLimit !== undefined ? dailyLimit + bonusToday : dailyLimit;
+  if (effectiveDailyLimit !== null && effectiveDailyLimit !== undefined) {
+    if (effectiveDailyLimit === 0) {
       return {
         allowed: false,
         reason: "locked_premium_only",
@@ -759,12 +791,12 @@ export function canAccess(
         rule,
       };
     }
-    if (usedToday + requestedAmount - 1 >= dailyLimit || usedToday >= dailyLimit) {
+    if (usedToday + requestedAmount - 1 >= effectiveDailyLimit || usedToday >= effectiveDailyLimit) {
       return {
         allowed: false,
         reason: "daily_limit_exceeded",
-        freeDailyLimit: dailyLimit,
-        dailyLimit,
+        freeDailyLimit: effectiveDailyLimit,
+        dailyLimit: effectiveDailyLimit,
         monthlyLimit,
         usedToday,
         remainingToday: 0,
@@ -773,7 +805,7 @@ export function canAccess(
         configVersion: Number(effectiveFreeCfg.configVersion || 1),
         message:
           rule.custom_lock_message ||
-          `दैनिक सीमा (${usedToday}/${dailyLimit}) पूर्ण हो चुकी है। शेष: 0। अगला रीसेट: ${new Date(resetDailyAt).toLocaleTimeString()}।`,
+          `दैनिक सीमा (${usedToday}/${effectiveDailyLimit}) पूर्ण हो चुकी है। शेष: 0। अगला रीसेट: ${new Date(resetDailyAt).toLocaleTimeString()}।`,
         rule,
       };
     }
@@ -806,14 +838,17 @@ export function canAccess(
 
   return {
     allowed: true,
-    reason: dailyLimit !== null || monthlyLimit !== null ? "daily_limit_available" : "free_unlimited",
-    isUnlimited: dailyLimit === null && monthlyLimit === null,
-    freeDailyLimit: dailyLimit,
-    dailyLimit,
+    reason: effectiveDailyLimit !== null || monthlyLimit !== null ? "daily_limit_available" : "free_unlimited",
+    isUnlimited: effectiveDailyLimit === null && monthlyLimit === null,
+    freeDailyLimit: effectiveDailyLimit,
+    dailyLimit: effectiveDailyLimit,
     monthlyLimit,
     usedToday,
     usedMonth,
-    remainingToday: dailyLimit !== null ? Math.max(0, dailyLimit - usedToday) : null,
+    remainingToday:
+      effectiveDailyLimit !== null && effectiveDailyLimit !== undefined
+        ? Math.max(0, effectiveDailyLimit - usedToday)
+        : null,
     remainingMonth: monthlyLimit !== null ? Math.max(0, monthlyLimit - usedMonth) : null,
     resetDailyAt,
     resetMonthlyAt,

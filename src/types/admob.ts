@@ -51,11 +51,17 @@ export interface RewardedItemConfig {
   dailyLimit: number;
 }
 
-export type RewardType = 'ai_doubts' | 'mock_test_pass' | 'pdf_download' | 'ad_free_hour';
+export type RewardType = 'ai_doubts' | 'mock_test_pass' | 'pdf_download' | 'ad_free_hour' | 'video_notes_coins';
 
 export interface RewardedAdEconomyConfig {
   defaultRewardType: RewardType;
   rewards: Record<RewardType, RewardedItemConfig>;
+}
+
+export interface VideoNotesCoinsConfig {
+  newUserCoins: number;
+  coinsPerRewardedAd: number;
+  minutesPerCoin: number;
 }
 
 export interface PrivacyComplianceConfig {
@@ -117,6 +123,7 @@ export interface AdMobConfig {
   screenPlacements: Record<ScreenId, ScreenAdPlacement>;
   frequencyControl: FrequencyControlConfig;
   rewardedConfig: RewardedAdEconomyConfig;
+  videoNotesCoins?: VideoNotesCoinsConfig;
   privacyCompliance: PrivacyComplianceConfig;
   // Optional legacy format aliases preserved for backward compatibility
   banner?: {
