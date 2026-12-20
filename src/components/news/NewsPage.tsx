@@ -87,6 +87,7 @@ interface NewsPageProps {
   isAuthenticated: boolean;
   onOpenLogin: () => void;
   onNavigateHome: () => void;
+  onBack?: () => void;
   onSelectArticleSlug?: (slug: string | null) => void;
   onNavigateAdminNews?: () => void;
   onNavigateTab?: (tab: any) => void;
@@ -98,6 +99,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   isAuthenticated,
   onOpenLogin,
   onNavigateHome,
+  onBack,
   onSelectArticleSlug,
   onNavigateAdminNews,
   onNavigateTab,
@@ -461,14 +463,15 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   };
 
   const handleBackToList = () => {
-    if (typeof window !== "undefined" && window.history.length > 1 && window.location.pathname.startsWith("/news/")) {
-      window.history.back();
-    } else {
-      setSelectedSlug(null);
-      setActiveArticle(null);
-      onSelectArticleSlug?.(null);
+    setSelectedSlug(null);
+    setActiveArticle(null);
+    onSelectArticleSlug?.(null);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
   };
+
+  useBackHandler(Boolean(selectedSlug), handleBackToList);
 
   const handleOpenShare = (art?: NewsArticle | null) => {
     const targetArt = art || activeArticle;
@@ -2520,9 +2523,10 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
-              onClick={onNavigateHome}
-              className="p-2 rounded-xl bg-slate-100/80 dark:bg-ink-700 hover:bg-slate-200/70 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shrink-0"
-              aria-label="Back to Home"
+              type="button"
+              onClick={onBack || onNavigateHome}
+              className="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-100/80 dark:bg-ink-700 hover:bg-slate-200/70 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              aria-label="Back"
             >
               <ArrowLeft className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
             </button>

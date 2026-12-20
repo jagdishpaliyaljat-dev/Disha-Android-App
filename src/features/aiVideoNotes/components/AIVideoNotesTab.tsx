@@ -18,6 +18,7 @@ import {
   Youtube,
 } from 'lucide-react'
 import type { ActiveTab } from '../../../types'
+import { useBackHandler } from '../../../hooks/useBackHandler'
 import { loadUserProfile } from '../../../utils/userProfileStorage'
 import { isAdFreeEntitled } from '../../../services/payment/featureAccessService'
 import { triggerRewardedAd } from '../../../utils/admobService'
@@ -146,6 +147,11 @@ export function AIVideoNotesTab({
     if (onBack) onBack()
     else onNavigateTab?.('home')
   }
+
+  useBackHandler(view !== 'home', () => {
+    setView('home')
+    setError(null)
+  })
 
   const startProcessing = () => {
     setView('processing')

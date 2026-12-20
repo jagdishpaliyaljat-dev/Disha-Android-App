@@ -4495,6 +4495,7 @@ function AppContent({
           <CurrentAffairsTab
             onStartSession={handleStartSession}
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
+            onBack={handleNavigateBackTab}
             isAdmin={isAdmin}
             onOpenAdminManage={() => setActiveTab('admin')}
           />
@@ -4701,6 +4702,7 @@ function AppContent({
             isAuthenticated={isAuthenticated}
             onOpenLogin={() => setIsLoginOpen(true)}
             onNavigateHome={() => setActiveTab('home')}
+            onBack={handleNavigateBackTab}
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
             onSelectArticleSlug={(slug: string | null) => setSelectedArticleSlug(slug)}
             isAdmin={isAdmin}

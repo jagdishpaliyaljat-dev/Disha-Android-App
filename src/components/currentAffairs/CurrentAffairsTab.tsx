@@ -24,12 +24,14 @@ import {
   toGoogleDrivePreviewUrl,
 } from "../../services/currentAffairsService";
 import { DrivePdfViewerModal } from "./DrivePdfViewerModal";
+import { useBackHandler } from "../../hooks/useBackHandler";
 import { showAppToast } from "../../utils/adminToast";
 import { triggerHaptic } from "../../utils/audioFeedback";
 
 interface CurrentAffairsTabProps {
   onStartSession: (session: MCQSession) => void;
   onNavigateTab?: (tab: ActiveTab) => void;
+  onBack?: () => void;
   isAdmin?: boolean;
   onOpenAdminManage?: () => void;
 }
@@ -37,6 +39,7 @@ interface CurrentAffairsTabProps {
 export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
   onStartSession,
   onNavigateTab,
+  onBack,
   isAdmin = false,
   onOpenAdminManage,
 }) => {
@@ -130,10 +133,15 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
     } else if (selectedChapter) {
       setSelectedChapter(null);
       setTopics([]);
+    } else if (onBack) {
+      onBack();
     } else {
       onNavigateTab?.("home");
     }
   };
+
+  useBackHandler(Boolean(selectedChapter || selectedTopic), handleBack);
+  useBackHandler(pdfModal.open, () => setPdfModal({ open: false, url: "", title: "" }));
 
   const handleStartSubTopicMCQs = async (sub: CASubTopic) => {
     triggerHaptic("medium");
