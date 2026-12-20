@@ -1,5 +1,4 @@
-import React, { useState } from "react";
-import { User, Sparkles } from "lucide-react";
+import React, { useState, useEffect } from "react";
 
 export interface AnimeCharacter {
   id: string;
@@ -17,7 +16,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Gojo Satoru",
     series: "Jujutsu Kaisen",
     seed: "GojoSatoru",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=GojoSatoru&backgroundColor=b6e3f4",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=GojoSatoru&backgroundColor=b6e3f4&scale=85",
     accentColor: "#38bdf8",
     badge: "Special Grade",
   },
@@ -26,7 +25,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Tanjiro",
     series: "Demon Slayer",
     seed: "TanjiroKamado",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=TanjiroKamado&backgroundColor=ffd5dc",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=TanjiroKamado&backgroundColor=ffd5dc&scale=85",
     accentColor: "#ef4444",
     badge: "Sun Breather",
   },
@@ -35,7 +34,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Zenitsu",
     series: "Demon Slayer",
     seed: "ZenitsuAgatsuma",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=ZenitsuAgatsuma&backgroundColor=ffdfbf",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=ZenitsuAgatsuma&backgroundColor=ffdfbf&scale=85",
     accentColor: "#f59e0b",
     badge: "Thunder Striker",
   },
@@ -44,7 +43,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Nezuko",
     series: "Demon Slayer",
     seed: "NezukoChan",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=NezukoChan&backgroundColor=ffd5dc",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=NezukoChan&backgroundColor=ffd5dc&scale=85",
     accentColor: "#ec4899",
     badge: "Demon Princess",
   },
@@ -53,7 +52,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Zoro",
     series: "One Piece",
     seed: "RoronoaZoro",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=RoronoaZoro&backgroundColor=c0aede",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=RoronoaZoro&backgroundColor=c0aede&scale=85",
     accentColor: "#10b981",
     badge: "3-Sword Master",
   },
@@ -62,7 +61,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Luffy",
     series: "One Piece",
     seed: "MonkeyDLuffy",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=MonkeyDLuffy&backgroundColor=ffdfbf",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=MonkeyDLuffy&backgroundColor=ffdfbf&scale=85",
     accentColor: "#f97316",
     badge: "Gear 5 King",
   },
@@ -71,7 +70,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Naruto",
     series: "Naruto Shippuden",
     seed: "NarutoUzumaki",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=NarutoUzumaki&backgroundColor=ffd5dc",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=NarutoUzumaki&backgroundColor=ffd5dc&scale=85",
     accentColor: "#f59e0b",
     badge: "Sage Hokage",
   },
@@ -80,7 +79,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Sasuke",
     series: "Naruto Shippuden",
     seed: "SasukeUchiha",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=SasukeUchiha&backgroundColor=b6e3f4",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=SasukeUchiha&backgroundColor=b6e3f4&scale=85",
     accentColor: "#6366f1",
     badge: "Shadow Shinobi",
   },
@@ -89,7 +88,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Levi",
     series: "Attack on Titan",
     seed: "CaptainLevi",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=CaptainLevi&backgroundColor=c0aede",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=CaptainLevi&backgroundColor=c0aede&scale=85",
     accentColor: "#64748b",
     badge: "Captain",
   },
@@ -98,7 +97,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Mikasa",
     series: "Attack on Titan",
     seed: "MikasaAckerman",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=MikasaAckerman&backgroundColor=ffd5dc",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=MikasaAckerman&backgroundColor=ffd5dc&scale=85",
     accentColor: "#e11d48",
     badge: "Titan Slayer",
   },
@@ -107,7 +106,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Goku",
     series: "Dragon Ball",
     seed: "SonGoku",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=SonGoku&backgroundColor=ffdfbf",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=SonGoku&backgroundColor=ffdfbf&scale=85",
     accentColor: "#eab308",
     badge: "Ultra Instinct",
   },
@@ -116,7 +115,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Sukuna",
     series: "Jujutsu Kaisen",
     seed: "RyomenSukuna",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=RyomenSukuna&backgroundColor=ffd5dc",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=RyomenSukuna&backgroundColor=ffd5dc&scale=85",
     accentColor: "#b91c1c",
     badge: "King of Curses",
   },
@@ -125,7 +124,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Kakashi",
     series: "Naruto Shippuden",
     seed: "KakashiHatake",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=KakashiHatake&backgroundColor=b6e3f4",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=KakashiHatake&backgroundColor=b6e3f4&scale=85",
     accentColor: "#0284c7",
     badge: "Copy Ninja",
   },
@@ -134,7 +133,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Itachi",
     series: "Naruto Shippuden",
     seed: "ItachiUchiha",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=ItachiUchiha&backgroundColor=c0aede",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=ItachiUchiha&backgroundColor=c0aede&scale=85",
     accentColor: "#be123c",
     badge: "Tsukuyomi",
   },
@@ -143,7 +142,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Eren",
     series: "Attack on Titan",
     seed: "ErenYeager",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=ErenYeager&backgroundColor=ffd5dc",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=ErenYeager&backgroundColor=ffd5dc&scale=85",
     accentColor: "#047857",
     badge: "Attack Titan",
   },
@@ -152,7 +151,7 @@ export const ANIME_CHARACTERS: AnimeCharacter[] = [
     name: "Saitama",
     series: "One Punch Man",
     seed: "OnePunchHero",
-    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=OnePunchHero&backgroundColor=ffdfbf",
+    avatarUrl: "https://api.dicebear.com/7.x/adventurer/svg?seed=OnePunchHero&backgroundColor=ffdfbf&scale=85",
     accentColor: "#e11d48",
     badge: "One Punch",
   },
@@ -175,31 +174,36 @@ export const BattleAvatar: React.FC<BattleAvatarProps> = ({
 }) => {
   const [hasError, setHasError] = useState(false);
 
+  useEffect(() => {
+    setHasError(false);
+  }, [avatar]);
+
   const isUrl = Boolean(avatar && (avatar.startsWith("http") || avatar.startsWith("data:") || avatar.startsWith("/")));
 
   const sizeStyles = {
-    sm: "w-6 h-6 text-xs",
-    md: "w-9 h-9 text-base",
+    sm: "w-7 h-7 text-xs",
+    md: "w-10 h-10 text-base",
     lg: "w-12 h-12 text-xl",
     xl: "w-16 h-16 text-2xl",
   }[size];
 
-  // Matched anime character for extra flair
+  // Matched anime character for accent ring when badge mode is requested
   const matchedChar = ANIME_CHARACTERS.find(
     (c) => c.avatarUrl === avatar || c.name.toLowerCase() === avatar.toLowerCase()
   );
 
   return (
     <div
-      className={`relative inline-flex items-center justify-center shrink-0 rounded-full bg-slate-100 dark:bg-ink-700 ring-1 ring-slate-200/80 dark:ring-ink-600 ${sizeStyles} ${className}`}
+      className={`relative inline-flex items-center justify-center shrink-0 rounded-full overflow-hidden bg-slate-100 dark:bg-ink-700 ring-1 ring-slate-200/80 dark:ring-ink-600 ${sizeStyles} ${className}`}
+      style={showBadge && matchedChar ? { boxShadow: `0 0 0 2px ${matchedChar.accentColor}` } : undefined}
     >
       {isUrl && !hasError ? (
         <img
           src={avatar}
           alt={name ? `${name} battle avatar` : "Player battle avatar"}
-          width={48}
-          height={48}
-          className="w-full h-full rounded-full object-cover object-center"
+          width={64}
+          height={64}
+          className="w-full h-full object-contain object-center"
           loading="lazy"
           decoding="async"
           onError={() => setHasError(true)}
@@ -207,22 +211,13 @@ export const BattleAvatar: React.FC<BattleAvatarProps> = ({
       ) : (
         <span className="font-bold select-none flex items-center justify-center text-slate-800 dark:text-slate-200">
           {isUrl && hasError ? (
-            <span className="text-[12px] uppercase font-bold text-slate-600 dark:text-slate-400">
+            <span className="text-xs uppercase font-bold text-slate-600 dark:text-slate-400">
               {name.charAt(0) || "P"}
             </span>
           ) : (
-            avatar || "⚔️"
+            avatar || name.charAt(0) || "P"
           )}
         </span>
-      )}
-
-      {showBadge && matchedChar && (
-        <div
-          className="absolute -bottom-1 -right-1 z-10 px-1 py-0.2 rounded-full text-[12px] font-semibold text-white shadow-xs ring-1 ring-white/70"
-          style={{ backgroundColor: matchedChar.accentColor }}
-        >
-          {matchedChar.badge}
-        </div>
       )}
     </div>
   );

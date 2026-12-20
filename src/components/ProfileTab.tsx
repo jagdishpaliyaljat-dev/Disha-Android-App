@@ -59,6 +59,7 @@ import { AppSettingsModal } from "./AppSettingsModal";
 import { PlayStoreReviewPromptModal } from "./PlayStoreReviewPromptModal";
 import { AppLogo } from "./AppLogo";
 import { UserAvatar } from "./ui/UserAvatar";
+import { ANIME_CHARACTERS, BattleAvatar } from "./battle/BattleAvatar";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { useBackHandler } from "../hooks/useBackHandler";
 import { SITE_CONFIG } from "../config/siteConfig";
@@ -234,6 +235,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   }, [user]);
 
   const [editName, setEditName] = useState("");
+  const [editPhotoURL, setEditPhotoURL] = useState<string>("");
   const [editTargetExam, setEditTargetExam] = useState("");
   const [editDailyGoal, setEditDailyGoal] = useState<number>(30);
   const [editPhone, setEditPhone] = useState("");
@@ -244,6 +246,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   useEffect(() => {
     if (activeProfile) {
       setEditName(activeProfile.name || "");
+      setEditPhotoURL(activeProfile.photoURL || "");
       setEditTargetExam(activeProfile.targetExam || "RPSC RAS Pre");
       setEditDailyGoal(activeProfile.dailyGoalQuestions || settings.dailyGoal || 30);
       setEditPhone(
@@ -378,6 +381,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
     setEditProfileError(null);
 
     const nextName = editName.trim() || "Aspirant";
+    const nextPhotoURL = editPhotoURL.trim() || undefined;
     const nextExam = editTargetExam.trim() || "RPSC RAS Pre";
     const nextGoal = Number(editDailyGoal) || 30;
     const rawPhone = editPhone.trim();
@@ -443,6 +447,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             data: {
               full_name: nextName,
               phone: normalizedPhone || null,
+              avatar_url: nextPhotoURL || null,
             },
           };
           if (emailChanged) {
@@ -490,6 +495,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
     const updated: UserProfile = {
       ...activeProfile,
       name: nextName,
+      photoURL: nextPhotoURL,
       email: finalEmail,
       phone: normalizedPhone,
       targetExam: nextExam,
@@ -1238,7 +1244,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Edit Profile"
-            className="relative bg-white dark:bg-ink-800 rounded-[20px] p-5 w-full max-w-sm border border-slate-200 dark:border-ink-600 shadow-pop space-y-4"
+            className="relative bg-white dark:bg-ink-800 rounded-[20px] p-5 w-full max-w-sm max-h-[90dvh] overflow-y-auto border border-slate-200 dark:border-ink-600 shadow-pop space-y-4"
           >
             <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-ink-600">
               <div className="flex items-center gap-2.5">
@@ -1260,6 +1266,59 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             </div>
 
             <form onSubmit={handleSaveProfile} className="space-y-3.5">
+              {/* Avatar Picker */}
+              <div>
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1.5">
+                  Profile Avatar
+                </span>
+                <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                  <button
+                    type="button"
+                    aria-label="Use default initial avatar"
+                    aria-pressed={!editPhotoURL}
+                    onClick={() => {
+                      triggerHaptic("light");
+                      setEditPhotoURL("");
+                    }}
+                    className={`shrink-0 flex flex-col items-center p-1.5 min-w-[56px] min-h-[44px] rounded-xl border transition-ui cursor-pointer ${
+                      !editPhotoURL
+                        ? "bg-disha-purple/10 dark:bg-disha-purple/25 border-disha-purple dark:border-disha-purple-light"
+                        : "bg-slate-50 dark:bg-ink-900 border-slate-200 dark:border-ink-600 hover:bg-slate-100 dark:hover:bg-ink-700"
+                    }`}
+                  >
+                    <UserAvatar name={editName || userName} sizeClassName="w-10 h-10" />
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1">
+                      Default
+                    </span>
+                  </button>
+                  {ANIME_CHARACTERS.map((char) => {
+                    const isSelected = editPhotoURL === char.avatarUrl;
+                    return (
+                      <button
+                        key={char.id}
+                        type="button"
+                        aria-label={`Select ${char.name} avatar`}
+                        aria-pressed={isSelected}
+                        onClick={() => {
+                          triggerHaptic("light");
+                          setEditPhotoURL(char.avatarUrl);
+                        }}
+                        className={`shrink-0 flex flex-col items-center p-1.5 min-w-[56px] min-h-[44px] rounded-xl border transition-ui cursor-pointer ${
+                          isSelected
+                            ? "bg-disha-purple/10 dark:bg-disha-purple/25 border-disha-purple dark:border-disha-purple-light"
+                            : "bg-slate-50 dark:bg-ink-900 border-slate-200 dark:border-ink-600 hover:bg-slate-100 dark:hover:bg-ink-700"
+                        }`}
+                      >
+                        <BattleAvatar avatar={char.avatarUrl} name={char.name} size="md" />
+                        <span className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1 max-w-[52px] truncate">
+                          {char.name.split(" ")[0]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div>
                 <label htmlFor="profile-edit-name" className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
                   Full Name

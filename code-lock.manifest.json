@@ -615,7 +615,7 @@
     "src/components/ParsedQuestion.tsx": "8a40fca9316d0b1bfb064cff35f8186d9a9670354c52e9304a2ffccd68eee7f0",
     "src/components/PlayStoreReviewPromptModal.tsx": "fd605dd7f22d66e765750e5db980aa262912b5fd8d2499c1582d4d1deb279047",
     "src/components/PrivacyPolicyPage.tsx": "e0d2ee485b8bfd19540282f183f3653967abca0085365bcff7e77d553e5d34e7",
-    "src/components/ProfileTab.tsx": "f0513fca8d2f4d957a43eb9dcdc02bb11270ffb20f3a6f9328c7b4f3dbd50791",
+    "src/components/ProfileTab.tsx": "0da9f585b5e514e2a002e2fada8646e8c017e791f61ff993310d868dd13fa7ac",
     "src/components/QuestionLandingModal.tsx": "e6ff106c97dc1f75b0c72087498015dae56185adf890f99733fec25f256bdabb",
     "src/components/QuestionReportModal.tsx": "d159d65e75f4179a8dd8518b732e3c2ebce481483c35f15d43ea7d8dd3ede1cb",
     "src/components/QuestionTable.tsx": "90a550fa0d8f6848d4eead0cedf45bbf26fd3673029f1aaa6278bb7c06e1186d",
@@ -716,7 +716,7 @@
     "src/components/analyzer/PaperUploadSection.tsx": "024ef8519537f0422d57db67b2f600afa4befce7eeb1e4d3f03447c2d2b916f6",
     "src/components/analyzer/QuestionComparisonModal.tsx": "3a4db07f7371172638f751ecc10e34dc1ab986224cbb5cf36eb8a67baa4e70ea",
     "src/components/battle/BattleArenaView.tsx": "3bea0f62a29c600c79f826ca630429ec3fee634ee12368b4e48968f0b62780ac",
-    "src/components/battle/BattleAvatar.tsx": "7a804df649b521a369dc06c1de0ba652ccc8423de60062fad921e7325d69ea87",
+    "src/components/battle/BattleAvatar.tsx": "a24e51bce0b22155216b32dad0dbb66185759e1c20bca298db41642200f8aaab",
     "src/components/battle/BattleLobbyView.tsx": "291658928e0a4f8656f8d9bd26cc1e47a5230129a9d43b29a98d4777765a4808",
     "src/components/battle/BattlePodiumView.tsx": "b8f55062fb72d5f2c1ab6d92e2d14519666f61814a903fb9b1b0c5125c8bd0b8",
     "src/components/battle/CustomQuestionPickerModal.tsx": "a160a7fe4a97ce70f89f67a9d34d4e03696d493452b80263ae5a63dd213845a0",
@@ -740,7 +740,7 @@
     "src/components/seo/SeoLandingStrip.tsx": "6f3409be85cddbbb2cb055140a4e91cec067f6bb6c117a3c742f69b8b64cd10e",
     "src/components/ui/AppModal.tsx": "c311ae3e7849f79f95af4ae90fcfa98b1072a24c8391c86187410172fb4211eb",
     "src/components/ui/LoadingScreen.tsx": "5b4c18b5ca3dbe03430627afe7f22dd6d64e9df59cd57c498797037f340d2a27",
-    "src/components/ui/UserAvatar.tsx": "059473c00381506df236b0f7bc2f52716b4e6ab75f4c851f665efd9986a91735",
+    "src/components/ui/UserAvatar.tsx": "43453ba6a87548f0ece6463a37241d577bae3d0dc13c5a3cb74a8a6b2248321e",
     "src/config/paymentConfig.ts": "23022cc6bae5619059afeb3f1946c063d90eedfc5f37d3bd813412ce193e5167",
     "src/config/siteConfig.ts": "e58f213ddaa0596730ce5702a6450c675ac7cc1a6143c87557da38a7f1405899",
     "src/context/Disha2020Provider.tsx": "a932f743776c0e8fb73e2442e6961ebbbef45b03f7d677086334caa966d5ee4a",
@@ -1256,7 +1256,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-20T19:48:37.211Z",
+  "lastSealedAt": "2026-12-20T20:42:41.631Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

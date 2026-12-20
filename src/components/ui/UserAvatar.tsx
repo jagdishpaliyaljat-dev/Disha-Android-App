@@ -67,7 +67,11 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
           alt={alt || displayName}
           width={48}
           height={48}
-          className="w-full h-full object-cover"
+          className={
+            imageSource.includes("dicebear.com")
+              ? "w-full h-full object-contain object-center"
+              : "w-full h-full object-cover"
+          }
           loading="lazy"
           decoding="async"
           crossOrigin="anonymous"
