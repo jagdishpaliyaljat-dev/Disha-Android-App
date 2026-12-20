@@ -176,7 +176,7 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
     it("banner crossfades without a blank gap and pauses for reduced-motion users", () => {
       const banner = read("src/components/BannerSlides.tsx");
       expect(banner).not.toContain('mode="wait"');
-      expect(banner).toContain("h-[216px] sm:h-[224px] bg-disha-purple");
+      expect(banner).toContain("h-[148px] sm:h-[152px] bg-disha-purple");
       expect(banner).toContain("useReducedMotion");
       expect(banner).toContain("bannerPaused");
       expect(banner).toContain("stopPropagation");

@@ -1105,7 +1105,7 @@ export default async function handler(req, res) {
         article = data[0];
       }
     }
-  } catch (err) {
+  } catch {
     // Graceful fallback when Supabase lookup fails
   }
 

@@ -141,7 +141,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                     </svg>
 
                     {banner.badge && (
-                      <span className="inline-flex items-center self-start text-[11px] font-semibold px-2 py-0.5 rounded-md bg-ink-900/45 text-white border border-white/25 mb-1 shadow-xs shrink-0">
+                      <span className="inline-flex items-center self-start text-xs font-semibold px-2 py-0.5 rounded-md bg-ink-900/45 text-white border border-white/25 mb-1 shadow-xs shrink-0">
                         {banner.badge}
                       </span>
                     )}

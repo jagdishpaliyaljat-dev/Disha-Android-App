@@ -14,6 +14,7 @@ import {
   Question,
   QuestionProgress,
   ProgressStore,
+  UserQuestionsStore,
   AppNotification,
   BookmarkReasonTag,
 } from './types';
