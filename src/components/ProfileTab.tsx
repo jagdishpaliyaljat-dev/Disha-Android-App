@@ -573,13 +573,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         {/* 1. HERO ASPIRANT IDENTITY & STATS CARD */}
         <section
           aria-label="Aspirant Profile Summary"
-          className="bg-white dark:bg-ink-800 p-4 sm:p-5 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600 shadow-card relative overflow-hidden space-y-3.5"
+          className="bg-white dark:bg-ink-800 p-3 sm:p-3.5 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600 shadow-card relative overflow-hidden space-y-2"
         >
           {/* Top Identity Row: Avatar · Name/Role/Contact · Edit */}
-          <div className="flex items-center gap-3.5">
+          <div className="flex items-center gap-2.5">
             <div className="relative shrink-0">
               <div
-                className={`w-14 h-14 rounded-full transition-ui ${
+                className={`w-11 h-11 rounded-full transition-ui ${
                   isVipActive
                     ? "p-[2px] ring-2 ring-amber-400/70"
                     : "ring-1 ring-slate-200 dark:ring-ink-600"
@@ -605,7 +605,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
             <div className="flex-1 min-w-0 space-y-0.5">
               <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50 tracking-tight truncate leading-snug">
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-50 tracking-tight truncate leading-tight">
                   {userName}
                 </h2>
                 {isAdmin ? (
@@ -652,7 +652,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 setInitialEditFocus("name");
                 setShowEditProfileModal(true);
               }}
-              className="min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-ink-900/70 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/40 hover:bg-disha-purple/8 text-slate-700 dark:text-slate-200 hover:text-disha-purple-deep dark:hover:text-disha-purple-light text-xs font-semibold flex items-center gap-1.5 transition-ui cursor-pointer shrink-0 active:scale-95"
+              className="min-h-[40px] px-2.5 rounded-xl bg-slate-50 dark:bg-ink-900/70 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/40 hover:bg-disha-purple/8 text-slate-700 dark:text-slate-200 hover:text-disha-purple-deep dark:hover:text-disha-purple-light text-xs font-semibold flex items-center gap-1 transition-ui cursor-pointer shrink-0 active:scale-95"
             >
               <Edit2 size={13} />
               <span>Edit</span>
@@ -660,7 +660,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           </div>
 
           {/* Target Exam & Profile Completion Row (Flat Tonal Inset) */}
-          <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-ink-900/70 px-3 py-1.5">
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-ink-900/70 px-2.5 py-0.5">
             <button
               type="button"
               aria-label="Change Target Exam"
@@ -670,16 +670,16 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 setInitialEditFocus("exam");
                 setShowEditProfileModal(true);
               }}
-              className="min-h-[44px] flex items-center gap-2 text-left min-w-0 flex-1 rounded-lg hover:text-disha-purple-deep dark:hover:text-disha-purple-light transition-ui cursor-pointer"
+              className="min-h-[40px] flex items-center gap-2 text-left min-w-0 flex-1 rounded-lg hover:text-disha-purple-deep dark:hover:text-disha-purple-light transition-ui cursor-pointer"
             >
-              <span className="w-7 h-7 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                <Target size={14} />
+              <span className="w-6 h-6 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                <Target size={13} />
               </span>
               <div className="min-w-0">
                 <div className="text-xs text-slate-500 dark:text-slate-400 leading-none">
                   Target exam
                 </div>
-                <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate mt-0.5">
+                <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
                   {activeProfile?.targetExam || "RPSC RAS Pre"}
                 </div>
               </div>
@@ -717,20 +717,20 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           )}
 
           {/* Study Stats Summary Strip (Flat Divided Surface) */}
-          <div className="rounded-xl bg-slate-50 dark:bg-ink-900/70 grid grid-cols-2 divide-x divide-slate-200/80 dark:divide-ink-600 py-2.5">
-            <div className="px-3 text-center">
-              <div className="text-lg font-bold text-slate-900 dark:text-slate-50 tabular-nums leading-tight">
+          <div className="rounded-xl bg-slate-50 dark:bg-ink-900/70 grid grid-cols-2 divide-x divide-slate-200/80 dark:divide-ink-600 py-1.5">
+            <div className="px-2.5 text-center">
+              <div className="text-base font-bold text-slate-900 dark:text-slate-50 tabular-nums leading-tight">
                 {attemptedCount}
               </div>
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Questions solved
               </div>
             </div>
-            <div className="px-3 text-center">
-              <div className="text-lg font-bold text-emerald-700 dark:text-emerald-400 tabular-nums leading-tight">
+            <div className="px-2.5 text-center">
+              <div className="text-base font-bold text-emerald-700 dark:text-emerald-400 tabular-nums leading-tight">
                 {accuracyPercent}%
               </div>
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Accuracy
               </div>
             </div>
@@ -738,7 +738,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
           {/* Guest Mode Sign-In Banner */}
           {!isAuthenticated && (
-            <div className="pt-3 border-t border-slate-100 dark:border-ink-600/60 flex items-center justify-between gap-3">
+            <div className="pt-2 border-t border-slate-100 dark:border-ink-600/60 flex items-center justify-between gap-3">
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
                 Sign in to sync your progress, bookmarks, and live rank.
               </p>
