@@ -681,6 +681,7 @@ ${isDefaultImg ? `  <meta property="og:image:type" content="image/jpeg" />\n  <m
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 24px; max-width: 760px; margin: 32px auto; color: #1e293b;">
   ${renderPrimaryNavHtml()}
   <h1>${safeTitle}</h1>
+  ${noindex ? "" : `<img src="${safeImage}" alt="${safeTitle}" width="1200" height="630" loading="eager" decoding="async" style="max-width: 100%; height: auto; border-radius: 10px; margin: 12px 0;" />`}
   <p style="font-size: 16px; line-height: 1.6; color: #475569;">${safeDesc}</p>
   <p><a href="${escapeHtml(bodyLinkHref)}" style="color: #7045d8; text-decoration: underline; font-weight: bold;">${escapeHtml(bodyLinkLabel)} &rarr;</a></p>
   ${extraBodyHtml || ""}

@@ -216,7 +216,37 @@ export async function onRequest(context) {
     const target = botTarget(pathname);
     if (target) {
       const fn = target.startsWith("/api/question-seo") ? questionSeo : ogCrawler;
-      return dispatch(fn, context, target);
+      const canCache = request.method === "GET" && typeof caches !== "undefined" && caches.default;
+      const cacheKey = canCache
+        ? new Request(`${url.origin}/__bot_cache__${pathname}${url.search}`, { method: "GET" })
+        : null;
+      if (cacheKey) {
+        try {
+          const cached = await caches.default.match(cacheKey);
+          if (cached) {
+            const hitHeaders = new Headers(cached.headers);
+            hitHeaders.set("X-Bot-Cache", "HIT");
+            return new Response(cached.body, { status: cached.status, headers: hitHeaders });
+          }
+        } catch {
+          // Fail open to live render if Cache API lookup fails.
+        }
+      }
+      const resp = await dispatch(fn, context, target);
+      if (cacheKey && resp && resp.status === 200) {
+        const ct = resp.headers.get("content-type") || "";
+        if (ct.includes("text/html")) {
+          const outHeaders = new Headers(resp.headers);
+          outHeaders.set("Cache-Control", "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400");
+          outHeaders.set("X-Bot-Cache", "MISS");
+          const outResp = new Response(resp.body, { status: resp.status, headers: outHeaders });
+          if (typeof context.waitUntil === "function") {
+            context.waitUntil(caches.default.put(cacheKey, outResp.clone()).catch(() => {}));
+          }
+          return outResp;
+        }
+      }
+      return resp;
     }
     return next();
   }
