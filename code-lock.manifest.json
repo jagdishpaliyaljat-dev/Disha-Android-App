@@ -941,7 +941,7 @@
     "src/utils/streakManager.ts": "826d3f48e32b99f2b52a78a05261e844f729d7eb18cab98185e12f7d87ae29b7",
     "src/utils/studentBackupService.ts": "3045a26e02ff2ead481648dca6e99e6a5d4fa6061c70d6f723b81d6fcfd4d378",
     "src/utils/studentWriteBuffer.ts": "16b67e9cb67740dddffa6acd693e19303138a3e11f88c5803dc8611a28101606",
-    "src/utils/supabaseSyncService.ts": "c186cc49d64d2064b44fb8e729e2561fdfb0d37d768221e995e6bdc1f9d649d9",
+    "src/utils/supabaseSyncService.ts": "af23d60d656db83ab3eeb5161612e937bbc7b1c22613c2247dff23fb0cee1f9a",
     "src/utils/svgSanitizer.ts": "c3784297d43079b0a54e660762f6269929985f11b92fe82edb9336209eeaf22b",
     "src/utils/swipeNavigation.ts": "77fd5a0ff09a2130bd9fa92a0d5412fb2dac0c21ff4b1a13692b0e44ab4e9fcc",
     "src/utils/syncCheckpointRegistry.ts": "22232d142cbe1ec433403df75e198b79bd8c579cb81e731b6e98a555a3575f0b",
@@ -1267,7 +1267,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-21T20:58:45.330Z",
+  "lastSealedAt": "2026-12-21T21:17:21.366Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

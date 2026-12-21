@@ -148,29 +148,33 @@ export async function fetchAllServerQuestions(): Promise<any[]> {
     const pageSize = 1000;
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
-    const pagePromises = [];
-    for (let page = 0; page < totalPages; page++) {
-      const from = page * pageSize;
-      const to = from + pageSize - 1;
-      pagePromises.push(
-        supabase
-          .from("questions")
-          .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, created_at")
-          .is("deleted_at", null)
-          .order("id", { ascending: true })
-          .range(from, to)
-      );
-    }
-
-    const results = await Promise.all(pagePromises);
     const allQuestions: any[] = [];
-    for (const res of results) {
-      if (res.error) {
-        const detail = [res.error.message, res.error.code, res.error.details].filter(Boolean).join(" | ") || "Unknown query error";
-        throw new Error(`Failed to fetch questions page: ${detail}`);
+    const batchSize = 4;
+    for (let start = 0; start < totalPages; start += batchSize) {
+      const end = Math.min(start + batchSize, totalPages);
+      const batchPromises = [];
+      for (let page = start; page < end; page++) {
+        const from = page * pageSize;
+        const to = from + pageSize - 1;
+        batchPromises.push(
+          supabase
+            .from("questions")
+            .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, created_at")
+            .is("deleted_at", null)
+            .order("id", { ascending: true })
+            .range(from, to)
+        );
       }
-      if (res.data && Array.isArray(res.data)) {
-        allQuestions.push(...res.data);
+
+      const results = await Promise.all(batchPromises);
+      for (const res of results) {
+        if (res.error) {
+          const detail = [res.error.message, res.error.code, res.error.details].filter(Boolean).join(" | ") || "Unknown query error";
+          throw new Error(`Failed to fetch questions page: ${detail}`);
+        }
+        if (res.data && Array.isArray(res.data)) {
+          allQuestions.push(...res.data);
+        }
       }
     }
     return allQuestions;
