@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T06:37:24.581Z",
+  "generatedAt": "2026-12-21T07:11:12.129Z",
   "articles": [
     {
       "file": "01-disha-2020-rajasthan-gk-25th-edition-review.md",
@@ -7,9 +7,9 @@
       "titleChars": 56,
       "seoTitleChars": 50,
       "descChars": 135,
-      "words": 389,
+      "words": 470,
       "faqs": 4,
-      "htmlBytes": 5863,
+      "htmlBytes": 7107,
       "leftovers": [],
       "imageFile": "01-disha-2020-25th-edition-review.jpg"
     },
@@ -420,6 +420,18 @@
       "htmlBytes": 11029,
       "leftovers": [],
       "imageFile": "35-reet-mains-question-papers.jpg"
+    },
+    {
+      "file": "36-disha-2020-book-new-edition-2026-pdf-app-practice-hindi.md",
+      "slug": "disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+      "titleChars": 62,
+      "seoTitleChars": 57,
+      "descChars": 152,
+      "words": 582,
+      "faqs": 5,
+      "htmlBytes": 10267,
+      "leftovers": [],
+      "imageFile": "36-disha-2020-book-pdf-app.jpg"
     }
   ]
 }

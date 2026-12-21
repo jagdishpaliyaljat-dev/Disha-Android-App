@@ -308,6 +308,14 @@ const ARTICLE_CONFIG = {
     seoDesc:
       "REET Mains (3rd Grade) के सभी वर्षों के प्रश्न-पत्र PDF, उत्तर कुंजी स्थिति, shift व विषय सूची और अभ्यास guide हिंदी में — एक ही पृष्ठ पर।",
   },
+  "36-disha-2020-book-new-edition-2026-pdf-app-practice-hindi": {
+    dbSlug: "disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+    category: "Book Reviews & App",
+    focus: "Disha 2020 book new edition 2026 PDF",
+    seoTitle: "Disha 2020 Book PDF 2026: New Edition & Free App Practice",
+    seoDesc:
+      "Disha 2020 book new edition 2026 PDF खोज रहे हैं? पुस्तक के सभी विषयों का free PYQ अभ्यास DishaPYQ app व website पर — chapter-wise Hindi practice guide।",
+  },
 };
 
 const esc = (s = "") =>
