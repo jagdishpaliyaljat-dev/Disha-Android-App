@@ -91,11 +91,15 @@ jobs:
           cd android
           ./gradlew bundleRelease assembleRelease --no-daemon
 
+      - name: Prepare Named Play Store AAB
+        run: |
+          cp android/app/build/outputs/bundle/release/app-release.aab "android/app/build/outputs/bundle/release/Disha-PYQ-v${APP_VERSION}.aab"
+
       - name: Upload Play Store AAB
         uses: actions/upload-artifact@v4
         with:
           name: Disha-PYQ-PlayStore-Release-AAB
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          path: android/app/build/outputs/bundle/release/Disha-PYQ-v${{ env.APP_VERSION }}.aab
           if-no-files-found: error
           retention-days: 7
 
@@ -112,7 +116,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: |
-            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/bundle/release/Disha-PYQ-v${{ env.APP_VERSION }}.aab
             android/app/build/outputs/apk/release/app-release.apk
           name: "Disha PYQ Play Store Ready ${{ github.ref_name }}"
           tag_name: ${{ github.ref_name }}
