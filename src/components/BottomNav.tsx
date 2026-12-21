@@ -90,7 +90,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   <DishaAIIcon size={20} />
                 </span>
                 <span
-                  className={`text-[11px] leading-tight tracking-[0.01em] truncate w-full text-center transition-colors duration-200 ${
+                  className={`text-xs leading-tight tracking-[0.01em] truncate w-full text-center transition-colors duration-200 ${
                     isDishaAIOpen
                       ? "text-disha-purple-deep dark:text-disha-purple-light font-semibold"
                       : "text-slate-500 dark:text-slate-400 font-medium"
@@ -135,7 +135,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 </span>
               </span>
               <span
-                className={`text-[11px] leading-tight tracking-[0.01em] transition-colors duration-200 truncate w-full text-center ${
+                className={`text-xs leading-tight tracking-[0.01em] transition-colors duration-200 truncate w-full text-center ${
                   isActive
                     ? "text-disha-purple-deep dark:text-disha-purple-light font-semibold"
                     : "text-slate-500 dark:text-slate-400 font-medium"
