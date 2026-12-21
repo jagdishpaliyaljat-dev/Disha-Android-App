@@ -62,10 +62,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     <nav
       id="bottom-navigation-bar"
       aria-label="Primary Navigation"
-      className="fixed inset-x-0 bottom-0 z-50 w-full md:hidden bg-white dark:bg-ink-900 border-t border-slate-200 dark:border-ink-600"
-      style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px))" }}
+      className="fixed inset-x-0 bottom-0 z-50 w-full md:hidden pointer-events-none px-3"
+      style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)" }}
     >
-      <div className="relative w-full flex items-stretch justify-around gap-1 px-1.5 pt-1.5 pb-1.5">
+      <div className="relative mx-auto w-full max-w-md pointer-events-auto flex items-center justify-around gap-1 px-1.5 h-[62px] rounded-[28px] bg-white dark:bg-ink-900 border border-slate-200/90 dark:border-ink-600/80 shadow-[0_8px_30px_-6px_rgba(76,29,149,0.22),0_2px_8px_-2px_rgba(15,11,31,0.10)] dark:shadow-[0_10px_34px_-6px_rgba(0,0,0,0.65),0_0_0_1px_rgba(180,151,255,0.12)]">
         {items.map((item) => {
           if (item.kind === "ai") {
             return (
@@ -76,24 +76,24 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 onClick={handleAIClick}
                 aria-label="Open Disha AI Tutor"
                 aria-pressed={isDishaAIOpen}
-                whileTap={{ scale: 0.94 }}
-                transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                className="flex-1 min-w-0 min-h-[60px] flex flex-col items-center justify-center gap-1 px-0.5 select-none cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                whileTap={{ scale: 0.92 }}
+                transition={{ type: "spring", stiffness: 520, damping: 28 }}
+                className="flex-1 min-w-0 h-full flex flex-col items-center justify-end pb-1.5 gap-0.5 px-0.5 select-none cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 <span
-                  className={`relative flex items-center justify-center w-[62px] h-[35px] rounded-full transition-colors duration-200 ${
+                  className={`-mt-7 flex items-center justify-center w-[54px] h-[54px] rounded-full text-white ring-4 ring-disha-bg-light dark:ring-disha-bg-dark transition-ui duration-200 ${
                     isDishaAIOpen
-                      ? "bg-disha-purple text-white shadow-xs"
-                      : "bg-disha-purple/14 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light hover:bg-disha-purple/22 dark:hover:bg-disha-purple/35"
+                      ? "scale-105 bg-gradient-to-tr from-disha-purple via-disha-indigo to-disha-purple-light shadow-[0_10px_26px_-4px_rgba(109,40,217,0.72)]"
+                      : "bg-gradient-to-tr from-disha-purple-deep via-disha-purple to-disha-indigo shadow-[0_8px_22px_-4px_rgba(109,40,217,0.58)] hover:brightness-105"
                   }`}
                 >
-                  <DishaAIIcon size={22} />
+                  <DishaAIIcon size={25} />
                 </span>
                 <span
-                  className={`text-[13px] leading-tight tracking-[0.01em] truncate w-full text-center transition-colors duration-200 ${
+                  className={`text-xs leading-tight tracking-[0.01em] truncate w-full text-center transition-colors duration-200 ${
                     isDishaAIOpen
                       ? "text-disha-purple-deep dark:text-disha-purple-light font-bold"
-                      : "text-slate-700 dark:text-slate-200 font-semibold"
+                      : "text-slate-600 dark:text-slate-300 font-semibold"
                   }`}
                 >
                   {item.label}
@@ -112,33 +112,24 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               onClick={() => handleTabClick(item.id)}
               aria-current={isActive ? "page" : undefined}
               aria-label={item.label}
-              whileTap={{ scale: 0.94 }}
-              transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              className="flex-1 min-w-0 min-h-[60px] flex flex-col items-center justify-center gap-1 px-0.5 select-none cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              whileTap={{ scale: 0.92 }}
+              transition={{ type: "spring", stiffness: 520, damping: 28 }}
+              className="flex-1 min-w-0 h-full flex flex-col items-center justify-center gap-1 px-0.5 select-none cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
-              <span className="relative flex items-center justify-center w-[62px] h-[35px] rounded-full">
-                {isActive && (
-                  <motion.span
-                    layoutId="bottom-nav-active-pill"
-                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-disha-purple shadow-xs"
-                  />
-                )}
-                <span
-                  className={`relative z-10 flex items-center justify-center transition-colors duration-200 ${
-                    isActive
-                      ? "text-white"
-                      : "text-slate-700 dark:text-slate-200"
-                  }`}
-                >
-                  <Icon className="w-[22px] h-[22px]" strokeWidth={isActive ? 2.2 : 1.9} />
-                </span>
+              <span
+                className={`flex items-center justify-center transition-ui duration-200 ${
+                  isActive
+                    ? "text-disha-purple dark:text-disha-purple-light -translate-y-[1px]"
+                    : "text-slate-500 dark:text-slate-400"
+                }`}
+              >
+                <Icon className={isActive ? "w-[22px] h-[22px]" : "w-[21px] h-[21px]"} strokeWidth={isActive ? 2.4 : 1.8} />
               </span>
               <span
-                className={`text-[13px] leading-tight tracking-[0.01em] transition-colors duration-200 truncate w-full text-center ${
+                className={`text-xs leading-tight tracking-[0.01em] transition-colors duration-200 truncate w-full text-center ${
                   isActive
                     ? "text-disha-purple-deep dark:text-disha-purple-light font-bold"
-                    : "text-slate-700 dark:text-slate-200 font-semibold"
+                    : "text-slate-500 dark:text-slate-400 font-medium"
                 }`}
               >
                 {item.label}

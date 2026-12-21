@@ -578,7 +578,7 @@
     "src/components/AppSettingsModal.tsx": "45d1930afd0d112d799a8ba1cc9731c7c7e590b13973a2ce8683ac0d89bb374d",
     "src/components/AppUpdateModal.tsx": "833697a0aa14e3530552763c9d644dec1e86be8aad476da8d3133fff4703e5d6",
     "src/components/BannerSlides.tsx": "06aff6f515020f8e3a0c62addeb481829804bba284fab1b7d71cdd1701d4c7ca",
-    "src/components/BottomNav.tsx": "7e914f302dd7c4976fd335ec3ec26eb24bd56ddd59c61056fb3b13a3ee0e6b80",
+    "src/components/BottomNav.tsx": "b66f7e362b31c9b12013fde4a8ff68b3f2a9b6f32bc78a21f7619c110c4b1216",
     "src/components/ChapterDetailView.tsx": "cdb507ea4e0261bfa894c4b7b5d988c5ff9ff05d552f055d253ce684e4d1423e",
     "src/components/CoachingHierarchySection.tsx": "6563e369688f3bdf98765b3d7343e8aa28c5f9d0139f4c4d71eafea9a8611455",
     "src/components/ContactUsPage.tsx": "007b621eb930d69c0ab3e6502ad4a4ad4eeb95f646a1450681e0eb69b96377fc",
@@ -1256,7 +1256,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-21T05:41:00.364Z",
+  "lastSealedAt": "2026-12-21T05:47:38.496Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
