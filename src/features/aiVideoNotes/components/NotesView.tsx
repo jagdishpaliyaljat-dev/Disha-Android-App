@@ -69,12 +69,12 @@ function RedPlayPill({
   if (videoId.startsWith('disha_') && sec === 0) return null
   const label = formatTime(sec)
   const cls =
-    'ai-print-pill inline-flex shrink-0 items-center gap-1 rounded-full bg-[#DC2626] px-2.5 py-1 tabular-nums font-sans text-[11px] font-bold leading-none text-white shadow-2xs'
+    'ai-print-pill inline-flex shrink-0 items-center gap-1 rounded-full bg-[#DC2626] px-2.5 py-1 tabular-nums font-sans text-xs font-bold leading-none text-white shadow-2xs'
 
   if (!isRealYouTubeId(videoId)) {
     return (
       <span className={cls}>
-        <span aria-hidden className="text-[9px]">▶</span>
+        <span aria-hidden className="text-xs">▶</span>
         {label}
       </span>
     )
@@ -88,7 +88,7 @@ function RedPlayPill({
         rel="noopener noreferrer"
         className={cls}
       >
-        <span aria-hidden className="text-[9px]">▶</span>
+        <span aria-hidden className="text-xs">▶</span>
         {label}
       </a>
     )
@@ -100,7 +100,7 @@ function RedPlayPill({
       onClick={() => onOpenVideo?.(sec)}
       className={`${cls} transition-opacity hover:opacity-90 active:scale-95`}
     >
-      <span aria-hidden className="text-[9px]">▶</span>
+      <span aria-hidden className="text-xs">▶</span>
       {label}
     </button>
   )
@@ -141,7 +141,7 @@ function VisualDiagramCard({ visual, forPrint }: { visual: SectionVisual; forPri
               key={i}
               className={`flex items-center gap-2.5 ${textFont} text-[13.5px] leading-snug text-slate-800 dark:text-slate-100`}
             >
-              <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-[#1D4ED8] font-sans tabular-nums text-[11px] font-bold text-white">
+              <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-[#1D4ED8] font-sans tabular-nums text-xs font-bold text-white">
                 {i + 1}
               </span>
               <span className="min-w-0 break-words">{step}</span>
@@ -258,7 +258,7 @@ function SectionBlock({
                     >
                       <span
                         aria-hidden
-                        className={`mt-1 shrink-0 font-sans text-[11px] font-bold ${
+                        className={`mt-1 shrink-0 font-sans text-xs font-bold ${
                           pi % 2 === 0 ? 'text-[#DC2626]' : 'text-[#15803D]'
                         }`}
                       >
@@ -331,13 +331,13 @@ function SectionBlock({
             {section.questions.map((qa, i) => (
               <div key={i} className="space-y-1.5">
                 <p className={`flex items-start gap-2 ${textFont} ${forPrint ? 'text-[13px]' : 'text-[15px]'} font-bold leading-[1.55] text-slate-900 dark:text-slate-100`}>
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#6D28D9] font-sans tabular-nums text-[11px] font-bold text-[#6D28D9] dark:border-purple-300 dark:text-purple-300">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#6D28D9] font-sans tabular-nums text-xs font-bold text-[#6D28D9] dark:border-purple-300 dark:text-purple-300">
                     Q
                   </span>
                   <span className="min-w-0 flex-1 break-words">{qa.question}</span>
                 </p>
                 <p className={`flex items-start gap-2 ${textFont} ${forPrint ? 'text-[13px]' : 'text-[14.5px]'} leading-[1.55] text-slate-800 dark:text-slate-200`}>
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#15803D] font-sans tabular-nums text-[11px] font-bold text-[#15803D] dark:border-emerald-400 dark:text-emerald-400">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#15803D] font-sans tabular-nums text-xs font-bold text-[#15803D] dark:border-emerald-400 dark:text-emerald-400">
                     A
                   </span>
                   <span className="min-w-0 flex-1 break-words">{qa.answer}</span>
@@ -437,7 +437,7 @@ function SectionBlock({
         <div className={`mt-3.5 flex items-start gap-2.5 rounded-xl border border-[#FECACA] bg-[#FEF2F2]/70 px-3.5 py-2.5 dark:border-red-900/50 dark:bg-red-950/20 ${forPrint ? 'ai-print-card break-inside-avoid' : ''}`}>
           <Star className="mt-0.5 h-4 w-4 shrink-0 fill-[#DC2626] text-[#DC2626]" />
           <p className={`${textFont} ${forPrint ? 'text-[13px]' : 'text-[15px]'} leading-[1.6] text-slate-900 dark:text-slate-100`}>
-            <span className="mr-2 inline-block rounded-full border border-[#DC2626] bg-white px-2.5 py-0.5 text-[11.5px] font-bold text-[#DC2626] dark:border-red-400 dark:bg-transparent dark:text-red-300">
+            <span className="mr-2 inline-block rounded-full border border-[#DC2626] bg-white px-2.5 py-0.5 text-xs font-bold text-[#DC2626] dark:border-red-400 dark:bg-transparent dark:text-red-300">
               एग्जाम टिप
             </span>
             {section.examTip}
@@ -487,10 +487,10 @@ function DishaNotesDocument({
       >
         {forPrint && (
           <div className="mb-3 flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1E3A8A] px-3 py-1 font-sans text-[10px] font-bold uppercase tracking-[0.12em] text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1E3A8A] px-3 py-1 font-sans text-xs font-bold uppercase tracking-[0.12em] text-white">
               DishaPYQ · AI Video Notes
             </span>
-            <span className="font-sans tabular-nums text-[10.5px] font-semibold text-slate-500">
+            <span className="font-sans tabular-nums text-xs font-semibold text-slate-500">
               {data.sections.length} विषय{data.mcqs.length > 0 ? ` · ${data.mcqs.length} अभ्यास प्रश्न` : ''}
             </span>
           </div>
@@ -523,7 +523,7 @@ function DishaNotesDocument({
               href={youtubeTimestampUrl(data.videoId, 0)}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-sans text-[11px] font-semibold text-[#1D4ED8]"
+              className="font-sans text-xs font-semibold text-[#1D4ED8]"
             >
               ▶ YouTube वीडियो देखें
             </a>
@@ -555,7 +555,7 @@ function DishaNotesDocument({
                 <span
                   className={`flex shrink-0 items-center justify-center font-sans tabular-nums font-bold ${
                     forPrint
-                      ? 'h-5 w-5 rounded-full bg-[#DC2626]/10 text-[11px] text-[#B91C1C]'
+                      ? 'h-5 w-5 rounded-full bg-[#DC2626]/10 text-xs text-[#B91C1C]'
                       : 'w-5 text-[14.5px] text-[#DC2626] dark:text-red-400'
                   }`}
                 >
@@ -640,7 +640,7 @@ function DishaNotesDocument({
             <h2 className="font-hindi text-[17px] font-bold text-[#1E3A8A]">
               अभ्यास प्रश्न (Practice MCQs)
             </h2>
-            <span className="rounded-full bg-[#EFF6FF] px-3 py-0.5 font-sans tabular-nums text-[11px] font-bold text-[#1D4ED8]">
+            <span className="rounded-full bg-[#EFF6FF] px-3 py-0.5 font-sans tabular-nums text-xs font-bold text-[#1D4ED8]">
               {data.mcqs.length} प्रश्न
             </span>
           </div>

@@ -540,7 +540,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
       showAppToast("Please pick at least one question.", "error");
       return;
     }
-    if (questionSource === "custom_bank" && customQuestions.length === 0) {
+    if (questionSource === "custom_bank" && customQuestionsCount === 0) {
       showAppToast("Your custom bank has no questions yet.", "error");
       return;
     }
