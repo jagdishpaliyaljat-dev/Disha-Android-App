@@ -188,6 +188,7 @@
     "public/_headers": "4796c8d9428cfe9007523e351b9560fb5d27087689b375ba477d64db163564ca",
     "public/_redirects": "e2f7086dc96b105d034748ec2e9da44dde7308debae6e256fc63ea16d2818170",
     "public/api/snapshots/v1/content.json": "5110c3e394c5eb43e2c90f2e42946c0c9ff965fa50ebd45ee6d9b34af7e3928a",
+    "public/app-ads.txt": "d29b3098d3af9c300dae58270081b7cd98f2d72d9405bc072b0340782b0807ba",
     "public/apple-touch-icon.png": "6c5fa18c48d8305d9c3f90e406a56054c3f7cb9c3f8ef2f52a57a3863cfa374e",
     "public/apple-touch-startup-1125x2436.png": "8ef11f431743b67b5dd358b9ce4ac2aa16677bdfb77e189a34cb2d7c56edf9a5",
     "public/apple-touch-startup-1170x2532.png": "42968fa750ac043ff94a0c0b3c14833f66e5a5899b95dc972e93d950ae1674c7",
@@ -1266,7 +1267,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-21T20:20:27.915Z",
+  "lastSealedAt": "2026-12-21T20:58:45.330Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
