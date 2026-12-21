@@ -300,6 +300,14 @@ const ARTICLE_CONFIG = {
     seoDesc:
       "Rajasthan CET 2026 (12th Level) के सभी shifts के question paper PDF, answer key status, pattern और पिछले papers की पूरी guide हिंदी में।",
   },
+  "35-reet-mains-previous-year-question-paper-pdf-all-years-hindi": {
+    dbSlug: "reet-mains-previous-year-question-paper-pdf-all-years-hindi",
+    category: "Exam Guides & Strategy",
+    focus: "REET Mains previous year question paper PDF",
+    seoTitle: "REET Mains Previous Paper PDF: All Years & Answer Key",
+    seoDesc:
+      "REET Mains (3rd Grade) के सभी वर्षों के प्रश्न-पत्र PDF, उत्तर कुंजी स्थिति, shift व विषय सूची और अभ्यास guide हिंदी में — एक ही पृष्ठ पर।",
+  },
 };
 
 const esc = (s = "") =>

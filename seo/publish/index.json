@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T18:08:25.556Z",
+  "generatedAt": "2026-12-21T06:37:24.581Z",
   "articles": [
     {
       "file": "01-disha-2020-rajasthan-gk-25th-edition-review.md",
@@ -408,6 +408,18 @@
       "htmlBytes": 10705,
       "leftovers": [],
       "imageFile": "34-cet-2026-question-paper.jpg"
+    },
+    {
+      "file": "35-reet-mains-previous-year-question-paper-pdf-all-years-hindi.md",
+      "slug": "reet-mains-previous-year-question-paper-pdf-all-years-hindi",
+      "titleChars": 60,
+      "seoTitleChars": 53,
+      "descChars": 138,
+      "words": 763,
+      "faqs": 5,
+      "htmlBytes": 11029,
+      "leftovers": [],
+      "imageFile": "35-reet-mains-question-papers.jpg"
     }
   ]
 }
