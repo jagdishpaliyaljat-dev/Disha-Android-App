@@ -65,7 +65,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       className="fixed inset-x-0 bottom-0 z-50 w-full md:hidden pointer-events-none px-3"
       style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)" }}
     >
-      <div className="relative mx-auto w-full max-w-md pointer-events-auto flex items-center justify-around gap-1 px-1.5 h-[62px] rounded-[28px] bg-white dark:bg-ink-900 border border-slate-200/90 dark:border-ink-600/80 shadow-[0_8px_30px_-6px_rgba(76,29,149,0.22),0_2px_8px_-2px_rgba(15,11,31,0.10)] dark:shadow-[0_10px_34px_-6px_rgba(0,0,0,0.65),0_0_0_1px_rgba(180,151,255,0.12)]">
+      <div className="relative mx-auto w-full max-w-md pointer-events-auto flex items-center justify-around gap-1 px-1.5 h-[66px] rounded-[28px] bg-white dark:bg-ink-900 border border-slate-200/90 dark:border-ink-600/80 shadow-[0_8px_30px_-6px_rgba(76,29,149,0.22),0_2px_8px_-2px_rgba(15,11,31,0.10)] dark:shadow-[0_10px_34px_-6px_rgba(0,0,0,0.65),0_0_0_1px_rgba(180,151,255,0.12)]">
         {items.map((item) => {
           if (item.kind === "ai") {
             return (
@@ -123,10 +123,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     : "text-slate-500 dark:text-slate-400"
                 }`}
               >
-                <Icon className={isActive ? "w-[23px] h-[23px]" : "w-[22px] h-[22px]"} strokeWidth={isActive ? 2.4 : 1.8} />
+                <Icon className={isActive ? "w-[26px] h-[26px]" : "w-[25px] h-[25px]"} strokeWidth={isActive ? 2.4 : 1.8} />
               </span>
               <span
-                className={`text-[12.5px] leading-tight tracking-[0.01em] transition-colors duration-200 truncate w-full text-center ${
+                className={`text-[14px] leading-tight tracking-[0.01em] transition-colors duration-200 truncate w-full text-center ${
                   isActive
                     ? "text-disha-purple-deep dark:text-disha-purple-light font-bold"
                     : "text-slate-500 dark:text-slate-400 font-medium"
