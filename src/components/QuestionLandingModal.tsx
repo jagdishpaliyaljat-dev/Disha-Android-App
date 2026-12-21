@@ -2,6 +2,7 @@ import * as React from "react";
 import { CheckCircle2, XCircle, Sparkles, BookOpen, X, ArrowRight, Share2, ChevronRight } from "lucide-react";
 import { Question } from "../types";
 import { navigateInApp } from "../utils/routeNavigation";
+import { getPublicShareOrigin } from "../config/siteConfig";
 
 interface QuestionLandingModalProps {
   question: Question;
@@ -24,7 +25,7 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
   const examBadge = [question.exam, question.year].filter(Boolean).join(" • ");
 
   const handleShare = async () => {
-    const shareUrl = `${window.location.origin}/question/${encodeURIComponent(question.id)}`;
+    const shareUrl = `${getPublicShareOrigin()}/question/${encodeURIComponent(question.id)}`;
     try {
       if (navigator.share) {
         await navigator.share({

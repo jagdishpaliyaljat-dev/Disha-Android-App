@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { getPublicShareOrigin } from "../config/siteConfig";
 import {
   loadUserQuestionsStore,
   getCombinedSubjects,
@@ -876,9 +877,7 @@ export function calculateRoundScore(
  * Allows unlimited participants to join directly via link!
  */
 export function getBattleShareInfo(roomCode: string, timePerQuestionSec: number = 10): { url: string; text: string; whatsappUrl: string } {
-  const origin = typeof window !== "undefined" && window.location.origin
-    ? window.location.origin
-    : "https://disha-app.web.app";
+  const origin = getPublicShareOrigin();
   
   const battleUrl = `${origin}/?battle=${roomCode}`;
   const text = `⚔️ *Live Quiz Battle Invitation!*
