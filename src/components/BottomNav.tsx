@@ -78,19 +78,19 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 aria-pressed={isDishaAIOpen}
                 whileTap={{ scale: 0.94 }}
                 transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                className="flex-1 min-w-0 min-h-[54px] flex flex-col items-center justify-center gap-1 px-0.5 select-none cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="flex-1 min-w-0 min-h-[60px] flex flex-col items-center justify-center gap-1 px-0.5 select-none cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 <span
-                  className={`relative flex items-center justify-center w-14 h-8 rounded-full transition-colors duration-200 ${
+                  className={`relative flex items-center justify-center w-[62px] h-[35px] rounded-full transition-colors duration-200 ${
                     isDishaAIOpen
                       ? "bg-disha-purple text-white shadow-xs"
                       : "bg-disha-purple/14 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light hover:bg-disha-purple/22 dark:hover:bg-disha-purple/35"
                   }`}
                 >
-                  <DishaAIIcon size={20} />
+                  <DishaAIIcon size={22} />
                 </span>
                 <span
-                  className={`text-xs leading-tight tracking-[0.01em] truncate w-full text-center transition-colors duration-200 ${
+                  className={`text-[13px] leading-tight tracking-[0.01em] truncate w-full text-center transition-colors duration-200 ${
                     isDishaAIOpen
                       ? "text-disha-purple-deep dark:text-disha-purple-light font-bold"
                       : "text-slate-700 dark:text-slate-200 font-semibold"
@@ -114,9 +114,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               aria-label={item.label}
               whileTap={{ scale: 0.94 }}
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              className="flex-1 min-w-0 min-h-[54px] flex flex-col items-center justify-center gap-1 px-0.5 select-none cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="flex-1 min-w-0 min-h-[60px] flex flex-col items-center justify-center gap-1 px-0.5 select-none cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
-              <span className="relative flex items-center justify-center w-14 h-8 rounded-full">
+              <span className="relative flex items-center justify-center w-[62px] h-[35px] rounded-full">
                 {isActive && (
                   <motion.span
                     layoutId="bottom-nav-active-pill"
@@ -131,11 +131,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       : "text-slate-700 dark:text-slate-200"
                   }`}
                 >
-                  <Icon className="w-[20px] h-[20px]" strokeWidth={isActive ? 2.2 : 1.9} />
+                  <Icon className="w-[22px] h-[22px]" strokeWidth={isActive ? 2.2 : 1.9} />
                 </span>
               </span>
               <span
-                className={`text-xs leading-tight tracking-[0.01em] transition-colors duration-200 truncate w-full text-center ${
+                className={`text-[13px] leading-tight tracking-[0.01em] transition-colors duration-200 truncate w-full text-center ${
                   isActive
                     ? "text-disha-purple-deep dark:text-disha-purple-light font-bold"
                     : "text-slate-700 dark:text-slate-200 font-semibold"
