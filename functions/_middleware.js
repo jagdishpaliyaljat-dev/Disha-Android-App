@@ -170,6 +170,17 @@ export async function onRequest(context) {
     return next();
   }
 
+  // Normalize trailing slashes on non-root routes to prevent HTTP 200
+  // SPA-shell fallthrough with homepage canonical (e.g. /exam/reet/,
+  // /topics/rajasthan-history/, /news/). Preserves query string.
+  if (pathname.length > 1 && pathname.endsWith("/")) {
+    const trimmed = pathname.replace(/\/+$/, "") || "/";
+    return new Response(null, {
+      status: 308,
+      headers: { Location: `${url.origin}${trimmed}${url.search}` },
+    });
+  }
+
   // Standalone HTML routes (auth callback, checkout, payment return,
   // delete-account): serve the concrete .html asset directly. Leaving
   // these to _redirects loops: Pages pretty-URL 308s /checkout.html ->

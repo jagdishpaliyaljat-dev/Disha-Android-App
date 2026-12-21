@@ -102,7 +102,7 @@
     "api/ai-proxy.js": "e4f1b9ca53f9238009aa3e4bb65aace70724ad4b17006ecb488871fba1592c0d",
     "api/curriculum-sync.js": "a122ae8a7ea1e75668fde32c04959c0914fa7faae2ee6cb0243aca3126912bac",
     "api/indexnow.js": "779b35b6390d40baee6f0a4a9911044117355ea6dcd76bc90cf389007e2efc03",
-    "api/og-crawler.js": "9bba0a4ba863be9508ae189b4c00ef37716789420f2aca5de48e523f0a7feee6",
+    "api/og-crawler.js": "501ceb1ace4a9cdfcdfb148b67fa7bce88bca5763fba46382dacdc30dd7dbb88",
     "api/payment-fn.js": "60178af13bbc57b918b977da060dedb264ae919e89d0926158d045d4f878ca08",
     "api/question-seo.js": "7775b80085a68ec33b727d5d132ee8beec35f7698e1b4342592f2805194044ba",
     "api/sb.js": "5f8a8b7f9c30e4fcbe87c624173d0566685bf7a76356d5f25ec6967bcbd93581",
@@ -167,7 +167,7 @@
     "e2e/app.spec.ts": "3716c914ea15680d9b5b96d8aae3360710d4b9a20795f6bee4905931f47a8d2d",
     "e2e/maestro/disha-smoke.yaml": "71bbb1e093698f65f59fcbc8d19c9fd0942c56da1b4d90158ab28f47f8044f09",
     "eslint.config.js": "b3a6113908b93b6ccf95e885f277bf12d2f9932e12587674da1f4aca33ac6f68",
-    "functions/_middleware.js": "81408ab0f157021905293ca2fa497f43a9fba3dca8ee2729479a5019c23796d8",
+    "functions/_middleware.js": "ebff44626c72d91d8418b61e45823adcc81f544084edffffc56bc0778602c76e",
     "functions/_shared/vercel-adapter.js": "193768957336d8f0bc0d29e9444ee974751c97b96c612f65032c97601b0d30bc",
     "functions/api/ai-proxy.js": "9fab86b9877c12f0653a99f5fdad6681085012353a7ccc80c36f48e83b5bf574",
     "functions/api/curriculum-sync.js": "b9b8d5bcd01101214470c8397be9c1136c6749f1a4bd1fbe6c29bac8b58156c1",
@@ -1265,7 +1265,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-21T07:11:19.684Z",
+  "lastSealedAt": "2026-12-21T15:24:17.636Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

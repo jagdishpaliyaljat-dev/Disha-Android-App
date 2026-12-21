@@ -862,17 +862,33 @@ function renderHomeExtraHtml() {
       <li><a href="${SITE_URL}/exam/1st-grade-teacher">RPSC 1st Grade (स्कूल व्याख्याता) PYQs</a></li>
       <li><a href="${SITE_URL}/exam/2nd-grade-teacher">RPSC 2nd Grade (वरिष्ठ अध्यापक) PYQs</a></li>
       <li><a href="${SITE_URL}/exam/high-court-ldc">Rajasthan High Court LDC PYQs</a></li>
+      <li><a href="${SITE_URL}/exam/ssc">SSC PYQs &amp; Mock Tests</a></li>
+      <li><a href="${SITE_URL}/exam/upsc">UPSC Prelims PYQs &amp; GK Practice</a></li>
+      <li><a href="${SITE_URL}/compare/dishapyq-vs-tayari24">DishaPYQ vs Tayari24 Comparison</a></li>
+      <li><a href="${SITE_URL}/compare/dishapyq-vs-testline">DishaPYQ vs Testline Comparison</a></li>
     </ul>
     <h3>Popular PYQ Papers &amp; Study Guides</h3>
     <ul>
+      <li><a href="${SITE_URL}/news/reet-mains-previous-year-question-paper-pdf-all-years-hindi">REET Mains Previous Year Question Paper PDF (All Years)</a></li>
       <li><a href="${SITE_URL}/news/reet-previous-year-question-paper-level-1-2-solved-mcq">REET Previous Year Question Paper (Level 1 &amp; 2) Solved PDF</a></li>
       <li><a href="${SITE_URL}/news/ras-previous-year-question-paper-hindi">RPSC RAS Previous Year Question Paper PDF (Hindi)</a></li>
+      <li><a href="${SITE_URL}/news/rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi">Rajasthan CET 2026 Question Paper PDF (All Shifts)</a></li>
       <li><a href="${SITE_URL}/news/rajasthan-cet-previous-year-paper-pdf-hindi">Rajasthan CET Previous Year Paper PDF (Graduate &amp; 12th)</a></li>
       <li><a href="${SITE_URL}/news/patwar-previous-year-papers-answer-key-hindi">Rajasthan Patwar Previous Year Papers &amp; Answer Key</a></li>
       <li><a href="${SITE_URL}/news/rssb-vdo-previous-year-papers-hindi">RSSB VDO Previous Year Papers PDF (Hindi)</a></li>
       <li><a href="${SITE_URL}/news/high-court-ldc-previous-year-papers-hindi">High Court LDC Previous Year Paper PDF (2023 Solved)</a></li>
+      <li><a href="${SITE_URL}/news/1st-grade-teacher-previous-year-papers-hindi">RPSC 1st Grade Teacher Previous Year Papers PDF</a></li>
+      <li><a href="${SITE_URL}/news/2nd-grade-teacher-previous-year-papers-hindi">RPSC 2nd Grade Teacher Previous Year Papers PDF</a></li>
+      <li><a href="${SITE_URL}/news/rajasthan-police-constable-pyq-pattern-2026">Rajasthan Police Constable PYQ &amp; Exam Pattern 2026</a></li>
+      <li><a href="${SITE_URL}/news/rajasthan-computer-instructor-pyq-syllabus-hindi">Rajasthan Computer Instructor PYQ &amp; Syllabus (Hindi)</a></li>
+      <li><a href="${SITE_URL}/news/rajasthan-exams-2026-pyq-strategy-cet-reet-ras-patwari">Rajasthan Exams 2026 PYQ Strategy (CET, REET, RAS, Patwar)</a></li>
+      <li><a href="${SITE_URL}/news/rpsc-rssb-most-repeated-rajasthan-gk-questions-pyq">RPSC &amp; RSSB Most Repeated Rajasthan GK Questions (PYQ)</a></li>
       <li><a href="${SITE_URL}/news/rscit-important-questions-2026-model-paper-hindi">RSCIT Important Questions 2026 in Hindi (Model Paper PDF)</a></li>
+      <li><a href="${SITE_URL}/news/best-app-for-rpsc-rssb-previous-year-question-papers">Best App for RPSC &amp; RSSB Previous Year Question Papers</a></li>
       <li><a href="${SITE_URL}/news/disha-2020-rajasthan-gk-new-edition-2026-review">Disha 2020 Rajasthan GK New Edition 2026 Review</a></li>
+      <li><a href="${SITE_URL}/news/disha-2020-rajasthan-history-culture-geography-review">Disha 2020 Rajasthan History, Culture &amp; Geography Review</a></li>
+      <li><a href="${SITE_URL}/news/how-to-study-efficiently-for-10-hours-daily">How to Study Efficiently for 10 Hours Daily</a></li>
+      <li><a href="${SITE_URL}/news/about-disha-20-20">About Disha 20-20 &amp; DishaPYQ Platform</a></li>
     </ul>
   </section>
   <section aria-label="Frequently Asked Questions" style="margin-top: 24px;">
@@ -1031,11 +1047,81 @@ export default async function handler(req, res) {
                     "query-input": "required name=search_term_string",
                   },
                 },
+                {
+                  "@context": "https://schema.org",
+                  "@type": "EducationalOrganization",
+                  "@id": `${SITE_URL}/#organization`,
+                  name: "DishaPYQ",
+                  alternateName: ["Disha 20-20", "disha2020.in"],
+                  description: "Premium competitive-exam preparation platform featuring bilingual MCQs, official PYQ papers, live mock tests, and analytics.",
+                  url: SITE_URL,
+                  logo: {
+                    "@type": "ImageObject",
+                    url: `${SITE_URL}/pwa-512x512.png`,
+                    width: 512,
+                    height: 512,
+                  },
+                  sameAs: ["https://t.me/disha2020_official"],
+                },
+                {
+                  "@context": "https://schema.org",
+                  "@type": "WebApplication",
+                  "@id": `${SITE_URL}/#webapp`,
+                  name: "DishaPYQ MCQ Web App",
+                  url: `${SITE_URL}/`,
+                  applicationCategory: "EducationalApplication",
+                  operatingSystem: "All",
+                  browserRequirements: "Requires JavaScript. Works offline via PWA.",
+                  inLanguage: ["hi", "en"],
+                  offers: [
+                    { "@type": "Offer", name: "Free Plan", price: "0", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+                    { "@type": "Offer", name: "1 Week Trial Auto-Pay", price: "1", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+                    { "@type": "Offer", name: "Monthly Pass", price: "10", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+                    { "@type": "Offer", name: "Yearly Pass", price: "149", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+                  ],
+                },
+                {
+                  "@context": "https://schema.org",
+                  "@type": "FAQPage",
+                  "@id": `${SITE_URL}/#faq`,
+                  mainEntity: [
+                    {
+                      "@type": "Question",
+                      name: "What exams are covered on DishaPYQ?",
+                      acceptedAnswer: {
+                        "@type": "Answer",
+                        text: "RPSC RAS, REET (Level 1 & 2), RSSB Rajasthan CET (Graduate & 12th Level), Patwar, Police SI & Constable, LDC, SSC, and UPSC Prelims.",
+                      },
+                    },
+                    {
+                      "@type": "Question",
+                      name: "Does DishaPYQ support RPSC's 5th Option (E) OMR rule?",
+                      acceptedAnswer: {
+                        "@type": "Answer",
+                        text: "Yes. Live Mock Tests and OMR simulations include the mandatory 5th Option (E) and 1/3rd negative marking.",
+                      },
+                    },
+                    {
+                      "@type": "Question",
+                      name: "Are questions available in both Hindi and English?",
+                      acceptedAnswer: {
+                        "@type": "Answer",
+                        text: "Yes, DishaPYQ provides bilingual Hindi and English questions with detailed explanations.",
+                      },
+                    },
+                  ],
+                },
               ]
             : [
                 {
                   "@context": "https://schema.org",
-                  "@type": cleanRoute === "/about" ? "AboutPage" : cleanRoute === "/contact" ? "ContactPage" : "CollectionPage",
+                  "@type": cleanRoute === "/about"
+                    ? "AboutPage"
+                    : cleanRoute === "/contact"
+                      ? "ContactPage"
+                      : ["/privacy-policy", "/terms-of-service", "/disclaimer"].includes(cleanRoute)
+                        ? "WebPage"
+                        : "CollectionPage",
                   name: seo.title,
                   description: seo.description,
                   url: canonicalUrl,
