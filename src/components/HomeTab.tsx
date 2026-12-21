@@ -769,6 +769,36 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             )}
           </div>
         </section>
+
+        {/* Web-only Google Play download strip (placed below action cards to keep above-the-fold CLS zero) */}
+        {!isNativePlatform() && (
+          <a
+            href="https://play.google.com/store/apps/details?id=com.rajexam.prep"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between gap-3 rounded-[20px] bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 hover:border-disha-purple/40 dark:hover:border-disha-purple-light/40 shadow-card px-3.5 py-3 transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+            aria-label="Download Disha PYQ Android App on Google Play"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="w-10 h-10 rounded-xl bg-emerald-500/14 dark:bg-emerald-400/20 border border-emerald-600/25 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z" />
+                </svg>
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-50 leading-tight truncate">
+                  Get Disha PYQ on Google Play
+                </p>
+                <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
+                  RPSC, RSSB &amp; CET practice in our official Android app
+                </p>
+              </div>
+            </div>
+            <span className="shrink-0 inline-flex items-center px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold">
+              Install App
+            </span>
+          </a>
+        )}
       </div>
 
       <React.Suspense fallback={null}>

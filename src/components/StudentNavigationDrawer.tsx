@@ -16,6 +16,7 @@ import {
 import { ActiveTab, AppSettings, UserProfile } from "../types";
 import { UserAvatar } from "./ui/UserAvatar";
 import { usePWAInstall } from "../hooks/usePWAInstall";
+import { isNativePlatform } from "../utils/mobileAuthService";
 
 interface StudentNavigationDrawerProps {
   isOpen: boolean;
@@ -312,6 +313,30 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
 
             {/* Scrollable navigation */}
             <nav aria-label="Primary" className="flex-1 min-h-0 overflow-y-auto px-3 py-3">
+              {!isNativePlatform() && (
+                <a
+                  href="https://play.google.com/store/apps/details?id=com.rajexam.prep"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => onClose()}
+                  className="mb-3 w-full min-h-[52px] flex items-center gap-3.5 px-3 py-2.5 rounded-xl bg-emerald-500/[0.08] dark:bg-emerald-400/[0.12] border border-emerald-600/20 dark:border-emerald-400/25 text-left transition-colors hover:border-emerald-600/40 dark:hover:border-emerald-400/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  aria-label="Get Disha PYQ on Google Play"
+                >
+                  <span className="w-9 h-9 rounded-xl bg-emerald-500/15 dark:bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                    <Download className="w-[21px] h-[21px]" strokeWidth={1.85} />
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[16px] font-semibold text-emerald-800 dark:text-emerald-300 leading-snug truncate">
+                      Get it on Google Play
+                    </span>
+                    <span className="block text-[13.5px] text-slate-500 dark:text-slate-400 leading-snug truncate mt-0.5">
+                      Official Disha PYQ Android App
+                    </span>
+                  </span>
+                  <ArrowRight className="w-[18px] h-[18px] text-emerald-700/70 dark:text-emerald-300/70 shrink-0" strokeWidth={1.85} />
+                </a>
+              )}
+
               {isInstallable && (
                   <button
                     type="button"

@@ -117,6 +117,7 @@ import { clearNotificationsStorage, loadNotifications, saveNotifications, loadDi
 import { getTodayDateString, calculateNextProgress } from './utils/revision';
 import { appConfigService, GlobalAppConfig } from './utils/appConfigService';
 import { AppUpdateModal } from './components/AppUpdateModal';
+import { PlayStoreDownloadModal } from './components/PlayStoreDownloadModal';
 import { CURRENT_APP_VERSION, checkAppUpdateStatus } from './utils/versionUtils';
 import { trackPageView, detectAndCacheDistrict, trackQuizStart, trackQuizComplete, trackCustomEvent } from './utils/analytics';
 import { triggerHaptic } from './utils/audioFeedback';
@@ -1472,6 +1473,7 @@ function AppContent({
   const [isSettingsOpen, setIsSettingsOpen] = React.useState(false);
   const [isPDFOpen, setIsPDFOpen] = React.useState(false);
   const [isFullExamOpen, setIsFullExamOpen] = React.useState(false);
+  const [isPlayStorePromptOpen, setIsPlayStorePromptOpen] = React.useState(false);
   const [isCustomTestOpen, setIsCustomTestOpen] = React.useState(false);
   const [isExamAnalyzerOpen, setIsExamAnalyzerOpen] = React.useState(false);
   const [isLiveBattleOpen, setIsLiveBattleOpen] = React.useState(false);
@@ -1901,8 +1903,16 @@ function AppContent({
     }
   }, []);
 
+  // Show Play Store download popup in web app when a test/practice session closes
+  const maybeShowPlayStorePrompt = React.useCallback(() => {
+    if (!isNativePlatform()) {
+      setIsPlayStorePromptOpen(true);
+    }
+  }, []);
+
   // In-app session close that cleans up URL and selected topic state
   const handleCloseSession = React.useCallback(() => {
+    maybeShowPlayStorePrompt();
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       if (url.searchParams.has('session')) {
@@ -4924,6 +4934,13 @@ function AppContent({
         </OverlayErrorBoundary>
       )}
 
+      {isPlayStorePromptOpen && (
+        <PlayStoreDownloadModal
+          isOpen={isPlayStorePromptOpen}
+          onClose={() => setIsPlayStorePromptOpen(false)}
+        />
+      )}
+
       {isFullExamOpen && (
         <OverlayErrorBoundary
           viewName="Full Exam Simulation"
@@ -4931,7 +4948,10 @@ function AppContent({
         >
           <FullExamModal
             isOpen={isFullExamOpen}
-            onClose={() => setIsFullExamOpen(false)}
+            onClose={() => {
+              setIsFullExamOpen(false);
+              maybeShowPlayStorePrompt();
+            }}
             allQuestions={combinedQuestions}
             chapters={combinedChapters}
             subjects={combinedSubjects}
