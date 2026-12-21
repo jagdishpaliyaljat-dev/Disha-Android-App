@@ -123,10 +123,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     : "text-slate-500 dark:text-slate-400"
                 }`}
               >
-                <Icon className={isActive ? "w-[22px] h-[22px]" : "w-[21px] h-[21px]"} strokeWidth={isActive ? 2.4 : 1.8} />
+                <Icon className={isActive ? "w-[23px] h-[23px]" : "w-[22px] h-[22px]"} strokeWidth={isActive ? 2.4 : 1.8} />
               </span>
               <span
-                className={`text-xs leading-tight tracking-[0.01em] transition-colors duration-200 truncate w-full text-center ${
+                className={`text-[12.5px] leading-tight tracking-[0.01em] transition-colors duration-200 truncate w-full text-center ${
                   isActive
                     ? "text-disha-purple-deep dark:text-disha-purple-light font-bold"
                     : "text-slate-500 dark:text-slate-400 font-medium"
