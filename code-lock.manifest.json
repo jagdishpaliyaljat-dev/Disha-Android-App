@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "policy": "LOCKED: Only functions/features explicitly requested by the user may be modified. All other files are frozen.",
-  "version": "1.0.176",
+  "version": "1.0.177",
   "baselineCommit": "18588b4fe44a7e066d2ddb36d156a02e7fbd84c0",
   "lockedAt": "2026-12-08T16:47:51.394Z",
   "livingFiles": [
@@ -45,7 +45,7 @@
     "android/.gitignore": "065e4a92a240fe11a0ea230491ad9dabef143f5fd5a3e6884ad6f0395666a971",
     "android/.kotlin/sessions/kotlin-compiler-156929595857392226.salive": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "android/app/.gitignore": "99c54e51ee601a60fbde8016b2cbf717483bc2e92773be86c9247d02a7fa6ea4",
-    "android/app/build.gradle": "49772493c41d4045726b0360859c6d7950fa065ab7997533c6ba47103e17e953",
+    "android/app/build.gradle": "97268ebef1e14a5de6d0649edf846c7e169dcbce56bed1774882e6d9248f788c",
     "android/app/capacitor.build.gradle": "fcf33b8cc01a7587982d95bf4f53f6ff1791700dcede02db305634a047ec46c5",
     "android/app/google-services.json": "26512de8dd9a6cf21cc257f580f6ca5897904c240dba19d2bd4fa969c3434984",
     "android/app/proguard-rules.pro": "ec6b69f6d6cb93b8a1bdb0ef1029fe3d4dce6885b7c60a79506bde663a045d3a",
@@ -179,7 +179,7 @@
     "functions/sb/[[path]].js": "c2a1ed2fc052233a8a7274ec58902b0d53ab08382c8ff3f8f213158f4aaf31ce",
     "index.html": "c0060ecd71903f3029f1452d0c9ff5266f0c6cddad3fb7662e946c0f006d05f6",
     "metadata.json": "c3ce49bb22077e3654ff72f8da1c4b7db33af947cc440af0d7ee36715d87aa79",
-    "package.json": "83d86705f72348b3a83fbc626fa072bcb7d929ba55c53651736b2742ecc48bcb",
+    "package.json": "d79bffe0caaa564e23881d1ccad3090b0700e42969dc1aadcdd7091db3722043",
     "pnpm-lock.yaml": "75b346b8bbe5124c63c0a2454ecfd888be2293b0cc5508699278428a3594abb8",
     "pnpm-workspace.yaml": "fd98e4924418e892c21f0fc9fb4df871efa9e7aeb130c8b450f02e9670d4ba44",
     "public/.well-known/ard.json": "83264210c08df7686515acd3e10de53ce4cedf45a7bf2e781128702fd9ab982f",
@@ -1265,7 +1265,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-21T15:27:53.599Z",
+  "lastSealedAt": "2026-12-21T17:33:39.812Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
