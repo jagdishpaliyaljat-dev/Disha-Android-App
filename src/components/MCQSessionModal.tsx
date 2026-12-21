@@ -4,6 +4,7 @@ import { SmartBookmarkButton } from "./SmartBookmarkButton";
 import { trackQuizComplete } from "../utils/analytics";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { isNativePlatform } from "../utils/mobileAuthService";
+import { getPublicShareOrigin } from "../config/siteConfig";
 import { useProgress } from "../context/ProgressContext";
 import { useQuestions } from "../context/QuestionsContext";
 import { QUESTIONS_MAP, CHAPTERS_MAP, TOPICS_MAP } from "../data/questions";
@@ -2162,7 +2163,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               setShareData({
                 title,
                 text,
-                url: typeof window !== "undefined" ? window.location.origin : "https://dishapyq.online",
+                url: getPublicShareOrigin(),
                 category: "Quiz Scorecard",
               });
             }}
@@ -2349,7 +2350,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             setShareData({
               title,
               text,
-              url: window.location.origin,
+              url: getPublicShareOrigin(),
               category: "Quiz Scorecard",
             });
           }}

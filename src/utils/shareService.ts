@@ -7,6 +7,7 @@ import { loadLocalLiveTests } from "./liveTestStorage";
 import { fetchArticleBySlug } from "./articleStorage";
 import { fetchQuestionsByTopic } from "./supabaseSyncService";
 import { safeDecodeURIComponent } from "./routeNavigation";
+import { getPublicShareOrigin } from "../config/siteConfig";
 
 export type ShareContentType =
   | "test"
@@ -31,10 +32,7 @@ export interface ResolvedShareContent {
  * Generates a unique, canonical share URL for any content item
  */
 export function getShareUrl(type: ShareContentType, id: string): string {
-  const origin =
-    typeof window !== "undefined" && window.location?.origin
-      ? window.location.origin
-      : "https://dishapyq.online";
+  const origin = getPublicShareOrigin();
   return `${origin}/share/${type}/${encodeURIComponent(id)}`;
 }
 

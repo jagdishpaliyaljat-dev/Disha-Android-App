@@ -40,6 +40,54 @@ export function getSiteDomain(_req?: { protocol?: string; get?: (header: string)
   return "https://dishapyq.online";
 }
 
+function isLocalOrLoopbackHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().trim();
+  return (
+    !host ||
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "0.0.0.0" ||
+    host === "[::1]" ||
+    host.endsWith(".localhost")
+  );
+}
+
+/**
+ * Returns the public web origin for user-facing share and invite links.
+ * Never returns localhost, 127.0.0.1, or capacitor:// (used inside Android/iOS WebView).
+ */
+export function getPublicShareOrigin(): string {
+  if (typeof window !== "undefined" && window.location) {
+    const { origin, hostname, protocol } = window.location;
+    const isHttp = protocol === "https:" || protocol === "http:";
+    if (isHttp && !isLocalOrLoopbackHost(hostname) && origin) {
+      return origin;
+    }
+  }
+  return SITE_CONFIG.domain;
+}
+
+/**
+ * Rewrites any localhost/loopback/capacitor share URL to the public production origin,
+ * preserving its pathname, query string, and hash.
+ */
+export function sanitizePublicShareUrl(rawUrl?: string | null): string {
+  const fallback = getPublicShareOrigin();
+  const trimmed = typeof rawUrl === "string" ? rawUrl.trim() : "";
+  if (!trimmed) return fallback;
+  try {
+    const parsed = new URL(trimmed);
+    const isHttp = parsed.protocol === "https:" || parsed.protocol === "http:";
+    if (!isHttp || isLocalOrLoopbackHost(parsed.hostname)) {
+      const pathPart = parsed.pathname === "/" && !parsed.search && !parsed.hash ? "" : parsed.pathname;
+      return `${fallback}${pathPart}${parsed.search}${parsed.hash}`;
+    }
+    return trimmed;
+  } catch {
+    return trimmed.startsWith("/") ? `${fallback}${trimmed}` : fallback;
+  }
+}
+
 /**
  * Ensures Open Graph / Twitter share images are always valid public HTTPS/HTTP URLs
  * (rejecting base64 data: URIs which WhatsApp, X, and LinkedIn scrapers drop).

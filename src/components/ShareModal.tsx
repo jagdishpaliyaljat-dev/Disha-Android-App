@@ -4,6 +4,7 @@ import { X, Check, Copy, Share2, Sparkles } from "lucide-react";
 import { triggerHaptic } from "../utils/audioFeedback";
 import { trackShareClick } from "../utils/analytics";
 import { showAppToast } from "../utils/adminToast";
+import { sanitizePublicShareUrl } from "../config/siteConfig";
 
 export interface ShareData {
   title: string;
@@ -27,7 +28,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
 
   if (!isOpen) return null;
 
-  const shareUrl = data.url || (typeof window !== "undefined" ? window.location.href : "https://dishapyq.online");
+  const shareUrl = sanitizePublicShareUrl(data.url || (typeof window !== "undefined" ? window.location.href : ""));
   const shareTitle = data.title || "Disha PYQ Exam Prep";
   const shareText = data.text ? `${data.text}\n\n` : "";
 

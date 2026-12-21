@@ -27,6 +27,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { getLast7DaysStudyData, loadStudyHistoryFromStorage } from "../utils/storage";
+import { getPublicShareOrigin } from "../config/siteConfig";
 import { isDueToday, getTodayDateString, addDaysToDate } from "../utils/revision";
 import ShareModal, { ShareData } from "./ShareModal";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
@@ -376,7 +377,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
     setShareData({
       title: `Disha PYQ Analysis Report: ${readiness.grade} (${readiness.score}%)`,
       text: ` Exam Readiness: ${readiness.score}% (${readiness.tier})\n Streak: ${streakDays} Days\n Accuracy: ${stats.overallAccuracy}% (${stats.totalPracticed} Qs)\nPractice PYQs on Disha PYQ!`,
-      url: window.location.origin,
+      url: getPublicShareOrigin(),
     });
   };
 

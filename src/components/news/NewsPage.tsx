@@ -60,7 +60,7 @@ import { trackArticleView } from "../../utils/analytics";
 import { isUserAdmin, loadUserProfile } from "../../utils/userProfileStorage";
 import ShareModal, { ShareData } from "../ShareModal";
 import { updateSEOHead, getCanonicalOrigin } from "../../utils/seoHelper";
-import { SITE_CONFIG } from "../../config/siteConfig";
+import { SITE_CONFIG, getPublicShareOrigin } from "../../config/siteConfig";
 import { parseSmartText } from "../../utils/smartArticleImporter";
 import { resolvePathToNavigationState, safeDecodeURIComponent } from "../../utils/routeNavigation";
 
@@ -477,7 +477,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     const targetArt = art || activeArticle;
     if (!targetArt) return;
 
-    const origin = typeof window !== "undefined" ? window.location.origin : SITE_CONFIG.domain;
+    const origin = getPublicShareOrigin();
     const fullUrl = `${origin}/news/${targetArt.slug}`;
     setShareData({
       title: targetArt.title,
@@ -491,7 +491,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     const targetArt = art || activeArticle;
     if (!targetArt) return;
 
-    const origin = typeof window !== "undefined" ? window.location.origin : SITE_CONFIG.domain;
+    const origin = getPublicShareOrigin();
     const fullUrl = `${origin}/news/${targetArt.slug}`;
 
     if (typeof navigator !== "undefined" && navigator.share) {
@@ -512,7 +512,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
   const handleShareWhatsApp = (art?: NewsArticle | null) => {
     const targetArt = art || activeArticle;
     if (!targetArt) return;
-    const origin = typeof window !== "undefined" ? window.location.origin : SITE_CONFIG.domain;
+    const origin = getPublicShareOrigin();
     const fullUrl = `${origin}/news/${targetArt.slug}`;
     const title = getDisplayArticleTitle(targetArt);
     const excerpt = targetArt.excerpt || "High-yield study notes and past year questions guide for competitive exams.";
