@@ -64,11 +64,11 @@ export const PricingPage: React.FC<PricingPageProps> = ({
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-label="Subscription Plans">
           <article className="bg-white dark:bg-ink-800 rounded-3xl p-5 border border-slate-200 dark:border-ink-600 shadow-2xs flex flex-col justify-between space-y-4">
             <div className="space-y-2">
-              <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+              <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
                 Free Forever
               </span>
               <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">Free Plan</h2>
-              <p className="text-2xl font-extrabold text-slate-900 dark:text-slate-50">
+              <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">
                 ₹0 <span className="text-xs font-medium text-slate-500">/ Forever</span>
               </p>
               <ul className="space-y-1.5 pt-2 text-xs text-slate-600 dark:text-slate-300">
@@ -106,12 +106,12 @@ export const PricingPage: React.FC<PricingPageProps> = ({
             >
               <div className="space-y-2">
                 {plan.tag && (
-                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
                     {plan.tag}
                   </span>
                 )}
                 <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">{plan.name}</h2>
-                <p className="text-2xl font-extrabold text-slate-900 dark:text-slate-50">
+                <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">
                   ₹{plan.amount}{" "}
                   <span className="text-xs font-medium text-slate-500">/ {plan.duration}</span>
                 </p>
