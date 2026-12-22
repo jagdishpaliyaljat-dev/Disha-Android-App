@@ -32,7 +32,7 @@ language: "hi"
 
 ---
 
-## 🎛️ Function Keys (F1 से F12) — परीक्षा-उपयोगी कार्य
+## Function Keys (F1 से F12) — परीक्षा-उपयोगी कार्य
 
 | कुंजी | मुख्य कार्य |
 |---|---|
@@ -42,7 +42,7 @@ language: "hi"
 
 ---
 
-## 🔤 Most Repeated Computer Full Forms (20+ Full Forms)
+## Most Repeated Computer Full Forms (20+ Full Forms)
 
 | संक्षिप्त रूप | पूरा नाम (Full Form) |
 |---|---|
@@ -61,7 +61,7 @@ language: "hi"
 
 ---
 
-## 📁 File Extensions & Memory Units (त्वरित दोहराव)
+## File Extensions & Memory Units (त्वरित दोहराव)
 
 - **MS Word:** `.docx` (2007+) / `.doc` | **MS Excel:** `.xlsx` / `.xls` | **MS PowerPoint:** `.pptx` / `.ppt`
 - **Memory Hierarchy (तेज़ से धीमी):** Register → Cache Memory → RAM (Primary) → SSD / HDD (Secondary)
@@ -69,7 +69,7 @@ language: "hi"
 
 ---
 
-## 📥 Official Computer PYQ Papers (Google Drive PDF)
+## Official Computer PYQ Papers (Google Drive PDF)
 
 | परीक्षा | पेपर विवरण | PDF डाउनलोड |
 |---|---|---|
@@ -79,7 +79,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### MS Word में Center Alignment और Hyperlink की शॉर्टकट की क्या है?
 Center Alignment के लिए **`Ctrl + E`** और Hyperlink जोड़ने के लिए **`Ctrl + K`** का उपयोग होता है।

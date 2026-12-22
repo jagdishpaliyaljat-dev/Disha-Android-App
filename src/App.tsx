@@ -235,6 +235,7 @@ const WrongTab = safeLazy<typeof import('./components/WrongTab').WrongTab>(() =>
 const NotificationsPage = safeLazy<typeof import('./components/NotificationsPage').NotificationsPage>(() => import('./components/NotificationsPage'), 'NotificationsPage');
 const AnalyticsTab = safeLazy<typeof import('./components/AnalyticsTab').AnalyticsTab>(() => import('./components/AnalyticsTab'), 'AnalyticsTab');
 const NewsPage = safeLazy<typeof import('./components/news/NewsPage').NewsPage>(() => import('./components/news/NewsPage'), 'NewsPage');
+const PricingPage = safeLazy<typeof import('./components/PricingPage').PricingPage>(() => import('./components/PricingPage'), 'PricingPage');
 const AboutPage = safeLazy<typeof import('./components/AboutPage').AboutPage>(() => import('./components/AboutPage'), 'AboutPage');
 const PrivacyPolicyPage = safeLazy<typeof import('./components/PrivacyPolicyPage').PrivacyPolicyPage>(() => import('./components/PrivacyPolicyPage'), 'PrivacyPolicyPage');
 const TermsOfServicePage = safeLazy<typeof import('./components/TermsOfServicePage').TermsOfServicePage>(() => import('./components/TermsOfServicePage'), 'TermsOfServicePage');
@@ -3538,6 +3539,8 @@ function AppContent({
     }
   }, [questionsStore]);
 
+  const [examHubHasPapers, setExamHubHasPapers] = React.useState<boolean | undefined>(undefined);
+
   // Update dynamic SEO <head> tags on route/curriculum navigation
   React.useEffect(() => {
     const path = typeof window !== "undefined" ? window.location.pathname || "/" : "/";
@@ -3565,6 +3568,7 @@ function AppContent({
         articleSlug: selectedArticleSlug,
         topicSlug: activeTab === "topics" && topicMatch ? safeDecodeURIComponent(topicMatch[1]) : null,
         examSlug: activeTab === "pyq_vault" && examMatch ? safeDecodeURIComponent(examMatch[1]) : null,
+        hasExamPapers: activeTab === "pyq_vault" && examMatch ? examHubHasPapers : undefined,
       });
 
       // Preserve deep /exam/:slug and /topics/:slug canonicals against localhost/production origin
@@ -3577,7 +3581,7 @@ function AppContent({
 
       updateSEOHead(seoOptions);
     }
-  }, [activeTab, selectedArticleSlug, selectedSubjectId, selectedChapterId, selectedExamId, combinedSubjects, combinedChapters]);
+  }, [activeTab, selectedArticleSlug, selectedSubjectId, selectedChapterId, selectedExamId, examHubHasPapers, combinedSubjects, combinedChapters]);
 
   const combinedQuestions = React.useMemo(() => {
     try {
@@ -4521,6 +4525,12 @@ function AppContent({
             onBack={handleNavigateBackTab}
             isAdmin={isAdmin}
             onOpenAdminManage={() => setActiveTab('admin')}
+            examSlug={(() => {
+              if (typeof window === "undefined") return null;
+              const m = window.location.pathname.replace(/\/+$/, "").match(/^\/exam\/(.+)$/i);
+              return m ? safeDecodeURIComponent(m[1]) : null;
+            })()}
+            onExamPapersAvailabilityChange={setExamHubHasPapers}
           />
         )}
 
@@ -4739,6 +4749,14 @@ function AppContent({
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
             onSelectArticleSlug={(slug: string | null) => setSelectedArticleSlug(slug)}
             isAdmin={isAdmin}
+          />
+        )}
+
+        {activeTab === 'pricing' && (
+          <PricingPage
+            onNavigateHome={() => setActiveTab('home')}
+            onStartPracticing={() => setActiveTab('topics')}
+            onOpenPremium={() => setIsPremiumModalOpen(true)}
           />
         )}
 

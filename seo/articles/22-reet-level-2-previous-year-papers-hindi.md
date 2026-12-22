@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 REET Level 2 Quick Summary
+## REET Level 2 Quick Summary
 
 | मानक | आधिकारिक विवरण |
 |---|---|
@@ -29,7 +29,7 @@ language: "hi"
 
 ---
 
-## 📥 REET Level 2 Previous Year Paper PDF Download (Google Drive)
+## REET Level 2 Previous Year Paper PDF Download (Google Drive)
 
 नीचे दी गई तालिका से आप **REET 2025 Level 2** के दोनों स्ट्रीम (Maths & Science तथा Social Studies) के प्रश्नपत्र उत्तर कुंजी सहित डाउनलोड कर सकते हैं:
 
@@ -40,7 +40,7 @@ language: "hi"
 
 ---
 
-## 📊 REET Level 2 Exam Pattern (150 प्रश्नों का विभाजन)
+## REET Level 2 Exam Pattern (150 प्रश्नों का विभाजन)
 
 | खंड | विषय | प्रश्न व अंक |
 |---|---|---|
@@ -53,7 +53,7 @@ language: "hi"
 
 ---
 
-## 🛠️ REET Level 2 PYQ से स्कोर बढ़ाने के 5 स्टेप्स
+## REET Level 2 PYQ से स्कोर बढ़ाने के 5 स्टेप्स
 
 1. **अपनी स्ट्रीम का 2025 पेपर हल करें** — Maths/Science वाले अभ्यर्थी 27 Feb Shift 2 पेपर और SST वाले 28 Feb Shift 3 पेपर को 150 मिनट के टाइमर के साथ हल करें।
 2. **NCERT & RBSE कक्षा 6–10 पुस्तकों से मिलान करें** — Level 2 के 70%+ विषय-संबंधी प्रश्न सीधे RBSE/NCERT की पाठ्यपुस्तकों से बनते हैं।
@@ -63,7 +63,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | आधिकारिक लिंक |
 |---|---|---|
@@ -72,7 +72,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### REET Level 2 में Maths & Science और Social Studies में से कौन सा चुनना होता है?
 विज्ञान/गणित स्नातक अभ्यर्थी **Maths & Science (60 प्रश्न)** चुनते हैं, जबकि कला/वाणिज्य (Arts/Commerce) या सामाजिक विषय के स्नातक अभ्यर्थी **Social Studies (60 प्रश्न)** का चयन करते हैं।

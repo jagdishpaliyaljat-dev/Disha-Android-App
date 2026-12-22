@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 Rajasthan CET 2026–27 Pattern & Dates (एक नज़र में)
+## Rajasthan CET 2026–27 Pattern & Dates (एक नज़र में)
 
 | मानक | आधिकारिक विवरण (RSSB) |
 |---|---|
@@ -29,7 +29,7 @@ language: "hi"
 
 ---
 
-## 📥 Rajasthan CET Official Question Papers PDF (Google Drive)
+## Rajasthan CET Official Question Papers PDF (Google Drive)
 
 | स्तर व तिथि | पेपर कोड / शिफ्ट | PDF डाउनलोड |
 |---|---|---|
@@ -41,7 +41,7 @@ language: "hi"
 
 ---
 
-## 📊 CET Subject-Wise Weightage & Syllabus Overview (150 Q)
+## CET Subject-Wise Weightage & Syllabus Overview (150 Q)
 
 | विषय / खंड | संभावित प्रश्न | मुख्य सिलेबस क्षेत्र |
 |---|---|---|
@@ -54,7 +54,7 @@ language: "hi"
 
 ---
 
-## 🛠️ Bilingual Practice & Final 30-Day Strategy (Jan 2027)
+## Bilingual Practice & Final 30-Day Strategy (Jan 2027)
 
 1. **दिसंबर 2026 के दोनों 12th Level पेपर पहले हल करें:** इससे RSSB के नवीनतम करंट अफेयर्स, आर्थिक आँकड़ों और राजस्थान GK प्रश्नों का ताज़ा ट्रेंड तुरंत पता चल जाएगा।
 2. **फिर 2024 Graduate Papers (A11, A15) 3-घंटे टाइमर से हल करें:** 1/3 नेगेटिव मार्किंग के साथ अपना स्कोर जांचें — लक्ष्य कम से कम **180–210+ अंक (300 में से)** रखें।
@@ -64,7 +64,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
@@ -73,7 +73,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### CET Graduation Level 2026 की परीक्षा कब है?
 RSSB के आधिकारिक कार्यक्रम के अनुसार CET Graduation Level 2026 परीक्षा **16, 17 और 18 जनवरी 2027** को कुल 5 शिफ्टों में आयोजित होगी।

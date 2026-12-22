@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 RSCIT Exam Pattern 2026 (एक नज़र में)
+## RSCIT Exam Pattern 2026 (एक नज़र में)
 
 | मानक | आधिकारिक विवरण (VMOU, कोटा) |
 |---|---|
@@ -29,7 +29,7 @@ language: "hi"
 
 ---
 
-## 📊 RSCIT Important Chapters & Weightage (35 प्रश्नों का विभाजन)
+## RSCIT Important Chapters & Weightage (35 प्रश्नों का विभाजन)
 
 | अध्याय / विषय | संभावित प्रश्न | मुख्य टॉपिक्स |
 |---|---|---|
@@ -41,7 +41,7 @@ language: "hi"
 
 ---
 
-## 🔥 RSCIT 2026 के 10 Most Expected Questions (Quick Practice)
+## RSCIT 2026 के 10 Most Expected Questions (Quick Practice)
 
 1. **UPI (Unified Payments Interface)** किसके द्वारा विकसित किया गया है? — **NPCI**
 2. **राजस्थान SSO (Single Sign-On)** का मुख्य उद्देश्य क्या है? — **एक ही लॉगिन से सभी सरकारी ई-सेवाओं (e-Mitra, Recruitment) तक पहुँच**
@@ -56,7 +56,7 @@ language: "hi"
 
 ---
 
-## 🛠️ RSCIT परीक्षा पास करने के 4 आसान स्टेप्स
+## RSCIT परीक्षा पास करने के 4 आसान स्टेप्स
 
 1. **राजस्थान ई-गवर्नेंस पोर्टल ज़रूर पढ़ें:** SSO ID, e-Mitra, Bhamashah/Jan Aadhaar, Rajasthan Sampark और Raj eVault से हर पेपर में 4–5 सीधे प्रश्न आते हैं।
 2. **MS Office शॉर्टकट्स दोहराएँ:** [MS Office, Networking & DBMS Guide](https://dishapyq.online/news/ms-office-networking-dbms-computer-mcq-hindi) से Word, Excel व PowerPoint की मुख्य शॉर्टकट कीज़ याद करें।
@@ -65,7 +65,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
@@ -74,7 +74,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### RSCIT पास करने के लिए कितने प्रश्न सही करने होते हैं?
 लिखित परीक्षा के **35 प्रश्नों में से कम से कम 14 प्रश्न (28/70 अंक)** सही करने अनिवार्य हैं, तथा आंतरिक मूल्यांकन (30 में से 12) मिलाकर कुल 40% अंक चाहिए।

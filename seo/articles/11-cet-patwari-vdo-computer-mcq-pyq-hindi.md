@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📊 CET, Patwar & VDO में Computer का वेटेज
+## CET, Patwar & VDO में Computer का वेटेज
 
 | परीक्षा | कंप्यूटर प्रश्न | मुख्य फोकस क्षेत्र |
 |---|---|---|
@@ -26,7 +26,7 @@ language: "hi"
 
 ---
 
-## 📥 RSSB Official Papers with Computer Section (Google Drive PDF)
+## RSSB Official Papers with Computer Section (Google Drive PDF)
 
 | परीक्षा व वर्ष | पेपर विवरण | PDF डाउनलोड |
 |---|---|---|
@@ -36,7 +36,7 @@ language: "hi"
 
 ---
 
-## 🎯 सबसे ज़्यादा पूछे जाने वाले Computer PYQ Topics
+## सबसे ज़्यादा पूछे जाने वाले Computer PYQ Topics
 
 1. **Computer Fundamentals & Generations:** पीढ़ियाँ (1st–5th Gen), CPU (ALU, CU, Registers), RAM vs ROM, Cache Memory, Primary/Secondary Storage (SSD, HDD, Optical)।
 2. **Input / Output Devices:** OCR, OMR, MICR, Barcode Reader, Plotter, Laser vs Inkjet Printer।
@@ -46,7 +46,7 @@ language: "hi"
 
 ---
 
-## 🛠️ Computer में 90%+ स्कोर करने के 4 स्टेप्स
+## Computer में 90%+ स्कोर करने के 4 स्टेप्स
 
 1. **पहले पुराने RSSB पेपर के कंप्यूटर प्रश्न अलग से हल करें** — ऊपर दिए गए CET 2026, Patwar 2025 और VDO 2025 PDF से देखें कि शॉर्टकट कीज़ और MS Excel पर कैसे प्रश्न आते हैं।
 2. **MS Office को प्रैक्टिकल समझें** — रटने के बजाय Word/Excel के मेनू (Home, Insert, Page Layout, Formulas) याद रखें।
@@ -55,7 +55,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
@@ -64,7 +64,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### CET, Patwar और VDO में कंप्यूटर के कितने प्रश्न आते हैं?
 Patwar में लगभग 15 प्रश्न (30 अंक), CET में 10–15 प्रश्न और Police Constable में कंप्यूटर व रीजनिंग मिलाकर 60 प्रश्न पूछे जाते हैं।

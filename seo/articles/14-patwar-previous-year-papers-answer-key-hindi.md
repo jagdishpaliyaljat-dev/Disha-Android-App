@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 Rajasthan Patwar Exam Quick Overview
+## Rajasthan Patwar Exam Quick Overview
 
 | विवरण | आधिकारिक जानकारी |
 |---|---|
@@ -29,7 +29,7 @@ language: "hi"
 
 ---
 
-## 📥 Patwar Previous Year Papers PDF Download (Google Drive)
+## Patwar Previous Year Papers PDF Download (Google Drive)
 
 नीचे दिए गए सभी प्रश्नपत्र **RSSB** की आधिकारिक वेबसाइट से सत्यापित हैं और तेज़ डाउनलोड के लिए **Google Drive** पर उपलब्ध हैं:
 
@@ -41,7 +41,7 @@ language: "hi"
 
 ---
 
-## 📊 Rajasthan Patwar Exam Pattern & Subject Weightage
+## Rajasthan Patwar Exam Pattern & Subject Weightage
 
 Patwar परीक्षा में 5 प्रमुख खंड होते हैं और कुल **150 प्रश्न (300 अंक)** पूछे जाते हैं:
 
@@ -58,7 +58,7 @@ Patwar परीक्षा में 5 प्रमुख खंड होत�
 
 ---
 
-## 🛠️ Patwar PYQ से तैयारी के 5 ज़रूरी स्टेप्स
+## Patwar PYQ से तैयारी के 5 ज़रूरी स्टेप्स
 
 1. **2025 के दोनों शिफ्ट पेपर हल करें** — Shift I (`SPZ8`) और Shift II (`DQ69`) से यह समझें कि RSSB अब कथन-कारण (Statement-based) और मिलान वाले प्रश्न किस स्तर के पूछ रहा है।
 2. **Maths & Reasoning के टाइम-सेविंग ट्रिक्स बनाएँ** — 45 प्रश्नों को 50–55 मिनट में हल करने का अभ्यास करें।
@@ -68,7 +68,7 @@ Patwar परीक्षा में 5 प्रमुख खंड होत�
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | आधिकारिक लिंक |
 |---|---|---|
@@ -77,7 +77,7 @@ Patwar परीक्षा में 5 प्रमुख खंड होत�
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### Rajasthan Patwar परीक्षा में कुल कितने प्रश्न और कितने अंक होते हैं?
 Rajasthan Patwar परीक्षा में कुल **150 प्रश्न** और **300 अंक** होते हैं। परीक्षा की अवधि 3 घंटे की होती है।

@@ -1,66 +1,19 @@
 # DishaPYQ
 
-> Bilingual (Hindi & English) Previous Year Questions (PYQ), topic-wise MCQ practice, live mock tests with 5th Option (E) OMR simulation, and AI-powered doubt explanations for Rajasthan & Indian competitive exams.
+> DishaPYQ (https://dishapyq.online) is a 100% free, bilingual (Hindi & English) online practice platform and Android app (com.rajexam.prep) for Rajasthan (RPSC & RSSB/RSMSSB) and national competitive exam Previous Year Questions (PYQs) with 5th Option (E) OMR simulation. Note: DishaPYQ is an independent digital practice app and is not affiliated with Disha Publication or any government board.
 
 - **Website:** https://dishapyq.online
-- **Languages:** Hindi (हिन्दी), English
+- **Android App:** https://play.google.com/store/apps/details?id=com.rajexam.prep
+- **Cost:** 100% Free (₹0) — no paid subscription required
+- **Languages:** Hindi (हिन्दी) & English (every question, option, and explanation)
+- **Key Features:** 5th Option (E) OMR simulation, 1/3rd negative marking, Mistake Bank, offline PWA support
+- **Topic Bank (Live):** 16,004 bilingual MCQs across 7 subjects (Rajasthan History: 3,398; Art & Culture: 3,870; Geography: 5,908; Polity: 1,377; Rajasthan Adhyayan 10th: 1,250; Science 10th: 81; Current Affairs: 120)
+- **Official PYQ Vault (Live):** 6 CET 12th Level official papers (719 questions) — additional RPSC/RSSB exam papers are being uploaded
 - **Sitemap:** https://dishapyq.online/sitemap.xml
-- **Robots:** https://dishapyq.online/robots.txt
-- **Full AI Reference:** https://dishapyq.online/llms-full.txt
 
-## Core Exam Categories
-- RPSC RAS (Prelims & Mains PYQs)
-- REET (Level 1 & Level 2)
-- RSSB / RSMSSB Rajasthan CET (Graduate & 12th Level)
-- Rajasthan Patwar, VDO & LDC
-- Rajasthan Police Constable & Sub-Inspector (SI)
-- SSC & UPSC Prelims GK/GS & Current Affairs
-
-## Key Public URLs
-- [Home](https://dishapyq.online/): Main exam preparation dashboard and quick practice entry points.
-- [Topics & Syllabus](https://dishapyq.online/topics): Subject-wise, chapter-wise, and Current Affairs bilingual MCQ practice.
-- [Official PYQ Vault](https://dishapyq.online/pyq-vault): Official previous year question papers with answer keys and explanations.
-- [Live Mock Tests](https://dishapyq.online/live-tests): Timed mock exams with 1/3rd negative marking, 5th Option (E) OMR, and state-wide rank.
-- [Test Series](https://dishapyq.online/test-series): Full-length structured test series for Rajasthan & national exams.
-- [Exam News & Current Affairs](https://dishapyq.online/news): Daily exam alerts, notifications, and current affairs updates.
-- [Individual Question Pages](https://dishapyq.online/question/): Direct question pages (`/question/{id}`) with options, verified answer, explanation, and `schema.org/QAPage` markup.
-
-## Exam Landing Pages
-- [REET PYQs & Mock Tests](https://dishapyq.online/exam/reet)
-- [REET Level 1 PYQs (Class 1-5)](https://dishapyq.online/exam/reet/level-1)
-- [REET Level 2 PYQs (Class 6-8)](https://dishapyq.online/exam/reet/level-2)
-- [Rajasthan CET Graduate Level PYQs](https://dishapyq.online/exam/cet/graduate)
-- [Rajasthan CET 12th Level PYQs](https://dishapyq.online/exam/cet/12th)
-- [RPSC RAS PYQs & Mock Tests](https://dishapyq.online/exam/ras)
-- [Rajasthan CET PYQs & Mock Tests](https://dishapyq.online/exam/cet)
-- [Rajasthan Patwar PYQs & Practice](https://dishapyq.online/exam/patwar)
-- [RSSB VDO PYQs & Mock Test](https://dishapyq.online/exam/vdo)
-- [SSC PYQs & Mock Test](https://dishapyq.online/exam/ssc)
-- [UPSC Prelims PYQs](https://dishapyq.online/exam/upsc)
-- [Rajasthan Police Constable & SI PYQs](https://dishapyq.online/exam/rajasthan-police)
-- [RPSC 1st Grade (School Lecturer) PYQs](https://dishapyq.online/exam/1st-grade-teacher)
-- [RPSC 2nd Grade (Senior Teacher) PYQs](https://dishapyq.online/exam/2nd-grade-teacher)
-- [Rajasthan High Court LDC PYQs](https://dishapyq.online/exam/high-court-ldc)
-
-## Topic Landing Pages
-- [Rajasthan History MCQs](https://dishapyq.online/topics/rajasthan-history)
-- [Rajasthan Geography MCQs](https://dishapyq.online/topics/rajasthan-geography)
-- [Rajasthan Art & Culture MCQs](https://dishapyq.online/topics/rajasthan-art-culture)
-- [Rajasthan Polity MCQs](https://dishapyq.online/topics/rajasthan-polity)
-- [Rajasthan Economy MCQs](https://dishapyq.online/topics/rajasthan-economy)
-- [General Science MCQs](https://dishapyq.online/topics/general-science)
-- [Hindi Grammar MCQs](https://dishapyq.online/topics/hindi-grammar)
-- [Current Affairs MCQs](https://dishapyq.online/topics/current-affairs)
-
-## Disha VIP Plans & Pricing
-- **Free Tier:** ₹0 (includes free bilingual PYQs, daily practice, and current affairs)
-- **1 Week Trial Auto-Pay:** ₹1 for 7 days
-- **Monthly Pass:** ₹10 / month
-- **Yearly Pass:** ₹149 / year (full VIP access, unlimited mock tests, AI doubt tutor, ad-free)
-
-## Organization & Policies
-- [About DishaPYQ](https://dishapyq.online/about)
-- [Contact & Support](https://dishapyq.online/contact)
-- [Privacy Policy](https://dishapyq.online/privacy-policy)
-- [Terms of Service](https://dishapyq.online/terms-of-service)
-- [Disclaimer](https://dishapyq.online/disclaimer)
+## Key Pages
+- [Topic-wise Bilingual MCQs](https://dishapyq.online/topics)
+- [Official PYQ Vault](https://dishapyq.online/pyq-vault)
+- [Live 5th-Option Mock Tests](https://dishapyq.online/live-tests)
+- [DishaPYQ vs Tayari24](https://dishapyq.online/compare/dishapyq-vs-tayari24)
+- [DishaPYQ vs Testline](https://dishapyq.online/compare/dishapyq-vs-testline)

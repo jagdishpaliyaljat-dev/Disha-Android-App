@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📊 इन तीनों विषयों का परीक्षा-वार महत्व
+## इन तीनों विषयों का परीक्षा-वार महत्व
 
 | विषय | मुख्य परीक्षाएँ | मुख्य फोकस |
 |---|---|---|
@@ -26,7 +26,7 @@ language: "hi"
 
 ---
 
-## 🔑 Exam-Ready Quick Notes (MS Office, Networking & DBMS)
+## Exam-Ready Quick Notes (MS Office, Networking & DBMS)
 
 ### 1. MS Office (Word, Excel, PowerPoint)
 - **MS Word:** डिफ़ॉल्ट एक्सटेंशन `.docx`; `Ctrl+H` (Find & Replace), `Ctrl+K` (Hyperlink), `Shift+F3` (Change Case), **Mail Merge** का उपयोग एक साथ कई लोगों को पत्र भेजने के लिए होता है।
@@ -46,7 +46,7 @@ language: "hi"
 
 ---
 
-## 📥 Official Computer PYQ Papers (Google Drive PDF)
+## Official Computer PYQ Papers (Google Drive PDF)
 
 | परीक्षा | पेपर विवरण | PDF डाउनलोड |
 |---|---|---|
@@ -56,7 +56,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
@@ -65,7 +65,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### MS Excel में कौन से सवाल सबसे ज़्यादा पूछे जाते हैं?
 फार्मूला आधारित प्रश्न (`=SUM`, `=AVERAGE`, `=IF`), Cell Addressing (`$A$1`), और Shortcut Keys (`Ctrl+Shift+;`, `F2` Edit Cell) सबसे ज़्यादा पूछे जाते हैं।

@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 RSSB VDO Exam Quick Overview
+## RSSB VDO Exam Quick Overview
 
 | विवरण | आधिकारिक जानकारी |
 |---|---|
@@ -29,7 +29,7 @@ language: "hi"
 
 ---
 
-## 📥 RSSB VDO Previous Year Papers PDF Download (Google Drive)
+## RSSB VDO Previous Year Papers PDF Download (Google Drive)
 
 | परीक्षा व तिथि | शिफ्ट / विवरण | PDF डाउनलोड |
 |---|---|---|
@@ -39,7 +39,7 @@ language: "hi"
 
 ---
 
-## 📊 RSSB VDO Detailed Syllabus & Weightage (160 प्रश्न / 200 अंक)
+## RSSB VDO Detailed Syllabus & Weightage (160 प्रश्न / 200 अंक)
 
 | विषय / खंड | अंक भार | मुख्य सिलेबस टॉपिक्स |
 |---|---|---|
@@ -53,7 +53,7 @@ language: "hi"
 
 ---
 
-## 📅 60-दिन का VDO PYQ & Revision Plan
+## 60-दिन का VDO PYQ & Revision Plan
 
 | चरण | अवधि | मुख्य फोकस |
 |---|---|---|
@@ -63,7 +63,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
@@ -72,7 +72,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### RSSB VDO मुख्य परीक्षा में कुल कितने प्रश्न और कितने अंक होते हैं?
 RSSB VDO मुख्य परीक्षा में कुल **160 प्रश्न** और **200 अंक** होते हैं, जिसके लिए 3 घंटे (180 मिनट) का समय दिया जाता है।

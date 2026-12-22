@@ -17,6 +17,7 @@ export const PUBLIC_WEB_SEO_TABS: ReadonlySet<ActiveTab> = new Set([
   "live_tests",
   "test_series",
   "news",
+  "pricing",
   "about",
   "privacy-policy",
   "terms-of-service",
@@ -50,6 +51,7 @@ export interface RouteSEOContext {
   articleSlug?: string | null;
   topicSlug?: string | null;
   examSlug?: string | null;
+  hasExamPapers?: boolean;
 }
 
 const EXAM_SEO_META: Record<string, { name: string; title: string; desc: string; keywords: string[] }> = {
@@ -171,7 +173,7 @@ export const HOME_FAQS: ReadonlyArray<{ question: string; answer: string }> = [
   {
     question: "क्या DishaPYQ पर PYQs का अभ्यास निशुल्क है?",
     answer:
-      "हाँ, DishaPYQ पर हजारों पूर्व परीक्षा प्रश्न, विषयवार टेस्ट और विस्तृत हिंदी व्याख्या निशुल्क उपलब्ध हैं। फ्री प्लान ₹0 में है, और Disha VIP ₹1 (7-दिन ट्रायल), ₹10/माह व ₹149/वर्ष में उपलब्ध है।",
+      "हाँ, DishaPYQ 100% निशुल्क (₹0) है। सभी 16,004 विषयवार MCQs, आधिकारिक PYQ पेपर्स, 5th Option (E) OMR मॉक टेस्ट और हिंदी-अंग्रेज़ी व्याख्या बिना किसी पेड सब्सक्रिप्शन के उपलब्ध हैं।",
   },
   {
     question: "क्या प्रश्नों के साथ 5वां विकल्प (अनुत्तरित प्रश्न) OMR नियम लागू है?",
@@ -370,6 +372,7 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
         { name: "Official PYQ Vault", url: `${domain}/pyq-vault` },
         ...(cleanExamSlug && examDisplay ? [{ name: examDisplay, url: canonical }] : []),
       ];
+      const isEmptyExamHub = Boolean(cleanExamSlug && context.hasExamPapers === false);
       return {
         title:
           preset?.title ||
@@ -382,6 +385,7 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
             ? `Attempt ${examDisplay} previous year question papers with official answer keys, Hindi/English solutions & 5th Option (E) OMR tests on DishaPYQ.`
             : "Attempt official Previous Year Question Papers (PYQs) for RPSC RAS, REET, CET, Patwar & Police exams with verified answer keys and Hindi solutions."),
         canonicalUrl: canonical,
+        noindex: isEmptyExamHub,
         keywords: preset?.keywords || [
           "Official PYQ Vault",
           "RAS previous year paper",
@@ -390,7 +394,7 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
           "RPSC PYQ MCQ",
           ...(examDisplay ? [`${examDisplay} PYQ`, `${examDisplay} mock test`] : []),
         ],
-        jsonLdSchemas: [buildBreadcrumbSchema(breadcrumbs)],
+        jsonLdSchemas: isEmptyExamHub ? [] : [buildBreadcrumbSchema(breadcrumbs)],
       };
     }
 
@@ -462,6 +466,27 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
         ],
       };
 
+    case "pricing":
+      return {
+        title: "DishaPYQ Plans & Pricing — Free ₹0 & VIP Plans | DishaPYQ",
+        description:
+          "Compare DishaPYQ Free (₹0) and Disha VIP plans: 7-day Trial at ₹1, Monthly ₹10, Quarterly ₹29, Half-Yearly ₹59, Yearly ₹149, and Lifetime ₹249.",
+        canonicalUrl: `${domain}/pricing`,
+        jsonLdSchemas: [
+          buildPageSchema(
+            "WebPage",
+            "DishaPYQ Plans & Pricing — Free ₹0 & VIP Plans | DishaPYQ",
+            "Compare DishaPYQ Free (₹0) and Disha VIP plans: 7-day Trial at ₹1, Monthly ₹10, Quarterly ₹29, Half-Yearly ₹59, Yearly ₹149, and Lifetime ₹249.",
+            `${domain}/pricing`,
+            domain
+          ),
+          buildBreadcrumbSchema([
+            { name: "Home", url: `${domain}/` },
+            { name: "Plans & Pricing", url: `${domain}/pricing` },
+          ]),
+        ],
+      };
+
     case "about":
       return {
         title: "About DishaPYQ — Rajasthan & National PYQ App",
@@ -476,6 +501,22 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
             `${domain}/about`,
             domain
           ),
+          {
+            "@context": "https://schema.org",
+            "@type": "EducationalOrganization",
+            "@id": `${domain}/#organization`,
+            name: "DishaPYQ",
+            alternateName: ["Disha PYQ App", "Disha 20-20", "disha2020.in"],
+            description:
+              "100% free (₹0), bilingual (Hindi & English) online practice platform and Android app (com.rajexam.prep) for RPSC and RSSB Previous Year Questions. Independent digital practice app, not affiliated with Disha Publication or any government board.",
+            disambiguatingDescription:
+              "Independent digital PYQ practice platform and Android app (com.rajexam.prep); not affiliated with Disha Publication (dishapublication.com) or any government examination board.",
+            url: domain,
+            sameAs: [
+              "https://play.google.com/store/apps/details?id=com.rajexam.prep",
+              "https://t.me/disha2020_official",
+            ],
+          },
           buildBreadcrumbSchema([
             { name: "Home", url: `${domain}/` },
             { name: "About Us", url: `${domain}/about` },
@@ -483,11 +524,11 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
           buildFAQSchema([
             {
               question: "DishaPYQ का मुख्य उद्देश्य क्या है?",
-              answer: "हमारा उद्देश्य प्रत्येक प्रतियोगी छात्र को पिछले 20 वर्षों के प्रामाणिक प्रश्नों का विषयवार और टॉपिकवार अभ्यास उपलब्ध कराना है।",
+              answer: "हमारा उद्देश्य प्रत्येक प्रतियोगी छात्र को 100% निशुल्क (₹0) पिछले वर्षों के प्रामाणिक प्रश्नों का विषयवार और टॉपिकवार अभ्यास उपलब्ध कराना है।",
             },
             {
-              question: "क्या यह ऐप ऑफलाइन काम करती है?",
-              answer: "हाँ, DishaPYQ एक प्रोग्रेसिव वेब ऐप (PWA) है जो IndexedDB ऑफलाइन कैशे के साथ बिना इंटरनेट भी अभ्यास करने की सुविधा देती है।",
+              question: "क्या यह ऐप ऑफलाइन काम करती है और Disha Publication से अलग है?",
+              answer: "हाँ, DishaPYQ (com.rajexam.prep) एक स्वतंत्र प्रोग्रेसिव वेब ऐप (PWA) व Android ऐप है जो ऑफलाइन अभ्यास देती है और Disha Publication या किसी सरकारी बोर्ड से संबद्ध नहीं है।",
             },
           ]),
         ],
@@ -617,7 +658,11 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
             "@type": "EducationalOrganization",
             "@id": `${domain}/#organization`,
             name: "DishaPYQ",
-            alternateName: ["Disha 20-20", "disha2020.in"],
+            alternateName: ["Disha PYQ App", "Disha 20-20", "disha2020.in"],
+            description:
+              "100% free (₹0), bilingual (Hindi & English) online practice platform and Android app (com.rajexam.prep) for RPSC and RSSB Previous Year Questions. Independent digital practice app, not affiliated with Disha Publication or any government board.",
+            disambiguatingDescription:
+              "Independent digital PYQ practice platform and Android app (com.rajexam.prep); not affiliated with Disha Publication (dishapublication.com) or any government examination board.",
             url: domain,
             logo: {
               "@type": "ImageObject",
@@ -625,7 +670,10 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
               width: 512,
               height: 512,
             },
-            sameAs: ["https://t.me/disha2020_official"],
+            sameAs: [
+              "https://play.google.com/store/apps/details?id=com.rajexam.prep",
+              "https://t.me/disha2020_official",
+            ],
           },
           buildFAQSchema([...HOME_FAQS]),
         ],

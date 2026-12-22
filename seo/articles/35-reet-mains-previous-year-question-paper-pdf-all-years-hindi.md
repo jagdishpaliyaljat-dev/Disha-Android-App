@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 REET Exam Overview (एक नज़र में)
+## REET Exam Overview (एक नज़र में)
 
 | मानक | पात्रता परीक्षा (Prelims) | मुख्य परीक्षा (3rd Grade) |
 |---|---|---|
@@ -30,7 +30,7 @@ language: "hi"
 
 ---
 
-## 📥 REET Mains 2026 Papers (जनवरी 2026)
+## REET Mains 2026 Papers (जनवरी 2026)
 
 2026 की मुख्य परीक्षा के प्रश्न-पत्र आधिकारिक पोर्टल पर उपलब्ध हैं। स्तर और विषय के अनुसार अपने पेपर का चुनाव करें:
 
@@ -50,7 +50,7 @@ language: "hi"
 
 ---
 
-## 🗂️ REET Mains 2025 Papers (27 फरवरी 2025)
+## REET Mains 2025 Papers (27 फरवरी 2025)
 
 | स्तर व विषय | Shift (2025) | विस्तृत विश्लेषण |
 |---|---|---|
@@ -62,7 +62,7 @@ language: "hi"
 
 ---
 
-## 🗂️ REET Papers 2022 (Level 1 व Level 2 — सभी विषय)
+## REET Papers 2022 (Level 1 व Level 2 — सभी विषय)
 
 2022 के पेपर अभ्यास के लिए सबसे संतुलित सेट हैं। Level 1 के साथ Level 2 में विज्ञान-गणित, सामाजिक अध्ययन, हिंदी, अंग्रेज़ी, संस्कृत, उर्दू, पंजाबी व सिंधी — सभी विषयों के पेपर उपलब्ध हैं:
 
@@ -74,7 +74,7 @@ language: "hi"
 
 ---
 
-## 🛠️ अभ्यास की स्मार्ट योजना
+## अभ्यास की स्मार्ट योजना
 
 1. **पहले 2026 के पेपर 3 घंटे लगाकर हल करें:** [REET Level 1 Hub](https://dishapyq.online/exam/reet/level-1) और [REET Level 2 Hub](https://dishapyq.online/exam/reet/level-2) पर topic-wise mock test दें।
 2. **फिर 2025 का विश्लेषण पढ़ें:** [Solved PYQ & Analysis](https://dishapyq.online/news/reet-previous-year-question-paper-level-1-2-solved-mcq) से जानें कि किस खंड में कितने अंक बन रहे हैं।
@@ -83,7 +83,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
@@ -92,7 +92,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### REET Mains के पिछले प्रश्न-पत्र PDF कहाँ से डाउनलोड करें?
 2026, 2025 और 2022 के सभी स्तर व विषयों के आधिकारिक प्रश्न-पत्र RSSB पोर्टल `rssb.rajasthan.gov.in` पर Candidate Corner → Question Paper से डाउनलोड किए जा सकते हैं। परीक्षा REET Mains चुनकर अपने स्तर व विषय का पेपर लें।

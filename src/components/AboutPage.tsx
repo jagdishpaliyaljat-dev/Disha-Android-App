@@ -119,12 +119,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-            <strong>DishaPYQ</strong> is an independent competitive-exam preparation platform for <strong>RPSC RAS, REET (Level 1 &amp; 2), RSSB Rajasthan CET, Patwar, Police Constable/SI, High Court LDC, SSC, and UPSC Prelims</strong>. Aspirants practice authentic{" "}
-            <a href="/pyq-vault" onClick={(e) => navigateInApp("/pyq-vault", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">Previous Year Questions (PYQs)</a>{" "}
-            and{" "}
-            <a href="/topics" onClick={(e) => navigateInApp("/topics", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">topic-wise bilingual MCQs</a>{" "}
-            with verified board answer keys, Hindi &amp; English explanations, Mistake Bank spaced repetition, offline PWA caching, and{" "}
-            <a href="/live-tests" onClick={(e) => navigateInApp("/live-tests", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">5th Option (E) OMR mock tests</a>. Core PYQ practice is free at <strong>₹0</strong>, while <strong>Disha VIP</strong> (ad-free mock tests &amp; AI Doubt Tutor) offers a <strong>₹1 7-day trial</strong>, <strong>₹10/month</strong>, and <strong>₹149/year</strong>.
+            <strong>DishaPYQ</strong> is a <strong>100% Free (₹0)</strong>, bilingual (Hindi &amp; English) online practice platform and Android app (<code>com.rajexam.prep</code>) for <strong>RPSC RAS, REET (Level 1 &amp; 2), RSSB Rajasthan CET, Patwar, Police Constable/SI, High Court LDC, SSC, and UPSC Prelims</strong>. Aspirants practice{" "}
+            <a href="/topics" onClick={(e) => navigateInApp("/topics", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">16,004 topic-wise bilingual MCQs</a>{" "}
+            across 7 subjects and{" "}
+            <a href="/pyq-vault" onClick={(e) => navigateInApp("/pyq-vault", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">Official Previous Year Question Papers (PYQs)</a>{" "}
+            with verified board answer keys, Mistake Bank spaced repetition, offline PWA caching, and{" "}
+            <a href="/live-tests" onClick={(e) => navigateInApp("/live-tests", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">5th Option (E) OMR mock tests</a>. All practice features are <strong>100% Free (₹0)</strong> with no paid subscription required. Note: DishaPYQ is an independent digital practice app and is not affiliated with Disha Publication or any government board.
           </p>
 
           <div className="pt-2 flex flex-wrap gap-2.5">
@@ -173,29 +173,29 @@ export const AboutPage: React.FC<AboutPageProps> = ({
 
           <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 shadow-2xs">
             <table className="w-full text-left border-collapse text-xs">
-              <caption className="sr-only">DishaPYQ Free Plan vs Disha VIP Feature Comparison</caption>
+              <caption className="sr-only">DishaPYQ Platform Features and 100% Free Access Overview</caption>
               <thead>
                 <tr className="bg-slate-50 dark:bg-ink-700 border-b border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50">
                   <th scope="col" className="py-2.5 px-3 font-semibold">Feature / Rule</th>
-                  <th scope="col" className="py-2.5 px-3 font-semibold">Free Plan (₹0)</th>
-                  <th scope="col" className="py-2.5 px-3 font-semibold">Disha VIP (₹1 / ₹10 / ₹149)</th>
+                  <th scope="col" className="py-2.5 px-3 font-semibold">Access &amp; Price</th>
+                  <th scope="col" className="py-2.5 px-3 font-semibold">Live Coverage</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200/70 dark:divide-ink-600 text-slate-700 dark:text-slate-200">
                 <tr>
-                  <th scope="row" className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">Official PYQ Vault &amp; Topic MCQs</th>
-                  <td className="py-2.5 px-3">Daily Bilingual Practice</td>
-                  <td className="py-2.5 px-3">Unlimited Papers &amp; Keys</td>
+                  <th scope="row" className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">Topic-Wise Bilingual MCQs</th>
+                  <td className="py-2.5 px-3">100% Free (₹0)</td>
+                  <td className="py-2.5 px-3">16,004 MCQs across 7 Rajasthan GK &amp; Science subjects</td>
+                </tr>
+                <tr>
+                  <th scope="row" className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">Official PYQ Vault</th>
+                  <td className="py-2.5 px-3">100% Free (₹0)</td>
+                  <td className="py-2.5 px-3">6 CET 12th Level official papers (719 questions) live; more being uploaded</td>
                 </tr>
                 <tr>
                   <th scope="row" className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">5th Option (E) OMR &amp; -1/3rd Marking</th>
-                  <td className="py-2.5 px-3">Free Demo Live Tests</td>
-                  <td className="py-2.5 px-3">All Full-Length Mock Series</td>
-                </tr>
-                <tr>
-                  <th scope="row" className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">AI Doubt Tutor &amp; Experience</th>
-                  <td className="py-2.5 px-3">Standard (Ad-supported)</td>
-                  <td className="py-2.5 px-3">Unlimited AI Tutor &amp; Ad-Free</td>
+                  <td className="py-2.5 px-3">100% Free (₹0)</td>
+                  <td className="py-2.5 px-3">Timed live mock tests, Mistake Bank &amp; AI Doubt Tutor</td>
                 </tr>
               </tbody>
             </table>
@@ -267,10 +267,20 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
-                What are Disha VIP pricing plans?
+                Is DishaPYQ 100% free to use?
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
-                Core PYQs cost ₹0 forever. Optional Disha VIP plans are ₹1 for a 7-day trial, ₹10 monthly, and ₹149 yearly.
+                Yes. DishaPYQ is currently 100% Free (₹0) with no paid subscription required — all 16,004 topic-wise bilingual MCQs, Official PYQ Vault papers, 5th Option (E) OMR mock tests, Mistake Bank, and AI explanations are free.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
+                Is DishaPYQ affiliated with Disha Publication or any government exam board?
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+                No. DishaPYQ (<code>dishapyq.online</code> and Android app{" "}
+                <a href="https://play.google.com/store/apps/details?id=com.rajexam.prep" target="_blank" rel="noopener noreferrer" className="text-disha-purple dark:text-disha-purple-light font-semibold underline">com.rajexam.prep</a>) is an independent digital practice platform, not affiliated with Disha Publication, RPSC, or RSSB. Official updates are shared via{" "}
+                <a href="https://t.me/disha2020_official" target="_blank" rel="noopener noreferrer" className="text-disha-purple dark:text-disha-purple-light font-semibold underline">t.me/disha2020_official</a>.
               </p>
             </div>
           </div>

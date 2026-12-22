@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 RPSC 1st Grade (School Lecturer) Quick Overview
+## RPSC 1st Grade (School Lecturer) Quick Overview
 
 | विवरण | आधिकारिक जानकारी |
 |---|---|
@@ -29,7 +29,7 @@ language: "hi"
 
 ---
 
-## 📥 RPSC 1st Grade Previous Year Papers PDF (Google Drive)
+## RPSC 1st Grade Previous Year Papers PDF (Google Drive)
 
 | परीक्षा व तिथि | पेपर विवरण | PDF डाउनलोड |
 |---|---|---|
@@ -39,7 +39,7 @@ language: "hi"
 
 ---
 
-## 📊 Detailed Exam Pattern & Subject Weightage (450 अंक)
+## Detailed Exam Pattern & Subject Weightage (450 अंक)
 
 ### Paper I: General Awareness & General Studies (75 प्रश्न | 150 अंक | 1.5 घंटे)
 
@@ -58,7 +58,7 @@ language: "hi"
 
 ---
 
-## 🛠️ RPSC 1st Grade पास करने के 6 प्रैक्टिकल कदम
+## RPSC 1st Grade पास करने के 6 प्रैक्टिकल कदम
 
 1. **Paper I में 60+ अंक (40%) पहले सुरक्षित करें:** विज्ञान, गणित और कला वर्ग के कई छात्र Paper I में केवल **इतिहास + शैक्षिक प्रबंधन + करंट अफेयर्स + हिंदी-अंग्रेज़ी** पर ध्यान देकर आसानी से 90–100/150 स्कोर कर लेते हैं।
 2. **शैक्षिक प्रबंधन (30 अंक) को हल्के में न लें:** DIET, SCERT, RIE, समग्र शिक्षा, BSER, RTE 2009 की धाराएँ और नवीनतम राजस्थान शिक्षा योजनाएँ रटकर जाएँ।
@@ -69,7 +69,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
@@ -78,7 +78,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### RPSC 1st Grade परीक्षा में कितने पेपर और कितने अंक होते हैं?
 इस परीक्षा में 2 पेपर होते हैं: Paper I (GK — 75 प्रश्न, 150 अंक, 1.5 घंटे) और Paper II (Subject — 150 प्रश्न, 300 अंक, 3 घंटे), कुल **450 अंक**।

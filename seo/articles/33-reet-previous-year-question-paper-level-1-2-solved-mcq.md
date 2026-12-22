@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📥 REET 2025 Official Question Papers + Answer Keys (Google Drive)
+## REET 2025 Official Question Papers + Answer Keys (Google Drive)
 
 | परीक्षा स्तर | शिफ्ट व सेट | PDF डाउनलोड |
 |---|---|---|
@@ -26,7 +26,7 @@ language: "hi"
 
 ---
 
-## 📊 Subject-Wise Scoring Analysis (150 अंकों का गणित)
+## Subject-Wise Scoring Analysis (150 अंकों का गणित)
 
 | खंड | प्रश्न व अंक | सुरक्षित लक्ष्य (Target) |
 |---|---|---|
@@ -38,7 +38,7 @@ language: "hi"
 
 ---
 
-## ⚖️ REET पात्रता (Prelims) vs मुख्य परीक्षा (3rd Grade Mains) अंतर
+## REET पात्रता (Prelims) vs मुख्य परीक्षा (3rd Grade Mains) अंतर
 
 अक्सर छात्र REET पात्रता और मुख्य शिक्षक भर्ती परीक्षा में भ्रमित हो जाते हैं:
 
@@ -50,7 +50,7 @@ language: "hi"
 
 ---
 
-## 🛠️ Solved PYQ से तैयारी के 5 स्मार्ट स्टेप्स
+## Solved PYQ से तैयारी के 5 स्मार्ट स्टेप्स
 
 1. **पहले 2025 का पेपर बिना उत्तर देखे हल करें:** 150 मिनट का टाइमर लगाएँ और अंत में PDF में दी गई Answer Key से स्कोर मिलाएँ।
 2. **शिक्षण विधियों (Pedagogy) के 40–45 प्रश्न पकड़ें:** भाषा, गणित, विज्ञान और SST सभी में 10–15 प्रश्न शिक्षण शास्त्र से होते हैं।
@@ -60,7 +60,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
@@ -69,7 +69,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### REET 2025 के Level 1 और Level 2 Solved Papers PDF कहाँ से डाउनलोड करें?
 आप ऊपर दी गई Google Drive तालिका से 27 व 28 फरवरी 2025 को आयोजित REET Level 1 और Level 2 (Maths/Science व SST) के प्रश्नपत्र उत्तर कुंजी सहित डाउनलोड कर सकते हैं।

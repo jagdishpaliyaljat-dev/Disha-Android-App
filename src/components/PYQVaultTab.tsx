@@ -47,6 +47,34 @@ interface PYQVaultTabProps {
   onBack?: () => void;
   isAdmin?: boolean;
   onOpenAdminManage?: () => void;
+  examSlug?: string | null;
+  onExamPapersAvailabilityChange?: (hasMatchingPapers: boolean | undefined) => void;
+}
+
+const EXAM_SLUG_MATCHERS: Record<string, string[]> = {
+  reet: ["reet"],
+  "reet/level-1": ["reet level 1", "reet l1", "reet-level-1"],
+  "reet/level-2": ["reet level 2", "reet l2", "reet-level-2"],
+  ras: ["ras"],
+  cet: ["cet"],
+  "cet/graduate": ["cet graduate", "graduate level", "cet-graduate"],
+  "cet/12th": ["cet 12", "12th level", "cet-12th"],
+  patwar: ["patwar", "patwari"],
+  vdo: ["vdo", "gram vikas"],
+  "rajasthan-police": ["police", "constable", "si"],
+  "1st-grade-teacher": ["1st grade", "school lecturer"],
+  "2nd-grade-teacher": ["2nd grade", "senior teacher"],
+  "high-court-ldc": ["ldc", "high court"],
+  ssc: ["ssc"],
+  upsc: ["upsc"],
+};
+
+function matchesExamSlug(text: string, examSlug: string): boolean {
+  const norm = text.toLowerCase();
+  const terms = EXAM_SLUG_MATCHERS[examSlug.toLowerCase()] || [
+    examSlug.replace(/[-/]+/g, " ").toLowerCase(),
+  ];
+  return terms.some((t) => norm.includes(t));
 }
 
 export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
@@ -55,6 +83,8 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
   onBack,
   isAdmin = false,
   onOpenAdminManage,
+  examSlug: examSlugProp,
+  onExamPapersAvailabilityChange,
 }) => {
   const [papers, setPapers] = React.useState<PYQPaper[]>([]);
   const [folders, setFolders] = React.useState<PYQFolder[]>([]);
@@ -194,6 +224,46 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
 
     return Array.from(map.values()).filter((b) => b.papers.length > 0);
   }, [sortedPapers, folders]);
+
+  const activeExamSlug = React.useMemo(() => {
+    if (examSlugProp) return examSlugProp.trim().toLowerCase();
+    if (typeof window === "undefined") return null;
+    const m = window.location.pathname.replace(/\/+$/, "").match(/^\/exam\/(.+)$/i);
+    return m ? decodeURIComponent(m[1]).trim().toLowerCase() : null;
+  }, [examSlugProp]);
+
+  const matchingExamBuckets = React.useMemo(() => {
+    if (!activeExamSlug) return folderBuckets;
+    return folderBuckets.filter((b) => {
+      const folderText = `${b.name} ${b.examBoard || ""} ${b.description || ""}`;
+      if (matchesExamSlug(folderText, activeExamSlug)) return true;
+      return b.papers.some((p) =>
+        matchesExamSlug(`${p.title || ""} ${p.category || ""} ${p.examBoard || ""}`, activeExamSlug)
+      );
+    });
+  }, [folderBuckets, activeExamSlug]);
+
+  const isEmptyExamHub = Boolean(
+    activeExamSlug && !isLoading && matchingExamBuckets.length === 0
+  );
+
+  React.useEffect(() => {
+    if (!onExamPapersAvailabilityChange) return;
+    if (!activeExamSlug || isLoading) {
+      onExamPapersAvailabilityChange(undefined);
+      return;
+    }
+    onExamPapersAvailabilityChange(matchingExamBuckets.length > 0);
+  }, [activeExamSlug, isLoading, matchingExamBuckets.length, onExamPapersAvailabilityChange]);
+
+  const [showAllVaultFolders, setShowAllVaultFolders] = React.useState(false);
+
+  const displayedBuckets = React.useMemo(() => {
+    if (!activeExamSlug || showAllVaultFolders || matchingExamBuckets.length === 0) {
+      return folderBuckets;
+    }
+    return matchingExamBuckets;
+  }, [activeExamSlug, showAllVaultFolders, matchingExamBuckets, folderBuckets]);
 
   const activeFolder = React.useMemo(
     () => (selectedFolderKey ? folderBuckets.find((b) => b.key === selectedFolderKey) || null : null),
@@ -442,6 +512,45 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
         {/* Exam landing intro for /exam/:slug (web only, null otherwise) */}
         <SeoLandingStrip />
 
+        {isEmptyExamHub && (
+          <div className="rounded-[20px] border border-amber-300/80 dark:border-amber-500/30 bg-amber-50/90 dark:bg-amber-950/25 px-4 py-3.5 space-y-2">
+            <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
+              Official PYQ papers for this exam hub are currently being uploaded.
+            </p>
+            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+              Live right now: {sortedPapers.length} official papers available in the vault below, plus 16,004 bilingual topic-wise MCQs (100% Free, ₹0).
+            </p>
+            <div className="flex flex-wrap gap-3 text-xs font-bold">
+              <a
+                href="/topics"
+                onClick={(e) => navigateInApp("/topics", e)}
+                className="text-disha-purple dark:text-disha-purple-light underline"
+              >
+                Practice 16,004 Topic MCQs
+              </a>
+              <a
+                href="/exam/cet/12th"
+                onClick={(e) => navigateInApp("/exam/cet/12th", e)}
+                className="text-disha-purple dark:text-disha-purple-light underline"
+              >
+                Open CET 12th Level PYQs
+              </a>
+            </div>
+          </div>
+        )}
+
+        {activeExamSlug && !isLoading && matchingExamBuckets.length > 0 && matchingExamBuckets.length < folderBuckets.length && (
+          <div className="flex items-center justify-end">
+            <button
+              type="button"
+              onClick={() => setShowAllVaultFolders((v) => !v)}
+              className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light underline cursor-pointer"
+            >
+              {showAllVaultFolders ? "Show matching exam only" : `Show all ${folderBuckets.length} vault exams`}
+            </button>
+          </div>
+        )}
+
         {/* 3. PREVIOUS YEAR PAPER CARDS LIST */}
         {isLoading ? (
           <div className="p-12 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-col items-center shadow-xs">
@@ -485,7 +594,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
             initial="hidden"
             animate="show"
           >
-            {folderBuckets.map((bucket, idx) => {
+            {displayedBuckets.map((bucket, idx) => {
               const totalQs = bucket.papers.reduce(
                 (acc, p) => acc + (p.questionCount || (p.questions ? p.questions.length : 0)),
                 0

@@ -27,6 +27,7 @@ export const KNOWN_TABS: readonly ActiveTab[] = [
   "news",
   "admin_news",
   "analyzer",
+  "pricing",
   "about",
   "privacy-policy",
   "terms-of-service",
@@ -181,7 +182,9 @@ export function resolvePathToNavigationState(
     tab = "analyzer";
   }
   // 13. Static / Information Pages
-  else if (cleanPath === "/about" || cleanPath === "/about-us") {
+  else if (cleanPath === "/pricing") {
+    tab = "pricing";
+  } else if (cleanPath === "/about" || cleanPath === "/about-us") {
     tab = "about";
   } else if (cleanPath === "/privacy-policy" || cleanPath === "/privacy") {
     tab = "privacy-policy";

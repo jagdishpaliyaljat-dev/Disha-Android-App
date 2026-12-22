@@ -90,7 +90,7 @@ const ARTICLE_CONFIG = {
     focus: "Best app for RPSC RSSB previous year papers",
     seoTitle: "Best App for RPSC RSSB Previous Year Papers 2026",
     seoDesc:
-      "RPSC और RSSB PYQ practice के लिए best app: 20,000+ previous year questions, Hindi explanation, 5th Option (E) OMR mock test और negative marking practice।",
+      "RPSC और RSSB PYQ practice के लिए best app: 16,004 bilingual MCQs, 5th Option (E) OMR mock test, 1/3 negative marking और 100% Free (₹0)।",
   },
   "09-rpsc-ras-prelims-previous-year-papers-subject-weightage": {
     dbSlug: "rpsc-ras-prelims-previous-year-papers-subject-weightage",

@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 Rajasthan Police Constable Quick Overview
+## Rajasthan Police Constable Quick Overview
 
 | विवरण | आधिकारिक जानकारी |
 |---|---|
@@ -29,7 +29,7 @@ language: "hi"
 
 ---
 
-## 📥 Police Constable Previous Year Papers PDF (Google Drive)
+## Police Constable Previous Year Papers PDF (Google Drive)
 
 नीचे दिए गए लिंक से आप **Rajasthan Police Constable** के पिछले वर्षों के प्रश्नपत्र सीधे Google Drive से डाउनलोड कर सकते हैं:
 
@@ -42,7 +42,7 @@ language: "hi"
 
 ---
 
-## 📊 Written Exam Pattern & Detailed Syllabus (150 प्रश्न / 150 अंक)
+## Written Exam Pattern & Detailed Syllabus (150 प्रश्न / 150 अंक)
 
 | भाग | विषय | प्रश्न व अंक |
 |---|---|---|
@@ -62,7 +62,7 @@ language: "hi"
 
 ---
 
-## 🏃 PET & PST Physical Standards (शारीरिक दक्षता व मापदंड)
+## PET & PST Physical Standards (शारीरिक दक्षता व मापदंड)
 
 लिखित परीक्षा से पहले या बाद में (भर्ती विज्ञापन के अनुसार) अभ्यर्थियों को शारीरिक मापदंड (PST/PMT) और दौड़ (PET) पास करना अनिवार्य होता है। **5 किमी दौड़ समय पर पूरी न करने पर अभ्यर्थी सीधे अयोग्य हो जाता है।**
 
@@ -87,7 +87,7 @@ language: "hi"
 
 ---
 
-## 📅 6-सप्ताह का Police Constable PYQ & Physical Plan
+## 6-सप्ताह का Police Constable PYQ & Physical Plan
 
 | सप्ताह | लिखित तैयारी (3–4 घंटे/दिन) | शारीरिक अभ्यास |
 |---|---|---|
@@ -97,7 +97,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
@@ -106,7 +106,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### Rajasthan Police Constable लिखित परीक्षा में कितने प्रश्न और कितने अंक होते हैं?
 लिखित परीक्षा में कुल **150 प्रश्न** (150 अंक) पूछे जाते हैं और परीक्षा की अवधि 2 घंटे (120 मिनट) होती है।

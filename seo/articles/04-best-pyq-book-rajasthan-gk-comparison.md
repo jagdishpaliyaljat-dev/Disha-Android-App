@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📊 Rajasthan GK PYQ Books Comparison Table
+## Rajasthan GK PYQ Books Comparison Table
 
 | पुस्तक | मुख्य खासियत | किसके लिए बेस्ट |
 |---|---|---|
@@ -27,7 +27,7 @@ language: "hi"
 
 ---
 
-## 🎯 अपनी परीक्षा के अनुसार सही चुनाव कैसे करें?
+## अपनी परीक्षा के अनुसार सही चुनाव कैसे करें?
 
 1. **शुरुआती (Beginner) छात्र:** पहले कोई एक बेसिक थ्योरी बुक पढ़ें, फिर **Disha 2020** से उस अध्याय के पुराने प्रश्न हल करें।
 2. **CET, Patwar, VDO व Police अभ्यर्थी:** **Disha 2020 + [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault)** का कॉम्बो सबसे तेज़ परिणाम देता है क्योंकि इन परीक्षाओं में रिपीट होने वाले PYQs बहुत आते हैं।
@@ -35,14 +35,14 @@ language: "hi"
 
 ---
 
-## 💡 किताब + DishaPYQ App: क्यों दोनों साथ ज़रूरी हैं?
+## किताब + DishaPYQ App: क्यों दोनों साथ ज़रूरी हैं?
 
 - **किताब की सीमा:** किताब में 5th Option (`E/5`) OMR और 1/3 नेगेटिव मार्किंग का लाइव टाइमर नहीं मिलता।
 - **DishaPYQ का फायदा:** [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर आप बिना पन्ने पलटे तुरंत स्कोर, हिंदी-अंग्रेज़ी व्याख्या और असली ऑफिशियल PDFs ([RAS PDF](https://dishapyq.online/news/ras-previous-year-question-paper-hindi), [CET PDF](https://dishapyq.online/news/rajasthan-cet-previous-year-paper-pdf-hindi)) प्राप्त कर सकते हैं।
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### Rajasthan GK PYQ के लिए सबसे अच्छी किताब कौन सी है?
 टॉपिक-वार पुराने प्रश्नों और व्याख्या के लिए **Disha 2020 (दिशा 20-20)** सबसे लोकप्रिय है, जबकि गहन विषय अध्ययन के लिए Nath या Lakshya उपयोगी हैं।

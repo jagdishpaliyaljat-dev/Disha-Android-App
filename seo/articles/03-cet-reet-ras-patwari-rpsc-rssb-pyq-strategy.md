@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📊 राजस्थान की प्रमुख परीक्षाओं का पैटर्न तुलना
+## राजस्थान की प्रमुख परीक्षाओं का पैटर्न तुलना
 
 | परीक्षा | प्रश्न व अंक | नेगेटिव मार्किंग |
 |---|---|---|
@@ -28,7 +28,7 @@ language: "hi"
 
 ---
 
-## 🎯 Unified 3-Pillar Preparation Strategy
+## Unified 3-Pillar Preparation Strategy
 
 ### Pillar 1: कॉमन कोर विषय पहले लॉक करें (65% स्कोर बेस)
 - **राजस्थान इतिहास, कला-संस्कृति व भूगोल:** यह हर परीक्षा (RAS से लेकर Constable तक) की रीढ़ है। [DishaPYQ Rajasthan History](https://dishapyq.online/topics/rajasthan-history) और [Geography](https://dishapyq.online/topics/rajasthan-geography) से इसे एक बार में पक्का करें।
@@ -46,7 +46,7 @@ language: "hi"
 
 ---
 
-## 📅 30-Day Quick PYQ Revision Plan
+## 30-Day Quick PYQ Revision Plan
 
 | दिन | मुख्य फोकस | दैनिक लक्ष्य |
 |---|---|---|
@@ -56,7 +56,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### क्या CET, Patwar और VDO की तैयारी एक साथ हो सकती है?
 हाँ, इन तीनों का लगभग 80% सिलेबस (राजस्थान GK, भारत GK, हिंदी, अंग्रेजी, गणित-रीजनिंग और कंप्यूटर) समान है।

@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 Computer Instructor Exam Quick Overview
+## Computer Instructor Exam Quick Overview
 
 | विवरण | Basic Computer Instructor (BCI) | Senior Computer Instructor (SCI) |
 |---|---|---|
@@ -29,7 +29,7 @@ language: "hi"
 
 ---
 
-## 📥 Computer Instructor 2026 Official Paper PDF Download (Google Drive)
+## Computer Instructor 2026 Official Paper PDF Download (Google Drive)
 
 RSSB ने **18 सितंबर 2026** को Basic & Senior Computer Instructor 2026 के आधिकारिक Master Question Papers जारी किए हैं, जिन्हें आप सीधे **Google Drive** से डाउनलोड कर सकते हैं:
 
@@ -40,7 +40,7 @@ RSSB ने **18 सितंबर 2026** को Basic & Senior Computer Instru
 
 ---
 
-## 📊 Exam Pattern & Complete Syllabus (Paper I & Paper II)
+## Exam Pattern & Complete Syllabus (Paper I & Paper II)
 
 ### Paper I: General Knowledge & Aptitude (100 प्रश्न | 100 अंक | 2 घंटे)
 - **राजस्थान की कला एवं संस्कृति, इतिहास, भूगोल, सामान्य विज्ञान और राजस्थान का करंट अफेयर्स**
@@ -60,7 +60,7 @@ RSSB ने **18 सितंबर 2026** को Basic & Senior Computer Instru
 
 ---
 
-## 🛠️ Computer Instructor PYQ तैयारी के 5 ज़रूरी स्टेप्स
+## Computer Instructor PYQ तैयारी के 5 ज़रूरी स्टेप्स
 
 1. **दोनों 2026 पेपर्स से स्तर समझें** — `Code 25RK` और `Code DU15` को हल करके देखें कि Paper I (GK) और Paper II (Technical) में किस तरह के प्रश्न पूछे गए हैं।
 2. **40% पेपर-वार कटऑफ का ध्यान रखें** — कई तकनीकी छात्र Paper II में अच्छा स्कोर कर लेते हैं लेकिन Paper I (राजस्थान GK) में 40% से चूक जाते हैं। दोनों को बराबर समय दें।
@@ -70,7 +70,7 @@ RSSB ने **18 सितंबर 2026** को Basic & Senior Computer Instru
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | आधिकारिक लिंक |
 |---|---|---|
@@ -79,7 +79,7 @@ RSSB ने **18 सितंबर 2026** को Basic & Senior Computer Instru
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### Rajasthan Computer Instructor परीक्षा में कितने पेपर होते हैं?
 इस परीक्षा में 2 पेपर होते हैं: Paper I (सामान्य ज्ञान व मानसिक योग्यता — 100 अंक) और Paper II (कंप्यूटर विज्ञान व पेडागोजी — 100 अंक)। दोनों के लिए 2-2 घंटे का समय मिलता है।

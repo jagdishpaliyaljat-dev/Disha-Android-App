@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 CET Graduation Level Quick Summary
+## CET Graduation Level Quick Summary
 
 | विवरण | आधिकारिक जानकारी |
 |---|---|
@@ -30,7 +30,7 @@ language: "hi"
 
 ---
 
-## 📥 CET Graduate Previous Year Papers PDF Download (Google Drive)
+## CET Graduate Previous Year Papers PDF Download (Google Drive)
 
 नीचे दिए गए सभी प्रश्नपत्र **RSSB** के आधिकारिक Master Question Papers हैं, जिन्हें आप सीधे **Google Drive** से डाउनलोड कर सकते हैं:
 
@@ -44,7 +44,7 @@ language: "hi"
 
 ---
 
-## 📊 CET Graduate Subject-Wise Weightage (PYQ Analysis)
+## CET Graduate Subject-Wise Weightage (PYQ Analysis)
 
 2022 और 2024 के **CET Graduate previous year papers** के आधार पर 150 प्रश्नों का संभावित विभाजन इस प्रकार रहता है:
 
@@ -60,7 +60,7 @@ language: "hi"
 
 ---
 
-## 🛠️ CET Graduate 2026–27 पास करने के 5 प्रैक्टिकल कदम
+## CET Graduate 2026–27 पास करने के 5 प्रैक्टिकल कदम
 
 1. **पहले 2024 के दोनों पेपर हल करें** — ऊपर दिए गए `Paper A11` और `Paper A15` को 3 घंटे के टाइमर के साथ हल करके अपना बेसलाइन स्कोर जाँचें।
 2. **राजस्थान GK को प्राथमिकता दें** — कुल पेपर का लगभग 35–40% हिस्सा राजस्थान-केंद्रित होता है; [DishaPYQ Rajasthan GK](https://dishapyq.online/topics/rajasthan-history) से रोज़ 50 प्रश्न दोहराएँ।
@@ -70,7 +70,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | आधिकारिक लिंक |
 |---|---|---|
@@ -79,7 +79,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### CET Graduation Level 2026 की परीक्षा कब है?
 RSSB के आधिकारिक कार्यक्रम के अनुसार **CET Graduation Level 2026** परीक्षा **16, 17 और 18 जनवरी 2027** को कुल 5 शिफ्टों में आयोजित की जाएगी।

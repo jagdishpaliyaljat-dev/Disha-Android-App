@@ -537,7 +537,16 @@ describe("Website & Web App SEO Audit Fixes", () => {
     it("serves 200 + indexable SEO metadata in api/og-crawler for all sitemap /exam/* routes", async () => {
       const { default: ogHandler } = await import("../api/og-crawler.js");
       const origFetch = globalThis.fetch;
-      globalThis.fetch = async () => ({ ok: true, json: async () => [] }) as Response;
+      globalThis.fetch = async (url: RequestInfo | URL) => {
+        const u = String(url);
+        if (u.includes("/rest/v1/pyq_papers")) {
+          return {
+            ok: true,
+            json: async () => [{ id: "paper-1", title: "Sample Official Paper", paper_year: "2024", question_count: 150 }],
+          } as Response;
+        }
+        return { ok: true, json: async () => [] } as Response;
+      };
 
       const createMockRes = () => {
         let statusCode = 200;
@@ -724,7 +733,16 @@ describe("Website & Web App SEO Audit Fixes", () => {
       const mod = await import("../api/og-crawler.js");
       const handler = mod.default;
       const origFetch = globalThis.fetch;
-      globalThis.fetch = async () => ({ ok: true, json: async () => [] }) as Response;
+      globalThis.fetch = async (url: RequestInfo | URL) => {
+        const u = String(url);
+        if (u.includes("/rest/v1/pyq_papers")) {
+          return {
+            ok: true,
+            json: async () => [{ id: "paper-1", title: "Sample Official Paper", paper_year: "2024", question_count: 150 }],
+          } as Response;
+        }
+        return { ok: true, json: async () => [] } as Response;
+      };
 
       const createMockRes = () => {
         let statusCode = 200;
@@ -841,7 +859,16 @@ describe("Website & Web App SEO Audit Fixes", () => {
         };
       };
       const origFetch = globalThis.fetch;
-      globalThis.fetch = async () => ({ ok: true, json: async () => [] }) as Response;
+      globalThis.fetch = async (url: RequestInfo | URL) => {
+        const u = String(url);
+        if (u.includes("/rest/v1/pyq_papers")) {
+          return {
+            ok: true,
+            json: async () => [{ id: "paper-1", title: "Sample Official Paper", paper_year: "2024", question_count: 150 }],
+          } as Response;
+        }
+        return { ok: true, json: async () => [] } as Response;
+      };
       try {
         const res = createMockRes();
         await handler({ query: { slug: "rajasthan-cet-2026-exam-date-syllabus-admit-card" } } as any, res);
@@ -894,7 +921,16 @@ describe("Website & Web App SEO Audit Fixes", () => {
 
       const sitemapMod = await import("../api/sitemap.js");
       const origFetch = globalThis.fetch;
-      globalThis.fetch = async () => ({ ok: true, json: async () => [] }) as Response;
+      globalThis.fetch = async (url: RequestInfo | URL) => {
+        const u = String(url);
+        if (u.includes("/rest/v1/pyq_papers")) {
+          return {
+            ok: true,
+            json: async () => [{ id: "paper-1", title: "Sample Official Paper", paper_year: "2024", question_count: 150 }],
+          } as Response;
+        }
+        return { ok: true, json: async () => [] } as Response;
+      };
       let xml = "";
       let statusCode = 200;
       const headers: Record<string, string> = {};

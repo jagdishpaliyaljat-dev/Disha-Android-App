@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 REET Level 1 Quick Summary (एक नज़र में)
+## REET Level 1 Quick Summary (एक नज़र में)
 
 | मानक | आधिकारिक विवरण |
 |---|---|
@@ -30,7 +30,7 @@ language: "hi"
 
 ---
 
-## 📥 REET Level 1 Previous Year Paper PDF Download (Google Drive)
+## REET Level 1 Previous Year Paper PDF Download (Google Drive)
 
 नीचे दिए गए लिंक से आप **REET 2025 Level 1 (27 फरवरी 2025, Shift 1, Set A)** का पूरा प्रश्नपत्र एवं उत्तर कुंजी सीधे **Google Drive** से डाउनलोड कर सकते हैं:
 
@@ -42,7 +42,7 @@ language: "hi"
 
 ---
 
-## 📊 REET Level 1 Exam Pattern (पाँचों खंडों का विभाजन)
+## REET Level 1 Exam Pattern (पाँचों खंडों का विभाजन)
 
 | खंड | विषय | प्रश्न व अंक |
 |---|---|---|
@@ -55,7 +55,7 @@ language: "hi"
 
 ---
 
-## 🛠️ REET Level 1 PYQ हल करने के 5 प्रभावी कदम
+## REET Level 1 PYQ हल करने के 5 प्रभावी कदम
 
 1. **2025 का पेपर टाइमर के साथ हल करें** — 150 मिनट का टाइमर लगाकर ऊपर दिया गया Set A पेपर पूरा हल करें।
 2. **शिक्षण विधियों (Pedagogy) पर ध्यान दें** — हर विषय (हिंदी, भाषा-II, गणित, EVS) में 10–15 प्रश्न शिक्षण शास्त्र (Pedagogy) से होते हैं, जिन्हें PYQ से समझना सबसे आसान है।
@@ -65,7 +65,7 @@ language: "hi"
 
 ---
 
-## 📅 45-दिन का REET Level 1 Preparation Plan
+## 45-दिन का REET Level 1 Preparation Plan
 
 | अवधि | मुख्य लक्ष्य | दैनिक अभ्यास |
 |---|---|---|
@@ -75,7 +75,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | आधिकारिक लिंक |
 |---|---|---|
@@ -84,7 +84,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### REET Level 1 में कुल कितने प्रश्न और कितने अंक होते हैं?
 REET Level 1 में कुल **150 प्रश्न** (5 खंड × 30 प्रश्न) होते हैं और प्रत्येक प्रश्न 1 अंक का होता है, यानी कुल **150 अंक**।

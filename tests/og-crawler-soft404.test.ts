@@ -12,9 +12,10 @@ vi.stubGlobal("fetch", async (url: string) => {
     if (state.subjectsFail) throw new Error("db down");
     return { ok: true, status: 200, json: async () => [{ name: "Rajasthan History" }, { name: "Computer Science" }] };
   }
-  // Exam validation: only the "Si" term (si-mains) has published papers.
-  if (u.includes("/rest/v1/pyq_papers") && u.includes("*Si*")) {
-    return { ok: true, status: 200, json: async () => [{ id: "paper-si-1" }] };
+  // Exam validation: "Si" (si-mains) and "RAS" (ras) have published papers;
+  // "REET" (reet) is a known hub with 0 published papers yet.
+  if (u.includes("/rest/v1/pyq_papers") && (u.includes("*Si*") || u.includes("*RAS*"))) {
+    return { ok: true, status: 200, json: async () => [{ id: "paper-1", title: "RAS Prelims 2023", paper_year: "2023", question_count: 150 }] };
   }
   return { ok: true, status: 200, json: async () => [] };
 });
@@ -47,10 +48,19 @@ describe("og-crawler soft-404 guard (P2 regression)", () => {
     return res;
   };
 
-  it("known exam slug -> 200 indexable", async () => {
+  it("known exam slug with published papers -> 200 indexable", async () => {
     const res = await get("/exam/ras");
     expect(res.statusCode).toBe(200);
     expect(res.body).not.toContain("noindex");
+    expect(res.body).toContain("<table");
+  });
+
+  it("known exam slug without published papers (empty hub) -> 200 noindex, follow with pattern table", async () => {
+    const res = await get("/exam/reet");
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain('<meta name="robots" content="noindex, follow" />');
+    expect(res.body).toContain("<table");
+    expect(res.body).toContain("currently being uploaded");
   });
 
   it("invented exam slug -> real 404 + noindex", async () => {

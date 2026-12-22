@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 Rajasthan CET 2026 Quick Summary (एक नज़र में)
+## Rajasthan CET 2026 Quick Summary (एक नज़र में)
 
 | विवरण | Senior Secondary (12th) Level | Graduation Level |
 |---|---|---|
@@ -33,7 +33,7 @@ language: "hi"
 
 ---
 
-## 📊 CET 2026 Exam Pattern: 150 प्रश्न vs 120 प्रश्न का सच
+## CET 2026 Exam Pattern: 150 प्रश्न vs 120 प्रश्न का सच
 
 कई पुराने ब्लॉग और AI सारांश अभी भी **120 प्रश्न** लिखते हैं, जो कि पुरानी अफवाह/भ्रम है। RSSB की आधिकारिक परीक्षा योजना के अनुसार **CET 12th Level और Graduation Level दोनों में 150 प्रश्न (300 अंक, 3 घंटे)** पूछे जाते हैं:
 
@@ -47,7 +47,7 @@ language: "hi"
 
 ---
 
-## 📚 Rajasthan CET 2026 Syllabus (दोनों स्तरों का विषय-वार विवरण)
+## Rajasthan CET 2026 Syllabus (दोनों स्तरों का विषय-वार विवरण)
 
 ### 1. CET Graduation Level Syllabus
 - **भारतीय राष्ट्रीय आंदोलन पर विशेष बल के साथ राजस्थान और भारत का इतिहास**
@@ -73,7 +73,7 @@ language: "hi"
 
 ---
 
-## 📥 Rajasthan CET 2026 Admit Card Download Steps
+## Rajasthan CET 2026 Admit Card Download Steps
 
 अपना **CET 2026 E-Admit Card** डाउनलोड करने के लिए नीचे दिए गए 6 आसान चरणों का पालन करें (डाक से कोई एडमिट कार्ड नहीं भेजा जाता):
 
@@ -86,7 +86,7 @@ language: "hi"
 
 ---
 
-## 📅 30-दिन का CET Graduation Level Final Revision Plan (16–18 Jan 2027)
+## 30-दिन का CET Graduation Level Final Revision Plan (16–18 Jan 2027)
 
 यदि आप **16–18 जनवरी 2027** को होने वाली **CET Graduation Level** परीक्षा देने जा रहे हैं, तो अंतिम 30 दिनों की रणनीति यह होनी चाहिए:
 
@@ -99,7 +99,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | आधिकारिक लिंक |
 |---|---|---|
@@ -109,7 +109,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### Rajasthan CET Graduation Level 2026 की परीक्षा तिथि क्या है?
 RSSB द्वारा जारी आधिकारिक कार्यक्रम के अनुसार Rajasthan CET Graduation Level 2026 की परीक्षा **16, 17 और 18 जनवरी 2027** को कुल 5 शिफ्टों में आयोजित की जाएगी।

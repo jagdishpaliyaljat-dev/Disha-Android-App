@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 RPSC 2nd Grade (Sr. Teacher) Quick Overview
+## RPSC 2nd Grade (Sr. Teacher) Quick Overview
 
 | विवरण | आधिकारिक जानकारी |
 |---|---|
@@ -29,7 +29,7 @@ language: "hi"
 
 ---
 
-## 📥 RPSC 2nd Grade Previous Year Papers PDF (Google Drive)
+## RPSC 2nd Grade Previous Year Papers PDF (Google Drive)
 
 | परीक्षा व तिथि | पेपर विवरण | PDF डाउनलोड |
 |---|---|---|
@@ -39,7 +39,7 @@ language: "hi"
 
 ---
 
-## 📊 Detailed Exam Pattern & Subject Weightage (500 अंक)
+## Detailed Exam Pattern & Subject Weightage (500 अंक)
 
 ### Paper I: General Knowledge & Educational Psychology (100 प्रश्न | 200 अंक | 2 घंटे)
 
@@ -59,7 +59,7 @@ language: "hi"
 
 ---
 
-## 🛠️ RPSC 2nd Grade पास करने के 6 प्रैक्टिकल कदम
+## RPSC 2nd Grade पास करने के 6 प्रैक्टिकल कदम
 
 1. **राजस्थान GK (80+20 = 100 अंक) को आधार बनाएँ:** [DishaPYQ Rajasthan History](https://dishapyq.online/topics/rajasthan-history), [Geography](https://dishapyq.online/topics/rajasthan-geography) और [Art & Culture](https://dishapyq.online/topics/rajasthan-art-culture) से पुराने प्रश्न रोज़ हल करें।
 2. **2025–26 के Group A व Group B पेपर हल करें:** ऊपर दिए गए Google Drive लिंक से 24 जुलाई 2026 को जारी दोनों GK पेपर हल करके RPSC के नवीनतम प्रश्नों की भाषा समझें।
@@ -70,7 +70,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
@@ -79,7 +79,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### RPSC 2nd Grade परीक्षा में कुल कितने प्रश्न और कितने अंक होते हैं?
 इस परीक्षा में Paper I (100 प्रश्न, 200 अंक) और Paper II (150 प्रश्न, 300 अंक) मिलाकर कुल 250 प्रश्न और **500 अंक** होते हैं।

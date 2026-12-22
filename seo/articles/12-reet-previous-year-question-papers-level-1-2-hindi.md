@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 REET Level 1 vs Level 2 Quick Comparison
+## REET Level 1 vs Level 2 Quick Comparison
 
 | मानक | Level 1 (कक्षा 1–5) | Level 2 (कक्षा 6–8) |
 |---|---|---|
@@ -28,7 +28,7 @@ language: "hi"
 
 ---
 
-## 📥 REET 2025 Previous Year Papers PDF Download (Google Drive)
+## REET 2025 Previous Year Papers PDF Download (Google Drive)
 
 | परीक्षा स्तर | परीक्षा तिथि व शिफ्ट | PDF डाउनलोड |
 |---|---|---|
@@ -40,7 +40,7 @@ language: "hi"
 
 ---
 
-## 🛠️ REET PYQ तैयारी के 5 ज़रूरी स्टेप्स
+## REET PYQ तैयारी के 5 ज़रूरी स्टेप्स
 
 1. **CDP और दोनों भाषाओं (90 अंक) को कॉमन बेस बनाएँ:** Level 1 और Level 2 दोनों में 90 अंक CDP, भाषा-I और भाषा-II से आते हैं।
 2. **2025 के आधिकारिक सेट हल करें:** ऊपर दिए गए Google Drive PDF से 150 मिनट का टाइमर लगाकर अभ्यास करें।
@@ -50,7 +50,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
@@ -59,7 +59,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### REET Level 1 और Level 2 के 2025 के पेपर PDF कहाँ मिलेंगे?
 आप ऊपर दी गई Google Drive तालिका से REET 2025 Level 1 और Level 2 (Maths/Science व SST) के प्रश्नपत्र उत्तर कुंजी सहित डाउनलोड कर सकते हैं।

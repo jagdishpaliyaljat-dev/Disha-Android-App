@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 CET Paper & Pattern Quick Overview
+## CET Paper & Pattern Quick Overview
 
 | मानक | विवरण |
 |---|---|
@@ -29,7 +29,7 @@ language: "hi"
 
 ---
 
-## 📥 Rajasthan CET Previous Year Paper PDF Download (Google Drive)
+## Rajasthan CET Previous Year Paper PDF Download (Google Drive)
 
 नीचे दिए गए सभी प्रश्नपत्र **RSSB (राजस्थान कर्मचारी चयन बोर्ड)** की आधिकारिक वेबसाइट से सत्यापित हैं और तेज़ डाउनलोड के लिए **Google Drive** पर होस्ट किए गए हैं:
 
@@ -45,7 +45,7 @@ language: "hi"
 
 ---
 
-## 📊 CET Subject-Wise Weightage Analysis (150 प्रश्नों का विभाजन)
+## CET Subject-Wise Weightage Analysis (150 प्रश्नों का विभाजन)
 
 पिछले CET पेपर्स (2022, 2024 और दिसंबर 2026) के विश्लेषण के अनुसार प्रश्नपत्र का संतुलन इस प्रकार रहता है:
 
@@ -60,7 +60,7 @@ language: "hi"
 
 ---
 
-## 🛠️ CET Old Paper PDF से स्कोर बढ़ाने के 5 स्टेप्स
+## CET Old Paper PDF से स्कोर बढ़ाने के 5 स्टेप्स
 
 1. **सही लेवल का पेपर चुनें** — यदि आप जनवरी 2027 में Graduation CET दे रहे हैं, तो पहले 2024 व 2022 के Graduate पेपर्स और साथ में दिसंबर 2026 के 12th Level पेपर्स से राजस्थान GK व करंट अफेयर्स का नया ट्रेंड देखें।
 2. **3 घंटे का टाइमर लगाकर हल करें** — बिना रुके एक बैठक में 150 प्रश्न हल करें ताकि 180 मिनट में टाइम मैनेजमेंट की आदत बने।
@@ -70,7 +70,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | आधिकारिक लिंक |
 |---|---|---|
@@ -79,7 +79,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### Rajasthan CET के पिछले वर्ष के पेपर PDF में कहाँ से डाउनलोड करें?
 आप इस पेज पर दी गई Google Drive तालिका से दिसंबर 2026 (12th Level) और 2024/2022 (Graduate Level) के आधिकारिक RSSB प्रश्नपत्र सीधे डाउनलोड कर सकते हैं।

@@ -68,6 +68,11 @@ const STATIC_ROUTE_SEO = {
     description:
       "Read DishaPYQ educational disclaimer regarding RPSC, RSSB & SSC exam notifications, official board answer keys & independent test preparation.",
   },
+  "/pricing": {
+    title: "DishaPYQ Plans & Pricing — Free ₹0 & VIP Plans | DishaPYQ",
+    description:
+      "Compare DishaPYQ Free (₹0) and Disha VIP plans: 7-day Trial at ₹1, Monthly ₹10, Quarterly ₹29, Half-Yearly ₹59, Yearly ₹149, and Lifetime ₹249.",
+  },
   "/exam/reet": {
     title: "REET पिछले वर्ष प्रश्न पत्र Level 1 & 2 | DishaPYQ",
     image: "/og/reet.jpg",
@@ -230,9 +235,11 @@ const EXAM_SLUG_TERMS = {
 async function resolveExamFallbackSeo(cleanRoute, supabaseUrl, supabaseKey) {
   if (!cleanRoute.startsWith("/exam/")) return null;
   const slug = cleanRoute.replace(/^\/exam\//, "").replace(/\/+$/, "");
-  if (!slug) return null;
+  if (!slug || slug.includes("/")) return null;
   if (KNOWN_EXAM_SLUGS.has(slug)) return getExamFallbackSeo(cleanRoute);
-  const term = EXAM_SLUG_TERMS[slug] || formatSlugLabel(slug).split(" ")[0];
+  const term =
+    EXAM_SLUG_TERMS[slug] ||
+    (slug.split("-").length <= 2 ? formatSlugLabel(slug).split(" ")[0] : formatSlugLabel(slug));
   if (!term) return null;
   try {
     const enc = encodeURIComponent(term);
@@ -268,7 +275,7 @@ function slugifySubjectName(name) {
 async function resolveTopicFallbackSeo(cleanRoute, supabaseUrl, supabaseKey) {
   if (!cleanRoute.startsWith("/topics/")) return null;
   const slug = cleanRoute.replace(/^\/topics\//, "").replace(/\/+$/, "");
-  if (!slug) return null;
+  if (!slug || slug.includes("/")) return null;
   if (STATIC_ROUTE_SEO[cleanRoute]) return getTopicFallbackSeo(cleanRoute);
   try {
     const resp = await fetch(`${supabaseUrl}/rest/v1/subjects?select=name&limit=200`, {
@@ -284,6 +291,34 @@ async function resolveTopicFallbackSeo(cleanRoute, supabaseUrl, supabaseKey) {
     return known ? getTopicFallbackSeo(cleanRoute) : null;
   } catch {
     return getTopicFallbackSeo(cleanRoute);
+  }
+}
+
+async function resolvePyqVaultSubroute(cleanRoute, supabaseUrl, supabaseKey) {
+  if (!cleanRoute.startsWith("/pyq-vault/")) return null;
+  const slug = cleanRoute.replace(/^\/pyq-vault\//, "").replace(/\/+$/, "");
+  if (!slug || slug.includes("/")) return null;
+  try {
+    const enc = encodeURIComponent(slug);
+    const resp = await fetch(
+      `${supabaseUrl}/rest/v1/pyq_papers?select=id,title&id=eq.${enc}&is_published=eq.true&limit=1`,
+      {
+        headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` },
+        signal: typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+          ? AbortSignal.timeout(5000)
+          : undefined,
+      }
+    );
+    if (!resp.ok) return null;
+    const rows = await resp.json().catch(() => null);
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+    const paperTitle = String(rows[0]?.title || formatSlugLabel(slug)).trim();
+    return {
+      title: `${paperTitle} — Official PYQ Paper | DishaPYQ`,
+      description: `Attempt ${paperTitle} official previous year question paper with verified answer keys and Hindi explanations on DishaPYQ.`,
+    };
+  } catch {
+    return null;
   }
 }
 
@@ -479,7 +514,119 @@ const TOPIC_HUB_CONTENT = {
   },
 };
 
-function renderHubSpecificHtml(cleanRoute) {
+function getExamPatternTableHtml(slug, safeExamLabel) {
+  const rowsByExam = {
+    "reet": [
+      ["Child Development & Pedagogy", "30 Questions", "Level 1 (Classes 1-5) & Level 2 (Classes 6-8)"],
+      ["Language I & II (Hindi/English/Sanskrit)", "60 Questions (30+30)", "Grammar, comprehension, pedagogy"],
+      ["Maths & EVS / SST / Science-Maths", "60 Questions", "NCERT-aligned subject concepts"],
+      ["Marking & Duration", "150 Questions / 150 Marks", "2h 30m (check latest board rule for negative marking)"],
+    ],
+    "reet/level-1": [
+      ["Child Development & Pedagogy", "30 Questions", "Primary stage learning & RTE concepts"],
+      ["Language I & Language II", "60 Questions (30+30)", "Hindi, English, Sanskrit options"],
+      ["Mathematics", "30 Questions", "Number system, geometry, pedagogy"],
+      ["Environmental Studies (EVS)", "30 Questions", "Family, Rajasthan ecology & NCERT EVS"],
+    ],
+    "reet/level-2": [
+      ["Child Development & Pedagogy", "30 Questions", "Upper primary learning & assessment"],
+      ["Language I & Language II", "60 Questions (30+30)", "Hindi, English, Sanskrit options"],
+      ["Chosen Subject (SST or Maths-Science)", "60 Questions", "Class 6-8 NCERT & Rajasthan curriculum"],
+      ["Duration & Total", "150 Questions / 150 Marks", "2 hours 30 minutes"],
+    ],
+    "cet": [
+      ["Rajasthan History, Art, Culture, Geo & Polity", "Core GK Share", "RSSB Graduate & 12th Level common base"],
+      ["Indian Polity, Geography, Science & Current Affairs", "General Studies", "NCERT & current state schemes"],
+      ["Hindi, English, Reasoning, Maths & Computer", "Aptitude & Language", "Objective MCQs with 5th Option (E) OMR"],
+      ["Paper Total & Marking", "150 Questions / 300 Marks", "3 Hours; confirm cycle negative marking rule"],
+    ],
+    "cet/graduate": [
+      ["Rajasthan History, Culture, Geo, Economy & Polity", "High Weightage", "Graduate-level RSSB GK depth"],
+      ["Indian History, Polity, Geo & Science", "General Studies", "Fact + conceptual MCQs"],
+      ["Hindi, English, Reasoning, Maths & Computer", "Aptitude & Language", "3-Hour 150-Question 5th Option (E) OMR"],
+    ],
+    "cet/12th": [
+      ["Live Vault Status on DishaPYQ", "6 Official Papers (719 Qs)", "Published CET 12th Level shift papers live now"],
+      ["Rajasthan GK, General Science & Current Affairs", "Core Paper Sections", "12th-level RSSB syllabus focus"],
+      ["Hindi, English, Maths, Reasoning & Computer", "Language & Aptitude", "150 Questions / 300 Marks, 3 Hours"],
+    ],
+    "ras": [
+      ["Rajasthan History, Art, Culture, Geo, Polity & Economy", "Major Share", "State-specific PYQs decide prelims cutoff"],
+      ["Indian History, Polity, Economy, Geography & Science", "National GS", "UPSC-aligned analytical Prelims MCQs"],
+      ["Reasoning, Mental Ability & Current Affairs", "Analytical + Current", "State & national current updates"],
+      ["Exam Rules", "150 Questions / 200 Marks", "3 Hours, 1/3rd negative marking, 5th Option (E) OMR"],
+    ],
+    "patwar": [
+      ["General Science, History, Polity & Geography of India", "GS Section", "Previous paper theme repetition"],
+      ["Geography, History, Culture & Polity of Rajasthan", "Rajasthan GK", "High-weightage state factual MCQs"],
+      ["General Hindi & English, Reasoning & Maths, Computer", "Aptitude & Skills", "1/3rd negative marking + 5th Option (E) OMR"],
+    ],
+    "vdo": [
+      ["Rajasthan GK (Geography, Agriculture, Culture, Polity)", "Core State GK", "Village & Panchayati Raj focus"],
+      ["Current Affairs, General Science & World/India Geo", "General Studies", "Economic & ecological topics"],
+      ["Hindi, English, Maths, Reasoning & Computer", "Language & Aptitude", "RSSB 5th Option (E) OMR + 1/3rd negative marking"],
+    ],
+    "rajasthan-police": [
+      ["Reasoning, Logic & Basic Computer Literacy", "60 Questions", "High-scoring objective section"],
+      ["General Knowledge, Science & Current Affairs", "45 Questions", "National & state current events"],
+      ["Rajasthan History, Culture, Geography & Polity", "45 Questions", "State GK PYQ revision"],
+      ["Total Written Paper", "150 Questions / 150 Marks", "Confirm cycle notification for negative marking"],
+    ],
+    "1st-grade-teacher": [
+      ["Paper I (General Awareness & General Studies)", "75 Questions / 150 Marks", "Rajasthan & Indian History, School Management, Hindi/English, Reasoning"],
+      ["Paper II (Concerned Subject)", "150 Questions / 300 Marks", "Subject-specific depth + Educational Psychology"],
+      ["Marking Rule", "1/3rd Negative Marking", "RPSC 5th Option (E) OMR compliance"],
+    ],
+    "2nd-grade-teacher": [
+      ["Paper I (GK & Educational Psychology)", "100 Questions / 200 Marks", "Rajasthan GK, World/India GK, Current Affairs, Psychology"],
+      ["Paper II (Concerned Teaching Subject)", "150 Questions / 300 Marks", "Subject mastery & teaching methods"],
+      ["Marking Rule", "1/3rd Negative Marking", "RPSC 5th Option (E) OMR compliance"],
+    ],
+    "high-court-ldc": [
+      ["Written Test: Hindi, English & General Knowledge", "150 Questions / 300 Marks", "50 Qs per section, 2 hours, no negative marking (confirm cycle notice)"],
+      ["Stage II: Computer Speed & Efficiency Test", "100 Marks", "Hindi & English typing + formatting"],
+    ],
+    "ssc": [
+      ["Tier-I Sections", "4 x 25 = 100 Questions", "General Intelligence, General Awareness, Quant, English"],
+      ["DishaPYQ Bilingual Coverage", "GK/GS, Science & Current Affairs", "Hindi & English explanations + timed practice"],
+    ],
+    "upsc": [
+      ["Prelims GS Paper I", "100 Questions / 200 Marks", "Polity, Economy, History, Geography, Environment, Science & Current Affairs"],
+      ["Prelims Marking Rule", "1/3rd Negative Marking", "2 Hours; conceptual elimination practice"],
+    ],
+  };
+
+  const rows = rowsByExam[slug] || [
+    ["Bilingual Topic Bank", "16,004 MCQs Live", "Rajasthan History, Art & Culture, Geography, Polity, Science & Current Affairs"],
+    ["OMR & Negative Marking", "5th Option (E) + -1/3rd", "Simulates RPSC & RSSB exam compliance rules"],
+    ["Access Cost", "100% Free (₹0)", "No paid subscription required"],
+  ];
+
+  return `
+  <table style="width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px;">
+    <caption>${safeExamLabel} Exam Pattern &amp; Weightage Overview (Confirm latest cycle via official board notification)</caption>
+    <thead>
+      <tr>
+        <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Section / Rule</th>
+        <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Weightage / Format</th>
+        <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Preparation Focus</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rows
+        .map(
+          ([col1, col2, col3]) => `<tr>
+        <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(col1)}</th>
+        <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(col2)}</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(col3)}</td>
+      </tr>`
+        )
+        .join("\n      ")}
+    </tbody>
+  </table>`;
+}
+
+function renderHubSpecificHtml(cleanRoute, isEmptyExamHub = false) {
   const linkList = (items) =>
     items
       .map(([label, href]) => {
@@ -494,17 +641,23 @@ function renderHubSpecificHtml(cleanRoute) {
     const slug = cleanRoute.replace(/^\/exam\//, "").replace(/\/+$/, "").toLowerCase();
     const content = EXAM_HUB_CONTENT[slug];
     if (!content) return "";
+    const safeExamLabel = escapeHtml(formatSlugLabel(slug));
+    const uploadNote = isEmptyExamHub
+      ? `<p style="padding: 10px 12px; background: #fffbeb; border-left: 4px solid #d97706; border-radius: 6px; font-size: 14px; color: #78350f;"><strong>Upload Status:</strong> Full official ${safeExamLabel} papers are currently being uploaded to the PYQ Vault. Right now, <a href="${SITE_URL}/exam/cet/12th" style="color: #7045d8; font-weight: 700;">6 CET 12th Level papers (719 questions)</a> and <a href="${SITE_URL}/topics" style="color: #7045d8; font-weight: 700;">16,004 bilingual topic-wise MCQs</a> are live at ₹0.</p>`
+      : "";
     return `
   <section aria-label="Exam Pattern and Syllabus Topics" style="margin-top: 20px;">
-    <h2>Exam Pattern, Syllabus Topics &amp; How to Practice</h2>
+    <h2>What is the ${safeExamLabel} exam pattern and subject weightage?</h2>
     <p style="font-size: 15px; line-height: 1.75; color: #334155;">${escapeHtml(content.overview)}</p>
+    ${uploadNote}
+    ${getExamPatternTableHtml(slug, safeExamLabel)}
     <h3>Key topics to practice first</h3>
     <ul style="padding-left: 20px; line-height: 1.8;">
         ${linkList(content.topics)}
     </ul>
-    <h3>How to practice on DishaPYQ</h3>
+    <h3>How to practice on DishaPYQ (100% Free, ₹0)</h3>
     <ol style="padding-left: 20px; line-height: 1.8; color: #334155;">
-      <li>Start with topic-wise PYQs below and read the Hindi explanation after every attempt.</li>
+      <li>Start with topic-wise bilingual MCQs below and read the Hindi and English explanation after every attempt.</li>
       <li>Re-attempt wrong questions from the Mistake Bank until accuracy stabilises.</li>
       <li>Finish with a timed live mock test in 5th Option (E) OMR mode to simulate the real paper.</li>
     </ol>
@@ -516,15 +669,16 @@ function renderHubSpecificHtml(cleanRoute) {
     const slug = cleanRoute.replace(/^\/topics\//, "").replace(/\/+$/, "").toLowerCase();
     const content = TOPIC_HUB_CONTENT[slug];
     if (!content) return "";
+    const safeTopicLabel = escapeHtml(formatSlugLabel(slug));
     return `
   <section aria-label="Topic Overview" style="margin-top: 20px;">
-    <h2>Topic Overview — What Gets Asked</h2>
+    <h2>What gets asked in ${safeTopicLabel} PYQs?</h2>
     <p style="font-size: 15px; line-height: 1.75; color: #334155;">${escapeHtml(content.overview)}</p>
     <h3>Exams where this topic matters most</h3>
     <ul style="padding-left: 20px; line-height: 1.8;">
         ${linkList(content.exams)}
     </ul>
-    <p style="font-size: 15px; line-height: 1.75; color: #334155;">Practice the sample MCQs below with explanations, then continue topic-wise in the DishaPYQ app for the full question bank, bookmarks and spaced revision.</p>
+    <p style="font-size: 15px; line-height: 1.75; color: #334155;">Practice the sample MCQs below with explanations, then continue topic-wise in the DishaPYQ app for the full 16,004-MCQ bank, bookmarks, and spaced revision at ₹0.</p>
   </section>`;
   }
 
@@ -601,7 +755,7 @@ function renderRelatedLinksHtml(cleanRoute) {
   </footer>`;
 }
 
-function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLinkHref, bodyLinkLabel, redirectScript, extraBodyHtml, noindex = false, jsonLdSchemas }) {
+function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLinkHref, bodyLinkLabel, redirectScript, extraBodyHtml, noindex = false, robotsDirective, jsonLdSchemas }) {
   const safeTitle = escapeHtml(title);
   const safeDesc = escapeHtml(description);
   const resolvedImage = (() => {
@@ -614,7 +768,7 @@ function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLi
   const isDefaultImg = resolvedImage === DEFAULT_IMAGE;
   const safeImage = escapeHtml(resolvedImage);
   const safeUrl = escapeHtml(canonicalUrl);
-  const robotsContent = noindex ? "noindex, nofollow" : "index, follow, max-snippet:-1, max-image-preview:large";
+  const robotsContent = robotsDirective || (noindex ? "noindex, nofollow" : "index, follow, max-snippet:-1, max-image-preview:large");
   const schemasToEmit = noindex
     ? []
     : Array.isArray(jsonLdSchemas) && jsonLdSchemas.length > 0
@@ -737,12 +891,16 @@ async function fetchSampleMcqsHtml(cleanRoute, supabaseUrl, supabaseKey) {
 }
 
 async function fetchExamYearsHtml(cleanRoute, supabaseUrl, supabaseKey) {
-  if (!cleanRoute.startsWith("/exam/")) return "";
+  if (!cleanRoute.startsWith("/exam/")) return { html: "", hasPapers: true, dbChecked: false };
   const slug = cleanRoute.replace(/^\/exam\//, "").replace(/\/+$/, "").toLowerCase();
   const termMap = {
     "reet": "REET",
+    "reet/level-1": "REET Level 1",
+    "reet/level-2": "REET Level 2",
     "ras": "RAS",
     "cet": "CET",
+    "cet/graduate": "CET Graduate",
+    "cet/12th": "CET 12",
     "patwar": "Patwar",
     "rajasthan-police": "Police",
     "1st-grade-teacher": "1st Grade",
@@ -753,7 +911,7 @@ async function fetchExamYearsHtml(cleanRoute, supabaseUrl, supabaseKey) {
     "upsc": "UPSC",
   };
   const term = termMap[slug] || formatSlugLabel(slug).split(" ")[0];
-  if (!term) return "";
+  if (!term) return { html: "", hasPapers: false, dbChecked: false };
   const enc = encodeURIComponent(term);
   const yearMatch = cleanRoute.match(/\/(\d{4})$/);
   const yearFilter = yearMatch ? `&paper_year=eq.${yearMatch[1]}` : "";
@@ -771,9 +929,10 @@ async function fetchExamYearsHtml(cleanRoute, supabaseUrl, supabaseKey) {
           : undefined,
       }
     );
-    if (!resp.ok) return "";
+    if (!resp.ok) return { html: "", hasPapers: true, dbChecked: false };
     const rows = await resp.json();
-    if (!Array.isArray(rows) || rows.length === 0) return "";
+    if (!Array.isArray(rows)) return { html: "", hasPapers: true, dbChecked: false };
+    if (rows.length === 0) return { html: "", hasPapers: false, dbChecked: true };
     const items = rows
       .map((r) => {
         const y = String((r && r.paper_year) || "").trim();
@@ -785,8 +944,8 @@ async function fetchExamYearsHtml(cleanRoute, supabaseUrl, supabaseKey) {
       })
       .filter(Boolean)
       .join("\n        ");
-    if (!items) return "";
-    return `
+    if (!items) return { html: "", hasPapers: false, dbChecked: true };
+    const html = `
   <section aria-label="Previous Year Papers Available" style="margin-top: 20px;">
     <h2>Previous Year Papers Available — ${escapeHtml(formatSlugLabel(slug))}</h2>
     <p style="font-size: 15px; line-height: 1.75; color: #334155;">Published PYQ papers currently in the DishaPYQ vault for this exam, year-wise. Open the PYQ Vault to practise paper-wise with official answer keys and Hindi explanations, and download the paper-wise answer key (PDF) where available. Source: papers and answer keys as published by RPSC / RSSB; latest pattern always confirm from the official notification.</p>
@@ -794,8 +953,9 @@ async function fetchExamYearsHtml(cleanRoute, supabaseUrl, supabaseKey) {
         ${items}
     </ul>
   </section>`;
+    return { html, hasPapers: true, dbChecked: true };
   } catch {
-    return "";
+    return { html: "", hasPapers: true, dbChecked: false };
   }
 }
 
@@ -803,45 +963,40 @@ function renderHomeExtraHtml() {
   return `
   <section aria-label="Direct Answer Overview" style="margin-top: 16px; padding: 14px 16px; background: #f8fafc; border-left: 4px solid #7045d8; border-radius: 8px;">
     <p style="margin: 0; font-size: 15px; line-height: 1.7; color: #334155;">
-      <strong>DishaPYQ</strong> is a bilingual (Hindi &amp; English) exam preparation platform for <strong>RPSC RAS, REET (Level 1 &amp; 2), RSSB Rajasthan CET, Patwar, Police Constable/SI, 1st/2nd Grade Teacher, High Court LDC, SSC, and UPSC Prelims</strong>. Aspirants practice authentic Previous Year Questions (PYQs) with verified official answer keys, detailed Hindi solutions, Mistake Bank revision, and real-time <strong>5th Option (E) OMR + 1/3rd negative marking</strong> simulations. Free PYQ practice costs <strong>₹0</strong>, while <strong>Disha VIP</strong> (ad-free mock tests &amp; AI Doubt Tutor) starts at <strong>₹1 for a 7-day trial</strong>, <strong>₹10/month</strong>, or <strong>₹149/year</strong>.
+      <strong>DishaPYQ</strong> (<code>dishapyq.online</code>, Android app <code>com.rajexam.prep</code>) is a <strong>100% Free (₹0)</strong>, bilingual (Hindi &amp; English) online practice platform for RPSC &amp; RSSB Previous Year Questions (PYQs) with <strong>16,004 topic-wise MCQs</strong>, <strong>6 live CET 12th Level official papers (719 questions)</strong>, Mistake Bank, and real-time <strong>5th Option (E) OMR + 1/3rd negative marking</strong>. Note: DishaPYQ is an independent digital practice app and is not affiliated with Disha Publication or any government board.
     </p>
   </section>
-  <section aria-label="Disha VIP Plans and Pricing" style="margin-top: 20px;">
-    <h2>DishaPYQ Plans &amp; Pricing (INR)</h2>
+  <section aria-label="Live Platform Coverage and Free Access" style="margin-top: 20px;">
+    <h2>How many questions are live on DishaPYQ and is it free?</h2>
+    <p style="font-size: 15px; line-height: 1.7; color: #334155;">DishaPYQ is 100% Free (₹0) with no paid subscription required, offering 16,004 bilingual topic MCQs and 6 CET 12th Level papers (719 questions) live right now.</p>
     <table style="width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px;">
-      <caption>DishaPYQ Free vs VIP Plans Comparison</caption>
+      <caption>DishaPYQ Live Question Bank, OMR Simulation &amp; Free Access Overview</caption>
       <thead>
         <tr>
-          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Plan</th>
-          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Price</th>
-          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Validity</th>
-          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Included Features</th>
+          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Module</th>
+          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Live Coverage (Dec 2026)</th>
+          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Cost</th>
+          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Key Features</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">Free Plan</th>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹0</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Forever</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Bilingual PYQs, daily topic practice, current affairs</td>
+          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">Topic-Wise MCQ Bank</th>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">16,004 Bilingual MCQs (7 subjects)</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹0 (100% Free)</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">History 3,398; Art &amp; Culture 3,870; Geography 5,908; Polity 1,377; Raj. Adhyayan 1,250; Science 81; Current Affairs 120</td>
         </tr>
         <tr>
-          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">1 Week Trial Auto-Pay</th>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹1</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">7 Days</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Full VIP access, ad-free practice, AI Doubt Tutor</td>
+          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">Official PYQ Vault</th>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">6 CET 12th Level Papers (719 Qs)</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹0 (100% Free)</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Official answer keys &amp; bilingual solutions; more RPSC/RSSB papers being uploaded</td>
         </tr>
         <tr>
-          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">Monthly Pass</th>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹10</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">1 Month</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Unlimited Live Tests, PYQ Vault, AI Tutor, Ad-Free</td>
-        </tr>
-        <tr>
-          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">Yearly Pass</th>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹149</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">1 Year</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">All VIP features, state merit rank, full test series</td>
+          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">5th Option (E) OMR &amp; AI Tutor</th>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Live Mock Tests &amp; Mistake Bank</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹0 (100% Free)</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">1/3rd negative marking, 10% blank check, offline PWA &amp; Android app</td>
         </tr>
       </tbody>
     </table>
@@ -910,20 +1065,103 @@ function renderHomeExtraHtml() {
   </footer>`;
 }
 
-function renderRouteExtraHtml(cleanRoute, seo) {
+function renderPricingExtraHtml() {
+  return `
+  <section aria-label="Direct Answer Overview" style="margin-top: 16px; padding: 14px 16px; background: #f8fafc; border-left: 4px solid #7045d8; border-radius: 8px;">
+    <p style="margin: 0; font-size: 15px; line-height: 1.7; color: #334155;">
+      <strong>DishaPYQ</strong> offers core bilingual PYQ practice, topic-wise quizzes, and current affairs for <strong>₹0 forever</strong>. Optional <strong>Disha VIP</strong> plans unlock all RPSC &amp; RSSB mock tests, full test series, ad-free study, and 24x7 Disha AI Tutor starting with a <strong>₹1 7-day trial (auto-pay)</strong>, <strong>₹10/month</strong>, <strong>₹29 for 3 months</strong>, <strong>₹59 for 6 months</strong>, <strong>₹149/year</strong>, or <strong>₹249 lifetime</strong>.
+    </p>
+  </section>
+  <section aria-label="Disha VIP Plans and Pricing" style="margin-top: 20px;">
+    <h2>DishaPYQ Plans &amp; Pricing (INR)</h2>
+    <table style="width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px;">
+      <caption>DishaPYQ Free vs Disha VIP Subscription Plans</caption>
+      <thead>
+        <tr>
+          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Plan</th>
+          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Price (INR)</th>
+          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Duration</th>
+          <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Included Access</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">Free Plan</th>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹0</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Forever</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Bilingual PYQs, daily topic MCQs, current affairs</td>
+        </tr>
+        <tr>
+          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">1 Week Trial Auto-Pay</th>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹1</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">7 Days</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Full VIP access, all RPSC &amp; RSSB tests, AI Tutor, UPI auto-pay</td>
+        </tr>
+        <tr>
+          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">1 Month Pass</th>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹10</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">30 Days</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">All mock tests, unlimited PYQ Vault, AI Tutor, 1v1 live battles</td>
+        </tr>
+        <tr>
+          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">3 Months Booster Pass</th>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹29</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">90 Days</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Full test series, Mistake Bank auto-revision, offline PDF export, merit rank</td>
+        </tr>
+        <tr>
+          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">6 Months Semester Pass</th>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹59</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">180 Days</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">All upcoming exam tests, subject/chapter mock tests, AI Tutor, 100% ad-free</td>
+        </tr>
+        <tr>
+          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">1 Year Super Pass</th>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹149</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">365 Days</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">All VIP features, state merit rank, offline downloads, ad-free, new paper updates</td>
+        </tr>
+        <tr>
+          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">Lifetime VIP Pass</th>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹249</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Lifetime</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">One-time payment, lifetime test series &amp; future features unlocked</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <section aria-label="Pricing Frequently Asked Questions" style="margin-top: 24px;">
+    <h2>Frequently Asked Questions</h2>
+    <h3>Is DishaPYQ free to use?</h3>
+    <p>Yes. The Free Plan is ₹0 forever and includes bilingual Previous Year Questions, topic practice, and daily current affairs.</p>
+    <h3>How much does Disha VIP cost?</h3>
+    <p>Disha VIP plans start at ₹1 for a 7-day trial, ₹10 for 1 month, ₹29 for 3 months, ₹59 for 6 months, ₹149 for 1 year, and ₹249 for lifetime access.</p>
+  </section>
+  ${renderRelatedLinksHtml("/pricing")}`;
+}
+
+function renderRouteExtraHtml(cleanRoute, seo, options = {}) {
   const safeName = escapeHtml(seo.title.split("|")[0].trim());
   const isLiveOrSeries = cleanRoute === "/live-tests" || cleanRoute === "/test-series";
-  const isAboutOrLegal = ["/about", "/contact", "/privacy-policy", "/terms-of-service", "/disclaimer"].includes(cleanRoute);
+  const isAbout = cleanRoute === "/about";
+  const isLegalOrNews = ["/contact", "/privacy-policy", "/terms-of-service", "/disclaimer", "/news"].includes(cleanRoute);
+  const isExam = cleanRoute.startsWith("/exam/");
+  const isTopic = cleanRoute.startsWith("/topics");
+  const isEmptyExamHub = Boolean(options.isEmptyExamHub);
 
   const directLead = isLiveOrSeries
-    ? `${safeName} on DishaPYQ simulates real RPSC and RSSB CBT/OMR examinations with bilingual Hindi &amp; English papers, timed countdowns, 1/3rd negative marking, and the mandatory 5th Option (E) unattempted rule. Aspirants get instant accuracy breakdowns, wrong-question revision, and All-Rajasthan State Merit Rankings. Free demo tests are included at ₹0, while unlimited Live Tests and Test Series unlock under Disha VIP (₹1 7-day trial, ₹10/month, or ₹149/year).`
-    : isAboutOrLegal
-      ? `DishaPYQ is an independent competitive-exam preparation platform built for RPSC, RSSB (RSMSSB), REET, CET, Patwar, Police SI, High Court LDC, SSC, and UPSC aspirants. Students access official Previous Year Questions (PYQs) with verified answer keys, Hindi explanations, offline PWA caching, Mistake Bank spaced repetition, and 5th Option (E) mock tests. Core PYQ practice is ₹0 forever, with optional Disha VIP plans at ₹1 (7-day trial), ₹10/month, and ₹149/year.`
-      : `${safeName} provides verified Previous Year Question Papers (PYQs), official board answer keys, and bilingual Hindi &amp; English solutions on DishaPYQ. Every paper can be solved chapter-wise or in timed RPSC 5th Option (E) OMR exam mode with 1/3rd negative marking, Mistake Bank tracking, and downloadable PDF keys. Access starts free at ₹0, with unlimited mock tests and AI Doubt Tutor support via Disha VIP (₹1 trial, ₹10/month, ₹149/year).`;
+    ? `${safeName} on DishaPYQ simulates real RPSC and RSSB CBT/OMR examinations with bilingual Hindi &amp; English papers, timed countdowns, 1/3rd negative marking, and the mandatory 5th Option (E) unattempted rule. All mock tests, accuracy breakdowns, and Mistake Bank revision are 100% Free (₹0).`
+    : isAbout
+      ? `DishaPYQ (dishapyq.online, Android app com.rajexam.prep) is a 100% Free (₹0), bilingual (Hindi &amp; English) practice platform for RPSC and RSSB aspirants featuring 16,004 topic-wise MCQs, 6 live CET 12th Level papers (719 questions), Mistake Bank, and 5th Option (E) OMR tests. DishaPYQ is an independent digital practice app and is not affiliated with Disha Publication or any government board.`
+      : isLegalOrNews
+        ? `${safeName} on DishaPYQ — an independent, 100% Free (₹0) bilingual competitive-exam preparation platform and Android app (com.rajexam.prep) for Rajasthan and national exams.`
+        : isExam && isEmptyExamHub
+          ? `${safeName} is a 100% Free (₹0) exam guide on DishaPYQ covering official RPSC/RSSB syllabus patterns and 5th Option (E) OMR preparation. Official PYQ papers for this exam hub are currently being uploaded; 6 CET 12th Level papers (719 questions) and 16,004 bilingual topic-wise MCQs are live right now.`
+          : `${safeName} provides 100% Free (₹0) bilingual Hindi &amp; English practice on DishaPYQ with official board answer keys, Mistake Bank spaced repetition, and RPSC 5th Option (E) OMR + 1/3rd negative marking simulation.`;
 
   const tableHtml = isLiveOrSeries
     ? `<table style="width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px;">
-        <caption>RPSC &amp; RSSB Mock Test Rules and Marking Pattern</caption>
+        <caption>RPSC &amp; RSSB Mock Test Rules and Marking Pattern (100% Free, ₹0)</caption>
         <thead>
           <tr>
             <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Response / Rule</th>
@@ -955,54 +1193,81 @@ function renderRouteExtraHtml(cleanRoute, seo) {
         </tbody>
       </table>`
     : `<table style="width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px;">
-        <caption>DishaPYQ Exam Formats, Language &amp; Plan Overview</caption>
+        <caption>DishaPYQ Live Bank, Language &amp; 100% Free Access Overview</caption>
         <thead>
           <tr>
-            <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Feature / Exam Tier</th>
-            <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Details</th>
-            <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Access</th>
+            <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Feature / Bank</th>
+            <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Live Details</th>
+            <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Cost</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">PYQ Vault &amp; Topic Quizzes</th>
-            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Bilingual Hindi &amp; English MCQs with official keys</td>
-            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Free (₹0) / VIP</td>
+            <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">Topic-Wise Bilingual MCQs</th>
+            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">16,004 Hindi &amp; English MCQs across 7 subjects</td>
+            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">100% Free (₹0)</td>
           </tr>
           <tr>
-            <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">5th Option (E) OMR Simulation</th>
-            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">1/3rd negative marking &amp; 10% blank check</td>
-            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Included in Live Tests</td>
+            <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">Official PYQ Vault</th>
+            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">6 CET 12th Level papers (719 Qs) live; more uploading</td>
+            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">100% Free (₹0)</td>
           </tr>
           <tr>
-            <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">Disha VIP Subscription</th>
-            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">AI Tutor, unlimited test series &amp; ad-free study</td>
-            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹1 Trial / ₹10 Mo / ₹149 Yr</td>
+            <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">5th Option (E) OMR &amp; AI Tutor</th>
+            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">1/3rd negative marking, 10% blank check &amp; offline PWA</td>
+            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">100% Free (₹0)</td>
           </tr>
         </tbody>
       </table>`;
 
+  const routeFaqHtml = isLiveOrSeries
+    ? `<section aria-label="Frequently Asked Questions" style="margin-top: 24px;">
+    <h2>Frequently Asked Questions</h2>
+    <h3>How does DishaPYQ simulate the RPSC 5th Option (E) OMR rule?</h3>
+    <p>Every live test includes an Option E toggle for skipped questions, deducts 1/3rd marks for wrong answers, and flags tests if more than 10% of questions are left completely blank.</p>
+    <h3>Do I need a paid plan for ${safeName}?</h3>
+    <p>No. Live Mock Tests and Test Series are currently 100% Free (₹0) on web and Android (com.rajexam.prep).</p>
+  </section>`
+    : isAbout
+      ? `<section aria-label="Frequently Asked Questions" style="margin-top: 24px;">
+    <h2>Frequently Asked Questions</h2>
+    <h3>Is DishaPYQ affiliated with Disha Publication?</h3>
+    <p>No. DishaPYQ (dishapyq.online and Android app <a href="https://play.google.com/store/apps/details?id=com.rajexam.prep">com.rajexam.prep</a>) is an independent digital practice platform and is not affiliated with Disha Publication or any examination board. Telegram: <a href="https://t.me/disha2020_official">t.me/disha2020_official</a>.</p>
+    <h3>Is DishaPYQ free to use?</h3>
+    <p>Yes. DishaPYQ is 100% Free (₹0) — all 16,004 topic MCQs, live PYQ Vault papers, Mistake Bank, and 5th Option (E) OMR mock tests require no paid subscription.</p>
+  </section>`
+      : isExam
+        ? `<section aria-label="Frequently Asked Questions" style="margin-top: 24px;">
+    <h2>Frequently Asked Questions</h2>
+    <h3>Which ${safeName} resources are live on DishaPYQ right now?</h3>
+    <p>${isEmptyExamHub ? `Official ${safeName} full papers are being uploaded; right now 6 CET 12th Level official papers (719 questions) and 16,004 bilingual topic-wise Rajasthan GK &amp; Science MCQs are live for immediate practice.` : `${safeName} papers with verified official answer keys, bilingual Hindi &amp; English explanations, and 5th Option (E) OMR practice are live in the PYQ Vault.`}</p>
+    <h3>Does ${safeName} practice cost anything on DishaPYQ?</h3>
+    <p>No. All topic MCQs, PYQ papers, and OMR mock simulations are 100% Free (₹0) without a paid subscription.</p>
+  </section>`
+        : isTopic
+          ? `<section aria-label="Frequently Asked Questions" style="margin-top: 24px;">
+    <h2>Frequently Asked Questions</h2>
+    <h3>How many bilingual MCQs are available in DishaPYQ Topics?</h3>
+    <p>16,004 bilingual Hindi &amp; English MCQs across 7 subjects (Rajasthan History: 3,398; Art &amp; Culture: 3,870; Geography: 5,908; Polity: 1,377; Rajasthan Adhyayan 10th: 1,250; Science 10th: 81; Current Affairs: 120) are live at ₹0.</p>
+  </section>`
+          : "";
+
   return `
   <section aria-label="Direct Answer" style="margin-top: 16px; padding: 14px 16px; background: #f8fafc; border-left: 4px solid #7045d8; border-radius: 8px;">
     <p style="margin: 0; font-size: 15px; line-height: 1.7; color: #334155;">${directLead}</p>
-    <p style="margin: 10px 0 0; font-size: 13px; line-height: 1.7; color: #64748b;"><strong>Source &amp; verification:</strong> Previous year papers and answer keys as published by RPSC / RSSB, hosted in the DishaPYQ PYQ Vault and verified against the official keys (Dec 2026). Exam pattern and syllabus: always confirm from the latest official RPSC / RSSB notification. DishaPYQ is an independent practice platform, not affiliated with any examination board.</p>
+    <p style="margin: 10px 0 0; font-size: 13px; line-height: 1.7; color: #64748b;"><strong>Source &amp; verification:</strong> Previous year papers and answer keys as published by RPSC / RSSB, hosted in the DishaPYQ PYQ Vault and verified against the official keys (Dec 2026). Exam pattern and syllabus: always confirm from the latest official RPSC / RSSB notification. DishaPYQ is an independent practice app (<code>com.rajexam.prep</code>), not affiliated with Disha Publication or any examination board.</p>
   </section>
   <section aria-label="Comparison and Rules" style="margin-top: 20px;">
     <h2>Quick Overview &amp; Rules</h2>
     ${tableHtml}
   </section>
-  <section aria-label="Frequently Asked Questions" style="margin-top: 24px;">
-    <h2>Frequently Asked Questions</h2>
-    <h3>How can I practice ${safeName} on DishaPYQ?</h3>
-    <p>Open DishaPYQ directly in your browser or Android app to solve bilingual questions with instant explanations, Mistake Bank tracking, and OMR simulation.</p>
-    <h3>Are official answer keys and Hindi explanations included?</h3>
-    <p>Yes, every verified previous year question includes official board answer keys and detailed Hindi solutions.</p>
-  </section>
+  ${routeFaqHtml}
   ${renderRelatedLinksHtml(cleanRoute)}`;
 }
 
 export default async function handler(req, res) {
-  const { slug, route } = req.query;
+  const { slug, route, check } = req.query;
+  const isCheckOnly = check === "1" || check === "true";
 
   if (route && typeof route === "string") {
     const rawRoute = route.startsWith("/") ? route.split("?")[0].toLowerCase() : `/${route.toLowerCase()}`;
@@ -1017,19 +1282,32 @@ export default async function handler(req, res) {
     const matchedTopic =
       (await resolveYearFallbackSeo(cleanRoute, supabaseUrl, supabaseKey)) ||
       (await resolveExamFallbackSeo(cleanRoute, supabaseUrl, supabaseKey)) ||
-      (await resolveTopicFallbackSeo(cleanRoute, supabaseUrl, supabaseKey));
+      (await resolveTopicFallbackSeo(cleanRoute, supabaseUrl, supabaseKey)) ||
+      (await resolvePyqVaultSubroute(cleanRoute, supabaseUrl, supabaseKey));
     const isKnownRoute = Boolean(matchedStatic || matchedTopic);
+    if (isCheckOnly) {
+      res.setHeader("Cache-Control", isKnownRoute ? "s-maxage=300" : "no-store");
+      return res.status(isKnownRoute ? 200 : 404).end();
+    }
     const seo = matchedStatic || matchedTopic || {
       title: "Page Not Found — DishaPYQ",
       description: DEFAULT_DESC,
     };
+    const examYearsResult = isKnownRoute && cleanRoute.startsWith("/exam/")
+      ? await fetchExamYearsHtml(cleanRoute, supabaseUrl, supabaseKey)
+      : { html: "", hasPapers: true, dbChecked: false };
+    const isEmptyExamHub = Boolean(
+      isKnownRoute && cleanRoute.startsWith("/exam/") && examYearsResult.dbChecked && !examYearsResult.hasPapers
+    );
     const canonicalUrl = `${SITE_URL}${cleanRoute === "/" ? "/" : cleanRoute}`;
     const extraBodyHtml = cleanRoute === "/"
       ? renderHomeExtraHtml()
-      : isKnownRoute
-        ? `${renderRouteExtraHtml(cleanRoute, seo)}${renderHubSpecificHtml(cleanRoute)}${await fetchExamYearsHtml(cleanRoute, supabaseUrl, supabaseKey)}${await fetchSampleMcqsHtml(cleanRoute, supabaseUrl, supabaseKey)}`
-        : "";
-    const routeSchemas = isKnownRoute
+      : cleanRoute === "/pricing"
+        ? renderPricingExtraHtml()
+        : isKnownRoute
+          ? `${renderRouteExtraHtml(cleanRoute, seo, { isEmptyExamHub })}${renderHubSpecificHtml(cleanRoute, isEmptyExamHub)}${examYearsResult.html}${await fetchSampleMcqsHtml(cleanRoute, supabaseUrl, supabaseKey)}`
+          : "";
+    const routeSchemas = isKnownRoute && !isEmptyExamHub
       ? [
           ...(cleanRoute === "/"
             ? [
@@ -1053,8 +1331,9 @@ export default async function handler(req, res) {
                   "@type": "EducationalOrganization",
                   "@id": `${SITE_URL}/#organization`,
                   name: "DishaPYQ",
-                  alternateName: ["Disha 20-20", "disha2020.in"],
-                  description: "Premium competitive-exam preparation platform featuring bilingual MCQs, official PYQ papers, live mock tests, and analytics.",
+                  alternateName: ["Disha PYQ App", "Disha 20-20", "disha2020.in"],
+                  description: "100% free (₹0), bilingual (Hindi & English) online practice platform and Android app (com.rajexam.prep) for RPSC and RSSB Previous Year Questions. Independent digital practice app, not affiliated with Disha Publication or any government board.",
+                  disambiguatingDescription: "Independent digital PYQ practice platform and Android app (com.rajexam.prep); not affiliated with Disha Publication (dishapublication.com) or any government examination board.",
                   url: SITE_URL,
                   logo: {
                     "@type": "ImageObject",
@@ -1062,7 +1341,10 @@ export default async function handler(req, res) {
                     width: 512,
                     height: 512,
                   },
-                  sameAs: ["https://t.me/disha2020_official"],
+                  sameAs: [
+                    "https://play.google.com/store/apps/details?id=com.rajexam.prep",
+                    "https://t.me/disha2020_official",
+                  ],
                 },
                 {
                   "@context": "https://schema.org",
@@ -1075,10 +1357,7 @@ export default async function handler(req, res) {
                   browserRequirements: "Requires JavaScript. Works offline via PWA.",
                   inLanguage: ["hi", "en"],
                   offers: [
-                    { "@type": "Offer", name: "Free Plan", price: "0", priceCurrency: "INR", availability: "https://schema.org/InStock" },
-                    { "@type": "Offer", name: "1 Week Trial Auto-Pay", price: "1", priceCurrency: "INR", availability: "https://schema.org/InStock" },
-                    { "@type": "Offer", name: "Monthly Pass", price: "10", priceCurrency: "INR", availability: "https://schema.org/InStock" },
-                    { "@type": "Offer", name: "Yearly Pass", price: "149", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+                    { "@type": "Offer", name: "100% Free Access", price: "0", priceCurrency: "INR", availability: "https://schema.org/InStock" },
                   ],
                 },
                 {
@@ -1120,7 +1399,7 @@ export default async function handler(req, res) {
                     ? "AboutPage"
                     : cleanRoute === "/contact"
                       ? "ContactPage"
-                      : ["/privacy-policy", "/terms-of-service", "/disclaimer"].includes(cleanRoute)
+                      : ["/privacy-policy", "/terms-of-service", "/disclaimer", "/pricing"].includes(cleanRoute)
                         ? "WebPage"
                         : "CollectionPage",
                   name: seo.title,
@@ -1129,6 +1408,47 @@ export default async function handler(req, res) {
                   inLanguage: "hi-IN",
                   publisher: { "@id": `${SITE_URL}/#organization` },
                 },
+                ...(cleanRoute === "/about"
+                  ? [
+                      {
+                        "@context": "https://schema.org",
+                        "@type": "EducationalOrganization",
+                        "@id": `${SITE_URL}/#organization`,
+                        name: "DishaPYQ",
+                        alternateName: ["Disha PYQ App", "Disha 20-20", "disha2020.in"],
+                        description:
+                          "100% free (₹0), bilingual (Hindi & English) online practice platform and Android app (com.rajexam.prep) for RPSC and RSSB Previous Year Questions. Independent digital practice app, not affiliated with Disha Publication or any government board.",
+                        disambiguatingDescription:
+                          "Independent digital PYQ practice platform and Android app (com.rajexam.prep); not affiliated with Disha Publication (dishapublication.com) or any government examination board.",
+                        url: SITE_URL,
+                        sameAs: [
+                          "https://play.google.com/store/apps/details?id=com.rajexam.prep",
+                          "https://t.me/disha2020_official",
+                        ],
+                      },
+                    ]
+                  : []),
+                ...(cleanRoute === "/pricing"
+                  ? [
+                      {
+                        "@context": "https://schema.org",
+                        "@type": "Product",
+                        name: "DishaPYQ VIP Subscription Plans",
+                        description: seo.description,
+                        url: canonicalUrl,
+                        brand: { "@type": "Brand", name: "DishaPYQ" },
+                        offers: [
+                          { "@type": "Offer", name: "Free Plan", price: "0", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+                          { "@type": "Offer", name: "1 Week Trial Auto-Pay", price: "1", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+                          { "@type": "Offer", name: "1 Month Pass", price: "10", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+                          { "@type": "Offer", name: "3 Months Booster Pass", price: "29", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+                          { "@type": "Offer", name: "6 Months Semester Pass", price: "59", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+                          { "@type": "Offer", name: "1 Year Super Pass", price: "149", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+                          { "@type": "Offer", name: "Lifetime VIP Pass", price: "249", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+                        ],
+                      },
+                    ]
+                  : []),
               ]),
           ...(cleanRoute === "/"
             ? []
@@ -1154,6 +1474,7 @@ export default async function handler(req, res) {
       bodyLinkLabel: "DishaPYQ खोलें",
       extraBodyHtml,
       noindex: !isKnownRoute,
+      robotsDirective: isEmptyExamHub ? "noindex, follow" : undefined,
       jsonLdSchemas: routeSchemas,
     });
     res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -1172,10 +1493,18 @@ export default async function handler(req, res) {
   const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0";
 
   let article = null;
+  const selectCols = isCheckOnly
+    ? "id"
+    : "title,seo_title,subtitle,hindi_title,excerpt,seo_description,content,blocks,faqs,cover_image_url,og_image_url,author_name,published_at,updated_at,category";
+
+  if (isCheckOnly && BUNDLED_NEWS_FALLBACKS.has(cleanSlug)) {
+    res.setHeader("Cache-Control", "s-maxage=300");
+    return res.status(200).end();
+  }
 
   try {
     const resp = await fetch(
-      `${supabaseUrl}/rest/v1/news_articles?select=title,seo_title,subtitle,hindi_title,excerpt,seo_description,content,blocks,faqs,cover_image_url,og_image_url,author_name,published_at,updated_at,category&slug=eq.${encodeURIComponent(cleanSlug)}&status=eq.published&limit=1`,
+      `${supabaseUrl}/rest/v1/news_articles?select=${selectCols}&slug=eq.${encodeURIComponent(cleanSlug)}&status=eq.published&limit=1`,
       {
         headers: {
           apikey: supabaseKey,
@@ -1194,6 +1523,12 @@ export default async function handler(req, res) {
     }
   } catch {
     // Graceful fallback when Supabase lookup fails
+  }
+
+  if (isCheckOnly) {
+    const foundCheck = Boolean(article || BUNDLED_NEWS_FALLBACKS.has(cleanSlug));
+    res.setHeader("Cache-Control", foundCheck ? "s-maxage=300" : "no-store");
+    return res.status(foundCheck ? 200 : 404).end();
   }
 
   const sanitizeArticleHtml = (rawHtml) => {
@@ -1225,14 +1560,26 @@ export default async function handler(req, res) {
     if (art.hindi_title && art.hindi_title !== art.title) {
       parts.push(`<p style="font-size: 16px; font-weight: 600; color: #475569; margin-bottom: 12px;">${escapeHtml(art.hindi_title)}</p>`);
     }
-    const cleanContent = sanitizeArticleHtml(art.content);
+    const stripHeadingEmojis = (htmlStr) =>
+      htmlStr.replace(
+        /<(h[23])([^>]*)>(?:\s*(?:[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]|\uFE0F|\u200D)+)+\s*/gu,
+        "<$1$2>"
+      );
+    const cleanContent = stripHeadingEmojis(sanitizeArticleHtml(art.content));
     if (cleanContent) {
       parts.push(`<article style="margin-top: 20px; line-height: 1.75; color: #1e293b;">${cleanContent}</article>`);
     } else if (Array.isArray(art.blocks) && art.blocks.length > 0) {
+      const stripTextEmoji = (s) =>
+        String(s).replace(/^(?:\s*(?:[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]|\uFE0F|\u200D)+)+\s*/gu, "");
       const blockHtml = art.blocks
         .map((b) => {
           if (!b || typeof b !== "object") return "";
-          const text = escapeHtml(b.text || b.content || b.title || "");
+          const rawText = b.text || b.content || b.title || "";
+          const text = escapeHtml(
+            b.type === "heading" || b.type === "h2" || b.type === "h3"
+              ? stripTextEmoji(rawText)
+              : rawText
+          );
           if (!text && !Array.isArray(b.items)) return "";
           if (b.type === "heading" || b.type === "h2") return `<h2>${text}</h2>`;
           if (b.type === "h3") return `<h3>${text}</h3>`;

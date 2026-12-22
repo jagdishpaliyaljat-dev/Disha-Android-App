@@ -24,8 +24,10 @@ import { onRequest as sitemap } from "./api/sitemap.js";
 const BOT_UA =
   /(Googlebot|Google-Extended|Bingbot|CCBot|Bytespider|cohere-ai|Google-InspectionTool|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|DuckDuckBot|Applebot|Applebot-Extended|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|ClaudeBot|Claude-SearchBot|Claude-User|Anthropic-AI|meta-externalagent|Meta-ExternalAgent|Amazonbot|YandexBot|Baiduspider|SemrushBot|AhrefsBot|DotBot|SeznamBot)/i;
 
+const SITE_URL = "https://dishapyq.online";
+
 const STATIC_ROUTE_RE =
-  /^\/(topics|pyq-vault|live-tests|test-series|news|about|contact|privacy-policy|terms-of-service|disclaimer)$/;
+  /^\/(topics|pyq-vault|live-tests|test-series|news|pricing|about|contact|privacy-policy|terms-of-service|disclaimer)$/;
 
 // Browser SPA routes (exact) and prefixes, mirroring vercel.json rewrites.
 const SPA_EXACT = new Set([
@@ -34,6 +36,7 @@ const SPA_EXACT = new Set([
   "/live-tests",
   "/test-series",
   "/news",
+  "/pricing",
   "/about",
   "/contact",
   "/privacy-policy",
@@ -99,6 +102,7 @@ function botTarget(pathname) {
 
   const newsMatch = pathname.match(/^\/news\/([^/]+)$/);
   if (newsMatch) return `/api/og-crawler?slug=${encodeURIComponent(newsMatch[1])}`;
+  if (pathname.startsWith("/news/")) return `/api/og-crawler?route=${encodeURIComponent(pathname)}`;
 
   const questionMatch = pathname.match(/^\/question\/([^/]+)$/);
   if (questionMatch) return `/api/question-seo?id=${encodeURIComponent(questionMatch[1])}`;
@@ -108,10 +112,12 @@ function botTarget(pathname) {
   }
 
   if (
-    /^\/topics\/[^/]+$/.test(pathname) ||
+    pathname.startsWith("/topics/") ||
+    pathname.startsWith("/pyq-vault/") ||
     /^\/exam\/[^/]+$/.test(pathname) ||
     /^\/exam\/[^/]+\/[^/]+$/.test(pathname) ||
-    /^\/exam\/[^/]+\/[^/]+\/[^/]+$/.test(pathname)
+    /^\/exam\/[^/]+\/[^/]+\/[^/]+$/.test(pathname) ||
+    pathname.startsWith("/exam/")
   ) {
     return `/api/og-crawler?route=${encodeURIComponent(pathname)}`;
   }
@@ -133,6 +139,117 @@ function dispatch(fn, context, targetPath) {
     next: context.next,
     passThroughOnException: context.passThroughOnException,
   });
+}
+
+function escapeAttr(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function withQueryNoindex(resp, url) {
+  const hasQuery = Boolean(url.search && url.search !== "?");
+  if (!hasQuery || !resp) return resp;
+  const headers = new Headers(resp.headers);
+  const existing = (headers.get("x-robots-tag") || "").toLowerCase();
+  if (!existing.includes("noindex")) {
+    headers.set("X-Robots-Tag", "noindex, follow");
+  }
+  return new Response(resp.body, {
+    status: resp.status,
+    statusText: resp.statusText,
+    headers,
+  });
+}
+
+function dynamicCheckTarget(pathname) {
+  if (pathname.startsWith("/news/")) {
+    const segs = pathname.slice("/news/".length).split("/").filter(Boolean);
+    if (segs.length !== 1) return null;
+    return `/api/og-crawler?slug=${encodeURIComponent(segs[0])}&check=1`;
+  }
+  if (pathname.startsWith("/topics/")) {
+    const segs = pathname.slice("/topics/".length).split("/").filter(Boolean);
+    if (segs.length !== 1) return null;
+    return `/api/og-crawler?route=${encodeURIComponent(pathname)}&check=1`;
+  }
+  if (pathname.startsWith("/pyq-vault/")) {
+    const segs = pathname.slice("/pyq-vault/".length).split("/").filter(Boolean);
+    if (segs.length !== 1) return null;
+    return `/api/og-crawler?route=${encodeURIComponent(pathname)}&check=1`;
+  }
+  if (pathname.startsWith("/exam/")) {
+    return `/api/og-crawler?route=${encodeURIComponent(pathname)}&check=1`;
+  }
+  return undefined;
+}
+
+async function serve404(context, url) {
+  const { request, env } = context;
+  let body = "<!doctype html><html lang=\"hi\"><head><meta charset=\"UTF-8\" /><meta name=\"robots\" content=\"noindex, nofollow\" /><title>404 Page Not Found | DishaPYQ</title></head><body><h1>404 — Page Not Found</h1><p><a href=\"/\">DishaPYQ Home</a></p></body></html>";
+  if (env && env.ASSETS) {
+    try {
+      const assetUrl = new URL("/404.html", request.url);
+      const assetResp = await env.ASSETS.fetch(assetUrl.toString());
+      if (assetResp && assetResp.ok) {
+        body = await assetResp.text();
+      }
+    } catch {
+      // Fall back to inline 404 HTML if ASSETS lookup fails.
+    }
+  }
+  const resp = new Response(request.method === "HEAD" ? null : body, {
+    status: 404,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex, nofollow",
+    },
+  });
+  return withQueryNoindex(resp, url);
+}
+
+function rewriteCanonicalHtml(html, canonicalUrl) {
+  const safeCanonical = escapeAttr(canonicalUrl);
+  return html
+    .replace(
+      /<link\s+rel=["']canonical["']\s+href=["']https:\/\/dishapyq\.online\/["']\s*\/?>/i,
+      `<link rel="canonical" href="${safeCanonical}" />`
+    )
+    .replace(
+      /<link\s+rel=["']alternate["']\s+hreflang=["']hi["']\s+href=["']https:\/\/dishapyq\.online\/["']\s*\/?>/i,
+      `<link rel="alternate" hreflang="hi" href="${safeCanonical}" />`
+    )
+    .replace(
+      /<meta\s+property=["']og:url["']\s+content=["']https:\/\/dishapyq\.online\/["']\s*\/?>/i,
+      `<meta property="og:url" content="${safeCanonical}" />`
+    )
+    .replace(
+      /<meta\s+name=["']twitter:url["']\s+content=["']https:\/\/dishapyq\.online\/["']\s*\/?>/i,
+      `<meta name="twitter:url" content="${safeCanonical}" />`
+    );
+}
+
+async function serveIndexForRoute(context, pathname, url) {
+  const resp = await serveAsset(context, "/index.html");
+  const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
+  const contentType = resp.headers.get("content-type") || "";
+  if (cleanPath !== "/" && resp.status === 200 && contentType.includes("text/html")) {
+    const html = await resp.text();
+    const canonicalUrl = `${SITE_URL}${cleanPath}`;
+    const rewritten = rewriteCanonicalHtml(html, canonicalUrl);
+    const headers = new Headers(resp.headers);
+    headers.delete("content-length");
+    const out = new Response(context.request.method === "HEAD" ? null : rewritten, {
+      status: resp.status,
+      statusText: resp.statusText,
+      headers,
+    });
+    return withQueryNoindex(out, url);
+  }
+  return withQueryNoindex(resp, url);
 }
 
 async function serveAsset(context, assetPath) {
@@ -189,14 +306,14 @@ export async function onRequest(context) {
   // preview). serveAsset uses the string form of ASSETS.fetch, which
   // is the docs-standard invocation.
   const shimAsset = HTML_SHIMS[pathname];
-  if (shimAsset) return serveAsset(context, shimAsset);
+  if (shimAsset) return withQueryNoindex(await serveAsset(context, shimAsset), url);
   if (
     pathname === "/auth-callback.html" ||
     pathname === "/checkout.html" ||
     pathname === "/payment-return.html" ||
     pathname === "/delete-account.html"
   ) {
-    return serveAsset(context, pathname);
+    return withQueryNoindex(await serveAsset(context, pathname), url);
   }
 
   const dupTarget = DUP_SLUG_REDIRECTS[pathname];
@@ -212,13 +329,14 @@ export async function onRequest(context) {
   }
 
   const ua = request.headers.get("user-agent") || "";
+  const hasQuery = Boolean(url.search && url.search !== "?");
   if (BOT_UA.test(ua)) {
     const target = botTarget(pathname);
     if (target) {
       const fn = target.startsWith("/api/question-seo") ? questionSeo : ogCrawler;
-      const canCache = request.method === "GET" && typeof caches !== "undefined" && caches.default;
+      const canCache = !hasQuery && request.method === "GET" && typeof caches !== "undefined" && caches.default;
       const cacheKey = canCache
-        ? new Request(`${url.origin}/__bot_cache__${pathname}${url.search}`, { method: "GET" })
+        ? new Request(`${url.origin}/__bot_cache__${pathname}`, { method: "GET" })
         : null;
       if (cacheKey) {
         try {
@@ -246,14 +364,26 @@ export async function onRequest(context) {
           return outResp;
         }
       }
-      return resp;
+      return withQueryNoindex(resp, url);
     }
-    return next();
+    return withQueryNoindex(await next(), url);
+  }
+
+  const checkTarget = dynamicCheckTarget(pathname);
+  if (checkTarget === null) {
+    return serve404(context, url);
+  }
+  if (typeof checkTarget === "string") {
+    const checkResp = await dispatch(ogCrawler, context, checkTarget);
+    if (!checkResp || checkResp.status === 404) {
+      return serve404(context, url);
+    }
+    return serveIndexForRoute(context, pathname, url);
   }
 
   if (SPA_EXACT.has(pathname) || SPA_PREFIXES.some((p) => pathname.startsWith(p))) {
-    return serveAsset(context, "/index.html");
+    return serveIndexForRoute(context, pathname, url);
   }
 
-  return next();
+  return withQueryNoindex(await next(), url);
 }

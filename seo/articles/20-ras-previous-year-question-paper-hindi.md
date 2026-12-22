@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 RAS Exam Quick Overview (एक नज़र में)
+## RAS Exam Quick Overview (एक नज़र में)
 
 | विवरण | आधिकारिक जानकारी |
 |---|---|
@@ -33,7 +33,7 @@ language: "hi"
 
 ---
 
-## 📥 RAS Previous Year Question Paper PDF Download (2016–2025)
+## RAS Previous Year Question Paper PDF Download (2016–2025)
 
 नीचे दी गई तालिका में आप **RPSC RAS Prelims** के पिछले वर्षों के प्रश्नपत्र सीधे **Google Drive** से तेज़ी से खोल और डाउनलोड कर सकते हैं। सभी फाइलें ऑफ़लाइन अभ्यास के लिए तैयार हैं:
 
@@ -49,7 +49,7 @@ language: "hi"
 
 ---
 
-## 📊 RPSC RAS Exam Pattern (Prelims + Mains)
+## RPSC RAS Exam Pattern (Prelims + Mains)
 
 कई वेबसाइटें गलती से RAS में UPSC की तरह दो Prelims पेपर (CSAT) या Optional विषय लिख देती हैं, जबकि **RPSC RAS का पैटर्न पूरी तरह अलग है**:
 
@@ -74,7 +74,7 @@ language: "hi"
 
 ---
 
-## 📈 RAS Prelims Subject-Wise Weightage (PYQ Analysis)
+## RAS Prelims Subject-Wise Weightage (PYQ Analysis)
 
 2016 से 2024–25 तक के **RAS previous year question papers** का विश्लेषण करने पर यह साफ दिखता है कि **राजस्थान GK + करंट अफेयर्स + विज्ञान/गणित-रीजनिंग** मिलकर लगभग 70% पेपर तय करते हैं:
 
@@ -92,7 +92,7 @@ language: "hi"
 
 ---
 
-## 🎯 RPSC RAS 2024 Prelims Official Cut-Off Marks (Non-TSP)
+## RPSC RAS 2024 Prelims Official Cut-Off Marks (Non-TSP)
 
 PYQ हल करते समय आपका लक्ष्य कम-से-कम पिछले वर्ष के **Cut-off से 10–15 अंक ऊपर** (यानी 85–95+ अंक) सुरक्षित करना होना चाहिए। RPSC द्वारा 20 फरवरी 2025 को जारी **RAS 2024 Prelims Cut-Off (200 अंकों में से)** इस प्रकार रहा:
 
@@ -107,7 +107,7 @@ PYQ हल करते समय आपका लक्ष्य कम-से-
 
 ---
 
-## 🛠️ RAS Previous Year Paper डाउनलोड और हल करने के 6 सही कदम
+## RAS Previous Year Paper डाउनलोड और हल करने के 6 सही कदम
 
 केवल PDF इकट्ठा करने से स्कोर नहीं बढ़ता। पुराने पेपर से अधिकतम लाभ लेने के लिए नीचे दिए गए क्रम का पालन करें:
 
@@ -120,7 +120,7 @@ PYQ हल करते समय आपका लक्ष्य कम-से-
 
 ---
 
-## 📅 60-दिन का RAS Prelims PYQ & Revision प्लान
+## 60-दिन का RAS Prelims PYQ & Revision प्लान
 
 | चरण व अवधि | मुख्य फोकस | लक्ष्य |
 |---|---|---|
@@ -130,7 +130,7 @@ PYQ हल करते समय आपका लक्ष्य कम-से-
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | आधिकारिक लिंक |
 |---|---|---|
@@ -140,7 +140,7 @@ PYQ हल करते समय आपका लक्ष्य कम-से-
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### RPSC RAS Prelims परीक्षा में कुल कितने प्रश्न और कितने अंक होते हैं?
 RPSC RAS Prelims में केवल एक पेपर (सामान्य ज्ञान एवं सामान्य विज्ञान) होता है, जिसमें कुल 150 वस्तुनिष्ठ प्रश्न और 200 अधिकतम अंक होते हैं। परीक्षा की अवधि 3 घंटे होती है और प्रत्येक गलत उत्तर पर 1/3 अंक की नेगेटिव मार्किंग होती है।

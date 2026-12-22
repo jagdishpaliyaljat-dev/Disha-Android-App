@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 Rajasthan High Court LDC Quick Overview
+## Rajasthan High Court LDC Quick Overview
 
 | विवरण | आधिकारिक जानकारी |
 |---|---|
@@ -29,7 +29,7 @@ language: "hi"
 
 ---
 
-## 📥 High Court LDC Previous Year Paper PDF Download (Google Drive)
+## High Court LDC Previous Year Paper PDF Download (Google Drive)
 
 | परीक्षा व तिथि | पेपर विवरण | PDF डाउनलोड |
 |---|---|---|
@@ -37,7 +37,7 @@ language: "hi"
 
 ---
 
-## 📊 Detailed Written Syllabus (300 अंक | 2 घंटे)
+## Detailed Written Syllabus (300 अंक | 2 घंटे)
 
 | विषय | प्रश्न व अंक | प्रमुख टॉपिक्स (Syllabus) |
 |---|---|---|
@@ -63,7 +63,7 @@ language: "hi"
 
 ---
 
-## 🛠️ High Court LDC पास करने के 5 प्रभावी कदम
+## High Court LDC पास करने के 5 प्रभावी कदम
 
 1. **भाषा (हिंदी + अंग्रेजी = 200 अंक) को 100% साधें:** 300 में से 200 अंक केवल व्याकरण से आते हैं। रोज़ 100 हिंदी व अंग्रेजी के PYQ हल करें।
 2. **2023 का पेपर हल करें:** ऊपर दिए गए Google Drive PDF से 12 मार्च 2023 का पेपर 2 घंटे के टाइमर के साथ हल करें।
@@ -73,7 +73,7 @@ language: "hi"
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
@@ -82,7 +82,7 @@ language: "hi"
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### Rajasthan High Court LDC में कितने प्रश्न और कितने अंक होते हैं?
 लिखित परीक्षा में कुल **150 प्रश्न** (हिंदी 50, अंग्रेजी 50, GK 50) होते हैं और प्रत्येक प्रश्न 2 अंक का होता है, यानी कुल **300 अंक**।

@@ -16,7 +16,7 @@ language: "hi"
 
 ---
 
-## 📋 CET 2026 Exam Overview (एक नज़र में)
+## CET 2026 Exam Overview (एक नज़र में)
 
 | मानक | आधिकारिक विवरण |
 |---|---|
@@ -33,7 +33,7 @@ language: "hi"
 
 ---
 
-## 📥 CET 12th Level 2026: Shift-Wise Question Paper PDF स्थिति
+## CET 12th Level 2026: Shift-Wise Question Paper PDF स्थिति
 
 RSSB ने सभी 6 पारियों के प्रश्न-पत्र आधिकारिक पोर्टल पर जारी कर दिए हैं। हर पारी में 12 सेट होते हैं — प्रश्न वही रहते हैं, केवल क्रम बदलता है। अपनी OMR booklet का **Set Code** देखकर वही सेट डाउनलोड करें।
 
@@ -52,7 +52,7 @@ RSSB ने सभी 6 पारियों के प्रश्न-पत�
 
 ---
 
-## 🗂️ पिछले वर्षों के CET Papers (2024, 2023, 2022)
+## पिछले वर्षों के CET Papers (2024, 2023, 2022)
 
 2026 के papers के साथ-साथ पिछले वर्षों के आधिकारिक papers से pattern समझना सबसे असरदार तैयारी है:
 
@@ -67,7 +67,7 @@ RSSB ने सभी 6 पारियों के प्रश्न-पत�
 
 ---
 
-## 🎓 Graduate Level 2027 की तैयारी कैसे करें
+## Graduate Level 2027 की तैयारी कैसे करें
 
 Graduate Level परीक्षा **16–18 जनवरी 2027 (tentative)** संभावित है। जिन अभ्यर्थियों ने 12th Level के papers solve किए हैं, वे इन्हीं topics से Graduate Level की तैयारी तेज़ कर सकते हैं:
 
@@ -84,7 +84,7 @@ Graduate Level परीक्षा **16–18 जनवरी 2027 (tentative)*
 
 ---
 
-## 📚 आधिकारिक स्रोत एवं सत्यापन (Official Sources)
+## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
@@ -93,7 +93,7 @@ Graduate Level परीक्षा **16–18 जनवरी 2027 (tentative)*
 
 ---
 
-## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQs)
+## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
 ### Rajasthan CET 2026 12th Level के question paper PDF कहाँ से डाउनलोड करें?
 सभी 6 पारियों (1–3 दिसंबर 2026) के आधिकारिक प्रश्न-पत्र RSSB पोर्टल `rssb.rajasthan.gov.in` पर Candidate Corner → Question Paper से डाउनलोड किए जा सकते हैं। परीक्षा वर्ष 2026 और C.E.T. (Senior Secondary Level) चुनकर अपनी पारी व Set Code का PDF लें।
