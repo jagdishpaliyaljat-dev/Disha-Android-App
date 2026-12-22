@@ -89,19 +89,19 @@ export const PlayStoreDownloadModal: React.FC<PlayStoreDownloadModalProps> = ({
           <div className="grid grid-cols-3 gap-2 mb-5">
             <div className="rounded-xl bg-slate-50 dark:bg-ink-800/80 border border-slate-200/70 dark:border-ink-600/70 py-2.5 px-1.5">
               <Zap className="w-4 h-4 mx-auto text-emerald-600 dark:text-emerald-400 mb-1" strokeWidth={2} />
-              <p className="text-[11px] font-semibold text-slate-700 dark:text-slate-200 leading-tight">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-tight">
                 Faster UI
               </p>
             </div>
             <div className="rounded-xl bg-slate-50 dark:bg-ink-800/80 border border-slate-200/70 dark:border-ink-600/70 py-2.5 px-1.5">
               <WifiOff className="w-4 h-4 mx-auto text-disha-purple dark:text-disha-purple-light mb-1" strokeWidth={2} />
-              <p className="text-[11px] font-semibold text-slate-700 dark:text-slate-200 leading-tight">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-tight">
                 Offline PYQs
               </p>
             </div>
             <div className="rounded-xl bg-slate-50 dark:bg-ink-800/80 border border-slate-200/70 dark:border-ink-600/70 py-2.5 px-1.5">
               <BellRing className="w-4 h-4 mx-auto text-amber-600 dark:text-amber-400 mb-1" strokeWidth={2} />
-              <p className="text-[11px] font-semibold text-slate-700 dark:text-slate-200 leading-tight">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-tight">
                 Exam Alerts
               </p>
             </div>
