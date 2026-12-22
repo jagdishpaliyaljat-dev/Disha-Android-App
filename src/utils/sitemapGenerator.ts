@@ -282,6 +282,12 @@ export function getCoreStaticEntries(): SitemapUrlEntry[] {
       priority: 0.9,
     },
     {
+      loc: `${CANONICAL_SITE_URL}/pricing`,
+      lastmod: today,
+      changefreq: "weekly",
+      priority: 0.8,
+    },
+    {
       loc: `${CANONICAL_SITE_URL}/privacy-policy`,
       lastmod: today,
       changefreq: "yearly",

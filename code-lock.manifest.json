@@ -937,7 +937,7 @@
     "src/utils/seo.ts": "c16ac7f2355d1a6f9906766c5455c8b1d00db605823c480d612008d1cb4d53de",
     "src/utils/seoHelper.ts": "32ee922d78af5106568af104423c84586438163a35b0c96ab4c2db7716a0f37c",
     "src/utils/shareService.ts": "2494a9a42d935d89d9a95c85b6565461043b2cd7e8c425fbaad4376c063f64ad",
-    "src/utils/sitemapGenerator.ts": "929c5b350fef00ad4609295fa59194dd8d292326a314b8ba0783c6f75849d81b",
+    "src/utils/sitemapGenerator.ts": "0b15a3ff660523495f2349c9b1ce725e0e022f0021dfc4fe7c10a4f7a7999b5f",
     "src/utils/smartArticleImporter.ts": "c8cf0b93a5970535e1d4140f851e5c0a81bdfcd06cd3f2f35dd784ba811d2684",
     "src/utils/smartPriority.ts": "2124350dec40a897a0cf40e9f6d83c8b3c24892f013c71f94d4ae1c5898d83f2",
     "src/utils/smartTestGenerator.ts": "5899ecbb129de1c71465ebebd60efde40d7dc417ae081de1611a0685d66e57d1",
@@ -1277,7 +1277,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-22T20:55:56.586Z",
+  "lastSealedAt": "2026-12-22T20:58:19.671Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
