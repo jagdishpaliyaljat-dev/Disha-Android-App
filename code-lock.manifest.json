@@ -102,7 +102,7 @@
     "api/ai-proxy.js": "e4f1b9ca53f9238009aa3e4bb65aace70724ad4b17006ecb488871fba1592c0d",
     "api/curriculum-sync.js": "a122ae8a7ea1e75668fde32c04959c0914fa7faae2ee6cb0243aca3126912bac",
     "api/indexnow.js": "779b35b6390d40baee6f0a4a9911044117355ea6dcd76bc90cf389007e2efc03",
-    "api/og-crawler.js": "754188067020929c240528519b7022e0296efe651850742b7f6a9bb2cf18edb1",
+    "api/og-crawler.js": "6cee6d207b10a653e94183bb0cad17fb0b742c38344248a70c0aa248b661dfe2",
     "api/payment-fn.js": "60178af13bbc57b918b977da060dedb264ae919e89d0926158d045d4f878ca08",
     "api/question-seo.js": "7775b80085a68ec33b727d5d132ee8beec35f7698e1b4342592f2805194044ba",
     "api/sb.js": "5f8a8b7f9c30e4fcbe87c624173d0566685bf7a76356d5f25ec6967bcbd93581",
@@ -1269,7 +1269,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-22T08:05:56.689Z",
+  "lastSealedAt": "2026-12-22T08:47:25.032Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

@@ -1296,6 +1296,14 @@ export default async function handler(req, res) {
       title: "REET Previous Year Question Paper (Level 1 & 2) Solved PDF",
       description: "REET Previous Year Paper Level 1 & 2 (2025 Solved PDF + Answer Key): विषय-वार वेटेज, 5th Option नियम और Free Online PYQ Mock Test।",
     },
+    "cet-patwari-vdo-computer-mcq-pyq-hindi": {
+      title: "Computer MCQ Hindi: CET, Patwari & VDO PYQ (Solved PDF)",
+      description: "CET, Rajasthan Patwari व VDO परीक्षाओं के Computer Previous Year Questions (व्याख्या सहित) — MS Office, Networking, Shortcuts व Free Online Quiz।",
+    },
+    "patwar-previous-year-papers-answer-key-hindi": {
+      title: "Rajasthan Patwari Previous Year Paper PDF (Solved & Key)",
+      description: "Rajasthan Patwari Previous Year Question Paper PDF Download (सभी शिफ्ट, Official Answer Key सहित) — सिलेबस व Free Online PYQ Mock Test हिंदी में।",
+    },
   };
   const seoOverride = CTR_SEO_OVERRIDES[cleanSlug] || null;
 
