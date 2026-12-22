@@ -1910,6 +1910,13 @@ function AppContent({
     }
   }, []);
 
+  // Show Play Store download popup after explicit login on mobile web for non-admin users
+  const maybeShowPostLoginPlayStorePrompt = React.useCallback((profile: UserProfile) => {
+    if (!isNativePlatform() && isMobileBrowser() && isProfileAuthenticated(profile) && !isUserAdmin(profile)) {
+      setIsPlayStorePromptOpen(true);
+    }
+  }, []);
+
   // In-app session close that cleans up URL and selected topic state
   const handleCloseSession = React.useCallback(() => {
     maybeShowPlayStorePrompt();
@@ -4077,6 +4084,7 @@ function AppContent({
             } else {
               const returnTab = loginReturnTabRef.current && loginReturnTabRef.current !== 'admin' ? loginReturnTabRef.current : 'home';
               setActiveTab(returnTab);
+              maybeShowPostLoginPlayStorePrompt(profile);
             }
           }}
         />
@@ -4135,6 +4143,7 @@ function AppContent({
             } else {
               const returnTab = loginReturnTabRef.current && loginReturnTabRef.current !== 'admin' ? loginReturnTabRef.current : 'home';
               setActiveTab(returnTab);
+              maybeShowPostLoginPlayStorePrompt(profile);
             }
           }}
         />
@@ -4891,6 +4900,7 @@ function AppContent({
               } else {
                 const returnTab = loginReturnTabRef.current && loginReturnTabRef.current !== 'admin' ? loginReturnTabRef.current : 'home';
                 setActiveTab(returnTab);
+                maybeShowPostLoginPlayStorePrompt(profile);
               }
             }}
           />
