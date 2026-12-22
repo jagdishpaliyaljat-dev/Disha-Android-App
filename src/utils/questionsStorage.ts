@@ -644,7 +644,7 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
         const { isUserAdmin, loadUserProfile } = await import("./userProfileStorage");
         if (isSupabaseConfigured() && isUserAdmin(loadUserProfile())) {
           const { fetchFullAuthoritativeCurriculum } = await import("./supabaseSyncService");
-          const curriculumRes: any = await fetchFullAuthoritativeCurriculum({ force: true });
+          const curriculumRes: any = await fetchFullAuthoritativeCurriculum();
           if (storeSaveGeneration !== hydrationStartGeneration) {
             return Object.assign({}, inMemoryQuestionsStore, {
               __restoredFromIdb: restored,

@@ -192,6 +192,32 @@ export async function fetchAllServerQuestions(): Promise<any[]> {
  * 3. Preserves unsynced local drafts (isUserAdded === true && syncStatus === 'pending') and QA fixtures.
  * 4. Updates cache version metadata in IndexedDB.
  */
+const FULL_CURRICULUM_SYNC_COOLDOWN_MS = 30 * 60 * 1000; // 30 min persistent cooldown for non-forced syncs
+const FULL_CURRICULUM_SYNC_KEY = "disha_last_full_curriculum_sync_ts";
+
+function getPersistedCurriculumSyncTime(): number {
+  if (lastCurriculumSyncTime > 0) return lastCurriculumSyncTime;
+  try {
+    if (typeof localStorage !== "undefined") {
+      const saved = Number(localStorage.getItem(FULL_CURRICULUM_SYNC_KEY) || 0);
+      if (Number.isFinite(saved) && saved > 0) {
+        lastCurriculumSyncTime = saved;
+        return saved;
+      }
+    }
+  } catch {}
+  return 0;
+}
+
+function recordPersistedCurriculumSyncTime(ts: number): void {
+  lastCurriculumSyncTime = ts;
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(FULL_CURRICULUM_SYNC_KEY, String(ts));
+    }
+  } catch {}
+}
+
 export async function syncCurriculumAuthoritative(options?: { force?: boolean }): Promise<CurriculumSyncResult> {
   const emptyResult: CurriculumSyncResult = {
     subjectsCount: 0,
@@ -211,15 +237,15 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
   }
 
   const now = Date.now();
-  if (!options?.force && lastCurriculumSyncResult && (now - lastCurriculumSyncTime < 5000)) {
-    return lastCurriculumSyncResult;
+  const prevSyncTs = getPersistedCurriculumSyncTime();
+  if (!options?.force && prevSyncTs > 0 && (now - prevSyncTs < FULL_CURRICULUM_SYNC_COOLDOWN_MS)) {
+    return lastCurriculumSyncResult || emptyResult;
   }
 
+  // Always coalesce concurrent calls (even if force=true) so App startup &
+  // questionsStorage hydration never trigger duplicate 29 MB downloads.
   if (activeCurriculumSyncPromise) {
-    if (!options?.force) {
-      return activeCurriculumSyncPromise;
-    }
-    await activeCurriculumSyncPromise.catch(() => {});
+    return activeCurriculumSyncPromise;
   }
 
   activeCurriculumSyncPromise = (async () => {
@@ -534,7 +560,7 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
         window.dispatchEvent(new CustomEvent("quizpro_curriculum_synced", { detail: result }));
       }
 
-      lastCurriculumSyncTime = Date.now();
+      recordPersistedCurriculumSyncTime(Date.now());
       lastCurriculumSyncResult = result;
       return result;
     } catch (err: any) {

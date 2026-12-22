@@ -915,7 +915,7 @@
     "src/utils/questionReviewService.ts": "dec7064b3cd44fcde7c8bbe5ddd40dcb2901958dadcb26ca95ffd5f7a3dedb46",
     "src/utils/questionSimilarity.ts": "7333c1b036eec3b939c4193c1a56eb3b3f91b802299dfb68e19c0ffafcb2abc4",
     "src/utils/questionsParser.ts": "7ded6f627aa2167eefef0e32e2cbab2e495aa1ec6cfe908cf471395a0262b056",
-    "src/utils/questionsStorage.ts": "7a4163199e4a90dc29d6cccf529501c8b76a801dab8be929d9a1819860a1792d",
+    "src/utils/questionsStorage.ts": "7f221ba222ac10de7fa2ff7d9e8b95c7afdd3872d462a8cb366d02847986bfc7",
     "src/utils/r2CurriculumLoader.ts": "fd503cb93c121aef6d4784960c3536758068efb88366329c43e7f25fcaea697c",
     "src/utils/ratingReviewService.ts": "cc10b3e8091995cdb80931d3d2b9f854eced6359b825d6e813f58b409b607300",
     "src/utils/rbac.ts": "ba6347b6c39e67863716da981e2cecac078f88767222db505d27058837a62905",
@@ -941,7 +941,7 @@
     "src/utils/streakManager.ts": "826d3f48e32b99f2b52a78a05261e844f729d7eb18cab98185e12f7d87ae29b7",
     "src/utils/studentBackupService.ts": "3045a26e02ff2ead481648dca6e99e6a5d4fa6061c70d6f723b81d6fcfd4d378",
     "src/utils/studentWriteBuffer.ts": "16b67e9cb67740dddffa6acd693e19303138a3e11f88c5803dc8611a28101606",
-    "src/utils/supabaseSyncService.ts": "4d6f8df2511ef8595a8cbd94792b8200bb14e36c59215c782acaf42375b32c41",
+    "src/utils/supabaseSyncService.ts": "11a44989ad815513e3099227190b39140d42e1c595754af30ec7cb37ed0f2ca4",
     "src/utils/svgSanitizer.ts": "c3784297d43079b0a54e660762f6269929985f11b92fe82edb9336209eeaf22b",
     "src/utils/swipeNavigation.ts": "77fd5a0ff09a2130bd9fa92a0d5412fb2dac0c21ff4b1a13692b0e44ab4e9fcc",
     "src/utils/syncCheckpointRegistry.ts": "22232d142cbe1ec433403df75e198b79bd8c579cb81e731b6e98a555a3575f0b",
@@ -1269,7 +1269,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-22T08:01:06.542Z",
+  "lastSealedAt": "2026-12-22T08:05:56.689Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
