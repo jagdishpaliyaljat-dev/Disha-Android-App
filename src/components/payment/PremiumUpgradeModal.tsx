@@ -608,6 +608,9 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
   // Auto-verify when app resumes from background (e.g. returning from PhonePe/GPay)
   useEffect(() => {
     if (!isOpen || !Capacitor.isNativePlatform()) return;
+    if (typeof Capacitor.isPluginAvailable === "function" && !Capacitor.isPluginAvailable("App")) {
+      return;
+    }
 
     let appStateSub: any = null;
     let appUrlSub: any = null;
@@ -619,13 +622,15 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
         if (state.isActive && (cashfreeOrderId || cashfreeSubscriptionId)) {
           handleVerifyPayment();
         }
-      }).then((handle) => {
-        if (isSubscribed) {
-          appStateSub = handle;
-        } else {
-          handle.remove();
-        }
-      });
+      })
+        .then((handle) => {
+          if (isSubscribed) {
+            appStateSub = handle;
+          } else {
+            handle.remove();
+          }
+        })
+        .catch(() => {});
 
       CapacitorApp.addListener("appUrlOpen", (event) => {
         if (!isSubscribed) return;
@@ -635,13 +640,15 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
         ) {
           handleVerifyPayment();
         }
-      }).then((handle) => {
-        if (isSubscribed) {
-          appUrlSub = handle;
-        } else {
-          handle.remove();
-        }
-      });
+      })
+        .then((handle) => {
+          if (isSubscribed) {
+            appUrlSub = handle;
+          } else {
+            handle.remove();
+          }
+        })
+        .catch(() => {});
     } catch (e) {
       console.warn("[Cashfree] Failed to register app lifecycle listeners:", e);
     }

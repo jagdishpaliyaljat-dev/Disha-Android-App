@@ -277,6 +277,8 @@ export const registerMobileDeepLinkListener = (
       }
     );
 
+    listenerPromise.catch(() => {});
+
     return () => {
       isSubscribed = false;
       listenerPromise.then((sub) => sub.remove()).catch(() => {});

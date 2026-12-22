@@ -173,8 +173,8 @@ async function postJsonResilient(
       url,
       headers,
       data: body,
-      connectTimeout: 4000,
-      readTimeout: 10000,
+      connectTimeout: 8000,
+      readTimeout: 15000,
     });
     let parsed = res.data;
     if (typeof res.data === "string") {
@@ -260,10 +260,23 @@ async function invokePaymentEdgeFunction(
     }
     return { data: null, errorMsg: proxyRes.data?.error || `Payment proxy error (${proxyRes.status})` };
   } catch (fallbackErr: any) {
+    const fallbackMsg = String(fallbackErr?.message || fallbackErr || "");
+    const isNetworkOrTimeout =
+      (typeof navigator !== "undefined" && navigator.onLine === false) ||
+      /timeout|timed?\s*out|failed to fetch|networkerror|load failed|unable to resolve host|connection|econnreset|abort/i.test(
+        fallbackMsg
+      );
+    if (isNetworkOrTimeout) {
+      console.warn("[Cashfree] Payment proxy network/timeout:", fnName, fallbackMsg);
+      return {
+        data: null,
+        errorMsg: "Unable to reach payment server. Check your internet connection.",
+      };
+    }
     captureSentryError(fallbackErr, { flow: "cashfree_edge_function", fnName });
     return {
       data: null,
-      errorMsg: fallbackErr?.message || "Unable to reach payment server. Check your internet connection.",
+      errorMsg: fallbackMsg || "Unable to reach payment server. Check your internet connection.",
     };
   }
 }

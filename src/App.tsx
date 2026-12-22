@@ -1739,6 +1739,14 @@ function AppContent({
     let stateSub: any = null;
     let urlSub: any = null;
 
+    const cap = typeof window !== "undefined" ? (window as any)?.Capacitor : undefined;
+    const canUseAppPlugin =
+      Boolean(cap?.isNativePlatform?.()) &&
+      (typeof cap?.isPluginAvailable !== "function" || Boolean(cap.isPluginAvailable("App")));
+    if (!canUseAppPlugin) {
+      return;
+    }
+
     import("@capacitor/app").then(({ App: CapApp }) => {
       // 1. On App Resume
       CapApp.addListener("appStateChange", async (state) => {
@@ -2726,12 +2734,18 @@ function AppContent({
       // Native Capacitor Deep Link Listener & Cold-Start check
       let cleanupDeepLink = () => {};
       try {
-        cleanupDeepLink = registerMobileDeepLinkListener((session) => {
-          processSession(session).catch(() => {});
-        });
-        checkLaunchUrlForAuth((session) => {
-          processSession(session).catch(() => {});
-        });
+        const cap = typeof window !== "undefined" ? (window as any)?.Capacitor : undefined;
+        const canUseAppPlugin =
+          Boolean(cap?.isNativePlatform?.()) &&
+          (typeof cap?.isPluginAvailable !== "function" || Boolean(cap.isPluginAvailable("App")));
+        if (canUseAppPlugin) {
+          cleanupDeepLink = registerMobileDeepLinkListener((session) => {
+            processSession(session).catch(() => {});
+          });
+          checkLaunchUrlForAuth((session) => {
+            processSession(session).catch(() => {});
+          });
+        }
       } catch {}
 
       const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
