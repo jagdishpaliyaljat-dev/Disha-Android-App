@@ -13,6 +13,7 @@ import {
   sealFiles,
   verifyLock,
 } from '../scripts/code_lock.mjs';
+import { classifyFile } from '../scripts/assign_lock_groups.mjs';
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const tempDirs: string[] = [];
@@ -252,5 +253,37 @@ describe('Disha Codebase Lock & Integrity Guard', () => {
       { group: 'groupA', fileCount: 2, tag: 'tag-a' },
       { group: 'groupB', fileCount: 1, tag: 'tag-b' },
     ]);
+  });
+
+  it('classifyFile maps representative files to feature/subsystem groups and repo has zero ungrouped files', () => {
+    expect(classifyFile('src/components/payment/PremiumUpgradeModal.tsx')).toBe('paymentSystem');
+    expect(classifyFile('src/services/payment/cashfreeService.ts')).toBe('paymentSystem');
+    expect(classifyFile('src/components/battle/BattleLobby.tsx')).toBe('battleSystem');
+    expect(classifyFile('src/components/analyzer/WeaknessCard.tsx')).toBe('analyzerSystem');
+    expect(classifyFile('src/components/currentAffairs/CurrentAffairsHub.tsx')).toBe('currentAffairsSystem');
+    expect(classifyFile('src/components/notifications/NotificationBell.tsx')).toBe('notificationsSystem');
+    expect(classifyFile('src/features/aiVideoNotes/VideoNotesView.tsx')).toBe('aiVideoNotesSystem');
+    expect(classifyFile('src/components/admin/AdminPanel.tsx')).toBe('adminPanelSystem');
+    expect(classifyFile('src/components/ads/AdBanner.tsx')).toBe('adsAndMonetization');
+    expect(classifyFile('src/components/seo/SeoMeta.tsx')).toBe('seoAndContent');
+    expect(classifyFile('functions/api/health.ts')).toBe('cloudflareBackend');
+    expect(classifyFile('supabase/migrations/001_init.sql')).toBe('supabaseBackend');
+    expect(classifyFile('android/app/build.gradle')).toBe('androidNative');
+    expect(classifyFile('package.json')).toBe('buildAndCi');
+    expect(classifyFile('src/App.tsx')).toBe('coreAppAndQuiz');
+    expect(classifyFile('scripts/code_lock.mjs')).toBe('scriptsAndAssets');
+
+    const manifest = loadManifest(REPO_ROOT, false);
+    expect(manifest.lockedGroups?.loginSystem?.files?.length).toBe(17);
+    expect(manifest.lockedGroups?.dishaAiSystem?.files?.length).toBe(21);
+
+    const groupedFiles = new Set<string>();
+    for (const def of Object.values(manifest.lockedGroups || {})) {
+      const list = Array.isArray(def) ? def : def.files || [];
+      for (const f of list) groupedFiles.add(f);
+    }
+
+    const ungrouped = Object.keys(manifest.files).filter((f) => !groupedFiles.has(f));
+    expect(ungrouped).toEqual([]);
   });
 });
