@@ -12,7 +12,14 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — **CET 2026 (Jan 2027), Patwar, VDO, RSCIT और Computer Instructor** परीक्षाओं के लिए सबसे ज़्यादा पूछे जाने वाले **Ctrl A to Z Shortcut Keys**, **Function Keys (F1–F12)**, **File Extensions** और **Full Forms** का संपूर्ण संकलन।
 
-राजस्थान की भर्ती परीक्षाओं में कंप्यूटर सेक्शन से **Shortcut Keys** और **Full Forms** पर कम से कम 4 से 6 सीधे प्रश्न हर बार आते हैं। ये ऐसे प्रश्न होते हैं जिन्हें कम समय में याद करके **100% अंक** पक्के किए जा सकते हैं। नीचे आपको `Ctrl + A` से `Ctrl + Z` तक की पूरी तालिका, `F1–F12` कुंजियाँ, फाइल एक्सटेंशन, प्रमुख फुल-फॉर्म्स और अभ्यास के लिए असली RSSB पेपर PDFs मिलेंगे।
+राजस्थान की भर्ती परीक्षाओं में कंप्यूटर सेक्शन से **Shortcut Keys** और **Full Forms** पर कम से कम 4 से 6 सीधे प्रश्न हर बार आते हैं। ये ऐसे प्रश्न होते हैं जिन्हें कम समय में याद करके **100% अंक** पक्के किए जा सकते हैं। नीचे आपको `Ctrl + A` से `Ctrl + Z` तक की पूरी तालिका, `F1–F12` कुंजियाँ, फाइल एक्सटेंशन, प्रमुख फुल-फॉर्म्स, [कंप्यूटर व GK विषय-वार क्विज़ बैंक](https://dishapyq.online/topics) और अभ्यास के लिए असली RSSB पेपर PDFs मिलेंगे।
+
+<ProductCallout
+  title="Shortcut Keys और Full Forms के पुराने RSSB प्रश्न हल करें"
+  description="CET, Patwar, VDO और Computer Instructor में पूछे गए असली कंप्यूटर प्रश्न हिंदी-अंग्रेज़ी में अभ्यास करें।"
+  href="/pyq-vault?topic=computer-shortcuts"
+  cta="कंप्यूटर PYQs अभी हल करें"
+/>
 
 ---
 
@@ -97,4 +104,4 @@ RAM एक अस्थायी (Volatile) मेमोरी है जिस�
 शुरुआत से Slide Show के लिए **`F5`** और वर्तमान स्लाइड से शुरू करने के लिए **`Shift + F5`** दबाया जाता है।
 
 ### कंप्यूटर शॉर्टकट कीज़ और फुल-फॉर्म का ऑनलाइन टेस्ट कहाँ दें?
-आप [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) और [MS Office, Networking & DBMS Guide](https://dishapyq.online/news/ms-office-networking-dbms-computer-mcq-hindi) पर हिंदी व अंग्रेज़ी में सभी पुराने कंप्यूटर प्रश्न हल कर सकते हैं।
+आप [आधिकारिक कंप्यूटर पेपर संग्रह](https://dishapyq.online/pyq-vault), [RSSB VDO परीक्षा PYQ हब](https://dishapyq.online/exam/vdo), [राजस्थान पटवार पुराने प्रश्न पत्र](https://dishapyq.online/exam/patwar) और [MS Office, Networking & DBMS Guide](https://dishapyq.online/news/ms-office-networking-dbms-computer-mcq-hindi) पर हिंदी व अंग्रेज़ी में सभी पुराने कंप्यूटर प्रश्न हल कर सकते हैं।

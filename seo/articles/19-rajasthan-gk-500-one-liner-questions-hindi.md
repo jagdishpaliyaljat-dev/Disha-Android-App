@@ -12,7 +12,14 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — RPSC और RSSB की **RAS, CET (Jan 2027), REET, Patwar, VDO, Police Constable और 1st/2nd Grade** परीक्षाओं में सर्वाधिक बार पूछे गए राजस्थान GK तथ्यों के आधार पर अपडेटेड।
 
-**Rajasthan GK** राजस्थान की हर प्रतियोगी परीक्षा में 35% से 50% तक का हिस्सा तय करता है। परीक्षा से ठीक पहले भारी-भरकम किताबें पढ़ने के बजाय **Topic-Wise One Liner PYQ Revision** सबसे तेज़ और असरदार तरीका है। नीचे आपको **राजस्थान इतिहास, कला-संस्कृति, भूगोल, राजव्यवस्था और अर्थव्यवस्था** के सबसे ज़्यादा पूछे जाने वाले वन-लाइनर तथ्य, विषय-वार प्राथमिकता और असली परीक्षा पेपर (Google Drive PDF) मिलेंगे।
+**Rajasthan GK** राजस्थान की हर प्रतियोगी परीक्षा में 35% से 50% तक का हिस्सा तय करता है। परीक्षा से ठीक पहले भारी-भरकम किताबें पढ़ने के बजाय **Topic-Wise One Liner PYQ Revision** सबसे तेज़ और असरदार तरीका है। नीचे आपको [राजस्थान GK के सभी विषय-वार MCQs](https://dishapyq.online/topics) के साथ **राजस्थान इतिहास, कला-संस्कृति, भूगोल, राजव्यवस्था और अर्थव्यवस्था** के सबसे ज़्यादा पूछे जाने वाले वन-लाइनर तथ्य, विषय-वार प्राथमिकता और असली परीक्षा पेपर (Google Drive PDF) मिलेंगे।
+
+<ProductCallout
+  title="500 वन-लाइनर पढ़ने के बाद तुरंत टेस्ट देकर याद पक्का करें"
+  description="राजस्थान इतिहास, भूगोल, कला-संस्कृति और राजव्यवस्था के 16,004 द्विभाषी PYQs मुफ्त अभ्यास करें।"
+  href="/topics?subject=rajasthan-art-culture"
+  cta="राजस्थान GK क्विज़ अभी शुरू करें"
+/>
 
 ---
 
@@ -93,7 +100,7 @@ language: "hi"
 | **CET 12th 2026** | 01 Dec Evening (601P) | [CET 2026 PDF](https://drive.google.com/file/d/1wzlExUBVyz8rP7E7UoiFfI2J7bI7ACVr/view?usp=sharing) |
 | **Patwar 2025** | 17 Aug Shift 1 (SPZ8) | [Patwar 2025 PDF](https://drive.google.com/file/d/114A3njZNWrofxj_HlROj97o60jHPMT8T/view?usp=sharing) |
 
-> **500+ प्रश्नों का लाइव अभ्यास:** [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) पर [Rajasthan History](https://dishapyq.online/topics/rajasthan-history), [Geography](https://dishapyq.online/topics/rajasthan-geography) और [Art & Culture](https://dishapyq.online/topics/rajasthan-art-culture) के हजारों PYQs मुफ्त हल करें।
+> **500+ प्रश्नों का लाइव अभ्यास:** [असली RPSC व RSSB पेपर संग्रह](https://dishapyq.online/pyq-vault) पर [राजस्थान इतिहास व प्रजामंडल प्रश्न](https://dishapyq.online/topics/rajasthan-history), [अरावली व नदियाँ भूगोल MCQs](https://dishapyq.online/topics/rajasthan-geography), [दुर्ग, लोक देवता व संस्कृति सेट](https://dishapyq.online/topics/rajasthan-art-culture), [राजस्थान राजव्यवस्था व पंचायती राज](https://dishapyq.online/topics/rajasthan-polity) और [राजस्थान अर्थव्यवस्था व बजट प्रश्न](https://dishapyq.online/topics/rajasthan-economy) मुफ्त हल करें — High Court क्लर्क परीक्षा के लिए [High Court LDC PYQ हब](https://dishapyq.online/exam/high-court-ldc) भी देखें।
 
 ---
 

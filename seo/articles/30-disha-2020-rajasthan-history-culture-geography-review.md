@@ -24,22 +24,29 @@ language: "hi"
 | **कला एवं संस्कृति** | ~35% (GK का) | दुर्ग, मंदिर, लोक देवता, मेले-त्योहार, चित्रकला, लोक नृत्य |
 | **राजस्थान भूगोल** | ~35% (GK का) | भौतिक प्रदेश, नदियाँ-झीलें, सिंचाई, जलवायु, खनिज व वन |
 
+<ProductCallout
+  title="इतिहास, कला-संस्कृति और भूगोल के 13,176 MCQs हल करें"
+  description="राजस्थान इतिहास (3,398), कला-संस्कृति (3,870) और भूगोल (5,908) के द्विभाषी PYQs मुफ्त अभ्यास करें।"
+  href="/topics/rajasthan-art-culture?mode=subject"
+  cta="राजस्थान कला-संस्कृति PYQs शुरू करें"
+/>
+
 ---
 
 ## Subject-Wise स्मार्ट अभ्यास प्लान (DishaPYQ Links)
 
-1. **राजस्थान इतिहास ([dishapyq.online/topics/rajasthan-history](https://dishapyq.online/topics/rajasthan-history)):**
+1. **राजस्थान इतिहास ([राजस्थान इतिहास के 3,398 अध्याय-वार प्रश्न](https://dishapyq.online/topics/rajasthan-history)):**
    - प्राचीन सभ्यताएँ (कालीबंगा, आहड़, बैराठ), मेवाड़-मारवाड़-आमेर के प्रमुख युद्ध, 1857 की क्रांति की 6 छावनियाँ और राजस्थान एकीकरण के 7 चरण सबसे पहले हल करें।
-2. **कला एवं संस्कृति ([dishapyq.online/topics/rajasthan-art-culture](https://dishapyq.online/topics/rajasthan-art-culture)):**
+2. **कला एवं संस्कृति ([राजस्थान कला-संस्कृति के 3,870 MCQs](https://dishapyq.online/topics/rajasthan-art-culture)):**
    - राजस्थान के यूनेस्को विश्व धरोहर दुर्ग, लोक देवता (पंचपीर व तेजाजी), संत संप्रदाय, चित्रकला शैलियाँ (किशनगढ़, मेवाड़, बूंदी) और जनजातीय नृत्यों के PYQs हल करें।
-3. **राजस्थान भूगोल ([dishapyq.online/topics/rajasthan-geography](https://dishapyq.online/topics/rajasthan-geography)):**
+3. **राजस्थान भूगोल ([राजस्थान भूगोल के 5,908 प्रश्न](https://dishapyq.online/topics/rajasthan-geography)):**
    - अरावली की चोटियाँ, बनास-चंबल-माही-लूनी अपवाह तंत्र, इंदिरा गांधी नहर, खारे व मीठे पानी की झीलें, और वन्यजीव अभयारण्यों का अभ्यास करें।
 
 ---
 
 ## विषय-वार PYQ से अधिकतम स्कोर के 4 नियम
 
-- **हर टॉपिक के बाद 40 PYQ हल करें:** थ्योरी पढ़ने के तुरंत बाद [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) पर उसी अध्याय के प्रश्न हल करें।
+- **हर टॉपिक के बाद 40 PYQ हल करें:** थ्योरी पढ़ने के तुरंत बाद [विषय-वार आधिकारिक पेपर संग्रह](https://dishapyq.online/pyq-vault) और [RPSC 2nd Grade GK हब](https://dishapyq.online/exam/2nd-grade-teacher) पर उसी अध्याय के प्रश्न हल करें।
 - **मिलान (Match the Following) वाले प्रश्नों का अभ्यास करें:** RSSB और RPSC अब 1 प्रश्न में 4 दुर्ग/नदियाँ/मेले मिलाकर पूछते हैं।
 - **असली परीक्षा PDFs देखें:** [RAS PYQ PDF](https://dishapyq.online/news/ras-previous-year-question-paper-hindi) और [CET PYQ PDF](https://dishapyq.online/news/rajasthan-cet-previous-year-paper-pdf-hindi) से नवीनतम प्रश्नों का स्तर देखें।
 
@@ -57,4 +64,4 @@ language: "hi"
 आप DishaPYQ के Topics सेक्शन (`rajasthan-history`, `rajasthan-art-culture`, `rajasthan-geography`) में विषय-वार हजारों PYQs मुफ्त हल कर सकते हैं।
 
 ### राजस्थान GK में 80%+ सटीकता कैसे लाएँ?
-पिछले 10 वर्षों के PYQs को 3-Pass विधि से दोहराएँ और [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर टाइमर के साथ मॉक टेस्ट दें।
+पिछले 10 वर्षों के PYQs को 3-Pass विधि से दोहराएँ और [टाइमर आधारित 5th Option टेस्ट](https://dishapyq.online/live-tests) पर अभ्यास करें।

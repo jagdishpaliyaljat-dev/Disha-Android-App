@@ -12,7 +12,14 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — RSSB द्वारा **16 दिसंबर 2026** को जारी **CET Graduation Level 2026** एडमिट कार्ड निर्देश (परीक्षा तिथि: **16, 17, 18 जनवरी 2027**) तथा **CET Graduate 2024 व 2022** के आधिकारिक प्रश्नपत्रों के साथ अपडेटेड।
 
-**Rajasthan CET Graduate Level** परीक्षा उन सभी स्नातक (Graduate) अभ्यर्थियों के लिए अनिवार्य पात्रता परीक्षा है जो राजस्थान में Patwar, VDO (ग्राम विकास अधिकारी), Junior Accountant, Tehsil Revenue Accountant, Hostel Superintendent और Platoon Commander जैसी प्रमुख भर्तियों में शामिल होना चाहते हैं। इस गाइड में आपको **2024 और 2022 के आधिकारिक CET Graduate Master Question Papers (Google Drive PDF)**, जनवरी 2027 परीक्षा का सटीक पैटर्न और विषय-वार वेटेज विश्लेषण मिलेगा।
+**Rajasthan CET Graduate Level** परीक्षा उन सभी स्नातक (Graduate) अभ्यर्थियों के लिए अनिवार्य पात्रता परीक्षा है जो राजस्थान में Patwar, VDO (ग्राम विकास अधिकारी), Junior Accountant, Tehsil Revenue Accountant, Hostel Superintendent और Platoon Commander जैसी प्रमुख भर्तियों में शामिल होना चाहते हैं। इस गाइड में आपको [CET Graduate Level परीक्षा हब](https://dishapyq.online/exam/cet/graduate), **2024 और 2022 के आधिकारिक CET Graduate Master Question Papers (Google Drive PDF)**, जनवरी 2027 परीक्षा का सटीक पैटर्न और विषय-वार वेटेज विश्लेषण मिलेगा।
+
+<ProductCallout
+  title="CET Graduate 2026–27 के लिए विषय-वार अभ्यास शुरू करें"
+  description="राजस्थान इतिहास, भूगोल, अर्थव्यवस्था और हिंदी-कंप्यूटर के पिछले वर्षों के प्रश्न टाइमर व 5th Option (E) के साथ हल करें।"
+  href="/exam/cet/graduate?mode=practice"
+  cta="CET Graduate PYQs अभी हल करें"
+/>
 
 ---
 
@@ -63,9 +70,9 @@ language: "hi"
 ## CET Graduate 2026–27 पास करने के 5 प्रैक्टिकल कदम
 
 1. **पहले 2024 के दोनों पेपर हल करें** — ऊपर दिए गए `Paper A11` और `Paper A15` को 3 घंटे के टाइमर के साथ हल करके अपना बेसलाइन स्कोर जाँचें।
-2. **राजस्थान GK को प्राथमिकता दें** — कुल पेपर का लगभग 35–40% हिस्सा राजस्थान-केंद्रित होता है; [DishaPYQ Rajasthan GK](https://dishapyq.online/topics/rajasthan-history) से रोज़ 50 प्रश्न दोहराएँ।
+2. **राजस्थान GK को प्राथमिकता दें** — कुल पेपर का लगभग 35–40% हिस्सा राजस्थान-केंद्रित होता है; [राजस्थान इतिहास व संस्कृति प्रश्न बैंक](https://dishapyq.online/topics/rajasthan-history) और [संपूर्ण CET टेस्ट सीरीज़](https://dishapyq.online/test-series) से रोज़ 50 प्रश्न दोहराएँ।
 3. **Maths-Reasoning और Hindi-English में सटीकता बढ़ाएँ** — ये 45–50 प्रश्न ऐसे हैं जहाँ आप बिना तुक्के के 85%+ स्कोर कर सकते हैं।
-4. **1/3 नेगेटिव मार्किंग और Option E का अभ्यास करें** — 16–18 जनवरी 2027 की परीक्षा में तुक्केबाज़ी से बचें; [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर 5-option OMR मॉक दें।
+4. **1/3 नेगेटिव मार्किंग और Option E का अभ्यास करें** — 16–18 जनवरी 2027 की परीक्षा में तुक्केबाज़ी से बचें; [5-विकल्प OMR वाले लाइव मॉक](https://dishapyq.online/live-tests) पर अभ्यास करें।
 5. **अंतिम 15 दिनों में करंट अफेयर्स लॉक करें** — राजस्थान की फ्लैगशिप योजनाएँ, आर्थिक समीक्षा और खेल पुरस्कार ज़रूर पढ़ें।
 
 ---

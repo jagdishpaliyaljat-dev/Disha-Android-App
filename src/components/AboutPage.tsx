@@ -119,12 +119,23 @@ export const AboutPage: React.FC<AboutPageProps> = ({
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-            <strong>DishaPYQ</strong> is a <strong>100% Free (₹0)</strong>, bilingual (Hindi &amp; English) online practice platform and Android app (<code>com.rajexam.prep</code>) for <strong>RPSC RAS, REET (Level 1 &amp; 2), RSSB Rajasthan CET, Patwar, Police Constable/SI, High Court LDC, SSC, and UPSC Prelims</strong>. Aspirants practice{" "}
+            <strong>DishaPYQ</strong> is a <strong>100% Free (₹0)</strong>, bilingual (Hindi &amp; English) online practice platform and Android app (<code>com.rajexam.prep</code>) for{" "}
+            <a href="/exam/ras" onClick={(e) => navigateInApp("/exam/ras", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">RPSC RAS</a>,{" "}
+            <a href="/exam/reet" onClick={(e) => navigateInApp("/exam/reet", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">REET (Level 1 &amp; 2)</a>,{" "}
+            <a href="/exam/cet" onClick={(e) => navigateInApp("/exam/cet", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">RSSB Rajasthan CET</a>,{" "}
+            <a href="/exam/patwar" onClick={(e) => navigateInApp("/exam/patwar", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">Patwar</a>,{" "}
+            <a href="/exam/rajasthan-police" onClick={(e) => navigateInApp("/exam/rajasthan-police", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">Police Constable/SI</a>,{" "}
+            <a href="/exam/high-court-ldc" onClick={(e) => navigateInApp("/exam/high-court-ldc", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">High Court LDC</a>,{" "}
+            <a href="/exam/ssc" onClick={(e) => navigateInApp("/exam/ssc", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">SSC</a>, and{" "}
+            <a href="/exam/upsc" onClick={(e) => navigateInApp("/exam/upsc", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">UPSC Prelims</a>. Aspirants practice{" "}
             <a href="/topics" onClick={(e) => navigateInApp("/topics", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">16,004 topic-wise bilingual MCQs</a>{" "}
-            across 7 subjects and{" "}
-            <a href="/pyq-vault" onClick={(e) => navigateInApp("/pyq-vault", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">Official Previous Year Question Papers (PYQs)</a>{" "}
+            across 7 subjects,{" "}
+            <a href="/pyq-vault" onClick={(e) => navigateInApp("/pyq-vault", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">Official Previous Year Question Papers (PYQs)</a>,{" "}
+            <a href="/test-series" onClick={(e) => navigateInApp("/test-series", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">full-length exam test series</a>,{" "}
             with verified board answer keys, Mistake Bank spaced repetition, offline PWA caching, and{" "}
-            <a href="/live-tests" onClick={(e) => navigateInApp("/live-tests", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">5th Option (E) OMR mock tests</a>. All practice features are <strong>100% Free (₹0)</strong> with no paid subscription required. Note: DishaPYQ is an independent digital practice app and is not affiliated with Disha Publication or any government board.
+            <a href="/live-tests" onClick={(e) => navigateInApp("/live-tests", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">5th Option (E) OMR mock tests</a>. All practice features are <strong>100% Free (₹0)</strong> with no paid subscription required — view our{" "}
+            <a href="/pricing" onClick={(e) => navigateInApp("/pricing", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">free plan &amp; pricing overview</a>{" "}
+            or <a href="/compare" className="text-disha-purple dark:text-disha-purple-light font-bold underline">compare Rajasthan PYQ platforms</a>. Note: DishaPYQ is an independent digital practice app and is not affiliated with Disha Publication or any government board.
           </p>
 
           <div className="pt-2 flex flex-wrap gap-2.5">

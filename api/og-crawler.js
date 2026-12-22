@@ -439,78 +439,78 @@ const EXAM_HUB_CONTENT = {
   },
   "ras": {
     overview: "The RPSC RAS Prelims General Studies paper draws heavily on Rajasthan-specific knowledge: history, polity, geography, economy, art and culture, plus Indian history, polity, geography, science and current affairs. Because the Rajasthan GK share is large, separate topic-wise practice for Rajasthan subjects gives a clear edge over generic GS-only preparation. DishaPYQ separates Rajasthan GK topics so every topic can be revised on its own.",
-    topics: [["RAS Previous Year Question Paper PDF (Hindi)", "/news/ras-previous-year-question-paper-hindi"], ["RPSC RAS Prelims Subject-Wise Weightage", "/news/rpsc-ras-prelims-previous-year-papers-subject-weightage"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Polity", "/topics/rajasthan-polity"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Rajasthan Economy", "/topics/rajasthan-economy"], ["Art & Culture", "/topics/rajasthan-art-culture"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["RAS Previous Year Question Paper PDF (Hindi)", "/news/ras-previous-year-question-paper-hindi"], ["RPSC RAS Prelims Subject-Wise Weightage", "/news/rpsc-ras-prelims-previous-year-papers-subject-weightage"], ["UPSC Prelims GS PYQs (National GS overlap)", "/exam/upsc"], ["Full-Length Exam Test Series", "/test-series"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Polity", "/topics/rajasthan-polity"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Rajasthan Economy", "/topics/rajasthan-economy"], ["Art & Culture", "/topics/rajasthan-art-culture"], ["Current Affairs", "/topics/current-affairs"]],
   },
   "cet": {
     overview: "Rajasthan CET is the common eligibility test through which candidates qualify for many state posts, offered at Graduate level and 12th (Senior Secondary) level. The papers lean heavily on General Knowledge with a strong Rajasthan GK component, alongside language, mathematics and reasoning sections as notified for the level. Since one CET score serves multiple recruitments, broad topic coverage matters more than deep study of a single subject.",
-    topics: [["CET Graduate Level PYQ Papers", "/exam/cet/graduate"], ["CET 12th Level PYQ Papers", "/exam/cet/12th"], ["Rajasthan CET Previous Year Paper PDF (Hindi)", "/news/rajasthan-cet-previous-year-paper-pdf-hindi"], ["Rajasthan CET 2026 Exam Date & Syllabus", "/news/rajasthan-cet-2026-exam-date-syllabus-admit-card"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Economy", "/topics/rajasthan-economy"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"]],
+    topics: [["CET Graduate Level PYQ Papers", "/exam/cet/graduate"], ["CET 12th Level PYQ Papers", "/exam/cet/12th"], ["Rajasthan CET Previous Year Paper PDF (Hindi)", "/news/rajasthan-cet-previous-year-paper-pdf-hindi"], ["Rajasthan CET 2026 Exam Date & Syllabus", "/news/rajasthan-cet-2026-exam-date-syllabus-admit-card"], ["RSSB VDO PYQ Papers (CET Graduate base)", "/exam/vdo"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Economy", "/topics/rajasthan-economy"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"]],
   },
   "patwar": {
     overview: "Rajasthan Patwari (and allied VDO/LDC-style) recruitment tests General Knowledge with a strong Rajasthan GK and current-affairs weight, plus Hindi, English, Mathematics and reasoning sections as per the official notification. Village-level administration questions reward factual Rajasthan GK revision, so practising previous-year Patwar-pattern MCQs topic-wise is more effective than reading long notes.",
-    topics: [["Rajasthan Patwar Previous Year Papers & Answer Key", "/news/patwar-previous-year-papers-answer-key-hindi"], ["Patwari, VDO & CET Computer MCQ PYQ (Hindi)", "/news/cet-patwari-vdo-computer-mcq-pyq-hindi"], ["Rajasthan GK History", "/topics/rajasthan-history"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["Rajasthan Patwar Previous Year Papers & Answer Key", "/news/patwar-previous-year-papers-answer-key-hindi"], ["Patwari, VDO & CET Computer MCQ PYQ (Hindi)", "/news/cet-patwari-vdo-computer-mcq-pyq-hindi"], ["RSSB VDO Previous Year Papers", "/exam/vdo"], ["Rajasthan High Court LDC PYQs", "/exam/high-court-ldc"], ["Rajasthan GK History", "/topics/rajasthan-history"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
   },
   "ssc": {
     overview: "SSC CGL, CHSL and GD papers combine General Awareness, General Intelligence & Reasoning, Quantitative Aptitude and English Comprehension (as notified per exam). The GK/GS sections reward repeated previous-paper themes — science, polity, geography and current affairs — which is why topic-wise bilingual practice with explanations transfers directly from Rajasthan-exam preparation. Timed mock practice matters as much as coverage because SSC marking is speed-sensitive.",
-    topics: [["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"], ["Rajasthan Polity (Indian Polity overlap)", "/topics/rajasthan-polity"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Hindi Grammar", "/topics/hindi-grammar"]],
+    topics: [["Live Mock Tests & Timer Practice", "/live-tests"], ["Full-Length Exam Test Series", "/test-series"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"], ["Rajasthan Polity (Indian Polity overlap)", "/topics/rajasthan-polity"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Hindi Grammar", "/topics/hindi-grammar"]],
   },
   "upsc": {
     overview: "UPSC Prelims General Studies I draws on Indian polity, geography, economy, environment, science & technology and current affairs of national and international importance. Previous-paper themes repeat heavily (constitutional bodies, maps, government schemes, reports and indices), so solving Prelims PYQs with Hindi explanations builds both elimination skill and revision density. GS Paper II (CSAT) aptitude practice is covered through the reasoning and comprehension sections of the mock tests.",
-    topics: [["Rajasthan Polity (Constitution overlap)", "/topics/rajasthan-polity"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Rajasthan Economy", "/topics/rajasthan-economy"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["RPSC RAS Prelims PYQs (GS overlap)", "/exam/ras"], ["Full-Length Exam Test Series", "/test-series"], ["Rajasthan Polity (Constitution overlap)", "/topics/rajasthan-polity"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Rajasthan Economy", "/topics/rajasthan-economy"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
   },
   "vdo": {
     overview: "RSSB VDO (Gram Vikas Adhikari) recruitment tests General Knowledge with a strong Rajasthan GK and current-affairs weight, plus Hindi, English, Mathematics and reasoning sections as per the official notification — largely the same pattern family as Patwar. Village-development and panchayat-raj facts reward focused Rajasthan GK revision, so practising previous-pattern MCQs topic-wise in Hindi and English is the highest-return preparation.",
-    topics: [["Rajasthan Patwar PYQ Papers", "/exam/patwar"], ["RSSB VDO Previous Year Papers PDF (Hindi)", "/news/rssb-vdo-previous-year-papers-hindi"], ["VDO & Patwar Computer MCQ PYQ (Hindi)", "/news/cet-patwari-vdo-computer-mcq-pyq-hindi"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["Rajasthan Patwar PYQ Papers", "/exam/patwar"], ["CET Graduate Level PYQ Papers", "/exam/cet/graduate"], ["RSSB VDO Previous Year Papers PDF (Hindi)", "/news/rssb-vdo-previous-year-papers-hindi"], ["VDO & Patwar Computer MCQ PYQ (Hindi)", "/news/cet-patwari-vdo-computer-mcq-pyq-hindi"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
   },
   "rajasthan-police": {
     overview: "Rajasthan Police Constable and Sub-Inspector (SI) papers combine reasoning and mathematics, General Knowledge of Rajasthan and India, Hindi, and computer awareness sections as notified. Physical tests decide eligibility separately, but the written paper is where most candidates lose marks, so timed topic-wise MCQ practice with negative marking awareness improves both speed and accuracy.",
-    topics: [["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Polity", "/topics/rajasthan-polity"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["Rajasthan CET 12th Level PYQs", "/exam/cet/12th"], ["Live 5th Option (E) Mock Tests", "/live-tests"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Polity", "/topics/rajasthan-polity"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
   },
   "1st-grade-teacher": {
     overview: "RPSC 1st Grade Teacher (School Lecturer) selection combines a subject paper for the chosen subject with pedagogy and Rajasthan GK components as notified. Subject depth matters most here, but consistent GK and teaching-aptitude practice protects the overall merit, because small score differences decide final selection.",
-    topics: [["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Polity", "/topics/rajasthan-polity"], ["Hindi Grammar", "/topics/hindi-grammar"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["RPSC 2nd Grade Senior Teacher PYQs", "/exam/2nd-grade-teacher"], ["REET Level 2 PYQ Papers", "/exam/reet/level-2"], ["1st Grade Teacher Previous Year Papers PDF", "/news/1st-grade-teacher-previous-year-papers-hindi"], ["Rajasthan History", "/topics/rajasthan-history"], ["Rajasthan Polity", "/topics/rajasthan-polity"], ["Hindi Grammar", "/topics/hindi-grammar"], ["Current Affairs", "/topics/current-affairs"]],
   },
   "2nd-grade-teacher": {
     overview: "RPSC 2nd Grade Teacher (Senior Teacher) selection combines the chosen subject paper with pedagogy and General Knowledge components as notified. Candidates preparing alongside REET or CET benefit from shared GK and pedagogy revisions, so a single bilingual practice bank covering all three exams saves duplicated effort.",
-    topics: [["Rajasthan Geography", "/topics/rajasthan-geography"], ["General Science", "/topics/general-science"], ["Hindi Grammar", "/topics/hindi-grammar"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["RPSC 1st Grade School Lecturer PYQs", "/exam/1st-grade-teacher"], ["REET Level 1 & 2 PYQ Papers", "/exam/reet"], ["2nd Grade Teacher Previous Year Papers PDF", "/news/2nd-grade-teacher-previous-year-papers-hindi"], ["Rajasthan Geography", "/topics/rajasthan-geography"], ["General Science", "/topics/general-science"], ["Hindi Grammar", "/topics/hindi-grammar"], ["Current Affairs", "/topics/current-affairs"]],
   },
   "high-court-ldc": {
     overview: "Rajasthan High Court LDC recruitment tests General Knowledge, Hindi, English and mathematics/reasoning sections as notified, with later stages as applicable. Format accuracy matters: practising previous-pattern MCQs in Hindi and English reduces silly mistakes on language sections, which decide merit in clerical recruitments.",
-    topics: [["High Court LDC Previous Year Paper PDF (Hindi)", "/news/high-court-ldc-previous-year-papers-hindi"], ["Rajasthan Polity", "/topics/rajasthan-polity"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
+    topics: [["Rajasthan CET 12th Level PYQs", "/exam/cet/12th"], ["Rajasthan Patwar PYQs", "/exam/patwar"], ["High Court LDC Previous Year Paper PDF (Hindi)", "/news/high-court-ldc-previous-year-papers-hindi"], ["Rajasthan Polity", "/topics/rajasthan-polity"], ["Hindi Grammar", "/topics/hindi-grammar"], ["General Science", "/topics/general-science"], ["Current Affairs", "/topics/current-affairs"]],
   },
 };
 
 const TOPIC_HUB_CONTENT = {
   "rajasthan-history": {
     overview: "Rajasthan History PYQs cover ancient civilisations such as Kalibanga and Ahar, the major dynasties (Guhil, Chauhan, Rathore and others), the 1857 revolt centres, the freedom movement and the integration of Rajasthan. Questions repeat themes heavily across RAS, REET, CET and Patwar, so mastering the timeline once serves every Rajasthan exam.",
-    exams: [["/exam/ras", "RPSC RAS"], ["/exam/reet", "REET"], ["/exam/cet", "Rajasthan CET"], ["/exam/patwar", "Patwar"]],
+    exams: [["/exam/ras", "RPSC RAS"], ["/exam/reet", "REET"], ["/exam/cet", "Rajasthan CET"], ["/exam/patwar", "Patwar"], ["/exam/1st-grade-teacher", "RPSC 1st Grade Teacher"]],
   },
   "rajasthan-geography": {
     overview: "Rajasthan Geography questions focus on physical divisions, rivers and lakes, climate and rainfall, soils, minerals, forests, agriculture and irrigation projects, and Census 2011 facts. District-level facts (headquarters, rivers, dams) are asked repeatedly, so topic-wise revision with maps in mind is more effective than unstructured reading.",
-    exams: [["/exam/cet", "Rajasthan CET"], ["/exam/ras", "RPSC RAS"], ["/exam/patwar", "Patwar"]],
+    exams: [["/exam/cet", "Rajasthan CET"], ["/exam/ras", "RPSC RAS"], ["/exam/patwar", "Patwar"], ["/exam/vdo", "RSSB VDO"], ["/exam/2nd-grade-teacher", "RPSC 2nd Grade Teacher"]],
   },
   "rajasthan-art-culture": {
     overview: "Art and Culture is a scoring Rajasthan GK area covering forts and palaces, temples, folk deities and goddesses, handicrafts, painting styles, folk dances and instruments, and festivals. Most questions are direct factual recalls from previous papers, which makes this topic one of the highest-return revision areas per hour studied.",
-    exams: [["/exam/ras", "RPSC RAS"], ["/exam/cet", "Rajasthan CET"], ["/exam/reet", "REET"]],
+    exams: [["/exam/ras", "RPSC RAS"], ["/exam/cet", "Rajasthan CET"], ["/exam/reet", "REET"], ["/exam/2nd-grade-teacher", "RPSC 2nd Grade Teacher"]],
   },
   "rajasthan-polity": {
     overview: "Rajasthan Polity questions cover the Governor and Chief Minister, the Legislative Assembly, the Rajasthan High Court, Panchayati Raj institutions and the RPSC itself. Constitutional articles frequently asked in previous papers form a stable, repeatable set, so practising them with explanations locks in easy marks across RAS, Police and CET papers.",
-    exams: [["/exam/ras", "RPSC RAS"], ["/exam/rajasthan-police", "Rajasthan Police"], ["/exam/cet", "Rajasthan CET"]],
+    exams: [["/exam/ras", "RPSC RAS"], ["/exam/rajasthan-police", "Rajasthan Police"], ["/exam/cet", "Rajasthan CET"], ["/exam/upsc", "UPSC Prelims"], ["/exam/ssc", "SSC CGL/CHSL"]],
   },
   "rajasthan-economy": {
     overview: "Rajasthan Economy questions draw from the Economic Survey, the state budget, major schemes, agriculture and allied sectors, industry and infrastructure data. Because figures change every year, practising the latest survey-based PYQs matters more than memorising one fixed dataset.",
-    exams: [["/exam/ras", "RPSC RAS"], ["/exam/cet", "Rajasthan CET"], ["/exam/patwar", "Patwar"]],
+    exams: [["/exam/ras", "RPSC RAS"], ["/exam/cet", "Rajasthan CET"], ["/exam/patwar", "Patwar"], ["/exam/vdo", "RSSB VDO"], ["/exam/upsc", "UPSC Prelims"]],
   },
   "general-science": {
     overview: "General Science in Rajasthan exams tests everyday physics, chemistry and biology: light, electricity, acids and bases, metals, human body systems, diseases and nutrition. Questions stay conceptual and example-based, so solving previous MCQs with explanations builds application ability better than theory-only reading.",
-    exams: [["/exam/reet", "REET"], ["/exam/cet", "Rajasthan CET"], ["/exam/patwar", "Patwar"], ["/exam/rajasthan-police", "Rajasthan Police"]],
+    exams: [["/exam/reet", "REET"], ["/exam/cet", "Rajasthan CET"], ["/exam/patwar", "Patwar"], ["/exam/rajasthan-police", "Rajasthan Police"], ["/exam/ssc", "SSC CGL/CHSL"], ["/exam/upsc", "UPSC Prelims"]],
   },
   "hindi-grammar": {
     overview: "Hindi Grammar (हिंदी व्याकरण) questions cover sandhi, samas, upsarg-pratyay, muhavare and lokoktiyan, paryayvachi and vilom shabd, and one-word substitutions. These are among the most predictable scoring areas in REET, CET and Patwar papers because the same rule families repeat every cycle.",
-    exams: [["/exam/reet", "REET"], ["/exam/cet", "Rajasthan CET"], ["/exam/patwar", "Patwar"]],
+    exams: [["/exam/reet", "REET"], ["/exam/cet", "Rajasthan CET"], ["/exam/patwar", "Patwar"], ["/exam/high-court-ldc", "High Court LDC"], ["/exam/1st-grade-teacher", "RPSC 1st Grade Teacher"]],
   },
   "current-affairs": {
     overview: "Current Affairs questions for Rajasthan exams focus on state schemes, appointments, awards, sports, books and recent developments, along with national events of the last six to twelve months. Daily revision in short MCQ sets retains far more than monthly compilation reading, which is why live tests on DishaPYQ include a daily current-affairs stream.",
-    exams: [["/exam/ras", "RPSC RAS"], ["/exam/cet", "Rajasthan CET"], ["/exam/reet", "REET"], ["/exam/patwar", "Patwar"]],
+    exams: [["/exam/ras", "RPSC RAS"], ["/exam/cet", "Rajasthan CET"], ["/exam/reet", "REET"], ["/exam/patwar", "Patwar"], ["/exam/ssc", "SSC CGL/CHSL"], ["/exam/upsc", "UPSC Prelims"]],
   },
 };
 
@@ -1136,6 +1136,15 @@ function renderPricingExtraHtml() {
     <p>Yes. The Free Plan is ₹0 forever and includes bilingual Previous Year Questions, topic practice, and daily current affairs.</p>
     <h3>How much does Disha VIP cost?</h3>
     <p>Disha VIP plans start at ₹1 for a 7-day trial, ₹10 for 1 month, ₹29 for 3 months, ₹59 for 6 months, ₹149 for 1 year, and ₹249 for lifetime access.</p>
+  </section>
+  <section aria-label="Platform Comparisons and Free Practice" style="margin-top: 20px;">
+    <h2>Compare DishaPYQ &amp; Start Practicing Free</h2>
+    <ul>
+      <li><a href="${SITE_URL}/compare">All Rajasthan PYQ Platform Comparisons</a></li>
+      <li><a href="${SITE_URL}/compare/dishapyq-vs-tayari24">DishaPYQ vs Tayari24 Feature Comparison</a></li>
+      <li><a href="${SITE_URL}/compare/dishapyq-vs-testline">DishaPYQ vs Testline Feature Comparison</a></li>
+      <li><a href="${SITE_URL}/test-series">Full-Length Exam Test Series</a></li>
+    </ul>
   </section>
   ${renderRelatedLinksHtml("/pricing")}`;
 }

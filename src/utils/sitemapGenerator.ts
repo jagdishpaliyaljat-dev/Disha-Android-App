@@ -300,6 +300,12 @@ export function getCoreStaticEntries(): SitemapUrlEntry[] {
       priority: 0.3,
     },
     {
+      loc: `${CANONICAL_SITE_URL}/compare`,
+      lastmod: today,
+      changefreq: "monthly",
+      priority: 0.65,
+    },
+    {
       loc: `${CANONICAL_SITE_URL}/compare/dishapyq-vs-tayari24`,
       lastmod: today,
       changefreq: "monthly",

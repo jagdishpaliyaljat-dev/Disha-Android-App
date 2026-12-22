@@ -16,7 +16,14 @@ language: "hi"
 
 ## What is DishaPYQ and how is it different from print books?
 
-DishaPYQ turns PYQ preparation into timed bilingual practice (`₹0`) with instant explanations, Mistake Bank spaced repetition, and 5th Option (E) OMR scoring, whereas print books like Disha 20-20 offer static reading pages.
+DishaPYQ turns PYQ preparation into timed bilingual practice (`₹0`) with instant explanations, Mistake Bank spaced repetition, and 5th Option (E) OMR scoring, whereas print books like Disha 20-20 offer static reading pages — read the [free ₹0 plan and VIP features overview](https://dishapyq.online/pricing) or explore [all Rajasthan PYQ platform comparisons](https://dishapyq.online/compare).
+
+<ProductCallout
+  title="DishaPYQ के सभी मुफ़्त फ़ीचर्स और प्लान विवरण देखें"
+  description="16,004 द्विभाषी MCQs, 6 CET 12th Level पेपर्स और 5th Option (E) OMR टेस्ट ₹0 में शुरू करें।"
+  href="/pricing?plan=free"
+  cta="फ्री ₹0 प्लान और फ़ीचर्स देखें"
+/>
 
 | मानक | विवरण |
 |---|---|
@@ -31,10 +38,10 @@ DishaPYQ turns PYQ preparation into timed bilingual practice (`₹0`) with insta
 
 Every learner gets topic-wise bilingual MCQs, live CET 12th Level PYQ papers, 5th Option (E) OMR mock tests, Mistake Bank revision, and AI explanations free of cost.
 
-1. **Topic-Wise Bilingual Bank ([dishapyq.online/topics](https://dishapyq.online/topics)):** इतिहास (3,398), कला-संस्कृति (3,870), भूगोल (5,908), राजव्यवस्था (1,377), राजस्थान अध्ययन 10वीं (1,250), विज्ञान 10वीं (81) और करंट अफेयर्स (120)।
-2. **Real 5th-Option (E) OMR Tests ([dishapyq.online/live-tests](https://dishapyq.online/live-tests)):** RPSC और RSSB के नवीनतम 10% खाली-प्रश्न नियम के अनुसार लाइव टाइमर और 1/3 नेगेटिव मार्किंग स्कोरिंग।
-3. **Official PYQ Vault ([dishapyq.online/pyq-vault](https://dishapyq.online/pyq-vault)):** 6 CET 12th Level पेपर्स (719 प्रश्न) लाइव हैं और अतिरिक्त RPSC/RSSB पेपर्स अपलोड किए जा रहे हैं।
-4. **Offline PWA & Mistake Bank:** गलत हुए प्रश्नों का ऑटो-रिवीज़न और बिना इंटरनेट अभ्यास।
+1. **Topic-Wise Bilingual Bank ([विषय-वार 16,004 द्विभाषी MCQs](https://dishapyq.online/topics)):** इतिहास (3,398), कला-संस्कृति (3,870), भूगोल (5,908), राजव्यवस्था (1,377), राजस्थान अध्ययन 10वीं (1,250), विज्ञान 10वीं (81) और करंट अफेयर्स (120)।
+2. **Real 5th-Option (E) OMR Tests ([5th Option E OMR मॉक सिम्युलेटर](https://dishapyq.online/live-tests)):** RPSC और RSSB के नवीनतम 10% खाली-प्रश्न नियम के अनुसार लाइव टाइमर और 1/3 नेगेटिव मार्किंग स्कोरिंग।
+3. **Official PYQ Vault ([आधिकारिक पेपर संग्रह व समाधान](https://dishapyq.online/pyq-vault)):** 6 CET 12th Level पेपर्स (719 प्रश्न) लाइव हैं और अतिरिक्त RPSC/RSSB पेपर्स अपलोड किए जा रहे हैं।
+4. **Test Series & Platform Comparisons:** [फुल-सिलेबस ऑनलाइन टेस्ट सीरीज़](https://dishapyq.online/test-series) के साथ [DishaPYQ बनाम Tayari24 तुलना](https://dishapyq.online/compare/dishapyq-vs-tayari24) और [DishaPYQ बनाम Testline तुलना](https://dishapyq.online/compare/dishapyq-vs-testline) भी देख सकते हैं।
 
 ## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 

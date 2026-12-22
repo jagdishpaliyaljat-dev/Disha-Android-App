@@ -45,13 +45,20 @@ language: "hi"
 | **RAS 2018** (05 Aug 2018) | Prelims GK & GS (150 Q / 200 अंक) | [2018 PDF](https://drive.google.com/file/d/1DOb3FYT3eQUvBCnQYhRfA8TtWaMo-yC9/view?usp=sharing) |
 | **RAS 2016** (28 Aug 2016) | Prelims GK & GS (150 Q / 200 अंक) | [2016 PDF](https://drive.google.com/file/d/1DL8zBwmQsYXv4zkMtkw5_pq8Di6jBDsf/view?usp=sharing) |
 
-> **टिप:** यदि आप PDF डाउनलोड करने के साथ-साथ टाइमर और हिंदी व्याख्या के साथ ऑनलाइन अभ्यास करना चाहते हैं, तो [DishaPYQ RAS Exam Hub](https://dishapyq.online/exam/ras) और [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) पर विषय-वार सेट हल कर सकते हैं।
+> **टिप:** यदि आप PDF डाउनलोड करने के साथ-साथ टाइमर और हिंदी व्याख्या के साथ ऑनलाइन अभ्यास करना चाहते हैं, तो [RPSC RAS Prelims पेपर हब](https://dishapyq.online/exam/ras) और [2016–2025 के आधिकारिक पेपर वॉल्ट](https://dishapyq.online/pyq-vault) पर विषय-वार सेट हल कर सकते हैं।
+
+<ProductCallout
+  title="RAS Prelims 150-प्रश्न OMR पैटर्न का लाइव अभ्यास करें"
+  description="1/3rd नेगेटिव मार्किंग, 5th Option (5) और राजस्थान GK + विज्ञान के द्विभाषी समाधान मुफ्त आज़माएँ।"
+  href="/exam/ras?mode=prelims"
+  cta="RAS Prelims मॉक प्रैक्टिस खोलें"
+/>
 
 ---
 
 ## RPSC RAS Exam Pattern (Prelims + Mains)
 
-कई वेबसाइटें गलती से RAS में UPSC की तरह दो Prelims पेपर (CSAT) या Optional विषय लिख देती हैं, जबकि **RPSC RAS का पैटर्न पूरी तरह अलग है**:
+कई वेबसाइटें गलती से RAS में [UPSC Prelims GS परीक्षा](https://dishapyq.online/exam/upsc) की तरह दो Prelims पेपर (CSAT) या Optional विषय लिख देती हैं, जबकि **RPSC RAS का पैटर्न पूरी तरह अलग है**:
 
 ### 1. RAS Prelims Exam Pattern
 - **पेपर:** केवल 1 वस्तुनिष्ठ (Objective) पेपर — सामान्य ज्ञान एवं सामान्य विज्ञान (General Knowledge & General Science)
@@ -112,11 +119,11 @@ PYQ हल करते समय आपका लक्ष्य कम-से-
 केवल PDF इकट्ठा करने से स्कोर नहीं बढ़ता। पुराने पेपर से अधिकतम लाभ लेने के लिए नीचे दिए गए क्रम का पालन करें:
 
 1. **पेपर डाउनलोड करें** — ऊपर दी गई Google Drive तालिका से 2024–25, 2023, 2021, 2018 और 2016 के RAS Prelims PDF अपने फ़ोन या लैपटॉप में सेव करें।
-2. **असली परीक्षा जैसा माहौल बनाएं** — 3 घंटे का टाइमर सेट करें और साथ में 5-विकल्प वाली OMR शीट (या [DishaPYQ Live Tests](https://dishapyq.online/live-tests)) रखें।
+2. **असली परीक्षा जैसा माहौल बनाएं** — 3 घंटे का टाइमर सेट करें और साथ में 5-विकल्प वाली OMR शीट (या [3-घंटे का RAS लाइव मॉक टेस्ट](https://dishapyq.online/live-tests) और [RAS फुल-सिलेबस टेस्ट सीरीज़](https://dishapyq.online/test-series)) रखें।
 3. **1/3 नेगेटिव मार्किंग का नियम लागू करें** — जिस प्रश्न में आप कम-से-कम 2 विकल्प न हटा सकें, उसे छोड़ दें (अभ्यास में भी 5वाँ विकल्प मार्क करने की आदत डालें)।
 4. **आधिकारिक उत्तर कुंजी से मिलान करें** — RPSC की फाइनल आंसर-की से अपना स्कोर और कुल गलत प्रश्नों की संख्या गिनें।
 5. **गलतियों की Topic-Wise सूची बनाएं** — देखें कि आपके प्रश्न राजस्थान भूगोल, संविधान, विज्ञान या करंट अफेयर्स में से किस हिस्से में ज़्यादा गलत हुए।
-6. **3-दिन बाद दोबारा रिवीज़न करें** — गलत हुए टॉपिक्स को [Rajasthan History Notes](https://dishapyq.online/topics/rajasthan-history) और [Rajasthan Geography Notes](https://dishapyq.online/topics/rajasthan-geography) से पढ़कर संबंधित PYQs को फिर से हल करें।
+6. **3-दिन बाद दोबारा रिवीज़न करें** — गलत हुए टॉपिक्स को [राजस्थान इतिहास व राजवंश नोट्स](https://dishapyq.online/topics/rajasthan-history) और [राजस्थान भूगोल व संसाधन नोट्स](https://dishapyq.online/topics/rajasthan-geography) से पढ़कर संबंधित PYQs को फिर से हल करें।
 
 ---
 

@@ -12,7 +12,7 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — RPSC और RSSB की **CET, REET, Patwar, VDO, RAS और Computer Instructor** परीक्षाओं के लिए विषय-वार PYQ पुस्तक चयन गाइड।
 
-**Disha 20-20** केवल राजस्थान GK तक सीमित नहीं है, बल्कि इसके **विषय-वार (Subject-Wise) संकलन** भी आते हैं जिनमें RPSC व RSSB के पुराने प्रश्न व्याख्या सहित दिए जाते हैं। लेकिन हर परीक्षा के लिए सभी किताबें खरीदने की ज़रूरत नहीं होती। इस गाइड में आपको पता चलेगा कि आपकी लक्षित परीक्षा (CET, REET, Patwar, RAS या VDO) के लिए कौन सी विषय-वार किताब सबसे उपयोगी है और **DishaPYQ ऐप** पर इन्हें फ्री में कैसे प्रैक्टिस किया जा सकता है।
+**Disha 20-20** केवल राजस्थान GK तक सीमित नहीं है, बल्कि इसके **विषय-वार (Subject-Wise) संकलन** भी आते हैं जिनमें RPSC व RSSB के पुराने प्रश्न व्याख्या सहित दिए जाते हैं। लेकिन हर परीक्षा के लिए सभी किताबें खरीदने की ज़रूरत नहीं होती। इस गाइड में आपको पता चलेगा कि आपकी लक्षित परीक्षा (CET, REET, Patwar, RAS या VDO) के लिए कौन सी विषय-वार किताब सबसे उपयोगी है और [विषय-वार द्विभाषी प्रश्न बैंक](https://dishapyq.online/topics) पर इन्हें फ्री में कैसे प्रैक्टिस किया जा सकता है।
 
 ---
 
@@ -24,6 +24,13 @@ language: "hi"
 | **सामान्य हिंदी (Hindi Grammar)** | संधि, समास, उपसर्ग-प्रत्यय, शब्द-शुद्धि, मुहावरे | SI, CET, Patwar, High Court LDC, REET |
 | **सामान्य विज्ञान (General Science)** | भौतिक, रसायन, जीव विज्ञान, दैनिक विज्ञान | RAS, CET, Patwar, REET L2, LDC |
 | **कंप्यूटर व गणित-रीजनिंग** | MS Office, Networking, अंकगणित, तार्किक योग्यता | Patwar, CET, VDO, Police, Computer Instructor |
+
+<ProductCallout
+  title="एक ही जगह सभी विषयों के 16,004 MCQs हल करें"
+  description="राजस्थान कला-संस्कृति, सामान्य विज्ञान, हिंदी व्याकरण और कंप्यूटर के पिछले वर्षों के प्रश्न व्याख्या सहित अभ्यास करें।"
+  href="/topics?subject=general-science"
+  cta="फ्री विषय-वार प्रैक्टिस खोलें"
+/>
 
 ---
 
@@ -38,8 +45,8 @@ language: "hi"
 
 ## किताबों के साथ DishaPYQ Online Practice क्यों ज़रूरी है?
 
-- **तुरंत उत्तर जाँच और स्कोर:** किताब में पन्ने पलटकर उत्तर देखने के बजाय [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) पर तुरंत सही/गलत और व्याख्या दिखती है।
-- **द्विभाषी (Hindi + English) सुविधा:** विज्ञान और कंप्यूटर जैसे विषयों में अंग्रेज़ी शब्दावली भी साथ मिल जाती है।
+- **तुरंत उत्तर जाँच और स्कोर:** किताब में पन्ने पलटकर उत्तर देखने के बजाय [RPSC व RSSB के पुराने पेपर](https://dishapyq.online/pyq-vault) पर तुरंत सही/गलत और व्याख्या दिखती है।
+- **द्विभाषी (Hindi + English) सुविधा:** विज्ञान और कंप्यूटर जैसे विषयों में अंग्रेज़ी शब्दावली भी साथ मिल जाती है, साथ ही [कला-संस्कृति के टॉपिक-वार प्रश्न](https://dishapyq.online/topics/rajasthan-art-culture) व [राजस्थान राजव्यवस्था PYQ सेट](https://dishapyq.online/topics/rajasthan-polity) भी अलग से मिलते हैं।
 - **ऑफिशियल PDF Archive:** आप हमारे [RAS PYQ](https://dishapyq.online/news/ras-previous-year-question-paper-hindi), [CET PYQ](https://dishapyq.online/news/rajasthan-cet-previous-year-paper-pdf-hindi) और [REET PYQ](https://dishapyq.online/news/reet-previous-year-question-papers-level-1-2-hindi) पेजों से असली परीक्षा पेपर्स भी डाउनलोड कर सकते हैं।
 
 ---
@@ -53,7 +60,7 @@ language: "hi"
 RPSC और RSSB में पूछे गए पुराने प्रश्नों के अभ्यास के लिए यह बहुत उपयोगी है क्योंकि इसमें बोर्ड के असली प्रश्नों का स्तर मिलता है।
 
 ### क्या इन सभी विषयों के PYQs DishaPYQ ऐप पर उपलब्ध हैं?
-हाँ, [DishaPYQ Topics](https://dishapyq.online/topics) और [Live Tests](https://dishapyq.online/live-tests) पर राजस्थान GK, विज्ञान, हिंदी और कंप्यूटर के हजारों PYQs उपलब्ध हैं।
+हाँ, [5th Option OMR लाइव मॉक टेस्ट](https://dishapyq.online/live-tests) और विषय-वार खंडों पर राजस्थान GK, विज्ञान, हिंदी और कंप्यूटर के हजारों PYQs उपलब्ध हैं।
 
 ### Disha 20-20 किताब और DishaPYQ ऐप में क्या संबंध है?
 Disha 20-20 ऑफलाइन पुस्तक अभ्यास के लिए है, जबकि DishaPYQ ऐप डिजिटल टाइमर, 5th Option (E) OMR और हिंदी-अंग्रेज़ी व्याख्या के साथ आधुनिक तैयारी प्रदान करता है।

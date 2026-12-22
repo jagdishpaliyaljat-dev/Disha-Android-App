@@ -16,7 +16,14 @@ language: "hi"
 
 ## Which free app supports RPSC and RSSB 5th Option (E) OMR mock tests?
 
-[DishaPYQ](https://dishapyq.online/live-tests) supports both RPSC (`1-5`) and RSSB (`A-E`) 5th-option OMR rules, 1/3rd negative marking, and the 10% blank-question disqualification check at `₹0`.
+DishaPYQ supports both RPSC (`1-5`) and RSSB (`A-E`) 5th-option OMR rules, 1/3rd negative marking, and the 10% blank-question disqualification check — see the [5th Option E OMR mock test simulator](https://dishapyq.online/live-tests) and the [free ₹0 plan and VIP pricing breakdown](https://dishapyq.online/pricing).
+
+<ProductCallout
+  title="RPSC और RSSB के 16,004 PYQs बिना लॉगिन हल करें"
+  description="5th Option (E) OMR टाइमर, 1/3rd नेगेटिव मार्किंग और हिंदी-अंग्रेज़ी व्याख्या 100% मुफ्त (₹0)।"
+  href="/pyq-vault?mode=practice"
+  cta="आधिकारिक PYQ वॉल्ट अभी खोलें"
+/>
 
 | फीचर | साधारण Quiz Apps | DishaPYQ (Rajasthan Focused) |
 |---|---|---|
@@ -28,12 +35,12 @@ language: "hi"
 
 ## How many RPSC and RSSB questions are live on DishaPYQ right now?
 
-DishaPYQ currently hosts **16,004 bilingual MCQs** across 7 subjects in [Topics](https://dishapyq.online/topics) and **6 official CET 12th Level papers (719 questions)** in the [PYQ Vault](https://dishapyq.online/pyq-vault), with additional RPSC and RSSB papers being uploaded.
+DishaPYQ currently hosts **16,004 bilingual MCQs** across 7 subjects in [topic-wise bilingual MCQ bank](https://dishapyq.online/topics) and **6 official CET 12th Level papers (719 questions)** in the [official previous year papers vault](https://dishapyq.online/pyq-vault), with additional RPSC and RSSB papers being uploaded.
 
-1. **Topic-Wise Bilingual Bank ([dishapyq.online/topics](https://dishapyq.online/topics)):** Rajasthan History (3,398), Art & Culture (3,870), Geography (5,908), Polity (1,377), Rajasthan Adhyayan 10th (1,250), Science 10th (81), and Current Affairs (120).
-2. **5th Option (E) Live Tests ([dishapyq.online/live-tests](https://dishapyq.online/live-tests)):** RPSC और RSSB के नए 10% disqualification नियम के अनुसार असली परीक्षा जैसा 5-विकल्प टाइमर टेस्ट और 1/3 नेगेटिव मार्किंग विश्लेषण।
+1. **Topic-Wise Bilingual Bank:** Rajasthan History (3,398), Art & Culture (3,870), Geography (5,908), Polity (1,377), Rajasthan Adhyayan 10th (1,250), Science 10th (81), and Current Affairs (120).
+2. **5th Option (E) Live Tests & Test Series:** RPSC और RSSB के नए 10% disqualification नियम के अनुसार असली परीक्षा जैसा 5-विकल्प टाइमर टेस्ट और [फुल-सिलेबस ऑनलाइन परीक्षा टेस्ट सीरीज़](https://dishapyq.online/test-series)।
 3. **Bilingual Hindi + English Support:** हर प्रश्न और उसकी विस्तृत व्याख्या हिंदी व अंग्रेज़ी दोनों में उपलब्ध है।
-4. **Exam-Specific Hubs:** [RAS Hub](https://dishapyq.online/exam/ras), [CET 12th Hub](https://dishapyq.online/exam/cet/12th), [REET Hub](https://dishapyq.online/exam/reet), [Patwar Hub](https://dishapyq.online/exam/patwar) और [Police Hub](https://dishapyq.online/exam/rajasthan-police)।
+4. **Exam-Specific Hubs:** [RPSC RAS प्रीलिम्स प्रश्न बैंक](https://dishapyq.online/exam/ras), [CET 12th लेवल पेपर्स](https://dishapyq.online/exam/cet/12th), [REET लेवल 1 व 2 हब](https://dishapyq.online/exam/reet), [राजस्थान पटवार पुराने पेपर](https://dishapyq.online/exam/patwar), [राजस्थान पुलिस कांस्टेबल PYQs](https://dishapyq.online/exam/rajasthan-police), [RPSC 1st Grade व्याख्याता पेपर्स](https://dishapyq.online/exam/1st-grade-teacher), [RPSC 2nd Grade अध्यापक पेपर्स](https://dishapyq.online/exam/2nd-grade-teacher) और [High Court LDC अभ्यास हब](https://dishapyq.online/exam/high-court-ldc)।
 
 ## How can you improve your score in 60 minutes daily using PYQs?
 
@@ -48,9 +55,9 @@ Read one syllabus topic first, solve 30-50 topic PYQs on the same day, review wr
 
 | संसाधन | सत्यापन तिथि | लिंक |
 |---|---|---|
-| **DishaPYQ Topic-Wise MCQs (16,004)** | 23 December 2026 | [dishapyq.online/topics](https://dishapyq.online/topics) |
-| **DishaPYQ Official PYQ Vault** | 23 December 2026 | [dishapyq.online/pyq-vault](https://dishapyq.online/pyq-vault) |
-| **DishaPYQ Live 5th Option (E) Tests** | 23 December 2026 | [dishapyq.online/live-tests](https://dishapyq.online/live-tests) |
+| **DishaPYQ vs Tayari24 तुलना** | 23 December 2026 | [DishaPYQ और Tayari24 की फीचर तुलना](https://dishapyq.online/compare/dishapyq-vs-tayari24) |
+| **DishaPYQ vs Testline तुलना** | 23 December 2026 | [DishaPYQ बनाम Testline पेपर तुलना](https://dishapyq.online/compare/dishapyq-vs-testline) |
+| **RSSB VDO PYQ Practice Hub** | 23 December 2026 | [RSSB VDO पिछले वर्षों के प्रश्न](https://dishapyq.online/exam/vdo) |
 
 ## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 

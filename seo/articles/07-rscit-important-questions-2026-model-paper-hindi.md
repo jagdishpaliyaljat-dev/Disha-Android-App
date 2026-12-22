@@ -12,7 +12,14 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — वर्धमान महावीर खुला विश्वविद्यालय (VMOU), कोटा द्वारा आयोजित **RSCIT (Rajasthan State Certificate in Information Technology)** परीक्षा पैटर्न और नवीनतम पाठ्यक्रम के आधार पर अपडेटेड।
 
-राजस्थान की Patwar, LDC, Gram Sevak (VDO) और अन्य सरकारी भर्तियों में **RSCIT सर्टिफिकेट** अनिवार्य कंप्यूटर योग्यता के रूप में माँगा जाता है। अच्छी बात यह है कि RSCIT की मुख्य लिखित परीक्षा में **केवल 35 प्रश्न (70 अंक)** पूछे जाते हैं और **कोई नेगेटिव मार्किंग नहीं** होती। यदि आप सही तरीके से पुराने पेपर और महत्वपूर्ण प्रश्नों का अभ्यास करें, तो पहले ही प्रयास में 80%+ अंक लाना बेहद आसान है।
+राजस्थान की Patwar, LDC, Gram Sevak (VDO) और अन्य सरकारी भर्तियों में **RSCIT सर्टिफिकेट** अनिवार्य कंप्यूटर योग्यता के रूप में माँगा जाता है। अच्छी बात यह है कि RSCIT की मुख्य लिखित परीक्षा में **केवल 35 प्रश्न (70 अंक)** पूछे जाते हैं और **कोई नेगेटिव मार्किंग नहीं** होती। यदि आप सही तरीके से पुराने पेपर और [कंप्यूटर व सामान्य ज्ञान के विषय-वार MCQs](https://dishapyq.online/topics) का अभ्यास करें, तो पहले ही प्रयास में 80%+ अंक लाना बेहद आसान है।
+
+<ProductCallout
+  title="RSCIT के 35 प्रश्नों की तैयारी ऑनलाइन क्विज़ से पक्की करें"
+  description="MS Office, E-Mitra, SSO ID और साइबर सुरक्षा से जुड़े बार-बार पूछे जाने वाले प्रश्न हिंदी-अंग्रेज़ी में हल करें।"
+  href="/live-tests?topic=rscit-computer"
+  cta="फ्री RSCIT मॉक क्विज़ शुरू करें"
+/>
 
 ---
 
@@ -61,7 +68,7 @@ language: "hi"
 1. **राजस्थान ई-गवर्नेंस पोर्टल ज़रूर पढ़ें:** SSO ID, e-Mitra, Bhamashah/Jan Aadhaar, Rajasthan Sampark और Raj eVault से हर पेपर में 4–5 सीधे प्रश्न आते हैं।
 2. **MS Office शॉर्टकट्स दोहराएँ:** [MS Office, Networking & DBMS Guide](https://dishapyq.online/news/ms-office-networking-dbms-computer-mcq-hindi) से Word, Excel व PowerPoint की मुख्य शॉर्टकट कीज़ याद करें।
 3. **कोई नेगेटिव मार्किंग नहीं — पूरे 35 प्रश्न करें:** एक भी गोला खाली न छोड़ें।
-4. **ऑनलाइन कंप्यूटर क्विज़ हल करें:** [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) और [Live Tests](https://dishapyq.online/live-tests) पर बेसिक कंप्यूटर के मॉक सेट दें।
+4. **ऑनलाइन कंप्यूटर क्विज़ हल करें:** [आधिकारिक कंप्यूटर व राज्य परीक्षा पेपर्स](https://dishapyq.online/pyq-vault) और [बिना लॉगिन वाले फ्री मॉक टेस्ट](https://dishapyq.online/live-tests) पर बेसिक कंप्यूटर के मॉक सेट दें।
 
 ---
 
@@ -70,7 +77,7 @@ language: "hi"
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
 | **VMOU Exam Quick Links (RSCIT)** | 17 December 2026 | [vmou.ac.in/exam-quick-links](https://www.vmou.ac.in/exam-quick-links) |
-| **DishaPYQ Computer & IT Practice** | 17 December 2026 | [dishapyq.online/pyq-vault](https://dishapyq.online/pyq-vault) |
+| **RSCIT के साथ उपयोगी परीक्षा हब** | 17 December 2026 | [RSSB VDO व Patwar परीक्षा हब](https://dishapyq.online/exam/vdo) |
 
 ---
 

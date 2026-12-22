@@ -757,8 +757,8 @@ export const NewsPage: React.FC<NewsPageProps> = ({
       }
     }
 
-    // Preserve direct question permalink navigation
-    if (cleanPath.startsWith("/question/") && typeof window !== "undefined") {
+    // Preserve standalone static HTML routes (/compare, /question/:id)
+    if ((cleanPath === "/compare" || cleanPath.startsWith("/compare/") || cleanPath.startsWith("/question/")) && typeof window !== "undefined") {
       window.location.assign(normalizedPath);
       return;
     }
@@ -1466,8 +1466,11 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     if (slugHas("reet")) return { href: "/exam/reet", short: "REET", practiceLabel: "REET PYQs" };
     if (slugHas("cet")) return { href: "/exam/cet", short: "CET", practiceLabel: "CET PYQs" };
     if (slugHas("patwar") || slugHas("patwari")) return { href: "/exam/patwar", short: "Patwar", practiceLabel: "Patwar PYQs" };
+    if (slugHas("vdo")) return { href: "/exam/vdo", short: "VDO", practiceLabel: "RSSB VDO PYQs" };
+    if (slug.includes("1st-grade")) return { href: "/exam/1st-grade-teacher", short: "1st Grade", practiceLabel: "1st Grade Teacher PYQs" };
+    if (slug.includes("2nd-grade")) return { href: "/exam/2nd-grade-teacher", short: "2nd Grade", practiceLabel: "2nd Grade Teacher PYQs" };
     if (slugHas("ldc") || slug.includes("high-court")) return { href: "/exam/high-court-ldc", short: "LDC", practiceLabel: "High Court LDC PYQs" };
-    if (slugHas("police") || slugHas("constable")) return { href: "/pyq-vault", short: "Police", practiceLabel: "Police PYQs" };
+    if (slugHas("police") || slugHas("constable")) return { href: "/exam/rajasthan-police", short: "Police", practiceLabel: "Police PYQs" };
     if (slugHas("computer") || slugHas("rscit")) return { href: "/topics", short: "Computer", practiceLabel: "Computer MCQs" };
     if (/\bras\b/.test(hay)) return { href: "/exam/ras", short: "RAS", practiceLabel: "RAS PYQs" };
     if (/\breet\b/.test(hay)) return { href: "/exam/reet", short: "REET", practiceLabel: "REET PYQs" };

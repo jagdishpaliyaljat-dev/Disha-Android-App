@@ -71,6 +71,35 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
       if (!img.getAttribute("decoding")) img.setAttribute("decoding", "async");
     });
 
+    // 2. Delegate internal DishaPYQ links to SPA navigation when possible (leave /compare static pages & PDFs to browser).
+    const onRootLinkClick = (e: MouseEvent) => {
+      if (!onPracticeClick) return;
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      if (anchor.classList.contains("rx-quiz-practice-link")) return;
+      if (anchor.getAttribute("target") === "_blank") return;
+      const href = anchor.getAttribute("href") || "";
+      let internalPath = "";
+      if (href.startsWith("/")) {
+        internalPath = href;
+      } else if (/^https?:\/\/(www\.)?dishapyq\.online(\/|$)/i.test(href)) {
+        try {
+          const parsed = new URL(href);
+          internalPath = `${parsed.pathname}${parsed.search}`;
+        } catch {
+          return;
+        }
+      }
+      if (!internalPath) return;
+      if (internalPath.startsWith("/compare") || internalPath.startsWith("/api/") || /\.(pdf|html)$/i.test(internalPath)) {
+        return;
+      }
+      e.preventDefault();
+      onPracticeClick(internalPath);
+    };
+    root.addEventListener("click", onRootLinkClick);
+
 
     // 3. Wrap tables into smooth touch-scrolling responsive containers with right-edge fade indicators
     const cleanups: (() => void)[] = [];
@@ -357,11 +386,12 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
     }
 
     return () => {
+      root.removeEventListener("click", onRootLinkClick);
       cleanups.forEach((c) => c());
       const el = document.getElementById(SCRIPT_ID);
       if (el) el.remove();
     };
-  }, [htmlContent]);
+  }, [htmlContent, onPracticeClick]);
 
   return (
     <div className={`blogger-article-wrapper w-full max-w-full overflow-hidden ${className}`}>
@@ -1441,6 +1471,54 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           background: #064e3b;
           border-color: #047857;
           color: #d1fae5;
+        }
+        /* Contextual Product Callout inside SEO articles */
+        .blogger-raw-html-content aside.seo-product-callout {
+          margin: 1.5rem 0;
+          padding: 1.15rem 1.25rem;
+          border-radius: 1rem;
+          border: 1px solid rgba(112, 69, 216, 0.28);
+          border-left: 4px solid #7045d8;
+          background: rgba(112, 69, 216, 0.06);
+        }
+        .dark .blogger-raw-html-content aside.seo-product-callout {
+          border-color: rgba(167, 139, 250, 0.35);
+          border-left-color: #a78bfa;
+          background: rgba(112, 69, 216, 0.16);
+        }
+        .blogger-raw-html-content aside.seo-product-callout .seo-callout-title {
+          margin: 0 0 0.35rem;
+          font-size: 1rem;
+          color: #0f172a;
+        }
+        .dark .blogger-raw-html-content aside.seo-product-callout .seo-callout-title {
+          color: #f8fafc;
+        }
+        .blogger-raw-html-content aside.seo-product-callout .seo-callout-desc {
+          margin: 0 0 0.75rem;
+          font-size: 0.92rem;
+          color: #475569;
+        }
+        .dark .blogger-raw-html-content aside.seo-product-callout .seo-callout-desc {
+          color: #cbd5e1;
+        }
+        .blogger-raw-html-content aside.seo-product-callout .seo-callout-action {
+          margin: 0;
+        }
+        .blogger-raw-html-content aside.seo-product-callout a.seo-callout-link {
+          display: inline-flex;
+          align-items: center;
+          min-height: 44px;
+          padding: 0.5rem 1rem;
+          border-radius: 0.75rem;
+          background: #7045d8;
+          color: #ffffff;
+          font-weight: 700;
+          font-size: 0.875rem;
+          text-decoration: none;
+        }
+        .blogger-raw-html-content aside.seo-product-callout a.seo-callout-link:hover {
+          background: #5b32bd;
         }
       `}</style>
 

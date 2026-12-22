@@ -12,7 +12,14 @@ language: "hi"
 
 **Last Updated: 22 December 2026** — RSSB द्वारा आयोजित **REET मुख्य परीक्षा (3rd Grade Teacher)** के आधिकारिक प्रश्न-पत्रों के आधार पर अपडेटेड। इस एक पृष्ठ पर 2026, 2025 और 2022 के सभी स्तर व विषयों के प्रश्न-पत्रों की स्थिति, डाउनलोड का तरीका और अभ्यास की पूरी जानकारी हिंदी में दी गई है।
 
-**REET मुख्य परीक्षा** में सफलता का सबसे तेज़ रास्ता है — पिछले वर्षों के आधिकारिक प्रश्न-पत्रों को उसी समय-सीमा में हल करना। इस पृष्ठ पर आपको **2026 के जनवरी प्रश्न-पत्र, 2025 के फरवरी प्रश्न-पत्र और 2022 के प्रश्न-पत्र** एक ही तालिका में मिलेंगे, साथ में उत्तर कुंजी की ताज़ा स्थिति और डाउनलोड के चरण।
+**REET मुख्य परीक्षा** में सफलता का सबसे तेज़ रास्ता है — पिछले वर्षों के आधिकारिक प्रश्न-पत्रों को उसी समय-सीमा में हल करना और [REET लेवल 1 व 2 ऑनलाइन प्रैक्टिस](https://dishapyq.online/exam/reet) से गति बढ़ाना। इस पृष्ठ पर आपको **2026 के जनवरी प्रश्न-पत्र, 2025 के फरवरी प्रश्न-पत्र और 2022 के प्रश्न-पत्र** एक ही तालिका में मिलेंगे, साथ में उत्तर कुंजी की ताज़ा स्थिति और डाउनलोड के चरण।
+
+<ProductCallout
+  title="REET Mains (3rd Grade) 1/3 नेगेटिव मार्किंग अभ्यास करें"
+  description="REET Level 1 और Level 2 के लिए राजस्थान GK, शिक्षा मनोविज्ञान और विषय-वार मॉक टेस्ट मुफ्त दें।"
+  href="/exam/reet/level-1?mode=mains"
+  cta="REET Mains अभ्यास शुरू करें"
+/>
 
 ---
 
@@ -76,10 +83,10 @@ language: "hi"
 
 ## अभ्यास की स्मार्ट योजना
 
-1. **पहले 2026 के पेपर 3 घंटे लगाकर हल करें:** [REET Level 1 Hub](https://dishapyq.online/exam/reet/level-1) और [REET Level 2 Hub](https://dishapyq.online/exam/reet/level-2) पर topic-wise mock test दें।
+1. **पहले 2026 के पेपर 3 घंटे लगाकर हल करें:** [REET प्राथमिक स्तर अभ्यास हब](https://dishapyq.online/exam/reet/level-1) और [REET उच्च प्राथमिक विषय हब](https://dishapyq.online/exam/reet/level-2) पर topic-wise mock test दें।
 2. **फिर 2025 का विश्लेषण पढ़ें:** [Solved PYQ & Analysis](https://dishapyq.online/news/reet-previous-year-question-paper-level-1-2-solved-mcq) से जानें कि किस खंड में कितने अंक बन रहे हैं।
 3. **(E) गोले का नियम पक्का करें:** [5th Option (E) OMR Guide](https://dishapyq.online/news/rpsc-5th-option-e-omr-mock-test-guide) पढ़ें — पात्रता में खाली गोले पर अंक नहीं कटते, मुख्य में कटते हैं।
-4. **Rozana PYQ अभ्यास जारी रखें:** [PYQ Vault](https://dishapyq.online/pyq-vault) और [Live Tests](https://dishapyq.online/live-tests) पर रोज़ एक सेट हल करें।
+4. **रोज़ाना PYQ अभ्यास जारी रखें:** [REET आधिकारिक पेपर संग्रह](https://dishapyq.online/pyq-vault), [1/3 नेगेटिव मार्किंग लाइव टेस्ट](https://dishapyq.online/live-tests) और [REET मुख्य परीक्षा टेस्ट सीरीज़](https://dishapyq.online/test-series) पर रोज़ एक सेट हल करें।
 
 ---
 
@@ -88,7 +95,7 @@ language: "hi"
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
 | **RSSB आधिकारिक पोर्टल (Question Paper / Candidate Corner)** | 22 December 2026 | [rssb.rajasthan.gov.in](https://rssb.rajasthan.gov.in/) |
-| **DishaPYQ REET Practice Hubs** | 22 December 2026 | [dishapyq.online/exam/reet](https://dishapyq.online/exam/reet) |
+| **REET राजस्थान इतिहास व भूगोल** | 22 December 2026 | [राजस्थान इतिहास PYQ बैंक](https://dishapyq.online/topics/rajasthan-history) |
 
 ---
 

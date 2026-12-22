@@ -10,7 +10,7 @@ language: "hi"
 
 ![RPSC RSSB 5th Option E OMR Mock Test Guide](/seo/articles/images/25-rpsc-5th-option-e-omr.jpg)
 
-RPSC and RSSB OMR sheets require filling a 5th option (`E` or `5`) for every skipped question. Leaving more than 10% of rows completely blank leads to disqualification, while leaving under 10% blank deducts 1/3rd marks. Practice free at [DishaPYQ Live Tests](https://dishapyq.online/live-tests).
+RPSC and RSSB OMR sheets require filling a 5th option (`E` or `5`) for every skipped question. Leaving more than 10% of rows completely blank leads to disqualification, while leaving under 10% blank deducts 1/3rd marks. Practice free with the [5th Option E OMR simulator](https://dishapyq.online/live-tests).
 
 **Updated: 23 December 2026.** RPSC और RSSB की परीक्षाओं (RAS, CET, Patwar, Computer Instructor, REET) के आधिकारिक OMR निर्देशों के आधार पर अपडेटेड।
 
@@ -26,6 +26,13 @@ Every question row must have one darkened bubble (`A-D` for an answer or `E/5` f
 
 > **अंतर ध्यान रखें:** RPSC की OMR शीट में विकल्प `1, 2, 3, 4, 5` लिखे होते हैं (इसलिए वहाँ 5वाँ विकल्प **`5`** होता है), जबकि RSSB की OMR शीट में विकल्प `A, B, C, D, E` होते हैं (वहाँ 5वाँ विकल्प **`E`** होता है)। नियम दोनों का समान है।
 
+<ProductCallout
+  title="असली परीक्षा से पहले 5th Option (E) OMR सिमुलेटर आज़माएँ"
+  description="10% blank प्रश्न अलर्ट और 1/3rd नेगेटिव मार्किंग टाइमर के साथ RPSC व RSSB मॉक टेस्ट मुफ्त दें।"
+  href="/live-tests?mode=omr-5th-option"
+  cta="5th Option (E) मॉक टेस्ट खोलें"
+/>
+
 ## What are the 4 key rules for RPSC and RSSB 5th Option (E)?
 
 Fill one bubble on every row, expect 1/3rd negative marking on wrong `A-D` choices or blank rows, avoid exceeding the 10% blank threshold, and use the extra 10 minutes to fill `E/5`.
@@ -40,13 +47,13 @@ Fill one bubble on every row, expect 1/3rd negative marking on wrong `A-D` choic
 
 ## How should you manage the 5th Option (E) in the exam hall?
 
-Solve sure questions first, reserve the final 10-12 minutes strictly for marking `E/5` on skipped items, verify row alignment every 15 questions, and rehearse on [DishaPYQ Live Tests](https://dishapyq.online/live-tests) (`₹0`).
+Solve sure questions first, reserve the final 10-12 minutes strictly for marking `E/5` on skipped items, verify row alignment every 15 questions, and rehearse with [RSSB VDO व राज्य परीक्षा PYQs](https://dishapyq.online/exam/vdo) (`₹0`).
 
 1. **पेपर को 2 राउंड में हल करें:** पहले राउंड में जिन प्रश्नों पर 100% भरोसा हो, उनके `A/B/C/D` गोले भरें। दूसरे राउंड में 50-50 वाले प्रश्न तय करें।
 2. **अंतिम 10-12 मिनट केवल `E/5` भरने के लिए बचाएँ:** बचे हुए सभी खाली प्रश्नों में तुरंत `E` या `5` भर दें।
 3. **हर 15 प्रश्न बाद OMR क्रॉस-चेक करें:** एक लाइन ऊपर-नीचे होने से क्रम न बिगड़े, इसलिए हर 15-20 प्रश्न पर क्रमांक मिलाएँ।
 4. **तुक्का (Guessing) का गणित समझें:** यदि 1/3 नेगेटिव मार्किंग है और आप 2 विकल्प गलत साबित नहीं कर पा रहे, तो `E/5` भरना ज़्यादा सुरक्षित है।
-5. **पहले से 5-Option OMR Mock Test दें:** [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर 100% मुफ्त (`₹0`) 5-विकल्प सिमुलेशन अभ्यास करें।
+5. **फुल-लेंथ OMR मॉक व पेपर अभ्यास करें:** [आधिकारिक RPSC-RSSB पेपर वॉल्ट](https://dishapyq.online/pyq-vault) और [फुल-सिलेबस OMR टेस्ट सीरीज़](https://dishapyq.online/test-series) पर 100% मुफ्त (`₹0`) अभ्यास करें।
 
 ## आधिकारिक स्रोत एवं सत्यापन (Official Sources)
 

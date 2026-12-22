@@ -26,21 +26,28 @@ language: "hi"
 | **RSSB VDO** | 160 Q / 200 अंक (3 घंटे) | 1/3 अंक + Option `E` |
 | **REET (L1 & L2)** | 150 Q / 150 अंक (2.5 घंटे) | नहीं (केवल Option `E`) |
 
+<ProductCallout
+  title="एक तैयारी से CET, Patwar, VDO और RAS क्रैक करें"
+  description="सभी परीक्षाओं के कॉमन सिलेबस के लिए फुल-सिलेबस टेस्ट सीरीज़ और 5th Option (E) मॉक टेस्ट मुफ्त दें।"
+  href="/test-series?exam=cet"
+  cta="फुल-सिलेबस टेस्ट सीरीज़ शुरू करें"
+/>
+
 ---
 
 ## Unified 3-Pillar Preparation Strategy
 
 ### Pillar 1: कॉमन कोर विषय पहले लॉक करें (65% स्कोर बेस)
-- **राजस्थान इतिहास, कला-संस्कृति व भूगोल:** यह हर परीक्षा (RAS से लेकर Constable तक) की रीढ़ है। [DishaPYQ Rajasthan History](https://dishapyq.online/topics/rajasthan-history) और [Geography](https://dishapyq.online/topics/rajasthan-geography) से इसे एक बार में पक्का करें।
+- **राजस्थान इतिहास, कला-संस्कृति व भूगोल:** यह हर परीक्षा (RAS से लेकर Constable तक) की रीढ़ है। [राजस्थान इतिहास के पुराने प्रश्न](https://dishapyq.online/topics/rajasthan-history) और [राजस्थान भूगोल PYQ सेट](https://dishapyq.online/topics/rajasthan-geography) से इसे एक बार में पक्का करें।
 - **सामान्य हिंदी व विज्ञान:** लगभग हर RSSB व RPSC परीक्षा में 15–30 प्रश्न इन दोनों से आते हैं।
 
 ### Pillar 2: 3-Pass PYQ Method से अभ्यास करें
 1. **Pass 1 (Baseline):** पिछले 2 साल के ऑफिशियल पेपर (जैसे [CET 2026 PDF](https://dishapyq.online/news/rajasthan-cet-previous-year-paper-pdf-hindi), [RAS PDF](https://dishapyq.online/news/ras-previous-year-question-paper-hindi), [Patwar PDF](https://dishapyq.online/news/patwar-previous-year-papers-answer-key-hindi)) टाइमर के साथ हल करें।
 2. **Pass 2 (Error Analysis):** गलत हुए प्रश्नों के टॉपिक्स की लिस्ट बनाएँ और केवल उन्हीं टॉपिक्स को दोबारा पढ़ें।
-3. **Pass 3 (Timed Mock):** [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर 5th Option (`E/5`) के साथ मॉक टेस्ट दें।
+3. **Pass 3 (Timed Mock):** [टाइमर व नेगेटिव मार्किंग मॉक टेस्ट](https://dishapyq.online/live-tests) पर 5th Option (`E/5`) के साथ मॉक टेस्ट दें और [फुल-सिलेबस परीक्षा टेस्ट सीरीज़](https://dishapyq.online/test-series) से अपनी रैंक परखें।
 
 ### Pillar 3: परीक्षा-विशेष अनुभाग (अंतिम 20 दिन)
-- **CET / Patwar / VDO:** कंप्यूटर व गणित-रीजनिंग पर अतिरिक्त जोर।
+- **CET / Patwar / VDO:** कंप्यूटर व गणित-रीजनिंग पर अतिरिक्त जोर — [RSSB VDO पिछले पेपर हब](https://dishapyq.online/exam/vdo) और [राजस्थान पुलिस कांस्टेबल PYQ हब](https://dishapyq.online/exam/rajasthan-police) भी देखें।
 - **REET:** बाल विकास एवं शिक्षाशास्त्र (CDP) व शिक्षण विधियाँ।
 - **RAS:** भारतीय अर्थव्यवस्था, विज्ञान-प्रौद्योगिकी और आर्थिक समीक्षा।
 

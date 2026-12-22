@@ -38,7 +38,14 @@ language: "hi"
 |---|---|---|
 | **REET 2025 L1** (27 Feb, Shift 1) | Set A — Paper 1 + Answer Key (89 पेज) | [Level 1 PDF](https://drive.google.com/file/d/1PhF9WmHgJ5Renk9kSazs38qkpDqQ-l2r/view?usp=sharing) |
 
-> **टिप:** REET Level 1 व Level 2 के संयुक्त विश्लेषण और राजस्थान GK अभ्यास के लिए हमारा [REET Level 1 & 2 Combined Guide](https://dishapyq.online/news/reet-previous-year-question-papers-level-1-2-hindi) और [DishaPYQ REET Hub](https://dishapyq.online/exam/reet) देखें।
+> **टिप:** REET Level 1 व Level 2 के संयुक्त विश्लेषण और राजस्थान GK अभ्यास के लिए हमारा [REET Level 1 & 2 Combined Guide](https://dishapyq.online/news/reet-previous-year-question-papers-level-1-2-hindi) और [REET Level 1 (कक्षा 1-5) प्रश्न हब](https://dishapyq.online/exam/reet/level-1) देखें।
+
+<ProductCallout
+  title="REET Level 1 का 150-प्रश्न टाइमर टेस्ट मुफ्त दें"
+  description="हिंदी, भाषा-II, पर्यावरण अध्ययन और शिक्षण विधियों का अभ्यास 5th Option (E) के साथ करें।"
+  href="/exam/reet/level-1?mode=mock"
+  cta="REET Level 1 मॉक शुरू करें"
+/>
 
 ---
 
@@ -61,7 +68,7 @@ language: "hi"
 2. **शिक्षण विधियों (Pedagogy) पर ध्यान दें** — हर विषय (हिंदी, भाषा-II, गणित, EVS) में 10–15 प्रश्न शिक्षण शास्त्र (Pedagogy) से होते हैं, जिन्हें PYQ से समझना सबसे आसान है।
 3. **5वाँ विकल्प (E) का नियम न भूलें** — REET पात्रता परीक्षा में गलत उत्तर पर अंक नहीं कटते, इसलिए सभी 150 प्रश्नों का उत्तर दें; यदि कोई प्रश्न छोड़ते हैं तो 5वाँ विकल्प (`E`) भरना अनिवार्य है (पूरी जानकारी के लिए [5th Option E Guide](https://dishapyq.online/news/rpsc-5th-option-e-omr-mock-test-guide) पढ़ें)।
 4. **EVS और राजस्थान संदर्भ पक्का करें** — पर्यावरण अध्ययन में राजस्थान के मेले, पर्व, वन्यजीव व जल संरक्षण के प्रश्न बार-बार आते हैं।
-5. **ऑनलाइन मॉक अभ्यास करें** — [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) और [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर रोज़ 1 सेट हल करें।
+5. **ऑनलाइन मॉक अभ्यास करें** — [प्राथमिक स्तर PYQ पेपर वॉल्ट](https://dishapyq.online/pyq-vault), [REET लेवल 1 लाइव मॉक](https://dishapyq.online/live-tests) और [संपूर्ण शिक्षक पात्रता टेस्ट सीरीज़](https://dishapyq.online/test-series) पर रोज़ 1 सेट हल करें।
 
 ---
 
@@ -80,7 +87,7 @@ language: "hi"
 | स्रोत विवरण | सत्यापन तिथि | आधिकारिक लिंक |
 |---|---|---|
 | **माध्यमिक शिक्षा बोर्ड राजस्थान (BSER/RBSE)** | 17 December 2026 | [rajeduboard.rajasthan.gov.in](https://rajeduboard.rajasthan.gov.in) |
-| **DishaPYQ REET Exam Portal** | 17 December 2026 | [dishapyq.online/exam/reet](https://dishapyq.online/exam/reet) |
+| **हिंदी व्याकरण अभ्यास बैंक** | 17 December 2026 | [REET हिंदी व्याकरण MCQs](https://dishapyq.online/topics/hindi-grammar) |
 
 ---
 

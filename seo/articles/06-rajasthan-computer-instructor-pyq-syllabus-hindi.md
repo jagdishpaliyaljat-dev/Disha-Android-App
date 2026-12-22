@@ -12,7 +12,14 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — RSSB द्वारा **18 सितंबर 2026** को जारी **Basic & Senior Computer Instructor 2026** के आधिकारिक Master Question Papers तथा 16 दिसंबर 2026 के दस्तावेज़ सत्यापन अपडेट के साथ अपडेटेड।
 
-**Rajasthan Computer Instructor (कंप्यूटर अनुदेशक)** — बेसिक (Basic) और वरिष्ठ (Senior) — राजस्थान के सरकारी स्कूलों में तकनीकी शिक्षा के लिए सबसे बड़ी कंप्यूटर-आधारित भर्ती है। चूँकि इस परीक्षा में **दोनों पेपरों में अलग-अलग न्यूनतम योग्यता अंक (40% / आरक्षित वर्ग को छूट)** और कठिन तकनीकी पाठ्यक्रम होता है, इसलिए **Computer Instructor PYQ** हल करना सफलता की सबसे पहली शर्त है। इस गाइड में आपको **2026 के आधिकारिक पेपर (Google Drive PDF)**, Paper 1 व Paper 2 का पूरा पैटर्न और टॉपिक-वार सिलेबस मिलेगा।
+**Rajasthan Computer Instructor (कंप्यूटर अनुदेशक)** — बेसिक (Basic) और वरिष्ठ (Senior) — राजस्थान के सरकारी स्कूलों में तकनीकी शिक्षा के लिए सबसे बड़ी कंप्यूटर-आधारित भर्ती है। चूँकि इस परीक्षा में **दोनों पेपरों में अलग-अलग न्यूनतम योग्यता अंक (40% / आरक्षित वर्ग को छूट)** और कठिन तकनीकी पाठ्यक्रम होता है, इसलिए **Computer Instructor PYQ** हल करना सफलता की सबसे पहली शर्त है। इस गाइड में आपको **2026 के आधिकारिक पेपर (Google Drive PDF)**, Paper 1 व Paper 2 का पूरा पैटर्न और [राजस्थान GK व कंप्यूटर विषय-वार अभ्यास](https://dishapyq.online/topics) के साथ टॉपिक-वार सिलेबस मिलेगा।
+
+<ProductCallout
+  title="Paper I (राजस्थान GK) के लिए 40% सेफ स्कोर पक्का करें"
+  description="Computer Instructor के पेपर-I में राजस्थान इतिहास, कला-संस्कृति और भूगोल के पिछले वर्षों के प्रश्न टाइमर के साथ हल करें।"
+  href="/topics?subject=rajasthan-art-culture"
+  cta="राजस्थान GK व करंट अफेयर्स हल करें"
+/>
 
 ---
 
@@ -63,10 +70,10 @@ RSSB ने **18 सितंबर 2026** को Basic & Senior Computer Instru
 ## Computer Instructor PYQ तैयारी के 5 ज़रूरी स्टेप्स
 
 1. **दोनों 2026 पेपर्स से स्तर समझें** — `Code 25RK` और `Code DU15` को हल करके देखें कि Paper I (GK) और Paper II (Technical) में किस तरह के प्रश्न पूछे गए हैं।
-2. **40% पेपर-वार कटऑफ का ध्यान रखें** — कई तकनीकी छात्र Paper II में अच्छा स्कोर कर लेते हैं लेकिन Paper I (राजस्थान GK) में 40% से चूक जाते हैं। दोनों को बराबर समय दें।
+2. **40% पेपर-वार कटऑफ का ध्यान रखें** — कई तकनीकी छात्र Paper II में अच्छा स्कोर कर लेते हैं लेकिन Paper I (राजस्थान GK) में 40% से चूक जाते हैं। [राजस्थान कला-संस्कृति के प्रश्न](https://dishapyq.online/topics/rajasthan-art-culture) व [दैनिक करंट अफेयर्स MCQs](https://dishapyq.online/topics/current-affairs) से दोनों को बराबर समय दें।
 3. **MS Office, Networking & DBMS पक्का करें** — सबसे ज़्यादा सीधे प्रश्न इन्हीं से आते हैं; अभ्यास के लिए [MS Office, Networking & DBMS MCQ Guide](https://dishapyq.online/news/ms-office-networking-dbms-computer-mcq-hindi) देखें।
 4. **नेगेटिव मार्किंग (1/3) से बचें** — तकनीकी प्रश्नों में बिना गणना या कॉन्सेप्ट पक्का किए तुक्का न लगाएँ।
-5. **टॉपिक-वार मॉक अभ्यास करें** — [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) और [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर राजस्थान GK व कंप्यूटर के सेट नियमित हल करें।
+5. **टॉपिक-वार मॉक अभ्यास करें** — [मुफ़्त PYQ पेपर संग्रह](https://dishapyq.online/pyq-vault) और [RPSC OMR पैटर्न ऑनलाइन टेस्ट](https://dishapyq.online/live-tests) पर राजस्थान GK व कंप्यूटर के सेट नियमित हल करें।
 
 ---
 

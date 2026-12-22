@@ -12,7 +12,14 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — RPSC द्वारा **24 जुलाई 2026** को जारी **Sr. Teacher (Sec. Edu.) Comp. Exam 2025** के आधिकारिक प्रश्नपत्रों (Group A, Group B व Hindi Subject), 500-अंक पैटर्न और 40% न्यूनतम अर्हक नियम के साथ अपडेटेड।
 
-**RPSC 2nd Grade Teacher (वरिष्ठ अध्यापक)** परीक्षा राजस्थान के राजकीय माध्यमिक एवं उच्च माध्यमिक विद्यालयों (कक्षा 9–10) में शिक्षक बनने का प्रमुख माध्यम है। इस परीक्षा में कुल **500 अंकों** के दो पेपर होते हैं — **Paper I (GK & Educational Psychology — 200 अंक)** और **Paper II (संबंधित विषय — 300 अंक)** — और इसमें कोई इंटरव्यू नहीं होता। इस गाइड में आपको **RPSC Sr. Teacher 2025–26 के नवीनतम आधिकारिक प्रश्नपत्र (Google Drive PDF)**, दोनों पेपरों का विस्तृत सिलेबस, पात्रता और स्मार्ट PYQ रणनीति मिलेगी।
+**RPSC 2nd Grade Teacher (वरिष्ठ अध्यापक)** परीक्षा राजस्थान के राजकीय माध्यमिक एवं उच्च माध्यमिक विद्यालयों (कक्षा 9–10) में शिक्षक बनने का प्रमुख माध्यम है। इस परीक्षा में कुल **500 अंकों** के दो पेपर होते हैं — **Paper I (GK & Educational Psychology — 200 अंक)** और **Paper II (संबंधित विषय — 300 अंक)** — और इसमें कोई इंटरव्यू नहीं होता। इस गाइड में आपको **RPSC Sr. Teacher 2025–26 के नवीनतम आधिकारिक प्रश्नपत्र (Google Drive PDF)**, [RPSC 2nd Grade परीक्षा हब](https://dishapyq.online/exam/2nd-grade-teacher), दोनों पेपरों का विस्तृत सिलेबस और स्मार्ट PYQ रणनीति मिलेगी।
+
+<ProductCallout
+  title="2nd Grade Paper I के 100 अंक राजस्थान GK से पक्के करें"
+  description="वरिष्ठ अध्यापक परीक्षा के लिए राजस्थान इतिहास, कला-संस्कृति, भूगोल और करंट अफेयर्स के द्विभाषी PYQs हल करें।"
+  href="/exam/2nd-grade-teacher?paper=paper-1"
+  cta="2nd Grade PYQ प्रैक्टिस शुरू करें"
+/>
 
 ---
 
@@ -61,8 +68,8 @@ language: "hi"
 
 ## RPSC 2nd Grade पास करने के 6 प्रैक्टिकल कदम
 
-1. **राजस्थान GK (80+20 = 100 अंक) को आधार बनाएँ:** [DishaPYQ Rajasthan History](https://dishapyq.online/topics/rajasthan-history), [Geography](https://dishapyq.online/topics/rajasthan-geography) और [Art & Culture](https://dishapyq.online/topics/rajasthan-art-culture) से पुराने प्रश्न रोज़ हल करें।
-2. **2025–26 के Group A व Group B पेपर हल करें:** ऊपर दिए गए Google Drive लिंक से 24 जुलाई 2026 को जारी दोनों GK पेपर हल करके RPSC के नवीनतम प्रश्नों की भाषा समझें।
+1. **राजस्थान GK (80+20 = 100 अंक) को आधार बनाएँ:** [राजस्थान राजवंश व आंदोलन PYQ बैंक](https://dishapyq.online/topics/rajasthan-history), [अपवाह तंत्र व भूगोल MCQs](https://dishapyq.online/topics/rajasthan-geography) और [किले, लोक देवता व संस्कृति प्रश्न](https://dishapyq.online/topics/rajasthan-art-culture) से पुराने प्रश्न रोज़ हल करें।
+2. **2025–26 के Group A व Group B पेपर हल करें:** ऊपर दिए गए Google Drive लिंक से 24 जुलाई 2026 को जारी दोनों GK पेपर हल करके RPSC के नवीनतम प्रश्नों की भाषा समझें। साथ ही [वरिष्ठ अध्यापक मॉक टेस्ट सीरीज़](https://dishapyq.online/test-series) और [RPSC 1st Grade व्याख्याता हब](https://dishapyq.online/exam/1st-grade-teacher) से भी समान GK विषय दोहराएँ।
 3. **शिक्षा मनोविज्ञान (40 अंक) को न छोड़ें:** अधिगम सिद्धांत, बुद्धि, व्यक्तित्व, अभिप्रेरणा और समायोजन के 20 प्रश्न बेहद सरल व स्कोरिंग होते हैं।
 4. **Paper II में RBSE/NCERT कक्षा 9–12 की किताबें पढ़ें:** 180 अंक सीधे स्कूली पाठ्यक्रम से आते हैं, इसलिए पहले कक्षा 9–12 की पुस्तकें पूरी करें।
 5. **शिक्षण विधियाँ (40 अंक) पक्की करें:** हर विषय में 20 प्रश्न शिक्षण शास्त्र से होते हैं, जिनमें PYQ से 15+ सही करना आसान है।

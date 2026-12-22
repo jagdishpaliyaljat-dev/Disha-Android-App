@@ -1,5 +1,5 @@
 import React from "react";
-import { Check, Crown, Sparkles, ArrowRight } from "lucide-react";
+import { Check, Crown, Sparkles, ArrowRight, ChevronRight } from "lucide-react";
 import { LegalPageHeader } from "./legal/LegalPageHeader";
 import { DEFAULT_PREMIUM_PLANS, AdminPremiumPlan } from "../services/payment/premiumConfigService";
 import { navigateInApp } from "../utils/routeNavigation";
@@ -26,6 +26,23 @@ export const PricingPage: React.FC<PricingPageProps> = ({
       <LegalPageHeader title="Plans & Pricing" onNavigateHome={onNavigateHome} />
 
       <main className="max-w-4xl mx-auto px-4 pt-6 space-y-6">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <a
+            href="/"
+            onClick={(e) => {
+              if (navigateInApp("/", e)) return;
+              onNavigateHome();
+            }}
+            className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-ui"
+          >
+            Home
+          </a>
+          <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span aria-current="page" className="text-disha-purple dark:text-disha-purple-light">
+            Plans &amp; Pricing
+          </span>
+        </nav>
+
         <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-7 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold">
             <Crown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -133,6 +150,21 @@ export const PricingPage: React.FC<PricingPageProps> = ({
               </button>
             </article>
           ))}
+        </section>
+
+        <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-3" aria-label="Explore Practice Hubs & Comparisons">
+          <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">
+            Explore Free Practice Hubs &amp; Platform Comparisons
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Jump directly into{" "}
+            <a href="/topics" onClick={(e) => navigateInApp("/topics", e)} className="text-disha-purple dark:text-disha-purple-light font-semibold underline">16,004 bilingual topic MCQs</a>,{" "}
+            <a href="/live-tests" onClick={(e) => navigateInApp("/live-tests", e)} className="text-disha-purple dark:text-disha-purple-light font-semibold underline">5th Option (E) OMR live mock tests</a>, and{" "}
+            <a href="/test-series" onClick={(e) => navigateInApp("/test-series", e)} className="text-disha-purple dark:text-disha-purple-light font-semibold underline">full-length exam test series</a>, or read our side-by-side comparisons:{" "}
+            <a href="/compare" className="text-disha-purple dark:text-disha-purple-light font-semibold underline">compare Rajasthan PYQ platforms</a>,{" "}
+            <a href="/compare/dishapyq-vs-tayari24" className="text-disha-purple dark:text-disha-purple-light font-semibold underline">DishaPYQ vs Tayari24</a>, and{" "}
+            <a href="/compare/dishapyq-vs-testline" className="text-disha-purple dark:text-disha-purple-light font-semibold underline">DishaPYQ vs Testline</a>.
+          </p>
         </section>
       </main>
     </div>

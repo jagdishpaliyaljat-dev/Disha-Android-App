@@ -12,7 +12,14 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — RSSB की **Computer Instructor 2026**, **Patwar 2025** और **CET 2026** परीक्षाओं के कंप्यूटर प्रश्नों के आधार पर अपडेटेड।
 
-राजस्थान की लगभग सभी भर्ती परीक्षाओं (CET, Patwar, VDO, RSCIT, Computer Instructor, Police Constable) में कंप्यूटर सेक्शन के 70% से अधिक प्रश्न केवल तीन क्षेत्रों से आते हैं — **MS Office (Word, Excel, PowerPoint)**, **Computer Networking & Internet**, और **DBMS (Database Management System)**। इस गाइड में आपको इन तीनों के सबसे महत्वपूर्ण कॉन्सेप्ट, शॉर्टकट कीज़ और अभ्यास के लिए आधिकारिक पेपर PDFs मिलेंगे।
+राजस्थान की लगभग सभी भर्ती परीक्षाओं (CET, Patwar, VDO, RSCIT, Computer Instructor, Police Constable) में कंप्यूटर सेक्शन के 70% से अधिक प्रश्न केवल तीन क्षेत्रों से आते हैं — **MS Office (Word, Excel, PowerPoint)**, **Computer Networking & Internet**, और **DBMS (Database Management System)**। इस गाइड में आपको इन तीनों के सबसे महत्वपूर्ण कॉन्सेप्ट, शॉर्टकट कीज़, [कंप्यूटर व सामान्य ज्ञान प्रैक्टिस सेट](https://dishapyq.online/topics) और अभ्यास के लिए आधिकारिक पेपर PDFs मिलेंगे।
+
+<ProductCallout
+  title="MS Office, Networking और DBMS के पुराने प्रश्न हल करें"
+  description="CET, Patwar और VDO परीक्षाओं में बार-बार आने वाले कंप्यूटर और सामान्य ज्ञान MCQs का समयबद्ध अभ्यास करें।"
+  href="/pyq-vault?topic=computer"
+  cta="कंप्यूटर PYQ प्रैक्टिस खोलें"
+/>
 
 ---
 
@@ -61,7 +68,7 @@ language: "hi"
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
 | **RSSB Old Papers Archive** | 17 December 2026 | [rssb.rajasthan.gov.in/oldpapers](https://rssb.rajasthan.gov.in/oldpapers) |
-| **DishaPYQ Computer & IT Practice** | 17 December 2026 | [dishapyq.online/pyq-vault](https://dishapyq.online/pyq-vault) |
+| **Patwar & VDO PYQ Practice** | 17 December 2026 | [राजस्थान पटवार परीक्षा पेपर्स](https://dishapyq.online/exam/patwar) व [RSSB VDO पुराने प्रश्न पत्र](https://dishapyq.online/exam/vdo) |
 
 ---
 
@@ -77,4 +84,4 @@ Router OSI मॉडल की **Network Layer (Layer 3)** पर काम क�
 Primary Key किसी टेबल की प्रत्येक पंक्ति को यूनिकली पहचानती है (यह NULL नहीं हो सकती), जबकि Foreign Key एक टेबल को दूसरी टेबल की Primary Key से जोड़ती है।
 
 ### कंप्यूटर के इन टॉपिक्स का ऑनलाइन टेस्ट कहाँ दें?
-आप DishaPYQ के PYQ Vault और Live Tests सेक्शन में MS Office, Networking और DBMS के हिंदी व अंग्रेज़ी MCQs का अभ्यास कर सकते हैं।
+आप [टॉपिक-वार PYQ पेपर संग्रह](https://dishapyq.online/pyq-vault) और [समयबद्ध कंप्यूटर मॉक टेस्ट](https://dishapyq.online/live-tests) सेक्शन में MS Office, Networking और DBMS के हिंदी व अंग्रेज़ी MCQs का अभ्यास कर सकते हैं।

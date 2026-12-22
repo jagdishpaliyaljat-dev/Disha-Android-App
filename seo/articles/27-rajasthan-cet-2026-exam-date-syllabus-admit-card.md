@@ -12,7 +12,14 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — RSSB द्वारा **16 दिसंबर 2026** को जारी **CET Graduation Level 2026 Admit Card निर्देश** और 1–3 दिसंबर 2026 को संपन्न **12th Level CET** के आधिकारिक विवरण के आधार पर अपडेटेड।
 
-**Rajasthan CET 2026** (समान पात्रता परीक्षा) राजस्थान कर्मचारी चयन बोर्ड (RSSB) द्वारा आयोजित राज्य-स्तरीय पात्रता परीक्षा है। इसके बिना आप राजस्थान की प्रमुख Group C भर्तियों — जैसे Patwar, VDO, Junior Accountant, LDC, Constable और Forest Guard — के मुख्य फॉर्म नहीं भर सकते। इस गाइड में आपको **Graduation Level (16–18 जनवरी 2027)** व **12th Level** की आधिकारिक तिथियाँ, 150 प्रश्नों का सही पैटर्न, संपूर्ण सिलेबस और एडमिट कार्ड डाउनलोड करने के चरणबद्ध निर्देश मिलेंगे।
+**Rajasthan CET 2026** (समान पात्रता परीक्षा) राजस्थान कर्मचारी चयन बोर्ड (RSSB) द्वारा आयोजित राज्य-स्तरीय पात्रता परीक्षा है। इसके बिना आप राजस्थान की प्रमुख Group C भर्तियों — जैसे Patwar, VDO, Junior Accountant, LDC, Constable और Forest Guard — के मुख्य फॉर्म नहीं भर सकते। इस गाइड में आपको [CET Graduation Level (16–18 जनवरी 2027) हब](https://dishapyq.online/exam/cet/graduate) व [CET 12th Level पेपर हब](https://dishapyq.online/exam/cet/12th) की आधिकारिक तिथियाँ, 150 प्रश्नों का सही पैटर्न, संपूर्ण सिलेबस और एडमिट कार्ड डाउनलोड करने के चरणबद्ध निर्देश मिलेंगे।
+
+<ProductCallout
+  title="CET 2026 के लिए 30-दिन की ऑनलाइन PYQ प्रैक्टिस शुरू करें"
+  description="राजस्थान GK, गणित, हिंदी और कंप्यूटर के 150-प्रश्न पैटर्न पर 5th Option (E) के साथ मॉक टेस्ट दें।"
+  href="/exam/cet/graduate?mode=revision"
+  cta="CET Graduate PYQs अभी हल करें"
+/>
 
 ---
 
@@ -93,9 +100,9 @@ language: "hi"
 | सप्ताह | मुख्य लक्ष्य | दैनिक अभ्यास |
 |---|---|---|
 | **सप्ताह 1** | **CET 2024 व 2022 के पुराने पेपर हल करना** | रोज़ 1 पुराना पेपर टाइमर के साथ ([CET PYQ PDF यहाँ देखें](https://dishapyq.online/news/rajasthan-cet-previous-year-paper-pdf-hindi)) |
-| **सप्ताह 2** | **राजस्थान GK + करंट अफेयर्स रिवीज़न** | [Rajasthan GK Notes](https://dishapyq.online/topics/rajasthan-history) + पिछले 8 महीनों के करंट अफेयर्स |
-| **सप्ताह 3** | **Maths, Reasoning, Computer & Hindi/English** | [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) पर टॉपिक-वार 100 MCQ रोज़ |
-| **सप्ताह 4** | **फुल-लेंथ OMR मॉक टेस्ट (5th Option E)** | [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर 4 फुल मॉक + गलतियों का रिवीज़न |
+| **सप्ताह 2** | **राजस्थान GK + करंट अफेयर्स रिवीज़न** | [राजस्थान इतिहास व संस्कृति PYQs](https://dishapyq.online/topics/rajasthan-history) + पिछले 8 महीनों के करंट अफेयर्स |
+| **सप्ताह 3** | **Maths, Reasoning, Computer & Hindi/English** | [असली CET पिछले वर्षों के पेपर](https://dishapyq.online/pyq-vault) पर टॉपिक-वार 100 MCQ रोज़ |
+| **सप्ताह 4** | **फुल-लेंथ OMR मॉक टेस्ट (5th Option E)** | [150-प्रश्न CET लाइव मॉक टेस्ट](https://dishapyq.online/live-tests) व [CET फुल-लेंथ टेस्ट सीरीज़](https://dishapyq.online/test-series) पर 4 फुल मॉक |
 
 ---
 

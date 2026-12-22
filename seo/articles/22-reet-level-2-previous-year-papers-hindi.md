@@ -12,7 +12,14 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — **REET 2025 (27 व 28 फरवरी 2025)** के Level 2 Maths & Science तथा Social Studies (SST) के आधिकारिक प्रश्नपत्रों व उत्तर कुंजी के साथ अपडेटेड।
 
-**REET Level 2** (कक्षा 6 से 8 तक के शिक्षक के लिए पात्रता परीक्षा) में कुल 150 प्रश्न पूछे जाते हैं, लेकिन इसमें सफलता की कुंजी **चौथा खंड (60 प्रश्न)** होता है — जहाँ अभ्यर्थी को **गणित एवं विज्ञान (Maths & Science)** या **सामाजिक अध्ययन (Social Studies)** में से अपना विषय चुनना होता है। इस गाइड में आपको **REET 2025 Level 2 (Maths/Science और SST दोनों) के प्रश्नपत्र PDF (Google Drive)**, पूरा पैटर्न और स्मार्ट PYQ रणनीति मिलेगी।
+**REET Level 2** (कक्षा 6 से 8 तक के शिक्षक के लिए पात्रता परीक्षा) में कुल 150 प्रश्न पूछे जाते हैं, लेकिन इसमें सफलता की कुंजी **चौथा खंड (60 प्रश्न)** होता है — जहाँ अभ्यर्थी को **गणित एवं विज्ञान (Maths & Science)** या **सामाजिक अध्ययन (Social Studies)** में से अपना विषय चुनना होता है। इस गाइड में आपको **REET 2025 Level 2 (Maths/Science और SST दोनों) के प्रश्नपत्र PDF (Google Drive)**, [REET Level 2 (कक्षा 6-8) परीक्षा हब](https://dishapyq.online/exam/reet/level-2) और स्मार्ट PYQ रणनीति मिलेगी।
+
+<ProductCallout
+  title="REET Level 2 (SST व Science-Maths) ऑनलाइन टेस्ट दें"
+  description="सामाजिक अध्ययन, सामान्य विज्ञान और हिंदी व्याकरण के पिछले वर्षों के प्रश्न व्याख्या सहित हल करें।"
+  href="/exam/reet/level-2?mode=practice"
+  cta="REET Level 2 PYQs हल करें"
+/>
 
 ---
 
@@ -59,7 +66,7 @@ language: "hi"
 2. **NCERT & RBSE कक्षा 6–10 पुस्तकों से मिलान करें** — Level 2 के 70%+ विषय-संबंधी प्रश्न सीधे RBSE/NCERT की पाठ्यपुस्तकों से बनते हैं।
 3. **60-प्रश्न वाले खंड को 55–60 मिनट दें** — CDP और दोनों भाषाओं को 80 मिनट में पूरा करके खंड IV के लिए पर्याप्त समय बचाएँ।
 4. **5th Option (E) नियम का ध्यान रखें** — पात्रता परीक्षा में गलत उत्तर पर अंक नहीं कटते, इसलिए कोई भी प्रश्न खाली न छोड़ें; विस्तृत नियमों के लिए [5th Option E Guide](https://dishapyq.online/news/rpsc-5th-option-e-omr-mock-test-guide) पढ़ें।
-5. **टॉपिक-वार PYQ अभ्यास करें** — [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) और [DishaPYQ REET Hub](https://dishapyq.online/exam/reet) पर राजस्थान इतिहास, भूगोल, विज्ञान और शिक्षाशास्त्र के प्रश्न हल करें।
+5. **टॉपिक-वार PYQ अभ्यास करें** — [कक्षा 6-8 पुराने पेपर वॉल्ट](https://dishapyq.online/pyq-vault), [सामान्य विज्ञान अध्याय-वार MCQs](https://dishapyq.online/topics/general-science) और [REET लेवल 2 टेस्ट सीरीज़](https://dishapyq.online/test-series) पर राजस्थान इतिहास, भूगोल, विज्ञान और शिक्षाशास्त्र के प्रश्न हल करें।
 
 ---
 
@@ -68,7 +75,7 @@ language: "hi"
 | स्रोत विवरण | सत्यापन तिथि | आधिकारिक लिंक |
 |---|---|---|
 | **माध्यमिक शिक्षा बोर्ड राजस्थान (BSER/RBSE)** | 17 December 2026 | [rajeduboard.rajasthan.gov.in](https://rajeduboard.rajasthan.gov.in) |
-| **DishaPYQ REET Practice Portal** | 17 December 2026 | [dishapyq.online/exam/reet](https://dishapyq.online/exam/reet) |
+| **REET संयुक्त अभ्यास हब** | 17 December 2026 | [REET Level 1 व 2 प्रैक्टिस](https://dishapyq.online/exam/reet) |
 
 ---
 

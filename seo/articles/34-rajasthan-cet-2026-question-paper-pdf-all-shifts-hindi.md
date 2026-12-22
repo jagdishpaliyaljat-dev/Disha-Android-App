@@ -12,7 +12,14 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — RSSB द्वारा आयोजित **CET Senior Secondary (12th Level) 2026** परीक्षा (1–3 दिसंबर 2026) और 4 दिसंबर 2026 को जारी आधिकारिक प्रश्न-पत्रों के आधार पर अपडेटेड।
 
-**Rajasthan CET 2026** में हजारों अभ्यर्थियों ने Senior Secondary (12th) Level की परीक्षा दी है या Graduate Level (16–18 जनवरी 2027, tentative) की तैयारी कर रहे हैं। इस पेज पर आपको एक ही जगह **सभी 6 shifts के प्रश्न-पत्रों की स्थिति, आधिकारिक PDF डाउनलोड का तरीका, answer key का ताज़ा status, सही exam pattern** और पिछले वर्षों के papers की पूरी जानकारी हिंदी में मिलेगी।
+**Rajasthan CET 2026** में हजारों अभ्यर्थियों ने [CET 12th Level प्रश्न बैंक](https://dishapyq.online/exam/cet/12th) की परीक्षा दी है या [CET Graduate Level 2026–27 हब](https://dishapyq.online/exam/cet/graduate) (16–18 जनवरी 2027, tentative) की तैयारी कर रहे हैं। इस पेज पर आपको एक ही जगह **सभी 6 shifts के प्रश्न-पत्रों की स्थिति, आधिकारिक PDF डाउनलोड का तरीका, answer key का ताज़ा status, सही exam pattern** और पिछले वर्षों के papers की पूरी जानकारी हिंदी में मिलेगी।
+
+<ProductCallout
+  title="CET 12th Level 2026 के लाइव पेपर (719 प्रश्न) अभी हल करें"
+  description="6 आधिकारिक CET 12th Level शिफ्ट पेपर्स 5th Option (E) OMR और हिंदी-अंग्रेज़ी व्याख्या के साथ मुफ्त दें।"
+  href="/exam/cet/12th?year=2026"
+  cta="CET 12th 2026 पेपर शुरू करें"
+/>
 
 ---
 
@@ -48,7 +55,7 @@ RSSB ने सभी 6 पारियों के प्रश्न-पत�
 
 **PDF डाउनलोड करने के चरण:** [RSSB आधिकारिक पोर्टल](https://rssb.rajasthan.gov.in/) खोलें → **Candidate Corner** में Question Paper चुनें → परीक्षा **C.E.T. (Senior Secondary Level)** और **2026** चुनें → अपनी तिथि व पारी का सेट चुनकर PDF डाउनलोड करें।
 
-ऑनलाइन अभ्यास के लिए [CET 12th Level 2026 Practice Hub](https://dishapyq.online/exam/cet/12th/2026) और [CET Exam Hub](https://dishapyq.online/exam/cet) पर topic-wise PYQ mock test दें।
+ऑनलाइन अभ्यास के लिए [CET 12th Level 2026 Practice Hub](https://dishapyq.online/exam/cet/12th/2026) और [संपूर्ण CET PYQ परीक्षा हब](https://dishapyq.online/exam/cet) पर topic-wise PYQ mock test दें।
 
 ---
 
@@ -80,7 +87,7 @@ Graduate Level परीक्षा **16–18 जनवरी 2027 (tentative)*
 | कंप्यूटर ज्ञान | RSCIT-level basics से प्रश्न पूछे जाते हैं |
 | समसामयिक घटनाएं | अंतिम 6 माह की current affairs दोहराएँ |
 
-**3 आसान कदम:** (1) [PYQ Vault](https://dishapyq.online/pyq-vault) पर CET के topic-wise sets हल करें, (2) [Live Tests](https://dishapyq.online/live-tests) में 3 घंटे का full mock दें, (3) [5th Option (E) OMR Guide](https://dishapyq.online/news/rpsc-5th-option-e-omr-mock-test-guide) से गलत उत्तर व blank गोले का नियम पक्का करें।
+**3 आसान कदम:** (1) [CET शिफ्ट-वार पेपर संग्रह](https://dishapyq.online/pyq-vault) पर CET के topic-wise sets हल करें, (2) [3-घंटे का CET लाइव मॉक टेस्ट](https://dishapyq.online/live-tests) व [CET फुल-लेंथ टेस्ट सीरीज़](https://dishapyq.online/test-series) में full mock दें, (3) [5th Option (E) OMR Guide](https://dishapyq.online/news/rpsc-5th-option-e-omr-mock-test-guide) से गलत उत्तर व blank गोले का नियम पक्का करें।
 
 ---
 
@@ -89,7 +96,7 @@ Graduate Level परीक्षा **16–18 जनवरी 2027 (tentative)*
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
 | **RSSB आधिकारिक पोर्टल (Question Paper / Candidate Corner)** | 17 December 2026 | [rssb.rajasthan.gov.in](https://rssb.rajasthan.gov.in/) |
-| **DishaPYQ CET Practice Hubs** | 17 December 2026 | [dishapyq.online/exam/cet](https://dishapyq.online/exam/cet) |
+| **CET सामान्य विज्ञान व कंप्यूटर अभ्यास** | 17 December 2026 | [दैनिक विज्ञान अध्याय-वार MCQs](https://dishapyq.online/topics/general-science) |
 
 ---
 

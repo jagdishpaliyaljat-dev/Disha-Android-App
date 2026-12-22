@@ -40,6 +40,7 @@ const CORE_ROUTES = [
   { path: "/privacy-policy", changefreq: "yearly", priority: "0.3" },
   { path: "/terms-of-service", changefreq: "yearly", priority: "0.3" },
   { path: "/disclaimer", changefreq: "yearly", priority: "0.3" },
+  { path: "/compare", changefreq: "monthly", priority: "0.65" },
   { path: "/compare/dishapyq-vs-tayari24", changefreq: "monthly", priority: "0.6" },
   { path: "/compare/dishapyq-vs-testline", changefreq: "monthly", priority: "0.6" },
 ];

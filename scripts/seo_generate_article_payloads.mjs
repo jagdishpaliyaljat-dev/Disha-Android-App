@@ -418,7 +418,8 @@ function convertBody(body) {
     t.startsWith("> ") ||
     /^[-*]\s+/.test(t) ||
     /^\d+\.\s+/.test(t) ||
-    t.startsWith("![");
+    t.startsWith("![") ||
+    t.startsWith("<ProductCallout");
 
   while (i < lines.length) {
     const t = lines[i].trim();
@@ -429,6 +430,34 @@ function convertBody(body) {
 
     if (t === "---") {
       out.push('<hr class="seo-divider" />');
+      i++;
+      continue;
+    }
+
+    // Contextual ProductCallout block -> semantic <aside> with crawlable <a href>.
+    if (t.startsWith("<ProductCallout")) {
+      const tagLines = [lines[i]];
+      while (!/\/>\s*$/.test(tagLines[tagLines.length - 1]) && i + 1 < lines.length) {
+        i++;
+        tagLines.push(lines[i]);
+      }
+      const tagText = tagLines.join(" ");
+      const attr = (name) => {
+        const m = tagText.match(new RegExp(`${name}\\s*=\\s*"([^"]*)"`, "i"));
+        return m ? m[1] : "";
+      };
+      const title = attr("title");
+      const description = attr("description");
+      const rawHref = attr("href");
+      const cta = attr("cta");
+      const href = rawHref.startsWith("/") ? `${SITE}${rawHref}` : rawHref;
+      out.push(
+        `<aside class="seo-product-callout">` +
+          `<p class="seo-callout-title"><strong>${inline(title)}</strong></p>` +
+          `<p class="seo-callout-desc">${inline(description)}</p>` +
+          `<p class="seo-callout-action"><a href="${esc(href)}" class="seo-callout-link">${inline(cta)}</a></p>` +
+          `</aside>`
+      );
       i++;
       continue;
     }

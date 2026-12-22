@@ -12,7 +12,14 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — RSSB द्वारा आयोजित **Patwar 2025** (17 अगस्त 2025, Shift I व II) और **Patwar 2021** के आधिकारिक Master Question Papers के साथ अपडेटेड।
 
-**Rajasthan Patwar** परीक्षा राजस्थान की सबसे लोकप्रिय राजस्व एवं प्रशासनिक भर्तियों में से एक है। इसमें चयन का सबसे बड़ा आधार **Rajasthan GK**, **सामान्य विज्ञान/भारत GK**, **गणित-रीजनिंग**, **हिंदी-अंग्रेज़ी** और **कंप्यूटर** का संतुलित स्कोर होता है। नीचे आपको **Patwar 2025 व 2021 के आधिकारिक प्रश्नपत्र (Google Drive PDF)**, पूरा परीक्षा पैटर्न, विषय-वार वेटेज और [DishaPYQ Patwar Hub](https://dishapyq.online/exam/patwar) पर ऑनलाइन अभ्यास की पूरी योजना मिलेगी।
+**Rajasthan Patwar** परीक्षा राजस्थान की सबसे लोकप्रिय राजस्व एवं प्रशासनिक भर्तियों में से एक है। इसमें चयन का सबसे बड़ा आधार **Rajasthan GK**, **सामान्य विज्ञान/भारत GK**, **गणित-रीजनिंग**, **हिंदी-अंग्रेज़ी** और **कंप्यूटर** का संतुलित स्कोर होता है। नीचे आपको **Patwar 2025 व 2021 के आधिकारिक प्रश्नपत्र (Google Drive PDF)**, पूरा परीक्षा पैटर्न, विषय-वार वेटेज और [राजस्थान पटवार पुराने पेपर अभ्यास](https://dishapyq.online/exam/patwar) की पूरी योजना मिलेगी।
+
+<ProductCallout
+  title="Patwar 2025 के पैटर्न पर आधारित मॉक टेस्ट सीरीज़"
+  description="राजस्थान GK, गणित-रीजनिंग और कंप्यूटर के 150 प्रश्नों का 1/3 नेगेटिव मार्किंग के साथ लाइव अभ्यास करें।"
+  href="/exam/patwar?mode=mock"
+  cta="Patwar PYQ अभ्यास शुरू करें"
+/>
 
 ---
 
@@ -63,8 +70,8 @@ Patwar परीक्षा में 5 प्रमुख खंड होत�
 1. **2025 के दोनों शिफ्ट पेपर हल करें** — Shift I (`SPZ8`) और Shift II (`DQ69`) से यह समझें कि RSSB अब कथन-कारण (Statement-based) और मिलान वाले प्रश्न किस स्तर के पूछ रहा है।
 2. **Maths & Reasoning के टाइम-सेविंग ट्रिक्स बनाएँ** — 45 प्रश्नों को 50–55 मिनट में हल करने का अभ्यास करें।
 3. **Computer के 15 पक्के प्रश्न न छोड़ें** — MS Word, Excel, PowerPoint, Shortcut Keys और Networking के पुराने प्रश्नों के लिए हमारा [CET, Patwari & VDO Computer MCQ Guide](https://dishapyq.online/news/cet-patwari-vdo-computer-mcq-pyq-hindi) पढ़ें।
-4. **Rajasthan GK में तथ्य रटने के बजाय PYQ दोहराएँ** — [DishaPYQ PYQ Vault](https://dishapyq.online/pyq-vault) पर राजस्थान इतिहास व भूगोल के सेट हल करें।
-5. **1/3 नेगेटिव मार्किंग से बचें** — [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर फुल-लेंथ मॉक टेस्ट देकर अपनी सटीकता (Accuracy) 80%+ पर लाएँ।
+4. **Rajasthan GK में तथ्य रटने के बजाय PYQ दोहराएँ** — [आधिकारिक RSSB पेपर वॉल्ट](https://dishapyq.online/pyq-vault) पर राजस्थान इतिहास व भूगोल के सेट और [पटवारी फुल-सिलेबस टेस्ट सीरीज़](https://dishapyq.online/test-series) हल करें।
+5. **1/3 नेगेटिव मार्किंग से बचें** — [150 प्रश्नों के ऑनलाइन मॉक टेस्ट](https://dishapyq.online/live-tests) पर फुल-लेंथ टेस्ट देकर अपनी सटीकता (Accuracy) 80%+ पर लाएँ।
 
 ---
 

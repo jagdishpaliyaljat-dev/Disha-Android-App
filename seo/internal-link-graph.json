@@ -1,0 +1,1172 @@
+{
+  "generatedAt": "2026-12-22T20:51:50.938Z",
+  "orphanMoneyPages": [],
+  "underlinkedMoneyPages": [
+    "/exam/ssc",
+    "/compare/dishapyq-vs-testline",
+    "/exam/reet/level-1",
+    "/compare",
+    "/compare/dishapyq-vs-tayari24",
+    "/exam/1st-grade-teacher",
+    "/exam/high-court-ldc",
+    "/exam/rajasthan-police",
+    "/exam/reet/level-2",
+    "/exam/upsc",
+    "/exam/cet/graduate",
+    "/exam/2nd-grade-teacher",
+    "/topics/rajasthan-art-culture",
+    "/topics/rajasthan-economy"
+  ],
+  "pages": [
+    {
+      "route": "/about",
+      "file": "src/components/AboutPage.tsx",
+      "contextualInbound": 0,
+      "linkedFrom": [],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news",
+      "file": "src/components/news/NewsPage.tsx",
+      "contextualInbound": 0,
+      "linkedFrom": [],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/about-disha-20-20",
+      "file": "seo/articles/28-about-disha-20-20.md",
+      "contextualInbound": 0,
+      "linkedFrom": [],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+      "file": "seo/articles/08-best-app-for-rpsc-rssb-previous-year-question-papers.md",
+      "contextualInbound": 0,
+      "linkedFrom": [],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/disha-2020-rajasthan-history-culture-geography-review",
+      "file": "seo/articles/30-disha-2020-rajasthan-history-culture-geography-review.md",
+      "contextualInbound": 0,
+      "linkedFrom": [],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/how-to-study-efficiently-for-10-hours-daily",
+      "file": "seo/articles/26-how-to-study-efficiently-for-10-hours-daily.md",
+      "contextualInbound": 0,
+      "linkedFrom": [],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi",
+      "file": "seo/articles/34-rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi.md",
+      "contextualInbound": 0,
+      "linkedFrom": [],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/rajasthan-computer-instructor-pyq-syllabus-hindi",
+      "file": "seo/articles/06-rajasthan-computer-instructor-pyq-syllabus-hindi.md",
+      "contextualInbound": 0,
+      "linkedFrom": [],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/rajasthan-exams-2026-pyq-strategy-cet-reet-ras-patwari",
+      "file": "seo/articles/03-cet-reet-ras-patwari-rpsc-rssb-pyq-strategy.md",
+      "contextualInbound": 0,
+      "linkedFrom": [],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/rajasthan-police-constable-pyq-pattern-2026",
+      "file": "seo/articles/15-rajasthan-police-constable-pyq-pattern-2026.md",
+      "contextualInbound": 0,
+      "linkedFrom": [],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/reet-mains-previous-year-question-paper-pdf-all-years-hindi",
+      "file": "seo/articles/35-reet-mains-previous-year-question-paper-pdf-all-years-hindi.md",
+      "contextualInbound": 0,
+      "linkedFrom": [],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/rpsc-rssb-most-repeated-rajasthan-gk-questions-pyq",
+      "file": "seo/articles/31-rpsc-rssb-most-repeated-rajasthan-gk-questions-pyq.md",
+      "contextualInbound": 0,
+      "linkedFrom": [],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/rscit-important-questions-2026-model-paper-hindi",
+      "file": "seo/articles/07-rscit-important-questions-2026-model-paper-hindi.md",
+      "contextualInbound": 0,
+      "linkedFrom": [],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/contact",
+      "file": "src/components/ContactUsPage.tsx",
+      "contextualInbound": 1,
+      "linkedFrom": [
+        "/about"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/disclaimer",
+      "file": "src/components/DisclaimerPage.tsx",
+      "contextualInbound": 1,
+      "linkedFrom": [
+        "/about"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/1st-grade-teacher-previous-year-papers-hindi",
+      "file": "seo/articles/16-1st-grade-teacher-previous-year-papers-hindi.md",
+      "contextualInbound": 1,
+      "linkedFrom": [
+        "/exam/1st-grade-teacher"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/2nd-grade-teacher-previous-year-papers-hindi",
+      "file": "seo/articles/17-2nd-grade-teacher-previous-year-papers-hindi.md",
+      "contextualInbound": 1,
+      "linkedFrom": [
+        "/exam/2nd-grade-teacher"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/best-pyq-book-rajasthan-gk-disha-2020-vs-others",
+      "file": "seo/articles/04-best-pyq-book-rajasthan-gk-comparison.md",
+      "contextualInbound": 1,
+      "linkedFrom": [
+        "/news/disha-2020-rajasthan-gk-new-edition-2026-review"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/computer-fundamentals-shortcut-keys-full-forms-hindi",
+      "file": "seo/articles/29-computer-fundamentals-shortcut-keys-full-forms-hindi.md",
+      "contextualInbound": 1,
+      "linkedFrom": [
+        "/news/rajasthan-police-constable-pyq-pattern-2026"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/disha-20-20-all-subjects-hindi-science-computer-reet",
+      "file": "seo/articles/02-disha-2020-subject-wise-books-and-pyq-guide.md",
+      "contextualInbound": 1,
+      "linkedFrom": [
+        "/news/disha-2020-rajasthan-gk-new-edition-2026-review"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+      "file": "seo/articles/36-disha-2020-book-new-edition-2026-pdf-app-practice-hindi.md",
+      "contextualInbound": 1,
+      "linkedFrom": [
+        "/news/disha-2020-rajasthan-gk-new-edition-2026-review"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/disha-2020-rajasthan-gk-book-kaise-padhe-online-pyq-app-guide",
+      "file": "seo/articles/05-disha-2020-book-kaise-padhe-online-pyq-app-guide.md",
+      "contextualInbound": 1,
+      "linkedFrom": [
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/high-court-ldc-previous-year-papers-hindi",
+      "file": "seo/articles/18-high-court-ldc-previous-year-papers-hindi.md",
+      "contextualInbound": 1,
+      "linkedFrom": [
+        "/exam/high-court-ldc"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/rajasthan-cet-previous-year-question-paper-answers-bilingual",
+      "file": "seo/articles/32-rajasthan-cet-previous-year-question-paper-answers-bilingual.md",
+      "contextualInbound": 1,
+      "linkedFrom": [
+        "/news/rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/rajasthan-gk-500-one-liner-questions-hindi",
+      "file": "seo/articles/19-rajasthan-gk-500-one-liner-questions-hindi.md",
+      "contextualInbound": 1,
+      "linkedFrom": [
+        "/news/rpsc-rssb-most-repeated-rajasthan-gk-questions-pyq"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/rssb-vdo-previous-year-papers-hindi",
+      "file": "seo/articles/24-rssb-vdo-previous-year-papers-hindi.md",
+      "contextualInbound": 1,
+      "linkedFrom": [
+        "/exam/vdo"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/privacy-policy",
+      "file": "src/components/PrivacyPolicyPage.tsx",
+      "contextualInbound": 1,
+      "linkedFrom": [
+        "/about"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/terms-of-service",
+      "file": "src/components/TermsOfServicePage.tsx",
+      "contextualInbound": 1,
+      "linkedFrom": [
+        "/about"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/disha-2020-rajasthan-gk-new-edition-2026-review",
+      "file": "seo/articles/01-disha-2020-rajasthan-gk-25th-edition-review.md",
+      "contextualInbound": 2,
+      "linkedFrom": [
+        "/news/best-pyq-book-rajasthan-gk-disha-2020-vs-others",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/patwar-previous-year-papers-answer-key-hindi",
+      "file": "seo/articles/14-patwar-previous-year-papers-answer-key-hindi.md",
+      "contextualInbound": 2,
+      "linkedFrom": [
+        "/exam/patwar",
+        "/news/rajasthan-exams-2026-pyq-strategy-cet-reet-ras-patwari"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/rajasthan-cet-graduate-previous-year-papers-hindi",
+      "file": "seo/articles/13-rajasthan-cet-graduate-previous-year-papers-hindi.md",
+      "contextualInbound": 2,
+      "linkedFrom": [
+        "/news/rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi",
+        "/news/rajasthan-cet-previous-year-paper-pdf-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/reet-previous-year-question-papers-level-1-2-hindi",
+      "file": "seo/articles/12-reet-previous-year-question-papers-level-1-2-hindi.md",
+      "contextualInbound": 3,
+      "linkedFrom": [
+        "/news/disha-20-20-all-subjects-hindi-science-computer-reet",
+        "/news/reet-level-1-previous-year-papers-hindi",
+        "/news/reet-mains-previous-year-question-paper-pdf-all-years-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/rpsc-ras-prelims-previous-year-papers-subject-weightage",
+      "file": "seo/articles/09-rpsc-ras-prelims-previous-year-papers-subject-weightage.md",
+      "contextualInbound": 3,
+      "linkedFrom": [
+        "/exam/ras",
+        "/news/best-pyq-book-rajasthan-gk-disha-2020-vs-others",
+        "/news/ras-previous-year-question-paper-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/exam/ssc",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 4,
+      "linkedFrom": [
+        "/about",
+        "/topics/current-affairs",
+        "/topics/general-science",
+        "/topics/rajasthan-polity"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/news/ms-office-networking-dbms-computer-mcq-hindi",
+      "file": "seo/articles/10-ms-office-networking-dbms-computer-mcq-hindi.md",
+      "contextualInbound": 4,
+      "linkedFrom": [
+        "/news/cet-patwari-vdo-computer-mcq-pyq-hindi",
+        "/news/computer-fundamentals-shortcut-keys-full-forms-hindi",
+        "/news/rajasthan-computer-instructor-pyq-syllabus-hindi",
+        "/news/rscit-important-questions-2026-model-paper-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/reet-previous-year-question-paper-level-1-2-solved-mcq",
+      "file": "seo/articles/33-reet-previous-year-question-paper-level-1-2-solved-mcq.md",
+      "contextualInbound": 4,
+      "linkedFrom": [
+        "/exam/reet",
+        "/exam/reet/level-1",
+        "/exam/reet/level-2",
+        "/news/reet-mains-previous-year-question-paper-pdf-all-years-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/",
+      "file": "src/components/HomeTab.tsx",
+      "contextualInbound": 5,
+      "linkedFrom": [
+        "/about",
+        "/compare",
+        "/compare/dishapyq-vs-tayari24",
+        "/compare/dishapyq-vs-testline",
+        "/pricing"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/cet-patwari-vdo-computer-mcq-pyq-hindi",
+      "file": "seo/articles/11-cet-patwari-vdo-computer-mcq-pyq-hindi.md",
+      "contextualInbound": 5,
+      "linkedFrom": [
+        "/exam/patwar",
+        "/exam/vdo",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/patwar-previous-year-papers-answer-key-hindi",
+        "/news/rssb-vdo-previous-year-papers-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/rajasthan-cet-2026-exam-date-syllabus-admit-card",
+      "file": "seo/articles/27-rajasthan-cet-2026-exam-date-syllabus-admit-card.md",
+      "contextualInbound": 5,
+      "linkedFrom": [
+        "/exam/cet",
+        "/exam/cet/12th",
+        "/exam/cet/graduate",
+        "/news/rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi",
+        "/news/rajasthan-cet-previous-year-question-paper-answers-bilingual"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/reet-level-1-previous-year-papers-hindi",
+      "file": "seo/articles/21-reet-level-1-previous-year-papers-hindi.md",
+      "contextualInbound": 5,
+      "linkedFrom": [
+        "/exam/reet",
+        "/exam/reet/level-1",
+        "/news/reet-mains-previous-year-question-paper-pdf-all-years-hindi",
+        "/news/reet-previous-year-question-paper-level-1-2-solved-mcq",
+        "/news/reet-previous-year-question-papers-level-1-2-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/news/reet-level-2-previous-year-papers-hindi",
+      "file": "seo/articles/22-reet-level-2-previous-year-papers-hindi.md",
+      "contextualInbound": 5,
+      "linkedFrom": [
+        "/exam/reet",
+        "/exam/reet/level-2",
+        "/news/reet-mains-previous-year-question-paper-pdf-all-years-hindi",
+        "/news/reet-previous-year-question-paper-level-1-2-solved-mcq",
+        "/news/reet-previous-year-question-papers-level-1-2-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/compare/dishapyq-vs-testline",
+      "file": "public/compare/dishapyq-vs-testline.html",
+      "contextualInbound": 6,
+      "linkedFrom": [
+        "/compare",
+        "/compare/dishapyq-vs-tayari24",
+        "/news/about-disha-20-20",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/pricing"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/exam/reet/level-1",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 6,
+      "linkedFrom": [
+        "/exam/reet",
+        "/exam/reet/level-2",
+        "/news/reet-level-1-previous-year-papers-hindi",
+        "/news/reet-mains-previous-year-question-paper-pdf-all-years-hindi",
+        "/news/reet-previous-year-question-paper-level-1-2-solved-mcq",
+        "/news/reet-previous-year-question-papers-level-1-2-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/news/ras-previous-year-question-paper-hindi",
+      "file": "seo/articles/20-ras-previous-year-question-paper-hindi.md",
+      "contextualInbound": 6,
+      "linkedFrom": [
+        "/exam/ras",
+        "/news/best-pyq-book-rajasthan-gk-disha-2020-vs-others",
+        "/news/disha-20-20-all-subjects-hindi-science-computer-reet",
+        "/news/disha-2020-rajasthan-history-culture-geography-review",
+        "/news/rajasthan-exams-2026-pyq-strategy-cet-reet-ras-patwari",
+        "/news/rpsc-ras-prelims-previous-year-papers-subject-weightage"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/compare",
+      "file": "public/compare/index.html",
+      "contextualInbound": 7,
+      "linkedFrom": [
+        "/about",
+        "/compare/dishapyq-vs-tayari24",
+        "/compare/dishapyq-vs-testline",
+        "/news/about-disha-20-20",
+        "/news/best-pyq-book-rajasthan-gk-disha-2020-vs-others",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/pricing"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/compare/dishapyq-vs-tayari24",
+      "file": "public/compare/dishapyq-vs-tayari24.html",
+      "contextualInbound": 7,
+      "linkedFrom": [
+        "/compare",
+        "/compare/dishapyq-vs-testline",
+        "/news/about-disha-20-20",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/best-pyq-book-rajasthan-gk-disha-2020-vs-others",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/pricing"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/exam/1st-grade-teacher",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 7,
+      "linkedFrom": [
+        "/exam/2nd-grade-teacher",
+        "/news/1st-grade-teacher-previous-year-papers-hindi",
+        "/news/2nd-grade-teacher-previous-year-papers-hindi",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/best-pyq-book-rajasthan-gk-disha-2020-vs-others",
+        "/topics/hindi-grammar",
+        "/topics/rajasthan-history"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/exam/high-court-ldc",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 7,
+      "linkedFrom": [
+        "/about",
+        "/exam/patwar",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/high-court-ldc-previous-year-papers-hindi",
+        "/news/rajasthan-gk-500-one-liner-questions-hindi",
+        "/news/rpsc-rssb-most-repeated-rajasthan-gk-questions-pyq",
+        "/topics/hindi-grammar"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/exam/rajasthan-police",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 7,
+      "linkedFrom": [
+        "/about",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/rajasthan-exams-2026-pyq-strategy-cet-reet-ras-patwari",
+        "/news/rajasthan-police-constable-pyq-pattern-2026",
+        "/news/rpsc-rssb-most-repeated-rajasthan-gk-questions-pyq",
+        "/topics/general-science",
+        "/topics/rajasthan-polity"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/exam/reet/level-2",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 7,
+      "linkedFrom": [
+        "/exam/1st-grade-teacher",
+        "/exam/reet",
+        "/exam/reet/level-1",
+        "/news/reet-level-2-previous-year-papers-hindi",
+        "/news/reet-mains-previous-year-question-paper-pdf-all-years-hindi",
+        "/news/reet-previous-year-question-paper-level-1-2-solved-mcq",
+        "/news/reet-previous-year-question-papers-level-1-2-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/exam/upsc",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 7,
+      "linkedFrom": [
+        "/about",
+        "/exam/ras",
+        "/news/ras-previous-year-question-paper-hindi",
+        "/topics/current-affairs",
+        "/topics/general-science",
+        "/topics/rajasthan-economy",
+        "/topics/rajasthan-polity"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/exam/cet/graduate",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 8,
+      "linkedFrom": [
+        "/exam/cet",
+        "/exam/cet/12th",
+        "/exam/vdo",
+        "/news/rajasthan-cet-2026-exam-date-syllabus-admit-card",
+        "/news/rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi",
+        "/news/rajasthan-cet-graduate-previous-year-papers-hindi",
+        "/news/rajasthan-cet-previous-year-paper-pdf-hindi",
+        "/news/rajasthan-cet-previous-year-question-paper-answers-bilingual"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/news/rpsc-5th-option-e-omr-mock-test-guide",
+      "file": "seo/articles/25-rpsc-5th-option-e-omr-mock-test-guide.md",
+      "contextualInbound": 8,
+      "linkedFrom": [
+        "/news/1st-grade-teacher-previous-year-papers-hindi",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi",
+        "/news/ras-previous-year-question-paper-hindi",
+        "/news/reet-level-1-previous-year-papers-hindi",
+        "/news/reet-level-2-previous-year-papers-hindi",
+        "/news/reet-mains-previous-year-question-paper-pdf-all-years-hindi",
+        "/news/reet-previous-year-question-paper-level-1-2-solved-mcq"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/exam/2nd-grade-teacher",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 9,
+      "linkedFrom": [
+        "/exam/1st-grade-teacher",
+        "/news/1st-grade-teacher-previous-year-papers-hindi",
+        "/news/2nd-grade-teacher-previous-year-papers-hindi",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/best-pyq-book-rajasthan-gk-disha-2020-vs-others",
+        "/news/disha-2020-rajasthan-history-culture-geography-review",
+        "/news/rpsc-rssb-most-repeated-rajasthan-gk-questions-pyq",
+        "/topics/rajasthan-art-culture",
+        "/topics/rajasthan-geography"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/topics/rajasthan-art-culture",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 9,
+      "linkedFrom": [
+        "/exam/ras",
+        "/news/2nd-grade-teacher-previous-year-papers-hindi",
+        "/news/disha-20-20-all-subjects-hindi-science-computer-reet",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/disha-2020-rajasthan-gk-new-edition-2026-review",
+        "/news/disha-2020-rajasthan-history-culture-geography-review",
+        "/news/rajasthan-computer-instructor-pyq-syllabus-hindi",
+        "/news/rajasthan-gk-500-one-liner-questions-hindi",
+        "/news/rpsc-rssb-most-repeated-rajasthan-gk-questions-pyq"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/topics/rajasthan-economy",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 9,
+      "linkedFrom": [
+        "/exam/cet",
+        "/exam/cet/graduate",
+        "/exam/ras",
+        "/exam/upsc",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/disha-2020-rajasthan-gk-new-edition-2026-review",
+        "/news/rajasthan-gk-500-one-liner-questions-hindi",
+        "/news/rpsc-ras-prelims-previous-year-papers-subject-weightage",
+        "/news/rssb-vdo-previous-year-papers-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/pricing",
+      "file": "src/components/PricingPage.tsx",
+      "contextualInbound": 10,
+      "linkedFrom": [
+        "/about",
+        "/compare",
+        "/compare/dishapyq-vs-tayari24",
+        "/compare/dishapyq-vs-testline",
+        "/news/about-disha-20-20",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/best-pyq-book-rajasthan-gk-disha-2020-vs-others",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/disha-2020-rajasthan-gk-book-kaise-padhe-online-pyq-app-guide",
+        "/news/disha-2020-rajasthan-gk-new-edition-2026-review"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/news/rajasthan-cet-previous-year-paper-pdf-hindi",
+      "file": "seo/articles/23-rajasthan-cet-previous-year-paper-pdf-hindi.md",
+      "contextualInbound": 11,
+      "linkedFrom": [
+        "/exam/cet",
+        "/exam/cet/12th",
+        "/exam/cet/graduate",
+        "/news/best-pyq-book-rajasthan-gk-disha-2020-vs-others",
+        "/news/disha-20-20-all-subjects-hindi-science-computer-reet",
+        "/news/disha-2020-rajasthan-history-culture-geography-review",
+        "/news/rajasthan-cet-2026-exam-date-syllabus-admit-card",
+        "/news/rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi",
+        "/news/rajasthan-cet-graduate-previous-year-papers-hindi",
+        "/news/rajasthan-exams-2026-pyq-strategy-cet-reet-ras-patwari",
+        "/news/rajasthan-police-constable-pyq-pattern-2026"
+      ],
+      "inNavOrFooter": false,
+      "money": false
+    },
+    {
+      "route": "/exam/cet/12th",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 12,
+      "linkedFrom": [
+        "/compare/dishapyq-vs-tayari24",
+        "/compare/dishapyq-vs-testline",
+        "/exam/cet",
+        "/exam/cet/graduate",
+        "/exam/high-court-ldc",
+        "/exam/rajasthan-police",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/rajasthan-cet-2026-exam-date-syllabus-admit-card",
+        "/news/rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi",
+        "/news/rajasthan-cet-previous-year-paper-pdf-hindi",
+        "/news/rajasthan-cet-previous-year-question-paper-answers-bilingual",
+        "/pyq-vault"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/exam/ras",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 12,
+      "linkedFrom": [
+        "/about",
+        "/exam/upsc",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/ras-previous-year-question-paper-hindi",
+        "/news/rpsc-ras-prelims-previous-year-papers-subject-weightage",
+        "/topics/current-affairs",
+        "/topics/rajasthan-art-culture",
+        "/topics/rajasthan-economy",
+        "/topics/rajasthan-geography",
+        "/topics/rajasthan-history",
+        "/topics/rajasthan-polity"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/exam/vdo",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 12,
+      "linkedFrom": [
+        "/exam/cet",
+        "/exam/patwar",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/cet-patwari-vdo-computer-mcq-pyq-hindi",
+        "/news/computer-fundamentals-shortcut-keys-full-forms-hindi",
+        "/news/ms-office-networking-dbms-computer-mcq-hindi",
+        "/news/rajasthan-exams-2026-pyq-strategy-cet-reet-ras-patwari",
+        "/news/rpsc-5th-option-e-omr-mock-test-guide",
+        "/news/rscit-important-questions-2026-model-paper-hindi",
+        "/news/rssb-vdo-previous-year-papers-hindi",
+        "/topics/rajasthan-economy",
+        "/topics/rajasthan-geography"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/topics/rajasthan-polity",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 12,
+      "linkedFrom": [
+        "/exam/1st-grade-teacher",
+        "/exam/high-court-ldc",
+        "/exam/rajasthan-police",
+        "/exam/ras",
+        "/exam/ssc",
+        "/exam/upsc",
+        "/news/disha-20-20-all-subjects-hindi-science-computer-reet",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/disha-2020-rajasthan-gk-new-edition-2026-review",
+        "/news/rajasthan-gk-500-one-liner-questions-hindi",
+        "/news/rajasthan-police-constable-pyq-pattern-2026",
+        "/news/rpsc-ras-prelims-previous-year-papers-subject-weightage"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/exam/reet",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 13,
+      "linkedFrom": [
+        "/about",
+        "/exam/2nd-grade-teacher",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/reet-level-2-previous-year-papers-hindi",
+        "/news/reet-mains-previous-year-question-paper-pdf-all-years-hindi",
+        "/news/reet-previous-year-question-paper-level-1-2-solved-mcq",
+        "/news/reet-previous-year-question-papers-level-1-2-hindi",
+        "/topics/current-affairs",
+        "/topics/general-science",
+        "/topics/hindi-grammar",
+        "/topics/rajasthan-art-culture",
+        "/topics/rajasthan-history"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/exam/cet",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 14,
+      "linkedFrom": [
+        "/about",
+        "/news/cet-patwari-vdo-computer-mcq-pyq-hindi",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi",
+        "/news/rajasthan-cet-previous-year-paper-pdf-hindi",
+        "/news/rajasthan-cet-previous-year-question-paper-answers-bilingual",
+        "/topics/current-affairs",
+        "/topics/general-science",
+        "/topics/hindi-grammar",
+        "/topics/rajasthan-art-culture",
+        "/topics/rajasthan-economy",
+        "/topics/rajasthan-geography",
+        "/topics/rajasthan-history",
+        "/topics/rajasthan-polity"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/exam/patwar",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 15,
+      "linkedFrom": [
+        "/about",
+        "/exam/high-court-ldc",
+        "/exam/vdo",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/cet-patwari-vdo-computer-mcq-pyq-hindi",
+        "/news/computer-fundamentals-shortcut-keys-full-forms-hindi",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/ms-office-networking-dbms-computer-mcq-hindi",
+        "/news/patwar-previous-year-papers-answer-key-hindi",
+        "/topics/current-affairs",
+        "/topics/general-science",
+        "/topics/hindi-grammar",
+        "/topics/rajasthan-economy",
+        "/topics/rajasthan-geography",
+        "/topics/rajasthan-history"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/topics/current-affairs",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 15,
+      "linkedFrom": [
+        "/exam/1st-grade-teacher",
+        "/exam/2nd-grade-teacher",
+        "/exam/cet/12th",
+        "/exam/high-court-ldc",
+        "/exam/patwar",
+        "/exam/rajasthan-police",
+        "/exam/ras",
+        "/exam/reet",
+        "/exam/reet/level-1",
+        "/exam/reet/level-2",
+        "/exam/ssc",
+        "/exam/upsc",
+        "/exam/vdo",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/rajasthan-computer-instructor-pyq-syllabus-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/topics/general-science",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 15,
+      "linkedFrom": [
+        "/exam/2nd-grade-teacher",
+        "/exam/cet",
+        "/exam/cet/12th",
+        "/exam/high-court-ldc",
+        "/exam/patwar",
+        "/exam/rajasthan-police",
+        "/exam/reet",
+        "/exam/reet/level-1",
+        "/exam/reet/level-2",
+        "/exam/ssc",
+        "/exam/upsc",
+        "/exam/vdo",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi",
+        "/news/reet-level-2-previous-year-papers-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/topics/hindi-grammar",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 16,
+      "linkedFrom": [
+        "/exam/1st-grade-teacher",
+        "/exam/2nd-grade-teacher",
+        "/exam/cet",
+        "/exam/cet/12th",
+        "/exam/cet/graduate",
+        "/exam/high-court-ldc",
+        "/exam/patwar",
+        "/exam/rajasthan-police",
+        "/exam/reet",
+        "/exam/reet/level-1",
+        "/exam/reet/level-2",
+        "/exam/ssc",
+        "/exam/vdo",
+        "/news/high-court-ldc-previous-year-papers-hindi",
+        "/news/reet-level-1-previous-year-papers-hindi",
+        "/news/reet-previous-year-question-papers-level-1-2-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/topics",
+      "file": "src/components/TopicsTab.tsx",
+      "contextualInbound": 19,
+      "linkedFrom": [
+        "/about",
+        "/compare",
+        "/compare/dishapyq-vs-tayari24",
+        "/compare/dishapyq-vs-testline",
+        "/news/about-disha-20-20",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/cet-patwari-vdo-computer-mcq-pyq-hindi",
+        "/news/computer-fundamentals-shortcut-keys-full-forms-hindi",
+        "/news/disha-20-20-all-subjects-hindi-science-computer-reet",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/disha-2020-rajasthan-gk-book-kaise-padhe-online-pyq-app-guide",
+        "/news/disha-2020-rajasthan-gk-new-edition-2026-review",
+        "/news/how-to-study-efficiently-for-10-hours-daily",
+        "/news/ms-office-networking-dbms-computer-mcq-hindi",
+        "/news/rajasthan-computer-instructor-pyq-syllabus-hindi",
+        "/news/rajasthan-gk-500-one-liner-questions-hindi",
+        "/news/rscit-important-questions-2026-model-paper-hindi",
+        "/pricing",
+        "/pyq-vault"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/topics/rajasthan-geography",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 20,
+      "linkedFrom": [
+        "/exam/2nd-grade-teacher",
+        "/exam/cet",
+        "/exam/cet/12th",
+        "/exam/cet/graduate",
+        "/exam/patwar",
+        "/exam/ras",
+        "/exam/reet",
+        "/exam/reet/level-2",
+        "/exam/ssc",
+        "/exam/upsc",
+        "/exam/vdo",
+        "/news/2nd-grade-teacher-previous-year-papers-hindi",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/disha-2020-rajasthan-history-culture-geography-review",
+        "/news/high-court-ldc-previous-year-papers-hindi",
+        "/news/rajasthan-exams-2026-pyq-strategy-cet-reet-ras-patwari",
+        "/news/rajasthan-gk-500-one-liner-questions-hindi",
+        "/news/ras-previous-year-question-paper-hindi",
+        "/news/rpsc-ras-prelims-previous-year-papers-subject-weightage",
+        "/news/rssb-vdo-previous-year-papers-hindi"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/topics/rajasthan-history",
+      "file": "api/sitemap.js#CORE_ROUTES",
+      "contextualInbound": 23,
+      "linkedFrom": [
+        "/exam/1st-grade-teacher",
+        "/exam/cet",
+        "/exam/cet/graduate",
+        "/exam/patwar",
+        "/exam/rajasthan-police",
+        "/exam/ras",
+        "/exam/reet",
+        "/exam/reet/level-1",
+        "/exam/vdo",
+        "/news/2nd-grade-teacher-previous-year-papers-hindi",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/disha-2020-rajasthan-gk-book-kaise-padhe-online-pyq-app-guide",
+        "/news/disha-2020-rajasthan-history-culture-geography-review",
+        "/news/high-court-ldc-previous-year-papers-hindi",
+        "/news/rajasthan-cet-2026-exam-date-syllabus-admit-card",
+        "/news/rajasthan-cet-graduate-previous-year-papers-hindi",
+        "/news/rajasthan-exams-2026-pyq-strategy-cet-reet-ras-patwari",
+        "/news/rajasthan-gk-500-one-liner-questions-hindi",
+        "/news/rajasthan-police-constable-pyq-pattern-2026",
+        "/news/ras-previous-year-question-paper-hindi",
+        "/news/reet-mains-previous-year-question-paper-pdf-all-years-hindi",
+        "/news/rpsc-ras-prelims-previous-year-papers-subject-weightage",
+        "/news/rpsc-rssb-most-repeated-rajasthan-gk-questions-pyq"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/test-series",
+      "file": "src/components/TestSeriesPage.tsx",
+      "contextualInbound": 31,
+      "linkedFrom": [
+        "/about",
+        "/compare",
+        "/compare/dishapyq-vs-tayari24",
+        "/compare/dishapyq-vs-testline",
+        "/exam/ras",
+        "/exam/ssc",
+        "/exam/upsc",
+        "/news/1st-grade-teacher-previous-year-papers-hindi",
+        "/news/2nd-grade-teacher-previous-year-papers-hindi",
+        "/news/about-disha-20-20",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/how-to-study-efficiently-for-10-hours-daily",
+        "/news/patwar-previous-year-papers-answer-key-hindi",
+        "/news/rajasthan-cet-2026-exam-date-syllabus-admit-card",
+        "/news/rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi",
+        "/news/rajasthan-cet-graduate-previous-year-papers-hindi",
+        "/news/rajasthan-cet-previous-year-paper-pdf-hindi",
+        "/news/rajasthan-cet-previous-year-question-paper-answers-bilingual",
+        "/news/rajasthan-exams-2026-pyq-strategy-cet-reet-ras-patwari",
+        "/news/rajasthan-police-constable-pyq-pattern-2026",
+        "/news/ras-previous-year-question-paper-hindi",
+        "/news/reet-level-1-previous-year-papers-hindi",
+        "/news/reet-level-2-previous-year-papers-hindi",
+        "/news/reet-mains-previous-year-question-paper-pdf-all-years-hindi",
+        "/news/reet-previous-year-question-paper-level-1-2-solved-mcq",
+        "/news/reet-previous-year-question-papers-level-1-2-hindi",
+        "/news/rpsc-5th-option-e-omr-mock-test-guide",
+        "/news/rpsc-ras-prelims-previous-year-papers-subject-weightage",
+        "/news/rssb-vdo-previous-year-papers-hindi",
+        "/pricing"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/live-tests",
+      "file": "src/components/LiveTestsTab.tsx",
+      "contextualInbound": 36,
+      "linkedFrom": [
+        "/about",
+        "/compare",
+        "/compare/dishapyq-vs-tayari24",
+        "/compare/dishapyq-vs-testline",
+        "/exam/rajasthan-police",
+        "/exam/ssc",
+        "/news",
+        "/news/about-disha-20-20",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/best-pyq-book-rajasthan-gk-disha-2020-vs-others",
+        "/news/cet-patwari-vdo-computer-mcq-pyq-hindi",
+        "/news/disha-20-20-all-subjects-hindi-science-computer-reet",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/disha-2020-rajasthan-gk-book-kaise-padhe-online-pyq-app-guide",
+        "/news/disha-2020-rajasthan-history-culture-geography-review",
+        "/news/how-to-study-efficiently-for-10-hours-daily",
+        "/news/ms-office-networking-dbms-computer-mcq-hindi",
+        "/news/patwar-previous-year-papers-answer-key-hindi",
+        "/news/rajasthan-cet-2026-exam-date-syllabus-admit-card",
+        "/news/rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi",
+        "/news/rajasthan-cet-graduate-previous-year-papers-hindi",
+        "/news/rajasthan-cet-previous-year-paper-pdf-hindi",
+        "/news/rajasthan-cet-previous-year-question-paper-answers-bilingual",
+        "/news/rajasthan-computer-instructor-pyq-syllabus-hindi",
+        "/news/rajasthan-exams-2026-pyq-strategy-cet-reet-ras-patwari",
+        "/news/rajasthan-police-constable-pyq-pattern-2026",
+        "/news/ras-previous-year-question-paper-hindi",
+        "/news/reet-level-1-previous-year-papers-hindi",
+        "/news/reet-mains-previous-year-question-paper-pdf-all-years-hindi",
+        "/news/reet-previous-year-question-paper-level-1-2-solved-mcq",
+        "/news/rpsc-5th-option-e-omr-mock-test-guide",
+        "/news/rpsc-ras-prelims-previous-year-papers-subject-weightage",
+        "/news/rpsc-rssb-most-repeated-rajasthan-gk-questions-pyq",
+        "/news/rscit-important-questions-2026-model-paper-hindi",
+        "/news/rssb-vdo-previous-year-papers-hindi",
+        "/pricing"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    },
+    {
+      "route": "/pyq-vault",
+      "file": "src/components/PYQVaultTab.tsx",
+      "contextualInbound": 37,
+      "linkedFrom": [
+        "/about",
+        "/compare",
+        "/compare/dishapyq-vs-tayari24",
+        "/compare/dishapyq-vs-testline",
+        "/news/1st-grade-teacher-previous-year-papers-hindi",
+        "/news/about-disha-20-20",
+        "/news/best-app-for-rpsc-rssb-previous-year-question-papers",
+        "/news/best-pyq-book-rajasthan-gk-disha-2020-vs-others",
+        "/news/cet-patwari-vdo-computer-mcq-pyq-hindi",
+        "/news/computer-fundamentals-shortcut-keys-full-forms-hindi",
+        "/news/disha-20-20-all-subjects-hindi-science-computer-reet",
+        "/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi",
+        "/news/disha-2020-rajasthan-gk-book-kaise-padhe-online-pyq-app-guide",
+        "/news/disha-2020-rajasthan-gk-new-edition-2026-review",
+        "/news/disha-2020-rajasthan-history-culture-geography-review",
+        "/news/high-court-ldc-previous-year-papers-hindi",
+        "/news/how-to-study-efficiently-for-10-hours-daily",
+        "/news/ms-office-networking-dbms-computer-mcq-hindi",
+        "/news/patwar-previous-year-papers-answer-key-hindi",
+        "/news/rajasthan-cet-2026-exam-date-syllabus-admit-card",
+        "/news/rajasthan-cet-2026-question-paper-pdf-all-shifts-hindi",
+        "/news/rajasthan-cet-previous-year-paper-pdf-hindi",
+        "/news/rajasthan-cet-previous-year-question-paper-answers-bilingual",
+        "/news/rajasthan-computer-instructor-pyq-syllabus-hindi",
+        "/news/rajasthan-gk-500-one-liner-questions-hindi",
+        "/news/rajasthan-police-constable-pyq-pattern-2026",
+        "/news/ras-previous-year-question-paper-hindi",
+        "/news/reet-level-1-previous-year-papers-hindi",
+        "/news/reet-level-2-previous-year-papers-hindi",
+        "/news/reet-mains-previous-year-question-paper-pdf-all-years-hindi",
+        "/news/reet-previous-year-question-paper-level-1-2-solved-mcq",
+        "/news/reet-previous-year-question-papers-level-1-2-hindi",
+        "/news/rpsc-5th-option-e-omr-mock-test-guide",
+        "/news/rpsc-ras-prelims-previous-year-papers-subject-weightage",
+        "/news/rpsc-rssb-most-repeated-rajasthan-gk-questions-pyq",
+        "/news/rscit-important-questions-2026-model-paper-hindi",
+        "/pricing"
+      ],
+      "inNavOrFooter": false,
+      "money": true
+    }
+  ]
+}

@@ -24,7 +24,7 @@ language: "hi"
 | **प्रमुख आकर्षण** | 1992 से 2025–26 तक के RPSC व RSSB हल प्रश्नपत्र (Topic-Wise) |
 | **कवर किए गए विषय** | राजस्थान भूगोल, अर्थव्यवस्था, इतिहास, कला-संस्कृति व राजव्यवस्था |
 | **उपयोगी परीक्षाएँ** | RAS, CET, REET, Patwar, VDO, 1st/2nd Grade, Police, LDC |
-| **ऑनलाइन साथी** | [DishaPYQ App & PYQ Vault](https://dishapyq.online/pyq-vault) (टाइमर + 5th Option OMR) |
+| **ऑनलाइन साथी** | [असली परीक्षा पेपर्स का ऑनलाइन अभ्यास](https://dishapyq.online/pyq-vault) (टाइमर + 5th Option OMR) |
 
 ---
 
@@ -35,6 +35,13 @@ language: "hi"
 | **नवीनतम पेपर** | 2022–23 तक के पेपर | 2024–25 CET, RAS, 1st/2nd Grade शामिल |
 | **प्रशासनिक अपडेट** | पुराने जिले व आँकड़े | नवीनतम परीक्षा ट्रेंड के अनुसार अपडेटेड |
 | **व्याख्या स्तर** | संक्षिप्त तथ्य | अतिरिक्त परीक्षोपयोगी तथ्य (Exam Points) |
+
+<ProductCallout
+  title="Disha 20-20 के सभी विषय ऑनलाइन हल करें (₹0)"
+  description="राजस्थान इतिहास, भूगोल, कला-संस्कृति और राजव्यवस्था के 16,004 द्विभाषी MCQs टाइमर व 5th Option (E) के साथ।"
+  href="/topics?subject=rajasthan-history"
+  cta="विषय-वार PYQ अभ्यास शुरू करें"
+/>
 
 ---
 
@@ -48,12 +55,12 @@ language: "hi"
 ### किताब + DishaPYQ App कॉम्बो प्लान
 किताब पढ़ने के बाद सबसे बड़ी कमी होती है **टाइमर और नेगेटिव मार्किंग का अभ्यास न होना**। इसके लिए:
 1. पहले Disha 20-20 किताब से 1 अध्याय (जैसे: राजस्थान की नदियाँ) की व्याख्या पढ़ें।
-2. फिर [DishaPYQ Topics](https://dishapyq.online/topics) पर जाकर उसी अध्याय का **टाइम-बाउंड क्विज़** दें ताकि आपको असली परीक्षा (1/3 नेगेटिव मार्किंग + 5th Option E) का अनुभव मिले।
+2. फिर [राजस्थान GK के विषय-वार MCQs](https://dishapyq.online/topics) पर जाकर उसी अध्याय का **टाइम-बाउंड क्विज़** दें ताकि आपको असली परीक्षा (1/3 नेगेटिव मार्किंग + 5th Option E) का अनुभव मिले, या [कला-संस्कृति व राजव्यवस्था के प्रश्न](https://dishapyq.online/topics/rajasthan-art-culture) दोहराएँ।
 3. अधिक तुलना के लिए [Best PYQ Book for Rajasthan GK](https://dishapyq.online/news/best-pyq-book-rajasthan-gk-disha-2020-vs-others) और [Disha 20-20 Subject-Wise Guide](https://dishapyq.online/news/disha-20-20-all-subjects-hindi-science-computer-reet) भी पढ़ें।
 
 ### पुस्तक PDF के बिना अभ्यास: ऐप वाला रास्ता
 
-यदि आप **"Disha 2020 book PDF"** खोजते हुए यहाँ आए हैं — अनधिकृत प्रतियों से बचें, वे अक्सर पुराना संस्करण होती हैं। पुस्तक के सभी विषयों (इतिहास, भूगोल, राजव्यवस्था, अर्थव्यवस्था, कला-संस्कृति व कंप्यूटर PYQ) का अभ्यास [PYQ Vault](https://dishapyq.online/pyq-vault) और विषय-पृष्ठों पर अभी मुफ़्त उपलब्ध है — अध्याय-वार रास्ता [Disha 2020 Book PDF व ऐप अभ्यास Guide](https://dishapyq.online/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi) में दिया है। पुस्तक और ऐप साथ चलाएँ: पुस्तक से पढ़ें, ऐप से समयबद्ध अभ्यास करें।
+यदि आप **"Disha 2020 book PDF"** खोजते हुए यहाँ आए हैं — अनधिकृत प्रतियों से बचें, वे अक्सर पुराना संस्करण होती हैं। पुस्तक के सभी विषयों (इतिहास, भूगोल, [राजस्थान राजव्यवस्था](https://dishapyq.online/topics/rajasthan-polity), [राजस्थान अर्थव्यवस्था](https://dishapyq.online/topics/rajasthan-economy), कला-संस्कृति व कंप्यूटर PYQ) का मुफ़्त अभ्यास [DishaPYQ प्लान और ₹0 फ्री एक्सेस विवरण](https://dishapyq.online/pricing) के तहत उपलब्ध है — अध्याय-वार रास्ता [Disha 2020 Book PDF व ऐप अभ्यास Guide](https://dishapyq.online/news/disha-2020-book-new-edition-2026-pdf-app-practice-hindi) में दिया है। पुस्तक और ऐप साथ चलाएँ: पुस्तक से पढ़ें, ऐप से समयबद्ध अभ्यास करें।
 
 ---
 

@@ -12,7 +12,14 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — **CET 12th Level (1–3 दिसंबर 2026)** के आधिकारिक प्रश्नपत्रों तथा **CET Graduation Level (16–18 जनवरी 2027)** की आगामी परीक्षा के लिए **16 दिसंबर 2026** के नवीनतम एडमिट कार्ड निर्देशों के साथ अपडेटेड।
 
-**Rajasthan CET (Common Eligibility Test)** राजस्थान की सभी प्रमुख Group C भर्तियों — जैसे Patwar, VDO, Junior Accountant, Police Constable, Forest Guard और LDC — का प्रवेश द्वार है। यदि आप **16, 17 एवं 18 जनवरी 2027** को होने वाली **CET Graduation Level** परीक्षा देने जा रहे हैं, तो **2022, 2024 और दिसंबर 2026** के आधिकारिक प्रश्नपत्र हल करना सफलता का सबसे तेज़ रास्ता है। इस गाइड में आपको सभी **Google Drive PDFs**, दोनों स्तरों का सिलेबस, सुरक्षित स्कोर लक्ष्य और 30-दिन का द्विभाषी अभ्यास प्लान मिलेगा।
+**Rajasthan CET (Common Eligibility Test)** राजस्थान की सभी प्रमुख Group C भर्तियों — जैसे Patwar, VDO, Junior Accountant, Police Constable, Forest Guard और LDC — का प्रवेश द्वार है। यदि आप **16, 17 एवं 18 जनवरी 2027** को होने वाली [CET Graduation Level परीक्षा हब](https://dishapyq.online/exam/cet/graduate) या [CET 12th Level प्रश्न बैंक](https://dishapyq.online/exam/cet/12th) की तैयारी कर रहे हैं, तो **2022, 2024 और दिसंबर 2026** के आधिकारिक प्रश्नपत्र हल करना सफलता का सबसे तेज़ रास्ता है। इस गाइड में आपको सभी **Google Drive PDFs**, दोनों स्तरों का सिलेबस, सुरक्षित स्कोर लक्ष्य और 30-दिन का द्विभाषी अभ्यास प्लान मिलेगा।
+
+<ProductCallout
+  title="CET 2026–27 के द्विभाषी (Hindi + English) PYQs हल करें"
+  description="विज्ञान, अर्थव्यवस्था और कंप्यूटर के तकनीकी प्रश्न दोनों भाषाओं में 1/3 नेगेटिव मार्किंग के साथ अभ्यास करें।"
+  href="/exam/cet/graduate?lang=bilingual"
+  cta="CET द्विभाषी प्रैक्टिस शुरू करें"
+/>
 
 ---
 
@@ -58,8 +65,8 @@ language: "hi"
 
 1. **दिसंबर 2026 के दोनों 12th Level पेपर पहले हल करें:** इससे RSSB के नवीनतम करंट अफेयर्स, आर्थिक आँकड़ों और राजस्थान GK प्रश्नों का ताज़ा ट्रेंड तुरंत पता चल जाएगा।
 2. **फिर 2024 Graduate Papers (A11, A15) 3-घंटे टाइमर से हल करें:** 1/3 नेगेटिव मार्किंग के साथ अपना स्कोर जांचें — लक्ष्य कम से कम **180–210+ अंक (300 में से)** रखें।
-3. **Bilingual (हिंदी + अंग्रेज़ी) अभ्यास करें:** विज्ञान, अर्थव्यवस्था और कंप्यूटर के तकनीकी शब्दों को दोनों भाषाओं में समझने के लिए [DishaPYQ CET Hub](https://dishapyq.online/exam/cet) और [PYQ Vault](https://dishapyq.online/pyq-vault) का उपयोग करें।
-4. **5th Option (E) मॉक टेस्ट दें:** [DishaPYQ Live Tests](https://dishapyq.online/live-tests) पर 5-विकल्प OMR पैटर्न का अभ्यास करें ताकि परीक्षा के दिन 10% खाली-प्रश्न गलती न हो।
+3. **Bilingual (हिंदी + अंग्रेज़ी) अभ्यास करें:** विज्ञान, अर्थव्यवस्था और कंप्यूटर के तकनीकी शब्दों को दोनों भाषाओं में समझने के लिए [संपूर्ण CET अभ्यास केंद्र](https://dishapyq.online/exam/cet) और [आधिकारिक CET पेपर वॉल्ट](https://dishapyq.online/pyq-vault) का उपयोग करें।
+4. **5th Option (E) मॉक टेस्ट दें:** [5-विकल्प OMR पैटर्न लाइव टेस्ट](https://dishapyq.online/live-tests) और [CET फुल-लेंथ परीक्षा टेस्ट सीरीज़](https://dishapyq.online/test-series) पर अभ्यास करें ताकि परीक्षा के दिन 10% खाली-प्रश्न गलती न हो।
 5. **एडमिट कार्ड व शिफ्ट निर्देश:** 16–18 जनवरी 2027 की समय-सारणी व डाउनलोड स्टेप्स के लिए [CET 2026 Exam Date & Admit Card Guide](https://dishapyq.online/news/rajasthan-cet-2026-exam-date-syllabus-admit-card) पढ़ें।
 
 ---

@@ -12,7 +12,14 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — **REET 2025 (27 व 28 फरवरी 2025)** के Level 1 तथा Level 2 (Maths/Science एवं Social Studies) के आधिकारिक प्रश्नपत्रों व उत्तर कुंजी के साथ अपडेटेड।
 
-**REET (राजस्थान अध्यापक पात्रता परीक्षा)** पास करने के लिए Level 1 (कक्षा 1–5) और Level 2 (कक्षा 6–8) दोनों में **150 प्रश्न (150 अंक, 150 मिनट)** पूछे जाते हैं। चूँकि REET पात्रता परीक्षा में गलत उत्तर पर **कोई नेगेटिव मार्किंग नहीं** होती, इसलिए पिछले वर्षों के प्रश्नपत्र हल करके आप आसानी से 110+ अंक प्राप्त कर सकते हैं। नीचे आपको तीनों स्ट्रीम के **REET 2025 PDF (Answer Key सहित, Google Drive)** और दोनों स्तरों का तुलनात्मक पैटर्न मिलेगा।
+**REET (राजस्थान अध्यापक पात्रता परीक्षा)** पास करने के लिए Level 1 (कक्षा 1–5) और Level 2 (कक्षा 6–8) दोनों में **150 प्रश्न (150 अंक, 150 मिनट)** पूछे जाते हैं। चूँकि REET पात्रता परीक्षा में गलत उत्तर पर **कोई नेगेटिव मार्किंग नहीं** होती, इसलिए पिछले वर्षों के प्रश्नपत्र हल करके आप आसानी से 110+ अंक प्राप्त कर सकते हैं। नीचे आपको [REET Level 1 परीक्षा हब](https://dishapyq.online/exam/reet/level-1) और [REET Level 2 विषय-वार हब](https://dishapyq.online/exam/reet/level-2) के साथ तीनों स्ट्रीम के **REET 2025 PDF (Answer Key सहित)** मिलेंगे।
+
+<ProductCallout
+  title="REET Level 1 और Level 2 मॉक टेस्ट मुफ्त हल करें"
+  description="हिंदी व्याकरण, सामान्य विज्ञान और राजस्थान GK के साथ REET पैटर्न की फुल-सिलेबस टेस्ट सीरीज़ आज़माएँ।"
+  href="/exam/reet?level=both"
+  cta="REET PYQ अभ्यास शुरू करें"
+/>
 
 ---
 
@@ -46,7 +53,7 @@ language: "hi"
 2. **2025 के आधिकारिक सेट हल करें:** ऊपर दिए गए Google Drive PDF से 150 मिनट का टाइमर लगाकर अभ्यास करें।
 3. **RBSE कक्षा 3–10 की पुस्तकों से मिलान करें:** EVS, विज्ञान और सामाजिक अध्ययन के अधिकांश प्रश्न सीधे राजस्थान बोर्ड की किताबों से आते हैं।
 4. **5th Option (E) का ध्यान रखें:** पात्रता परीक्षा में गलत उत्तर पर अंक नहीं कटते, इसलिए सभी 150 प्रश्न हल करें।
-5. **ऑनलाइन मॉक अभ्यास करें:** [DishaPYQ REET Hub](https://dishapyq.online/exam/reet) और [PYQ Vault](https://dishapyq.online/pyq-vault) पर नियमित टेस्ट दें।
+5. **ऑनलाइन मॉक अभ्यास करें:** [REET के संपूर्ण PYQ संग्रह](https://dishapyq.online/exam/reet), [संपूर्ण REET ऑनलाइन टेस्ट सीरीज़](https://dishapyq.online/test-series) और [आधिकारिक पेपर अभ्यास वॉल्ट](https://dishapyq.online/pyq-vault) पर नियमित टेस्ट दें।
 
 ---
 
@@ -55,7 +62,7 @@ language: "hi"
 | स्रोत विवरण | सत्यापन तिथि | लिंक |
 |---|---|---|
 | **माध्यमिक शिक्षा बोर्ड राजस्थान (BSER)** | 17 December 2026 | [rajeduboard.rajasthan.gov.in](https://rajeduboard.rajasthan.gov.in) |
-| **DishaPYQ REET Portal** | 17 December 2026 | [dishapyq.online/exam/reet](https://dishapyq.online/exam/reet) |
+| **हिंदी व्याकरण व विज्ञान MCQs** | 17 December 2026 | [REET हिंदी व्याकरण प्रश्न बैंक](https://dishapyq.online/topics/hindi-grammar) |
 
 ---
 
