@@ -14,7 +14,7 @@
     ".env.example": "9caf51a75253b3affca909d4e75c6f9e2cffd67be09192034c6b6f618b8a63be",
     ".github/workflows/build-aab.yml": "3211d0b32e9668252ef72eec03c02506d9aca8ed127871c36096a7491168a87e",
     ".github/workflows/build-apk.yml": "636f227317310e72a8c66149c7bfa90d19259401882629b0f9d33334fa995ff3",
-    ".github/workflows/build-check.yml": "363bc11ff31c3ff923673d253bc7df4e05cac7f9326bbe0ee0726439f6ec505f",
+    ".github/workflows/build-check.yml": "0a269a19bbf99536c493c19cd5baea4cfbd8a148dd8cfe58954610f09675198e",
     ".github/workflows/cashfree-reconcile.yml": "6bbef26c5736a8ac8461da9cb9b9a66200674ad9a0c195a56175e8f3c49c3313",
     ".github/workflows/cleanup-science-orphans.yml": "34f162104955a53cac97c771a41fa7445116d2a9dba19351f2eb3b7f13281ae9",
     ".github/workflows/cloudflare-pages-test.yml": "0b9b8d6744f926ddfa1a186801493287b7d1cf80c864a4185c8cd2095e40fa20",
@@ -181,7 +181,7 @@
     "functions/sb/[[path]].js": "c2a1ed2fc052233a8a7274ec58902b0d53ab08382c8ff3f8f213158f4aaf31ce",
     "index.html": "d56d30696f4bf8f89fbf8390dbd8125be16fdb41c4f022e97a7f12c4fb4f466b",
     "metadata.json": "c3ce49bb22077e3654ff72f8da1c4b7db33af947cc440af0d7ee36715d87aa79",
-    "package.json": "12d258390e224f3b80abd933dfcedfebef3be2ff1a759a20882b3460263bb520",
+    "package.json": "6502e1b69d28f701c4e42e7377a2b86ad454b7a8fb283a4fe582802acfd19eda",
     "pnpm-lock.yaml": "75b346b8bbe5124c63c0a2454ecfd888be2293b0cc5508699278428a3594abb8",
     "pnpm-workspace.yaml": "fd98e4924418e892c21f0fc9fb4df871efa9e7aeb130c8b450f02e9670d4ba44",
     "public/.well-known/ard.json": "83264210c08df7686515acd3e10de53ce4cedf45a7bf2e781128702fd9ab982f",
@@ -1280,7 +1280,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-22T21:39:57.970Z",
+  "lastSealedAt": "2026-12-22T21:40:57.031Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

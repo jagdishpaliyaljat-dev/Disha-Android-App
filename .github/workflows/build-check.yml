@@ -28,6 +28,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
 
+      - name: Code Lock Verification
+        run: pnpm run lock:verify
+
       - name: Typecheck
         run: pnpm run lint
 
