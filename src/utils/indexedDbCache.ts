@@ -388,34 +388,44 @@ export async function saveCachedCurriculum(
       const store = tx.objectStore(STORE_CURRICULUM);
       const getReq = store.get("syllabus_tree");
       getReq.onsuccess = () => {
-        const existing = getReq.result as CachedCurriculumRecord | undefined;
-        const record: CachedCurriculumRecord = {
-          id: "syllabus_tree",
-          subjects: subjects || existing?.subjects || [],
-          chapters: chapters || existing?.chapters || [],
-          topics: topics || existing?.topics || [],
-          subTopics: subTopics !== undefined ? subTopics : (existing?.subTopics || []),
-          questions: questions !== undefined ? questions : (existing?.questions || []),
-          customQuestions: customQuestions !== undefined ? customQuestions : (existing?.customQuestions || []),
-          cachedAt: Date.now()
-        };
-        store.put(record);
+        try {
+          const existing = getReq.result as CachedCurriculumRecord | undefined;
+          const record: CachedCurriculumRecord = {
+            id: "syllabus_tree",
+            subjects: subjects || existing?.subjects || [],
+            chapters: chapters || existing?.chapters || [],
+            topics: topics || existing?.topics || [],
+            subTopics: subTopics !== undefined ? subTopics : (existing?.subTopics || []),
+            questions: questions !== undefined ? questions : (existing?.questions || []),
+            customQuestions: customQuestions !== undefined ? customQuestions : (existing?.customQuestions || []),
+            cachedAt: Date.now()
+          };
+          store.put(record);
+        } catch {
+          resolve();
+        }
       };
-      getReq.onerror = () => {
-        const record: CachedCurriculumRecord = {
-          id: "syllabus_tree",
-          subjects: subjects || [],
-          chapters: chapters || [],
-          topics: topics || [],
-          subTopics: subTopics || [],
-          questions: questions || [],
-          customQuestions: customQuestions || [],
-          cachedAt: Date.now()
-        };
-        store.put(record);
+      getReq.onerror = (event) => {
+        try {
+          event.preventDefault?.();
+          const record: CachedCurriculumRecord = {
+            id: "syllabus_tree",
+            subjects: subjects || [],
+            chapters: chapters || [],
+            topics: topics || [],
+            subTopics: subTopics || [],
+            questions: questions || [],
+            customQuestions: customQuestions || [],
+            cachedAt: Date.now()
+          };
+          store.put(record);
+        } catch {
+          resolve();
+        }
       };
       tx.oncomplete = () => resolve();
       tx.onerror = () => resolve();
+      tx.onabort = () => resolve();
     } catch {
       resolve();
     }

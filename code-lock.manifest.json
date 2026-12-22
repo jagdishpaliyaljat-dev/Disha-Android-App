@@ -888,7 +888,7 @@
     "src/utils/idempotency.ts": "cf22543baadf75f326cb3ef8a104441ee5ea5b284a3cd4f8b961367488a89f26",
     "src/utils/imageOptimizer.ts": "8ee4a8b74638eb4cf97d9fb04cb92b0bdd906f4756717acc8e533eb76b747770",
     "src/utils/indexNowService.ts": "99899dd956dc34199ecd255d6f8d5057ddd98e879b67fcafb5703eac5f46ecfa",
-    "src/utils/indexedDbCache.ts": "50117ce9873a4fca7610755f4551eeefd46fb0508a7d55d970f3e7f8d16e1515",
+    "src/utils/indexedDbCache.ts": "eaaecad2d97696c06f6e52f8c385f2bb03cd66d8bdd9ed05317ba805b1b2bb03",
     "src/utils/leaderboardManagerService.ts": "e572325c84883e809a810322917db8068f54d3448e788ed3ce6f514e1d06493c",
     "src/utils/liveTestStorage.ts": "f69511cbde13d2a1aa478204608510787b166c1b29d4c86d491c578cc1aeabbd",
     "src/utils/localDatabaseEngine.ts": "934cf69b3ed5ff121793469a78aa61cbd103edc9be0a2901832cd31bd6577ac0",
@@ -1267,7 +1267,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-21T21:17:21.366Z",
+  "lastSealedAt": "2026-12-22T05:26:16.653Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
