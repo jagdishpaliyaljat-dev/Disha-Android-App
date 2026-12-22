@@ -145,11 +145,15 @@ function findLockedGroupMembership(manifest) {
 }
 
 function resolveUnlockGroups(unlockGroup) {
+  const argUnlock = (unlockGroup || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
   const envUnlock = (process.env.CODE_LOCK_UNLOCK_GROUP || '')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
-  return new Set([...(unlockGroup ? [unlockGroup.trim()] : []), ...envUnlock].filter(Boolean));
+  return new Set([...argUnlock, ...envUnlock]);
 }
 
 export function verifyLock({ rootDir = process.cwd(), staged = false, allow = [], group, unlockGroup } = {}) {

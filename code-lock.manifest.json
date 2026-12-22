@@ -165,7 +165,7 @@
     "docs/superpowers/specs/2026-11-30-premium-plans-minimalist-sheet-design.md": "fa82504a7436aac62e9ea710c2d466cbbe3646cf6bfcca76a8aa9fd74806aff1",
     "docs/superpowers/specs/2026-12-04-vercel-edge-cache-offload-design.md": "fd6c829cf4ef2eead7f3cb7b917ccbabc35e114f9f3220fbcc833f04c1dc550f",
     "docs/superpowers/specs/2026-12-07-login-screen-redesign-design.md": "6f664cf0250b81d1dad6e272645549ea057b46a324ba439c45e776fc86175ada",
-    "docs/superpowers/specs/2026-12-23-feature-module-code-lock-design.md": "d8e95b5da7ea68d1e12b578e7a6eab7011ca4d5259651e7415aca8bec2fb9486",
+    "docs/superpowers/specs/2026-12-23-feature-module-code-lock-design.md": "c046770caabac134d40755fd3699ea75fb38d76af5fc0b8c8d632354556c6caf",
     "e2e/app.spec.ts": "3716c914ea15680d9b5b96d8aae3360710d4b9a20795f6bee4905931f47a8d2d",
     "e2e/maestro/disha-smoke.yaml": "71bbb1e093698f65f59fcbc8d19c9fd0942c56da1b4d90158ab28f47f8044f09",
     "eslint.config.js": "b3a6113908b93b6ccf95e885f277bf12d2f9932e12587674da1f4aca33ac6f68",
@@ -344,7 +344,7 @@
     "scripts/analyze_database.ts": "cf360800a159ba4a0940a1d49a88195005e6245b2445ce78650eec08b9d9a984",
     "scripts/analyze_prajamandal.ts": "37f8d7008d283c4a2d02685981db5b53cfde06cba84257cea89b4aad505e9b94",
     "scripts/art_culture_questions.py": "1cf0494fe77825fe3bd5718b3967961f7292466ff4346ead334b73118c10dfa1",
-    "scripts/assign_lock_groups.mjs": "3dd2afd5d2c4a694acb9064807685f41e68352b8bf4e292c4d9a37f2c3b7dfde",
+    "scripts/assign_lock_groups.mjs": "84f9487ce379e5f68ad8b7654a8cc077adef29ee7a0eb11873a8f6c61a0209e1",
     "scripts/audit_and_purge_orphans.ts": "517e26ebef5765f5de79a1cf382442253301bb678c69de4994282788306aa0ce",
     "scripts/audit_database_and_sync.mjs": "95c02c687ee588383c91f6f43586c7979e4a380dc21ddf4555c33c25cce5ace0",
     "scripts/audit_deep_inspection.py": "715710d284e0da671db25c22e3225a23bf08ad0ebe2192976912948240350d11",
@@ -354,7 +354,7 @@
     "scripts/build_and_publish_snapshot.py": "6171ca2b950a8ce772a99460c81e1e6a0d28b06b0889dd7f1d924311e1683d8b",
     "scripts/check_bharatpur_indices.ts": "a90a6264a59535d26697626ceb95849a4d43b9869023c847eca7c30a43202fd8",
     "scripts/chrome74CssCompat.ts": "6cc656d42b93718dc5e485c21b47c59487786f8e70d784aac3e49d61b369d442",
-    "scripts/code_lock.mjs": "0fbb3444867b39f907923054b5a6bca94dc63fe4da0cc448510fe5044b678581",
+    "scripts/code_lock.mjs": "3e8091fd722cc5f272dfae66e6fd2d4ac5b6a4d1021fa466fffc8d9226881cea",
     "scripts/codemod_transition_all.mjs": "744eebb1b2a88eed28babe7bc0a26de6dd8c46070611b2c9d157ff823fc02b4d",
     "scripts/count_regions.ts": "8e3761174b63249c5a01c874d25b5d020255304bee7846dd3513cb32fbc1cb73",
     "scripts/create_phase2_backup.ts": "e00915faad3611b87a10ae4e9d897794690445fe27059e098d4d7b07c81de84c",
@@ -1123,7 +1123,7 @@
     "tests/cloud-sync-recovery.test.ts": "7d3055e2ece90c623236b8a99079b9093ea390c68532009fc5fdba551a1e826f",
     "tests/coaching-folder-hierarchy.test.tsx": "d492fa50ecc72be8040974ff9c3d3e98380287c8a700e9f2f898b32bec48e37c",
     "tests/coaching-import-destinations.test.tsx": "87a9035163575e25ebef51337cc6b128f08e22d3430bcdd6525bc2a362315ba9",
-    "tests/code-lock.test.ts": "b6eff299aa3903d92fd1a1bf917f4280856e464f2387eb61c463fc229482fa46",
+    "tests/code-lock.test.ts": "c3c53fdbecf70552534e9c65d25da2b4ebb3ff27aa6850d2e5be73494ae20aaf",
     "tests/compact-toast-manager.test.ts": "abe49bc332e87f005a77d19db23d9c429a23fbfe1d350b8f5e4ce7c6749de2d9",
     "tests/concurrency_1000_users_stress_test.ts": "1fe19a30b7b6854adec1d9e5aa521458f6a5dbbb04c001a36389c7179a32d5ea",
     "tests/contact-submission.test.ts": "2767253ab4c13f339edd7c7fe50eda29d1ef3b2a3f5b9e2d19fe488553730a1f",
@@ -1280,7 +1280,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-22T21:40:57.031Z",
+  "lastSealedAt": "2026-12-22T21:45:28.805Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
@@ -1337,7 +1337,7 @@
     "adminPanelSystem": {
       "policy": "COMPLETELY FROZEN (adminPanelSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-adminPanelSystem-v1.0.178",
-      "lockedAt": "2026-12-22T21:39:58.175Z",
+      "lockedAt": "2026-12-22T21:45:28.888Z",
       "files": [
         "src/components/AdminTab.tsx",
         "src/components/admin/AdminAdMobControlSection.tsx",
@@ -1430,10 +1430,13 @@
     "adsAndMonetization": {
       "policy": "COMPLETELY FROZEN (adsAndMonetization): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-adsAndMonetization-v1.0.178",
-      "lockedAt": "2026-12-22T21:39:58.192Z",
+      "lockedAt": "2026-12-22T21:45:28.895Z",
       "files": [
         "src/components/ads/NativeInFeedAdCard.tsx",
+        "src/services/payment/adOptimizationService.ts",
         "src/types/admob.ts",
+        "src/utils/admobService.ts",
+        "tests/ad-optimization-system.test.ts",
         "tests/admob-advanced-service.test.ts",
         "tests/admob-pause-sync.test.ts",
         "tests/admob-service.test.ts",
@@ -1443,7 +1446,7 @@
     "aiVideoNotesSystem": {
       "policy": "COMPLETELY FROZEN (aiVideoNotesSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-aiVideoNotesSystem-v1.0.178",
-      "lockedAt": "2026-12-22T21:39:58.214Z",
+      "lockedAt": "2026-12-22T21:45:28.904Z",
       "files": [
         "src/features/aiVideoNotes/components/AIVideoNotesTab.tsx",
         "src/features/aiVideoNotes/components/InAppVideoModal.tsx",
@@ -1467,7 +1470,7 @@
     "analyzerSystem": {
       "policy": "COMPLETELY FROZEN (analyzerSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-analyzerSystem-v1.0.178",
-      "lockedAt": "2026-12-22T21:39:58.231Z",
+      "lockedAt": "2026-12-22T21:45:28.910Z",
       "files": [
         "src/components/analyzer/AnalysesHistoryModal.tsx",
         "src/components/analyzer/AnalysisReportView.tsx",
@@ -1482,7 +1485,7 @@
     "androidNative": {
       "policy": "COMPLETELY FROZEN (androidNative): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-androidNative-v1.0.178",
-      "lockedAt": "2026-12-22T21:39:58.272Z",
+      "lockedAt": "2026-12-22T21:45:28.929Z",
       "files": [
         "android/.gitignore",
         "android/.kotlin/sessions/kotlin-compiler-156929595857392226.salive",
@@ -1542,7 +1545,7 @@
     "battleSystem": {
       "policy": "COMPLETELY FROZEN (battleSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-battleSystem-v1.0.178",
-      "lockedAt": "2026-12-22T21:39:58.296Z",
+      "lockedAt": "2026-12-22T21:45:28.938Z",
       "files": [
         "src/components/battle/BattleArenaView.tsx",
         "src/components/battle/BattleAvatar.tsx",
@@ -1564,7 +1567,7 @@
     "buildAndCi": {
       "policy": "COMPLETELY FROZEN (buildAndCi): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-buildAndCi-v1.0.178",
-      "lockedAt": "2026-12-22T21:39:58.315Z",
+      "lockedAt": "2026-12-22T21:45:28.951Z",
       "files": [
         ".env.example",
         ".github/workflows/build-aab.yml",
@@ -1597,7 +1600,7 @@
     "cloudflareBackend": {
       "policy": "COMPLETELY FROZEN (cloudflareBackend): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-cloudflareBackend-v1.0.178",
-      "lockedAt": "2026-12-22T21:39:58.331Z",
+      "lockedAt": "2026-12-22T21:45:28.958Z",
       "files": [
         "api/curriculum-sync.js",
         "api/indexnow.js",
@@ -1622,7 +1625,7 @@
     "coreAppAndQuiz": {
       "policy": "COMPLETELY FROZEN (coreAppAndQuiz): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-coreAppAndQuiz-v1.0.178",
-      "lockedAt": "2026-12-22T21:39:58.483Z",
+      "lockedAt": "2026-12-22T21:45:29.006Z",
       "files": [
         "src/App.tsx",
         "src/components/AIImportModal.tsx",
@@ -1747,7 +1750,6 @@
         "src/utils/__tests__/run_tests.ts",
         "src/utils/accountEnforcement.ts",
         "src/utils/accuracyHeatmapService.ts",
-        "src/utils/admobService.ts",
         "src/utils/analytics.ts",
         "src/utils/api.ts",
         "src/utils/appConfigService.ts",
@@ -1779,7 +1781,6 @@
         "src/utils/htmlMcqParser.ts",
         "src/utils/idempotency.ts",
         "src/utils/imageOptimizer.ts",
-        "src/utils/indexNowService.ts",
         "src/utils/indexedDbCache.ts",
         "src/utils/leaderboardManagerService.ts",
         "src/utils/liveTestStorage.ts",
@@ -1815,10 +1816,7 @@
         "src/utils/safeStorage.ts",
         "src/utils/scanMcqDuplicates.ts",
         "src/utils/sentryInit.ts",
-        "src/utils/seo.ts",
-        "src/utils/seoHelper.ts",
         "src/utils/shareService.ts",
-        "src/utils/sitemapGenerator.ts",
         "src/utils/smartArticleImporter.ts",
         "src/utils/smartPriority.ts",
         "src/utils/smartTestGenerator.ts",
@@ -1846,7 +1844,7 @@
     "currentAffairsSystem": {
       "policy": "COMPLETELY FROZEN (currentAffairsSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-currentAffairsSystem-v1.0.178",
-      "lockedAt": "2026-12-22T21:39:58.507Z",
+      "lockedAt": "2026-12-22T21:45:29.014Z",
       "files": [
         "src/components/admin/AdminNewsSectionV2.tsx",
         "src/components/currentAffairs/CurrentAffairsTab.tsx",
@@ -1865,7 +1863,7 @@
     "notificationsSystem": {
       "policy": "COMPLETELY FROZEN (notificationsSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-notificationsSystem-v1.0.178",
-      "lockedAt": "2026-12-22T21:39:58.539Z",
+      "lockedAt": "2026-12-22T21:45:29.023Z",
       "files": [
         "public/sw-push-handler.js",
         "src/components/NotificationsPage.tsx",
@@ -1892,7 +1890,7 @@
     "paymentSystem": {
       "policy": "COMPLETELY FROZEN (paymentSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-paymentSystem-v1.0.178",
-      "lockedAt": "2026-12-22T21:39:58.636Z",
+      "lockedAt": "2026-12-22T21:45:29.038Z",
       "files": [
         "src/components/admin/monetization/CashfreeIntelligenceTab.tsx",
         "src/components/admin/monetization/CouponManagementTab.tsx",
@@ -1908,7 +1906,6 @@
         "src/components/payment/PremiumUpgradeModal.tsx",
         "src/config/paymentConfig.ts",
         "src/contexts/SubscriptionContext.tsx",
-        "src/services/payment/adOptimizationService.ts",
         "src/services/payment/cashfreeService.ts",
         "src/services/payment/couponService.ts",
         "src/services/payment/entitlementEngine.ts",
@@ -1932,7 +1929,7 @@
     "scriptsAndAssets": {
       "policy": "COMPLETELY FROZEN (scriptsAndAssets): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-scriptsAndAssets-v1.0.178",
-      "lockedAt": "2026-12-22T21:39:59.064Z",
+      "lockedAt": "2026-12-22T21:45:29.151Z",
       "files": [
         ".agent/skills/strict-minimal-scope/SKILL.md",
         "AUDIT_REPORT.md",
@@ -2180,7 +2177,6 @@
         "scripts/forensic_prajamandal_audit.ts",
         "scripts/forensic_topic_audit.ts",
         "scripts/full_data_integrity_audit.mjs",
-        "scripts/generate-sitemap.ts",
         "scripts/generate_all_50_district_paths.mjs",
         "scripts/generate_app_icons.py",
         "scripts/generate_disha_pyq_branding.py",
@@ -2191,7 +2187,6 @@
         "scripts/generate_playstore_feature_graphic.py",
         "scripts/generate_playstore_screenshots.py",
         "scripts/generate_recovery_report.ts",
-        "scripts/generate_sitemap.mjs",
         "scripts/generate_splash_assets.py",
         "scripts/globalTopicAudit.ts",
         "scripts/independent_audit_phase2.ts",
@@ -2280,7 +2275,6 @@
         "scripts/verify_user_app_visibility.ts",
         "tests/accuracy-heatmap.test.ts",
         "tests/accuracy-heatmap.test.tsx",
-        "tests/ad-optimization-system.test.ts",
         "tests/ai-import-pyq-only-e2e.test.tsx",
         "tests/ai-mcq-import-functional.test.ts",
         "tests/ai-mcq-json-import-spec.test.ts",
@@ -2333,14 +2327,12 @@
         "tests/free-plan-enforcement.test.ts",
         "tests/full-data-integrity-audit.test.ts",
         "tests/full-exam-question-time.test.tsx",
-        "tests/geo-visibility-fixes.test.ts",
         "tests/guest-migration.test.ts",
         "tests/helpers/liveBaseline.ts",
         "tests/html-import-rendering.test.ts",
         "tests/html-mcq-parser.test.ts",
         "tests/import-publish-integrity.test.ts",
         "tests/import-sync-data-loss-regression.test.ts",
-        "tests/indexnow-auth.test.ts",
         "tests/leaderboard-upsert.test.ts",
         "tests/live-students-presence.test.ts",
         "tests/live-tests-schedule-gate.test.tsx",
@@ -2353,7 +2345,6 @@
         "tests/native-stability.test.tsx",
         "tests/navigation-performance-audit.test.ts",
         "tests/offline-and-backup.test.tsx",
-        "tests/og-crawler-soft404.test.ts",
         "tests/pdf-export-selection.test.tsx",
         "tests/performance-battery-optimizer.test.ts",
         "tests/phase1_sync_registry_test.ts",
@@ -2397,11 +2388,9 @@
         "tests/seed-payload.test.ts",
         "tests/sentryInit.test.ts",
         "tests/session-fixes-regression.test.ts",
-        "tests/sitemap-generator-sync.test.ts",
         "tests/smart-bookmark-tags.test.tsx",
         "tests/snapshot-sync-architecture.test.ts",
         "tests/staging_validation_suite.ts",
-        "tests/static-sitemap.test.ts",
         "tests/strict_24h_sync_master_test.ts",
         "tests/student-learning-ux.test.tsx",
         "tests/student-pilot-functional.test.ts",
@@ -2432,7 +2421,7 @@
     "seoAndContent": {
       "policy": "COMPLETELY FROZEN (seoAndContent): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-seoAndContent-v1.0.178",
-      "lockedAt": "2026-12-22T21:39:59.185Z",
+      "lockedAt": "2026-12-22T21:45:29.192Z",
       "files": [
         "public/compare/dishapyq-vs-tayari24.html",
         "public/compare/dishapyq-vs-testline.html",
@@ -2452,6 +2441,8 @@
         "public/og/ssc.jpg",
         "public/og/upsc.jpg",
         "public/og/vdo.jpg",
+        "scripts/generate-sitemap.ts",
+        "scripts/generate_sitemap.mjs",
         "scripts/seo_generate_article_payloads.mjs",
         "scripts/seo_generate_covers.py",
         "seo/articles/01-disha-2020-rajasthan-gk-25th-edition-review.md",
@@ -2557,15 +2548,24 @@
         "seo/redirect-map.csv",
         "seo/url-inventory.csv",
         "src/components/seo/SeoLandingStrip.tsx",
+        "src/utils/indexNowService.ts",
+        "src/utils/seo.ts",
+        "src/utils/seoHelper.ts",
+        "src/utils/sitemapGenerator.ts",
+        "tests/geo-visibility-fixes.test.ts",
         "tests/google-seo-improvements.test.ts",
+        "tests/indexnow-auth.test.ts",
         "tests/middleware-seo-guards.test.ts",
-        "tests/seo-audit-fixes.test.tsx"
+        "tests/og-crawler-soft404.test.ts",
+        "tests/seo-audit-fixes.test.tsx",
+        "tests/sitemap-generator-sync.test.ts",
+        "tests/static-sitemap.test.ts"
       ]
     },
     "supabaseBackend": {
       "policy": "COMPLETELY FROZEN (supabaseBackend): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-supabaseBackend-v1.0.178",
-      "lockedAt": "2026-12-22T21:39:59.250Z",
+      "lockedAt": "2026-12-22T21:45:29.210Z",
       "files": [
         "supabase/cleanup_science_orphan_questions_2026-12-12.sql",
         "supabase/functions/admin-crm-config/index.ts",

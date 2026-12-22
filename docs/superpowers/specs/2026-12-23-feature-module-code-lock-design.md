@@ -26,20 +26,20 @@ Freeze 100% of the Disha PYQ codebase into independent, feature-level lock group
    - `loginSystem` (17 files)
    - `dishaAiSystem` (21 files)
 2. **New Feature & Subsystem Groups (100% remaining tracked files):**
-   - `paymentSystem` — Payment UI, payment services, Cashfree functions/migrations & payment tests
+   - `paymentSystem` — Payment UI (`src/components/payment/**`), payment services (`src/services/payment/**`), monetization/coupon utils & payment tests
    - `battleSystem` — Battle UI, realtime/scheduled battle services & battle tests
    - `analyzerSystem` — Analyzer UI, analytics/prescription utils & tests
    - `currentAffairsSystem` — Current Affairs & News UI, services & tests
-   - `notificationsSystem` — Notifications UI, services, push handler & workflows
+   - `notificationsSystem` — Notifications UI, services, `public/sw-push-handler.js` & notification tests
    - `aiVideoNotesSystem` — `src/features/aiVideoNotes/**` & related tests
    - `adminPanelSystem` — Admin UI (`src/components/admin/**`), admin services & admin tests
-   - `adsAndMonetization` — Ads UI (`src/components/ads/**`), AdMob & monetization utils/tests
-   - `seoAndContent` — SEO UI, `seo/**`, `public/compare/**`, `public/og/**` & SEO scripts/tests
+   - `adsAndMonetization` — Ads UI (`src/components/ads/**`), AdMob & ad-optimization utils/tests
+   - `seoAndContent` — SEO UI, `seo/**`, `src/` SEO/sitemap/indexnow utils, `public/compare/**`, `public/og/**` & SEO scripts/tests
    - `coreAppAndQuiz` — `src/App.tsx`, core quiz/UI components, `hooks/`, `context/`, `utils/`, `services/`, `lib/`, `types/`, `config/`, `data/`, `styles/`
    - `cloudflareBackend` — `functions/**`, `api/**`, `wrangler.toml`
-   - `supabaseBackend` — `supabase/**`
+   - `supabaseBackend` — `supabase/**` (migrations, edge functions including Cashfree/push/notifications, sql)
    - `androidNative` — `android/**`, `capacitor.config.ts`
-   - `buildAndCi` — `.github/workflows/**`, `package.json`, `pnpm-lock.yaml`, `vite.config.ts`, `tsconfig.json`, `eslint.config.js`, `index.html`, root configs
+   - `buildAndCi` — `.github/workflows/**` (including Cashfree/notification scheduled workflows), `package.json`, `pnpm-lock.yaml`, `vite.config.ts`, `tsconfig.json`, `eslint.config.js`, `index.html`, root configs
    - `scriptsAndAssets` — Remaining `scripts/**`, `public/**`, `tests/**`, `e2e/**`, `docs/**`, root docs
 
 ## Enforcement

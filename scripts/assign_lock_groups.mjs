@@ -15,6 +15,7 @@ import {
   loadManifest,
   lockGroup,
   sealFiles,
+  writeManifest,
 } from './code_lock.mjs';
 
 export const PRESERVED_GROUPS = ['loginSystem', 'dishaAiSystem'];
@@ -43,7 +44,8 @@ const GROUP_RULES = [
     'adsAndMonetization',
     (p) =>
       p.startsWith('src/components/ads/') ||
-      ((p.startsWith('src/') || p.startsWith('tests/')) && /(^|[/_-])(admob|adsense|ad-?banner|rewarded-?ad)([/_.-]|$)/i.test(p)),
+      ((p.startsWith('src/') || p.startsWith('tests/')) &&
+        /(^|[/_-])(admob|adsense|ad-?banner|rewarded-?ad|ad-?optimization)([A-Z/_.-]|$)/i.test(p)),
   ],
   [
     'paymentSystem',
@@ -99,7 +101,9 @@ const GROUP_RULES = [
       p.startsWith('seo/') ||
       p.startsWith('public/compare/') ||
       p.startsWith('public/og/') ||
-      ((p.startsWith('scripts/') || p.startsWith('tests/')) && /(^|[/_-])seo([/_.-]|$)/i.test(p)),
+      ((p.startsWith('src/') || p.startsWith('scripts/') || p.startsWith('tests/')) &&
+        (/(^|[/_-])seo([A-Z/_.-]|$)/.test(p) ||
+          /(^|[/_-])(sitemap|indexnow|geo-visibility|og-crawler)([A-Z/_.-]|$)/i.test(p))),
   ],
   ['coreAppAndQuiz', (p) => p.startsWith('src/')],
   ['scriptsAndAssets', () => true],
@@ -140,12 +144,37 @@ export function assignAllLockGroups({ rootDir = process.cwd() } = {}) {
   }
 
   const tracked = listGitTrackedFiles(rootDir);
-  const nonPreservedTracked = tracked.filter((f) => !preservedFiles.has(f) && fs.existsSync(path.join(rootDir, f)));
+  const trackedSet = new Set(tracked);
 
-  // Seal any unsealed or modified non-preserved tracked files before assigning groups
+  // Throw if any tracked non-living file is missing on disk
+  for (const relPath of tracked) {
+    if (!fs.existsSync(path.join(rootDir, relPath))) {
+      throw new Error(`Tracked file "${relPath}" is missing on disk.`);
+    }
+  }
+
+  // Prune stale manifest.files entries and stale empty non-preserved groups before re-assigning
   const existingNonPreservedGroups = Object.keys(manifest.lockedGroups || {}).filter(
     (g) => !PRESERVED_GROUPS.includes(g)
   );
+  let pruned = false;
+  for (const fileKey of Object.keys(manifest.files || {})) {
+    if (!trackedSet.has(fileKey) && !preservedFiles.has(fileKey)) {
+      delete manifest.files[fileKey];
+      pruned = true;
+    }
+  }
+  for (const groupName of existingNonPreservedGroups) {
+    delete manifest.lockedGroups[groupName];
+    pruned = true;
+  }
+  if (pruned) {
+    writeManifest(rootDir, manifest);
+  }
+
+  const nonPreservedTracked = tracked.filter((f) => !preservedFiles.has(f));
+
+  // Seal any unsealed or modified non-preserved tracked files before assigning groups
   if (nonPreservedTracked.length > 0) {
     sealFiles({
       rootDir,
@@ -155,10 +184,18 @@ export function assignAllLockGroups({ rootDir = process.cwd() } = {}) {
   }
 
   const grouped = new Map();
+  const ungrouped = [];
   for (const relPath of nonPreservedTracked) {
     const group = classifyFile(relPath);
+    if (!group) {
+      ungrouped.push(relPath);
+      continue;
+    }
     if (!grouped.has(group)) grouped.set(group, []);
     grouped.get(group).push(relPath);
+  }
+  if (ungrouped.length > 0) {
+    throw new Error(`Ungrouped tracked files remain: ${ungrouped.join(', ')}`);
   }
 
   const summary = {};

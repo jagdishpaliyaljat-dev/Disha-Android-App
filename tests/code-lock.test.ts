@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  LIVING_FILES,
   MANIFEST_FILENAME,
   initLock,
   installPreCommitHook,
@@ -13,7 +14,7 @@ import {
   sealFiles,
   verifyLock,
 } from '../scripts/code_lock.mjs';
-import { classifyFile } from '../scripts/assign_lock_groups.mjs';
+import { assignAllLockGroups, classifyFile } from '../scripts/assign_lock_groups.mjs';
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const tempDirs: string[] = [];
@@ -265,7 +266,14 @@ describe('Disha Codebase Lock & Integrity Guard', () => {
     expect(classifyFile('src/features/aiVideoNotes/VideoNotesView.tsx')).toBe('aiVideoNotesSystem');
     expect(classifyFile('src/components/admin/AdminPanel.tsx')).toBe('adminPanelSystem');
     expect(classifyFile('src/components/ads/AdBanner.tsx')).toBe('adsAndMonetization');
+    expect(classifyFile('src/utils/admobService.ts')).toBe('adsAndMonetization');
+    expect(classifyFile('tests/ad-optimization-system.test.ts')).toBe('adsAndMonetization');
     expect(classifyFile('src/components/seo/SeoMeta.tsx')).toBe('seoAndContent');
+    expect(classifyFile('src/utils/seo.ts')).toBe('seoAndContent');
+    expect(classifyFile('src/utils/sitemapGenerator.ts')).toBe('seoAndContent');
+    expect(classifyFile('src/utils/indexNowService.ts')).toBe('seoAndContent');
+    expect(classifyFile('tests/geo-visibility-fixes.test.ts')).toBe('seoAndContent');
+    expect(classifyFile('src/hooks/useOnlineStatus.ts')).toBe('coreAppAndQuiz');
     expect(classifyFile('functions/api/health.ts')).toBe('cloudflareBackend');
     expect(classifyFile('supabase/migrations/001_init.sql')).toBe('supabaseBackend');
     expect(classifyFile('android/app/build.gradle')).toBe('androidNative');
@@ -278,12 +286,71 @@ describe('Disha Codebase Lock & Integrity Guard', () => {
     expect(manifest.lockedGroups?.dishaAiSystem?.files?.length).toBe(21);
 
     const groupedFiles = new Set<string>();
+    const duplicates: string[] = [];
     for (const def of Object.values(manifest.lockedGroups || {})) {
       const list = Array.isArray(def) ? def : def.files || [];
-      for (const f of list) groupedFiles.add(f);
+      for (const f of list) {
+        expect(LIVING_FILES.has(f)).toBe(false);
+        if (groupedFiles.has(f)) duplicates.push(f);
+        groupedFiles.add(f);
+      }
     }
+    expect(duplicates).toEqual([]);
 
     const ungrouped = Object.keys(manifest.files).filter((f) => !groupedFiles.has(f));
     expect(ungrouped).toEqual([]);
+  });
+
+  it('assignAllLockGroups preserves frozen groups, handles dirty re-runs with comma unlockGroup, and throws on missing tracked file', () => {
+    const repo = makeTempRepo();
+    fs.mkdirSync(path.join(repo, 'src/utils'), { recursive: true });
+    fs.writeFileSync(path.join(repo, 'src/utils/seo.ts'), 'export const seo = 1;\n');
+    execFileSync('git', ['add', '.'], { cwd: repo, stdio: 'ignore' });
+    execFileSync('git', ['commit', '-m', 'add seo'], { cwd: repo, stdio: 'ignore' });
+
+    initLock({ rootDir: repo });
+    lockGroup({ rootDir: repo, group: 'loginSystem', files: ['src/lockedA.ts'] });
+    lockGroup({ rootDir: repo, group: 'dishaAiSystem', files: ['src/lockedB.ts'] });
+
+    const first = assignAllLockGroups({ rootDir: repo });
+    expect(first.loginSystem).toBe(1);
+    expect(first.dishaAiSystem).toBe(1);
+    expect(first.seoAndContent).toBe(1);
+    expect(first.buildAndCi).toBe(1);
+
+    // Re-running after modifying files across two non-preserved groups must succeed
+    fs.writeFileSync(path.join(repo, 'src/utils/seo.ts'), 'export const seo = 2;\n');
+    fs.writeFileSync(path.join(repo, 'package.json'), JSON.stringify({ name: 'test-app', version: '1.0.166' }, null, 2));
+    const rerun = assignAllLockGroups({ rootDir: repo });
+    expect(rerun.seoAndContent).toBe(1);
+    expect(verifyLock({ rootDir: repo }).ok).toBe(true);
+
+    // Missing tracked file on disk must throw instead of silently dropping
+    fs.unlinkSync(path.join(repo, 'src/utils/seo.ts'));
+    expect(() => assignAllLockGroups({ rootDir: repo })).toThrow(/missing/i);
+  });
+
+  it('CLI status --groups exits 0 when intact and exits 1 when a group has a violation', () => {
+    const repo = makeTempRepo();
+    initLock({ rootDir: repo });
+    lockGroup({ rootDir: repo, group: 'coreAppAndQuiz', files: ['src/lockedA.ts'] });
+
+    const codeLockScript = path.join(REPO_ROOT, 'scripts', 'code_lock.mjs');
+    const okOut = execFileSync(process.execPath, [codeLockScript, 'status', '--groups', '--root', repo], {
+      encoding: 'utf8',
+    });
+    expect(okOut).toContain('OK — coreAppAndQuiz');
+
+    fs.writeFileSync(path.join(repo, 'src/lockedA.ts'), 'export const a = 999;\n');
+    let exitCode = 0;
+    try {
+      execFileSync(process.execPath, [codeLockScript, 'status', '--groups', '--root', repo], {
+        encoding: 'utf8',
+        stdio: 'pipe',
+      });
+    } catch (err: any) {
+      exitCode = err.status;
+    }
+    expect(exitCode).toBe(1);
   });
 });
