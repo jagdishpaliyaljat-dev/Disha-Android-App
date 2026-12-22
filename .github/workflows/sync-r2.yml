@@ -12,11 +12,11 @@ on:
   # repository_dispatch with event_type "publish-r2".
   repository_dispatch:
     types: [publish-r2]
-  # Safety net: re-publish every 30 minutes so Supabase <-> R2 drift is
-  # bounded even if a dispatch is missed. The strict orphan check in the
-  # sync script makes inconsistent data fail loudly instead of publishing.
+  # Safety net: re-publish once daily (~08:47 IST) instead of every 30 min to
+  # avoid excessive Supabase Free-plan egress. Admin imports still trigger
+  # immediate publish via repository_dispatch ("publish-r2") or manual run.
   schedule:
-    - cron: "17,47 * * * *"
+    - cron: "17 3 * * *"
 
 permissions:
   contents: read
