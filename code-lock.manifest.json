@@ -1054,6 +1054,7 @@
     "supabase/migrations/20261217_increment_article_views.sql": "ed877a74c7a39ded53f1e916a43443ccc3d7d5e4bb775af81216cd600c2b8ec1",
     "supabase/migrations/20261217_pyq_folders.sql": "8c48d5e623c18f9a553b2a02cee71ec5e273137b1a21336900563aeb8bbb29a3",
     "supabase/migrations/20261217_pyq_papers_sort_order.sql": "e3b1efa0c44fd6b195b2ec62be143c65199fa60296bd19473cb650f494401954",
+    "supabase/migrations/20261222_questions_index_cleanup.sql": "ddbfd21d2a222045703820ceeab09b33fd0e88744717831c2588d3608db70faa",
     "supabase/migrations/20261222_registration_platform_split.sql": "67e9f2b99f1f56b6209b24bd72fc15fee3a189f285ef80a58349b28d7107cd44",
     "supabase/schema.sql": "f24ac9d35050c211b3aff0db604b75c8eade7df7c0ea966462cbdcc09b0569df",
     "supabase/set_admin_role.sql": "fdd0a5779b478a54c165815a57c461016809f9bc166029a80491621710fb3fbd",
@@ -1268,7 +1269,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-22T07:29:02.155Z",
+  "lastSealedAt": "2026-12-22T08:01:06.542Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
