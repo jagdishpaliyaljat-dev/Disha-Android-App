@@ -25,11 +25,11 @@ jobs:
           node-version: 22
           cache: 'pnpm'
 
+      - name: Code Lock Verification
+        run: node scripts/code_lock.mjs verify
+
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
-
-      - name: Code Lock Verification
-        run: pnpm run lock:verify
 
       - name: Typecheck
         run: pnpm run lint
