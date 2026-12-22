@@ -591,7 +591,7 @@
     "src/components/ChapterDetailView.tsx": "cdb507ea4e0261bfa894c4b7b5d988c5ff9ff05d552f055d253ce684e4d1423e",
     "src/components/CoachingHierarchySection.tsx": "6563e369688f3bdf98765b3d7343e8aa28c5f9d0139f4c4d71eafea9a8611455",
     "src/components/ContactUsPage.tsx": "007b621eb930d69c0ab3e6502ad4a4ad4eeb95f646a1450681e0eb69b96377fc",
-    "src/components/CreateTestModal.tsx": "b04f991a93341acb684d6c58274f65fb4e8ccd262c8977364710b3e51d86e14a",
+    "src/components/CreateTestModal.tsx": "b7df93c9a17f1ad78e6ef0f191b593a77395809c7cbecfec737a4ea792119783",
     "src/components/CustomSmartTestModal.tsx": "6a7d017729e2e277e1d604ed4886d70df84c69705d2cdce2e6469394cf473cad",
     "src/components/DisclaimerPage.tsx": "e8f99d68508540866271c34b1cb6e8630c0ab1a26373d3c89226d579264fef48",
     "src/components/DishaAIIcon.tsx": "488682b27177f0f0bf65df68cf66f583283880953f803175ae6e499fe19b96d8",
@@ -616,7 +616,7 @@
     "src/components/NotFoundView.tsx": "87cfa784e7e940fad844bec0c228ccdfae5cf5b0ed84dfffffdc75d242e9285b",
     "src/components/NotificationsPage.tsx": "6ad2d7e62d52252168e9445bce295e9befb3b53f8bec3c04b39485815dd6628b",
     "src/components/OfflineIndicator.tsx": "8d9001e03d12b60ad40c257722a978fdfb2c1e811aae62148d1d3ed9b44a2523",
-    "src/components/OnboardingDialog.tsx": "f42974613f3587dfd270db54bbf5fd394a0d5eddb15550539b9ebda5e99e1ea5",
+    "src/components/OnboardingDialog.tsx": "3c312c1d6748b9e51b58cd5049b3e40300a8184f48d97d6e114077e30416a138",
     "src/components/OverlayErrorBoundary.tsx": "fc742f117cb3feb21d9ab7910fe01b2102737636dbfa3c050ca5cde1a1c46fa9",
     "src/components/PDFExportModal.tsx": "d83caeb7ab00aa24bc8cb7d38b21681f4be70d69f861e368c729a12740523673",
     "src/components/PWAUpdateToast.tsx": "7357411724656bc62e12386ad1faf0fec8637693a9e36964393b04ef5449662e",
@@ -636,7 +636,7 @@
     "src/components/StudentNavigationDrawer.tsx": "a85c72bfc2005b1bbc5a490beca9ef0942bc5abcc5155eefd1b308f904d1e8df",
     "src/components/TermsOfServicePage.tsx": "d764c6aff5b117b8dfeff1a2569558f69f7cfe2f9b3695f8d16ba1de503b9a30",
     "src/components/TestResultView.tsx": "fbd0e333dd28e5508827dcfd1d917f2b4ac5810f09a2a3f357ed8091cb7cda5f",
-    "src/components/TestSeriesPage.tsx": "012af1d13dec4ad973951fdcba1c373bf8d1332dd9424ea00fe946505dcf5cf2",
+    "src/components/TestSeriesPage.tsx": "231e5ec4c233357abe989903d79777726a2d5e0b8d60a3088a07262e16569d08",
     "src/components/ToastNotification.tsx": "ac45a270910ad0fd7e0a04eb0c5d4b234f8d962ea6e5a7123ffbcae4e3558659",
     "src/components/TopicInteractionModal.tsx": "c92049cb18eb66feb2244a39f18c5ee6976ac9b71ae2fd89f11ccb3fc6b86a09",
     "src/components/TopicsTab.tsx": "cf4564bf2da35ef02c9e7b38e1acb293c1dc3bad6fe879e5058c6ad01eecf5d7",
@@ -1269,7 +1269,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-22T08:47:25.032Z",
+  "lastSealedAt": "2026-12-22T09:37:49.322Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

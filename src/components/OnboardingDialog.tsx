@@ -68,6 +68,7 @@ const ONBOARDING_SLIDES = [
 export const OnboardingDialog: React.FC<OnboardingDialogProps> = ({ allowAutoOnboarding = false }) => {
   const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
   const [slideIndex, setSlideIndex] = useState<number>(0);
+  const [isClosing, setIsClosing] = useState<boolean>(false);
 
   // P2: first-run auto-show. App.tsx passes allowAutoOnboarding only on the
   // native app, so web/SEO first paint is never covered by this dialog.
@@ -87,11 +88,14 @@ export const OnboardingDialog: React.FC<OnboardingDialogProps> = ({ allowAutoOnb
   }, []);
 
   const completeOnboarding = () => {
+    if (isClosing) return;
+    setIsClosing(true);
     try {
       triggerHaptic("light");
       safeSetLocalStorageItem(ONBOARDING_STORAGE_KEY, "1");
     } catch {}
     setShowOnboarding(false);
+    setTimeout(() => setIsClosing(false), 200);
   };
 
   const currentSlide = ONBOARDING_SLIDES[slideIndex] || ONBOARDING_SLIDES[0];
@@ -107,15 +111,17 @@ export const OnboardingDialog: React.FC<OnboardingDialogProps> = ({ allowAutoOnb
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.12 }}
             role="dialog"
             aria-modal="true"
             aria-label="Welcome to Disha PYQ"
             className="fixed inset-0 z-[115] bg-slate-950/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           >
             <motion.div
-              initial={{ y: 20, opacity: 0 }}
+              initial={{ y: 16, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 20, opacity: 0 }}
+              exit={{ y: 12, opacity: 0 }}
+              transition={{ duration: 0.12 }}
               className="w-full max-w-md bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]"
             >
               {/* Header */}
@@ -207,8 +213,9 @@ export const OnboardingDialog: React.FC<OnboardingDialogProps> = ({ allowAutoOnb
                   ) : (
                     <button
                       type="button"
+                      disabled={isClosing}
                       onClick={completeOnboarding}
-                      className="min-h-[48px] px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-disha-purple/30 border border-disha-purple-light/30 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="min-h-[48px] px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-70 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-disha-purple/30 border border-disha-purple-light/30 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       <BookOpen className="w-4 h-4" />
                       <span>Start Practice</span>

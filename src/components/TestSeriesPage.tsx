@@ -62,6 +62,10 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
   const [liveTests, setLiveTests] = useState<LiveTest[]>([]);
   const [submissions, setSubmissions] = useState<LiveTestSubmission[]>([]);
   const [fetchingTestId, setFetchingTestId] = useState<string | null>(null);
+  const [coachingsLoaded, setCoachingsLoaded] = useState(false);
+  const [examsLoaded, setExamsLoaded] = useState(false);
+  const [seriesLoaded, setSeriesLoaded] = useState(false);
+  const [testsLoaded, setTestsLoaded] = useState(false);
 
   // Subscriptions
   useEffect(() => {
@@ -70,10 +74,12 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
         .filter((c) => c.isActive)
         .sort((a, b) => (a.order || 0) - (b.order || 0));
       setCoachings(sorted);
+      setCoachingsLoaded(true);
     });
 
     const unsubLiveTests = subscribeToLiveTests((testsData) => {
       setLiveTests(testsData.filter((t) => t.status !== "draft"));
+      setTestsLoaded(true);
     });
 
     fetchLiveTestSubmissions().then((subs) => {
@@ -88,29 +94,35 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
 
   useEffect(() => {
     if (coachingId) {
+      setExamsLoaded(false);
       const unsubExams = subscribeToCoachingExams(coachingId, (data) => {
         const sorted = [...data]
           .filter((e) => e.isActive)
           .sort((a, b) => (a.order || 0) - (b.order || 0));
         setExams(sorted);
+        setExamsLoaded(true);
       });
       return () => unsubExams();
     } else {
       setExams([]);
+      setExamsLoaded(false);
     }
   }, [coachingId]);
 
   useEffect(() => {
     if (coachingId && examId) {
+      setSeriesLoaded(false);
       const unsubSeries = subscribeToCoachingTestSeries(coachingId, examId, (data) => {
         const sorted = [...data]
           .filter((s) => s.isActive)
           .sort((a, b) => (a.order || 0) - (b.order || 0));
         setSeriesList(sorted);
+        setSeriesLoaded(true);
       });
       return () => unsubSeries();
     } else {
       setSeriesList([]);
+      setSeriesLoaded(false);
     }
   }, [coachingId, examId]);
 
@@ -331,6 +343,23 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
     </header>
   );
 
+  const renderSkeleton = () => (
+    <div className="space-y-2.5" aria-busy="true" aria-label="Loading">
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          className="h-[64px] w-full rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-3.5 flex items-center gap-3.5 animate-pulse dark:border-ink-600 dark:bg-ink-800/80"
+        >
+          <div className="w-11 h-11 rounded-xl bg-slate-200 dark:bg-ink-700 shrink-0" />
+          <div className="flex-1 space-y-2">
+            <div className="h-3.5 w-2/3 rounded bg-slate-200 dark:bg-ink-700" />
+            <div className="h-2.5 w-1/3 rounded bg-slate-100 dark:bg-ink-600" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
   const renderEmpty = (opts: { icon: React.ElementType; title: string; desc?: string; children?: React.ReactNode }) => {
     const Icon = opts.icon;
     return (
@@ -375,7 +404,9 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
           })}
 
           <section className="space-y-2.5">
-            {seriesTests.length === 0 ? (
+            {!testsLoaded ? (
+              renderSkeleton()
+            ) : seriesTests.length === 0 ? (
               renderEmpty({
                 icon: FileText,
                 title: "No tests in this series yet",
@@ -433,7 +464,9 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
           })}
 
           <section className="space-y-2.5">
-            {orderedSeriesList.length === 0 ? (
+            {!seriesLoaded ? (
+              renderSkeleton()
+            ) : orderedSeriesList.length === 0 ? (
               renderEmpty({
                 icon: Layers,
                 title: "No test series for this exam yet",
@@ -508,7 +541,9 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
           })}
 
           <section className="space-y-2.5">
-            {orderedExams.length === 0 ? (
+            {!examsLoaded ? (
+              renderSkeleton()
+            ) : orderedExams.length === 0 ? (
               renderEmpty({
                 icon: Folder,
                 title: "No exam folders for this institute yet",
@@ -564,7 +599,9 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
           </p>
 
           <section className="space-y-2.5">
-            {orderedCoachings.length === 0 ? (
+            {!coachingsLoaded ? (
+              renderSkeleton()
+            ) : orderedCoachings.length === 0 ? (
               renderEmpty({
                 icon: Folder,
                 title: "No coaching folders yet",
