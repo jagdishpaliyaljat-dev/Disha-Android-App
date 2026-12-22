@@ -7,6 +7,7 @@ import {
   MANIFEST_FILENAME,
   initLock,
   installPreCommitHook,
+  listGroups,
   loadManifest,
   lockGroup,
   sealFiles,
@@ -238,5 +239,18 @@ describe('Disha Codebase Lock & Integrity Guard', () => {
     const sealed = sealFiles({ rootDir: repo, files: ['src/lockedA.ts'], unlockGroup: 'loginSystem' });
     expect(sealed.updated).toEqual(['src/lockedA.ts']);
     expect(verifyLock({ rootDir: repo, group: 'loginSystem' }).ok).toBe(true);
+  });
+
+  it('listGroups returns sorted group metadata with file counts and tags', () => {
+    const repo = makeTempRepo();
+    initLock({ rootDir: repo });
+    lockGroup({ rootDir: repo, group: 'groupB', files: ['src/lockedB.ts'], tag: 'tag-b' });
+    lockGroup({ rootDir: repo, group: 'groupA', files: ['src/lockedA.ts', 'package.json'], tag: 'tag-a' });
+
+    const groups = listGroups({ rootDir: repo });
+    expect(groups.map((g) => ({ group: g.group, fileCount: g.fileCount, tag: g.tag }))).toEqual([
+      { group: 'groupA', fileCount: 2, tag: 'tag-a' },
+      { group: 'groupB', fileCount: 1, tag: 'tag-b' },
+    ]);
   });
 });

@@ -8,7 +8,8 @@
  * Commands:
  *   node scripts/code_lock.mjs init [--version <v>] [--root <dir>]
  *   node scripts/code_lock.mjs verify [--staged] [--allow f1,f2] [--group <name>] [--unlock-group <name>] [--root <dir>]
- *   node scripts/code_lock.mjs status [--group <name>] [--root <dir>]
+ *   node scripts/code_lock.mjs status [--group <name>] [--groups] [--root <dir>]
+ *   node scripts/code_lock.mjs list-groups [--root <dir>]
  *   node scripts/code_lock.mjs seal [--remove] [--unlock-group <name>] <file1> [file2...]
  *   node scripts/code_lock.mjs lock-group <name> [--tag <tag>] <file1> [file2...]
  *   node scripts/code_lock.mjs install-hook [--root <dir>]
@@ -386,6 +387,23 @@ export function lockGroup({ rootDir = process.cwd(), group, files = [], tag, pol
   return { group, fileCount: normalizedFiles.length, entry: manifest.lockedGroups[group] };
 }
 
+export function listGroups({ rootDir = process.cwd() } = {}) {
+  const manifest = loadManifest(rootDir, false);
+  const groups = manifest.lockedGroups || {};
+  return Object.keys(groups)
+    .sort()
+    .map((group) => {
+      const def = groups[group];
+      const files = getGroupFileList(def);
+      return {
+        group,
+        fileCount: files.length,
+        tag: Array.isArray(def) ? null : def?.tag || null,
+        lockedAt: Array.isArray(def) ? null : def?.lockedAt || null,
+      };
+    });
+}
+
 export function installPreCommitHook(rootDir = process.cwd()) {
   const hooksDir = path.join(rootDir, '.git', 'hooks');
   if (!fs.existsSync(hooksDir)) {
@@ -415,6 +433,7 @@ function parseArgs(argv) {
     version: undefined,
     baselineCommit: undefined,
     group: undefined,
+    groups: false,
     unlockGroup: undefined,
     tag: undefined,
     policy: undefined,
@@ -437,6 +456,8 @@ function parseArgs(argv) {
       opts.baselineCommit = args.shift();
     } else if (token === '--group') {
       opts.group = args.shift();
+    } else if (token === '--groups') {
+      opts.groups = true;
     } else if (token.startsWith('--group=')) {
       opts.group = token.slice('--group='.length);
     } else if (token === '--unlock-group') {
@@ -494,6 +515,23 @@ function main() {
       policy: opts.policy,
     });
     console.log(`[CODE LOCK] Locked group "${res.group}" (${res.fileCount} files, tag: ${res.entry.tag})`);
+    return;
+  }
+
+  if (command === 'list-groups' || (command === 'status' && opts.groups)) {
+    const groups = listGroups(opts);
+    if (groups.length === 0) {
+      console.log('[CODE LOCK] No locked groups defined.');
+      return;
+    }
+    let hasViolation = false;
+    for (const entry of groups) {
+      const res = verifyLock({ rootDir: opts.rootDir, group: entry.group });
+      const state = res.ok ? 'OK' : 'VIOLATION';
+      if (!res.ok) hasViolation = true;
+      console.log(`[CODE LOCK] ${state} — ${entry.group} (${entry.fileCount} files${entry.tag ? `, ${entry.tag}` : ''})`);
+    }
+    if (hasViolation) process.exitCode = 1;
     return;
   }
 
