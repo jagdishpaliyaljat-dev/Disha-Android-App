@@ -704,7 +704,7 @@ function AppContent({
       window.addEventListener('online', onOnline);
       window.addEventListener('storage', onStorage);
     }
-    const pollTimer = typeof window !== 'undefined' ? window.setInterval(refreshCloudConfig, 60_000) : null;
+    const pollTimer = typeof window !== 'undefined' ? window.setInterval(refreshCloudConfig, 300_000) : null;
     return () => {
       unsub();
       if (typeof document !== 'undefined') {

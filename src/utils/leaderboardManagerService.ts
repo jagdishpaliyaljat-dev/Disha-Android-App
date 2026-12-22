@@ -46,16 +46,17 @@ export class LeaderboardManagerService {
     return `${y}-${m}-${dd}`;
   }
 
+  private static weeklyWriteDenied = false;
+
   /**
-   * Upserts the signed-in user's OWN weekly row into `leaderboard_entries`
-   * (audit P1-7: the table + RLS existed, the admin could read it, but no
-   * student code ever WRITES a row — the "live" weekly board only ever
-   * showed same-device localStorage data). RLS enforces user_id = auth.uid(),
-   * so guest/foreign ids are rejected server-side; failures are swallowed
-   * by callers (local stats remain the offline source of truth).
+   * Upserts the signed-in user's OWN weekly row into `leaderboard_entries`.
+   * Note: hardened RLS (20261208) restricts direct writes to admins to prevent
+   * client-side score tampering. If a 403/RLS error is returned, latch the flag
+   * for this session so the client stops spamming failing POST requests.
    */
   public static async upsertOwnWeeklyEntry(entry: LeaderboardUserEntry): Promise<boolean> {
     if (!isSupabaseConfigured()) return false;
+    if (this.weeklyWriteDenied) return false;
     if (!entry?.userId || entry.userId.startsWith('guest') || entry.userId.startsWith('seed-user-')) return false;
     try {
       const { error } = await supabase.from('leaderboard_entries').upsert(
@@ -75,7 +76,12 @@ export class LeaderboardManagerService {
         { onConflict: 'user_id,week_id' }
       );
       if (error) {
-        console.warn('[Leaderboard] weekly upsert failed:', error.message);
+        const msg = String(error.message || '');
+        if (error.code === '42501' || /row-level security|permission denied|403/i.test(msg)) {
+          this.weeklyWriteDenied = true;
+          return false;
+        }
+        console.warn('[Leaderboard] weekly upsert failed:', msg);
         return false;
       }
       return true;

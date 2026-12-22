@@ -570,7 +570,7 @@
     "seo/publish/rssb-vdo-previous-year-papers-hindi.json": "1b2f887e695cec30885fbb33087c3a9634c4716a5122978a4973279e0d8d9e0e",
     "seo/redirect-map.csv": "7852be6324d512eaaa64775ca3ea80e14b1c25ce32bcb17ddb5421f0463962b3",
     "seo/url-inventory.csv": "73c433071e21e1b197c506db3bf1db9c8d809797b64cf3dff08b7006ef5849b6",
-    "src/App.tsx": "bca85b990d125515ec20278e3c965ade7f7ece568dead29c20577e730c21a678",
+    "src/App.tsx": "db6bcfbc7ee047f6549e6bceb9734a199e548fd9910a77e5527c52427e5473f7",
     "src/components/AIImportModal.tsx": "72b257073d7242a5ec72eddd3f28add369440b830eb63eeb5ef265e4f6b758a1",
     "src/components/AIMessageRenderer.tsx": "850e07ba9c3d35f1e20fb75d8db7b745574200ffa0a25333ee0b52bc1802afea",
     "src/components/AboutPage.tsx": "38a7dae1c4a885a16f803a23dc8e7835633432a5e03331bab4c2133a81617008",
@@ -889,7 +889,7 @@
     "src/utils/imageOptimizer.ts": "8ee4a8b74638eb4cf97d9fb04cb92b0bdd906f4756717acc8e533eb76b747770",
     "src/utils/indexNowService.ts": "99899dd956dc34199ecd255d6f8d5057ddd98e879b67fcafb5703eac5f46ecfa",
     "src/utils/indexedDbCache.ts": "eaaecad2d97696c06f6e52f8c385f2bb03cd66d8bdd9ed05317ba805b1b2bb03",
-    "src/utils/leaderboardManagerService.ts": "e572325c84883e809a810322917db8068f54d3448e788ed3ce6f514e1d06493c",
+    "src/utils/leaderboardManagerService.ts": "6e261778936fee229084e3c510176545d4aff1eb57b364a2861496dbf8fe4833",
     "src/utils/liveTestStorage.ts": "f69511cbde13d2a1aa478204608510787b166c1b29d4c86d491c578cc1aeabbd",
     "src/utils/localDatabaseEngine.ts": "934cf69b3ed5ff121793469a78aa61cbd103edc9be0a2901832cd31bd6577ac0",
     "src/utils/mobileAuthService.ts": "86e851fcd37b297c5d30f832133c03724d4b1b125f6e3fd207a491b6870bae22",
@@ -1268,7 +1268,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-22T07:17:14.584Z",
+  "lastSealedAt": "2026-12-22T07:29:02.155Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
