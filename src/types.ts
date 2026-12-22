@@ -878,6 +878,7 @@ export interface UserProfile {
   loginCount?: number;
   createdAt: string;
   lastLoginAt?: string;
+  signupPlatform?: "android" | "web" | "unknown";
   isTest?: boolean;
   isPremium?: boolean;
   premiumPlan?: "monthly" | "yearly" | "lifetime" | string;

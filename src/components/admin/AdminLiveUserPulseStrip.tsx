@@ -56,6 +56,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
 
   const [loading, setLoading] = React.useState<boolean>(true);
   const [showLiveBreakdown, setShowLiveBreakdown] = React.useState<boolean>(false);
+  const [showRegBreakdown, setShowRegBreakdown] = React.useState<boolean>(false);
   const [showQuestionBreakdown, setShowQuestionBreakdown] = React.useState<boolean>(false);
   const [chartMetric, setChartMetric] = React.useState<"dau" | "questions">("dau");
 
@@ -178,22 +179,25 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
           </button>
         </div>
 
-        {/* Card 2: Today vs Yesterday Registered */}
-        <button
-          type="button"
-          onClick={() => onNavigateSection?.("users")}
-          className="text-left p-4 sm:p-5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs hover:border-disha-purple/50 transition-ui cursor-pointer group relative overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-disha-purple"
-        >
+        {/* Card 2: Today vs Yesterday Registered (App vs Website split) */}
+        <div className="p-4 sm:p-5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs hover:border-disha-purple/50 transition-ui relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <div className="w-10 h-10 rounded-xl bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center font-black shrink-0">
               <UserPlus className="w-5 h-5" />
             </div>
-            <div
-              className={`shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic("light");
+                setShowRegBreakdown((prev) => !prev);
+              }}
+              aria-expanded={showRegBreakdown}
+              className={`shrink-0 whitespace-nowrap min-h-[44px] sm:min-h-[32px] flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border cursor-pointer transition-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-disha-purple ${
                 velocity.registrationGrowthPct >= 0
                   ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20"
                   : "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20"
               }`}
+              title="Toggle App vs Web registration breakdown"
             >
               {velocity.registrationGrowthPct >= 0 ? (
                 <TrendingUp size={12} />
@@ -201,27 +205,58 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
                 <TrendingDown size={12} />
               )}
               <span>{loading ? "—" : velocity.registrationGrowthPct >= 0 ? `+${velocity.registrationGrowthPct}%` : `${velocity.registrationGrowthPct}%`}</span>
+              {velocity.registrationBreakdown && (
+                <ChevronDown
+                  size={12}
+                  className={`transition-transform duration-200 ${showRegBreakdown ? "rotate-180" : ""}`}
+                />
+              )}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigateSection?.("users")}
+            className="text-left w-full cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-disha-purple rounded-lg"
+          >
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums tracking-tight">
+                {loading ? "—" : velocity.todayRegistered}
+              </span>
+              <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light">
+                Today
+              </span>
             </div>
-          </div>
 
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums tracking-tight">
-              {loading ? "—" : velocity.todayRegistered}
-            </span>
-            <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light">
-              Today
-            </span>
-          </div>
+            <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mt-1 group-hover:text-disha-purple transition-ui">
+              New Registrations Today
+            </p>
 
-          <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mt-1">
-            New Registrations Today
-          </p>
-
-          <div className="flex items-center justify-between gap-1 mt-2 pt-2 border-t border-slate-100 dark:border-ink-600 text-xs text-slate-500 dark:text-slate-400 font-semibold">
-            <span>Yesterday: <strong className="text-slate-800 dark:text-slate-200 tabular-nums">{loading ? "—" : velocity.yesterdayRegistered}</strong></span>
-            <span>Total: <strong className="text-slate-800 dark:text-slate-200 tabular-nums">{loading ? "—" : velocity.totalRegistered.toLocaleString()}</strong></span>
-          </div>
-        </button>
+            {velocity.registrationBreakdown && !loading ? (
+              <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 mt-2 pt-2 border-t border-slate-100 dark:border-ink-600 text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                <span className="flex items-center gap-1 whitespace-nowrap">
+                  <Smartphone size={12} className="text-emerald-500" />
+                  <span><strong className="text-slate-800 dark:text-slate-200 tabular-nums">{velocity.registrationBreakdown.today.android}</strong> App</span>
+                </span>
+                <span>•</span>
+                <span className="flex items-center gap-1 whitespace-nowrap">
+                  <Globe size={12} className="text-sky-500" />
+                  <span><strong className="text-slate-800 dark:text-slate-200 tabular-nums">{velocity.registrationBreakdown.today.web}</strong> Web</span>
+                </span>
+                {velocity.registrationBreakdown.today.unknown > 0 && (
+                  <span className="text-[11px] text-slate-400 tabular-nums">
+                    +{velocity.registrationBreakdown.today.unknown}
+                  </span>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-1 mt-2 pt-2 border-t border-slate-100 dark:border-ink-600 text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                <span>Yesterday: <strong className="text-slate-800 dark:text-slate-200 tabular-nums">{loading ? "—" : velocity.yesterdayRegistered}</strong></span>
+                <span>Total: <strong className="text-slate-800 dark:text-slate-200 tabular-nums">{loading ? "—" : velocity.totalRegistered.toLocaleString()}</strong></span>
+              </div>
+            )}
+          </button>
+        </div>
 
         {/* Card 3: Active Students Today (DAU) */}
         <button
@@ -317,6 +352,65 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
           </button>
         </div>
       </div>
+
+      {/* ── Expandable Registrations Breakdown (App vs Website) ────── */}
+      {showRegBreakdown && velocity.registrationBreakdown && (
+        <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="flex items-center justify-between mb-2.5">
+            <span className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+              <UserPlus size={13} className="text-disha-purple" />
+              Registrations: App vs Website
+            </span>
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+              Total: {velocity.totalRegistered.toLocaleString()}
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="p-2.5 rounded-xl bg-disha-purple/8">
+              <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Today</p>
+              <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                App: {velocity.registrationBreakdown.today.android}
+              </p>
+              <p className="text-xs font-bold text-sky-700 dark:text-sky-300 tabular-nums">
+                Web: {velocity.registrationBreakdown.today.web}
+              </p>
+              {velocity.registrationBreakdown.today.unknown > 0 && (
+                <p className="text-[10px] font-semibold text-slate-400 tabular-nums">
+                  Legacy: {velocity.registrationBreakdown.today.unknown}
+                </p>
+              )}
+            </div>
+            <div className="p-2.5 rounded-xl bg-slate-500/8">
+              <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Yesterday</p>
+              <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                App: {velocity.registrationBreakdown.yesterday.android}
+              </p>
+              <p className="text-xs font-bold text-sky-700 dark:text-sky-300 tabular-nums">
+                Web: {velocity.registrationBreakdown.yesterday.web}
+              </p>
+              {velocity.registrationBreakdown.yesterday.unknown > 0 && (
+                <p className="text-[10px] font-semibold text-slate-400 tabular-nums">
+                  Legacy: {velocity.registrationBreakdown.yesterday.unknown}
+                </p>
+              )}
+            </div>
+            <div className="p-2.5 rounded-xl bg-emerald-500/8">
+              <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">All Time</p>
+              <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                App: {velocity.registrationBreakdown.total.android.toLocaleString()}
+              </p>
+              <p className="text-xs font-bold text-sky-700 dark:text-sky-300 tabular-nums">
+                Web: {velocity.registrationBreakdown.total.web.toLocaleString()}
+              </p>
+              {velocity.registrationBreakdown.total.unknown > 0 && (
+                <p className="text-[10px] font-semibold text-slate-400 tabular-nums">
+                  Legacy: {velocity.registrationBreakdown.total.unknown.toLocaleString()}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Expandable Questions Today Breakdown (Practice • Test • PYQ) ── */}
       {showQuestionBreakdown && (

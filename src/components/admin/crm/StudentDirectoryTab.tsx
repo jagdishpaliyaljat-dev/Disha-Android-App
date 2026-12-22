@@ -43,6 +43,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
     status: 'all',
     membership: 'all',
     exam: 'all',
+    platform: 'all',
     sortBy: 'created_at',
     sortDir: 'desc',
     page: 1,
@@ -207,6 +208,35 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
               </button>
             );
           })}
+          <span className="h-4 w-px bg-slate-200 dark:bg-ink-600 shrink-0 mx-0.5" aria-hidden="true" />
+          {([
+            { id: 'android', label: 'App' },
+            { id: 'web', label: 'Web' },
+          ] as const).map((pf) => {
+            const active = query.platform === pf.id;
+            return (
+              <button
+                key={pf.id}
+                type="button"
+                onClick={() =>
+                  setQuery((p) => ({
+                    ...p,
+                    platform: p.platform === pf.id ? 'all' : pf.id,
+                    page: 1,
+                  }))
+                }
+                className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap cursor-pointer transition-ui ${
+                  active
+                    ? pf.id === 'android'
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-sky-600 text-white'
+                    : 'bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-ink-700'
+                }`}
+              >
+                {pf.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -297,6 +327,17 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                       {st.displayName}
                     </p>
                     <div className="flex items-center gap-1 shrink-0">
+                      {(st.signupPlatform === 'android' || st.signupPlatform === 'web') && (
+                        <span
+                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                            st.signupPlatform === 'android'
+                              ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-sky-500/12 text-sky-700 dark:text-sky-300'
+                          }`}
+                        >
+                          {st.signupPlatform === 'android' ? 'App' : 'Web'}
+                        </span>
+                      )}
                       {st.isPremium && (
                         <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-black">
                           <Crown className="w-2.5 h-2.5" /> VIP

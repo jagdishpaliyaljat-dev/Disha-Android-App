@@ -52,6 +52,11 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
 }) => {
   const [users, setUsers] = React.useState<UserProfile[]>([]);
   const [userTotalCount, setUserTotalCount] = React.useState<number>(0);
+  const [platformCounts, setPlatformCounts] = React.useState<{
+    android: number;
+    web: number;
+    unknown: number;
+  } | null>(null);
   const [cloudQuestionsCount, setCloudQuestionsCount] = React.useState<number>(0);
   const [localSubjectCount, setLocalSubjectCount] = React.useState(0);
   const [localQuestionCount, setLocalQuestionCount] = React.useState(0);
@@ -83,6 +88,16 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
         if (mounted) {
           setUsers(fetchedUsers);
           setUserTotalCount(fetchedUserCounts.totalRegistered || 0);
+          if (
+            typeof fetchedUserCounts.androidRegistered === "number" &&
+            typeof fetchedUserCounts.webRegistered === "number"
+          ) {
+            setPlatformCounts({
+              android: fetchedUserCounts.androidRegistered,
+              web: fetchedUserCounts.webRegistered,
+              unknown: fetchedUserCounts.unknownRegistered || 0,
+            });
+          }
           setLiveTestsCount(liveTestsRes.error ? 0 : liveTestsRes.count || 0);
           setCloudQuestionsCount(questionsRes.error ? 0 : questionsRes.count || 0);
           setPendingReportsCount(reportsRes.error ? 0 : reportsRes.count || 0);
@@ -224,6 +239,11 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
                 <p className="mt-2 text-[13px] font-medium text-slate-500 dark:text-slate-400">
                   {card.label}
                 </p>
+                {card.label === "Students" && platformCounts && (
+                  <p className="mt-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums">
+                    {platformCounts.android.toLocaleString("en-IN")} App • {platformCounts.web.toLocaleString("en-IN")} Web
+                  </p>
+                )}
               </div>
             </motion.button>
           );
@@ -311,7 +331,18 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
                           {user.email || "No email"}
                         </p>
                       </div>
-                      <div className="flex items-center gap-3 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0">
+                        {(user.signupPlatform === "android" || user.signupPlatform === "web") && (
+                          <span
+                            className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                              user.signupPlatform === "android"
+                                ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+                                : "bg-sky-500/12 text-sky-700 dark:text-sky-300"
+                            }`}
+                          >
+                            {user.signupPlatform === "android" ? "App" : "Web"}
+                          </span>
+                        )}
                         <span
                           className={`text-xs font-medium ${
                             user.role === "admin"

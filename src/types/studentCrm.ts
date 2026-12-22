@@ -44,6 +44,7 @@ export interface StudentDirectoryRow {
   role: string;
   staffRole: string;
   streakDays: number;
+  signupPlatform?: 'android' | 'web' | 'unknown';
 }
 
 export interface StudentDirectoryQuery {
@@ -51,6 +52,7 @@ export interface StudentDirectoryQuery {
   status: 'all' | 'active' | 'blocked' | 'restricted' | 'suspicious' | 'deletion_requested';
   membership: 'all' | 'premium' | 'expiring_7d' | 'expired' | 'free';
   exam: string;
+  platform?: 'all' | 'android' | 'web' | 'unknown';
   sortBy: 'created_at' | 'last_active' | 'name';
   sortDir: 'asc' | 'desc';
   page: number;

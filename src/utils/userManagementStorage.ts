@@ -40,13 +40,21 @@ export async function registerUserToDirectory(profile: UserProfile): Promise<voi
       return;
     }
     let finalRole = profile.role || "student";
+    let existingSignupPlatform: string | null = null;
     if (isSuper) {
       finalRole = "admin";
-    } else if (finalRole !== "admin") {
       try {
-        const query: any = supabase.from("profiles").select("role").eq("id", profile.id);
+        const query: any = supabase.from("profiles").select("signup_platform").eq("id", profile.id);
         const res = typeof query?.maybeSingle === "function" ? await query.maybeSingle() : await query;
         const existing = res?.data;
+        existingSignupPlatform = existing?.signup_platform || (Array.isArray(existing) ? existing[0]?.signup_platform : null) || null;
+      } catch (_) {}
+    } else if (finalRole !== "admin") {
+      try {
+        const query: any = supabase.from("profiles").select("role, signup_platform").eq("id", profile.id);
+        const res = typeof query?.maybeSingle === "function" ? await query.maybeSingle() : await query;
+        const existing = res?.data;
+        existingSignupPlatform = existing?.signup_platform || (Array.isArray(existing) ? existing[0]?.signup_platform : null) || null;
         if (existing?.role === "admin" || (Array.isArray(existing) && existing[0]?.role === "admin")) {
           finalRole = "admin";
         }
@@ -72,6 +80,15 @@ export async function registerUserToDirectory(profile: UserProfile): Promise<voi
     if (resolvedPhone) {
       upsertRow.phone = resolvedPhone;
     }
+    if (!existingSignupPlatform || existingSignupPlatform === "unknown") {
+      const metaPlatform = String(session.user.user_metadata?.signup_platform || "").toLowerCase();
+      if (metaPlatform === "android" || metaPlatform === "web") {
+        upsertRow.signup_platform = metaPlatform;
+      } else {
+        const isCapNative = typeof window !== "undefined" && Boolean((window as any).Capacitor?.isNativePlatform?.());
+        upsertRow.signup_platform = isCapNative ? "android" : "web";
+      }
+    }
 
     const registerSignature = [
       upsertRow.id,
@@ -80,6 +97,7 @@ export async function registerUserToDirectory(profile: UserProfile): Promise<voi
       upsertRow.photo_url || "",
       upsertRow.role || "",
       upsertRow.phone || "",
+      upsertRow.signup_platform || "",
     ].join("|");
     const registerNow = Date.now();
     const isDuplicateRegister =
@@ -218,6 +236,10 @@ export function mapRowToUserProfile(row: any): UserProfile {
     loginCount: 1,
     createdAt: row.created_at || new Date().toISOString(),
     lastLoginAt: row.last_sign_in_at || row.last_login_at || row.updated_at || row.created_at || new Date().toISOString(),
+    signupPlatform:
+      row.signup_platform === "android" || row.signup_platform === "web"
+        ? row.signup_platform
+        : "unknown",
   };
 }
 
@@ -237,7 +259,7 @@ export async function fetchRegisteredUsers(lastDoc?: any, pageSize = 50): Promis
   try {
     const { data, error } = await supabase
       .from("profiles")
-      .select("id,email,display_name,photo_url,role,status,blocked,target_exam,daily_goal_questions,streak_days,created_at,updated_at")
+      .select("id,email,display_name,photo_url,role,status,blocked,target_exam,daily_goal_questions,streak_days,signup_platform,created_at,updated_at")
       .order("created_at", { ascending: false })
       .range(offset, offset + safePageSize);
 
@@ -281,29 +303,38 @@ export async function fetchRegisteredUserCounts(): Promise<{
   activeUsers: number;
   blockedUsers: number;
   adminUsers: number;
+  androidRegistered?: number;
+  webRegistered?: number;
+  unknownRegistered?: number;
 }> {
   try {
-    const { count: totalCount, error } = await supabase
-      .from("profiles")
-      .select("*", { count: "exact", head: true });
+    const [totalRes, adminRes, androidRes, webRes] = await Promise.all([
+      supabase.from("profiles").select("*", { count: "exact", head: true }),
+      supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "admin"),
+      supabase.from("profiles").select("*", { count: "exact", head: true }).eq("signup_platform", "android"),
+      supabase.from("profiles").select("*", { count: "exact", head: true }).eq("signup_platform", "web"),
+    ]);
 
-    if (error) {
+    if (totalRes.error) {
       return { totalRegistered: 0, activeUsers: 0, blockedUsers: 0, adminUsers: 0 };
     }
 
-    const { count: adminCount } = await supabase
-      .from("profiles")
-      .select("*", { count: "exact", head: true })
-      .eq("role", "admin");
-
-    const total = totalCount || 0;
-    const admins = adminCount || 0;
+    const total = totalRes.count || 0;
+    const admins = adminRes.error ? 0 : adminRes.count || 0;
+    const hasPlatformCol = !androidRes.error && !webRes.error;
+    const androidRegistered = hasPlatformCol ? androidRes.count || 0 : undefined;
+    const webRegistered = hasPlatformCol ? webRes.count || 0 : undefined;
+    const unknownRegistered =
+      hasPlatformCol && androidRegistered !== undefined && webRegistered !== undefined
+        ? Math.max(0, total - androidRegistered - webRegistered)
+        : undefined;
 
     return {
       totalRegistered: total,
       activeUsers: total,
       blockedUsers: 0,
       adminUsers: admins,
+      ...(hasPlatformCol ? { androidRegistered, webRegistered, unknownRegistered } : {}),
     };
   } catch {
     return { totalRegistered: 0, activeUsers: 0, blockedUsers: 0, adminUsers: 0 };
@@ -322,6 +353,18 @@ export interface TodayQuestionBreakdown {
   pyq: number;
 }
 
+export interface PlatformRegistrationCounts {
+  android: number;
+  web: number;
+  unknown: number;
+}
+
+export interface RegistrationPlatformBreakdown {
+  today: PlatformRegistrationCounts;
+  yesterday: PlatformRegistrationCounts;
+  total: PlatformRegistrationCounts;
+}
+
 export interface DailyUserVelocityMetrics {
   todayRegistered: number;
   yesterdayRegistered: number;
@@ -333,6 +376,7 @@ export interface DailyUserVelocityMetrics {
   todayQuestionsAttempted: number;
   yesterdayQuestionsAttempted: number;
   todayQuestionBreakdown?: TodayQuestionBreakdown;
+  registrationBreakdown?: RegistrationPlatformBreakdown;
   dauHistory: DailyDauHistoryPoint[];
 }
 
@@ -515,6 +559,20 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
                 pyq: Number(rawBreakdown.pyq) || 0,
               }
             : undefined;
+        const rawRegBreakdown = rpcData.registrationBreakdown;
+        const parsePlatformCounts = (obj: any): PlatformRegistrationCounts => ({
+          android: Number(obj?.android) || 0,
+          web: Number(obj?.web) || 0,
+          unknown: Number(obj?.unknown) || 0,
+        });
+        const registrationBreakdown: RegistrationPlatformBreakdown | undefined =
+          rawRegBreakdown && typeof rawRegBreakdown === "object"
+            ? {
+                today: parsePlatformCounts(rawRegBreakdown.today),
+                yesterday: parsePlatformCounts(rawRegBreakdown.yesterday),
+                total: parsePlatformCounts(rawRegBreakdown.total),
+              }
+            : undefined;
         const dauHistory: DailyDauHistoryPoint[] = Array.isArray(rpcData.dauHistory)
           ? rpcData.dauHistory.map((pt: any) => ({
               date: String(pt?.date || ""),
@@ -536,6 +594,7 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
           todayQuestionsAttempted,
           yesterdayQuestionsAttempted,
           ...(todayQuestionBreakdown ? { todayQuestionBreakdown } : {}),
+          ...(registrationBreakdown ? { registrationBreakdown } : {}),
           dauHistory,
         };
       }

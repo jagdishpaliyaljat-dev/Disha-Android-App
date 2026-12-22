@@ -163,6 +163,7 @@ export async function searchStudentDirectory(
           p_sort_dir: query.sortDir || 'desc',
           p_page: query.page || 1,
           p_page_size: query.pageSize || 25,
+          p_platform: query.platform || 'all',
         }),
         ADMIN_FETCH_TIMEOUT_MS
       );
@@ -199,6 +200,10 @@ export async function searchStudentDirectory(
           role: r.role || 'student',
           staffRole: r.staff_role || 'student',
           streakDays: Number(r.streak_days || 0),
+          signupPlatform:
+            r.signup_platform === 'android' || r.signup_platform === 'web'
+              ? r.signup_platform
+              : 'unknown',
         }));
         return {
           students: rows,
@@ -253,6 +258,11 @@ export async function searchStudentDirectory(
         q = q.eq('is_premium', false).lte('premium_until', new Date().toISOString());
       } else if (query.membership === 'free') {
         q = q.eq('is_premium', false);
+      }
+      if (query.platform === 'android' || query.platform === 'web') {
+        q = q.eq('signup_platform', query.platform);
+      } else if (query.platform === 'unknown') {
+        q = q.or('signup_platform.is.null,signup_platform.eq.unknown');
       }
 
       const fallbackResult: any = await withTimeout(q, ADMIN_FETCH_TIMEOUT_MS);
@@ -310,6 +320,10 @@ export async function searchStudentDirectory(
           role: r.role || 'student',
           staffRole: r.staff_role || 'student',
           streakDays: Number(r.streak_days || 0),
+          signupPlatform:
+            r.signup_platform === 'android' || r.signup_platform === 'web'
+              ? r.signup_platform
+              : 'unknown',
         }));
         return {
           students: mapped,

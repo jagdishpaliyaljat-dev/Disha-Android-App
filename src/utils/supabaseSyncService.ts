@@ -2676,18 +2676,28 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
 
     let assignedRole: "admin" | "student" = "student";
     let staffRole: string = profile.staffRole || profile.role || "student";
+    let existingSignupPlatform: string | null = null;
 
     if (isSuper && hasValidSession) {
       assignedRole = "admin";
       staffRole = "super_admin";
+      try {
+        const { data: superRow } = await supabase
+          .from("profiles")
+          .select("signup_platform")
+          .eq("id", uid)
+          .maybeSingle();
+        existingSignupPlatform = superRow?.signup_platform || null;
+      } catch {}
     } else if (hasValidSession) {
       // Check existing row in profiles table so we never demote a staff member promoted by Super Admin!
       const { data: existingRow } = await supabase
         .from("profiles")
-        .select("role, staff_role")
+        .select("role, staff_role, signup_platform")
         .eq("id", uid)
         .maybeSingle();
 
+      existingSignupPlatform = existingRow?.signup_platform || null;
       const existingRole = existingRow?.staff_role || existingRow?.role || profile.staffRole || profile.role;
       if (existingRole && ["super_admin", "admin", "sme_teacher", "content_reviewer", "support_agent"].includes(existingRole)) {
         staffRole = existingRole;
@@ -2736,6 +2746,16 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
     if (resolvedPhone) {
       upsertPayload.phone = resolvedPhone;
     }
+    // Capture signup_platform once (first-write-wins) so later cross-platform logins never overwrite it
+    if (!existingSignupPlatform || existingSignupPlatform === "unknown") {
+      const metaPlatform = String(session?.user?.user_metadata?.signup_platform || "").toLowerCase();
+      if (metaPlatform === "android" || metaPlatform === "web") {
+        upsertPayload.signup_platform = metaPlatform;
+      } else {
+        const isCapNative = typeof window !== "undefined" && Boolean((window as any).Capacitor?.isNativePlatform?.());
+        upsertPayload.signup_platform = isCapNative ? "android" : "web";
+      }
+    }
 
     const syncSignature = [
       uid,
@@ -2746,6 +2766,7 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
       upsertPayload.staff_role || "",
       upsertPayload.streak_days || 0,
       upsertPayload.phone || "",
+      upsertPayload.signup_platform || "",
     ].join("|");
     const nowMs = Date.now();
     const isDuplicateSync =
