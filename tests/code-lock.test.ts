@@ -262,17 +262,20 @@ describe('Disha Codebase Lock & Integrity Guard', () => {
     expect(classifyFile('src/components/battle/BattleLobby.tsx')).toBe('battleSystem');
     expect(classifyFile('src/components/analyzer/WeaknessCard.tsx')).toBe('analyzerSystem');
     expect(classifyFile('src/components/currentAffairs/CurrentAffairsHub.tsx')).toBe('currentAffairsSystem');
+    expect(classifyFile('src/components/news/NewsPage.tsx')).toBe('newsArticles');
+    expect(classifyFile('src/components/admin/AdminNewsSectionV2.tsx')).toBe('newsArticles');
+    expect(classifyFile('seo/articles/test-article.mdx')).toBe('newsArticles');
     expect(classifyFile('src/components/notifications/NotificationBell.tsx')).toBe('notificationsSystem');
     expect(classifyFile('src/features/aiVideoNotes/VideoNotesView.tsx')).toBe('aiVideoNotesSystem');
     expect(classifyFile('src/components/admin/AdminPanel.tsx')).toBe('adminPanelSystem');
     expect(classifyFile('src/components/ads/AdBanner.tsx')).toBe('adsAndMonetization');
     expect(classifyFile('src/utils/admobService.ts')).toBe('adsAndMonetization');
     expect(classifyFile('tests/ad-optimization-system.test.ts')).toBe('adsAndMonetization');
-    expect(classifyFile('src/components/seo/SeoMeta.tsx')).toBe('seoAndContent');
-    expect(classifyFile('src/utils/seo.ts')).toBe('seoAndContent');
-    expect(classifyFile('src/utils/sitemapGenerator.ts')).toBe('seoAndContent');
-    expect(classifyFile('src/utils/indexNowService.ts')).toBe('seoAndContent');
-    expect(classifyFile('tests/geo-visibility-fixes.test.ts')).toBe('seoAndContent');
+    expect(classifyFile('src/components/seo/SeoMeta.tsx')).toBe('websiteSeo');
+    expect(classifyFile('src/utils/seo.ts')).toBe('websiteSeo');
+    expect(classifyFile('src/utils/sitemapGenerator.ts')).toBe('websiteSeo');
+    expect(classifyFile('src/utils/indexNowService.ts')).toBe('websiteSeo');
+    expect(classifyFile('tests/geo-visibility-fixes.test.ts')).toBe('websiteSeo');
     expect(classifyFile('src/hooks/useOnlineStatus.ts')).toBe('coreAppAndQuiz');
     expect(classifyFile('functions/api/health.ts')).toBe('cloudflareBackend');
     expect(classifyFile('supabase/migrations/001_init.sql')).toBe('supabaseBackend');
@@ -315,14 +318,14 @@ describe('Disha Codebase Lock & Integrity Guard', () => {
     const first = assignAllLockGroups({ rootDir: repo });
     expect(first.loginSystem).toBe(1);
     expect(first.dishaAiSystem).toBe(1);
-    expect(first.seoAndContent).toBe(1);
+    expect(first.websiteSeo).toBe(1);
     expect(first.buildAndCi).toBe(1);
 
     // Re-running after modifying files across two non-preserved groups must succeed
     fs.writeFileSync(path.join(repo, 'src/utils/seo.ts'), 'export const seo = 2;\n');
     fs.writeFileSync(path.join(repo, 'package.json'), JSON.stringify({ name: 'test-app', version: '1.0.166' }, null, 2));
     const rerun = assignAllLockGroups({ rootDir: repo });
-    expect(rerun.seoAndContent).toBe(1);
+    expect(rerun.websiteSeo).toBe(1);
     expect(verifyLock({ rootDir: repo }).ok).toBe(true);
 
     // Missing tracked file on disk must throw instead of silently dropping

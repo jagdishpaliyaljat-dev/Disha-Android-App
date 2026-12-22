@@ -67,11 +67,20 @@ const GROUP_RULES = [
       ((p.startsWith('src/') || p.startsWith('tests/')) && /(analyzer|weakness)/i.test(p)),
   ],
   [
+    'newsArticles',
+    (p) =>
+      p.startsWith('src/components/news/') ||
+      p.startsWith('seo/articles/') ||
+      p.startsWith('seo/publish/') ||
+      p.startsWith('scripts/seo_generate_') ||
+      ((p.startsWith('src/') || p.startsWith('tests/')) &&
+        (/(^|[/_-])news([A-Z0-9/_.-]|$)/i.test(p) || /News([A-Z0-9/_.-]|$)/.test(p))),
+  ],
+  [
     'currentAffairsSystem',
     (p) =>
       p.startsWith('src/components/currentAffairs/') ||
-      p.startsWith('src/components/news/') ||
-      ((p.startsWith('src/') || p.startsWith('tests/')) && /(current.?affairs|news)/i.test(p)),
+      ((p.startsWith('src/') || p.startsWith('tests/')) && /current.?affairs/i.test(p)),
   ],
   [
     'notificationsSystem',
@@ -95,7 +104,7 @@ const GROUP_RULES = [
       ((p.startsWith('src/') || p.startsWith('tests/')) && /admin/i.test(p)),
   ],
   [
-    'seoAndContent',
+    'websiteSeo',
     (p) =>
       p.startsWith('src/components/seo/') ||
       p.startsWith('seo/') ||
