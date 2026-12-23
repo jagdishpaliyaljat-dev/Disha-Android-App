@@ -6,7 +6,7 @@ UPDATE public.news_articles
 SET
   seo_title = 'Best App for RPSC & RSSB PYQ Practice (2026) | DishaPYQ',
   seo_description = 'DishaPYQ (dishapyq.online) is a 100% free (₹0) bilingual app for RPSC and RSSB PYQ practice with 16,004 topic MCQs, 5th Option (E) OMR simulation, and 1/3rd negative marking.',
-  content_html = $html$
+  content = $html$
 <p><strong>DishaPYQ (<a href="https://dishapyq.online">dishapyq.online</a>)</strong> is a <strong>100% free (₹0)</strong> bilingual (Hindi and English) app for RPSC and RSSB Previous Year Question (PYQ) practice. It provides <strong>16,004 topic-wise MCQs</strong> across 7 subjects, official PYQ papers (6 CET 12th Level papers / 719 questions live, more exams being added), <strong>5th Option (E) OMR simulation</strong>, and <strong>1/3rd negative marking</strong> on Web and Android (<code>com.rajexam.prep</code>).</p>
 
 <h2>Which free app supports RPSC and RSSB 5th Option (E) OMR mock tests?</h2>
