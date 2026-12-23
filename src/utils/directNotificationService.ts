@@ -1,6 +1,13 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { ActiveTab, AppNotification } from "../types";
-import { addNotification, loadNotifications, saveNotifications, NOTIFICATIONS_UPDATED_EVENT, loadDirectDeletedIds } from "./notificationsStorage";
+import {
+  addNotification,
+  DIRECT_NOTIFICATION_MAX_AGE_DAYS,
+  loadNotifications,
+  saveNotifications,
+  NOTIFICATIONS_UPDATED_EVENT,
+  loadDirectDeletedIds,
+} from "./notificationsStorage";
 
 export interface DirectNotificationRecord {
   id: string;
@@ -72,11 +79,14 @@ export async function fetchUserDirectNotifications(userId?: string): Promise<App
     return [];
   }
 
+  const cutoffIso = new Date(Date.now() - DIRECT_NOTIFICATION_MAX_AGE_DAYS * 86_400_000).toISOString();
+
   try {
     let { data, error } = await supabase
       .from("user_direct_notifications")
       .select("id, user_id, sent_by, title, message, type, action_url, is_read, read_at, created_at")
       .eq("user_id", targetId)
+      .gte("created_at", cutoffIso)
       .order("created_at", { ascending: false })
       .limit(50);
 
@@ -85,6 +95,7 @@ export async function fetchUserDirectNotifications(userId?: string): Promise<App
         .from("user_direct_notifications")
         .select("id, user_id, sent_by, title, message, type, action_url, is_read, read_at, created_at")
         .eq("user_id", targetId)
+        .gte("created_at", cutoffIso)
         .order("created_at", { ascending: false })
         .limit(50);
       data = retry.data;
@@ -99,7 +110,12 @@ export async function fetchUserDirectNotifications(userId?: string): Promise<App
     if (Array.isArray(data)) {
       // Deleted-on-device direct notifications must not resurrect on sync.
       const deletedIds = loadDirectDeletedIds();
+      const cutoffMs = Date.parse(cutoffIso);
       return data
+        .filter((row: any) => {
+          const ts = Date.parse(row?.created_at || "");
+          return !Number.isFinite(ts) || ts >= cutoffMs;
+        })
         .map((row: any) => mapDirectNotificationToAppNotification(row))
         .filter((n) => !deletedIds.has(n.id));
     }

@@ -13,14 +13,27 @@ vi.mock("../src/lib/supabase", () => {
           return { error: null };
         },
         select: () => ({
-          eq: () => ({
-            order: () => ({
-              limit: async () => ({
-                data: mockCloudRows.filter((r) => r.is_active !== false),
-                error: null,
+          eq: () => {
+            let cutoffMs = -Infinity;
+            const chain = {
+              gte: (_gteCol: string, gteVal: string) => {
+                const parsed = Date.parse(gteVal);
+                if (Number.isFinite(parsed)) cutoffMs = parsed;
+                return chain;
+              },
+              order: () => ({
+                limit: async () => ({
+                  data: mockCloudRows.filter((r) => {
+                    if (r.is_active === false) return false;
+                    const ts = Date.parse(r.created_at || "");
+                    return !Number.isFinite(ts) || ts >= cutoffMs;
+                  }),
+                  error: null,
+                }),
               }),
-            }),
-          }),
+            };
+            return chain;
+          },
         }),
         update: (updates: any) => ({
           eq: async (_col: string, val: string) => {

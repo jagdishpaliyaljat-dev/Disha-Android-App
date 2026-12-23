@@ -868,9 +868,15 @@ function AppContent({
         let current = prev;
         let changed = false;
 
-        if (cloudBroadcasts && cloudBroadcasts.length > 0) {
-          const res = mergeBroadcastsIntoUserNotifications(current, cloudBroadcasts, userProfile?.targetExam, userProfile?.createdAt);
-          if (res.newCount > 0 || res.updatedNotifications.length !== current.length) {
+        if (Array.isArray(cloudBroadcasts)) {
+          const res = mergeBroadcastsIntoUserNotifications(
+            current,
+            cloudBroadcasts,
+            userProfile?.targetExam,
+            userProfile?.createdAt,
+            { pruneInactive: true }
+          );
+          if (res.newCount > 0 || res.changed || res.updatedNotifications.length !== current.length) {
             current = res.updatedNotifications;
             changed = true;
           }
@@ -893,7 +899,7 @@ function AppContent({
     } catch (err) {
       console.warn("[App] Notification sync note:", err);
     }
-  }, [isAuthenticated, userProfile?.id, userProfile?.targetExam]);
+  }, [isAuthenticated, userProfile?.id, userProfile?.targetExam, userProfile?.createdAt]);
 
   // Initial sync & Real-Time Supabase broadcast & direct notification listeners
   React.useEffect(() => {
@@ -916,7 +922,8 @@ function AppContent({
               const { updatedNotifications, newCount } = mergeBroadcastsIntoUserNotifications(
                 prev,
                 [newBroadcast],
-                userProfile?.targetExam
+                userProfile?.targetExam,
+                userProfile?.createdAt
               );
               if (newCount > 0) {
                 saveNotifications(updatedNotifications);

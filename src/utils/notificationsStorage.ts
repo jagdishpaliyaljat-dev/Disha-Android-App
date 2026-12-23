@@ -71,6 +71,37 @@ export function isDemoOrTestNotification(n: {
   return false;
 }
 
+export const BROADCAST_MAX_AGE_DAYS = 7;
+export const DIRECT_NOTIFICATION_MAX_AGE_DAYS = 14;
+export const LOCAL_NOTIFICATION_MAX_AGE_DAYS = 14;
+
+/**
+ * Returns true if a notification is older than its retention window.
+ * Broadcasts (`bcast_*`) expire after 7 days; all other notifications after 14 days.
+ */
+export function isNotificationExpired(
+  n: { id?: string; timestamp?: string; createdAt?: string },
+  nowMs: number = Date.now()
+): boolean {
+  const rawTs = n.timestamp || n.createdAt;
+  if (!rawTs) return false;
+  const ts = Date.parse(rawTs);
+  if (!Number.isFinite(ts)) return false;
+  const id = String(n.id || "");
+  const maxDays = id.startsWith("bcast_")
+    ? BROADCAST_MAX_AGE_DAYS
+    : LOCAL_NOTIFICATION_MAX_AGE_DAYS;
+  return nowMs - ts > maxDays * 86_400_000;
+}
+
+export function sortNotificationsNewestFirst(list: AppNotification[]): AppNotification[] {
+  return [...list].sort((a, b) => {
+    const tsA = Date.parse(a.timestamp || "") || 0;
+    const tsB = Date.parse(b.timestamp || "") || 0;
+    return tsB - tsA;
+  });
+}
+
 export function loadNotifications(): AppNotification[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -79,7 +110,10 @@ export function loadNotifications(): AppNotification[] {
     }
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      const cleaned = parsed.filter((item) => !isDemoOrTestNotification(item));
+      const nowMs = Date.now();
+      const cleaned = sortNotificationsNewestFirst(
+        parsed.filter((item) => !isDemoOrTestNotification(item) && !isNotificationExpired(item, nowMs))
+      );
       if (cleaned.length !== parsed.length) {
         saveNotifications(cleaned);
       }
@@ -105,6 +139,8 @@ export function clearNotificationsStorage(): void {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem("disha_broadcast_notifications_v1");
     localStorage.removeItem("disha_direct_notifications_v1");
+    localStorage.removeItem("disha2020_seen_broadcast_ids_v1");
+    localStorage.removeItem("disha2020_admin_broadcasts_v2");
   } catch (e) {
     console.warn("Failed to clear notifications storage", e);
   }

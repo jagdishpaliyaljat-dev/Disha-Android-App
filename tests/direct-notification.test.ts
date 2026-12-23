@@ -14,14 +14,27 @@ vi.mock("../src/lib/supabase", () => {
       },
       from: (table: string) => ({
         select: () => ({
-          eq: (_col: string, val: string) => ({
-            order: () => ({
-              limit: async () => ({
-                data: mockDirectRows.filter((r) => r.user_id === val),
-                error: null,
+          eq: (_col: string, val: string) => {
+            let cutoffMs = -Infinity;
+            const chain = {
+              gte: (_gteCol: string, gteVal: string) => {
+                const parsed = Date.parse(gteVal);
+                if (Number.isFinite(parsed)) cutoffMs = parsed;
+                return chain;
+              },
+              order: () => ({
+                limit: async () => ({
+                  data: mockDirectRows.filter((r) => {
+                    if (r.user_id !== val) return false;
+                    const ts = Date.parse(r.created_at || "");
+                    return !Number.isFinite(ts) || ts >= cutoffMs;
+                  }),
+                  error: null,
+                }),
               }),
-            }),
-          }),
+            };
+            return chain;
+          },
         }),
         update: (updates: any) => {
           // Thenable chained builder mirroring PostgREST: .eq().eq() must work,
