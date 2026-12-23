@@ -14,6 +14,7 @@ on:
           - supabase/migrations/20261223_pin_secdef_search_path.sql
           - supabase/migrations/20261223_distributed_rate_limits.sql
           - supabase/migrations/20261223_crm360_include_role.sql
+          - supabase/migrations/20261223_deactivate_old_broadcasts.sql
           - supabase/sql/audit_secdef_search_path.sql
 
 permissions:
@@ -44,6 +45,7 @@ jobs:
             supabase/migrations/20261223_pin_secdef_search_path.sql|\
             supabase/migrations/20261223_distributed_rate_limits.sql|\
             supabase/migrations/20261223_crm360_include_role.sql|\
+            supabase/migrations/20261223_deactivate_old_broadcasts.sql|\
             supabase/sql/audit_secdef_search_path.sql)
               ;;
             *)

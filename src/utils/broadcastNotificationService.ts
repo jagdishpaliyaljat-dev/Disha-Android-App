@@ -2,9 +2,12 @@ import { supabase, isSupabaseConfigured, SUPABASE_URL, SUPABASE_ANON_KEY } from 
 import { AppNotification } from "../types";
 import {
   addNotification,
+  BROADCAST_MAX_AGE_DAYS,
   isDemoOrTestNotification,
+  isNotificationExpired,
   loadNotifications,
   saveNotifications,
+  sortNotificationsNewestFirst,
   NOTIFICATIONS_UPDATED_EVENT,
 } from "./notificationsStorage";
 
@@ -316,6 +319,9 @@ export async function sendBroadcastNotification(
  * Fetch active broadcast notifications (Supabase first, fallback to local cache)
  */
 export async function fetchActiveBroadcasts(): Promise<BroadcastNotification[]> {
+  const cutoffMs = Date.now() - BROADCAST_MAX_AGE_DAYS * 86_400_000;
+  const cutoffIso = new Date(cutoffMs).toISOString();
+
   if (isSupabaseConfigured()) {
     try {
       let rows: any[] | null = null;
@@ -326,6 +332,7 @@ export async function fetchActiveBroadcasts(): Promise<BroadcastNotification[]> 
           .from("broadcast_notifications")
           .select("*")
           .eq("is_active", true)
+          .gte("created_at", cutoffIso)
           .order("created_at", { ascending: false })
           .limit(50);
 
@@ -344,7 +351,7 @@ export async function fetchActiveBroadcasts(): Promise<BroadcastNotification[]> 
 
       if (shouldFallbackRest) {
         const fallbackRes = await directRestBroadcastRequest(
-          "broadcast_notifications?is_active=eq.true&order=created_at.desc&limit=50",
+          `broadcast_notifications?is_active=eq.true&created_at=gte.${encodeURIComponent(cutoffIso)}&order=created_at.desc&limit=50`,
           { method: "GET", timeoutMs: 25000 }
         );
         if (fallbackRes.ok && Array.isArray(fallbackRes.data)) {
@@ -376,7 +383,7 @@ export async function fetchActiveBroadcasts(): Promise<BroadcastNotification[]> 
               isActive: row.is_active ?? true,
             };
           })
-          .filter((b) => !isDemoOrTestNotification(b));
+          .filter((b) => !isDemoOrTestNotification(b) && !isNotificationExpired(b));
 
         try {
           localStorage.setItem(LOCAL_BROADCASTS_KEY, JSON.stringify(mapped));
@@ -394,7 +401,9 @@ export async function fetchActiveBroadcasts(): Promise<BroadcastNotification[]> 
     const raw = localStorage.getItem(LOCAL_BROADCASTS_KEY);
     if (raw) {
       const cached = JSON.parse(raw);
-      return Array.isArray(cached) ? cached.filter((b) => !isDemoOrTestNotification(b)) : [];
+      return Array.isArray(cached)
+        ? cached.filter((b) => !isDemoOrTestNotification(b) && !isNotificationExpired(b))
+        : [];
     }
   } catch {}
 
@@ -449,8 +458,9 @@ export function mergeBroadcastsIntoUserNotifications(
   currentNotifications: AppNotification[],
   broadcasts: BroadcastNotification[],
   userTargetExam?: string,
-  userCreatedAt?: string
-): { updatedNotifications: AppNotification[]; newCount: number } {
+  userCreatedAt?: string,
+  options?: { pruneInactive?: boolean }
+): { updatedNotifications: AppNotification[]; newCount: number; changed: boolean } {
   let seenIds: string[] = [];
   try {
     const rawSeen = localStorage.getItem(SEEN_BROADCAST_IDS_KEY);
@@ -458,12 +468,25 @@ export function mergeBroadcastsIntoUserNotifications(
   } catch {}
 
   const seenSet = new Set(seenIds);
-  const existingNotificationIds = new Set(currentNotifications.map((n) => n.id));
   const userCreatedTs = userCreatedAt ? Date.parse(userCreatedAt) : NaN;
+  const activeBroadcastIds = new Set(broadcasts.filter((b) => b.isActive).map((b) => b.id));
+
+  // First prune expired notifications (and optionally deactivated broadcasts when
+  // reconciling against a full active cloud snapshot).
+  const baseNotifications = currentNotifications.filter((n) => {
+    if (isNotificationExpired(n)) return false;
+    if (options?.pruneInactive && n.id.startsWith("bcast_") && !activeBroadcastIds.has(n.id)) {
+      return false;
+    }
+    return true;
+  });
+  const prunedAny = baseNotifications.length !== currentNotifications.length;
+  const existingNotificationIds = new Set(baseNotifications.map((n) => n.id));
 
   const eligibleBroadcasts = broadcasts.filter((b) => {
     if (!b.isActive) return false;
     if (isDemoOrTestNotification(b)) return false;
+    if (isNotificationExpired(b)) return false;
     // Do not re-show broadcasts the user has already seen
     if (seenSet.has(b.id)) return false;
     // Do not show old broadcasts sent before the user registered
@@ -485,7 +508,14 @@ export function mergeBroadcastsIntoUserNotifications(
   });
 
   if (eligibleBroadcasts.length === 0) {
-    return { updatedNotifications: currentNotifications, newCount: 0 };
+    if (prunedAny) {
+      return {
+        updatedNotifications: sortNotificationsNewestFirst(baseNotifications),
+        newCount: 0,
+        changed: true,
+      };
+    }
+    return { updatedNotifications: currentNotifications, newCount: 0, changed: false };
   }
 
   const newAppNotifications: AppNotification[] = eligibleBroadcasts.map((b) => {
@@ -520,7 +550,7 @@ export function mergeBroadcastsIntoUserNotifications(
     };
   });
 
-  const merged = [...newAppNotifications, ...currentNotifications];
+  const merged = sortNotificationsNewestFirst([...newAppNotifications, ...baseNotifications]);
 
   // Update seen set
   eligibleBroadcasts.forEach((b) => seenSet.add(b.id));
@@ -529,7 +559,7 @@ export function mergeBroadcastsIntoUserNotifications(
   } catch {}
 
   const newCount = newAppNotifications.filter((n) => !n.read).length;
-  return { updatedNotifications: merged, newCount };
+  return { updatedNotifications: merged, newCount, changed: true };
 }
 
 /**
