@@ -35,11 +35,6 @@ export const ArticleTable: React.FC<ArticleTableProps> = ({
   className = "",
   renderCell,
 }) => {
-  // If no rows and no headers, don't render empty markup
-  if ((!headers || headers.length === 0) && (!rows || rows.length === 0)) {
-    return null;
-  }
-
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const [canScrollRight, setCanScrollRight] = React.useState(false);
 
@@ -55,6 +50,11 @@ export const ArticleTable: React.FC<ArticleTableProps> = ({
     window.addEventListener("resize", checkScroll);
     return () => window.removeEventListener("resize", checkScroll);
   }, [checkScroll, rows]);
+
+  // If no rows and no headers, don't render empty markup
+  if ((!headers || headers.length === 0) && (!rows || rows.length === 0)) {
+    return null;
+  }
 
   // Determine max column count to keep grid consistent
   const colCount = Math.max(

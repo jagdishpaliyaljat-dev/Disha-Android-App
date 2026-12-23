@@ -242,7 +242,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
   }, []);
 
   useEffect(() => {
-    if (isCompleted && !isProfileAuthenticated(userProfile) && !hasPromptedGuestLoginRef.current) {
+    if (isCompleted && !isProfileAuthenticated(userProfile ?? null) && !hasPromptedGuestLoginRef.current) {
       hasPromptedGuestLoginRef.current = true;
       const timer = setTimeout(() => {
         setShowGuestLoginPrompt(true);
@@ -2154,7 +2154,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 )}
               </>
             }
-            guestSignIn={!isProfileAuthenticated(userProfile) ? { onSignIn: () => onOpenLogin?.() } : null}
+            guestSignIn={!isProfileAuthenticated(userProfile ?? null) ? { onSignIn: () => onOpenLogin?.() } : null}
             questions={liveResultItems}
             onClose={onClose}
             onShare={() => {
@@ -2341,7 +2341,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                     ? `High unattempted rate (${totalSkipped} skipped). Revisit syllabus topics to increase attempt volume.`
                     : `Prioritize targeted revision: ${totalWrong} questions need review.`
           }
-          guestSignIn={!isProfileAuthenticated(userProfile) ? { onSignIn: () => onOpenLogin?.() } : null}
+          guestSignIn={!isProfileAuthenticated(userProfile ?? null) ? { onSignIn: () => onOpenLogin?.() } : null}
           questions={practiceResultItems}
           onClose={onClose}
           onShare={() => {

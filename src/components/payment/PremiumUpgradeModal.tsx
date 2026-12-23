@@ -112,7 +112,7 @@ function normalizePaidPlans(raw: Array<AdminPremiumPlan | SubscriptionPlan | any
       name: p.name,
       hindiName: p.hindiName || p.name,
       amount: Number(p.amount),
-      originalAmount: p.originalAmount !== undefined ? Number(p.originalAmount) : undefined,
+      originalAmount: p.originalAmount !== undefined ? Number(p.originalAmount) : Number(p.amount),
       durationDays: Number(p.durationDays ?? 30),
       duration: p.duration || (Number(p.durationDays ?? 30) >= 3650 ? "Lifetime" : `${Number(p.durationDays ?? 30)} Days`),
       isAutoPay: Boolean(p.isAutoPay ?? p.isAutopay),
@@ -387,8 +387,6 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
       });
     }
   }, [isOpen, selectedPlanId, isAlreadyActiveAndLocked, currentUser]);
-
-  if (!isOpen) return null;
 
   const handleDismiss = () => {
     if (status === "creating_order") return;
@@ -811,6 +809,8 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
       triggerHaptic("warning");
     }
   };
+
+  if (!isOpen) return null;
 
   return (
     <AnimatePresence>

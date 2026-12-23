@@ -914,6 +914,10 @@ export async function promoteUserByEmail(email: string): Promise<UserProfile> {
     targetUserId = data.id;
   }
 
+  if (!targetUserId) {
+    throw new Error(`No user ID found for "${cleanEmail}".`);
+  }
+
   await updateUserRole(targetUserId, "admin");
 
   // Fetch updated user

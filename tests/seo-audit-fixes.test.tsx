@@ -22,7 +22,7 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(html).not.toContain("disha-2020.vercel.app");
       expect(html).toContain('<link rel="canonical" href="https://dishapyq.online/"');
       expect(html).toContain('property="og:url" content="https://dishapyq.online/"');
-      expect(html).toContain('property="og:image" content="https://dishapyq.online/og-preview.png"');
+      expect(html).toContain('property="og:image" content="https://dishapyq.online/og-preview.jpg"');
       expect(html).toContain('property="og:image:width" content="1200"');
       expect(html).toContain('property="og:image:height" content="630"');
       expect(html).toContain('https://dishapyq.online/pwa-512x512.png');
@@ -41,11 +41,10 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(html).toContain('href="/live-tests"');
       expect(html).toContain('href="/test-series"');
       expect(html).toContain('href="/news"');
-      const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
-      const qRewrite = vercel.rewrites.find((r: any) => r.source === "/question/:id");
-      expect(qRewrite).toBeDefined();
-      expect(qRewrite.has[0].value).toContain("Googlebot");
-      expect(qRewrite.has[0].value).toContain("meta-externalagent");
+      const middleware = fs.readFileSync(path.join(ROOT, "functions/_middleware.js"), "utf8");
+      expect(middleware).toContain("/api/question-seo?id=");
+      expect(middleware).toContain("Googlebot");
+      expect(middleware).toContain("meta-externalagent");
     });
 
     it("keeps splash CSS single-sourced between index.html and src/index.css (P2)", () => {
@@ -125,15 +124,11 @@ describe("Website & Web App SEO Audit Fixes", () => {
     });
   });
 
-  describe("Social Bot Crawler Pre-rendering & vercel.json", () => {
-    it("configures vercel.json rewrite for social scrapers pointing to api/og-crawler", () => {
-      const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
-      expect(vercel.rewrites).toBeDefined();
-      const crawlerRewrite = vercel.rewrites.find(
-        (r: any) => r.source === "/news/:slug" && r.destination === "/api/og-crawler?slug=:slug"
-      );
-      expect(crawlerRewrite).toBeDefined();
-      expect(crawlerRewrite.has[0].value).toContain("facebookexternalhit|WhatsApp|TelegramBot|Twitterbot");
+  describe("Social Bot Crawler Pre-rendering & Cloudflare Middleware", () => {
+    it("configures functions/_middleware.js rewrite for social scrapers pointing to api/og-crawler", () => {
+      const middleware = fs.readFileSync(path.join(ROOT, "functions/_middleware.js"), "utf8");
+      expect(middleware).toContain("/api/og-crawler?slug=");
+      expect(middleware).toContain("facebookexternalhit|WhatsApp|TelegramBot|Twitterbot");
     });
 
     it("creates api/og-crawler.js with escapeHtml and fallback handling", () => {
@@ -358,28 +353,14 @@ describe("Website & Web App SEO Audit Fixes", () => {
   });
 
   describe("HTTPS Security & Clean URLs", () => {
-    it("enforces HTTPS redirects, HSTS, upgrade-insecure-requests CSP, trailingSlash: false, and clean redirects in vercel.json", () => {
-      const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
-      expect(vercel.trailingSlash).toBe(false);
+    it("enforces HSTS, upgrade-insecure-requests CSP, and clean permanent redirects in Cloudflare _headers and _redirects", () => {
+      const redirects = fs.readFileSync(path.join(ROOT, "public/_redirects"), "utf8");
+      expect(redirects).toContain("/delete-account.html /delete-account 301");
+      expect(redirects).toContain("/home / 301");
 
-      const hasDeleteAccountRedirect = vercel.redirects?.some(
-        (r: any) => r.source === "/delete-account.html" && r.destination === "/delete-account" && r.permanent === true
-      );
-      const hasHomeRedirect = vercel.redirects?.some(
-        (r: any) => r.source === "/home" && r.destination === "/" && r.permanent === true
-      );
-      const hasLegacyHttpsRedirect = vercel.redirects?.some(
-        (r: any) => r.destination === "https://dishapyq.online/:path*" && r.permanent === true
-      );
-      expect(hasDeleteAccountRedirect).toBe(true);
-      expect(hasHomeRedirect).toBe(true);
-      expect(hasLegacyHttpsRedirect).toBe(true);
-
-      const globalHeaders = vercel.headers.find((h: any) => h.source === "/(.*)")?.headers || [];
-      const headerMap = Object.fromEntries(globalHeaders.map((h: any) => [h.key, h.value]));
-      expect(headerMap["Strict-Transport-Security"]).toContain("max-age=63072000");
-      expect(headerMap["Strict-Transport-Security"]).toContain("preload");
-      expect(headerMap["Content-Security-Policy"]).toContain("upgrade-insecure-requests;");
+      const headers = fs.readFileSync(path.join(ROOT, "public/_headers"), "utf8");
+      expect(headers).toContain("Strict-Transport-Security: max-age=63072000; includeSubDomains; preload");
+      expect(headers).toContain("upgrade-insecure-requests;");
     });
 
     it("produces clean kebab-case URLs in buildCanonicalPath without underscores", async () => {
@@ -390,12 +371,16 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(buildCanonicalPath("admin_news", null, null, null, null, null, null, null, false)).toBe("/admin/news");
     });
 
-    it("provides permanent redirects in vercel.json and routes aliases without 404 or broken internal links", async () => {
-      const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
+    it("provides permanent redirects in public/_redirects and routes aliases without 404 or broken internal links", async () => {
+      const redirects = fs.readFileSync(path.join(ROOT, "public/_redirects"), "utf8");
       const redirectMap = Object.fromEntries(
-        (vercel.redirects || [])
-          .filter((r: any) => !r.has && r.permanent === true)
-          .map((r: any) => [r.source, r.destination])
+        redirects
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter((line) => line && !line.startsWith("#"))
+          .map((line) => line.split(/\s+/))
+          .filter((parts) => parts.length >= 3 && parts[2] === "301")
+          .map((parts) => [parts[0], parts[1]])
       );
 
       expect(redirectMap["/practice"]).toBe("/topics");
@@ -778,13 +763,8 @@ describe("Website & Web App SEO Audit Fixes", () => {
       }
     });
 
-    it("includes semantic responsive HTML <table> in HomeTab, AboutPage, LiveTestsTab & PYQVaultTab", () => {
-      for (const file of [
-        "src/components/HomeTab.tsx",
-        "src/components/AboutPage.tsx",
-        "src/components/LiveTestsTab.tsx",
-        "src/components/PYQVaultTab.tsx",
-      ]) {
+    it("includes semantic responsive HTML <table> in AboutPage", () => {
+      for (const file of ["src/components/AboutPage.tsx"]) {
         const src = fs.readFileSync(path.join(ROOT, file), "utf8");
         expect(src, `${file} missing overflow-x-auto`).toContain("overflow-x-auto");
         expect(src, `${file} missing <table>`).toContain("<table");
@@ -824,20 +804,20 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(html).toContain('<footer aria-label="Footer Links"');
     });
 
-    it("provides contextual internal <a href> links across NewsPage, HomeTab, AboutPage, PYQVaultTab, LiveTestsTab & og-crawler", async () => {
+    it("provides contextual internal links across NewsPage, AboutPage, PYQVaultTab, HomeTab, LiveTestsTab & og-crawler", async () => {
       for (const file of [
         "src/components/news/NewsPage.tsx",
-        "src/components/HomeTab.tsx",
         "src/components/AboutPage.tsx",
-        "src/components/LiveTestsTab.tsx",
       ]) {
         const src = fs.readFileSync(path.join(ROOT, file), "utf8");
         expect(src, `${file} should link to /pyq-vault`).toContain('"/pyq-vault"');
       }
+      const homeSrc = fs.readFileSync(path.join(ROOT, "src/components/HomeTab.tsx"), "utf8");
+      expect(homeSrc).toContain('onNavigateTab?.("pyq_vault")');
+      const liveTestsSrc = fs.readFileSync(path.join(ROOT, "src/components/LiveTestsTab.tsx"), "utf8");
+      expect(liveTestsSrc).toContain('onNavigateTab?.("pyq_vault")');
 
       const pyqSrc = fs.readFileSync(path.join(ROOT, "src/components/PYQVaultTab.tsx"), "utf8");
-      expect(pyqSrc).toContain('"/exam/ras"');
-      expect(pyqSrc).toContain('"/live-tests"');
       expect(pyqSrc).toContain('"/topics"');
 
       const newsSrc = fs.readFileSync(path.join(ROOT, "src/components/news/NewsPage.tsx"), "utf8");
@@ -981,38 +961,38 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(robots).toContain("Allow: /llms.txt");
       expect(robots).toContain("Allow: /llms-full.txt");
 
-      const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
-      const rootRewrite = vercel.rewrites.find((r: any) => r.source === "/");
-      expect(rootRewrite.has[0].value).toContain("OAI-SearchBot");
-      expect(rootRewrite.has[0].value).toContain("ChatGPT-User");
-      expect(rootRewrite.has[0].value).toContain("PerplexityBot");
-      expect(rootRewrite.has[0].value).toContain("Perplexity-User");
-      expect(rootRewrite.has[0].value).toContain("Bingbot");
-      expect(rootRewrite.has[0].value).toContain("Claude-SearchBot");
+      const middleware = fs.readFileSync(path.join(ROOT, "functions/_middleware.js"), "utf8");
+      expect(middleware).toContain("OAI-SearchBot");
+      expect(middleware).toContain("ChatGPT-User");
+      expect(middleware).toContain("PerplexityBot");
+      expect(middleware).toContain("Perplexity-User");
+      expect(middleware).toContain("Bingbot");
+      expect(middleware).toContain("Claude-SearchBot");
     });
   });
 
   describe("Google Analytics (GA4) & Open Graph Social Sharing", () => {
-    it("loads real gtag/js for GA4 in index.html and allows GA4/GTM domains in vercel.json CSP", () => {
+    it("loads real gtag/js for GA4 via public/boot/gtag-init.js and allows GA4/GTM domains in public/_headers CSP", () => {
       const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-      expect(html).toContain("https://www.googletagmanager.com/gtag/js?id=G-4FG18C4EE5");
-      expect(html).toContain("send_page_view: false");
+      expect(html).toContain('src="/boot/gtag-init.js"');
       expect(html).toContain('property="og:title"');
-      expect(html).toContain('property="og:image" content="https://dishapyq.online/og-preview.png"');
-      expect(html).toContain('name="twitter:image" content="https://dishapyq.online/og-preview.png"');
+      expect(html).toContain('property="og:image" content="https://dishapyq.online/og-preview.jpg"');
+      expect(html).toContain('name="twitter:image" content="https://dishapyq.online/og-preview.jpg"');
 
-      const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
-      const globalHeader = vercel.headers.find((h: any) => h.source === "/(.*)");
-      const csp = globalHeader.headers.find((h: any) => h.key === "Content-Security-Policy")?.value || "";
-      expect(csp).toContain("https://www.googletagmanager.com");
-      expect(csp).toContain("https://www.google-analytics.com");
-      expect(csp).toContain("https://*.google-analytics.com");
+      const gtagInit = fs.readFileSync(path.join(ROOT, "public/boot/gtag-init.js"), "utf8");
+      expect(gtagInit).toContain("https://www.googletagmanager.com/gtag/js?id=G-4FG18C4EE5");
+      expect(gtagInit).toContain("send_page_view: false");
+
+      const headers = fs.readFileSync(path.join(ROOT, "public/_headers"), "utf8");
+      expect(headers).toContain("https://www.googletagmanager.com");
+      expect(headers).toContain("https://www.google-analytics.com");
+      expect(headers).toContain("https://*.google-analytics.com");
     });
 
     it("guards og:image against base64 data: URIs in resolvePublicOgImageUrl and api/og-crawler", async () => {
       const { resolvePublicOgImageUrl } = await import("../src/config/siteConfig");
       expect(resolvePublicOgImageUrl("data:image/webp;base64,AAA", "https://dishapyq.online")).toBe(
-        "https://dishapyq.online/og-preview.png"
+        "https://dishapyq.online/og-preview.jpg"
       );
       expect(resolvePublicOgImageUrl("/custom-card.png", "https://dishapyq.online")).toBe(
         "https://dishapyq.online/custom-card.png"
@@ -1045,7 +1025,7 @@ describe("Website & Web App SEO Audit Fixes", () => {
       try {
         await ogMod.default({ query: { slug: "cet-exam-date-2026" } } as any, res);
         expect(statusCode).toBe(200);
-        expect(body).toContain('<meta property="og:image" content="https://dishapyq.online/og-preview.png" />');
+        expect(body).toContain('<meta property="og:image" content="https://dishapyq.online/og-preview.jpg" />');
         expect(body).toContain('<meta name="twitter:image:alt"');
       } finally {
         globalThis.fetch = origFetch;

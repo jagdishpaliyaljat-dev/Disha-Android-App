@@ -38,6 +38,7 @@ export const AdminThemeToggle: React.FC<AdminThemeToggleProps> = ({
 }) => {
   const meta = MODE_META[mode];
   const CurrentIcon = meta.Icon;
+  const pillId = React.useId().replace(/[^a-zA-Z0-9]/g, "");
 
   if (variant === "icon") {
     return (
@@ -66,7 +67,6 @@ export const AdminThemeToggle: React.FC<AdminThemeToggleProps> = ({
   }
 
   const modes: AdminThemeMode[] = ["light", "dark", "amoled"];
-  const pillId = React.useId().replace(/[^a-zA-Z0-9]/g, "");
 
   return (
     <div

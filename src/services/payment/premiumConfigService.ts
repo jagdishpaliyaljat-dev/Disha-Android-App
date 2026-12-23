@@ -333,7 +333,7 @@ function mapSubscriptionRowToAdminPlan(row: any): AdminPremiumPlan {
     name: row.name,
     hindiName: row.hindiName || row.hindi_name || row.name,
     amount: Number(row.amount),
-    originalAmount: row.originalAmount !== undefined ? Number(row.originalAmount) : (row.original_amount !== undefined ? Number(row.original_amount) : undefined),
+    originalAmount: row.originalAmount !== undefined ? Number(row.originalAmount) : (row.original_amount !== undefined ? Number(row.original_amount) : Number(row.amount)),
     durationDays: days,
     duration: row.duration || (days >= 3650 ? "Lifetime" : `${days} Days`),
     isAutoPay: Boolean(row.isAutoPay ?? row.is_autopay),

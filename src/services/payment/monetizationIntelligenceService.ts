@@ -478,7 +478,7 @@ export function computeSubscriptionIntelligence(
       const eligible = subs.filter((s) => Date.now() - new Date(s.starts_at || s.created_at).getTime() >= daysMs);
       if (eligible.length === 0) return 0;
       const kept = eligible.filter((s) => {
-        const exp = new Date(s.expires_at).getTime();
+        const exp = s.expires_at ? new Date(s.expires_at).getTime() : 0;
         const start = new Date(s.starts_at || s.created_at).getTime();
         return s.is_active || exp - start >= daysMs;
       }).length;

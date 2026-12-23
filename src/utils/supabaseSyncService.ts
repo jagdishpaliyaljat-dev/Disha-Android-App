@@ -152,7 +152,7 @@ export async function fetchAllServerQuestions(): Promise<any[]> {
     const batchSize = 4;
     for (let start = 0; start < totalPages; start += batchSize) {
       const end = Math.min(start + batchSize, totalPages);
-      const batchPromises = [];
+      const batchPromises: Array<PromiseLike<any>> = [];
       for (let page = start; page < end; page++) {
         const from = page * pageSize;
         const to = from + pageSize - 1;
@@ -603,11 +603,11 @@ export async function fetchFullAuthoritativeCurriculum(options?: { force?: boole
   }
 
   const [subs, chaps, tops, subTops, rawMcqs] = await Promise.all([
-    idbGetAll<Subject>(STORES.SUBJECTS).catch(() => []),
-    idbGetAll<Chapter>(STORES.CHAPTERS).catch(() => []),
-    idbGetAll<Topic>(STORES.TOPICS).catch(() => []),
-    idbGetAll<SubTopic>(STORES.SUBTOPICS).catch(() => []),
-    idbGetAll<Question>(STORES.MCQS).catch(() => []),
+    idbGetAll<Subject>(STORES.SUBJECTS).catch(() => [] as Subject[]),
+    idbGetAll<Chapter>(STORES.CHAPTERS).catch(() => [] as Chapter[]),
+    idbGetAll<Topic>(STORES.TOPICS).catch(() => [] as Topic[]),
+    idbGetAll<SubTopic>(STORES.SUBTOPICS).catch(() => [] as SubTopic[]),
+    idbGetAll<Question>(STORES.MCQS).catch(() => [] as Question[]),
   ]);
 
   const normalizedQuestions: Question[] = (rawMcqs || []).map((q: any) => {

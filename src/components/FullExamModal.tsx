@@ -141,7 +141,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
 
   // Trigger guest login prompt on exam completion if user is guest
   useEffect(() => {
-    if (screen === "result" && !isProfileAuthenticated(userProfile)) {
+    if (screen === "result" && !isProfileAuthenticated(userProfile ?? null)) {
       const timer = setTimeout(() => {
         setShowGuestLoginPrompt(true);
       }, 750);
@@ -1367,7 +1367,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
         gainedLabel={`${marksGained}`}
         lostLabel={`${marksDeducted.toFixed(2)}`}
         subjectRows={fullSubjectRows}
-        guestSignIn={!isProfileAuthenticated(userProfile) ? { onSignIn: () => onOpenLogin?.() } : null}
+        guestSignIn={!isProfileAuthenticated(userProfile ?? null) ? { onSignIn: () => onOpenLogin?.() } : null}
         questions={fullResultItems}
         onClose={onClose}
         primaryAction={{ label: "Retake Test", onClick: () => setScreen("config") }}

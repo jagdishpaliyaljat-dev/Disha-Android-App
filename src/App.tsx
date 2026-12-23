@@ -508,9 +508,11 @@ function AppContent({
             sessionUser.app_metadata?.role === 'admin' || sessionUser.app_metadata?.role === 'super_admin';
           const sessionSuperAdmin =
             isSuperAdmin(sessionUser.email) || isSuperAdmin(sessionUser.id);
+          const verifiedAdmin = verifiedAdminSessionRef.current;
           const recentlyVerifiedRemote =
-            verifiedAdminSessionRef.current?.userId === sessionUser.id &&
-            Date.now() - verifiedAdminSessionRef.current.verifiedAt < 60_000;
+            verifiedAdmin !== null &&
+            verifiedAdmin.userId === sessionUser.id &&
+            Date.now() - verifiedAdmin.verifiedAt < 60_000;
 
           if (sessionMetaAdmin || sessionSuperAdmin || recentlyVerifiedRemote) {
             if (!cancelled) {
@@ -2395,7 +2397,7 @@ function AppContent({
     } else {
       document.documentElement.classList.remove('amoled-black');
     }
-    void syncNativeStatusBar(settings.darkMode, settings.amoledBlack);
+    void syncNativeStatusBar(Boolean(settings.darkMode), Boolean(settings.amoledBlack));
   }, [settings]);
 
   const handleCycleTheme = React.useCallback(() => {

@@ -666,7 +666,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       const { executeSupabaseBulkSync, getPendingCloudSyncCount } = await import("../utils/supabaseSyncService");
       const report = await executeSupabaseBulkSync(props.questionsStore, (p) => setSyncProgress(p));
       if (report.updatedStore) {
-        props.onStoreUpdated(report.updatedStore);
+        props.onStoreUpdated?.(report.updatedStore);
       }
       if (props.onSyncToCloud) {
         await props.onSyncToCloud().catch(() => {});

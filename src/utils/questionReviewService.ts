@@ -261,7 +261,7 @@ export async function approveQuestion(
   if (autoPublish) {
     try {
       const store = loadUserQuestionsStore();
-      const updatedCustomChapters = store.customChapters.map(ch => ({
+      const updatedCustomChapters = (store.customChapters || []).map(ch => ({
         ...ch,
         topics: ch.topics.map(t => ({
           ...t,

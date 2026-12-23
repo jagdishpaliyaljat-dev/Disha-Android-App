@@ -100,7 +100,12 @@ interface AIImportModalProps {
 
 type ImportStep = "setup" | "input" | "preview" | "summary";
 
-export const AIImportModal: React.FC<AIImportModalProps> = ({
+export const AIImportModal: React.FC<AIImportModalProps> = (props) => {
+  if (!props.isOpen) return null;
+  return <AIImportModalInner {...props} />;
+};
+
+const AIImportModalInner: React.FC<AIImportModalProps> = ({
   isOpen,
   onClose,
   questionsStore,
@@ -118,7 +123,6 @@ export const AIImportModal: React.FC<AIImportModalProps> = ({
   initialCoachingTestId,
   onImportToCoachingSeries,
 }) => {
-  if (!isOpen) return null;
 
   const [activeStep, setActiveStep] = useState<ImportStep>("setup");
   const [activeInputTab, setActiveInputTab] = useState<"text" | "json" | "file" | "manual">("text");

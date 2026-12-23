@@ -614,7 +614,7 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
           restored = true;
           restoredCount = Math.max(
             restoredCount,
-            inMemoryQuestionsStore.cloudCacheQuestions.length + inMemoryQuestionsStore.customQuestions.length
+            (inMemoryQuestionsStore.cloudCacheQuestions || []).length + inMemoryQuestionsStore.customQuestions.length
           );
 
           const { saveCachedCurriculum } = await import("./indexedDbCache");
@@ -707,7 +707,7 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
             };
             isMemoryStoreHydrated = true;
             restored = true;
-            restoredCount = inMemoryQuestionsStore.cloudCacheQuestions.length + inMemoryQuestionsStore.customQuestions.length;
+            restoredCount = (inMemoryQuestionsStore.cloudCacheQuestions || []).length + inMemoryQuestionsStore.customQuestions.length;
             dispatchStoreUpdated(inMemoryQuestionsStore);
           }
         }

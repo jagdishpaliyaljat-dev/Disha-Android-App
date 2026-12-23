@@ -51,20 +51,5 @@ export default [
       'no-duplicate-case': 'error',
     },
   },
-  {
-    // Temporary baseline for 5 pre-existing early-return hooks violations
-    // across separate code-lock groups. Keep rules-of-hooks as 'error' for
-    // every other file in src/ and remove entries as each file is fixed.
-    files: [
-      'src/components/AIImportModal.tsx',
-      'src/components/QuestionTable.tsx',
-      'src/components/admin/AdminThemeToggle.tsx',
-      'src/components/news/ArticleTable.tsx',
-      'src/components/payment/PremiumUpgradeModal.tsx',
-    ],
-    rules: {
-      'react-hooks/rules-of-hooks': 'warn',
-    },
-  },
 ];
 

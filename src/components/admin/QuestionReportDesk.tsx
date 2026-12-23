@@ -289,8 +289,8 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
         explanation: qExplanation.trim(),
         importantFact: qImportantFacts.trim() || undefined,
         subjectId: qSubjectId || undefined,
-        chapterId: qChapterId || undefined,
-        topicId: qTopicId || undefined,
+        chapterId: qChapterId || "",
+        topicId: qTopicId || "",
         difficulty: qDifficulty,
         updatedAt: nowIso,
       };

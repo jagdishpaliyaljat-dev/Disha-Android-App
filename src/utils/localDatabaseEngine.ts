@@ -1063,8 +1063,8 @@ export async function enqueueSyncEvent(
 
 export async function getPendingSyncEvents(limitCount = 500): Promise<SyncQueueEvent[]> {
   const [pending, failed] = await Promise.all([
-    idbGetByIndex<SyncQueueEvent>(STORES.SYNC_QUEUE, "by_syncStatus", "pending").catch(() => []),
-    idbGetByIndex<SyncQueueEvent>(STORES.SYNC_QUEUE, "by_syncStatus", "failed").catch(() => []),
+    idbGetByIndex<SyncQueueEvent>(STORES.SYNC_QUEUE, "by_syncStatus", "pending").catch(() => [] as SyncQueueEvent[]),
+    idbGetByIndex<SyncQueueEvent>(STORES.SYNC_QUEUE, "by_syncStatus", "failed").catch(() => [] as SyncQueueEvent[]),
   ]);
   // Retry failed events up to 5 times
   const retryableFailed = failed.filter(e => (e.retryCount || 0) < 5);

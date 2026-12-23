@@ -608,7 +608,7 @@ export function AIVideoNotesTab({
                             <Play className="ml-0.5 h-3.5 w-3.5" />
                           </span>
                         </span>
-                        {record.data.durationSec > 0 && (
+                        {typeof record.data.durationSec === 'number' && record.data.durationSec > 0 && (
                           <span className="absolute bottom-1 right-1 rounded-md bg-black/75 px-1.5 py-0.5 text-[12px] font-semibold text-white">
                             {formatDuration(record.data.durationSec, 'hi')}
                           </span>

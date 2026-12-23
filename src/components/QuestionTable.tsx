@@ -13,6 +13,9 @@ export interface QuestionTableProps {
 }
 
 export const QuestionTable: React.FC<QuestionTableProps> = ({ table, className = '' }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scrollTop, setScrollTop] = useState(0);
+
   if (!table || typeof table !== 'object') return null;
 
   let rawRows = Array.isArray(table.rows) ? table.rows : [];
@@ -42,9 +45,6 @@ export const QuestionTable: React.FC<QuestionTableProps> = ({ table, className =
   }
 
   if (headers.length === 0 && rows.length === 0) return null;
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [scrollTop, setScrollTop] = useState(0);
 
   // Virtualization parameters for high-performance rendering on large datasets
   const ROW_HEIGHT = 44; // estimated row height in pixels

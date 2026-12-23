@@ -250,7 +250,7 @@ export function compareQuestionsDeterministic(
     (jaccardSim >= 0.18 && (normExam.includes("संविधान") && normQb.includes("संविधान") || normExam.includes("gsdp") && normQb.includes("gsdp")));
 
   if (hasSubstantialConceptMatch) {
-    const reasonParts = [];
+    const reasonParts: string[] = [];
     if (differences.length > 0) reasonParts.push(differences.join(" "));
     reasonParts.push("Both questions test related dimensions of the same subject topic/concept.");
 
