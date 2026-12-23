@@ -5,15 +5,6 @@
 # For more details, see
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
-# ==============================================================================
-# Cashfree Android SDK & Capacitor Plugin ProGuard Rules
-# ==============================================================================
--keep class com.cashfree.** { *; }
--dontwarn com.cashfree.**
-
--keep class com.ionicframework.capacitor.cashfree.** { *; }
--dontwarn com.ionicframework.capacitor.cashfree.**
-
 # Keep Capacitor Plugin classes and methods for JavaScript-Java reflection bridge
 -keep class * extends com.getcapacitor.Plugin {
     public <methods>;

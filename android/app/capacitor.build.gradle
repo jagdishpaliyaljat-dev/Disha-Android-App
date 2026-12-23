@@ -14,7 +14,7 @@ dependencies {
     implementation project(':capacitor-browser')
     implementation project(':capacitor-push-notifications')
     implementation project(':capacitor-splash-screen')
-    implementation project(':capacitor-plugin-cashfree-pg')
+    implementation project(':capacitor-status-bar')
 
 }
 

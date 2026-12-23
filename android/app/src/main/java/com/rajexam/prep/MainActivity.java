@@ -6,8 +6,11 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.WebViewListener;
 
@@ -21,6 +24,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(PasswordVaultPlugin.class);
         registerPlugin(DishaPrintPlugin.class);
+        registerPlugin(SystemBarsPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 
@@ -31,10 +35,28 @@ public class MainActivity extends BridgeActivity {
         View decorView = getWindow().getDecorView();
         decorView.setBackgroundColor(LAUNCH_BG_COLOR);
 
+        WindowInsetsControllerCompat insetsController =
+                WindowCompat.getInsetsController(getWindow(), decorView);
+        if (insetsController != null) {
+            insetsController.setAppearanceLightStatusBars(false);
+            insetsController.setAppearanceLightNavigationBars(false);
+        }
+
         if (getBridge() != null) {
             WebView webView = getBridge().getWebView();
             if (webView != null) {
                 webView.setBackgroundColor(LAUNCH_BG_COLOR);
+                webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+                webView.setVerticalScrollBarEnabled(false);
+                webView.setHorizontalScrollBarEnabled(false);
+                webView.setHapticFeedbackEnabled(true);
+
+                WebSettings settings = webView.getSettings();
+                settings.setBuiltInZoomControls(false);
+                settings.setDisplayZoomControls(false);
+                settings.setSupportZoom(false);
+                settings.setSaveFormData(false);
+                settings.setMediaPlaybackRequiresUserGesture(true);
             }
             getBridge().addWebViewListener(new WebViewListener() {
                 @Override

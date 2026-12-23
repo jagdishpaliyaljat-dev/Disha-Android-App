@@ -113,4 +113,12 @@ jobs:
           else
             gh release edit "$TAG" --prerelease --title "Latest Debug APK (${GITHUB_REF_NAME})" --notes "Automated debug APK build from ${GITHUB_REF_NAME} (${GITHUB_SHA::7})."
           fi
-          gh release upload "$TAG" "$APK_PATH" --clobber
+          for attempt in 1 2 3; do
+            if gh release upload "$TAG" "$APK_PATH" --clobber; then
+              exit 0
+            fi
+            echo "Upload attempt ${attempt} failed, retrying in 5s..."
+            sleep 5
+          done
+          echo "::error::Failed to upload debug APK after 3 attempts"
+          exit 1
