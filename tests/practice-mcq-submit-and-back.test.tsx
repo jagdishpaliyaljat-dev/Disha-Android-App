@@ -9,6 +9,10 @@ import type { AppSettings, MCQSession, Question, UserProfile } from "../src/type
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
+vi.mock("canvas-confetti", () => ({
+  default: Object.assign(vi.fn(), { reset: vi.fn() }),
+}));
+
 vi.mock("../src/utils/audioFeedback", () => ({
   playCorrectSound: vi.fn(),
   playWrongSound: vi.fn(),

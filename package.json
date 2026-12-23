@@ -16,7 +16,7 @@
     "sync:r2:dry": "DRY_RUN=1 node scripts/sync_r2_curriculum.mjs",
     "lint": "tsc --noEmit",
     "lint:js": "eslint api/*.js public/sw-push-handler.js",
-    "lint:ts": "eslint src --max-warnings=2567",
+    "lint:ts": "eslint src --max-warnings=2564",
     "lint:strict": "tsc -p tsconfig.strict.json --noEmit",
     "lint:all": "pnpm run lint && pnpm run lint:js && pnpm run lint:ts && pnpm run lint:strict",
     "type:debt": "node scripts/type_debt_report.mjs",

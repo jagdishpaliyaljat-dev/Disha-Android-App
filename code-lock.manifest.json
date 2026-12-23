@@ -182,7 +182,7 @@
     "functions/sb/[[path]].js": "c2a1ed2fc052233a8a7274ec58902b0d53ab08382c8ff3f8f213158f4aaf31ce",
     "index.html": "5d9ff218243443e1276ca455d8593edcc751db34cc29b2af9855b698c6c9781c",
     "metadata.json": "b79383075200a19b7232c6684c488725673eefd4b1a98360e6665e434e980684",
-    "package.json": "d56916b01465a186b5a232e8794a930c6c3e0bc9b7bb149695e79d02c8b519a3",
+    "package.json": "a6cd0715fbe73be460ef07df259fa221f01f244a3e679fddfb2e8f4abd2af824",
     "pnpm-lock.yaml": "aec7985588f8478c36e077d16badc02fd7eba0b2340f29982d58186d9ba3c0c9",
     "pnpm-workspace.yaml": "fd98e4924418e892c21f0fc9fb4df871efa9e7aeb130c8b450f02e9670d4ba44",
     "public/.well-known/ard.json": "83264210c08df7686515acd3e10de53ce4cedf45a7bf2e781128702fd9ab982f",
@@ -480,7 +480,7 @@
     "seo/redirect-map.csv": "7852be6324d512eaaa64775ca3ea80e14b1c25ce32bcb17ddb5421f0463962b3",
     "seo/url-inventory.csv": "73c433071e21e1b197c506db3bf1db9c8d809797b64cf3dff08b7006ef5849b6",
     "src/App.tsx": "d5d9aebf6afc87a5287dec34e53b75fe5b1b6a8f25458b2ae435aaf1e5b81a3f",
-    "src/components/AIImportModal.tsx": "a484e1366d9a42e7e6d07eb6ead5bc0fa92b989ba19b1f67375a3c1fd0b4c6d8",
+    "src/components/AIImportModal.tsx": "f0fee65a1d6914f7ccfabfb34bd4ba30cec0cf0c9c1af1af6af15687880f018e",
     "src/components/AIMessageRenderer.tsx": "850e07ba9c3d35f1e20fb75d8db7b745574200ffa0a25333ee0b52bc1802afea",
     "src/components/AboutPage.tsx": "92967678285a7230058e8c2834e76126565dd93c563896d2cb49982724d8aa91",
     "src/components/AddChapterModal.tsx": "54ff8e4e6b23d4bbd1c6e6d1b2801063991610fb086948c630ddbc6a200b61b6",
@@ -511,9 +511,9 @@
     "src/components/HomeTab.tsx": "58a59a8f88d022bbd1bda4f397ce56015ef7eb1e9ef3cd3d2dbccf4543373795",
     "src/components/KeyboardShortcutsModal.tsx": "ebae9c31a25a430816d085ac72d278ff79245349ecb8864a6c1d7bdde36ed5f8",
     "src/components/LiveTestsTab.tsx": "1627576bdf50bafa868db8868c392d73191f81ab37e91b574c2891168ce3b053",
-    "src/components/LoginPage.tsx": "219b79235a204e425b071e0cdaae3f5769b77f94219872f7706ae251ad4d6590",
+    "src/components/LoginPage.tsx": "6c8c0e6263bfec55dc1d37a04b8a6d56bbfaa84bf2fc604b850bd8c16315333a",
     "src/components/MCQQuestionBlocks.tsx": "e1718f22f28d4162388ee97640e4b523fc853496a9d9675fa136e3e1ded9ae16",
-    "src/components/MCQSessionModal.tsx": "2d65b7016662a485b10222eeb4593f7b1ddc6543b8cc357c963b31ebdaf689f0",
+    "src/components/MCQSessionModal.tsx": "6518630d7382f2b9b40581b3f952920465cfbe68a54be5d69b57be6a7b957ecb",
     "src/components/ManageExamCategoriesModal.tsx": "363d5a5c43a6fddc74a780bda91a8388768f87984fff4016ce92f8ff2ae39538",
     "src/components/ManageQuestionRow.tsx": "7b1f723435e3c6181f040f3e4811f782cf197891d824215d12a6f0077dc1e1be",
     "src/components/ManageQuestionsDialogs.tsx": "b6628024a155442044775fa633fb19856dc272352bc3497f93206576d53c9ad8",
@@ -713,7 +713,7 @@
     "src/services/crashReportingService.ts": "1d03d1eb4e10e671d588011e40a9c40746a02371a8951bc6bcca15270be4bc0b",
     "src/services/currentAffairsService.ts": "29872f798ed9e097330e3f6100c39fe24f703fd52c1ab772664178d05b12a71e",
     "src/services/notifications/smartNotificationService.ts": "db4fa6bf38752781f3f6872cbf953eb978b5404a76cf75a6e0b3c76bda8f7f84",
-    "src/services/payment/adOptimizationService.ts": "d744dfe07b85842d442dbacc04dea879527e434dc975adc46a694038c2277da0",
+    "src/services/payment/adOptimizationService.ts": "a7183eaae622be315a8784671f8ffe57ed970870aed9143d853be337098bd923",
     "src/services/payment/cashfreeService.ts": "e84f051e327202f71238925c75beb32d70bc15f3d15b199e161037755c367f31",
     "src/services/payment/couponService.ts": "f40210c86719f15a3ef31958110616edd6ccee8bf7ed50177bbb1e27a11b8fb4",
     "src/services/payment/entitlementEngine.ts": "6a346b58c5732c637f696e664e2d862ef6515680e4533e380fb17132ca05d325",
@@ -1005,9 +1005,9 @@
     "tests/ai-video-notes-providers.test.ts": "0179c33df48d8984eb82f727e06ecf1a0da450915852d873a94c7445a515a7f6",
     "tests/ai-weakness-prescription.test.ts": "6a4410397bf34ae28def6718488feb23f05a2a97a3155e962ad424d29ed447db",
     "tests/alerts-redesign.test.tsx": "d5cb3f6b7a132faa03cd567af821acdd05537daab89a60a3dec06615035fa4f0",
-    "tests/analysis-report-summary-ui.test.tsx": "708b2242ad39617d57c93183d8a3d2a1cd00d620ddeaf34f360581cb0e3b492e",
-    "tests/analyzer-partial-warning.test.tsx": "dc51c144e5019e0689c08f4eae171753be6633d5c9bc9e7d4a5962e64c2bbd92",
-    "tests/android10-and-200pct-font.test.tsx": "b7d51cc6d6842904bb3270292ad2f1ddb85afd769c841b755b0229012bc3845b",
+    "tests/analysis-report-summary-ui.test.tsx": "e4b4709d5bbebcbb36898a231dee34294d839e47817eb1e8712eea0bc1188c53",
+    "tests/analyzer-partial-warning.test.tsx": "d29c1ef65227dedacc7ffd0e7b9554831ff045c334d26042c422d8b9d8468957",
+    "tests/android10-and-200pct-font.test.tsx": "43e2bf3ca03db34304a4861a2a49ad70f27f885e149f04971102a54033dd65b2",
     "tests/app-config-center-and-crm.test.ts": "e351f1d1fd874cbcfa02037fd44691b246ad48538561e007c1ab6731072df421",
     "tests/app-config-leaderboard.test.ts": "e2cc038508e2283636bb072866e7671fe5e1867c0ad17a692e7cc5a5a51396d2",
     "tests/app-hooks-render-safety.test.tsx": "268417d2aa568e6abc55bb212472e97bca2bfa58ad76008b0f0888b6ea1f232b",
@@ -1054,17 +1054,17 @@
     "tests/distributed-rate-limit.test.ts": "7608769390955378e65d561733bed69a6f13d202264f873b0f86cc2e3fb72032",
     "tests/dynamic-plan-and-feature-access.test.ts": "f87c48e1fe4b708785c98194d8821aaaa5271f244d8989bdbcc0afd055386bd5",
     "tests/e2e-comprehensive-audit-fixes.test.ts": "5368995d46dd8f6eb1a8c29776d97415670348686360fd92f476f23bc964e92c",
-    "tests/editorial-redesign.test.tsx": "87242544b4c2c5cfd884657c38a6f2a0902e5cc6ffe658864003690b394c5cfb",
+    "tests/editorial-redesign.test.tsx": "018e24fd526e663d2e4528cda46198c9142c70fbfcc1b13237dfab61df44ee93",
     "tests/english-vocabulary-pronunciation.test.ts": "80ddfbf96f0e3e833ae3aa638e8f629c2349a4823e48351ef7c63ed02743515b",
     "tests/enterprise-rbac-staff-workflow.test.ts": "587229754f3f0f58e9556efa52e2d6e98e26d6e47a8c3556c5b42e33ab09fd0c",
     "tests/exam-paper-analyzer-redesign.test.ts": "026c0318f1273dc8620c969cd6edea278881cdfbf27ac0f53ac243cb68c96c39",
     "tests/exam-provenance-badge.test.ts": "bf269fcc3b4496938cd9ebff0f8998b9afb7d7a326cf9f00d81ff276429513a4",
-    "tests/feature-control-service.test.ts": "ba9d25fa913fe8b3662455b363a5c9c5fc512bc31a53259cb9fafbc4406aa8e5",
+    "tests/feature-control-service.test.ts": "c894bacfe007e7bbe5db69cbeaf4f8b4fef832ccba5296faa8487b26879fe42f",
     "tests/final-live-access-verification.test.ts": "7f11b6abf9d2b699440305d2aee04dba45d952060751ed8a8907b2e49eff0699",
     "tests/final-production-security.test.ts": "b69cd7d54199eaef8972a64b92534d61f40098d1777a9f8dd594724afe2e7278",
     "tests/fixtures/sample_pilot_import.json": "59a2d92031c49373d9b041f971eae73e2fd033e0f41465e6e8f65948701d0bd7",
     "tests/force-update-sync.test.ts": "bca4f05aa875a3e9c084331374b1b69ad222451ffafaddd6e5a4a43c32d0404d",
-    "tests/free-plan-enforcement.test.ts": "0c8e791f3c9c9c76ff186220a8d609c332ebb4bb341ddc378c14aec21698f975",
+    "tests/free-plan-enforcement.test.ts": "10a3367575532ce98e1eeddda9ef90052284b8f6088798b5758dcf70c8ce9ab8",
     "tests/full-data-integrity-audit.test.ts": "25c3c121f6dd4e7eee27dbac2b8693cd96ccfc571631d50681a0f922be6f4fa2",
     "tests/full-exam-question-time.test.tsx": "ce894fba7cf534ca271380ea63559c08d576008eb9893a03dd7d2d9b800b77ae",
     "tests/geo-visibility-fixes.test.ts": "df479f9a479d48a27df463f3ca018367acac1a8b07dbc770b36491a58c86614b",
@@ -1075,13 +1075,13 @@
     "tests/html-mcq-parser.test.ts": "5a7eb6799ea173ebcacd882586a3fd5f833500e980c107d64789893fb75c4dc4",
     "tests/import-publish-integrity.test.ts": "1c01d1fb1508969775c1fe559cfde8b86a3efc5e338a472495792d331a20c99d",
     "tests/import-sync-data-loss-regression.test.ts": "77c5dfd6c635cb178f555973743ec40d9d6f7ccd55364c6a68ae36daeac05f5f",
-    "tests/indexnow-auth.test.ts": "e2aae86608eaaa2fd939180431ec3b96557fabc23c3aeef743c12427efc3729d",
+    "tests/indexnow-auth.test.ts": "58403be3324d3870f1fec0d54b08a9e92ef6a290184f28cef63e12658de02bf3",
     "tests/leaderboard-upsert.test.ts": "bea95ca6654f4955b709b27674898e166d6befe7c622efab7b4d19712a45bea4",
     "tests/live-student-admin-session.test.ts": "1431d6399cde2d686e29d54fa15930822d45629dd37ce34eb38135385760d1fb",
     "tests/live-students-presence.test.ts": "5b7228f45414914afeac1ff0c5d7e1ee24e7b46d81635bdf7333e99a8b5c9bf4",
     "tests/live-tests-schedule-gate.test.tsx": "2f849760a400c425bf575e2cd379efce9399e0d5dd26067b4bdadcdeb548b026",
-    "tests/live-velocity-metrics.test.tsx": "f50a8c237524aa06a82c67323a2c0f3389b42c4eb1681da5f63ecd3f7c7d64eb",
-    "tests/login-native-fallback.test.tsx": "a4139440a632901e611c429e85cd88c8268cc5a4837777573b93536877e12062",
+    "tests/live-velocity-metrics.test.tsx": "4bfc9a3e58b77fbbccd7ad283fff67c31df0b902783884d2499f0240220c5be8",
+    "tests/login-native-fallback.test.tsx": "33541564ee599ea1dcb14b5434e21ae25a70c53beb8684e03a7162f64566f3a1",
     "tests/login-system.test.ts": "30f993f39af3e1b98126428a6c3f61bd9c45742188c2f2534b35d1040ab5a98b",
     "tests/mandatory-login-gate.test.ts": "a3d8169e8421eb3cb9806e05af52297b0f7365626648964278d84dd72811438a",
     "tests/mcq-import-last-selection.test.ts": "19f0cb1481a5f335161265c52f92dd6422f217a253313e0bf1717ac2ec5bf80c",
@@ -1117,7 +1117,7 @@
     "tests/phase8_gap_remediation_test.ts": "5fa8afe02ff9c056951f24ad4033ea86b0ebda0e49a8d5e6d142ebfd584d83cd",
     "tests/pilot-import-readiness.test.ts": "4947ccc5f655b86455dcae963b0521ccf7569f51c1741f60f45d9f82deeb70b0",
     "tests/postgrest-filter.test.ts": "0e6693fb5a053c66e7411c6e67ec97aaf6b0f71a95bcc60e9dfa22ce40a5be94",
-    "tests/practice-mcq-submit-and-back.test.tsx": "4907732d842d46ad4d76676ebb41cbe99a8044007adaa2e5ab4ea828e9db3d0e",
+    "tests/practice-mcq-submit-and-back.test.tsx": "8c75881b98e7cd4d60407ad646f7f3bcb797f41e99ce3c98eade72682c5690d1",
     "tests/premium-launch-default.test.ts": "ed50f4394e1c694786e9993456665504060f558de382a5d45b3bbc14873aa9b8",
     "tests/premium-plans-config.test.ts": "20ca7adde62c7c6ad5060d0c290e551cf31a9bf2d00ad6ed6705978d2d851df7",
     "tests/premium-plans-user-e2e.test.tsx": "ae02e67a1474e76c670d913cd3e2acab42d0e514bff066000761a198308ad517",
@@ -1149,7 +1149,7 @@
     "tests/seed-payload.test.ts": "8cdcb0c10d6e108712d846e10ecb3f843e98f1b8084881777613f24f243f4a07",
     "tests/sentryInit.test.ts": "5e9c77c4ff8872bb2d6db2370a3eacbd899138d6c948e8312aadca80cad967cf",
     "tests/seo-audit-fixes.test.tsx": "d48376cc8475d42644c38d633efc63cb514cd4201e6ae43d4c40a029fd4a76b5",
-    "tests/session-fixes-regression.test.ts": "d198cde1110061bc25dbb332d5fcebee93cd8b1be713914bba568acd7f80c331",
+    "tests/session-fixes-regression.test.ts": "75e12cf2b8a455cb783d1dc88dd351fe2c57ab1029a97d45a91f5c6066ed201f",
     "tests/sitemap-generator-sync.test.ts": "2d91ee20da540a8aebab4f5bbaab4c320b7fd717f350112143741ad8b75b5c96",
     "tests/smart-bookmark-tags.test.tsx": "fa6f29af5ba10ed6077b05565315ccc2a493c7db866d2ab52d0429cb63e277cf",
     "tests/smart-notification-manager.test.ts": "1d39f0c63accfef3592994ab5d2d1f37bd626a6e69de88f5de429854d9019900",
@@ -1168,7 +1168,7 @@
     "tests/subtopics-types-and-idb.test.ts": "f23b14503cf5249e30a68a8eca813fba174304f039c0bb87f3c82a716828f1f3",
     "tests/supabase-backend.test.ts": "e7c39e7586734975f753027e14be9dffd4bd443e7e561c987448a10fcf3f12cc",
     "tests/supabase-database-optimization.test.ts": "bd99344b3b533ecf6de0e76bc5deec25c7e55544a983846c8e580a83ae0fff2b",
-    "tests/supabase-proxy-failover.test.ts": "7de8130d5d490474fa0003fa7cef9a73eaf87d1cc712bcabaef1dcd47982594b",
+    "tests/supabase-proxy-failover.test.ts": "095f279bf541ebb52f151051ea978fc94f6131ac7bc2a3b2aae8914244aa8802",
     "tests/test-series-page.test.tsx": "453f8fa8facfb569f726381c610f36b14ebb6132f3f23b95837a7bb003f54639",
     "tests/topic-name-loading-backnav-fix.test.ts": "d481af831cd763e6eef89989c9dd3f57fc9dccfe14170932bea6ae5e98f8427c",
     "tests/typography-and-a11y.test.tsx": "794400d94dc3e626c08fae3ead1b29eae338d6721b5d79be70695fccd1b154c0",
@@ -1186,7 +1186,7 @@
     "vite.config.ts": "8f354851adca6812600958eb5b680f4849a773cb2c2a7fae9953b815e4ac9fb7",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-23T09:37:11.102Z",
+  "lastSealedAt": "2026-12-23T13:32:38.937Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
@@ -1243,7 +1243,7 @@
     "adminPanelSystem": {
       "policy": "COMPLETELY FROZEN (adminPanelSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-adminPanelSystem-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.142Z",
+      "lockedAt": "2026-12-23T13:32:25.793Z",
       "files": [
         "src/components/AdminTab.tsx",
         "src/components/admin/AdminAdMobControlSection.tsx",
@@ -1336,7 +1336,7 @@
     "adsAndMonetization": {
       "policy": "COMPLETELY FROZEN (adsAndMonetization): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-adsAndMonetization-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.147Z",
+      "lockedAt": "2026-12-23T13:32:25.797Z",
       "files": [
         "src/components/ads/NativeInFeedAdCard.tsx",
         "src/services/payment/adOptimizationService.ts",
@@ -1352,7 +1352,7 @@
     "aiVideoNotesSystem": {
       "policy": "COMPLETELY FROZEN (aiVideoNotesSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-aiVideoNotesSystem-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.153Z",
+      "lockedAt": "2026-12-23T13:32:25.804Z",
       "files": [
         "src/features/aiVideoNotes/components/AIVideoNotesTab.tsx",
         "src/features/aiVideoNotes/components/InAppVideoModal.tsx",
@@ -1376,7 +1376,7 @@
     "analyzerSystem": {
       "policy": "COMPLETELY FROZEN (analyzerSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-analyzerSystem-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.156Z",
+      "lockedAt": "2026-12-23T13:32:25.810Z",
       "files": [
         "src/components/analyzer/AnalysesHistoryModal.tsx",
         "src/components/analyzer/AnalysisReportView.tsx",
@@ -1391,7 +1391,7 @@
     "androidNative": {
       "policy": "COMPLETELY FROZEN (androidNative): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-androidNative-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.167Z",
+      "lockedAt": "2026-12-23T13:32:25.823Z",
       "files": [
         "android/.gitignore",
         "android/.kotlin/sessions/kotlin-compiler-156929595857392226.salive",
@@ -1451,7 +1451,7 @@
     "battleSystem": {
       "policy": "COMPLETELY FROZEN (battleSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-battleSystem-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.171Z",
+      "lockedAt": "2026-12-23T13:32:25.829Z",
       "files": [
         "src/components/battle/BattleArenaView.tsx",
         "src/components/battle/BattleAvatar.tsx",
@@ -1473,7 +1473,7 @@
     "buildAndCi": {
       "policy": "COMPLETELY FROZEN (buildAndCi): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-buildAndCi-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.179Z",
+      "lockedAt": "2026-12-23T13:32:25.835Z",
       "files": [
         ".env.example",
         ".github/workflows/build-aab.yml",
@@ -1507,7 +1507,7 @@
     "cloudflareBackend": {
       "policy": "COMPLETELY FROZEN (cloudflareBackend): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-cloudflareBackend-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.183Z",
+      "lockedAt": "2026-12-23T13:32:25.842Z",
       "files": [
         "api/curriculum-sync.js",
         "api/indexnow.js",
@@ -1532,7 +1532,7 @@
     "coreAppAndQuiz": {
       "policy": "COMPLETELY FROZEN (coreAppAndQuiz): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-coreAppAndQuiz-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.213Z",
+      "lockedAt": "2026-12-23T13:32:25.873Z",
       "files": [
         "src/App.tsx",
         "src/components/AIImportModal.tsx",
@@ -1745,7 +1745,7 @@
     "currentAffairsSystem": {
       "policy": "COMPLETELY FROZEN (currentAffairsSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-currentAffairsSystem-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.218Z",
+      "lockedAt": "2026-12-23T13:32:25.878Z",
       "files": [
         "src/components/currentAffairs/CurrentAffairsTab.tsx",
         "src/components/currentAffairs/DrivePdfViewerModal.tsx",
@@ -1758,7 +1758,7 @@
     "newsArticles": {
       "policy": "COMPLETELY FROZEN (newsArticles): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-newsArticles-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.249Z",
+      "lockedAt": "2026-12-23T13:32:25.915Z",
       "files": [
         "scripts/seo_generate_article_payloads.mjs",
         "scripts/seo_generate_covers.py",
@@ -1868,7 +1868,7 @@
     "notificationsSystem": {
       "policy": "COMPLETELY FROZEN (notificationsSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-notificationsSystem-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.254Z",
+      "lockedAt": "2026-12-23T13:32:25.922Z",
       "files": [
         "public/sw-push-handler.js",
         "src/components/NotificationsPage.tsx",
@@ -1895,7 +1895,7 @@
     "paymentSystem": {
       "policy": "COMPLETELY FROZEN (paymentSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-paymentSystem-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.263Z",
+      "lockedAt": "2026-12-23T13:32:25.931Z",
       "files": [
         "src/components/admin/monetization/CashfreeIntelligenceTab.tsx",
         "src/components/admin/monetization/CouponManagementTab.tsx",
@@ -1934,7 +1934,7 @@
     "scriptsAndAssets": {
       "policy": "COMPLETELY FROZEN (scriptsAndAssets): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-scriptsAndAssets-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.323Z",
+      "lockedAt": "2026-12-23T13:32:26.002Z",
       "files": [
         ".agent/skills/strict-minimal-scope/SKILL.md",
         "DESIGN.md",
@@ -2330,7 +2330,7 @@
     "supabaseBackend": {
       "policy": "COMPLETELY FROZEN (supabaseBackend): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-supabaseBackend-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.335Z",
+      "lockedAt": "2026-12-23T13:32:26.014Z",
       "files": [
         "supabase/cleanup_science_orphan_questions_2026-12-12.sql",
         "supabase/functions/_shared/rateLimit.ts",
@@ -2445,7 +2445,7 @@
     "websiteSeo": {
       "policy": "COMPLETELY FROZEN (websiteSeo): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-websiteSeo-v1.0.178",
-      "lockedAt": "2026-12-23T09:37:11.343Z",
+      "lockedAt": "2026-12-23T13:32:26.025Z",
       "files": [
         "public/compare/dishapyq-vs-tayari24.html",
         "public/compare/dishapyq-vs-testline.html",

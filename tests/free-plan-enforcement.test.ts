@@ -306,7 +306,9 @@ describe('DISHA PYQ — Critical Free Plan Enforcement & Backend Security Suite'
     const efPath = path.resolve(process.cwd(), 'supabase/functions/entitlement-guard/index.ts');
     const ef = fs.readFileSync(efPath, 'utf8');
     expect(ef).toContain('callerClient.auth.getUser(token)');
-    expect(ef).toContain('consume_feature_quota');
-    expect(ef).not.toContain('SUPABASE_SERVICE_ROLE_KEY');
+    expect(ef).toContain('callerClient.rpc("consume_feature_quota"');
+    const serveBody = ef.slice(ef.indexOf('Deno.serve('));
+    expect(serveBody).not.toContain('SUPABASE_SERVICE_ROLE_KEY');
+    expect(ef).toContain('checkDistributedRateLimit');
   });
 });

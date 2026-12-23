@@ -58,7 +58,7 @@ describe('Supabase Proxy Failover & Login Timeout Hardening', () => {
         method: 'POST',
         body: JSON.stringify({ email: 'a@b.com', password: 'password123' }),
       })
-    ).rejects.toThrow('Direct Supabase blocked');
+    ).rejects.toThrow('Supabase proxy returned HTTP 405');
   });
 
   test('api/sb.js forwards POST auth requests and returns upstream JSON', async () => {

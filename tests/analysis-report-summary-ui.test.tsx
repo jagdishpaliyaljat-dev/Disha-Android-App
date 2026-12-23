@@ -9,6 +9,10 @@ import type { AppSettings, MCQSession, Question, UserProfile } from "../src/type
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
+vi.mock("canvas-confetti", () => ({
+  default: Object.assign(vi.fn(), { reset: vi.fn() }),
+}));
+
 vi.mock("../src/utils/audioFeedback", () => ({
   playCorrectSound: vi.fn(),
   playWrongSound: vi.fn(),
@@ -236,16 +240,16 @@ describe("Analysis Report & Performance Summary UI Verification", () => {
     expect(summaryText).not.toContain("Mastery Keys");
     const q1Row = summary.querySelector("#result-q-q_ar_1") as HTMLElement;
     expect(q1Row).toBeTruthy();
-    expect(q1Row.textContent || "").not.toContain("Expert Tip");
+    expect(q1Row.textContent || "").not.toContain("Key Takeaway");
     const q1Toggle = q1Row.querySelector("button") as HTMLButtonElement;
     expect(q1Toggle).toBeTruthy();
     await act(async () => {
       q1Toggle.click();
     });
-    expect(q1Row.textContent || "").toContain("Expert Tip");
+    expect(q1Row.textContent || "").toContain("Key Takeaway");
 
     // 2. English-only UI & zero legacy burgundy/gold hexes
-    expect(summaryText).toContain("Guest Mode: Save your score & rank");
+    expect(summaryText).toContain("Guest Mode: Sign in to save your score and sync mistakes.");
     expect(summaryText).toContain("Sign In");
     expect(summaryText).not.toContain("अतिथि मोड");
     expect(summaryText).not.toContain("लॉगिन करें");

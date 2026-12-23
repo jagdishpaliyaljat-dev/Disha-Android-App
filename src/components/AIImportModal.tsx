@@ -388,49 +388,59 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
   useEffect(() => {
     let isMounted = true;
     async function loadLists() {
-      try {
-        const pyqs = await fetchPYQPapers();
-        if (isMounted) {
-          setPyqPapersList(pyqs);
-          if (pyqs.length > 0 && !selectedPyqPaperId) setSelectedPyqPaperId(pyqs[0].id);
+      const loadPyqs = async () => {
+        try {
+          const pyqs = await fetchPYQPapers();
+          if (isMounted) {
+            setPyqPapersList(pyqs);
+            if (pyqs.length > 0 && !selectedPyqPaperId) setSelectedPyqPaperId(pyqs[0].id);
+          }
+        } catch {
+          const local = loadLocalPYQPapers();
+          if (isMounted) {
+            setPyqPapersList(local);
+            if (local.length > 0 && !selectedPyqPaperId) setSelectedPyqPaperId(local[0].id);
+          }
         }
-      } catch (e) {
-        const local = loadLocalPYQPapers();
-        if (isMounted) {
-          setPyqPapersList(local);
-          if (local.length > 0 && !selectedPyqPaperId) setSelectedPyqPaperId(local[0].id);
-        }
-      }
+      };
 
-      try {
-        const localFolders = loadLocalPYQFolders();
-        if (isMounted && localFolders.length > 0) setPyqFoldersList(localFolders);
-        const folders = await fetchPYQFolders();
-        if (isMounted) setPyqFoldersList(folders);
-      } catch {}
+      const loadFolders = async () => {
+        try {
+          const localFolders = loadLocalPYQFolders();
+          if (isMounted && localFolders.length > 0) setPyqFoldersList(localFolders);
+          const folders = await fetchPYQFolders();
+          if (isMounted) setPyqFoldersList(folders);
+        } catch {}
+      };
 
-      try {
-        const lives = await fetchLiveTests();
-        if (isMounted) {
-          setLiveTestsList(lives);
-          if (lives.length > 0 && !selectedLiveTestId) setSelectedLiveTestId(lives[0].id);
+      const loadLives = async () => {
+        try {
+          const lives = await fetchLiveTests();
+          if (isMounted) {
+            setLiveTestsList(lives);
+            if (lives.length > 0 && !selectedLiveTestId) setSelectedLiveTestId(lives[0].id);
+          }
+        } catch {
+          const local = loadLocalLiveTests();
+          if (isMounted) {
+            setLiveTestsList(local);
+            if (local.length > 0 && !selectedLiveTestId) setSelectedLiveTestId(local[0].id);
+          }
         }
-      } catch (e) {
-        const local = loadLocalLiveTests();
-        if (isMounted) {
-          setLiveTestsList(local);
-          if (local.length > 0 && !selectedLiveTestId) setSelectedLiveTestId(local[0].id);
-        }
-      }
+      };
 
-      try {
-        const [cs, es, ss] = await Promise.all([fetchCoachings(), fetchCoachingExams(), fetchCoachingTestSeries()]);
-        if (isMounted) {
-          setCoachingsList(cs);
-          setCoachingExamsList(es);
-          setCoachingSeriesList(ss);
-        }
-      } catch (_) {}
+      const loadCoachings = async () => {
+        try {
+          const [cs, es, ss] = await Promise.all([fetchCoachings(), fetchCoachingExams(), fetchCoachingTestSeries()]);
+          if (isMounted) {
+            setCoachingsList(cs);
+            setCoachingExamsList(es);
+            setCoachingSeriesList(ss);
+          }
+        } catch {}
+      };
+
+      await Promise.all([loadPyqs(), loadFolders(), loadLives(), loadCoachings()]);
     }
     loadLists();
     return () => { isMounted = false; };

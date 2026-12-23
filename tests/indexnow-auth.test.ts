@@ -98,25 +98,32 @@ describe("api/indexnow.js authorization (P2 regression)", () => {
   });
 });
 
-describe("vercel.json cache headers (P2 regression)", () => {
-  const vercel = JSON.parse(readFileSync(join(process.cwd(), "vercel.json"), "utf8"));
-  const headersFor = (source: string) =>
-    (vercel.headers || []).find((h: any) => h.source === source)?.headers || [];
-  const cacheValue = (source: string) =>
-    headersFor(source).find((h: any) => h.key === "Cache-Control")?.value || "";
+describe("public/_headers cache headers (P2 regression)", () => {
+  const raw = readFileSync(join(process.cwd(), "public/_headers"), "utf8");
+  const cacheFor = (pattern: string) => {
+    const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const m = raw.match(new RegExp(`^${escaped}\\s*\\n(?:  [^\\n]*\\n)*?  Cache-Control:\\s*([^\\n]+)`, "m"));
+    return m ? m[1].trim() : "";
+  };
 
   it("hashed /assets stay immutable", () => {
-    expect(cacheValue("/assets/(.*)")).toContain("immutable");
+    expect(cacheFor("/assets/*")).toContain("immutable");
   });
 
   it("unhashed public images are NOT locked in for a year", () => {
-    const v = cacheValue("/(.*)\\.(png|jpg|jpeg|gif|webp|svg|ico|avif)");
-    expect(v).toBeTruthy();
-    expect(v).not.toContain("31536000");
-    expect(v).not.toContain("immutable");
+    for (const ext of ["/*.png", "/*.jpg", "/*.jpeg", "/*.webp", "/*.avif", "/*.svg", "/*.ico", "/*.gif"]) {
+      const v = cacheFor(ext);
+      expect(v, ext).toBeTruthy();
+      expect(v, ext).not.toContain("31536000");
+      expect(v, ext).not.toContain("immutable");
+    }
+    const imgs = cacheFor("/images/*");
+    expect(imgs).toBeTruthy();
+    expect(imgs).not.toContain("31536000");
+    expect(imgs).not.toContain("immutable");
   });
 
   it("/sw.js must revalidate", () => {
-    expect(cacheValue("/sw.js")).toContain("max-age=0");
+    expect(cacheFor("/sw.js")).toContain("max-age=0");
   });
 });

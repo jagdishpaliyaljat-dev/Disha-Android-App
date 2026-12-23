@@ -238,6 +238,9 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         clearInterval(confettiIntervalRef.current);
         confettiIntervalRef.current = null;
       }
+      try {
+        confetti.reset?.();
+      } catch {}
     };
   }, []);
 

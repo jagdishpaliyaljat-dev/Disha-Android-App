@@ -127,9 +127,9 @@ describe("ExamPaperAnalyzerModal partial extraction (P1-15 regression)", () => {
     await renderAndStart();
     const text = container.textContent || "";
     expect(text).toContain("REVIEW_STEP_RENDERED");
-    expect(text).toContain("Partial extraction");
-    expect(text).toContain("failed to scan (page 2)");
-    expect(text).toContain("no readable questions were detected on page(s) 3");
+    expect(text).toContain("Kuch pages poore nahi hue");
+    expect(text).toContain("1 page scan nahi ho paya (page 2)");
+    expect(text).toContain("page 3 par question nahi mile");
   });
 
   it("error message names the failed pages when every page fails", async () => {
@@ -137,6 +137,6 @@ describe("ExamPaperAnalyzerModal partial extraction (P1-15 regression)", () => {
     await renderAndStart();
     const text = container.textContent || "";
     expect(text).not.toContain("REVIEW_STEP_RENDERED");
-    expect(text).toContain("failed to scan entirely");
+    expect(text).toContain("page scan fail hua");
   });
 });

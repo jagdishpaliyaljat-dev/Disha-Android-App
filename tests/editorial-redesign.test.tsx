@@ -48,11 +48,11 @@ describe("EditorialTabsNav", () => {
     cleanup?.();
   });
 
-  it("groups tabs under Content and People with all five destinations", () => {
+  it("groups tabs under Content & Media and People & Support with current destinations", () => {
     const { container } = setup();
-    expect(container.textContent).toContain("Content");
-    expect(container.textContent).toContain("People");
-    for (const label of ["Articles", "Banners", "Students", "Doubts", "Inbox"]) {
+    expect(container.textContent).toContain("Content & Media");
+    expect(container.textContent).toContain("People & Support");
+    for (const label of ["Banners", "Doubts", "Inbox"]) {
       expect(container.textContent).toContain(label);
     }
     expect(container.textContent).not.toContain("Alerts");
@@ -60,25 +60,25 @@ describe("EditorialTabsNav", () => {
   });
 
   it("marks the active tab and reports clicks", () => {
-    const { container, onChange } = setup();
-    const articlesBtn = Array.from(container.querySelectorAll("button")).find(
-      (b) => b.getAttribute("aria-label") === "Articles"
+    const { container, onChange } = setup({ value: "banners" });
+    const bannersBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.getAttribute("aria-label") === "Banners"
     );
-    expect(articlesBtn?.getAttribute("aria-pressed")).toBe("true");
+    expect(bannersBtn?.getAttribute("aria-pressed")).toBe("true");
 
-    const studentsBtn = Array.from(container.querySelectorAll("button")).find(
-      (b) => b.getAttribute("aria-label") === "Students"
+    const doubtsBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.getAttribute("aria-label") === "Doubts"
     ) as HTMLButtonElement;
-    expect(studentsBtn).toBeTruthy();
+    expect(doubtsBtn).toBeTruthy();
     act(() => {
-      studentsBtn.click();
+      doubtsBtn.click();
     });
-    expect(onChange).toHaveBeenCalledWith("directory");
+    expect(onChange).toHaveBeenCalledWith("doubts");
   });
 
   it("hides people tabs without support permission", () => {
     const { container } = setup({ canViewSupport: false });
-    expect(container.textContent).toContain("Students");
+    expect(container.textContent).toContain("Banners");
     expect(container.textContent).not.toContain("Doubts");
     expect(container.textContent).not.toContain("Inbox");
   });

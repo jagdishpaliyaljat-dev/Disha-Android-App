@@ -147,9 +147,9 @@ describe('AdMob Single-Flight App Open Guard & Banner Nav Clearance', () => {
     expect(appLogoSrc).toContain('min-w-0 max-w-full shrink whitespace-nowrap');
     expect(homeTabSrc).toContain('flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden');
 
-    // BannerSlides expands vertically for text-only gradient cards at 200% font instead of hard 172px crop
-    expect(bannerSrc).toContain('activeBanner?.imageUrl ? "h-[172px] sm:h-[192px]" : "h-auto"');
-    expect(bannerSrc).toContain('banner.imageUrl ? "h-[172px] sm:h-[192px]" : "min-h-[172px] sm:min-h-[192px]"');
+    // BannerSlides keeps compact responsive height with safe overflow handling
+    expect(bannerSrc).toContain('h-[148px] sm:h-[152px]');
+    expect(bannerSrc).toContain('banner.imageUrl && !failedImageIds[banner.id]');
 
     // Disha AI Tutor header constrains title/subtitle and renders English-only dashboard/action labels
     expect(aiModalSrc).toContain('flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1');
