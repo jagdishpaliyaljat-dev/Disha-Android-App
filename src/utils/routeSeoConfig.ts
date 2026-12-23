@@ -468,15 +468,15 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
 
     case "pricing":
       return {
-        title: "DishaPYQ Plans & Pricing — Free ₹0 & VIP Plans | DishaPYQ",
+        title: "DishaPYQ Pricing — 100% Free (₹0) RPSC & RSSB PYQ App | DishaPYQ",
         description:
-          "Compare DishaPYQ Free (₹0) and Disha VIP plans: 7-day Trial at ₹1, Monthly ₹10, Quarterly ₹29, Half-Yearly ₹59, Yearly ₹149, and Lifetime ₹249.",
+          "DishaPYQ is currently 100% Free (₹0): practice 16,004 bilingual topic MCQs, official PYQ papers, 5th Option (E) OMR mock tests, and AI doubt explanations at zero cost.",
         canonicalUrl: `${domain}/pricing`,
         jsonLdSchemas: [
           buildPageSchema(
             "WebPage",
-            "DishaPYQ Plans & Pricing — Free ₹0 & VIP Plans | DishaPYQ",
-            "Compare DishaPYQ Free (₹0) and Disha VIP plans: 7-day Trial at ₹1, Monthly ₹10, Quarterly ₹29, Half-Yearly ₹59, Yearly ₹149, and Lifetime ₹249.",
+            "DishaPYQ Pricing — 100% Free (₹0) RPSC & RSSB PYQ App | DishaPYQ",
+            "DishaPYQ is currently 100% Free (₹0): practice 16,004 bilingual topic MCQs, official PYQ papers, 5th Option (E) OMR mock tests, and AI doubt explanations at zero cost.",
             `${domain}/pricing`,
             domain
           ),

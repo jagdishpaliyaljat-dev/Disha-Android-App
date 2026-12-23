@@ -799,6 +799,25 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             </span>
           </a>
         )}
+
+        {!isNativePlatform() && (
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1 pb-2">
+            <a
+              href="https://goodaitools.com/ai/dishapyq"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Listed on Good AI Tools"
+            >
+              <img
+                src="https://goodaitools.com/assets/images/badge.png"
+                alt="Listed on Good AI Tools"
+                height={42}
+                loading="lazy"
+                className="h-[42px] w-auto rounded-lg"
+              />
+            </a>
+          </div>
+        )}
       </div>
 
       <React.Suspense fallback={null}>

@@ -69,9 +69,9 @@ const STATIC_ROUTE_SEO = {
       "Read DishaPYQ educational disclaimer regarding RPSC, RSSB & SSC exam notifications, official board answer keys & independent test preparation.",
   },
   "/pricing": {
-    title: "DishaPYQ Plans & Pricing — Free ₹0 & VIP Plans | DishaPYQ",
+    title: "DishaPYQ Pricing — 100% Free (₹0) RPSC & RSSB PYQ App | DishaPYQ",
     description:
-      "Compare DishaPYQ Free (₹0) and Disha VIP plans: 7-day Trial at ₹1, Monthly ₹10, Quarterly ₹29, Half-Yearly ₹59, Yearly ₹149, and Lifetime ₹249.",
+      "DishaPYQ is currently 100% Free (₹0): practice 16,004 bilingual topic MCQs, official PYQ papers, 5th Option (E) OMR mock tests, and AI doubt explanations at zero cost.",
   },
   "/exam/reet": {
     title: "REET पिछले वर्ष प्रश्न पत्र Level 1 & 2 | DishaPYQ",
@@ -752,6 +752,9 @@ function renderRelatedLinksHtml(cleanRoute) {
     <a href="${SITE_URL}/privacy-policy">Privacy Policy</a> ·
     <a href="${SITE_URL}/terms-of-service">Terms of Service</a> ·
     <a href="${SITE_URL}/disclaimer">Disclaimer</a>
+    <div style="margin-top: 12px;">
+      <a href="https://goodaitools.com/ai/dishapyq" target="_blank" rel="noopener noreferrer"><img src="https://goodaitools.com/assets/images/badge.png" alt="Listed on Good AI Tools" height="54" /></a>
+    </div>
   </footer>`;
 }
 
@@ -1062,6 +1065,9 @@ function renderHomeExtraHtml() {
     <a href="${SITE_URL}/privacy-policy">Privacy Policy</a> ·
     <a href="${SITE_URL}/terms-of-service">Terms of Service</a> ·
     <a href="${SITE_URL}/disclaimer">Disclaimer</a>
+    <div style="margin-top: 12px;">
+      <a href="https://goodaitools.com/ai/dishapyq" target="_blank" rel="noopener noreferrer"><img src="https://goodaitools.com/assets/images/badge.png" alt="Listed on Good AI Tools" height="54" /></a>
+    </div>
   </footer>`;
 }
 
@@ -1069,13 +1075,13 @@ function renderPricingExtraHtml() {
   return `
   <section aria-label="Direct Answer Overview" style="margin-top: 16px; padding: 14px 16px; background: #f8fafc; border-left: 4px solid #7045d8; border-radius: 8px;">
     <p style="margin: 0; font-size: 15px; line-height: 1.7; color: #334155;">
-      <strong>DishaPYQ</strong> offers core bilingual PYQ practice, topic-wise quizzes, and current affairs for <strong>₹0 forever</strong>. Optional <strong>Disha VIP</strong> plans unlock all RPSC &amp; RSSB mock tests, full test series, ad-free study, and 24x7 Disha AI Tutor starting with a <strong>₹1 7-day trial (auto-pay)</strong>, <strong>₹10/month</strong>, <strong>₹29 for 3 months</strong>, <strong>₹59 for 6 months</strong>, <strong>₹149/year</strong>, or <strong>₹249 lifetime</strong>.
+      <strong>DishaPYQ</strong> is currently <strong>100% Free (₹0)</strong>. Paid VIP subscriptions are disabled, so every aspirant gets full access to 16,004 bilingual topic MCQs, official PYQ papers, 5th Option (E) OMR mock tests, Mistake Bank, and AI doubt explanations at zero cost.
     </p>
   </section>
-  <section aria-label="Disha VIP Plans and Pricing" style="margin-top: 20px;">
-    <h2>DishaPYQ Plans &amp; Pricing (INR)</h2>
+  <section aria-label="DishaPYQ Free Plan Details" style="margin-top: 20px;">
+    <h2>DishaPYQ Access &amp; Pricing (INR)</h2>
     <table style="width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px;">
-      <caption>DishaPYQ Free vs Disha VIP Subscription Plans</caption>
+      <caption>DishaPYQ 100% Free Platform Access</caption>
       <thead>
         <tr>
           <th scope="col" style="text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1;">Plan</th>
@@ -1086,46 +1092,10 @@ function renderPricingExtraHtml() {
       </thead>
       <tbody>
         <tr>
-          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">Free Plan</th>
+          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">Full Platform Access (100% Free)</th>
           <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹0</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Forever</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Bilingual PYQs, daily topic MCQs, current affairs</td>
-        </tr>
-        <tr>
-          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">1 Week Trial Auto-Pay</th>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹1</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">7 Days</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Full VIP access, all RPSC &amp; RSSB tests, AI Tutor, UPI auto-pay</td>
-        </tr>
-        <tr>
-          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">1 Month Pass</th>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹10</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">30 Days</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">All mock tests, unlimited PYQ Vault, AI Tutor, 1v1 live battles</td>
-        </tr>
-        <tr>
-          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">3 Months Booster Pass</th>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹29</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">90 Days</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Full test series, Mistake Bank auto-revision, offline PDF export, merit rank</td>
-        </tr>
-        <tr>
-          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">6 Months Semester Pass</th>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹59</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">180 Days</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">All upcoming exam tests, subject/chapter mock tests, AI Tutor, 100% ad-free</td>
-        </tr>
-        <tr>
-          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">1 Year Super Pass</th>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹149</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">365 Days</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">All VIP features, state merit rank, offline downloads, ad-free, new paper updates</td>
-        </tr>
-        <tr>
-          <th scope="row" style="text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0;">Lifetime VIP Pass</th>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">₹249</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Lifetime</td>
-          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">One-time payment, lifetime test series &amp; future features unlocked</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">Unlimited</td>
+          <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">16,004 bilingual topic MCQs, official PYQ Vault, 5th Option (E) OMR live mock tests, Mistake Bank, and Disha AI Doubt Tutor</td>
         </tr>
       </tbody>
     </table>
@@ -1133,9 +1103,9 @@ function renderPricingExtraHtml() {
   <section aria-label="Pricing Frequently Asked Questions" style="margin-top: 24px;">
     <h2>Frequently Asked Questions</h2>
     <h3>Is DishaPYQ free to use?</h3>
-    <p>Yes. The Free Plan is ₹0 forever and includes bilingual Previous Year Questions, topic practice, and daily current affairs.</p>
-    <h3>How much does Disha VIP cost?</h3>
-    <p>Disha VIP plans start at ₹1 for a 7-day trial, ₹10 for 1 month, ₹29 for 3 months, ₹59 for 6 months, ₹149 for 1 year, and ₹249 for lifetime access.</p>
+    <p>Yes. DishaPYQ is currently 100% Free (₹0) with no paid subscription required for bilingual PYQs, topic practice, 5th Option (E) OMR tests, or AI doubt explanations.</p>
+    <h3>Are there any hidden charges or VIP paywalls?</h3>
+    <p>No. All paid VIP plans are currently disabled, and every core feature is available for ₹0 on web and Android.</p>
   </section>
   <section aria-label="Platform Comparisons and Free Practice" style="margin-top: 20px;">
     <h2>Compare DishaPYQ &amp; Start Practicing Free</h2>
@@ -1442,18 +1412,12 @@ export default async function handler(req, res) {
                       {
                         "@context": "https://schema.org",
                         "@type": "Product",
-                        name: "DishaPYQ VIP Subscription Plans",
+                        name: "DishaPYQ 100% Free Practice Platform",
                         description: seo.description,
                         url: canonicalUrl,
                         brand: { "@type": "Brand", name: "DishaPYQ" },
                         offers: [
-                          { "@type": "Offer", name: "Free Plan", price: "0", priceCurrency: "INR", availability: "https://schema.org/InStock" },
-                          { "@type": "Offer", name: "1 Week Trial Auto-Pay", price: "1", priceCurrency: "INR", availability: "https://schema.org/InStock" },
-                          { "@type": "Offer", name: "1 Month Pass", price: "10", priceCurrency: "INR", availability: "https://schema.org/InStock" },
-                          { "@type": "Offer", name: "3 Months Booster Pass", price: "29", priceCurrency: "INR", availability: "https://schema.org/InStock" },
-                          { "@type": "Offer", name: "6 Months Semester Pass", price: "59", priceCurrency: "INR", availability: "https://schema.org/InStock" },
-                          { "@type": "Offer", name: "1 Year Super Pass", price: "149", priceCurrency: "INR", availability: "https://schema.org/InStock" },
-                          { "@type": "Offer", name: "Lifetime VIP Pass", price: "249", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+                          { "@type": "Offer", name: "Full Platform Access (100% Free)", price: "0", priceCurrency: "INR", availability: "https://schema.org/InStock" },
                         ],
                       },
                     ]
