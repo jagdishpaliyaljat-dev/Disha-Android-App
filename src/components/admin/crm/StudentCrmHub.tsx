@@ -66,6 +66,7 @@ export const StudentCrmHub: React.FC<Props> = ({
         <StudentProfile360View
           studentId={selectedStudentId}
           role={role}
+          adminId={userProfile?.id || ''}
           adminEmail={adminEmail}
           onBack={handleCloseStudent}
         />
