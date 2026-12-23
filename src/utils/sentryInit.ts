@@ -175,7 +175,7 @@ export function initSentry(): void {
   } else {
     setTimeout(() => {
       void loadAndInitSentry();
-    }, 0);
+    }, 2500);
   }
 }
 

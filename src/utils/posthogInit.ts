@@ -113,7 +113,7 @@ export function initPostHog(): void {
   } else {
     setTimeout(() => {
       void loadAndInitPostHog();
-    }, 0);
+    }, 2500);
   }
 }
 

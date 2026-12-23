@@ -43,12 +43,12 @@ import {
   Newspaper,
 } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
-import { StudentNavigationDrawer } from './components/StudentNavigationDrawer';
-import { FloatingAIAssistant } from './components/FloatingAIAssistant';
+const StudentNavigationDrawer = safeLazy<typeof import('./components/StudentNavigationDrawer').StudentNavigationDrawer>(() => import('./components/StudentNavigationDrawer').then((m) => ({ default: m.StudentNavigationDrawer })), 'StudentNavigationDrawer');
+const FloatingAIAssistant = safeLazy<typeof import('./components/FloatingAIAssistant').FloatingAIAssistant>(() => import('./components/FloatingAIAssistant').then((m) => ({ default: m.FloatingAIAssistant })), 'FloatingAIAssistant');
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { crossTabSync } from './utils/crossTabSync';
 import { ToastNotificationContainer, ToastMessage } from './components/ToastNotification';
-import { PWAUpdateToast } from './components/PWAUpdateToast';
+const PWAUpdateToast = safeLazy<typeof import('./components/PWAUpdateToast').PWAUpdateToast>(() => import('./components/PWAUpdateToast').then((m) => ({ default: m.PWAUpdateToast })), 'PWAUpdateToast');
 const QuestionLandingModal = React.lazy(() =>
   import('./components/QuestionLandingModal').then((m) => ({ default: m.QuestionLandingModal }))
 );
@@ -116,8 +116,8 @@ import { loadSettingsFromStorage, saveSettingsToStorage, loadProgressFromStorage
 import { clearNotificationsStorage, loadNotifications, saveNotifications, loadDirectPopupShownIds, markDirectPopupShown } from './utils/notificationsStorage';
 import { getTodayDateString, calculateNextProgress } from './utils/revision';
 import { appConfigService, GlobalAppConfig } from './utils/appConfigService';
-import { AppUpdateModal } from './components/AppUpdateModal';
-import { PlayStoreDownloadModal } from './components/PlayStoreDownloadModal';
+const AppUpdateModal = safeLazy<typeof import('./components/AppUpdateModal').AppUpdateModal>(() => import('./components/AppUpdateModal').then((m) => ({ default: m.AppUpdateModal })), 'AppUpdateModal');
+const PlayStoreDownloadModal = safeLazy<typeof import('./components/PlayStoreDownloadModal').PlayStoreDownloadModal>(() => import('./components/PlayStoreDownloadModal').then((m) => ({ default: m.PlayStoreDownloadModal })), 'PlayStoreDownloadModal');
 import { CURRENT_APP_VERSION, checkAppUpdateStatus } from './utils/versionUtils';
 import { trackPageView, detectAndCacheDistrict, trackQuizStart, trackQuizComplete, trackCustomEvent } from './utils/analytics';
 import { triggerHaptic } from './utils/audioFeedback';
@@ -1243,11 +1243,30 @@ function AppContent({
       .catch(() => {});
   }, [activeTab]);
 
-  // Background district detection for regional Rajasthan analytics
+  // Background district detection for regional Rajasthan analytics (deferred past cold start)
   React.useEffect(() => {
-    try {
-      detectAndCacheDistrict();
-    } catch {}
+    const idleWin = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    const run = () => {
+      try {
+        detectAndCacheDistrict();
+      } catch {}
+    };
+    if (typeof idleWin.requestIdleCallback === "function") {
+      idleId = idleWin.requestIdleCallback(run, { timeout: 3000 });
+    } else {
+      timerId = setTimeout(run, 2000);
+    }
+    return () => {
+      if (idleId !== null && typeof idleWin.cancelIdleCallback === "function") {
+        idleWin.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) clearTimeout(timerId);
+    };
   }, []);
 
   // Sync URL with Tab, Subject, Chapter, Topic and Session changes
@@ -2442,14 +2461,30 @@ function AppContent({
 
   // Idle background prefetcher for core application routes and heavy components
   React.useEffect(() => {
-    prefetchCoreRoutes();
+    const idleWin = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    const run = () => prefetchCoreRoutes();
+    if (typeof idleWin.requestIdleCallback === "function") {
+      idleId = idleWin.requestIdleCallback(run, { timeout: 3500 });
+    } else {
+      timerId = setTimeout(run, 2500);
+    }
+    return () => {
+      if (idleId !== null && typeof idleWin.cancelIdleCallback === "function") {
+        idleWin.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) clearTimeout(timerId);
+    };
   }, []);
 
   // 🛡️ GUARANTEED SPLASH SCREEN SAFETY TIMEOUT:
   // Never allow boot splash to hang indefinitely.
   // If local user or Guest session is already saved (without pending OAuth/payment return), unlock after a
-  // 500ms minimum display (no splash blink on fast devices); otherwise 2s max.
-  // The splash "Continue" button appears at 1.5s, i.e. before this safety fires.
+  // 250ms minimum display; otherwise 1.2s max.
   React.useEffect(() => {
     const isLocalUserReady =
       Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
@@ -2461,7 +2496,7 @@ function AppContent({
         window.location.search.includes('subscription_id=') ||
         window.location.search.includes('code=') ||
         window.location.hash.includes('access_token='));
-    const delay = isLocalUserReady && !hasPendingCallback ? 500 : 2000;
+    const delay = isLocalUserReady && !hasPendingCallback ? 250 : 1200;
     const safetyTimer = setTimeout(() => {
       setIsAuthReady(true);
     }, delay);
@@ -3585,19 +3620,25 @@ function AppContent({
     }
   }, [activeTab, selectedArticleSlug, selectedSubjectId, selectedChapterId, selectedExamId, examHubHasPapers, combinedSubjects, combinedChapters]);
 
+  const deferredQuestionsStore = React.useDeferredValue(questionsStore);
+  const deferredCombinedChapters = React.useDeferredValue(combinedChapters);
+
   const combinedQuestions = React.useMemo(() => {
     try {
-      return getCombinedQuestions(combinedChapters, questionsStore);
+      return getCombinedQuestions(deferredCombinedChapters, deferredQuestionsStore);
     } catch (e) {
       console.error("[Curriculum] Failed to derive combinedQuestions:", e);
       return [];
     }
-  }, [combinedChapters, questionsStore]);
+  }, [deferredCombinedChapters, deferredQuestionsStore]);
 
   // Resolve /question/:id deep-link for Testbook-style Google Search landing
   React.useEffect(() => {
     if (typeof window === 'undefined') return;
     const path = window.location.pathname || '';
+    const hasQuestionPath = path.startsWith('/question/');
+    const hasQuestionQuery = window.location.search.includes('question=');
+    if (!hasQuestionPath && !hasQuestionQuery) return;
     const match = path.match(/^\/question\/([^/]+)\/?$/i);
     const paramQ = new URLSearchParams(window.location.search).get('question');
     const rawId = match?.[1] ? safeDecodeURIComponent(match[1]) : paramQ ? paramQ.trim() : '';
@@ -4119,10 +4160,12 @@ function AppContent({
       <MotionConfig reducedMotion="user">
         <div className="min-h-screen bg-[#0E0A19] text-slate-50 flex items-center justify-center">
           {bootSplashOverlay}
-          <AppUpdateModal
-            isOpen={true}
-            updateInfo={updateInfo}
-          />
+          <React.Suspense fallback={null}>
+            <AppUpdateModal
+              isOpen={true}
+              updateInfo={updateInfo}
+            />
+          </React.Suspense>
         </div>
       </MotionConfig>
     );
@@ -4182,7 +4225,9 @@ function AppContent({
           <OnboardingDialog allowAutoOnboarding={isNativePlatform()} />
         </React.Suspense>
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
-        <PWAUpdateToast />
+        <React.Suspense fallback={null}>
+          <PWAUpdateToast />
+        </React.Suspense>
         <OfflineIndicator />
       </OverlayErrorBoundary>
 
@@ -4876,13 +4921,15 @@ function AppContent({
       {/* Floating AI Assistant (Desktop only since mobile BottomNav has center Disha AI button) */}
       {activeTab !== 'admin' && !isUserBlocked && isFeatureEnabled('disha_ai') && (
         <div className="hidden md:block">
-          <FloatingAIAssistant
-            onOpen={() => {
-              setAiTutorContextQuestion(null);
-              setIsAITutorOpen(true);
-            }}
-            isHidden={Boolean(activeSession || isFullExamOpen || isCustomTestOpen)}
-          />
+          <React.Suspense fallback={null}>
+            <FloatingAIAssistant
+              onOpen={() => {
+                setAiTutorContextQuestion(null);
+                setIsAITutorOpen(true);
+              }}
+              isHidden={Boolean(activeSession || isFullExamOpen || isCustomTestOpen)}
+            />
+          </React.Suspense>
         </div>
       )}
 
@@ -5364,13 +5411,17 @@ function AppContent({
       )}
 
       {/* Remote Version Control & Force Update Modal */}
-      <OverlayErrorBoundary viewName="App Update" onReset={() => setIsUpdateDismissed(true)}>
-        <AppUpdateModal
-          isOpen={isUpdateModalOpen}
-          updateInfo={updateInfo}
-          onDismiss={() => setIsUpdateDismissed(true)}
-        />
-      </OverlayErrorBoundary>
+      {isUpdateModalOpen && (
+        <OverlayErrorBoundary viewName="App Update" onReset={() => setIsUpdateDismissed(true)}>
+          <React.Suspense fallback={null}>
+            <AppUpdateModal
+              isOpen={isUpdateModalOpen}
+              updateInfo={updateInfo}
+              onDismiss={() => setIsUpdateDismissed(true)}
+            />
+          </React.Suspense>
+        </OverlayErrorBoundary>
+      )}
 
       {/* Global Maintenance Mode Gate (Respects admin bypass & active test safety) */}
       {appConfig.maintenance?.enabled &&
@@ -5429,35 +5480,39 @@ function AppContent({
       )}
 
       {/* Global Student Navigation Drawer (Accessible from any tab) */}
-      <StudentNavigationDrawer
-        isOpen={isStudentDrawerOpen}
-        onClose={() => setIsStudentDrawerOpen(false)}
-        activeTab={activeTab}
-        userProfile={userProfile}
-        isAuthenticated={isAuthenticated}
-        isAdmin={isAdmin}
-        settings={settings}
-        attemptedCount={drawerStats.attemptedCount}
-        accuracy={drawerStats.accuracy}
-        correctCount={drawerStats.correctCount}
-        onNavigateTab={(tab) => setActiveTab(tab)}
-        onOpenLiveBattle={() => {
-          const access = canAccess('live_battle', userProfile);
-          if (!access.allowed) {
-            setPremiumFeatureTrigger('live_battle');
-            setIsPremiumModalOpen(true);
-            return;
-          }
-          setBattleInitialRoomCode('');
-          setIsLiveBattleOpen(true);
-        }}
-        onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
-        onOpenExamAnalyzer={() => setIsExamAnalyzerOpen(true)}
-        onToggleDarkMode={handleCycleTheme}
-        onSetThemeMode={handleSetThemeMode}
-        onOpenLogin={() => setIsLoginOpen(true)}
-        onLogout={handleLogout}
-      />
+      {isStudentDrawerOpen && (
+        <React.Suspense fallback={null}>
+          <StudentNavigationDrawer
+            isOpen={isStudentDrawerOpen}
+            onClose={() => setIsStudentDrawerOpen(false)}
+            activeTab={activeTab}
+            userProfile={userProfile}
+            isAuthenticated={isAuthenticated}
+            isAdmin={isAdmin}
+            settings={settings}
+            attemptedCount={drawerStats.attemptedCount}
+            accuracy={drawerStats.accuracy}
+            correctCount={drawerStats.correctCount}
+            onNavigateTab={(tab) => setActiveTab(tab)}
+            onOpenLiveBattle={() => {
+              const access = canAccess('live_battle', userProfile);
+              if (!access.allowed) {
+                setPremiumFeatureTrigger('live_battle');
+                setIsPremiumModalOpen(true);
+                return;
+              }
+              setBattleInitialRoomCode('');
+              setIsLiveBattleOpen(true);
+            }}
+            onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
+            onOpenExamAnalyzer={() => setIsExamAnalyzerOpen(true)}
+            onToggleDarkMode={handleCycleTheme}
+            onSetThemeMode={handleSetThemeMode}
+            onOpenLogin={() => setIsLoginOpen(true)}
+            onLogout={handleLogout}
+          />
+        </React.Suspense>
+      )}
 
       {/* Global Weekly Leaderboard Modal */}
       {isLeaderboardOpen && (

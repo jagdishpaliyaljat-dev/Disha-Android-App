@@ -1,0 +1,75 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+const ROOT = path.resolve(import.meta.dirname, "..");
+const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+
+describe("Android startup performance, black screen & hang guards", () => {
+  it("MainActivity registers Capacitor WebViewListener onRenderProcessGone recovery with cooldown guard", () => {
+    const java = read("android/app/src/main/java/com/rajexam/prep/MainActivity.java");
+    expect(java).toContain("addWebViewListener");
+    expect(java).toContain("onRenderProcessGone");
+    expect(java).toContain("RENDER_RECOVERY_COOLDOWN_MS");
+    expect(java).toContain("recreate()");
+    expect(java).toContain('Color.parseColor("#130E26")');
+    expect(java).toContain("webView.setBackgroundColor");
+  });
+
+  it("styles.xml sets windowBackground and removes conflicting fitsSystemWindows with EdgeToEdge", () => {
+    const styles = read("android/app/src/main/res/values/styles.xml");
+    expect(styles).toContain('<item name="android:windowBackground">@color/splashscreen_background</item>');
+    expect(styles).not.toContain('android:fitsSystemWindows');
+  });
+
+  it("main.tsx detects low-end devices before first paint and hides native splash within 2s safety cap", () => {
+    const main = read("src/main.tsx");
+    expect(main).toContain('document.documentElement.classList.add("disha-low-end")');
+    expect(main).toContain("deviceMemory <= 3");
+    expect(main).toContain("setTimeout(hideNativeSplash, 2000)");
+    expect(main).not.toContain("setTimeout(hideNativeSplash, 4000)");
+  });
+
+  it("QuestionsContext defers IDB/R2 hydration off initial render and uses React.startTransition", () => {
+    const ctx = read("src/context/QuestionsContext.tsx");
+    expect(ctx).toContain("skipBackgroundHydration: true");
+    expect(ctx).toContain("React.startTransition");
+    expect(ctx).toContain("requestIdleCallback");
+  });
+
+  it("questionsStorage coalesces local IDB dispatches into a single store update", () => {
+    const qs = read("src/utils/questionsStorage.ts");
+    expect(qs).toContain("let localHydrationDirty = false;");
+    expect(qs).toContain("if (localHydrationDirty && storeSaveGeneration === hydrationStartGeneration)");
+  });
+
+  it("App.tsx lazy-loads non-critical overlays and defers heavy 16k-question derivations", () => {
+    const app = read("src/App.tsx");
+    for (const comp of [
+      "StudentNavigationDrawer",
+      "FloatingAIAssistant",
+      "PWAUpdateToast",
+      "AppUpdateModal",
+      "PlayStoreDownloadModal",
+    ]) {
+      expect(app, `${comp} should use safeLazy`).toMatch(new RegExp(`const ${comp} = safeLazy<`));
+    }
+    expect(app).toContain("React.useDeferredValue(questionsStore)");
+    expect(app).toContain("const hasQuestionPath = path.startsWith('/question/');");
+    expect(app).toContain("isStudentDrawerOpen &&");
+    expect(app).toContain("isUpdateModalOpen &&");
+  });
+
+  it("sentryInit and posthogInit keep non-requestIdleCallback fallbacks at 2500ms", () => {
+    const sentry = read("src/utils/sentryInit.ts");
+    const posthog = read("src/utils/posthogInit.ts");
+    expect(sentry).toContain("}, 2500);");
+    expect(posthog).toContain("}, 2500);");
+  });
+
+  it("index.css disables backdrop-filter and shimmer sweeps under html.disha-low-end", () => {
+    const css = read("src/index.css");
+    expect(css).toContain("html.disha-low-end .disha-shimmer::after");
+    expect(css).toContain("backdrop-filter: none !important;");
+  });
+});
