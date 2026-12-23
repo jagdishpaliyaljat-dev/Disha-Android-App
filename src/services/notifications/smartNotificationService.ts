@@ -321,7 +321,7 @@ export function resolveSafeNotificationDestination(
     case 'live_tests':
       return { allowed: true, tab: 'home', openModal: 'live_tests' };
     case 'pyq_vault':
-      return { allowed: true, tab: 'pyq' };
+      return { allowed: true, tab: 'pyq_vault' };
     case 'topics':
       return { allowed: true, tab: 'topics' };
     case 'membership':

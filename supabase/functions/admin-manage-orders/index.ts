@@ -680,7 +680,8 @@ Deno.serve(async (req: Request) => {
             await supabaseAdmin
               .from("orders")
               .update({ status: "FAILED", updated_at: new Date().toISOString() })
-              .eq("order_id", order.order_id);
+              .eq("order_id", order.order_id)
+              .in("status", ["PENDING", "PENDING_VERIFICATION", "ACTIVE"]);
             summary.failed++;
           } else {
             summary.pending++;

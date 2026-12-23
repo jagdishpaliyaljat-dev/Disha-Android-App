@@ -1521,19 +1521,28 @@ export default async function handler(req, res) {
 
   const sanitizeArticleHtml = (rawHtml) => {
     if (typeof rawHtml !== "string" || !rawHtml.trim()) return "";
+    const safeCodePoint = (num) => {
+      if (!Number.isFinite(num) || num <= 0 || num > 0x10ffff) return " ";
+      try {
+        return String.fromCodePoint(num);
+      } catch {
+        return " ";
+      }
+    };
     const decodeEntities = (str) =>
       str
-        .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16) || 32))
-        .replace(/&#([0-9]+);?/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10) || 32));
+        .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => safeCodePoint(parseInt(hex, 16)))
+        .replace(/&#([0-9]+);?/g, (_, dec) => safeCodePoint(parseInt(dec, 10)));
     return rawHtml
       .replace(/<\s*(script|style|iframe|object|embed|form|input|button|svg|math|meta|base|link)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
       .replace(/<\s*(script|style|iframe|object|embed|form|input|button|svg|math|meta|base|link)[^>]*\/?\s*>/gi, "")
-      .replace(/\s+on[a-z0-9_-]*\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-      .replace(/\b(href|src|xlink:href|formaction)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (match, attr, dq, sq, uq) => {
+      .replace(/[\s/]+on[a-z0-9_-]*\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/[\s/]+(href|src|srcdoc|poster|action|xlink:href|formaction)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (match, attr, dq, sq, uq) => {
+        if (/^srcdoc$/i.test(attr)) return "";
         const rawVal = dq ?? sq ?? uq ?? "";
         const normalized = decodeEntities(rawVal).replace(/[\s\u0000-\u001f]+/g, "").toLowerCase();
-        if (/^(javascript|vbscript|data:text\/html):/.test(normalized) || normalized.startsWith("javascript:") || normalized.startsWith("vbscript:")) {
-          return `${attr}="#"`;
+        if (/^(javascript|vbscript|data:text\/html|data:image\/svg\+xml):/.test(normalized) || normalized.startsWith("javascript:") || normalized.startsWith("vbscript:")) {
+          return ` ${attr}="#"`;
         }
         return match;
       });

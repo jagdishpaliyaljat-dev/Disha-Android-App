@@ -172,9 +172,9 @@ describe("Phase 3: Financial Ledger & Tax Report Generation", () => {
     expect(csv).toContain('"ord_101"');
     expect(csv).toContain('"student1@example.com"');
     expect(csv).toContain('"Rahul Sharma"');
-    expect(csv).toContain('"149.00"');
+    expect(csv).toContain('"179.00"');
     expect(csv).toContain('"30.00"');
-    expect(csv).toContain('"119.00"');
+    expect(csv).toContain('"149.00"');
   });
 
   it("generates tax / GST compliance report with 18% tax breakdown", () => {

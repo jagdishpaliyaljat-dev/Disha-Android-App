@@ -17,6 +17,7 @@ export function escapeIlikeTerm(term: string): string {
     .replace(/\\/g, "\\\\")
     .replace(/%/g, "\\%")
     .replace(/_/g, "\\_")
+    .replace(/\*/g, "\\*")
     .replace(/"/g, '\\"');
 }
 

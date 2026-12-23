@@ -8,9 +8,6 @@ import android.view.View;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.WebViewListener;
 
@@ -33,15 +30,6 @@ public class MainActivity extends BridgeActivity {
 
         View decorView = getWindow().getDecorView();
         decorView.setBackgroundColor(LAUNCH_BG_COLOR);
-
-        View rootView = decorView.findViewById(android.R.id.content);
-        if (rootView != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
-                Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-                v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
-                return WindowInsetsCompat.CONSUMED;
-            });
-        }
 
         if (getBridge() != null) {
             WebView webView = getBridge().getWebView();

@@ -140,7 +140,17 @@ class AppConfigService {
     try {
       const stored = localStorage.getItem(APP_CONFIG_STORAGE_KEY);
       if (stored) {
-        this.config = { ...DEFAULT_APP_CONFIG, ...JSON.parse(stored) };
+        const parsed = JSON.parse(stored);
+        if (parsed && typeof parsed === 'object') {
+          this.config = {
+            ...DEFAULT_APP_CONFIG,
+            ...parsed,
+            maintenance: {
+              ...DEFAULT_APP_CONFIG.maintenance,
+              ...(parsed.maintenance || {}),
+            },
+          };
+        }
       }
     } catch (e) {
       console.warn('Failed to parse stored app config', e);
@@ -168,13 +178,16 @@ class AppConfigService {
   }
 
   public isMaintenanceActive(userEmail?: string | null): boolean {
-    if (!this.config.maintenance.enabled) return false;
+    if (!this.config.maintenance?.enabled) return false;
 
     // Check admin bypass
     if (this.config.maintenance.allowAdminBypass && userEmail) {
       const normalized = userEmail.toLowerCase().trim();
-      const isAllowed = this.config.maintenance.allowedEmails.some(
-        (email) => email.toLowerCase().trim() === normalized
+      const allowed = Array.isArray(this.config.maintenance.allowedEmails)
+        ? this.config.maintenance.allowedEmails
+        : [];
+      const isAllowed = allowed.some(
+        (email) => String(email || '').toLowerCase().trim() === normalized
       );
       if (isAllowed) return false;
     }
@@ -322,7 +335,7 @@ class AppConfigService {
                   title: ctrl.status.maintenanceTitle ?? val.maintenance?.title,
                   message: ctrl.status.maintenanceMessage ?? val.maintenance?.message,
                   estimatedEndTime: ctrl.status.estimatedEndTime ?? val.maintenance?.estimatedEndTime,
-                  whitelistedEmails: ctrl.status.bypassEmails ?? val.maintenance?.whitelistedEmails,
+                  allowedEmails: ctrl.status.bypassEmails ?? val.maintenance?.allowedEmails ?? val.maintenance?.whitelistedEmails,
                 }
               : val.maintenance,
             announcement: ctrl.status
@@ -397,11 +410,15 @@ class AppConfigService {
   private async syncToCloud(cfg: GlobalAppConfig): Promise<{ ok: boolean; error?: string }> {
     try {
       if (!supabase) return { ok: false, error: 'Supabase client unavailable' };
-      const { data: existing } = await supabase
+      const { data: existing, error: selectErr } = await supabase
         .from('app_settings')
         .select('value')
         .eq('key', 'app_global_configuration_live')
         .maybeSingle();
+      if (selectErr) {
+        console.warn('[AppConfig] Cloud read failed; aborting upsert to prevent overwrite:', selectErr.message);
+        return { ok: false, error: selectErr.message };
+      }
       const base = (existing?.value as Record<string, any>) || {};
       const merged = {
         ...base,

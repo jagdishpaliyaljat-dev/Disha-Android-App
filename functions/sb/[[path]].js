@@ -1,4 +1,4 @@
-import handler from "../../api/sb.js";
+import handler from "../_handlers/sb.js";
 import { adaptVercelHandler } from "../_shared/vercel-adapter.js";
 
 // Vercel route: /sb/:path* -> /api/sb?__sbpath=:path*

@@ -187,12 +187,14 @@ export async function migrateGuestDataToCloudOnAuth(userId: string): Promise<{
           applied += 1;
         }
       }
-      saveProgressToStorage(mainStore as any);
-      migratedProgress = applied;
-      // Only now that the data is persisted in the main store is it safe to
-      // clear the guest copies.
-      localStorage.removeItem(GUEST_PROGRESS_KEY);
-      localStorage.removeItem(LEGACY_GUEST_PROGRESS_KEY);
+      const saved = saveProgressToStorage(mainStore as any);
+      if (saved) {
+        migratedProgress = applied;
+        // Only now that the data is persisted in the main store is it safe to
+        // clear the guest copies.
+        localStorage.removeItem(GUEST_PROGRESS_KEY);
+        localStorage.removeItem(LEGACY_GUEST_PROGRESS_KEY);
+      }
     } catch (e) {
       console.warn("Failed to migrate guest progress into main store:", e);
       // Keys intentionally kept — a later login will retry the merge.

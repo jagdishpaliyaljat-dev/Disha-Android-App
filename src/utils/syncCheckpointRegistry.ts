@@ -38,8 +38,8 @@ let inMemoryCheckpoint: SyncCheckpointMetadata | null = null;
 /**
  * Loads and validates the Sync Checkpoint Metadata from local storage / IndexedDB metadata store.
  */
-export async function loadSyncCheckpoint(): Promise<SyncCheckpointMetadata> {
-  if (inMemoryCheckpoint) {
+export async function loadSyncCheckpoint(bypassCache: boolean = false): Promise<SyncCheckpointMetadata> {
+  if (!bypassCache && inMemoryCheckpoint) {
     return { ...inMemoryCheckpoint };
   }
 
@@ -172,11 +172,15 @@ export function isSyncEligible(
  * Acquires a persistent synchronization lock to prevent duplicate execution across tabs.
  */
 export async function acquireSyncLock(ownerId: string, ttlMs: number = 60000): Promise<boolean> {
-  const checkpoint = await loadSyncCheckpoint();
+  const checkpoint = await loadSyncCheckpoint(true);
   const now = Date.now();
 
-  // Check if existing lock is active and not expired
-  if (checkpoint.syncStatus === "locked" && checkpoint.syncOwner && checkpoint.syncLockExpiresAt) {
+  // Check if existing lock is active and not expired (status may transition locked -> syncing)
+  if (
+    (checkpoint.syncStatus === "locked" || checkpoint.syncStatus === "syncing") &&
+    checkpoint.syncOwner &&
+    checkpoint.syncLockExpiresAt
+  ) {
     if (now < checkpoint.syncLockExpiresAt && checkpoint.syncOwner !== ownerId) {
       return false; // Lock held by another active owner
     }
@@ -194,7 +198,7 @@ export async function acquireSyncLock(ownerId: string, ttlMs: number = 60000): P
  * Releases the persistent synchronization lock.
  */
 export async function releaseSyncLock(ownerId: string, success: boolean, errorMessage?: string): Promise<void> {
-  const checkpoint = await loadSyncCheckpoint();
+  const checkpoint = await loadSyncCheckpoint(true);
   const now = Date.now();
 
   if (checkpoint.syncOwner === ownerId || !checkpoint.syncOwner) {

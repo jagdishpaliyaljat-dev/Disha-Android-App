@@ -46,10 +46,10 @@ function parseQuery(url) {
 
 async function parseBody(request) {
   if (["GET", "HEAD", "OPTIONS"].includes(request.method)) return undefined;
-  const text = await request.text().catch(() => "");
-  if (!text) return undefined;
-  const contentType = request.headers.get("content-type") || "";
+  const contentType = (request.headers.get("content-type") || "").toLowerCase();
   if (contentType.includes("application/json")) {
+    const text = await request.text().catch(() => "");
+    if (!text) return undefined;
     try {
       return JSON.parse(text);
     } catch {
@@ -57,9 +57,21 @@ async function parseBody(request) {
     }
   }
   if (contentType.includes("application/x-www-form-urlencoded")) {
+    const text = await request.text().catch(() => "");
+    if (!text) return undefined;
     return Object.fromEntries(new URLSearchParams(text).entries());
   }
-  return text;
+  if (
+    contentType.startsWith("text/") ||
+    contentType.includes("xml") ||
+    contentType.includes("javascript")
+  ) {
+    const text = await request.text().catch(() => "");
+    return text || undefined;
+  }
+  const buf = await request.arrayBuffer().catch(() => null);
+  if (!buf || buf.byteLength === 0) return undefined;
+  return new Uint8Array(buf);
 }
 
 // `s-maxage=3600, stale-while-revalidate=86400` -> keep s-maxage, also emit
@@ -68,7 +80,7 @@ function translateCacheControl(headers) {
   const value = headers.get("cache-control");
   if (!value) return;
   const sMaxAge = value.match(/s-maxage=(\d+)/);
-  if (sMaxAge && !/(?:^|,)\\s*max-age=/.test(value)) {
+  if (sMaxAge && !/(?:^|,)\s*max-age=/.test(value)) {
     headers.set("cache-control", value.replace(/s-maxage=(\d+)/, `max-age=$1, s-maxage=$1`));
   }
 }
