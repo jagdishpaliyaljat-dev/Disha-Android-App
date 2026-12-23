@@ -70,7 +70,7 @@ jobs:
         env:
           CDN_URL: ${{ secrets.VITE_CURRICULUM_CDN_URL }}
         run: |
-          BASE="${CDN_URL:-https://pub-951edd48de0a4ac8ae0aea0bd698cf77.r2.dev}"
+          BASE="${CDN_URL:-https://cdn.dishapyq.online}"
           curl -fsS --max-time 30 "$BASE/manifest.json" | head -c 400
           echo ""
           echo "R2 manifest is live at $BASE/manifest.json"

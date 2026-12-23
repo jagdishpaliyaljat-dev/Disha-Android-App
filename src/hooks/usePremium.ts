@@ -273,6 +273,11 @@ export function usePremium(userProfile?: UserProfile | null): PremiumState {
   }, [fetchSubscriptionOnce]);
 
   useEffect(() => {
+    // When SubscriptionProvider is mounted, it owns the single Realtime channel,
+    // focus listener, and expiry watchdog — avoid opening duplicate subscriptions.
+    if (sharedCtx) {
+      return;
+    }
     isMounted.current = true;
     fetchSubscription();
 
@@ -312,14 +317,22 @@ export function usePremium(userProfile?: UserProfile | null): PremiumState {
       channel.subscribe();
     }
 
-    // 2. Window events from in-app checkout / login
+    // 2. Window events from in-app checkout / login (throttled focus refresh)
+    let lastFocusRefreshTs = 0;
     const handleSubUpdated = () => {
       if (skipSelfDispatchRef.current) return;
       fetchSubscription();
     };
+    const handleFocus = () => {
+      if (skipSelfDispatchRef.current) return;
+      const now = Date.now();
+      if (now - lastFocusRefreshTs < 90_000) return;
+      lastFocusRefreshTs = now;
+      fetchSubscription();
+    };
     window.addEventListener("disha_subscription_updated", handleSubUpdated);
     window.addEventListener("disha2020-user-tier-updated", handleSubUpdated);
-    window.addEventListener("focus", handleSubUpdated);
+    window.addEventListener("focus", handleFocus);
 
     // 3. Expiry watchdog interval every 60 seconds
     const interval = setInterval(() => {
@@ -335,10 +348,10 @@ export function usePremium(userProfile?: UserProfile | null): PremiumState {
       }
       window.removeEventListener("disha_subscription_updated", handleSubUpdated);
       window.removeEventListener("disha2020-user-tier-updated", handleSubUpdated);
-      window.removeEventListener("focus", handleSubUpdated);
+      window.removeEventListener("focus", handleFocus);
       clearInterval(interval);
     };
-  }, [profileId]);
+  }, [profileId, sharedCtx]);
 
   if (sharedCtx) {
     return sharedCtx;

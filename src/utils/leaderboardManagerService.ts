@@ -47,17 +47,29 @@ export class LeaderboardManagerService {
   }
 
   private static weeklyWriteDenied = false;
+  private static readonly WEEKLY_WRITE_DENIED_PREFIX = 'disha_lb_write_denied_';
+  private static readonly WEEKLY_WRITE_DENIED_TTL_MS = 24 * 60 * 60 * 1000;
 
   /**
    * Upserts the signed-in user's OWN weekly row into `leaderboard_entries`.
    * Note: hardened RLS (20261208) restricts direct writes to admins to prevent
    * client-side score tampering. If a 403/RLS error is returned, latch the flag
-   * for this session so the client stops spamming failing POST requests.
+   * for 24h in localStorage so reloads do not keep spamming failing POST requests.
    */
   public static async upsertOwnWeeklyEntry(entry: LeaderboardUserEntry): Promise<boolean> {
     if (!isSupabaseConfigured()) return false;
     if (this.weeklyWriteDenied) return false;
     if (!entry?.userId || entry.userId.startsWith('guest') || entry.userId.startsWith('seed-user-')) return false;
+    const deniedKey = `${this.WEEKLY_WRITE_DENIED_PREFIX}${entry.userId}`;
+    if (typeof localStorage !== 'undefined') {
+      try {
+        const deniedTs = Number(localStorage.getItem(deniedKey) || 0);
+        if (Number.isFinite(deniedTs) && deniedTs > 0 && Date.now() - deniedTs < this.WEEKLY_WRITE_DENIED_TTL_MS) {
+          this.weeklyWriteDenied = true;
+          return false;
+        }
+      } catch {}
+    }
     try {
       const { error } = await supabase.from('leaderboard_entries').upsert(
         {
@@ -79,6 +91,9 @@ export class LeaderboardManagerService {
         const msg = String(error.message || '');
         if (error.code === '42501' || /row-level security|permission denied|403/i.test(msg)) {
           this.weeklyWriteDenied = true;
+          if (typeof localStorage !== 'undefined') {
+            try { localStorage.setItem(deniedKey, String(Date.now())); } catch {}
+          }
           return false;
         }
         console.warn('[Leaderboard] weekly upsert failed:', msg);

@@ -1028,12 +1028,12 @@ function AppContent({
         }
 
         // Sync Admin-controlled Free Plan, Premium Plans & Feature Access Rules from Supabase Cloud
+        // Note: syncEntitlementSnapshotFromServer already returns free_plan_config so we avoid double-fetching it at boot.
         try {
           await Promise.all([
-            fetchFreePlanConfig().catch(() => {}),
+            syncEntitlementSnapshotFromServer().catch(() => {}),
             fetchSubscriptionPlans().catch(() => {}),
             fetchFeatureRulesFromCloud().catch(() => {}),
-            syncEntitlementSnapshotFromServer().catch(() => {}),
             fetchPremiumConfigFromCloud().catch(() => {}),
             fetchMonetizationConfigFromCloud().catch(() => {}),
           ]);
@@ -1042,64 +1042,10 @@ function AppContent({
         }
       })();
 
-      // Realtime listener for instant sync when Admin modifies AdMob config, feature access, free plan, or premium plans
-      import("./lib/supabase").then(({ supabase: sb, isSupabaseConfigured: isConfigured }) => {
-        if (isCancelled) return;
-        if (isConfigured() && typeof (sb as any)?.channel === "function") {
-          try {
-            settingsChannel = sb
-              .channel(`app_live_config_${Date.now()}`)
-              .on(
-                "postgres_changes",
-                { event: "*", schema: "public", table: "app_settings" },
-                () => {
-                  appConfigService.fetchFromCloud().then(setAppConfig).catch(() => {});
-                  import("./utils/admobService")
-                    .then(({ fetchAdMobConfigFromCloud }) => fetchAdMobConfigFromCloud().catch(() => {}))
-                    .catch(() => {});
-                  fetchFreePlanConfig().catch(() => {});
-                  fetchFeatureRulesFromCloud().catch(() => {});
-                  syncEntitlementSnapshotFromServer().catch(() => {});
-                  fetchPremiumConfigFromCloud().catch(() => {});
-                  fetchMonetizationConfigFromCloud().catch(() => {});
-                }
-              )
-              .on(
-                "postgres_changes",
-                { event: "*", schema: "public", table: "feature_access" },
-                () => {
-                  fetchFeatureRulesFromCloud().catch(() => {});
-                  syncEntitlementSnapshotFromServer().catch(() => {});
-                }
-              )
-              .on(
-                "postgres_changes",
-                { event: "*", schema: "public", table: "free_plan_versions" },
-                () => {
-                  fetchFreePlanConfig().catch(() => {});
-                  syncEntitlementSnapshotFromServer().catch(() => {});
-                }
-              )
-              .on(
-                "postgres_changes",
-                { event: "*", schema: "public", table: "subscription_plans" },
-                () => {
-                  fetchSubscriptionPlans().catch(() => {});
-                  syncEntitlementSnapshotFromServer().catch(() => {});
-                }
-              )
-              .subscribe();
-
-            removeListener = () => {
-              if (settingsChannel && typeof (sb as any)?.removeChannel === "function") {
-                sb.removeChannel(settingsChannel);
-              }
-            };
-          } catch (err) {
-            console.warn("[App] Realtime config sync channel error:", err);
-          }
-        }
-      }).catch(() => {});
+      // Zero-Realtime design (50k MAU): public config updates propagate via R2 config.json
+      // (s-maxage=300) + client TTL caches instead of holding 1 persistent WebSocket per student
+      // against Supabase Free's 200 concurrent Realtime connection cap.
+      removeListener = () => {};
     }, 900);
 
     return () => {
@@ -3391,22 +3337,25 @@ function AppContent({
       }
     };
 
-    // Initial startup fetch (with authoritative server check)
-    syncFromSupabase(true);
+    // Initial startup fetch (uses delta cursor + 6h cooldown instead of forcing a 25MB full dump)
+    syncFromSupabase(false);
 
-    // Guarded external event handler (throttled to at most once per 10 seconds, NEVER loops)
+    // Guarded metadata-only event handler (NEVER triggers a full 15k-question download)
     let lastHandledSync = 0;
     const handleCurriculumSynced = () => {
       const now = Date.now();
-      if (now - lastHandledSync < 10000) return; // 10s cooldown
+      if (now - lastHandledSync < 30000) return; // 30s cooldown
       lastHandledSync = now;
       clearTimeout(syncThrottleTimeout);
       syncThrottleTimeout = setTimeout(() => {
-        if (isSubscribed) syncFromSupabase(false);
-      }, 1000);
+        if (!isSubscribed) return;
+        import("./utils/supabaseSyncService")
+          .then(({ syncCurriculumMetadataOnly }) => syncCurriculumMetadataOnly())
+          .catch(() => {});
+      }, 1500);
     };
 
-    // Supabase Realtime channel to automatically synchronize changes when admin publishes new items
+    // Supabase Realtime channel for metadata tables only (questions excluded to avoid WAL/egress storms)
     let realtimeChannel: any = null;
     import("./lib/supabase").then(({ supabase, isSupabaseConfigured }) => {
       if (!isSubscribed || !isSupabaseConfigured() || !supabase) return;
@@ -3417,20 +3366,15 @@ function AppContent({
           .on("postgres_changes", { event: "*", schema: "public", table: "subjects" }, () => handleCurriculumSynced())
           .on("postgres_changes", { event: "*", schema: "public", table: "chapters" }, () => handleCurriculumSynced())
           .on("postgres_changes", { event: "*", schema: "public", table: "topics" }, () => handleCurriculumSynced())
-          .on("postgres_changes", { event: "*", schema: "public", table: "questions" }, () => handleCurriculumSynced())
           .subscribe();
       } catch (err) {
         console.warn("[App] Realtime curriculum subscription notice:", err);
       }
     }).catch(() => {});
 
-    window.addEventListener("disha2020_curriculum_synced", handleCurriculumSynced);
-    window.addEventListener("quizpro_curriculum_synced", handleCurriculumSynced);
     return () => {
       isSubscribed = false;
       clearTimeout(syncThrottleTimeout);
-      window.removeEventListener("disha2020_curriculum_synced", handleCurriculumSynced);
-      window.removeEventListener("quizpro_curriculum_synced", handleCurriculumSynced);
       if (realtimeChannel) {
         import("./lib/supabase").then(({ supabase }) => {
           try { supabase.removeChannel(realtimeChannel); } catch {}

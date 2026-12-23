@@ -11,6 +11,8 @@ import { supabase, isSupabaseConfigured } from '../src/lib/supabase';
 import { idbPut, idbGet, idbGetAll, idbClear, STORES } from '../src/utils/localDatabaseEngine';
 import { Subject, UserProfile } from '../src/types';
 
+const RUN_LIVE_SUPABASE_TESTS = process.env.RUN_LIVE_SUPABASE_TESTS === '1';
+
 describe('Phase 8: Deployment Gap & Authentication UUID Final Verification', () => {
 
   beforeEach(async () => {
@@ -74,7 +76,7 @@ describe('Phase 8: Deployment Gap & Authentication UUID Final Verification', () 
     });
   });
 
-  describe('2. Live Supabase RLS (Row Level Security) Verification', () => {
+  describe.skipIf(!RUN_LIVE_SUPABASE_TESTS)('2. Live Supabase RLS (Row Level Security) Verification', () => {
     test('P8-2A: Anonymous caller cannot access private profiles table (RLS row isolation)', async () => {
       expect(isSupabaseConfigured()).toBe(true);
       const { data, error } = await supabase.from('profiles').select('*').limit(10);
@@ -139,7 +141,7 @@ describe('Phase 8: Deployment Gap & Authentication UUID Final Verification', () 
     });
   });
 
-  describe('3. Production Cache Failure Safety Verification', () => {
+  describe.skipIf(!RUN_LIVE_SUPABASE_TESTS)('3. Production Cache Failure Safety Verification', () => {
     test('P8-3A: Distinguishes authoritative empty server response from request failures', async () => {
       // 1. Authoritative empty response prunes stale server-originated records
       const staleSub: Subject = { id: 'old-server-sub', name: 'Old', hindiName: 'पुराना', order: 1, isUserAdded: false };
@@ -193,7 +195,7 @@ describe('Phase 8: Deployment Gap & Authentication UUID Final Verification', () 
     });
   });
 
-  describe('4. Strict Production Safety & Clean-Slate Confirmation', () => {
+  describe.skipIf(!RUN_LIVE_SUPABASE_TESTS)('4. Strict Production Safety & Clean-Slate Confirmation', () => {
     test('P8-4A: Confirms zero production database modifications occurred', async () => {
       const counts = await getSupabaseTableCounts();
       assertCleanOrSeededBaseline(counts);

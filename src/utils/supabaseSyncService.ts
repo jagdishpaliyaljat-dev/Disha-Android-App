@@ -129,11 +129,68 @@ export async function fetchAllCurriculumRows(
 }
 
 /**
- * Fetches all questions from Supabase by paginating in 1,000-row chunks
- * to safely bypass PostgREST's default max limit of 1,000 rows.
+ * Fetches questions from Supabase in 1,000-row chunks to safely bypass
+ * PostgREST's default max limit of 1,000 rows. Supports incremental delta sync
+ * via `sinceIso` (fetches only rows updated after the cursor, including soft-deletes)
+ * and retries each individual page so transient mobile errors never restart from offset=0.
  */
-export async function fetchAllServerQuestions(): Promise<any[]> {
+async function fetchQuestionsPageWithRetry(
+  buildQuery: () => PromiseLike<any>,
+  maxAttempts = 3
+): Promise<any> {
+  let lastError: any = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await buildQuery();
+      if (!res?.error) return res;
+      lastError = res.error;
+    } catch (err) {
+      lastError = err;
+    }
+    if (attempt < maxAttempts) {
+      await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
+    }
+  }
+  return { data: null, error: lastError };
+}
+
+export async function fetchAllServerQuestions(options?: { sinceIso?: string }): Promise<any[]> {
   try {
+    const sinceIso = options?.sinceIso?.trim();
+    const pageSize = 1000;
+
+    if (sinceIso) {
+      const deltaRows: any[] = [];
+      let page = 0;
+      while (true) {
+        const from = page * pageSize;
+        const to = from + pageSize - 1;
+        const res = await fetchQuestionsPageWithRetry(() => {
+          let q: any = supabase
+            .from("questions")
+            .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, deleted_at, updated_at, created_at");
+          if (typeof q.gt === "function") {
+            q = q.gt("updated_at", sinceIso);
+          }
+          return q
+            .order("updated_at", { ascending: true })
+            .order("id", { ascending: true })
+            .range(from, to);
+        });
+        if (res?.error) {
+          const detail = [res.error.message, res.error.code, res.error.details].filter(Boolean).join(" | ") || "Unknown delta query error";
+          throw new Error(`Failed to fetch questions delta page: ${detail}`);
+        }
+        const rows = Array.isArray(res?.data) ? res.data : [];
+        deltaRows.push(...rows);
+        if (rows.length < pageSize || page >= 20) {
+          break;
+        }
+        page += 1;
+      }
+      return deltaRows;
+    }
+
     const { count, error } = await supabase
       .from("questions")
       .select("id", { count: "exact", head: true })
@@ -145,11 +202,10 @@ export async function fetchAllServerQuestions(): Promise<any[]> {
     }
 
     const total = typeof count === "number" && count > 0 ? count : 10000;
-    const pageSize = 1000;
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
     const allQuestions: any[] = [];
-    const batchSize = 4;
+    const batchSize = 2;
     for (let start = 0; start < totalPages; start += batchSize) {
       const end = Math.min(start + batchSize, totalPages);
       const batchPromises: Array<PromiseLike<any>> = [];
@@ -157,12 +213,14 @@ export async function fetchAllServerQuestions(): Promise<any[]> {
         const from = page * pageSize;
         const to = from + pageSize - 1;
         batchPromises.push(
-          supabase
-            .from("questions")
-            .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, created_at")
-            .is("deleted_at", null)
-            .order("id", { ascending: true })
-            .range(from, to)
+          fetchQuestionsPageWithRetry(() =>
+            supabase
+              .from("questions")
+              .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, created_at, updated_at")
+              .is("deleted_at", null)
+              .order("id", { ascending: true })
+              .range(from, to)
+          )
         );
       }
 
@@ -187,13 +245,18 @@ export async function fetchAllServerQuestions(): Promise<any[]> {
 /**
  * Performs authoritative bidirectional synchronization between Supabase PostgreSQL
  * and local IndexedDB cache:
- * 1. Fetches authoritative records from Supabase.
+ * 1. Fetches authoritative records from Supabase (using incremental delta sync for non-forced syncs when cached).
  * 2. Prunes any stale server-originated records from local IndexedDB if they were deleted on the server.
  * 3. Preserves unsynced local drafts (isUserAdded === true && syncStatus === 'pending') and QA fixtures.
  * 4. Updates cache version metadata in IndexedDB.
  */
-const FULL_CURRICULUM_SYNC_COOLDOWN_MS = 30 * 60 * 1000; // 30 min persistent cooldown for non-forced syncs
+const FULL_CURRICULUM_SYNC_COOLDOWN_MS = 6 * 60 * 60 * 1000; // 6 hour persistent cooldown for non-forced syncs
 const FULL_CURRICULUM_SYNC_KEY = "disha_last_full_curriculum_sync_ts";
+const METADATA_SYNC_COOLDOWN_MS = 10 * 60 * 1000; // 10 min cooldown for lightweight metadata-only syncs
+const METADATA_SYNC_KEY = "disha_last_metadata_sync_ts";
+const QUESTION_DELTA_CURSOR_KEY = "disha_questions_delta_cursor_iso";
+let activeMetadataSyncPromise: Promise<void> | null = null;
+let lastMetadataSyncTime = 0;
 
 function getPersistedCurriculumSyncTime(): number {
   if (lastCurriculumSyncTime > 0) return lastCurriculumSyncTime;
@@ -216,6 +279,157 @@ function recordPersistedCurriculumSyncTime(ts: number): void {
       localStorage.setItem(FULL_CURRICULUM_SYNC_KEY, String(ts));
     }
   } catch {}
+}
+
+function getPersistedQuestionDeltaCursor(): string | null {
+  try {
+    if (typeof localStorage !== "undefined") {
+      const val = localStorage.getItem(QUESTION_DELTA_CURSOR_KEY);
+      if (val && !Number.isNaN(Date.parse(val))) return val;
+    }
+  } catch {}
+  return null;
+}
+
+function recordPersistedQuestionDeltaCursor(rows: any[], fallbackIso?: string): void {
+  let maxMs = 0;
+  let maxIso = "";
+  for (const r of rows) {
+    const candidate = r?.updated_at || r?.created_at;
+    if (!candidate) continue;
+    const ms = Date.parse(candidate);
+    if (Number.isFinite(ms) && ms > maxMs) {
+      maxMs = ms;
+      maxIso = String(candidate);
+    }
+  }
+  const isoToSave = maxIso || fallbackIso;
+  if (!isoToSave) return;
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(QUESTION_DELTA_CURSOR_KEY, isoToSave);
+    }
+  } catch {}
+}
+
+/**
+ * Lightweight sync for curriculum metadata only (subjects, chapters, topics, subtopics).
+ * NEVER downloads the full 15k+ questions table — safe to trigger from modals and Realtime events.
+ */
+export async function syncCurriculumMetadataOnly(options?: { force?: boolean }): Promise<void> {
+  if (!isSupabaseConfigured()) return;
+  const now = Date.now();
+  if (!options?.force && lastMetadataSyncTime > 0 && now - lastMetadataSyncTime < METADATA_SYNC_COOLDOWN_MS) {
+    return;
+  }
+  if (!options?.force && typeof localStorage !== "undefined") {
+    try {
+      const saved = Number(localStorage.getItem(METADATA_SYNC_KEY) || 0);
+      if (Number.isFinite(saved) && saved > 0 && now - saved < METADATA_SYNC_COOLDOWN_MS) {
+        lastMetadataSyncTime = saved;
+        return;
+      }
+    } catch {}
+  }
+  if (activeMetadataSyncPromise) return activeMetadataSyncPromise;
+
+  activeMetadataSyncPromise = (async () => {
+    await openLocalDatabase();
+    try {
+      const [subsRes, chapsRes, topsRes, subTopsRes] = await Promise.all([
+        fetchAllCurriculumRows("subjects", "id, name, hindi_name, description, icon, color, order_index, is_premium"),
+        fetchAllCurriculumRows("chapters", "id, subject_id, name, hindi_name, order_index, is_premium"),
+        fetchAllCurriculumRows("topics", "id, chapter_id, subject_id, name, hindi_name, order_index, is_premium"),
+        fetchAllCurriculumRows("subtopics", "id, topic_id, chapter_id, subject_id, name, hindi_name, order_index, is_premium"),
+      ]);
+      if (subsRes.error || chapsRes.error || topsRes.error) return;
+      if (!Array.isArray(subsRes.data) || !Array.isArray(chapsRes.data) || !Array.isArray(topsRes.data)) return;
+
+      const { loadUserQuestionsStore } = await import("./questionsStorage");
+      const currentStore = loadUserQuestionsStore({ skipBackgroundHydration: true });
+      const deletedSubSet = new Set(currentStore.deletedSubjectIds || []);
+      const deletedChapSet = new Set(currentStore.deletedChapterIds || []);
+      const deletedTopSet = new Set(currentStore.deletedTopicIds || []);
+      const deletedSubTopSet = new Set(currentStore.deletedSubTopicIds || []);
+
+      const [localSubs, localChaps, localTops, localSubTops] = await Promise.all([
+        idbGetAll<Subject>(STORES.SUBJECTS).catch(() => [] as Subject[]),
+        idbGetAll<Chapter>(STORES.CHAPTERS).catch(() => [] as Chapter[]),
+        idbGetAll<Topic>(STORES.TOPICS).catch(() => [] as Topic[]),
+        idbGetAll<SubTopic>(STORES.SUBTOPICS).catch(() => [] as SubTopic[]),
+      ]);
+      const subCountMap = new Map(localSubs.map((s) => [s.id, s.questionCount || 0]));
+      const chapCountMap = new Map(localChaps.map((c) => [c.id, c.questionCount || 0]));
+      const topCountMap = new Map(localTops.map((t) => [t.id, t.questionCount || 0]));
+      const stCountMap = new Map(localSubTops.map((st) => [st.id, st.questionCount || 0]));
+
+      const subjectsToBatch: Subject[] = subsRes.data
+        .filter((s: any) => s?.id && !deletedSubSet.has(s.id))
+        .map((s: any) => ({
+          id: s.id,
+          name: s.name,
+          hindiName: s.hindi_name,
+          description: s.description || "",
+          icon: s.icon || "book",
+          color: s.color || "#8B1E3F",
+          order: s.order_index || 0,
+          questionCount: subCountMap.get(s.id) || 0,
+          isUserAdded: false,
+          isPremium: s.is_premium === true,
+        }));
+      const chaptersToBatch: Chapter[] = chapsRes.data
+        .filter((c: any) => c?.id && !deletedChapSet.has(c.id))
+        .map((c: any) => ({
+          id: c.id,
+          subjectId: c.subject_id,
+          title: c.name,
+          hindiTitle: c.hindi_name || c.name,
+          number: c.order_index || 0,
+          questionCount: chapCountMap.get(c.id) || 0,
+          topics: [],
+          isUserAdded: false,
+          isPremium: c.is_premium === true,
+        }));
+      const topicsToBatch: Topic[] = topsRes.data
+        .filter((t: any) => t?.id && !deletedTopSet.has(t.id))
+        .map((t: any) => ({
+          id: t.id,
+          chapterId: t.chapter_id,
+          subjectId: t.subject_id,
+          title: t.name,
+          hindiTitle: t.hindi_name || t.name,
+          number: t.order_index || 0,
+          questionCount: topCountMap.get(t.id) || 0,
+          questions: [],
+          isUserAdded: false,
+          isPremium: t.is_premium === true,
+        }));
+
+      if (subjectsToBatch.length > 0) await idbPutBatch(STORES.SUBJECTS, subjectsToBatch);
+      if (chaptersToBatch.length > 0) await idbPutBatch(STORES.CHAPTERS, chaptersToBatch);
+      if (topicsToBatch.length > 0) await idbPutBatch(STORES.TOPICS, topicsToBatch);
+
+      if (!subTopsRes?.error && Array.isArray(subTopsRes?.data)) {
+        const subTopicsToBatch: SubTopic[] = subTopsRes.data
+          .filter((st: any) => st?.id && !deletedSubTopSet.has(st.id))
+          .map((st: any) => mapServerSubTopicRow(st, stCountMap.get(st.id) || 0));
+        if (subTopicsToBatch.length > 0) await idbPutBatch(STORES.SUBTOPICS, subTopicsToBatch);
+      }
+
+      lastMetadataSyncTime = Date.now();
+      try {
+        if (typeof localStorage !== "undefined") {
+          localStorage.setItem(METADATA_SYNC_KEY, String(lastMetadataSyncTime));
+        }
+      } catch {}
+    } catch (err) {
+      console.warn("[Supabase] syncCurriculumMetadataOnly notice:", err);
+    }
+  })().finally(() => {
+    activeMetadataSyncPromise = null;
+  });
+
+  return activeMetadataSyncPromise;
 }
 
 export async function syncCurriculumAuthoritative(options?: { force?: boolean }): Promise<CurriculumSyncResult> {
@@ -243,7 +457,7 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
   }
 
   // Always coalesce concurrent calls (even if force=true) so App startup &
-  // questionsStorage hydration never trigger duplicate 29 MB downloads.
+  // questionsStorage hydration never trigger duplicate 25+ MB downloads.
   if (activeCurriculumSyncPromise) {
     return activeCurriculumSyncPromise;
   }
@@ -265,12 +479,16 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
     await openLocalDatabase();
 
     try {
+      const localMCQsBefore = !options?.force ? await idbGetAll<any>(STORES.MCQS).catch(() => [] as any[]) : [];
+      const deltaCursor = !options?.force && localMCQsBefore.length >= 1000 ? getPersistedQuestionDeltaCursor() : null;
+      const isDeltaSync = Boolean(deltaCursor);
+
       const [subsRes, chapsRes, topsRes, subTopsRes, serverQuestions] = await Promise.all([
         fetchAllCurriculumRows("subjects", "id, name, hindi_name, description, icon, color, order_index, is_premium"),
         fetchAllCurriculumRows("chapters", "id, subject_id, name, hindi_name, order_index, is_premium"),
         fetchAllCurriculumRows("topics", "id, chapter_id, subject_id, name, hindi_name, order_index, is_premium"),
         fetchAllCurriculumRows("subtopics", "id, topic_id, chapter_id, subject_id, name, hindi_name, order_index, is_premium"),
-        fetchAllServerQuestions(),
+        fetchAllServerQuestions(isDeltaSync ? { sinceIso: deltaCursor! } : undefined),
       ]);
 
       if (subsRes.error) throw new Error(`Failed to fetch subjects: ${subsRes.error.message}`);
@@ -314,17 +532,19 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
       const deletedSubTopSet = new Set(currentQuestionsStore.deletedSubTopicIds || []);
 
       const mcqsToBatch: any[] = [];
+      const softDeletedIds = new Set<string>();
+      const deltaUpsertList: any[] = [];
       for (const q of serverQuestions) {
-        if (!q || !q.id || deletedQSet.has(q.id)) {
+        if (!q || !q.id) continue;
+        if (q.deleted_at) {
+          softDeletedIds.add(q.id);
+          continue;
+        }
+        if (deletedQSet.has(q.id)) {
           continue; // Respect local question deletions
         }
         const effectiveSubtopicId = q.subtopic_id && !deletedSubTopSet.has(q.subtopic_id) ? q.subtopic_id : undefined;
-        if (effectiveSubtopicId) subTopicQuestionCounts[effectiveSubtopicId] = (subTopicQuestionCounts[effectiveSubtopicId] || 0) + 1;
-        if (q.topic_id) topicQuestionCounts[q.topic_id] = (topicQuestionCounts[q.topic_id] || 0) + 1;
-        if (q.chapter_id) chapterQuestionCounts[q.chapter_id] = (chapterQuestionCounts[q.chapter_id] || 0) + 1;
-        if (q.subject_id) subjectQuestionCounts[q.subject_id] = (subjectQuestionCounts[q.subject_id] || 0) + 1;
-
-        mcqsToBatch.push({
+        const normalizedItem = {
           id: q.id,
           text: q.question,
           options: Array.isArray(q.options) ? q.options : [],
@@ -338,28 +558,79 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
           year: q.year,
           difficulty: q.level || "medium",
           isUserAdded: false,
-          updatedAt: q.created_at,
-        });
-      }
-      // Authoritative Reconcile MCQs: Prune any stale server-originated local MCQs not present on server or marked as mock
-      const serverQuestionIds = new Set(serverQuestions.map((q: any) => q.id));
-      const localMCQs = await idbGetAll<any>(STORES.MCQS);
-      const pendingLocalMcqsMap = new Map<string, Question>();
-      for (const q of localMCQs) {
-        if (!q || !q.id) continue;
-        if (isUserDraftOrCustom(q) || q.syncStatus === "pending") {
-          if (!serverQuestionIds.has(q.id) && !deletedQSet.has(q.id)) {
-            pendingLocalMcqsMap.set(q.id, q);
-          }
-          continue; // Preserve user custom / pending questions
-        }
-        if (!serverQuestionIds.has(q.id) || deletedQSet.has(q.id) || (typeof q.id === "string" && (q.id.startsWith("q_pilot_") || q.id.startsWith("usr-q-topic_c60f80e6") || q.id.startsWith("usr-q-topic_7eef8754")))) {
-          await idbDelete(STORES.MCQS, q.id);
+          updatedAt: q.updated_at || q.created_at,
+        };
+        if (isDeltaSync) {
+          deltaUpsertList.push(normalizedItem);
+        } else {
+          if (effectiveSubtopicId) subTopicQuestionCounts[effectiveSubtopicId] = (subTopicQuestionCounts[effectiveSubtopicId] || 0) + 1;
+          if (q.topic_id) topicQuestionCounts[q.topic_id] = (topicQuestionCounts[q.topic_id] || 0) + 1;
+          if (q.chapter_id) chapterQuestionCounts[q.chapter_id] = (chapterQuestionCounts[q.chapter_id] || 0) + 1;
+          if (q.subject_id) subjectQuestionCounts[q.subject_id] = (subjectQuestionCounts[q.subject_id] || 0) + 1;
+          mcqsToBatch.push(normalizedItem);
         }
       }
 
-      if (mcqsToBatch.length > 0) {
-        await idbPutBatch(STORES.MCQS, mcqsToBatch.map((q) => ({ ...q, syncStatus: "synced" })));
+      const serverQuestionIds = new Set(serverQuestions.map((q: any) => q.id));
+      const pendingLocalMcqsMap = new Map<string, Question>();
+
+      if (isDeltaSync) {
+        // Merge delta changes into existing local MCQs without re-downloading untouched rows
+        const mergedMap = new Map<string, any>();
+        for (const q of localMCQsBefore) {
+          if (!q || !q.id) continue;
+          if (isUserDraftOrCustom(q) || q.syncStatus === "pending") {
+            if (!serverQuestionIds.has(q.id) && !deletedQSet.has(q.id)) {
+              pendingLocalMcqsMap.set(q.id, q);
+            }
+            continue;
+          }
+          if (softDeletedIds.has(q.id) || deletedQSet.has(q.id)) {
+            await idbDelete(STORES.MCQS, q.id);
+            continue;
+          }
+          mergedMap.set(q.id, q);
+        }
+        for (const q of deltaUpsertList) {
+          mergedMap.set(q.id, q);
+        }
+        if (deltaUpsertList.length > 0) {
+          await idbPutBatch(STORES.MCQS, deltaUpsertList.map((q) => ({ ...q, syncStatus: "synced" })));
+        }
+        for (const q of mergedMap.values()) {
+          const stId = (q.subtopicId || q.subtopic_id) && !deletedSubTopSet.has(q.subtopicId || q.subtopic_id)
+            ? (q.subtopicId || q.subtopic_id)
+            : undefined;
+          const tId = q.topicId || q.topic_id;
+          const cId = q.chapterId || q.chapter_id;
+          const sId = q.subjectId || q.subject_id;
+          if (stId) subTopicQuestionCounts[stId] = (subTopicQuestionCounts[stId] || 0) + 1;
+          if (tId) topicQuestionCounts[tId] = (topicQuestionCounts[tId] || 0) + 1;
+          if (cId) chapterQuestionCounts[cId] = (chapterQuestionCounts[cId] || 0) + 1;
+          if (sId) subjectQuestionCounts[sId] = (subjectQuestionCounts[sId] || 0) + 1;
+          mcqsToBatch.push(q);
+        }
+        recordPersistedQuestionDeltaCursor(serverQuestions);
+      } else {
+        // Authoritative Reconcile MCQs: Prune any stale server-originated local MCQs not present on server or marked as mock
+        const localMCQs = await idbGetAll<any>(STORES.MCQS);
+        for (const q of localMCQs) {
+          if (!q || !q.id) continue;
+          if (isUserDraftOrCustom(q) || q.syncStatus === "pending") {
+            if (!serverQuestionIds.has(q.id) && !deletedQSet.has(q.id)) {
+              pendingLocalMcqsMap.set(q.id, q);
+            }
+            continue; // Preserve user custom / pending questions
+          }
+          if (!serverQuestionIds.has(q.id) || deletedQSet.has(q.id) || (typeof q.id === "string" && (q.id.startsWith("q_pilot_") || q.id.startsWith("usr-q-topic_c60f80e6") || q.id.startsWith("usr-q-topic_7eef8754")))) {
+            await idbDelete(STORES.MCQS, q.id);
+          }
+        }
+
+        if (mcqsToBatch.length > 0) {
+          await idbPutBatch(STORES.MCQS, mcqsToBatch.map((q) => ({ ...q, syncStatus: "synced" })));
+        }
+        recordPersistedQuestionDeltaCursor(serverQuestions, result.syncedAt);
       }
 
       const serverSubjIds = new Set(serverSubjects.map(s => s.id));
@@ -715,7 +986,7 @@ export async function fetchSubjects(options?: { forceRefresh?: boolean }): Promi
   const admin = await isAdminUser();
 
   if (options?.forceRefresh && isSupabaseConfigured() && admin) {
-    await syncCurriculumAuthoritative({ force: true }).catch(() => {});
+    await syncCurriculumMetadataOnly({ force: true }).catch(() => {});
     const refreshed = await idbGetAll<Subject>(STORES.SUBJECTS);
     return refreshed.sort((a, b) => (a.order || 0) - (b.order || 0));
   }
@@ -723,7 +994,7 @@ export async function fetchSubjects(options?: { forceRefresh?: boolean }): Promi
   const localSubjects = await idbGetAll<Subject>(STORES.SUBJECTS);
   if (localSubjects.length > 0) {
     if (isSupabaseConfigured() && admin) {
-      syncCurriculumAuthoritative().catch(() => {});
+      syncCurriculumMetadataOnly().catch(() => {});
     }
     return localSubjects.sort((a, b) => (a.order || 0) - (b.order || 0));
   }
@@ -733,7 +1004,7 @@ export async function fetchSubjects(options?: { forceRefresh?: boolean }): Promi
   }
 
   try {
-    await syncCurriculumAuthoritative();
+    await syncCurriculumMetadataOnly();
     const afterSync = await idbGetAll<Subject>(STORES.SUBJECTS);
     return afterSync.sort((a, b) => (a.order || 0) - (b.order || 0));
   } catch (err: any) {
@@ -747,7 +1018,7 @@ export async function fetchChapters(subjectId?: string, options?: { forceRefresh
   const admin = await isAdminUser();
 
   if (options?.forceRefresh && isSupabaseConfigured() && admin) {
-    await syncCurriculumAuthoritative({ force: true }).catch(() => {});
+    await syncCurriculumMetadataOnly({ force: true }).catch(() => {});
     const local = await idbGetAll<Chapter>(STORES.CHAPTERS);
     const filtered = subjectId ? local.filter(c => c.subjectId === subjectId) : local;
     return filtered.sort((a, b) => (a.number || 0) - (b.number || 0));
@@ -757,7 +1028,7 @@ export async function fetchChapters(subjectId?: string, options?: { forceRefresh
   const filtered = subjectId ? localChapters.filter(c => c.subjectId === subjectId) : localChapters;
   if (filtered.length > 0) {
     if (isSupabaseConfigured() && admin) {
-      syncCurriculumAuthoritative().catch(() => {});
+      syncCurriculumMetadataOnly().catch(() => {});
     }
     return filtered.sort((a, b) => (a.number || 0) - (b.number || 0));
   }
@@ -765,7 +1036,7 @@ export async function fetchChapters(subjectId?: string, options?: { forceRefresh
   if (!isSupabaseConfigured() || !admin) return filtered;
 
   try {
-    await syncCurriculumAuthoritative();
+    await syncCurriculumMetadataOnly();
     const afterSync = await idbGetAll<Chapter>(STORES.CHAPTERS);
     const afterFiltered = subjectId ? afterSync.filter(c => c.subjectId === subjectId) : afterSync;
     return afterFiltered.sort((a, b) => (a.number || 0) - (b.number || 0));
@@ -780,7 +1051,7 @@ export async function fetchTopics(chapterId?: string, options?: { forceRefresh?:
   const admin = await isAdminUser();
 
   if (options?.forceRefresh && isSupabaseConfigured() && admin) {
-    await syncCurriculumAuthoritative({ force: true }).catch(() => {});
+    await syncCurriculumMetadataOnly({ force: true }).catch(() => {});
     const local = await idbGetAll<Topic>(STORES.TOPICS);
     const filtered = chapterId ? local.filter(t => t.chapterId === chapterId) : local;
     return filtered.sort((a, b) => (a.number || 0) - (b.number || 0));
@@ -790,7 +1061,7 @@ export async function fetchTopics(chapterId?: string, options?: { forceRefresh?:
   const filtered = chapterId ? localTopics.filter(t => t.chapterId === chapterId) : localTopics;
   if (filtered.length > 0) {
     if (isSupabaseConfigured() && admin) {
-      syncCurriculumAuthoritative().catch(() => {});
+      syncCurriculumMetadataOnly().catch(() => {});
     }
     return filtered.sort((a, b) => (a.number || 0) - (b.number || 0));
   }
@@ -798,7 +1069,7 @@ export async function fetchTopics(chapterId?: string, options?: { forceRefresh?:
   if (!isSupabaseConfigured() || !admin) return filtered;
 
   try {
-    await syncCurriculumAuthoritative();
+    await syncCurriculumMetadataOnly();
     const afterSync = await idbGetAll<Topic>(STORES.TOPICS);
     const afterFiltered = chapterId ? afterSync.filter(t => t.chapterId === chapterId) : afterSync;
     return afterFiltered.sort((a, b) => (a.number || 0) - (b.number || 0));
@@ -2708,12 +2979,21 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
       assignedRole = "admin";
       staffRole = "super_admin";
       try {
-        const { data: superRow } = await supabase
-          .from("profiles")
-          .select("signup_platform")
-          .eq("id", uid)
-          .maybeSingle();
-        existingSignupPlatform = superRow?.signup_platform || null;
+        const cacheKey = `disha_signup_platform_${uid}`;
+        const cachedPlatform = typeof localStorage !== "undefined" ? localStorage.getItem(cacheKey) : null;
+        if (cachedPlatform && cachedPlatform !== "unknown") {
+          existingSignupPlatform = cachedPlatform;
+        } else {
+          const { data: superRow } = await supabase
+            .from("profiles")
+            .select("signup_platform")
+            .eq("id", uid)
+            .maybeSingle();
+          existingSignupPlatform = superRow?.signup_platform || null;
+          if (existingSignupPlatform && existingSignupPlatform !== "unknown" && typeof localStorage !== "undefined") {
+            localStorage.setItem(cacheKey, existingSignupPlatform);
+          }
+        }
       } catch {}
     } else if (hasValidSession) {
       // Check existing row in profiles table so we never demote a staff member promoted by Super Admin!

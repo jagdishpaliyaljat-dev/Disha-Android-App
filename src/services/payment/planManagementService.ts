@@ -940,43 +940,111 @@ export function syncFreePlanToFeatureMatrix(freeCfg: FreePlanConfig): FeatureMat
   return updatedMatrix;
 }
 
-export async function fetchFreePlanConfig(): Promise<FreePlanConfig> {
+const FREE_PLAN_CONFIG_TTL_MS = 10 * 60 * 1000;
+const FREE_PLAN_CONFIG_SYNC_KEY = "disha_free_plan_config_synced_ts";
+let inFlightFreeConfigFetch: Promise<FreePlanConfig> | null = null;
+
+export function markFreePlanConfigSynced(config?: FreePlanConfig): void {
+  if (config) {
+    inMemoryFreeConfig = config;
+  }
+  freeConfigLastSyncedAtMs = Date.now();
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(FREE_PLAN_CONFIG_SYNC_KEY, String(freeConfigLastSyncedAtMs));
+    }
+  } catch {}
+}
+
+export async function fetchFreePlanConfig(options?: { force?: boolean }): Promise<FreePlanConfig> {
   if (typeof process !== "undefined" && (process.env.VITEST || process.env.NODE_ENV === "test")) {
     return getLocalFreePlanConfig();
   }
   if (!isSupabaseConfigured()) return getLocalFreePlanConfig();
-  try {
-    const { data, error } = await supabase
-      .from("app_settings")
-      .select("value, updated_at, updated_by")
-      .eq("key", "free_plan_config")
-      .maybeSingle();
 
-    if (!error && data?.value && typeof data.value === "object") {
-      const serverCfg: FreePlanConfig = {
-        ...DEFAULT_FREE_PLAN_CONFIG,
-        ...(data.value as Partial<FreePlanConfig>),
-        updatedAt: data.updated_at || (data.value as any).updatedAt,
-        updatedBy: data.updated_by || (data.value as any).updatedBy,
-        syncSource: "cloud",
-      };
-      inMemoryFreeConfig = serverCfg;
-      freeConfigLastSyncedAtMs = Date.now();
-      syncFreePlanToFeatureMatrix(serverCfg);
-      if (typeof localStorage !== "undefined") {
-        try {
-          localStorage.setItem(STORAGE_KEY_FREE_CONFIG, JSON.stringify(serverCfg));
-        } catch {}
-      }
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("disha_free_config_updated", { detail: serverCfg }));
-      }
-      return serverCfg;
+  const now = Date.now();
+  if (!options?.force) {
+    let lastTs = freeConfigLastSyncedAtMs;
+    if (!lastTs && typeof localStorage !== "undefined") {
+      try {
+        lastTs = Number(localStorage.getItem(FREE_PLAN_CONFIG_SYNC_KEY) || 0);
+        if (Number.isFinite(lastTs) && lastTs > 0) freeConfigLastSyncedAtMs = lastTs;
+      } catch {}
     }
-  } catch (err) {
-    console.warn("[planManagement] Failed to fetch free plan config:", err);
+    if (lastTs > 0 && now - lastTs < FREE_PLAN_CONFIG_TTL_MS) {
+      return getLocalFreePlanConfig();
+    }
   }
-  return getLocalFreePlanConfig();
+
+  if (inFlightFreeConfigFetch) {
+    return inFlightFreeConfigFetch;
+  }
+
+  inFlightFreeConfigFetch = (async () => {
+    if (!options?.force) {
+      try {
+        const { fetchR2ConfigBundle } = await import("../../utils/r2CurriculumLoader");
+        const bundle = await fetchR2ConfigBundle();
+        const r2Entry = bundle?.appSettings?.free_plan_config;
+        if (r2Entry?.value && typeof r2Entry.value === "object") {
+          const serverCfg: FreePlanConfig = {
+            ...DEFAULT_FREE_PLAN_CONFIG,
+            ...(r2Entry.value as Partial<FreePlanConfig>),
+            updatedAt: r2Entry.updated_at || (r2Entry.value as any).updatedAt,
+            updatedBy: r2Entry.updated_by || (r2Entry.value as any).updatedBy,
+            syncSource: "cloud",
+          };
+          markFreePlanConfigSynced(serverCfg);
+          syncFreePlanToFeatureMatrix(serverCfg);
+          if (typeof localStorage !== "undefined") {
+            try {
+              localStorage.setItem(STORAGE_KEY_FREE_CONFIG, JSON.stringify(serverCfg));
+            } catch {}
+          }
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("disha_free_config_updated", { detail: serverCfg }));
+          }
+          return serverCfg;
+        }
+      } catch {}
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from("app_settings")
+        .select("value, updated_at, updated_by")
+        .eq("key", "free_plan_config")
+        .maybeSingle();
+
+      if (!error && data?.value && typeof data.value === "object") {
+        const serverCfg: FreePlanConfig = {
+          ...DEFAULT_FREE_PLAN_CONFIG,
+          ...(data.value as Partial<FreePlanConfig>),
+          updatedAt: data.updated_at || (data.value as any).updatedAt,
+          updatedBy: data.updated_by || (data.value as any).updatedBy,
+          syncSource: "cloud",
+        };
+        markFreePlanConfigSynced(serverCfg);
+        syncFreePlanToFeatureMatrix(serverCfg);
+        if (typeof localStorage !== "undefined") {
+          try {
+            localStorage.setItem(STORAGE_KEY_FREE_CONFIG, JSON.stringify(serverCfg));
+          } catch {}
+        }
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("disha_free_config_updated", { detail: serverCfg }));
+        }
+        return serverCfg;
+      }
+    } catch (err) {
+      console.warn("[planManagement] Failed to fetch free plan config:", err);
+    }
+    return getLocalFreePlanConfig();
+  })().finally(() => {
+    inFlightFreeConfigFetch = null;
+  });
+
+  return inFlightFreeConfigFetch;
 }
 
 export async function saveFreePlanConfig(

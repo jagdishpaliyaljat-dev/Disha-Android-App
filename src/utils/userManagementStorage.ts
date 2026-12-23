@@ -44,10 +44,19 @@ export async function registerUserToDirectory(profile: UserProfile): Promise<voi
     if (isSuper) {
       finalRole = "admin";
       try {
-        const query: any = supabase.from("profiles").select("signup_platform").eq("id", profile.id);
-        const res = typeof query?.maybeSingle === "function" ? await query.maybeSingle() : await query;
-        const existing = res?.data;
-        existingSignupPlatform = existing?.signup_platform || (Array.isArray(existing) ? existing[0]?.signup_platform : null) || null;
+        const cacheKey = `disha_signup_platform_${profile.id}`;
+        const cachedPlatform = typeof localStorage !== "undefined" ? localStorage.getItem(cacheKey) : null;
+        if (cachedPlatform && cachedPlatform !== "unknown") {
+          existingSignupPlatform = cachedPlatform;
+        } else {
+          const query: any = supabase.from("profiles").select("signup_platform").eq("id", profile.id);
+          const res = typeof query?.maybeSingle === "function" ? await query.maybeSingle() : await query;
+          const existing = res?.data;
+          existingSignupPlatform = existing?.signup_platform || (Array.isArray(existing) ? existing[0]?.signup_platform : null) || null;
+          if (existingSignupPlatform && existingSignupPlatform !== "unknown" && typeof localStorage !== "undefined") {
+            localStorage.setItem(cacheKey, existingSignupPlatform);
+          }
+        }
       } catch (_) {}
     } else if (finalRole !== "admin") {
       try {

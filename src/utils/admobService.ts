@@ -618,22 +618,64 @@ export function isAdMobCloudConfigSynced(): boolean {
   return hasCloudConfigSynced;
 }
 
+const ADMOB_CLOUD_FETCH_TTL_MS = 10 * 60 * 1000;
+const ADMOB_LAST_CLOUD_SYNC_KEY = 'disha_admob_last_cloud_sync_ts';
+let lastAdMobCloudSyncTs = 0;
+
 /**
  * Fetches authoritative AdMob configuration from Supabase cloud (app_settings or app_system_configs).
  */
 export async function fetchAdMobConfigFromCloud(options?: {
   bypassTestShortCircuit?: boolean;
+  force?: boolean;
 }): Promise<AdMobConfig> {
   if (!options?.bypassTestShortCircuit && isVitestEnv()) {
     return loadAdMobConfig();
   }
   if (!isSupabaseConfigured()) return loadAdMobConfig();
 
+  if (!options?.force && !options?.bypassTestShortCircuit) {
+    const now = Date.now();
+    let ts = lastAdMobCloudSyncTs;
+    if (!ts && typeof localStorage !== 'undefined') {
+      try {
+        ts = Number(localStorage.getItem(ADMOB_LAST_CLOUD_SYNC_KEY) || 0);
+        if (Number.isFinite(ts) && ts > 0) lastAdMobCloudSyncTs = ts;
+      } catch {}
+    }
+    if (ts > 0 && now - ts < ADMOB_CLOUD_FETCH_TTL_MS) {
+      return loadAdMobConfig();
+    }
+  }
+
   if (inFlightCloudFetch) {
     return inFlightCloudFetch;
   }
 
   inFlightCloudFetch = (async (): Promise<AdMobConfig> => {
+    if (!options?.force && !options?.bypassTestShortCircuit) {
+      try {
+        const { fetchR2ConfigBundle } = await import('./r2CurriculumLoader');
+        const bundle = await fetchR2ConfigBundle();
+        const r2Entry = bundle?.appSettings?.admob_config;
+        if (r2Entry?.value && typeof r2Entry.value === 'object') {
+          const merged = mergeAdMobConfig(r2Entry.value as any);
+          hasCloudConfigSynced = true;
+          lastAdMobCloudSyncTs = Date.now();
+          try {
+            if (typeof localStorage !== 'undefined') {
+              localStorage.setItem(ADMOB_LAST_CLOUD_SYNC_KEY, String(lastAdMobCloudSyncTs));
+            }
+          } catch {}
+          saveAdMobConfig(merged);
+          if (merged.emergencyKillSwitch || !merged.enabled || merged.formats?.banner?.enabled === false) {
+            hideBannerAd(true).catch(() => {});
+          }
+          return merged;
+        }
+      } catch {}
+    }
+
     try {
       // 1. Try app_settings where key = 'admob_config'
       const { data: settingData, error: settingError } = await supabase
@@ -645,6 +687,12 @@ export async function fetchAdMobConfigFromCloud(options?: {
       if (!settingError && settingData?.value && typeof settingData.value === 'object') {
         const merged = mergeAdMobConfig(settingData.value as any);
         hasCloudConfigSynced = true;
+        lastAdMobCloudSyncTs = Date.now();
+        try {
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(ADMOB_LAST_CLOUD_SYNC_KEY, String(lastAdMobCloudSyncTs));
+          }
+        } catch {}
         saveAdMobConfig(merged);
         if (merged.emergencyKillSwitch || !merged.enabled || merged.formats?.banner?.enabled === false) {
           hideBannerAd(true).catch(() => {});
@@ -654,6 +702,12 @@ export async function fetchAdMobConfigFromCloud(options?: {
 
       if (!settingError && settingData === null) {
         hasCloudConfigSynced = true;
+        lastAdMobCloudSyncTs = Date.now();
+        try {
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(ADMOB_LAST_CLOUD_SYNC_KEY, String(lastAdMobCloudSyncTs));
+          }
+        } catch {}
       }
 
       // 2. Fallback to app_system_configs where id = 'admob'

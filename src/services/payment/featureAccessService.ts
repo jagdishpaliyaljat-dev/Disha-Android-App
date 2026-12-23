@@ -10,6 +10,7 @@ import {
   getLocalSubscriptionPlans,
   saveFeatureMatrixRule,
   fetchFreePlanConfig,
+  markFreePlanConfigSynced,
   syncFreePlanToFeatureMatrix,
   updateLocalMatrixRuleSync,
 } from "./planManagementService";
@@ -374,6 +375,7 @@ export async function syncEntitlementSnapshotFromServer(): Promise<{
         ...snap.free_plan_config,
         syncSource: "cloud",
       };
+      markFreePlanConfigSynced(cfg);
       syncFreePlanToFeatureMatrix(cfg);
       if (typeof localStorage !== "undefined") {
         try {
