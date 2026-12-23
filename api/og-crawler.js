@@ -729,8 +729,21 @@ function renderRelatedLinksHtml(cleanRoute) {
   ];
 
   const isNews = cleanRoute.startsWith("/news/");
-  const pool = isNews ? [...guideCandidates, ...hubCandidates] : hubCandidates;
-  const candidates = pool.filter((item) => item.href !== cleanRoute);
+  const priorityHubs = [
+    { href: "/exam/reet", label: "REET Level 1 & 2 PYQ Papers" },
+    { href: "/exam/cet", label: "Rajasthan CET (Graduate & 12th) Papers" },
+    { href: "/exam/ras", label: "RPSC RAS Prelims PYQs & Solutions" },
+    { href: "/exam/patwar", label: "Rajasthan Patwar Old Question Papers" },
+    { href: "/pyq-vault", label: "Official PYQ Vault (2013–2026 Papers)" },
+    { href: "/compare/dishapyq-vs-tayari24", label: "DishaPYQ vs Tayari24 Comparison" },
+  ];
+  const pool = isNews ? [...priorityHubs, ...guideCandidates, ...hubCandidates] : hubCandidates;
+  const seen = new Set([cleanRoute]);
+  const candidates = pool.filter((item) => {
+    if (seen.has(item.href)) return false;
+    seen.add(item.href);
+    return true;
+  });
 
   const links = candidates
     .slice(0, 12)
@@ -771,8 +784,10 @@ function renderSeoHtml({ title, description, image, canonicalUrl, ogType, bodyLi
   const isDefaultImg = resolvedImage === DEFAULT_IMAGE;
   const safeImage = escapeHtml(resolvedImage);
   const safeUrl = escapeHtml(canonicalUrl);
-  const robotsContent = robotsDirective || (noindex ? "noindex, nofollow" : "index, follow, max-snippet:-1, max-image-preview:large");
-  const schemasToEmit = noindex
+  const isThinEconomyTopic = canonicalUrl === `${SITE_URL}/topics/rajasthan-economy`;
+  const effectiveNoindex = noindex || isThinEconomyTopic;
+  const robotsContent = robotsDirective || (isThinEconomyTopic ? "noindex, follow" : effectiveNoindex ? "noindex, nofollow" : "index, follow, max-snippet:-1, max-image-preview:large");
+  const schemasToEmit = effectiveNoindex
     ? []
     : Array.isArray(jsonLdSchemas) && jsonLdSchemas.length > 0
       ? jsonLdSchemas

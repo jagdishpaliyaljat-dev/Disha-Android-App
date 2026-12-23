@@ -36,6 +36,7 @@ export default async function handler(req, res) {
   }
 
   const cleanId = rawId.split("?")[0].trim();
+  const isUserCustomQuestion = /^usr-q-/i.test(cleanId);
   const canonicalUrl = `${SITE_URL}/question/${encodeURIComponent(cleanId)}`;
   const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://eaidivceejkdqsshlraj.supabase.co";
   const supabaseKey =
@@ -206,7 +207,7 @@ export default async function handler(req, res) {
   <title>${escapeHtml(pageTitle)}</title>
   <meta name="description" content="${escapeHtml(metaDesc)}" />
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
-  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <meta name="robots" content="${isUserCustomQuestion ? "noindex, follow" : "index, follow, max-snippet:-1, max-image-preview:large"}" />
 
   <meta property="og:type" content="article" />
   <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />

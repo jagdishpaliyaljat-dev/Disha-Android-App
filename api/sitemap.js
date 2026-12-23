@@ -30,7 +30,6 @@ const CORE_ROUTES = [
   { path: "/topics/rajasthan-geography", changefreq: "weekly", priority: "0.85" },
   { path: "/topics/rajasthan-art-culture", changefreq: "weekly", priority: "0.85" },
   { path: "/topics/rajasthan-polity", changefreq: "weekly", priority: "0.85" },
-  { path: "/topics/rajasthan-economy", changefreq: "weekly", priority: "0.8" },
   { path: "/topics/general-science", changefreq: "weekly", priority: "0.8" },
   { path: "/topics/hindi-grammar", changefreq: "weekly", priority: "0.8" },
   { path: "/topics/current-affairs", changefreq: "daily", priority: "0.9" },
