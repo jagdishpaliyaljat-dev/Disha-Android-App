@@ -18,6 +18,7 @@ import {
 } from "../types";
 import {
   ChevronRight,
+  ChevronDown,
   ArrowLeft,
   TrendingUp,
   Landmark,
@@ -31,7 +32,6 @@ import {
   Sparkles,
   Layers,
   Play,
-  HelpCircle,
   FileDown,
   Download,
   Share2,
@@ -1373,6 +1373,7 @@ function TopicDetailView({
 
   const [isDownloaded, setIsDownloaded] = React.useState(false);
   const [isDownloading, setIsDownloading] = React.useState(false);
+  const [showRules, setShowRules] = React.useState(false);
 
   React.useEffect(() => {
     let active = true;
@@ -1409,280 +1410,303 @@ function TopicDetailView({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900" id="topic-detail-view">
-      {/* Institutional Academic Header */}
-      <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center justify-between gap-3 max-w-6xl mx-auto w-full">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+    <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)]" id="topic-detail-view">
+      {/* Minimal Header — generous breathing room & clear title */}
+      <header className="bg-[var(--disha-bg-surface)] border-b border-[var(--disha-border-subtle)] sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
+        <div className="px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center justify-between gap-3 max-w-4xl mx-auto w-full">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={onBack}
-              className="w-12 h-12 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-ink-800 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-700 dark:text-slate-100 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="w-11 h-11 rounded-xl bg-[var(--disha-bg-subtle)] hover:bg-disha-purple/15 flex items-center justify-center text-[var(--disha-text-primary)] active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               title="Go Back"
               aria-label="Go Back"
             >
-              <ArrowLeft className="w-4.5 h-4.5" />
+              <ArrowLeft className="w-5 h-5" />
             </button>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-disha-purple dark:text-disha-purple-light min-w-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light shrink-0" />
-                <span className="truncate">{getSubjectDisplayName(activeSubject)}</span>
-                <span className="text-slate-300 dark:text-slate-600 shrink-0">/</span>
-                <span className="truncate text-slate-500 dark:text-slate-400">{getChapterDisplayName(activeChapter)}</span>
+              <p className="text-xs font-medium text-disha-purple dark:text-disha-purple-light truncate font-hindi">
+                {getSubjectDisplayName(activeSubject)} · {getChapterDisplayName(activeChapter)}
                 {(subTopic || isUnassignedBucket) && (
-                  <>
-                    <span className="text-slate-300 dark:text-slate-600 shrink-0 hidden sm:inline">/</span>
-                    <span className="truncate text-slate-500 dark:text-slate-400 hidden sm:inline">{getTopicDisplayName(topic)}</span>
-                  </>
+                  <span className="hidden sm:inline text-[var(--disha-text-muted)]"> · {getTopicDisplayName(topic)}</span>
                 )}
-              </div>
-              <h1 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate font-hindi">
+              </p>
+              <h1 className="text-base sm:text-lg font-bold text-[var(--disha-text-primary)] leading-tight truncate font-hindi">
                 {displayTitle}
               </h1>
             </div>
           </div>
 
-          {/* Compact Offline Sync Action in Header */}
+          {/* Compact Offline Sync Action (icon-only on narrow mobile, label on sm+) */}
           <button
             type="button"
             data-testid="offline-download-btn"
             onClick={handleOfflineDownload}
             disabled={isDownloading || isDownloaded}
-            className={`offlineDownload shrink-0 min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-ui active:scale-95 border ${
- isDownloaded
- ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60"
- : "bg-disha-purple/10 hover:bg-disha-purple/15 dark:bg-disha-purple/20 dark:hover:bg-disha-purple/30 text-disha-purple-deep dark:text-disha-purple-light border-disha-purple/25 cursor-pointer"
- }`}
+            aria-label={isDownloaded ? "Offline Ready" : isDownloading ? "Saving Offline" : "Save Offline"}
+            title={isDownloaded ? "Offline Ready" : "Save Offline"}
+            className={`offlineDownload shrink-0 min-w-[44px] min-h-[44px] px-2.5 sm:px-3.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-ui active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+              isDownloaded
+                ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+                : "bg-[var(--disha-bg-subtle)] hover:bg-disha-purple/15 text-disha-purple-deep dark:text-disha-purple-light cursor-pointer"
+            }`}
           >
             {isDownloaded ? (
               <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                <span>Offline Ready</span>
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Saved</span>
               </>
             ) : isDownloading ? (
               <>
-                <div className="w-3.5 h-3.5 border-2 border-disha-purple border-t-transparent rounded-full animate-spin" />
-                <span>Saving...</span>
+                <div className="w-4 h-4 border-2 border-disha-purple border-t-transparent rounded-full animate-spin shrink-0" />
+                <span className="hidden sm:inline">Saving…</span>
               </>
             ) : (
               <>
-                <Download className="w-3.5 h-3.5" />
-                <span>Save Offline</span>
+                <Download className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Save</span>
               </>
             )}
           </button>
         </div>
       </header>
 
-      {/* Main Institutional Exam Module Canvas */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:px-8 space-y-4 max-w-6xl mx-auto w-full pb-4">
-        {/* 1. STRUCTURED 3-COLUMN ACADEMIC METADATA STRIP */}
-        <section className="rounded-[20px] overflow-hidden bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-card">
-          <div className="grid grid-cols-3 divide-x divide-slate-200 dark:divide-ink-600 bg-slate-50/80 dark:bg-ink-900/70">
-            <div className="p-2.5 sm:p-3 text-center min-w-0">
-              <div className="flex items-center justify-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-                <HelpCircle className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light shrink-0" />
-                <span className="truncate">Questions</span>
-              </div>
-              <p className={`text-sm sm:text-base font-semibold mt-0.5 tabular-nums ${questionCount === 0 ? "text-amber-700 dark:text-amber-400" : "text-slate-900 dark:text-white"}`}>
-                {questionCount === 0 ? "Coming Soon" : `${questionCount} MCQs`}
+      {/* Main Focused Study Desk Canvas */}
+      <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-4 max-w-4xl mx-auto w-full pb-6">
+        {/* 1. Single Calm Summary Card (Stats + Optional Progress + OMR Pill) */}
+        <section
+          aria-label="Topic Summary"
+          className="rounded-[20px] bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] p-4 shadow-card space-y-3.5"
+        >
+          <div className="grid grid-cols-3 divide-x divide-[var(--disha-border-subtle)] text-center">
+            <div className="px-2 min-w-0">
+              <p
+                className={`text-lg font-semibold leading-tight tabular-nums ${
+                  questionCount === 0
+                    ? "text-amber-700 dark:text-amber-400"
+                    : "text-[var(--disha-text-primary)]"
+                }`}
+              >
+                {questionCount === 0 ? "Soon" : questionCount}
+              </p>
+              <p className="text-xs font-medium text-[var(--disha-text-muted)] mt-0.5 truncate">
+                Questions
               </p>
             </div>
 
-            <div className="p-2.5 sm:p-3 text-center min-w-0">
-              <div className="flex items-center justify-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-                <Clock className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
-                <span className="truncate">Live Time</span>
-              </div>
-              <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mt-0.5 tabular-nums">
-                {estimatedMinutes} Mins
+            <div className="px-2 min-w-0">
+              <p className="text-lg font-semibold leading-tight text-[var(--disha-text-primary)] tabular-nums">
+                {estimatedMinutes} Min
+              </p>
+              <p className="text-xs font-medium text-[var(--disha-text-muted)] mt-0.5 truncate">
+                Test Time
               </p>
             </div>
 
-            <div className="p-2.5 sm:p-3 text-center min-w-0">
-              <div className="flex items-center justify-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-                <Award className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
-                <span className="truncate">Marking</span>
-              </div>
-              <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mt-0.5 tabular-nums">
+            <div className="px-2 min-w-0">
+              <p className="text-lg font-semibold leading-tight text-[var(--disha-text-primary)] tabular-nums">
                 +1 / -⅓
               </p>
+              <p className="text-xs font-medium text-[var(--disha-text-muted)] mt-0.5 truncate">
+                Marking
+              </p>
             </div>
+          </div>
+
+          {topicStats.attempted > 0 && (
+            <div className="pt-3 border-t border-[var(--disha-border-subtle)] space-y-1.5">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-medium text-[var(--disha-text-secondary)] tabular-nums">
+                  <TrendingUp className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light shrink-0" />
+                  <span>{topicStats.attempted}/{questionCount} attempted · {topicStats.correct} mastered</span>
+                </span>
+                <span className="font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                  {topicStats.accuracyPct}%
+                </span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-[var(--disha-bg-subtle)] overflow-hidden">
+                <motion.div
+                  className="h-full w-full origin-left rounded-full bg-disha-purple"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: Math.min(100, topicStats.masteryPct) / 100 }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[var(--disha-bg-subtle)] text-[var(--disha-text-secondary)]">
+              <span className="w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light shrink-0" />
+              5th Option (E) OMR Ready
+            </span>
           </div>
         </section>
 
         {questionCount === 0 && (
-          <section className="rounded-[20px] border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/20 p-4 shadow-card flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-300/50 dark:border-amber-700/50 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
+          <section className="rounded-[20px] border border-amber-300/60 dark:border-amber-700/50 bg-amber-50/70 dark:bg-amber-950/25 p-4 flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
               <Clock className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white font-hindi">
-                इस टॉपिक के सवाल जल्द आ रहे हैं
+              <h2 className="text-sm font-semibold text-[var(--disha-text-primary)] font-hindi">
+                Questions coming soon
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                हम लगातार नए सवाल जोड़ रहे हैं। तब तक दूसरे टॉपिक्स से अभ्यास जारी रखें — आपके बाकी टॉपिक्स में ढेर सारे सवाल उपलब्ध हैं।
+              <p className="text-xs text-[var(--disha-text-secondary)] mt-1 leading-relaxed">
+                We are adding verified questions for this topic. Meanwhile, continue practicing other topics.
               </p>
             </div>
           </section>
         )}
 
-        {/* 2. STUDENT READINESS & PROGRESS STRIP (Real Stored Progress) */}
-        {topicStats.attempted > 0 && (
-          <section className="rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-4 shadow-card">
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                  {subTopic ? "Your Sub-Topic Readiness" : "Your Topic Readiness"}
-                </span>
-              </div>
-              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">
-                {topicStats.accuracyPct}% Accuracy
-              </span>
-            </div>
-            <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-ink-900 overflow-hidden">
-              <motion.div
-                className="h-full w-full origin-left rounded-full bg-disha-purple"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: Math.min(100, topicStats.masteryPct) / 100 }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              />
-            </div>
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-1.5 font-medium tabular-nums">
-              <span>Attempted: {topicStats.attempted} / {questionCount}</span>
-              <span>Mastered: {topicStats.correct}</span>
-            </div>
-          </section>
-        )}
+        {/* 2. Standalone Mode Selection Cards (No Nested Wrapper Box) */}
+        <section aria-label="Start Studying" className="space-y-3">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--disha-text-muted)] px-1">
+            Start Studying
+          </h2>
 
-        {/* 3. INSTITUTIONAL DIRECT-ACTION ASSESSMENT BUTTONS (Flat Inset Rule) */}
-        <section
-          aria-label="Direct Start Actions"
-          className="rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-3.5 sm:p-4 shadow-card space-y-3"
-        >
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-ink-600">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 flex items-center justify-center text-disha-purple dark:text-disha-purple-light shrink-0">
-                <Target className="w-4 h-4" />
-              </div>
-              <div>
-                <h2 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-tight">
-                  Assessment Mode
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  RPSC / RSMSSB 5-Option OMR Standard
-                </p>
-              </div>
-            </div>
-            <span className="px-2 py-0.5 rounded-lg text-xs font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50 shrink-0">
-              OMR 5th Option
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-            {/* Direct Action 1: Practice Mode (Borderless Tonal Inset) */}
-            <button
-              type="button"
-              data-testid="topic-practice-mode-btn"
-              onClick={() => handleStartTopicMCQ(false)}
-              disabled={isFetching || questionCount === 0}
-              className="group w-full min-h-[76px] text-left p-3 sm:p-3.5 rounded-xl bg-slate-100/70 dark:bg-ink-900/70 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/25 active:scale-[0.99] flex items-center justify-between gap-2.5 transition-ui cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-            >
-              <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <div className="w-10 h-10 rounded-xl bg-emerald-600/12 dark:bg-emerald-600/20 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
-                  {fetchingMode === "practice" ? (
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <BookOpen className="w-4 h-4" />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight truncate">
-                      Practice Mode
-                    </span>
-                    {isPracticeLocked && <Lock className="w-3 h-3 text-amber-700 shrink-0" />}
-                  </div>
-                  <p className="text-xs font-medium text-slate-600 dark:text-slate-300 leading-snug line-clamp-2 sm:truncate">
-                    No Negative · Instant Explanation
-                  </p>
-                </div>
-              </div>
-
-              <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-700 group-hover:bg-emerald-800 text-white text-xs font-medium transition-ui shrink-0">
-                <span>{questionCount === 0 ? "Coming Soon" : fetchingMode === "practice" ? "..." : "Start"}</span>
-                {questionCount > 0 && <ChevronRight className="w-3 h-3" />}
-              </span>
-            </button>
-
-            {/* Direct Action 2: Live Test Mode (Borderless Tonal Inset) */}
-            <button
-              type="button"
-              data-testid="topic-test-mode-btn"
-              onClick={() => handleStartTopicMCQ(true)}
-              disabled={isFetching || questionCount === 0}
-              className="group w-full min-h-[76px] text-left p-3 sm:p-3.5 rounded-xl bg-slate-100/70 dark:bg-ink-900/70 hover:bg-purple-50/70 dark:hover:bg-ink-700/60 active:scale-[0.99] flex items-center justify-between gap-2.5 transition-ui cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-            >
-              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* Primary Card: Practice Mode (Solid Royal Purple CTA) */}
+            <div className="rounded-[20px] bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] p-4 shadow-card flex flex-col justify-between gap-4">
+              <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl bg-disha-purple/12 dark:bg-disha-purple/20 flex items-center justify-center text-disha-purple dark:text-disha-purple-light shrink-0">
-                  {fetchingMode === "test" ? (
-                    <RefreshCw className="w-4 h-4 animate-spin" />
+                  {fetchingMode === "practice" ? (
+                    <RefreshCw className="w-5 h-5 animate-spin" />
                   ) : (
-                    <Target className="w-4 h-4" />
+                    <BookOpen className="w-5 h-5" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight truncate">
-                      Live Test Mode
-                    </span>
-                    {isTestLocked && <Lock className="w-3 h-3 text-amber-700 shrink-0" />}
+                    <h3 className="text-base font-semibold text-[var(--disha-text-primary)] leading-snug">
+                      Practice Mode
+                    </h3>
+                    {isPracticeLocked && (
+                      <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                    )}
                   </div>
-                  <p className="text-xs font-medium text-slate-600 dark:text-slate-300 leading-snug line-clamp-2 sm:truncate">
-                    {estimatedMinutes} Min · -⅓ Negative · Rank Card
+                  <p className="text-xs text-[var(--disha-text-muted)] mt-0.5 leading-relaxed">
+                    No negative marking · Instant answers
                   </p>
                 </div>
               </div>
 
-              <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-disha-purple group-hover:bg-disha-purple-deep text-white text-xs font-medium transition-ui shrink-0">
-                <span>{questionCount === 0 ? "Coming Soon" : fetchingMode === "test" ? "..." : "Take Test"}</span>
-                {questionCount > 0 && <ChevronRight className="w-3 h-3" />}
-              </span>
-            </button>
+              <button
+                type="button"
+                data-testid="topic-practice-mode-btn"
+                onClick={() => handleStartTopicMCQ(false)}
+                disabled={isFetching || questionCount === 0}
+                className="w-full min-h-[44px] px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition-ui active:scale-[0.99] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--disha-bg-surface)]"
+              >
+                <span>
+                  {questionCount === 0
+                    ? "Coming Soon"
+                    : fetchingMode === "practice"
+                      ? "Loading…"
+                      : "Start Practice"}
+                </span>
+                {questionCount > 0 && fetchingMode !== "practice" && (
+                  <ChevronRight className="w-4 h-4 shrink-0" />
+                )}
+              </button>
+            </div>
+
+            {/* Secondary Card: Timed Test (Tonal Purple CTA — clear hierarchy) */}
+            <div className="rounded-[20px] bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] p-4 shadow-card flex flex-col justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[var(--disha-bg-subtle)] flex items-center justify-center text-disha-purple-deep dark:text-disha-purple-light shrink-0">
+                  {fetchingMode === "test" ? (
+                    <RefreshCw className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <Target className="w-5 h-5" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="text-base font-semibold text-[var(--disha-text-primary)] leading-snug">
+                      Timed Test
+                    </h3>
+                    {isTestLocked && (
+                      <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                    )}
+                  </div>
+                  <p className="text-xs text-[var(--disha-text-muted)] mt-0.5 leading-relaxed">
+                    {estimatedMinutes} Min timer · -⅓ negative · Rank card
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                data-testid="topic-test-mode-btn"
+                onClick={() => handleStartTopicMCQ(true)}
+                disabled={isFetching || questionCount === 0}
+                className="w-full min-h-[44px] px-4 rounded-xl bg-[var(--disha-bg-subtle)] hover:bg-disha-purple/15 text-disha-purple-deep dark:text-disha-purple-light border border-[var(--disha-border-subtle)] text-sm font-semibold flex items-center justify-center gap-1.5 transition-ui active:scale-[0.99] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              >
+                <span>
+                  {questionCount === 0
+                    ? "Coming Soon"
+                    : fetchingMode === "test"
+                      ? "Loading…"
+                      : "Start Test"}
+                </span>
+                {questionCount > 0 && fetchingMode !== "test" && (
+                  <ChevronRight className="w-4 h-4 shrink-0" />
+                )}
+              </button>
+            </div>
           </div>
         </section>
 
-        {/* 4. INSTITUTIONAL EXAM GUIDELINES */}
-        <section className="rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-4 shadow-card">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2.5">
-            <Shield className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
-            <span>Exam Instructions &amp; Marking Scheme</span>
-          </div>
-          <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-            <li className="flex items-start gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-1.5 shrink-0" />
-              <span><strong>+1.00 Mark</strong> awarded for every correct answer in both modes.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
-              <span><strong>-0.33 (1/3) Penalty</strong> applies per wrong answer in Live Test Mode, with 5th OMR option support.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-disha-purple mt-1.5 shrink-0" />
-              <span>Your progress saves automatically so you can resume anytime and track analytics.</span>
-            </li>
-          </ul>
+        {/* 3. Collapsible Marking & Exam Rules Row (Zero Clutter) */}
+        <section className="rounded-2xl bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowRules((prev) => !prev)}
+            aria-expanded={showRules}
+            className="w-full min-h-[52px] px-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--disha-bg-subtle)]/60 transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-disha-purple"
+          >
+            <span className="inline-flex items-center gap-2.5 text-sm font-semibold text-[var(--disha-text-primary)]">
+              <Shield className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0" />
+              <span>Marking &amp; Exam Rules</span>
+            </span>
+            <ChevronDown
+              className={`w-4 h-4 text-[var(--disha-text-muted)] transition-ui shrink-0 ${
+                showRules ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {showRules && (
+            <ul className="px-4 pb-4 pt-1 space-y-2 text-xs text-[var(--disha-text-secondary)] border-t border-[var(--disha-border-subtle)] leading-relaxed">
+              <li className="flex items-start gap-2.5 pt-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-disha-emerald mt-1.5 shrink-0" />
+                <span>
+                  <strong className="text-[var(--disha-text-primary)]">+1.00 mark</strong> for every correct answer in both modes.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-disha-gold mt-1.5 shrink-0" />
+                <span>
+                  <strong className="text-[var(--disha-text-primary)]">-0.33 (⅓) penalty</strong> per wrong answer in Timed Test, with RPSC 5th Option (E) support.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light mt-1.5 shrink-0" />
+                <span>Your progress saves automatically so you can resume anytime.</span>
+              </li>
+            </ul>
+          )}
         </section>
 
-        {/* 5. KEY CONCEPTS & SYLLABUS BRIEF */}
+        {/* 4. Optional Key Concepts & Syllabus Brief */}
         {(topic.introText || topic.seoDescription) && (
-          <section className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 sm:p-5 shadow-card space-y-2">
+          <section className="rounded-[20px] bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] p-4 sm:p-5 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
-              <BookOpen className="w-4 h-4" />
+              <BookOpen className="w-4 h-4 shrink-0" />
               <span>Key Concepts &amp; Exam Pointers</span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-hindi">
+            <p className="text-xs sm:text-sm text-[var(--disha-text-secondary)] leading-relaxed font-hindi">
               {topic.introText || topic.seoDescription}
             </p>
           </section>
