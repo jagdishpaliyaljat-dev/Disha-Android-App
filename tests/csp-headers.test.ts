@@ -14,6 +14,8 @@ describe("CSP script-src hardening (no unsafe-inline)", () => {
 
     const scriptSrc = (cspLine || "").match(/script-src\s+([^;]+)/i)?.[1] || "";
     expect(scriptSrc).toContain("'self'");
+    expect(scriptSrc).toContain("https://eu-assets.i.posthog.com");
+    expect(scriptSrc).toContain("https://us-assets.i.posthog.com");
     expect(scriptSrc).not.toContain("'unsafe-inline'");
     expect(scriptSrc).not.toContain("'unsafe-eval'");
   });
