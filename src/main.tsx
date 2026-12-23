@@ -81,16 +81,35 @@ if (typeof window !== "undefined") {
   }
 }
 
+// Detect low-RAM / low-core / reduced-motion devices before first paint so CSS can
+// disable expensive backdrop-blur and continuous shimmer animations cleanly.
+if (typeof window !== "undefined" && typeof document !== "undefined") {
+  try {
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const lowMem = typeof nav.deviceMemory === "number" && nav.deviceMemory <= 3;
+    const lowCores = typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency <= 4;
+    const reduced =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (lowMem || lowCores || reduced) {
+      document.documentElement.classList.add("disha-low-end");
+    }
+  } catch {}
+}
+
 // Unified splash (P0): capacitor.config.ts sets launchAutoHide:false, so the
 // native splash stays until hidden here — after React's first paint replaced
 // the HTML boot splash with the visually identical BootSplashScreen.
-// The 4s safety call guarantees a slow/blocked boot can never strand it.
+// The 2s safety call guarantees a slow/blocked boot can never strand it.
 if (typeof window !== "undefined") {
+  let splashHidden = false;
   const hideNativeSplash = () => {
+    if (splashHidden) return;
+    splashHidden = true;
     import('@capacitor/splash-screen')
-      .then(({ SplashScreen }) => SplashScreen.hide({ fadeOutDuration: 150 }))
+      .then(({ SplashScreen }) => SplashScreen.hide({ fadeOutDuration: 120 }))
       .catch(() => {});
   };
   requestAnimationFrame(() => requestAnimationFrame(hideNativeSplash));
-  setTimeout(hideNativeSplash, 4000);
+  setTimeout(hideNativeSplash, 2000);
 }

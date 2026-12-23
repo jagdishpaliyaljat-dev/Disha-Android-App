@@ -62,12 +62,14 @@ export function loadProgressFromStorage(): ProgressStore {
   }
 }
 
-export function saveProgressToStorage(store: ProgressStore): void {
+export function saveProgressToStorage(store: ProgressStore): boolean {
   try {
     localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(store));
     recordLocalChange();
+    return true;
   } catch (e) {
     console.error("Failed to save progress to localStorage", e);
+    return false;
   }
 }
 

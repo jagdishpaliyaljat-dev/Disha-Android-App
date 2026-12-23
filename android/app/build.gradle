@@ -33,9 +33,7 @@ android {
     }
     buildTypes {
         debug {
-            if (file('release.keystore').exists() && System.getenv('KEYSTORE_PASSWORD')) {
-                signingConfig signingConfigs.release
-            }
+            // Never sign debuggable APKs with the production release keystore.
         }
         release {
             minifyEnabled true

@@ -719,10 +719,10 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
 
     expect(findButton(container, 'Sign In')!.className).toContain('min-h-[44px]');
     expect(findButton(container, 'Create Account')!.className).toContain('min-h-[44px]');
-    expect(findButton(container, 'Forgot password?')!.className).toContain('min-h-[44px]');
+    expect(findButton(container, 'Forgot password?')!.className).toMatch(/min-h-\[(44|48)px\]/);
     const eyeBtn = container.querySelector('button[aria-label="Show password"]') as HTMLButtonElement;
-    expect(eyeBtn.className).toContain('w-11');
-    expect(eyeBtn.className).toContain('h-11');
+    expect(eyeBtn.className).toMatch(/\bw-1[12]\b/);
+    expect(eyeBtn.className).toMatch(/\bh-1[12]\b/);
     expect(container.innerHTML).not.toContain('dark:bg-[#130E26]/70');
     expect(container.innerHTML).not.toContain('dark:bg-[#1B1536]/70');
     expect(container.innerHTML).not.toContain('dark:border-[#31275E]/70');

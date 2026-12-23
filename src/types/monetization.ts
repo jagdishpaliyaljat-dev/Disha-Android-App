@@ -50,7 +50,7 @@ export interface OrderRecord {
   amount: number;
   plan_id: string;
   payment_method: string;
-  status: "PENDING" | "PENDING_VERIFICATION" | "PAID" | "REJECTED" | "FAILED" | "USER_DROPPED" | string;
+  status: "PENDING" | "PENDING_VERIFICATION" | "PAID" | "REJECTED" | "FAILED" | "USER_DROPPED" | "REFUNDED" | string;
   utr_number?: string | null;
   admin_notes?: string | null;
   cf_payment_id?: string | null;

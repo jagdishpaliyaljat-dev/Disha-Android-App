@@ -40,7 +40,6 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
     const isChunkError =
       msg.includes("dynamically imported module") ||
       msg.includes("Loading chunk") ||
-      msg.includes("Failed to fetch") ||
       msg.includes("ChunkLoadError") ||
       error?.name === "ChunkLoadError";
 
@@ -76,17 +75,16 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
       }).catch(() => {});
     } catch (_) {}
 
-    // Auto-healing recovery: If this is the first unexpected view error in the session,
-    // seamlessly purge stale service-worker cache and recover once without scaring the user
+    // Auto-healing recovery: only once per session for actual chunk errors while online
     if (typeof window !== "undefined") {
-      const now = Date.now();
+      const isOnline = typeof navigator === "undefined" || navigator.onLine !== false;
       const lockKey = "disha_auto_heal_lock";
-      const lastHeal = Number(safeGetSessionStorageItem(lockKey) || "0");
+      const alreadyHealed = safeGetSessionStorageItem(lockKey) === "1";
 
-      if (!lastHeal || now - lastHeal > 10000) {
-        safeSetSessionStorageItem(lockKey, String(now));
+      if (isOnline && this.state.isChunkError && !alreadyHealed) {
+        safeSetSessionStorageItem(lockKey, "1");
         this.setState({ autoHealAttempted: true });
-        console.info("[AppErrorBoundary] Triggering instant self-healing auto-recovery...");
+        console.info("[AppErrorBoundary] Triggering single self-healing chunk recovery...");
         this.handleSelfHealingRecovery();
       }
     }
@@ -143,26 +141,28 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
   handleSelfHealingRecovery = async (): Promise<void> => {
     try {
       if (typeof window !== "undefined") {
-        // 1. Clear all CacheStorage entries to discard stale chunks
+        // 1. Clear CacheStorage entries except offline quiz data cache
         if ("caches" in window) {
           const keys = await caches.keys().catch(() => []);
-          await Promise.all(keys.map((k) => caches.delete(k).catch(() => false)));
+          await Promise.all(
+            keys
+              .filter((k) => k !== "static-quiz-data-cache")
+              .map((k) => caches.delete(k).catch(() => false))
+          );
         }
 
-        // 2. Unregister all active Service Workers
+        // 2. Unregister active Service Workers so fresh bundle loads
         if ("serviceWorker" in navigator) {
           const registrations = await navigator.serviceWorker.getRegistrations().catch(() => []);
           await Promise.all(registrations.map((r) => r.unregister().catch(() => false)));
         }
 
-        // 3. Purge transient corrupted cache keys while preserving authenticated profile, streak, & progress
+        // 3. Purge transient corrupted cache keys while preserving profile, streak, progress & pending writes queue
         const purgeKeys = [
           "disha2020_cloud_cache_questions_v1",
-          "disha2020_pending_writes_queue_v1",
           "disha2020_curriculum_cache_v1",
           "disha2020_clean_slate_zero_mock_v8_0",
           "quizpro_cloud_cache_questions_v1",
-          "quizpro_pending_writes_queue_v1",
           "cached_curriculum_v1",
           "quizpro_curriculum_cache_v1",
           "quizpro_clean_slate_zero_mock_v7_0",

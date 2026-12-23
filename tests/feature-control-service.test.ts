@@ -13,11 +13,11 @@ describe("Feature Control Service", () => {
     localStorage.clear();
   });
 
-  it("should have all 9 default features initialized and enabled", () => {
+  it("should have all 10 default features initialized and enabled", () => {
     const features = getLocalAppFeatures();
     const keys = Object.keys(features) as FeatureKey[];
 
-    expect(keys.length).toBe(9);
+    expect(keys.length).toBe(10);
     expect(keys).toContain("disha_ai");
     expect(keys).toContain("live_battle");
     expect(keys).toContain("live_tests");
@@ -27,6 +27,7 @@ describe("Feature Control Service", () => {
     expect(keys).toContain("omr_scanner");
     expect(keys).toContain("pdf_export");
     expect(keys).toContain("guest_mode");
+    expect(keys).toContain("ai_video_notes");
 
     expect(isAppFeatureEnabled("disha_ai")).toBe(true);
     expect(isAppFeatureEnabled("live_battle")).toBe(true);

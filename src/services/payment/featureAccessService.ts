@@ -432,7 +432,8 @@ export async function trackFeatureUsage(
     processedIdempotencyKeys.add(`${featureKey}:${idempotencyKey}`);
   }
 
-  const step = Math.max(1, Math.floor(amount));
+  const safeAmount = Number.isFinite(amount) ? amount : 1;
+  const step = Math.max(1, Math.floor(safeAmount));
   const nextDaily = getLocalFeatureUsage(featureKey) + step;
   const nextMonthly = getLocalMonthlyUsage(featureKey) + step;
   setLocalCounters(featureKey, nextDaily, nextMonthly);
@@ -876,12 +877,15 @@ export async function consumeFeatureQuota(
     return { ...preCheck, allowed: true };
   }
 
+  const safeAmount = Number.isFinite(amount) ? Math.max(1, Math.floor(amount)) : 1;
   const profile = userProfile !== undefined ? userProfile : loadUserProfile();
+  let rpcAttempted = false;
   if (!isTestEnvironment() && isSupabaseConfigured() && profile?.id) {
+    rpcAttempted = true;
     try {
       const { data, error } = await supabase.rpc("consume_feature_quota", {
         p_feature_key: featureKey,
-        p_amount: Math.max(1, Math.floor(amount)),
+        p_amount: safeAmount,
         p_idempotency_key: idempotencyKey || null,
       });
 
@@ -898,16 +902,28 @@ export async function consumeFeatureQuota(
             message: res.message || preCheck.message,
           };
         }
-        if (typeof res.used_today === "number") {
-          setLocalCounters(featureKey, res.used_today, getLocalMonthlyUsage(featureKey) + amount);
-        }
+        const nextDaily = typeof res.used_today === "number" ? res.used_today : getLocalFeatureUsage(featureKey) + safeAmount;
+        const nextMonthly = typeof res.used_month === "number" ? res.used_month : getLocalMonthlyUsage(featureKey) + safeAmount;
+        setLocalCounters(featureKey, nextDaily, nextMonthly);
         if (idempotencyKey) processedIdempotencyKeys.add(`${featureKey}:${idempotencyKey}`);
         return { ...preCheck, allowed: true };
       }
-    } catch {}
+      if (error) {
+        console.warn("[featureAccess] consume_feature_quota RPC error:", error.message);
+      }
+    } catch (err) {
+      console.warn("[featureAccess] consume_feature_quota RPC threw:", err);
+    }
   }
 
-  await trackFeatureUsage(featureKey, profile?.id, amount, idempotencyKey);
+  if (rpcAttempted) {
+    // RPC was already called once; update local counters only to avoid double-charging
+    setLocalCounters(featureKey, getLocalFeatureUsage(featureKey) + safeAmount, getLocalMonthlyUsage(featureKey) + safeAmount);
+    if (idempotencyKey) processedIdempotencyKeys.add(`${featureKey}:${idempotencyKey}`);
+    return preCheck;
+  }
+
+  await trackFeatureUsage(featureKey, profile?.id, safeAmount, idempotencyKey);
   return preCheck;
 }
 

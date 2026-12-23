@@ -52,6 +52,7 @@ export async function initNativePushNotifications(options?: {
   if (!isNativePlatform() || isInitialized) {
     return () => {};
   }
+  isInitialized = true;
 
   try {
     const { PushNotifications } = await import("@capacitor/push-notifications");
@@ -61,6 +62,7 @@ export async function initNativePushNotifications(options?: {
       permStatus = await PushNotifications.requestPermissions();
     }
     if (permStatus.receive !== "granted") {
+      isInitialized = false;
       return () => {};
     }
 

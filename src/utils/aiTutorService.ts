@@ -126,7 +126,10 @@ export function buildStudentLiveContext(liveData?: StudentLiveDataInput): string
     const topicNameMap = new Map<string, string>();
     chapters.forEach((ch) => {
       (ch.topics || []).forEach((t) => {
-        if (t?.id) topicNameMap.set(t.id, (t as any).hindiName || (t as any).name || t.id);
+        if (t?.id) {
+          const tRec = t as unknown as { hindiTitle?: string; title?: string; hindiName?: string; name?: string };
+          topicNameMap.set(t.id, tRec.hindiTitle || tRec.title || tRec.hindiName || tRec.name || t.id);
+        }
       });
     });
 
@@ -134,26 +137,45 @@ export function buildStudentLiveContext(liveData?: StudentLiveDataInput): string
     let totalCorrect = 0;
     let totalWrong = 0;
     let totalBookmarks = 0;
-    const topicStats: { name: string; attempted: number; accuracy: number }[] = [];
+    const topicAgg = new Map<string, { attempted: number; correct: number }>();
 
-    for (const [topicId, tp] of Object.entries(progress)) {
-      if (!tp) continue;
-      const tpAny = tp as any;
-      const attempted = Array.isArray(tpAny.attemptedIds) ? tpAny.attemptedIds.length : 0;
-      const correct = Array.isArray(tpAny.correctIds) ? tpAny.correctIds.length : 0;
-      const wrong = Array.isArray(tpAny.wrongIds) ? tpAny.wrongIds.length : 0;
-      const bookmarks = Array.isArray(tpAny.bookmarkedIds) ? tpAny.bookmarkedIds.length : 0;
-      totalPracticed += attempted;
-      totalCorrect += correct;
-      totalWrong += wrong;
-      totalBookmarks += bookmarks;
-      if (attempted > 0) {
-        topicStats.push({
-          name: topicNameMap.get(topicId) || topicId,
-          attempted,
-          accuracy: Math.round((correct / attempted) * 100),
-        });
+    // ProgressStore is keyed by questionId: Record<string, QuestionProgress>
+    const qTopicMap = new Map<string, string>();
+    if (Array.isArray(liveData?.questions)) {
+      for (const q of liveData.questions) {
+        const qRec = q as { id?: string; topicId?: string; topic_id?: string } | null | undefined;
+        const tId = qRec?.topicId || qRec?.topic_id;
+        if (qRec?.id && tId) {
+          qTopicMap.set(qRec.id, tId);
+        }
       }
+    }
+
+    for (const [qId, tp] of Object.entries(progress)) {
+      if (!tp || typeof tp !== "object") continue;
+      const tpRec = tp as { bookmarked?: boolean; status?: string };
+      if (tpRec.bookmarked === true) totalBookmarks++;
+      if (tpRec.status === "correct" || tpRec.status === "wrong") {
+        totalPracticed++;
+        if (tpRec.status === "correct") totalCorrect++;
+        else totalWrong++;
+        const tId = qTopicMap.get(qId);
+        if (tId) {
+          const cur = topicAgg.get(tId) || { attempted: 0, correct: 0 };
+          cur.attempted++;
+          if (tpRec.status === "correct") cur.correct++;
+          topicAgg.set(tId, cur);
+        }
+      }
+    }
+
+    const topicStats: { name: string; attempted: number; accuracy: number }[] = [];
+    for (const [topicId, agg] of topicAgg.entries()) {
+      topicStats.push({
+        name: topicNameMap.get(topicId) || topicId,
+        attempted: agg.attempted,
+        accuracy: Math.round((agg.correct / agg.attempted) * 100),
+      });
     }
 
     const overallAccuracy = totalPracticed > 0 ? Math.round((totalCorrect / totalPracticed) * 100) : null;
@@ -166,10 +188,10 @@ export function buildStudentLiveContext(liveData?: StudentLiveDataInput): string
       .sort((a, b) => b.accuracy - a.accuracy)
       .slice(0, 3);
 
+    // loadSmartTestHistory() is newest-first (saved via history.unshift)
     const testHistory = loadSmartTestHistory()
       .filter((t) => t && t.status === "completed")
-      .slice(-3)
-      .reverse();
+      .slice(0, 3);
 
     const wrongItems: { text: string; correct: string; ts: string }[] = [];
     if (Array.isArray(liveData?.questions)) {

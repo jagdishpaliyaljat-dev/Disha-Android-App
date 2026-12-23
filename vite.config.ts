@@ -276,17 +276,17 @@ export default defineConfig(({ command }) => {
               },
             },
             {
-              urlPattern: /\/api\/.*/i,
+              urlPattern: /^https?:\/\/[^/]+\/api\/(sitemap|curriculum-sync|og-crawler)(\?.*)?$/i,
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'api-content-cache',
                 networkTimeoutSeconds: 3,
                 expiration: {
-                  maxEntries: 150,
-                  maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days offline cache
+                  maxEntries: 50,
+                  maxAgeSeconds: 60 * 60 * 24 * 7, // 7 days offline cache for public content only
                 },
                 cacheableResponse: {
-                  statuses: [0, 200],
+                  statuses: [200],
                 },
               },
             },

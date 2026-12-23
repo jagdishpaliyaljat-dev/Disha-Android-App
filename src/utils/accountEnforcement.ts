@@ -86,7 +86,10 @@ export function mergeRemoteEnforcementIntoProfile(
   const nextDisplayName = remote.displayName || remote.name || prev.displayName;
   const nextPhoto = remote.photoURL || prev.photoURL;
   const nextStatus = (remote.status || prev.status || "active") as UserProfile["status"];
-  const nextBlocked = Boolean(remote.blocked || remote.status === "blocked");
+  const nextBlocked =
+    remote.blocked !== undefined || remote.status !== undefined
+      ? Boolean(remote.blocked || remote.status === "blocked")
+      : Boolean(prev.blocked || prev.status === "blocked");
   const nextStaffStatus = remote.staffStatus ?? prev.staffStatus;
   const nextRestrictedUntil =
     remote.accountRestrictedUntil !== undefined

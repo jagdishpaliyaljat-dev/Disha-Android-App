@@ -4,6 +4,7 @@
 
 export type PlanType =
   | "free"
+  | "trial"
   | "monthly"
   | "quarterly"
   | "half_yearly"

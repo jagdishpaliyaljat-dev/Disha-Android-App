@@ -33,7 +33,6 @@ describe('DishaPYQ Session Regression Suite (AdMob, Dialogs, SEO, Android)', () 
       'src/components/admin/QuestionReportDesk.tsx',
       'src/components/admin/AIApiManagementSection.tsx',
       'src/components/admin/ApiSettingsModal.tsx',
-      'src/components/admin/ArticleSEOControlPanel.tsx',
       'src/components/admin/ExcelCsvQuestionImporter.tsx',
       'src/components/admin/SmartArticleImportModal.tsx',
     ];

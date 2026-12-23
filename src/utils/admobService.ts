@@ -1061,7 +1061,7 @@ export async function claimRewardedAd(
 
     if (error) {
       console.warn('RPC record_admob_reward_claim error:', error.message);
-      return { success: true, claimId: transactionToken };
+      return { success: false, claimId: transactionToken, error: error.message };
     }
 
     return {
@@ -1071,7 +1071,7 @@ export async function claimRewardedAd(
     };
   } catch (err: any) {
     console.warn('Failed to claim rewarded ad in cloud:', err);
-    return { success: true, claimId: transactionToken };
+    return { success: false, claimId: transactionToken, error: err?.message || 'Reward claim failed' };
   }
 }
 
@@ -1257,9 +1257,9 @@ export async function requestUmpConsent(): Promise<{ consentObtained: boolean; s
 
   try {
     // Check and request consent information
+    const isDev = Boolean(typeof import.meta !== 'undefined' && (import.meta as { env?: { DEV?: boolean } }).env?.DEV);
     const consentInfo = await AdMob.requestConsentInfo({
-      debugGeography: currentConfig.testMode ? 1 : 0, // 1 = DEBUG_GEOGRAPHY_EEA
-      testDeviceIdentifiers: ['EMULATOR'],
+      ...(isDev && currentConfig.testMode ? { debugGeography: 1, testDeviceIdentifiers: ['EMULATOR'] } : {}),
       tagForUnderAgeOfConsent: currentConfig.privacyCompliance?.tagForUnderAgeOfConsent ?? false,
     });
 

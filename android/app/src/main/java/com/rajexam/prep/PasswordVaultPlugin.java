@@ -22,12 +22,20 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 @CapacitorPlugin(name = "PasswordVault")
 public class PasswordVaultPlugin extends Plugin {
 
     private static final String LOG_TAG = "PasswordVaultPlugin";
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
+    @Override
+    protected void handleOnDestroy() {
+        executor.shutdownNow();
+        super.handleOnDestroy();
+    }
 
     @PluginMethod
     public void savePassword(PluginCall call) {
@@ -59,7 +67,7 @@ public class PasswordVaultPlugin extends Plugin {
                 activity,
                 request,
                 null,
-                Executors.newSingleThreadExecutor(),
+                executor,
                 new CredentialManagerCallback<CreateCredentialResponse, CreateCredentialException>() {
                     @Override
                     public void onResult(CreateCredentialResponse result) {
@@ -111,7 +119,7 @@ public class PasswordVaultPlugin extends Plugin {
                 activity,
                 request,
                 null,
-                Executors.newSingleThreadExecutor(),
+                executor,
                 new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
                     @Override
                     public void onResult(GetCredentialResponse result) {

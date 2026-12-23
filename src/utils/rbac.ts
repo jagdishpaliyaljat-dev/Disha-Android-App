@@ -372,6 +372,9 @@ export function isSuperAdminRole(profileOrRole?: UserProfile | string | null): b
     const cleaned = profileOrRole.trim().toLowerCase();
     return cleaned === "super_admin" || isBaseSuperAdmin(cleaned);
   }
+  if (profileOrRole.status === "suspended" || profileOrRole.staffStatus === "suspended" || profileOrRole.blocked) {
+    return false;
+  }
   if (isBaseSuperAdmin(profileOrRole)) return true;
   return profileOrRole.role === "super_admin" || profileOrRole.staffRole === "super_admin";
 }
@@ -389,15 +392,16 @@ export function hasPermission(
     return false;
   }
 
-  // Super Admin bypasses all checks
+  // Super Admin bypasses all checks (when not suspended/blocked)
   if (isSuperAdminRole(profile)) return true;
 
-  // Custom user permissions override if defined
-  if (profile.staffPermissions && profile.staffPermissions[resource]) {
+  // Custom user permissions override if explicitly defined for this resource
+  if (profile.staffPermissions && Object.prototype.hasOwnProperty.call(profile.staffPermissions, resource)) {
     const actions = profile.staffPermissions[resource];
-    if (Array.isArray(actions) && (actions.includes(action) || actions.includes("manage"))) {
-      return true;
+    if (Array.isArray(actions)) {
+      return actions.includes(action) || actions.includes("manage");
     }
+    return false;
   }
 
   // Default role-based permissions lookup
@@ -412,45 +416,43 @@ export function hasPermission(
 // ── Specific Capability Convenience Helpers ──
 
 export function canManageStaff(profile: UserProfile | null | undefined): boolean {
-  return hasPermission(profile, "staff", "manage") || isSuperAdminRole(profile);
+  return hasPermission(profile, "staff", "manage");
 }
 
 export function canApproveQuestions(profile: UserProfile | null | undefined): boolean {
-  return hasPermission(profile, "question_approval", "approve") || isSuperAdminRole(profile);
+  return hasPermission(profile, "question_approval", "approve");
 }
 
 export function canPublishQuestions(profile: UserProfile | null | undefined): boolean {
-  return hasPermission(profile, "questions", "publish") || 
-         hasPermission(profile, "question_approval", "publish") || 
-         isSuperAdminRole(profile);
+  return hasPermission(profile, "questions", "publish") ||
+         hasPermission(profile, "question_approval", "publish");
 }
 
 export function canCreateQuestions(profile: UserProfile | null | undefined): boolean {
-  return hasPermission(profile, "questions", "create") || isSuperAdminRole(profile);
+  return hasPermission(profile, "questions", "create");
 }
 
 export function canEditCurriculum(profile: UserProfile | null | undefined): boolean {
-  return hasPermission(profile, "curriculum", "create") || 
-         hasPermission(profile, "curriculum", "edit") || 
-         isSuperAdminRole(profile);
+  return hasPermission(profile, "curriculum", "create") ||
+         hasPermission(profile, "curriculum", "edit");
 }
 
 export function canDeleteQuestions(profile: UserProfile | null | undefined): boolean {
-  return hasPermission(profile, "questions", "delete") || isSuperAdminRole(profile);
+  return hasPermission(profile, "questions", "delete");
 }
 
 export function canManageSystemSettings(profile: UserProfile | null | undefined): boolean {
-  return hasPermission(profile, "system_settings", "manage") || isSuperAdminRole(profile);
+  return hasPermission(profile, "system_settings", "manage");
 }
 
 export function canAccessDatabase(profile: UserProfile | null | undefined): boolean {
-  return hasPermission(profile, "database", "view") || isSuperAdminRole(profile);
+  return hasPermission(profile, "database", "view");
 }
 
 export function canViewSupportDesk(profile: UserProfile | null | undefined): boolean {
-  return hasPermission(profile, "support", "view") || isStaffUser(profile);
+  return hasPermission(profile, "support", "view");
 }
 
 export function canExportData(profile: UserProfile | null | undefined): boolean {
-  return hasPermission(profile, "export", "export") || isSuperAdminRole(profile);
+  return hasPermission(profile, "export", "export");
 }

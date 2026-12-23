@@ -145,11 +145,11 @@ describe("Admin Overview live velocity & Today Question metrics", () => {
     expect(metrics.todayActive).toBe(1);
   });
 
-  it("renders Today Question card with All Modes and Practice • Test • PYQ copy", () => {
+  it("renders Questions Today card with All Modes and Practice • Test • PYQ copy", () => {
     const html = renderToString(<AdminLiveUserPulseStrip />);
-    expect(html).toContain("Today Question");
+    expect(html).toContain("Questions Today");
     expect(html).toContain("All Modes");
-    expect(html).toContain("Practice • Test • PYQ");
+    expect(html).toContain("Practice / Test / PYQ");
     expect(html).toContain("Online Active Students");
     expect(html).toContain("New Registrations Today");
     expect(html).toContain("Daily Active Students (DAU)");

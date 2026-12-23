@@ -634,6 +634,17 @@
       display: none;
     }
   }
+  /* Low-RAM / low-core Android WebView mode (set in src/main.tsx before first paint) */
+  html.disha-low-end .disha-shimmer::after,
+  html.disha-low-end .disha-shine-sweep::after {
+    animation: none;
+    display: none;
+  }
+  html.disha-low-end .disha-category-pill,
+  html.disha-low-end [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
 
   /* SPLASH_CSS:START */
   /* Steady Boot Splash Handoff & Progress Bar (no bobbing, no re-enter flicker) */
