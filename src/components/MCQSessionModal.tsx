@@ -1882,6 +1882,11 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         return;
       }
 
+      // RedesignedLiveAndPYQTestView attaches its own navigation/option keydown handler
+      if (isLiveOrPYQTest) {
+        return;
+      }
+
       // If in setup view: Enter/Space starts session
       if (!isStarted) {
         if (e.key === "Enter" || e.key === " ") {
@@ -1955,12 +1960,19 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     isStarted,
     isCompleted,
     isTestMode,
+    isLiveOrPYQTest,
     isSubmitted,
     selectedOptionIndex,
     currentIndex,
     questions.length,
     displayedOptions,
     currentQuestion,
+    showReportModal,
+    showPalette,
+    showSettingsModal,
+    showSubmitConfirm,
+    showMoreMenu,
+    showExitConfirm,
   ]);
 
   // Web safety: Prevent accidental page reload or tab closure during active test session

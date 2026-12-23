@@ -69,13 +69,15 @@ Deno.serve(async (req) => {
     };
 
     const cutoff = new Date(Date.now() - 2 * 60 * 1000).toISOString();
+    const minAge = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
     const { data: orders, error } = await admin
       .from("orders")
       .select("order_id, user_id, plan_id, amount, currency, status, cf_order_status, is_autopay, created_at")
       .in("status", ["PENDING", "PENDING_VERIFICATION", "ACTIVE"])
       .eq("is_autopay", false)
+      .gte("created_at", minAge)
       .lt("created_at", cutoff)
-      .order("created_at", { ascending: true })
+      .order("created_at", { ascending: false })
       .limit(50);
     if (error) return json({ error: "order_lookup_failed" }, 500, cors);
 
