@@ -374,11 +374,45 @@ export async function onRequest(context) {
     return serve404(context, url);
   }
   if (typeof checkTarget === "string") {
+    const checkCacheKey =
+      typeof caches !== "undefined" && caches.default
+        ? new Request(new URL(`/__edge_check__${checkTarget}`, url.origin).toString(), { method: "GET" })
+        : null;
+    if (checkCacheKey) {
+      try {
+        const cachedCheck = await caches.default.match(checkCacheKey);
+        if (cachedCheck) {
+          if (cachedCheck.status === 404) {
+            return serve404(context, url);
+          }
+          const resp = await serveIndexForRoute(context, pathname, url);
+          const outHeaders = new Headers(resp.headers);
+          outHeaders.set("X-Check-Cache", "HIT");
+          return new Response(resp.body, { status: resp.status, headers: outHeaders });
+        }
+      } catch {
+        // Fail open to live check if Cache API lookup fails.
+      }
+    }
+
     const checkResp = await dispatch(ogCrawler, context, checkTarget);
+    const checkStatus = checkResp && checkResp.status === 404 ? 404 : 200;
+    if (checkCacheKey && typeof context.waitUntil === "function") {
+      const ttl = checkStatus === 200 ? 300 : 60;
+      const cacheableCheck = new Response(null, {
+        status: checkStatus,
+        headers: { "Cache-Control": `public, max-age=${ttl}, s-maxage=${ttl}` },
+      });
+      context.waitUntil(caches.default.put(checkCacheKey, cacheableCheck).catch(() => {}));
+    }
+
     if (!checkResp || checkResp.status === 404) {
       return serve404(context, url);
     }
-    return serveIndexForRoute(context, pathname, url);
+    const resp = await serveIndexForRoute(context, pathname, url);
+    const outHeaders = new Headers(resp.headers);
+    outHeaders.set("X-Check-Cache", "MISS");
+    return new Response(resp.body, { status: resp.status, headers: outHeaders });
   }
 
   if (SPA_EXACT.has(pathname) || SPA_PREFIXES.some((p) => pathname.startsWith(p))) {

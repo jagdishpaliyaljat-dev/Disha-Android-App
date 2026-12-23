@@ -35,19 +35,21 @@ function buildCdnUrl(path: string): string {
 
 async function fetchCdnJson<T>(path: string, timeoutMs = 8000, init?: RequestInit): Promise<T | null> {
   if (!isR2CurriculumEnabled()) return null;
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
     const res = await fetch(buildCdnUrl(path), {
       method: 'GET',
       headers: { Accept: 'application/json' },
       ...init,
-      signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
-        ? AbortSignal.timeout(timeoutMs)
-        : undefined,
+      signal: controller ? controller.signal : init?.signal,
     });
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {
     return null;
+  } finally {
+    if (timer !== null) clearTimeout(timer);
   }
 }
 
@@ -133,11 +135,14 @@ let manifestCache: { fetchedAt: number; data: R2Manifest | null } | null = null;
 const MANIFEST_CACHE_TTL_MS = 60 * 1000;
 
 export async function fetchR2ManifestCached(): Promise<R2Manifest | null> {
-  if (manifestCache && Date.now() - manifestCache.fetchedAt < MANIFEST_CACHE_TTL_MS) {
+  if (manifestCache && manifestCache.data && Date.now() - manifestCache.fetchedAt < MANIFEST_CACHE_TTL_MS) {
     return manifestCache.data;
   }
   const data = await fetchR2Manifest();
-  manifestCache = { fetchedAt: Date.now(), data };
+  // Never negative-cache null manifests so a transient blip does not disable ?v=<hash> cache-busting
+  if (data) {
+    manifestCache = { fetchedAt: Date.now(), data };
+  }
   return data;
 }
 
@@ -174,7 +179,8 @@ async function loadR2CurriculumForMapping(): Promise<{
   if (r2CurriculumCache && Date.now() - r2CurriculumCache.fetchedAt < R2_CURRICULUM_CACHE_TTL_MS) {
     return { subtopicToTopicMap: r2CurriculumCache.subtopicToTopicMap };
   }
-  const curriculum = await fetchR2Curriculum();
+  const manifest = await fetchR2ManifestCached().catch(() => null);
+  const curriculum = await fetchR2Curriculum(manifest?.curriculumHash);
   if (!curriculum) return null;
 
   const subtopicToTopicMap = new Map<string, string>();
