@@ -89,6 +89,10 @@ export interface FilteredQuestionsResult {
   instructionsText?: string;
 }
 
+function normalizeCurriculumId(value?: string | null): string {
+  return String(value || "").toLowerCase().replace(/[-_]/g, "").trim();
+}
+
 /**
  * Filter and prepare questions based on user selection criteria
  */
@@ -110,6 +114,10 @@ export function filterQuestionsForExport(
   let durationMinutes: number | undefined = options.durationMinutes;
   let instructionsText: string | undefined = options.instructionsText;
 
+  const safeSubjects = Array.isArray(allSubjects) ? allSubjects : [];
+  const safeChapters = Array.isArray(allChapters) ? allChapters : [];
+  const safeProgress = progressStore || {};
+
   let candidateQuestions: { q: Question; chapterName?: string; topicName?: string }[] = [];
 
   // 1. Handle PYQs
@@ -124,8 +132,8 @@ export function filterQuestionsForExport(
       instructionsText = paper.hindiDescription || paper.description;
       selectedSubjectTitle = paper.category || "Previous Year Paper";
 
-      for (const q of paper.questions) {
-        candidateQuestions.push({ q });
+      for (const q of Array.isArray(paper.questions) ? paper.questions : []) {
+        if (q) candidateQuestions.push({ q });
       }
     }
   }
@@ -140,34 +148,51 @@ export function filterQuestionsForExport(
       instructionsText = test.instructions;
       selectedSubjectTitle = test.examCategory || "Live Test";
 
-      for (const q of test.questions) {
-        candidateQuestions.push({ q });
+      for (const q of Array.isArray(test.questions) ? test.questions : []) {
+        if (q) candidateQuestions.push({ q });
       }
     }
   }
   // 3. Subject / Chapter / Topic / Question Bank filtering
   else {
-    let filteredChapters = allChapters;
+    let filteredChapters = safeChapters;
     if (options.subjectId && options.subjectId !== "all") {
-      const subj = allSubjects.find((s) => s.id === options.subjectId);
+      const targetNorm = normalizeCurriculumId(options.subjectId);
+      const subj = safeSubjects.find(
+        (s) =>
+          s &&
+          (normalizeCurriculumId(s.id) === targetNorm ||
+            (s.slug && normalizeCurriculumId(s.slug) === targetNorm))
+      );
       if (subj) {
         selectedSubjectTitle = getSubjectDisplayName(subj);
       }
-      filteredChapters = allChapters.filter(
-        (c) => !c.subjectId || c.subjectId === options.subjectId
-      );
+      const slugNorm = subj?.slug ? normalizeCurriculumId(subj.slug) : "";
+      const subjIdNorm = subj?.id ? normalizeCurriculumId(subj.id) : targetNorm;
+      filteredChapters = safeChapters.filter((c) => {
+        if (!c) return false;
+        if (!c.subjectId) return true;
+        const cSubNorm = normalizeCurriculumId(c.subjectId);
+        return (
+          cSubNorm === targetNorm ||
+          cSubNorm === subjIdNorm ||
+          Boolean(slugNorm && cSubNorm === slugNorm)
+        );
+      });
     }
 
     if (options.chapterId && options.chapterId !== "all") {
-      const ch = allChapters.find((c) => c.id === options.chapterId);
+      const ch = safeChapters.find((c) => c && c.id === options.chapterId);
       if (ch) {
         selectedChapterTitle = `Chapter ${ch.number}: ${getChapterDisplayName(ch)}`;
       }
-      filteredChapters = filteredChapters.filter((c) => c.id === options.chapterId);
+      filteredChapters = filteredChapters.filter((c) => c && c.id === options.chapterId);
     }
 
     for (const ch of filteredChapters) {
-      for (const top of ch.topics) {
+      const topics = Array.isArray(ch?.topics) ? ch.topics : [];
+      for (const top of topics) {
+        if (!top) continue;
         if (options.topicId && options.topicId !== "all" && top.id !== options.topicId) {
           continue;
         }
@@ -175,7 +200,9 @@ export function filterQuestionsForExport(
           selectedTopicTitle = getTopicDisplayName(top);
         }
 
-        for (const q of top.questions) {
+        const questions = Array.isArray(top.questions) ? top.questions : [];
+        for (const q of questions) {
+          if (!q) continue;
           candidateQuestions.push({
             q,
             chapterName: getChapterDisplayName(ch),
@@ -191,11 +218,11 @@ export function filterQuestionsForExport(
   let uniqueQuestions: Question[] = [];
 
   for (const item of candidateQuestions) {
-    if (seenIds.has(item.q.id)) continue;
+    if (!item?.q?.id || seenIds.has(item.q.id)) continue;
     seenIds.add(item.q.id);
 
     // Filter type (wrong / bookmarked)
-    const p = progressStore[item.q.id];
+    const p = safeProgress[item.q.id];
     if (options.filterType === "wrong" || options.contentType === "wrong_practice" || options.contentType === "wrong_review") {
       if (p?.status !== "wrong") continue;
     } else if (options.filterType === "bookmarked" || options.contentType === "bookmarked") {
@@ -2099,8 +2126,124 @@ export interface PDFGenerationProgress {
   message: string;
 }
 
+interface DishaPdfNativePlugin {
+  savePdf: (opts: {
+    base64: string;
+    filename: string;
+    openAfterSave?: boolean;
+  }) => Promise<{ saved: boolean; uri?: string; filename?: string; location?: string; opened?: boolean }>;
+}
+
+interface DishaPrintNativePlugin {
+  print: (opts: { jobName: string }) => Promise<void>;
+  printHtml: (opts: { html: string; jobName: string }) => Promise<void>;
+}
+
+function getPdfRenderScale(pageCount: number): number {
+  if (pageCount > 40) return 1.25;
+  if (pageCount > 15) return 1.5;
+  return 2;
+}
+
+async function waitForFontsWithTimeout(doc: Document, timeoutMs: number = 1500): Promise<void> {
+  if (!doc.fonts?.ready) return;
+  let timerId: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      doc.fonts.ready.catch(() => undefined),
+      new Promise<void>((resolve) => {
+        timerId = setTimeout(resolve, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timerId !== undefined) clearTimeout(timerId);
+  }
+}
+
+async function saveGeneratedPdf(pdf: jsPDF, cleanFilename: string): Promise<string | null> {
+  let isNative = false;
+  let registerNativePlugin: (<T>(name: string) => T) | null = null;
+
+  try {
+    const cap = await import("@capacitor/core");
+    isNative = Boolean(cap.Capacitor?.isNativePlatform?.());
+    if (isNative && typeof cap.registerPlugin === "function") {
+      registerNativePlugin = cap.registerPlugin;
+    }
+  } catch {
+    isNative = false;
+  }
+
+  if (isNative && registerNativePlugin) {
+    const dataUri = pdf.output("datauristring");
+    const commaIdx = dataUri.indexOf(",");
+    const base64 = commaIdx >= 0 ? dataUri.slice(commaIdx + 1) : dataUri;
+    if (!base64) {
+      throw new Error("Generated PDF data is empty.");
+    }
+    const dishaPdf = registerNativePlugin<DishaPdfNativePlugin>("DishaPdf");
+    const result = await dishaPdf.savePdf({
+      base64,
+      filename: cleanFilename,
+      openAfterSave: true,
+    });
+    if (!result?.saved) {
+      throw new Error("Native PDF save did not complete.");
+    }
+    return result.location || `Downloads/DishaPYQ/${cleanFilename}`;
+  }
+
+  // Web / PWA download with delayed objectURL revocation for mobile browsers.
+  const blob = pdf.output("blob");
+  if (typeof URL === "undefined" || typeof URL.createObjectURL !== "function") {
+    pdf.save(cleanFilename);
+    return cleanFilename;
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = cleanFilename;
+  link.rel = "noopener";
+  link.style.display = "none";
+  document.body.appendChild(link);
+  try {
+    link.click();
+  } finally {
+    if (link.parentNode) link.parentNode.removeChild(link);
+    setTimeout(() => {
+      try {
+        URL.revokeObjectURL(url);
+      } catch {}
+    }, 10000);
+  }
+  return cleanFilename;
+}
+
 /**
- * Directly generates and downloads a pristine PDF binary in browser by capturing each .a4-page block cleanly.
+ * Opens Android's native offscreen print/Save-as-PDF dialog when running inside
+ * Capacitor, falling back to hidden-iframe browser printing on web.
+ */
+export async function printHTMLViaNativeOrBrowser(
+  htmlContent: string,
+  jobName: string = "Disha_PYQ_Paper"
+): Promise<boolean> {
+  try {
+    const cap = await import("@capacitor/core");
+    if (cap.Capacitor?.isNativePlatform?.() && typeof cap.registerPlugin === "function") {
+      const dishaPrint = cap.registerPlugin<DishaPrintNativePlugin>("DishaPrint");
+      await dishaPrint.printHtml({ html: htmlContent, jobName });
+      return true;
+    }
+  } catch (err) {
+    console.warn("[PDF] Native printHtml unavailable, falling back to browser print:", err);
+  }
+  printQuestionBankHTML(htmlContent);
+  return true;
+}
+
+/**
+ * Directly generates and downloads a pristine PDF binary by capturing each .a4-page block cleanly.
+ * Uses native MediaStore/FileProvider saving on Android Capacitor and Blob download on web.
  */
 export async function generateAndDownloadPDF(
   htmlContent: string,
@@ -2120,7 +2263,9 @@ export async function generateAndDownloadPDF(
   iframe.style.width = "794px";
   iframe.style.height = "1123px";
   iframe.style.border = "none";
-  iframe.style.visibility = "hidden";
+  iframe.style.opacity = "0";
+  iframe.style.pointerEvents = "none";
+  iframe.setAttribute("aria-hidden", "true");
   document.body.appendChild(iframe);
 
   try {
@@ -2137,24 +2282,23 @@ export async function generateAndDownloadPDF(
       message: "Loading typography...",
     });
 
-    // Wait for fonts & DOM readiness
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    try {
-      if (doc.fonts) {
-        await doc.fonts.ready;
-      }
-    } catch (e) {}
+    // Brief layout settle + bounded wait for external web fonts so offline users never hang.
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await waitForFontsWithTimeout(doc, 1500);
 
     const pageElements = Array.from(doc.querySelectorAll(".a4-page"));
-    
+
     if (pageElements.length === 0) {
       throw new Error("No .a4-page blocks found in generated document.");
     }
 
+    const renderScale = getPdfRenderScale(pageElements.length);
+    const jpegQuality = pageElements.length > 40 ? 0.85 : 0.92;
+
     onProgress?.({
       stage: "rendering",
       percent: 40,
-      message: "Rendering high-resolution A4 pages...",
+      message: `Rendering ${pageElements.length} A4 ${pageElements.length === 1 ? "page" : "pages"}...`,
     });
 
     const pdf = new jsPDF({
@@ -2171,14 +2315,21 @@ export async function generateAndDownloadPDF(
       const pageEl = pageElements[i] as HTMLElement;
 
       const canvas = await html2canvas(pageEl, {
-        scale: 2,
+        scale: renderScale,
         useCORS: true,
         logging: false,
         backgroundColor: "#ffffff",
         windowWidth: 794,
       });
 
-      const imgData = canvas.toDataURL("image/jpeg", 0.95);
+      let imgData = "";
+      try {
+        imgData = canvas.toDataURL("image/jpeg", jpegQuality);
+      } finally {
+        // Release GPU/RAM backing store immediately to prevent WebView OOM on large PDFs.
+        canvas.width = 0;
+        canvas.height = 0;
+      }
 
       if (i > 0) {
         pdf.addPage("a4", "portrait");
@@ -2195,24 +2346,37 @@ export async function generateAndDownloadPDF(
         "FAST"
       );
 
-      const percent = Math.min(95, 40 + Math.floor(((i + 1) / pageElements.length) * 55));
+      const percent = Math.min(92, 40 + Math.floor(((i + 1) / pageElements.length) * 52));
       onProgress?.({
         stage: "saving",
         percent,
         message: `Assembling page ${i + 1} of ${pageElements.length}...`,
       });
+
+      // Yield between pages so progress updates paint and Android doesn't hit ANR.
+      if (i + 1 < pageElements.length) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
     }
 
     const cleanFilename = filename.toLowerCase().endsWith(".pdf")
       ? filename
       : `${filename}.pdf`;
 
-    pdf.save(cleanFilename);
+    onProgress?.({
+      stage: "saving",
+      percent: 96,
+      message: "Saving PDF to device...",
+    });
+
+    const savedLocation = await saveGeneratedPdf(pdf, cleanFilename);
 
     onProgress?.({
       stage: "done",
       percent: 100,
-      message: "✓ PDF downloaded successfully!",
+      message: savedLocation
+        ? `Saved: ${savedLocation}`
+        : "PDF downloaded successfully!",
     });
 
     return true;
@@ -2221,7 +2385,7 @@ export async function generateAndDownloadPDF(
     onProgress?.({
       stage: "error",
       percent: 100,
-      message: "Error generating PDF. Please try 'Open in New Tab'.",
+      message: "Could not save PDF. Try 'Print / Save PDF' instead.",
     });
     return false;
   } finally {

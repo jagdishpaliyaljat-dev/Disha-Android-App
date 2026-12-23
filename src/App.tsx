@@ -1455,6 +1455,12 @@ function AppContent({
   };
   const [isSettingsOpen, setIsSettingsOpen] = React.useState(false);
   const [isPDFOpen, setIsPDFOpen] = React.useState(false);
+  const [pdfInitialContext, setPdfInitialContext] = React.useState<{
+    subjectId?: string | null;
+    chapterId?: string | null;
+    topicId?: string | null;
+    filterType?: "all" | "wrong" | "bookmarked";
+  } | null>(null);
   const [isFullExamOpen, setIsFullExamOpen] = React.useState(false);
   const [isPlayStorePromptOpen, setIsPlayStorePromptOpen] = React.useState(false);
   const [isCustomTestOpen, setIsCustomTestOpen] = React.useState(false);
@@ -4493,12 +4499,21 @@ function AppContent({
             selectedSubTopicId={selectedSubTopicId}
             onSelectSubTopic={(subTopId: string | null) => setSelectedSubTopicId(subTopId)}
             onStartSession={handleStartSession}
-            onOpenPDFExport={() => {
+            onOpenPDFExport={(config) => {
+              if (!isFeatureEnabled('pdf_export') && !isAdmin) {
+                showAppToast(
+                  "PDF डाउनलोड सुविधा अभी अस्थायी रूप से बंद है। कृपया कुछ देर बाद पुनः प्रयास करें।",
+                  "info",
+                  "PDF Export"
+                );
+                return;
+              }
               const access = canAccess('pdf_export', userProfile);
-              if (!access.allowed) {
+              if (!access.allowed && !isAdmin) {
                 window.dispatchEvent(new CustomEvent('disha_open_premium_modal', { detail: { trigger: 'pdf_export', message: access.message } }));
                 return;
               }
+              setPdfInitialContext(config || null);
               setIsPDFOpen(true);
             }}
             isAdmin={isAdmin}
@@ -4973,13 +4988,17 @@ function AppContent({
         </OverlayErrorBoundary>
       )}
 
-      {isPDFOpen && isFeatureEnabled('pdf_export') && canAccess('pdf_export', userProfile).allowed && (
-        <OverlayErrorBoundary viewName="PDF Export Modal" onClose={() => setIsPDFOpen(false)}>
+      {isPDFOpen && (isFeatureEnabled('pdf_export') || isAdmin) && (canAccess('pdf_export', userProfile).allowed || isAdmin) && (
+        <OverlayErrorBoundary viewName="PDF Export Modal" onClose={() => { setIsPDFOpen(false); setPdfInitialContext(null); }}>
           <PDFExportModal
             subjects={combinedSubjects}
             chapters={combinedChapters}
             progressStore={progressStore}
-            onClose={() => setIsPDFOpen(false)}
+            initialSubjectId={pdfInitialContext?.subjectId ?? null}
+            initialChapterId={pdfInitialContext?.chapterId ?? null}
+            initialTopicId={pdfInitialContext?.topicId ?? null}
+            initialFilterType={pdfInitialContext?.filterType || "all"}
+            onClose={() => { setIsPDFOpen(false); setPdfInitialContext(null); }}
           />
         </OverlayErrorBoundary>
       )}

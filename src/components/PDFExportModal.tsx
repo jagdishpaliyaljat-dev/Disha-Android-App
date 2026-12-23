@@ -16,6 +16,7 @@ import {
   Bookmark,
   XCircle,
   CheckCircle2,
+  Printer,
 } from "lucide-react";
 import {
   PDFFormatCard,
@@ -26,6 +27,7 @@ import {
   chunkQuestionsIntoPages,
   generateDisha2020PDFHTML,
   generateAndDownloadPDF,
+  printHTMLViaNativeOrBrowser,
 } from "../utils/pdfGenerator";
 import { loadLocalPYQPapers, fetchPYQPapers, INITIAL_PYQ_PAPERS } from "../utils/pyqStorage";
 import { loadLocalLiveTests, fetchLiveTests, INITIAL_LIVE_TESTS } from "../utils/liveTestStorage";
@@ -106,6 +108,13 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
   const [selectedTopicId, setSelectedTopicId] = useState<string | "all">(initialTopicId || "all");
   const [selectedPYQId, setSelectedPYQId] = useState<string>(pyqPapers[0]?.id || "");
   const [selectedTestId, setSelectedTestId] = useState<string>(liveTests[0]?.id || "");
+
+  useEffect(() => {
+    setContentType(initialSource);
+    setSelectedSubjectId(initialSubjectId || "all");
+    setSelectedChapterId(initialChapterId || "all");
+    setSelectedTopicId(initialTopicId || "all");
+  }, [initialSource, initialSubjectId, initialChapterId, initialTopicId]);
 
   // Audit P1-14: papers/tests load asynchronously, but the selections above
   // initialise from the (empty) initial arrays — so PYQ/mock exports started
@@ -201,6 +210,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
   };
 
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+  const [isPreparingAd, setIsPreparingAd] = useState(false);
   const [pdfProgress, setPdfProgress] = useState<PDFGenerationProgress | null>(null);
   const [toastMessage, setToastMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
   const [dailyDownloadsUsed, setDailyDownloadsUsed] = useState<number>(() => getTodayPDFDownloadCount());
@@ -327,63 +337,148 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
     return null;
   }, [pdfConfig, userProfile, isVipOrAdmin, isLoggedIn, dailyDownloadsUsed]);
 
-  const handleExport = async () => {
-    const accessCheck = canAccess("pdf_export", userProfile);
-    if (!accessCheck.allowed && !isUserAdmin(userProfile)) {
-      setToastMessage({
-        text: accessCheck.message || "PDF export requires VIP Pass.",
-        type: "error",
-      });
-      window.dispatchEvent(new CustomEvent("disha_open_premium_modal", { detail: { trigger: "pdf_export" } }));
+  const getExportFilename = () => {
+    const cleanTitle = (filteredResult.testTitle || filteredResult.subjectTitle || "Disha_PYQ")
+      .replace(/[^a-zA-Z0-9\u0900-\u097F]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 80) || "Disha_PYQ";
+    return `Disha_PYQ_${cleanTitle}_${formatCard}.pdf`;
+  };
+
+  const checkLiveExportAccess = (): { allowed: boolean; reason?: string; openPaywall: boolean } => {
+    const latestProfile = loadUserProfile() || userProfile;
+    const latestIsAdmin = isUserAdmin(latestProfile);
+    const latestIsVipOrAdmin = Boolean(isUserActivePremium(latestProfile) || latestIsAdmin);
+    const latestLoggedIn = Boolean(latestProfile?.email);
+
+    const accessCheck = canAccess("pdf_export", latestProfile);
+    if (!accessCheck.allowed && !latestIsAdmin) {
+      return {
+        allowed: false,
+        reason: accessCheck.message || "PDF export requires VIP Pass.",
+        openPaywall: accessCheck.reason !== "disabled",
+      };
+    }
+    if (!pdfConfig.enabled && !latestIsAdmin) {
+      return {
+        allowed: false,
+        reason: pdfConfig.disabledMessage || "PDF downloads are currently paused by Admin.",
+        openPaywall: false,
+      };
+    }
+    if (pdfConfig.accessTier === "vip_only" && !latestIsVipOrAdmin) {
+      return {
+        allowed: false,
+        reason: "PDF downloads are enabled for Disha VIP members only.",
+        openPaywall: true,
+      };
+    }
+    if (pdfConfig.accessTier === "login_required" && !latestLoggedIn && !latestIsVipOrAdmin) {
+      return {
+        allowed: false,
+        reason: "Please sign in to download PDFs.",
+        openPaywall: false,
+      };
+    }
+    if (!latestIsVipOrAdmin && pdfConfig.dailyQuotaFree > 0 && dailyDownloadsUsed >= pdfConfig.dailyQuotaFree) {
+      return {
+        allowed: false,
+        reason: `Daily free limit reached (${dailyDownloadsUsed}/${pdfConfig.dailyQuotaFree}).`,
+        openPaywall: true,
+      };
+    }
+    return { allowed: true, openPaywall: false };
+  };
+
+  const handlePrintFallback = async () => {
+    const gate = checkLiveExportAccess();
+    if (!gate.allowed) {
+      setToastMessage({ text: gate.reason || "PDF print is unavailable.", type: "error" });
+      if (gate.openPaywall) {
+        window.dispatchEvent(new CustomEvent("disha_open_premium_modal", { detail: { trigger: "pdf_export", message: gate.reason } }));
+      }
       return;
     }
-    if (accessBlockReason) {
-      setToastMessage({ text: accessBlockReason, type: "error" });
-      window.dispatchEvent(new CustomEvent("disha_open_premium_modal", { detail: { trigger: "pdf_export" } }));
+    if (!generatedHTML || isGeneratingPDF || isPreparingAd) return;
+    try {
+      const jobName = getExportFilename().replace(/\.pdf$/i, "");
+      await printHTMLViaNativeOrBrowser(generatedHTML, jobName);
+      setToastMessage({ text: "Print dialog opened — choose 'Save as PDF'.", type: "success" });
+      setTimeout(() => setToastMessage(null), 5000);
+    } catch {
+      setToastMessage({ text: "Could not open print dialog. Please try Download PDF.", type: "error" });
+    }
+  };
+
+  const handleExport = async () => {
+    const gate = checkLiveExportAccess();
+    if (!gate.allowed) {
+      setToastMessage({ text: gate.reason || "PDF export is unavailable.", type: "error" });
+      if (gate.openPaywall) {
+        window.dispatchEvent(new CustomEvent("disha_open_premium_modal", { detail: { trigger: "pdf_export", message: gate.reason } }));
+      }
       return;
     }
 
-    if (!generatedHTML || isGeneratingPDF) return;
-    if (!isVipOrAdmin) {
-      trackFeatureUsage("pdf_export", userProfile?.id || (userProfile as any)?.uid);
+    if (!generatedHTML || isGeneratingPDF || isPreparingAd) return;
+    const latestProfile = loadUserProfile() || userProfile;
+    const latestIsVipOrAdmin = Boolean(isUserActivePremium(latestProfile) || isUserAdmin(latestProfile));
+    if (!latestIsVipOrAdmin) {
+      trackFeatureUsage("pdf_export", latestProfile?.id || (latestProfile as any)?.uid);
     }
 
     const startGeneration = async () => {
+      setIsPreparingAd(false);
       setIsGeneratingPDF(true);
       setToastMessage(null);
-      const cleanTitle = (filteredResult.testTitle || filteredResult.subjectTitle || "Disha_PYQ")
-        .replace(/[^a-zA-Z0-9\u0900-\u097F]/g, "_");
-      const filename = `Disha_PYQ_${cleanTitle}_${formatCard}.pdf`;
+      const filename = getExportFilename();
+      let finalProgressMessage = "";
 
       try {
-        const success = await generateAndDownloadPDF(generatedHTML, filename, (p) => setPdfProgress(p));
+        const success = await generateAndDownloadPDF(generatedHTML, filename, (p) => {
+          finalProgressMessage = p.message;
+          setPdfProgress(p);
+        });
         if (success) {
           setDailyDownloadsUsed(incrementTodayPDFDownloadCount());
-          setToastMessage({ text: `${filename} downloaded!`, type: "success" });
-          setTimeout(() => setToastMessage(null), 4000);
+          setToastMessage({
+            text: finalProgressMessage || `${filename} downloaded!`,
+            type: "success",
+          });
+          setTimeout(() => setToastMessage(null), 5000);
         } else {
-          setToastMessage({ text: "Could not save PDF. Please try again.", type: "error" });
+          setToastMessage({
+            text: finalProgressMessage || "Could not save PDF. Try 'Print / Save PDF'.",
+            type: "error",
+          });
         }
       } catch {
-        setToastMessage({ text: "PDF export failed. Please try again.", type: "error" });
+        setToastMessage({ text: "PDF export failed. Try 'Print / Save PDF'.", type: "error" });
       } finally {
         setIsGeneratingPDF(false);
         setPdfProgress(null);
       }
     };
 
-    if (isVipOrAdmin) {
+    if (latestIsVipOrAdmin) {
       await startGeneration();
       return;
     }
 
+    setIsPreparingAd(true);
     try {
       const { triggerPdfDownloadRewardedAd } = await import("../utils/admobService");
+      let triggered = false;
       const adStarted = await triggerPdfDownloadRewardedAd(() => {
+        if (triggered) return;
+        triggered = true;
         startGeneration();
       }, false);
       if (!adStarted) {
         await startGeneration();
+      } else {
+        // Release the button guard after a short delay if the user closes the ad without earning reward.
+        setTimeout(() => setIsPreparingAd(false), 1500);
       }
     } catch {
       await startGeneration();
@@ -488,23 +583,6 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
       {/* Body */}
       <div className="flex-1 overflow-y-auto">
         <div className="max-w-3xl mx-auto w-full p-4 space-y-4">
-          {toastMessage && (
-            <div
-              className={`p-3 rounded-xl text-xs font-bold flex items-center gap-2 ${
-                toastMessage.type === "success"
-                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                  : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
-              }`}
-            >
-              {toastMessage.type === "success" ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-              ) : (
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-              )}
-              <span>{toastMessage.text}</span>
-            </div>
-          )}
-
           {activeTab === "config" ? (
             <>
               {/* 1. Source Picker */}
@@ -766,8 +844,26 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
       </div>
 
       {/* Full-Width Sticky Footer */}
-      <footer className="bg-white dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 p-3.5 shrink-0">
+      <footer className="bg-white dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 px-3.5 pt-3.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))] shrink-0">
         <div className="max-w-3xl mx-auto w-full space-y-2">
+          {toastMessage && (
+            <div
+              role="status"
+              className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 ${
+                toastMessage.type === "success"
+                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                  : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+              }`}
+            >
+              {toastMessage.type === "success" ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+              )}
+              <span>{toastMessage.text}</span>
+            </div>
+          )}
+
           {accessBlockReason && (
             <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-[12px] font-bold flex items-center gap-2">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
@@ -775,39 +871,75 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
             </div>
           )}
 
-          {isGeneratingPDF && pdfProgress && (
-            <div className="space-y-1">
-              <div className="flex justify-between text-[12px] font-bold text-slate-500">
-                <span>{pdfProgress.stage}</span>
-                <span>{pdfProgress.percent}%</span>
-              </div>
-              <div className="w-full h-1.5 bg-slate-100 dark:bg-ink-900 rounded-full overflow-hidden">
-                <div
-                  style={{ width: `${pdfProgress.percent}%` }}
-                  className="h-full bg-disha-purple transition-ui"
-                />
-              </div>
+          {filteredResult.count === 0 && !accessBlockReason && (
+            <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 text-[12px] font-semibold">
+              {chapters.length === 0
+                ? "Questions are still loading. Please wait a moment and try again."
+                : "No questions match this filter yet. Try another Subject/Chapter or Source."}
             </div>
           )}
 
-          <button
-            type="button"
-            disabled={isGeneratingPDF || filteredResult.count === 0}
-            onClick={handleExport}
-            className="w-full py-3 rounded-xl bg-disha-purple hover:bg-[#5E35C5] disabled:opacity-40 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
-          >
-            {isGeneratingPDF ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Generating PDF...</span>
-              </>
-            ) : (
-              <>
-                <Download className="w-4 h-4" />
-                <span>Download PDF ({filteredResult.count} Qs)</span>
-              </>
+          {estimatedPages > 50 && (
+            <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-[12px] font-semibold flex items-center gap-2">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                Large PDF (~{estimatedPages} pages). Pick a Subject/Limit or use &ldquo;Print / Save PDF&rdquo; for faster vector export.
+              </span>
+            </div>
+          )}
+
+          {(isGeneratingPDF || isPreparingAd) && (
+            <div className="space-y-1">
+              <div className="flex justify-between gap-2 text-[12px] font-bold text-slate-500">
+                <span className="truncate">
+                  {pdfProgress?.message || (isPreparingAd ? "Preparing download..." : "Generating PDF...")}
+                </span>
+                {pdfProgress && <span className="shrink-0">{pdfProgress.percent}%</span>}
+              </div>
+              {pdfProgress && (
+                <div className="w-full h-1.5 bg-slate-100 dark:bg-ink-900 rounded-full overflow-hidden">
+                  <div
+                    style={{ width: `${pdfProgress.percent}%` }}
+                    className="h-full bg-disha-purple transition-ui"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex items-center gap-2">
+            {pdfConfig.allowPrint !== false && (
+              <button
+                type="button"
+                disabled={isGeneratingPDF || isPreparingAd || filteredResult.count === 0}
+                onClick={handlePrintFallback}
+                className="shrink-0 px-3.5 py-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 hover:bg-slate-100 dark:hover:bg-ink-700 disabled:opacity-40 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                title="Print or Save as Vector PDF"
+              >
+                <Printer className="w-4 h-4" />
+                <span className="hidden xs:inline sm:inline">Print / Save PDF</span>
+              </button>
             )}
-          </button>
+
+            <button
+              type="button"
+              disabled={isGeneratingPDF || isPreparingAd || filteredResult.count === 0}
+              onClick={handleExport}
+              className="flex-1 py-3 rounded-xl bg-disha-purple hover:bg-[#5E35C5] disabled:opacity-40 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+            >
+              {isGeneratingPDF || isPreparingAd ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>{isPreparingAd ? "Preparing..." : "Generating PDF..."}</span>
+                </>
+              ) : (
+                <>
+                  <Download className="w-4 h-4" />
+                  <span>Download PDF ({filteredResult.count} Qs)</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </footer>
     </div>
