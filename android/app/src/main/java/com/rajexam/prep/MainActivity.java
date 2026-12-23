@@ -24,6 +24,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(PasswordVaultPlugin.class);
         registerPlugin(DishaPrintPlugin.class);
+        registerPlugin(DishaPdfPlugin.class);
         registerPlugin(SystemBarsPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
