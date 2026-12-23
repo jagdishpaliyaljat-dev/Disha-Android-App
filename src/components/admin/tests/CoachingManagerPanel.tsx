@@ -918,7 +918,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
 
           {orderedExams.length === 0 ? (
             <div className="bg-white dark:bg-ink-800 border border-dashed border-slate-300 dark:border-ink-600 rounded-2xl p-8 text-center space-y-2">
-              <Folder className="w-9 h-9 text-indigo-500 mx-auto opacity-75" />
+              <Folder className="w-9 h-9 text-disha-purple mx-auto opacity-75" />
               <p className="text-sm font-bold text-slate-900 dark:text-white">
                 No exam folders in {activeCoaching.name}
               </p>
@@ -945,7 +945,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                       onClick={() => goLevel3(activeCoaching.id, exam.id)}
                       className="flex items-center gap-3 text-left w-full cursor-pointer group"
                     >
-                      <div className="w-11 h-11 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                      <div className="w-11 h-11 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                         <Folder className="w-5 h-5" />
                       </div>
                       <div className="min-w-0 flex-1">

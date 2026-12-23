@@ -1277,7 +1277,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 </button>
               )}
 
-              <AdminThemeToggle mode={effectiveThemeMode} onCycle={toggleTheme} variant="icon"  />
+              <AdminThemeToggle mode={effectiveThemeMode} onCycle={toggleTheme} variant="icon" />
 
               <div className="relative" ref={adminMenuRef}>
                 <button

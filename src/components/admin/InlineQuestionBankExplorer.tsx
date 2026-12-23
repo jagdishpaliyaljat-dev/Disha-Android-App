@@ -830,7 +830,7 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                     <button
                       type="button"
                       onClick={() => setShowBulkMoveModal(true)}
-                      className="h-8 px-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      className="h-8 px-2.5 rounded-lg bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <FolderInput className="w-3.5 h-3.5" />
                       <span>Move</span>

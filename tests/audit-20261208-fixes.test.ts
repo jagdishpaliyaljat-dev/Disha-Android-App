@@ -44,8 +44,8 @@ describe("2026-12-08 Complete App Audit Fixes", () => {
     const src = fs.readFileSync(path.join(rootDir, "src/components/MCQSessionModal.tsx"), "utf8");
     expect(src).toContain("if (isLiveTestSession && isSubmittingLiveTest) return;");
     expect(src).toContain("if (!isUnattemptedE) {");
-    expect(src).toContain("res && !res.isCorrect && res.selectedIndex !== 4");
-    expect(src).toContain("!res || res.selectedIndex === 4");
+    expect(src).toContain("res && !res.isCorrect && !res.isUnattemptedE && res.selectedIndex !== 4");
+    expect(src).toContain("!res || Boolean(res.isUnattemptedE || res.selectedIndex === 4)");
     expect(src).toContain("confettiIntervalRef");
     expect(src).toContain("liveAutoAdvanceTimerRef");
   });
@@ -121,17 +121,17 @@ describe("2026-12-08 Complete App Audit Fixes", () => {
     expect(syncSrc).toContain("derivedTotal");
   });
 
-  it("App.tsx wraps lazy modals in OverlayErrorBoundary, index.html enables zoom, vercel.json tightens CSP, and vite.config.ts secures SW", () => {
+  it("App.tsx wraps lazy modals in OverlayErrorBoundary, index.html enables zoom, public/_headers tightens CSP, and vite.config.ts secures SW", () => {
     const appSrc = fs.readFileSync(path.join(rootDir, "src/App.tsx"), "utf8");
     const htmlSrc = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
-    const vercelSrc = fs.readFileSync(path.join(rootDir, "vercel.json"), "utf8");
+    const headersSrc = fs.readFileSync(path.join(rootDir, "public/_headers"), "utf8");
     const viteCfg = fs.readFileSync(path.join(rootDir, "vite.config.ts"), "utf8");
 
     expect(appSrc).toContain('<OverlayErrorBoundary viewName="Disha AI Tutor" onReset={() => setIsAITutorOpen(false)}>');
     expect(appSrc).toContain('<OverlayErrorBoundary viewName="SEO Question Landing" onReset={closeSeoLandingQuestion}>');
     expect(htmlSrc).not.toContain("maximum-scale=1.0");
-    expect(vercelSrc).not.toContain("'unsafe-eval'");
-    expect(() => JSON.parse(vercelSrc)).not.toThrow();
+    expect(headersSrc).not.toContain("'unsafe-eval'");
+    expect(headersSrc).toContain("Content-Security-Policy:");
     expect(viteCfg).toContain("/^\\/checkout/");
     expect(viteCfg).not.toContain("core-routes-cache");
   });
