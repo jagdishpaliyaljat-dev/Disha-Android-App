@@ -431,7 +431,19 @@ Deno.serve(async (req: Request) => {
     const evtOrderId = String(
       payload.data?.order?.order_id || payload.orderId || payload.order_id || subInfo.subscriptionId || ""
     );
-    const evtPaymentId = payload.data?.payment?.cf_payment_id != null
+    const evtRefundId = eventType.includes("REFUND")
+      ? String(
+          payload.data?.refund?.cf_refund_id ||
+          payload.data?.refund?.refund_id ||
+          payload.refund?.cf_refund_id ||
+          payload.refund?.refund_id ||
+          payload.data?.cf_refund_id ||
+          ""
+        )
+      : "";
+    const evtPaymentId = evtRefundId
+      ? `refund:${evtRefundId}`
+      : payload.data?.payment?.cf_payment_id != null
       ? String(payload.data.payment.cf_payment_id)
       : String(payload.paymentId || subInfo.cfPaymentId || "");
     webhookFingerprint = await eventFingerprint(eventType, evtOrderId, evtPaymentId, rawBody);
