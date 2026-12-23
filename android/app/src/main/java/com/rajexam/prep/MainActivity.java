@@ -24,8 +24,12 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(PasswordVaultPlugin.class);
         registerPlugin(DishaPrintPlugin.class);
-        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().hide();
+        }
 
         View decorView = getWindow().getDecorView();
         decorView.setBackgroundColor(LAUNCH_BG_COLOR);

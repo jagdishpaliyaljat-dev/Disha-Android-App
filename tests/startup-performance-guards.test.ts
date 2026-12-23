@@ -14,12 +14,19 @@ describe("Android startup performance, black screen & hang guards", () => {
     expect(java).toContain("recreate()");
     expect(java).toContain('Color.parseColor("#130E26")');
     expect(java).toContain("webView.setBackgroundColor");
+    expect(java.indexOf("super.onCreate(savedInstanceState);")).toBeLessThan(
+      java.indexOf("EdgeToEdge.enable(this);")
+    );
   });
 
-  it("styles.xml sets windowBackground and removes conflicting fitsSystemWindows with EdgeToEdge", () => {
+  it("styles.xml sets windowBackground, disables ActionBar on launch theme, and avoids android:background splash leak", () => {
     const styles = read("android/app/src/main/res/values/styles.xml");
     expect(styles).toContain('<item name="android:windowBackground">@color/splashscreen_background</item>');
+    expect(styles).toContain('<item name="android:windowBackground">@drawable/splash</item>');
+    expect(styles).not.toContain('<item name="android:background">@drawable/splash</item>');
     expect(styles).not.toContain('android:fitsSystemWindows');
+    expect(styles.match(/<item name="windowActionBar">false<\/item>/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(styles.match(/<item name="windowNoTitle">true<\/item>/g)?.length).toBeGreaterThanOrEqual(2);
   });
 
   it("main.tsx detects low-end devices before first paint and hides native splash within 2s safety cap", () => {

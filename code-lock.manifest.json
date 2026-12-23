@@ -44,7 +44,7 @@
     "android/app/src/androidTest/java/com/rajexam/prep/ExampleInstrumentedTest.java": "bd758d127737e09ddb9345d354a0fda9e65ecb0fc8a5c501d2172411d13f8bdd",
     "android/app/src/main/AndroidManifest.xml": "a701ff3bde6b33f93864b32ea9353cbef65b2e5cf1a15eaa5972804c82376008",
     "android/app/src/main/java/com/rajexam/prep/DishaPrintPlugin.java": "e87ead1cfe4d1b5db5769046eb301dac08899ef82caaba8830462d34307fff2d",
-    "android/app/src/main/java/com/rajexam/prep/MainActivity.java": "43e433ba7ebc4752aa12027a467b16aa20b6e6c22f51b7cd02d13051f2971d44",
+    "android/app/src/main/java/com/rajexam/prep/MainActivity.java": "298d2c418218d9e90003e66d1d87c97c0f7e2d669c4099f0bb71bcd60f8c69d4",
     "android/app/src/main/java/com/rajexam/prep/PasswordVaultPlugin.java": "cccb7671c06905bb235c1dc94457f27bdb84bba4e49a802af6b9684261cba8e0",
     "android/app/src/main/res/drawable-land-hdpi/splash.png": "86585d5f9291d96bd1fd138d84e2cd2b111d17fd42f764a698b7c82447755958",
     "android/app/src/main/res/drawable-land-mdpi/splash.png": "a0b89d8dd945e84df97110db65c7faaa8d904c0a336bbf27449aeb164cd59fac",
@@ -79,7 +79,7 @@
     "android/app/src/main/res/values/colors.xml": "5821f66aed14a47be77d8e2b0debaed4e5c6647f4ea2820b905ddecb0e55880a",
     "android/app/src/main/res/values/ic_launcher_background.xml": "592afd8c73406e6fd0bf3a09359c323409c7ec6c88913cc97092ee108986dc93",
     "android/app/src/main/res/values/strings.xml": "6311437032e2cd10e3fde8feddf73b3cc1493718566c79d9e5ff60136516fc8b",
-    "android/app/src/main/res/values/styles.xml": "0312326d6980f78797c2177b4dc444f7872826612e607d9ba3ff6dd535fb5ea8",
+    "android/app/src/main/res/values/styles.xml": "5eb548cfc68371aaa41df04a831c906fbe07bb1f79846fef64228a405f035c34",
     "android/app/src/main/res/xml/file_paths.xml": "a46ed43ef65c90cb6778f4581decf3556e3f0055aad8f36d69dae16f9a0e99aa",
     "android/app/src/test/java/com/rajexam/prep/ExampleUnitTest.java": "64ece2de919456bc97b74f01f0c7afda8685e5a4e4ce71e5c2afe9fe2300d7ff",
     "android/build.gradle": "46ade7db7afeb8049ccea59fce83095dca736ceb8c9acd79cc944e988c3357d9",
@@ -1155,7 +1155,7 @@
     "tests/smart-notification-manager.test.ts": "1d39f0c63accfef3592994ab5d2d1f37bd626a6e69de88f5de429854d9019900",
     "tests/snapshot-sync-architecture.test.ts": "b17e4f084855332af00caecc982809dedbd46dbf482d24be2602d1b0ee21f273",
     "tests/staging_validation_suite.ts": "4bba2113531c37e9754ceaea94170a93d7092e7ea678fc28d8d88ae9d067b2a1",
-    "tests/startup-performance-guards.test.ts": "11dbd377f21ad96a3e6de4fe6b7d3ce8c626df4a5eb363861b46463e16d5be50",
+    "tests/startup-performance-guards.test.ts": "27e08b0fd78d9940ce26d84f3771131d94980164088a2c35400342ed17882aab",
     "tests/static-sitemap.test.ts": "6b9287e13e39ff709e2b557c23e2471fe024003702baacab690cd29592f40095",
     "tests/strict_24h_sync_master_test.ts": "d93bb2cd7a3bca741a73414398e569cad94ea14297cfee276a79e6dfc30c0106",
     "tests/student-learning-ux.test.tsx": "eae966481f825d5c68743a713329638f511584b06ff9417975b27d6f0d8fafa3",
@@ -1187,7 +1187,7 @@
     "vite.config.ts": "8f354851adca6812600958eb5b680f4849a773cb2c2a7fae9953b815e4ac9fb7",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-23T14:02:05.314Z",
+  "lastSealedAt": "2026-12-23T15:24:46.814Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
@@ -1244,7 +1244,7 @@
     "adminPanelSystem": {
       "policy": "COMPLETELY FROZEN (adminPanelSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-adminPanelSystem-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.355Z",
+      "lockedAt": "2026-12-23T15:24:31.368Z",
       "files": [
         "src/components/AdminTab.tsx",
         "src/components/admin/AdminAdMobControlSection.tsx",
@@ -1337,7 +1337,7 @@
     "adsAndMonetization": {
       "policy": "COMPLETELY FROZEN (adsAndMonetization): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-adsAndMonetization-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.360Z",
+      "lockedAt": "2026-12-23T15:24:31.372Z",
       "files": [
         "src/components/ads/NativeInFeedAdCard.tsx",
         "src/services/payment/adOptimizationService.ts",
@@ -1353,7 +1353,7 @@
     "aiVideoNotesSystem": {
       "policy": "COMPLETELY FROZEN (aiVideoNotesSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-aiVideoNotesSystem-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.366Z",
+      "lockedAt": "2026-12-23T15:24:31.376Z",
       "files": [
         "src/features/aiVideoNotes/components/AIVideoNotesTab.tsx",
         "src/features/aiVideoNotes/components/InAppVideoModal.tsx",
@@ -1377,7 +1377,7 @@
     "analyzerSystem": {
       "policy": "COMPLETELY FROZEN (analyzerSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-analyzerSystem-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.370Z",
+      "lockedAt": "2026-12-23T15:24:31.380Z",
       "files": [
         "src/components/analyzer/AnalysesHistoryModal.tsx",
         "src/components/analyzer/AnalysisReportView.tsx",
@@ -1392,7 +1392,7 @@
     "androidNative": {
       "policy": "COMPLETELY FROZEN (androidNative): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-androidNative-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.381Z",
+      "lockedAt": "2026-12-23T15:24:31.390Z",
       "files": [
         "android/.gitignore",
         "android/.kotlin/sessions/kotlin-compiler-156929595857392226.salive",
@@ -1452,7 +1452,7 @@
     "battleSystem": {
       "policy": "COMPLETELY FROZEN (battleSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-battleSystem-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.386Z",
+      "lockedAt": "2026-12-23T15:24:31.394Z",
       "files": [
         "src/components/battle/BattleArenaView.tsx",
         "src/components/battle/BattleAvatar.tsx",
@@ -1474,7 +1474,7 @@
     "buildAndCi": {
       "policy": "COMPLETELY FROZEN (buildAndCi): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-buildAndCi-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.393Z",
+      "lockedAt": "2026-12-23T15:24:31.400Z",
       "files": [
         ".env.example",
         ".github/workflows/build-aab.yml",
@@ -1508,7 +1508,7 @@
     "cloudflareBackend": {
       "policy": "COMPLETELY FROZEN (cloudflareBackend): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-cloudflareBackend-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.398Z",
+      "lockedAt": "2026-12-23T15:24:31.403Z",
       "files": [
         "api/curriculum-sync.js",
         "api/indexnow.js",
@@ -1533,7 +1533,7 @@
     "coreAppAndQuiz": {
       "policy": "COMPLETELY FROZEN (coreAppAndQuiz): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-coreAppAndQuiz-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.433Z",
+      "lockedAt": "2026-12-23T15:24:31.427Z",
       "files": [
         "src/App.tsx",
         "src/components/AIImportModal.tsx",
@@ -1746,7 +1746,7 @@
     "currentAffairsSystem": {
       "policy": "COMPLETELY FROZEN (currentAffairsSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-currentAffairsSystem-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.438Z",
+      "lockedAt": "2026-12-23T15:24:31.431Z",
       "files": [
         "src/components/currentAffairs/CurrentAffairsTab.tsx",
         "src/components/currentAffairs/DrivePdfViewerModal.tsx",
@@ -1759,7 +1759,7 @@
     "newsArticles": {
       "policy": "COMPLETELY FROZEN (newsArticles): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-newsArticles-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.467Z",
+      "lockedAt": "2026-12-23T15:24:31.457Z",
       "files": [
         "scripts/seo_generate_article_payloads.mjs",
         "scripts/seo_generate_covers.py",
@@ -1869,7 +1869,7 @@
     "notificationsSystem": {
       "policy": "COMPLETELY FROZEN (notificationsSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-notificationsSystem-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.472Z",
+      "lockedAt": "2026-12-23T15:24:31.462Z",
       "files": [
         "public/sw-push-handler.js",
         "src/components/NotificationsPage.tsx",
@@ -1896,7 +1896,7 @@
     "paymentSystem": {
       "policy": "COMPLETELY FROZEN (paymentSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-paymentSystem-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.480Z",
+      "lockedAt": "2026-12-23T15:24:31.469Z",
       "files": [
         "src/components/admin/monetization/CashfreeIntelligenceTab.tsx",
         "src/components/admin/monetization/CouponManagementTab.tsx",
@@ -1935,7 +1935,7 @@
     "scriptsAndAssets": {
       "policy": "COMPLETELY FROZEN (scriptsAndAssets): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-scriptsAndAssets-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.541Z",
+      "lockedAt": "2026-12-23T15:24:31.524Z",
       "files": [
         ".agent/skills/strict-minimal-scope/SKILL.md",
         "DESIGN.md",
@@ -2332,7 +2332,7 @@
     "supabaseBackend": {
       "policy": "COMPLETELY FROZEN (supabaseBackend): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-supabaseBackend-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.555Z",
+      "lockedAt": "2026-12-23T15:24:31.536Z",
       "files": [
         "supabase/cleanup_science_orphan_questions_2026-12-12.sql",
         "supabase/functions/_shared/rateLimit.ts",
@@ -2447,7 +2447,7 @@
     "websiteSeo": {
       "policy": "COMPLETELY FROZEN (websiteSeo): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-websiteSeo-v1.0.178",
-      "lockedAt": "2026-12-23T14:02:05.563Z",
+      "lockedAt": "2026-12-23T15:24:31.543Z",
       "files": [
         "public/compare/dishapyq-vs-tayari24.html",
         "public/compare/dishapyq-vs-testline.html",
