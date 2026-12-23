@@ -221,7 +221,7 @@ export async function saveVersionedAdMobConfig(
       : 1;
 
   const newVersion: AdMobConfigVersion = {
-    id: `ver_${Date.now()}`,
+    id: `ver_${Date.now()}_${nextVerNum}`,
     versionNumber: nextVerNum,
     configSnapshot: { ...config, lastUpdated: new Date().toISOString(), updatedBy: adminEmail },
     changeSummary: summary || 'Configuration updated',

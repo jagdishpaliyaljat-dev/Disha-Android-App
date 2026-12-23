@@ -336,6 +336,7 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
   const hydrationStartGeneration = storeSaveGeneration;
   let restored = false;
   let restoredCount = 0;
+  let localHydrationDirty = false;
   try {
     const cached = await getCachedCurriculum();
     if (storeSaveGeneration !== hydrationStartGeneration) {
@@ -422,7 +423,7 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
       restoredCount = reconciledQuestions.length;
 
       if (restored) {
-        dispatchStoreUpdated(inMemoryQuestionsStore);
+        localHydrationDirty = true;
       }
     }
 
@@ -495,11 +496,15 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
           restored = true;
           restoredCount = reconciledQuestions.length;
 
-          dispatchStoreUpdated(inMemoryQuestionsStore);
+          localHydrationDirty = true;
         }
       } catch (v5Err) {
         console.warn("[QuestionsStorage] quizpro-db-v5 read notice:", v5Err);
       }
+    }
+
+    if (localHydrationDirty && storeSaveGeneration === hydrationStartGeneration) {
+      dispatchStoreUpdated(inMemoryQuestionsStore);
     }
 
     // Hydrate curriculum hierarchy from Cloudflare R2 CDN (primary student source, zero Supabase reads).

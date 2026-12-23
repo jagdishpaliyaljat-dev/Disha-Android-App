@@ -11,13 +11,15 @@ interface QuestionsContextType {
 const QuestionsContext = createContext<QuestionsContextType | undefined>(undefined);
 
 export const QuestionsProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [questionsStore, setQuestionsStore] = useState<UserQuestionsStore>(() => loadUserQuestionsStore());
+  const [questionsStore, setQuestionsStore] = useState<UserQuestionsStore>(() =>
+    loadUserQuestionsStore({ skipBackgroundHydration: true })
+  );
 
   React.useEffect(() => {
     const handleStoreUpdate = (event: Event) => {
       const customEvent = event as CustomEvent<UserQuestionsStore>;
       const detail = customEvent.detail as any;
-      if (
+      const nextStore =
         detail &&
         typeof detail === "object" &&
         !("sourceTabId" in detail) &&
@@ -25,16 +27,44 @@ export const QuestionsProvider: React.FC<{ children: ReactNode }> = ({ children 
           Array.isArray(detail.customSubjects) ||
           Array.isArray(detail.customChapters) ||
           Array.isArray(detail.customQuestions))
-      ) {
-        setQuestionsStore(detail);
-      } else {
-        setQuestionsStore(loadUserQuestionsStore());
-      }
+          ? detail
+          : loadUserQuestionsStore({ skipBackgroundHydration: true });
+      React.startTransition(() => {
+        setQuestionsStore(nextStore);
+      });
     };
 
     window.addEventListener("disha2020_store_updated", handleStoreUpdate);
     window.addEventListener("quizpro_store_updated", handleStoreUpdate);
+
+    // Defer heavy IndexedDB / R2 hydration until after first paint so startup
+    // UI stays responsive on low-RAM Android devices.
+    let cancelled = false;
+    let idleHandle: number | null = null;
+    let timerHandle: ReturnType<typeof setTimeout> | null = null;
+    const kickHydration = () => {
+      if (cancelled) return;
+      loadUserQuestionsStore({ skipBackgroundHydration: false });
+    };
+    type IdleWindow = Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const idleWin = window as IdleWindow;
+    if (typeof idleWin.requestIdleCallback === "function") {
+      idleHandle = idleWin.requestIdleCallback(kickHydration, { timeout: 600 });
+    } else {
+      timerHandle = setTimeout(kickHydration, 80);
+    }
+
     return () => {
+      cancelled = true;
+      if (idleHandle !== null && typeof idleWin.cancelIdleCallback === "function") {
+        idleWin.cancelIdleCallback(idleHandle);
+      }
+      if (timerHandle !== null) {
+        clearTimeout(timerHandle);
+      }
       window.removeEventListener("disha2020_store_updated", handleStoreUpdate);
       window.removeEventListener("quizpro_store_updated", handleStoreUpdate);
     };
