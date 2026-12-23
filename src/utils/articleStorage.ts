@@ -1,5 +1,4 @@
 import { NewsArticle, ArticleBlock, FAQItem } from "../types";
-import { DEFAULT_ARTICLES } from "../data/defaultArticles";
 import { isUserAdmin, loadUserProfile } from "./userProfileStorage";
 import {
   parseTableRowCells,
@@ -371,7 +370,7 @@ export async function fetchBlocksForArticle(articleId: string): Promise<ArticleB
 export function getLocalArticles(): NewsArticle[] {
   try {
     if (typeof window === "undefined" || !window.localStorage) {
-      return DEFAULT_ARTICLES.map(normalizeArticle);
+      return [];
     }
     const raw = localStorage.getItem(LOCAL_ARTICLES_KEY) || localStorage.getItem(LEGACY_LOCAL_ARTICLES_KEY);
     const deletedIds = new Set(getDeletedArticleIds());
@@ -381,10 +380,10 @@ export function getLocalArticles(): NewsArticle[] {
         return parsed.map(normalizeArticle).filter(a => !deletedIds.has(a.id));
       }
     }
-    return DEFAULT_ARTICLES.filter(a => !deletedIds.has(a.id)).map(normalizeArticle);
+    return [];
   } catch (err) {
     console.warn("Failed to load local articles:", err);
-    return DEFAULT_ARTICLES.map(normalizeArticle);
+    return [];
   }
 }
 
@@ -430,7 +429,6 @@ async function findArticleInR2BySlug(
 export async function fetchPublishedArticles(): Promise<NewsArticle[]> {
   const deletedIds = new Set(getDeletedArticleIds());
   const map = new Map<string, NewsArticle>();
-  DEFAULT_ARTICLES.filter(a => !deletedIds.has(a.id)).map(normalizeArticle).forEach(a => map.set(a.id, a));
   getLocalArticles().forEach(a => map.set(a.id, a));
 
   if (isSupabaseConfigured()) {

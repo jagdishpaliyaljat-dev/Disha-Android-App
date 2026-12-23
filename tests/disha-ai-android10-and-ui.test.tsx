@@ -7,11 +7,13 @@ import { formatFriendlyAIError, getActiveAICredentials } from '../src/utils/aiTu
 const REPO_ROOT = path.resolve(__dirname, '..');
 
 describe('Disha AI Android 10 Compatibility & Error UI Hygiene', () => {
-  it('installs Chrome 74 (Android 10) ES2020-ES2023 runtime polyfills from index.html without errors', async () => {
+  it('installs Chrome 74 (Android 10) ES2020-ES2023 runtime polyfills from /boot/chrome74-polyfills.js without errors', async () => {
     const html = fs.readFileSync(path.join(REPO_ROOT, 'index.html'), 'utf8');
-    const match = html.match(/\/\* Android 10 \(Chromium 74\) WebView[\s\S]*?<\/script>/);
-    expect(match).not.toBeNull();
-    const scriptBody = match![0].replace(/<\/script>\s*$/, '');
+    expect(html).toContain('src="/boot/chrome74-polyfills.js"');
+    const scriptBody = fs.readFileSync(
+      path.join(REPO_ROOT, 'public/boot/chrome74-polyfills.js'),
+      'utf8'
+    );
 
     // Build an isolated sandbox simulating Chromium 74 (missing Object.hasOwn, Promise.allSettled, .at, replaceAll)
     const sandbox: any = {

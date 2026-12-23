@@ -182,7 +182,7 @@
     "functions/sb/[[path]].js": "c2a1ed2fc052233a8a7274ec58902b0d53ab08382c8ff3f8f213158f4aaf31ce",
     "index.html": "5d9ff218243443e1276ca455d8593edcc751db34cc29b2af9855b698c6c9781c",
     "metadata.json": "b79383075200a19b7232c6684c488725673eefd4b1a98360e6665e434e980684",
-    "package.json": "85c15cf7201f65b0ec7616bcd85682745379ceda246c95922a2361980aafef1d",
+    "package.json": "345d9d1a11adb3d28bbac671cbfa30861a7e524dbe55cab551d1d6f86a9f12df",
     "pnpm-lock.yaml": "aec7985588f8478c36e077d16badc02fd7eba0b2340f29982d58186d9ba3c0c9",
     "pnpm-workspace.yaml": "fd98e4924418e892c21f0fc9fb4df871efa9e7aeb130c8b450f02e9670d4ba44",
     "public/.well-known/ard.json": "83264210c08df7686515acd3e10de53ce4cedf45a7bf2e781128702fd9ab982f",
@@ -202,14 +202,6 @@
     "public/apple-touch-startup-1668x2420.png": "022c9e715bbe4a6006d8bed289a0f36705c1d2f96623d41fe8bf828941c39f9a",
     "public/apple-touch-startup-2048x2732.png": "52e15e82b535a254b4ce163c0eae6fd87ab49845a2af469f5e9f6939096884a8",
     "public/apple-touch-startup-750x1334.png": "e157e6ad5501b1fc3f5df8f255d8ab8739173ad2ce2adbfef406e5bcf5b11fa8",
-    "public/assets/aistudio/Rajasthan_CET_Graduation_Level___Test_Paper-7__23-August_ac1afd16.html": "ac1afd167fe6dbfe9304477ffdf955a7b9b78a9dba4fa62bfaa74cadb21e2947",
-    "public/assets/aistudio/Screenshot_20261026_225609_Chrome_20bbdb0b.jpg": "20bbdb0b3836f6aa2113e65e9b5a0fc6428fc8b5b01340d9ed216911ae1185a2",
-    "public/assets/aistudio/Screenshot_20261030_125807_Chrome_9b01f2ab.jpg": "9b01f2abaa4e3a4df4b94455328f3f22f4ca26021ed2aed482047873baa760b9",
-    "public/assets/aistudio/Screenshot_20261102_095816_Chrome_3cee152e.jpg": "3cee152e934d75de9bd18e23d1c372fd33c75b1e1067d7f7eb732199590cdec4",
-    "public/assets/aistudio/Screenshot_20261113_221604_Chrome_9dc1f033.jpg": "9dc1f03323d2f3dc92a485b834e57246970e047b968954a70f7afa45080f9755",
-    "public/assets/aistudio/file_000000000704821197e2d167c8cda72e_fdb86d3f.png": "fdb86d3f448441b2a5a0975491838c13106254b61bd213f5cf7b3c8daf6b92b4",
-    "public/assets/aistudio/file_00000000144882119474b5e56d806e8a_0ce30cb0.png": "0ce30cb0add9f5fd46cb7e8375a07e2d1207fe7e055a48c41a38d38d5fa6ab56",
-    "public/assets/aistudio/file_00000000c6f88211ad4ec1c40d866bfb_3407349f.png": "3407349f2a76a5d444690cb750013385f61b77b9599b0b28e0d45ebdb5af3594",
     "public/assets/payment-logos/bhim.svg": "3b226cf28f1b8ec0bf127297f38c698c3e8dfc48bf84b00dfc3b06ddaa719ecc",
     "public/assets/payment-logos/google-pay.svg": "088c7c757188dcb28e0d73e59b42ff63c43efd8ff4afd7a0b468b3c9d3c999f1",
     "public/assets/payment-logos/paytm.svg": "c0b6786a2ba92c2768cda55b3842f1215171c9cc78209dc3f8fc5f85d8d8fad7",
@@ -264,11 +256,6 @@
     "public/fonts/plex-sans-latin-ext-700.woff2": "ae1d854fefa1167a79071f1afe01d4d51b60c5840c1be36dd74bd5fe7375b405",
     "public/icon-maskable.svg": "12b2202e6cb8388f943c5f1b3ddac9cf5ae4ddc858160f49ca8c88a2c7998616",
     "public/icon.svg": "12b2202e6cb8388f943c5f1b3ddac9cf5ae4ddc858160f49ca8c88a2c7998616",
-    "public/images/articles/01-disha-2020-25th-edition-review.jpg": "0ea52ca0f76f635545eaa5325831f00a991c79abb358422c7148d5d8bf5a8f3d",
-    "public/images/articles/02-disha-20-20-subject-wise-guide.jpg": "ab2b267e4b99ba2b76d4a48c5ee07c51f020fd03dc0a880c76734738a9b3810f",
-    "public/images/articles/03-cet-reet-ras-pyq-strategy.jpg": "aa2f3d385d38210506cee1be2b0fb48b44d71890aa774818830445974cfe7ce1",
-    "public/images/articles/04-best-pyq-book-comparison.jpg": "782efe6bccefea464bbd87c6a212ca3e73f0dd6cd02e889bca208e544cad05dd",
-    "public/images/articles/05-disha-2020-kaise-padhe-app-guide.jpg": "dc618ae968bc8217dec56d23484c12dcf188a333a88a8de672c6218638567a5e",
     "public/images/news/01-disha-2020-25th-edition-review.jpg": "ff6e8d6fdf6fb6e3c39f8554531b873895624d5cca5eed6212b3b3d38dc21f4f",
     "public/images/news/02-disha-20-20-subject-wise-guide.jpg": "41a61c7fa0eebba563ec8f0aa61f2ac778a71f05c7bd403e56c961d5f21879f0",
     "public/images/news/03-cet-reet-ras-pyq-strategy.jpg": "642536efd1f8b3c0d8bb98594194a4a2f77fd60c75a373a05b97e136a43ca673",
@@ -595,7 +582,6 @@
     "src/components/AddTopicModal.tsx": "05e860ba88f1bd42eada51f455682c4c5f97308cbbf18d2a93fbfeaad9cc9211",
     "src/components/AdminTab.tsx": "7e2bdb2815654165f97055a10946a176c03cb51cdfc3cdf2eb5f3e86061e70dc",
     "src/components/AnalyticsTab.tsx": "f16497ccf1493f274b5ddf0788bc3854fe63d81665e5e8026389ead8b92731c8",
-    "src/components/ApiSettingsModal.tsx": "57b6d26b773ff2d40f1c8d0e7d8233b7ed341b7e73c3592bbf5fcebd342e2074",
     "src/components/AppErrorBoundary.tsx": "6f97de5793f35d67cdcc46332731ed55d80db2db8b98d6c649126fbf711e047a",
     "src/components/AppLogo.tsx": "b9175fbdc989d193c6de0e04e479976c17467909b731d605fe7193c42a1a95b5",
     "src/components/AppSettingsModal.tsx": "45d1930afd0d112d799a8ba1cc9731c7c7e590b13973a2ce8683ac0d89bb374d",
@@ -772,7 +758,6 @@
     "src/context/ProgressContext.tsx": "f7174ab3eef5baf29433fb355b724a2a24a5347b0b31f8d824779e77c6bfbcb9",
     "src/context/QuestionsContext.tsx": "4cc9b40137a4b7c51456e56761e2577f09002bc7f720a4070165c1f4f172927e",
     "src/contexts/SubscriptionContext.tsx": "2cf67820d7db92cde4d11ecb9c4d4c885b89f51847116f4c0e600b52340f7047",
-    "src/data/defaultArticles.ts": "0debb512c054e4f24552b671e54b7477eec8a0379cffa64598051561671789de",
     "src/data/questions.ts": "f4d189fb43f5ac1a53d44a444e13cef91ab91129410096072907f016a66af5dd",
     "src/features/aiVideoNotes/components/AIVideoNotesTab.tsx": "e8c74e12ed7eb2756169688b803bd148ff2a54f77b7cdf6a484e185cf3a9c705",
     "src/features/aiVideoNotes/components/InAppVideoModal.tsx": "033842ac11682fc42b5114680196a6232f9b744ae638904672691e294315b947",
@@ -849,15 +834,11 @@
     "src/utils/__tests__/UniversalSmartParser.test.ts": "f592e8c47bb2c4c283e5fa7e234acd2ae100d4f84a8fb1fcdec0a8d9197ea174",
     "src/utils/__tests__/articleRefresh.test.ts": "095ecd43722dab2c84e7b546763025bd55e44023214f94ab8efba06f6667c39b",
     "src/utils/__tests__/articleViews.test.ts": "158430645bf7d4f8cc3821adc76b3bb69e96cae6ea80dc1f4282e6ce0c6d95ab",
-    "src/utils/__tests__/comprehensive_test_suite.ts": "52eb1e8163027b1ba1a671ff5eaea23926914cd5f0caded27a5815fa12905f0a",
     "src/utils/__tests__/mcqChemistryTestSamples.ts": "52b0589845c6b8d9fb4921fabc6d3f435386d860e7c8faa6adef8a9991f200a2",
     "src/utils/__tests__/mcqMathTestSamples.ts": "f19bd44d0a39463d53703085061e633d72d77ded2572ee397a9081b5c7c1ddff",
     "src/utils/__tests__/mcqParserTestSamples.ts": "b42105ca767ca82a65dc06fc1ec52f94b5b5d69280742ade2c769a8b7f246824",
     "src/utils/__tests__/mcqPhysicsTestSamples.ts": "38b3b2f9fad76175bfee9d10877e248b169ee98829020ccfa5b79be8244c181d",
     "src/utils/__tests__/pdfBookLayout.test.ts": "99b6cf25c37f3eaf0da99fa06944e3df7594651f6aec3d864816939343166e1e",
-    "src/utils/__tests__/run_math_and_regression_tests.ts": "3c2a015c2874583c36adb6fe2127c73dad9b4b132d64e3c475c5613f4caf89b3",
-    "src/utils/__tests__/run_rajasthan_test.ts": "212aa93b590439ceca9e64275f846bda81979429aac6b3f39224eab49420c817",
-    "src/utils/__tests__/run_tests.ts": "a31ae79eb900370abe2f9e4704e8733bf27f6411402c3bcb4d65e0b816b776fd",
     "src/utils/accountEnforcement.ts": "5abab7e509b90844cf1a62c8d8699ee37529faba675b5083943a6b456a047854",
     "src/utils/accuracyHeatmapService.ts": "924fd1afe8fce7a45f67d303a7beb53d1e19ea6ae492b03c8d6d1f8b40aed425",
     "src/utils/adminToast.ts": "7087e86ad8561f210f0678affec612a17d66bbbf06aecd9b58c6b6afab16e506",
@@ -870,7 +851,7 @@
     "src/utils/analytics.ts": "e8c8c386afcc39f64985368f219fb3f8b96b1ad465f1bc56d35005e5b6ba6f3a",
     "src/utils/api.ts": "5652f3c6f89a665f98f4d775f3fc257d03b7db65341666fcea87ffbfdb71a677",
     "src/utils/appConfigService.ts": "ad6aa64ceffbecb178039fa99ed646ed557d23a7ae19c6df404d31fc064148ad",
-    "src/utils/articleStorage.ts": "1132c268483ffe0048270cbdd61b340083fd406be83852cf23b8a8ecf55a2910",
+    "src/utils/articleStorage.ts": "7fcf607529e45f35d2252f37300c96e14cf83017b3eda7c2f96ffe6293ea5f27",
     "src/utils/audioFeedback.ts": "f83fc4430f452a32bd899d7dba8681e1c873d8c205d4479830b267e9aeedec4e",
     "src/utils/authIdentifier.ts": "259c0990764a32e7729f8b79a236adb7557ac21ac98bcc24caa81d535665932f",
     "src/utils/bannerStorage.ts": "40591d1579111ec1e8bd41d1fa160ff5f9d7cd3032b1e31a634a9604baa2ca15",
@@ -1156,8 +1137,8 @@
     "tests/direct-notification-modal.test.tsx": "3d2e62fd2c4df13f36ade0d544f2e73aa3edb86174a21946971c65b4a14f9597",
     "tests/direct-notification.test.ts": "b6ddad67ba8982b549b8341f67d84e488ead588403e2cbc93c7ff8a474b58dd2",
     "tests/direct-push-status.test.ts": "1e4a60b4744d1b44570647232942009620e9d8a4d493509f6a09bba7c48a5bc7",
-    "tests/disha-ai-android10-and-ui.test.tsx": "03f688c58b9d4fcf46af523920955ec077f153363cceaca2e00ee32f5e77e4d8",
-    "tests/disha-ai-hindi-default.test.ts": "019284cc0e49c7c4ad57db69cc34cb6f3b1b8f4e157141eddf0b394547c19772",
+    "tests/disha-ai-android10-and-ui.test.tsx": "29dc2b689b0d58757a17fed6c6d21f32454f6e4211038bdc0510b3d56a06fd61",
+    "tests/disha-ai-hindi-default.test.ts": "1b4ad5b9d423ae67022089ea56930b26c3975958135d1c6d45b171214a872965",
     "tests/disha-ai-latency-metrics.test.ts": "8e5e0afb65965bd7e98eafdb8096c29cee47fc809c1043c296663783fb3b2091",
     "tests/disha-ai-timeout-budget.test.ts": "01e1854fce018346b1d803c9bf9db7109d4da3c7c01b44b3a29e3efb766ea78b",
     "tests/disha-comprehensive-qa-runner.test.ts": "5d3085842d5664879ed7e782aafa1f13716818835c812216ef652b7c0a914d0e",
@@ -1296,7 +1277,7 @@
     "vite.config.ts": "8f354851adca6812600958eb5b680f4849a773cb2c2a7fae9953b815e4ac9fb7",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-23T09:08:01.780Z",
+  "lastSealedAt": "2026-12-23T09:20:49.230Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
@@ -1353,7 +1334,7 @@
     "adminPanelSystem": {
       "policy": "COMPLETELY FROZEN (adminPanelSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-adminPanelSystem-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:01.823Z",
+      "lockedAt": "2026-12-23T09:18:07.571Z",
       "files": [
         "src/components/AdminTab.tsx",
         "src/components/admin/AdminAdMobControlSection.tsx",
@@ -1446,7 +1427,7 @@
     "adsAndMonetization": {
       "policy": "COMPLETELY FROZEN (adsAndMonetization): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-adsAndMonetization-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:01.827Z",
+      "lockedAt": "2026-12-23T09:18:07.575Z",
       "files": [
         "src/components/ads/NativeInFeedAdCard.tsx",
         "src/services/payment/adOptimizationService.ts",
@@ -1462,7 +1443,7 @@
     "aiVideoNotesSystem": {
       "policy": "COMPLETELY FROZEN (aiVideoNotesSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-aiVideoNotesSystem-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:01.831Z",
+      "lockedAt": "2026-12-23T09:18:07.579Z",
       "files": [
         "src/features/aiVideoNotes/components/AIVideoNotesTab.tsx",
         "src/features/aiVideoNotes/components/InAppVideoModal.tsx",
@@ -1486,7 +1467,7 @@
     "analyzerSystem": {
       "policy": "COMPLETELY FROZEN (analyzerSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-analyzerSystem-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:01.835Z",
+      "lockedAt": "2026-12-23T09:18:07.583Z",
       "files": [
         "src/components/analyzer/AnalysesHistoryModal.tsx",
         "src/components/analyzer/AnalysisReportView.tsx",
@@ -1501,7 +1482,7 @@
     "androidNative": {
       "policy": "COMPLETELY FROZEN (androidNative): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-androidNative-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:01.848Z",
+      "lockedAt": "2026-12-23T09:18:07.595Z",
       "files": [
         "android/.gitignore",
         "android/.kotlin/sessions/kotlin-compiler-156929595857392226.salive",
@@ -1561,7 +1542,7 @@
     "battleSystem": {
       "policy": "COMPLETELY FROZEN (battleSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-battleSystem-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:01.853Z",
+      "lockedAt": "2026-12-23T09:18:07.600Z",
       "files": [
         "src/components/battle/BattleArenaView.tsx",
         "src/components/battle/BattleAvatar.tsx",
@@ -1583,7 +1564,7 @@
     "buildAndCi": {
       "policy": "COMPLETELY FROZEN (buildAndCi): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-buildAndCi-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:01.859Z",
+      "lockedAt": "2026-12-23T09:18:07.607Z",
       "files": [
         ".env.example",
         ".github/workflows/build-aab.yml",
@@ -1617,7 +1598,7 @@
     "cloudflareBackend": {
       "policy": "COMPLETELY FROZEN (cloudflareBackend): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-cloudflareBackend-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:01.863Z",
+      "lockedAt": "2026-12-23T09:18:07.612Z",
       "files": [
         "api/curriculum-sync.js",
         "api/indexnow.js",
@@ -1642,7 +1623,7 @@
     "coreAppAndQuiz": {
       "policy": "COMPLETELY FROZEN (coreAppAndQuiz): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-coreAppAndQuiz-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:01.895Z",
+      "lockedAt": "2026-12-23T09:18:07.641Z",
       "files": [
         "src/App.tsx",
         "src/components/AIImportModal.tsx",
@@ -1653,7 +1634,6 @@
         "src/components/AddSubjectModal.tsx",
         "src/components/AddTopicModal.tsx",
         "src/components/AnalyticsTab.tsx",
-        "src/components/ApiSettingsModal.tsx",
         "src/components/AppErrorBoundary.tsx",
         "src/components/AppLogo.tsx",
         "src/components/AppSettingsModal.tsx",
@@ -1718,7 +1698,6 @@
         "src/context/Disha2020Provider.tsx",
         "src/context/ProgressContext.tsx",
         "src/context/QuestionsContext.tsx",
-        "src/data/defaultArticles.ts",
         "src/data/questions.ts",
         "src/hooks/useBackHandler.ts",
         "src/hooks/useCurriculumManager.ts",
@@ -1756,15 +1735,11 @@
         "src/utils/__tests__/UniversalSmartParser.test.ts",
         "src/utils/__tests__/articleRefresh.test.ts",
         "src/utils/__tests__/articleViews.test.ts",
-        "src/utils/__tests__/comprehensive_test_suite.ts",
         "src/utils/__tests__/mcqChemistryTestSamples.ts",
         "src/utils/__tests__/mcqMathTestSamples.ts",
         "src/utils/__tests__/mcqParserTestSamples.ts",
         "src/utils/__tests__/mcqPhysicsTestSamples.ts",
         "src/utils/__tests__/pdfBookLayout.test.ts",
-        "src/utils/__tests__/run_math_and_regression_tests.ts",
-        "src/utils/__tests__/run_rajasthan_test.ts",
-        "src/utils/__tests__/run_tests.ts",
         "src/utils/accountEnforcement.ts",
         "src/utils/accuracyHeatmapService.ts",
         "src/utils/analytics.ts",
@@ -1861,7 +1836,7 @@
     "currentAffairsSystem": {
       "policy": "COMPLETELY FROZEN (currentAffairsSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-currentAffairsSystem-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:01.899Z",
+      "lockedAt": "2026-12-23T09:18:07.646Z",
       "files": [
         "src/components/currentAffairs/CurrentAffairsTab.tsx",
         "src/components/currentAffairs/DrivePdfViewerModal.tsx",
@@ -1874,7 +1849,7 @@
     "newsArticles": {
       "policy": "COMPLETELY FROZEN (newsArticles): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-newsArticles-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:01.928Z",
+      "lockedAt": "2026-12-23T09:18:07.677Z",
       "files": [
         "scripts/seo_generate_article_payloads.mjs",
         "scripts/seo_generate_covers.py",
@@ -1984,7 +1959,7 @@
     "notificationsSystem": {
       "policy": "COMPLETELY FROZEN (notificationsSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-notificationsSystem-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:01.937Z",
+      "lockedAt": "2026-12-23T09:18:07.687Z",
       "files": [
         "public/sw-push-handler.js",
         "src/components/NotificationsPage.tsx",
@@ -2011,7 +1986,7 @@
     "paymentSystem": {
       "policy": "COMPLETELY FROZEN (paymentSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-paymentSystem-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:01.944Z",
+      "lockedAt": "2026-12-23T09:18:07.695Z",
       "files": [
         "src/components/admin/monetization/CashfreeIntelligenceTab.tsx",
         "src/components/admin/monetization/CouponManagementTab.tsx",
@@ -2050,7 +2025,7 @@
     "scriptsAndAssets": {
       "policy": "COMPLETELY FROZEN (scriptsAndAssets): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-scriptsAndAssets-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:02.048Z",
+      "lockedAt": "2026-12-23T09:18:07.768Z",
       "files": [
         ".agent/skills/strict-minimal-scope/SKILL.md",
         "DESIGN.md",
@@ -2143,14 +2118,6 @@
         "public/apple-touch-startup-1668x2420.png",
         "public/apple-touch-startup-2048x2732.png",
         "public/apple-touch-startup-750x1334.png",
-        "public/assets/aistudio/Rajasthan_CET_Graduation_Level___Test_Paper-7__23-August_ac1afd16.html",
-        "public/assets/aistudio/Screenshot_20261026_225609_Chrome_20bbdb0b.jpg",
-        "public/assets/aistudio/Screenshot_20261030_125807_Chrome_9b01f2ab.jpg",
-        "public/assets/aistudio/Screenshot_20261102_095816_Chrome_3cee152e.jpg",
-        "public/assets/aistudio/Screenshot_20261113_221604_Chrome_9dc1f033.jpg",
-        "public/assets/aistudio/file_000000000704821197e2d167c8cda72e_fdb86d3f.png",
-        "public/assets/aistudio/file_00000000144882119474b5e56d806e8a_0ce30cb0.png",
-        "public/assets/aistudio/file_00000000c6f88211ad4ec1c40d866bfb_3407349f.png",
         "public/assets/payment-logos/bhim.svg",
         "public/assets/payment-logos/google-pay.svg",
         "public/assets/payment-logos/paytm.svg",
@@ -2201,11 +2168,6 @@
         "public/fonts/plex-sans-latin-ext-700.woff2",
         "public/icon-maskable.svg",
         "public/icon.svg",
-        "public/images/articles/01-disha-2020-25th-edition-review.jpg",
-        "public/images/articles/02-disha-20-20-subject-wise-guide.jpg",
-        "public/images/articles/03-cet-reet-ras-pyq-strategy.jpg",
-        "public/images/articles/04-best-pyq-book-comparison.jpg",
-        "public/images/articles/05-disha-2020-kaise-padhe-app-guide.jpg",
         "public/images/news/01-disha-2020-25th-edition-review.jpg",
         "public/images/news/02-disha-20-20-subject-wise-guide.jpg",
         "public/images/news/03-cet-reet-ras-pyq-strategy.jpg",
@@ -2550,7 +2512,7 @@
     "supabaseBackend": {
       "policy": "COMPLETELY FROZEN (supabaseBackend): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-supabaseBackend-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:02.065Z",
+      "lockedAt": "2026-12-23T09:18:07.779Z",
       "files": [
         "supabase/cleanup_science_orphan_questions_2026-12-12.sql",
         "supabase/functions/_shared/rateLimit.ts",
@@ -2664,7 +2626,7 @@
     "websiteSeo": {
       "policy": "COMPLETELY FROZEN (websiteSeo): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-websiteSeo-v1.0.178",
-      "lockedAt": "2026-12-23T09:08:02.076Z",
+      "lockedAt": "2026-12-23T09:18:07.789Z",
       "files": [
         "public/compare/dishapyq-vs-tayari24.html",
         "public/compare/dishapyq-vs-testline.html",
