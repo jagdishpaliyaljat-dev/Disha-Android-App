@@ -57,7 +57,7 @@ describe("DISHA2020 — Supabase MCQ Database Complete Performance & Cost Optimi
     it("Rollback migration file exists and safely drops newly added indexes and constraints", () => {
       const rollbackPath = path.resolve(
         process.cwd(),
-        "supabase/migrations/20261117_rollback_performance_optimization.sql"
+        "supabase/sql/rollbacks/20261117_rollback_performance_optimization.sql"
       );
       expect(fs.existsSync(rollbackPath)).toBe(true);
 
