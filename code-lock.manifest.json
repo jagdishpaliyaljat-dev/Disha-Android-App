@@ -906,7 +906,7 @@
     "src/utils/nativePushService.ts": "c351721a777cb9df54e653ede37c3943eb9f4b440624d7c6fe47282d024751e9",
     "src/utils/notificationsStorage.ts": "81e38e9c3997e36e463c662347f15950a5e7fb91da0aab34ca7676feb3410005",
     "src/utils/pdfConfigService.ts": "ed73cec59463f06b30bcf3b38348ea0834b231b4a1ab32f78628cfc06bbf77f7",
-    "src/utils/pdfGenerator.ts": "0f61b65c7aa67feb35cb7cd903d05b2f67ca5415b519f9f8b998e92c5d48e886",
+    "src/utils/pdfGenerator.ts": "4948e41bc2dd4b0409d9a23f868ab42ac48e3efa8fdbff931883ff555690490f",
     "src/utils/performanceOptimizer.ts": "e155589f55d9a8e329efd0ac6fad3bc31bfbc4b9a21c46bfbb16880729e60d7c",
     "src/utils/performanceStorage.ts": "4b67b87e4d513f538d62e8a513ca9860f2967475df0999a89bcaabe3da38e6b6",
     "src/utils/permanentDataIntegrity.ts": "6719a60d79e30614cf682053bd3fd2015feafd4ad68c3ff0d2fbd84843acaff2",
@@ -1282,7 +1282,7 @@
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
     "x_post_draft.txt": "7ab8822ba9fd54b74f7aa24b4af584c27a6fd28c41a3e8f8eb88ed3eeed8e8c3"
   },
-  "lastSealedAt": "2026-12-23T06:27:24.989Z",
+  "lastSealedAt": "2026-12-23T06:32:02.343Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

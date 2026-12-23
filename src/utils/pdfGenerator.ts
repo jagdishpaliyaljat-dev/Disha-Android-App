@@ -911,7 +911,7 @@ export function generateDisha2020PDFHTML(
 
           <!-- Clean Editorial Cover Footer -->
           <div class="cover-footer-bar">
-            <div class="cover-foot-tag">${escapeHTML(meta.instructionsText || "DishaPYQ • dishapyq.online • Precision Exam Preparation")}</div>
+            <div class="cover-foot-tag"><a href="https://dishapyq.online" style="color: #7045d8; font-weight: 700; text-decoration: none;">DishaPYQ</a> • ${escapeHTML(meta.instructionsText || "Precision Exam Preparation (dishapyq.online)")}</div>
             ${coverPageNumberStr ? `<div class="cover-foot-num">${coverPageNumberStr}</div>` : ""}
           </div>
         </div>
@@ -1073,7 +1073,7 @@ export function generateDisha2020PDFHTML(
             meta.showHeaderFooter || pageNumberStr
               ? `
           <footer class="paper-footer">
-            <span>${meta.showHeaderFooter ? escapeHTML(meta.instructionsText || "DishaPYQ • dishapyq.online • Precision Exam Practice") : ""}</span>
+            <span>${meta.showHeaderFooter ? `Practiced on <a href="https://dishapyq.online" style="color: #7045d8; font-weight: 700; text-decoration: none;">DishaPYQ</a> • ${escapeHTML(meta.instructionsText || "Precision Exam Practice")}` : `<a href="https://dishapyq.online" style="color: #7045d8; font-weight: 700; text-decoration: none;">DishaPYQ</a>`}</span>
             ${pageNumberStr ? `<span class="footer-page-num">${pageNumberStr}</span>` : ""}
           </footer>
           `
@@ -1165,7 +1165,7 @@ export function generateDisha2020PDFHTML(
         </div>
 
         <footer class="paper-footer">
-          <span>DishaPYQ • Official Response Sheet</span>
+          <span>Practiced on <a href="https://dishapyq.online" style="color: #7045d8; font-weight: 700; text-decoration: none;">DishaPYQ</a> • Official Response Sheet</span>
           ${pageNumberStr ? `<span class="footer-page-num">${pageNumberStr}</span>` : ""}
         </footer>
       </section>
@@ -1244,7 +1244,7 @@ export function generateDisha2020PDFHTML(
           </main>
 
           <footer class="paper-footer">
-            <span>DishaPYQ • Verified Answer Key</span>
+            <span>Practiced on <a href="https://dishapyq.online" style="color: #7045d8; font-weight: 700; text-decoration: none;">DishaPYQ</a> • Verified Answer Key</span>
             ${pageNumberStr ? `<span class="footer-page-num">${pageNumberStr}</span>` : ""}
           </footer>
         </section>
