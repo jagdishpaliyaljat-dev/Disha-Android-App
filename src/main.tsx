@@ -47,6 +47,22 @@ if (typeof window !== "undefined") {
   } catch (_) {}
 }
 
+// Detect low-RAM / low-core / reduced-motion devices before first paint so CSS can
+// disable expensive backdrop-blur and continuous shimmer animations cleanly.
+if (typeof window !== "undefined" && typeof document !== "undefined") {
+  try {
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const lowMem = typeof nav.deviceMemory === "number" && nav.deviceMemory <= 3;
+    const lowCores = typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency <= 4;
+    const reduced =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (lowMem || lowCores || reduced) {
+      document.documentElement.classList.add("disha-low-end");
+    }
+  } catch {}
+}
+
 ReactDOM.createRoot(document.getElementById('root')!, {
   onUncaughtError: (error, errorInfo) => {
     captureSentryError(error, { hook: "react.onUncaughtError", componentStack: errorInfo?.componentStack });
@@ -79,22 +95,6 @@ if (typeof window !== "undefined") {
   } else {
     setTimeout(runCleanSlate, 0);
   }
-}
-
-// Detect low-RAM / low-core / reduced-motion devices before first paint so CSS can
-// disable expensive backdrop-blur and continuous shimmer animations cleanly.
-if (typeof window !== "undefined" && typeof document !== "undefined") {
-  try {
-    const nav = navigator as Navigator & { deviceMemory?: number };
-    const lowMem = typeof nav.deviceMemory === "number" && nav.deviceMemory <= 3;
-    const lowCores = typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency <= 4;
-    const reduced =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (lowMem || lowCores || reduced) {
-      document.documentElement.classList.add("disha-low-end");
-    }
-  } catch {}
 }
 
 // Unified splash (P0): capacitor.config.ts sets launchAutoHide:false, so the

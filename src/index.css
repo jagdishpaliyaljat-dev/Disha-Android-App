@@ -893,3 +893,9 @@
     margin-top: 12mm;
   }
 }
+
+/* Defer layout/paint for off-screen cards in long feeds on Chromium/Android WebView */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+}

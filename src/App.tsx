@@ -89,7 +89,7 @@ import {
   mergeRemoteEnforcementIntoProfile,
 } from './utils/accountEnforcement';
 import { loadUserProfile, saveUserProfile, isUserAdmin, isSuperAdmin, isProfileAuthenticated, updateDailyAppStreak } from './utils/userProfileStorage';
-import { createGuestUserProfile } from './utils/guestManager';
+import { createGuestUserProfile, migrateGuestDataToCloudOnAuth } from './utils/guestManager';
 import { setSentryUser, clearSentryUser } from './utils/sentryInit';
 import { identifyPostHogUser, resetPostHogUser, setPostHogAdminOptOut } from './utils/posthogInit';
 import { resolvePathToNavigationState, buildCanonicalPath, isKnownTab, safeDecodeURIComponent } from './utils/routeNavigation';
@@ -179,11 +179,11 @@ function safeLazy<T extends React.ComponentType<any>>(
         const isChunkFail =
           errMsg.includes('dynamically imported module') ||
           errMsg.includes('Loading chunk') ||
-          errMsg.includes('Failed to fetch') ||
           errMsg.includes('ChunkLoadError') ||
           err?.name === 'ChunkLoadError';
 
-        if (isChunkFail && typeof window !== 'undefined') {
+        const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
+        if (isChunkFail && isOnline && typeof window !== 'undefined') {
           const RELOAD_KEY = 'disha_chunk_reload_lock';
           const lastReload = safeGetSessionStorageItem(RELOAD_KEY);
           if (!lastReload || Date.now() - Number(lastReload) > 15000) {
@@ -191,7 +191,15 @@ function safeLazy<T extends React.ComponentType<any>>(
             const targetUrl = `/?recovery=1&_t=${Date.now()}`;
             const cleanupPromises: Promise<unknown>[] = [];
             if (typeof caches !== 'undefined') {
-              cleanupPromises.push(caches.keys().then((names) => Promise.all(names.map((n) => caches.delete(n)))));
+              cleanupPromises.push(
+                caches.keys().then((names) =>
+                  Promise.all(
+                    names
+                      .filter((n) => n !== 'static-quiz-data-cache')
+                      .map((n) => caches.delete(n))
+                  )
+                )
+              );
             }
             if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
               cleanupPromises.push(navigator.serviceWorker.getRegistrations().then((regs) => Promise.all(regs.map((r) => r.unregister()))));
@@ -2652,7 +2660,6 @@ function AppContent({
           // (Audit P0-3: this engine existed but was never called, and its
           // progress block deleted data without writing it anywhere.)
           try {
-            const { migrateGuestDataToCloudOnAuth } = await import('./utils/guestManager');
             const guestMigration = await migrateGuestDataToCloudOnAuth(u.id).catch(() => null);
             if (guestMigration && guestMigration.migratedProgress > 0) {
               // Pull the merged guest progress into the in-memory store.

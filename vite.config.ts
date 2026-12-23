@@ -140,8 +140,34 @@ export default defineConfig(({ command }) => {
           clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           // iOS launch images are fetched on demand by the matching device only;
-          // keep them out of the SW precache so install size stays lean.
-          globIgnores: ['**/apple-touch-startup-*.png'],
+          // Admin, PDF/export, AI importer, and RichText/Markdown chunks cache on
+          // demand via runtimeCache so initial SW install stays lean (~3 MB vs 9.2 MB).
+          globIgnores: [
+            '**/apple-touch-startup-*.png',
+            '**/assets/Admin*.js',
+            '**/assets/MonetizationHub-*.js',
+            '**/assets/PlanManagementDashboard-*.js',
+            '**/assets/StudentCrmHub-*.js',
+            '**/assets/StaffManagementSection-*.js',
+            '**/assets/BackupRestoreSection-*.js',
+            '**/assets/AIApiManagementSection-*.js',
+            '**/assets/AIImportModal-*.js',
+            '**/assets/AddQuestionsModal-*.js',
+            '**/assets/HTMLImportMCQModal-*.js',
+            '**/assets/ExcelCsvQuestionImporter-*.js',
+            '**/assets/BulkQuestionDeleteModal-*.js',
+            '**/assets/DuplicateQuestionsHubModal-*.js',
+            '**/assets/QuestionHealthAuditor-*.js',
+            '**/assets/QuestionReportDesk-*.js',
+            '**/assets/PDFExportModal-*.js',
+            '**/assets/jspdf*.js',
+            '**/assets/html2canvas*.js',
+            '**/assets/smartArticleImporter-*.js',
+            '**/assets/aiProviderService-*.js',
+            '**/assets/RichText-*.js',
+            '**/assets/GfmMarkdown-*.js',
+            '**/fonts/kalam-*.woff2',
+          ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [

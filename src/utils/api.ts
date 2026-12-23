@@ -14,15 +14,24 @@ export async function apiFetch(url: string, options: RequestInit = {}): Promise<
     ...(options.headers as Record<string, string> || {}),
   };
 
-  // Attach verified Supabase Auth JWT token for backend Authorization
   if (!headers["Authorization"] && !headers["authorization"]) {
+    let sessionTimer: ReturnType<typeof setTimeout> | null = null;
     try {
-      const { data } = await supabase.auth.getSession();
-      const token = data?.session?.access_token;
+      const sessionRes = await Promise.race([
+        supabase.auth.getSession(),
+        new Promise<null>((resolve) => {
+          sessionTimer = setTimeout(() => resolve(null), 2500);
+        }),
+      ]);
+      const token = sessionRes?.data?.session?.access_token;
       if (token) {
         headers["Authorization"] = `Bearer ${token}`;
       }
-    } catch (_) {}
+    } catch (_) {
+      // Proceed without Authorization header if session lookup fails or times out
+    } finally {
+      if (sessionTimer !== null) clearTimeout(sessionTimer);
+    }
   }
 
   return fetch(finalUrl, {
