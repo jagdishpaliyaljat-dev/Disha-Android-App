@@ -11,6 +11,7 @@
   "unlockedFiles": [],
   "files": {
     ".agent/skills/strict-minimal-scope/SKILL.md": "493739c974feb0166d92e8270b9e8080bd2e86a59e905c1aaf3b30c7fcdbb3f8",
+    ".agents/environment.json": "fffb2a5ff7934095d5bc967fc19292b5fd57cb1d9d7956d7a01906ee22b2351b",
     ".env.example": "0bb8ad9f3ce692d5c231dab66e044546def86f7afdd14a9ee902ef6e909640cf",
     ".github/workflows/build-aab.yml": "3673c79f0c814d4f9d15b845787aefe527d9ca265a515a9ea0743b9c19b705e2",
     ".github/workflows/build-apk.yml": "636f227317310e72a8c66149c7bfa90d19259401882629b0f9d33334fa995ff3",
@@ -1190,7 +1191,7 @@
     "vite.config.ts": "cb1b224925ccb253127c80dbdd951ea2ac7b178b29eb9844ca72ca1c9f348fba",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-23T15:39:49.732Z",
+  "lastSealedAt": "2026-12-23T15:41:43.273Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
