@@ -34,6 +34,12 @@ jobs:
       - name: Typecheck
         run: pnpm run lint
 
+      - name: Strict Typecheck (ratchet scope)
+        run: pnpm run lint:strict
+
+      - name: ESLint (JS + TS)
+        run: pnpm run lint:js && pnpm run lint:ts
+
       - name: Core Regression Tests
         # NOTE (2026-12-13): a full-suite CI step was tried twice and
         # reverted — runs 49089581196 (parallel: sticky /sb-proxy 522
@@ -64,6 +70,9 @@ jobs:
           tests/realtime-battle.test.ts
           tests/scheduled-live-battle.test.ts
           tests/battle-ui-redesign.test.tsx
+          tests/middleware-seo-guards.test.ts
+          tests/geo-visibility-fixes.test.ts
+          tests/pricing-page-seo.test.tsx
           --testTimeout=20000
 
       - name: Build project

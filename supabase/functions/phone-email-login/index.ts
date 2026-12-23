@@ -1,12 +1,13 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import { checkDistributedRateLimit, type RateLimitEntry } from "../_shared/rateLimit.ts";
 
 const PHONE_AUTH_DOMAIN = "phone.disha.app";
 const MOBILE_PATTERN = /^(?:\+?91|0)?([6-9]\d{9})$/;
 
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_ATTEMPTS = 10;
-const rateBuckets = new Map<string, { start: number; count: number }>();
+const rateBuckets = new Map<string, RateLimitEntry>();
 
 function isRateLimited(key: string): boolean {
   const now = Date.now();
@@ -68,8 +69,26 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    return json({ error: "Server configuration missing" }, 500);
+  }
+
+  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
   const clientIp = (req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
-  if (isRateLimited(`ip:${clientIp}`)) {
+  const ipLimit = await checkDistributedRateLimit(adminClient, {
+    key: `fn:phone-email-login:ip:${clientIp}`,
+    limit: RATE_MAX_ATTEMPTS,
+    windowMs: RATE_WINDOW_MS,
+    fallbackMap: rateBuckets,
+  });
+  if (!ipLimit.allowed) {
     return json({ error: "Too many login attempts. Please wait a minute and try again." }, 429);
   }
 
@@ -87,21 +106,15 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Valid 10-digit mobile number and password are required." }, 400);
   }
 
-  if (isRateLimited(`phone:${normalizedPhone}`)) {
+  const phoneLimit = await checkDistributedRateLimit(adminClient, {
+    key: `fn:phone-email-login:phone:${normalizedPhone}`,
+    limit: RATE_MAX_ATTEMPTS,
+    windowMs: RATE_WINDOW_MS,
+    fallbackMap: rateBuckets,
+  });
+  if (!phoneLimit.allowed) {
     return json({ error: "Too many login attempts for this mobile number. Please wait a minute." }, 429);
   }
-
-  const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
-
-  if (!supabaseUrl || !serviceRoleKey) {
-    return json({ error: "Server configuration missing" }, 500);
-  }
-
-  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
 
   // Resolve candidate auth emails for this phone number without exposing PII on failure
   const candidateEmails: string[] = [];

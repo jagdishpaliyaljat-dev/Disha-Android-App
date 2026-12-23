@@ -1,6 +1,6 @@
 {
-  "name": "DISHA 20-20 (दिशा 20-20) — Competitive Exam Preparation",
-  "description": "DISHA 20-20 (दिशा 20-20) is a premier Indian competitive-exam preparation platform for RAS, REET, Patwar, 1st Grade, and RPSC exams with bilingual MCQs, PYQ Vault, Live Mock Tests, and smart analytics.",
+  "name": "DishaPYQ — RPSC, RSSB, REET & CET PYQ Practice",
+  "description": "DishaPYQ (dishapyq.online, com.rajexam.prep) is a bilingual (Hindi & English) competitive-exam preparation platform for RPSC RAS, REET, CET, Patwar, LDC, Police/SI, SSC & UPSC with PYQ Vault, 5th Option (E) OMR mock tests, and AI doubt explanations.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

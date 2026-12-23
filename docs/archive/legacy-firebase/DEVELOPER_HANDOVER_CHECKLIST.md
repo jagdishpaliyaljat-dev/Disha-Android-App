@@ -22,7 +22,7 @@ Ensure the incoming engineer has been granted appropriate role-based access acro
 
 ## 2. Workstation Setup & Verification Checklist
 
-Complete the local workstation setup following [LOCAL_DEVELOPMENT_SETUP.md](file:///data/user/0/com.termux/files/home/Disha-/docs/LOCAL_DEVELOPMENT_SETUP.md):
+Complete the local workstation setup following [LOCAL_DEVELOPMENT_SETUP.md](./LOCAL_DEVELOPMENT_SETUP.md):
 
 - [ ] **Node.js 22.x Installed:** Verified via `node -v` (Must output `v22.x.x`).
 - [ ] **pnpm Installed:** Verified via `pnpm -v` (Must be $\ge 9.0.0$).
@@ -65,15 +65,15 @@ Incoming engineers must strictly uphold the following core architectural invaria
 
 | Operational Task | Guide / Reference File | Key Command or Endpoint |
 |:---|:---|:---|
-| **Deploying to Production** | [DEPLOYMENT_RELEASE_GUIDE.md](file:///data/user/0/com.termux/files/home/Disha-/docs/DEPLOYMENT_RELEASE_GUIDE.md) | `git push origin main` or `vercel --prod` |
-| **Instant Rollback** | [DEPLOYMENT_RELEASE_GUIDE.md](file:///data/user/0/com.termux/files/home/Disha-/docs/DEPLOYMENT_RELEASE_GUIDE.md) | Vercel Dashboard -> Deployments -> Instant Rollback |
-| **Full Database Backup** | [BACKUP_RESTORE_GUIDE.md](file:///data/user/0/com.termux/files/home/Disha-/docs/BACKUP_RESTORE_GUIDE.md) | `POST /api/admin/backup/export` |
-| **Database Disaster Recovery** | [BACKUP_RESTORE_GUIDE.md](file:///data/user/0/com.termux/files/home/Disha-/docs/BACKUP_RESTORE_GUIDE.md) | `POST /api/admin/backup/restore` |
-| **Publishing Snapshot CDN** | [SYSTEM_ARCHITECTURE.md](file:///data/user/0/com.termux/files/home/Disha-/docs/SYSTEM_ARCHITECTURE.md) | `POST /api/admin/snapshots/publish` |
-| **Purging Static Cache** | [BACKEND_API_REFERENCE.md](file:///data/user/0/com.termux/files/home/Disha-/docs/BACKEND_API_REFERENCE.md) | `POST /api/quiz-assets/invalidate` |
-| **Adding AI API Keys** | [ADMIN_PANEL_GUIDE.md](file:///data/user/0/com.termux/files/home/Disha-/docs/ADMIN_PANEL_GUIDE.md) | Admin Console -> AI API Settings |
-| **Running Stress Tests** | [TESTING_GUIDE.md](file:///data/user/0/com.termux/files/home/Disha-/docs/TESTING_GUIDE.md) | `npx tsx tests/concurrency_1000_users_stress_test.ts` |
-| **Production Health Check** | [TESTING_GUIDE.md](file:///data/user/0/com.termux/files/home/Disha-/docs/TESTING_GUIDE.md) | `npx tsx scripts/run_production_health_check.ts` |
+| **Deploying to Production** | [DEPLOYMENT_RELEASE_GUIDE.md](./DEPLOYMENT_RELEASE_GUIDE.md) | `git push origin main` or `vercel --prod` |
+| **Instant Rollback** | [DEPLOYMENT_RELEASE_GUIDE.md](./DEPLOYMENT_RELEASE_GUIDE.md) | Vercel Dashboard -> Deployments -> Instant Rollback |
+| **Full Database Backup** | [BACKUP_RESTORE_GUIDE.md](./BACKUP_RESTORE_GUIDE.md) | `POST /api/admin/backup/export` |
+| **Database Disaster Recovery** | [BACKUP_RESTORE_GUIDE.md](./BACKUP_RESTORE_GUIDE.md) | `POST /api/admin/backup/restore` |
+| **Publishing Snapshot CDN** | [SYSTEM_ARCHITECTURE.md](./SYSTEM_ARCHITECTURE.md) | `POST /api/admin/snapshots/publish` |
+| **Purging Static Cache** | [BACKEND_API_REFERENCE.md](./BACKEND_API_REFERENCE.md) | `POST /api/quiz-assets/invalidate` |
+| **Adding AI API Keys** | [ADMIN_PANEL_GUIDE.md](./ADMIN_PANEL_GUIDE.md) | Admin Console -> AI API Settings |
+| **Running Stress Tests** | [TESTING_GUIDE.md](./TESTING_GUIDE.md) | `npx tsx tests/concurrency_1000_users_stress_test.ts` |
+| **Production Health Check** | [TESTING_GUIDE.md](./TESTING_GUIDE.md) | `npx tsx scripts/run_production_health_check.ts` |
 
 ---
 

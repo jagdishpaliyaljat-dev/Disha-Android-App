@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import { checkDistributedRateLimit } from "../_shared/rateLimit.ts";
 
 const DEFAULT_ORIGIN = "https://dishapyq.online";
 
@@ -1124,7 +1125,13 @@ Deno.serve(async (req: Request) => {
       rateLimitMax = GUEST_CHAT_MAX_REQ;
     }
 
-    if (isChatRateLimited(rateLimitKey, rateLimitMax)) {
+    const chatLimit = await checkDistributedRateLimit(adminClient, {
+      key: `fn:ai-gateway:${rateLimitKey}`,
+      limit: rateLimitMax,
+      windowMs: CHAT_WINDOW_MS,
+      fallbackMap: chatHits,
+    });
+    if (!chatLimit.allowed) {
       return json({ error: "Too many AI requests. Please wait a minute and retry." }, 429);
     }
 

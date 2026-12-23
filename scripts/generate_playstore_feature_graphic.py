@@ -64,7 +64,7 @@ draw.text((60, 100), "DISHA PYQ", font=font_brand, fill=(255, 255, 255, 255))
 draw.text((60, 150), "दिशा 20-20 PYQ बैंक", font=font_title, fill=(245, 158, 11, 255))
 
 # Subheading & Hook
-draw.text((60, 222), "20,000+ पुराने सवाल • 100% सटीक व्याख्या", font=font_subtitle, fill=(241, 245, 249, 255))
+draw.text((60, 222), "16,004 पुराने सवाल • 100% सटीक व्याख्या", font=font_subtitle, fill=(241, 245, 249, 255))
 draw.text((60, 260), "Exam, Subject, Chapter & Topic-wise वर्गीकरण", font=font_subtitle, fill=(148, 163, 184, 255))
 
 # 3 Feature Badges on Left

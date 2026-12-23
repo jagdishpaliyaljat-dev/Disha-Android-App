@@ -32,24 +32,22 @@ export default defineConfig(({ command }) => {
         name: 'non-blocking-css',
         enforce: 'post' as const,
         transformIndexHtml(html: string) {
-          return html
-            .replace(
-              /<link rel="stylesheet"([^>]*href="\/assets\/[^"]+\.css"[^>]*)>/g,
-              '<link rel="stylesheet"$1 media="print" onload="this.media=\'all\'"><noscript><link rel="stylesheet"$1></noscript>'
-            )
-            .replace(
-              /<script(?![^>]*\b(?:src|type="application\/ld\+json")=)([^>]*)>([\s\S]*?)<\/script>/gi,
-              (_match, attrs, code) => {
-                const trimmed = code.trim();
-                if (!trimmed) return `<script${attrs}></script>`;
-                try {
-                  const result = transformSync(trimmed, { minify: true, loader: 'js' });
-                  return `<script${attrs}>${result.code.trim()}</script>`;
-                } catch {
-                  return `<script${attrs}>${code}</script>`;
-                }
+          // CSP script-src forbids inline event handlers (onload="..."), so do
+          // not rewrite stylesheet links into inline-handler preload hacks.
+          // Minify any remaining inline JS only if present (data JSON-LD is skipped).
+          return html.replace(
+            /<script(?![^>]*\b(?:src|type="application\/ld\+json")=)([^>]*)>([\s\S]*?)<\/script>/gi,
+            (_match, attrs, code) => {
+              const trimmed = code.trim();
+              if (!trimmed) return `<script${attrs}></script>`;
+              try {
+                const result = transformSync(trimmed, { minify: true, loader: 'js' });
+                return `<script${attrs}>${result.code.trim()}</script>`;
+              } catch {
+                return `<script${attrs}>${code}</script>`;
               }
-            );
+            }
+          );
         },
       },
       VitePWA({

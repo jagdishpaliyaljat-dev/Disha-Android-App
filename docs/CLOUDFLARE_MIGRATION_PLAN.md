@@ -1,5 +1,8 @@
 # Cloudflare Migration Plan — DishaPYQ
 
+> [!NOTE]
+> **Status Update (2026-12-23):** `vercel.json` अब रिपॉज़िटरी से हटाया जा चुका है और **Cloudflare Pages** (`wrangler.toml`, `functions/`, `public/_headers`, `public/_redirects`) + **Cloudflare R2** प्राथमिक सक्रिय आर्किटेक्चर हैं। `api/*.js` single source of truth है (CI `cp -r api functions/_handlers` चलाता है)। नीचे दिया गया दस्तावेज़ माइग्रेशन डिज़ाइन/संदर्भ के लिए सुरक्षित है।
+
 **तारीख:** 2026-12-13 · **कारण:** Vercel free tier CDN Requests limit (10 लाख/महीना) 108% cross,
 account 14 Dec 2026 को pause होने की चेतावनी। **लक्ष्य:** ₹0 में Cloudflare Pages पर पूरी site,
 बिना किसी downtime के।

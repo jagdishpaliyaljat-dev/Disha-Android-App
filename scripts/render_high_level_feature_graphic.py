@@ -102,7 +102,7 @@ draw.text((60, 135), "DISHA PYQ", font=f_brand_eng, fill=(255, 255, 255, 255))
 draw.text((310, 128), "दिशा 20-20", font=f_hero, fill=(245, 158, 11, 255))
 
 # Main Value Headline
-draw.text((60, 204), "20,000+ प्रामाणिक पूर्व वर्ष प्रश्न बैंक", font=f_sub, fill=(248, 250, 252, 255))
+draw.text((60, 204), "16,004 प्रामाणिक पूर्व वर्ष प्रश्न बैंक", font=f_sub, fill=(248, 250, 252, 255))
 draw.text((60, 238), "Exam, Subject, Chapter & Topic-wise Deep Filtration", font=f_tag, fill=(148, 163, 184, 255))
 
 # 3 Luxury Glass Badges on Left

@@ -4757,6 +4757,7 @@ function AppContent({
             onNavigateHome={() => setActiveTab('home')}
             onStartPracticing={() => setActiveTab('topics')}
             onOpenPremium={() => setIsPremiumModalOpen(true)}
+            vipEnabled={vipProgramOn}
           />
         )}
 

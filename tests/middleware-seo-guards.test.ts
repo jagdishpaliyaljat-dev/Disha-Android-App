@@ -174,7 +174,7 @@ describe("Cloudflare _middleware SEO guards", () => {
     expect(cleanRes.headers.get("x-robots-tag")).toBeNull();
   });
 
-  it("renders /pricing as plain text with ₹ prices for AI search bots", async () => {
+  it("renders /pricing as plain text aligned to 100% Free (₹0) for AI search bots", async () => {
     for (const ua of ["GPTBot", "OAI-SearchBot", "PerplexityBot", "ClaudeBot"]) {
       const res = await onRequest(
         makeContext("https://dishapyq.online/pricing", { ua })
@@ -182,8 +182,8 @@ describe("Cloudflare _middleware SEO guards", () => {
       expect(res.status, ua).toBe(200);
       const html = await res.text();
       expect(html, ua).toContain('<link rel="canonical" href="https://dishapyq.online/pricing" />');
-      const prices = Array.from(new Set(html.match(/₹[0-9][0-9,.]*/g) || []));
-      expect(prices, ua).toEqual(expect.arrayContaining(["₹0", "₹1", "₹10", "₹29", "₹59", "₹149", "₹249"]));
+      expect(html, ua).toContain("100% Free (₹0)");
+      expect(html, ua).not.toMatch(/₹1\b|₹10\b|₹29\b|₹59\b|₹149\b|₹249\b/);
     }
   });
 

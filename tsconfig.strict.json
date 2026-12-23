@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true
+  },
+  "include": [
+    "src/vite-env.d.ts",
+    "src/utils/routeSeoConfig.ts",
+    "src/utils/routeNavigation.ts",
+    "src/components/AboutPage.tsx",
+    "src/components/PrivacyPolicyPage.tsx",
+    "src/components/TermsOfServicePage.tsx",
+    "src/components/DisclaimerPage.tsx"
+  ]
+}

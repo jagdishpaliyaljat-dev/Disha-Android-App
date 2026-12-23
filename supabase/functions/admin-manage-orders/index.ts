@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import { checkDistributedRateLimit } from "../_shared/rateLimit.ts";
 
 // Admin allow-list is managed from the admin panel via app_settings.key =
 // 'admin_emails'. The hardcoded list below is only a bootstrap fallback used
@@ -67,26 +68,30 @@ function corsHeaders(origin: string | null): Record<string, string> {
 // Per-instance IP rate limit (E2E audit P1-3). In-memory map resets on cold
 // start — a defence-in-depth throttle against order/push spam, not a
 // distributed quota. Sibling of the admin-crm-config pattern.
+// Distributed IP rate limit backed by Postgres check_rate_limit RPC
+// with safe in-memory fallback on transient DB errors.
 const rateLimitHits = new Map<string, { start: number; count: number }>();
-function isRateLimitedIp(req: Request, limitPerMinute: number): boolean {
+async function isRateLimitedIp(req: Request, limitPerMinute: number): Promise<boolean> {
   const ip =
     (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
     req.headers.get("cf-connecting-ip") ||
     "unknown";
-  const now = Date.now();
-  const entry = rateLimitHits.get(ip);
-  if (!entry || now - entry.start > 60_000) {
-    rateLimitHits.set(ip, { start: now, count: 1 });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > limitPerMinute;
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  const admin = url && serviceKey ? createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
+  const res = await checkDistributedRateLimit(admin, {
+    key: `fn:admin-manage-orders:ip:${ip}`,
+    limit: limitPerMinute,
+    windowMs: 60_000,
+    fallbackMap: rateLimitHits,
+  });
+  return !res.allowed;
 }
 Deno.serve(async (req: Request) => {
   const cors = corsHeaders(req.headers.get("Origin"));
 
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (isRateLimitedIp(req, 120)) {
+  if (await isRateLimitedIp(req, 120)) {
     return new Response(JSON.stringify({ error: "Too many requests. Please try again shortly." }), {
       status: 429,
       headers: { ...cors, "Content-Type": "application/json", "Retry-After": "60" },
