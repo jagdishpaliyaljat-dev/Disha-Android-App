@@ -292,14 +292,17 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
 
     const nameInput = container.querySelector('input[autocomplete="name"]') as HTMLInputElement;
     const emailInput = container.querySelector('input[type="email"]') as HTMLInputElement;
+    const mobileInput = container.querySelector('#login-mobile') as HTMLInputElement;
     const passwordInput = container.querySelector('input[type="password"]') as HTMLInputElement;
     const form = container.querySelector('form') as HTMLFormElement;
 
     expect(nameInput).toBeTruthy();
+    expect(mobileInput).toBeTruthy();
 
     await act(async () => {
       setInputValue(nameInput, 'Priya Verma');
       setInputValue(emailInput, 'newstudent@disha.test');
+      setInputValue(mobileInput, '9876543211');
       setInputValue(passwordInput, 'SecurePass99');
     });
 
@@ -313,7 +316,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
         email: 'newstudent@disha.test',
         password: 'SecurePass99',
         options: expect.objectContaining({
-          data: { full_name: 'Priya Verma' },
+          data: { full_name: 'Priya Verma', phone: '9876543211' },
         }),
       })
     );
@@ -327,14 +330,14 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
         user: {
           id: 'signup-user-2',
           email: 'instant@disha.test',
-          user_metadata: { full_name: 'Rohan Meena' },
+          user_metadata: { full_name: 'Rohan Meena', phone: '9876543212' },
           created_at: '2026-12-07T00:00:00.000Z',
         },
         session: {
           user: {
             id: 'signup-user-2',
             email: 'instant@disha.test',
-            user_metadata: { full_name: 'Rohan Meena' },
+            user_metadata: { full_name: 'Rohan Meena', phone: '9876543212' },
             created_at: '2026-12-07T00:00:00.000Z',
           },
           access_token: 'signup_access',
@@ -354,11 +357,13 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     });
 
     const emailInput = container.querySelector('input[type="email"]') as HTMLInputElement;
+    const mobileInput = container.querySelector('#login-mobile') as HTMLInputElement;
     const passwordInput = container.querySelector('input[type="password"]') as HTMLInputElement;
     const form = container.querySelector('form') as HTMLFormElement;
 
     await act(async () => {
       setInputValue(emailInput, 'instant@disha.test');
+      setInputValue(mobileInput, '9876543212');
       setInputValue(passwordInput, 'SecurePass99');
     });
 
@@ -371,6 +376,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       expect.objectContaining({
         id: 'signup-user-2',
         email: 'instant@disha.test',
+        phone: '9876543212',
         name: 'Rohan Meena',
       })
     );
@@ -549,10 +555,12 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     });
 
     const emailInput = container.querySelector('input[type="email"]') as HTMLInputElement;
+    const mobileInput = container.querySelector('#login-mobile') as HTMLInputElement;
     const passwordInput = container.querySelector('input[type="password"]') as HTMLInputElement;
 
     await act(async () => {
       setInputValue(emailInput, 'ghost@disha.test');
+      setInputValue(mobileInput, '9876543213');
       setInputValue(passwordInput, 'SecurePass99');
     });
 
@@ -593,6 +601,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     });
     await act(async () => {
       setInputValue(container.querySelector('input[type="email"]') as HTMLInputElement, 'a@b.co');
+      setInputValue(container.querySelector('#login-mobile') as HTMLInputElement, '9876543214');
       setInputValue(container.querySelector('#login-password') as HTMLInputElement, 'Password123');
     });
     await act(async () => {
@@ -786,12 +795,15 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     });
 
     const fullNameInput = container.querySelector('#login-fullname') as HTMLInputElement;
+    const mobileInput = container.querySelector('#login-mobile') as HTMLInputElement;
     expect(fullNameInput).toBeTruthy();
+    expect(mobileInput).toBeTruthy();
     expect((container.querySelector('#login-email') as HTMLInputElement).value).toBe('freshuser@disha.test');
     expect((container.querySelector('#login-password') as HTMLInputElement).value).toBe('MyPass123');
 
     await act(async () => {
       setInputValue(fullNameInput, 'Kiran Rathore');
+      setInputValue(mobileInput, '9876543215');
     });
 
     await act(async () => {
@@ -803,7 +815,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       expect.objectContaining({
         email: 'freshuser@disha.test',
         password: 'MyPass123',
-        options: expect.objectContaining({ data: { full_name: 'Kiran Rathore' } }),
+        options: expect.objectContaining({ data: { full_name: 'Kiran Rathore', phone: '9876543215' } }),
       })
     );
     expect(onLoginSuccessMock).toHaveBeenCalledWith(
@@ -851,6 +863,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
 
     await act(async () => {
       setInputValue(container.querySelector('#login-fullname') as HTMLInputElement, 'Test User');
+      setInputValue(container.querySelector('#login-mobile') as HTMLInputElement, '9876543216');
     });
 
     await act(async () => {
@@ -926,7 +939,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     );
   });
 
-  test('supports 10-digit mobile number sign-in and manual signup without SMS OTP (no auto-switch, no plaintext identifier)', async () => {
+  test('supports 10-digit mobile number sign-in, moves mobile on Create Account switch, and requires email for signup', async () => {
     mockSignInWithPassword.mockResolvedValueOnce({
       data: { user: null, session: null },
       error: { message: 'Invalid login credentials' },
@@ -935,14 +948,14 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       data: {
         user: {
           id: 'mobile-user-1',
-          email: '9876543210@phone.disha.app',
+          email: 'rahul@disha.test',
           user_metadata: { full_name: 'Rahul Meena', phone: '9876543210' },
           created_at: '2026-12-09T00:00:00.000Z',
         },
         session: {
           user: {
             id: 'mobile-user-1',
-            email: '9876543210@phone.disha.app',
+            email: 'rahul@disha.test',
             user_metadata: { full_name: 'Rahul Meena', phone: '9876543210' },
             created_at: '2026-12-09T00:00:00.000Z',
           },
@@ -982,9 +995,26 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       findButton(container, 'Create Account')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     const fullNameInput = container.querySelector('#login-fullname') as HTMLInputElement;
+    const mobileInput = container.querySelector('#login-mobile') as HTMLInputElement;
+    const emailInput = container.querySelector('#login-email') as HTMLInputElement;
     expect(fullNameInput).toBeTruthy();
+    expect(mobileInput.value).toBe('9876543210');
+    expect(emailInput.value).toBe('');
+
     await act(async () => {
       setInputValue(fullNameInput, 'Rahul Meena');
+    });
+
+    // Mobile-only signup MUST be blocked until valid email is entered.
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    expect(mockSignUp).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('Please enter a valid email address.');
+
+    await act(async () => {
+      setInputValue(emailInput, 'rahul@disha.test');
     });
 
     await act(async () => {
@@ -994,7 +1024,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
 
     expect(mockSignUp).toHaveBeenCalledWith(
       expect.objectContaining({
-        email: '9876543210@phone.disha.app',
+        email: 'rahul@disha.test',
         password: 'MobilePass123',
         options: expect.objectContaining({
           data: { full_name: 'Rahul Meena', phone: '9876543210' },
@@ -1005,6 +1035,8 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect(onLoginSuccessMock).toHaveBeenCalledWith(
       expect.objectContaining({
         id: 'mobile-user-1',
+        email: 'rahul@disha.test',
+        phone: '9876543210',
         name: 'Rahul Meena',
       })
     );
@@ -1063,17 +1095,14 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       findButton(container, 'Create Account')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
 
+    const mobileInput = container.querySelector('#login-mobile') as HTMLInputElement;
+    expect(mobileInput).toBeTruthy();
+
     await act(async () => {
       setInputValue(container.querySelector('#login-fullname') as HTMLInputElement, 'Anita Sharma');
-      setInputValue(container.querySelector('#login-email') as HTMLInputElement, '9829012345');
+      setInputValue(container.querySelector('#login-email') as HTMLInputElement, 'anita@disha.test');
+      setInputValue(mobileInput, '9829012345');
       setInputValue(container.querySelector('#login-password') as HTMLInputElement, 'Unified123');
-    });
-
-    const optionalEmailInput = container.querySelector('#login-optional-email') as HTMLInputElement;
-    expect(optionalEmailInput).toBeTruthy();
-
-    await act(async () => {
-      setInputValue(optionalEmailInput, 'anita@disha.test');
     });
 
     await act(async () => {

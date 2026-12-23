@@ -17,6 +17,11 @@ import {
   ChevronDown,
   ChevronUp,
   SlidersHorizontal,
+  Copy,
+  Mail,
+  Smartphone,
+  ShieldCheck,
+  Hash,
 } from 'lucide-react';
 import { CrmAdminRole, Student360Profile } from '../../../types/studentCrm';
 import {
@@ -74,6 +79,7 @@ const formatLastOpenSafe = (val?: string | null): string => {
 interface Props {
   studentId: string;
   role: CrmAdminRole;
+  adminId?: string;
   adminEmail: string;
   onBack: () => void;
 }
@@ -88,11 +94,18 @@ const NOTIF_TYPE_OPTIONS: { id: DirectNotifType; label: string }[] = [
   { id: 'promo', label: 'Offer' },
 ];
 
-export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminEmail, onBack }) => {
+export const StudentProfile360View: React.FC<Props> = ({
+  studentId,
+  role,
+  adminId = '',
+  adminEmail,
+  onBack,
+}) => {
   const [data, setData] = useState<Student360Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [activeTab, setActiveTab] = useState<ProfileSectionTab>('overview');
+  const [resolvedAdminId, setResolvedAdminId] = useState<string>(adminId);
 
   // Membership form state
   const [planId, setPlanId] = useState('monthly');
@@ -115,6 +128,36 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
   const canManageMembership = hasCrmPermission(role, 'manage_memberships');
   const canRestrict = hasCrmPermission(role, 'restrict_accounts');
   const isSuperAdminRole = role === 'super_admin';
+
+  useEffect(() => {
+    if (adminId) {
+      setResolvedAdminId(adminId);
+      return;
+    }
+    if (!isSupabaseConfigured()) return;
+    let active = true;
+    supabase.auth
+      .getUser()
+      .then(({ data: authData }: { data: { user?: { id?: string } | null } }) => {
+        if (active && authData?.user?.id) {
+          setResolvedAdminId(authData.user.id);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [adminId]);
+
+  const handleCopy = async (label: string, value: string) => {
+    if (!value) return;
+    try {
+      await navigator.clipboard?.writeText(value);
+      triggerAdminToast(`${label} copied`, 'success');
+    } catch {
+      triggerAdminToast(`Could not copy ${label}`, 'error');
+    }
+  };
 
   const load360 = async () => {
     setLoading(true);
@@ -345,6 +388,17 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                 <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
                   {studentName}
                 </h3>
+                {p.role && (
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 ${
+                      p.role === 'super_admin' || p.role === 'admin'
+                        ? 'bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light'
+                        : 'bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {p.role.replace('_', ' ')}
+                  </span>
+                )}
                 {p.is_premium && (
                   <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-black shrink-0">
                     VIP ({p.premium_plan})
@@ -356,9 +410,6 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                {p.email || 'No email'} {p.phone ? `• ${p.phone}` : ''} • <span className="font-mono">{p.id.slice(0, 8)}</span>
-              </p>
               <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
                 Last Open: {formatLastOpenSafe(p.last_active_at)}
               </p>
@@ -374,6 +425,108 @@ export const StudentProfile360View: React.FC<Props> = ({ studentId, role, adminE
             <RefreshCw className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Refresh</span>
           </button>
+        </div>
+
+        {/* Complete User / Admin Identity Block (Never Truncated) */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-ink-600">
+          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 flex items-start justify-between gap-2 min-w-0">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-1">
+                <Hash className="w-3 h-3 shrink-0" /> User / Admin ID
+              </p>
+              <p className="text-[11px] font-mono font-bold text-slate-900 dark:text-white break-all mt-0.5" data-testid="profile360-user-id">
+                {p.id}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleCopy('User ID', p.id)}
+              aria-label="Copy User ID"
+              className="w-7 h-7 rounded-lg border border-slate-200 dark:border-ink-600 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <Copy className="w-3.5 h-3.5 text-slate-500" />
+            </button>
+          </div>
+
+          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 flex items-start justify-between gap-2 min-w-0">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-1">
+                <Mail className="w-3 h-3 shrink-0" /> Email
+              </p>
+              <p className="text-[11px] font-bold text-slate-900 dark:text-white break-all mt-0.5" data-testid="profile360-user-email">
+                {p.email || 'No email'}
+              </p>
+            </div>
+            {p.email && (
+              <button
+                type="button"
+                onClick={() => handleCopy('Email', p.email)}
+                aria-label="Copy User Email"
+                className="w-7 h-7 rounded-lg border border-slate-200 dark:border-ink-600 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center shrink-0 cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5 text-slate-500" />
+              </button>
+            )}
+          </div>
+
+          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 flex items-start justify-between gap-2 min-w-0">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-1">
+                <Smartphone className="w-3 h-3 shrink-0" /> Mobile
+              </p>
+              <p className="text-[11px] font-bold text-slate-900 dark:text-white break-all mt-0.5" data-testid="profile360-user-phone">
+                {p.phone || 'Not provided'}
+              </p>
+            </div>
+            {p.phone && (
+              <button
+                type="button"
+                onClick={() => handleCopy('Mobile', p.phone || '')}
+                aria-label="Copy User Mobile"
+                className="w-7 h-7 rounded-lg border border-slate-200 dark:border-ink-600 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center shrink-0 cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5 text-slate-500" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Admin Operator Strip — Always Shows Signed-in Admin ID & Email */}
+        <div
+          className="p-2.5 rounded-xl bg-disha-purple/5 dark:bg-disha-purple/10 border border-disha-purple/15 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+          data-testid="profile360-admin-operator"
+        >
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+            <span className="inline-flex items-center gap-1 font-black text-disha-purple dark:text-disha-purple-light uppercase tracking-wider text-[10px] shrink-0">
+              <ShieldCheck className="w-3.5 h-3.5" /> Admin ({role.replace('_', ' ')})
+            </span>
+            <span className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-200 font-semibold break-all">
+              <span>Email: {adminEmail || '—'}</span>
+              {adminEmail && (
+                <button
+                  type="button"
+                  onClick={() => handleCopy('Admin Email', adminEmail)}
+                  aria-label="Copy Admin Email"
+                  className="p-1 rounded hover:bg-disha-purple/10 cursor-pointer"
+                >
+                  <Copy className="w-3 h-3 text-disha-purple dark:text-disha-purple-light" />
+                </button>
+              )}
+            </span>
+            <span className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-200 font-mono break-all">
+              <span>ID: {resolvedAdminId || '—'}</span>
+              {resolvedAdminId && (
+                <button
+                  type="button"
+                  onClick={() => handleCopy('Admin ID', resolvedAdminId)}
+                  aria-label="Copy Admin ID"
+                  className="p-1 rounded hover:bg-disha-purple/10 cursor-pointer"
+                >
+                  <Copy className="w-3 h-3 text-disha-purple dark:text-disha-purple-light" />
+                </button>
+              )}
+            </span>
+          </div>
         </div>
 
         {/* 2-Card Fundamental Metric Strip */}

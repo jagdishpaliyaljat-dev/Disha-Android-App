@@ -78,7 +78,7 @@ export function LoginPage({
   React.useEffect(() => {
     try { window.localStorage?.removeItem("disha_last_login_email"); } catch { /* ignore */ }
   }, []);
-  const [secondaryContact, setSecondaryContact] = useState("");
+  const [signupPhone, setSignupPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -173,8 +173,17 @@ export function LoginPage({
   const switchMode = (nextMode: AuthMode) => {
     if (activeActionRef.current !== null) return;
     userEditedRef.current = true;
+    if (nextMode === "signup") {
+      const parsed = parseLoginIdentifier(email);
+      if (parsed?.kind === "phone") {
+        setSignupPhone(parsed.phone);
+        setEmail("");
+      }
+    }
     setAuthMode(nextMode);
-    setSecondaryContact("");
+    if (nextMode !== "signup") {
+      setSignupPhone("");
+    }
     setConfigNotice(null);
     setSuccessNotice(null);
     if (nextMode === "reset") {
@@ -301,41 +310,41 @@ export function LoginPage({
       return;
     }
 
-    const parsedIdentifier = parseLoginIdentifier(email);
-    if (!parsedIdentifier) {
-      setConfigNotice("Please enter a valid email address or 10-digit mobile number.");
-      return;
-    }
+    const trimmedEmail = email.trim();
+    const parsedIdentifier = parseLoginIdentifier(trimmedEmail);
+    let resolvedSignupEmail = "";
+    let resolvedSignupPhone: string | null = null;
 
-    if (authMode === "reset" && parsedIdentifier.kind === "phone") {
-      setConfigNotice("Password reset link requires a valid email address. Enter the email linked to your account, or sign in with your existing password.");
-      return;
-    }
+    if (authMode === "signup") {
+      if (!EMAIL_PATTERN.test(trimmedEmail)) {
+        setConfigNotice("Please enter a valid email address.");
+        return;
+      }
+      const normalizedSignupPhone = normalizeIndianMobile(signupPhone);
+      if (!normalizedSignupPhone) {
+        setConfigNotice("Please enter a valid 10-digit mobile number.");
+        return;
+      }
+      if (password.length < 6) {
+        setConfigNotice("Password must be at least 6 characters.");
+        return;
+      }
+      resolvedSignupEmail = trimmedEmail;
+      resolvedSignupPhone = normalizedSignupPhone;
+    } else {
+      if (!parsedIdentifier) {
+        setConfigNotice("Please enter a valid email address or 10-digit mobile number.");
+        return;
+      }
 
-    if (authMode !== "reset" && password.length < 6) {
-      setConfigNotice("Password must be at least 6 characters.");
-      return;
-    }
+      if (authMode === "reset" && parsedIdentifier.kind === "phone") {
+        setConfigNotice("Password reset link requires a valid email address. Enter the email linked to your account, or sign in with your existing password.");
+        return;
+      }
 
-    let resolvedSignupEmail = parsedIdentifier.authEmail;
-    let resolvedSignupPhone: string | null =
-      parsedIdentifier.kind === "phone" ? parsedIdentifier.phone : null;
-    const trimmedSecondary = secondaryContact.trim();
-
-    if (authMode === "signup" && trimmedSecondary) {
-      if (parsedIdentifier.kind === "email") {
-        const optionalPhone = normalizeIndianMobile(trimmedSecondary);
-        if (!optionalPhone) {
-          setConfigNotice("Please enter a valid 10-digit mobile number or leave it blank.");
-          return;
-        }
-        resolvedSignupPhone = optionalPhone;
-      } else {
-        if (!EMAIL_PATTERN.test(trimmedSecondary)) {
-          setConfigNotice("Please enter a valid email address or leave it blank.");
-          return;
-        }
-        resolvedSignupEmail = trimmedSecondary;
+      if (authMode !== "reset" && password.length < 6) {
+        setConfigNotice("Password must be at least 6 characters.");
+        return;
       }
     }
 
@@ -344,8 +353,8 @@ export function LoginPage({
       return;
     }
 
-    const authEmail = authMode === "signup" ? resolvedSignupEmail : parsedIdentifier.authEmail;
-    const displayIdentifier = parsedIdentifier.displayValue;
+    const authEmail = authMode === "signup" ? resolvedSignupEmail : parsedIdentifier!.authEmail;
+    const displayIdentifier = authMode === "signup" ? resolvedSignupEmail : parsedIdentifier!.displayValue;
 
     setActionState("email");
     productionMonitor.recordUserJourney("login", "start");
@@ -363,14 +372,14 @@ export function LoginPage({
         const edgeFetch: typeof fetch =
           ("supabaseFetch" in supabaseModule ? (supabaseModule as any).supabaseFetch : undefined) || fetch;
         const canUseUnifiedEdge =
-          parsedIdentifier.kind === "phone" &&
+          parsedIdentifier?.kind === "phone" &&
           Boolean(supabaseUrl) &&
           Boolean(supabaseAnonKey) &&
           typeof edgeFetch === "function" &&
           typeof supabase.auth.setSession === "function";
 
         let handledByUnifiedEdge = false;
-        if (canUseUnifiedEdge) {
+        if (canUseUnifiedEdge && parsedIdentifier?.kind === "phone") {
           const edgeController = typeof AbortController !== "undefined" ? new AbortController() : null;
           const edgeTimer = edgeController ? setTimeout(() => edgeController.abort(), 8000) : null;
           try {
@@ -465,9 +474,7 @@ export function LoginPage({
         });
 
         const existingMsg =
-          parsedIdentifier.kind === "phone" && !trimmedSecondary
-            ? "This mobile number is already registered. Check your password."
-            : "This email is already registered. Check your password or tap Forgot password?";
+          "This email is already registered. Check your password or tap Forgot password?";
 
         if (error) {
           if (isExistingAccountError(error.message)) {
@@ -734,10 +741,14 @@ export function LoginPage({
                     htmlFor="login-email"
                     className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
                   >
-                    {authMode === "reset" ? "Email address" : "Email or Mobile Number"}
+                    {authMode === "reset"
+                      ? "Email address"
+                      : authMode === "signup"
+                      ? "Email Address *"
+                      : "Email or Mobile Number"}
                   </label>
                   <div className="relative">
-                    {authMode !== "reset" && parseLoginIdentifier(email)?.kind === "phone" ? (
+                    {authMode === "signin" && parseLoginIdentifier(email)?.kind === "phone" ? (
                       <Smartphone className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                     ) : (
                       <Mail className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
@@ -746,15 +757,27 @@ export function LoginPage({
                       id="login-email"
                       name="email"
                       type="email"
-                      aria-label={authMode === "reset" ? "Email address" : "Email or Mobile Number"}
-                      inputMode={authMode === "reset" ? "email" : "text"}
-                      autoComplete="username"
+                      required={authMode === "signup" || authMode === "reset"}
+                      aria-required={authMode === "signup" || authMode === "reset" ? "true" : undefined}
+                      aria-label={
+                        authMode === "reset"
+                          ? "Email address"
+                          : authMode === "signup"
+                          ? "Email Address"
+                          : "Email or Mobile Number"
+                      }
+                      inputMode={authMode === "reset" || authMode === "signup" ? "email" : "text"}
+                      autoComplete={authMode === "signup" ? "email" : "username"}
                       value={email}
                       onChange={(e) => {
                         userEditedRef.current = true;
                         setEmail(e.target.value);
                       }}
-                      placeholder={authMode === "reset" ? "student@example.com" : "10-digit mobile or email"}
+                      placeholder={
+                        authMode === "reset" || authMode === "signup"
+                          ? "student@example.com"
+                          : "10-digit mobile or email"
+                      }
                       disabled={isLoading}
                       className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
                     />
@@ -762,39 +785,37 @@ export function LoginPage({
                 </motion.div>
               )}
 
-              {authMode === "signup" && (() => {
-                const parsedPrimary = parseLoginIdentifier(email);
-                const isPhonePrimary = parsedPrimary?.kind === "phone";
-                return (
-                  <motion.div variants={staggerItem}>
-                    <label
-                      htmlFor={isPhonePrimary ? "login-optional-email" : "login-optional-phone"}
-                      className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
-                    >
-                      {isPhonePrimary
-                        ? "Recovery Email (Recommended for password reset)"
-                        : "Mobile Number (Optional — for dual login)"}
-                    </label>
-                    <div className="relative">
-                      {isPhonePrimary ? (
-                        <Mail className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-                      ) : (
-                        <Smartphone className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-                      )}
-                      <input
-                        id={isPhonePrimary ? "login-optional-email" : "login-optional-phone"}
-                        type="text"
-                        inputMode={isPhonePrimary ? "email" : "tel"}
-                        value={secondaryContact}
-                        onChange={(e) => setSecondaryContact(e.target.value)}
-                        placeholder={isPhonePrimary ? "student@example.com" : "10-digit mobile (optional)"}
-                        disabled={isLoading}
-                        className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
-                      />
-                    </div>
-                  </motion.div>
-                );
-              })()}
+              {authMode === "signup" && (
+                <motion.div variants={staggerItem}>
+                  <label
+                    htmlFor="login-mobile"
+                    className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
+                  >
+                    Mobile Number *
+                  </label>
+                  <div className="relative">
+                    <Smartphone className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                    <input
+                      id="login-mobile"
+                      name="tel"
+                      type="tel"
+                      required
+                      aria-required="true"
+                      aria-label="Mobile Number"
+                      inputMode="tel"
+                      autoComplete="tel-national"
+                      value={signupPhone}
+                      onChange={(e) => {
+                        userEditedRef.current = true;
+                        setSignupPhone(e.target.value);
+                      }}
+                      placeholder="10-digit mobile number"
+                      disabled={isLoading}
+                      className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
+                    />
+                  </div>
+                </motion.div>
+              )}
 
               {authMode !== "reset" && (
                 <motion.div variants={staggerItem}>
