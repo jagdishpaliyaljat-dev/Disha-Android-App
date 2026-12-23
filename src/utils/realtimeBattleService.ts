@@ -909,6 +909,8 @@ export class RealtimeBattleManager {
   private onEventCallback: (event: BattleEventMessage) => void;
   private onPresenceCallback?: (players: BattlePlayer[]) => void;
   private isConnected: boolean = false;
+  private isDisconnected: boolean = false;
+  private connectGen: number = 0;
   private outgoingQueue: BattleEventMessage[] = [];
 
   constructor(
@@ -923,14 +925,8 @@ export class RealtimeBattleManager {
     this.onPresenceCallback = onPresence;
   }
 
-  public connect(): void {
-    const channelName = `battle_room_${this.roomCode}`;
-    this.channel = supabase.channel(channelName, {
-      config: {
-        broadcast: { self: false },
-        presence: { key: this.myPlayer.id },
-      },
-    });
+  private setupAndSubscribeChannel(channel: any): void {
+    this.channel = channel;
 
     // Listen to broadcast events
     this.channel.on("broadcast", { event: "battle_event" }, (payload: any) => {
@@ -943,7 +939,8 @@ export class RealtimeBattleManager {
     if (this.onPresenceCallback) {
       this.channel.on("presence", { event: "sync" }, () => {
         try {
-          const state = this.channel.presenceState();
+          const state = this.channel?.presenceState?.();
+          if (!state) return;
           const presentPlayers: BattlePlayer[] = [];
           Object.values(state).forEach((presences: any) => {
             if (Array.isArray(presences)) {
@@ -965,7 +962,7 @@ export class RealtimeBattleManager {
 
     // Subscribe and track self + flush queued events
     this.channel.subscribe(async (status: string) => {
-      if (status === "SUBSCRIBED") {
+      if (status === "SUBSCRIBED" && !this.isDisconnected) {
         this.isConnected = true;
         // Flush any events that were queued before connection established
         while (this.outgoingQueue.length > 0) {
@@ -983,7 +980,7 @@ export class RealtimeBattleManager {
           }
         }
         try {
-          await this.channel.track({
+          await this.channel?.track({
             player: this.myPlayer,
             onlineAt: new Date().toISOString(),
           });
@@ -992,6 +989,91 @@ export class RealtimeBattleManager {
         }
       }
     });
+  }
+
+  public connect(): void {
+    // Clean up any previous channel on this manager instance first
+    if (this.channel) {
+      this.disconnect();
+    }
+    this.isDisconnected = false;
+    const gen = ++this.connectGen;
+    const channelName = `battle_room_${this.roomCode}`;
+    const channelConfig = {
+      config: {
+        broadcast: { self: false },
+        presence: { key: this.myPlayer.id },
+      },
+    };
+
+    // Guard against reusing a stale Supabase channel still in tearing-down / subscribed state
+    // (removeChannel is async, so rapid rejoin/double-tap otherwise throws "cannot add presence callbacks after subscribe()")
+    const existingChannels: any[] =
+      typeof (supabase as any).getChannels === "function"
+        ? (supabase as any).getChannels() || []
+        : [];
+    const staleChannel = existingChannels.find(
+      (ch: any) =>
+        ch &&
+        (ch.topic === `realtime:${channelName}` || ch.topic === channelName)
+    );
+
+    if (staleChannel) {
+      const removal = Promise.resolve(
+        typeof supabase.removeChannel === "function"
+          ? supabase.removeChannel(staleChannel)
+          : undefined
+      ).catch(() => {});
+
+      const isAlreadySubscribed =
+        Boolean(staleChannel.joinedOnce) ||
+        staleChannel.state === "joined" ||
+        staleChannel.state === "joining";
+
+      if (isAlreadySubscribed) {
+        void removal.then(() => {
+          if (this.isDisconnected || this.connectGen !== gen) return;
+          const freshChannel = supabase.channel(channelName, channelConfig);
+          if (
+            freshChannel?.joinedOnce ||
+            freshChannel?.state === "joined" ||
+            freshChannel?.state === "joining"
+          ) {
+            return;
+          }
+          this.setupAndSubscribeChannel(freshChannel);
+        });
+        return;
+      }
+    }
+
+    const channel = supabase.channel(channelName, channelConfig);
+    if (
+      channel?.joinedOnce ||
+      channel?.state === "joined" ||
+      channel?.state === "joining"
+    ) {
+      const removal = Promise.resolve(
+        typeof supabase.removeChannel === "function"
+          ? supabase.removeChannel(channel)
+          : undefined
+      ).catch(() => {});
+      void removal.then(() => {
+        if (this.isDisconnected || this.connectGen !== gen) return;
+        const freshChannel = supabase.channel(channelName, channelConfig);
+        if (
+          freshChannel?.joinedOnce ||
+          freshChannel?.state === "joined" ||
+          freshChannel?.state === "joining"
+        ) {
+          return;
+        }
+        this.setupAndSubscribeChannel(freshChannel);
+      });
+      return;
+    }
+
+    this.setupAndSubscribeChannel(channel);
   }
 
   // Broadcast an event to all room participants
@@ -1040,6 +1122,8 @@ export class RealtimeBattleManager {
 
   // Leave room and unsubscribe with full Supabase v2 socket de-allocation
   public disconnect(): void {
+    this.isDisconnected = true;
+    this.connectGen += 1;
     this.outgoingQueue = [];
     if (this.channel) {
       try {

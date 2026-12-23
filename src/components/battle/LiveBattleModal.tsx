@@ -583,6 +583,12 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
     setRoomConfig(config);
     setPlayers([hostPlayer]);
 
+    // Disconnect any previous manager before creating a new room connection
+    if (managerRef.current) {
+      managerRef.current.disconnect();
+      managerRef.current = null;
+    }
+
     // Connect to Realtime
     const manager = new RealtimeBattleManager(
       code,
@@ -590,7 +596,13 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
       (ev) => handleIncomingEventRef.current(ev),
       handlePresenceUpdate
     );
-    manager.connect();
+    try {
+      manager.connect();
+    } catch (err) {
+      console.warn("Battle room realtime connect warning:", err);
+      showAppToast("Unable to connect to live battle room. Please try again.", "error");
+      return;
+    }
     managerRef.current = manager;
 
     // Track active room creation in battle telemetry
@@ -663,6 +675,12 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
     setRoomConfig(initialConfig);
     setPlayers([joinerPlayer]);
 
+    // Disconnect any previous manager before joining a room (prevents stale channel reuse)
+    if (managerRef.current) {
+      managerRef.current.disconnect();
+      managerRef.current = null;
+    }
+
     // Connect to Realtime & announce self
     const manager = new RealtimeBattleManager(
       code,
@@ -670,7 +688,13 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
       (ev) => handleIncomingEventRef.current(ev),
       handlePresenceUpdate
     );
-    manager.connect();
+    try {
+      manager.connect();
+    } catch (err) {
+      console.warn("Battle room join realtime connect warning:", err);
+      showAppToast("Unable to join live battle room. Please try again.", "error");
+      return;
+    }
     managerRef.current = manager;
 
     // Broadcast JOIN event immediately (queued if subscription in progress)

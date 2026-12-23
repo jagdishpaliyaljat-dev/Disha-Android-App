@@ -177,36 +177,48 @@ function applyTimeTransitions(list: ScheduledBattle[], nowMs = Date.now()): Sche
   });
 }
 
-export async function fetchScheduledBattles(): Promise<ScheduledBattle[]> {
-  if (isSupabaseConfigured()) {
-    try {
-      const { data, error } = await supabase.rpc("sync_and_get_scheduled_battles");
-      if (!error && Array.isArray(data)) {
-        const mapped = applyTimeTransitions(data.map(mapDbRow));
-        saveLocalScheduledBattles(mapped);
-        return mapped;
-      }
+let activeScheduledBattlesFetch: Promise<ScheduledBattle[]> | null = null;
 
-      // Direct table fallback if RPC is not yet deployed (explicit public columns; never expose created_by_email)
-      const { data: rows, error: selErr } = await supabase
-        .from("scheduled_battles")
-        .select(PUBLIC_SCHEDULED_BATTLE_COLUMNS)
-        .in("status", ["scheduled", "live", "completed"])
-        .order("scheduled_at", { ascending: true })
-        .limit(40);
-      if (!selErr && Array.isArray(rows)) {
-        const mapped = applyTimeTransitions(rows.map(mapDbRow));
-        saveLocalScheduledBattles(mapped);
-        return mapped;
-      }
-    } catch (err) {
-      console.warn("[ScheduledBattle] Supabase fetch fallback:", err);
-    }
+export async function fetchScheduledBattles(): Promise<ScheduledBattle[]> {
+  if (activeScheduledBattlesFetch) {
+    return activeScheduledBattlesFetch;
   }
 
-  const local = applyTimeTransitions(loadLocalScheduledBattles());
-  saveLocalScheduledBattles(local);
-  return local;
+  activeScheduledBattlesFetch = (async () => {
+    if (isSupabaseConfigured()) {
+      try {
+        const { data, error } = await supabase.rpc("sync_and_get_scheduled_battles");
+        if (!error && Array.isArray(data)) {
+          const mapped = applyTimeTransitions(data.map(mapDbRow));
+          saveLocalScheduledBattles(mapped);
+          return mapped;
+        }
+
+        // Direct table fallback if RPC is not yet deployed (explicit public columns; never expose created_by_email)
+        const { data: rows, error: selErr } = await supabase
+          .from("scheduled_battles")
+          .select(PUBLIC_SCHEDULED_BATTLE_COLUMNS)
+          .in("status", ["scheduled", "live", "completed"])
+          .order("scheduled_at", { ascending: true })
+          .limit(40);
+        if (!selErr && Array.isArray(rows)) {
+          const mapped = applyTimeTransitions(rows.map(mapDbRow));
+          saveLocalScheduledBattles(mapped);
+          return mapped;
+        }
+      } catch (err) {
+        console.warn("[ScheduledBattle] Supabase fetch fallback:", err);
+      }
+    }
+
+    const local = applyTimeTransitions(loadLocalScheduledBattles());
+    saveLocalScheduledBattles(local);
+    return local;
+  })().finally(() => {
+    activeScheduledBattlesFetch = null;
+  });
+
+  return activeScheduledBattlesFetch;
 }
 
 /**
@@ -370,16 +382,31 @@ export async function deleteScheduledBattle(id: string): Promise<{ success: bool
 
 export function subscribeToScheduledBattles(onChange: () => void): () => void {
   if (!isSupabaseConfigured()) return () => {};
+  let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  let unsubscribed = false;
+  const scheduleRefresh = () => {
+    if (unsubscribed) return;
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      debounceTimer = null;
+      if (!unsubscribed) onChange();
+    }, 800);
+  };
   try {
     const channel = supabase
       .channel(`scheduled_battles_rt_${Date.now()}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "scheduled_battles" },
-        () => onChange()
+        scheduleRefresh
       )
       .subscribe();
     return () => {
+      unsubscribed = true;
+      if (debounceTimer) {
+        clearTimeout(debounceTimer);
+        debounceTimer = null;
+      }
       try {
         supabase.removeChannel(channel);
       } catch {}
