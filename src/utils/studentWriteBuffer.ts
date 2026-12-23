@@ -926,8 +926,9 @@ export async function commitWeeklyStatsDeltaIdempotent(
           .catch(() => {});
 
         result = { committed: true, skippedDuplicate: false };
-      } catch {
-        result = { committed: true, skippedDuplicate: false };
+      } catch (err) {
+        console.warn("[studentWriteBuffer] Weekly stats commit failed; will retry:", err);
+        result = { committed: false, skippedDuplicate: false };
       }
     });
 

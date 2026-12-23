@@ -222,6 +222,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast("Staff directory exported successfully.");
     } catch {
       showToast("Failed to export staff CSV.", "error");

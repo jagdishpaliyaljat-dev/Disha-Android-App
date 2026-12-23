@@ -501,7 +501,7 @@ Deno.serve(async (req: Request) => {
             .from("orders")
             .update({
               refunded_amount: Math.max(Number(refundedOrder?.refunded_amount || 0), totalRefunded),
-              refund_status: isFullRefund ? "REFUNDED" : "PARTIAL_REFUNDED",
+              refund_status: isFullRefund ? "REFUNDED" : "PARTIALLY_REFUNDED",
               updated_at: new Date().toISOString(),
             })
             .eq("order_id", rfdOrderId);

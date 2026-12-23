@@ -145,12 +145,12 @@ export async function scanMcqCollectionDuplicates(
         textPreview: rawText.length > 120 ? `${rawText.slice(0, 120)}...` : rawText,
         exam: data.exam || data.examName || data.pyqDetails?.examBoard || undefined,
         year: data.year || data.examYear || data.pyqDetails?.paperYear || undefined,
-        subjectId: data.subjectId || undefined,
-        chapterId: data.chapterId || undefined,
-        topicId: data.topicId || undefined,
+        subjectId: data.subjectId ?? data.subject_id ?? undefined,
+        chapterId: data.chapterId ?? data.chapter_id ?? undefined,
+        topicId: data.topicId ?? data.topic_id ?? undefined,
         topicTitle: data.topicTitle || data.topicName || data.topic || undefined,
-        createdAt: data.createdAt || undefined,
-        updatedAt: data.updatedAt || undefined,
+        createdAt: data.createdAt ?? data.created_at ?? undefined,
+        updatedAt: data.updatedAt ?? data.updated_at ?? undefined,
         source,
       };
 

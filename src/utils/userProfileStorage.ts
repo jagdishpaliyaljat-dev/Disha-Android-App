@@ -54,10 +54,14 @@ export const KNOWN_STAFF_ROLES: string[] = [
   "admin",
   "sme_teacher",
   "content_reviewer",
+  "content_manager",
   "support_agent",
+  "student_support",
+  "finance_manager",
+  "readonly_analyst",
 ];
 
-export function isSuperAdmin(profileOrIdentifier?: UserProfile | StaffMember | { id?: string; email?: string; role?: string; staffRole?: string } | string | null): boolean {
+export function isSuperAdmin(profileOrIdentifier?: UserProfile | StaffMember | { id?: string; email?: string; role?: string; staffRole?: string; status?: string; staffStatus?: string; blocked?: boolean } | string | null): boolean {
   if (!profileOrIdentifier) return false;
   const normalize = (s: string) => s.trim().toLowerCase();
   if (typeof profileOrIdentifier === "string") {
@@ -67,6 +71,14 @@ export function isSuperAdmin(profileOrIdentifier?: UserProfile | StaffMember | {
       ADMIN_EMAILS.some((e) => normalize(e) === cleaned) ||
       ADMIN_UIDS.includes(profileOrIdentifier)
     );
+  }
+  const pRec = profileOrIdentifier as { status?: string; staffStatus?: string; blocked?: boolean };
+  if (
+    pRec.status === "suspended" ||
+    pRec.staffStatus === "suspended" ||
+    pRec.blocked === true
+  ) {
+    return false;
   }
   if (profileOrIdentifier.role === "super_admin" || (profileOrIdentifier as any).staffRole === "super_admin") return true;
   const email = profileOrIdentifier.email ? normalize(profileOrIdentifier.email) : "";

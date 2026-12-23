@@ -1114,9 +1114,9 @@ Deno.serve(async (req: Request) => {
 
     if (!rateLimitKey) {
       const clientIp = String(
-        req.headers.get("x-forwarded-for") ||
         req.headers.get("cf-connecting-ip") ||
         req.headers.get("x-real-ip") ||
+        req.headers.get("x-forwarded-for") ||
         "guest"
       )
         .split(",")[0]
@@ -1152,8 +1152,17 @@ Deno.serve(async (req: Request) => {
       return json({ error: "System prompt exceeds allowed length" }, 400);
     }
 
-    // Server-side quota / VIP entitlement enforcement for signed-in students (skip for admin_ping)
-    if (chatUser && purpose !== "admin_ping") {
+    // Server-side quota / VIP entitlement enforcement for signed-in students (skip only for verified admins running admin_ping)
+    let isVerifiedAdminPing = false;
+    if (chatUser && purpose === "admin_ping") {
+      try {
+        const adminCheck = await isAuthorizedAdmin(adminClient, req);
+        isVerifiedAdminPing = Boolean(adminCheck?.ok);
+      } catch {
+        isVerifiedAdminPing = false;
+      }
+    }
+    if (chatUser && !isVerifiedAdminPing) {
       try {
         const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || apiKeyHeader;
         if (anonKey) {
@@ -1811,7 +1820,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const clientIp = String(
-      req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "guest"
+      req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for") || "guest"
     ).split(",")[0].trim() || "guest";
     const vnRateKey = vnUser ? `user:${vnUser.id}` : `guest:${clientIp}`;
 
@@ -1819,24 +1828,61 @@ Deno.serve(async (req: Request) => {
     // "plan" = report caption chunks, "chunk" = generate one chunk.
     // "plan" is a lightweight check and MUST NOT consume the "full"
     // generation burst slot (otherwise a plan -> full fallback always 429s).
-    // Chunk calls belong to an already-planned generation, so they skip
-    // the burst guard and the daily-cap gate (the completed generation
-    // is counted once, on its final chunk — see chunk handler below).
+    // Chunk calls belong to an already-planned generation, so they use a
+    // dedicated per-minute burst limit and a bounded daily chunk cap.
     const vnMode = body.mode === "plan" || body.mode === "chunk" ? String(body.mode) : "full";
     const vnIsChunkCall = vnMode === "chunk";
     const vnIsPlanCall = vnMode === "plan";
 
-    // Burst guard: lightweight plan allows retries; full generation is 1/min per student.
-    if (vnIsPlanCall) {
-      if (isChatRateLimited(`video-notes-plan:${vnRateKey}`, 6)) {
-        return json({ error: "Bahut zyada requests. Thodi der baad dobara try karo." }, 429);
-      }
-    } else if (!vnIsChunkCall && isChatRateLimited(`video-notes:${vnRateKey}`, 1)) {
-      return json({ error: "Ek samay par ek hi video notes banta hai. Thodi der baad dobara try karo." }, 429);
-    }
-
     const dailyLimitRaw = parseInt(Deno.env.get("VIDEO_NOTES_DAILY_LIMIT") || "", 10);
     const DAILY_LIMIT = Number.isFinite(dailyLimitRaw) && dailyLimitRaw > 0 ? dailyLimitRaw : 3;
+    const CHUNK_BURST_PER_MIN = 12;
+    const CHUNK_DAILY_CAP = Math.max(24, DAILY_LIMIT * 12);
+
+    // Burst guard (distributed across Edge isolates with in-memory fallback).
+    if (vnIsPlanCall) {
+      const planLimit = await checkDistributedRateLimit(adminClient, {
+        key: `fn:ai-gateway:video-notes-plan:${vnRateKey}`,
+        limit: 6,
+        windowMs: CHAT_WINDOW_MS,
+        fallbackMap: chatHits,
+      });
+      if (!planLimit.allowed) {
+        return json({ error: "Bahut zyada requests. Thodi der baad dobara try karo." }, 429);
+      }
+    } else if (vnIsChunkCall) {
+      const chunkBurst = await checkDistributedRateLimit(adminClient, {
+        key: `fn:ai-gateway:video-notes-chunk:${vnRateKey}`,
+        limit: CHUNK_BURST_PER_MIN,
+        windowMs: CHAT_WINDOW_MS,
+        fallbackMap: chatHits,
+      });
+      if (!chunkBurst.allowed) {
+        return json({ error: "Bahut zyada video note chunks. Thodi der baad dobara try karo." }, 429);
+      }
+      const chunkDaily = await checkDistributedRateLimit(adminClient, {
+        key: `fn:ai-gateway:video-notes-chunk-daily:${vnRateKey}:${new Date().toISOString().slice(0, 10)}`,
+        limit: CHUNK_DAILY_CAP,
+        windowMs: 24 * 60 * 60 * 1000,
+        fallbackMap: chatHits,
+      });
+      if (!chunkDaily.allowed) {
+        return json({
+          code: "VIDEO_NOTES_DAILY_LIMIT",
+          error: `Aaj ke ${DAILY_LIMIT} free video notes poore ho gaye. Kal dobara try karo.`,
+        }, 429);
+      }
+    } else {
+      const fullLimit = await checkDistributedRateLimit(adminClient, {
+        key: `fn:ai-gateway:video-notes:${vnRateKey}`,
+        limit: 1,
+        windowMs: CHAT_WINDOW_MS,
+        fallbackMap: chatHits,
+      });
+      if (!fullLimit.allowed) {
+        return json({ error: "Ek samay par ek hi video notes banta hai. Thodi der baad dobara try karo." }, 429);
+      }
+    }
 
     // Daily cap: telemetry count is authoritative for signed-in students;
     // isolated in-memory counter covers guests / telemetry hiccups.

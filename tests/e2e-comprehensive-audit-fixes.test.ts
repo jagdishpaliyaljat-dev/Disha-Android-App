@@ -249,7 +249,7 @@ describe("E2E Comprehensive App Bug & Pattern Regression Suite", () => {
 
       expect(webhook).toContain("AUTH_SUCCESS");
       expect(webhook).toContain("refunded_amount");
-      expect(webhook).toContain("PARTIAL_REFUNDED");
+      expect(webhook).toContain("PARTIALLY_REFUNDED");
       expect(webhook).toContain("CASHFREE_APP_ID");
       expect(webhook).toContain('processing_status === "ERROR"');
 

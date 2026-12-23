@@ -902,7 +902,11 @@ export function exportReportToCsv(
 
   const escape = (val: any) => {
     if (val === null || val === undefined) return '""';
-    return `"${String(val).replace(/"/g, '""')}"`;
+    let raw = String(val);
+    if (/^[=+\-@\t\r]/.test(raw)) {
+      raw = "'" + raw;
+    }
+    return `"${raw.replace(/"/g, '""')}"`;
   };
 
   if (reportType === "PLAN_WISE") {
@@ -924,48 +928,56 @@ export function exportReportToCsv(
     });
   } else if (reportType === "COUPON_WISE") {
     headers = ["Coupon Code", "Orders Used", "Total Discount Given (INR)", "Gross Revenue Driven (INR)", "Net Revenue (INR)"];
-    const couponMap: Record<string, { count: number; discount: number; gross: number }> = {};
+    const couponMap: Record<string, { count: number; discount: number; net: number }> = {};
     for (const o of orders) {
       if (o.status === "PAID" && o.coupon_code) {
         const c = o.coupon_code.toUpperCase();
-        if (!couponMap[c]) couponMap[c] = { count: 0, discount: 0, gross: 0 };
+        if (!couponMap[c]) couponMap[c] = { count: 0, discount: 0, net: 0 };
         couponMap[c].count++;
-        couponMap[c].discount += Number(o.discount_amount) || 0;
-        couponMap[c].gross += Number(o.amount) || 0;
+        couponMap[c].discount += Math.max(0, Number(o.discount_amount) || 0);
+        // orders.amount is already post-discount final_amount
+        couponMap[c].net += Math.max(0, Number(o.amount) || 0);
       }
     }
     rows = Object.entries(couponMap).map(([code, s]) => {
-      const net = Math.max(0, s.gross - s.discount);
-      return [escape(code), escape(s.count), escape(s.discount.toFixed(2)), escape(s.gross.toFixed(2)), escape(net.toFixed(2))];
+      const gross = s.net + s.discount;
+      return [escape(code), escape(s.count), escape(s.discount.toFixed(2)), escape(gross.toFixed(2)), escape(s.net.toFixed(2))];
     });
   } else if (reportType === "STUDENT_WISE") {
     headers = ["User ID", "Student Name", "Student Email", "Total Orders", "Total Paid (INR)", "Active Plan", "Last Order Date"];
-    const studentMap: Record<string, { name: string; email: string; orders: number; paid: number; plan: string; lastDate: string }> = {};
+    const studentMap: Record<string, { userId: string; name: string; email: string; orders: number; paid: number; plan: string; lastDate: string }> = {};
     for (const o of orders) {
+      const candidateDate = o.paid_at || o.created_at || "";
       if (!studentMap[o.user_id]) {
         studentMap[o.user_id] = {
+          userId: o.user_id,
           name: o.user_name || "Aspirant",
           email: o.user_email || "N/A",
           orders: 0,
           paid: 0,
           plan: o.plan_id || "monthly",
-          lastDate: o.paid_at || o.created_at,
+          lastDate: candidateDate,
         };
+      } else if (candidateDate && (!studentMap[o.user_id].lastDate || Date.parse(candidateDate) > Date.parse(studentMap[o.user_id].lastDate))) {
+        studentMap[o.user_id].lastDate = candidateDate;
       }
       studentMap[o.user_id].orders++;
       if (o.status === "PAID") {
         studentMap[o.user_id].paid += Number(o.amount) || 0;
       }
     }
-    rows = Object.values(studentMap).map((s) => [
-      escape("USER_" + s.name),
-      escape(s.name),
-      escape(s.email),
-      escape(s.orders),
-      escape(s.paid.toFixed(2)),
-      escape(s.plan),
-      escape(s.lastDate ? new Date(s.lastDate).toISOString().split("T")[0] : ""),
-    ]);
+    rows = Object.values(studentMap).map((s) => {
+      const ms = s.lastDate ? Date.parse(s.lastDate) : NaN;
+      return [
+        escape(s.userId),
+        escape(s.name),
+        escape(s.email),
+        escape(s.orders),
+        escape(s.paid.toFixed(2)),
+        escape(s.plan),
+        escape(Number.isFinite(ms) ? new Date(ms).toISOString().split("T")[0] : ""),
+      ];
+    });
   } else if (reportType === "FAILURES") {
     headers = ["Order ID", "User ID", "Customer Name", "Customer Email", "Amount (INR)", "Plan", "Gateway", "Failed At", "Admin Notes"];
     const failed = orders.filter((o) => o.status === "FAILED" || o.status === "REJECTED");

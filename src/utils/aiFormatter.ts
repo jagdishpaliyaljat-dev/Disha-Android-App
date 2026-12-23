@@ -143,19 +143,23 @@ function formatQuestionClientLocally(rawText: string): FormattedQuestionResult {
         return;
       }
 
-      const optMatch = line.match(/^(?:(?:\(?|\[?)(?:Option\s+|Opt\s+|विकल्प\s+)?([A-Da-d])(?:\.?|\)?|\]?|\:|\-)?\s+)(.*)$/i);
+      const optMatch = line.match(/^(?:(?:\(|\[)?(?:Option\s+|Opt\s+|विकल्प\s+)([A-Ea-e])[\.\)\]\:\-]?\s+|(?:\(|\[)([A-Ea-e])(?:\)|\])\s+|([A-Ea-e])[\.\)\:\-]\s+)(.*)$/i);
       if (optMatch && !/^(?:अभिकथन|Assertion|कथन)\s*\(?A\)?/i.test(line)) {
-        optLines.push({ idx: index, text: optMatch[2], letter: optMatch[1].toUpperCase() });
+        const letter = (optMatch[1] || optMatch[2] || optMatch[3]).toUpperCase();
+        optLines.push({ idx: index, text: optMatch[4], letter });
       }
     }
   });
 
   if (ansLine) {
     const cleanLetter = ansLine.replace(/^(?:(?:Correct\s*)?Answer|Right\s*Option|उत्तर(?:माला|म्)?|Ans(?:wer)?|Key|wer)[\:\-\=\s\)]*/gi, "").trim();
-    if (/^[Aक1]/i.test(cleanLetter) || /\bA\b/i.test(cleanLetter)) answerIdx = 0;
-    else if (/^[Bख2]/i.test(cleanLetter) || /\bB\b/i.test(cleanLetter)) answerIdx = 1;
-    else if (/^[Cग3]/i.test(cleanLetter) || /\bC\b/i.test(cleanLetter)) answerIdx = 2;
-    else if (/^[Dघ4]/i.test(cleanLetter) || /\bD\b/i.test(cleanLetter)) answerIdx = 3;
+    const leadMatch = cleanLetter.match(/^\(?([A-Eकखगघङ1-5])(?:\)|\.|:|-|\s|$)/i);
+    const token = leadMatch ? leadMatch[1].toUpperCase() : "";
+    if (token === "A" || token === "क" || token === "1") answerIdx = 0;
+    else if (token === "B" || token === "ख" || token === "2") answerIdx = 1;
+    else if (token === "C" || token === "ग" || token === "3") answerIdx = 2;
+    else if (token === "D" || token === "घ" || token === "4") answerIdx = 3;
+    else if (token === "E" || token === "ङ" || token === "5") answerIdx = 4;
   }
 
   if (expLine) {

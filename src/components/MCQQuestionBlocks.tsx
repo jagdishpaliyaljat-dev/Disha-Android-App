@@ -262,19 +262,25 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
     if (clean && !clean.includes("preserveAspectRatio")) {
       clean = clean.replace("<svg", '<svg preserveAspectRatio="xMidYMid meet"');
     }
-    // Remove fixed width/height attributes if present to allow CSS responsiveness
-    clean = clean.replace(/width=["'][^"']*["']/gi, "");
-    clean = clean.replace(/height=["'][^"']*["']/gi, "");
+    // Remove fixed width/height attributes only on the opening <svg> tag (keep nested rect/image/pattern dimensions)
+    clean = clean.replace(/<svg\b[^>]*>/i, (openTag) =>
+      openTag
+        .replace(/\swidth=["'][^"']*["']/gi, "")
+        .replace(/\sheight=["'][^"']*["']/gi, "")
+    );
     return clean;
   }, [svgContent]);
 
-  // If sanitizedSvg is present, we are not loading an external image
+  // Reset image loading/error state when url or svgContent changes
   React.useEffect(() => {
     if (sanitizedSvg) {
       setIsLoading(false);
       setHasError(false);
+    } else {
+      setIsLoading(!!url && !url.startsWith("data:"));
+      setHasError(false);
     }
-  }, [sanitizedSvg]);
+  }, [url, sanitizedSvg]);
 
   if (!url && !svgContent) return null;
 

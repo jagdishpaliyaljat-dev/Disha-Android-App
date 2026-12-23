@@ -596,9 +596,9 @@ Deno.serve(async (req: Request) => {
         // profile ("Profile is inactive"), fall back to a standard one-time PG
         // order for the trial amount so students can still pay & unlock the trial.
         const isProfileInactive =
-          cfResponse.status === 400 ||
-          cfResponse.status === 403 ||
-          /inactive|not\s*enabled|not\s*active|subscription/i.test(cfMsg);
+          cfResponse.status === 403
+            ? /inactive|not\s*enabled|not\s*active/i.test(cfMsg)
+            : /profile\s*is\s*inactive|subscription.*not\s*(enabled|active)|merchant.*not\s*enabled/i.test(cfMsg);
 
         if (!isProfileInactive) {
           return new Response(JSON.stringify({ error: "Could not start AutoPay. Please try again." }), {

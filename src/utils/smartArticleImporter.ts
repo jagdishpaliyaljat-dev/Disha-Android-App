@@ -1412,34 +1412,28 @@ export function parseSmartHtml(
       ? (DOMPurify as any)(window)
       : null;
 
-  // Preserve any custom embedded <style> tags from rawHtml if sanitized by DOMPurify
-  const styleMatches = rawHtml.match(/<style[\s\S]*?<\/style>/gi) || [];
-  const preservedStyles = styleMatches.join("\n");
-
   const sanitizeOptions = {
     USE_PROFILES: { html: true },
     FORCE_BODY: false,
+    FORBID_TAGS: ["style", "script", "iframe", "object", "embed", "form"],
     ADD_TAGS: [
       "table", "thead", "tbody", "tr", "th", "td",
       "h1", "h2", "h3", "h4", "h5", "h6",
-      "dl", "dt", "dd", "style", "div", "span", "section", "article",
+      "dl", "dt", "dd", "div", "span", "section", "article",
       "p", "strong", "em", "b", "i", "u", "br", "hr", "ul", "ol", "li",
-      "blockquote", "code", "pre", "details", "summary", "a", "img", "iframe"
+      "blockquote", "code", "pre", "details", "summary", "a", "img"
     ],
     ADD_ATTR: [
-      "class", "id", "style", "target", "rel", "href", "src", "alt",
-      "title", "width", "height", "frameborder", "allowfullscreen"
+      "class", "id", "target", "rel", "href", "src", "alt",
+      "title", "width", "height"
     ]
   };
 
-  let cleanHtml =
+  // Fail closed: never return raw unsanitized HTML when DOMPurify is unavailable
+  const cleanHtml =
     purify && typeof purify.sanitize === "function"
       ? purify.sanitize(rawHtml, sanitizeOptions)
-      : rawHtml;
-
-  if (preservedStyles && !cleanHtml.includes("<style")) {
-    cleanHtml = `${preservedStyles}\n${cleanHtml}`;
-  }
+      : "";
 
   const parser = new DOMParser();
   const doc = parser.parseFromString(cleanHtml, "text/html");
@@ -1758,7 +1752,7 @@ export function parseSmartHtml(
     category: kwResult.category,
     language,
     excerpt,
-    content: cleanHtml || rawHtml,
+    content: cleanHtml,
     blocks: finalBlocks,
     status: "published",
     authorName: "Disha PYQ Editorial Team",

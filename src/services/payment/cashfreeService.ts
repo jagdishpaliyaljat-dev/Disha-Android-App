@@ -363,20 +363,36 @@ const PREWARM_EXPIRY_MS = 15 * 60 * 1000; // 15 minutes validity
 const prewarmedSessionCache = new Map<string, PrewarmedPaymentSession>();
 const inFlightPrewarmMap = new Map<string, Promise<PrewarmedPaymentSession | null>>();
 
-export function getCachedPrewarmedSession(planId: string): PrewarmedPaymentSession | null {
-  const cached = prewarmedSessionCache.get(planId);
+function buildPrewarmKey(planId: string, userId?: string | null): string {
+  return `${userId ? String(userId).trim() : "anon"}:${planId}`;
+}
+
+export function getCachedPrewarmedSession(planId: string, userId?: string | null): PrewarmedPaymentSession | null {
+  const key = buildPrewarmKey(planId, userId);
+  const cached = prewarmedSessionCache.get(key);
   if (!cached) return null;
   if (Date.now() > cached.expiresAt) {
-    prewarmedSessionCache.delete(planId);
+    prewarmedSessionCache.delete(key);
     return null;
   }
   return cached;
 }
 
-export function clearPrewarmedSession(planId?: string): void {
+export function clearPrewarmedSession(planId?: string, userId?: string | null): void {
   if (planId) {
-    prewarmedSessionCache.delete(planId);
-    inFlightPrewarmMap.delete(planId);
+    const key = buildPrewarmKey(planId, userId);
+    prewarmedSessionCache.delete(key);
+    inFlightPrewarmMap.delete(key);
+    // Also clear any account-specific entries for this plan when userId is omitted
+    if (!userId) {
+      const suffix = `:${planId}`;
+      for (const k of Array.from(prewarmedSessionCache.keys())) {
+        if (k.endsWith(suffix)) prewarmedSessionCache.delete(k);
+      }
+      for (const k of Array.from(inFlightPrewarmMap.keys())) {
+        if (k.endsWith(suffix)) inFlightPrewarmMap.delete(k);
+      }
+    }
   } else {
     prewarmedSessionCache.clear();
     inFlightPrewarmMap.clear();
@@ -392,21 +408,22 @@ export async function prewarmPaymentSession(
   userProfile?: { id?: string; email?: string; name?: string; phone?: string } | null
 ): Promise<PrewarmedPaymentSession | null> {
   if (!planId) return null;
+  const cacheKey = buildPrewarmKey(planId, userProfile?.id);
 
   // 1. If already validly cached, return immediately
-  const existing = getCachedPrewarmedSession(planId);
+  const existing = getCachedPrewarmedSession(planId, userProfile?.id);
   if (existing) {
     return existing;
   }
 
-  // 2. If a background request is already in-flight for this plan, await the same promise
-  const inFlight = inFlightPrewarmMap.get(planId);
+  // 2. If a background request is already in-flight for this user+plan, await the same promise
+  const inFlight = inFlightPrewarmMap.get(cacheKey);
   if (inFlight) {
     return inFlight;
   }
 
   // Also pre-warm the Cashfree JS SDK in parallel
-  prewarmCashfreeSdk();
+  prewarmCashfreeSdk(getCashfreeMode());
 
   const prewarmPromise = (async (): Promise<PrewarmedPaymentSession | null> => {
     try {
@@ -449,17 +466,17 @@ export async function prewarmPaymentSession(
         expiresAt: Date.now() + PREWARM_EXPIRY_MS,
       };
 
-      prewarmedSessionCache.set(planId, session);
+      prewarmedSessionCache.set(cacheKey, session);
       return session;
     } catch (err) {
       console.warn("[Cashfree Prewarm] Exception during background order creation:", err);
       return null;
     } finally {
-      inFlightPrewarmMap.delete(planId);
+      inFlightPrewarmMap.delete(cacheKey);
     }
   })();
 
-  inFlightPrewarmMap.set(planId, prewarmPromise);
+  inFlightPrewarmMap.set(cacheKey, prewarmPromise);
   return prewarmPromise;
 }
 
@@ -531,8 +548,16 @@ async function launchPlatformCheckout(params: {
             clearPendingOrder();
             return { success: true, orderId, subscriptionId, isAutoPay, isPremium: true, checkoutUrl: bridgeUrl };
           }
+          return {
+            success: false,
+            orderId,
+            subscriptionId,
+            isAutoPay,
+            checkoutUrl: bridgeUrl,
+            error: verified.error || "AutoPay मैंडेट की पुष्टि अभी नहीं हुई है।",
+          };
         }
-        return { success: true, orderId, subscriptionId, isAutoPay, checkoutUrl: bridgeUrl };
+        return { success: false, orderId, subscriptionId, isAutoPay, checkoutUrl: bridgeUrl, error: "AutoPay मैंडेट की पुष्टि अभी नहीं हुई है।" };
       }
 
       if (!isAutoPay && paymentSessionId && typeof cashfree.checkout === "function") {
@@ -556,7 +581,14 @@ async function launchPlatformCheckout(params: {
           clearPendingOrder();
           return { success: true, orderId, subscriptionId, isAutoPay, isPremium: true, checkoutUrl: bridgeUrl };
         }
-        return { success: true, orderId, subscriptionId, isAutoPay, checkoutUrl: bridgeUrl };
+        return {
+          success: false,
+          orderId,
+          subscriptionId,
+          isAutoPay,
+          checkoutUrl: bridgeUrl,
+          error: verified.error || "पेमेंट की पुष्टि अभी नहीं हुई है।",
+        };
       }
     }
   } catch (webSdkErr) {
@@ -595,18 +627,19 @@ export async function initiateCashfreePayment(
   error?: string;
 }> {
   try {
-    // 0. Check for valid prewarmed session or an in-flight background creation (only if no coupon)
-    let prewarmed = !couponCode ? getCachedPrewarmedSession(planId) : null;
-    if (!couponCode && !prewarmed && inFlightPrewarmMap.has(planId)) {
+    // 0. Check for valid user-scoped prewarmed session or an in-flight background creation (only if no coupon)
+    const prewarmKey = buildPrewarmKey(planId, userProfile?.id);
+    let prewarmed = !couponCode ? getCachedPrewarmedSession(planId, userProfile?.id) : null;
+    if (!couponCode && !prewarmed && inFlightPrewarmMap.has(prewarmKey)) {
       onStatusUpdate?.("creating_order", "ऑर्डर तैयार किया जा रहा है...");
       try {
-        prewarmed = await inFlightPrewarmMap.get(planId)!;
+        prewarmed = await inFlightPrewarmMap.get(prewarmKey)!;
       } catch {}
     }
 
     if (prewarmed) {
       // Consume the session from cache so subsequent retries create a fresh session
-      prewarmedSessionCache.delete(planId);
+      prewarmedSessionCache.delete(prewarmKey);
 
       const { orderId, paymentSessionId, subscriptionSessionId, subscriptionId, isAutoPay, bridgeUrl } = prewarmed;
       savePendingOrder(orderId);
@@ -650,7 +683,11 @@ export async function initiateCashfreePayment(
     // Handle 100% discount coupon server-side activation (₹0 payable)
     if (orderData.freeActivation === true && orderData.isPremium === true) {
       onStatusUpdate?.("verifying", "100% कूपन सत्यापित! VIP पास सक्रिय हो रहा है...");
+      clearPendingOrder();
       triggerSuccessCelebration();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("disha_subscription_updated", { detail: { isPremium: true, planId } }));
+      }
       return {
         success: true,
         orderId: String(orderData.orderId || ""),
@@ -899,27 +936,37 @@ export async function resumeCashfreeSubscriptionCheckout(
     mode
   );
 
-  try {
-    const cashfree = await loadCashfreeSdk(mode).catch(() => null);
-    if (cashfree && typeof cashfree.subscriptionsCheckout === "function") {
-      cashfree.subscriptionsCheckout({ subsSessionId: sessionId, redirectTarget: "_modal" });
-      return { success: true };
-    }
-  } catch (err: any) {
-    console.warn("[Cashfree] In-app resume subscription checkout failed:", err);
-  }
-
+  // On Android/iOS native, always open hosted checkout in Chrome Custom Tabs / Browser
+  // (never inside the WebView at https://localhost, where Cashfree rejects the origin).
   if (Capacitor.isNativePlatform()) {
     try {
       await Browser.open({ url: bridgeUrl, windowName: "_blank", presentationStyle: "popover" });
       return { success: true };
     } catch (err: any) {
       if (typeof window !== "undefined") {
-        window.open(bridgeUrl, "_system", "noopener,noreferrer");
-        return { success: true };
+        const opened = window.open(bridgeUrl, "_system", "noopener,noreferrer");
+        return { success: Boolean(opened), error: opened ? undefined : err?.message || "AutoPay खोला नहीं जा सका" };
       }
       return { success: false, error: err?.message || "AutoPay खोला नहीं जा सका" };
     }
+  }
+
+  try {
+    const cashfree = await loadCashfreeSdk(mode).catch(() => null);
+    if (cashfree && typeof cashfree.subscriptionsCheckout === "function") {
+      const result = await cashfree.subscriptionsCheckout({ subsSessionId: sessionId, redirectTarget: "_modal" });
+      if (result?.error) {
+        return { success: false, error: result.error.message || "AutoPay चेकआउट पूरा नहीं हो सका।" };
+      }
+      const verified = await verifyCashfreeSubscription(subscriptionId);
+      if (verified.success || verified.isPremium) {
+        clearPendingOrder();
+        return { success: true };
+      }
+      return { success: false, error: verified.error || "AutoPay मैंडेट की पुष्टि अभी नहीं हुई है।" };
+    }
+  } catch (err: any) {
+    console.warn("[Cashfree] In-app resume subscription checkout failed:", err);
   }
 
   if (typeof window !== "undefined") {

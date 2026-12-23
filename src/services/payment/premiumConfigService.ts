@@ -387,9 +387,12 @@ export function getActivePremiumPlans(): AdminPremiumPlan[] {
 /** Premium check that also respects an expiry date stored on the profile. */
 function hasActivePremium(userProfile?: UserProfile | null): boolean {
   if (!userProfile?.isPremium) return false;
-  if (!userProfile.premiumUntil) return true;
+  const pRec = userProfile as { premiumPlan?: string; planId?: string };
+  const planId = String(pRec.premiumPlan || pRec.planId || "").toLowerCase();
+  if (planId === "lifetime") return true;
+  if (!userProfile.premiumUntil) return false;
   const until = new Date(userProfile.premiumUntil).getTime();
-  return Number.isFinite(until) ? until > Date.now() : true;
+  return Number.isFinite(until) && until > Date.now();
 }
 
 /**
@@ -437,12 +440,12 @@ export function isFeatureVipLocked(
   if (rule.mode === "limited_free") {
     if (featureKey === "ai_tutor") {
       const limit = Number(rule.freeDailyLimit ?? 0);
-      if (!Number.isFinite(limit) || limit <= 0) return false;
+      if (!Number.isFinite(limit) || limit <= 0) return true;
       return Number(context?.dailyAttemptsCount ?? 0) >= limit;
     }
     if (featureKey === "mock_tests") {
       const limit = Number(rule.freeDemoTestsCount ?? 0);
-      if (!Number.isFinite(limit) || limit <= 0) return false;
+      if (!Number.isFinite(limit) || limit <= 0) return true;
       return Number(context?.testIndex ?? 0) >= limit;
     }
   }

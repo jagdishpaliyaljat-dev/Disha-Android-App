@@ -18,7 +18,13 @@ export async function notifyIndexNow(pathsOrUrls: string[]): Promise<boolean> {
       if (clean.startsWith("http://") || clean.startsWith("https://")) return clean;
       return `${origin}${clean.startsWith("/") ? clean : `/${clean}`}`;
     })
-    .filter((u) => u.startsWith(origin));
+    .filter((u) => {
+      try {
+        return new URL(u).origin === new URL(origin).origin;
+      } catch {
+        return false;
+      }
+    });
 
   if (urls.length === 0) return false;
 

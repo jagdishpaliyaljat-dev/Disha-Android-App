@@ -18,9 +18,38 @@ function downloadCsv(content: string, filename: string): void {
   URL.revokeObjectURL(url);
 }
 
+function safeIsoDate(val: unknown): string {
+  if (!val) return "";
+  const ms = Date.parse(String(val));
+  if (!Number.isFinite(ms)) return "";
+  return new Date(ms).toISOString();
+}
+
+function formatIstMonthYear(val: unknown): string {
+  const ms = val ? Date.parse(String(val)) : Date.now();
+  const d = Number.isFinite(ms) ? new Date(ms) : new Date();
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+    }).formatToParts(d);
+    const y = parts.find((p) => p.type === "year")?.value || String(d.getUTCFullYear());
+    const m = parts.find((p) => p.type === "month")?.value || String(d.getUTCMonth() + 1).padStart(2, "0");
+    return `${y}-${m}`;
+  } catch {
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+  }
+}
+
 function escapeCsv(val: any): string {
   if (val === null || val === undefined) return '""';
-  const str = String(val).replace(/"/g, '""');
+  let raw = String(val);
+  // Neutralize spreadsheet formula injection (CWE-1236)
+  if (/^[=+\-@\t\r]/.test(raw)) {
+    raw = "'" + raw;
+  }
+  const str = raw.replace(/"/g, '""');
   return `"${str}"`;
 }
 
@@ -50,9 +79,10 @@ export function buildFinancialLedgerCsv(orders: any[]): string {
   ];
 
   const rows = orders.map((o) => {
-    const gross = Number(o.amount) || 0;
-    const discount = Number(o.discount_amount || o.discount) || 0;
-    const net = Math.max(0, gross - discount);
+    // orders.amount stores post-discount final_amount (create-cashfree-order/index.ts)
+    const net = Math.max(0, Number(o.amount) || 0);
+    const discount = Math.max(0, Number(o.discount_amount || o.discount) || 0);
+    const gross = net + discount;
     const refundAmt = Number(o.refunded_amount) || 0;
     const orderId = o.order_id || o.id || "";
     const email = o.user_email || o.student_email || "";
@@ -77,8 +107,8 @@ export function buildFinancialLedgerCsv(orders: any[]): string {
       escapeCsv(o.utr_number || ""),
       escapeCsv(o.refund_status || "NONE"),
       escapeCsv(refundAmt.toFixed(2)),
-      escapeCsv(o.created_at ? new Date(o.created_at).toISOString() : ""),
-      escapeCsv(o.paid_at ? new Date(o.paid_at).toISOString() : ""),
+      escapeCsv(safeIsoDate(o.created_at)),
+      escapeCsv(safeIsoDate(o.paid_at)),
     ].join(",");
   });
 
@@ -118,20 +148,20 @@ export function buildGstReportCsv(orders: any[]): string {
   ];
 
   const rows = paid.map((o) => {
-    const gross = Number(o.amount) || 0;
-    const discount = Number(o.discount_amount || o.discount) || 0;
-    const netPaid = Math.max(0, gross - discount);
+    // orders.amount stores post-discount final_amount (create-cashfree-order/index.ts)
+    const netPaid = Math.max(0, Number(o.amount) || 0);
+    const discount = Math.max(0, Number(o.discount_amount || o.discount) || 0);
+    const gross = netPaid + discount;
     const refund = Number(o.refunded_amount) || 0;
     const netTaxable = Math.max(0, netPaid - refund);
 
     // 18% inclusive GST calculation: Taxable = Net / 1.18
     const taxable = netTaxable / 1.18;
-    const gstTotal = netTaxable - taxable;
-    const cgst = gstTotal / 2;
-    const sgst = gstTotal / 2;
+    const gstTotal = Number((netTaxable - taxable).toFixed(2));
+    const cgst = Number((gstTotal / 2).toFixed(2));
+    const sgst = Number((gstTotal - cgst).toFixed(2));
 
-    const d = o.paid_at ? new Date(o.paid_at) : new Date(o.created_at || Date.now());
-    const monthYear = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const monthYear = formatIstMonthYear(o.paid_at || o.created_at);
     const orderId = o.order_id || o.id || "";
     const name = o.user_name || o.student_name || "";
     const email = o.user_email || o.student_email || "";

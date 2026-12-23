@@ -211,6 +211,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
           sibling = sibling.nextElementSibling;
 
           // Check if this node is an FAQ card or contains strong/q pattern
+          if (current.classList.contains("rx-faq-accordion")) continue;
           const isCard = current.classList.contains("card");
           const strongEl = current.querySelector("strong, b");
           const hasQPattern =

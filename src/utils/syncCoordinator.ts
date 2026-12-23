@@ -155,15 +155,11 @@ class SyncCoordinatorClass {
     // 1. PHASE A: PRE-SYNC VALIDATION
     if (!checkpoint.bootstrapCompleted) {
       const bootRes = await this.startBootstrapSession();
-      const uploadedPending = await this.uploadPendingEvents(
-        loadUserProfile()?.id || "guest",
-        `bootstrap_${Date.now()}`
-      );
-      return { 
-        success: bootRes.success, 
-        uploadedEvents: uploadedPending, 
-        downloadedChanges: 0, 
-        error: bootRes.error 
+      return {
+        success: bootRes.success,
+        uploadedEvents: 0,
+        downloadedChanges: 0,
+        error: bootRes.error || "Initial bootstrap not yet completed.",
       };
     }
 
@@ -365,10 +361,8 @@ class SyncCoordinatorClass {
               evt.eventType === "study_log" ||
               evt.eventType === "syllabus_progress"
             ) {
-              // Persisted locally in IndexedDB and reconciled via studentWriteBuffer / user_progress
-              opCount++;
-              confirmedEventIds.push(evt.eventId);
-              confirmedEvents.push(evt);
+              // Not yet uploaded by this coordinator — do not falsely confirm as synced
+              console.warn(`[SyncCoordinator] Deferring ${evt.eventType} event ${evt.eventId} (reconciled via studentWriteBuffer/user_progress)`);
             }
           } catch (e: any) {
             console.warn(`[SyncCoordinator] Error syncing event ${evt.eventId}:`, e.message);
