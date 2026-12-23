@@ -129,16 +129,69 @@ export function clearDeletedBannerIds(): void {
   } catch {}
 }
 
-export async function fetchActiveBanners(): Promise<AppBanner[]> {
+const BANNER_COLUMNS =
+  "id,title,subtitle,badge,color,icon_name,action_label,action_tab,image_url,is_active,display_order,created_at,updated_at";
+const BANNER_FETCH_TTL_MS = 15 * 60 * 1000;
+const BANNER_LAST_FETCH_KEY = "disha_banners_last_fetch_ts";
+let lastBannerFetchTs = 0;
+let inFlightActiveBannersFetch: Promise<AppBanner[]> | null = null;
+
+export async function fetchActiveBanners(options?: { force?: boolean }): Promise<AppBanner[]> {
   const local = getLocalBanners();
   const deleted = new Set(getDeletedBannerIds());
+  const localActive = local
+    .filter((b) => b.isActive !== false && !deleted.has(b.id))
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
 
-  if (isSupabaseConfigured()) {
+  if (!isSupabaseConfigured()) {
+    return localActive;
+  }
+
+  const now = Date.now();
+  if (!options?.force && localActive.length > 0) {
+    let ts = lastBannerFetchTs;
+    if (!ts && typeof localStorage !== "undefined") {
+      try {
+        ts = Number(localStorage.getItem(BANNER_LAST_FETCH_KEY) || 0);
+        if (Number.isFinite(ts) && ts > 0) lastBannerFetchTs = ts;
+      } catch {}
+    }
+    if (ts > 0 && now - ts < BANNER_FETCH_TTL_MS) {
+      return localActive;
+    }
+  }
+
+  if (inFlightActiveBannersFetch) {
+    return inFlightActiveBannersFetch;
+  }
+
+  inFlightActiveBannersFetch = (async () => {
+    // Try zero-egress Cloudflare R2 config.json first on non-forced loads
+    if (!options?.force) {
+      try {
+        const { fetchR2ConfigBundle } = await import("./r2CurriculumLoader");
+        const bundle = await fetchR2ConfigBundle();
+        if (bundle && Array.isArray(bundle.banners)) {
+          const cloudBanners = bundle.banners.map(mapRowToBanner).filter((b) => !deleted.has(b.id));
+          if (cloudBanners.length > 0 || bundle.banners.length === 0) {
+            setLocalBanners(cloudBanners);
+            lastBannerFetchTs = Date.now();
+            try {
+              if (typeof localStorage !== "undefined") {
+                localStorage.setItem(BANNER_LAST_FETCH_KEY, String(lastBannerFetchTs));
+              }
+            } catch {}
+            return cloudBanners;
+          }
+        }
+      } catch {}
+    }
+
     try {
       const result: any = await withTimeout(
         supabase
           .from("banners")
-          .select("*")
+          .select(BANNER_COLUMNS)
           .eq("is_active", true)
           .order("display_order", { ascending: true }),
         ADMIN_FETCH_TIMEOUT_MS
@@ -149,17 +202,25 @@ export async function fetchActiveBanners(): Promise<AppBanner[]> {
         const cloudBanners = data.map(mapRowToBanner).filter((b) => !deleted.has(b.id));
         if (cloudBanners.length > 0 || data.length === 0) {
           setLocalBanners(cloudBanners);
+          lastBannerFetchTs = Date.now();
+          try {
+            if (typeof localStorage !== "undefined") {
+              localStorage.setItem(BANNER_LAST_FETCH_KEY, String(lastBannerFetchTs));
+            }
+          } catch {}
           return cloudBanners;
         }
       }
     } catch (err) {
       console.warn("[BannerStorage] Error fetching active banners from cloud:", err);
     }
-  }
 
-  return local
-    .filter((b) => b.isActive !== false && !deleted.has(b.id))
-    .sort((a, b) => (a.order || 0) - (b.order || 0));
+    return localActive;
+  })().finally(() => {
+    inFlightActiveBannersFetch = null;
+  });
+
+  return inFlightActiveBannersFetch;
 }
 
 export async function fetchAllBanners(): Promise<AppBanner[]> {
@@ -171,7 +232,7 @@ export async function fetchAllBanners(): Promise<AppBanner[]> {
       const result: any = await withTimeout(
         supabase
           .from("banners")
-          .select("*")
+          .select(BANNER_COLUMNS)
           .order("display_order", { ascending: true }),
         ADMIN_FETCH_TIMEOUT_MS
       );
@@ -262,29 +323,7 @@ export function subscribeToActiveBanners(callback: (banners: AppBanner[]) => voi
     })
     .catch(() => {});
 
-  let channel: any = null;
-  if (isSupabaseConfigured()) {
-    try {
-      channel = supabase
-        .channel("public:banners_changes")
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "banners" },
-          () => {
-            fetchActiveBanners().then((fresh) => callback(fresh)).catch(() => {});
-          }
-        )
-        .subscribe();
-    } catch (err) {
-      console.warn("[BannerStorage] Realtime subscription error:", err);
-    }
-  }
-
-  return () => {
-    if (channel) {
-      try {
-        supabase.removeChannel(channel);
-      } catch (_) {}
-    }
-  };
+  // Zero-Realtime design (50k MAU): banners load from R2 config.json + 15m TTL cache
+  // instead of holding a persistent WebSocket slot against Supabase Free's 200-conn cap.
+  return () => {};
 }

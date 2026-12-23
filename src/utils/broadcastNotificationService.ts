@@ -315,14 +315,61 @@ export async function sendBroadcastNotification(
   return { success: true, id };
 }
 
+const BROADCAST_COLUMNS =
+  "id,title,hindi_title,message,hindi_message,category,priority,target_exam,action_type,action_url,action_payload,sent_by,created_at,expires_at,is_active";
+const BROADCAST_FETCH_TTL_MS = 5 * 60 * 1000;
+const BROADCAST_LAST_FETCH_KEY = "disha_broadcasts_last_fetch_ts";
+let lastBroadcastFetchTs = 0;
+let inFlightBroadcastFetch: Promise<BroadcastNotification[]> | null = null;
+let inMemoryBroadcasts: BroadcastNotification[] | null = null;
+
+function readCachedBroadcasts(): BroadcastNotification[] | null {
+  if (inMemoryBroadcasts !== null) {
+    return inMemoryBroadcasts.filter((b) => !isDemoOrTestNotification(b) && !isNotificationExpired(b));
+  }
+  try {
+    const raw = localStorage.getItem(LOCAL_BROADCASTS_KEY);
+    if (raw) {
+      const cached = JSON.parse(raw);
+      return Array.isArray(cached)
+        ? cached.filter((b) => !isDemoOrTestNotification(b) && !isNotificationExpired(b))
+        : [];
+    }
+  } catch {}
+  return null;
+}
+
 /**
- * Fetch active broadcast notifications (Supabase first, fallback to local cache)
+ * Fetch active broadcast notifications (Supabase first with 5-min TTL cache, fallback to local cache)
  */
-export async function fetchActiveBroadcasts(): Promise<BroadcastNotification[]> {
+export async function fetchActiveBroadcasts(options?: { force?: boolean }): Promise<BroadcastNotification[]> {
   const cutoffMs = Date.now() - BROADCAST_MAX_AGE_DAYS * 86_400_000;
   const cutoffIso = new Date(cutoffMs).toISOString();
 
-  if (isSupabaseConfigured()) {
+  if (!isSupabaseConfigured()) {
+    return readCachedBroadcasts() || [];
+  }
+
+  const now = Date.now();
+  if (!options?.force) {
+    let ts = lastBroadcastFetchTs;
+    if (!ts && typeof localStorage !== "undefined") {
+      try {
+        ts = Number(localStorage.getItem(BROADCAST_LAST_FETCH_KEY) || 0);
+        if (Number.isFinite(ts) && ts > 0) lastBroadcastFetchTs = ts;
+      } catch {}
+    }
+    if (ts > 0 && now - ts < BROADCAST_FETCH_TTL_MS) {
+      const cached = readCachedBroadcasts();
+      if (cached !== null) return cached;
+    }
+  }
+
+  if (inFlightBroadcastFetch) {
+    return inFlightBroadcastFetch;
+  }
+
+  inFlightBroadcastFetch = (async () => {
     try {
       let rows: any[] | null = null;
       let shouldFallbackRest = false;
@@ -330,7 +377,7 @@ export async function fetchActiveBroadcasts(): Promise<BroadcastNotification[]> 
       try {
         const { data, error } = await supabase
           .from("broadcast_notifications")
-          .select("*")
+          .select(BROADCAST_COLUMNS)
           .eq("is_active", true)
           .gte("created_at", cutoffIso)
           .order("created_at", { ascending: false })
@@ -351,7 +398,7 @@ export async function fetchActiveBroadcasts(): Promise<BroadcastNotification[]> 
 
       if (shouldFallbackRest) {
         const fallbackRes = await directRestBroadcastRequest(
-          `broadcast_notifications?is_active=eq.true&created_at=gte.${encodeURIComponent(cutoffIso)}&order=created_at.desc&limit=50`,
+          `broadcast_notifications?select=${BROADCAST_COLUMNS}&is_active=eq.true&created_at=gte.${encodeURIComponent(cutoffIso)}&order=created_at.desc&limit=50`,
           { method: "GET", timeoutMs: 25000 }
         );
         if (fallbackRes.ok && Array.isArray(fallbackRes.data)) {
@@ -385,8 +432,11 @@ export async function fetchActiveBroadcasts(): Promise<BroadcastNotification[]> 
           })
           .filter((b) => !isDemoOrTestNotification(b) && !isNotificationExpired(b));
 
+        inMemoryBroadcasts = mapped;
+        lastBroadcastFetchTs = Date.now();
         try {
           localStorage.setItem(LOCAL_BROADCASTS_KEY, JSON.stringify(mapped));
+          localStorage.setItem(BROADCAST_LAST_FETCH_KEY, String(lastBroadcastFetchTs));
         } catch {}
 
         return mapped;
@@ -394,20 +444,13 @@ export async function fetchActiveBroadcasts(): Promise<BroadcastNotification[]> 
     } catch (err) {
       console.warn("[Broadcast] Fetch error, falling back to local cache:", err);
     }
-  }
 
-  // Fallback to local storage
-  try {
-    const raw = localStorage.getItem(LOCAL_BROADCASTS_KEY);
-    if (raw) {
-      const cached = JSON.parse(raw);
-      return Array.isArray(cached)
-        ? cached.filter((b) => !isDemoOrTestNotification(b) && !isNotificationExpired(b))
-        : [];
-    }
-  } catch {}
+    return readCachedBroadcasts() || [];
+  })().finally(() => {
+    inFlightBroadcastFetch = null;
+  });
 
-  return [];
+  return inFlightBroadcastFetch;
 }
 
 /**
@@ -563,68 +606,40 @@ export function mergeBroadcastsIntoUserNotifications(
 }
 
 /**
- * Real-Time listener for incoming Supabase broadcast announcements
+ * Visibility-aware polling listener for incoming broadcast announcements.
+ * Uses 10m TTL polling instead of a persistent Realtime WebSocket so idle
+ * students consume 0 slots against Supabase Free's 200 concurrent connection cap.
  */
 export function subscribeToBroadcastAnnouncements(
   onBroadcastReceived: (broadcast: BroadcastNotification) => void,
-  onBroadcastDeleted?: (id: string) => void
+  _onBroadcastDeleted?: (id: string) => void
 ): () => void {
-  if (!isSupabaseConfigured()) {
+  if (!isSupabaseConfigured() || typeof window === "undefined") {
     return () => {};
   }
 
-  try {
-    const channel = supabase
-      .channel("public:broadcast_notifications_feed")
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "broadcast_notifications",
-        },
-        (payload: any) => {
-          if (payload.eventType === "INSERT" && payload.new && payload.new.is_active) {
-            const row = payload.new;
-            const hindiTitle = row.hindi_title || row.title || "";
-            const title = row.title || hindiTitle;
-            const hindiMessage = row.hindi_message || row.message || "";
-            const message = row.message || hindiMessage;
-            const b: BroadcastNotification = {
-              id: row.id,
-              title,
-              hindiTitle,
-              message,
-              hindiMessage,
-              category: row.category || "general",
-              priority: row.priority || "normal",
-              targetExam: row.target_exam || "all",
-              actionType: row.action_type || "none",
-              actionUrl: row.action_url || undefined,
-              actionPayload: row.action_payload || undefined,
-              sentBy: row.sent_by || "Admin",
-              createdAt: row.created_at || new Date().toISOString(),
-              isActive: row.is_active ?? true,
-            };
-            if (!isDemoOrTestNotification(b)) {
-              onBroadcastReceived(b);
-            }
-          } else if (payload.eventType === "UPDATE" && payload.new && payload.new.is_active === false) {
-            if (onBroadcastDeleted) {
-              onBroadcastDeleted(payload.new.id);
-            }
+  const seenIds = new Set<string>();
+  const existing = readCachedBroadcasts() || [];
+  for (const b of existing) {
+    if (b?.id) seenIds.add(b.id);
+  }
+
+  const poll = () => {
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+    fetchActiveBroadcasts()
+      .then((list) => {
+        for (const b of list) {
+          if (b?.id && !seenIds.has(b.id)) {
+            seenIds.add(b.id);
+            onBroadcastReceived(b);
           }
         }
-      )
-      .subscribe();
+      })
+      .catch(() => {});
+  };
 
-    return () => {
-      try {
-        supabase.removeChannel(channel);
-      } catch {}
-    };
-  } catch (err) {
-    console.warn("[Broadcast] Realtime subscription error:", err);
-    return () => {};
-  }
+  const timer = window.setInterval(poll, 10 * 60 * 1000);
+  return () => {
+    window.clearInterval(timer);
+  };
 }

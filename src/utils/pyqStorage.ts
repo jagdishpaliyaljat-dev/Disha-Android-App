@@ -244,16 +244,79 @@ export async function deletePYQPaper(paperId: string): Promise<PYQPaper[]> {
   return updatedList;
 }
 
-export async function fetchPYQPapers(): Promise<PYQPaper[]> {
+const PYQ_METADATA_COLUMNS =
+  "id,title,hindi_title,exam_board,paper_year,exam_date,category,description,hindi_description,duration_minutes,total_marks,marks_per_question,negative_marking,question_count,pdf_url,official_key_released,is_published,attempt_stats,created_at,updated_at,folder_id,sort_order";
+const PYQ_FETCH_TTL_MS = 10 * 60 * 1000;
+const PYQ_LAST_FETCH_KEY = "disha_pyq_last_fetch_ts";
+let inFlightPYQFetch: Promise<PYQPaper[]> | null = null;
+let lastPYQFetchTs = 0;
+
+export async function fetchPYQPapers(options?: { force?: boolean }): Promise<PYQPaper[]> {
   const localList = loadLocalPYQPapers();
   const deletedIds = new Set(getDeletedPYQIds());
 
-  if (isSupabaseConfigured()) {
+  if (!isSupabaseConfigured()) {
+    return sortPYQPapers(localList.filter((p) => !deletedIds.has(p.id)));
+  }
+
+  const now = Date.now();
+  if (!options?.force && localList.length > 0) {
+    let ts = lastPYQFetchTs;
+    if (!ts && typeof localStorage !== "undefined") {
+      try {
+        ts = Number(localStorage.getItem(PYQ_LAST_FETCH_KEY) || 0);
+        if (Number.isFinite(ts) && ts > 0) lastPYQFetchTs = ts;
+      } catch {}
+    }
+    if (ts > 0 && now - ts < PYQ_FETCH_TTL_MS) {
+      return sortPYQPapers(localList.filter((p) => !deletedIds.has(p.id)));
+    }
+  }
+
+  if (inFlightPYQFetch) {
+    return inFlightPYQFetch;
+  }
+
+  inFlightPYQFetch = (async () => {
+    // Try zero-egress Cloudflare R2 index first on non-forced loads
+    if (!options?.force) {
+      try {
+        const { fetchR2PyqIndex } = await import("./r2CurriculumLoader");
+        const r2Index = await fetchR2PyqIndex();
+        if (r2Index && Array.isArray(r2Index.papers) && r2Index.papers.length > 0) {
+          const cloudPapers = r2Index.papers.map(mapRowToPYQPaper).filter((p) => !deletedIds.has(p.id));
+          const mergedMap = new Map<string, PYQPaper>();
+          for (const lp of localList) {
+            if (!deletedIds.has(lp.id)) mergedMap.set(lp.id, lp);
+          }
+          for (const cp of cloudPapers) {
+            const prev = mergedMap.get(cp.id);
+            const preservedQuestions =
+              cp.questions.length > 0
+                ? cp.questions
+                : prev && Array.isArray(prev.questions) && prev.questions.length > 0
+                  ? prev.questions
+                  : [];
+            mergedMap.set(cp.id, { ...cp, questions: preservedQuestions });
+          }
+          const mergedList = sortPYQPapers(Array.from(mergedMap.values()));
+          saveLocalPYQPapers(mergedList);
+          lastPYQFetchTs = Date.now();
+          try {
+            if (typeof localStorage !== "undefined") {
+              localStorage.setItem(PYQ_LAST_FETCH_KEY, String(lastPYQFetchTs));
+            }
+          } catch {}
+          return mergedList;
+        }
+      } catch {}
+    }
+
     try {
       const result: any = await withTimeout(
         supabase
           .from("pyq_papers")
-          .select("*")
+          .select(PYQ_METADATA_COLUMNS)
           .order("paper_year", { ascending: false }),
         ADMIN_FETCH_TIMEOUT_MS
       );
@@ -266,18 +329,36 @@ export async function fetchPYQPapers(): Promise<PYQPaper[]> {
           if (!deletedIds.has(lp.id)) mergedMap.set(lp.id, lp);
         }
         for (const cp of cloudPapers) {
-          mergedMap.set(cp.id, cp);
+          const prev = mergedMap.get(cp.id);
+          // Preserve lazily-fetched questions when refreshing metadata-only rows
+          const preservedQuestions =
+            cp.questions.length > 0
+              ? cp.questions
+              : prev && Array.isArray(prev.questions) && prev.questions.length > 0
+                ? prev.questions
+                : [];
+          mergedMap.set(cp.id, { ...cp, questions: preservedQuestions });
         }
         const mergedList = sortPYQPapers(Array.from(mergedMap.values()));
         saveLocalPYQPapers(mergedList);
+        lastPYQFetchTs = Date.now();
+        try {
+          if (typeof localStorage !== "undefined") {
+            localStorage.setItem(PYQ_LAST_FETCH_KEY, String(lastPYQFetchTs));
+          }
+        } catch {}
         return mergedList;
       }
     } catch (err) {
       console.warn("[PYQStorage] Error fetching PYQ papers from cloud:", err);
     }
-  }
 
-  return sortPYQPapers(localList.filter((p) => !deletedIds.has(p.id)));
+    return sortPYQPapers(localList.filter((p) => !deletedIds.has(p.id)));
+  })().finally(() => {
+    inFlightPYQFetch = null;
+  });
+
+  return inFlightPYQFetch;
 }
 
 export function subscribeToPublishedPYQPapers(
@@ -297,34 +378,9 @@ export function subscribeToPublishedPYQPapers(
     })
     .catch(() => {});
 
-  let channel: any = null;
-  if (isSupabaseConfigured()) {
-    try {
-      channel = supabase
-        .channel("public:pyq_papers_changes")
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "pyq_papers" },
-          () => {
-            fetchPYQPapers().then((fresh) => {
-              const published = sortPYQPapers(fresh.filter((p) => p.isPublished !== false));
-              callback(published);
-            }).catch(() => {});
-          }
-        )
-        .subscribe();
-    } catch (err) {
-      console.warn("[PYQStorage] Realtime subscription error:", err);
-    }
-  }
-
-  return () => {
-    if (channel) {
-      try {
-        supabase.removeChannel(channel);
-      } catch (_) {}
-    }
-  };
+  // Zero-Realtime design (50k MAU): PYQ metadata loads from R2 pyq_index.json + 10m TTL cache
+  // instead of holding a persistent WebSocket slot against Supabase Free's 200-conn cap.
+  return () => {};
 }
 
 export async function fetchMCQsByPYQPaper(paperId: string): Promise<any[]> {
@@ -333,6 +389,15 @@ export async function fetchMCQsByPYQPaper(paperId: string): Promise<any[]> {
   if (found && Array.isArray(found.questions) && found.questions.length > 0) {
     return found.questions;
   }
+
+  // Try zero-egress Cloudflare R2 per-paper JSON first
+  try {
+    const { fetchR2PyqPaperQuestions } = await import("./r2CurriculumLoader");
+    const r2Questions = await fetchR2PyqPaperQuestions(paperId);
+    if (Array.isArray(r2Questions) && r2Questions.length > 0) {
+      return r2Questions;
+    }
+  } catch {}
 
   if (isSupabaseConfigured()) {
     try {

@@ -226,15 +226,35 @@ export const SubscriptionProvider: React.FC<{
         return;
       }
 
-      // 2. Fallback direct query if RPC not yet deployed
+      // 2. Fallback direct query if RPC not yet deployed (cached 1h to avoid repeated app_settings reads)
       let renewalDays = DEFAULT_RENEWAL_WINDOW_DAYS;
-      const { data: setRow } = await supabase
-        .from("app_settings")
-        .select("value")
-        .eq("key", "subscription_renewal_window_days")
-        .maybeSingle();
-      if (setRow?.value && Number.isFinite(Number(setRow.value))) {
-        renewalDays = Number(setRow.value);
+      let hasCachedRenewal = false;
+      if (typeof localStorage !== "undefined") {
+        try {
+          const cachedRaw = localStorage.getItem("disha_renewal_window_cache_v1");
+          if (cachedRaw) {
+            const parsed = JSON.parse(cachedRaw);
+            if (parsed && Number.isFinite(Number(parsed.days)) && Date.now() - Number(parsed.ts || 0) < 60 * 60 * 1000) {
+              renewalDays = Number(parsed.days);
+              hasCachedRenewal = true;
+            }
+          }
+        } catch {}
+      }
+      if (!hasCachedRenewal) {
+        const { data: setRow } = await supabase
+          .from("app_settings")
+          .select("value")
+          .eq("key", "subscription_renewal_window_days")
+          .maybeSingle();
+        if (setRow?.value && Number.isFinite(Number(setRow.value))) {
+          renewalDays = Number(setRow.value);
+        }
+        if (typeof localStorage !== "undefined") {
+          try {
+            localStorage.setItem("disha_renewal_window_cache_v1", JSON.stringify({ days: renewalDays, ts: Date.now() }));
+          } catch {}
+        }
       }
 
       const { data: sub, error: subErr } = await supabase
@@ -390,13 +410,21 @@ export const SubscriptionProvider: React.FC<{
         .subscribe();
     }
 
+    let lastFocusRefreshTs = 0;
     const onExternalRefresh = () => {
       if (skipSelfDispatchRef.current) return;
       fetchSubscription();
     };
+    const onFocusRefresh = () => {
+      if (skipSelfDispatchRef.current) return;
+      const now = Date.now();
+      if (now - lastFocusRefreshTs < 90_000) return;
+      lastFocusRefreshTs = now;
+      fetchSubscription();
+    };
     window.addEventListener("disha_subscription_updated", onExternalRefresh);
     window.addEventListener("disha2020-user-tier-updated", onExternalRefresh);
-    window.addEventListener("focus", onExternalRefresh);
+    window.addEventListener("focus", onFocusRefresh);
 
     const interval = setInterval(() => {
       if (expiresAtRef.current && new Date(expiresAtRef.current).getTime() <= Date.now()) {
@@ -411,7 +439,7 @@ export const SubscriptionProvider: React.FC<{
       }
       window.removeEventListener("disha_subscription_updated", onExternalRefresh);
       window.removeEventListener("disha2020-user-tier-updated", onExternalRefresh);
-      window.removeEventListener("focus", onExternalRefresh);
+      window.removeEventListener("focus", onFocusRefresh);
       clearInterval(interval);
     };
   }, [profileId, fetchSubscription]);

@@ -14,9 +14,13 @@ export interface R2Manifest {
   topicCounts?: Record<string, number>;
   /** Published news articles mirrored into news.json (present in manifests after 2026-12-12). */
   newsCount?: number;
+  newsHash?: string;
+  configHash?: string;
+  pyqCount?: number;
+  pyqIndexHash?: string;
 }
 
-const DEFAULT_R2_CDN_URL = 'https://pub-951edd48de0a4ac8ae0aea0bd698cf77.r2.dev';
+const DEFAULT_R2_CDN_URL = 'https://cdn.dishapyq.online';
 
 const CDN_BASE =
   (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_CURRICULUM_CDN_URL) ||
@@ -215,12 +219,104 @@ export async function fetchR2QuestionsBySubTopic(subtopicId: string): Promise<an
 }
 
 export async function fetchR2News(): Promise<{ generatedAt?: string; count?: number; articles: any[] } | null> {
-  const data = await fetchCdnJson<{ generatedAt?: string; count?: number; articles?: any[] }>("news.json", 8000);
+  let path = "news.json";
+  try {
+    const manifest = await fetchR2ManifestCached();
+    if (manifest?.newsHash) path += `?v=${encodeURIComponent(manifest.newsHash)}`;
+  } catch {}
+  const data = await fetchCdnJson<{ generatedAt?: string; count?: number; articles?: any[] }>(path, 8000);
   if (!data || !Array.isArray(data.articles)) return null;
   return { generatedAt: data.generatedAt, count: data.count, articles: data.articles };
+}
+
+export interface R2ConfigBundle {
+  generatedAt?: string;
+  appSettings?: Record<string, { value: any; updated_at?: string | null; updated_by?: string | null }>;
+  subscriptionPlans?: any[];
+  featureAccess?: any[];
+  banners?: any[];
+}
+
+export interface R2PyqIndex {
+  generatedAt?: string;
+  count?: number;
+  papers: any[];
+}
+
+const R2_CONFIG_CACHE_TTL_MS = 5 * 60 * 1000;
+let r2ConfigCache: { fetchedAt: number; data: R2ConfigBundle } | null = null;
+let inFlightR2Config: Promise<R2ConfigBundle | null> | null = null;
+
+export async function fetchR2ConfigBundle(options?: { force?: boolean }): Promise<R2ConfigBundle | null> {
+  if (!isR2CurriculumEnabled()) return null;
+  if (!options?.force && r2ConfigCache && Date.now() - r2ConfigCache.fetchedAt < R2_CONFIG_CACHE_TTL_MS) {
+    return r2ConfigCache.data;
+  }
+  if (inFlightR2Config) return inFlightR2Config;
+  inFlightR2Config = (async () => {
+    let path = 'config.json';
+    try {
+      const manifest = await fetchR2ManifestCached();
+      if (manifest?.configHash) path += `?v=${encodeURIComponent(manifest.configHash)}`;
+    } catch {}
+    const data = await fetchCdnJson<R2ConfigBundle>(path, 6000);
+    if (data && typeof data === 'object') {
+      r2ConfigCache = { fetchedAt: Date.now(), data };
+      return data;
+    }
+    return null;
+  })().finally(() => {
+    inFlightR2Config = null;
+  });
+  return inFlightR2Config;
+}
+
+let r2PyqIndexCache: { fetchedAt: number; data: R2PyqIndex } | null = null;
+let inFlightR2PyqIndex: Promise<R2PyqIndex | null> | null = null;
+
+export async function fetchR2PyqIndex(options?: { force?: boolean }): Promise<R2PyqIndex | null> {
+  if (!isR2CurriculumEnabled()) return null;
+  if (!options?.force && r2PyqIndexCache && Date.now() - r2PyqIndexCache.fetchedAt < R2_CONFIG_CACHE_TTL_MS) {
+    return r2PyqIndexCache.data;
+  }
+  if (inFlightR2PyqIndex) return inFlightR2PyqIndex;
+  inFlightR2PyqIndex = (async () => {
+    let path = 'pyq_index.json';
+    try {
+      const manifest = await fetchR2ManifestCached();
+      if (manifest?.pyqIndexHash) path += `?v=${encodeURIComponent(manifest.pyqIndexHash)}`;
+    } catch {}
+    const data = await fetchCdnJson<R2PyqIndex>(path, 6000);
+    if (data && Array.isArray(data.papers)) {
+      r2PyqIndexCache = { fetchedAt: Date.now(), data };
+      return data;
+    }
+    return null;
+  })().finally(() => {
+    inFlightR2PyqIndex = null;
+  });
+  return inFlightR2PyqIndex;
+}
+
+export async function fetchR2PyqPaperQuestions(paperId: string, versionHash?: string): Promise<any[] | null> {
+  if (!paperId || !isR2CurriculumEnabled()) return null;
+  let path = `pyq/${encodeURIComponent(paperId)}.json`;
+  if (versionHash) {
+    path += `?v=${encodeURIComponent(versionHash)}`;
+  } else {
+    try {
+      const index = await fetchR2PyqIndex();
+      const entry = index?.papers?.find((p: any) => p?.id === paperId);
+      if (entry?.r2Hash) path += `?v=${encodeURIComponent(entry.r2Hash)}`;
+    } catch {}
+  }
+  const data = await fetchCdnJson<{ questions?: any[] }>(path, 8000);
+  return Array.isArray(data?.questions) ? data.questions : null;
 }
 
 export function clearR2CurriculumCache(): void {
   r2CurriculumCache = null;
   manifestCache = null;
+  r2ConfigCache = null;
+  r2PyqIndexCache = null;
 }

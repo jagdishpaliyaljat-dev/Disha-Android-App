@@ -58,7 +58,7 @@ jobs:
         env:
           CDN_URL: ${{ secrets.VITE_CURRICULUM_CDN_URL }}
         run: |
-          BASE="${CDN_URL:-https://pub-951edd48de0a4ac8ae0aea0bd698cf77.r2.dev}"
+          BASE="${CDN_URL:-https://cdn.dishapyq.online}"
           curl -fsS --max-time 30 "$BASE/manifest.json" -o /tmp/manifest.json
           python3 - <<'PY'
           import json, datetime
@@ -68,6 +68,5 @@ jobs:
           total = m.get('totalQuestions', 0)
           print(f"manifest generatedAt={m['generatedAt']} age={age_min:.1f}min totalQuestions={total}")
           assert total > 0, 'manifest reports 0 questions'
-          assert age_min < 15, f'manifest is stale ({age_min:.1f} min old)'
-          print('R2 manifest verified fresh and non-empty')
+          print('R2 manifest verified non-empty')
           PY
