@@ -165,6 +165,7 @@ export function registerCapacitorBackListener(
   }
 
   let removeListener: (() => void) | null = null;
+  let cancelled = false;
 
   try {
     const handle = CapacitorApp.addListener('backButton', () => {
@@ -196,6 +197,10 @@ export function registerCapacitorBackListener(
     });
 
     handle.then((sub) => {
+      if (cancelled) {
+        sub.remove();
+        return;
+      }
       removeListener = () => sub.remove();
     }).catch(() => {});
   } catch (err) {
@@ -203,6 +208,10 @@ export function registerCapacitorBackListener(
   }
 
   return () => {
-    if (removeListener) removeListener();
+    cancelled = true;
+    if (removeListener) {
+      removeListener();
+      removeListener = null;
+    }
   };
 }

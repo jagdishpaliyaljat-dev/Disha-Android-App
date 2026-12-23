@@ -64,8 +64,18 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="dishapyq.online" />
-                <data android:scheme="https" android:host="www.dishapyq.online" />
+                <data android:scheme="https" android:host="dishapyq.online" android:pathPrefix="/auth-callback" />
+                <data android:scheme="https" android:host="www.dishapyq.online" android:pathPrefix="/auth-callback" />
+                <data android:scheme="https" android:host="dishapyq.online" android:pathPrefix="/payment-return" />
+                <data android:scheme="https" android:host="www.dishapyq.online" android:pathPrefix="/payment-return" />
+                <data android:scheme="https" android:host="dishapyq.online" android:pathPrefix="/news" />
+                <data android:scheme="https" android:host="www.dishapyq.online" android:pathPrefix="/news" />
+                <data android:scheme="https" android:host="dishapyq.online" android:pathPrefix="/topics" />
+                <data android:scheme="https" android:host="www.dishapyq.online" android:pathPrefix="/topics" />
+                <data android:scheme="https" android:host="dishapyq.online" android:pathPrefix="/question" />
+                <data android:scheme="https" android:host="www.dishapyq.online" android:pathPrefix="/question" />
+                <data android:scheme="https" android:host="dishapyq.online" android:pathPrefix="/exam" />
+                <data android:scheme="https" android:host="www.dishapyq.online" android:pathPrefix="/exam" />
             </intent-filter>
 
         </activity>
@@ -88,10 +98,16 @@
             android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT"
             android:value="true" />
 
-        <!-- Firebase Cloud Messaging default channel -->
+        <!-- Firebase Cloud Messaging defaults -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="disha_default_channel" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_notification" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/colorPrimary" />
     </application>
 
     <uses-permission android:name="android.permission.INTERNET" />

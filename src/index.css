@@ -162,6 +162,8 @@
     overflow-wrap: break-word;
     touch-action: manipulation;
     overscroll-behavior: none;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1,
@@ -211,6 +213,15 @@
   textarea {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"],
+  pre,
+  code {
+    user-select: text;
+    -webkit-touch-callout: default;
   }
 
   html.dark,

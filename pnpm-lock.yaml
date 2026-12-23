@@ -50,9 +50,6 @@ importers:
       canvas-confetti:
         specifier: ^1.9.4
         version: 1.9.4
-      capacitor-plugin-cashfree-pg:
-        specifier: ^0.1.0
-        version: 0.1.0(@capacitor/core@8.6.2)
       d3:
         specifier: ^7.9.0
         version: 7.9.2
@@ -2242,15 +2239,6 @@ packages:
   canvg@3.0.11:
     resolution: {integrity: sha512-5ON+q7jCTgMp9cjpu4Jo6XbvfYwSB2Ow3kzHKfIyJfaCAOHLbdKPQqGKgfED/R5B+3TFFfe8pegYA+b423SRyA==}
     engines: {node: '>=10.0.0'}
-
-  capacitor-plugin-cashfree-pg@0.1.0:
-    resolution: {integrity: sha512-sfK+t4zEQ9uXOhVNPPDr1XHa3sxv+9HskvaVIPYyJQkKs2JtDcBnCL0JX1e1uo0W+4gT1d8FKPY6064KnpMNRQ==}
-    engines: {node: '>=16.0.0'}
-    peerDependencies:
-      '@capacitor/core': '>=7.0.0'
-
-  cashfree-pg-api-contract@2.2.0:
-    resolution: {integrity: sha512-fbjuCEOvxuoih66d/7z09t6itkk4Bg35maPfBO//1gGfnnkSXytcbGbkmvK2KcEJtm+XFacABSSQ8Q4zd5uAwg==}
 
   ccount@2.0.1:
     resolution: {integrity: sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg==}
@@ -6555,13 +6543,6 @@ snapshots:
       stackblur-canvas: 2.7.0
       svg-pathdata: 6.0.3
     optional: true
-
-  capacitor-plugin-cashfree-pg@0.1.0(@capacitor/core@8.6.2):
-    dependencies:
-      '@capacitor/core': 8.6.2
-      cashfree-pg-api-contract: 2.2.0
-
-  cashfree-pg-api-contract@2.2.0: {}
 
   ccount@2.0.1: {}
 
