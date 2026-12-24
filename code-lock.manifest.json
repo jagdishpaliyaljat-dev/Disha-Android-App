@@ -976,6 +976,7 @@
     "supabase/migrations/20261223_unslop_best_app_article.sql": "cb9f7d7ec908e213ffd0138738050d7688d950e06eea9e8055dec9d2e232d75d",
     "supabase/migrations/20261224_user_progress_compact.sql": "5006d745643555a7eed5f4467965e49e1b9ef9e7be7fb7e54f10e0e4a1db00c2",
     "supabase/migrations/20261224_user_tables_retention.sql": "f10445f6cd9febda5f11fe573741a352b7a571e2d98866db1dc7337bd0ec1223",
+    "supabase/migrations/20261225_premium_test_series_optional_group.sql": "3a81899b2825890e7ad126cb04c878fd44b97c736298d5566304833dba07bfa6",
     "supabase/schema.sql": "f24ac9d35050c211b3aff0db604b75c8eade7df7c0ea966462cbdcc09b0569df",
     "supabase/set_admin_role.sql": "fdd0a5779b478a54c165815a57c461016809f9bc166029a80491621710fb3fbd",
     "supabase/sql/audit_secdef_search_path.sql": "a4045c886219283bf182a6d869d94d249f420759a5593717a5bda47ac54f92aa",
@@ -1207,7 +1208,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-24T17:53:04.729Z",
+  "lastSealedAt": "2026-12-24T17:54:01.159Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
