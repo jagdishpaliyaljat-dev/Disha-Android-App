@@ -865,12 +865,12 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         id: "tests",
         shortTitle: "Tests",
         title: "Test Management",
-        subtitle: "Mock test series, PYQ vault & coaching institutes",
+        subtitle: "Mock test series, PYQ vault & premium test series",
         icon: Trophy,
         badge: testsStats.liveActiveCount > 0 ? `${testsStats.liveActiveCount} Live` : undefined,
         category: "Exams & Community",
         subItems: [
-          { id: "tests:mock", label: "Mocks, PYQ & Coaching", keywords: "live tests pyq vault institutes", subTab: "mock" },
+          { id: "tests:mock", label: "Mocks, PYQ & Premium Series", keywords: "live tests pyq vault premium test series", subTab: "mock" },
         ],
       },
       {

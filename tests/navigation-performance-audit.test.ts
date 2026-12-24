@@ -213,6 +213,22 @@ describe("DISHA2020 — Navigation Stabilization & Performance Test Suite", () =
       expect(resolved.seriesId).toBe("Major Tests");
     });
 
+    it("parses and builds new Premium Test Series exam/series/group paths", () => {
+      const path = "/test-series/exam/RAS%20Pre/series/Batch%202026/group/Phase%201";
+      const resolved = resolvePathToNavigationState(path);
+
+      expect(resolved.tab).toBe("test_series");
+      expect(resolved.coachingId).toBe("RAS Pre");
+      expect(resolved.examId).toBe("Batch 2026");
+      expect(resolved.seriesId).toBe("Phase 1");
+
+      const directPath = "/test-series/exam/RAS%20Pre/series/Batch%202026";
+      const directResolved = resolvePathToNavigationState(directPath);
+      expect(directResolved.coachingId).toBe("RAS Pre");
+      expect(directResolved.examId).toBe("Batch 2026");
+      expect(directResolved.seriesId).toBeNull();
+    });
+
     it("parses news article direct link with slug", () => {
       const path = "/news/neet-2026-schedule-released";
       const resolved = resolvePathToNavigationState(path);

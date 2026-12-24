@@ -4,7 +4,11 @@ import ReactDOM from "react-dom/client";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { CoachingManagerPanel } from "../src/components/admin/tests/CoachingManagerPanel";
 import { CoachingHierarchySection } from "../src/components/CoachingHierarchySection";
-import { moveItemById, sortTestsBySeriesOrder } from "../src/components/admin/tests/testManagementUtils";
+import {
+  moveItemById,
+  sortTestsBySeriesOrder,
+  testBelongsDirectlyToExamSeries,
+} from "../src/components/admin/tests/testManagementUtils";
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -74,6 +78,7 @@ const mocks = vi.hoisted(() => ({
   reorderCoachings: vi.fn(async () => {}),
   reorderCoachingExams: vi.fn(async () => {}),
   reorderCoachingTestSeries: vi.fn(async () => {}),
+  updateCoachingExam: vi.fn(async () => {}),
   updateCoachingTestSeries: vi.fn(async () => {}),
 }));
 
@@ -94,7 +99,7 @@ vi.mock("../src/utils/coachingHierarchyStorage", () => ({
   updateCoaching: vi.fn(async () => {}),
   deleteCoaching: vi.fn(async () => ({ success: true, message: "ok" })),
   addCoachingExam: vi.fn(async (e: any) => ({ id: "e-new", ...e })),
-  updateCoachingExam: vi.fn(async () => {}),
+  updateCoachingExam: mocks.updateCoachingExam,
   deleteCoachingExam: vi.fn(async () => ({ success: true, message: "ok" })),
   addCoachingTestSeries: vi.fn(async (s: any) => ({ id: "s-new", ...s })),
   updateCoachingTestSeries: mocks.updateCoachingTestSeries,
@@ -227,5 +232,41 @@ describe("Coaching folder hierarchy & reordering", () => {
     const headings = Array.from(container.querySelectorAll("h3")).map((h) => h.textContent);
     expect(headings[0]).toContain("Mock Test Alpha");
     expect(headings[1]).toContain("Mock Test Beta");
+  });
+
+  it("supports direct tests without optional Test Name Series and excludes grouped tests from direct list", async () => {
+    const groupedTest: any = { ...LIVE_TESTS[0], seriesId: "s1", examId: "e1" };
+    const directTest: any = { id: "t-direct", title: "Direct RAS Mock", examCategory: "RAS Pre", examId: "e1", status: "live", durationMinutes: 90, totalMarks: 100, marksPerQuestion: 2, negativeMarking: 0.66, questionCount: 50, questions: [], createdAt: "" };
+
+    expect(testBelongsDirectlyToExamSeries(groupedTest, "e1", [], new Set(["t1"]))).toBe(false);
+    expect(testBelongsDirectlyToExamSeries(directTest, "e1", [], new Set(["t1"]))).toBe(true);
+
+    await act(async () => {
+      root.render(
+        <CoachingHierarchySection
+          liveTests={[groupedTest, directTest]}
+          submissions={[]}
+          onStartLiveTest={vi.fn()}
+          onStartSession={vi.fn()}
+        />
+      );
+    });
+    await flush();
+
+    expect(container.textContent).toContain("Premium Test Series");
+    const examBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Utkarsh Classes")
+    )!;
+    await act(async () => { examBtn.click(); });
+    const tsBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("RAS Pre")
+    )!;
+    await act(async () => { tsBtn.click(); });
+
+    // Both optional Test Name Series folder and Direct Test are visible, without duplicating grouped test.
+    expect(container.textContent).toContain("RAS 2026 Batch");
+    expect(container.textContent).toContain("Direct Tests");
+    expect(container.textContent).toContain("Direct RAS Mock");
+    expect(container.textContent).not.toContain("Mock Test Alpha");
   });
 });

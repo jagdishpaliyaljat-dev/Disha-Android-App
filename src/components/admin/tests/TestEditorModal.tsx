@@ -5,6 +5,7 @@ import { fetchExamCategories } from "../../../utils/categoryStorage";
 import { saveLiveTest } from "../../../utils/liveTestStorage";
 import { savePYQPaper } from "../../../utils/pyqStorage";
 import { fetchPYQFolders } from "../../../utils/pyqFolderStorage";
+import { updateCoachingExam, updateCoachingTestSeries } from "../../../utils/coachingHierarchyStorage";
 import { triggerAdminToast } from "../../../utils/adminToast";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { TestQuestionManager } from "./TestQuestionManager";
@@ -161,6 +162,21 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
           updatedAt: now,
         };
         await saveLiveTest(testToSave);
+        if (seriesId) {
+          const targetSeries = seriesList.find((s) => s.id === seriesId);
+          if (targetSeries && !(targetSeries.testIds || []).includes(testToSave.id)) {
+            await updateCoachingTestSeries(targetSeries.id, {
+              testIds: Array.from(new Set([...(targetSeries.testIds || []), testToSave.id])),
+            }).catch(() => {});
+          }
+        } else if (examId) {
+          const targetExam = exams.find((e) => e.id === examId);
+          if (targetExam && !(targetExam.directTestIds || []).includes(testToSave.id)) {
+            await updateCoachingExam(targetExam.id, {
+              directTestIds: Array.from(new Set([...(targetExam.directTestIds || []), testToSave.id])),
+            }).catch(() => {});
+          }
+        }
       } else {
         const now = new Date().toISOString();
         const paper: PYQPaper = {
@@ -280,23 +296,23 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
                     <input type="datetime-local" value={endTime} onChange={(e) => setEndTime(e.target.value)} className={inputCls} />
                   </div>
                   <div>
-                    <label className={labelCls}>Institute (optional)</label>
+                    <label className={labelCls}>Exam Name (optional)</label>
                     <select value={coachingId} onChange={(e) => { setCoachingId(e.target.value); setExamId(""); setSeriesId(""); }} className={inputCls}>
                       <option value="">Standalone test</option>
                       {coachings.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}
                     </select>
                   </div>
                   <div>
-                    <label className={labelCls}>Exam (optional)</label>
+                    <label className={labelCls}>Test Series Name (optional)</label>
                     <select value={examId} disabled={!coachingId} onChange={(e) => { setExamId(e.target.value); setSeriesId(""); }} className={inputCls}>
-                      <option value="">Select exam</option>
+                      <option value="">Select test series</option>
                       {examsForCoaching.map((e) => (<option key={e.id} value={e.id}>{e.examName}</option>))}
                     </select>
                   </div>
                   <div className="sm:col-span-2">
-                    <label className={labelCls}>Test Series (optional)</label>
+                    <label className={labelCls}>Test Name Series (optional)</label>
                     <select value={seriesId} disabled={!examId} onChange={(e) => setSeriesId(e.target.value)} className={inputCls}>
-                      <option value="">Select series</option>
+                      <option value="">Direct in Test Series (no sub-series)</option>
                       {seriesForExam.map((s) => (<option key={s.id} value={s.id}>{s.seriesName}</option>))}
                     </select>
                   </div>

@@ -36,7 +36,7 @@ const STATIC_ROUTE_SEO = {
   "/test-series": {
     title: "Exam Test Series & Full-Length Mock Papers | DishaPYQ",
     description:
-      "Practice structured coaching test series, full-length mock papers & subject-wise quizzes for RPSC RAS, CET, REET, Patwar & SSC on DishaPYQ.",
+      "Practice structured premium test series, full-length mock papers & subject-wise quizzes for RPSC RAS, CET, REET, Patwar & SSC on DishaPYQ.",
   },
   "/news": {
     title: "Exam Alerts, Rajasthan GK & Current Affairs | DishaPYQ",

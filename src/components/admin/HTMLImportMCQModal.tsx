@@ -49,9 +49,10 @@ import {
   fetchCoachings,
   fetchCoachingExams,
   fetchCoachingTestSeries,
+  updateCoachingExam,
   updateCoachingTestSeries,
 } from "../../utils/coachingHierarchyStorage";
-import { testBelongsToSeries } from "./tests/testManagementUtils";
+import { testBelongsDirectlyToExamSeries, testBelongsToSeries } from "./tests/testManagementUtils";
 import { fetchPYQPapers, loadLocalPYQPapers, savePYQPaper } from "../../utils/pyqStorage";
 import { fetchPYQFolders, loadLocalPYQFolders } from "../../utils/pyqFolderStorage";
 import { fetchExamCategories } from "../../utils/categoryStorage";
@@ -148,7 +149,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
   const [pyqFoldersList, setPyqFoldersList] = useState<PYQFolder[]>([]);
   const [newPaperFolderId, setNewPaperFolderId] = useState<string>("");
 
-  // Coaching Institute Test Series Target State
+  // Premium Test Series Target State
   const [coachingsList, setCoachingsList] = useState<Coaching[]>([]);
   const [coachingExamsList, setCoachingExamsList] = useState<CoachingExam[]>([]);
   const [coachingSeriesList, setCoachingSeriesList] = useState<CoachingTestSeries[]>([]);
@@ -175,17 +176,44 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
       ),
     [coachingSeriesList, selectedCoachingId, selectedCoachingExamId]
   );
+  const selectedCoachingExam = useMemo(
+    () => coachingExamsList.find((e) => e.id === selectedCoachingExamId),
+    [coachingExamsList, selectedCoachingExamId]
+  );
   const selectedCoachingSeries = useMemo(
     () => coachingSeriesList.find((s) => s.id === selectedSeriesId),
     [coachingSeriesList, selectedSeriesId]
   );
-  const coachingTestsForSeries = useMemo(
-    () =>
-      selectedSeriesId
-        ? liveTestsList.filter((t) => testBelongsToSeries(t, selectedSeriesId, selectedCoachingSeries?.testIds || []))
-        : [],
-    [liveTestsList, selectedSeriesId, selectedCoachingSeries]
-  );
+  const coachingTestsForSeries = useMemo(() => {
+    if (selectedSeriesId) {
+      return liveTestsList.filter((t) =>
+        testBelongsToSeries(t, selectedSeriesId, selectedCoachingSeries?.testIds || [])
+      );
+    }
+    if (selectedCoachingExamId) {
+      const childIds = new Set<string>();
+      for (const s of coachingSeriesList) {
+        if (s.examId !== selectedCoachingExamId) continue;
+        for (const id of s.testIds || []) childIds.add(id);
+      }
+      return liveTestsList.filter((t) =>
+        testBelongsDirectlyToExamSeries(
+          t,
+          selectedCoachingExamId,
+          selectedCoachingExam?.directTestIds || [],
+          childIds
+        )
+      );
+    }
+    return [];
+  }, [
+    liveTestsList,
+    selectedSeriesId,
+    selectedCoachingSeries,
+    selectedCoachingExamId,
+    selectedCoachingExam,
+    coachingSeriesList,
+  ]);
 
   // Exam categories
   const [categories, setCategories] = useState<string[]>([
@@ -1055,23 +1083,26 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           destinationName: `PYQ Paper: "${targetPaperTitle}"`,
         });
       } else if (targetDestination === "coaching_series") {
-        if (!selectedCoachingId || !selectedCoachingExamId || !selectedSeriesId) {
-          throw new Error("Please select Coaching Institute, Exam and Test Series before importing.");
+        if (!selectedCoachingId || !selectedCoachingExamId) {
+          throw new Error("Please select Exam Name and Test Series Name before importing.");
         }
-        const seriesNow =
-          coachingSeriesList.find((s) => s.id === selectedSeriesId) || selectedCoachingSeries;
-        const seriesLabel = seriesNow?.seriesName || "Test Series";
+        const examNow =
+          coachingExamsList.find((e) => e.id === selectedCoachingExamId) || selectedCoachingExam;
+        const seriesNow = selectedSeriesId
+          ? coachingSeriesList.find((s) => s.id === selectedSeriesId) || selectedCoachingSeries
+          : undefined;
+        const containerLabel = seriesNow?.seriesName || examNow?.examName || "Test Series";
         let targetTestTitle = "";
 
         if (selectedCoachingTestId === "current_form") {
-          targetTestTitle = "Current Coaching Test (Editor)";
+          targetTestTitle = "Current Premium Test (Editor)";
           if (onImportToCoachingSeries) {
             await onImportToCoachingSeries(targetQuestions, "current_form");
           } else {
             await onImportQuestions(targetQuestions, true);
           }
         } else if (coachingMode === "new") {
-          targetTestTitle = newCoachingTestTitle.trim() || `${seriesLabel} Test (${new Date().toLocaleDateString()})`;
+          targetTestTitle = newCoachingTestTitle.trim() || `${containerLabel} Test (${new Date().toLocaleDateString()})`;
           const newTest: LiveTest = {
             id: `live_test_${Date.now()}`,
             title: targetTestTitle,
@@ -1086,7 +1117,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
             questions: targetQuestions,
             coachingId: selectedCoachingId,
             examId: selectedCoachingExamId,
-            seriesId: selectedSeriesId,
+            seriesId: selectedSeriesId || undefined,
             instructions: "Official Exam Pattern • Negative Marking: 1/3rd • Time Limit strictly enforced",
             createdAt: now,
             updatedAt: now,
@@ -1095,6 +1126,10 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           if (seriesNow) {
             await updateCoachingTestSeries(seriesNow.id, {
               testIds: Array.from(new Set([...(seriesNow.testIds || []), newTest.id])),
+            }).catch(() => {});
+          } else if (examNow) {
+            await updateCoachingExam(examNow.id, {
+              directTestIds: Array.from(new Set([...(examNow.directTestIds || []), newTest.id])),
             }).catch(() => {});
           }
           if (onImportToCoachingSeries) {
@@ -1106,7 +1141,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
             liveTestsList.find((t) => t.id === selectedCoachingTestId) ||
             loadLocalLiveTests().find((t) => t.id === selectedCoachingTestId);
           if (!existingTest) {
-            throw new Error("Please select an existing test in this series or choose to create a new one.");
+            throw new Error("Please select an existing test or choose to create a new one.");
           }
           targetTestTitle = existingTest.title;
           const merged = deduplicateQuestions([...(existingTest.questions || []), ...targetQuestions]);
@@ -1116,13 +1151,17 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
             questionCount: merged.length,
             coachingId: selectedCoachingId,
             examId: selectedCoachingExamId,
-            seriesId: selectedSeriesId,
+            seriesId: selectedSeriesId || undefined,
             updatedAt: now,
           };
           await saveLiveTest(updatedTest);
           if (seriesNow && !(seriesNow.testIds || []).includes(updatedTest.id)) {
             await updateCoachingTestSeries(seriesNow.id, {
               testIds: [...(seriesNow.testIds || []), updatedTest.id],
+            }).catch(() => {});
+          } else if (!seriesNow && examNow && !(examNow.directTestIds || []).includes(updatedTest.id)) {
+            await updateCoachingExam(examNow.id, {
+              directTestIds: [...(examNow.directTestIds || []), updatedTest.id],
             }).catch(() => {});
           }
           if (onImportToCoachingSeries) {
@@ -1134,7 +1173,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
         setCommitSuccessInfo({
           count: targetQuestions.length,
           batchId,
-          destinationName: `Coaching Series "${seriesLabel}" → "${targetTestTitle}"`,
+          destinationName: `Premium Test Series "${containerLabel}" → "${targetTestTitle}"`,
         });
       } else {
         // Question Bank (Default)
@@ -1394,7 +1433,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   }`}
                 >
                   <Building2 className="w-3.5 h-3.5" />
-                  <span className="truncate">Coaching Series</span>
+                  <span className="truncate">Premium Test Series</span>
                 </button>
               </div>
 
@@ -1751,19 +1790,19 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 </div>
               )}
 
-              {/* Destination 4: Coaching Institute Test Series */}
+              {/* Destination 4: Premium Test Series */}
               {targetDestination === "coaching_series" && (
                 <div className="space-y-3 pt-1">
                   <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    Questions will be added to a test inside the selected coaching institute test series.
+                    Questions will be added directly to a test inside the selected test series, or inside an optional Test Name Series sub-folder.
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
                       <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
-                        Coaching Institute
+                        Exam Name
                       </label>
                       <select
-                        aria-label="Coaching institute"
+                        aria-label="Premium exam name"
                         value={selectedCoachingId}
                         onChange={(e) => {
                           setSelectedCoachingId(e.target.value);
@@ -1773,7 +1812,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                         }}
                         className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer"
                       >
-                        <option value="">-- Select Institute ({coachingsList.length} available) --</option>
+                        <option value="">-- Select Exam ({coachingsList.length} available) --</option>
                         {coachingsList.map((c) => (
                           <option key={c.id} value={c.id}>{c.name}</option>
                         ))}
@@ -1781,10 +1820,10 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
-                        Exam
+                        Test Series Name
                       </label>
                       <select
-                        aria-label="Coaching exam"
+                        aria-label="Premium test series name"
                         value={selectedCoachingExamId}
                         disabled={!selectedCoachingId}
                         onChange={(e) => {
@@ -1794,7 +1833,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                         }}
                         className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer disabled:opacity-50"
                       >
-                        <option value="">-- Select Exam --</option>
+                        <option value="">-- Select Test Series --</option>
                         {coachingExamsForSelected.map((e) => (
                           <option key={e.id} value={e.id}>{e.examName}</option>
                         ))}
@@ -1802,10 +1841,10 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
-                        Test Series
+                        Test Name Series (optional)
                       </label>
                       <select
-                        aria-label="Coaching test series"
+                        aria-label="Test name series"
                         value={selectedSeriesId}
                         disabled={!selectedCoachingExamId}
                         onChange={(e) => {
@@ -1814,7 +1853,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                         }}
                         className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer disabled:opacity-50"
                       >
-                        <option value="">-- Select Series --</option>
+                        <option value="">-- None (Direct in Test Series) --</option>
                         {coachingSeriesForSelected.map((s) => (
                           <option key={s.id} value={s.id}>{s.seriesName}</option>
                         ))}
@@ -1831,7 +1870,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                         onChange={() => setCoachingMode("existing")}
                         className="text-orange-600 focus:ring-orange-500 cursor-pointer"
                       />
-                      <span>Add to Existing Test in Series</span>
+                      <span>Add to Existing Test</span>
                     </label>
                     <label className="flex items-center gap-1.5 cursor-pointer text-slate-700 dark:text-slate-300">
                       <input
@@ -1841,27 +1880,27 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                         onChange={() => setCoachingMode("new")}
                         className="text-orange-600 focus:ring-orange-500 cursor-pointer"
                       />
-                      <span>Create New Test in Series</span>
+                      <span>Create New Test</span>
                     </label>
                   </div>
 
                   {coachingMode === "existing" ? (
                     <div>
                       <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
-                        Select Test in Series
+                        {selectedSeriesId ? "Select Test in Sub-Series" : "Select Direct Test in Series"}
                       </label>
                       <select
-                        aria-label="Coaching series test"
+                        aria-label="Premium series test"
                         value={selectedCoachingTestId}
                         onChange={(e) => setSelectedCoachingTestId(e.target.value)}
                         className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer"
                       >
                         {initialCoachingTestId === "current_form" && (
                           <option value="current_form">
-                            ⚡ Current Coaching Test (Being edited in form)
+                            ⚡ Current Premium Test (Being edited in form)
                           </option>
                         )}
-                        <option value="">-- Choose a Test in this Series ({coachingTestsForSeries.length} available) --</option>
+                        <option value="">-- Choose a Test ({coachingTestsForSeries.length} available) --</option>
                         {coachingTestsForSeries.map((t) => (
                           <option key={t.id} value={t.id}>
                             {t.title} ({t.questionCount || t.questions?.length || 0} Questions)
@@ -2457,15 +2496,17 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   ) : targetDestination === "coaching_series" ? (
                     <>
                       <div>
-                        <strong>Target:</strong> Coaching Institute Test Series
+                        <strong>Target:</strong> Premium Test Series
                       </div>
                       <div>
-                        <strong>Series:</strong> {selectedCoachingSeries?.seriesName || "Selected Series"}
+                        <strong>Series:</strong>{" "}
+                        {selectedCoachingExam?.examName || "Selected Test Series"}
+                        {selectedCoachingSeries?.seriesName ? ` › ${selectedCoachingSeries.seriesName}` : " (Direct)"}
                       </div>
                       <div>
                         <strong>Test:</strong>{" "}
                         {selectedCoachingTestId === "current_form"
-                          ? "Currently Active Coaching Test (Editor)"
+                          ? "Currently Active Premium Test (Editor)"
                           : coachingMode === "new"
                           ? newCoachingTestTitle || "New Test in Series"
                           : coachingTestsForSeries.find((t) => t.id === selectedCoachingTestId)?.title || "Selected Test"}

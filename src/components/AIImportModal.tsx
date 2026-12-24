@@ -63,9 +63,10 @@ import {
   fetchCoachings,
   fetchCoachingExams,
   fetchCoachingTestSeries,
+  updateCoachingExam,
   updateCoachingTestSeries,
 } from "../utils/coachingHierarchyStorage";
-import { testBelongsToSeries } from "./admin/tests/testManagementUtils";
+import { testBelongsDirectlyToExamSeries, testBelongsToSeries } from "./admin/tests/testManagementUtils";
 import { loadUserQuestionsStore, saveUserQuestionsStore, getCombinedChapters, getCombinedSubjects, deduplicateQuestions, addSubTopic } from "../utils/questionsStorage";
 import { getSubTopicDisplayName } from "../utils/curriculumUtils";
 import { UniversalSmartParser } from "../utils/UniversalSmartParser";
@@ -346,7 +347,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
   const [pyqNegativeMarking, setPyqNegativeMarking] = useState<number>(0.33);
   const [saveToLiveTest, setSaveToLiveTest] = useState(false);
 
-  // Coaching Institute Test Series destination state
+  // Premium Test Series destination state
   const [coachingsList, setCoachingsList] = useState<Coaching[]>([]);
   const [coachingExamsList, setCoachingExamsList] = useState<CoachingExam[]>([]);
   const [coachingSeriesList, setCoachingSeriesList] = useState<CoachingTestSeries[]>([]);
@@ -373,17 +374,44 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
       ),
     [coachingSeriesList, selectedCoachingId, selectedCoachingExamId]
   );
+  const selectedCoachingExam = useMemo(
+    () => coachingExamsList.find((e) => e.id === selectedCoachingExamId),
+    [coachingExamsList, selectedCoachingExamId]
+  );
   const selectedCoachingSeries = useMemo(
     () => coachingSeriesList.find((s) => s.id === selectedSeriesId),
     [coachingSeriesList, selectedSeriesId]
   );
-  const coachingTestsForSeries = useMemo(
-    () =>
-      selectedSeriesId
-        ? liveTestsList.filter((t) => testBelongsToSeries(t, selectedSeriesId, selectedCoachingSeries?.testIds || []))
-        : [],
-    [liveTestsList, selectedSeriesId, selectedCoachingSeries]
-  );
+  const coachingTestsForSeries = useMemo(() => {
+    if (selectedSeriesId) {
+      return liveTestsList.filter((t) =>
+        testBelongsToSeries(t, selectedSeriesId, selectedCoachingSeries?.testIds || [])
+      );
+    }
+    if (selectedCoachingExamId) {
+      const childIds = new Set<string>();
+      for (const s of coachingSeriesList) {
+        if (s.examId !== selectedCoachingExamId) continue;
+        for (const id of s.testIds || []) childIds.add(id);
+      }
+      return liveTestsList.filter((t) =>
+        testBelongsDirectlyToExamSeries(
+          t,
+          selectedCoachingExamId,
+          selectedCoachingExam?.directTestIds || [],
+          childIds
+        )
+      );
+    }
+    return [];
+  }, [
+    liveTestsList,
+    selectedSeriesId,
+    selectedCoachingSeries,
+    selectedCoachingExamId,
+    selectedCoachingExam,
+    coachingSeriesList,
+  ]);
 
   useEffect(() => {
     let isMounted = true;
@@ -1837,13 +1865,16 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
         return;
       }
 
-      // Handle standalone Coaching Institute Test Series destination (skips Subject/Chapter/Topic question bank)
+      // Handle standalone Premium Test Series destination (skips Subject/Chapter/Topic question bank)
       if (importDestination === "coaching") {
-        if (!selectedCoachingId || !selectedCoachingExamId || !selectedSeriesId) {
-          throw new Error("Please select Coaching Institute, Exam and Test Series first.");
+        if (!selectedCoachingId || !selectedCoachingExamId) {
+          throw new Error("Please select Exam Name and Test Series Name first.");
         }
-        const seriesNow = coachingSeriesList.find((s) => s.id === selectedSeriesId) || selectedCoachingSeries;
-        const seriesLabel = seriesNow?.seriesName || "Test Series";
+        const examNow = coachingExamsList.find((e) => e.id === selectedCoachingExamId) || selectedCoachingExam;
+        const seriesNow = selectedSeriesId
+          ? coachingSeriesList.find((s) => s.id === selectedSeriesId) || selectedCoachingSeries
+          : undefined;
+        const containerLabel = seriesNow?.seriesName || examNow?.examName || "Test Series";
 
         // Draft being edited in the Test Editor: hand questions back to the editor.
         if (selectedCoachingTestId === "current_form") {
@@ -1855,9 +1886,9 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
           setCommitSummary({
             importedCount: finalQuestions.length,
             failedCount: 0,
-            batchId: `coaching_${Date.now()}`,
+            batchId: `premium_${Date.now()}`,
             cloudSynced: true,
-            message: `Added ${finalQuestions.length} questions to the coaching test being edited. Save the test to persist them.`,
+            message: `Added ${finalQuestions.length} questions to the premium test being edited. Save the test to persist them.`,
             errors: [],
           });
           setActiveStep("summary");
@@ -1865,7 +1896,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
         }
 
         if (coachingMode === "new") {
-          const testTitle = newCoachingTestTitle.trim() || `${seriesLabel} Test (${new Date().toLocaleDateString()})`;
+          const testTitle = newCoachingTestTitle.trim() || `${containerLabel} Test (${new Date().toLocaleDateString()})`;
           const newTest: LiveTest = {
             id: `live_test_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
             title: testTitle,
@@ -1880,15 +1911,19 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
             questions: finalQuestions,
             coachingId: selectedCoachingId,
             examId: selectedCoachingExamId,
-            seriesId: selectedSeriesId,
+            seriesId: selectedSeriesId || undefined,
             instructions: "Official Exam Pattern • Negative Marking: 1/3rd • Time Limit strictly enforced",
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
           };
-          await promiseWithTimeout(saveLiveTest(newTest), 30000, "Save Coaching Test");
+          await promiseWithTimeout(saveLiveTest(newTest), 30000, "Save Premium Test");
           if (seriesNow) {
             await updateCoachingTestSeries(seriesNow.id, {
               testIds: Array.from(new Set([...(seriesNow.testIds || []), newTest.id])),
+            }).catch(() => {});
+          } else if (examNow) {
+            await updateCoachingExam(examNow.id, {
+              directTestIds: Array.from(new Set([...(examNow.directTestIds || []), newTest.id])),
             }).catch(() => {});
           }
           if (onImportToCoachingSeries) {
@@ -1897,9 +1932,9 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
           setCommitSummary({
             importedCount: finalQuestions.length,
             failedCount: 0,
-            batchId: `coaching_${Date.now()}`,
+            batchId: `premium_${Date.now()}`,
             cloudSynced: true,
-            message: `Created coaching test "${testTitle}" in series "${seriesLabel}" with ${finalQuestions.length} questions (not added to Subject/Topic Bank).`,
+            message: `Created premium test "${testTitle}" in "${containerLabel}" with ${finalQuestions.length} questions (not added to Subject/Topic Bank).`,
             errors: [],
           });
           setActiveStep("summary");
@@ -1908,7 +1943,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
 
         const targetTest = liveTestsList.find((t) => t.id === selectedCoachingTestId);
         if (!targetTest) {
-          throw new Error("Please select an existing test in this series or choose to create a new one.");
+          throw new Error("Please select an existing test or choose to create a new one.");
         }
         const dedupedQuestions = deduplicateQuestions([...(targetTest.questions || []), ...finalQuestions]);
         const updatedTest: LiveTest = {
@@ -1917,13 +1952,17 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
           questionCount: dedupedQuestions.length,
           coachingId: selectedCoachingId,
           examId: selectedCoachingExamId,
-          seriesId: selectedSeriesId,
+          seriesId: selectedSeriesId || undefined,
           updatedAt: new Date().toISOString(),
         };
-        await promiseWithTimeout(saveLiveTest(updatedTest), 30000, "Save Coaching Test");
+        await promiseWithTimeout(saveLiveTest(updatedTest), 30000, "Save Premium Test");
         if (seriesNow && !(seriesNow.testIds || []).includes(updatedTest.id)) {
           await updateCoachingTestSeries(seriesNow.id, {
             testIds: [...(seriesNow.testIds || []), updatedTest.id],
+          }).catch(() => {});
+        } else if (!seriesNow && examNow && !(examNow.directTestIds || []).includes(updatedTest.id)) {
+          await updateCoachingExam(examNow.id, {
+            directTestIds: [...(examNow.directTestIds || []), updatedTest.id],
           }).catch(() => {});
         }
         if (onImportToCoachingSeries) {
@@ -1932,9 +1971,9 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
         setCommitSummary({
           importedCount: finalQuestions.length,
           failedCount: 0,
-          batchId: `coaching_${Date.now()}`,
+          batchId: `premium_${Date.now()}`,
           cloudSynced: true,
-          message: `Saved ${finalQuestions.length} questions directly to coaching test "${updatedTest.title}" in series "${seriesLabel}" (not added to Subject/Topic Bank).`,
+          message: `Saved ${finalQuestions.length} questions directly to premium test "${updatedTest.title}" in "${containerLabel}" (not added to Subject/Topic Bank).`,
           errors: [],
         });
         setActiveStep("summary");
@@ -2214,7 +2253,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
                     { id: "curriculum" as const, label: "Subject Bank", icon: BookOpen },
                     { id: "pyq" as const, label: "PYQ Paper Only", icon: FileText },
                     { id: "live" as const, label: "Live Test Only", icon: Radio },
-                    { id: "coaching" as const, label: "Coaching Series", icon: Building2 },
+                    { id: "coaching" as const, label: "Premium Test Series", icon: Building2 },
                   ].map((dest) => {
                     const DestIcon = dest.icon;
                     const active = importDestination === dest.id;
@@ -2383,18 +2422,18 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
                       <Building2 className="w-4.5 h-4.5" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-black text-slate-900 dark:text-white">Target Coaching Institute Test Series</h3>
+                      <h3 className="text-sm font-black text-slate-900 dark:text-white">Target Premium Test Series</h3>
                       <p className="text-[11px] font-semibold text-disha-purple dark:text-disha-purple-light">
-                        Questions will be saved directly into a test of this coaching series — not added to any Subject, Chapter, or Topic.
+                        Questions will be saved directly into a test of this test series (or an optional Test Name Series sub-folder) — not added to any Subject, Chapter, or Topic.
                       </p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">Coaching Institute</label>
+                      <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">Exam Name</label>
                       <select
-                        aria-label="Coaching institute"
+                        aria-label="Premium exam name"
                         value={selectedCoachingId}
                         onChange={(e) => {
                           setSelectedCoachingId(e.target.value);
@@ -2404,16 +2443,16 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
                         }}
                         className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white cursor-pointer"
                       >
-                        <option value="">-- Select Institute ({coachingsList.length} available) --</option>
+                        <option value="">-- Select Exam ({coachingsList.length} available) --</option>
                         {coachingsList.map((c) => (
                           <option key={c.id} value={c.id}>{c.name}</option>
                         ))}
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">Exam</label>
+                      <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">Test Series Name</label>
                       <select
-                        aria-label="Coaching exam"
+                        aria-label="Premium test series name"
                         value={selectedCoachingExamId}
                         disabled={!selectedCoachingId}
                         onChange={(e) => {
@@ -2423,16 +2462,16 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
                         }}
                         className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white cursor-pointer disabled:opacity-50"
                       >
-                        <option value="">-- Select Exam --</option>
+                        <option value="">-- Select Test Series --</option>
                         {coachingExamsForSelected.map((e) => (
                           <option key={e.id} value={e.id}>{e.examName}</option>
                         ))}
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">Test Series</label>
+                      <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">Test Name Series (optional)</label>
                       <select
-                        aria-label="Coaching test series"
+                        aria-label="Test name series"
                         value={selectedSeriesId}
                         disabled={!selectedCoachingExamId}
                         onChange={(e) => {
@@ -2441,7 +2480,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
                         }}
                         className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white cursor-pointer disabled:opacity-50"
                       >
-                        <option value="">-- Select Series --</option>
+                        <option value="">-- None (Direct in Test Series) --</option>
                         {coachingSeriesForSelected.map((s) => (
                           <option key={s.id} value={s.id}>{s.seriesName}</option>
                         ))}
@@ -2458,7 +2497,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
                         onChange={() => setCoachingMode("existing")}
                         className="accent-disha-purple cursor-pointer"
                       />
-                      <span>Add to Existing Test in Series</span>
+                      <span>Add to Existing Test</span>
                     </label>
                     <label className="flex items-center gap-1.5 cursor-pointer text-slate-700 dark:text-slate-300">
                       <input
@@ -2468,21 +2507,21 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
                         onChange={() => setCoachingMode("new")}
                         className="accent-disha-purple cursor-pointer"
                       />
-                      <span>Create New Test in Series</span>
+                      <span>Create New Test</span>
                     </label>
                   </div>
 
                   {coachingMode === "existing" ? (
                     <select
-                      aria-label="Coaching series test"
+                      aria-label="Premium series test"
                       value={selectedCoachingTestId}
                       onChange={(e) => setSelectedCoachingTestId(e.target.value)}
                       className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white cursor-pointer"
                     >
                       {initialCoachingTestId === "current_form" && (
-                        <option value="current_form">⚡ Current Coaching Test (Being edited in form)</option>
+                        <option value="current_form">⚡ Current Premium Test (Being edited in form)</option>
                       )}
-                      <option value="">-- Choose a Test in this Series ({coachingTestsForSeries.length} available) --</option>
+                      <option value="">-- Choose a Test ({coachingTestsForSeries.length} available) --</option>
                       {coachingTestsForSeries.map((t) => (
                         <option key={t.id} value={t.id}>{t.title} ({t.questionCount} Qs)</option>
                       ))}

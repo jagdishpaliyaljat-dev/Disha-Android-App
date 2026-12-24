@@ -72,9 +72,9 @@ export const DEFAULT_USERS_APP_CONTROL: UsersAppControlConfig = {
     },
     test_series: {
       key: "test_series",
-      label: "Coaching Test Series",
-      hindiLabel: "कोचिंग टेस्ट सीरीज़",
-      description: "Premier institute test series and mock packs",
+      label: "Premium Test Series",
+      hindiLabel: "प्रीमियम टेस्ट सीरीज़",
+      description: "Exam-wise premium test series and mock packs",
       category: "exams",
       state: "on",
       maintenanceMessage: "टेस्ट सीरीज़ अभी उपलब्ध नहीं है।",

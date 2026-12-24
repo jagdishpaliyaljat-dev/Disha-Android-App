@@ -91,6 +91,8 @@ function mapExamRow(r: any): CoachingExam {
     coachingId: r.coaching_id || "",
     examName: r.exam_name || "",
     description: r.description || undefined,
+    badge: r.badge || undefined,
+    directTestIds: Array.isArray(r.direct_test_ids) ? r.direct_test_ids : [],
     isActive: r.is_active !== false,
     order: Number(r.display_order ?? r.order) || 0,
     createdAt: r.created_at || new Date().toISOString(),
@@ -104,6 +106,8 @@ function examToRow(e: CoachingExam): any {
     coaching_id: e.coachingId,
     exam_name: e.examName,
     description: e.description || null,
+    badge: e.badge || null,
+    direct_test_ids: e.directTestIds || [],
     is_active: e.isActive !== false,
     display_order: Number(e.order) || 0,
     created_at: e.createdAt,
@@ -144,6 +148,7 @@ function seriesToRow(s: CoachingTestSeries): any {
 }
 
 let cloudWarned = false;
+let examSchemaWarned = false;
 function warnCloudOnce(context: string, error: any) {
   if (cloudWarned) return;
   cloudWarned = true;
@@ -157,7 +162,24 @@ function warnCloudOnce(context: string, error: any) {
 async function cloudUpsert(table: string, row: any): Promise<void> {
   if (!isSupabaseConfigured()) return;
   try {
-    const { error } = await supabase.from(table).upsert(row);
+    let { error } = await supabase.from(table).upsert(row);
+    // Pre-migration databases lack badge / direct_test_ids on coaching_exams:
+    // retry without those optional columns instead of dropping the whole save.
+    if (
+      table === "coaching_exams" &&
+      error &&
+      /badge|direct_test_ids/i.test(error.message || "")
+    ) {
+      const { badge: _b, direct_test_ids: _d, ...legacyRow } = row;
+      const retryRes = await supabase.from(table).upsert(legacyRow);
+      error = retryRes.error;
+      if (!error && !examSchemaWarned) {
+        examSchemaWarned = true;
+        console.warn(
+          "[CoachingHierarchy] Saved coaching_exams without badge/direct_test_ids (apply migration 20261225_premium_test_series_optional_group.sql)."
+        );
+      }
+    }
     if (error) warnCloudOnce(`upsert ${table}`, error);
   } catch (e) {
     warnCloudOnce(`upsert ${table}`, e);
@@ -322,7 +344,7 @@ export async function deleteCoaching(id: string): Promise<{ success: boolean; me
   await cloudDelete("coaching_exams", "coaching_id", id);
   await cloudDelete("coachings", "id", id);
 
-  return { success: true, message: "Coaching deleted successfully" };
+  return { success: true, message: "Exam deleted successfully" };
 }
 
 // ── Exams ────────────────────────────────────────────────────────────────────
@@ -408,7 +430,7 @@ export async function deleteCoachingExam(id: string): Promise<{ success: boolean
   await cloudDelete("coaching_test_series", "exam_id", id);
   await cloudDelete("coaching_exams", "id", id);
 
-  return { success: true, message: "Exam category deleted successfully" };
+  return { success: true, message: "Test series deleted successfully" };
 }
 
 // ── Test Series ──────────────────────────────────────────────────────────────
@@ -485,7 +507,7 @@ export async function deleteCoachingTestSeries(id: string): Promise<{ success: b
   const updated = current.filter((s) => s.id !== id);
   saveLocalData(LOCAL_KEY_SERIES, updated);
   await cloudDelete("coaching_test_series", "id", id);
-  return { success: true, message: "Test series deleted successfully" };
+  return { success: true, message: "Test name series deleted successfully" };
 }
 
 // ── Reordering helpers (persisted locally + cloud display_order) ─────────────
