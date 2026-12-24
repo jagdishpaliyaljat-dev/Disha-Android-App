@@ -165,45 +165,42 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = React.memo(({
           {/* Highlighted Disha-Themed PYQ Exam & Year Provenance */}
           {verifiedHistory.length > 0 ? (
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <div className="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-disha-purple/12 via-disha-purple-light/15 to-disha-purple/10 dark:from-ink-700 dark:via-[#2D235C] dark:to-ink-700 border border-disha-purple/30 dark:border-disha-purple-light/35 shadow-2xs">
-                <span className="text-xs sm:text-[13px] font-bold text-[#4C28A8] dark:text-[#E9D5FF] leading-snug flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                  <span>(</span>
-                  {visibleExams.map((entry: any, idx: number) => (
-                    <span key={`${entry.examName}-${entry.year || idx}`} className="inline-flex items-center gap-1">
-                      <span>{entry.examName}</span>
-                      {entry.year && (
-                        <span className="inline-flex items-center px-1.5 py-0.2 rounded-md bg-disha-purple dark:bg-[#E5B869] text-white dark:text-[#1A1417] text-[12px] font-semibold tracking-tight shadow-2xs">
-                          {entry.year}
-                        </span>
-                      )}
-                      {entry.shift && (
-                        <span className="text-[12px] font-semibold text-disha-purple dark:text-[#C4B5FD]">
-                          ({entry.shift})
-                        </span>
-                      )}
-                      {(idx < visibleExams.length - 1 || (verifiedHistory.length > 3 && !isExpandedExams)) && (
-                        <span>,</span>
-                      )}
+              {visibleExams.map((entry: any, idx: number) => (
+                <span
+                  key={`${entry.examName}-${entry.year ?? ""}-${entry.shift ?? ""}-${idx}`}
+                  data-testid="exam-provenance-chip"
+                  className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 max-w-full px-2.5 py-1 rounded-xl bg-gradient-to-r from-disha-purple/12 via-disha-purple-light/15 to-disha-purple/10 dark:from-ink-700 dark:via-[#2D235C] dark:to-ink-700 border border-disha-purple/30 dark:border-disha-purple-light/35 text-xs sm:text-[13px] font-semibold text-[#4C28A8] dark:text-[#E9D5FF] leading-relaxed shadow-2xs"
+                >
+                  <span className="min-w-0 break-words">{entry.examName}</span>
+                  {entry.year && (
+                    <span className="inline-flex items-center shrink-0 px-1.5 py-0.5 rounded-md bg-disha-purple dark:bg-[#E5B869] text-white dark:text-[#1A1417] text-[12px] font-semibold leading-none tracking-tight tabular-nums shadow-2xs">
+                      {entry.year}
                     </span>
-                  ))}
-                  {verifiedHistory.length > 3 && !isExpandedExams && <span>...</span>}
-                  <span>)</span>
+                  )}
+                  {entry.shift && (
+                    <span className="shrink-0 text-[12px] font-semibold text-disha-purple dark:text-[#C4B5FD]">
+                      ({entry.shift})
+                    </span>
+                  )}
                 </span>
-                {verifiedHistory.length > 3 && (
-                  <button
-                    type="button"
-                    onClick={() => setIsExpandedExams(!isExpandedExams)}
-                    className="ml-0.5 px-2 py-0.5 rounded-full bg-disha-purple/15 hover:bg-disha-purple/25 dark:bg-[#E5B869]/15 dark:hover:bg-[#E5B869]/25 text-[12px] font-semibold text-disha-purple dark:text-[#E5B869] cursor-pointer transition-colors"
-                  >
-                    {isExpandedExams ? "कम देखें" : `+${hiddenCount} more`}
-                  </button>
-                )}
-              </div>
+              ))}
+              {verifiedHistory.length > 3 && (
+                <button
+                  type="button"
+                  onClick={() => setIsExpandedExams(!isExpandedExams)}
+                  className="px-2.5 py-1 rounded-full bg-disha-purple/15 hover:bg-disha-purple/25 dark:bg-[#E5B869]/15 dark:hover:bg-[#E5B869]/25 text-[12px] font-semibold text-disha-purple dark:text-[#E5B869] cursor-pointer transition-colors"
+                >
+                  {isExpandedExams ? "कम देखें" : `+${hiddenCount} more`}
+                </button>
+              )}
             </div>
           ) : isPYQ ? (
             <div className="mt-2.5">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-gradient-to-r from-disha-purple/12 to-disha-purple-light/15 dark:from-ink-700 dark:to-[#2D235C] border border-disha-purple/30 dark:border-disha-purple-light/35 text-xs sm:text-[13px] font-bold text-[#4C28A8] dark:text-[#E5B869]">
-                <span>(Official PYQ)</span>
+              <span
+                data-testid="exam-provenance-fallback"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-gradient-to-r from-disha-purple/12 to-disha-purple-light/15 dark:from-ink-700 dark:to-[#2D235C] border border-disha-purple/30 dark:border-disha-purple-light/35 text-xs sm:text-[13px] font-semibold text-[#4C28A8] dark:text-[#E5B869] leading-relaxed"
+              >
+                Official PYQ
               </span>
             </div>
           ) : null}
