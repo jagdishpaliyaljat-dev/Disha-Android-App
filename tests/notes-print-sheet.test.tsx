@@ -1,0 +1,173 @@
+// @vitest-environment jsdom
+import React from 'react'
+import fs from 'node:fs'
+import path from 'node:path'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { NotesPrintSheet, inferExamLabel } from '../src/features/aiVideoNotes/components/NotesView'
+import type { NoteRecord } from '../src/features/aiVideoNotes/lib/types'
+
+const sampleRecord: NoteRecord = {
+  id: 'note_sample_1',
+  videoId: 'dQw4w9WgXcQ',
+  origin: 'local',
+  createdAt: '2026-12-24T06:00:00.000Z',
+  data: {
+    schemaVersion: 1,
+    videoId: 'dQw4w9WgXcQ',
+    title: 'राजस्थान का एकीकरण (RPSC RAS & CET विशेष)',
+    channel: 'Disha Classes',
+    durationSec: 1845,
+    language: 'hi',
+    style: 'detailed',
+    overview: 'राजस्थान के सात चरणों के एकीकरण का संपूर्ण अध्ययन।',
+    sections: [
+      {
+        heading: 'एकीकरण की पृष्ठभूमि',
+        startTime: 65,
+        points: [
+          'आज़ादी के समय राजस्थान में 19 रियासतें और 3 ठिकाने थे।',
+          'सरदार वल्लभभाई पटेल के नेतृत्व में रियासती विभाग का गठन हुआ।',
+        ],
+        visual: {
+          kind: 'compare',
+          title: 'प्रमुख इकाइयाँ',
+          steps: ['19 देशी रियासतें', '3 ठिकाने (लावा, कुशलगढ़, नीमराणा)', '1 केंद्र शासित प्रदेश (अजमेर-मेरवाड़ा)'],
+        },
+        definitions: [
+          { term: 'रियासती विभाग', meaning: 'देशी रियासतों के विलय हेतु 5 जुलाई 1947 को गठित विभाग।' },
+        ],
+        tables: [
+          {
+            title: 'प्रथम दो चरण',
+            headers: ['चरण', 'तिथि', 'राजधानी'],
+            rows: [
+              ['मत्स्य संघ', '18 मार्च 1948', 'अलवर'],
+              ['पूर्व राजस्थान', '25 मार्च 1948', 'कोटा'],
+            ],
+          },
+        ],
+        questions: [
+          { question: 'रियासती विभाग के सचिव कौन थे?', answer: 'वी. पी. मेनन।' },
+        ],
+        yaadRakho: ['एकीकरण कुल 7 चरणों में पूरा हुआ।', 'कुल समय 8 वर्ष, 7 माह और 14 दिन लगा।'],
+        examTip: 'तिथि और राजप्रमुख से जुड़ा मिलान प्रश्न बार-बार पूछा जाता है।',
+      },
+      {
+        heading: 'संयुक्त एवं बृहद् राजस्थान',
+        startTime: 610,
+        points: ['चौथे चरण में जयपुर, जोधपुर, जैसलमेर और बीकानेर का विलय हुआ।'],
+        subsections: [
+          {
+            heading: 'प्रमुख नेता',
+            startTime: 690,
+            points: ['हीरालाल शास्त्री प्रथम मनोनीत मुख्यमंत्री बने।'],
+          },
+        ],
+        yaadRakho: ['30 मार्च को राजस्थान दिवस मनाया जाता है।'],
+      },
+    ],
+    mcqs: [
+      {
+        question: 'मत्स्य संघ का गठन कब हुआ था?',
+        options: ['18 मार्च 1948', '25 मार्च 1948', '18 अप्रैल 1948', '30 मार्च 1949'],
+        correctIndex: 0,
+        explanation: 'प्रथम चरण के रूप में 18 मार्च 1948 को मत्स्य संघ बना।',
+        timestamp: 120,
+      },
+      {
+        question: 'राजस्थान का एकीकरण कितने चरणों में पूरा हुआ?',
+        options: ['5 चरण', '6 चरण', '7 चरण', '8 चरण'],
+        correctIndex: 2,
+        explanation: '1 नवम्बर 1956 को सातवाँ चरण पूर्ण हुआ।',
+        timestamp: 800,
+      },
+    ],
+    summary: [
+      'कुल 7 चरणों में एकीकरण 1 नवम्बर 1956 को पूर्ण हुआ।',
+      'मत्स्य संघ की राजधानी अलवर और बृहद् राजस्थान की राजधानी जयपुर थी।',
+    ],
+  },
+}
+
+describe('NotesPrintSheet minimal PDF formatting', () => {
+  const html = renderToStaticMarkup(<NotesPrintSheet record={sampleRecord} />)
+
+  it('infers exam labels from video title and falls back to RPSC / RSSB', () => {
+    expect(inferExamLabel('राजस्थान इतिहास — RPSC RAS Prelims')).toBe('RPSC RAS')
+    expect(inferExamLabel('Rajasthan CET Geography Marathon')).toBe('RSSB CET')
+    expect(inferExamLabel('REET Level 2 Science')).toBe('REET (RPSC / RSSB)')
+    expect(inferExamLabel('राजस्थान की प्रमुख नदियाँ')).toBe('RPSC / RSSB')
+  })
+
+  it('renders Page 1 cover metadata and "एक नज़र में" table of contents', () => {
+    expect(html).toContain('राजस्थान का एकीकरण (RPSC RAS &amp; CET विशेष)')
+    expect(html).toContain('तारीख:')
+    expect(html).toContain('2026')
+    expect(html).toContain('परीक्षा:')
+    expect(html).toContain('RPSC RAS')
+    expect(html).toContain('विषय-संख्या:')
+    expect(html).toContain('2 विषय')
+    expect(html).toContain('एक नज़र में')
+    expect(html).toContain('href="#note-print-sec-0"')
+    expect(html).toContain('href="#note-print-mcqs"')
+    expect(html).toContain('href="#note-print-revision"')
+  })
+
+  it('renders every topic on its own print page with uniform section structure', () => {
+    const topicMatches = html.match(/id="note-print-sec-\d+"/g) ?? []
+    expect(topicMatches).toHaveLength(2)
+    expect((html.match(/ai-print-topic-page/g) ?? []).length).toBe(4) // 2 topics + MCQs + Quick Revision
+    expect(html).toContain('मुख्य बिंदु')
+    expect(html).toContain('याद रखो')
+    expect(html).toContain('ai-print-timestamp')
+  })
+
+  it('renders Practice MCQs in single-column A/B/C/D list and places Quick Revision at the very end', () => {
+    const mcqsIndex = html.indexOf('id="note-print-mcqs"')
+    const revisionIndex = html.indexOf('id="note-print-revision"')
+    expect(mcqsIndex).toBeGreaterThan(-1)
+    expect(revisionIndex).toBeGreaterThan(mcqsIndex)
+
+    expect(html).toContain('प्रश्न 1.')
+    expect(html).toContain('A.')
+    expect(html).toContain('B.')
+    expect(html).toContain('C.')
+    expect(html).toContain('D.')
+    expect(html).not.toContain('sm:grid-cols-2')
+  })
+
+  it('removes legacy rainbow/bright-green/purple/red/yellow styling from the print sheet', () => {
+    const forbiddenTokens = [
+      '#DC2626',
+      '#B91C1C',
+      '#15803D',
+      '#6D28D9',
+      '#FEF9C3',
+      '#FEF3C7',
+      '#F0FDF4',
+      '#F5F3FF',
+      '#FEF2F2',
+      '#DDD6FE',
+      '#BBF7D0',
+      'ai-print-pill',
+      'bg-gradient-to-',
+      'text-emerald-',
+      'text-purple-',
+      'text-red-',
+    ]
+    for (const token of forbiddenTokens) {
+      expect(html, `Unexpected legacy token ${token} in print sheet`).not.toContain(token)
+    }
+  })
+
+  it('configures 20mm A4 margins, page breaks, and centered "पृष्ठ X / Y" footer in src/index.css', () => {
+    const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8')
+    expect(css).toContain('margin: 20mm 20mm 20mm 20mm;')
+    expect(css).toContain('@bottom-center')
+    expect(css).toContain('content: "पृष्ठ " counter(page) " / " counter(pages);')
+    expect(css).toContain('break-before: page !important;')
+    expect(css).toContain('@bottom-left {\n      content: none;')
+    expect(css).toContain('@bottom-right {\n      content: none;')
+  })
+})
