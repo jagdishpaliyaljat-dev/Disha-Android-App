@@ -355,6 +355,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
   const [selectedCoachingExamId, setSelectedCoachingExamId] = useState<string>(initialExamId || "");
   const [selectedSeriesId, setSelectedSeriesId] = useState<string>(initialSeriesId || "");
   const [coachingMode, setCoachingMode] = useState<"existing" | "new">("existing");
+  const [coachingTestsLoaded, setCoachingTestsLoaded] = useState<boolean>(false);
   const [selectedCoachingTestId, setSelectedCoachingTestId] = useState<string>(initialCoachingTestId || "");
   const [newCoachingTestTitle, setNewCoachingTestTitle] = useState("");
   const [newCoachingTestCategory, setNewCoachingTestCategory] = useState("RAS Pre");
@@ -413,6 +414,32 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
     coachingSeriesList,
   ]);
 
+  // Avoid trapping the user on "Add to Existing Test" with 0 available tests
+  // (e.g. fresh Test Series Name with optional Test Name Series left as None).
+  // Wait for initial fetch to settle so an existing preset test isn't overridden.
+  useEffect(() => {
+    if (
+      coachingTestsLoaded &&
+      importDestination === "coaching" &&
+      selectedCoachingExamId &&
+      initialCoachingTestId !== "current_form" &&
+      selectedCoachingTestId !== "current_form" &&
+      !selectedCoachingTestId &&
+      coachingTestsForSeries.length === 0 &&
+      coachingMode === "existing"
+    ) {
+      setCoachingMode("new");
+    }
+  }, [
+    coachingTestsLoaded,
+    importDestination,
+    selectedCoachingExamId,
+    initialCoachingTestId,
+    selectedCoachingTestId,
+    coachingTestsForSeries.length,
+    coachingMode,
+  ]);
+
   useEffect(() => {
     let isMounted = true;
     async function loadLists() {
@@ -454,6 +481,8 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
             setLiveTestsList(local);
             if (local.length > 0 && !selectedLiveTestId) setSelectedLiveTestId(local[0].id);
           }
+        } finally {
+          if (isMounted) setCoachingTestsLoaded(true);
         }
       };
 
@@ -1895,7 +1924,10 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
           return;
         }
 
-        if (coachingMode === "new") {
+        if (
+          coachingMode === "new" ||
+          (!selectedCoachingTestId && coachingTestsForSeries.length === 0)
+        ) {
           const testTitle = newCoachingTestTitle.trim() || `${containerLabel} Test (${new Date().toLocaleDateString()})`;
           const newTest: LiveTest = {
             id: `live_test_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
@@ -2488,27 +2520,47 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 text-xs font-semibold">
-                    <label className="flex items-center gap-1.5 cursor-pointer text-slate-700 dark:text-slate-300">
-                      <input
-                        type="radio"
-                        name="aiCoachingMode"
-                        checked={coachingMode === "existing"}
-                        onChange={() => setCoachingMode("existing")}
-                        className="accent-disha-purple cursor-pointer"
-                      />
-                      <span>Add to Existing Test</span>
-                    </label>
-                    <label className="flex items-center gap-1.5 cursor-pointer text-slate-700 dark:text-slate-300">
-                      <input
-                        type="radio"
-                        name="aiCoachingMode"
-                        checked={coachingMode === "new"}
-                        onChange={() => setCoachingMode("new")}
-                        className="accent-disha-purple cursor-pointer"
-                      />
-                      <span>Create New Test</span>
-                    </label>
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
+                      <label
+                        className={`flex items-center gap-1.5 ${
+                          coachingTestsForSeries.length === 0 && initialCoachingTestId !== "current_form"
+                            ? "opacity-50 cursor-not-allowed text-slate-400 dark:text-slate-500"
+                            : "cursor-pointer text-slate-700 dark:text-slate-300"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="aiCoachingMode"
+                          checked={coachingMode === "existing"}
+                          disabled={
+                            coachingTestsForSeries.length === 0 && initialCoachingTestId !== "current_form"
+                          }
+                          onChange={() => setCoachingMode("existing")}
+                          className="accent-disha-purple cursor-pointer disabled:cursor-not-allowed"
+                        />
+                        <span>Add to Existing Test ({coachingTestsForSeries.length})</span>
+                      </label>
+                      <label className="flex items-center gap-1.5 cursor-pointer text-slate-700 dark:text-slate-300">
+                        <input
+                          type="radio"
+                          name="aiCoachingMode"
+                          checked={coachingMode === "new"}
+                          onChange={() => setCoachingMode("new")}
+                          className="accent-disha-purple cursor-pointer"
+                        />
+                        <span>Create New Test</span>
+                      </label>
+                    </div>
+                    {selectedCoachingExamId &&
+                      coachingTestsForSeries.length === 0 &&
+                      initialCoachingTestId !== "current_form" && (
+                        <p className="text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                          {coachingSeriesForSelected.length > 0 && !selectedSeriesId
+                            ? "No direct tests here yet — creating a new direct test, or choose a Test Name Series above."
+                            : "No existing tests in this series yet — a new test will be created automatically."}
+                        </p>
+                      )}
                   </div>
 
                   {coachingMode === "existing" ? (
@@ -2529,10 +2581,14 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <div className="space-y-1">
-                        <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">New Test Title</label>
+                        <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">New Test Title (optional)</label>
                         <input
                           type="text"
-                          placeholder="e.g. RAS Pre 2026 — Mock Test 02"
+                          placeholder={
+                            selectedCoachingSeries?.seriesName ||
+                            selectedCoachingExam?.examName ||
+                            "e.g. RAS Pre 2026 — Mock Test 02"
+                          }
                           value={newCoachingTestTitle}
                           onChange={(e) => setNewCoachingTestTitle(e.target.value)}
                           className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white"

@@ -289,7 +289,7 @@ describe("Coaching Series import destinations (HTML + AI)", () => {
     expect(onImportToCoachingSeries).toHaveBeenCalled();
   });
 
-  it("HTML import: allows importing directly into Test Series Name without optional Test Name Series", async () => {
+  it("HTML import: auto-switches to Create New Test when 0 direct tests exist and optional Test Name Series is None", async () => {
     await act(async () => {
       root.render(
         <HTMLImportMCQModal
@@ -313,14 +313,21 @@ describe("Coaching Series import destinations (HTML + AI)", () => {
     expect(seriesSelect, "optional series select").toBeTruthy();
     expect(seriesSelect.value).toBe("");
 
+    // Because exam-1 has 0 direct tests, modal must auto-switch to "Create New Test"
+    // and disable "Add to Existing Test (0)" so the user never hits "Save Failed".
+    const existingRadio = Array.from(container.querySelectorAll("label")).find((l) =>
+      l.textContent?.includes("Add to Existing Test")
+    )?.querySelector("input[type=radio]") as HTMLInputElement;
     const createNewRadio = Array.from(container.querySelectorAll("label")).find((l) =>
       l.textContent?.includes("Create New Test")
     )?.querySelector("input[type=radio]") as HTMLInputElement;
-    expect(createNewRadio, "Create New Test radio").toBeTruthy();
-    await act(async () => {
-      createNewRadio.click();
-    });
-    await flush();
+    expect(existingRadio.disabled).toBe(true);
+    expect(createNewRadio.checked).toBe(true);
+    expect(container.textContent).toContain("New Test Title (optional)");
+    expect(container.textContent).not.toContain("New Test Title *");
+    expect(container.textContent).toContain("No direct tests here yet");
+
+    // Import directly without manually toggling any radio or selecting optional Test Name Series.
     await parseSampleHtml();
     await clickButton("Import 1 Question");
     await clickButton("Yes, Import Now");
@@ -437,5 +444,44 @@ describe("Coaching Series import destinations (HTML + AI)", () => {
     // Standalone destination does not commit to the question bank.
     expect(commitQuestionsMock).not.toHaveBeenCalled();
     expect(onImportToCoachingSeries).toHaveBeenCalled();
+  });
+
+  it("AI import: auto-switches to Create New Test when 0 direct tests exist and optional Test Name Series is None", async () => {
+    const store: UserQuestionsStore = {
+      customSubjects: subjects,
+      customChapters: chapters,
+      customTopics: [],
+      customQuestions: [],
+      deletedQuestionIds: [],
+    } as any;
+
+    await act(async () => {
+      root.render(
+        <AIImportModal
+          isOpen={true}
+          onClose={vi.fn()}
+          questionsStore={store}
+          subjects={subjects}
+          chapters={chapters}
+          onImportQuestions={vi.fn()}
+          initialDestination="coaching"
+          initialCoachingId="coaching-1"
+          initialExamId="exam-1"
+        />
+      );
+    });
+    await flush();
+    await flush();
+
+    const existingRadio = Array.from(container.querySelectorAll("label")).find((l) =>
+      l.textContent?.includes("Add to Existing Test")
+    )?.querySelector("input[type=radio]") as HTMLInputElement;
+    const createNewRadio = Array.from(container.querySelectorAll("label")).find((l) =>
+      l.textContent?.includes("Create New Test")
+    )?.querySelector("input[type=radio]") as HTMLInputElement;
+    expect(existingRadio.disabled).toBe(true);
+    expect(createNewRadio.checked).toBe(true);
+    expect(container.textContent).toContain("New Test Title (optional)");
+    expect(container.textContent).toContain("No direct tests here yet");
   });
 });

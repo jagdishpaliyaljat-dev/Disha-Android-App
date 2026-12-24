@@ -488,7 +488,7 @@
     "seo/redirect-map.csv": "7852be6324d512eaaa64775ca3ea80e14b1c25ce32bcb17ddb5421f0463962b3",
     "seo/url-inventory.csv": "73c433071e21e1b197c506db3bf1db9c8d809797b64cf3dff08b7006ef5849b6",
     "src/App.tsx": "a64c90ff8563f19fb0e38a8df2a1b47c39d07bdf66d761714eb67e167f2f90d2",
-    "src/components/AIImportModal.tsx": "d8548cc2c59f9c76f261cb8bba834c224d58e802b06de312c18023acb7cd216a",
+    "src/components/AIImportModal.tsx": "a453613c94a8f06c2069e206197946896e1937b656ca67d82acdce5e65890a25",
     "src/components/AIMessageRenderer.tsx": "850e07ba9c3d35f1e20fb75d8db7b745574200ffa0a25333ee0b52bc1802afea",
     "src/components/AboutPage.tsx": "92967678285a7230058e8c2834e76126565dd93c563896d2cb49982724d8aa91",
     "src/components/AddChapterModal.tsx": "54ff8e4e6b23d4bbd1c6e6d1b2801063991610fb086948c630ddbc6a200b61b6",
@@ -593,7 +593,7 @@
     "src/components/admin/EditorialTabsNav.tsx": "b0ed158aba5739e5285813ef8dc2ba7c51b35c67dcca5ef259377977c133b548",
     "src/components/admin/ExcelCsvQuestionImporter.tsx": "37dcc3dc5e3a6f93781c5cebcd4f8e4e6e36d9cd7bf1ccf160f9cc79122ed38c",
     "src/components/admin/ExportDataWidget.tsx": "22c807f8ffb7a80a2067ea133f5fd75396ce0d2976578136b473092a6a6f5a91",
-    "src/components/admin/HTMLImportMCQModal.tsx": "62a11cbf025977f73925cb4d3af0847db6c566e4eb1e04d4ff3a31a767c08003",
+    "src/components/admin/HTMLImportMCQModal.tsx": "4a4743148c22c70f161119f5fd17ba9242fd16610e5fab61cf2a4a394416871b",
     "src/components/admin/ImportTemplatesModal.tsx": "af2789c65ea64237a7960dc3469f518217c91adddeafc7f585ebfdb7a6ce7ca3",
     "src/components/admin/InlineQuestionBankExplorer.tsx": "8f4f7e67beaf7d9f54eeca51f8988d60195c5dae1897af350a66d7318a668750",
     "src/components/admin/QuestionHealthAuditor.tsx": "9f426c68f56a3019ef1130869be2863f6b5f1cd1155aaf1ececa63ae4a91b026",
@@ -1040,7 +1040,7 @@
     "tests/cloud-bulk-sync.test.ts": "4fb61fd7e419caee1f28dd30c7d60eba61602094be387cb66fa288a302146c81",
     "tests/cloud-sync-recovery.test.ts": "7d3055e2ece90c623236b8a99079b9093ea390c68532009fc5fdba551a1e826f",
     "tests/coaching-folder-hierarchy.test.tsx": "fc54a9a02dd6986984a8b2720b509f8c01967ac35d0ca5fd200556987d8f0e15",
-    "tests/coaching-import-destinations.test.tsx": "12802c00a107753e894d63201797cc7a94e8ee2de5f32fe9ab639da32a743ab0",
+    "tests/coaching-import-destinations.test.tsx": "cc5ccefbe1f10d995c5a7f81d538bf6ef58c6e504df68a1e95e3985d979d9d74",
     "tests/code-lock.test.ts": "2ba3151aacaef1aa9918764b27f327a502215db05757139bba64a66364b87939",
     "tests/compact-toast-manager.test.ts": "abe49bc332e87f005a77d19db23d9c429a23fbfe1d350b8f5e4ce7c6749de2d9",
     "tests/concurrency_1000_users_stress_test.ts": "1fe19a30b7b6854adec1d9e5aa521458f6a5dbbb04c001a36389c7179a32d5ea",
@@ -1208,7 +1208,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-24T17:54:01.159Z",
+  "lastSealedAt": "2026-12-24T18:40:20.423Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
