@@ -187,7 +187,7 @@
     "functions/sb/[[path]].js": "fc66988d18eb51da7bf0d1d08b0ba6aa56bb7bf28eefc8d29736a904b29bfcf5",
     "index.html": "10234af13102de1be9a211dba126efba7050d8b1da0ee6bbd2dcd1922a57f4cc",
     "metadata.json": "b79383075200a19b7232c6684c488725673eefd4b1a98360e6665e434e980684",
-    "package.json": "0438df345574765e478cce19d5ecac59e174db3c67778fff6f1d870d46c0b8db",
+    "package.json": "9b3abdeefe8bc0b587988ba85d3b3cc8fbb0e507f7248c646574b382c1f410bf",
     "pnpm-lock.yaml": "867d3f76b3cb4ac2421c4de245ebc0af60e7e618159465cf95b628cbe7a9ccfb",
     "pnpm-workspace.yaml": "fd98e4924418e892c21f0fc9fb4df871efa9e7aeb130c8b450f02e9670d4ba44",
     "public/.well-known/ard.json": "83264210c08df7686515acd3e10de53ce4cedf45a7bf2e781128702fd9ab982f",
@@ -1206,7 +1206,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-24T06:19:33.717Z",
+  "lastSealedAt": "2026-12-24T06:27:26.818Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
