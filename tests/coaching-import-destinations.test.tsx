@@ -338,6 +338,7 @@ describe("Coaching Series import destinations (HTML + AI)", () => {
     expect(saved.coachingId).toBe("coaching-1");
     expect(saved.examId).toBe("exam-1");
     expect(saved.seriesId).toBeUndefined();
+    expect(saved.status).toBe("live");
     expect(updateExamMock).toHaveBeenCalledWith(
       "exam-1",
       expect.objectContaining({ directTestIds: expect.arrayContaining([saved.id]) })

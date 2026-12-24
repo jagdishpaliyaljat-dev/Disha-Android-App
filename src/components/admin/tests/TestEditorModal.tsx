@@ -63,7 +63,9 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
   const [title, setTitle] = useState(initial?.title || "");
   const [hindiTitle, setHindiTitle] = useState(initial?.hindiTitle || "");
   const [examCategory, setExamCategory] = useState(liveInitial?.examCategory || "RAS Pre");
-  const [status, setStatus] = useState<LiveTest["status"]>(liveInitial?.status || "draft");
+  const [status, setStatus] = useState<LiveTest["status"]>(
+    liveInitial?.status || (presetTags?.examId || presetTags?.seriesId ? "live" : "draft")
+  );
   const [startTime, setStartTime] = useState(toLocalInputValue(liveInitial?.startTime));
   const [endTime, setEndTime] = useState(toLocalInputValue(liveInitial?.endTime));
   const [durationMinutes, setDurationMinutes] = useState(liveInitial?.durationMinutes ?? pyqInitial?.durationMinutes ?? 180);

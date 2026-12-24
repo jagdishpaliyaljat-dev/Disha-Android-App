@@ -80,6 +80,7 @@ const mocks = vi.hoisted(() => ({
   reorderCoachingTestSeries: vi.fn(async () => {}),
   updateCoachingExam: vi.fn(async () => {}),
   updateCoachingTestSeries: vi.fn(async () => {}),
+  saveLiveTest: vi.fn(async (t: any) => [t]),
 }));
 
 vi.mock("../src/utils/coachingHierarchyStorage", () => ({
@@ -110,7 +111,7 @@ vi.mock("../src/utils/coachingHierarchyStorage", () => ({
 }));
 
 vi.mock("../src/utils/liveTestStorage", () => ({
-  saveLiveTest: vi.fn(async (t: any) => [t]),
+  saveLiveTest: mocks.saveLiveTest,
 }));
 
 vi.mock("../src/utils/adminToast", () => ({
@@ -268,5 +269,43 @@ describe("Coaching folder hierarchy & reordering", () => {
     expect(container.textContent).toContain("Direct Tests");
     expect(container.textContent).toContain("Direct RAS Mock");
     expect(container.textContent).not.toContain("Mock Test Alpha");
+  });
+
+  it("admin panel shows Draft · Hidden badge and 1-tap Publish button for draft tests", async () => {
+    const draftDirect: any = {
+      ...LIVE_TESTS[0],
+      id: "t-draft-1",
+      title: "Draft Direct Test",
+      examId: "e1",
+      status: "draft",
+    };
+
+    await act(async () => {
+      root.render(
+        <CoachingManagerPanel
+          liveTests={[draftDirect]}
+          canManage={true}
+          onCreateTestInSeries={vi.fn()}
+        />
+      );
+    });
+    await flush();
+
+    const examBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Utkarsh Classes")
+    )!;
+    await act(async () => { examBtn.click(); });
+    const tsBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("RAS Pre")
+    )!;
+    await act(async () => { tsBtn.click(); });
+
+    expect(container.textContent).toContain("Draft · Hidden");
+    const publishBtn = container.querySelector('button[aria-label="Publish Draft Direct Test"]') as HTMLButtonElement;
+    expect(publishBtn, "Publish button").toBeTruthy();
+    await act(async () => { publishBtn.click(); });
+    expect(mocks.saveLiveTest).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "t-draft-1", status: "live" })
+    );
   });
 });

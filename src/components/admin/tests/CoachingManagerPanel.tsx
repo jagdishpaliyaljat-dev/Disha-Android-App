@@ -714,17 +714,55 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                 <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate">
                   {test.title}
                 </h4>
-                <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-900 text-[10px] font-bold uppercase text-slate-500 dark:text-slate-300">
-                  {test.status}
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                    test.status === "draft"
+                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                      : test.status === "live"
+                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                        : "bg-slate-100 dark:bg-ink-900 text-slate-500 dark:text-slate-300"
+                  }`}
+                >
+                  {test.status === "draft" ? "Draft · Hidden" : test.status}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                 {test.questionCount} Qs · {test.durationMinutes} min · {test.totalMarks} marks
+                {test.status === "draft" ? " · Tap Publish so students can see it" : ""}
               </p>
             </div>
 
             {canManage && (
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
+                {test.status === "draft" ? (
+                  <button
+                    type="button"
+                    aria-label={`Publish ${test.title}`}
+                    title="Publish test so students can see it"
+                    onClick={async () => {
+                      await saveLiveTest({ ...test, status: "live", updatedAt: new Date().toISOString() });
+                      onTestsChanged?.();
+                      triggerAdminToast("edit", "Published", `"${test.title}" is now visible to students`);
+                    }}
+                    className="h-8 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+                  >
+                    <Eye className="w-3.5 h-3.5" /> Publish
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    aria-label={`Set ${test.title} as draft`}
+                    title="Hide from students (set as draft)"
+                    onClick={async () => {
+                      await saveLiveTest({ ...test, status: "draft", updatedAt: new Date().toISOString() });
+                      onTestsChanged?.();
+                      triggerAdminToast("edit", "Set to Draft", `"${test.title}" is now hidden from students`);
+                    }}
+                    className={iconBtnCls}
+                  >
+                    <EyeOff className="w-3.5 h-3.5" />
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={idx === 0}

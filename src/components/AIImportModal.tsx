@@ -361,6 +361,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
   const [newCoachingTestCategory, setNewCoachingTestCategory] = useState("RAS Pre");
   const [newCoachingTestDuration, setNewCoachingTestDuration] = useState<number>(180);
   const [newCoachingTestTotalMarks, setNewCoachingTestTotalMarks] = useState<number>(200);
+  const [newCoachingTestStatus, setNewCoachingTestStatus] = useState<"live" | "draft">("live");
 
   const coachingExamsForSelected = useMemo(
     () => (selectedCoachingId ? coachingExamsList.filter((e) => e.coachingId === selectedCoachingId) : coachingExamsList),
@@ -1934,7 +1935,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
             title: testTitle,
             hindiTitle: testTitle,
             examCategory: newCoachingTestCategory,
-            status: "draft",
+            status: newCoachingTestStatus,
             durationMinutes: Number(newCoachingTestDuration) || 180,
             totalMarks: Number(newCoachingTestTotalMarks) || 200,
             marksPerQuestion: 2,
@@ -2611,6 +2612,18 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
                           onChange={(e) => setNewCoachingTestDuration(Number(e.target.value))}
                           className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white"
                         />
+                      </div>
+                      <div className="space-y-1 sm:col-span-3">
+                        <label className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">Visibility Status</label>
+                        <select
+                          aria-label="New test visibility status"
+                          value={newCoachingTestStatus}
+                          onChange={(e) => setNewCoachingTestStatus(e.target.value === "draft" ? "draft" : "live")}
+                          className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs text-slate-900 dark:text-white cursor-pointer"
+                        >
+                          <option value="live">Live (Visible to students immediately)</option>
+                          <option value="draft">Draft (Hidden — Admin only)</option>
+                        </select>
                       </div>
                     </div>
                   )}

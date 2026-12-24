@@ -57,6 +57,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
   onStartSession,
   onNavigateTab,
   onBack,
+  isAdmin = false,
   userProfile,
 }) => {
   // Data State
@@ -64,6 +65,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
   const [exams, setExams] = useState<CoachingExam[]>([]);
   const [seriesList, setSeriesList] = useState<CoachingTestSeries[]>([]);
   const [liveTests, setLiveTests] = useState<LiveTest[]>([]);
+  const [draftTests, setDraftTests] = useState<LiveTest[]>([]);
   const [submissions, setSubmissions] = useState<LiveTestSubmission[]>([]);
   const [fetchingTestId, setFetchingTestId] = useState<string | null>(null);
   const [coachingsLoaded, setCoachingsLoaded] = useState(false);
@@ -83,6 +85,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
 
     const unsubLiveTests = subscribeToLiveTests((testsData) => {
       setLiveTests(testsData.filter((t) => t.status !== "draft"));
+      setDraftTests(testsData.filter((t) => t.status === "draft"));
       setTestsLoaded(true);
     });
 
@@ -278,7 +281,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
 
       onStartSession({
         title: test.title,
-        subtitle: `${activeCoaching?.name || "Coaching"} • ${activeExam?.examName || "Test Series"}`,
+        subtitle: `${activeCoaching?.name || "Premium Test Series"} • ${activeExam?.examName || "Test Series"}`,
         questionIds: questionIds,
         source: "full-exam",
         testType: "live",
@@ -493,7 +496,13 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
               renderEmpty({
                 icon: Layers,
                 title: "No tests in this test series yet",
-                desc: "Tests for this series will appear here once published.",
+                desc:
+                  isAdmin &&
+                  draftTests.some((t) =>
+                    testBelongsDirectlyToExamSeries(t, activeExam?.id || "", activeExam?.directTestIds || [])
+                  )
+                    ? "Draft test found here, but hidden from students. Open Admin → Tests → Premium Test Series and tap Publish."
+                    : "Tests for this series will appear here once published.",
                 children: onNavigateTab && (
                   <button
                     type="button"

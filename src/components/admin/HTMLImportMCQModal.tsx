@@ -163,6 +163,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
   const [newCoachingTestCategory, setNewCoachingTestCategory] = useState<string>("RAS Pre");
   const [newCoachingTestDuration, setNewCoachingTestDuration] = useState<number>(180);
   const [newCoachingTestTotalMarks, setNewCoachingTestTotalMarks] = useState<number>(200);
+  const [newCoachingTestStatus, setNewCoachingTestStatus] = useState<"live" | "draft">("live");
 
   const coachingExamsForSelected = useMemo(
     () => (selectedCoachingId ? coachingExamsList.filter((e) => e.coachingId === selectedCoachingId) : coachingExamsList),
@@ -1140,7 +1141,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
             title: targetTestTitle,
             hindiTitle: targetTestTitle,
             examCategory: newCoachingTestCategory,
-            status: "draft",
+            status: newCoachingTestStatus,
             durationMinutes: Number(newCoachingTestDuration) || 180,
             totalMarks: Number(newCoachingTestTotalMarks) || 200,
             marksPerQuestion: 2,
@@ -2003,6 +2004,20 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                           onChange={(e) => setNewCoachingTestDuration(Number(e.target.value))}
                           className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
                         />
+                      </div>
+                      <div className="sm:col-span-4">
+                        <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                          Visibility Status
+                        </label>
+                        <select
+                          aria-label="New test visibility status"
+                          value={newCoachingTestStatus}
+                          onChange={(e) => setNewCoachingTestStatus(e.target.value === "draft" ? "draft" : "live")}
+                          className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer"
+                        >
+                          <option value="live">Live (Visible to students immediately)</option>
+                          <option value="draft">Draft (Hidden — Admin only)</option>
+                        </select>
                       </div>
                     </div>
                   )}
