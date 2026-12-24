@@ -537,7 +537,7 @@
     "src/components/PDFExportModal.tsx": "c472ce96d4f9c79bcfd51923c18dfa92208b149d8172f27304062462fff04787",
     "src/components/PWAUpdateToast.tsx": "7357411724656bc62e12386ad1faf0fec8637693a9e36964393b04ef5449662e",
     "src/components/PYQVaultTab.tsx": "4c4f427eec2fc948ebbfd3a776a3e1b6e6cb2dc41749530dd81ad2629a2d8d2b",
-    "src/components/ParsedQuestion.tsx": "8a40fca9316d0b1bfb064cff35f8186d9a9670354c52e9304a2ffccd68eee7f0",
+    "src/components/ParsedQuestion.tsx": "ac013c02bf4b1330aa8807bcf4606b934a0f9731de0d4ebd40e5d975a88a8174",
     "src/components/PlayStoreDownloadModal.tsx": "f152a7d2af478d2b9c0800755863e7e6a26d60d5aa9d2b819b3478f6ddb25b8c",
     "src/components/PlayStoreReviewPromptModal.tsx": "fd605dd7f22d66e765750e5db980aa262912b5fd8d2499c1582d4d1deb279047",
     "src/components/PricingPage.tsx": "6d64bf123e8147c0326139c087b5aaec910d5abf88b8bb31989713698fe191f5",
@@ -1116,6 +1116,7 @@
     "tests/offline-and-backup.test.tsx": "d91488ff3706be9f8c2d84a69e7a0be7f815f80330cafb4df23a2c4d922bb8a7",
     "tests/og-crawler-soft404.test.ts": "f83b82afa3737ee9e427a6c549859388b978b67fe8f407c7a36fac1575505fb4",
     "tests/old-notifications-cleanup.test.ts": "f08b937e89bc8a94cf323b92c3b940f2d7be534f58f6742af448422e1c05aaab",
+    "tests/parsed-question-exam-badge.test.tsx": "5a76a51abe9ae694480a2fdb921977396777ddd3b020760543517bec0eae0b61",
     "tests/payment-gateway.test.ts": "ec02086b73fe7a6f865a96f77729828ffea1f20b83f1690fb5858151cf24953b",
     "tests/pdf-export-selection.test.tsx": "ba3fd07ae770cbf24627ea74beba3128681af3bdf68013c4f4834f299920b6c3",
     "tests/performance-battery-optimizer.test.ts": "8b22c9724936a813e492b09bd0056551733f620e9d32d3adc1ba3bedc5a8010a",
@@ -1205,7 +1206,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-23T21:15:43.348Z",
+  "lastSealedAt": "2026-12-24T06:19:33.717Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
