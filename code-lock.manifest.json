@@ -1008,7 +1008,7 @@
     "tests/admin-user-management.test.ts": "8e52984b3e24828e3132467420ffd6726fbe8bce0421536bde6301a701c66e05",
     "tests/adminPromotionSecurity.test.ts": "9b643c61f00444258032fe68c736530f373c3ce3d8067febf4660ba1f73afe3c",
     "tests/admob-advanced-service.test.ts": "c460c6c4bb02b10427e7df58214994b6b3ee7f5a52c69142a33ad26573fc2506",
-    "tests/admob-pause-sync.test.ts": "eb2b41ecce8d244d86c0b7cfa97f2ba6d3cca280b1336bc9dbc9b58a737ff3f6",
+    "tests/admob-pause-sync.test.ts": "5eefbd2a275807878b73eb18a5d42d28f3a8fbac1e119b5352b4281cad17769f",
     "tests/admob-service.test.ts": "4e2f2cfdd801a1f29b9ebd34b28ba9d0e68d6e3f32c584dbff4674c29bd31cef",
     "tests/admob-system.test.ts": "49d7329c86c9651d3a6b273ba649ff04f1586881b46daa45ea410a8fb20397c0",
     "tests/ai-import-pyq-only-e2e.test.tsx": "1c6c6950bd449fb21cd8575d9e2f28ccbf035fea13574a5037c10f6baae13b9c",
@@ -1206,7 +1206,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-24T06:27:26.818Z",
+  "lastSealedAt": "2026-12-24T06:39:45.447Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

@@ -191,7 +191,7 @@ describe('AdMob Admin Pause & Cloud Sync Regression Suite', () => {
     expect(mockShowRewardVideoAd).not.toHaveBeenCalled();
   });
 
-  it('verifies App.tsx syncs AdMob for guests, Realtime app_settings, heartbeat, foreground, and waits for isAdMobConfigReady on cold start', () => {
+  it('verifies App.tsx syncs AdMob for guests, zero-realtime R2/startup, heartbeat, foreground, and waits for isAdMobConfigReady on cold start', () => {
     const appSource = fs.readFileSync(path.resolve(__dirname, '../src/App.tsx'), 'utf-8');
 
     // 1. Global sync runs in dedicated effect (not blocked by guest return)
@@ -201,12 +201,16 @@ describe('AdMob Admin Pause & Cloud Sync Regression Suite', () => {
     );
     expect(guestGuardBlock).not.toContain('fetchAdMobConfigFromCloud');
 
-    // 2. Realtime app_settings listener refreshes AdMob config
-    const realtimeBlock = appSource.slice(
-      appSource.indexOf('{ event: "*", schema: "public", table: "app_settings" }'),
-      appSource.indexOf('{ event: "*", schema: "public", table: "feature_access" }')
+    // 2. Zero-Realtime design (PR #108): AdMob syncs on startup before SDK init and via 2m heartbeat (no app_settings WebSocket)
+    const startupAndHeartbeatBlock = appSource.slice(
+      appSource.indexOf('Google AdMob cloud config sync FIRST'),
+      appSource.indexOf('Re-sync on app foreground / focus resume')
     );
-    expect(realtimeBlock).toContain('fetchAdMobConfigFromCloud');
+    expect(startupAndHeartbeatBlock).toContain('await fetchAdMobConfigFromCloud()');
+    expect(startupAndHeartbeatBlock).toContain('Zero-Realtime design');
+    expect(startupAndHeartbeatBlock).toContain('setInterval');
+    expect(startupAndHeartbeatBlock).toContain('120000');
+    expect(appSource).not.toContain('{ event: "*", schema: "public", table: "app_settings" }');
 
     // 3. Cold start App Open Ad gates on isAdMobConfigReady
     const coldStartBlock = appSource.slice(
