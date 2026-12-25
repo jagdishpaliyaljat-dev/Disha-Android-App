@@ -370,7 +370,7 @@
     "scripts/seo_generate_article_payloads.mjs": "5e3d56c1571be961cdc0f6457c1fd4ff22bde2388f54b35c379f148e3bf60fa5",
     "scripts/seo_generate_covers.py": "a2eb9473ceee8ce833588e7c1b92281232d91a7e98df373707d2df9f09b35074",
     "scripts/setup_app_logo_icons.py": "e4cfd3a0e99cac63454181ccc65a4adcfe631b9bc21efdcb56903f6e9b47ef19",
-    "scripts/sync_r2_curriculum.mjs": "3284636c6153acf63b7406837b0f58a6f1090ffa88baff111abe7aaf416acfc0",
+    "scripts/sync_r2_curriculum.mjs": "33d6588cef4ba682ced5881ba82b6713064fc752e961e4d09673fcffdfe51098",
     "scripts/test_checkpoint7_e2e.ts": "60a161dd370973667d97aa4c19825f21e59c3c2238fe61eb193b7f8102b85f9f",
     "scripts/test_coaching_hierarchy_suite.ts": "17616ada82b77f609a7ca30509f3a10c2b4e1805f5c9034b760cffb39a3cf5a8",
     "scripts/test_exam_paper_matcher.ts": "8c217f73adc7e970e117ee48ee48daadcd2038c2975d98b3113e3e2b3d946f21",
@@ -1220,7 +1220,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-25T18:44:13.509Z",
+  "lastSealedAt": "2026-12-25T19:15:13.243Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
