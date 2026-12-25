@@ -73,6 +73,8 @@ jobs:
           tests/middleware-seo-guards.test.ts
           tests/geo-visibility-fixes.test.ts
           tests/pricing-page-seo.test.tsx
+          tests/maths-import-and-render.test.tsx
+          src/utils/__tests__/matchFollowingPipeline.test.ts
           --testTimeout=20000
 
       - name: Build project

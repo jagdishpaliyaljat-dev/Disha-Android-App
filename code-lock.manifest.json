@@ -15,7 +15,7 @@
     ".env.example": "0bb8ad9f3ce692d5c231dab66e044546def86f7afdd14a9ee902ef6e909640cf",
     ".github/workflows/build-aab.yml": "b404f8851c328e07ab434aabb265972743e3fd0f06aba62983e4b797b131112b",
     ".github/workflows/build-apk.yml": "a72328977b6325740e0d456bceadcd0c446ca2d7fb933b95d02748d9558c737f",
-    ".github/workflows/build-check.yml": "4b5ab340cc39e87d4be10666d577d33f8db9b085b1d220f107ba36abdb051d05",
+    ".github/workflows/build-check.yml": "4ffcd5d970a9994e4279ce55e6c18a9214c16f8df8bc01df168ac015ee8851e4",
     ".github/workflows/cashfree-reconcile.yml": "6bbef26c5736a8ac8461da9cb9b9a66200674ad9a0c195a56175e8f3c49c3313",
     ".github/workflows/cleanup-science-orphans.yml": "7a53b9bbdf1e7516646af1fcf144671b9267cafb44f3122d31d1f98189350143",
     ".github/workflows/cloudflare-pages-test.yml": "ea18ca446f12d6185fab66ca284cc0d0782753caecfdfb25eb0b7ecfbb9c2bfe",
@@ -1213,7 +1213,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-25T08:10:34.250Z",
+  "lastSealedAt": "2026-12-25T08:49:21.297Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
