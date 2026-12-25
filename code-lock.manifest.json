@@ -521,7 +521,7 @@
     "src/components/KeyboardShortcutsModal.tsx": "ebae9c31a25a430816d085ac72d278ff79245349ecb8864a6c1d7bdde36ed5f8",
     "src/components/LiveTestsTab.tsx": "67d91142dd57f6b80b6b44ca090ea56edf7e036542c218d041a3de9915cf36cf",
     "src/components/LoginPage.tsx": "e5b1613fe4561f2ae2815064937a50b14e7417ba97e9e996ca98a208e426a245",
-    "src/components/MCQQuestionBlocks.tsx": "47aa9eea1a5de7c28cd4aa797ef18b0c16e159a0da0e21a25d55df72e0b32475",
+    "src/components/MCQQuestionBlocks.tsx": "6b5128479b9870dc03e3d9759ee2302f1a7795756d0040d96371af2b1c38252b",
     "src/components/MCQSessionModal.tsx": "db910baa1b069e8e31b7ceb7c8b123ffa8740e14da439d9ad590af895b9f2212",
     "src/components/ManageExamCategoriesModal.tsx": "363d5a5c43a6fddc74a780bda91a8388768f87984fff4016ce92f8ff2ae39538",
     "src/components/ManageQuestionRow.tsx": "938b5906adb364a6c828e5ccbe809394e443e9f8a07a91163d627c72829f9011",
@@ -1211,7 +1211,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-25T05:51:52.211Z",
+  "lastSealedAt": "2026-12-25T05:56:24.209Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

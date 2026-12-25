@@ -103,7 +103,7 @@ export const MatchFollowingBlock: React.FC<{
           return (
             <React.Fragment key={idx}>
               <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start min-w-0 ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/40' : ''}`}>
-                <span className="shrink-0 min-w-[1.25rem] h-[1.25rem] sm:min-w-[1.45rem] sm:h-[1.45rem] px-1 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center text-[11px] sm:text-[12px] font-bold tabular-nums border border-disha-purple/20 dark:border-disha-purple-light/30 mt-0.5">
+                <span className="shrink-0 min-w-[1.25rem] h-[1.25rem] sm:min-w-[1.45rem] sm:h-[1.45rem] px-1 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center text-[12px] font-bold tabular-nums border border-disha-purple/20 dark:border-disha-purple-light/30 mt-0.5">
                   {leftParsed.badge}
                 </span>
                 <div className="text-[1.02rem] sm:text-[1.15rem] font-bold text-slate-800 dark:text-slate-200 leading-relaxed break-words [overflow-wrap:anywhere] min-w-0 flex-1">
@@ -111,7 +111,7 @@ export const MatchFollowingBlock: React.FC<{
                 </div>
               </div>
               <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start min-w-0 ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/40' : ''}`}>
-                <span className="shrink-0 min-w-[1.25rem] h-[1.25rem] sm:min-w-[1.45rem] sm:h-[1.45rem] px-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[11px] sm:text-[12px] font-bold tabular-nums border border-emerald-100/50 dark:border-emerald-800/50 mt-0.5">
+                <span className="shrink-0 min-w-[1.25rem] h-[1.25rem] sm:min-w-[1.45rem] sm:h-[1.45rem] px-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[12px] font-bold tabular-nums border border-emerald-100/50 dark:border-emerald-800/50 mt-0.5">
                   {rightParsed.badge || getRoman(idx + 1)}
                 </span>
                 <div className="text-[1.02rem] sm:text-[1.15rem] font-bold text-slate-800 dark:text-slate-200 leading-relaxed break-words [overflow-wrap:anywhere] min-w-0 flex-1">
