@@ -1736,7 +1736,7 @@ export function parseTextQuestions(
       }
     } else if (detectedType === "match-following") {
       const tableRes = extractTableDataFromBlock(workingLines.map(w => w.raw));
-      if (tableRes.hasTable && tableRes.rows.length >= 1) {
+      if (tableRes.hasTable && tableRes.rows.length >= 2) {
         // Extracted list items from table columns
         tableRes.rows.forEach(row => {
           if (row.length >= 2) {
@@ -1773,23 +1773,29 @@ export function parseTextQuestions(
           const l = item.clean;
 
           // Check for code header e.g. "सही कूट का चयन कीजिए:" or "कूट:" or "Codes:"
-          const isCodeHeader = /^(?:सही\s*(?:सुमेल|कूट)|कूट|Codes?|Select\s+the\s+correct\s*(?:match|code))/i.test(l);
+          // Only stop scanning for List items if at least List-I items were already captured!
+          const isCodeHeader = /^(?:सही\s*(?:सुमेल|कूट)|कूट|कोड|Codes?|Select\s+the\s+correct\s*(?:match|code))/i.test(l);
           if (isCodeHeader) {
             stemLines.push(l);
-            curList = null;
-            for (let j = i + 1; j < workingLines.length; j++) {
-              if (isOptionALine(workingLines[j].clean)) {
-                optionStart = j;
-                break;
+            if (list1.length > 0 && list2.length > 0) {
+              curList = null;
+              for (let j = i + 1; j < workingLines.length; j++) {
+                if (isOptionALine(workingLines[j].clean)) {
+                  optionStart = j;
+                  break;
+                }
               }
+              break;
             }
-            break;
+            continue;
           }
 
-          // Combination option start e.g. "A. a-1, b-2, c-3, d-4" or "A. 1-A, 2-B"
+          // Combination option start e.g. "A. a-1, b-2, c-3, d-4" or "A. iv i iii ii"
           // MUST NOT trigger on lowercase "a. सीसा-जस्ता" inside List-I!
-          const isMatchOption = curList === "II" || curList === null ? (
+          const looksLikeRomanSeq = /^(?:\(?[A-Da-d1-4]\)?[.)\-:]\s*)?(?:i|ii|iii|iv|v)(?:[\s,\-]+(?:i|ii|iii|iv|v)){2,}$/i.test(l);
+          const isMatchOption = curList === "II" || (curList === null && list1.length > 0) ? (
             isOptionALine(l) && (
+              looksLikeRomanSeq ||
               /[0-9IVX]+[\s\-–—]+[A-Da-d]/i.test(l) ||
               /[A-Da-d][\s\-–—]+[0-9IVX]+/i.test(l) ||
               /^[A-Da-d][\.\)]\s*[a-dA-D0-9]/i.test(l)
@@ -1801,9 +1807,9 @@ export function parseTextQuestions(
             break;
           }
 
-          // Header lines containing both lists like "सूची-I को सूची-II से सुमेलित कीजिए:" are stem lines
-          const hasList1 = /(?:सूची|list)\s*[-–—]?\s*i\b/i.test(l);
-          const hasList2 = /(?:सूची|list)\s*[-–—]?\s*ii\b/i.test(l);
+          // Header lines containing both lists like "सूची-I को सूची-II से सुमेलित कीजिये:" are stem lines
+          const hasList1 = /(?:सूची|स्तम्भ|स्तंभ|column|list)\s*[-–—]?\s*(?:i|1)\b/i.test(l);
+          const hasList2 = /(?:सूची|स्तम्भ|स्तंभ|column|list)\s*[-–—]?\s*(?:ii|2)\b/i.test(l);
           if (hasList1 && hasList2) {
             stemLines.push(l);
             continue;
@@ -1820,14 +1826,13 @@ export function parseTextQuestions(
 
           // Process List-I items
           if (curList === "I") {
-            // List-I items can have markers like "a. ", "1. ", "(a) ", or just bulleted/plain text
-            const itemMatch = l.match(/^(?:([a-zA-Z0-9IVX]+)[\.\)\:\-]\s*)(.*)$/);
+            const itemMatch = l.match(/^(?:\(([a-zA-Z0-9ivxIVX]+)\)|([a-zA-Z0-9ivxIVX]+)[\.\)\:\-])\s*(.*)$/);
             if (itemMatch) {
-              const marker = itemMatch[1].toLowerCase();
-              const text = itemMatch[2].trim();
+              const marker = (itemMatch[1] || itemMatch[2]).trim();
+              const text = itemMatch[3].trim();
               list1.push(`${marker}. ${text}`);
             } else {
-              const autoMarker = String.fromCharCode(97 + list1.length);
+              const autoMarker = String.fromCharCode(65 + list1.length);
               list1.push(`${autoMarker}. ${l}`);
             }
             continue;
@@ -1835,14 +1840,12 @@ export function parseTextQuestions(
 
           // Process List-II items
           if (curList === "II") {
-            // List-II items can have markers like "1. ", "a. ", "(1) ", or NO markers (just bullets or plain text)
-            const itemMatch = l.match(/^(?:([a-zA-Z0-9IVX]+)[\.\)\:\-]\s*)(.*)$/);
+            const itemMatch = l.match(/^(?:\(([a-zA-Z0-9ivxIVX]+)\)|([a-zA-Z0-9ivxIVX]+)[\.\)\:\-])\s*(.*)$/);
             if (itemMatch) {
-              const marker = itemMatch[1];
-              const text = itemMatch[2].trim();
+              const marker = (itemMatch[1] || itemMatch[2]).trim();
+              const text = itemMatch[3].trim();
               list2.push(`${marker}. ${text}`);
             } else {
-              // Unlabeled bullet list or plain text: auto-number by position 1, 2, 3...
               const autoNum = list2.length + 1;
               list2.push(`${autoNum}. ${l}`);
             }
@@ -2215,6 +2218,17 @@ export function parseTextQuestions(
       list1: list1.length > 0 ? list1 : undefined,
       list2: list2.length > 0 ? list2 : undefined,
       matchData: list1.length > 0 || list2.length > 0 ? { listI: list1, listII: list2 } : undefined,
+      matchTable:
+        list1.length > 0 || list2.length > 0
+          ? {
+              leftTitle: "सूची-I",
+              rightTitle: "सूची-II",
+              rows: Array.from({ length: Math.max(list1.length, list2.length) }, (_, rIdx) => ({
+                left: list1[rIdx] || "",
+                right: list2[rIdx] || "",
+              })),
+            }
+          : undefined,
       sequenceItems: finalSeqItems,
       tableData: extractedTableData,
       passage: extractedPassage,

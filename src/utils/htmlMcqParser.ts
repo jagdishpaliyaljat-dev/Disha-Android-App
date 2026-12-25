@@ -1,6 +1,11 @@
 import { Question } from "../types";
 import { generateQuestionHash } from "../lib/mcqImport/dedupe";
 import { detectQuestionType } from "./questionsParser";
+import {
+  convertTwoColTableToMatchTable,
+  isTruncatedMatchQuestion,
+  ResolvedMatchTable,
+} from "./tableUtils";
 
 export interface ParsedHtmlMCQ {
   tempId: string;
@@ -344,33 +349,146 @@ function extractOptionsFromElement(element: Element): { options: string[]; corre
 
 /**
  * Extracts table data from a <table> element inside an MCQ.
+ * Preserves <br> newlines, respects thead vs tbody (including row-header <th> cells),
+ * and expands simple colspan padding so columns never shift or disappear.
  */
-function extractTableFromElement(tableEl: HTMLTableElement | null): { caption?: string; headers?: string[]; rows?: string[][] } | undefined {
+function extractTableFromElement(
+  tableEl: HTMLTableElement | null
+): { caption?: string; headers?: string[]; rows?: string[][] } | undefined {
   if (!tableEl) return undefined;
   const caption = tableEl.querySelector("caption")?.textContent?.trim() || undefined;
   const headers: string[] = [];
   const rows: string[][] = [];
 
-  const thElements = tableEl.querySelectorAll("thead th, tr th");
-  thElements.forEach((th) => {
-    headers.push(cleanText(th.textContent || ""));
-  });
+  const getCellText = (cell: Element): string => {
+    const clone = cell.cloneNode(true) as Element;
+    const doc = cell.ownerDocument || document;
+    clone.querySelectorAll("br").forEach((br) => br.replaceWith(doc.createTextNode("\n")));
+    return cleanText(clone.textContent || "");
+  };
 
-  const trElements = tableEl.querySelectorAll("tbody tr, tr");
-  trElements.forEach((tr) => {
-    // Skip if all children are <th>
-    if (tr.querySelectorAll("td").length === 0) return;
-    const rowCells: string[] = [];
-    tr.querySelectorAll("td").forEach((td) => {
-      rowCells.push(cleanText(td.textContent || ""));
+  const readRowCells = (tr: Element): { cells: string[]; allTh: boolean } => {
+    const cellEls = Array.from(tr.children).filter((c) => {
+      const tag = c.tagName?.toLowerCase();
+      return tag === "th" || tag === "td";
     });
-    if (rowCells.length > 0) {
-      rows.push(rowCells);
+    const allTh = cellEls.length > 0 && cellEls.every((c) => c.tagName?.toLowerCase() === "th");
+    const cells: string[] = [];
+    for (const c of cellEls) {
+      const text = getCellText(c);
+      const colspan = Math.max(1, Math.min(8, parseInt(c.getAttribute("colspan") || "1", 10) || 1));
+      cells.push(text);
+      for (let k = 1; k < colspan; k++) cells.push("");
+    }
+    return { cells, allTh };
+  };
+
+  // Prefer explicit <thead> rows for headers
+  const theadRows = Array.from(tableEl.querySelectorAll(":scope > thead > tr"));
+  if (theadRows.length > 0) {
+    const { cells } = readRowCells(theadRows[0]);
+    headers.push(...cells);
+  }
+
+  // Gather body rows from <tbody> or direct <tr> children (avoiding nested tables)
+  const bodyRows = Array.from(tableEl.querySelectorAll(":scope > tbody > tr, :scope > tr"));
+  bodyRows.forEach((tr) => {
+    // Skip any row that already lived inside thead
+    if (tr.parentElement?.tagName?.toLowerCase() === "thead") return;
+    const { cells, allTh } = readRowCells(tr);
+    if (cells.length === 0 || cells.every((c) => !c)) return;
+    if (allTh && headers.length === 0) {
+      headers.push(...cells);
+    } else {
+      rows.push(cells);
     }
   });
 
+  // Fallback for tables where rows are wrapped inside unexpected containers
+  if (headers.length === 0 && rows.length === 0) {
+    const fallbackRows = Array.from(tableEl.querySelectorAll("tr")).filter(
+      (tr) => tr.closest("table") === tableEl
+    );
+    fallbackRows.forEach((tr) => {
+      const { cells, allTh } = readRowCells(tr);
+      if (cells.length === 0 || cells.every((c) => !c)) return;
+      if (allTh && headers.length === 0) {
+        headers.push(...cells);
+      } else {
+        rows.push(cells);
+      }
+    });
+  }
+
   if (rows.length === 0 && headers.length === 0) return undefined;
   return { caption, headers: headers.length > 0 ? headers : undefined, rows };
+}
+
+/**
+ * Checks whether an extracted HTML table is a trivial 1-row "कूट: A B C D" header grid
+ * that should stay inline as text rather than replacing the List-I / List-II match table.
+ */
+function isCodeOnlyHeaderTable(t?: { headers?: string[]; rows?: string[][] }): boolean {
+  if (!t) return false;
+  const allCells = [...(t.headers || []), ...(t.rows || []).flat()].map((c) => c.trim()).filter(Boolean);
+  if (allCells.length === 0 || allCells.length > 6) return false;
+  return (t.rows || []).length <= 1 && allCells.every((c) => /^(?:(?:कूट|कोड|Codes?)\s*[:：]?|[A-Ea-e])$/i.test(c));
+}
+
+/**
+ * Extracts all tables inside a container, classifies List-I/II matchTable vs data table,
+ * and cleans only extracted tables out of the cloned stem element.
+ */
+function extractQuestionTables(
+  container: Element,
+  isMatchTextHint: boolean
+): {
+  table?: { caption?: string; headers?: string[]; rows?: string[][] };
+  matchTable?: ResolvedMatchTable;
+  extraTablesText: string[];
+} {
+  const allTables = Array.from(container.querySelectorAll("table")).filter((tbl) => {
+    // Ignore nested tables inside another table cell
+    return tbl.parentElement?.closest("table") === null;
+  });
+
+  let table: { caption?: string; headers?: string[]; rows?: string[][] } | undefined;
+  let matchTable: ResolvedMatchTable | undefined;
+  const extraTablesText: string[] = [];
+
+  for (const tbl of allTables) {
+    const extracted = extractTableFromElement(tbl as HTMLTableElement);
+    if (!extracted) continue;
+    if (isCodeOnlyHeaderTable(extracted)) {
+      const codeLine = [...(extracted.headers || []), ...(extracted.rows || []).flat()].filter(Boolean).join(" ");
+      if (codeLine) extraTablesText.push(codeLine);
+      continue;
+    }
+
+    if (!matchTable) {
+      const converted = convertTwoColTableToMatchTable(extracted, isMatchTextHint);
+      if (converted) {
+        matchTable = converted;
+        continue;
+      }
+    }
+
+    if (!table) {
+      table = extracted;
+    } else {
+      // Preserve any secondary table rows as readable inline text so nothing is lost
+      const lines: string[] = [];
+      if (extracted.headers && extracted.headers.length > 0) {
+        lines.push(`| ${extracted.headers.join(" | ")} |`);
+      }
+      for (const r of extracted.rows || []) {
+        lines.push(`| ${r.join(" | ")} |`);
+      }
+      if (lines.length > 0) extraTablesText.push(lines.join("\n"));
+    }
+  }
+
+  return { table, matchTable, extraTablesText };
 }
 
 /**
@@ -440,6 +558,7 @@ function parseByContainerElements(doc: Document): Array<{
   correctIndex: number;
   explanation?: string;
   table?: any;
+  matchTable?: ResolvedMatchTable;
   rawHtmlSnippet?: string;
 }> {
   const results: Array<{
@@ -448,8 +567,25 @@ function parseByContainerElements(doc: Document): Array<{
     correctIndex: number;
     explanation?: string;
     table?: any;
+    matchTable?: ResolvedMatchTable;
     rawHtmlSnippet?: string;
   }> = [];
+
+  const stripExtractedTablesFromClone = (el: Element): string => {
+    const clone = el.cloneNode(true) as Element;
+    const ownerDoc = el.ownerDocument || document;
+    clone.querySelectorAll("table").forEach((t) => {
+      if (t.parentElement?.closest("table") !== null) return;
+      const single = extractTableFromElement(t as HTMLTableElement);
+      if (isCodeOnlyHeaderTable(single)) {
+        const codeLine = [...(single?.headers || []), ...(single?.rows || []).flat()].filter(Boolean).join(" ");
+        t.replaceWith(ownerDoc.createTextNode(`\n${codeLine}\n`));
+      } else {
+        t.remove();
+      }
+    });
+    return getElementFormattedText(clone);
+  };
 
   // 1A. Check for dedicated online test pages (.question-page)
   const questionPages = doc.querySelectorAll(".question-page");
@@ -457,16 +593,24 @@ function parseByContainerElements(doc: Document): Array<{
     questionPages.forEach((qp, idx) => {
       const qNum = idx + 1;
 
+      const isMatchHint = /सूची|सुमेलित|स्तम्भ|स्तंभ|List\s*[-–]?\s*I|Match\s+(?:the\s+following|List|Column)/i.test(qp.textContent || "");
+      const { table, matchTable, extraTablesText } = extractQuestionTables(qp, isMatchHint);
+      const hasExtractedTable = Boolean(table || matchTable);
+
       // Question Stem
       const stemEl = qp.querySelector(".question-text, .q-text, .stem");
       let stemText = "";
       if (stemEl) {
-        stemText = getElementFormattedText(stemEl);
+        stemText = hasExtractedTable ? stripExtractedTablesFromClone(stemEl) : getElementFormattedText(stemEl);
       } else {
         // Clone question page and strip headers, options, buttons
         const clone = qp.cloneNode(true) as Element;
         clone.querySelectorAll(".question-header, .q-status, .q-num, .options-grid, button, nav").forEach((el) => el.remove());
-        stemText = getElementFormattedText(clone);
+        stemText = hasExtractedTable ? stripExtractedTablesFromClone(clone) : getElementFormattedText(clone);
+      }
+      if (extraTablesText.length > 0 && hasExtractedTable) {
+        const missingExtras = extraTablesText.filter((et) => !stemText.includes(et.split("\n")[0]));
+        if (missingExtras.length > 0) stemText = [stemText, ...missingExtras].filter(Boolean).join("\n").trim();
       }
       stemText = stripQuestionPrefix(stemText);
 
@@ -522,10 +666,6 @@ function parseByContainerElements(doc: Document): Array<{
         }
       }
 
-      // Embedded table
-      const tableEl = qp.querySelector("table");
-      const table = extractTableFromElement(tableEl);
-
       if (stemText || options.length > 0) {
         results.push({
           questionText: stemText,
@@ -533,6 +673,7 @@ function parseByContainerElements(doc: Document): Array<{
           correctIndex: correctIndex !== -1 ? correctIndex : 0,
           explanation,
           table,
+          matchTable,
           rawHtmlSnippet: qp.outerHTML.slice(0, 400),
         });
       }
@@ -547,12 +688,22 @@ function parseByContainerElements(doc: Document): Array<{
   const standaloneSolutionPages = doc.querySelectorAll(".solution-page");
   if (questionPages.length === 0 && standaloneSolutionPages.length > 0) {
     standaloneSolutionPages.forEach((sp) => {
+      const isMatchHint = /सूची|सुमेलित|स्तम्भ|स्तंभ|List\s*[-–]?\s*I|Match\s+(?:the\s+following|List|Column)/i.test(sp.textContent || "");
+      const { table, matchTable, extraTablesText } = extractQuestionTables(sp, isMatchHint);
+      const hasExtractedTable = Boolean(table || matchTable);
+
       const stemEl = sp.querySelector(".solution-question-text, .question-text, .q-text");
-      let stemText = stemEl ? getElementFormattedText(stemEl) : "";
+      let stemText = stemEl
+        ? (hasExtractedTable ? stripExtractedTablesFromClone(stemEl) : getElementFormattedText(stemEl))
+        : "";
       if (!stemText) {
         const clone = sp.cloneNode(true) as Element;
         clone.querySelectorAll(".solution-question-header, .solution-options-grid, .explanation-box, button").forEach((el) => el.remove());
-        stemText = getElementFormattedText(clone);
+        stemText = hasExtractedTable ? stripExtractedTablesFromClone(clone) : getElementFormattedText(clone);
+      }
+      if (extraTablesText.length > 0 && hasExtractedTable) {
+        const missingExtras = extraTablesText.filter((et) => !stemText.includes(et.split("\n")[0]));
+        if (missingExtras.length > 0) stemText = [stemText, ...missingExtras].filter(Boolean).join("\n").trim();
       }
       stemText = stripQuestionPrefix(stemText);
 
@@ -573,8 +724,6 @@ function parseByContainerElements(doc: Document): Array<{
           .trim();
       }
 
-      const table = extractTableFromElement(sp.querySelector("table"));
-
       if (stemText || options.length > 0) {
         results.push({
           questionText: stemText,
@@ -582,6 +731,7 @@ function parseByContainerElements(doc: Document): Array<{
           correctIndex: correctIndex !== -1 ? correctIndex : 0,
           explanation,
           table,
+          matchTable,
           rawHtmlSnippet: sp.outerHTML.slice(0, 400),
         });
       }
@@ -598,13 +748,17 @@ function parseByContainerElements(doc: Document): Array<{
   );
 
   candidateContainers.forEach((container) => {
+    const isMatchHint = /सूची|सुमेलित|स्तम्भ|स्तंभ|List\s*[-–]?\s*I|Match\s+(?:the\s+following|List|Column)/i.test(container.textContent || "");
+    const { table, matchTable, extraTablesText } = extractQuestionTables(container, isMatchHint);
+    const hasExtractedTable = Boolean(table || matchTable);
+
     // 1. Question stem
     const stemEl = container.querySelector(
       ".question-text, .q-text, .stem, .question-title, .title, legend, h3, h4, h5, p.question"
     );
     let questionText = "";
     if (stemEl) {
-      questionText = getElementFormattedText(stemEl);
+      questionText = hasExtractedTable ? stripExtractedTablesFromClone(stemEl) : getElementFormattedText(stemEl);
     } else {
       // Clone container and remove chrome, headers, options, buttons
       const clone = container.cloneNode(true) as Element;
@@ -612,11 +766,15 @@ function parseByContainerElements(doc: Document): Array<{
         ".question-header, .solution-question-header, .q-num, .q-status, .timer-container, .timer, button, nav, header, footer, .options-grid, .options, .choices, .explanation, .solution, .explanation-box"
       ).forEach((el) => el.remove());
       const firstP = clone.querySelector("p");
-      if (firstP) {
+      if (firstP && !hasExtractedTable) {
         questionText = getElementFormattedText(firstP);
       } else {
-        questionText = getElementFormattedText(clone);
+        questionText = hasExtractedTable ? stripExtractedTablesFromClone(clone) : getElementFormattedText(clone);
       }
+    }
+    if (extraTablesText.length > 0 && hasExtractedTable) {
+      const missingExtras = extraTablesText.filter((et) => !questionText.includes(et.split("\n")[0]));
+      if (missingExtras.length > 0) questionText = [questionText, ...missingExtras].filter(Boolean).join("\n").trim();
     }
     questionText = stripQuestionPrefix(questionText);
 
@@ -651,10 +809,6 @@ function parseByContainerElements(doc: Document): Array<{
       }
     }
 
-    // 5. Embedded Table
-    const tableEl = container.querySelector("table");
-    const table = extractTableFromElement(tableEl);
-
     if (questionText || options.length > 0) {
       results.push({
         questionText: questionText || "",
@@ -662,6 +816,7 @@ function parseByContainerElements(doc: Document): Array<{
         correctIndex: correctIndex !== -1 ? correctIndex : 0,
         explanation,
         table,
+        matchTable,
         rawHtmlSnippet: container.outerHTML.slice(0, 400),
       });
     }
@@ -876,7 +1031,11 @@ function parseHtmlFragmentText(
   fragmentHtml: string,
   hostDoc: Document,
   removeTables = false
-): { text: string; table?: { caption?: string; headers?: string[]; rows?: string[][] } } {
+): {
+  text: string;
+  table?: { caption?: string; headers?: string[]; rows?: string[][] };
+  matchTable?: ResolvedMatchTable;
+} {
   if (!fragmentHtml || !fragmentHtml.trim()) return { text: "" };
 
   const sanitized = fragmentHtml
@@ -890,14 +1049,35 @@ function parseHtmlFragmentText(
   container.innerHTML = sanitized;
   container.querySelectorAll("script, style, iframe, object, embed, link[rel='import']").forEach((el) => el.remove());
 
-  const table = extractTableFromElement(container.querySelector("table"));
-  if (removeTables) {
-    container.querySelectorAll("table").forEach((t) => t.remove());
+  const fullTextHint = container.textContent || "";
+  const isMatchHint = /सूची|सुमेलित|स्तम्भ|स्तंभ|List\s*[-–]?\s*I|Match\s+(?:the\s+following|List|Column)/i.test(fullTextHint);
+  const { table, matchTable, extraTablesText } = extractQuestionTables(container, isMatchHint);
+
+  if (removeTables && (table || matchTable)) {
+    container.querySelectorAll("table").forEach((t) => {
+      if (t.parentElement?.closest("table") !== null) return;
+      const single = extractTableFromElement(t as HTMLTableElement);
+      if (isCodeOnlyHeaderTable(single)) {
+        const codeLine = [...(single?.headers || []), ...(single?.rows || []).flat()].filter(Boolean).join(" ");
+        t.replaceWith(hostDoc.createTextNode(`\n${codeLine}\n`));
+      } else {
+        t.remove();
+      }
+    });
+  }
+
+  let text = getElementFormattedText(container);
+  if (extraTablesText.length > 0 && removeTables) {
+    const missingExtras = extraTablesText.filter((et) => !text.includes(et.split("\n")[0]));
+    if (missingExtras.length > 0) {
+      text = [text, ...missingExtras].filter(Boolean).join("\n").trim();
+    }
   }
 
   return {
-    text: getElementFormattedText(container),
+    text,
     table,
+    matchTable,
   };
 }
 
@@ -912,6 +1092,7 @@ function parseEmbeddedScriptQuestions(rawHtml: string, hostDoc: Document): {
     correctIndex: number;
     explanation?: string;
     table?: any;
+    matchTable?: ResolvedMatchTable;
     subject?: string;
     rawHtmlSnippet?: string;
   }>;
@@ -929,6 +1110,7 @@ function parseEmbeddedScriptQuestions(rawHtml: string, hostDoc: Document): {
     correctIndex: number;
     explanation?: string;
     table?: any;
+    matchTable?: ResolvedMatchTable;
     subject?: string;
     rawHtmlSnippet?: string;
   }> = [];
@@ -937,7 +1119,7 @@ function parseEmbeddedScriptQuestions(rawHtml: string, hostDoc: Document): {
     if (!item || typeof item !== "object") continue;
 
     const rawQ = String(item.question ?? item.questionText ?? "");
-    const { text: rawStem, table } = parseHtmlFragmentText(rawQ, hostDoc, true);
+    const { text: rawStem, table, matchTable } = parseHtmlFragmentText(rawQ, hostDoc, true);
     const questionText = stripQuestionPrefix(rawStem);
 
     const options: string[] = [];
@@ -983,6 +1165,7 @@ function parseEmbeddedScriptQuestions(rawHtml: string, hostDoc: Document): {
       correctIndex: correctIndex !== -1 ? correctIndex : 0,
       explanation: solText || undefined,
       table,
+      matchTable,
       subject: secName,
       rawHtmlSnippet: rawQ.slice(0, 400),
     });
@@ -1025,6 +1208,7 @@ export function parseHtmlMCQs(
     correctIndex: number;
     explanation?: string;
     table?: any;
+    matchTable?: ResolvedMatchTable;
     subject?: string;
     rawHtmlSnippet?: string;
   }> = embedded.candidates;
@@ -1083,13 +1267,20 @@ export function parseHtmlMCQs(
       item.options && item.options[item.correctIndex]
         ? item.options[item.correctIndex]
         : String(item.correctIndex + 1);
-    const qType = detectQuestionType(item.questionText, item.options || [], ansLabel);
+    const detectedType = detectQuestionType(item.questionText, item.options || [], ansLabel);
+    const qType = item.matchTable ? "match_following" : detectedType;
+
+    // Warn immediately if a Match-the-Following prompt is missing its List-I / List-II table!
+    if (isTruncatedMatchQuestion({ text: item.questionText, table: item.table, matchTable: item.matchTable })) {
+      warnings.push("सूची-I / सूची-II तालिका गायब या अधूरी लग रही है — कृपया इम्पोर्ट से पहले जांचें।");
+    }
 
     // Deterministic hash calculation
     const hash = generateQuestionHash({
       question: item.questionText,
       options: item.options,
       table: item.table,
+      matchTable: item.matchTable,
     } as any);
 
     const isDbDupe = existingHashes.has(hash);
@@ -1131,6 +1322,7 @@ export function parseHtmlMCQs(
       chapter: globalMetadata.chapter || options.defaultChapterId,
       topic: globalMetadata.topic || options.defaultTopicId,
       table: item.table,
+      matchTable: item.matchTable,
       hash,
       isValid,
       isDuplicate,

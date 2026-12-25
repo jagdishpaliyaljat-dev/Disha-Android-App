@@ -59,6 +59,8 @@ import { ParsedQuestion } from "./ParsedQuestion";
 import MathText from "./MathText";
 import { RichText } from "./RichText";
 import { QuestionTable } from "./QuestionTable";
+import { MatchFollowingBlock } from "./MCQQuestionBlocks";
+import { isTruncatedMatchQuestion, isTableSameAsMatchTable, resolveMatchTable } from "../utils/tableUtils";
 import { formatQuestionWithAI, formatBatchQuestionsWithAI } from "../utils/aiFormatter";
 import { ImportTemplatesModal } from "./admin/ImportTemplatesModal";
 import { loadUserQuestionsStore, getCombinedSubjects, getCombinedChapters, addSubTopic, saveUserQuestionsStore } from "../utils/questionsStorage";
@@ -1095,6 +1097,14 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
           difficulty: "medium",
           createdAt: new Date().toISOString(),
           questionNumber: r.questionNumber,
+          matchTable: (r as any).matchTable || resolveMatchTable(r) || undefined,
+          matchData: (r as any).matchData || undefined,
+          statements: (r as any).statements || undefined,
+          assertion: (r as any).assertion || undefined,
+          reason: (r as any).reason || undefined,
+          instruction: (r as any).instruction || undefined,
+          passage: (r as any).passage || undefined,
+          sequenceItems: (r as any).sequenceItems || undefined,
           table: r.table || r.tableData,
           tableData: r.table || r.tableData,
           image: (r as any).image,
@@ -1474,12 +1484,15 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
         if (cleanImageUrl || cleanSvg) {
         }
 
+        const resolvedMatch = resolveMatchTable(d);
+        const resolvedTable = d.table || d.tableData || undefined;
         const stableId = ensureStableUniqueDocId({
           text: d.text,
           options: d.options,
           correctIndex: d.correctIndex,
           topicId: tId,
-          table: d.tableData || d.table,
+          table: resolvedTable,
+          matchTable: resolvedMatch || undefined,
         } as any, tId);
 
         const detection = detectQuestionExams(d);
@@ -1504,8 +1517,9 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
           difficulty: d.difficulty || "medium",
           createdAt: d.createdAt || new Date().toISOString(),
           isUserAdded: true,
-          questionType: d.questionType || d.type,
-          matchData: d.matchData,
+          questionType: d.questionType || d.type || (resolvedMatch ? "match_following" : undefined),
+          matchTable: resolvedMatch || undefined,
+          matchData: d.matchData || (resolvedMatch ? { listI: resolvedMatch.rows.map((r) => r.left), listII: resolvedMatch.rows.map((r) => r.right) } : undefined),
           statements: d.statements,
           instruction: d.instruction,
           assertion: d.assertion,
@@ -1513,7 +1527,8 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
           sequenceItems: d.sequenceItems,
           isNegative: d.isNegative,
           rawFallback: d.rawFallback,
-          tableData: d.tableData,
+          table: resolvedTable,
+          tableData: resolvedTable,
           rawInput: d.rawInput || d.rawFallback || d.text,
           subject: d.subject,
           chapter: d.chapter,
@@ -1762,11 +1777,14 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
       "economics";
 
     // Requirement: Stable deterministic ID for single save path too
+    const resolvedMatch = resolveMatchTable(d);
+    const resolvedTable = d.table || d.tableData || undefined;
     const contentHash = d.hash || generateQuestionHash({
       question: d.text,
       options: d.options,
       answer: d.answer || ["A", "B", "C", "D", "E"][d.correctIndex] || "A",
-      table: d.tableData || d.table
+      table: resolvedTable,
+      matchTable: resolvedMatch || undefined,
     } as any);
 
     const stableId = `usr-q-${tId}-${contentHash}`;
@@ -1786,8 +1804,9 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
       difficulty: d.difficulty || "medium",
       createdAt: d.createdAt || new Date().toISOString(),
       isUserAdded: true,
-      questionType: d.questionType || d.type,
-      matchData: d.matchData,
+      questionType: d.questionType || d.type || (resolvedMatch ? "match_following" : undefined),
+      matchTable: resolvedMatch || undefined,
+      matchData: d.matchData || (resolvedMatch ? { listI: resolvedMatch.rows.map((r) => r.left), listII: resolvedMatch.rows.map((r) => r.right) } : undefined),
       statements: d.statements,
       instruction: d.instruction,
       assertion: d.assertion,
@@ -1795,7 +1814,8 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
       sequenceItems: d.sequenceItems,
       isNegative: d.isNegative,
       rawFallback: d.rawFallback,
-      tableData: d.tableData,
+      table: resolvedTable,
+      tableData: resolvedTable,
       rawInput: d.rawInput || d.rawFallback || d.text,
       image: d.image,
       imageUrl: d.imageUrl,
@@ -3613,9 +3633,26 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                               text={draft.text}
                               className="text-xs sm:text-base font-bold text-slate-900 dark:text-slate-100"
                             />
-                            {(draft.table || draft.tableData) && (
-                              <QuestionTable table={draft.table || draft.tableData} />
-                            )}
+                            {(() => {
+                              const mt = resolveMatchTable(draft);
+                              const rawTable = draft.table || draft.tableData;
+                              const showTable = rawTable && !isTableSameAsMatchTable(rawTable, mt);
+                              const truncated = isTruncatedMatchQuestion(draft);
+                              return (
+                                <>
+                                  {truncated && (
+                                    <div className="mt-2 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2">
+                                      <AlertTriangle className="w-4 h-4 shrink-0" />
+                                      <span>सूची-I / सूची-II तालिका गायब या अधूरी है — कृपया इम्पोर्ट से पहले जांचें।</span>
+                                    </div>
+                                  )}
+                                  {mt && (
+                                    <MatchFollowingBlock leftTitle={mt.leftTitle} rightTitle={mt.rightTitle} rows={mt.rows} />
+                                  )}
+                                  {showTable && <QuestionTable table={rawTable} />}
+                                </>
+                              );
+                            })()}
                           </div>
 
                           {/* Options List (Clean, fully visible, supports 2 to 5 options) */}
@@ -4245,14 +4282,38 @@ const InlineDraftEditor: React.FC<InlineDraftEditorProps> = ({
             <span>{validateMathSyntax(text)}</span>
           </div>
         )}
-        {(draft.table || draft.tableData) && (
-          <div className="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider block mb-1">
-              Attached Table (Read-Only Preview)
-            </span>
-            <QuestionTable table={draft.table || draft.tableData} />
-          </div>
-        )}
+        {(() => {
+          const mt = resolveMatchTable(draft);
+          const rawTable = draft.table || draft.tableData;
+          const showTable = rawTable && !isTableSameAsMatchTable(rawTable, mt);
+          const truncated = isTruncatedMatchQuestion({ ...draft, text });
+          return (
+            <>
+              {truncated && (
+                <div className="mt-2 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>सूची-I / सूची-II तालिका गायब या अधूरी है — कृपया प्रश्न टेक्स्ट में सूची जोड़ें।</span>
+                </div>
+              )}
+              {mt && (
+                <div className="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider block mb-1">
+                    Attached Match Table (Read-Only Preview)
+                  </span>
+                  <MatchFollowingBlock leftTitle={mt.leftTitle} rightTitle={mt.rightTitle} rows={mt.rows} />
+                </div>
+              )}
+              {showTable && (
+                <div className="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider block mb-1">
+                    Attached Table (Read-Only Preview)
+                  </span>
+                  <QuestionTable table={rawTable} />
+                </div>
+              )}
+            </>
+          );
+        })()}
       </div>
 
       <div className="space-y-2.5">

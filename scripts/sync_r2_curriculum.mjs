@@ -62,8 +62,11 @@ const R2_BUCKET_NAME = process.env.R2_BUCKET_NAME || '';
 const R2_PREFIX = (process.env.R2_PREFIX || '').replace(/^\/+|\/+$/g, '');
 const DRY_RUN = process.env.DRY_RUN === '1';
 
-const QUESTION_SELECT =
+const CORE_QUESTION_SELECT =
   'id,question,options,correct_answer,explanation,subject_id,chapter_id,topic_id,subtopic_id,exam,year,level,verified,approval_status,created_at,updated_at';
+const STRUCTURED_QUESTION_SELECT =
+  `${CORE_QUESTION_SELECT},question_type,match_table,table_data,statements,assertion,reason,instruction,passage,sequence_items,important_fact`;
+let activeQuestionSelect = STRUCTURED_QUESTION_SELECT;
 
 function sha256Hex(data) {
   return crypto.createHash('sha256').update(data).digest('hex');
@@ -206,9 +209,23 @@ async function fetchAllQuestions() {
   let offset = 0;
   let totalBytes = 0;
   while (true) {
-    const rows = await fetchSupabaseRest(
-      `questions?select=${QUESTION_SELECT}&deleted_at=is.null&or=(verified.is.null,verified.eq.true)&order=id.asc&offset=${offset}&limit=${pageSize}`
-    );
+    let rows;
+    try {
+      rows = await fetchSupabaseRest(
+        `questions?select=${activeQuestionSelect}&deleted_at=is.null&or=(verified.is.null,verified.eq.true)&order=id.asc&offset=${offset}&limit=${pageSize}`
+      );
+    } catch (err) {
+      const msg = String(err?.message || err);
+      if (
+        activeQuestionSelect !== CORE_QUESTION_SELECT &&
+        (/400/.test(msg) || /column.*does not exist|schema cache|42703/i.test(msg))
+      ) {
+        console.warn('[R2 Sync] Structured columns not present yet; falling back to CORE_QUESTION_SELECT.');
+        activeQuestionSelect = CORE_QUESTION_SELECT;
+        continue;
+      }
+      throw err;
+    }
     if (!Array.isArray(rows) || rows.length === 0) break;
     totalBytes += Buffer.byteLength(JSON.stringify(rows), 'utf8');
     all.push(...rows);

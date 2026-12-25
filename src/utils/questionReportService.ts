@@ -53,6 +53,8 @@ export interface QuestionReport {
   examSnapshot?: string;
   yearSnapshot?: string | number;
   difficultySnapshot?: "easy" | "medium" | "hard";
+  matchTableSnapshot?: Question["matchTable"];
+  tableSnapshot?: Question["table"];
   auditLogs?: ObjectionAuditEntry[];
   lastUpdatedBy?: string;
 }
@@ -797,6 +799,10 @@ export async function fetchAuthoritativeQuestion(
             : typeof data.correctIndex === "number"
             ? data.correctIndex
             : 0;
+        const rawMatchTable = data.match_table || data.matchTable || undefined;
+        const rawTableData = data.table_data || data.tableData || data.table || undefined;
+        const rawStatements = data.statements || undefined;
+        const rawSequence = data.sequence_items || data.sequenceItems || undefined;
         return {
           id: data.id,
           text: qText,
@@ -807,9 +813,20 @@ export async function fetchAuthoritativeQuestion(
           subjectId: data.subject_id || data.subjectId || undefined,
           chapterId: data.chapter_id || data.chapterId || undefined,
           topicId: data.topic_id || data.topicId || undefined,
+          ...(data.subtopic_id || data.subtopicId ? { subtopicId: data.subtopic_id || data.subtopicId } : {}),
           difficulty: data.level || data.difficulty || "medium",
           exam: data.exam || undefined,
           year: data.year || undefined,
+          ...(data.question_type || data.questionType ? { questionType: data.question_type || data.questionType } : {}),
+          ...(rawMatchTable ? { matchTable: rawMatchTable } : {}),
+          ...(data.match_data || data.matchData ? { matchData: data.match_data || data.matchData } : {}),
+          ...(rawTableData ? { table: rawTableData, tableData: rawTableData } : {}),
+          ...(rawStatements ? { statements: rawStatements } : {}),
+          ...(data.assertion ? { assertion: data.assertion } : {}),
+          ...(data.reason ? { reason: data.reason } : {}),
+          ...(data.instruction ? { instruction: data.instruction } : {}),
+          ...(data.passage ? { passage: data.passage } : {}),
+          ...(rawSequence ? { sequenceItems: rawSequence } : {}),
           createdAt: data.created_at,
           updatedAt: data.updated_at,
         };

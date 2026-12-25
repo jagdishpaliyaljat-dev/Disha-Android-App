@@ -3,6 +3,7 @@ import { CheckCircle2, XCircle, Sparkles, BookOpen, X, ArrowRight, Share2, Chevr
 import { Question } from "../types";
 import { navigateInApp } from "../utils/routeNavigation";
 import { getPublicShareOrigin } from "../config/siteConfig";
+import { ParsedQuestion } from "./ParsedQuestion";
 
 interface QuestionLandingModalProps {
   question: Question;
@@ -95,9 +96,12 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
           </p>
         )}
 
-        <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
-          {question.text}
-        </h1>
+        <h1 className="sr-only">{question.text}</h1>
+        <ParsedQuestion
+          text={question.text}
+          question={question}
+          fontSizeClass="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed"
+        />
 
         <div className="space-y-2.5">
           {question.options.map((opt, idx) => {

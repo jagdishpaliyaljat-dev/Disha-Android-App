@@ -3625,29 +3625,22 @@ function AppContent({
     (async () => {
       try {
         const { supabase } = await import('./lib/supabase');
-        const { data } = await supabase
+        const { CORE_QUESTION_SELECT, STRUCTURED_QUESTION_SELECT, isMissingColumnError, mapSupabaseQuestionRow } = await import('./utils/supabaseSyncService');
+        let { data, error }: { data: any[] | null; error: any } = await supabase
           .from('questions')
-          .select('id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, exam, year, created_at')
+          .select(STRUCTURED_QUESTION_SELECT)
           .eq('id', rawId)
           .limit(1);
+        if (error && isMissingColumnError(error)) {
+          const retry = await supabase
+            .from('questions')
+            .select(CORE_QUESTION_SELECT)
+            .eq('id', rawId)
+            .limit(1);
+          data = retry.data as any[] | null;
+        }
         if (!cancelled && Array.isArray(data) && data.length > 0) {
-          const row: any = data[0];
-          const mapped: Question = {
-            id: row.id,
-            text: row.question || '',
-            options: Array.isArray(row.options) ? row.options : [],
-            correctIndex:
-              typeof row.correct_answer === 'number'
-                ? row.correct_answer
-                : parseInt(String(row.correct_answer ?? '0'), 10) || 0,
-            explanation: row.explanation || '',
-            subjectId: row.subject_id || '',
-            chapterId: row.chapter_id || '',
-            topicId: row.topic_id || '',
-            exam: row.exam || undefined,
-            year: row.year || undefined,
-            createdAt: row.created_at || undefined,
-          };
+          const mapped: Question = mapSupabaseQuestionRow(data[0]);
           setSeoLandingQuestion(mapped);
           updateSEOHead({
             title: `${mapped.text.slice(0, 44).trim()}… | DishaPYQ`,

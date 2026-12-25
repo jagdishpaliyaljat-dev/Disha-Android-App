@@ -53,6 +53,7 @@ interface ParsedQuestionProps {
  */
 import { detectQuestionExams } from "../lib/mcqImport/examDetector";
 import { formatStructuredQuestion } from "../utils/questionFormatter";
+import { isTableSameAsMatchTable, resolveMatchTable } from "../utils/tableUtils";
 
 export const ParsedQuestion: React.FC<ParsedQuestionProps> = React.memo(({ 
   text, 
@@ -78,19 +79,23 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = React.memo(({
   const fullText = detection.cleanText || rawText;
 
   const tableData = question?.table || question?.tableData;
-  const matchTable = question?.matchTable || question?.matchData;
+  const resolvedMatchTable = React.useMemo(
+    () => (question ? resolveMatchTable({ ...question, text: fullText }) : null),
+    [question, fullText]
+  );
+  const structuredParts = React.useMemo(() => {
+    try {
+      return formatStructuredQuestion(fullText);
+    } catch {
+      return null;
+    }
+  }, [fullText]);
+  const showGenericTable = Boolean(tableData && !isTableSameAsMatchTable(tableData, resolvedMatchTable));
   const rawSvg = question?.image?.svg || question?.image?.content || question?.svgContent;
   const altText = question?.image?.alt || question?.image?.description || "Diagram";
 
   const visibleExams = isExpandedExams ? verifiedHistory : verifiedHistory.slice(0, 3);
   const hiddenCount = verifiedHistory.length - 3;
-
-  const formatExamEntry = (entry: any) => {
-    const parts = [entry.examName];
-    if (entry.year) parts.push(String(entry.year));
-    if (entry.shift) parts.push(`(${entry.shift})`);
-    return parts.filter(Boolean).join(" ");
-  };
 
   return (
     <div className="space-y-3 sm:space-y-4 font-hindi w-full select-none break-words [overflow-wrap:anywhere] text-left">
@@ -107,59 +112,84 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = React.memo(({
         )}
         <div className="flex-1 min-w-0">
           {(() => {
-            try {
-              const structured = formatStructuredQuestion(fullText);
-              if (!structured.isStructured) {
-                return (
-                  <RichText
-                    text={fullText}
-                    enablePronunciation={true}
-                    className={`font-hindi text-slate-900 dark:text-slate-100 font-semibold select-none leading-relaxed ${fontSizeClass}`}
-                  />
-                );
-              }
-              return (
-                <div className="space-y-2.5 text-left font-hindi">
-                  {structured.intro && (
-                    <RichText
-                      text={structured.intro}
-                      enablePronunciation={true}
-                      className={`font-hindi text-slate-900 dark:text-slate-100 font-semibold select-none leading-relaxed ${fontSizeClass}`}
-                    />
-                  )}
-                  <div className="space-y-1.5">
-                    {structured.items.map((item, sIdx) => (
-                      <div
-                        key={sIdx}
-                        className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-ink-700/70 border border-slate-200/80 dark:border-ink-600"
-                      >
-                        <span className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/25 px-2 py-0.5 rounded-md shrink-0 mt-0.5">
-                          {item.label}
-                        </span>
-                        <RichText
-                          text={item.text}
-                          enablePronunciation={true}
-                          className="text-base sm:text-lg font-medium text-slate-800 dark:text-slate-100 leading-relaxed select-none"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  {structured.outro && (
-                    <RichText
-                      text={structured.outro}
-                      enablePronunciation={true}
-                      className="text-base sm:text-lg font-semibold text-disha-purple dark:text-disha-purple-light pt-0.5 select-none"
-                    />
-                  )}
-                </div>
-              );
-            } catch (err) {
+            if (!structuredParts) {
               return (
                 <div className={`font-hindi text-slate-900 dark:text-slate-100 font-semibold select-none leading-relaxed whitespace-pre-wrap ${fontSizeClass}`}>
                   {fullText}
                 </div>
               );
             }
+            if (!structuredParts.isStructured) {
+              return (
+                <RichText
+                  text={fullText}
+                  enablePronunciation={true}
+                  className={`font-hindi text-slate-900 dark:text-slate-100 font-semibold select-none leading-relaxed ${fontSizeClass}`}
+                />
+              );
+            }
+            if (structuredParts.matchTable && structuredParts.matchTable.rows.length > 0) {
+              return (
+                <div className="space-y-2.5 text-left font-hindi">
+                  {structuredParts.intro && (
+                    <RichText
+                      text={structuredParts.intro}
+                      enablePronunciation={true}
+                      className={`font-hindi text-slate-900 dark:text-slate-100 font-semibold select-none leading-relaxed ${fontSizeClass}`}
+                    />
+                  )}
+                  {!resolvedMatchTable && (
+                    <MatchFollowingBlock
+                      leftTitle={structuredParts.matchTable.leftTitle}
+                      rightTitle={structuredParts.matchTable.rightTitle}
+                      rows={structuredParts.matchTable.rows}
+                    />
+                  )}
+                  {structuredParts.outro && (
+                    <RichText
+                      text={structuredParts.outro}
+                      enablePronunciation={true}
+                      className="text-base sm:text-lg font-semibold text-disha-purple dark:text-disha-purple-light pt-0.5 select-none"
+                    />
+                  )}
+                </div>
+              );
+            }
+            return (
+              <div className="space-y-2.5 text-left font-hindi">
+                {structuredParts.intro && (
+                  <RichText
+                    text={structuredParts.intro}
+                    enablePronunciation={true}
+                    className={`font-hindi text-slate-900 dark:text-slate-100 font-semibold select-none leading-relaxed ${fontSizeClass}`}
+                  />
+                )}
+                <div className="space-y-1.5">
+                  {structuredParts.items.map((item, sIdx) => (
+                    <div
+                      key={sIdx}
+                      className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-ink-700/70 border border-slate-200/80 dark:border-ink-600"
+                    >
+                      <span className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/25 px-2 py-0.5 rounded-md shrink-0 mt-0.5">
+                        {item.label}
+                      </span>
+                      <RichText
+                        text={item.text}
+                        enablePronunciation={true}
+                        className="text-base sm:text-lg font-medium text-slate-800 dark:text-slate-100 leading-relaxed select-none"
+                      />
+                    </div>
+                  ))}
+                </div>
+                {structuredParts.outro && (
+                  <RichText
+                    text={structuredParts.outro}
+                    enablePronunciation={true}
+                    className="text-base sm:text-lg font-semibold text-disha-purple dark:text-disha-purple-light pt-0.5 select-none"
+                  />
+                )}
+              </div>
+            );
           })()}
 
           {/* Highlighted Disha-Themed PYQ Exam & Year Provenance */}
@@ -206,14 +236,14 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = React.memo(({
           ) : null}
         </div>
       </div>
-      {matchTable && Array.isArray(matchTable.rows) && matchTable.rows.length > 0 && (
+      {resolvedMatchTable && resolvedMatchTable.rows.length > 0 && (
         <MatchFollowingBlock
-          leftTitle={matchTable.leftTitle}
-          rightTitle={matchTable.rightTitle}
-          rows={matchTable.rows}
+          leftTitle={resolvedMatchTable.leftTitle}
+          rightTitle={resolvedMatchTable.rightTitle}
+          rows={resolvedMatchTable.rows}
         />
       )}
-      {tableData && <QuestionTable table={tableData} />}
+      {showGenericTable && <QuestionTable table={tableData} />}
     </div>
   );
 });

@@ -71,6 +71,9 @@ import {
 } from "../../utils/supabaseSyncService";
 import { getSubTopicDisplayName } from "../../utils/curriculumUtils";
 import { getLatestTopicForChapter, getLatestSubTopicForTopic } from "../../utils/curriculumLatestHelper";
+import { QuestionTable } from "../QuestionTable";
+import { MatchFollowingBlock } from "../MCQQuestionBlocks";
+import { isTableSameAsMatchTable, isTruncatedMatchQuestion, resolveMatchTable } from "../../utils/tableUtils";
 
 export type HTMLImportDestination = "question_bank" | "live_test" | "pyq_paper" | "coaching_series";
 
@@ -944,6 +947,14 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
       const now = new Date().toISOString();
       const rawTargetQuestions = selectedList.map((q) => {
         const detection = detectQuestionExams(q);
+        const resolvedMatch = resolveMatchTable(q);
+        const resolvedTable = q.table
+          ? {
+              caption: q.table.caption,
+              headers: q.table.headers || [],
+              rows: q.table.rows || [],
+            }
+          : undefined;
         const partialQ: Partial<Question> = {
           subjectId: effectiveSubjectId || undefined,
           chapterId: effectiveChapterId || undefined,
@@ -953,17 +964,16 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           options: q.options,
           correctIndex: q.correctIndex,
           explanation: q.explanation,
-          questionType: (q.questionType as any) || "standard",
-          table: q.table ? {
-            caption: q.table.caption,
-            headers: q.table.headers || [],
-            rows: q.table.rows || [],
-          } : undefined,
-          matchTable: q.matchTable && q.matchTable.rows ? {
-            leftTitle: q.matchTable.leftTitle,
-            rightTitle: q.matchTable.rightTitle,
-            rows: q.matchTable.rows,
-          } : undefined,
+          questionType: (q.questionType as any) || (resolvedMatch ? "match_following" : "standard"),
+          table: resolvedTable,
+          tableData: resolvedTable,
+          matchTable: resolvedMatch || undefined,
+          matchData: resolvedMatch
+            ? {
+                listI: resolvedMatch.rows.map((r) => r.left),
+                listII: resolvedMatch.rows.map((r) => r.right),
+              }
+            : undefined,
           examHistory: detection.examHistory,
           questionClassification: detection.questionClassification,
           isPYQ: detection.isPYQ,
@@ -2406,9 +2416,28 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                                   </button>
                                 </div>
 
-                                <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-relaxed">
+                                <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap">
                                   {q.questionText}
                                 </p>
+                                {(() => {
+                                  const mt = resolveMatchTable(q);
+                                  const showTable = q.table && !isTableSameAsMatchTable(q.table, mt);
+                                  const truncated = isTruncatedMatchQuestion({ text: q.questionText, table: q.table, matchTable: q.matchTable });
+                                  return (
+                                    <>
+                                      {truncated && (
+                                        <div className="mt-1.5 p-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[11px] font-bold flex items-center gap-1.5">
+                                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                                          <span>सूची-I / सूची-II तालिका गायब या अधूरी है — कृपया जांचें।</span>
+                                        </div>
+                                      )}
+                                      {mt && (
+                                        <MatchFollowingBlock leftTitle={mt.leftTitle} rightTitle={mt.rightTitle} rows={mt.rows} />
+                                      )}
+                                      {showTable && <QuestionTable table={q.table as any} />}
+                                    </>
+                                  );
+                                })()}
 
                                 {/* Options grid */}
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
