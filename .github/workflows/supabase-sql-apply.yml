@@ -18,6 +18,7 @@ on:
           - supabase/sql/audit_secdef_search_path.sql
           - supabase/sql/repair_248_match_questions.sql
           - supabase/sql/repair_3_match_questions.sql
+          - supabase/sql/soft_delete_10_incomplete_match_questions.sql
 
 permissions:
   contents: read
@@ -50,7 +51,8 @@ jobs:
             supabase/migrations/20261223_deactivate_old_broadcasts.sql|\
             supabase/sql/audit_secdef_search_path.sql|\
             supabase/sql/repair_248_match_questions.sql|\
-            supabase/sql/repair_3_match_questions.sql)
+            supabase/sql/repair_3_match_questions.sql|\
+            supabase/sql/soft_delete_10_incomplete_match_questions.sql)
               ;;
             *)
               echo "::error::SQL file not in allowlist: $SQL_FILE"
