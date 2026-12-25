@@ -24,7 +24,7 @@
     ".github/workflows/lighthouse.yml": "b7af4c2511437afa0a9233f62de854a182ee303ae11fd75f031abc6cb527f4b7",
     ".github/workflows/notification-scheduled-dispatch.yml": "60f2171342181d498b7d36c0a7fc3b74641cfea5db03c340f6e466cd8bd59abd",
     ".github/workflows/supabase-deploy.yml": "d43e9ea20470c633d9c425d8df4e13ec898c7b49a2474275d882d5d157174344",
-    ".github/workflows/supabase-sql-apply.yml": "cebf448eabf7eb234f0b709de64788e57292e22816b95864b7c9d4f53a19961f",
+    ".github/workflows/supabase-sql-apply.yml": "ab29b3e19877daabb7d3121d4dac4577ecd5aaa8864b56c853149b59e6928fda",
     ".github/workflows/sync-r2.yml": "17583a409033d6daf2142ccb211fb84778feab9b8e408d3beca3435892f2444f",
     ".gitignore": "a92fc3378cc1e8d150309b283d2f0d37a130485e907d000162212fc166e4e1ce",
     ".impeccable/config.json": "e9596769b38f7320633944c376cd29c5e765456a0a72c407a6142539aa5c7b6b",
@@ -992,6 +992,7 @@
     "supabase/sql/rollbacks/20261118_contact_messages_rollback.sql": "62ef9cc3c30109f4cf2686435347db7bb1fd1379415b9b4ae65621bf87e9dd22",
     "supabase/sql/rollbacks/20261118_performance_optimization_rollback.sql": "cbe403d0dfc8f328bab1587a0a5ce13eb8ed4d140ec3cce2413bed56b26eacc9",
     "supabase/sql/rollbacks/README.md": "94588bcbd36eaa3205a5a6e18689a3741de066b72204c5132bc34ea60200a0c4",
+    "supabase/sql/soft_delete_10_incomplete_match_questions.sql": "5901045df8a826439350522bc08753efef9ec984a96d1eb87158fe8d502117df",
     "tests/accuracy-heatmap.test.ts": "d2bf2a3a26874da87700b1efff7b1259bde22e569e38c46e306259ae7e393e94",
     "tests/accuracy-heatmap.test.tsx": "afde93788230d57a41e480ebd86b4df12219830a908e07201c763c5375df8ac0",
     "tests/ad-optimization-system.test.ts": "7855aeae2a6677097cbdd9c3cd141379f01db02787006b52b82d712f062c4cf2",
@@ -1215,7 +1216,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-25T08:54:17.617Z",
+  "lastSealedAt": "2026-12-25T11:15:58.572Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
