@@ -54,17 +54,40 @@ export function checkAppUpdateStatus(
   platform: 'android' | 'web' = (typeof window !== 'undefined' && (window as any).Capacitor?.isNativePlatform?.() ? 'android' : 'web'),
   centerVersions?: { android?: any; web?: any }
 ): UpdateCheckResult {
-  const vc = centerVersions?.[platform] || config?.versionControl;
+  const platformVc = centerVersions?.[platform];
+  const fallbackVc = config?.versionControl;
 
-  const latestVersion = vc?.latestVersion || config?.version || CURRENT_APP_VERSION;
-  const minSupportedVersion = vc?.minSupportedVersion || config?.minSupportedVersion || '1.0.0';
-  const forceUpdateGlobal = vc?.forceUpdate ?? false;
-  const downloadUrl = vc?.downloadUrl || config?.forceUpdateUrl || 'https://play.google.com/store/apps/details?id=com.rajexam.prep';
-  const title = vc?.updateTitle || vc?.title || 'New Update Available!';
-  const message = vc?.updateMessage || vc?.message || 'A newer version of DishaPYQ is available with new exam features and bug fixes.';
+  const latestVersion =
+    platformVc?.latestVersion ||
+    fallbackVc?.latestVersion ||
+    config?.version ||
+    CURRENT_APP_VERSION;
+  const minSupportedVersion =
+    platformVc?.minSupportedVersion ||
+    fallbackVc?.minSupportedVersion ||
+    config?.minSupportedVersion ||
+    '1.0.0';
+  const forceUpdateGlobal = Boolean(platformVc?.forceUpdate ?? fallbackVc?.forceUpdate ?? false);
+  const downloadUrl =
+    platformVc?.downloadUrl ||
+    platformVc?.storeUrl ||
+    fallbackVc?.downloadUrl ||
+    config?.forceUpdateUrl ||
+    'https://play.google.com/store/apps/details?id=com.rajexam.prep';
+  const title =
+    platformVc?.updateTitle ||
+    platformVc?.title ||
+    fallbackVc?.title ||
+    'New Update Available!';
+  const message =
+    platformVc?.updateMessage ||
+    platformVc?.message ||
+    fallbackVc?.message ||
+    'A newer version of DishaPYQ is available with new exam features and bug fixes.';
+  const vc = platformVc || fallbackVc;
   
   // Format release notes into array
-  const rawNotes = vc?.releaseNotes || '';
+  const rawNotes = platformVc?.releaseNotes || fallbackVc?.releaseNotes || '';
   const releaseNotes = rawNotes
     ? rawNotes.split('\n').map((n) => n.trim().replace(/^[-•*]\s*/, '')).filter(Boolean)
     : [

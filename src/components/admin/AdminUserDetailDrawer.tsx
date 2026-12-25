@@ -329,8 +329,9 @@ export const AdminUserDetailDrawer: React.FC<AdminUserDetailDrawerProps> = ({
           }
         } catch {}
         // Best-effort background FCM/Web push for the target student
+        let pushNote = "";
         try {
-          supabase.functions?.invoke?.("send-fcm-push", {
+          const pushRes = await supabase.functions?.invoke?.("send-fcm-push", {
             body: {
               mode: "direct",
               targetUserId: user.user_id,
@@ -338,8 +339,24 @@ export const AdminUserDetailDrawer: React.FC<AdminUserDetailDrawerProps> = ({
               message: data.message,
               notificationId: data.id,
             },
-          })?.catch?.(() => {});
-        } catch {}
+          });
+          if (pushRes?.error) {
+            pushNote = ` (In-app saved; push error: ${pushRes.error.message || "failed"})`;
+          } else if (pushRes?.data?.pushStatus && pushRes.data.pushStatus !== "sent") {
+            pushNote =
+              pushRes.data.pushStatus === "no_token"
+                ? " (In-app saved; no active push token)"
+                : pushRes.data.pushStatus === "not_configured"
+                  ? " (In-app saved; push secrets not configured)"
+                  : ` (In-app saved; push ${pushRes.data.pushStatus})`;
+          }
+        } catch {
+          pushNote = " (In-app saved; push unreachable)";
+        }
+        setNotifTitle("");
+        setNotifMessage("");
+        setNotifFeedback(pushNote ? `Notification recorded${pushNote}` : "Notification sent & pushed!");
+        return;
       }
       setNotifTitle("");
       setNotifMessage("");

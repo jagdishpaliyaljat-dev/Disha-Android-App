@@ -322,20 +322,23 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
             ? "start_test"
             : "open_tab";
 
-        const res = await sendBroadcastNotification({
-          title: cleanTitle,
-          hindiTitle: cleanTitle,
-          message: cleanMessage,
-          hindiMessage: cleanMessage,
-          category,
-          priority: category === "exam" ? "high" : "normal",
-          targetExam: "all",
-          actionType,
-          actionUrl: tapAction === "custom_url" ? customUrl.trim() : undefined,
-          actionPayload:
-            tapAction !== "none" && tapAction !== "custom_url" ? { tab: tapAction } : undefined,
-          sentBy: adminEmail,
-        });
+        const res = await sendBroadcastNotification(
+          {
+            title: cleanTitle,
+            hindiTitle: cleanTitle,
+            message: cleanMessage,
+            hindiMessage: cleanMessage,
+            category,
+            priority: category === "exam" ? "high" : "normal",
+            targetExam: "all",
+            actionType,
+            actionUrl: tapAction === "custom_url" ? customUrl.trim() : undefined,
+            actionPayload:
+              tapAction !== "none" && tapAction !== "custom_url" ? { tab: tapAction } : undefined,
+            sentBy: adminEmail,
+          },
+          { skipPush: true }
+        );
 
         if (!res.success) {
           triggerAdminToast("error", "Send failed", res.error || "Notification send nahi ho payi.");
@@ -343,23 +346,43 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
           return;
         }
 
+        let pushWarning: string | undefined;
         if (sendPush && isSupabaseConfigured()) {
-          supabase.functions
-            .invoke("send-fcm-push", {
+          try {
+            const pushRes = await supabase.functions.invoke("send-fcm-push", {
               body: {
                 mode: "broadcast",
                 title: cleanTitle,
                 message: cleanMessage,
-                ...(tapAction === "custom_url" && customUrl.trim()
-                  ? { actionUrl: customUrl.trim() }
-                  : {}),
+                ...(resolvedActionUrl ? { actionUrl: resolvedActionUrl } : {}),
               },
-            })
-            .catch(() => {});
+            });
+            if (pushRes?.error) {
+              pushWarning = pushRes.error.message || "Push service failed.";
+            } else if (pushRes?.data && pushRes.data.pushStatus && pushRes.data.pushStatus !== "sent") {
+              pushWarning =
+                pushRes.data.error ||
+                (pushRes.data.pushStatus === "no_token"
+                  ? "No active device push tokens registered yet."
+                  : pushRes.data.pushStatus === "not_configured"
+                    ? "FCM/VAPID push secrets are not configured on server."
+                    : "Push delivery failed.");
+            }
+          } catch (pushErr: any) {
+            pushWarning = pushErr?.message || "Push service unreachable.";
+          }
         }
 
         triggerHaptic("success");
-        triggerAdminToast("success", "Notification Sent", "Sabhi students ko broadcast bhej diya gaya.");
+        if (pushWarning) {
+          triggerAdminToast(
+            "warning",
+            "Saved In-App (Push Issue)",
+            `In-app broadcast saved, par push delivery me dikkat: ${pushWarning}`
+          );
+        } else {
+          triggerAdminToast("success", "Notification Sent", "Sabhi students ko broadcast bhej diya gaya.");
+        }
         setConfirmOpen(false);
         resetForm();
       } else if (selectedStudent) {
@@ -382,11 +405,19 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
         }
 
         triggerHaptic("success");
-        triggerAdminToast(
-          "success",
-          "Direct Alert Sent",
-          `${selectedStudent.displayName || selectedStudent.email} ko notification bhej di gayi.`
-        );
+        if (res.pushWarning) {
+          triggerAdminToast(
+            "warning",
+            "Saved In-App (Push Issue)",
+            `${selectedStudent.displayName || selectedStudent.email} ko in-app alert mila, par push issue: ${res.pushWarning}`
+          );
+        } else {
+          triggerAdminToast(
+            "success",
+            "Direct Alert Sent",
+            `${selectedStudent.displayName || selectedStudent.email} ko notification bhej di gayi.`
+          );
+        }
         setConfirmOpen(false);
         resetForm();
       }

@@ -162,8 +162,8 @@ class AppConfigService {
   }
 
   public isFeatureKillSwitched(key: string): boolean {
-    if (this.config.killSwitches?.[key]) {
-      return true;
+    if (this.config.killSwitches && typeof this.config.killSwitches[key] === 'boolean') {
+      return Boolean(this.config.killSwitches[key]);
     }
     if (typeof localStorage !== 'undefined') {
       try {
@@ -335,6 +335,7 @@ class AppConfigService {
                   title: ctrl.status.maintenanceTitle ?? val.maintenance?.title,
                   message: ctrl.status.maintenanceMessage ?? val.maintenance?.message,
                   estimatedEndTime: ctrl.status.estimatedEndTime ?? val.maintenance?.estimatedEndTime,
+                  allowAdminBypass: ctrl.status.allowAdminBypass ?? val.maintenance?.allowAdminBypass,
                   allowedEmails: ctrl.status.bypassEmails ?? val.maintenance?.allowedEmails ?? val.maintenance?.whitelistedEmails,
                 }
               : val.maintenance,
@@ -430,6 +431,10 @@ class AppConfigService {
           message: cfg.broadcast.message,
           actionText: cfg.broadcast.actionText,
         },
+        killSwitches: {
+          ...(base.killSwitches || {}),
+          ...(cfg.killSwitches || {}),
+        },
         versions: {
           ...(base.versions || {}),
           android: {
@@ -446,6 +451,7 @@ class AppConfigService {
           },
           web: {
             ...(base.versions?.web || {}),
+            ...(cfg.centerVersions?.web ? cfg.centerVersions.web : {}),
           },
         },
         updatedAt: cfg.updatedAt,

@@ -15,7 +15,7 @@ import { StudentEntitlementOverride } from '../../types/studentCrm';
 import { UserProfile } from '../../types';
 import { canAccess, fetchFeatureRulesFromCloud, saveFeatureRuleToCloud } from '../payment/featureAccessService';
 import { appConfigService } from '../../utils/appConfigService';
-import { validateVersionControl } from '../../utils/versionUtils';
+import { CURRENT_APP_VERSION, validateVersionControl } from '../../utils/versionUtils';
 
 const isTestEnv = () =>
   typeof process !== 'undefined' && Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
@@ -99,7 +99,7 @@ export const DEFAULT_APP_CONFIGURATION: AppConfigurationPayload = {
   versions: {
     android: {
       minSupportedVersion: '1.0.50',
-      latestVersion: '1.0.102',
+      latestVersion: CURRENT_APP_VERSION,
       forceUpdate: false,
       updateTitle: 'New Disha PYQ Android Update Available',
       updateMessage: 'Update for faster PYQ search, Hindi voice improvements, and test stability.',
@@ -108,7 +108,7 @@ export const DEFAULT_APP_CONFIGURATION: AppConfigurationPayload = {
     },
     web: {
       minSupportedVersion: '1.0.50',
-      latestVersion: '1.0.102',
+      latestVersion: CURRENT_APP_VERSION,
       forceUpdate: false,
       updateTitle: 'New Web Release Available',
       updateMessage: 'Refresh the app to load the latest exam updates.',

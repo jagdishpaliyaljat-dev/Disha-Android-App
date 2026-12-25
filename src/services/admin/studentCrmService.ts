@@ -1200,7 +1200,7 @@ export async function sendDirectStudentNotification(params: {
   actionUrl?: string;
   actorEmail?: string;
   actorRole?: CrmAdminRole;
-}): Promise<{ success: boolean; error?: string }> {
+}): Promise<{ success: boolean; error?: string; pushStatus?: string; pushWarning?: string }> {
   const role = params.actorRole || 'readonly_analyst';
   if (!hasCrmPermission(role, 'manage_support_tickets') && !hasCrmPermission(role, 'edit_student_info')) {
     return { success: false, error: 'Unauthorized: Role cannot send direct student notifications.' };
@@ -1208,7 +1208,11 @@ export async function sendDirectStudentNotification(params: {
   const title = params.title.trim();
   const message = params.message.trim();
   const rawUrl = (params.actionUrl || '').trim();
-  const actionUrl = rawUrl ? ( /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}` ) : undefined;
+  const actionUrl = rawUrl
+    ? /^https?:\/\//i.test(rawUrl) || /^disha:\/\/tab\/[a-z0-9_]+$/i.test(rawUrl)
+      ? rawUrl
+      : `https://${rawUrl}`
+    : undefined;
   if (!params.studentId) return { success: false, error: 'Student ID is required.' };
   if (!title || !message) return { success: false, error: 'Notification title and message are required.' };
 
@@ -1226,21 +1230,43 @@ export async function sendDirectStudentNotification(params: {
         },
       });
       if (!error && data?.success) {
-        supabase.functions.invoke('send-fcm-push', {
-          body: {
-            mode: 'direct',
-            targetUserId: params.studentId,
-            title,
-            message,
-            actionUrl,
-            // Carried into the FCM data payload so a tray tap marks this
-            // exact direct notification read (Admin sees ✓✓ Seen).
-            ...(typeof data?.notificationId === 'string' && data.notificationId
-              ? { notificationId: data.notificationId }
-              : {}),
-          },
-        }).catch(() => {});
-        return { success: true };
+        let pushStatus: string | undefined;
+        let pushWarning: string | undefined;
+        try {
+          const pushRes = await supabase.functions.invoke('send-fcm-push', {
+            body: {
+              mode: 'direct',
+              targetUserId: params.studentId,
+              title,
+              message,
+              actionUrl,
+              // Carried into the FCM data payload so a tray tap marks this
+              // exact direct notification read (Admin sees ✓✓ Seen).
+              ...(typeof data?.notificationId === 'string' && data.notificationId
+                ? { notificationId: data.notificationId }
+                : {}),
+            },
+          });
+          if (pushRes?.error) {
+            pushStatus = 'failed';
+            pushWarning = pushRes.error.message || 'Push service invocation failed.';
+          } else if (pushRes?.data) {
+            pushStatus = pushRes.data.pushStatus || (pushRes.data.success ? 'sent' : 'failed');
+            if (pushStatus !== 'sent') {
+              pushWarning =
+                pushRes.data.error ||
+                (pushStatus === 'no_token'
+                  ? 'Student has no active push token registered yet.'
+                  : pushStatus === 'not_configured'
+                    ? 'FCM/VAPID push secrets are not configured on server.'
+                    : 'Push delivery failed.');
+            }
+          }
+        } catch (pushErr: any) {
+          pushStatus = 'failed';
+          pushWarning = pushErr?.message || 'Push service unreachable.';
+        }
+        return { success: true, pushStatus, pushWarning };
       }
       let detailedError = data?.error;
       if (!detailedError && error?.context && typeof error.context.json === 'function') {

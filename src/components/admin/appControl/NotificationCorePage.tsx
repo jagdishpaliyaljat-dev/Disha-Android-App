@@ -86,7 +86,7 @@ export const NotificationCorePage: React.FC<Props> = ({ adminEmail = "admin" }) 
     }
     setSendingQuick(true);
     try {
-      await sendBroadcastNotification({
+      const res = await sendBroadcastNotification({
         title: quickTitle.trim(),
         hindiTitle: quickTitle.trim(),
         message: quickMessage.trim(),
@@ -98,9 +98,21 @@ export const NotificationCorePage: React.FC<Props> = ({ adminEmail = "admin" }) 
         actionPayload: { tab: quickTab },
         sentBy: adminEmail,
       });
+      if (!res.success) {
+        triggerAdminToast("error", "Send Failed", res.error || "Broadcast भेजने में समस्या आई।");
+        return;
+      }
       setQuickTitle("");
       setQuickMessage("");
-      triggerAdminToast("success", "Broadcast Sent", "सभी यूज़र्स को अलर्ट भेज दिया गया।");
+      if (res.pushWarning) {
+        triggerAdminToast(
+          "warning",
+          "Saved In-App (Push Issue)",
+          `In-app alert saved, par push issue: ${res.pushWarning}`
+        );
+      } else {
+        triggerAdminToast("success", "Broadcast Sent", "सभी यूज़र्स को अलर्ट भेज दिया गया।");
+      }
     } catch {
       triggerAdminToast("error", "Send Failed", "Broadcast भेजने में समस्या आई।");
     } finally {

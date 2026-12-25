@@ -905,7 +905,9 @@ Deno.serve(async (req: Request) => {
       const rawType = String(body?.type || "info").trim();
       const notifType = ["info", "warning", "reminder", "promo"].includes(rawType) ? rawType : "info";
       const rawActionUrl = String(body?.actionUrl || "").trim().slice(0, 500);
-      const actionUrl = rawActionUrl && /^https?:\/\//i.test(rawActionUrl) ? rawActionUrl : null;
+      const isValidHttpUrl = /^https?:\/\//i.test(rawActionUrl);
+      const isValidDeepLink = /^disha:\/\/tab\/[a-z0-9_]+$/i.test(rawActionUrl);
+      const actionUrl = isValidHttpUrl || isValidDeepLink ? rawActionUrl : null;
 
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUserId)) {
         return json({ success: false, error: "Valid targetUserId UUID is required" }, 400);

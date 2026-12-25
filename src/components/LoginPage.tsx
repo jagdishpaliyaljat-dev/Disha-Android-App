@@ -44,6 +44,7 @@ interface LoginPageProps {
   onLoginSuccess: (profile: UserProfile) => void;
   onClose?: () => void;
   isMandatory?: boolean;
+  allowGuestMode?: boolean;
   initialMode?: AuthMode;
 }
 
@@ -69,6 +70,7 @@ export function LoginPage({
   onLoginSuccess,
   onClose,
   isMandatory = false,
+  allowGuestMode = true,
   initialMode = "signin",
 }: LoginPageProps) {
   const [authMode, setAuthMode] = useState<AuthMode>(initialMode);
@@ -936,7 +938,7 @@ export function LoginPage({
           </motion.section>
 
           {/* Guest link */}
-          {authMode !== "update-password" && (
+          {allowGuestMode && authMode !== "update-password" && (
             <div className="mt-5 flex items-center gap-3">
               <span aria-hidden="true" className="h-px flex-1 bg-slate-200 dark:bg-ink-600" />
               <button

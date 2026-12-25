@@ -13,6 +13,7 @@ import {
   UsersAppControlHistoryEntry,
 } from "../../types/usersAppControl";
 import { sendBroadcastNotification } from "../../utils/broadcastNotificationService";
+import { CURRENT_APP_VERSION } from "../../utils/versionUtils";
 
 const LOCAL_CONFIG_KEY = "disha_users_app_control_v2";
 const LOCAL_HISTORY_KEY = "disha_users_app_control_history_v2";
@@ -204,7 +205,7 @@ export const DEFAULT_USERS_APP_CONTROL: UsersAppControlConfig = {
   },
   updates: {
     android: {
-      latestVersion: "1.0.102",
+      latestVersion: CURRENT_APP_VERSION,
       minSupportedVersion: "1.0.50",
       forceUpdate: false,
       updateTitle: "Disha PYQ का नया अपडेट उपलब्ध है",
@@ -213,7 +214,7 @@ export const DEFAULT_USERS_APP_CONTROL: UsersAppControlConfig = {
       storeUrl: "https://play.google.com/store/apps/details?id=com.rajexam.prep",
     },
     web: {
-      latestVersion: "1.0.102",
+      latestVersion: CURRENT_APP_VERSION,
       minSupportedVersion: "1.0.50",
       forceUpdate: false,
       updateTitle: "नया वेब वर्ज़न उपलब्ध है",
@@ -321,12 +322,47 @@ export async function fetchUsersAppControl(): Promise<UsersAppControlConfig> {
   try {
     const { data, error } = await supabase
       .from("app_settings")
-      .select("value")
+      .select("value, updated_at")
       .eq("key", CLOUD_CONFIG_KEY)
       .maybeSingle();
 
     if (!error && data?.value && typeof data.value === "object") {
-      const merged = mergeWithDefaults(data.value as Partial<UsersAppControlConfig>);
+      let merged = mergeWithDefaults(data.value as Partial<UsersAppControlConfig>);
+
+      // Also reconcile newer app_global_configuration_live version gate if updated elsewhere
+      try {
+        const { data: liveRow } = await supabase
+          .from("app_settings")
+          .select("value, updated_at")
+          .eq("key", "app_global_configuration_live")
+          .maybeSingle();
+        const ctrlTs = data.updated_at ? Date.parse(data.updated_at) : 0;
+        const liveTs = liveRow?.updated_at ? Date.parse(liveRow.updated_at) : 0;
+        const liveVersions = (liveRow?.value as any)?.versions;
+        if (liveVersions && liveTs > ctrlTs) {
+          const mapBack = (v: any, prev: UsersAppControlConfig["updates"]["android"]) =>
+            v
+              ? {
+                  ...prev,
+                  latestVersion: v.latestVersion ?? prev.latestVersion,
+                  minSupportedVersion: v.minSupportedVersion ?? prev.minSupportedVersion,
+                  forceUpdate: Boolean(v.forceUpdate),
+                  updateTitle: v.updateTitle ?? prev.updateTitle,
+                  updateMessage: v.updateMessage ?? prev.updateMessage,
+                  releaseNotes: v.releaseNotes ?? prev.releaseNotes,
+                  storeUrl: v.downloadUrl ?? v.storeUrl ?? prev.storeUrl,
+                }
+              : prev;
+          merged = {
+            ...merged,
+            updates: {
+              android: mapBack(liveVersions.android, merged.updates.android),
+              web: mapBack(liveVersions.web, merged.updates.web),
+            },
+          };
+        }
+      } catch {}
+
       saveLocalUsersAppControl(merged);
       return merged;
     }
@@ -366,6 +402,41 @@ export interface SaveControlNotifyOptions {
   message: string;
 }
 
+const ALL_MODULE_KEYS: ModuleKey[] = [
+  "disha_ai",
+  "live_battle",
+  "live_tests",
+  "test_series",
+  "pyq_vault",
+  "custom_test",
+  "news_articles",
+  "omr_scanner",
+  "pdf_export",
+  "leaderboard",
+  "guest_mode",
+  "ai_video_notes",
+];
+
+function buildLegacyFeatureFlags(config: UsersAppControlConfig): Record<string, any> {
+  const legacyFlags: Record<string, any> = {};
+  ALL_MODULE_KEYS.forEach((k) => {
+    const mod = config.modules[k];
+    if (mod) {
+      legacyFlags[k] = {
+        key: k,
+        name: mod.label,
+        hindiName: mod.hindiLabel,
+        description: mod.description,
+        category: mod.category,
+        enabled: mod.state === "on" || mod.state === "vip_only",
+        accessState: mod.state,
+        maintenanceMessage: mod.maintenanceMessage,
+      };
+    }
+  });
+  return legacyFlags;
+}
+
 export async function saveUsersAppControl(
   nextConfig: UsersAppControlConfig,
   adminEmail: string = "admin",
@@ -380,6 +451,17 @@ export async function saveUsersAppControl(
   };
 
   saveLocalUsersAppControl(stamped);
+
+  // Immediately sync local feature flag cache & broadcast DOM event so same-device UI reacts with 0ms delay
+  const legacyFlags = buildLegacyFeatureFlags(stamped);
+  if (typeof localStorage !== "undefined") {
+    try {
+      localStorage.setItem("disha_app_feature_flags_v1", JSON.stringify(legacyFlags));
+    } catch {}
+  }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("disha_app_feature_flags_updated", { detail: legacyFlags }));
+  }
 
   // Append history entry (keep latest 25)
   const historyEntry: UsersAppControlHistoryEntry = {
@@ -415,7 +497,7 @@ export async function saveUsersAppControl(
         return { success: false, config: stamped, error: error.message };
       }
 
-      // 2. Save history
+      // 2. Save history (non-fatal)
       await supabase.from("app_settings").upsert(
         {
           key: CLOUD_HISTORY_KEY,
@@ -427,34 +509,8 @@ export async function saveUsersAppControl(
         { onConflict: "key" }
       );
 
-      // 3. Keep legacy `feature_flags` key synced for Student App compatibility
-      const legacyFlags: Record<string, any> = {};
-      const mapKeys: ModuleKey[] = [
-        "disha_ai",
-        "live_battle",
-        "live_tests",
-        "pyq_vault",
-        "custom_test",
-        "news_articles",
-        "omr_scanner",
-        "pdf_export",
-        "guest_mode",
-        "ai_video_notes",
-      ];
-      mapKeys.forEach((k) => {
-        const mod = stamped.modules[k];
-        if (mod) {
-          legacyFlags[k] = {
-            key: k,
-            name: mod.label,
-            hindiName: mod.hindiLabel,
-            description: mod.description,
-            enabled: mod.state === "on" || mod.state === "vip_only",
-            maintenanceMessage: mod.maintenanceMessage,
-          };
-        }
-      });
-      await supabase.from("app_settings").upsert(
+      // 3. Keep `feature_flags` key synced for Student App compatibility (all 12 modules)
+      const { error: flagsErr } = await supabase.from("app_settings").upsert(
         {
           key: "feature_flags",
           value: legacyFlags,
@@ -464,6 +520,44 @@ export async function saveUsersAppControl(
         },
         { onConflict: "key" }
       );
+      if (flagsErr) {
+        return { success: false, config: stamped, error: `Feature flags sync failed: ${flagsErr.message}` };
+      }
+
+      // 3b. Best-effort sync to `feature_access` so canAccess() enforces vip_only / maintenance / hidden too
+      try {
+        const accessRows = ALL_MODULE_KEYS.map((k, idx) => {
+          const mod = stamped.modules[k];
+          if (!mod) return null;
+          const isEnabled = mod.state === "on" || mod.state === "vip_only";
+          const accessLevel =
+            mod.state === "vip_only"
+              ? "premium"
+              : mod.state === "on"
+              ? "both"
+              : "disabled";
+          return {
+            feature_key: k,
+            category: mod.category || "general",
+            title_hi: mod.hindiLabel,
+            title_en: mod.label,
+            is_enabled: isEnabled,
+            access_level: accessLevel,
+            upgrade_required: mod.state === "vip_only",
+            maintenance_message: isEnabled ? null : mod.maintenanceMessage || null,
+            sort_order: idx + 1,
+            updated_at: stamped.updatedAt,
+          };
+        }).filter((row): row is NonNullable<typeof row> => row !== null);
+        if (accessRows.length > 0) {
+          const tableBuilder = supabase.from("feature_access");
+          if (tableBuilder && typeof tableBuilder.upsert === "function") {
+            await tableBuilder.upsert(accessRows, { onConflict: "feature_key" });
+          }
+        }
+      } catch {
+        // Non-blocking when table mock or RLS restricts feature_access writes
+      }
 
       // 4. Keep `app_global_configuration_live` synced so Student App force-update & maintenance gates react immediately
       const { data: existingLive } = await supabase
@@ -496,7 +590,8 @@ export async function saveUsersAppControl(
           title: stamped.status.maintenanceTitle,
           message: stamped.status.maintenanceMessage,
           estimatedEndTime: stamped.status.estimatedEndTime,
-          whitelistedEmails: stamped.status.bypassEmails,
+          allowAdminBypass: Boolean(stamped.status.allowAdminBypass),
+          allowedEmails: stamped.status.bypassEmails,
         },
         announcement: {
           ...(liveBase.announcement || {}),
@@ -507,6 +602,7 @@ export async function saveUsersAppControl(
         killSwitches: {
           ...(liveBase.killSwitches || {}),
           globalReadOnlyMode: Boolean(stamped.status.readOnlyMode),
+          disableAllAds: !stamped.limitsAndAds.adsMasterEnabled,
         },
         versions: {
           ...(liveBase.versions || {}),
@@ -517,7 +613,7 @@ export async function saveUsersAppControl(
         updatedBy: adminEmail,
       };
 
-      await supabase.from("app_settings").upsert(
+      const { error: liveErr } = await supabase.from("app_settings").upsert(
         {
           key: "app_global_configuration_live",
           value: syncedLiveValue,
@@ -527,6 +623,68 @@ export async function saveUsersAppControl(
         },
         { onConflict: "key" }
       );
+      if (liveErr) {
+        return { success: false, config: stamped, error: `Live app config sync failed: ${liveErr.message}` };
+      }
+
+      // 5. Sync `limitsAndAds` into `app_settings.admob_config` so AdMob follows Master Ads Switch too
+      try {
+        const { data: existingAdMob } = await supabase
+          .from("app_settings")
+          .select("value")
+          .eq("key", "admob_config")
+          .maybeSingle();
+        if (existingAdMob?.value && typeof existingAdMob.value === "object") {
+          const prevAd = existingAdMob.value as Record<string, any>;
+          const nextAd = {
+            ...prevAd,
+            enabled: Boolean(stamped.limitsAndAds.adsMasterEnabled),
+            emergencyKillSwitch: !stamped.limitsAndAds.adsMasterEnabled,
+            premiumUsersExempt: Boolean(stamped.limitsAndAds.adFreeForVip),
+            targetAudience: stamped.limitsAndAds.adFreeForVip ? "free_only" : "all",
+            formats: {
+              ...(prevAd.formats || {}),
+              banner: {
+                ...(prevAd.formats?.banner || {}),
+                enabled: Boolean(stamped.limitsAndAds.bannerAdsEnabled),
+              },
+              rewarded: {
+                ...(prevAd.formats?.rewarded || {}),
+                enabled: Boolean(stamped.limitsAndAds.rewardedUnlockEnabled),
+              },
+            },
+            banner: {
+              ...(prevAd.banner || {}),
+              enabled: Boolean(stamped.limitsAndAds.bannerAdsEnabled),
+            },
+            rewarded: {
+              ...(prevAd.rewarded || {}),
+              enabled: Boolean(stamped.limitsAndAds.rewardedUnlockEnabled),
+            },
+            lastUpdated: stamped.updatedAt,
+            updatedBy: adminEmail,
+          };
+          await supabase.from("app_settings").upsert(
+            {
+              key: "admob_config",
+              value: nextAd,
+              description: "Synced from Users App Control",
+              updated_at: stamped.updatedAt,
+              updated_by: adminEmail,
+            },
+            { onConflict: "key" }
+          );
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("disha_admob_config_changed", { detail: nextAd }));
+          }
+        }
+      } catch {
+        // Non-blocking fallback
+      }
+
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("disha_app_config_center_updated", { detail: syncedLiveValue }));
+      }
     } catch (err: any) {
       return {
         success: false,

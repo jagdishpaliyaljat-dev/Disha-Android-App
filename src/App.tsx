@@ -682,10 +682,18 @@ function AppContent({
 
   // Guard disabled features: redirect to home if current tab is disabled by admin
   React.useEffect(() => {
-    if (activeTab === 'live_tests' && !isFeatureEnabled('live_tests')) {
+    if (isUserAdmin(userProfile)) return;
+    if (
+      (activeTab === 'live_tests' && !isFeatureEnabled('live_tests')) ||
+      (activeTab === 'pyq_vault' && !isFeatureEnabled('pyq_vault')) ||
+      ((activeTab === 'news' || activeTab === 'current_affairs') && !isFeatureEnabled('news_articles')) ||
+      (activeTab === 'test_series' && !isFeatureEnabled('test_series')) ||
+      (activeTab === 'ai_notes' && !isFeatureEnabled('ai_video_notes')) ||
+      (activeTab === 'analyzer' && !isFeatureEnabled('omr_scanner'))
+    ) {
       setActiveTab('home');
     }
-  }, [activeTab, isFeatureEnabled, setActiveTab]);
+  }, [activeTab, isFeatureEnabled, setActiveTab, userProfile]);
 
   // Remote App Configuration & Version Control State
   const [appConfig, setAppConfig] = React.useState<GlobalAppConfig>(() => appConfigService.getConfig());
@@ -703,8 +711,13 @@ function AppContent({
       }
     };
     const onOnline = () => refreshCloudConfig();
+    const onConfigEvent = () => refreshCloudConfig();
     const onStorage = (e: StorageEvent) => {
-      if (e.key === 'disha_global_app_config_v1' || e.key === 'disha_app_config_center_live_v1') {
+      if (
+        e.key === 'disha_global_app_config_v1' ||
+        e.key === 'disha_app_config_center_live_v1' ||
+        e.key === 'disha_users_app_control_v2'
+      ) {
         refreshCloudConfig();
       }
     };
@@ -714,8 +727,10 @@ function AppContent({
     if (typeof window !== 'undefined') {
       window.addEventListener('online', onOnline);
       window.addEventListener('storage', onStorage);
+      window.addEventListener('disha_app_config_center_updated', onConfigEvent);
+      window.addEventListener('disha-users-app-control-updated', onConfigEvent);
     }
-    const pollTimer = typeof window !== 'undefined' ? window.setInterval(refreshCloudConfig, 300_000) : null;
+    const pollTimer = typeof window !== 'undefined' ? window.setInterval(refreshCloudConfig, 120_000) : null;
     return () => {
       unsub();
       if (typeof document !== 'undefined') {
@@ -724,6 +739,8 @@ function AppContent({
       if (typeof window !== 'undefined') {
         window.removeEventListener('online', onOnline);
         window.removeEventListener('storage', onStorage);
+        window.removeEventListener('disha_app_config_center_updated', onConfigEvent);
+        window.removeEventListener('disha-users-app-control-updated', onConfigEvent);
         if (pollTimer !== null) window.clearInterval(pollTimer);
       }
     };
@@ -805,7 +822,7 @@ function AppContent({
           initNativePushNotifications({
             userId: isAuthenticated && userProfile?.id && userProfile.id !== "guest" ? userProfile.id : null,
             onForegroundNotification: () => {
-              syncAllNotifications().catch(() => {});
+              syncAllNotifications({ force: true }).catch(() => {});
             },
             onNotificationTap: () => {
               setActiveTab("notifications");
@@ -846,7 +863,7 @@ function AppContent({
   }, [isAuthenticated, userProfile?.id]);
 
   // Fetch active Supabase broadcast announcements and direct user notifications
-  const syncAllNotifications = React.useCallback(async () => {
+  const syncAllNotifications = React.useCallback(async (options?: { force?: boolean }) => {
     if (!isAuthenticated || !userProfile?.id || userProfile.id === "guest") {
       return;
     }
@@ -860,7 +877,7 @@ function AppContent({
       ]);
 
       const [cloudBroadcasts, directNotifs] = await Promise.all([
-        fetchActiveBroadcasts(),
+        fetchActiveBroadcasts(options?.force ? { force: true } : undefined),
         userProfile?.id ? fetchUserDirectNotifications(userProfile.id) : Promise.resolve([])
       ]);
 
@@ -1061,7 +1078,7 @@ function AppContent({
   // admin "Seen" state always means the student actually tapped the card.
   React.useEffect(() => {
     if (activeTab === "notifications") {
-      syncAllNotifications();
+      syncAllNotifications({ force: true });
     }
   }, [activeTab, syncAllNotifications]);
 
@@ -1102,7 +1119,7 @@ function AppContent({
         const now = Date.now();
         if (now - lastForegroundSyncRef.current < 15000) return;
         lastForegroundSyncRef.current = now;
-        syncAllNotifications();
+        syncAllNotifications({ force: true });
         import("./services/payment/entitlementEngine")
           .then(({ refreshUserEntitlements }) => refreshUserEntitlements().catch(() => {}))
           .catch(() => {});
@@ -1476,6 +1493,26 @@ function AppContent({
   const [seoLandingQuestion, setSeoLandingQuestion] = React.useState<Question | null>(null);
   const [premiumFeatureTrigger, setPremiumFeatureTrigger] = React.useState<"ai_tutor" | "mock_tests" | "profile" | "general" | "pdf_export" | "live_battle" | "mistake_bank" | "state_merit_rank">("general");
   const [viewCount, setViewCount] = React.useState<number>(1240);
+
+  // Close any open feature-controlled modal immediately if Admin disables that feature
+  React.useEffect(() => {
+    if (isUserAdmin(userProfile)) return;
+    if (isLiveBattleOpen && !isFeatureEnabled('live_battle')) setIsLiveBattleOpen(false);
+    if (isExamAnalyzerOpen && !isFeatureEnabled('omr_scanner')) setIsExamAnalyzerOpen(false);
+    if (isCustomTestOpen && !isFeatureEnabled('custom_test')) setIsCustomTestOpen(false);
+    if (isAITutorOpen && !isFeatureEnabled('disha_ai')) setIsAITutorOpen(false);
+    if (isLeaderboardOpen && !isFeatureEnabled('leaderboard')) setIsLeaderboardOpen(false);
+    if (isPDFOpen && !isFeatureEnabled('pdf_export')) setIsPDFOpen(false);
+  }, [
+    userProfile,
+    isFeatureEnabled,
+    isLiveBattleOpen,
+    isExamAnalyzerOpen,
+    isCustomTestOpen,
+    isAITutorOpen,
+    isLeaderboardOpen,
+    isPDFOpen,
+  ]);
 
   // Google AdMob Banner Lifecycle Control
   React.useEffect(() => {
@@ -4075,6 +4112,43 @@ function AppContent({
   const hasAppAccess = isProfileAuth || isGuestActive || (!isNativePlatform() && isPublicWebSEOTab(activeTab));
   const allowLegalRoute = isLegalInfoTab(activeTab);
 
+  // Mandatory Force Update Hard-Lock Gate: runs BEFORE unauthenticated /admin login gate so it cannot be bypassed
+  if (isUpdateModalOpen && updateInfo.isHardLock) {
+    const hardLockFallback = (
+      <div className="max-w-sm w-full mx-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-6 text-center space-y-4 shadow-2xl">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+          {updateInfo.title || 'Critical Update Required'}
+        </h2>
+        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          {updateInfo.message || 'Please update DishaPYQ to continue using the app.'}
+        </p>
+        <a
+          href={updateInfo.downloadUrl || 'https://play.google.com/store/apps/details?id=com.rajexam.prep'}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex w-full min-h-[44px] items-center justify-center rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-sm px-5 py-3"
+        >
+          Update Now
+        </a>
+      </div>
+    );
+    return (
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-screen bg-[#0E0A19] text-slate-50 flex items-center justify-center">
+          {bootSplashOverlay}
+          <OverlayErrorBoundary viewName="Force Update" onReset={() => {}}>
+            <React.Suspense fallback={hardLockFallback}>
+              <AppUpdateModal
+                isOpen={true}
+                updateInfo={updateInfo}
+              />
+            </React.Suspense>
+          </OverlayErrorBoundary>
+        </div>
+      </MotionConfig>
+    );
+  }
+
   // If unauthenticated user tries to open the Admin Panel:
   if (activeTab === 'admin' && !isProfileAuth) {
     return (
@@ -4084,6 +4158,7 @@ function AppContent({
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <LoginPage
           isMandatory={false}
+          allowGuestMode={isFeatureEnabled('guest_mode')}
           onClose={() => setActiveTab('home')}
           onLoginSuccess={(profile: UserProfile) => {
             setUserProfile(profile);
@@ -4111,25 +4186,9 @@ function AppContent({
     );
   }
 
-  // Mandatory Force Update Hard-Lock Gate: prevents bypassing via DevTools, keyboard Tab, or background interaction
-  if (isUpdateModalOpen && updateInfo.isHardLock) {
-    return (
-      <MotionConfig reducedMotion="user">
-        <div className="min-h-screen bg-[#0E0A19] text-slate-50 flex items-center justify-center">
-          {bootSplashOverlay}
-          <React.Suspense fallback={null}>
-            <AppUpdateModal
-              isOpen={true}
-              updateInfo={updateInfo}
-            />
-          </React.Suspense>
-        </div>
-      </MotionConfig>
-    );
-  }
-
   // First-time Onboarding Gate: If user has never signed in AND has never chosen guest mode:
   if (!hasAppAccess && !allowLegalRoute) {
+    const guestAllowed = isFeatureEnabled('guest_mode');
     return (
       <>
         {bootSplashOverlay}
@@ -4137,15 +4196,20 @@ function AppContent({
       <React.Suspense fallback={<TabContentSkeleton className="min-h-[60vh] py-8" />}>
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <LoginPage
-          isMandatory={false}
-          onClose={() => {
-            const guest = createGuestUserProfile();
-            setUserProfile(guest);
-            saveUserProfile(guest);
-            safeSetLocalStorageItem('disha_guest_mode_active', 'true');
-            setIsAuthenticated(false);
-            setActiveTab(loginReturnTabRef.current || 'home');
-          }}
+          isMandatory={!guestAllowed}
+          allowGuestMode={guestAllowed}
+          onClose={
+            guestAllowed
+              ? () => {
+                  const guest = createGuestUserProfile();
+                  setUserProfile(guest);
+                  saveUserProfile(guest);
+                  safeSetLocalStorageItem('disha_guest_mode_active', 'true');
+                  setIsAuthenticated(false);
+                  setActiveTab(loginReturnTabRef.current || 'home');
+                }
+              : undefined
+          }
           onLoginSuccess={(profile: UserProfile) => {
             setUserProfile(profile);
             const isAuth = isProfileAuthenticated(profile);
@@ -4930,6 +4994,7 @@ function AppContent({
         <OverlayErrorBoundary viewName="Login Modal" onClose={() => setIsLoginOpen(false)}>
           <LoginPage
             initialMode={loginInitialMode}
+            allowGuestMode={isFeatureEnabled('guest_mode')}
             onClose={() => setIsLoginOpen(false)}
             onLoginSuccess={(profile: any) => {
               setUserProfile(profile);

@@ -167,11 +167,27 @@ Deno.serve(async (req: Request) => {
       .eq("id", user.id)
       .maybeSingle();
 
+    const FALLBACK_ADMIN_EMAILS = new Set([
+      "jagdishpaliyaljat@gmail.com",
+      "jagdishpaliyaljat2003@gmail.com",
+      "zdpaliyal@gmail.com",
+      "kamleshchoudhary96022@gmail.com",
+      "disha2020prep@gmail.com",
+    ]);
+    const userEmailLower = String(user.email || "").toLowerCase();
+    const isSuspended = String(actor?.staff_status || "").toLowerCase() === "suspended";
+
     const isAllowed =
-      actor?.role === "admin" ||
-      user.app_metadata?.role === "admin" ||
-      user.app_metadata?.role === "super_admin" ||
-      (actor?.staff_status === "active" && ["super_admin", "admin", "student_support", "content_manager"].includes(String(actor?.staff_role || "")));
+      !isSuspended &&
+      (FALLBACK_ADMIN_EMAILS.has(userEmailLower) ||
+        actor?.role === "admin" ||
+        actor?.role === "super_admin" ||
+        user.app_metadata?.role === "admin" ||
+        user.app_metadata?.role === "super_admin" ||
+        (actor?.staff_status === "active" &&
+          ["super_admin", "admin", "student_support", "content_manager", "monetization_manager", "finance_manager"].includes(
+            String(actor?.staff_role || "")
+          )));
 
     if (!isAllowed) {
       return json({ success: false, error: "Admin authorization required" }, 403);
@@ -182,9 +198,11 @@ Deno.serve(async (req: Request) => {
     const targetUserId = body?.targetUserId ? String(body.targetUserId).trim() : null;
     const title = String(body?.title || "Disha PYQ").trim().slice(0, 160);
     const message = String(body?.message || "").trim().slice(0, 1000);
-    const actionUrl = typeof body?.actionUrl === "string" && /^https?:\/\//i.test(body.actionUrl.trim())
-      ? body.actionUrl.trim().slice(0, 500)
-      : "";
+    const actionUrl =
+      typeof body?.actionUrl === "string" &&
+      (/^https?:\/\//i.test(body.actionUrl.trim()) || /^disha:\/\/tab\/[a-z0-9_]+$/i.test(body.actionUrl.trim()))
+        ? body.actionUrl.trim().slice(0, 500)
+        : "";
     // Direct notifications carry their row id so a tray tap can mark that
     // exact notification read on the device (Admin sees ✓✓ Seen).
     const notificationId = typeof body?.notificationId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.notificationId.trim())
@@ -209,6 +227,7 @@ Deno.serve(async (req: Request) => {
       return json({
         success: false,
         configured: false,
+        pushStatus: "not_configured",
         error: "Neither FIREBASE_SERVICE_ACCOUNT_JSON nor VAPID keys are configured",
       });
     }
@@ -226,60 +245,70 @@ Deno.serve(async (req: Request) => {
     let webFailed = 0;
     let androidTargets = 0;
     let webTargets = 0;
+    let lastError = "";
     const staleIds: string[] = [];
 
     // 1. Android FCM Push
     if (rawSa.trim()) {
-      const serviceAccount = JSON.parse(rawSa);
-      let query = supabaseAdmin.from("fcm_tokens").select("id, token").eq("is_active", true);
-      if (mode === "direct" && targetUserId) {
-        query = query.eq("user_id", targetUserId);
-      }
+      try {
+        const serviceAccount = JSON.parse(rawSa);
+        let query = supabaseAdmin.from("fcm_tokens").select("id, token").eq("is_active", true);
+        if (mode === "direct" && targetUserId) {
+          query = query.eq("user_id", targetUserId);
+        }
 
-      const { data: tokenRows } = await query.limit(500);
-      androidTargets = tokenRows?.length || 0;
-      if (tokenRows && tokenRows.length > 0) {
-        const accessToken = await getGoogleAccessToken(serviceAccount);
-        const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${serviceAccount.project_id}/messages:send`;
+        const { data: tokenRows, error: tokenQueryErr } = await query.limit(500);
+        if (tokenQueryErr) {
+          lastError = `fcm_tokens query error: ${tokenQueryErr.message}`;
+        }
+        androidTargets = tokenRows?.length || 0;
+        if (tokenRows && tokenRows.length > 0) {
+          const accessToken = await getGoogleAccessToken(serviceAccount);
+          const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${serviceAccount.project_id}/messages:send`;
 
-        for (const row of tokenRows) {
-          const resp = await fetch(fcmEndpoint, {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              message: {
-                token: row.token,
-                notification: { title, body: message },
-                data: {
-                  ...(actionUrl ? { actionUrl } : {}),
-                  mode,
-                  ...(notificationId ? { directNotificationId: notificationId } : {}),
-                },
-                android: {
-                  priority: "high",
-                  notification: { sound: "default", channel_id: "disha_default_channel" },
-                },
+          for (const row of tokenRows) {
+            const resp = await fetch(fcmEndpoint, {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+                "Content-Type": "application/json",
               },
-            }),
-          });
+              body: JSON.stringify({
+                message: {
+                  token: row.token,
+                  notification: { title, body: message },
+                  data: {
+                    ...(actionUrl ? { actionUrl } : {}),
+                    mode,
+                    ...(notificationId ? { directNotificationId: notificationId } : {}),
+                  },
+                  android: {
+                    priority: "high",
+                    notification: { sound: "default", channel_id: "disha_default_channel" },
+                  },
+                },
+              }),
+            });
 
-          if (resp.ok) {
-            sent++;
-          } else {
-            failed++;
-            const errBody = await resp.text().catch(() => "");
-            if (errBody.includes("UNREGISTERED") || errBody.includes("NOT_FOUND")) {
-              staleIds.push(row.id);
+            if (resp.ok) {
+              sent++;
+            } else {
+              failed++;
+              const errBody = await resp.text().catch(() => "");
+              lastError = errBody.slice(0, 240) || `FCM HTTP ${resp.status}`;
+              if (errBody.includes("UNREGISTERED") || errBody.includes("NOT_FOUND")) {
+                staleIds.push(row.id);
+              }
             }
           }
-        }
 
-        if (staleIds.length > 0) {
-          await supabaseAdmin.from("fcm_tokens").update({ is_active: false }).in("id", staleIds);
+          if (staleIds.length > 0) {
+            await supabaseAdmin.from("fcm_tokens").update({ is_active: false }).in("id", staleIds);
+          }
         }
+      } catch (fcmErr: any) {
+        lastError = `FCM init error: ${fcmErr?.message || String(fcmErr)}`;
+        console.error("[send-fcm-push] FCM error:", lastError);
       }
     }
 
@@ -290,7 +319,10 @@ Deno.serve(async (req: Request) => {
       if (mode === "direct" && targetUserId) {
         webQuery = webQuery.eq("user_id", targetUserId);
       }
-      const { data: subRows } = await webQuery.limit(500);
+      const { data: subRows, error: webQueryErr } = await webQuery.limit(500);
+      if (webQueryErr && !lastError) {
+        lastError = `push_subscriptions query error: ${webQueryErr.message}`;
+      }
       webTargets = subRows?.length || 0;
       if (subRows && subRows.length > 0) {
         const staleWebIds: string[] = [];
@@ -315,6 +347,9 @@ Deno.serve(async (req: Request) => {
             webSent++;
           } catch (err: any) {
             webFailed++;
+            if (!lastError) {
+              lastError = err?.message || `WebPush HTTP ${err?.statusCode || "error"}`;
+            }
             const statusCode = err?.statusCode;
             if (statusCode === 404 || statusCode === 410) {
               staleWebIds.push(sub.id);
@@ -330,11 +365,22 @@ Deno.serve(async (req: Request) => {
     const pushStatus = sent > 0 || webSent > 0
       ? "sent"
       : androidTargets === 0 && webTargets === 0
-        ? "no_token"
+        ? (lastError ? "failed" : "no_token")
         : "failed";
     await recordPushStatus(pushStatus);
 
-    return json({ success: true, sent, failed, webSent, webFailed, deactivatedStale: staleIds.length, pushStatus });
+    return json({
+      success: pushStatus === "sent",
+      sent,
+      failed,
+      webSent,
+      webFailed,
+      androidTargets,
+      webTargets,
+      deactivatedStale: staleIds.length,
+      pushStatus,
+      ...(lastError ? { error: lastError } : {}),
+    });
   } catch (err: any) {
     console.error("[send-fcm-push] Error:", err?.message || err);
     return json({ success: false, error: "Internal server error" }, 500);
