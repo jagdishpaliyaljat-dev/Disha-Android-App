@@ -415,7 +415,7 @@ export function parseExamQuestion(rawText: string, question?: Question): ParsedQ
   // 3B. Match the following detection from text
   if (matchPairs.length === 0 && !assertion) {
     // Match the actual list headers that precede list items (avoiding earlier mentions in the intro sentence)
-    const l1HeaderRegex = /(?:^|\n|\s)(?:सूची|List)\s*[-–]?\s*(?:I|1)\b(?:\s*\(([^\)]+)\))?\s*[:\-–]?\s*(?=(?:[A-D]\.|\([A-Da-d]\)|[1-9]\.|\([1-9]\)|\(i\)))/i;
+    const l1HeaderRegex = /(?:^|\n|\s)(?:सूची|स्तम्भ|स्तंभ|List|Column)\s*[-–—]?\s*(?:I|1)\b(?:\s*\(([^\)]+)\))?\s*[:\-–]?\s*(?=(?:[A-Da-d]\.|\([A-Da-d]\)|[1-9]\.|\([1-9]\)|\(i+\)|i+\.|\n))/i;
     const l1Match = intro.match(l1HeaderRegex);
 
     if (l1Match && typeof l1Match.index === "number") {
@@ -424,7 +424,7 @@ export function parseExamQuestion(rawText: string, question?: Question): ParsedQ
       if (l1Match[1]) leftTitle = `सूची-I (${l1Match[1].trim()})`;
 
       const afterL1 = intro.slice(l1ContentStart);
-      const l2HeaderRegex = /(?:^|\n|\s)(?:सूची|List)\s*[-–]?\s*(?:II|2)\b(?:\s*\(([^\)]+)\))?\s*[:\-–]?\s*(?=(?:[1-9]\.|\([1-9]\)|\(i\)|[A-D]\.|\([A-Da-d]\)))/i;
+      const l2HeaderRegex = /(?:^|\n|\s)(?:सूची|स्तम्भ|स्तंभ|List|Column)\s*[-–—]?\s*(?:II|2)\b(?:\s*\(([^\)]+)\))?\s*[:\-–]?\s*(?=(?:[1-9]\.|\([1-9]\)|\(i+\)|i+\.|[A-Da-d]\.|\([A-Da-d]\)|\n))/i;
       const l2Match = afterL1.match(l2HeaderRegex);
 
       if (l2Match && typeof l2Match.index === "number") {
@@ -434,7 +434,7 @@ export function parseExamQuestion(rawText: string, question?: Question): ParsedQ
         const l2Raw = afterL1.slice(l2Match.index + l2Match[0].length).trim();
 
         const outroMatch = l2Raw.match(
-          /(?:\n|\s)(?:सही\s+कूट|नीचे\s+दिए\s+गए\s+कूट|नीचे\s+दिए|कूट|उपर्युक्त|सूची\s*[-–]?\s*(?:I|1)\s*को\s*सूची|Code|Select)[\s\S]*$/i
+          /(?:\n|\s)(?:सही\s+कूट|नीचे\s+दिय[ेए]\s+गए\s+कूट|नीचे\s+दिय[ेए]|कूट|उपर्युक्त|सूची\s*[-–—]?\s*(?:I|1)\s*को\s*सूची|Code|Select)[\s\S]*$/i
         );
         let l2Text = l2Raw;
         if (outroMatch && typeof outroMatch.index === "number") {

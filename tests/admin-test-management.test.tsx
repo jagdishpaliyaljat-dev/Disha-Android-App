@@ -311,9 +311,9 @@ describe("AdminTestManagementSection", () => {
     expect(document.body.textContent).toContain("150");
   });
 
-  it("coaching tab lists institutes/series with linked test and opens create-in-series editor", async () => {
+  it("premium test series tab lists exams/series/groups with linked test and opens create-in-series editor", async () => {
     await renderHub();
-    await clickByText("Coaching Institute");
+    await clickByText("Premium Test Series");
     await flush();
     await flush();
     expect(container.textContent).toContain("Utkarsh Classes");
@@ -337,9 +337,9 @@ describe("AdminTestManagementSection", () => {
     expect(preset, "series select preset").toBe(true);
   });
 
-  it("coaching test editor opens HTML/AI importers preset to the coaching series", async () => {
+  it("premium test series editor opens HTML/AI importers preset to the series/group", async () => {
     await renderHub();
-    await clickByText("Coaching Institute");
+    await clickByText("Premium Test Series");
     await flush();
     await flush();
     await clickByText("Utkarsh Classes");
@@ -367,6 +367,32 @@ describe("AdminTestManagementSection", () => {
     expect(importModalProps.ai.initialDestination).toBe("coaching");
     expect(importModalProps.ai.initialSeriesId).toBe("series-1");
     expect(importModalProps.ai.initialCoachingTestId).toBe("current_form");
+  });
+
+  it("direct test creation under Level 2 presets examId without seriesId and opens Premium Test Series importers", async () => {
+    await renderHub();
+    await clickByText("Premium Test Series");
+    await flush();
+    await flush();
+    await clickByText("Utkarsh Classes");
+    await flush();
+    await clickByText("RAS Pre");
+    await flush();
+    // Click header "New Test" directly under RAS Pre (not "New Test Name Series")
+    const newTestBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => (b.textContent || "").trim() === "New Test"
+    )!;
+    expect(newTestBtn, "exact New Test button").toBeTruthy();
+    await act(async () => { newTestBtn.click(); });
+    await flush();
+    expect(container.textContent).toContain("Create Live Test");
+
+    await clickByText("HTML");
+    await flush();
+    expect(importModalProps.html.initialTargetType).toBe("coaching_series");
+    expect(importModalProps.html.initialCoachingId).toBe("coaching-1");
+    expect(importModalProps.html.initialExamId).toBe("exam-1");
+    expect(importModalProps.html.initialSeriesId).toBeUndefined();
   });
 
   it("standalone live test editor opens importers on live destination (not coaching)", async () => {

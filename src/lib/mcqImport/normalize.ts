@@ -774,7 +774,7 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
   const isMatchKeyword =
     /match_list|match_following|match_column|matching/i.test(rawTypeStr) ||
     Boolean(raw.matchTable || raw.matchData || raw.list1 || raw.listI || raw.columnA || raw.pairs || raw.matching) ||
-    /सुमेलित\s*कीजिए|सूची-?\s*I|List-?\s*I|Match\s+the\s+following|स्तम्भ-?\s*I|स्तंभ-?\s*I/i.test(question) ||
+    /सुमेलित\s*(?:कीजिय[ेए]|करें)|सूची\s*[-–—]?\s*(?:I|1)\b|List\s*[-–—]?\s*(?:I|1)\b|Match\s+the\s+following|स्तम्भ\s*[-–—]?\s*(?:I|1|A)\b|स्तंभ\s*[-–—]?\s*(?:I|1|A)\b/i.test(question) ||
     options.some((o) => /[A-Da-d1-4]\s*[-–:]\s*[1-4A-Da-diIvVxX]/.test(o) && /,/.test(o));
 
   let { matchTable, matchingErrorWarning } = normalizeMatchTableInput(raw);
@@ -806,7 +806,7 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
   const embedded = extractEmbeddedTablesFromText(stemForTableExtraction, isMatchKeyword);
   let tableErrorWarning = embedded.tableErrorWarning;
 
-  if (!matchTable && embedded.matchTable) {
+  if (!matchTable && embedded.matchTable && Array.isArray(embedded.matchTable.rows) && embedded.matchTable.rows.length >= 2) {
     matchTable = embedded.matchTable;
     question = embedded.cleanQuestion;
   }

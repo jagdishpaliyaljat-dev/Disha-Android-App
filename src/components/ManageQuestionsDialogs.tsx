@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import { Chapter, Question, SubTopic } from "../types";
-import { FolderInput, MoveRight, Trash2, X, Sparkles, Loader2 } from "lucide-react";
+import { FolderInput, MoveRight, Trash2, X, Sparkles, Loader2, Plus, Minus } from "lucide-react";
 import { formatQuestionWithAI } from "../utils/aiFormatter";
 import { QuestionTable } from "./QuestionTable";
+import { ParsedQuestion } from "./ParsedQuestion";
+import { isTableSameAsMatchTable, isTruncatedMatchQuestion, resolveMatchTable, ResolvedMatchTable } from "../utils/tableUtils";
 import { triggerAdminToast } from "../utils/adminToast";
 import { getSubTopicDisplayName } from "../utils/curriculumUtils";
 
@@ -410,6 +412,7 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
   const [explanation, setExplanation] = useState(question.explanation);
   const [importantFact, setImportantFact] = useState(question.importantFact || "");
   const [subtopicId, setSubtopicId] = useState(question.subtopicId || "");
+  const [matchTable, setMatchTable] = useState<ResolvedMatchTable | null>(() => resolveMatchTable(question));
   const [isFormatting, setIsFormatting] = useState(false);
   const [aiSuccessMsg, setAiSuccessMsg] = useState("");
 
@@ -453,6 +456,16 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
   };
 
   const handleSave = () => {
+    const cleanedMatch =
+      matchTable && matchTable.rows.some((r) => r.left.trim() || r.right.trim())
+        ? {
+            leftTitle: matchTable.leftTitle.trim() || "सूची-I",
+            rightTitle: matchTable.rightTitle.trim() || "सूची-II",
+            rows: matchTable.rows
+              .map((r) => ({ left: r.left.trim(), right: r.right.trim() }))
+              .filter((r) => r.left || r.right),
+          }
+        : undefined;
     const nextQ: Question = {
       ...question,
       text: text.trim(),
@@ -465,6 +478,11 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
       correctIndex,
       explanation: explanation.trim(),
       importantFact: importantFact.trim() || undefined,
+      matchTable: cleanedMatch,
+      matchData: cleanedMatch
+        ? { listI: cleanedMatch.rows.map((r) => r.left), listII: cleanedMatch.rows.map((r) => r.right) }
+        : undefined,
+      ...(cleanedMatch ? { questionType: question.questionType || "match_following" } : {}),
     };
     if (subtopicId) {
       nextQ.subtopicId = subtopicId;
@@ -475,6 +493,18 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
     onSave(nextQ);
   };
 
+  const livePreviewQuestion: Question = {
+    ...question,
+    text,
+    options,
+    correctIndex,
+    matchTable: matchTable && matchTable.rows.length > 0 ? matchTable : undefined,
+    matchData:
+      matchTable && matchTable.rows.length > 0
+        ? { listI: matchTable.rows.map((r) => r.left), listII: matchTable.rows.map((r) => r.right) }
+        : undefined,
+  };
+
   return (
     <div
       role="dialog"
@@ -482,7 +512,7 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
       aria-labelledby="edit-dialog-title"
       className="fixed inset-0 z-60 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
     >
-      <div className="w-full sm:max-w-lg bg-white dark:bg-[#111A2E] border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-150">
+      <div className="w-full sm:max-w-2xl bg-white dark:bg-[#111A2E] border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-150">
         <div className="flex items-center justify-between pb-1">
           <h3 id="edit-dialog-title" className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
             Edit Question
@@ -524,18 +554,150 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
             Question Text
           </label>
           <textarea
-            rows={3}
+            rows={6}
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Enter question in Hindi..."
-            className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-hindi text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed"
+            className="w-full min-h-[130px] resize-y p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-hindi text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed"
           />
-          {(question.table || question.tableData) && (
-            <div className="mt-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">
-                Attached Table (Read-Only Preview)
+          {isTruncatedMatchQuestion(livePreviewQuestion) && (
+            <div className="mt-2 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-bold">
+              सूची-I / सूची-II तालिका गायब है — नीचे Match Table Editor से जोड़ें।
+            </div>
+          )}
+
+          {/* Editable Match Table (सूची-I / सूची-II) */}
+          <div className="mt-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] uppercase font-bold text-slate-600 dark:text-slate-300">
+                Match Table (सूची-I / सूची-II)
               </span>
-              <QuestionTable table={question.table || question.tableData} />
+              {!matchTable ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMatchTable({
+                      leftTitle: "सूची-I",
+                      rightTitle: "सूची-II",
+                      rows: [
+                        { left: "A. ", right: "i. " },
+                        { left: "B. ", right: "ii. " },
+                        { left: "C. ", right: "iii. " },
+                        { left: "D. ", right: "iv. " },
+                      ],
+                    })
+                  }
+                  className="px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Add सूची-I / II Table</span>
+                </button>
+              ) : (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMatchTable((prev) =>
+                        prev ? { ...prev, rows: [...prev.rows, { left: "", right: "" }] } : prev
+                      )
+                    }
+                    className="px-2 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Row</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMatchTable(null)}
+                    className="px-2 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-300 text-[11px] font-bold cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                </div>
+              )}
+            </div>
+            {matchTable && (
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={matchTable.leftTitle}
+                    onChange={(e) => setMatchTable({ ...matchTable, leftTitle: e.target.value })}
+                    placeholder="सूची-I"
+                    className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100"
+                  />
+                  <input
+                    type="text"
+                    value={matchTable.rightTitle}
+                    onChange={(e) => setMatchTable({ ...matchTable, rightTitle: e.target.value })}
+                    placeholder="सूची-II"
+                    className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100"
+                  />
+                </div>
+                {matchTable.rows.map((row, rIdx) => (
+                  <div key={rIdx} className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={row.left}
+                      onChange={(e) => {
+                        const next = [...matchTable.rows];
+                        next[rIdx] = { ...next[rIdx], left: e.target.value };
+                        setMatchTable({ ...matchTable, rows: next });
+                      }}
+                      placeholder={`Left ${rIdx + 1}`}
+                      className="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-100"
+                    />
+                    <input
+                      type="text"
+                      value={row.right}
+                      onChange={(e) => {
+                        const next = [...matchTable.rows];
+                        next[rIdx] = { ...next[rIdx], right: e.target.value };
+                        setMatchTable({ ...matchTable, rows: next });
+                      }}
+                      placeholder={`Right ${rIdx + 1}`}
+                      className="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-100"
+                    />
+                    {matchTable.rows.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setMatchTable({
+                            ...matchTable,
+                            rows: matchTable.rows.filter((_, idx) => idx !== rIdx),
+                          })
+                        }
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 cursor-pointer"
+                        title="Remove row"
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {(() => {
+            const rawTable = question.table || question.tableData;
+            const showTable = rawTable && !isTableSameAsMatchTable(rawTable, matchTable);
+            return showTable ? (
+              <div className="mt-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">
+                  Attached Table (Read-Only Preview)
+                </span>
+                <QuestionTable table={rawTable} />
+              </div>
+            ) : null;
+          })()}
+
+          {(matchTable || /सूची|सुमेलित/i.test(text)) && (
+            <div className="mt-3 p-3 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700">
+              <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1.5">
+                Student View Preview
+              </span>
+              <ParsedQuestion text={text} question={livePreviewQuestion} fontSizeClass="text-sm sm:text-base" />
             </div>
           )}
         </div>

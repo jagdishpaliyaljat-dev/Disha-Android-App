@@ -13,7 +13,11 @@ import {
   subscribeToCoachingTestSeries,
 } from "../utils/coachingHierarchyStorage";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
-import { sortTestsBySeriesOrder, testBelongsToSeries } from "./admin/tests/testManagementUtils";
+import {
+  sortTestsBySeriesOrder,
+  testBelongsDirectlyToExamSeries,
+  testBelongsToSeries,
+} from "./admin/tests/testManagementUtils";
 import { ArrowLeft, Play, Layers, ChevronRight, Folder, FileText } from "lucide-react";
 
 interface CoachingHierarchySectionProps {
@@ -187,7 +191,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
   };
 
   // ──────────────────────────────────────────
-  // LEVEL 4: TESTS INSIDE SELECTED TEST SERIES
+  // LEVEL 4: TESTS INSIDE OPTIONAL TEST NAME SERIES
   // ──────────────────────────────────────────
   if (selectedCoaching && selectedExam && selectedSeries) {
     const matchedTests = liveTests.filter((t) => {
@@ -207,7 +211,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
       <div className="mx-auto w-full max-w-3xl space-y-3">
         {renderHeader({
           onBack: handleBackToSeries,
-          backLabel: "Back to Test Series list",
+          backLabel: "Back to Test Series",
           eyebrow: `${selectedCoaching.name} · ${selectedExam.examName}`,
           title: selectedSeries.seriesName,
           countLabel: seriesTests.length > 0 ? `${seriesTests.length} Tests` : null,
@@ -256,64 +260,130 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
   }
 
   // ──────────────────────────────────────────
-  // LEVEL 3: TEST SERIES LIST FOR EXAM
+  // LEVEL 3: OPTIONAL TEST NAME SERIES + DIRECT TESTS
   // ──────────────────────────────────────────
   if (selectedCoaching && selectedExam) {
+    const childIds = new Set<string>();
+    for (const s of orderedSeriesList) {
+      for (const id of s.testIds || []) childIds.add(id);
+    }
+    const directTests = sortTestsBySeriesOrder(
+      liveTests.filter((t) =>
+        testBelongsDirectlyToExamSeries(t, selectedExam.id, selectedExam.directTestIds || [], childIds)
+      ),
+      selectedExam.directTestIds || []
+    );
+
     return (
       <div className="mx-auto w-full max-w-3xl space-y-3">
         {renderHeader({
           onBack: handleBackToExams,
-          backLabel: "Back to Exam list",
+          backLabel: "Back to Test Series list",
           eyebrow: selectedCoaching.name,
           title: selectedExam.examName,
-          countLabel: orderedSeriesList.length > 0 ? `${orderedSeriesList.length} Series` : null,
+          countLabel:
+            orderedSeriesList.length > 0 && directTests.length === 0
+              ? `${orderedSeriesList.length} Groups`
+              : directTests.length > 0 && orderedSeriesList.length === 0
+                ? `${directTests.length} Tests`
+                : orderedSeriesList.length > 0 || directTests.length > 0
+                  ? `${orderedSeriesList.length} Groups · ${directTests.length} Tests`
+                  : null,
         })}
 
-        <div className="space-y-2.5">
-          {orderedSeriesList.length === 0 ? (
-            renderEmpty({ icon: Layers, title: "No test series for this exam yet", desc: "Series for this exam will appear here once published." })
+        <div className="space-y-3">
+          {orderedSeriesList.length === 0 && directTests.length === 0 ? (
+            renderEmpty({ icon: Layers, title: "No tests in this test series yet", desc: "Tests for this series will appear here once published." })
           ) : (
-            orderedSeriesList.map((series) => {
-              const testCount = liveTests.filter((t) =>
-                testBelongsToSeries(t, series.id, series.testIds || [])
-              ).length;
-              return (
-                <button
-                  key={series.id}
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic("light");
-                    playClickSound();
-                    setSelectedSeries(series);
-                  }}
-                  className={rowClassName}
-                >
-                  <div className={iconClassName}>
-                    <Layers size={18} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="truncate text-sm font-bold text-slate-900 dark:text-slate-50">
-                        {series.seriesName}
-                      </h3>
-                      {series.badge && (
-                        <span className="shrink-0 rounded-full bg-disha-purple/10 px-2 py-0.5 text-[12px] font-semibold text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light">
-                          {series.badge}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
-                      {series.description
-                        ? `${series.description}${testCount > 0 ? ` · ${testCount} Tests` : ""}`
-                        : testCount > 0
-                          ? `${testCount} ${testCount === 1 ? "Test" : "Tests"} available`
-                          : "Open test series"}
-                    </p>
-                  </div>
-                  <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500 group-hover:text-disha-purple transition-ui" />
-                </button>
-              );
-            })
+            <>
+              {orderedSeriesList.length > 0 && (
+                <div className="space-y-2.5">
+                  {orderedSeriesList.map((series) => {
+                    const testCount = liveTests.filter((t) =>
+                      testBelongsToSeries(t, series.id, series.testIds || [])
+                    ).length;
+                    return (
+                      <button
+                        key={series.id}
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic("light");
+                          playClickSound();
+                          setSelectedSeries(series);
+                        }}
+                        className={rowClassName}
+                      >
+                        <div className={iconClassName}>
+                          <Layers size={18} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <h3 className="truncate text-sm font-bold text-slate-900 dark:text-slate-50">
+                              {series.seriesName}
+                            </h3>
+                            {series.badge && (
+                              <span className="shrink-0 rounded-full bg-disha-purple/10 px-2 py-0.5 text-[12px] font-semibold text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light">
+                                {series.badge}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
+                            {series.description
+                              ? `${series.description}${testCount > 0 ? ` · ${testCount} Tests` : ""}`
+                              : testCount > 0
+                                ? `${testCount} ${testCount === 1 ? "Test" : "Tests"} available`
+                                : "Open test name series"}
+                          </p>
+                        </div>
+                        <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500 group-hover:text-disha-purple transition-ui" />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {directTests.length > 0 && (
+                <div className="space-y-2.5">
+                  {orderedSeriesList.length > 0 && (
+                    <h3 className="px-0.5 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                      Direct Tests
+                    </h3>
+                  )}
+                  {directTests.map((test, index) => {
+                    const sub = getTestSubmission(test.id);
+                    return (
+                      <div
+                        key={test.id}
+                        className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 dark:border-ink-600 dark:bg-ink-800"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-sm font-semibold leading-snug text-slate-900 dark:text-slate-50">
+                            <span className="mr-1.5 text-xs tabular-nums text-slate-400 dark:text-slate-500">{index + 1}.</span>
+                            {test.title}
+                          </h3>
+                          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                            <span>{testMeta(test)}</span>
+                            {sub && (
+                              <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[12px] font-bold text-emerald-700 dark:text-emerald-400">
+                                {sub.score}/{sub.totalMarks} · {sub.accuracy.toFixed(0)}%
+                              </span>
+                            )}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onStartLiveTest(test)}
+                          className="flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-disha-purple px-4 text-xs font-bold text-white transition-ui hover:bg-disha-purple-deep active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                        >
+                          <Play size={13} fill="currentColor" />
+                          <span>{sub ? "Re-attempt" : "Start Test"}</span>
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -321,22 +391,22 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
   }
 
   // ──────────────────────────────────────────
-  // LEVEL 2: EXAMS LIST FOR COACHING
+  // LEVEL 2: TEST SERIES NAMES FOR EXAM
   // ──────────────────────────────────────────
   if (selectedCoaching) {
     return (
       <div className="mx-auto w-full max-w-3xl space-y-3">
         {renderHeader({
           onBack: handleBackToCoachings,
-          backLabel: "Back to Coaching list",
-          eyebrow: null,
+          backLabel: "Back to Exams",
+          eyebrow: "Premium Test Series",
           title: selectedCoaching.name,
-          countLabel: orderedExams.length > 0 ? `${orderedExams.length} Exams` : null,
+          countLabel: orderedExams.length > 0 ? `${orderedExams.length} Series` : null,
         })}
 
         <div className="space-y-2.5">
           {orderedExams.length === 0 ? (
-            renderEmpty({ icon: Folder, title: "No exam folders for this institute yet", desc: "Exam folders will appear here once they are added." })
+            renderEmpty({ icon: Layers, title: "No test series for this exam yet", desc: "Test series will appear here once they are added." })
           ) : (
             orderedExams.map((exam) => (
               <button
@@ -350,12 +420,19 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                 className={rowClassName}
               >
                 <div className={iconClassName}>
-                  <Folder size={18} />
+                  <Layers size={18} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-sm font-bold text-slate-900 dark:text-slate-50">
-                    {exam.examName}
-                  </h3>
+                  <div className="flex items-center gap-2">
+                    <h3 className="truncate text-sm font-bold text-slate-900 dark:text-slate-50">
+                      {exam.examName}
+                    </h3>
+                    {exam.badge && (
+                      <span className="shrink-0 rounded-full bg-disha-purple/10 px-2 py-0.5 text-[12px] font-semibold text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light">
+                        {exam.badge}
+                      </span>
+                    )}
+                  </div>
                   {exam.description && (
                     <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
                       {exam.description}
@@ -372,22 +449,22 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
   }
 
   // ──────────────────────────────────────────
-  // LEVEL 1: COACHINGS DIRECTORY
+  // LEVEL 1: EXAM NAMES DIRECTORY
   // ──────────────────────────────────────────
   return (
     <div className="mx-auto w-full max-w-3xl space-y-3">
       <div className="flex items-center gap-2.5 px-0.5 py-1">
         <div className="min-w-0 flex-1">
           <h2 className="text-[17px] font-semibold leading-tight text-slate-900 dark:text-slate-50">
-            Premier Coaching Test Series
+            Premium Test Series
           </h2>
           <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
-            Institute-wise full-length mock tests
+            Exam-wise curated mock test series
           </p>
         </div>
         {orderedCoachings.length > 0 && (
           <span className="shrink-0 rounded-full bg-disha-purple/10 px-2.5 py-1 text-[12px] font-bold tabular-nums text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
-            {orderedCoachings.length} Folders
+            {orderedCoachings.length} Exams
           </span>
         )}
       </div>
@@ -396,8 +473,8 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
         {orderedCoachings.length === 0 ? (
           renderEmpty({
             icon: Folder,
-            title: "No coaching folders yet",
-            desc: "Institute test series folders will appear here once added. You can practice subject-wise or with official PYQ papers meanwhile.",
+            title: "No exam folders yet",
+            desc: "Premium test series folders will appear here once added. You can practice subject-wise or with official PYQ papers meanwhile.",
           })
         ) : (
           orderedCoachings.map((coaching) => (
@@ -419,7 +496,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                   {coaching.name}
                 </h3>
                 <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
-                  {coaching.description || "Open coaching folder"}
+                  {coaching.description || "Open exam test series"}
                 </p>
               </div>
               <ChevronRight size={18} className="shrink-0 text-slate-300 dark:text-slate-500 group-hover:text-disha-purple transition-ui" />

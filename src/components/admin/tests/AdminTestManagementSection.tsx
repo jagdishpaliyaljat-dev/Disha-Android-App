@@ -426,7 +426,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
           options={[
             { id: "live", label: "Live Tests", icon: Radio, badge: liveCount > 0 ? <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-black">{liveCount} Live</span> : undefined },
             { id: "pyq", label: "PYQ Papers", icon: FileText },
-            { id: "coaching", label: "Coaching Institute", icon: Building2 },
+            { id: "coaching", label: "Premium Test Series", icon: Building2 },
           ]}
           value={tab}
           onChange={(id) => setTab(id as HubTab)}
@@ -479,12 +479,16 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
           liveTests={liveTests}
           canManage={canCreate || canEdit}
           onTestsChanged={loadLive}
-          onCreateTestInSeries={(series) => {
+          onCreateTestInSeries={(target) => {
             setTab("live");
             setEditor({
               kind: "live",
               initial: null,
-              presetTags: { coachingId: series.coachingId, examId: series.examId, seriesId: series.id },
+              presetTags: {
+                coachingId: target.coachingId,
+                examId: target.examId,
+                seriesId: target.seriesId,
+              },
             });
           }}
         />
@@ -1067,7 +1071,8 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
           onSaved={() => {
             if (editor.kind === "live") loadLive();
             else fetchPYQPapers().then(setPyqPapers);
-            // Refresh hierarchy in case a test was linked from a series.
+            // Refresh hierarchy in case a test was linked directly or inside a sub-series.
+            fetchCoachingExams().then(setExams);
             fetchCoachingTestSeries().then(setSeriesList);
           }}
         />

@@ -164,28 +164,23 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 // and the whole fallback silently returns nothing.
                 const IN_CHUNK = 400;
                 const data: any[] = [];
+                const { CORE_QUESTION_SELECT, STRUCTURED_QUESTION_SELECT, isMissingColumnError, mapSupabaseQuestionRow } = await import("../utils/supabaseSyncService");
+                let useCols = STRUCTURED_QUESTION_SELECT;
                 for (let i = 0; i < stillMissing.length; i += IN_CHUNK) {
                   const chunk = stillMissing.slice(i, i + IN_CHUNK);
-                  const { data: chunkData, error } = await supabase.from("questions").select("id,question,options,correct_answer,explanation,subject_id,chapter_id,topic_id,exam,year,level").in("id", chunk);
+                  let { data: chunkData, error } = await supabase.from("questions").select(useCols).in("id", chunk);
+                  if (error && useCols !== CORE_QUESTION_SELECT && isMissingColumnError(error)) {
+                    useCols = CORE_QUESTION_SELECT;
+                    const retry = await supabase.from("questions").select(useCols).in("id", chunk);
+                    chunkData = retry.data;
+                    error = retry.error;
+                  }
                   if (error) break;
                   if (chunkData) data.push(...chunkData);
                 }
                 if (data.length > 0) {
                   data.forEach((q) => {
-                    map.set(q.id, {
-                      id: q.id,
-                      text: q.question,
-                      options: Array.isArray(q.options) ? q.options : [],
-                      correctIndex: q.correct_answer ?? 0,
-                      explanation: q.explanation || "",
-                      subjectId: q.subject_id,
-                      chapterId: q.chapter_id,
-                      topicId: q.topic_id,
-                      exam: q.exam,
-                      year: q.year,
-                      difficulty: q.level || "medium",
-                      isUserAdded: false,
-                    });
+                    map.set(q.id, mapSupabaseQuestionRow(q));
                   });
                 }
               }

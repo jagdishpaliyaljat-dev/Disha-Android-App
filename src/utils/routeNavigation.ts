@@ -84,6 +84,8 @@ export function resolvePathToNavigationState(
     articleSlug = subParts[0] ? safeDecodeURIComponent(subParts[0]) : null;
   }
   // 3. Test Series (supports /test-series, /test_series, /series)
+  //    Canonical: /test-series/exam/:l1/series/:l2/group/:l3
+  //    Legacy:    /test-series/coaching/:l1/exam/:l2/series/:l3
   else if (
     isSubPathOf("/test-series") ||
     isSubPathOf("/test_series") ||
@@ -92,17 +94,34 @@ export function resolvePathToNavigationState(
     tab = "test_series";
     const parts = cleanPath.split("/").filter(Boolean);
     const coachingIdx = parts.indexOf("coaching");
-    if (coachingIdx !== -1 && parts[coachingIdx + 1]) {
-      coachingId = safeDecodeURIComponent(parts[coachingIdx + 1]);
-    }
-    const examIdx = parts.indexOf("exam");
-    if (examIdx !== -1 && parts[examIdx + 1]) {
-      examId = safeDecodeURIComponent(parts[examIdx + 1]);
-    }
-    const seriesIdx = parts.indexOf("series");
-    // Only treat series as an ID param if it follows an earlier keyword or comes after exam
-    if (seriesIdx !== -1 && parts[seriesIdx + 1] && seriesIdx !== 0) {
-      seriesId = safeDecodeURIComponent(parts[seriesIdx + 1]);
+    if (coachingIdx !== -1) {
+      // Legacy hierarchy URL format
+      if (parts[coachingIdx + 1]) {
+        coachingId = safeDecodeURIComponent(parts[coachingIdx + 1]);
+      }
+      const examIdx = parts.indexOf("exam");
+      if (examIdx !== -1 && parts[examIdx + 1]) {
+        examId = safeDecodeURIComponent(parts[examIdx + 1]);
+      }
+      const seriesIdx = parts.indexOf("series");
+      if (seriesIdx !== -1 && parts[seriesIdx + 1] && seriesIdx !== 0) {
+        seriesId = safeDecodeURIComponent(parts[seriesIdx + 1]);
+      }
+    } else {
+      // New Premium Test Series URL format:
+      // exam -> L1 (coachingId), series -> L2 (examId), group -> L3 (seriesId)
+      const examIdx = parts.indexOf("exam");
+      if (examIdx !== -1 && parts[examIdx + 1]) {
+        coachingId = safeDecodeURIComponent(parts[examIdx + 1]);
+      }
+      const seriesIdx = parts.indexOf("series");
+      if (seriesIdx !== -1 && parts[seriesIdx + 1] && seriesIdx !== 0) {
+        examId = safeDecodeURIComponent(parts[seriesIdx + 1]);
+      }
+      const groupIdx = parts.indexOf("group");
+      if (groupIdx !== -1 && parts[groupIdx + 1]) {
+        seriesId = safeDecodeURIComponent(parts[groupIdx + 1]);
+      }
     }
   }
   // 4. Topics / Curriculum / Subjects
@@ -276,15 +295,15 @@ export function buildCanonicalPath(
     return slug ? `/news/${encodeURIComponent(slug)}` : "/news";
   }
 
-  // 5. Test Series nested hierarchy
+  // 5. Premium Test Series nested hierarchy
   if (tab === "test_series") {
     let pathStr = "/test-series";
     if (coachingId) {
-      pathStr += `/coaching/${encodeURIComponent(coachingId)}`;
+      pathStr += `/exam/${encodeURIComponent(coachingId)}`;
       if (examId) {
-        pathStr += `/exam/${encodeURIComponent(examId)}`;
+        pathStr += `/series/${encodeURIComponent(examId)}`;
         if (seriesId) {
-          pathStr += `/series/${encodeURIComponent(seriesId)}`;
+          pathStr += `/group/${encodeURIComponent(seriesId)}`;
         }
       }
     }

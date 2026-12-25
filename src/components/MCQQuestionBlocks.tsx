@@ -72,7 +72,7 @@ export const MatchFollowingBlock: React.FC<{
 
   const splitBadgeAndText = (raw: string, fallbackBadge: string) => {
     const trimmed = String(raw || "").trim();
-    const match = trimmed.match(/^(?:\(([0-9]+|[a-zA-Z]|[IVXivx]+|[क-ङअ-द])\)|([0-9]+|[a-zA-Z]|[IVXivx]+|[क-ङअ-द])[.):\-–])\s*(.+)$/);
+    const match = trimmed.match(/^(?:\(([0-9]+|[a-zA-Z]|i{1,3}|iv|v|vi{0,3}|I{1,3}|IV|V|VI{0,3}|[क-ङअ-द])\)|([0-9]+|[a-eA-E]|i{1,3}|iv|v|vi{0,3}|I{1,3}|IV|V|VI{0,3}|[क-ङअ-द])[.):\-–])\s*(.+)$/);
     if (match) {
       const badge = (match[1] || match[2] || fallbackBadge).trim();
       const body = (match[3] || "").trim();
@@ -84,16 +84,16 @@ export const MatchFollowingBlock: React.FC<{
   return (
     <div className="my-4 sm:my-6 w-full border border-slate-200 dark:border-slate-800 rounded-xl sm:rounded-3xl overflow-hidden bg-white dark:bg-[#0D1425] shadow-sm">
       <div className="grid grid-cols-2 divide-x divide-slate-100 dark:divide-slate-800/60">
-        <div className="bg-slate-50/80 dark:bg-slate-900/40 px-[0.675rem] sm:px-[1.125rem] py-[0.675rem] sm:py-[0.9rem] border-b border-slate-200 dark:border-slate-800/60">
+        <div className="bg-slate-50/80 dark:bg-slate-900/40 px-[0.675rem] sm:px-[1.125rem] py-[0.675rem] sm:py-[0.9rem] border-b border-slate-200 dark:border-slate-800/60 min-w-0">
           <span className="text-[12px] sm:text-[12px] font-bold text-disha-purple dark:text-disha-purple-light flex items-center gap-1.5 sm:gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-disha-purple shrink-0" />
-            <span className="whitespace-normal leading-tight font-bold">{lTitle}</span>
+            <span className="whitespace-normal break-words [overflow-wrap:anywhere] leading-tight font-bold">{lTitle}</span>
           </span>
         </div>
-        <div className="bg-slate-50/80 dark:bg-slate-900/40 px-[0.675rem] sm:px-[1.125rem] py-[0.675rem] sm:py-[0.9rem] border-b border-slate-200 dark:border-slate-800/60">
+        <div className="bg-slate-50/80 dark:bg-slate-900/40 px-[0.675rem] sm:px-[1.125rem] py-[0.675rem] sm:py-[0.9rem] border-b border-slate-200 dark:border-slate-800/60 min-w-0">
           <span className="text-[12px] sm:text-[12px] font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 sm:gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
-            <span className="whitespace-normal leading-tight font-bold">{rTitle}</span>
+            <span className="whitespace-normal break-words [overflow-wrap:anywhere] leading-tight font-bold">{rTitle}</span>
           </span>
         </div>
 
@@ -102,19 +102,19 @@ export const MatchFollowingBlock: React.FC<{
           const rightParsed = splitBadgeAndText(row.right, String(idx + 1));
           return (
             <React.Fragment key={idx}>
-              <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/40' : ''}`}>
-                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center text-[12px] sm:text-[12px] font-bold tabular-nums border border-disha-purple/20 dark:border-disha-purple-light/30 mt-0.5">
+              <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start min-w-0 ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/40' : ''}`}>
+                <span className="shrink-0 min-w-[1.25rem] h-[1.25rem] sm:min-w-[1.45rem] sm:h-[1.45rem] px-1 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center text-[12px] font-bold tabular-nums border border-disha-purple/20 dark:border-disha-purple-light/30 mt-0.5">
                   {leftParsed.badge}
                 </span>
-                <div className="text-[1.07rem] sm:text-[1.2rem] font-bold text-slate-800 dark:text-slate-200 leading-relaxed break-words overflow-hidden w-full">
+                <div className="text-[1.02rem] sm:text-[1.15rem] font-bold text-slate-800 dark:text-slate-200 leading-relaxed break-words [overflow-wrap:anywhere] min-w-0 flex-1">
                   <RichText text={leftParsed.body} enablePronunciation={true} />
                 </div>
               </div>
-              <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/40' : ''}`}>
-                <span className="shrink-0 w-[1.125rem] h-[1.125rem] sm:w-[1.35rem] sm:h-[1.35rem] rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[12px] sm:text-[12px] font-bold tabular-nums border border-emerald-100/50 dark:border-emerald-800/50 mt-0.5">
+              <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start min-w-0 ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/40' : ''}`}>
+                <span className="shrink-0 min-w-[1.25rem] h-[1.25rem] sm:min-w-[1.45rem] sm:h-[1.45rem] px-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[12px] font-bold tabular-nums border border-emerald-100/50 dark:border-emerald-800/50 mt-0.5">
                   {rightParsed.badge || getRoman(idx + 1)}
                 </span>
-                <div className="text-[1.07rem] sm:text-[1.2rem] font-bold text-slate-800 dark:text-slate-200 leading-relaxed break-words overflow-hidden w-full">
+                <div className="text-[1.02rem] sm:text-[1.15rem] font-bold text-slate-800 dark:text-slate-200 leading-relaxed break-words [overflow-wrap:anywhere] min-w-0 flex-1">
                   <RichText text={rightParsed.body} enablePronunciation={true} />
                 </div>
               </div>

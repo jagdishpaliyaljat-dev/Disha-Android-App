@@ -4,8 +4,7 @@ import { Question } from "../types";
 import { navigateInApp } from "../utils/routeNavigation";
 import { getPublicShareOrigin } from "../config/siteConfig";
 import { RichText } from "./RichText";
-import { QuestionTable } from "./QuestionTable";
-import { MatchFollowingBlock } from "./MCQQuestionBlocks";
+import { ParsedQuestion } from "./ParsedQuestion";
 
 interface QuestionLandingModalProps {
   question: Question;
@@ -98,27 +97,12 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
           </p>
         )}
 
-        <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
-          <RichText text={question.text} enablePronunciation={false} />
-        </h1>
-
-        {(() => {
-          const qWithTable = question as Question & { table?: Question["tableData"] };
-          const tableData = qWithTable.table || question.tableData;
-          const matchTable = question.matchTable;
-          return (
-            <>
-              {matchTable && Array.isArray(matchTable.rows) && matchTable.rows.length > 0 && (
-                <MatchFollowingBlock
-                  leftTitle={matchTable.leftTitle}
-                  rightTitle={matchTable.rightTitle}
-                  rows={matchTable.rows}
-                />
-              )}
-              {tableData && <QuestionTable table={tableData} />}
-            </>
-          );
-        })()}
+        <h1 className="sr-only">{question.text}</h1>
+        <ParsedQuestion
+          text={question.text}
+          question={question}
+          fontSizeClass="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed"
+        />
 
         <div className="space-y-2.5">
           {question.options.map((opt, idx) => {

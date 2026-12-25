@@ -5,11 +5,13 @@ import { editQuestionInStore } from "../utils/questionsStorage";
 import { getActiveAICredentials } from "../utils/aiTutorService";
 import { executeAICompletion } from "../utils/aiProviderService";
 import { recordStaffAuditLog } from "../utils/staffManagementService";
+import { isTruncatedMatchQuestion } from "../utils/tableUtils";
 
 export type ContentIssueSeverity = "critical" | "warning" | "info";
 
 export type ContentIssueType =
   | "missing_field"
+  | "incomplete_match_table"
   | "duplicate_options"
   | "invalid_answer_key"
   | "missing_explanation"
@@ -160,8 +162,8 @@ export function validateLatexSyntax(text: string): { isValid: boolean; errors: s
           throwOnError: true,
           strict: false,
         });
-      } catch (err: any) {
-        const msg = err?.message || String(err);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
         const cleanMsg = msg.replace(/^KaTeX parse error:\s*/i, "");
         if (!errors.some((e) => e.includes(cleanMsg))) {
           errors.push(`KaTeX syntax error: ${cleanMsg}`);
@@ -429,6 +431,19 @@ export function auditQuestionHealth(
       severity: "warning",
       field: "text",
       message: "Question text is unusually short (< 8 characters).",
+    });
+  }
+
+  // Match-the-Following truncation check (सूची-I / सूची-II missing rows)
+  if (isTruncatedMatchQuestion(question)) {
+    issues.push({
+      id: `issue_incomplete_match_${qId}`,
+      type: "incomplete_match_table",
+      severity: "critical",
+      field: "text",
+      message: "सूची-I / सूची-II तालिका गायब या अधूरी है (Incomplete Match-the-Following table).",
+      details: "Question mentions List-I/List-II or सुमेलित/कूट, but has no match rows or inline table.",
+      suggestedFix: "Open the question editor and restore the List-I and List-II rows.",
     });
   }
 
@@ -703,6 +718,7 @@ export function auditQuestionBank(
 
   const issueCounts: Record<ContentIssueType, number> = {
     missing_field: 0,
+    incomplete_match_table: 0,
     duplicate_options: 0,
     invalid_answer_key: 0,
     missing_explanation: 0,

@@ -124,6 +124,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
       const results: QuestionHealthResult[] = [];
       const issueCounts: Record<ContentIssueType, number> = {
         missing_field: 0,
+        incomplete_match_table: 0,
         duplicate_options: 0,
         invalid_answer_key: 0,
         missing_explanation: 0,
@@ -733,6 +734,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
               <option value="duplicate_options">Duplicate Options</option>
               <option value="broken_latex">Broken LaTeX / KaTeX</option>
               <option value="missing_field">Missing Mandatory Fields</option>
+              <option value="incomplete_match_table">Incomplete Match Table (सूची-I / II)</option>
               <option value="missing_explanation">Missing Explanation</option>
               <option value="shallow_explanation">Shallow Explanation</option>
               <option value="broken_image">Missing / Broken Image</option>

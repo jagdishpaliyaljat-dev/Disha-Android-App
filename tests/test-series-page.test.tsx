@@ -144,4 +144,39 @@ describe("TestSeriesPage P0-1 regression", () => {
     await clickStartFor("RAS Mock One");
     expect(onStartSession).not.toHaveBeenCalled();
   });
+
+  it("renders direct tests under Level 2 Test Series Name when no optional Test Name Series is selected", async () => {
+    liveTests.push({
+      id: "t_direct_ras",
+      title: "RAS Direct Mock",
+      examCategory: "RAS",
+      examId: "exam1",
+      status: "live",
+      durationMinutes: 60,
+      totalMarks: 100,
+      marksPerQuestion: 2,
+      negativeMarking: 0.66,
+      questionCount: 1,
+      questions: [q("q_direct_1")],
+      createdAt: "",
+    } as any);
+    onStartSession = vi.fn();
+    await act(async () => {
+      root.render(
+        <TestSeriesPage
+          coachingId="coach1"
+          examId="exam1"
+          seriesId={null}
+          onNavigate={vi.fn()}
+          onStartSession={onStartSession}
+          userProfile={{ id: "u1", role: "student" } as any}
+        />
+      );
+    });
+    expect(container.textContent).toContain("RAS Direct Mock");
+    await clickStartFor("RAS Direct Mock");
+    expect(onStartSession).toHaveBeenCalledTimes(1);
+    expect(onStartSession.mock.calls[0][0].testId).toBe("t_direct_ras");
+    liveTests.pop();
+  });
 });

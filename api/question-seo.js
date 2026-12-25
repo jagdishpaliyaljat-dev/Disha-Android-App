@@ -44,12 +44,10 @@ export default async function handler(req, res) {
     "sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0";
 
   let row = null;
-  try {
+  const fetchRow = async (cols) => {
     const resp = await fetch(
-      // deleted_at=is.null: soft-deleted questions must never be served to
-      // crawlers (audit P1-10 — the related-questions query and sitemap
-      // already filter them out; this main query was missing the filter).
-      `${supabaseUrl}/rest/v1/questions?select=id,question,options,correct_answer,explanation,exam,year,subject_id,chapter_id,topic_id,created_at&deleted_at=is.null&id=eq.${encodeURIComponent(
+      // deleted_at=is.null: soft-deleted questions must never be served to crawlers
+      `${supabaseUrl}/rest/v1/questions?select=${cols}&deleted_at=is.null&id=eq.${encodeURIComponent(
         cleanId
       )}&limit=1`,
       {
@@ -61,11 +59,18 @@ export default async function handler(req, res) {
         signal: timeoutSignal(),
       }
     );
-    if (resp.ok) {
-      const data = await resp.json();
-      if (Array.isArray(data) && data.length > 0) {
-        row = data[0];
-      }
+    if (!resp.ok) return { ok: false, status: resp.status, data: null };
+    const data = await resp.json();
+    return { ok: true, status: resp.status, data: Array.isArray(data) && data.length > 0 ? data[0] : null };
+  };
+  try {
+    const coreCols = "id,question,options,correct_answer,explanation,exam,year,subject_id,chapter_id,topic_id,created_at";
+    let res = await fetchRow(`${coreCols},match_table,table_data`);
+    if (!res.ok && res.status === 400) {
+      res = await fetchRow(coreCols);
+    }
+    if (res.ok && res.data) {
+      row = res.data;
     }
   } catch {
     // Graceful fallback
@@ -88,6 +93,29 @@ export default async function handler(req, res) {
 
   const qText = stripTags(row.question);
   const options = Array.isArray(row.options) ? row.options.map(stripTags) : [];
+  let tableHtml = "";
+  let structuredSummary = "";
+  if (row.match_table && Array.isArray(row.match_table.rows) && row.match_table.rows.length > 0) {
+    const lTitle = stripTags(row.match_table.leftTitle || "सूची-I");
+    const rTitle = stripTags(row.match_table.rightTitle || "सूची-II");
+    const tRows = row.match_table.rows
+      .map((r) => `<tr><td style="border:1px solid #cbd5e1;padding:8px 10px;">${escapeHtml(stripTags(r?.left || ""))}</td><td style="border:1px solid #cbd5e1;padding:8px 10px;">${escapeHtml(stripTags(r?.right || ""))}</td></tr>`)
+      .join("");
+    tableHtml = `<table style="width:100%;border-collapse:collapse;margin:0 0 16px;font-size:14px;"><thead><tr><th style="border:1px solid #cbd5e1;padding:8px 10px;background:#f1f5f9;text-align:left;">${escapeHtml(lTitle)}</th><th style="border:1px solid #cbd5e1;padding:8px 10px;background:#f1f5f9;text-align:left;">${escapeHtml(rTitle)}</th></tr></thead><tbody>${tRows}</tbody></table>`;
+    structuredSummary = ` ${lTitle}: ${row.match_table.rows.map((r) => stripTags(r?.left || "")).filter(Boolean).join(", ")} | ${rTitle}: ${row.match_table.rows.map((r) => stripTags(r?.right || "")).filter(Boolean).join(", ")}`;
+  } else if (row.table_data && Array.isArray(row.table_data.rows) && row.table_data.rows.length > 0) {
+    const hdrs = Array.isArray(row.table_data.headers) ? row.table_data.headers.map(stripTags) : [];
+    const headHtml = hdrs.length > 0 ? `<thead><tr>${hdrs.map((h) => `<th style="border:1px solid #cbd5e1;padding:8px 10px;background:#f1f5f9;text-align:left;">${escapeHtml(h)}</th>`).join("")}</tr></thead>` : "";
+    const bodyHtml = row.table_data.rows
+      .map((r) => {
+        const cells = Array.isArray(r) ? r : (r && Array.isArray(r.cells) ? r.cells : []);
+        return `<tr>${cells.map((c) => `<td style="border:1px solid #cbd5e1;padding:8px 10px;">${escapeHtml(stripTags(c || ""))}</td>`).join("")}</tr>`;
+      })
+      .join("");
+    tableHtml = `<table style="width:100%;border-collapse:collapse;margin:0 0 16px;font-size:14px;">${headHtml}<tbody>${bodyHtml}</tbody></table>`;
+    structuredSummary = " " + row.table_data.rows.map((r) => (Array.isArray(r) ? r : r?.cells || []).map(stripTags).join(" - ")).join("; ");
+  }
+
   const correctIdx =
     typeof row.correct_answer === "number"
       ? row.correct_answer
@@ -103,7 +131,7 @@ export default async function handler(req, res) {
     ? `${shortQuestion} | ${examShort} PYQ | DishaPYQ`
     : `${shortQuestion} | DishaPYQ`;
 
-  const metaFull = `${qText} — सही उत्तर: ${correctText}। व्याख्या सहित मुफ़्त प्रैक्टिस करें DishaPYQ पर।`;
+  const metaFull = `${qText}${structuredSummary} — सही उत्तर: ${correctText}। व्याख्या सहित मुफ़्त प्रैक्टिस करें DishaPYQ पर।`;
   const metaDesc = truncateAtWord(metaFull, 160, false);
 
   const answerText = explanation
@@ -243,6 +271,7 @@ export default async function handler(req, res) {
         : ""
     }
     <h1 style="font-size: 20px; line-height: 1.5; margin: 0 0 16px;">${escapeHtml(qText)}</h1>
+    ${tableHtml}
     <ol style="list-style: none; padding: 0; margin: 0 0 20px;">
       ${optionsHtml}
     </ol>

@@ -3,6 +3,8 @@ import { Question } from "../types";
 import { CheckSquare, Square, FolderInput, Edit3, Trash2 } from "lucide-react";
 import { RichText } from "./RichText";
 import { QuestionTable } from "./QuestionTable";
+import { MatchFollowingBlock } from "./MCQQuestionBlocks";
+import { isTableSameAsMatchTable, resolveMatchTable } from "../utils/tableUtils";
 
 interface RowProps {
   data: {
@@ -118,9 +120,19 @@ const ManageQuestionRowComponent: React.FC<RowProps> = ({ data, style }) => {
         {/* Question Text */}
         <div className="font-hindi text-sm font-semibold text-slate-900 dark:text-slate-100 leading-relaxed pt-1">
             <RichText text={q.text} enablePronunciation={true} />
-            {(q.table || q.tableData) && (
-            <QuestionTable table={q.table || q.tableData} />
-            )}
+            {(() => {
+              const mt = resolveMatchTable(q);
+              const rawTable = q.table || q.tableData;
+              const showTable = rawTable && !isTableSameAsMatchTable(rawTable, mt);
+              return (
+                <>
+                  {mt && (
+                    <MatchFollowingBlock leftTitle={mt.leftTitle} rightTitle={mt.rightTitle} rows={mt.rows} />
+                  )}
+                  {showTable && <QuestionTable table={rawTable} />}
+                </>
+              );
+            })()}
         </div>
 
         {/* Options */}

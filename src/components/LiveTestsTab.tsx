@@ -481,7 +481,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 <EmptyState
                   icon={Radio}
                   title="No live tests right now"
-                  desc="Timed mock tests will appear here before your exam. Meanwhile, try a coaching test series or official PYQ papers."
+                  desc="Timed mock tests will appear here before your exam. Meanwhile, try a premium test series or official PYQ papers."
                 >
                   <button type="button" onClick={goToSeries} className="disha-btn-primary flex-1 justify-center cursor-pointer">
                     <Layers size={15} />

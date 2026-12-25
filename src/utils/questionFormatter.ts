@@ -1,3 +1,5 @@
+import { isLikelyPipeTableLine, isPipeTableSeparatorLine, splitPipeTableRow } from "./tableUtils";
+
 export interface StructuredQuestionItem {
   label: string;
   text: string;
@@ -8,14 +10,20 @@ export interface StructuredQuestionParts {
   intro: string;
   items: StructuredQuestionItem[];
   outro: string;
+  matchTable?: {
+    leftTitle: string;
+    rightTitle: string;
+    rows: { left: string; right: string }[];
+  };
 }
 
 const OUTRO_PATTERNS = [
   /(उपर्युक्त\s+(?:कथनों|कथन|में\s+से)[\s\S]*)$/i,
   /(उपरोक्त\s+(?:कथनों|कथन|में\s+से)[\s\S]*)$/i,
-  /(नीचे\s+दिए\s+गए\s+कूट[\s\S]*)$/i,
-  /(सही\s+कूट\s+(?:का\s+चयन|चुनिए)[\s\S]*)$/i,
+  /(नीचे\s+दिय[ेए]\s+गए\s+कूट[\s\S]*)$/i,
+  /(सही\s+कूट\s+(?:का\s+चयन|चुनिए|चुनिये)[\s\S]*)$/i,
   /(कूट\s+की\s+सहायता\s+से[\s\S]*)$/i,
+  /((?:^|\n)\s*(?:सही\s+)?कूट\s*[:：\-–][\s\S]*)$/i,
   /(इनमें\s+से\s+कौन[\s\S]*)$/i,
   /(Which\s+of\s+the\s+(?:statements|above)[\s\S]*)$/i,
   /(Select\s+the\s+correct\s+answer[\s\S]*)$/i,
@@ -25,7 +33,7 @@ const OUTRO_PATTERNS = [
 function extractOutro(text: string): { body: string; outro: string } {
   for (const pat of OUTRO_PATTERNS) {
     const m = text.match(pat);
-    if (m && m.index && m.index > 3) {
+    if (m && m.index !== undefined && m.index > 3) {
       return {
         body: text.slice(0, m.index).trim(),
         outro: m[1].trim(),
@@ -36,10 +44,20 @@ function extractOutro(text: string): { body: string; outro: string } {
 }
 
 function formatSubItemsInline(text: string): string {
-  // Put inline sub-markers like (a), (b), (c), (d) or A., B., C., D. or a., b., c., d. or 1., 2., 3., 4. on separate lines
+  // Put inline sub-markers like (a)-(e), A.-E., 1.-5., (i)-(v), i.-v. on separate lines
   return text
-    .replace(/([^\n])\s+(\([a-dA-D1-4]\)|[a-dA-D]\.|[1-4]\.)\s+/g, "$1\n$2 ")
+    .replace(
+      /([^\n])\s+(\((?:[a-eA-E1-5]|i{1,3}|iv|v|I{1,3}|IV|V)\)|(?:[a-eA-E1-5]|i{1,3}|iv|v|I{1,3}|IV|V)\.)\s+/g,
+      "$1\n$2 "
+    )
     .trim();
+}
+
+function splitListLines(raw: string): string[] {
+  return formatSubItemsInline(raw)
+    .split(/\n+/)
+    .map((l) => l.trim())
+    .filter(Boolean);
 }
 
 function splitPairedListColumns(rawBody: string): { leftItems: string[]; rightItems: string[] } | null {
@@ -55,7 +73,8 @@ function splitPairedListColumns(rawBody: string): { leftItems: string[]; rightIt
   const rightItems: string[] = [];
 
   for (const line of lines) {
-    const parts = line.split(pairSep);
+    if (/^\|?[\s\-:|]+\|?$/.test(line)) continue;
+    const parts = line.replace(/^\|+/, "").replace(/\|+$/, "").split(pairSep);
     if (parts.length >= 2) {
       const left = parts[0].trim();
       const right = parts.slice(1).join(" ").trim();
@@ -70,30 +89,30 @@ function splitPairedListColumns(rawBody: string): { leftItems: string[]; rightIt
     return { leftItems, rightItems };
   }
 
-  // Fallback: interleaved or sequential lettered vs numbered items (e.g., A./B./C. mixed with 1./2./3.)
+  // Fallback: interleaved or sequential lettered vs numbered/roman items
   const flatLines = formatSubItemsInline(normalized)
     .split(/\n+/)
     .map((l) => l.replace(/\s*(?:->|→|=>)\s*$/, "").trim())
     .filter(Boolean);
 
   const letterItems: string[] = [];
-  const numberItems: string[] = [];
-  let firstType: "letter" | "number" | null = null;
+  const otherItems: string[] = [];
+  let firstType: "letter" | "other" | null = null;
 
   for (const line of flatLines) {
-    if (/^(?:\([a-dA-D]\)|[a-dA-D]\.)\s+/.test(line)) {
+    if (/^(?:\([a-eA-E]\)|[a-eA-E]\.)\s+/.test(line)) {
       if (!firstType) firstType = "letter";
       letterItems.push(line);
-    } else if (/^(?:\([1-4]\)|[1-4]\.)\s+/.test(line)) {
-      if (!firstType) firstType = "number";
-      numberItems.push(line);
+    } else if (/^(?:\((?:[1-5]|i{1,3}|iv|v|I{1,3}|IV|V)\)|(?:[1-5]|i{1,3}|iv|v|I{1,3}|IV|V)\.)\s+/.test(line)) {
+      if (!firstType) firstType = "other";
+      otherItems.push(line);
     }
   }
 
-  if (letterItems.length >= 2 && numberItems.length >= 2) {
-    return firstType === "number"
-      ? { leftItems: numberItems, rightItems: letterItems }
-      : { leftItems: letterItems, rightItems: numberItems };
+  if (letterItems.length >= 2 && otherItems.length >= 2) {
+    return firstType === "other"
+      ? { leftItems: otherItems, rightItems: letterItems }
+      : { leftItems: letterItems, rightItems: otherItems };
   }
 
   return null;
@@ -127,11 +146,6 @@ export function formatStructuredQuestion(rawText: string): StructuredQuestionPar
   if (!clean) {
     return { isStructured: false, intro: "", items: [], outro: "" };
   }
-  // Never split structured markers when the question contains a table or LaTeX environment block
-  if (maskMathAndReturnIsTable(clean)) {
-    return { isStructured: false, intro: clean, items: [], outro: "" };
-  }
-
   // 1. Check Assertion (A) + Reason (R)
   const arMatch = clean.match(
     /^([\s\S]*?)((?:अभिकथन|कथन|Assertion)\s*\(?\s*A\s*\)?\s*[:\-–]\s*[\s\S]*?)((?:कारण|Reason)\s*\(?\s*R\s*\)?\s*[:\-–]\s*[\s\S]*)$/i
@@ -157,16 +171,60 @@ export function formatStructuredQuestion(rawText: string): StructuredQuestionPar
     }
   }
 
-  // 2. Check Match-the-Following: सूची-I ... सूची-II ... (or List-I ... List-II ...)
-  // First extract any leading instruction sentence such as "सूची-I को सूची-II से सुमेलित कीजिए:"
-  // so that "सूची-I को" is never mistaken for the List-I heading itself.
-  const matchIntroRegex = /^([^\n]*?(?:सुमेलित\s+कीजिए|मिलाइए|match\s+(?:the\s+)?following|match\s+list)[^\n]*[:।.?]?\s*(?:\n|$))/i;
+  // 1B. Check inline 2-column Match-the-Following Markdown pipe table inside text (e.g. from lossless fallback!)
+  const allLines = clean.split(/\r?\n/);
+  const pipeIndices = allLines
+    .map((l, i) => ({ l: l.trim(), i }))
+    .filter(({ l }) => isLikelyPipeTableLine(l) && !isPipeTableSeparatorLine(l));
+  if (pipeIndices.length >= 2) {
+    const firstPipeIdx = pipeIndices[0].i;
+    const lastPipeIdx = allLines.reduce((acc, l, idx) => (isLikelyPipeTableLine(l) ? idx : acc), firstPipeIdx);
+    const allParsedRows = pipeIndices.map(({ l }) => splitPipeTableRow(l)).filter((cells) => cells.length >= 2);
+    const maxCols = allParsedRows.length > 0 ? Math.max(...allParsedRows.map((c) => c.length)) : 0;
+
+    if (maxCols === 2 && allParsedRows.length >= 2 && /सूची|स्तम्भ|स्तंभ|सुमेलित|List|Column|Match/i.test(clean)) {
+      const firstRowIsHeader =
+        /सूची|स्तम्भ|स्तंभ|List|Column/i.test(allParsedRows[0][0]) ||
+        /सूची|स्तम्भ|स्तंभ|List|Column/i.test(allParsedRows[0][1]) ||
+        !/^(?:\(?[a-eA-E1-5iIvV]+\)?[.)\-–])\s/.test(allParsedRows[0][0]);
+      const leftTitle = firstRowIsHeader ? allParsedRows[0][0] || "सूची-I" : "सूची-I";
+      const rightTitle = firstRowIsHeader ? allParsedRows[0][1] || "सूची-II" : "सूची-II";
+      const dataRows = (firstRowIsHeader ? allParsedRows.slice(1) : allParsedRows).map((r) => ({
+        left: r[0] || "",
+        right: r[1] || "",
+      }));
+      if (dataRows.length >= 2) {
+        const intro = allLines.slice(0, firstPipeIdx).join("\n").trim();
+        const outro = allLines.slice(lastPipeIdx + 1).join("\n").trim();
+        return {
+          isStructured: true,
+          intro,
+          items: [
+            { label: leftTitle, text: dataRows.map((r) => r.left).join("\n") },
+            { label: rightTitle, text: dataRows.map((r) => r.right).join("\n") },
+          ],
+          outro,
+          matchTable: { leftTitle, rightTitle, rows: dataRows },
+        };
+      }
+    }
+  }
+
+  // Never split structured markers when the question contains a data table (3+ cols or generic pipe table) or LaTeX environment block
+  if (maskMathAndReturnIsTable(clean)) {
+    return { isStructured: false, intro: clean, items: [], outro: "" };
+  }
+
+  // 2. Check Match-the-Following: सूची-I ... सूची-II ... (or List-I / स्तम्भ-I / Column-I)
+  // Extract leading (potentially 2-line) instruction sentence such as
+  // "सूची-I को सूची-II से सुमेलित कीजिए और सही उत्तर का\nचयन नीचे दिये गए कूट से कीजिये :"
+  const matchIntroRegex = /^([\s\S]{0,180}?(?:सुमेलित\s+कीजिय[ेए]|मिलाइए|match\s+(?:the\s+)?following|match\s+list)[^\n]*[:।.?]?\s*(?:\n(?![^\n]*(?:सूची|स्तम्भ|स्तंभ|List|Column)\s*[-–]?\s*(?:I|1)\b(?:\s*\([^)]+\))?\s*(?:[:–]|-(?!>)|\n|$))[^\n]*(?:कूट|कीजिय[ेए]|चुनें|select)[^\n]*[:।.?]?\s*)?(?:\n|$))/i;
   const introMatch = clean.match(matchIntroRegex);
   const leadingIntro = introMatch ? introMatch[1].trim() : "";
   const bodyAfterIntro = introMatch ? clean.slice(introMatch[0].length).trim() : clean;
 
-  const listHeading1 = /(?:^|\n|\s)((?:सूची|List)\s*[-–]?\s*(?:I|1)\b(?:\s*\([^)]+\))?\s*(?:[:–]|-(?!>))?)/i;
-  const listHeading2 = /(?:^|\n|\s)((?:सूची|List)\s*[-–]?\s*(?:II|2)\b(?:\s*\([^)]+\))?\s*(?:[:–]|-(?!>))?)/i;
+  const listHeading1 = /(?:^|\n|\s)((?:सूची|स्तम्भ|स्तंभ|List|Column)\s*[-–]?\s*(?:I|1)\b(?:\s*\([^)]+\))?\s*(?:[:–]|-(?!>))?)/i;
+  const listHeading2 = /(?:^|\n|\s)((?:सूची|स्तम्भ|स्तंभ|List|Column)\s*[-–]?\s*(?:II|2)\b(?:\s*\([^)]+\))?\s*(?:[:–]|-(?!>))?)/i;
   const m1 = bodyAfterIntro.match(listHeading1);
   if (m1 && m1.index !== undefined) {
     const preList1 = bodyAfterIntro.slice(0, m1.index).trim();
@@ -194,6 +252,12 @@ export function formatStructuredQuestion(rawText: string): StructuredQuestionPar
         }
       }
 
+      const leftTitle = h1SubMatch ? `सूची-I (${h1SubMatch[1]})` : "सूची-I";
+      const rightTitle = h2SubMatch ? `सूची-II (${h2SubMatch[1]})` : "सूची-II";
+
+      const list1Arr = splitListLines(resolvedList1);
+      const list2Arr = splitListLines(resolvedList2);
+
       const list1Text = [h1SubMatch ? `(${h1SubMatch[1]})` : "", formatSubItemsInline(resolvedList1)]
         .filter(Boolean)
         .join("\n");
@@ -202,7 +266,27 @@ export function formatStructuredQuestion(rawText: string): StructuredQuestionPar
         .filter(Boolean)
         .join("\n");
 
-      const combinedIntro = [leadingIntro, preList1].filter(Boolean).join(" ").trim();
+      const combinedIntro = [leadingIntro, preList1].filter(Boolean).join("\n").trim();
+      if (list1Arr.length >= 2 && list2Arr.length >= 2) {
+        const maxLen = Math.max(list1Arr.length, list2Arr.length);
+        return {
+          isStructured: true,
+          intro: combinedIntro,
+          items: [
+            { label: "सूची-I", text: list1Text },
+            { label: "सूची-II", text: list2Text },
+          ],
+          outro,
+          matchTable: {
+            leftTitle,
+            rightTitle,
+            rows: Array.from({ length: maxLen }, (_, idx) => ({
+              left: list1Arr[idx] || "",
+              right: list2Arr[idx] || "",
+            })),
+          },
+        };
+      }
       if (resolvedList1 && resolvedList2 && /[a-zA-Z0-9\u0900-\u097F]/.test(resolvedList1)) {
         return {
           isStructured: true,

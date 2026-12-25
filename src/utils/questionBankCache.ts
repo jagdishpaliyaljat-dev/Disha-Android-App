@@ -132,7 +132,18 @@ export function normalizeCachedQuestion(q: any): Question {
   const options = Array.isArray(q.options) && q.options.length >= 2 ? q.options : ["Option A", "Option B"];
   const correctIndex = typeof q.correctIndex === "number"
     ? q.correctIndex
-    : (typeof q.correctAnswer === "number" ? q.correctAnswer : 0);
+    : (typeof q.correctAnswer === "number" ? q.correctAnswer : (typeof q.correct_answer === "number" ? q.correct_answer : 0));
+
+  const rawMatchTable = q.matchTable || q.match_table;
+  const rawMatchData = q.matchData || q.match_data;
+  const rawTable = q.table;
+  const rawTableData = q.tableData || q.table_data;
+  const resolvedSubtopicId = q.subtopicId || q.subtopic_id;
+  const resolvedQuestionType = q.questionType || q.question_type || q.type;
+  const resolvedImportantFact = q.importantFact || q.important_fact;
+  const resolvedSequenceItems = q.sequenceItems || q.sequence_items;
+  const resolvedExamHistory = q.examHistory || q.exam_history;
+  const resolvedClassification = q.questionClassification || q.question_classification;
 
   return {
     id: q.id || `q_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
@@ -140,17 +151,36 @@ export function normalizeCachedQuestion(q: any): Question {
     options,
     correctIndex,
     explanation: q.explanation || "",
-    topicId: q.topicId || (q.topic ? String(q.topic) : "general"),
-    chapterId: q.chapterId || "",
-    subjectId: q.subjectId || "",
-    difficulty: q.difficulty || "medium",
+    topicId: q.topicId || q.topic_id || (q.topic ? String(q.topic) : "general"),
+    chapterId: q.chapterId || q.chapter_id || "",
+    subjectId: q.subjectId || q.subject_id || "",
+    ...(resolvedSubtopicId ? { subtopicId: resolvedSubtopicId } : {}),
+    difficulty: q.difficulty || q.level || "medium",
     ...(q.hindiText ? { hindiText: q.hindiText } : {}),
     ...(q.hindiOptions ? { hindiOptions: q.hindiOptions } : {}),
     ...(q.hindiExplanation ? { hindiExplanation: q.hindiExplanation } : {}),
-    ...(q.imageUrl ? { imageUrl: q.imageUrl } : {}),
+    ...(q.imageUrl || q.image_url ? { imageUrl: q.imageUrl || q.image_url } : {}),
     ...(q.image ? { image: q.image } : {}),
-    ...(q.table ? { table: q.table } : {}),
-    ...(q.tableData ? { tableData: q.tableData } : {}),
+    ...(resolvedQuestionType ? { questionType: resolvedQuestionType } : {}),
+    ...(rawMatchTable ? { matchTable: rawMatchTable } : {}),
+    ...(rawMatchData ? { matchData: rawMatchData } : {}),
+    ...(Array.isArray(q.pairData) && q.pairData.length > 0 ? { pairData: q.pairData } : {}),
+    ...(rawTable ? { table: rawTable } : {}),
+    ...(rawTableData ? { tableData: rawTableData } : {}),
+    ...(Array.isArray(q.statements) && q.statements.length > 0 ? { statements: q.statements } : {}),
+    ...(q.assertion ? { assertion: q.assertion } : {}),
+    ...(q.reason ? { reason: q.reason } : {}),
+    ...(q.instruction ? { instruction: q.instruction } : {}),
+    ...(q.passage ? { passage: q.passage } : {}),
+    ...(Array.isArray(resolvedSequenceItems) && resolvedSequenceItems.length > 0 ? { sequenceItems: resolvedSequenceItems } : {}),
+    ...(resolvedImportantFact ? { importantFact: resolvedImportantFact } : {}),
+    ...(q.isUserAdded !== undefined ? { isUserAdded: q.isUserAdded } : {}),
+    ...(q.exam ? { exam: q.exam } : {}),
+    ...(q.year !== undefined && q.year !== null ? { year: q.year } : {}),
+    ...(q.examName ? { examName: q.examName } : {}),
+    ...(q.isPYQ !== undefined ? { isPYQ: q.isPYQ } : {}),
+    ...(resolvedClassification ? { questionClassification: resolvedClassification } : {}),
+    ...(Array.isArray(resolvedExamHistory) && resolvedExamHistory.length > 0 ? { examHistory: resolvedExamHistory } : {}),
     ...(q.paperId ? { paperId: q.paperId } : {}),
     ...(q.testId ? { testId: q.testId } : {}),
     ...(q.examCategory ? { examCategory: q.examCategory } : {}),

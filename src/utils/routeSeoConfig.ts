@@ -426,14 +426,14 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
       return {
         title: "Exam Test Series & Full-Length Mock Papers | DishaPYQ",
         description:
-          "Practice structured coaching test series, full-length mock papers & subject-wise quizzes for RPSC RAS, CET, REET, Patwar & SSC on DishaPYQ.",
+          "Practice structured premium test series, full-length mock papers & subject-wise quizzes for RPSC RAS, CET, REET, Patwar & SSC on DishaPYQ.",
         canonicalUrl: `${domain}/test-series`,
         keywords: ["Exam Test Series", "RAS Test Series", "REET Mock Series", "DishaPYQ"],
         jsonLdSchemas: [
           buildPageSchema(
             "CollectionPage",
             "Exam Test Series & Full-Length Mock Papers | DishaPYQ",
-            "Practice structured coaching test series, full-length mock papers & subject-wise quizzes for RPSC RAS, CET, REET, Patwar & SSC on DishaPYQ.",
+            "Practice structured premium test series, full-length mock papers & subject-wise quizzes for RPSC RAS, CET, REET, Patwar & SSC on DishaPYQ.",
             `${domain}/test-series`,
             domain
           ),

@@ -154,6 +154,21 @@ export function testBelongsToSeries(
   return test.seriesId === seriesId || seriesTestIds.includes(test.id);
 }
 
+/**
+ * A test belongs directly to a Level 2 Test Series Name when it is NOT inside
+ * any Level 3 optional Test Name Series and either its examId matches or its id
+ * is listed in directTestIds.
+ */
+export function testBelongsDirectlyToExamSeries(
+  test: LiveTest,
+  examSeriesId: string,
+  directTestIds: string[] = [],
+  childSeriesTestIds: Set<string> = new Set()
+): boolean {
+  if (test.seriesId || childSeriesTestIds.has(test.id)) return false;
+  return test.examId === examSeriesId || directTestIds.includes(test.id);
+}
+
 /** Moves an item one step up (-1) or down (+1) by id, returning a new array. */
 export function moveItemById<T extends { id: string }>(
   items: T[],

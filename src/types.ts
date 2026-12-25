@@ -510,8 +510,10 @@ export interface LiveTest {
   createdAt: string;
   updatedAt?: string;
   participantCount?: number;
-  // Optional coaching-institute tags (set when the test belongs to a
-  // Coaching -> Exam -> Test Series hierarchy; null for standalone tests).
+  // Optional Premium Test Series tags:
+  //   coachingId -> Level 1 Exam Name (coachings)
+  //   examId     -> Level 2 Test Series Name (coaching_exams)
+  //   seriesId   -> Level 3 optional Test Name Series (coaching_test_series); null for direct tests under Level 2.
   coachingId?: string;
   examId?: string;
   seriesId?: string;
@@ -1115,7 +1117,11 @@ export interface LoginAttempt {
 }
 
 // ──────────────────────────────────────────
-// COACHING -> EXAM -> TEST SERIES HIERARCHY TYPES
+// PREMIUM TEST SERIES HIERARCHY TYPES
+// (Legacy table/type names kept for compatibility)
+//   Coaching           -> Level 1: Exam Name
+//   CoachingExam       -> Level 2: Test Series Name
+//   CoachingTestSeries -> Level 3 (optional): Test Name Series sub-folder
 // ──────────────────────────────────────────
 
 export interface Coaching {
@@ -1134,6 +1140,8 @@ export interface CoachingExam {
   coachingId: string;
   examName: string;
   description?: string;
+  badge?: string;
+  directTestIds?: string[];
   isActive: boolean;
   order: number;
   createdAt: string;

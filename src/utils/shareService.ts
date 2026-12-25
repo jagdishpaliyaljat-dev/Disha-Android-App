@@ -199,26 +199,27 @@ export async function fetchShareContentFromCloud(
     }
 
     if (type === "question") {
-      const { data, error } = await supabase
+      const { CORE_QUESTION_SELECT, STRUCTURED_QUESTION_SELECT, isMissingColumnError, mapSupabaseQuestionRow } = await import("./supabaseSyncService");
+      let { data, error }: { data: any; error: any } = await supabase
         .from("questions")
-        .select("id,question,options,correct_answer,explanation,subject_id,chapter_id,topic_id,exam,year,level")
+        .select(STRUCTURED_QUESTION_SELECT)
         .eq("id", id)
         .maybeSingle();
 
+      if (error && isMissingColumnError(error)) {
+        const retry = await supabase
+          .from("questions")
+          .select(CORE_QUESTION_SELECT)
+          .eq("id", id)
+          .maybeSingle();
+        data = retry.data;
+        error = retry.error;
+      }
+
       if (!error && data) {
-        return {
-          id: data.id,
-          topicId: data.topic_id,
-          chapterId: data.chapter_id,
-          subjectId: data.subject_id,
-          question: data.question,
-          options: data.options || [],
-          correctAnswer: data.correct_answer,
-          explanation: data.explanation || "",
-          level: data.level,
-          exam: data.exam,
-          year: data.year,
-        } as unknown as Question;
+        return mapSupabaseQuestionRow(data, {
+          question: (data as any).question,
+        }) as unknown as Question;
       }
     }
 

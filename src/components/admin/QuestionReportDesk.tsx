@@ -53,6 +53,14 @@ import {
 } from "../../utils/questionsStorage";
 import { triggerAdminToast, triggerDatabaseSavedToast } from "../../utils/adminToast";
 import { loadUserProfile } from "../../utils/userProfileStorage";
+import { ParsedQuestion } from "../ParsedQuestion";
+import { QuestionTable } from "../QuestionTable";
+import {
+  isTableSameAsMatchTable,
+  isTruncatedMatchQuestion,
+  resolveMatchTable,
+  ResolvedMatchTable,
+} from "../../utils/tableUtils";
 
 export type { QuestionReport };
 
@@ -93,6 +101,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
   const [qChapterId, setQChapterId] = React.useState<string>("");
   const [qTopicId, setQTopicId] = React.useState<string>("");
   const [qDifficulty, setQDifficulty] = React.useState<"easy" | "medium" | "hard">("medium");
+  const [qMatchTable, setQMatchTable] = React.useState<ResolvedMatchTable | null>(null);
 
   // Objection resolution state
   const [targetStatus, setTargetStatus] = React.useState<ObjectionStatus>("resolved");
@@ -234,6 +243,10 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
       setQChapterId(targetQ.chapterId || report.chapterIdSnapshot || "");
       setQTopicId(targetQ.topicId || report.topicIdSnapshot || "");
       setQDifficulty(targetQ.difficulty || report.difficultySnapshot || "medium");
+      setQMatchTable(
+        resolveMatchTable(targetQ) ||
+          (report.matchTableSnapshot ? resolveMatchTable({ matchTable: report.matchTableSnapshot }) : null)
+      );
     } catch (err: any) {
       triggerAdminToast("प्रश्न लोड करने में त्रुटि", "error");
     } finally {
@@ -280,6 +293,18 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
       const nowIso = new Date().toISOString();
       const adminEmail = loadUserProfile()?.email || "Super Admin";
 
+      const cleanedMatch =
+        qMatchTable && qMatchTable.rows.some((r) => r.left.trim() || r.right.trim())
+          ? {
+              leftTitle: qMatchTable.leftTitle.trim() || "सूची-I",
+              rightTitle: qMatchTable.rightTitle.trim() || "सूची-II",
+              rows: qMatchTable.rows
+                .map((r) => ({ left: r.left.trim(), right: r.right.trim() }))
+                .filter((r) => r.left || r.right),
+            }
+          : undefined;
+      const existingTable = originalQuestion?.table || originalQuestion?.tableData;
+
       const updatedQuestion: Question = {
         ...(originalQuestion || { id: editingReport.questionId }),
         id: editingReport.questionId,
@@ -292,6 +317,12 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
         chapterId: qChapterId || "",
         topicId: qTopicId || "",
         difficulty: qDifficulty,
+        matchTable: cleanedMatch,
+        matchData: cleanedMatch
+          ? { listI: cleanedMatch.rows.map((r) => r.left), listII: cleanedMatch.rows.map((r) => r.right) }
+          : undefined,
+        ...(existingTable ? { table: existingTable, tableData: existingTable } : {}),
+        ...(cleanedMatch ? { questionType: originalQuestion?.questionType || "match_following" } : {}),
         updatedAt: nowIso,
       };
 
@@ -686,10 +717,178 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                     <textarea
                       value={qText}
                       onChange={(e) => setQText(e.target.value)}
-                      rows={3}
-                      className="w-full p-3 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-amber-500"
+                      rows={6}
+                      className="w-full min-h-[140px] resize-y p-3 bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-hidden focus:ring-2 focus:ring-amber-500"
                       placeholder="प्रश्न का पाठ दर्ज करें..."
                     />
+                    {isTruncatedMatchQuestion({
+                      ...(originalQuestion || {}),
+                      text: qText,
+                      matchTable: qMatchTable || undefined,
+                      matchData: qMatchTable
+                        ? {
+                            listI: qMatchTable.rows.map((r) => r.left),
+                            listII: qMatchTable.rows.map((r) => r.right),
+                          }
+                        : undefined,
+                    }) && (
+                      <div className="mt-2 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 shrink-0" />
+                        <span>सूची-I / सूची-II तालिका गायब या अधूरी है — कृपया नीचे Match Table Editor से सूची की पंक्तियाँ जोड़ें।</span>
+                      </div>
+                    )}
+
+                    {/* Editable Match Table (सूची-I / सूची-II) */}
+                    <div className="mt-3 p-3.5 rounded-xl bg-slate-50 dark:bg-ink-800/70 border border-slate-200 dark:border-slate-700/80 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
+                          Match Table (सूची-I / सूची-II)
+                        </span>
+                        {!qMatchTable ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setQMatchTable({
+                                leftTitle: "सूची-I",
+                                rightTitle: "सूची-II",
+                                rows: [
+                                  { left: "A. ", right: "i. " },
+                                  { left: "B. ", right: "ii. " },
+                                  { left: "C. ", right: "iii. " },
+                                  { left: "D. ", right: "iv. " },
+                                ],
+                              })
+                            }
+                            className="px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>सूची-I / II तालिका जोड़ें</span>
+                          </button>
+                        ) : (
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setQMatchTable((prev) =>
+                                  prev ? { ...prev, rows: [...prev.rows, { left: "", right: "" }] } : prev
+                                )
+                              }
+                              className="px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                            >
+                              <Plus className="w-3 h-3" />
+                              <span>पंक्ति जोड़ें</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setQMatchTable(null)}
+                              className="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 text-xs font-bold cursor-pointer"
+                            >
+                              हटाएं
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {qMatchTable && (
+                        <div className="space-y-2">
+                          <div className="grid grid-cols-2 gap-2">
+                            <input
+                              type="text"
+                              value={qMatchTable.leftTitle}
+                              onChange={(e) => setQMatchTable({ ...qMatchTable, leftTitle: e.target.value })}
+                              placeholder="सूची-I"
+                              className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-slate-100"
+                            />
+                            <input
+                              type="text"
+                              value={qMatchTable.rightTitle}
+                              onChange={(e) => setQMatchTable({ ...qMatchTable, rightTitle: e.target.value })}
+                              placeholder="सूची-II"
+                              className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-slate-100"
+                            />
+                          </div>
+                          {qMatchTable.rows.map((row, rIdx) => (
+                            <div key={rIdx} className="flex items-center gap-2">
+                              <input
+                                type="text"
+                                value={row.left}
+                                onChange={(e) => {
+                                  const next = [...qMatchTable.rows];
+                                  next[rIdx] = { ...next[rIdx], left: e.target.value };
+                                  setQMatchTable({ ...qMatchTable, rows: next });
+                                }}
+                                placeholder={`सूची-I पंक्ति ${rIdx + 1}`}
+                                className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100"
+                              />
+                              <input
+                                type="text"
+                                value={row.right}
+                                onChange={(e) => {
+                                  const next = [...qMatchTable.rows];
+                                  next[rIdx] = { ...next[rIdx], right: e.target.value };
+                                  setQMatchTable({ ...qMatchTable, rows: next });
+                                }}
+                                placeholder={`सूची-II पंक्ति ${rIdx + 1}`}
+                                className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100"
+                              />
+                              {qMatchTable.rows.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setQMatchTable({
+                                      ...qMatchTable,
+                                      rows: qMatchTable.rows.filter((_, idx) => idx !== rIdx),
+                                    })
+                                  }
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 cursor-pointer"
+                                  title="पंक्ति हटाएं"
+                                >
+                                  <Minus className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {(() => {
+                      const rawTable = originalQuestion?.table || originalQuestion?.tableData;
+                      const showTable = rawTable && !isTableSameAsMatchTable(rawTable, qMatchTable);
+                      return showTable ? (
+                        <div className="mt-2.5 p-3 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-slate-700">
+                          <span className="text-[10px] font-bold uppercase text-slate-500 block mb-1">
+                            Attached Data Table
+                          </span>
+                          <QuestionTable table={rawTable} />
+                        </div>
+                      ) : null;
+                    })()}
+
+                    {/* Live Student View Preview */}
+                    <div className="mt-3 p-3.5 rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">
+                        छात्र पूर्वावलोकन (Live Student View)
+                      </span>
+                      <ParsedQuestion
+                        text={qText}
+                        question={{
+                          ...(originalQuestion || {}),
+                          text: qText,
+                          options: qOptions,
+                          correctIndex: qCorrectIndex,
+                          matchTable: qMatchTable && qMatchTable.rows.length > 0 ? qMatchTable : undefined,
+                          matchData:
+                            qMatchTable && qMatchTable.rows.length > 0
+                              ? {
+                                  listI: qMatchTable.rows.map((r) => r.left),
+                                  listII: qMatchTable.rows.map((r) => r.right),
+                                }
+                              : undefined,
+                        }}
+                        fontSizeClass="text-sm sm:text-base"
+                      />
+                    </div>
                   </div>
 
                   {/* Options Editor */}

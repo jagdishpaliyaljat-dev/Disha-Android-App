@@ -429,13 +429,47 @@ export function extractMatchTable(stem: string): { leftTitle?: string; rightTitl
   const hasTableSeparator = lines.some(l => isPipeTableSeparatorLine(l));
   const pipeLines = lines.filter(l => isLikelyPipeTableLine(l));
 
-  if (pipeLines.length < 2 && !hasTableSeparator) return undefined;
+  // Also support tab-separated or multi-space-aligned 2-column match rows when a match header is present
+  const isMatchContext = /सूची|List|Column|स्तम्भ|स्तंभ|सुमेलित/i.test(stem);
+  const splitDelimited = (l: string): string[] | null => {
+    if (l.includes('|')) {
+      if (isPipeTableSeparatorLine(l) || /^[\s|\-:]+$/.test(l)) return null;
+      const parts = splitPipeTableRow(l);
+      return parts.length >= 2 ? parts : null;
+    }
+    if (l.includes('\t')) {
+      const parts = l.split(/\t+/).map(p => p.trim()).filter(Boolean);
+      return parts.length >= 2 ? parts : null;
+    }
+    if (isMatchContext && /\s{2,}/.test(l)) {
+      const parts = l.split(/\s{2,}/).map(p => p.trim()).filter(Boolean);
+      return parts.length >= 2 ? parts : null;
+    }
+    return null;
+  };
+
+  let candidateLines: string[] = [];
+  if (pipeLines.length >= 2 || (pipeLines.length >= 1 && hasTableSeparator)) {
+    candidateLines = pipeLines;
+  } else if (isMatchContext) {
+    const delimitedLines = lines.filter(l => {
+      if (/^(?:कूट|कोड|Codes?|नीचे\s*दिय[ेए]|सही\s*(?:उत्तर|कूट)|सुमेलित)/i.test(l)) return false;
+      if (/^[A-D]\s+[A-D]\s+[A-D]/i.test(l)) return false;
+      const parts = splitDelimited(l);
+      return Boolean(parts && parts.length === 2);
+    });
+    if (delimitedLines.length >= 2) {
+      candidateLines = delimitedLines;
+    }
+  }
+
+  if (candidateLines.length < 2) return undefined;
 
   // Inspect actual column counts first — never truncate a 3+ column data table!
-  const nonSepRows = pipeLines
-    .filter(l => !isPipeTableSeparatorLine(l))
-    .map(l => splitPipeTableRow(l))
-    .filter(cells => cells.length >= 2);
+  const nonSepRows = candidateLines
+    .filter(l => !isPipeTableSeparatorLine(l) && !/^[\s|\-:]+$/.test(l))
+    .map(l => splitDelimited(l))
+    .filter((cells): cells is string[] => Boolean(cells && cells.length >= 2));
   if (nonSepRows.length === 0) return undefined;
   const maxCols = Math.max(...nonSepRows.map(r => r.length));
   if (maxCols > 2) return undefined;
@@ -447,39 +481,49 @@ export function extractMatchTable(stem: string): { leftTitle?: string; rightTitl
   let leftTitle = 'सूची-I';
   let rightTitle = 'सूची-II';
   const rows: { left: string; right: string }[] = [];
+  const consumedSet = new Set<string>();
   let isFirstRow = true;
 
-  nonSepRows.forEach(parts => {
-    if (parts.length === 2) {
-      const p0 = parts[0];
-      const p1 = parts[1];
-
-      const isHeaderKeyword = /^(?:सूची-?|List-?|Column-?|स्तम्भ|स्तंभ|खण्ड|Table|अभयारण्य|विषय|जिला|राज्य)\s*[I1A]?$/i.test(p0) ||
-                              (/सूची|List|Column|स्तम्भ|स्तंभ|खण्ड|अभयारण्य|विषय|जिला|राज्य/i.test(p0) && /सूची|List|Column|स्तम्भ|स्तंभ|खण्ड|जीव|वर्ष|विवरण|वन्यजीव/i.test(p1) && !/\d+/.test(p0));
-
-      if (isFirstRow || isHeaderKeyword) {
-        if (isHeaderKeyword || !/\d+/.test(p0)) {
-          leftTitle = p0;
-          rightTitle = p1;
-          isFirstRow = false;
-          return;
-        }
-      }
-
-      isFirstRow = false;
-
-      // Only strip explicit list markers followed by whitespace (never mangle decimals like 2.5 or ranges like 1-10)
-      const leftClean = p0.replace(/^(?:\(\s*(?:[0-9]+|[a-dA-Dक-घ]|I{1,3}|IV|VI{0,3})\s*\)|(?:[0-9]+|[a-dA-Dक-घ]|I{1,3}|IV|VI{0,3})[.):])\s+/, '').trim();
-      const rightClean = p1.replace(/^(?:\(\s*(?:[0-9]+|[a-dA-Dक-घ]|i{1,3}|iv|vi{0,3})\s*\)|(?:[0-9]+|[a-dA-Dक-घ]|i{1,3}|iv|vi{0,3})[.):])\s+/, '').trim();
-
-      rows.push({ left: leftClean || p0, right: rightClean || p1 });
+  candidateLines.forEach(line => {
+    if (isPipeTableSeparatorLine(line) || /^[\s|\-:]+$/.test(line)) {
+      consumedSet.add(line);
+      return;
     }
+
+    const parts = splitDelimited(line);
+    if (!parts || parts.length !== 2) return;
+
+    const p0 = parts[0];
+    const p1 = parts[1];
+
+    const isHeaderKeyword =
+      /^(?:सूची|List|Column|स्तम्भ|स्तंभ|खण्ड|Table)\s*[-–—]?\s*[I1A]?/i.test(p0) &&
+      /^(?:सूची|List|Column|स्तम्भ|स्तंभ|खण्ड|Table)\s*[-–—]?\s*[II2B]?/i.test(p1);
+
+    const isGenericHeader =
+      isFirstRow &&
+      (/सूची|List|Column|स्तम्भ|स्तंभ|खण्ड|अभयारण्य|विषय|जिला|राज्य/i.test(p0) &&
+        /सूची|List|Column|स्तम्भ|स्तंभ|खण्ड|जीव|वर्ष|विवरण|वन्यजीव|स्थान|संस्थापक|लेखक|पुस्तक/i.test(p1) &&
+        !/^(?:\(?[a-dA-D1-4]\)?[.)\-–]|\([iIvVxX]+\))\s/.test(p0));
+
+    if (isHeaderKeyword || isGenericHeader) {
+      leftTitle = p0;
+      rightTitle = p1;
+      consumedSet.add(line);
+      isFirstRow = false;
+      return;
+    }
+
+    isFirstRow = false;
+    consumedSet.add(line);
+    rows.push({ left: p0, right: p1 });
   });
 
-  if (rows.length === 0) return undefined;
+  // Fail safe: never strip lines from stem if fewer than 2 valid rows were extracted
+  if (rows.length < 2) return undefined;
 
   const introLines = lines
-    .filter(l => !isLikelyPipeTableLine(l))
+    .filter(l => !consumedSet.has(l) && !isPipeTableSeparatorLine(l) && !/^[\s|\-:]+$/.test(l))
     .map(l => l.replace(/^\s*(?:Q\.?|प्रश्न|Question|Que\.?)\s*\(?\d*[.):]?\s*/i, '').replace(/^[:.\-–]\s*/, '').trim())
     .filter(Boolean);
 

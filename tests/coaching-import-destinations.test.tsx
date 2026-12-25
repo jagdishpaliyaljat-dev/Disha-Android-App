@@ -26,6 +26,7 @@ const commitQuestionsMock = vi.fn().mockResolvedValue({
 });
 
 const saveLiveTestMock = vi.fn().mockResolvedValue([{ id: "lt_c1" }]);
+const updateExamMock = vi.fn().mockResolvedValue(undefined);
 const updateSeriesMock = vi.fn().mockResolvedValue(undefined);
 
 const EXISTING_Q: any = {
@@ -135,7 +136,7 @@ vi.mock("../src/utils/coachingHierarchyStorage", () => ({
   updateCoaching: vi.fn().mockResolvedValue(undefined),
   deleteCoaching: vi.fn().mockResolvedValue({ success: true, message: "ok" }),
   addCoachingExam: vi.fn().mockResolvedValue({ id: "e-new" }),
-  updateCoachingExam: vi.fn().mockResolvedValue(undefined),
+  updateCoachingExam: (...args: any[]) => updateExamMock(...args),
   deleteCoachingExam: vi.fn().mockResolvedValue({ success: true, message: "ok" }),
   addCoachingTestSeries: vi.fn().mockResolvedValue({ id: "s-new" }),
   deleteCoachingTestSeries: vi.fn().mockResolvedValue({ success: true, message: "ok" }),
@@ -265,9 +266,9 @@ describe("Coaching Series import destinations (HTML + AI)", () => {
     await flush();
 
     // Destination tab + cascade preset present
-    expect(container.textContent).toContain("Coaching Series");
+    expect(container.textContent).toContain("Premium Test Series");
     const seriesSelect = Array.from(container.querySelectorAll("select")).find(
-      (s) => s.getAttribute("aria-label") === "Coaching test series"
+      (s) => s.getAttribute("aria-label") === "Test name series"
     ) as HTMLSelectElement;
     expect(seriesSelect, "series select").toBeTruthy();
     expect(seriesSelect.value).toBe("series-1");
@@ -286,6 +287,63 @@ describe("Coaching Series import destinations (HTML + AI)", () => {
     expect(saved.questionCount).toBe(2);
     expect(saved.questions.some((q: any) => (q.text || "").includes("Taragarh"))).toBe(true);
     expect(onImportToCoachingSeries).toHaveBeenCalled();
+  });
+
+  it("HTML import: auto-switches to Create New Test when 0 direct tests exist and optional Test Name Series is None", async () => {
+    await act(async () => {
+      root.render(
+        <HTMLImportMCQModal
+          isOpen={true}
+          onClose={vi.fn()}
+          subjects={subjects}
+          chapters={chapters}
+          initialTargetType="coaching_series"
+          initialCoachingId="coaching-1"
+          initialExamId="exam-1"
+          onImportQuestions={vi.fn()}
+        />
+      );
+    });
+    await flush();
+    await flush();
+
+    const seriesSelect = Array.from(container.querySelectorAll("select")).find(
+      (s) => s.getAttribute("aria-label") === "Test name series"
+    ) as HTMLSelectElement;
+    expect(seriesSelect, "optional series select").toBeTruthy();
+    expect(seriesSelect.value).toBe("");
+
+    // Because exam-1 has 0 direct tests, modal must auto-switch to "Create New Test"
+    // and disable "Add to Existing Test (0)" so the user never hits "Save Failed".
+    const existingRadio = Array.from(container.querySelectorAll("label")).find((l) =>
+      l.textContent?.includes("Add to Existing Test")
+    )?.querySelector("input[type=radio]") as HTMLInputElement;
+    const createNewRadio = Array.from(container.querySelectorAll("label")).find((l) =>
+      l.textContent?.includes("Create New Test")
+    )?.querySelector("input[type=radio]") as HTMLInputElement;
+    expect(existingRadio.disabled).toBe(true);
+    expect(createNewRadio.checked).toBe(true);
+    expect(container.textContent).toContain("New Test Title (optional)");
+    expect(container.textContent).not.toContain("New Test Title *");
+    expect(container.textContent).toContain("No direct tests here yet");
+
+    // Import directly without manually toggling any radio or selecting optional Test Name Series.
+    await parseSampleHtml();
+    await clickButton("Import 1 Question");
+    await clickButton("Yes, Import Now");
+    await flush();
+
+    expect(saveLiveTestMock).toHaveBeenCalledTimes(1);
+    const saved = saveLiveTestMock.mock.calls[0][0];
+    expect(saved.coachingId).toBe("coaching-1");
+    expect(saved.examId).toBe("exam-1");
+    expect(saved.seriesId).toBeUndefined();
+    expect(saved.status).toBe("live");
+    expect(updateExamMock).toHaveBeenCalledWith(
+      "exam-1",
+      expect.objectContaining({ directTestIds: expect.arrayContaining([saved.id]) })
+    );
+    expect(updateSeriesMock).not.toHaveBeenCalled();
   });
 
   it("HTML import: current_form draft hands questions back without direct saveLiveTest", async () => {
@@ -350,9 +408,9 @@ describe("Coaching Series import destinations (HTML + AI)", () => {
     await flush();
     await flush();
 
-    expect(container.textContent).toContain("Coaching Series");
+    expect(container.textContent).toContain("Premium Test Series");
     const seriesSelect = Array.from(container.querySelectorAll("select")).find(
-      (s) => s.getAttribute("aria-label") === "Coaching test series"
+      (s) => s.getAttribute("aria-label") === "Test name series"
     ) as HTMLSelectElement;
     expect(seriesSelect, "AI series select").toBeTruthy();
     expect(seriesSelect.value).toBe("series-1");
@@ -384,8 +442,47 @@ describe("Coaching Series import destinations (HTML + AI)", () => {
     expect(saved.examId).toBe("exam-1");
     expect(saved.seriesId).toBe("series-1");
     expect(saved.questions.some((q: any) => (q.text || "").includes("AI Coaching Question One"))).toBe(true);
-    // Standalone coaching destination does not commit to the question bank.
+    // Standalone destination does not commit to the question bank.
     expect(commitQuestionsMock).not.toHaveBeenCalled();
     expect(onImportToCoachingSeries).toHaveBeenCalled();
+  });
+
+  it("AI import: auto-switches to Create New Test when 0 direct tests exist and optional Test Name Series is None", async () => {
+    const store: UserQuestionsStore = {
+      customSubjects: subjects,
+      customChapters: chapters,
+      customTopics: [],
+      customQuestions: [],
+      deletedQuestionIds: [],
+    } as any;
+
+    await act(async () => {
+      root.render(
+        <AIImportModal
+          isOpen={true}
+          onClose={vi.fn()}
+          questionsStore={store}
+          subjects={subjects}
+          chapters={chapters}
+          onImportQuestions={vi.fn()}
+          initialDestination="coaching"
+          initialCoachingId="coaching-1"
+          initialExamId="exam-1"
+        />
+      );
+    });
+    await flush();
+    await flush();
+
+    const existingRadio = Array.from(container.querySelectorAll("label")).find((l) =>
+      l.textContent?.includes("Add to Existing Test")
+    )?.querySelector("input[type=radio]") as HTMLInputElement;
+    const createNewRadio = Array.from(container.querySelectorAll("label")).find((l) =>
+      l.textContent?.includes("Create New Test")
+    )?.querySelector("input[type=radio]") as HTMLInputElement;
+    expect(existingRadio.disabled).toBe(true);
+    expect(createNewRadio.checked).toBe(true);
+    expect(container.textContent).toContain("New Test Title (optional)");
+    expect(container.textContent).toContain("No direct tests here yet");
   });
 });

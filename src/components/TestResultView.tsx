@@ -207,7 +207,7 @@ const ResultQuestionRow: React.FC<{
       {expanded && (
         <div className="pl-4 pr-3.5 pb-4 pt-2 space-y-3 border-t border-[var(--disha-border-subtle)]">
           <div className="font-hindi text-[var(--disha-text-primary)] text-sm sm:text-base font-semibold leading-relaxed">
-            <ParsedQuestion text={item.text} fontSizeClass="text-base sm:text-lg leading-relaxed font-semibold" />
+            <ParsedQuestion text={item.text} question={item} fontSizeClass="text-base sm:text-lg leading-relaxed font-semibold" />
           </div>
 
           <div className="space-y-1.5">

@@ -25,9 +25,9 @@ interface TestQuestionManagerProps {
   /** Used by the HTML importer to attach questions to the test being edited. */
   htmlImportTestId?: string;
   /**
-   * Coaching institute tags of the test being edited. When a seriesId is
-   * present, the HTML/AI importers open directly on the
-   * "Coaching Institute Test Series" destination with these preselected.
+   * Premium Test Series tags of the test being edited. When examId or seriesId
+   * is present, the HTML/AI importers open directly on the
+   * "Premium Test Series" destination with these preselected.
    */
   presetTags?: { coachingId?: string; examId?: string; seriesId?: string };
   onImportQuestions?: (newQuestions: Question[]) => void;
@@ -56,7 +56,7 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
   presetTags,
   onImportQuestions,
 }) => {
-  const isCoachingTest = Boolean(presetTags?.seriesId);
+  const isCoachingTest = Boolean(presetTags?.examId || presetTags?.seriesId);
   const [showManualAdd, setShowManualAdd] = useState(false);
   const [manualDraft, setManualDraft] = useState<QuestionDraft>(emptyDraft());
   const [manualError, setManualError] = useState<string | null>(null);
