@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Chapter, Question, Subject, SubTopic, Topic } from "../../types";
 import {
   ArrowLeft,
+  Calendar,
   Check,
   ChevronRight,
   Database,
@@ -22,6 +23,14 @@ import {
   getSubTopicDisplayName,
   getTopicDisplayName,
 } from "../../utils/curriculumUtils";
+import {
+  YEAR_FILTER_ALL,
+  YEAR_FILTER_NONE,
+  buildQuestionYearsMap,
+  formatQuestionYearBadge,
+  getQuestionYearCounts,
+  matchesYearFilter,
+} from "../../utils/questionYearFilter";
 
 interface InlineQuestionBankExplorerProps {
   subjects: Subject[];
@@ -61,6 +70,7 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
   const [questionSearch, setQuestionSearch] = useState("");
   const [debouncedQuestionSearch, setDebouncedQuestionSearch] = useState("");
   const [filterType, setFilterType] = useState<"all" | "custom" | "base">("all");
+  const [yearFilter, setYearFilter] = useState<string>(YEAR_FILTER_ALL);
   const [visibleLimit, setVisibleLimit] = useState(INITIAL_VISIBLE_LIMIT);
 
   // Selection & inline management dialogs
@@ -164,6 +174,7 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
     setDebouncedQuestionSearch("");
     setFilterType("all");
     setSubTopicFilter("all");
+    setYearFilter(YEAR_FILTER_ALL);
     setCustomQuantity("");
     setQuantityError(null);
     setVisibleLimit(INITIAL_VISIBLE_LIMIT);
@@ -251,7 +262,12 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
     return { byId, unassigned };
   }, [baseTopicQuestions, activeTopicSubTopics]);
 
-  const filteredTopicQuestions = useMemo(() => {
+  const questionYearsMap = useMemo(
+    () => buildQuestionYearsMap(baseTopicQuestions),
+    [baseTopicQuestions]
+  );
+
+  const scopedTopicQuestions = useMemo(() => {
     let list = baseTopicQuestions;
 
     if (filterType === "custom") {
@@ -267,10 +283,25 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
       list = list.filter((q) => q.subtopicId === subTopicFilter);
     }
 
+    return list;
+  }, [baseTopicQuestions, filterType, subTopicFilter, activeTopicSubTopics]);
+
+  const yearCounts = useMemo(
+    () => getQuestionYearCounts(scopedTopicQuestions, questionYearsMap),
+    [scopedTopicQuestions, questionYearsMap]
+  );
+
+  const filteredTopicQuestions = useMemo(() => {
+    let list = scopedTopicQuestions;
+
+    if (yearFilter !== YEAR_FILTER_ALL) {
+      list = list.filter((q) => matchesYearFilter(q, yearFilter, questionYearsMap));
+    }
+
     if (debouncedQuestionSearch) {
       const lower = debouncedQuestionSearch.toLowerCase();
       list = list.filter((q) => {
-        const textMatch = String(q.question || "").toLowerCase().includes(lower);
+        const textMatch = String(q.text || q.question || "").toLowerCase().includes(lower);
         const idMatch = String(q.id || "").toLowerCase().includes(lower);
         const examMatch = String(q.exam || "").toLowerCase().includes(lower);
         const optionsMatch = q.options?.some((o) => String(o || "").toLowerCase().includes(lower));
@@ -280,10 +311,9 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
 
     return list;
   }, [
-    baseTopicQuestions,
-    filterType,
-    subTopicFilter,
-    activeTopicSubTopics,
+    scopedTopicQuestions,
+    yearFilter,
+    questionYearsMap,
     debouncedQuestionSearch,
   ]);
 
@@ -366,9 +396,24 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
     setIsBulkMoving(true);
     try {
       await onBulkMoveQuestions(ids, targetChapterId, targetTopicId, targetSubTopicId);
-      setTopicFetchedQuestions((prev) =>
-        prev ? prev.filter((q) => !selectedQuestionIds.has(q.id)) : null
-      );
+      const movedSet = new Set(ids);
+      setTopicFetchedQuestions((prev) => {
+        if (!prev) return null;
+        if (selectedTopicId === targetTopicId) {
+          return prev.map((q) => {
+            if (!movedSet.has(q.id)) return q;
+            const updatedQ: Question = {
+              ...q,
+              chapterId: targetChapterId,
+              topicId: targetTopicId,
+            };
+            if (targetSubTopicId) updatedQ.subtopicId = targetSubTopicId;
+            else delete updatedQ.subtopicId;
+            return updatedQ;
+          });
+        }
+        return prev.filter((q) => !movedSet.has(q.id));
+      });
       setSelectedQuestionIds(new Set());
       setShowBulkMoveModal(false);
       showNotification(`Moved ${ids.length} question(s).`);
@@ -733,6 +778,91 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
             </div>
           )}
 
+          {/* Year Filter Pills & Quick Move */}
+          {(yearCounts.years.length > 0 || yearFilter !== YEAR_FILTER_ALL) && (
+            <div className="bg-white dark:bg-ink-800 rounded-[18px] p-3 border border-slate-200 dark:border-ink-600 space-y-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  <Calendar className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                  <span>Filter by Year</span>
+                </div>
+                {yearFilter !== YEAR_FILTER_ALL &&
+                  filteredTopicQuestions.length > 0 &&
+                  onBulkMoveQuestions && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedQuestionIds(new Set(filteredTopicQuestions.map((q) => q.id)));
+                        setShowBulkMoveModal(true);
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap shadow-xs cursor-pointer active:scale-95 transition-ui"
+                    >
+                      <FolderInput className="w-3.5 h-3.5" />
+                      <span>
+                        Move {yearFilter === YEAR_FILTER_NONE ? "No Year" : yearFilter} (
+                        {filteredTopicQuestions.length})
+                      </span>
+                    </button>
+                  )}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setYearFilter(YEAR_FILTER_ALL);
+                    setSelectedQuestionIds(new Set());
+                    setVisibleLimit(INITIAL_VISIBLE_LIMIT);
+                  }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    yearFilter === YEAR_FILTER_ALL
+                      ? "bg-amber-600 text-white"
+                      : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-ink-600"
+                  }`}
+                >
+                  All Years ({scopedTopicQuestions.length})
+                </button>
+
+                {yearCounts.years.map(({ year, count }) => (
+                  <button
+                    key={year}
+                    type="button"
+                    onClick={() => {
+                      setYearFilter(year);
+                      setSelectedQuestionIds(new Set());
+                      setVisibleLimit(INITIAL_VISIBLE_LIMIT);
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-colors cursor-pointer ${
+                      yearFilter === year
+                        ? "bg-amber-600 text-white"
+                        : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-ink-600"
+                    }`}
+                  >
+                    {year} ({count})
+                  </button>
+                ))}
+
+                {yearCounts.noYearCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setYearFilter(YEAR_FILTER_NONE);
+                      setSelectedQuestionIds(new Set());
+                      setVisibleLimit(INITIAL_VISIBLE_LIMIT);
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                      yearFilter === YEAR_FILTER_NONE
+                        ? "bg-amber-600 text-white"
+                        : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-ink-600"
+                    }`}
+                  >
+                    No Year ({yearCounts.noYearCount})
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Manage Questions Toolbar */}
           <div className="bg-white dark:bg-ink-800 rounded-[18px] p-3.5 border border-slate-200 dark:border-ink-600 space-y-2.5">
             <div className="flex flex-col sm:flex-row gap-2">
@@ -886,6 +1016,7 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                     setShowBulkMoveModal,
                     showNotification,
                     onDeleteQuestion: handleDeleteSingle,
+                    yearBadge: formatQuestionYearBadge(questionYearsMap.get(q.id)),
                   }}
                 />
               ))}

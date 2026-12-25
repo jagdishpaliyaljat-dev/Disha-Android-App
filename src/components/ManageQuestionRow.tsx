@@ -1,6 +1,6 @@
 import React from "react";
 import { Question } from "../types";
-import { CheckSquare, Square, FolderInput, Edit3, Trash2 } from "lucide-react";
+import { CheckSquare, Square, FolderInput, Edit3, Trash2, Calendar } from "lucide-react";
 import { RichText } from "./RichText";
 import { QuestionTable } from "./QuestionTable";
 import { MatchFollowingBlock } from "./MCQQuestionBlocks";
@@ -19,6 +19,7 @@ interface RowProps {
     setShowBulkMoveModal: (show: boolean) => void;
     showNotification: (msg: string) => void;
     onDeleteQuestion: (id: string) => void;
+    yearBadge?: string | null;
   };
   style: React.CSSProperties;
 }
@@ -69,6 +70,13 @@ const ManageQuestionRowComponent: React.FC<RowProps> = ({ data, style }) => {
                 <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] font-medium">
                 Base
                 </span>
+            )}
+
+            {data.yearBadge && (
+              <span className="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-[10px] font-mono font-bold border border-amber-200/60 dark:border-amber-800/60 flex items-center gap-1">
+                <Calendar className="w-2.5 h-2.5 shrink-0" />
+                <span>{data.yearBadge}</span>
+              </span>
             )}
 
             {/* Approval Status Badge */}
@@ -214,6 +222,7 @@ export const ManageQuestionRow = React.memo(ManageQuestionRowComponent, (prevPro
     prevProps.data.q === nextProps.data.q &&
     prevProps.data.idx === nextProps.data.idx &&
     prevProps.data.isSelected === nextProps.data.isSelected &&
-    prevProps.data.isDeletingSingle === nextProps.data.isDeletingSingle
+    prevProps.data.isDeletingSingle === nextProps.data.isDeletingSingle &&
+    prevProps.data.yearBadge === nextProps.data.yearBadge
   );
 });
