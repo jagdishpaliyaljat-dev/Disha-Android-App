@@ -137,13 +137,63 @@ function collapseRawTextNewlines(node: Node): void {
   }
 }
 
+function convertHtmlMathNodesToText(root: Element): void {
+  const doc = root.ownerDocument || document;
+
+  // 1. Preserve MathML LaTeX annotations as $...$ / $$...$$ before stripping tags
+  root.querySelectorAll("math").forEach((mathEl) => {
+    const annotation = mathEl.querySelector("annotation[encoding='application/x-tex'], annotation[encoding='text/x-latex']");
+    if (annotation && annotation.textContent?.trim()) {
+      const tex = annotation.textContent.trim();
+      const isBlock = mathEl.getAttribute("display") === "block";
+      mathEl.replaceWith(doc.createTextNode(isBlock ? `$$${tex}$$` : `$${tex}$`));
+    }
+  });
+
+  // 2. Preserve <sup> and <sub> as Unicode superscripts/subscripts or LaTeX $^{...}$ / $_{...}$
+  const supMap: Record<string, string> = {
+    "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴",
+    "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
+    "+": "⁺", "-": "⁻", "−": "⁻", "=": "⁼", "(": "⁽", ")": "⁾",
+    "n": "ⁿ", "i": "ⁱ",
+  };
+  const subMap: Record<string, string> = {
+    "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄",
+    "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉",
+    "+": "₊", "-": "₋", "−": "₋", "=": "₌", "(": "₍", ")": "₎",
+    "a": "ₐ", "e": "ₑ", "h": "ₕ", "i": "ᵢ", "j": "ⱼ",
+    "k": "ₖ", "l": "ₗ", "m": "ₘ", "n": "ₙ", "o": "ₒ",
+    "p": "ₚ", "r": "ᵣ", "s": "ₛ", "t": "ₜ", "u": "ᵤ",
+    "v": "ᵥ", "x": "ₓ",
+  };
+
+  root.querySelectorAll("sup").forEach((sup) => {
+    const inner = (sup.textContent || "").trim();
+    if (!inner) return;
+    const unicode = [...inner].every((c) => supMap[c] !== undefined)
+      ? [...inner].map((c) => supMap[c]).join("")
+      : `$^{${inner}}$`;
+    sup.replaceWith(doc.createTextNode(unicode));
+  });
+
+  root.querySelectorAll("sub").forEach((sub) => {
+    const inner = (sub.textContent || "").trim();
+    if (!inner) return;
+    const unicode = [...inner].every((c) => subMap[c] !== undefined)
+      ? [...inner].map((c) => subMap[c]).join("")
+      : `$_{${inner}}$`;
+    sub.replaceWith(doc.createTextNode(unicode));
+  });
+}
+
 /**
- * Extracts inner text of an element while converting <br> and block elements to line breaks.
+ * Extracts inner text of an element while converting <br>, block elements, <sup>/<sub>, and MathML safely.
  */
 function getElementFormattedText(el: Element | null): string {
   if (!el) return "";
   const clone = el.cloneNode(true) as Element;
   collapseRawTextNewlines(clone);
+  convertHtmlMathNodesToText(clone);
 
   // Convert <br> tags to newline text nodes
   const doc = el.ownerDocument || document;
@@ -301,12 +351,12 @@ function extractOptionsFromElement(element: Element): { options: string[]; corre
       const textEl = el.querySelector(".opt-text, .choice-text, .text, span:not(.opt-marker)");
       let optText = "";
       if (textEl) {
-        optText = cleanText(textEl.textContent || "");
+        optText = getElementFormattedText(textEl);
       } else {
         // Clone and strip marker badge
         const clone = el.cloneNode(true) as Element;
         clone.querySelectorAll(".opt-marker, .marker, .badge").forEach((m) => m.remove());
-        optText = cleanText(clone.textContent || "");
+        optText = getElementFormattedText(clone);
       }
 
       optText = stripOptionPrefix(optText);
@@ -332,7 +382,7 @@ function extractOptionsFromElement(element: Element): { options: string[]; corre
       if (isCorrect && correctIndex === -1) {
         correctIndex = idx;
       }
-      options.push(stripOptionPrefix(cleanText(li.textContent || "")));
+      options.push(stripOptionPrefix(getElementFormattedText(li)));
     });
     if (options.length >= 1) {
       return { options, correctIndex };
@@ -347,22 +397,34 @@ function extractOptionsFromElement(element: Element): { options: string[]; corre
  */
 function extractTableFromElement(tableEl: HTMLTableElement | null): { caption?: string; headers?: string[]; rows?: string[][] } | undefined {
   if (!tableEl) return undefined;
-  const caption = tableEl.querySelector("caption")?.textContent?.trim() || undefined;
+  const captionEl = tableEl.querySelector("caption");
+  const caption = captionEl ? getElementFormattedText(captionEl) || undefined : undefined;
   const headers: string[] = [];
   const rows: string[][] = [];
 
-  const thElements = tableEl.querySelectorAll("thead th, tr th");
-  thElements.forEach((th) => {
-    headers.push(cleanText(th.textContent || ""));
-  });
+  const theadThs = tableEl.querySelectorAll("thead tr th, thead tr td");
+  if (theadThs.length > 0) {
+    theadThs.forEach((th) => {
+      headers.push(getElementFormattedText(th));
+    });
+  } else {
+    const firstRowThs = tableEl.querySelectorAll("tr:first-child th");
+    firstRowThs.forEach((th) => {
+      headers.push(getElementFormattedText(th));
+    });
+  }
 
   const trElements = tableEl.querySelectorAll("tbody tr, tr");
+  const seenRows = new Set<Element>();
   trElements.forEach((tr) => {
-    // Skip if all children are <th>
+    if (seenRows.has(tr)) return;
+    seenRows.add(tr);
+    // Skip header row in thead or rows containing only <th>
+    if (tr.closest("thead")) return;
     if (tr.querySelectorAll("td").length === 0) return;
     const rowCells: string[] = [];
-    tr.querySelectorAll("td").forEach((td) => {
-      rowCells.push(cleanText(td.textContent || ""));
+    tr.querySelectorAll("td, th").forEach((cell) => {
+      rowCells.push(getElementFormattedText(cell));
     });
     if (rowCells.length > 0) {
       rows.push(rowCells);
@@ -712,11 +774,11 @@ function parseByTableRows(doc: Document): Array<{
 
         const qText = stripQuestionPrefix(getElementFormattedText(cells[qIdx]));
         const options: string[] = [];
-        if (cells[optAIdx]) options.push(stripOptionPrefix(cleanText(cells[optAIdx].textContent || "")));
-        if (cells[optBIdx]) options.push(stripOptionPrefix(cleanText(cells[optBIdx].textContent || "")));
-        if (optCIdx !== -1 && cells[optCIdx]) options.push(stripOptionPrefix(cleanText(cells[optCIdx].textContent || "")));
-        if (optDIdx !== -1 && cells[optDIdx]) options.push(stripOptionPrefix(cleanText(cells[optDIdx].textContent || "")));
-        if (optEIdx !== -1 && cells[optEIdx]) options.push(stripOptionPrefix(cleanText(cells[optEIdx].textContent || "")));
+        if (cells[optAIdx]) options.push(stripOptionPrefix(getElementFormattedText(cells[optAIdx])));
+        if (cells[optBIdx]) options.push(stripOptionPrefix(getElementFormattedText(cells[optBIdx])));
+        if (optCIdx !== -1 && cells[optCIdx]) options.push(stripOptionPrefix(getElementFormattedText(cells[optCIdx])));
+        if (optDIdx !== -1 && cells[optDIdx]) options.push(stripOptionPrefix(getElementFormattedText(cells[optDIdx])));
+        if (optEIdx !== -1 && cells[optEIdx]) options.push(stripOptionPrefix(getElementFormattedText(cells[optEIdx])));
 
         let correctIndex = 0;
         if (ansIdx !== -1 && cells[ansIdx]) {

@@ -115,20 +115,83 @@ export function extractStructuredContent(text: string): {
 // E.g. \text{Fe} + \text{CuSO}_{4} \rightarrow \text{FeSO}_{4} + \text{Cu} -> Fe + CuSO₄ → FeSO₄ + Cu
 // ─────────────────────────────────────────────────────────────
 
+function replaceBalancedFrac(input: string): string {
+  const readGroup = (str: string, startIdx: number): { content: string; end: number } | null => {
+    let i = startIdx;
+    while (i < str.length && /\s/.test(str[i])) i++;
+    if (i >= str.length || str[i] !== "{") return null;
+    let depth = 0;
+    const contentStart = i + 1;
+    for (; i < str.length; i++) {
+      if (str[i] === "\\" && i + 1 < str.length) {
+        i++;
+        continue;
+      }
+      if (str[i] === "{") depth++;
+      else if (str[i] === "}") {
+        depth--;
+        if (depth === 0) {
+          return { content: str.slice(contentStart, i), end: i + 1 };
+        }
+      }
+    }
+    return null;
+  };
+
+  let out = "";
+  let idx = 0;
+  while (idx < input.length) {
+    const pos = input.indexOf("\\frac", idx);
+    if (pos === -1) {
+      out += input.slice(idx);
+      break;
+    }
+    out += input.slice(idx, pos);
+    const afterCmd = pos + 5;
+    if (afterCmd < input.length && /[a-zA-Z]/.test(input[afterCmd])) {
+      out += "\\frac";
+      idx = afterCmd;
+      continue;
+    }
+    const num = readGroup(input, afterCmd);
+    if (!num) {
+      out += "\\frac";
+      idx = afterCmd;
+      continue;
+    }
+    const den = readGroup(input, num.end);
+    if (!den) {
+      out += "\\frac";
+      idx = afterCmd;
+      continue;
+    }
+    const numFormatted = replaceBalancedFrac(num.content);
+    const denFormatted = replaceBalancedFrac(den.content);
+    out += `(${numFormatted})/(${denFormatted})`;
+    idx = den.end;
+  }
+  return out;
+}
+
 export function formatMathAndChemistryLatex(text: string | null | undefined): string {
   if (!text) return "";
   let s = String(text);
 
-  // Preserve math blocks ($...$, $$...$$, \(...\), \[...\\]) so KaTeX renders LaTeX commands cleanly
-  // Use ##MBKN## to avoid collision with subscript _digit replacement logic
+  // Preserve math blocks ($...$, $$...$$, \(...\), \[...\]) and bare LaTeX environments
+  // (\begin{array|tabular|matrix|...}...\end{...}) so KaTeX / table renderers handle them cleanly.
+  // Use ##MBKN## to avoid collision with subscript _digit replacement logic.
   const mathBlocks: string[] = [];
-  s = s.replace(/(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+?\$)/g, (match) => {
-    mathBlocks.push(match);
-    return `##MBK${mathBlocks.length - 1}##`;
-  });
+  s = s.replace(
+    /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\\begin\{(array|tabular|matrix|pmatrix|bmatrix|Bmatrix|vmatrix|Vmatrix|cases|aligned|align\*?|equation\*?|gather\*?)\}[\s\S]*?\\end\{\2\}|(?<!\\)\$[^$\n]+?(?<!\\)\$)/gi,
+    (match) => {
+      mathBlocks.push(match);
+      return `##MBK${mathBlocks.length - 1}##`;
+    }
+  );
 
-  // 0. Normalize escaped backslashes (e.g. \\text -> \text, \\times -> \times)
-  s = s.replace(/\\{2,}([a-zA-Z\{\}\[\]\^\_\+\-\*\/\(\)\:\;\,\.\<\>\=])/g, "\\$1");
+  // 0. Normalize double-escaped LaTeX commands (e.g. \\text -> \text, \\times -> \times),
+  //    while preserving standalone row breaks `\\ ` / `\\\n`.
+  s = s.replace(/\\{2,}([a-zA-Z\{\}\[\]\^\_\(\)\:\;\,\.\<\>\=])/g, "\\$1");
 
   // 1. Reaction arrows and directions
   s = s.replace(/\\xrightarrow\s*(?:\[[^\]]*\])?\s*\{([^\}]*)\}/g, (_, over) => {
@@ -167,15 +230,13 @@ export function formatMathAndChemistryLatex(text: string | null | undefined): st
   s = s.replace(/\\omega\b/g, "ω");
   s = s.replace(/\\Omega\b/g, "Ω");
 
-  // 4. Fractions & Roots
-  s = s.replace(/\\frac\s*\{([^\}]+)\}\s*\{([^\}]+)\}/g, "($1)/($2)");
-  s = s.replace(/\\sqrt\s*\{([^\}]+)\}/g, "√($1)");
+  // 4. Balanced nested fractions & roots (including nth root \sqrt[n]{x})
+  s = replaceBalancedFrac(s);
 
-  // 5. Subscripts & Superscripts
   const subMap: Record<string, string> = {
     "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄",
     "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉",
-    "+": "₊", "-": "₋", "=": "₌", "(": "₍", ")": "₎",
+    "+": "₊", "-": "₋", "−": "₋", "=": "₌", "(": "₍", ")": "₎",
     "a": "ₐ", "e": "ₑ", "h": "ₕ", "i": "ᵢ", "j": "ⱼ",
     "k": "ₖ", "l": "ₗ", "m": "ₘ", "n": "ₙ", "o": "ₒ",
     "p": "ₚ", "r": "ᵣ", "s": "ₛ", "t": "ₜ", "u": "ᵤ",
@@ -185,20 +246,66 @@ export function formatMathAndChemistryLatex(text: string | null | undefined): st
   const supMap: Record<string, string> = {
     "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴",
     "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
-    "+": "⁺", "-": "⁻", "=": "⁼", "(": "⁽", ")": "⁾",
+    "+": "⁺", "-": "⁻", "−": "⁻", "=": "⁼", "(": "⁽", ")": "⁾",
     "n": "ⁿ", "i": "ⁱ"
   };
 
-  s = s.replace(/_\{([0-9a-zA-Z\+\-\(\)]+)\}/g, (_, chars) => {
-    if (chars === "(s)" || chars === "(l)" || chars === "(g)" || chars === "(aq)") return "(" + chars.slice(1, -1) + ")";
-    return chars.split("").map((c: string) => subMap[c] || c).join("");
-  });
-  s = s.replace(/_([0-9])/g, (_, d) => subMap[d] || d);
+  const toSupAllOrNothing = (chars: string): string | null => {
+    if (!chars) return null;
+    const mapped: string[] = [];
+    for (const c of chars) {
+      if (supMap[c] === undefined) return null;
+      mapped.push(supMap[c]);
+    }
+    return mapped.join("");
+  };
 
-  s = s.replace(/\^\{([0-9a-zA-Z\+\-\(\)]+)\}/g, (_, chars) => {
-    return chars.split("").map((c: string) => supMap[c] || c).join("");
+  const toSubAllOrNothing = (chars: string): string | null => {
+    if (!chars) return null;
+    const mapped: string[] = [];
+    for (const c of chars) {
+      if (subMap[c] === undefined) return null;
+      mapped.push(subMap[c]);
+    }
+    return mapped.join("");
+  };
+
+  s = s.replace(/\\sqrt\s*\[([^\]]+)\]\s*\{([^\}]+)\}/g, (_, n, inner) => {
+    const supN = toSupAllOrNothing(String(n).trim());
+    return supN ? `${supN}√(${inner})` : `$\\sqrt[${n}]{${inner}}$`;
   });
-  s = s.replace(/\^([0-9])/g, (_, d) => supMap[d] || d);
+  s = s.replace(/\\sqrt\s*\{([^\}]+)\}/g, "√($1)");
+
+  // 5. Subscripts & Superscripts (all-or-nothing Unicode; wrap complex ones in $...$ if unmapped)
+  s = s.replace(/_\{([^\}]+)\}/g, (full, chars) => {
+    if (chars === "(s)" || chars === "(l)" || chars === "(g)" || chars === "(aq)") return "(" + chars.slice(1, -1) + ")";
+    const converted = toSubAllOrNothing(chars);
+    return converted !== null ? converted : full;
+  });
+  s = s.replace(/_([+\-−]?[0-9]+)/g, (full, chars) => {
+    const converted = toSubAllOrNothing(chars);
+    return converted !== null ? converted : full;
+  });
+
+  // Wrap braced exponents like z^{1/2}, a^{2b} in $...$ when any char lacks a clean Unicode glyph
+  s = s.replace(/([a-zA-Z0-9\)\]]+)\^\{([^\}]+)\}/g, (full, base, chars) => {
+    const converted = toSupAllOrNothing(chars);
+    return converted !== null ? `${base}${converted}` : `$${base}^{${chars}}$`;
+  });
+  s = s.replace(/\^\{([^\}]+)\}/g, (full, chars) => {
+    const converted = toSupAllOrNothing(chars);
+    return converted !== null ? converted : full;
+  });
+  // Parenthesized exponents like x^(2) or y^(-1)
+  s = s.replace(/\^\(([0-9a-zA-Z\+\-−]+)\)/g, (full, chars) => {
+    const converted = toSupAllOrNothing(chars);
+    return converted !== null ? converted : full;
+  });
+  // Signed or unsigned unbraced numeric exponents like 10^-3, 5^+2, x^2
+  s = s.replace(/\^([+\-−]?[0-9]+)/g, (full, chars) => {
+    const converted = toSupAllOrNothing(chars);
+    return converted !== null ? converted : full;
+  });
 
   // 6. Unwrap \text{...} or \mathrm{...} or \mathbf{...}
   s = s.replace(/\\(?:text|mathrm|mathbf|mathit)\s*\{([^\}]*)\}/g, "$1");
@@ -206,13 +313,12 @@ export function formatMathAndChemistryLatex(text: string | null | undefined): st
   // 7. Clean leftover LaTeX backslashes for spaces
   s = s.replace(/\\(?:quad|qquad|\,|\;|\:|\s)/g, " ");
 
-  // 8. Standardize spaces around operators and arrows
+  // 8. Standardize spaces around reaction arrows only (do NOT mangle C++, A+, +5, etc.)
   s = s.replace(/\s*([→←⇌])\s*/g, " $1 ");
-  s = s.replace(/\s*([+])\s*/g, " + ");
   s = s.replace(/[ \t]{2,}/g, " ");
 
-  // 9. Clean leftover orphaned backslashes
-  s = s.replace(/\\([a-zA-Z0-9\+\-\=×÷→←⇌])/g, "$1");
+  // 9. Clean leftover orphaned backslashes EXCEPT known LaTeX control commands/structural words
+  s = s.replace(/\\(?!(?:begin|end|hline|cline|left|right|frac|sqrt|text|mathrm|mathbf|mathit|vec|hat|bar|overline|underline|matrix|array|tabular)\b)([0-9\+\-\=×÷→←⇌])/g, "$1");
   s = s.replace(/\\+\s+/g, " ");
 
   // Restore math blocks intact using split to prevent $1, $10 substitution issues

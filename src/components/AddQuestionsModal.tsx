@@ -1219,13 +1219,94 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
     handleProcessJSON(rawJson);
   };
 
-  // B. Process Uploaded File (.json, .csv, .txt)
+  // B. Process Uploaded File (.json, .csv, .tsv, .txt, .md, .html, .htm, .docx)
   const handleFileUpload = (file: File) => {
     setParseError(null);
     const fileName = file.name.toLowerCase();
-    const reader = new FileReader();
 
-    reader.onload = (e) => {
+    const mapHtmlResultsToDrafts = async (htmlContent: string) => {
+      const { parseHtmlMCQs } = await import("../utils/htmlMcqParser");
+      const { questions: htmlQs } = parseHtmlMCQs(htmlContent, {
+        defaultSubjectId: selectedSubjectId,
+        defaultChapterId: selectedChapterId,
+        defaultTopicId: selectedTopicId,
+      });
+      if (htmlQs && htmlQs.length > 0) {
+        const drafts: ParsedQuestionDraft[] = htmlQs.map((hq, idx) => ({
+          tempId: hq.tempId || `draft-html-${Date.now()}-${idx}`,
+          chapterId: selectedChapterId,
+          topicId: selectedTopicId,
+          text: hq.questionText,
+          question: hq.questionText,
+          options: hq.options,
+          correctIndex: hq.correctIndex,
+          answer: hq.correctIndex >= 0 ? ["A", "B", "C", "D", "E"][hq.correctIndex] || "" : "",
+          explanation: hq.explanation || "",
+          subject: hq.subject,
+          chapter: hq.chapter,
+          topic: hq.topic,
+          exam: hq.exam,
+          year: hq.year !== undefined ? String(hq.year) : undefined,
+          examHistory: hq.examHistory,
+          questionClassification: hq.questionClassification,
+          isPYQ: hq.isPYQ,
+          source: "json",
+          isValid: hq.isValid,
+          errors: hq.errors,
+          warnings: hq.warnings,
+          hash: hq.hash,
+          isDuplicate: hq.isDuplicate,
+          type: hq.questionType || (hq.matchTable ? "match_following" : hq.table ? "table_based" : "single_correct"),
+          questionType: hq.questionType || (hq.matchTable ? "match_following" : hq.table ? "table_based" : "single_correct"),
+          difficulty: "medium",
+          createdAt: new Date().toISOString(),
+          questionNumber: hq.questionNumber || idx + 1,
+          table: hq.table ? { caption: hq.table.caption, headers: hq.table.headers || [], rows: hq.table.rows || [] } : undefined,
+          tableData: hq.table ? { caption: hq.table.caption, headers: hq.table.headers || [], rows: hq.table.rows || [] } : undefined,
+          matchTable: hq.matchTable && hq.matchTable.rows ? { leftTitle: hq.matchTable.leftTitle, rightTitle: hq.matchTable.rightTitle, rows: hq.matchTable.rows } : undefined,
+        }));
+        setDraftQuestions(drafts);
+        return true;
+      }
+      return false;
+    };
+
+    if (fileName.endsWith(".docx")) {
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const arrayBuffer = e.target?.result as ArrayBuffer;
+        if (!arrayBuffer) {
+          setParseError("Word document is empty.");
+          return;
+        }
+        try {
+          const mammothMod = await import("mammoth");
+          const mammoth = ("default" in mammothMod && mammothMod.default ? mammothMod.default : mammothMod) as {
+            convertToHtml: (input: { arrayBuffer: ArrayBuffer }) => Promise<{ value?: string }>;
+            extractRawText: (input: { arrayBuffer: ArrayBuffer }) => Promise<{ value?: string }>;
+          };
+          const result = await mammoth.convertToHtml({ arrayBuffer });
+          const html = result?.value || "";
+          const handled = await mapHtmlResultsToDrafts(html);
+          if (!handled) {
+            const rawTextResult = await mammoth.extractRawText({ arrayBuffer });
+            const drafts = await UniversalSmartParser.parse(rawTextResult?.value || "", selectedChapterId, selectedTopicId);
+            if (!drafts || drafts.length === 0) {
+              setParseError("No structured questions detected in the Word document.");
+              return;
+            }
+            setDraftQuestions(drafts);
+          }
+        } catch (err: unknown) {
+          setParseError(err instanceof Error ? err.message : "Failed to parse .docx file.");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
       const content = e.target?.result as string;
       if (!content) {
         setParseError("File is empty.");
@@ -1238,10 +1319,15 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
         } else if (fileName.endsWith(".csv") || fileName.endsWith(".tsv")) {
           const drafts = parseCSVQuestions(content, selectedChapterId, selectedTopicId);
           setDraftQuestions(drafts);
+        } else if (fileName.endsWith(".html") || fileName.endsWith(".htm")) {
+          const handled = await mapHtmlResultsToDrafts(content);
+          if (!handled) {
+            setParseError("No structured questions detected in the HTML file.");
+          }
         } else {
-          // Plain text file with production-grade parser
-          const { questions: drafts } = parseRawMcqText(content, selectedChapterId, selectedTopicId);
-          if (drafts.length === 0) {
+          // Plain text / markdown file via UniversalSmartParser (handles JSON-in-txt, math, and tables)
+          const drafts = await UniversalSmartParser.parse(content, selectedChapterId, selectedTopicId);
+          if (!drafts || drafts.length === 0) {
             setParseError("No structured questions detected in the text file.");
             return;
           }
@@ -2732,7 +2818,7 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
                   <input
                     type="file"
                     ref={generalFileInputRef}
-                    accept=".json,.csv,.txt"
+                    accept=".json,.csv,.tsv,.txt,.md,.html,.htm,.docx"
                     className="hidden"
                     onChange={(e) => {
                       const file = e.target.files?.[0];
@@ -4178,10 +4264,10 @@ const InlineDraftEditor: React.FC<InlineDraftEditorProps> = ({
   const handleSave = () => {
     onSave({
       ...draft,
-      text: draft.source === "json" ? text : formatMathAndChemistryLatex(text),
-      options: draft.source === "json" ? options : options.map((opt) => formatMathAndChemistryLatex(opt)),
+      text: text.trim(),
+      options: options.map((opt) => opt.trim()),
       correctIndex,
-      explanation: draft.source === "json" ? explanation : formatMathAndChemistryLatex(explanation),
+      explanation: explanation.trim(),
     });
   };
 

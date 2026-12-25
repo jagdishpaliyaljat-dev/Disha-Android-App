@@ -99,6 +99,25 @@ function splitPairedListColumns(rawBody: string): { leftItems: string[]; rightIt
   return null;
 }
 
+function maskMathAndReturnIsTable(text: string): boolean {
+  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+  const pipeLines = lines.filter((l) => l.includes("|"));
+  if (pipeLines.length >= 2 && lines.some((l) => /^\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?$/.test(l))) {
+    return true;
+  }
+  if (/\\begin\{(?:tabular|array|matrix|pmatrix|bmatrix|vmatrix|cases|aligned)\}/i.test(text)) {
+    return true;
+  }
+  return false;
+}
+
+function maskMathSpans(text: string): string {
+  return text.replace(
+    /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\\)\$[^$\n]+?(?<!\\)\$)/g,
+    (m) => "X".repeat(m.length)
+  );
+}
+
 /**
  * Splits inline multi-statement, assertion-reason, or match-the-following RPSC questions
  * into readable Intro + Numbered/Labeled Items + Closing Question.
@@ -107,6 +126,10 @@ export function formatStructuredQuestion(rawText: string): StructuredQuestionPar
   const clean = (rawText || "").trim();
   if (!clean) {
     return { isStructured: false, intro: "", items: [], outro: "" };
+  }
+  // Never split structured markers when the question contains a table or LaTeX environment block
+  if (maskMathAndReturnIsTable(clean)) {
+    return { isStructured: false, intro: clean, items: [], outro: "" };
   }
 
   // 1. Check Assertion (A) + Reason (R)
@@ -195,11 +218,12 @@ export function formatStructuredQuestion(rawText: string): StructuredQuestionPar
   }
 
   // 3. Check inline numbered statements: "1. ... 2. ... 3. ..."
+  const maskedClean = maskMathSpans(clean);
   const markerRegex = /(?:^|\s)([1-9]\.)\s+/g;
   const markers: { label: string; index: number; endIndex: number }[] = [];
   let match: RegExpExecArray | null;
 
-  while ((match = markerRegex.exec(clean)) !== null) {
+  while ((match = markerRegex.exec(maskedClean)) !== null) {
     const num = parseInt(match[1], 10);
     if (markers.length === 0 && num === 1) {
       markers.push({
@@ -244,7 +268,7 @@ export function formatStructuredQuestion(rawText: string): StructuredQuestionPar
   const expectedLower = ["(a)", "(b)", "(c)", "(d)"];
   const expectedUpper = ["A.", "B.", "C.", "D."];
 
-  while ((match = letterRegex.exec(clean)) !== null) {
+  while ((match = letterRegex.exec(maskedClean)) !== null) {
     const tok = match[1];
     const nextIdx = letterMarkers.length;
     if (nextIdx < 4 && (tok === expectedLower[nextIdx] || tok === expectedUpper[nextIdx])) {

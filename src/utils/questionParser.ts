@@ -1,6 +1,12 @@
 import { Question, ExamHistoryEntry, QuestionClassification } from "../types";
 import { formatMathAndChemistryLatex } from "./questionsParser";
 import {
+  isLikelyPipeTableLine,
+  isPipeTableSeparatorLine,
+  parseLatexTabular,
+  splitPipeTableRow,
+} from "./tableUtils";
+import {
   cleanExamName,
   extractExamsFromText,
   normalizeExamHistory,
@@ -360,43 +366,96 @@ export function extractStatements(cleanStem: string): (string[] & { askLine?: st
   return undefined;
 }
 
+export function extractDataTable(stem: string): { headers: string[]; rows: string[][]; cleanStem: string } | undefined {
+  if (!stem) return undefined;
+
+  // 1. Check LaTeX \begin{tabular}{...}...\end{tabular}
+  const tabularMatch = stem.match(/\\begin\{tabular\}(?:\[[^\]]*\])?\{[^}]*\}[\s\S]*?\\end\{tabular\}/i);
+  if (tabularMatch) {
+    const parsed = parseLatexTabular(tabularMatch[0]);
+    if (parsed && parsed.headers.length >= 2 && parsed.rows.length >= 1) {
+      const cleanStem = stem.replace(tabularMatch[0], "").replace(/\n{3,}/g, "\n\n").trim();
+      return { headers: parsed.headers, rows: parsed.rows, cleanStem };
+    }
+  }
+
+  // 2. Check Markdown pipe tables
+  const rawLines = stem.split("\n");
+  let startIdx = -1;
+  let endIdx = -1;
+
+  for (let i = 0; i < rawLines.length; i++) {
+    if (isLikelyPipeTableLine(rawLines[i])) {
+      let j = i;
+      const candidateLines: string[] = [];
+      while (j < rawLines.length && isLikelyPipeTableLine(rawLines[j])) {
+        candidateLines.push(rawLines[j]);
+        j++;
+      }
+      const hasSeparator = candidateLines.some((l) => isPipeTableSeparatorLine(l));
+      const dataRows = candidateLines
+        .filter((l) => !isPipeTableSeparatorLine(l))
+        .map((l) => splitPipeTableRow(l))
+        .filter((cells) => cells.length >= 2);
+      if (dataRows.length >= 2 && (hasSeparator || dataRows.every((r) => r.length === dataRows[0].length))) {
+        const isMatchListStem = /सुमेलित\s*कीजिए|सूची-?\s*I|List-?\s*I|स्तम्भ-?\s*I|स्तंभ-?\s*I|Match\s+the\s+following/i.test(stem);
+        const colCount = dataRows[0].length;
+        // Leave 2-column match-the-following tables to extractMatchTable()
+        if (colCount === 2 && isMatchListStem) {
+          return undefined;
+        }
+        startIdx = i;
+        endIdx = j - 1;
+        const maxCols = Math.max(...dataRows.map((r) => r.length));
+        const padded = dataRows.map((r) => (r.length < maxCols ? [...r, ...Array(maxCols - r.length).fill("")] : r));
+        const remainingLines = rawLines.filter((_, idx) => idx < startIdx || idx > endIdx);
+        const cleanStem = remainingLines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+        return {
+          headers: padded[0],
+          rows: padded.slice(1),
+          cleanStem,
+        };
+      }
+    }
+  }
+
+  return undefined;
+}
+
 export function extractMatchTable(stem: string): { leftTitle?: string; rightTitle?: string; rows: { left: string; right: string }[]; cleanStem?: string } | undefined {
   if (!stem) return undefined;
   const lines = stem.split('\n').map(l => l.trim()).filter(Boolean);
 
-  const hasTableSeparator = lines.some(l => /^\|?[\s\-:]+\|[\s\-:]+\|?$/.test(l) || /^[-:\s|]{3,}$/.test(l));
-  const pipeLines = lines.filter(l => {
-    if (!l.includes('|')) return false;
-    // Skip single absolute value expressions like |x| or |x - 3| < 5
-    if (/^\s*\|[^|]+\|\s*(?:<|>|=|<=|>=|\+|-|\*|\/|\\le|\\ge|\\ne)?/i.test(l) && !hasTableSeparator && !/सूची|List|Column|स्तम्भ|खण्ड|Table|Chart|Graph/i.test(l)) {
-      return false;
-    }
-    return true;
-  });
+  const hasTableSeparator = lines.some(l => isPipeTableSeparatorLine(l));
+  const pipeLines = lines.filter(l => isLikelyPipeTableLine(l));
 
   if (pipeLines.length < 2 && !hasTableSeparator) return undefined;
+
+  // Inspect actual column counts first — never truncate a 3+ column data table!
+  const nonSepRows = pipeLines
+    .filter(l => !isPipeTableSeparatorLine(l))
+    .map(l => splitPipeTableRow(l))
+    .filter(cells => cells.length >= 2);
+  if (nonSepRows.length === 0) return undefined;
+  const maxCols = Math.max(...nonSepRows.map(r => r.length));
+  if (maxCols > 2) return undefined;
+
+  const isMatchKeyword = /सुमेलित\s*कीजिए|सूची-?\s*I|List-?\s*I|स्तम्भ-?\s*I|स्तंभ-?\s*I|Match\s+the\s+following/i.test(stem) ||
+    nonSepRows.some(r => /सूची|List|Column|स्तम्भ|स्तंभ|खण्ड/i.test(r[0]) || /सूची|List|Column|स्तम्भ|स्तंभ|खण्ड/i.test(r[1]));
+  if (!isMatchKeyword) return undefined;
 
   let leftTitle = 'सूची-I';
   let rightTitle = 'सूची-II';
   const rows: { left: string; right: string }[] = [];
   let isFirstRow = true;
 
-  pipeLines.forEach(line => {
-    // 1. Har line se shuru aur ant ka "|" hatao (trim), phir "|" se split karo
-    const cleanLine = line.replace(/^\|+/, '').replace(/\|+$/, '').trim();
-
-    // 2. "|---|---|" jaisi separator line skip karo
-    if (!cleanLine || /^[\s|\-:]+$/.test(line) || /^[-:\s]+$/.test(cleanLine)) {
-      return;
-    }
-
-    const parts = cleanLine.split('|').map(p => p.trim());
-    if (parts.length >= 2) {
+  nonSepRows.forEach(parts => {
+    if (parts.length === 2) {
       const p0 = parts[0];
       const p1 = parts[1];
 
-      const isHeaderKeyword = /^(?:सूची-?|List-?|Column-?|स्तम्भ|खण्ड|Table|अभयारण्य|विषय|जिला|राज्य)\s*[I1A]?$/i.test(p0) ||
-                              (/सूची|List|Column|स्तम्भ|खण्ड|अभयारण्य|विषय|जिला|राज्य/i.test(p0) && /सूची|List|Column|स्तम्भ|खण्ड|जीव|वर्ष|विवरण|वन्यजीव/i.test(p1) && !/\d+/.test(p0));
+      const isHeaderKeyword = /^(?:सूची-?|List-?|Column-?|स्तम्भ|स्तंभ|खण्ड|Table|अभयारण्य|विषय|जिला|राज्य)\s*[I1A]?$/i.test(p0) ||
+                              (/सूची|List|Column|स्तम्भ|स्तंभ|खण्ड|अभयारण्य|विषय|जिला|राज्य/i.test(p0) && /सूची|List|Column|स्तम्भ|स्तंभ|खण्ड|जीव|वर्ष|विवरण|वन्यजीव/i.test(p1) && !/\d+/.test(p0));
 
       if (isFirstRow || isHeaderKeyword) {
         if (isHeaderKeyword || !/\d+/.test(p0)) {
@@ -409,9 +468,9 @@ export function extractMatchTable(stem: string): { leftTitle?: string; rightTitl
 
       isFirstRow = false;
 
-      // 3. Left cell "1. text" aur right cell "A. text" se label aur text alag karo
-      const leftClean = p0.replace(/^(?:\(?\s*(?:[0-9]+|[a-dA-D1-4क-घ]|I{1,3}|IV|VI{0,3})\s*\)?[\.:\-–]?)\s*/i, '').trim();
-      const rightClean = p1.replace(/^(?:\(?\s*(?:[0-9]+|[a-dA-D1-4क-घ]|i{1,3}|iv|vi{0,3}|[क-घ])\s*\)?[\.:\-–]?)\s*/i, '').trim();
+      // Only strip explicit list markers followed by whitespace (never mangle decimals like 2.5 or ranges like 1-10)
+      const leftClean = p0.replace(/^(?:\(\s*(?:[0-9]+|[a-dA-Dक-घ]|I{1,3}|IV|VI{0,3})\s*\)|(?:[0-9]+|[a-dA-Dक-घ]|I{1,3}|IV|VI{0,3})[.):])\s+/, '').trim();
+      const rightClean = p1.replace(/^(?:\(\s*(?:[0-9]+|[a-dA-Dक-घ]|i{1,3}|iv|vi{0,3})\s*\)|(?:[0-9]+|[a-dA-Dक-घ]|i{1,3}|iv|vi{0,3})[.):])\s+/, '').trim();
 
       rows.push({ left: leftClean || p0, right: rightClean || p1 });
     }
@@ -419,10 +478,8 @@ export function extractMatchTable(stem: string): { leftTitle?: string; rightTitl
 
   if (rows.length === 0) return undefined;
 
-  // Q ke stem me intro sentence ("... सुमेलित कीजिए ...") hamesha rahe
-  // "प्रश्न:" / "Q." jaisa label hata ke uske baad ka text stem banao
   const introLines = lines
-    .filter(l => !l.includes('|'))
+    .filter(l => !isLikelyPipeTableLine(l))
     .map(l => l.replace(/^\s*(?:Q\.?|प्रश्न|Question|Que\.?)\s*\(?\d*[.):]?\s*/i, '').replace(/^[:.\-–]\s*/, '').trim())
     .filter(Boolean);
 
@@ -1019,8 +1076,11 @@ export function detectType(
 ): string {
   const isMatchList = /सूची-?\s*I[\s\S]*सूची-?\s*II|List-?\s*I[\s\S]*List-?\s*II|Match\s+List|Match\s+the\s+following/i.test(stem);
   const hasMatchStructure = Boolean(matchTable && matchTable.rows && matchTable.rows.length > 0 && isMatchList) ||
-    /सुमेलित\s*कीजिए|स्तम्भ\s*[A-Z1-2]|खण्ड\s*[A-Z1-2]|Match\s+the\s+following/i.test(stem) ||
-    cleanOpts.some(o => /[A-Da-d1-4][\-–][1-4A-Da-dक-घ]/.test(o) || /\([a-d]\)\s*[-–]\s*\([i|v|x]+\)/i.test(o));
+    /सुमेलित\s*कीजिए|स्तम्भ\s*[A-Z1-2]|स्तंभ\s*[A-Z1-2]|खण्ड\s*[A-Z1-2]|Match\s+the\s+following/i.test(stem) ||
+    cleanOpts.some(o =>
+      (/[A-Da-d1-4]\s*[-–:]\s*[1-4A-Da-dक-घiIvVxX]/.test(o) && /,/.test(o)) ||
+      /\([a-d]\)\s*[-–]\s*\([ivx]+\)/i.test(o)
+    );
 
   const hasAssertion = /(?:Assertion\s*\(?A\)?|अभिकथन|कथन\s*\(?A\)?|\(A\))/i.test(stem) &&
     /(?:Reason\s*\(?R\)?|कारण|स्पष्टीकरण|कथन\s*\(?R\)?|\(R\))/i.test(stem);
@@ -1250,10 +1310,13 @@ export function parseRawMcqText(
 
     const has2PlusStatements = Array.isArray(extractedStatements) && extractedStatements.length >= 2;
 
-    // Extract matchTable from stem if pipe-table exists
+    // Extract matchTable (strictly 2-col matching lists) OR general data table (3+ cols, LaTeX tabular, data Markdown tables)
     const matchTable = extractMatchTable(stem);
+    const extractedDataTable = !matchTable ? extractDataTable(stem) : undefined;
     if (matchTable?.cleanStem) {
       finalCleanStem = matchTable.cleanStem;
+    } else if (extractedDataTable?.cleanStem) {
+      finalCleanStem = extractedDataTable.cleanStem;
     }
 
     // Answer priority: Answer line > answer key > ✓/bold hint
@@ -1276,7 +1339,14 @@ export function parseRawMcqText(
       ci = res.opts.findIndex(o => /✓|✔|\*\*/.test(o));
     }
 
-    const cleanOpts = res.opts.map(o => o.replace(/[*✓✔]/g, '').trim());
+    // Strip checkmarks and markdown bold/trailing answer markers ONLY — never strip multiplication `*` (e.g. `2 * x`, `3 * 10^8`)
+    const cleanOpts = res.opts.map(o =>
+      o
+        .replace(/[✓✔]/g, '')
+        .replace(/\*\*([\s\S]*?)\*\*/g, '$1')
+        .replace(/^\s*\*+\s*|\s*\*+\s*$/g, '')
+        .trim()
+    );
 
     const assertionReason = extractAssertionReason(stem);
     if (assertionReason) {
@@ -1285,7 +1355,13 @@ export function parseRawMcqText(
     }
 
     const baseType = detectType(stem, cleanOpts, matchTable, has2PlusStatements);
-    const type = assertionReason ? 'assertion_reason' : (matchTable ? 'match_following' : baseType);
+    const type = assertionReason
+      ? 'assertion_reason'
+      : matchTable
+      ? 'match_following'
+      : extractedDataTable
+      ? 'table_based'
+      : baseType;
 
     const checks = [
       stem.length > 5,
@@ -1332,6 +1408,8 @@ export function parseRawMcqText(
       instruction: finalAskLine,
       matchTable,
       matchData: matchTable ? { listI: matchTable.rows.map(r => r.left), listII: matchTable.rows.map(r => r.right) } : undefined,
+      tableData: extractedDataTable ? { headers: extractedDataTable.headers, rows: extractedDataTable.rows } : undefined,
+      ...(extractedDataTable ? { table: { headers: extractedDataTable.headers, rows: extractedDataTable.rows } } : {}),
       options: cleanOpts,
       correctIndex: ci >= 0 ? ci : -1,
       answer: ansLetter,

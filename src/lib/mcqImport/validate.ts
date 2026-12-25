@@ -270,10 +270,11 @@ export const validateQuestion = (
     }
   }
 
-  // 5. LaTeX Balance Warning
+  // 5. LaTeX Balance Warning (ignore escaped \$ and pure currency amounts like "$100")
   if (q.question) {
-    const dollarCount = (q.question.match(/\$/g) || []).length;
-    if (dollarCount % 2 !== 0) {
+    const unescapedDollars = q.question.match(/(?<!\\)\$(?!\$)/g) || [];
+    const currencyDollars = q.question.match(/(?<!\\)\$\d+(?:[.,]\d+)?(?=\s|[,.;:!?)|]|$)/g) || [];
+    if (unescapedDollars.length % 2 !== 0 && unescapedDollars.length !== currencyDollars.length) {
       addCategory("Review Required");
       warnings.push(`Q${questionNumber}: Question text has unbalanced LaTeX '$' symbols.`);
       needsReview = true;

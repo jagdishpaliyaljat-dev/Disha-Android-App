@@ -12,6 +12,7 @@ import {
   enqueueSyncEvent,
   STORES 
 } from "./localDatabaseEngine";
+import { normalizeTable } from "./tableUtils";
 
 /**
  * DISHA 20-20 — Supabase Sync & Curriculum Service
@@ -154,21 +155,92 @@ async function fetchQuestionsPageWithRetry(
   return { data: null, error: lastError };
 }
 
+const CORE_QUESTION_SELECT =
+  "id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, created_at, updated_at";
+const STRUCTURED_QUESTION_SELECT_EXTRA = ", question_type, table_data, match_table, image_data";
+let structuredQuestionColumnsAvailable = true;
+
+function getQuestionSelect(includeDeletedAt = false, includeVerified = false): string {
+  return (
+    CORE_QUESTION_SELECT +
+    (includeVerified ? ", verified" : "") +
+    (includeDeletedAt ? ", deleted_at" : "") +
+    (structuredQuestionColumnsAvailable ? STRUCTURED_QUESTION_SELECT_EXTRA : "")
+  );
+}
+
+function isMissingStructuredColError(err: unknown): boolean {
+  const e = err as { message?: unknown; details?: unknown; code?: unknown } | null | undefined;
+  const msg = String(e?.message || e?.details || "");
+  return (
+    e?.code === "PGRST204" ||
+    e?.code === "42703" ||
+    /(?:question_type|table_data|match_table|image_data)/i.test(msg)
+  );
+}
+
+interface RawStructuredRow {
+  questionType?: string;
+  question_type?: string;
+  table?: unknown;
+  tableData?: unknown;
+  table_data?: unknown;
+  matchTable?: { leftTitle?: string; rightTitle?: string; rows?: { left: string; right: string }[] };
+  match_table?: { leftTitle?: string; rightTitle?: string; rows?: { left: string; right: string }[] };
+  image?: { type?: string; url?: string; dataUrl?: string; svg?: string; alt?: string; description?: string };
+  image_data?: { type?: string; url?: string; dataUrl?: string; svg?: string; alt?: string; description?: string };
+  imageUrl?: string;
+}
+
+function extractStructuredQuestionFields(q: RawStructuredRow): Partial<Question> & Record<string, unknown> {
+  const extra: Partial<Question> & Record<string, unknown> = {};
+  const qType = q?.questionType || q?.question_type;
+  if (qType) {
+    extra.questionType = qType;
+    extra.type = qType;
+  }
+  const rawTable = q?.table || q?.tableData || q?.table_data;
+  if (rawTable) {
+    const normTable = normalizeTable(rawTable);
+    if (normTable) {
+      extra.table = normTable;
+      extra.tableData = normTable;
+    }
+  }
+  const rawMatch = q?.matchTable || q?.match_table;
+  if (rawMatch && typeof rawMatch === "object" && Array.isArray(rawMatch.rows) && rawMatch.rows.length > 0) {
+    extra.matchTable = { ...rawMatch, rows: rawMatch.rows };
+  }
+  const rawImg = q?.image || q?.image_data;
+  if (rawImg && typeof rawImg === "object") {
+    extra.image = rawImg;
+    if (rawImg.url || rawImg.dataUrl) {
+      extra.imageUrl = rawImg.url || rawImg.dataUrl;
+    }
+    if (rawImg.svg) {
+      extra.svgContent = rawImg.svg;
+    }
+  } else if (typeof q?.imageUrl === "string" && q.imageUrl.trim()) {
+    extra.imageUrl = q.imageUrl;
+  }
+  return extra;
+}
+
 export async function fetchAllServerQuestions(options?: { sinceIso?: string }): Promise<any[]> {
   try {
     const sinceIso = options?.sinceIso?.trim();
     const pageSize = 1000;
 
     if (sinceIso) {
-      const deltaRows: any[] = [];
+      const deltaRows: Record<string, unknown>[] = [];
       let page = 0;
       while (true) {
         const from = page * pageSize;
         const to = from + pageSize - 1;
-        const res = await fetchQuestionsPageWithRetry(() => {
+        let res = await fetchQuestionsPageWithRetry(() => {
           let q: any = supabase
             .from("questions")
-            .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, deleted_at, updated_at, created_at");
+            .select(getQuestionSelect(true, false));
           if (typeof q.gt === "function") {
             q = q.gt("updated_at", sinceIso);
           }
@@ -177,6 +249,21 @@ export async function fetchAllServerQuestions(options?: { sinceIso?: string }): 
             .order("id", { ascending: true })
             .range(from, to);
         });
+        if (res?.error && structuredQuestionColumnsAvailable && isMissingStructuredColError(res.error)) {
+          structuredQuestionColumnsAvailable = false;
+          res = await fetchQuestionsPageWithRetry(() => {
+            let q: any = supabase
+              .from("questions")
+              .select(getQuestionSelect(true, false));
+            if (typeof q.gt === "function") {
+              q = q.gt("updated_at", sinceIso);
+            }
+            return q
+              .order("updated_at", { ascending: true })
+              .order("id", { ascending: true })
+              .range(from, to);
+          });
+        }
         if (res?.error) {
           const detail = [res.error.message, res.error.code, res.error.details].filter(Boolean).join(" | ") || "Unknown delta query error";
           throw new Error(`Failed to fetch questions delta page: ${detail}`);
@@ -213,14 +300,24 @@ export async function fetchAllServerQuestions(options?: { sinceIso?: string }): 
         const from = page * pageSize;
         const to = from + pageSize - 1;
         batchPromises.push(
-          fetchQuestionsPageWithRetry(() =>
-            supabase
+          fetchQuestionsPageWithRetry(async () => {
+            let pageRes = await supabase
               .from("questions")
-              .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, created_at, updated_at")
+              .select(getQuestionSelect(false, false))
               .is("deleted_at", null)
               .order("id", { ascending: true })
-              .range(from, to)
-          )
+              .range(from, to);
+            if (pageRes?.error && structuredQuestionColumnsAvailable && isMissingStructuredColError(pageRes.error)) {
+              structuredQuestionColumnsAvailable = false;
+              pageRes = await supabase
+                .from("questions")
+                .select(getQuestionSelect(false, false))
+                .is("deleted_at", null)
+                .order("id", { ascending: true })
+                .range(from, to);
+            }
+            return pageRes;
+          })
         );
       }
 
@@ -559,6 +656,7 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
           difficulty: q.level || "medium",
           isUserAdded: false,
           updatedAt: q.updated_at || q.created_at,
+          ...extractStructuredQuestionFields(q),
         };
         if (isDeltaSync) {
           deltaUpsertList.push(normalizedItem);
@@ -958,6 +1056,7 @@ export async function fetchFullAuthoritativeCurriculum(options?: { force?: boole
           difficulty: q.level || "medium",
           isUserAdded: false,
           updatedAt: q.created_at,
+          ...extractStructuredQuestionFields(q),
         }));
         return {
           subjects: directSubs,
@@ -1135,30 +1234,44 @@ export function fetchQuestionsByTopic(topicId: string): Promise<Question[]> {
 
     try {
       // High-performance selective projection with deterministic ordering on (topic_id, id)
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from("questions")
-        .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, verified, created_at, updated_at")
+        .select(getQuestionSelect(false, true))
         .eq("topic_id", topicId)
         .is("deleted_at", null)
         .order("id", { ascending: true });
 
+      if (error && structuredQuestionColumnsAvailable && isMissingStructuredColError(error)) {
+        structuredQuestionColumnsAvailable = false;
+        const retry = await supabase
+          .from("questions")
+          .select(getQuestionSelect(false, true))
+          .eq("topic_id", topicId)
+          .is("deleted_at", null)
+          .order("id", { ascending: true });
+        data = retry.data;
+        error = retry.error;
+      }
+
       if (error) throw error;
       if (data && data.length > 0) {
-        const normalized: Question[] = data.map(q => ({
-          id: q.id,
-          text: q.question,
-          options: Array.isArray(q.options) ? q.options : [],
-          correctIndex: q.correct_answer ?? 0,
-          explanation: q.explanation || "",
-          subjectId: q.subject_id,
-          chapterId: q.chapter_id,
-          topicId: q.topic_id,
-          subtopicId: q.subtopic_id || undefined,
-          exam: q.exam,
-          year: q.year,
-          difficulty: q.level || "medium",
+        const rows = data as unknown as Array<Record<string, unknown> & RawStructuredRow>;
+        const normalized: Question[] = rows.map((q) => ({
+          ...extractStructuredQuestionFields(q),
+          id: String(q.id || ""),
+          text: String(q.question || ""),
+          options: Array.isArray(q.options) ? (q.options as string[]) : [],
+          correctIndex: typeof q.correct_answer === "number" ? q.correct_answer : 0,
+          explanation: String(q.explanation || ""),
+          subjectId: q.subject_id as string | undefined,
+          chapterId: String(q.chapter_id || ""),
+          topicId: String(q.topic_id || ""),
+          subtopicId: (q.subtopic_id as string | undefined) || undefined,
+          exam: q.exam as string | undefined,
+          year: q.year as string | undefined,
+          difficulty: ((q.level as Question["difficulty"]) || "medium"),
           isUserAdded: false,
-          updatedAt: q.updated_at || q.created_at
+          updatedAt: String(q.updated_at || q.created_at || ""),
         }));
 
         for (const q of normalized) {
@@ -1202,32 +1315,43 @@ export function fetchQuestionsBySubTopic(subtopicId: string): Promise<Question[]
     if (!isSupabaseConfigured()) return local;
 
     try {
-      const baseQuery = supabase
-        .from("questions")
-        .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, verified, created_at, updated_at")
-        .eq("subtopic_id", subtopicId)
-        .is("deleted_at", null)
-        .order("id", { ascending: true });
+      const runSubQuery = async () => {
+        const baseQuery = supabase
+          .from("questions")
+          .select(getQuestionSelect(false, true))
+          .eq("subtopic_id", subtopicId)
+          .is("deleted_at", null)
+          .order("id", { ascending: true });
+        return await ("range" in baseQuery && typeof baseQuery.range === "function" ? baseQuery.range(0, 9999) : baseQuery);
+      };
 
-      const { data, error } = await (typeof (baseQuery as any).range === "function" ? (baseQuery as any).range(0, 9999) : baseQuery);
+      let { data, error } = await runSubQuery();
+      if (error && structuredQuestionColumnsAvailable && isMissingStructuredColError(error)) {
+        structuredQuestionColumnsAvailable = false;
+        const retry = await runSubQuery();
+        data = retry.data;
+        error = retry.error;
+      }
 
       if (error) throw error;
       if (data && data.length > 0) {
-        const normalized: Question[] = data.map((q: any) => ({
-          id: q.id,
-          text: q.question,
-          options: Array.isArray(q.options) ? q.options : [],
-          correctIndex: q.correct_answer ?? 0,
-          explanation: q.explanation || "",
-          subjectId: q.subject_id,
-          chapterId: q.chapter_id,
-          topicId: q.topic_id,
-          subtopicId: q.subtopic_id || subtopicId,
-          exam: q.exam,
-          year: q.year,
-          difficulty: q.level || "medium",
+        const rows = data as unknown as Array<Record<string, unknown> & RawStructuredRow>;
+        const normalized: Question[] = rows.map((q) => ({
+          ...extractStructuredQuestionFields(q),
+          id: String(q.id || ""),
+          text: String(q.question || ""),
+          options: Array.isArray(q.options) ? (q.options as string[]) : [],
+          correctIndex: typeof q.correct_answer === "number" ? q.correct_answer : 0,
+          explanation: String(q.explanation || ""),
+          subjectId: q.subject_id as string | undefined,
+          chapterId: String(q.chapter_id || ""),
+          topicId: String(q.topic_id || ""),
+          subtopicId: (q.subtopic_id as string | undefined) || subtopicId,
+          exam: q.exam as string | undefined,
+          year: q.year as string | undefined,
+          difficulty: ((q.level as Question["difficulty"]) || "medium"),
           isUserAdded: false,
-          updatedAt: q.updated_at || q.created_at
+          updatedAt: String(q.updated_at || q.created_at || ""),
         }));
 
         for (const q of normalized) {
@@ -1267,30 +1391,44 @@ export function fetchQuestionsByChapter(chapterId: string): Promise<Question[]> 
 
     try {
       // Single round-trip indexed query on (chapter_id, id) - eliminates N+1 topic query loop
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from("questions")
-        .select("id, question, options, correct_answer, explanation, subject_id, chapter_id, topic_id, subtopic_id, exam, year, level, verified, created_at, updated_at")
+        .select(getQuestionSelect(false, true))
         .eq("chapter_id", chapterId)
         .is("deleted_at", null)
         .order("id", { ascending: true });
 
+      if (error && structuredQuestionColumnsAvailable && isMissingStructuredColError(error)) {
+        structuredQuestionColumnsAvailable = false;
+        const retry = await supabase
+          .from("questions")
+          .select(getQuestionSelect(false, true))
+          .eq("chapter_id", chapterId)
+          .is("deleted_at", null)
+          .order("id", { ascending: true });
+        data = retry.data;
+        error = retry.error;
+      }
+
       if (error) throw error;
       if (data && data.length > 0) {
-        const normalized: Question[] = data.map(q => ({
-          id: q.id,
-          text: q.question,
-          options: Array.isArray(q.options) ? q.options : [],
-          correctIndex: q.correct_answer ?? 0,
-          explanation: q.explanation || "",
-          subjectId: q.subject_id,
-          chapterId: q.chapter_id,
-          topicId: q.topic_id,
-          subtopicId: q.subtopic_id || undefined,
-          exam: q.exam,
-          year: q.year,
-          difficulty: q.level || "medium",
+        const rows = data as unknown as Array<Record<string, unknown> & RawStructuredRow>;
+        const normalized: Question[] = rows.map((q) => ({
+          ...extractStructuredQuestionFields(q),
+          id: String(q.id || ""),
+          text: String(q.question || ""),
+          options: Array.isArray(q.options) ? (q.options as string[]) : [],
+          correctIndex: typeof q.correct_answer === "number" ? q.correct_answer : 0,
+          explanation: String(q.explanation || ""),
+          subjectId: q.subject_id as string | undefined,
+          chapterId: String(q.chapter_id || ""),
+          topicId: String(q.topic_id || ""),
+          subtopicId: (q.subtopic_id as string | undefined) || undefined,
+          exam: q.exam as string | undefined,
+          year: q.year as string | undefined,
+          difficulty: ((q.level as Question["difficulty"]) || "medium"),
           isUserAdded: false,
-          updatedAt: q.updated_at || q.created_at
+          updatedAt: String(q.updated_at || q.created_at || ""),
         }));
 
         for (const q of normalized) {
@@ -2108,6 +2246,10 @@ export async function upsertQuestionsToSupabase(
             updated_at: new Date().toISOString(),
           };
           if (!includeExtended) return base;
+          const qExt = q as Question & { table?: Question["tableData"]; image?: RawStructuredRow["image"]; type?: string };
+          const rawTable = qExt.table || q.tableData;
+          const rawMatch = q.matchTable;
+          const rawImg = qExt.image || (q.imageUrl ? { type: 'image', url: q.imageUrl } : null);
           return {
             ...base,
             approval_status: q.approvalStatus || (q as any).approval_status || 'published',
@@ -2117,16 +2259,31 @@ export async function upsertQuestionsToSupabase(
             reviewed_at: q.reviewedAt || (q as any).reviewed_at || null,
             review_notes: q.reviewNotes || (q as any).review_notes || null,
             deleted_at: q.deleted_at || q.deletedAt || null,
+            ...(structuredQuestionColumnsAvailable
+              ? {
+                  question_type: q.questionType || qExt.type || null,
+                  table_data: rawTable ? normalizeTable(rawTable) : null,
+                  match_table: rawMatch && Array.isArray(rawMatch.rows) && rawMatch.rows.length > 0 ? rawMatch : null,
+                  image_data: rawImg || null,
+                }
+              : {}),
           };
         });
 
       const upsertChunkOnce = async (chunk: Question[], useExtended: boolean) => {
         let { error } = await supabase.from('questions').upsert(buildRows(chunk, useExtended), { onConflict: 'id' });
         if (error && (error.message?.includes('schema cache') || error.message?.includes('column'))) {
-          useExtended = false;
-          console.warn('[Supabase] Retrying questions upsert with core schema fields due to column mismatch:', error.message);
-          const retryRes = await supabase.from('questions').upsert(buildRows(chunk, false), { onConflict: 'id' });
-          error = retryRes.error;
+          if (isMissingStructuredColError(error)) {
+            structuredQuestionColumnsAvailable = false;
+            const retryStruct = await supabase.from('questions').upsert(buildRows(chunk, useExtended), { onConflict: 'id' });
+            error = retryStruct.error;
+          }
+          if (error && (error.message?.includes('schema cache') || error.message?.includes('column'))) {
+            useExtended = false;
+            console.warn('[Supabase] Retrying questions upsert with core schema fields due to column mismatch:', error.message);
+            const retryRes = await supabase.from('questions').upsert(buildRows(chunk, false), { onConflict: 'id' });
+            error = retryRes.error;
+          }
         }
         // Auto-recover if parent subject/chapter/topic was only local and not yet on Supabase (FK 23503)
         if (error && (String((error as any).code || '') === '23503' || /foreign key constraint/i.test(error.message || ''))) {

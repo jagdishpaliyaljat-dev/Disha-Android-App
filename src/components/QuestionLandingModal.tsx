@@ -3,6 +3,9 @@ import { CheckCircle2, XCircle, Sparkles, BookOpen, X, ArrowRight, Share2, Chevr
 import { Question } from "../types";
 import { navigateInApp } from "../utils/routeNavigation";
 import { getPublicShareOrigin } from "../config/siteConfig";
+import { RichText } from "./RichText";
+import { QuestionTable } from "./QuestionTable";
+import { MatchFollowingBlock } from "./MCQQuestionBlocks";
 
 interface QuestionLandingModalProps {
   question: Question;
@@ -96,8 +99,26 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
         )}
 
         <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
-          {question.text}
+          <RichText text={question.text} enablePronunciation={false} />
         </h1>
+
+        {(() => {
+          const qWithTable = question as Question & { table?: Question["tableData"] };
+          const tableData = qWithTable.table || question.tableData;
+          const matchTable = question.matchTable;
+          return (
+            <>
+              {matchTable && Array.isArray(matchTable.rows) && matchTable.rows.length > 0 && (
+                <MatchFollowingBlock
+                  leftTitle={matchTable.leftTitle}
+                  rightTitle={matchTable.rightTitle}
+                  rows={matchTable.rows}
+                />
+              )}
+              {tableData && <QuestionTable table={tableData} />}
+            </>
+          );
+        })()}
 
         <div className="space-y-2.5">
           {question.options.map((opt, idx) => {
@@ -124,11 +145,13 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
                 onClick={() => setSelectedIdx(idx)}
                 className={`w-full text-left p-3.5 rounded-[20px] border-2 transition-[border-color,background-color,box-shadow] flex items-center justify-between gap-3 cursor-pointer ${cardCls}`}
               >
-                <div className="flex items-start gap-3">
+                <div className="flex items-start gap-3 flex-1 min-w-0">
                   <span className="w-7 h-7 rounded-lg bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-xs font-semibold shrink-0">
                     {letter}
                   </span>
-                  <span className="text-sm font-medium leading-snug pt-0.5">{opt}</span>
+                  <span className="text-sm font-medium leading-snug pt-0.5 flex-1 min-w-0">
+                    <RichText text={opt} inline enablePronunciation={false} />
+                  </span>
                 </div>
                 {isAnswered && isRightOption && (
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
@@ -148,16 +171,23 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
                 isCorrect ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
               }`}
             >
-              {isCorrect
-                ? "सही जवाब! (Correct)"
-                : `सही उत्तर: ${String.fromCharCode(65 + question.correctIndex)}) ${
-                    question.options[question.correctIndex] || ""
-                  }`}
+              {isCorrect ? (
+                "सही जवाब! (Correct)"
+              ) : (
+                <>
+                  {`सही उत्तर: ${String.fromCharCode(65 + question.correctIndex)}) `}
+                  <RichText
+                    text={question.options[question.correctIndex] || ""}
+                    inline
+                    enablePronunciation={false}
+                  />
+                </>
+              )}
             </p>
             {question.explanation && (
-              <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                {question.explanation}
-              </p>
+              <div className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                <RichText text={question.explanation} enablePronunciation={false} />
+              </div>
             )}
           </div>
         )}

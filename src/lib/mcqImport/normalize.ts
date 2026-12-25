@@ -1,6 +1,13 @@
 import { MCQImportQuestion, MCQMatchTable } from "./schema";
 import { sanitizeSvgContent } from "../../utils/svgSanitizer";
 import { detectQuestionExams } from "./examDetector";
+import {
+  isLikelyPipeTableLine,
+  isPipeTableSeparatorLine,
+  parseLatexTabular,
+  splitPipeTableRow,
+  stripHtmlPreservingMath,
+} from "../../utils/tableUtils";
 
 const DEVANAGARI_DIGITS: Record<string, string> = {
   "०": "0", "१": "1", "२": "2", "३": "3", "४": "4",
@@ -46,19 +53,19 @@ function extractStringValue(val: any): string {
   }
   if (!str) return "";
 
-  // Normalize escaped newlines (\r\n -> \n, \r -> \n, and unescape literal \n when not a LaTeX command)
+  // Normalize escaped newlines (\r\n -> \n, \r -> \n, and unescape literal \n when not a LaTeX command like \neq, \nu, \nabla, or \\n row-break+cmd)
   if (str.includes("\r")) {
     str = str.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
   }
   if (str.includes("\\n")) {
-    str = str.replace(/\\n(?![a-z])/g, "\n");
+    str = str.replace(/(?<!\\)\\n(?![a-zA-Z])/g, "\n");
   }
   return str;
 }
 
 /**
- * Extracts embedded Markdown pipe table or HTML table from question text.
- * Returns { cleanQuestion, table, matchTable, hasMultipleTables, tableErrorWarning }
+ * Extracts embedded HTML <table>, LaTeX \begin{tabular}, or Markdown pipe table from question text.
+ * Returns { cleanQuestion, table, matchTable, tableErrorWarning }
  */
 function extractEmbeddedTablesFromText(
   text: string,
@@ -80,6 +87,8 @@ function extractEmbeddedTablesFromText(
       tableErrorWarning = "Multiple HTML tables detected in a single question; please verify table structure.";
     }
     const firstHtmlTable = htmlTableMatches[0];
+    const captionMatch = firstHtmlTable.match(/<caption[^>]*>([\s\S]*?)<\/caption>/i);
+    const caption = captionMatch ? stripHtmlPreservingMath(captionMatch[1]) || undefined : undefined;
     const rowMatches = (firstHtmlTable.match(/<tr[\s\S]*?<\/tr>/gi) || []) as string[];
     const parsedRows: string[][] = [];
     let headers: string[] = [];
@@ -87,11 +96,10 @@ function extractEmbeddedTablesFromText(
     rowMatches.forEach((tr, rIdx) => {
       const thMatches = tr.match(/<th[^>]*>([\s\S]*?)<\/th>/gi);
       const tdMatches = tr.match(/<td[^>]*>([\s\S]*?)<\/td>/gi);
-      const stripTags = (s: string) => s.replace(/<[^>]+>/g, "").replace(/&nbsp;/gi, " ").trim();
       if (thMatches && thMatches.length > 0 && headers.length === 0) {
-        headers = thMatches.map(stripTags);
+        headers = thMatches.map(stripHtmlPreservingMath);
       } else if (tdMatches && tdMatches.length > 0) {
-        const cells = tdMatches.map(stripTags);
+        const cells = tdMatches.map(stripHtmlPreservingMath);
         if (rIdx === 0 && headers.length === 0) {
           headers = cells;
         } else {
@@ -101,7 +109,7 @@ function extractEmbeddedTablesFromText(
     });
 
     if (headers.length >= 2 && parsedRows.length >= 1) {
-      workingText = workingText.replace(firstHtmlTable, "").trim();
+      workingText = workingText.replace(firstHtmlTable, "").replace(/\n{3,}/g, "\n\n").trim();
       if (isMatchingContext && headers.length === 2) {
         return {
           cleanQuestion: workingText,
@@ -115,23 +123,45 @@ function extractEmbeddedTablesFromText(
       }
       return {
         cleanQuestion: workingText,
-        table: { headers, rows: parsedRows },
+        table: { ...(caption ? { caption } : {}), headers, rows: parsedRows },
         tableErrorWarning,
       };
     }
   }
 
-  // 2. Check Markdown / Pipe table lines
+  // 2. Check LaTeX \begin{tabular}{...} ... \end{tabular}
+  const tabularMatch = workingText.match(/\\begin\{tabular\}(?:\[[^\]]*\])?\{[^}]*\}[\s\S]*?\\end\{tabular\}/i);
+  if (tabularMatch) {
+    const parsed = parseLatexTabular(tabularMatch[0]);
+    if (parsed && parsed.headers.length >= 2 && parsed.rows.length >= 1) {
+      workingText = workingText.replace(tabularMatch[0], "").replace(/\n{3,}/g, "\n\n").trim();
+      if (isMatchingContext && parsed.headers.length === 2) {
+        return {
+          cleanQuestion: workingText,
+          matchTable: {
+            leftTitle: parsed.headers[0] || "सूची-I",
+            rightTitle: parsed.headers[1] || "सूची-II",
+            rows: parsed.rows.map((r) => ({ left: r[0] || "", right: r[1] || "" })),
+          },
+          tableErrorWarning,
+        };
+      }
+      return {
+        cleanQuestion: workingText,
+        table: { headers: parsed.headers, rows: parsed.rows },
+        tableErrorWarning,
+      };
+    }
+  }
+
+  // 3. Check Markdown / Pipe table lines (math-safe: ignores |x| inside $...$)
   const lines = workingText.split("\n");
   const tableBlocks: { start: number; end: number; lines: string[] }[] = [];
   let curBlock: { start: number; end: number; lines: string[] } | null = null;
 
   lines.forEach((line, idx) => {
     const trimmed = line.trim();
-    const pipeCount = (trimmed.match(/\|/g) || []).length;
-    // Skip single math absolute value like |x - 2| < 5
-    const isMathAbs = pipeCount === 2 && /^\s*\|[^|]+\|\s*(?:[<>=\+\-\*\/]|\\le|\\ge)/i.test(trimmed);
-    if (pipeCount >= 1 && !isMathAbs && (trimmed.startsWith("|") || trimmed.includes(" | "))) {
+    if (isLikelyPipeTableLine(trimmed)) {
       if (!curBlock) {
         curBlock = { start: idx, end: idx, lines: [trimmed] };
       } else {
@@ -157,9 +187,8 @@ function extractEmbeddedTablesFromText(
     const block = tableBlocks[0];
     const parsedCells: string[][] = [];
     block.lines.forEach((l) => {
-      const clean = l.replace(/^\|+/, "").replace(/\|+$/, "").trim();
-      if (!clean || /^[\s|\-:]+$/.test(clean)) return; // skip separator row |---|---|
-      const parts = clean.split("|").map((p) => p.trim());
+      if (isPipeTableSeparatorLine(l)) return;
+      const parts = splitPipeTableRow(l);
       if (parts.length >= 2) {
         parsedCells.push(parts);
       }
@@ -167,7 +196,7 @@ function extractEmbeddedTablesFromText(
 
     if (parsedCells.length >= 2) {
       const remainingLines = lines.filter((_, idx) => idx < block.start || idx > block.end);
-      const cleanQ = remainingLines.join("\n").trim() || workingText;
+      const cleanQ = remainingLines.join("\n").replace(/\n{3,}/g, "\n\n").trim() || workingText;
 
       const firstRow = parsedCells[0];
       const looksLikeMatchHeader =
@@ -209,7 +238,7 @@ function extractEmbeddedTablesFromText(
     }
   }
 
-  // 3. Check arrow-based matching lines in question text (e.g., "A. विटामिन A -> 1. स्कर्वी")
+  // 4. Check arrow-based matching lines in question text (e.g., "A. विटामिन A -> 1. स्कर्वी")
   if (isMatchingContext) {
     const arrowRows: { left: string; right: string }[] = [];
     const nonArrowLines: string[] = [];
@@ -772,8 +801,9 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
     }
   }
 
-  // Extract embedded Markdown/HTML/Arrow tables from question text if not already structured
-  const embedded = extractEmbeddedTablesFromText(question, isMatchKeyword);
+  // Extract embedded HTML/LaTeX/Markdown/Arrow tables from question text (starting from exam-cleaned stem so table stripping is NEVER overwritten!)
+  const stemForTableExtraction = (examDetection.cleanText || question).trim();
+  const embedded = extractEmbeddedTablesFromText(stemForTableExtraction, isMatchKeyword);
   let tableErrorWarning = embedded.tableErrorWarning;
 
   if (!matchTable && embedded.matchTable) {
@@ -782,6 +812,7 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
   }
 
   let table: any = undefined;
+  let tableExtractedFromStem = false;
   if (!matchTable && rawTableInput !== undefined && rawTableInput !== null) {
     if (typeof rawTableInput === "object" && !Array.isArray(rawTableInput)) {
       const headers = Array.isArray(rawTableInput.headers)
@@ -820,6 +851,7 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
   } else if (!matchTable && embedded.table) {
     table = embedded.table;
     question = embedded.cleanQuestion;
+    tableExtractedFromStem = true;
   }
 
   // 9. Image / Diagram extraction & SVG sanitization
@@ -845,7 +877,9 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
     }
   }
 
-  let finalQuestion = (examDetection.cleanText || question).trim();
+  let finalQuestion = (
+    embedded.matchTable || tableExtractedFromStem ? question : (examDetection.cleanText || question)
+  ).trim();
   if (imageObj) {
     finalQuestion = finalQuestion.replace(/\n*\s*\[(?:diagram|image|चित्र)\s*[:：][^\]]+\]/gi, "").trim();
   }
@@ -859,6 +893,14 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
       : undefined);
 
   // 10. Intelligent Question Type Classification
+  const combinedForMath = `${finalQuestion} ${options.join(" ")}`;
+  const hasRealLatexMath =
+    /\\(?:frac|sqrt|times|div|pm|leq|geq|neq|approx|sum|int|lim|infty|pi|theta|alpha|beta|gamma|begin\{|\(|\[)/.test(combinedForMath) ||
+    /\$\$[\s\S]+?\$\$/.test(combinedForMath) ||
+    /(?<!\\)\$(?!\s|\d+(?:[.,]\d+)?\s+[a-zA-Z\u0900-\u097F]{2,})[^$\n]+?(?<!\s|\\)\$/.test(combinedForMath) ||
+    /[√π÷×≤≥≠²³⁴⁵⁶⁷⁸⁹⁰⁻⁺₀₁₂₃₄₅₆₇₈₉]/.test(combinedForMath) ||
+    /<(?:sup|sub)\b/i.test(combinedForMath);
+
   let type: string = "single_correct";
   if (unsupportedReason) {
     type = "unsupported";
@@ -883,7 +925,7 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
     type = "statement_based";
   } else if (
     /math|numerical|geometry/i.test(rawTypeStr) ||
-    /\$[^$]+\$|\\frac|\\sqrt|[√π÷×≤≥≠²³]/.test(`${finalQuestion} ${options.join(" ")}`)
+    hasRealLatexMath
   ) {
     type = rawTypeStr && /math|numerical|geometry/i.test(rawTypeStr) ? rawTypeStr : "math";
   } else if (
