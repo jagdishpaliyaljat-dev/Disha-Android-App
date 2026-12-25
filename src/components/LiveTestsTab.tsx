@@ -363,8 +363,8 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
       className="flex flex-col w-full min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none antialiased pb-2"
       id="tests-hub-mobile-view"
     >
-      <header className="sticky top-0 md:top-14 z-30 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 transition-ui pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="px-3.5 sm:px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center gap-2.5 max-w-6xl mx-auto w-full">
+      <header className="sticky top-0 md:top-14 z-30 bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 transition-ui pt-[env(safe-area-inset-top,0px)] md:pt-0">
+        <div className="px-2 sm:px-4 lg:px-8 py-1.5 min-h-14 flex items-center gap-1.5 sm:gap-2.5 max-w-6xl mx-auto w-full">
           {(onBack || onNavigateTab) && (
             <button
               type="button"
@@ -373,10 +373,10 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 if (onBack) onBack();
                 else onNavigateTab?.("home");
               }}
-              className="md:hidden w-11 h-11 rounded-xl bg-white dark:bg-ink-800 hover:border-disha-purple/50 flex items-center justify-center text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-ink-600 active:scale-95 transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="m3-press md:hidden w-12 h-12 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Back to home"
             >
-              <ArrowLeft size={18} />
+              <ArrowLeft size={22} strokeWidth={1.9} />
             </button>
           )}
           <div className="min-w-0 flex-1">
@@ -394,7 +394,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                 triggerHaptic("light");
                 onOpenAdminManage();
               }}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-semibold text-xs active:scale-95 transition-ui cursor-pointer shrink-0 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="m3-press min-h-[44px] px-3.5 py-2 rounded-full bg-disha-purple hover:bg-disha-purple-deep text-white font-semibold text-xs active:scale-95 transition-ui cursor-pointer shrink-0 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <Plus size={15} />
               <span>Create</span>
@@ -408,7 +408,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
         <nav
           aria-label="Exam Portal Sections"
           role="tablist"
-          className="p-1 bg-white dark:bg-ink-800 rounded-2xl flex items-center border border-slate-200 dark:border-ink-600"
+          className="p-1 bg-[var(--disha-bg-subtle)]/90 dark:bg-ink-800 rounded-full flex items-center"
         >
           {subTabs.map((tab) => {
             const Icon = tab.icon;
@@ -428,17 +428,17 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                     setActiveSubTab(tab.id);
                   }
                 }}
-                className={`relative flex-1 min-w-0 py-2 px-1 rounded-xl text-xs font-bold transition-ui flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                className={`m3-press relative flex-1 min-w-0 py-2 px-1 rounded-full text-xs font-bold transition-ui flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                   isActive
                     ? "text-white"
-                    : "text-slate-500 dark:text-slate-400 hover:text-disha-purple dark:hover:text-disha-purple-light"
+                    : "text-slate-600 dark:text-slate-300 hover:text-disha-purple dark:hover:text-disha-purple-light"
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="live-tests-subtab-pill"
                     transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.8 }}
-                    className="absolute inset-0 rounded-xl disha-btn-gradient shadow-xs"
+                    className="absolute inset-0 rounded-full disha-btn-gradient"
                   />
                 )}
                 <Icon size={15} className="relative z-10 shrink-0" />
@@ -569,7 +569,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                         initial="hidden"
                         animate="show"
                         custom={index}
-                        className="rounded-2xl border border-[var(--disha-border-subtle)] bg-white px-3.5 py-3 shadow-card transition-ui hover:border-disha-purple/60 dark:border-ink-600 dark:bg-ink-800 dark:hover:border-disha-purple-light/60"
+                        className="rounded-2xl border border-[var(--disha-border-subtle)]/70 bg-white px-3.5 py-3 transition-ui hover:border-disha-purple/50 dark:border-ink-700 dark:bg-ink-800 dark:hover:border-disha-purple-light/50"
                       >
                         {/* Top strip: status · exam · access · share */}
                         <div className="flex items-center gap-1.5">
