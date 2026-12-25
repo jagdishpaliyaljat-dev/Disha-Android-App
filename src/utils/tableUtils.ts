@@ -2,16 +2,37 @@
  * Utility functions for table normalization and serialization.
  */
 
-export function normalizeTable(data: any): any {
-  if (!data || typeof data !== "object") return null;
+export interface NormalizedTable {
+  caption?: string;
+  headers: string[];
+  rows: unknown[][];
+}
+
+export interface SerializedTable {
+  caption: string | null;
+  headers: string[];
+  rowsJson: string;
+  _serialized: true;
+}
+
+type RecordLike = Record<string, unknown>;
+
+function isRecord(value: unknown): value is RecordLike {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+export function normalizeTable(data: unknown): NormalizedTable | null {
+  if (!isRecord(data)) return null;
 
   if (data.rowsJson && typeof data.rowsJson === "string") {
     try {
       const parsedRows = JSON.parse(data.rowsJson);
       return {
-        caption: data.caption || undefined,
-        headers: Array.isArray(data.headers) ? data.headers : [],
-        rows: Array.isArray(parsedRows) ? parsedRows : [],
+        caption: typeof data.caption === "string" && data.caption ? data.caption : undefined,
+        headers: Array.isArray(data.headers) ? data.headers.map((h) => String(h ?? "")) : [],
+        rows: Array.isArray(parsedRows)
+          ? parsedRows.map((r) => (Array.isArray(r) ? r : isRecord(r) && Array.isArray(r.cells) ? r.cells : []))
+          : [],
       };
     } catch {
       // ignore
@@ -19,37 +40,40 @@ export function normalizeTable(data: any): any {
   }
 
   if (Array.isArray(data.rows)) {
-    const rows = data.rows.map((r: any) => {
+    const rows: unknown[][] = data.rows.map((r: unknown) => {
       if (Array.isArray(r)) return r;
-      if (r && typeof r === "object" && Array.isArray(r.cells)) return r.cells;
+      if (isRecord(r) && Array.isArray(r.cells)) return r.cells;
       return [];
     });
     return {
-      caption: data.caption || undefined,
-      headers: Array.isArray(data.headers) ? data.headers : [],
+      caption: typeof data.caption === "string" && data.caption ? data.caption : undefined,
+      headers: Array.isArray(data.headers) ? data.headers.map((h) => String(h ?? "")) : [],
       rows,
     };
   }
 
-  return data;
+  return null;
 }
 
-export function serializeTable(data: any): any {
-  if (!data || typeof data !== "object") return null;
+export function serializeTable(data: unknown): SerializedTable | null {
+  if (!isRecord(data)) return null;
 
   const caption = data.caption ? String(data.caption) : null;
-  const headers = Array.isArray(data.headers) ? data.headers.map((h: any) => String(h ?? "")) : [];
+  const headers = Array.isArray(data.headers) ? data.headers.map((h) => String(h ?? "")) : [];
 
   let rowsArray: string[][] = [];
   if (Array.isArray(data.rows)) {
-    rowsArray = data.rows.map((r: any) => {
-      if (Array.isArray(r)) return r.map((c: any) => String(c ?? ""));
-      if (r && typeof r === "object" && Array.isArray(r.cells)) return r.cells.map((c: any) => String(c ?? ""));
+    rowsArray = data.rows.map((r: unknown) => {
+      if (Array.isArray(r)) return r.map((c) => String(c ?? ""));
+      if (isRecord(r) && Array.isArray(r.cells)) return r.cells.map((c) => String(c ?? ""));
       return [];
     });
   } else if (typeof data.rowsJson === "string") {
     try {
-      rowsArray = JSON.parse(data.rowsJson);
+      const parsed = JSON.parse(data.rowsJson);
+      rowsArray = Array.isArray(parsed)
+        ? parsed.map((r: unknown) => (Array.isArray(r) ? r.map((c) => String(c ?? "")) : []))
+        : [];
     } catch {
       rowsArray = [];
     }
@@ -63,9 +87,9 @@ export function serializeTable(data: any): any {
   };
 }
 
-export function sanitizePayload<T = any>(obj: T): T {
+export function sanitizePayload<T = unknown>(obj: T): T {
   if (obj === null || obj === undefined) {
-    return null as any;
+    return null as T;
   }
   if (Array.isArray(obj)) {
     return obj
@@ -75,10 +99,10 @@ export function sanitizePayload<T = any>(obj: T): T {
           return JSON.stringify(item);
         }
         return sanitizePayload(item);
-      }) as any;
+      }) as unknown as T;
   }
   if (typeof obj === "object") {
-    const cleaned: Record<string, any> = {};
+    const cleaned: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(obj)) {
       if (value === undefined) continue;
       if ((key === "table" || key === "tableData") && value && typeof value === "object") {
@@ -134,19 +158,19 @@ const HAS_INLINE_LIST_ITEMS_RE =
 /**
  * Normalizes a generic table object (including serialized rowsJson and {cells} rows).
  */
-export function normalizeGenericTable(raw: any): GenericTableData | null {
+export function normalizeGenericTable(raw: unknown): GenericTableData | null {
   const norm = normalizeTable(raw);
-  if (!norm || typeof norm !== "object") return null;
+  if (!norm) return null;
 
   let headers = Array.isArray(norm.headers)
-    ? norm.headers.map((h: any) => String(h ?? "").trim())
+    ? norm.headers.map((h) => String(h ?? "").trim())
     : [];
   let rows: string[][] = Array.isArray(norm.rows)
     ? norm.rows
-        .map((r: any) => {
-          if (Array.isArray(r)) return r.map((c: any) => String(c ?? "").trim());
-          if (r && typeof r === "object" && Array.isArray(r.cells)) {
-            return r.cells.map((c: any) => String(c ?? "").trim());
+        .map((r: unknown) => {
+          if (Array.isArray(r)) return r.map((c) => String(c ?? "").trim());
+          if (isRecord(r) && Array.isArray(r.cells)) {
+            return r.cells.map((c) => String(c ?? "").trim());
           }
           return [];
         })
@@ -173,7 +197,7 @@ export function normalizeGenericTable(raw: any): GenericTableData | null {
  * a Match-the-Following question or uses List-I/List-II column headers.
  */
 export function convertTwoColTableToMatchTable(
-  rawTable: any,
+  rawTable: unknown,
   isMatchPrompt = false
 ): ResolvedMatchTable | null {
   const table = normalizeGenericTable(rawTable);
@@ -217,12 +241,12 @@ export function convertTwoColTableToMatchTable(
  *   3. pairData: { left, right }[]
  *   4. 2-column table / tableData on a match-following question
  */
-export function resolveMatchTable(question: any): ResolvedMatchTable | null {
-  if (!question || typeof question !== "object") return null;
+export function resolveMatchTable(question: unknown): ResolvedMatchTable | null {
+  if (!isRecord(question)) return null;
 
-  const mt = question.matchTable || question.match_table;
-  if (mt && typeof mt === "object") {
-    let rawRows: any[] = [];
+  const mt = question.matchTable ?? question.match_table;
+  if (isRecord(mt)) {
+    let rawRows: unknown[] = [];
     if (Array.isArray(mt.rows)) rawRows = mt.rows;
     else if (Array.isArray(mt.pairs)) rawRows = mt.pairs;
     else if (typeof mt.rowsJson === "string") {
@@ -235,11 +259,11 @@ export function resolveMatchTable(question: any): ResolvedMatchTable | null {
     }
 
     const rows: MatchTableRow[] = rawRows
-      .map((r: any) => {
+      .map((r: unknown) => {
         if (Array.isArray(r) && r.length >= 2) {
           return { left: String(r[0] ?? "").trim(), right: String(r[1] ?? "").trim() };
         }
-        if (r && typeof r === "object") {
+        if (isRecord(r)) {
           const left = String(r.left ?? r.col1 ?? r.listI ?? r.list1 ?? "").trim();
           const right = String(r.right ?? r.col2 ?? r.listII ?? r.list2 ?? "").trim();
           return { left, right };
@@ -257,8 +281,8 @@ export function resolveMatchTable(question: any): ResolvedMatchTable | null {
     }
 
     if (Array.isArray(mt.listI) || Array.isArray(mt.listII)) {
-      const listI: string[] = Array.isArray(mt.listI) ? mt.listI.map((x: any) => String(x ?? "").trim()) : [];
-      const listII: string[] = Array.isArray(mt.listII) ? mt.listII.map((x: any) => String(x ?? "").trim()) : [];
+      const listI: string[] = Array.isArray(mt.listI) ? mt.listI.map((x) => String(x ?? "").trim()) : [];
+      const listII: string[] = Array.isArray(mt.listII) ? mt.listII.map((x) => String(x ?? "").trim()) : [];
       const maxLen = Math.max(listI.length, listII.length);
       if (maxLen > 0) {
         return {
@@ -273,10 +297,10 @@ export function resolveMatchTable(question: any): ResolvedMatchTable | null {
     }
   }
 
-  const md = question.matchData || question.match_data;
-  if (md && typeof md === "object") {
-    const listI: string[] = Array.isArray(md.listI) ? md.listI.map((x: any) => String(x ?? "").trim()) : [];
-    const listII: string[] = Array.isArray(md.listII) ? md.listII.map((x: any) => String(x ?? "").trim()) : [];
+  const md = question.matchData ?? question.match_data;
+  if (isRecord(md)) {
+    const listI: string[] = Array.isArray(md.listI) ? md.listI.map((x) => String(x ?? "").trim()) : [];
+    const listII: string[] = Array.isArray(md.listII) ? md.listII.map((x) => String(x ?? "").trim()) : [];
     const maxLen = Math.max(listI.length, listII.length);
     if (maxLen > 0) {
       return {
@@ -290,15 +314,17 @@ export function resolveMatchTable(question: any): ResolvedMatchTable | null {
     }
   }
 
-  if (Array.isArray(question.list1) && Array.isArray(question.list2)) {
-    const maxLen = Math.max(question.list1.length, question.list2.length);
+  const list1 = question.list1;
+  const list2 = question.list2;
+  if (Array.isArray(list1) && Array.isArray(list2)) {
+    const maxLen = Math.max(list1.length, list2.length);
     if (maxLen > 0) {
       return {
         leftTitle: String(question.leftTitle ?? "सूची-I").trim() || "सूची-I",
         rightTitle: String(question.rightTitle ?? "सूची-II").trim() || "सूची-II",
         rows: Array.from({ length: maxLen }, (_, i) => ({
-          left: String(question.list1[i] ?? "").trim(),
-          right: String(question.list2[i] ?? "").trim(),
+          left: String(list1[i] ?? "").trim(),
+          right: String(list2[i] ?? "").trim(),
         })),
       };
     }
@@ -306,9 +332,9 @@ export function resolveMatchTable(question: any): ResolvedMatchTable | null {
 
   if (Array.isArray(question.pairData) && question.pairData.length > 0) {
     const rows = question.pairData
-      .map((p: any) => ({
-        left: String(p?.left ?? "").trim(),
-        right: String(p?.right ?? "").trim(),
+      .map((p: unknown) => ({
+        left: isRecord(p) ? String(p.left ?? "").trim() : "",
+        right: isRecord(p) ? String(p.right ?? "").trim() : "",
       }))
       .filter((r: MatchTableRow) => r.left.length > 0 || r.right.length > 0);
     if (rows.length > 0) {
@@ -345,7 +371,7 @@ export function serializeMatchTableToMarkdown(mt: ResolvedMatchTable): string {
 /**
  * Serializes a generic table as a clean Markdown pipe table.
  */
-export function serializeTableToMarkdown(rawTable: any): string | null {
+export function serializeTableToMarkdown(rawTable: unknown): string | null {
   const t = normalizeGenericTable(rawTable);
   if (!t) return null;
   const esc = (s: string) => String(s ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ").trim();
@@ -367,11 +393,12 @@ export function serializeTableToMarkdown(rawTable: any): string | null {
  * Embeds a question's matchTable / tableData inside its text as Markdown pipe
  * table only if the row contents aren't already present in text (idempotent).
  */
-export function embedStructuredTablesInText(question: any, baseText?: string): string {
-  const text = String(baseText ?? question?.text ?? question?.question ?? "").trim();
-  if (!question) return text;
+export function embedStructuredTablesInText(question: unknown, baseText?: string): string {
+  const rec = isRecord(question) ? question : null;
+  const text = String(baseText ?? rec?.text ?? rec?.question ?? "").trim();
+  if (!rec) return text;
 
-  const mt = resolveMatchTable(question);
+  const mt = resolveMatchTable(rec);
   if (mt && mt.rows.length > 0) {
     const firstLeft = mt.rows[0]?.left?.replace(/^(?:\(?[a-dA-D1-4iIvV]+\)?[.)\-–:]\s*)/, "").trim();
     const firstRight = mt.rows[0]?.right?.replace(/^(?:\(?[a-dA-D1-4iIvV]+\)?[.)\-–:]\s*)/, "").trim();
@@ -385,7 +412,7 @@ export function embedStructuredTablesInText(question: any, baseText?: string): s
     return text;
   }
 
-  const rawTable = question.table ?? question.tableData ?? question.table_data;
+  const rawTable = rec.table ?? rec.tableData ?? rec.table_data;
   const normT = normalizeGenericTable(rawTable);
   if (normT && normT.rows.length > 0) {
     const firstCell = normT.rows[0]?.[0]?.trim();
@@ -414,8 +441,8 @@ function insertTableBeforeCodeTrailer(text: string, tableMarkdown: string): stri
  * Returns true if a question appears to be a Match-the-Following prompt whose
  * List-I / List-II items are completely missing (cut off / truncated).
  */
-export function isTruncatedMatchQuestion(question: any): boolean {
-  if (!question) return false;
+export function isTruncatedMatchQuestion(question: unknown): boolean {
+  if (!isRecord(question)) return false;
   const text = String(question.text ?? question.question ?? "").trim();
   if (!text) return false;
 
@@ -459,7 +486,7 @@ export function isTruncatedMatchQuestion(question: any): boolean {
 /**
  * Returns true if a table already promoted to matchTable shouldn't also render as QuestionTable.
  */
-export function isTableSameAsMatchTable(rawTable: any, mt: ResolvedMatchTable | null): boolean {
+export function isTableSameAsMatchTable(rawTable: unknown, mt: ResolvedMatchTable | null): boolean {
   if (!rawTable || !mt) return false;
   const norm = normalizeGenericTable(rawTable);
   if (!norm || norm.rows.length !== mt.rows.length) return false;

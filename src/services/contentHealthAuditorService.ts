@@ -162,8 +162,8 @@ export function validateLatexSyntax(text: string): { isValid: boolean; errors: s
           throwOnError: true,
           strict: false,
         });
-      } catch (err: any) {
-        const msg = err?.message || String(err);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
         const cleanMsg = msg.replace(/^KaTeX parse error:\s*/i, "");
         if (!errors.some((e) => e.includes(cleanMsg))) {
           errors.push(`KaTeX syntax error: ${cleanMsg}`);

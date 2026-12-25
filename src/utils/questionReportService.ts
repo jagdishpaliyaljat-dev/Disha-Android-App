@@ -309,7 +309,7 @@ export async function submitQuestionReport(input: SubmitReportInput): Promise<{
     // 5. Attempt graceful cloud sync to Supabase if configured (without blocking)
     if (isSupabaseConfigured()) {
       try {
-        const baseRow: any = {
+        const baseRow: Record<string, unknown> = {
           id: report.id,
           question_id: report.questionId,
           question_text: report.questionText,
@@ -339,7 +339,9 @@ export async function submitQuestionReport(input: SubmitReportInput): Promise<{
           if (repErr.message.includes("audit_logs") || repErr.message.includes("schema cache")) {
             try {
               await supabase.from("question_reports").upsert([baseRow]);
-            } catch (_) {}
+            } catch {
+              // Ignore fallback upsert error
+            }
           } else {
             console.info("[QuestionReportService] Cloud report staging notice:", repErr.message);
           }
@@ -350,12 +352,12 @@ export async function submitQuestionReport(input: SubmitReportInput): Promise<{
     }
 
     return { success: true, report };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("[QuestionReportService] Submission failed:", err);
     return {
       success: false,
       report: {} as QuestionReport,
-      error: err?.message || "Failed to submit objection report",
+      error: err instanceof Error ? err.message : "Failed to submit objection report",
     };
   }
 }
@@ -743,7 +745,7 @@ export async function fetchAuthoritativeQuestion(
         }
       }
     }
-  } catch (_) {}
+  } catch {}
 
   // 3. Check individual MCQ local storage cache
   try {
@@ -756,7 +758,7 @@ export async function fetchAuthoritativeQuestion(
         return parsed;
       }
     }
-  } catch (_) {}
+  } catch {}
 
   // 4. Check CHAPTERS_DATA bundled database
   try {
@@ -769,7 +771,7 @@ export async function fetchAuthoritativeQuestion(
         }
       }
     }
-  } catch (_) {}
+  } catch {}
 
   // 5. Check IndexedDB
   try {
@@ -779,7 +781,7 @@ export async function fetchAuthoritativeQuestion(
     if (idbQ && Array.isArray(idbQ.options) && idbQ.options.length >= 2) {
       return idbQ;
     }
-  } catch (_) {}
+  } catch {}
 
   // 6. Check Supabase questions table
   if (isSupabaseConfigured()) {
@@ -831,7 +833,7 @@ export async function fetchAuthoritativeQuestion(
           updatedAt: data.updated_at,
         };
       }
-    } catch (_) {}
+    } catch {}
   }
 
   // 7. Check fallback snapshot from QuestionReport
@@ -879,7 +881,7 @@ export function subscribeToQuestionReports(callback: (reports: QuestionReport[])
   // Fetch fresh reports from Supabase
   fetchAllQuestionReports().then(callback).catch(() => {});
 
-  let channel: any = null;
+  let channel: ReturnType<typeof supabase.channel> | null = null;
   if (isSupabaseConfigured()) {
     try {
       channel = supabase
@@ -901,7 +903,7 @@ export function subscribeToQuestionReports(callback: (reports: QuestionReport[])
     if (channel) {
       try {
         supabase.removeChannel(channel);
-      } catch (_) {}
+      } catch {}
     }
   };
 }

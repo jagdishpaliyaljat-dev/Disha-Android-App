@@ -1,4 +1,3 @@
-import { Question } from "../types";
 import { generateQuestionHash } from "../lib/mcqImport/dedupe";
 import { detectQuestionType } from "./questionsParser";
 import {

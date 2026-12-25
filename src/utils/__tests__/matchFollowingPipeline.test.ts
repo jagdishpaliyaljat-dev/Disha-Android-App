@@ -278,7 +278,7 @@ describe("questionFormatter, cache, Supabase sync, and Health Auditor", () => {
   });
 
   it("round-trips structured fields through Supabase row builders and mappers", () => {
-    const q: any = {
+    const q: Parameters<typeof buildStructuredDbFields>[0] & { id: string; text: string; options: string[]; correctIndex: number; explanation: string } = {
       id: "usr-q-test-2",
       text: SCREENSHOT_TRUNCATED_TEXT,
       options: ["iv i iii ii", "iv iii i ii", "iii i iv ii", "iii ii i iv"],
