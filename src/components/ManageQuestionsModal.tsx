@@ -21,6 +21,7 @@ import {
   Layers,
   Upload,
   FileCode,
+  Calendar,
 } from "lucide-react";
 import {
   MoveQuestionsDialog,
@@ -44,6 +45,13 @@ import {
   getTopicSecondaryTitle,
   getSubTopicDisplayName,
 } from "../utils/curriculumUtils";
+import {
+  YEAR_FILTER_ALL,
+  YEAR_FILTER_NONE,
+  buildQuestionYearsMap,
+  getQuestionYearCounts,
+  matchesYearFilter,
+} from "../utils/questionYearFilter";
 
 // Removed unused react-window import
 
@@ -108,6 +116,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
 
   const [filterType, setFilterType] = useState<"all" | "custom" | "base">("all");
   const [subTopicFilter, setSubTopicFilter] = useState<string>("all");
+  const [yearFilter, setYearFilter] = useState<string>(YEAR_FILTER_ALL);
 
   // Multi-selection state for bulk operations
   const [selectedQuestionIds, setSelectedQuestionIds] = useState<Set<string>>(new Set());
@@ -143,6 +152,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
     setSearchQuery("");
     setFilterType("all");
     setSubTopicFilter("all");
+    setYearFilter(YEAR_FILTER_ALL);
     setCustomQuantity("");
     setQuantityError(null);
   };
@@ -154,6 +164,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
     setSearchQuery("");
     setFilterType("all");
     setSubTopicFilter("all");
+    setYearFilter(YEAR_FILTER_ALL);
     setCustomQuantity("");
     setQuantityError(null);
   };
@@ -242,8 +253,12 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
     return { byId, unassigned };
   }, [baseTopicQuestions]);
 
-  // 2. Filtered version of the topic questions
-  const filteredTopicQuestions = useMemo(() => {
+  const questionYearsMap = useMemo(
+    () => buildQuestionYearsMap(baseTopicQuestions),
+    [baseTopicQuestions]
+  );
+
+  const scopedTopicQuestions = useMemo(() => {
     let list = baseTopicQuestions;
 
     if (filterType === "custom") {
@@ -258,6 +273,22 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
       list = list.filter((q) => q.subtopicId === subTopicFilter);
     }
 
+    return list;
+  }, [baseTopicQuestions, filterType, subTopicFilter]);
+
+  const yearCounts = useMemo(
+    () => getQuestionYearCounts(scopedTopicQuestions, questionYearsMap),
+    [scopedTopicQuestions, questionYearsMap]
+  );
+
+  // 2. Filtered version of the topic questions
+  const filteredTopicQuestions = useMemo(() => {
+    let list = scopedTopicQuestions;
+
+    if (yearFilter !== YEAR_FILTER_ALL) {
+      list = list.filter((q) => matchesYearFilter(q, yearFilter, questionYearsMap));
+    }
+
     if (debouncedSearchQuery) {
       const q = debouncedSearchQuery.toLowerCase();
       list = list.filter(
@@ -269,7 +300,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
     }
 
     return list;
-  }, [baseTopicQuestions, filterType, subTopicFilter, debouncedSearchQuery]);
+  }, [scopedTopicQuestions, yearFilter, questionYearsMap, debouncedSearchQuery]);
 
   // 3. Global search results (for root view) - only run when debounced query is at least 2 chars
   const globalMatchingQuestions = useMemo(() => {
@@ -1022,6 +1053,78 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                     </button>
                   </div>
                 )}
+
+                {/* Year Filter Pills inside Topic view */}
+                {selectedTopic && (yearCounts.years.length > 0 || yearFilter !== YEAR_FILTER_ALL) && (
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-1.5 overflow-x-auto pb-1 touch-pan-x no-scrollbar flex-1 min-w-0">
+                      <Calendar className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setYearFilter(YEAR_FILTER_ALL);
+                          setSelectedQuestionIds(new Set());
+                        }}
+                        className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-ui shrink-0 cursor-pointer ${
+                          yearFilter === YEAR_FILTER_ALL
+                            ? "bg-amber-600 text-white shadow-xs"
+                            : "bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
+                        }`}
+                      >
+                        All Years ({scopedTopicQuestions.length})
+                      </button>
+                      {yearCounts.years.map(({ year, count }) => (
+                        <button
+                          key={year}
+                          type="button"
+                          onClick={() => {
+                            setYearFilter(year);
+                            setSelectedQuestionIds(new Set());
+                          }}
+                          className={`px-3 py-1 rounded-xl text-[11px] font-mono font-bold whitespace-nowrap transition-ui shrink-0 cursor-pointer ${
+                            yearFilter === year
+                              ? "bg-amber-600 text-white shadow-xs"
+                              : "bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
+                          }`}
+                        >
+                          {year} ({count})
+                        </button>
+                      ))}
+                      {yearCounts.noYearCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setYearFilter(YEAR_FILTER_NONE);
+                            setSelectedQuestionIds(new Set());
+                          }}
+                          className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-ui shrink-0 cursor-pointer ${
+                            yearFilter === YEAR_FILTER_NONE
+                              ? "bg-amber-600 text-white shadow-xs"
+                              : "bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
+                          }`}
+                        >
+                          No Year ({yearCounts.noYearCount})
+                        </button>
+                      )}
+                    </div>
+
+                    {yearFilter !== YEAR_FILTER_ALL && filteredTopicQuestions.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedQuestionIds(new Set(filteredTopicQuestions.map((q) => q.id)));
+                          setShowBulkMoveModal(true);
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs cursor-pointer active:scale-95 transition-ui"
+                      >
+                        <FolderInput className="w-3.5 h-3.5" />
+                        <span>
+                          Move {yearFilter === YEAR_FILTER_NONE ? "No Year" : yearFilter} ({filteredTopicQuestions.length})
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Bulk Custom Quantity Selection Panel (VIEW 2) */}
@@ -1214,6 +1317,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                     setShowBulkMoveModal={setShowBulkMoveModal}
                     showNotification={showNotification}
                     onDeleteQuestion={onDeleteQuestion}
+                    questionYearsMap={selectedTopic ? questionYearsMap : undefined}
                     scrollElement={modalScrollContainer}
                   />
                 </div>

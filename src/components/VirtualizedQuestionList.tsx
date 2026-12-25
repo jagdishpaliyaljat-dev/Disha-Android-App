@@ -2,6 +2,7 @@ import React, { useCallback, useMemo } from "react";
 import { List, useDynamicRowHeight } from "react-window";
 import { Question } from "../types";
 import { ManageQuestionRow } from "./ManageQuestionRow";
+import { formatQuestionYearBadge } from "../utils/questionYearFilter";
 
 interface RowExtraProps {
   questions: Question[];
@@ -14,6 +15,7 @@ interface RowExtraProps {
   setShowBulkMoveModal: (show: boolean) => void;
   showNotification: (msg: string) => void;
   onDeleteQuestion: (id: string) => void;
+  questionYearsMap?: Map<string, string[]>;
 }
 
 function QuestionRowItem({
@@ -30,6 +32,7 @@ function QuestionRowItem({
   setShowBulkMoveModal,
   showNotification,
   onDeleteQuestion,
+  questionYearsMap,
 }: {
   ariaAttributes: {
     "aria-posinset": number;
@@ -44,6 +47,7 @@ function QuestionRowItem({
 
   const isSelected = selectedQuestionIds.has(q.id);
   const isDeletingSingle = singleDeletingQuestionId === q.id;
+  const yearBadge = formatQuestionYearBadge(questionYearsMap?.get(q.id));
 
   return (
     <div style={style} {...ariaAttributes} className="w-full pb-3.5">
@@ -60,6 +64,7 @@ function QuestionRowItem({
           setShowBulkMoveModal,
           showNotification,
           onDeleteQuestion,
+          yearBadge,
         }}
         style={{}}
       />
@@ -78,6 +83,7 @@ export interface VirtualizedQuestionListProps {
   setShowBulkMoveModal: (show: boolean) => void;
   showNotification: (msg: string) => void;
   onDeleteQuestion: (id: string) => void;
+  questionYearsMap?: Map<string, string[]>;
   scrollElement?: HTMLElement | null;
   height?: number | string;
 }
@@ -93,6 +99,7 @@ export const VirtualizedQuestionList: React.FC<VirtualizedQuestionListProps> = (
   setShowBulkMoveModal,
   showNotification,
   onDeleteQuestion,
+  questionYearsMap,
   scrollElement,
   height = 600,
 }) => {
@@ -121,6 +128,7 @@ export const VirtualizedQuestionList: React.FC<VirtualizedQuestionListProps> = (
       setShowBulkMoveModal,
       showNotification,
       onDeleteQuestion,
+      questionYearsMap,
     }),
     [
       questions,
@@ -133,6 +141,7 @@ export const VirtualizedQuestionList: React.FC<VirtualizedQuestionListProps> = (
       setShowBulkMoveModal,
       showNotification,
       onDeleteQuestion,
+      questionYearsMap,
     ]
   );
 
