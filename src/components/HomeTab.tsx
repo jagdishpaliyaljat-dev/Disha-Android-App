@@ -342,7 +342,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={handleOpenMenu}
-              className="m3-press w-11 h-11 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-transform shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="m3-press w-12 h-12 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-transform shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Open menu drawer"
             >
               <svg
@@ -367,7 +367,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={onOpenNotifications || (() => onNavigateTab?.("notifications"))}
-              className="m3-press relative w-11 h-11 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="m3-press relative w-12 h-12 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label={unreadNotificationsCount > 0 ? `Notifications, ${unreadNotificationsCount} unread` : "Notifications"}
             >
               <Bell className="w-[22px] h-[22px]" strokeWidth={1.9} />
@@ -379,7 +379,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={onToggleDarkMode}
-              className="m3-press w-11 h-11 rounded-full flex items-center justify-center text-slate-800 dark:text-disha-purple-light active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="m3-press w-12 h-12 rounded-full flex items-center justify-center text-slate-800 dark:text-disha-purple-light active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label={!settings.darkMode ? "Switch to Charcoal Dark mode" : !settings.amoledBlack ? "Switch to AMOLED Black mode" : "Switch to Light mode"}
               title={!settings.darkMode ? "Switch to Charcoal Dark" : !settings.amoledBlack ? "Switch to AMOLED Black" : "Switch to Light"}
             >
