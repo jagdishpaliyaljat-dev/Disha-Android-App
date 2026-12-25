@@ -343,6 +343,7 @@
     "scripts/assign_lock_groups.mjs": "308daf59044f50ba4e457f40d1f4fe559fcaf03a3c67405a0f0028df8f77ff0e",
     "scripts/audit_database_and_sync.mjs": "95c02c687ee588383c91f6f43586c7979e4a380dc21ddf4555c33c25cce5ace0",
     "scripts/audit_match_questions.mjs": "82c5bd5570b0fa49e29f37fc850a608cad7ed9ce8947b5de6a5846be777ed7b6",
+    "scripts/audit_maths_questions.mjs": "231c33731e3366473d4ed7768803bb1419b0a817a09e91ff5606865d0412fdef",
     "scripts/backups/prajamandal_stale_moved_115_mcqs_backup.json": "478003ceb0e2677aa9cea0c6d5698e6d8bb3b09c2a116b61283e3a1f2e5cce12",
     "scripts/chrome74CssCompat.ts": "6cc656d42b93718dc5e485c21b47c59487786f8e70d784aac3e49d61b369d442",
     "scripts/code_lock.mjs": "3e8091fd722cc5f272dfae66e6fd2d4ac5b6a4d1021fa466fffc8d9226881cea",
@@ -1213,7 +1214,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-25T08:49:21.297Z",
+  "lastSealedAt": "2026-12-25T08:50:22.112Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
