@@ -16,6 +16,7 @@ on:
           - supabase/migrations/20261223_crm360_include_role.sql
           - supabase/migrations/20261223_deactivate_old_broadcasts.sql
           - supabase/sql/audit_secdef_search_path.sql
+          - supabase/sql/repair_248_match_questions.sql
 
 permissions:
   contents: read
@@ -46,7 +47,8 @@ jobs:
             supabase/migrations/20261223_distributed_rate_limits.sql|\
             supabase/migrations/20261223_crm360_include_role.sql|\
             supabase/migrations/20261223_deactivate_old_broadcasts.sql|\
-            supabase/sql/audit_secdef_search_path.sql)
+            supabase/sql/audit_secdef_search_path.sql|\
+            supabase/sql/repair_248_match_questions.sql)
               ;;
             *)
               echo "::error::SQL file not in allowlist: $SQL_FILE"
