@@ -56,13 +56,15 @@ jobs:
               ;;
           esac
           echo "Executing allowlisted SQL file: $SQL_FILE"
-          PAYLOAD="$(jq -Rs '{query: .}' < "$SQL_FILE")"
+          PAYLOAD_FILE="$(mktemp)"
           RESP_FILE="$(mktemp)"
+          trap 'rm -f "$PAYLOAD_FILE" "$RESP_FILE"' EXIT
+          jq -Rs '{query: .}' < "$SQL_FILE" > "$PAYLOAD_FILE"
           HTTP_CODE="$(curl -sS -o "$RESP_FILE" -w '%{http_code}' \
             -X POST "https://api.supabase.com/v1/projects/eaidivceejkdqsshlraj/database/query" \
             -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
             -H "Content-Type: application/json" \
-            --data "$PAYLOAD")"
+            --data-binary "@$PAYLOAD_FILE")"
           echo "HTTP Status: $HTTP_CODE"
           cat "$RESP_FILE"
           echo ""
