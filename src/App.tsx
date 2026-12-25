@@ -387,6 +387,38 @@ function AppContent({
   const pendingSessionUrlCleanupRef = React.useRef<string | null>(null);
   const tabHistoryRef = React.useRef<ActiveTab[]>([initialNavState.tab || 'home']);
 
+  // Mark root element strictly on native Android APK builds so native-only
+  // CSS polish (overscroll/touch scrolling) never alters desktop web behavior.
+  React.useEffect(() => {
+    if (!isNativePlatform() || typeof document === 'undefined') return;
+    document.documentElement.classList.add('native-android');
+    return () => {
+      document.documentElement.classList.remove('native-android');
+    };
+  }, []);
+
+  // Preserve per-tab scroll positions like native Android BottomNavigationView.
+  const tabScrollPositionsRef = React.useRef<Map<string, number>>(new Map());
+  const prevScrollTabRef = React.useRef<string>(activeTab);
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onScroll = () => {
+      tabScrollPositionsRef.current.set(prevScrollTabRef.current, window.scrollY || 0);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  React.useEffect(() => {
+    const prevTab = prevScrollTabRef.current;
+    if (prevTab !== activeTab && typeof window !== 'undefined') {
+      prevScrollTabRef.current = activeTab;
+      const savedY = tabScrollPositionsRef.current.get(activeTab) ?? 0;
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: savedY, behavior: 'auto' });
+      });
+    }
+  }, [activeTab]);
+
   // Keep track of visited tabs for native Android and browser back navigation.
   // Returning to 'home' resets the stack so Home always acts as the clean root exit point.
   React.useEffect(() => {
@@ -1081,6 +1113,15 @@ function AppContent({
       syncAllNotifications({ force: true });
     }
   }, [activeTab, syncAllNotifications]);
+
+  // Allow mobile Pull-to-Refresh on HomeTab to force-refresh broadcasts & notifications.
+  React.useEffect(() => {
+    const onRefreshRequested = () => {
+      syncAllNotifications({ force: true });
+    };
+    window.addEventListener("disha_broadcast_refresh_requested", onRefreshRequested);
+    return () => window.removeEventListener("disha_broadcast_refresh_requested", onRefreshRequested);
+  }, [syncAllNotifications]);
 
   // Periodic background heartbeat (2m fallback when Realtime is unavailable; skips when hidden)
   React.useEffect(() => {
@@ -4478,9 +4519,9 @@ function AppContent({
         <RouteErrorBoundary tabName={activeTab} onNavigateHome={() => React.startTransition(() => setActiveTab('home'))}>
         <motion.div
           key={activeTab}
-          initial={activeTab === 'home' ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          initial={activeTab === 'home' ? false : { opacity: 0, scale: 0.992 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
         >
         <React.Suspense fallback={<TabContentSkeleton className="min-h-[60vh] py-8" />}>
         {activeTab === 'home' && (
