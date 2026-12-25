@@ -44,6 +44,19 @@ export type UpdateCheckResult = {
   releaseNotes: string[];
 };
 
+export interface CenterVersionConfig {
+  latestVersion?: string;
+  minSupportedVersion?: string;
+  forceUpdate?: boolean;
+  downloadUrl?: string;
+  storeUrl?: string;
+  updateTitle?: string;
+  title?: string;
+  updateMessage?: string;
+  message?: string;
+  releaseNotes?: string;
+}
+
 /**
  * Determines whether the current running app version is outdated,
  * and if so, whether a soft or hard (forced) update is required.
@@ -51,8 +64,8 @@ export type UpdateCheckResult = {
 export function checkAppUpdateStatus(
   currentVersion: string = CURRENT_APP_VERSION,
   config?: GlobalAppConfig,
-  platform: 'android' | 'web' = (typeof window !== 'undefined' && (window as any).Capacitor?.isNativePlatform?.() ? 'android' : 'web'),
-  centerVersions?: { android?: any; web?: any }
+  platform: 'android' | 'web' = (typeof window !== 'undefined' && (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.() ? 'android' : 'web'),
+  centerVersions?: { android?: CenterVersionConfig; web?: CenterVersionConfig }
 ): UpdateCheckResult {
   const platformVc = centerVersions?.[platform];
   const fallbackVc = config?.versionControl;
@@ -84,8 +97,6 @@ export function checkAppUpdateStatus(
     platformVc?.message ||
     fallbackVc?.message ||
     'A newer version of DishaPYQ is available with new exam features and bug fixes.';
-  const vc = platformVc || fallbackVc;
-  
   // Format release notes into array
   const rawNotes = platformVc?.releaseNotes || fallbackVc?.releaseNotes || '';
   const releaseNotes = rawNotes
@@ -111,8 +122,8 @@ export function checkAppUpdateStatus(
       minSupportedVersion,
       isHardLock: true,
       downloadUrl,
-      title: vc?.updateTitle || vc?.title || 'Critical Update Required',
-      message: vc?.updateMessage || vc?.message || 'Your current app version is deprecated. Please update to continue practicing.',
+      title: platformVc?.updateTitle || platformVc?.title || fallbackVc?.title || 'Critical Update Required',
+      message: platformVc?.updateMessage || platformVc?.message || fallbackVc?.message || 'Your current app version is deprecated. Please update to continue practicing.',
       releaseNotes,
     };
   }

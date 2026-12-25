@@ -871,7 +871,7 @@
     "src/utils/userActivityTracker.ts": "7fb9db2177300673a3f659047f920c41a99f0d5c039d2700539be2bb1ac76166",
     "src/utils/userManagementStorage.ts": "6e3a8bcbd2bd2bad273c7830761320f94247b76d565825b67e81f3200556afc2",
     "src/utils/userProfileStorage.ts": "afbb86df7abbb349776b93701c9456e09d65d4d0632c6c218c8386be8dd2d639",
-    "src/utils/versionUtils.ts": "22df6d97faa11ff7ec7c7c512427b03f0c2f67389bac03df459ed0cb22185572",
+    "src/utils/versionUtils.ts": "6173fa7e8a0854f113f2914ab6c23d1dff138e39d79f12884b49804bc5f4ab17",
     "src/utils/webPushService.ts": "a7a3fce812eef8179da5376f7398e2b768a7a6ada03300f62910d3a09189a0aa",
     "src/vite-env.d.ts": "63402eb45931ed925cec4f2a9bc8bda714753d3fb9aef48bb09ea05493fe8fa8",
     "supabase/cleanup_science_orphan_questions_2026-12-12.sql": "722cd5ffe93f175dd5080e2c8c34e45587bbbd1717561c5ada362b850f453dba",
@@ -1220,7 +1220,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-25T18:29:38.259Z",
+  "lastSealedAt": "2026-12-25T18:44:13.509Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
