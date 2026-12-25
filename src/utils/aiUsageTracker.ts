@@ -8,7 +8,7 @@ export interface AIUsageRecord {
   userName: string;
   provider: string; // "gemini" | "openrouter" | "openai" | "groq" | "claude" | "cliproxy"
   model: string; // e.g. "gemini-3.5-flash-lite"
-  queryType: "doubt" | "question_explain" | "exam_strategy" | "general" | "ai_import" | "exam_ocr_extraction";
+  queryType: "doubt" | "question_explain" | "exam_strategy" | "general" | "ai_import" | "exam_ocr_extraction" | "video_notes" | "video_notes_chunk";
   inputMessages: number; // 1
   outputMessages: number; // 1
   inputChars: number;
@@ -36,6 +36,11 @@ export interface AIUsageSummary {
   totalCostUsd: number;
   totalCostInr: number;
   avgLatencyMs: number;
+  avgChatLatencyMs: number;
+  chatMeasuredCount: number;
+  avgFirstTokenMs: number | null;
+  longJobCount: number;
+  avgLongJobLatencyMs: number;
   successCount: number;
   errorCount: number;
   successRate: number;
@@ -266,6 +271,25 @@ export function getAIUsageRecords(timeframe: "today" | "7days" | "30days" | "all
 /**
  * Get aggregated dashboard analytics
  */
+const LONG_FORM_QUERY_TYPES = new Set([
+  "video_notes",
+  "video_notes_chunk",
+  "ai_import",
+  "exam_ocr_extraction",
+]);
+
+function isLongFormQueryType(queryType?: string): boolean {
+  return Boolean(queryType && LONG_FORM_QUERY_TYPES.has(queryType));
+}
+
+function isTrueFirstToken(log: AIUsageRecord): boolean {
+  return (
+    typeof log.firstTokenMs === "number" &&
+    !isLongFormQueryType(log.queryType) &&
+    (log.latencyMs == null || log.firstTokenMs !== log.latencyMs)
+  );
+}
+
 export function getAIUsageSummary(timeframe: "today" | "7days" | "30days" | "all" = "all"): AIUsageSummary {
   const logs = getAIUsageRecords(timeframe);
 
@@ -275,6 +299,13 @@ export function getAIUsageSummary(timeframe: "today" | "7days" | "30days" | "all
   let totalOutputTokens = 0;
   let totalLatency = 0;
   let measuredLatencyCount = 0;
+  let chatLatencySum = 0;
+  let chatMeasuredCount = 0;
+  let firstTokenSum = 0;
+  let firstTokenCount = 0;
+  let longJobCount = 0;
+  let longJobLatencySum = 0;
+  let longJobMeasuredCount = 0;
   let totalCostUsd = 0;
   let successCount = 0;
   let errorCount = 0;
@@ -289,9 +320,24 @@ export function getAIUsageSummary(timeframe: "today" | "7days" | "30days" | "all
     totalOutputMessages += log.outputMessages || (log.status === "success" ? 1 : 0);
     totalInputTokens += log.inputTokens || 0;
     totalOutputTokens += log.outputTokens || 0;
+    const isLongJob = isLongFormQueryType(log.queryType);
+    if (isLongJob) {
+      longJobCount++;
+    }
     if (typeof log.latencyMs === "number") {
       totalLatency += log.latencyMs;
       measuredLatencyCount++;
+      if (isLongJob) {
+        longJobLatencySum += log.latencyMs;
+        longJobMeasuredCount++;
+      } else {
+        chatLatencySum += log.latencyMs;
+        chatMeasuredCount++;
+      }
+    }
+    if (isTrueFirstToken(log)) {
+      firstTokenSum += log.firstTokenMs as number;
+      firstTokenCount++;
     }
     totalCostUsd += log.estimatedCostUsd || 0;
 
@@ -352,6 +398,9 @@ export function getAIUsageSummary(timeframe: "today" | "7days" | "30days" | "all
   const totalTokens = totalInputTokens + totalOutputTokens;
   const totalCalls = logs.length;
   const avgLatencyMs = measuredLatencyCount > 0 ? Math.round(totalLatency / measuredLatencyCount) : 0;
+  const avgChatLatencyMs = chatMeasuredCount > 0 ? Math.round(chatLatencySum / chatMeasuredCount) : 0;
+  const avgFirstTokenMs = firstTokenCount > 0 ? Math.round(firstTokenSum / firstTokenCount) : null;
+  const avgLongJobLatencyMs = longJobMeasuredCount > 0 ? Math.round(longJobLatencySum / longJobMeasuredCount) : 0;
   const successRate = totalCalls > 0 ? Number(((successCount / totalCalls) * 100).toFixed(1)) : 100;
   const totalCostInr = Number((totalCostUsd * USD_TO_INR).toFixed(2));
 
@@ -388,6 +437,11 @@ export function getAIUsageSummary(timeframe: "today" | "7days" | "30days" | "all
     totalCostUsd: Number(totalCostUsd.toFixed(4)),
     totalCostInr,
     avgLatencyMs,
+    avgChatLatencyMs,
+    chatMeasuredCount,
+    avgFirstTokenMs,
+    longJobCount,
+    avgLongJobLatencyMs,
     successCount,
     errorCount,
     successRate,
@@ -530,6 +584,13 @@ function computeSummaryFromLogs(
   let totalOutputTokens = 0;
   let totalLatency = 0;
   let measuredLatencyCount = 0;
+  let chatLatencySum = 0;
+  let chatMeasuredCount = 0;
+  let firstTokenSum = 0;
+  let firstTokenCount = 0;
+  let longJobCount = 0;
+  let longJobLatencySum = 0;
+  let longJobMeasuredCount = 0;
   let totalCostUsd = 0;
   let successCount = 0;
   let errorCount = 0;
@@ -554,9 +615,24 @@ function computeSummaryFromLogs(
     totalOutputMessages += log.outputMessages || (log.status === "success" ? 1 : 0);
     totalInputTokens += log.inputTokens || 0;
     totalOutputTokens += log.outputTokens || 0;
+    const isLongJob = isLongFormQueryType(log.queryType);
+    if (isLongJob) {
+      longJobCount++;
+    }
     if (typeof log.latencyMs === "number") {
       totalLatency += log.latencyMs;
       measuredLatencyCount++;
+      if (isLongJob) {
+        longJobLatencySum += log.latencyMs;
+        longJobMeasuredCount++;
+      } else {
+        chatLatencySum += log.latencyMs;
+        chatMeasuredCount++;
+      }
+    }
+    if (isTrueFirstToken(log)) {
+      firstTokenSum += log.firstTokenMs as number;
+      firstTokenCount++;
     }
     totalCostUsd += log.estimatedCostUsd || 0;
 
@@ -613,6 +689,9 @@ function computeSummaryFromLogs(
   const totalTokens = totalInputTokens + totalOutputTokens;
   const totalCalls = filteredLogs.length;
   const avgLatencyMs = measuredLatencyCount > 0 ? Math.round(totalLatency / measuredLatencyCount) : 0;
+  const avgChatLatencyMs = chatMeasuredCount > 0 ? Math.round(chatLatencySum / chatMeasuredCount) : 0;
+  const avgFirstTokenMs = firstTokenCount > 0 ? Math.round(firstTokenSum / firstTokenCount) : null;
+  const avgLongJobLatencyMs = longJobMeasuredCount > 0 ? Math.round(longJobLatencySum / longJobMeasuredCount) : 0;
   const successRate = totalCalls > 0 ? Number(((successCount / totalCalls) * 100).toFixed(1)) : 100;
   const totalCostInr = Number((totalCostUsd * USD_TO_INR).toFixed(2));
 
@@ -647,6 +726,11 @@ function computeSummaryFromLogs(
     totalCostUsd: Number(totalCostUsd.toFixed(4)),
     totalCostInr,
     avgLatencyMs,
+    avgChatLatencyMs,
+    chatMeasuredCount,
+    avgFirstTokenMs,
+    longJobCount,
+    avgLongJobLatencyMs,
     successCount,
     errorCount,
     successRate,

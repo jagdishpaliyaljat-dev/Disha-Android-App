@@ -50,7 +50,7 @@ describe("Disha AI timeout budget (30s error cascade fix)", () => {
   });
 
   it("hedges streaming on a slow first token instead of waiting out the full connect budget", () => {
-    expect(gatewaySrc).toContain("const HEDGE_DELAY_MS = 2_500;");
+    expect(gatewaySrc).toContain("const HEDGE_DELAY_MS = 3_200;");
     expect(gatewaySrc).toContain("if (committedIdx !== idx) return;");
     expect(gatewaySrc).toContain("firstTokenMs = Date.now() - t0;");
     expect(gatewaySrc).toContain("attempts: launchedCount");
