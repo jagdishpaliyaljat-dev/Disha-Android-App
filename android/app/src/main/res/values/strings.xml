@@ -4,4 +4,6 @@
     <string name="title_activity_main">Disha PYQ</string>
     <string name="package_name">com.rajexam.prep</string>
     <string name="custom_url_scheme">com.rajexam.prep</string>
+    <string name="facebook_app_id">2134370027217795</string>
+    <string name="facebook_client_token">b20f52c19359a098a9d1a7c9598b6889</string>
 </resources>

@@ -38,12 +38,12 @@
     "android/.gitignore": "065e4a92a240fe11a0ea230491ad9dabef143f5fd5a3e6884ad6f0395666a971",
     "android/.kotlin/sessions/kotlin-compiler-156929595857392226.salive": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "android/app/.gitignore": "99c54e51ee601a60fbde8016b2cbf717483bc2e92773be86c9247d02a7fa6ea4",
-    "android/app/build.gradle": "dc16220f059a905401c65a9a9a36ffc6fb0941f544490d2d0469917d241bb8df",
+    "android/app/build.gradle": "703c6a6ca72dc154b6a655bee317c66a30ca44ebe8d7d48b59feb53c9af18065",
     "android/app/capacitor.build.gradle": "b644a7aca7f7e899e2d5bd32dd5a5c36bfef41be045970bdecbafc91a033ffdb",
     "android/app/google-services.json": "26512de8dd9a6cf21cc257f580f6ca5897904c240dba19d2bd4fa969c3434984",
     "android/app/proguard-rules.pro": "19f4a957c6ca51af0748d540a377bd95b2453d3f2d73fbdac3ac3bffcdfd0573",
     "android/app/src/androidTest/java/com/rajexam/prep/ExampleInstrumentedTest.java": "bd758d127737e09ddb9345d354a0fda9e65ecb0fc8a5c501d2172411d13f8bdd",
-    "android/app/src/main/AndroidManifest.xml": "927902497651d4611b2749501776624792f383f6819c96d7b54e5ae217c70cd9",
+    "android/app/src/main/AndroidManifest.xml": "d06476d5bfa675fe7882662eecd8302aa1f575c1b3286da560d56deca9b53ebe",
     "android/app/src/main/java/com/rajexam/prep/DishaPdfPlugin.java": "f94bd2f6cf120de4a50f82700805197ea781a19905e7b48bd71ac3358dd7b33f",
     "android/app/src/main/java/com/rajexam/prep/DishaPrintPlugin.java": "829783089c4f17aca7baca787f654a291a72901b7112a1710095e52a117a2865",
     "android/app/src/main/java/com/rajexam/prep/MainActivity.java": "97586a7f6a99904bebe1a25eb2358d66f25e1d88b4521b30af9f92f9ca0896d7",
@@ -83,7 +83,7 @@
     "android/app/src/main/res/values-night/styles.xml": "137ae1b32050f6beb4c6358efffc5fdaddf057b5ec79846314e87729e8f80f07",
     "android/app/src/main/res/values/colors.xml": "5821f66aed14a47be77d8e2b0debaed4e5c6647f4ea2820b905ddecb0e55880a",
     "android/app/src/main/res/values/ic_launcher_background.xml": "592afd8c73406e6fd0bf3a09359c323409c7ec6c88913cc97092ee108986dc93",
-    "android/app/src/main/res/values/strings.xml": "6311437032e2cd10e3fde8feddf73b3cc1493718566c79d9e5ff60136516fc8b",
+    "android/app/src/main/res/values/strings.xml": "159c833b0224a030c3852c500a6445f50d5821d81259dcfc2b96320f8200652b",
     "android/app/src/main/res/values/styles.xml": "5eb548cfc68371aaa41df04a831c906fbe07bb1f79846fef64228a405f035c34",
     "android/app/src/main/res/xml/file_paths.xml": "a46ed43ef65c90cb6778f4581decf3556e3f0055aad8f36d69dae16f9a0e99aa",
     "android/app/src/test/java/com/rajexam/prep/ExampleUnitTest.java": "64ece2de919456bc97b74f01f0c7afda8685e5a4e4ce71e5c2afe9fe2300d7ff",
@@ -1216,7 +1216,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-25T11:15:58.572Z",
+  "lastSealedAt": "2026-12-25T11:33:15.576Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
