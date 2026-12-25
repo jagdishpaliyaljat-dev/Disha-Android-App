@@ -6,7 +6,9 @@ import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { ensureCleanSlateOnStartup } from './utils/cleanSlate';
 import { initSentry, captureSentryError } from './utils/sentryInit';
 import { initPostHog } from './utils/posthogInit';
+import 'katex/dist/katex.min.css';
 import './index.css';
+import './styles/katex-custom.css';
 
 // Initialize Sentry crash reporting FIRST (before any React render)
 initSentry();

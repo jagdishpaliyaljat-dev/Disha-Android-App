@@ -15,6 +15,9 @@ import { triggerHaptic, playClickSound } from "../../utils/audioFeedback";
 import { BattleAvatar } from "./BattleAvatar";
 import { getCombinedSubjects } from "../../utils/questionsStorage";
 import { formatStructuredQuestion } from "../../utils/questionFormatter";
+import { RichText } from "../RichText";
+import { QuestionTable } from "../QuestionTable";
+import { MatchFollowingBlock } from "../MCQQuestionBlocks";
 
 interface BattleArenaViewProps {
   question: BattleQuestion;
@@ -248,40 +251,56 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
         <motion.div key={questionIndex} variants={fadeUp} initial="hidden" animate="show">
           {(() => {
             const structured = formatStructuredQuestion(safeQuestionText);
-            if (!structured.isStructured) {
-              return (
-                <h3 className="text-lg font-semibold font-hindi text-slate-900 dark:text-slate-50 leading-relaxed break-words [overflow-wrap:anywhere]">
-                  {safeQuestionText}
-                </h3>
-              );
-            }
+            const qExtra = question as BattleQuestion & {
+              table?: Parameters<typeof QuestionTable>[0]["table"];
+              tableData?: Parameters<typeof QuestionTable>[0]["table"];
+              matchTable?: { leftTitle?: string; rightTitle?: string; rows?: { left: string; right: string }[] };
+            };
+            const tableData = qExtra.table || qExtra.tableData;
+            const matchTable = qExtra.matchTable;
             return (
               <div className="space-y-2.5 font-hindi break-words [overflow-wrap:anywhere]">
-                {structured.intro && (
-                  <p className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-relaxed">
-                    {structured.intro}
-                  </p>
-                )}
-                <div className="space-y-2">
-                  {structured.items.map((item, sIdx) => (
-                    <div
-                      key={sIdx}
-                      className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-100/70 dark:bg-ink-900/70"
-                    >
-                      <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/25 px-2 py-0.5 rounded-full shrink-0 mt-0.5">
-                        {item.label}
-                      </span>
-                      <span className="text-sm font-medium text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">
-                        {item.text}
-                      </span>
+                {!structured.isStructured ? (
+                  <h3 className="text-lg font-semibold font-hindi text-slate-900 dark:text-slate-50 leading-relaxed break-words [overflow-wrap:anywhere]">
+                    <RichText text={safeQuestionText} enablePronunciation={false} />
+                  </h3>
+                ) : (
+                  <>
+                    {structured.intro && (
+                      <div className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-relaxed">
+                        <RichText text={structured.intro} enablePronunciation={false} />
+                      </div>
+                    )}
+                    <div className="space-y-2">
+                      {structured.items.map((item, sIdx) => (
+                        <div
+                          key={sIdx}
+                          className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-100/70 dark:bg-ink-900/70"
+                        >
+                          <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/25 px-2 py-0.5 rounded-full shrink-0 mt-0.5">
+                            {item.label}
+                          </span>
+                          <div className="text-sm font-medium text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line flex-1 min-w-0">
+                            <RichText text={item.text} enablePronunciation={false} />
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-                {structured.outro && (
-                  <p className="text-sm font-semibold text-disha-purple dark:text-disha-purple-light">
-                    {structured.outro}
-                  </p>
+                    {structured.outro && (
+                      <div className="text-sm font-semibold text-disha-purple dark:text-disha-purple-light">
+                        <RichText text={structured.outro} enablePronunciation={false} />
+                      </div>
+                    )}
+                  </>
                 )}
+                {matchTable && Array.isArray(matchTable.rows) && matchTable.rows.length > 0 && (
+                  <MatchFollowingBlock
+                    leftTitle={matchTable.leftTitle}
+                    rightTitle={matchTable.rightTitle}
+                    rows={matchTable.rows}
+                  />
+                )}
+                {tableData && <QuestionTable table={tableData} />}
               </div>
             );
           })()}
@@ -370,7 +389,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                     {OPTION_LETTERS[idx]}
                   </span>
                   <span className="font-hindi text-base leading-snug break-words [overflow-wrap:anywhere] flex-1">
-                    {cleanOption}
+                    <RichText text={cleanOption} inline enablePronunciation={false} />
                   </span>
                 </div>
 
@@ -442,9 +461,9 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
           </div>
 
           {question.explanation && (
-            <p className="mt-2.5 bg-slate-100/70 dark:bg-ink-900/70 p-3 rounded-xl text-xs font-hindi text-slate-600 dark:text-slate-300 leading-relaxed">
-              {question.explanation}
-            </p>
+            <div className="mt-2.5 bg-slate-100/70 dark:bg-ink-900/70 p-3 rounded-xl text-xs font-hindi text-slate-600 dark:text-slate-300 leading-relaxed">
+              <RichText text={question.explanation} enablePronunciation={false} />
+            </div>
           )}
         </motion.div>
       )}

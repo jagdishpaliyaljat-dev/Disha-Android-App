@@ -19,11 +19,13 @@ function renderContentWithMath(child: React.ReactNode): React.ReactNode {
       child.includes("$") ||
       child.includes("\\[") ||
       child.includes("\\(") ||
+      child.includes("\\begin{") ||
+      /<(?:sup|sub)\b/i.test(child) ||
       child.includes("[image:") ||
       child.includes("[diagram:") ||
       child.includes("[\u091a\u093f\u0924\u094d\u0930:")
     ) {
-      return <RichText content={child} inline />;
+      return <RichText content={child} inline enablePronunciation={false} />;
     }
     return child;
   }
@@ -50,12 +52,12 @@ export const AIMessageRenderer: React.FC<AIMessageRendererProps> = ({
           ),
           strong: ({ node, children, ...props }) => (
             <strong className="font-semibold text-slate-900 dark:text-slate-100" {...props}>
-              {children}
+              {React.Children.map(children, renderContentWithMath)}
             </strong>
           ),
           em: ({ node, children, ...props }) => (
             <em className="italic text-slate-700 dark:text-slate-300 font-medium" {...props}>
-              {children}
+              {React.Children.map(children, renderContentWithMath)}
             </em>
           ),
           h1: ({ node, children, ...props }) => (
@@ -136,12 +138,12 @@ export const AIMessageRenderer: React.FC<AIMessageRendererProps> = ({
           ),
           th: ({ node, children, ...props }) => (
             <th className="p-2 sm:p-2.5 font-bold uppercase text-[12px] sm:text-[12px] tracking-wider" {...props}>
-              {children}
+              {React.Children.map(children, renderContentWithMath)}
             </th>
           ),
           td: ({ node, children, ...props }) => (
             <td className="p-2 sm:p-2.5 text-[13px] sm:text-[14px] font-medium" {...props}>
-              {children}
+              {React.Children.map(children, renderContentWithMath)}
             </td>
           ),
           hr: ({ node, ...props }) => (

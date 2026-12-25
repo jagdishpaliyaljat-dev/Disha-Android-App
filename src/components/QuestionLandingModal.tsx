@@ -3,6 +3,7 @@ import { CheckCircle2, XCircle, Sparkles, BookOpen, X, ArrowRight, Share2, Chevr
 import { Question } from "../types";
 import { navigateInApp } from "../utils/routeNavigation";
 import { getPublicShareOrigin } from "../config/siteConfig";
+import { RichText } from "./RichText";
 import { ParsedQuestion } from "./ParsedQuestion";
 
 interface QuestionLandingModalProps {
@@ -128,11 +129,13 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
                 onClick={() => setSelectedIdx(idx)}
                 className={`w-full text-left p-3.5 rounded-[20px] border-2 transition-[border-color,background-color,box-shadow] flex items-center justify-between gap-3 cursor-pointer ${cardCls}`}
               >
-                <div className="flex items-start gap-3">
+                <div className="flex items-start gap-3 flex-1 min-w-0">
                   <span className="w-7 h-7 rounded-lg bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-xs font-semibold shrink-0">
                     {letter}
                   </span>
-                  <span className="text-sm font-medium leading-snug pt-0.5">{opt}</span>
+                  <span className="text-sm font-medium leading-snug pt-0.5 flex-1 min-w-0">
+                    <RichText text={opt} inline enablePronunciation={false} />
+                  </span>
                 </div>
                 {isAnswered && isRightOption && (
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
@@ -152,16 +155,23 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
                 isCorrect ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
               }`}
             >
-              {isCorrect
-                ? "सही जवाब! (Correct)"
-                : `सही उत्तर: ${String.fromCharCode(65 + question.correctIndex)}) ${
-                    question.options[question.correctIndex] || ""
-                  }`}
+              {isCorrect ? (
+                "सही जवाब! (Correct)"
+              ) : (
+                <>
+                  {`सही उत्तर: ${String.fromCharCode(65 + question.correctIndex)}) `}
+                  <RichText
+                    text={question.options[question.correctIndex] || ""}
+                    inline
+                    enablePronunciation={false}
+                  />
+                </>
+              )}
             </p>
             {question.explanation && (
-              <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                {question.explanation}
-              </p>
+              <div className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                <RichText text={question.explanation} enablePronunciation={false} />
+              </div>
             )}
           </div>
         )}

@@ -72,6 +72,7 @@ import { getSubTopicDisplayName } from "../utils/curriculumUtils";
 import { UniversalSmartParser } from "../utils/UniversalSmartParser";
 import { ImageBlock } from "./MCQQuestionBlocks";
 import { ParsedQuestion } from "./ParsedQuestion";
+import { RichText } from "./RichText";
 import { sanitizeSvgContent, isValidPngOrSvg } from "../utils/svgSanitizer";
 import { uploadDiagramToStorage, dataUrlToBlob } from "../utils/diagramStorage";
 import { apiFetch } from "../utils/api";
@@ -1248,24 +1249,90 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     setFileName(file.name);
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const content = event.target?.result as string;
-      if (content) {
-        const trimmed = content.trim();
-        const isJsonFile =
-          file.name.toLowerCase().endsWith(".json") ||
-          ((trimmed.startsWith("{") || trimmed.startsWith("[")) && (trimmed.endsWith("}") || trimmed.endsWith("]"))) ||
-          trimmed.includes('"schemaVersion"') ||
-          trimmed.includes('"questions"') ||
-          /```(?:json)?\s*[\{\[]/i.test(trimmed);
-        if (isJsonFile) {
+    const lowerName = file.name.toLowerCase();
+
+    const loadHtmlAsJson = async (htmlContent: string, fallbackText?: string) => {
+      try {
+        const { parseHtmlMCQs } = await import("../utils/htmlMcqParser");
+        const { questions: htmlQs } = parseHtmlMCQs(htmlContent, {
+          defaultSubjectId: selectedSubjectId,
+          defaultChapterId: selectedChapterId,
+          defaultTopicId: selectedTopicId,
+        });
+        if (htmlQs && htmlQs.length > 0) {
+          const payload = {
+            schemaVersion: 1,
+            questions: htmlQs.map((q) => ({
+              type: q.questionType || (q.matchTable ? "match_following" : q.table ? "table_based" : "single_correct"),
+              question: q.questionText,
+              options: q.options,
+              correctIndex: q.correctIndex,
+              answer: q.correctIndex >= 0 ? ["A", "B", "C", "D", "E"][q.correctIndex] || "" : "",
+              explanation: q.explanation || "",
+              table: q.table,
+              matchTable: q.matchTable,
+              subject: q.subject,
+              chapter: q.chapter,
+              topic: q.topic,
+              exam: q.exam,
+              year: q.year,
+              examHistory: q.examHistory,
+            })),
+          };
           setActiveInputTab("json");
-          setPasteJsonText(content);
-        } else {
-          setActiveInputTab("text");
-          setPasteText(content);
+          setPasteJsonText(JSON.stringify(payload, null, 2));
+          return;
         }
+      } catch (err) {
+        console.warn("[AIImportModal] HTML MCQ extraction fallback to raw text:", err);
+      }
+      setActiveInputTab("text");
+      setPasteText(fallbackText ?? htmlContent);
+    };
+
+    if (lowerName.endsWith(".docx")) {
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        const arrayBuffer = event.target?.result as ArrayBuffer;
+        if (!arrayBuffer) return;
+        try {
+          const mammothMod = await import("mammoth");
+          const mammoth = ("default" in mammothMod && mammothMod.default ? mammothMod.default : mammothMod) as {
+            convertToHtml: (input: { arrayBuffer: ArrayBuffer }) => Promise<{ value?: string }>;
+            extractRawText: (input: { arrayBuffer: ArrayBuffer }) => Promise<{ value?: string }>;
+          };
+          const htmlRes = await mammoth.convertToHtml({ arrayBuffer });
+          const rawRes = await mammoth.extractRawText({ arrayBuffer });
+          await loadHtmlAsJson(htmlRes?.value || "", rawRes?.value || "");
+        } catch (err: unknown) {
+          setErrorMessage(err instanceof Error ? err.message : "Failed to read .docx file.");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const content = event.target?.result as string;
+      if (!content) return;
+      if (lowerName.endsWith(".html") || lowerName.endsWith(".htm")) {
+        await loadHtmlAsJson(content);
+        return;
+      }
+      const trimmed = content.trim();
+      const isJsonFile =
+        lowerName.endsWith(".json") ||
+        ((trimmed.startsWith("{") || trimmed.startsWith("[")) && (trimmed.endsWith("}") || trimmed.endsWith("]"))) ||
+        trimmed.includes('"schemaVersion"') ||
+        trimmed.includes('"questions"') ||
+        /```(?:json)?\s*[\{\[]/i.test(trimmed);
+      if (isJsonFile) {
+        setActiveInputTab("json");
+        setPasteJsonText(content);
+      } else {
+        setActiveInputTab("text");
+        setPasteText(content);
       }
     };
     reader.readAsText(file);
@@ -3241,7 +3308,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
                 type="file"
                 ref={docFileInputRef}
                 className="hidden"
-                accept=".json,.txt,.md,.csv,.html,application/json,text/plain,text/html"
+                accept=".json,.txt,.md,.csv,.html,.htm,.docx,application/json,text/plain,text/html,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 onChange={handleFileUpload}
               />
 
@@ -3940,8 +4007,11 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
                                 {r.options.length > 0 ? (
                                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
                                     {r.options.map((opt, oIdx) => (
-                                      <div key={oIdx} className={`p-2 rounded-xl text-xs font-semibold ${r.correctIndex === oIdx ? "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800" : "bg-slate-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300"}`}>
-                                        <span className="font-black mr-1.5">{String.fromCharCode(65 + oIdx)}.</span> {opt}
+                                      <div key={oIdx} className={`p-2 rounded-xl text-xs font-semibold flex items-start gap-1.5 ${r.correctIndex === oIdx ? "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800" : "bg-slate-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300"}`}>
+                                        <span className="font-black shrink-0">{String.fromCharCode(65 + oIdx)}.</span>
+                                        <span className="flex-1 min-w-0">
+                                          <RichText text={opt} inline enablePronunciation={false} />
+                                        </span>
                                       </div>
                                     ))}
                                   </div>
@@ -3963,9 +4033,10 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
                                   </div>
                                 )}
                                 {r.explanation && (
-                                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium pt-1 border-t border-slate-100 dark:border-slate-800">
-                                    <span className="font-bold text-slate-700 dark:text-slate-300">Explanation:</span> {r.explanation}
-                                  </p>
+                                  <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium pt-1 border-t border-slate-100 dark:border-slate-800">
+                                    <span className="font-bold text-slate-700 dark:text-slate-300 mr-1">Explanation:</span>
+                                    <RichText text={r.explanation} inline enablePronunciation={false} />
+                                  </div>
                                 )}
                               </div>
                             </div>
