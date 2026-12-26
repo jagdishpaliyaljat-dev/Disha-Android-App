@@ -40,6 +40,55 @@ import { getActiveAICredentials } from "../../utils/aiTutorService";
 import { executeAICompletionWithMeta } from "../../utils/aiProviderService";
 import { triggerHaptic, playClickSound } from "../../utils/audioFeedback";
 
+function formatDurationMs(ms: number): string {
+  if (!Number.isFinite(ms) || ms < 0) return "—";
+  if (ms < 10_000) return `${Math.round(ms)}ms`;
+  if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`;
+  const totalSec = Math.round(ms / 1000);
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
+}
+
+function hasSeparateFirstToken(log: AIUsageRecord): boolean {
+  return (
+    log.firstTokenMs != null &&
+    log.latencyMs != null &&
+    log.firstTokenMs !== log.latencyMs &&
+    log.queryType !== "video_notes" &&
+    log.queryType !== "video_notes_chunk"
+  );
+}
+
+function getNonStreamLabel(queryType?: string): string {
+  if (queryType === "video_notes" || queryType === "video_notes_chunk") return "video notes";
+  if (queryType === "exam_strategy") return "non-stream JSON";
+  if (queryType === "ai_import" || queryType === "exam_ocr_extraction") return "batch job";
+  return "non-stream";
+}
+
+function getLatencyToneClass(log: AIUsageRecord): string {
+  if (log.latencyMs == null) return "text-slate-400";
+  if (log.queryType === "video_notes" || log.queryType === "video_notes_chunk") {
+    if (log.latencyMs < 60_000) return "text-emerald-600 dark:text-emerald-400";
+    if (log.latencyMs < 110_000) return "text-amber-500";
+    return "text-rose-500";
+  }
+  if (
+    log.queryType === "exam_strategy" ||
+    log.queryType === "ai_import" ||
+    log.queryType === "exam_ocr_extraction"
+  ) {
+    if (log.latencyMs < 6_000) return "text-emerald-600 dark:text-emerald-400";
+    if (log.latencyMs < 12_000) return "text-amber-500";
+    return "text-rose-500";
+  }
+  const refMs = hasSeparateFirstToken(log) ? (log.firstTokenMs as number) : log.latencyMs;
+  if (refMs < 1_000) return "text-emerald-600 dark:text-emerald-400";
+  if (refMs < 2_000) return "text-amber-500";
+  return "text-rose-500";
+}
+
 export const DishaAIDashboard: React.FC = () => {
   const [timeframe, setTimeframe] = useState<"today" | "7days" | "30days" | "all">("7days");
   const [summary, setSummary] = useState<AIUsageSummary>(() => getAIUsageSummary("7days"));
@@ -362,7 +411,9 @@ export const DishaAIDashboard: React.FC = () => {
           </div>
           <div>
             <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono tabular-nums tracking-tight">
-              {(summary.avgLatencyMs / 1000).toFixed(2)}s
+              {formatDurationMs(
+                summary.chatMeasuredCount > 0 ? summary.avgChatLatencyMs : summary.avgLatencyMs
+              )}
             </div>
             <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-1">
               <span className="font-mono text-emerald-600 dark:text-emerald-400">
@@ -373,7 +424,12 @@ export const DishaAIDashboard: React.FC = () => {
             </div>
           </div>
           <div className="text-[9px] font-bold text-slate-400 mt-3 truncate font-mono">
-            Active: {summary.activeModel}
+            {summary.avgFirstTokenMs != null
+              ? `TTFT ${formatDurationMs(summary.avgFirstTokenMs)}`
+              : `Active: ${summary.activeModel}`}
+            {summary.longJobCount > 0 && summary.avgLongJobLatencyMs > 0
+              ? ` • ${summary.longJobCount} long (${formatDurationMs(summary.avgLongJobLatencyMs)} avg)`
+              : ""}
           </div>
         </div>
       </div>
@@ -476,6 +532,8 @@ export const DishaAIDashboard: React.FC = () => {
                 { key: "doubt", label: "Subject Doubts & Concepts", color: "bg-purple-500" },
                 { key: "question_explain", label: "MCQ Deep Explanation", color: "bg-teal-500" },
                 { key: "exam_strategy", label: "Exam Strategy & Plans", color: "bg-amber-500" },
+                { key: "video_notes", label: "Video Notes (AI)", color: "bg-rose-500" },
+                { key: "video_notes_chunk", label: "Video Notes Chunks", color: "bg-pink-500" },
                 { key: "general", label: "General Student Guidance", color: "bg-disha-purple" },
               ].map((item) => {
                 const count = summary.queryTypeBreakdown[item.key]?.count || 0;
@@ -586,8 +644,99 @@ export const DishaAIDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Table */}
-        <div className="overflow-x-auto rounded-[20px] border border-slate-200/80 dark:border-ink-600">
+        {/* Mobile Card List (no horizontal clipping of Inspect button) */}
+        <div className="md:hidden space-y-2.5">
+          {filteredLogs.length === 0 ? (
+            <div className="py-8 text-center text-slate-400 text-xs font-medium rounded-[20px] border border-slate-200/80 dark:border-ink-600">
+              No interaction logs found.
+            </div>
+          ) : (
+            filteredLogs.map((log) => {
+              const isErr = log.status === "error";
+              const time = new Date(log.timestamp).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              });
+              const showFirstToken = hasSeparateFirstToken(log);
+
+              return (
+                <div
+                  key={log.id}
+                  className="p-3 rounded-[20px] border border-slate-200/80 dark:border-ink-600 bg-slate-50/50 dark:bg-slate-800/30 space-y-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="font-bold text-xs text-slate-900 dark:text-white block truncate">
+                        {log.userName}
+                      </span>
+                      <span className="text-[10px] font-mono text-slate-400">
+                        {time} ·{" "}
+                        <span className="text-purple-600 dark:text-purple-400 uppercase tracking-wider">
+                          {log.queryType}
+                        </span>
+                      </span>
+                    </div>
+                    <span
+                      className={`shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black uppercase ${
+                        isErr
+                          ? "bg-rose-500/10 text-rose-600 border border-rose-500/30"
+                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
+                      }`}
+                    >
+                      {isErr ? "Error" : "Success"}
+                    </span>
+                  </div>
+
+                  <p className="text-[11px] text-slate-700 dark:text-slate-300 line-clamp-2 break-words">
+                    {log.promptSnippet}
+                  </p>
+
+                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
+                    <div className="font-mono text-[11px] min-w-0">
+                      {log.latencyMs == null ? (
+                        <span className="font-bold text-slate-400">—</span>
+                      ) : (
+                        <>
+                          <span className={`font-bold block ${getLatencyToneClass(log)}`}>
+                            {showFirstToken
+                              ? `${formatDurationMs(log.firstTokenMs as number)} first`
+                              : formatDurationMs(log.latencyMs)}
+                          </span>
+                          <span className="text-[10px] text-slate-400 block truncate">
+                            {showFirstToken
+                              ? `total ${formatDurationMs(log.latencyMs)}`
+                              : getNonStreamLabel(log.queryType)}
+                            {log.attempts != null && log.attempts > 1 ? ` · ${log.attempts} tries` : ""}
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="font-mono text-[10px] text-slate-400 tabular-nums">
+                        {log.totalTokens.toLocaleString()} tok
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic("light");
+                          setSelectedLog(log);
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-disha-purple hover:text-white dark:hover:bg-disha-purple-light text-slate-700 dark:text-slate-200 text-[11px] font-bold transition-ui cursor-pointer flex items-center gap-1"
+                      >
+                        <Eye className="w-3 h-3" />
+                        <span>Inspect</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto rounded-[20px] border border-slate-200/80 dark:border-ink-600">
           <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
             <thead className="bg-slate-50 dark:bg-slate-800/80 text-[10px] uppercase font-black text-slate-400 tracking-wider border-b border-slate-200 dark:border-slate-700">
               <tr>
@@ -614,6 +763,7 @@ export const DishaAIDashboard: React.FC = () => {
                     hour: "2-digit",
                     minute: "2-digit",
                   });
+                  const showFirstToken = hasSeparateFirstToken(log);
 
                   return (
                     <tr
@@ -658,19 +808,15 @@ export const DishaAIDashboard: React.FC = () => {
                           </span>
                         ) : (
                           <>
-                            <span
-                              className={`font-bold block ${
-                                (log.firstTokenMs ?? log.latencyMs) < 1000
-                                  ? "text-emerald-600 dark:text-emerald-400"
-                                  : (log.firstTokenMs ?? log.latencyMs) < 2000
-                                  ? "text-amber-500"
-                                  : "text-rose-500"
-                              }`}
-                            >
-                              {log.firstTokenMs != null ? `${log.firstTokenMs}ms first` : `${log.latencyMs}ms`}
+                            <span className={`font-bold block ${getLatencyToneClass(log)}`}>
+                              {showFirstToken
+                                ? `${formatDurationMs(log.firstTokenMs as number)} first`
+                                : formatDurationMs(log.latencyMs)}
                             </span>
                             <span className="text-[10px] text-slate-400 block">
-                              {log.firstTokenMs != null ? `total ${log.latencyMs}ms` : ""}
+                              {showFirstToken
+                                ? `total ${formatDurationMs(log.latencyMs)}`
+                                : getNonStreamLabel(log.queryType)}
                               {log.attempts != null && log.attempts > 1 ? ` · ${log.attempts} tries` : ""}
                             </span>
                           </>
@@ -754,12 +900,12 @@ export const DishaAIDashboard: React.FC = () => {
               </div>
               <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80">
                 <span className="text-[9px] text-slate-400 uppercase block">Latency</span>
-                <span className="font-bold text-emerald-500 block">
+                <span className={`font-bold block ${getLatencyToneClass(selectedLog)}`}>
                   {selectedLog.latencyMs == null
                     ? "—"
-                    : selectedLog.firstTokenMs != null
-                    ? `${selectedLog.firstTokenMs}ms first · ${selectedLog.latencyMs}ms total`
-                    : `${selectedLog.latencyMs}ms`}
+                    : hasSeparateFirstToken(selectedLog)
+                    ? `${formatDurationMs(selectedLog.firstTokenMs as number)} first · ${formatDurationMs(selectedLog.latencyMs)} total`
+                    : `${formatDurationMs(selectedLog.latencyMs)} (${getNonStreamLabel(selectedLog.queryType)})`}
                 </span>
                 {selectedLog.attempts != null && selectedLog.attempts > 1 ? (
                   <span className="text-[9px] text-slate-400 block">{selectedLog.attempts} upstream tries</span>

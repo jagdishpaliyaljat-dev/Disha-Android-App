@@ -17,6 +17,7 @@ import { ActiveTab, AppSettings, UserProfile } from "../types";
 import { UserAvatar } from "./ui/UserAvatar";
 import { usePWAInstall } from "../hooks/usePWAInstall";
 import { isNativePlatform } from "../utils/mobileAuthService";
+import { useAppFeatures } from "../utils/featureControlService";
 
 interface StudentNavigationDrawerProps {
   isOpen: boolean;
@@ -112,35 +113,50 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
     onClose();
   };
 
+  const { isEnabled } = useAppFeatures();
+  const menuItems: DrawerItem[] = [
+    ...(isEnabled("test_series")
+      ? [
+          {
+            label: "Test Series",
+            icon: ClipboardCheck,
+            iconClassName: "bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light",
+            tab: "test_series" as ActiveTab,
+          },
+        ]
+      : []),
+    {
+      label: "Performance Reports",
+      icon: BarChart3,
+      iconClassName: "bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400",
+      tab: "analytics",
+    },
+    ...(isEnabled("leaderboard")
+      ? [
+          {
+            label: "Weekly Leaderboard",
+            icon: Trophy,
+            iconClassName: "bg-amber-500/12 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400",
+            action: onOpenLeaderboard,
+          },
+        ]
+      : []),
+    ...(isEnabled("news_articles")
+      ? [
+          {
+            label: "Exam News & Guides",
+            icon: Newspaper,
+            iconClassName: "bg-sky-500/12 dark:bg-sky-500/20 text-sky-700 dark:text-sky-400",
+            tab: "news" as ActiveTab,
+          },
+        ]
+      : []),
+  ];
+
   const groups: { label: string; items: DrawerItem[] }[] = [
     {
       label: "Menu",
-      items: [
-        {
-          label: "Test Series",
-          icon: ClipboardCheck,
-          iconClassName: "bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light",
-          tab: "test_series",
-        },
-        {
-          label: "Performance Reports",
-          icon: BarChart3,
-          iconClassName: "bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400",
-          tab: "analytics",
-        },
-        {
-          label: "Weekly Leaderboard",
-          icon: Trophy,
-          iconClassName: "bg-amber-500/12 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400",
-          action: onOpenLeaderboard,
-        },
-        {
-          label: "Exam News & Guides",
-          icon: Newspaper,
-          iconClassName: "bg-sky-500/12 dark:bg-sky-500/20 text-sky-700 dark:text-sky-400",
-          tab: "news",
-        },
-      ],
+      items: menuItems,
     },
   ];
 

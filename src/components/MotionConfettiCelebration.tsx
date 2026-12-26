@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Award, CheckCircle2, Sparkles, X, RotateCcw, ArrowRight, Zap, Target, Star } from "lucide-react";
-import confetti from "canvas-confetti";
+import { fireSafeConfetti } from "../utils/safeConfetti";
 import { playVictoryFanfare, triggerHaptic } from "../utils/audioFeedback";
 
 export interface MotionConfettiCelebrationProps {
@@ -69,60 +69,58 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
     }
   }, []);
 
-  // Trigger audio fanfare and canvas-confetti bursts alongside framer motion
+  // Trigger audio fanfare and web-only canvas-confetti bursts alongside framer motion
   useEffect(() => {
     if (isOpen) {
       playVictoryFanfare(soundEnabled);
       triggerHaptic("success", hapticEnabled);
 
-      // Canvas confetti cannons as complementary visual punch
-      try {
-        const count = 200;
-        const defaults = {
-          origin: { y: 0.7 },
-          zIndex: 100,
-        };
+      // Canvas confetti cannons run only on non-native web browsers (prevents Android WebView white flash)
+      const count = 160;
+      const defaults = {
+        origin: { y: 0.7 },
+        zIndex: 100,
+      };
 
-        const fire = (particleRatio: number, opts: confetti.Options) => {
-          confetti({
-            ...defaults,
-            ...opts,
-            particleCount: Math.floor(count * particleRatio),
-          });
-        };
+      const fire = (particleRatio: number, opts: Record<string, unknown>) => {
+        fireSafeConfetti({
+          ...defaults,
+          ...opts,
+          particleCount: Math.floor(count * particleRatio),
+        });
+      };
 
-        fire(0.25, {
-          spread: 26,
-          startVelocity: 55,
-          origin: { x: 0.2, y: 0.8 },
-        });
-        fire(0.2, {
-          spread: 60,
-          origin: { x: 0.5, y: 0.75 },
-        });
-        fire(0.35, {
-          spread: 100,
-          decay: 0.91,
-          scalar: 0.8,
-          origin: { x: 0.8, y: 0.8 },
-        });
-        fire(0.1, {
-          spread: 120,
-          startVelocity: 25,
-          decay: 0.92,
-          scalar: 1.2,
-          origin: { x: 0.5, y: 0.65 },
-        });
-        fire(0.1, {
-          spread: 120,
-          startVelocity: 45,
-          origin: { x: 0.5, y: 0.7 },
-        });
-      } catch (_) {}
+      fire(0.25, {
+        spread: 26,
+        startVelocity: 55,
+        origin: { x: 0.2, y: 0.8 },
+      });
+      fire(0.2, {
+        spread: 60,
+        origin: { x: 0.5, y: 0.75 },
+      });
+      fire(0.35, {
+        spread: 100,
+        decay: 0.91,
+        scalar: 0.8,
+        origin: { x: 0.8, y: 0.8 },
+      });
+      fire(0.1, {
+        spread: 120,
+        startVelocity: 25,
+        decay: 0.92,
+        scalar: 1.2,
+        origin: { x: 0.5, y: 0.65 },
+      });
+      fire(0.1, {
+        spread: 120,
+        startVelocity: 45,
+        origin: { x: 0.5, y: 0.7 },
+      });
     }
   }, [isOpen, burstCount, soundEnabled, hapticEnabled]);
 
-  // Generate 75 varied confetti particles for framer-motion physics
+  // Generate 28 lightweight confetti particles for smooth 60fps on Android WebView
   const particles = useMemo<ParticleConfig[]>(() => {
     const shapes: ParticleConfig["shape"][] = [
       "ribbon",
@@ -132,33 +130,33 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
       "star",
       "streamer",
     ];
-    return Array.from({ length: 75 }).map((_, i) => {
+    return Array.from({ length: 28 }).map((_, i) => {
       const color = CELEBRATION_COLORS[i % CELEBRATION_COLORS.length];
       const shape = shapes[i % shapes.length];
       return {
         id: i,
         shape,
         color,
-        leftPercent: (i * 1.33 + Math.random() * 2) % 96 + 2, // 2% to 98%
-        driftX: (Math.random() - 0.5) * 160,
-        duration: 3.2 + Math.random() * 2.8,
-        delay: Math.random() * 1.8,
-        rotations: (Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 720),
-        scale: 0.7 + Math.random() * 0.6,
+        leftPercent: (i * 3.4 + Math.random() * 2) % 94 + 3,
+        driftX: (Math.random() - 0.5) * 120,
+        duration: 2.6 + Math.random() * 1.8,
+        delay: Math.random() * 1.1,
+        rotations: (Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 360),
+        scale: 0.75 + Math.random() * 0.45,
         flipX: Math.random() > 0.5,
-        flipY: Math.random() > 0.5,
+        flipY: false,
       };
     });
   }, [burstCount]);
 
-  // Corner cannon particles (bursting outward from bottom-left & bottom-right)
+  // Corner cannon particles (lightweight burst from bottom corners)
   const cannonParticles = useMemo(() => {
-    return Array.from({ length: 30 }).map((_, i) => {
+    return Array.from({ length: 12 }).map((_, i) => {
       const isLeft = i % 2 === 0;
       const angle = isLeft
         ? (Math.PI / 4) + (Math.random() - 0.5) * 0.4
         : (3 * Math.PI / 4) + (Math.random() - 0.5) * 0.4;
-      const speed = 400 + Math.random() * 350;
+      const speed = 320 + Math.random() * 260;
       return {
         id: `cannon-${i}`,
         startX: isLeft ? 40 : windowWidth - 40,
@@ -166,9 +164,9 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
         targetX: (isLeft ? 40 : windowWidth - 40) + Math.cos(angle) * speed,
         targetY: windowHeight - 40 - Math.sin(angle) * speed,
         color: CELEBRATION_COLORS[i % CELEBRATION_COLORS.length],
-        duration: 1.8 + Math.random() * 1.4,
-        delay: (i % 6) * 0.08,
-        scale: 0.8 + Math.random() * 0.5,
+        duration: 1.5 + Math.random() * 1.0,
+        delay: (i % 4) * 0.08,
+        scale: 0.8 + Math.random() * 0.4,
       };
     });
   }, [windowWidth, windowHeight, burstCount]);
@@ -187,12 +185,10 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.4 }}
+        transition={{ duration: 0.25 }}
         className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-hidden pointer-events-auto select-none"
         style={{
-          backgroundColor: "rgba(11, 18, 32, 0.75)",
-          backdropFilter: "blur(8px)",
-          WebkitBackdropFilter: "blur(8px)",
+          backgroundColor: "rgba(11, 18, 32, 0.84)",
         }}
         onClick={onClose}
       >
@@ -296,7 +292,6 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
                     height="14"
                     viewBox="0 0 24 24"
                     fill={p.color}
-                    style={{ filter: `drop-shadow(0 0 4px ${p.color})` }}
                   >
                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                   </svg>

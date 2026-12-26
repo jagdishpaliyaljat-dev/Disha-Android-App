@@ -135,15 +135,17 @@ export function getLocalAppFeatures(): Record<FeatureKey, AppFeatureItem> {
     const raw = localStorage.getItem(FEATURE_FLAGS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      // Merge with defaults in case new keys were added
-      const merged: Record<FeatureKey, AppFeatureItem> = { ...DEFAULT_APP_FEATURES };
-      for (const k of Object.keys(DEFAULT_APP_FEATURES) as FeatureKey[]) {
-        if (parsed[k]) {
-          merged[k] = { ...DEFAULT_APP_FEATURES[k], ...parsed[k] };
+      // Merge with defaults in case new keys were added, while preserving extra module keys
+      const merged: Record<string, AppFeatureItem> = { ...DEFAULT_APP_FEATURES };
+      for (const k of Object.keys(parsed || {})) {
+        if (parsed[k] && typeof parsed[k] === "object") {
+          merged[k] = merged[k]
+            ? { ...merged[k], ...parsed[k] }
+            : (parsed[k] as AppFeatureItem);
         }
       }
-      inMemoryFeatures = merged;
-      return merged;
+      inMemoryFeatures = merged as Record<FeatureKey, AppFeatureItem>;
+      return merged as Record<FeatureKey, AppFeatureItem>;
     }
   } catch (err) {
     console.warn("[featureControl] Failed to read from localStorage:", err);
@@ -153,11 +155,12 @@ export function getLocalAppFeatures(): Record<FeatureKey, AppFeatureItem> {
 }
 
 /**
- * Check if a specific feature is currently enabled
+ * Check if a specific feature or module key is currently enabled
  */
-export function isAppFeatureEnabled(key: FeatureKey): boolean {
-  const current = getLocalAppFeatures();
-  return current[key] ? current[key].enabled : true;
+export function isAppFeatureEnabled(key: FeatureKey | (string & {})): boolean {
+  const current = getLocalAppFeatures() as Record<string, AppFeatureItem | undefined>;
+  const item = current[key];
+  return item && typeof item.enabled === "boolean" ? item.enabled : true;
 }
 
 /**
@@ -212,19 +215,19 @@ export async function fetchAppFeaturesFromCloud(force = false): Promise<Record<F
       lastCloudFetchAt = Date.now();
       if (data && data.value && typeof data.value === "object") {
         const cloudValues = data.value as Record<string, Partial<AppFeatureItem>>;
-        const merged: Record<FeatureKey, AppFeatureItem> = { ...DEFAULT_APP_FEATURES };
+        const merged: Record<string, AppFeatureItem> = { ...DEFAULT_APP_FEATURES };
 
-        for (const k of Object.keys(DEFAULT_APP_FEATURES) as FeatureKey[]) {
-          if (cloudValues[k]) {
-            merged[k] = {
-              ...DEFAULT_APP_FEATURES[k],
-              ...cloudValues[k],
-            };
+        for (const k of Object.keys(cloudValues)) {
+          const cloudItem = cloudValues[k];
+          if (cloudItem && typeof cloudItem === "object") {
+            merged[k] = merged[k]
+              ? { ...merged[k], ...cloudItem }
+              : (cloudItem as AppFeatureItem);
           }
         }
 
-        saveFeaturesLocally(merged);
-        return merged;
+        saveFeaturesLocally(merged as Record<FeatureKey, AppFeatureItem>);
+        return merged as Record<FeatureKey, AppFeatureItem>;
       }
     } catch (err) {
       console.warn("[featureControl] Cloud fetch exception:", err);
@@ -269,14 +272,28 @@ export async function saveAppFeaturesToCloud(
         return { success: false, error: error.message };
       }
 
-      // 3. Broadcast update to all live client instances via Realtime
+      lastCloudFetchAt = Date.now();
+
+      // 3. Best-effort broadcast update to live client instances (ensure channel is joined first)
       try {
         const channel = supabase.channel(REALTIME_CHANNEL_NAME);
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, 1500);
+          channel.subscribe((status: string) => {
+            if (status === "SUBSCRIBED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+              clearTimeout(timer);
+              resolve();
+            }
+          });
+        });
         await channel.send({
           type: "broadcast",
           event: "features_changed",
           payload: { features: updatedFeatures, timestamp: Date.now() },
         });
+        try {
+          supabase.removeChannel(channel);
+        } catch {}
       } catch (broadcastErr) {
         console.warn("[featureControl] Realtime broadcast non-fatal err:", broadcastErr);
       }
@@ -324,7 +341,7 @@ function isValidAppFeatureMap(detail: unknown): detail is Record<FeatureKey, App
 }
 
 /**
- * Setup Realtime Subscription to listen for Admin changes
+ * Setup Local + Visibility-aware polling subscription to listen for Admin changes
  */
 export function subscribeToAppFeatureUpdates(
   onUpdate: (features: Record<FeatureKey, AppFeatureItem>) => void
@@ -337,36 +354,44 @@ export function subscribeToAppFeatureUpdates(
     }
   };
 
+  const handleStorage = (e: StorageEvent) => {
+    if (e.key === FEATURE_FLAGS_STORAGE_KEY || e.key === "disha_users_app_control_v2") {
+      onUpdate(getLocalAppFeatures());
+      fetchAppFeaturesFromCloud(true).then(onUpdate).catch(() => {});
+    }
+  };
+
+  const handleRefreshSignal = () => {
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+    fetchAppFeaturesFromCloud(true).then(onUpdate).catch(() => {});
+  };
+
+  const handleUsersControlUpdated = () => {
+    onUpdate(getLocalAppFeatures());
+  };
+
+  let pollTimer: number | null = null;
   if (typeof window !== "undefined") {
     window.addEventListener("disha_app_feature_flags_updated", handleLocalEvent);
+    window.addEventListener("disha-users-app-control-updated", handleUsersControlUpdated);
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener("online", handleRefreshSignal);
+    pollTimer = window.setInterval(handleRefreshSignal, 120_000);
   }
-
-  // 2. Realtime listener from Supabase
-  let channel: any = null;
-  if (isSupabaseConfigured()) {
-    try {
-      channel = supabase
-        .channel(REALTIME_CHANNEL_NAME)
-        .on("broadcast", { event: "features_changed" }, (payload: any) => {
-          if (payload?.payload?.features) {
-            saveFeaturesLocally(payload.payload.features);
-            onUpdate(payload.payload.features);
-          }
-        })
-        .subscribe();
-    } catch (err) {
-      console.warn("[featureControl] Realtime subscription failed:", err);
-    }
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", handleRefreshSignal);
   }
 
   return () => {
     if (typeof window !== "undefined") {
       window.removeEventListener("disha_app_feature_flags_updated", handleLocalEvent);
+      window.removeEventListener("disha-users-app-control-updated", handleUsersControlUpdated);
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("online", handleRefreshSignal);
+      if (pollTimer !== null) window.clearInterval(pollTimer);
     }
-    if (channel) {
-      try {
-        supabase.removeChannel(channel);
-      } catch {}
+    if (typeof document !== "undefined") {
+      document.removeEventListener("visibilitychange", handleRefreshSignal);
     }
   };
 }
@@ -386,7 +411,7 @@ export function useAppFeatures() {
       setIsLoading(false);
     });
 
-    // Real-time listener
+    // Local + foreground + 2m heartbeat listener
     const unsubscribe = subscribeToAppFeatureUpdates((updated) => {
       setFeatures(updated);
     });
@@ -397,8 +422,8 @@ export function useAppFeatures() {
   }, []);
 
   const isEnabled = useCallback(
-    (key: FeatureKey): boolean => {
-      const item = features[key];
+    (key: FeatureKey | (string & {})): boolean => {
+      const item = (features as Record<string, AppFeatureItem | undefined>)[key];
       return item && typeof item.enabled === "boolean" ? item.enabled : true;
     },
     [features]

@@ -68,6 +68,7 @@ import {
 import { BannerSlides } from "./BannerSlides";
 import { AppLogo } from "./AppLogo";
 import { UserAvatar } from "./ui/UserAvatar";
+import { PullToRefresh } from "./ui/PullToRefresh";
 import type { ShareData } from "./ShareModal";
 import { subscribeToActiveBanners, getLocalBanners } from "../utils/bannerStorage";
 import { showAppToast } from "../utils/adminToast";
@@ -92,7 +93,7 @@ type HomeActionCardProps = {
 };
 
 const HOME_CARD_BASE =
-  "bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 hover:border-disha-purple/70 dark:hover:border-disha-purple-light/70 active:border-disha-purple hover:shadow-card shadow-card cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
+  "m3-press bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)]/70 dark:border-ink-700 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 active:border-disha-purple/60 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
 
 const HomeActionCard: React.FC<HomeActionCardProps> = ({
   variant,
@@ -316,28 +317,40 @@ export const HomeTab: React.FC<HomeTabProps> = ({
     return found ? found.enabled : true;
   };
 
+  const handlePullRefresh = async () => {
+    try {
+      const latest = await fetchLiveAppConfiguration();
+      setCenterConfig(latest);
+      window.dispatchEvent(new CustomEvent("disha_app_config_center_updated"));
+      window.dispatchEvent(new CustomEvent("disha_broadcast_refresh_requested"));
+    } catch {
+      // Ignore offline pull-to-refresh failures cleanly
+    }
+  };
+
   return (
+    <PullToRefresh onRefresh={handlePullRefresh}>
     <div
       className="flex flex-col w-full min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900 text-slate-900 dark:text-slate-50"
       id="home-container"
     >
-      {/* 1. OPTIMIZED COMPACT BRAND HEADER (Mobile: fixed 64px inner height to prevent CLS) */}
-      <header className="sticky top-0 z-40 bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 select-none md:hidden w-full max-w-full overflow-hidden shadow-xs transition-colors pt-[env(safe-area-inset-top,0px)] pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
-        <div className="min-h-16 py-1 px-2.5 sm:px-5 max-w-5xl mx-auto flex items-center justify-between gap-1.5 sm:gap-2.5">
-          {/* Left Brand Identity: Drawer Trigger + App Name (Icon removed per user request) */}
+      {/* 1. OPTIMIZED COMPACT MATERIAL 3 APP BAR (Mobile: fixed 56–64px inner height to prevent CLS) */}
+      <header className="sticky top-0 z-40 bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 select-none md:hidden w-full max-w-full overflow-hidden transition-colors pt-[env(safe-area-inset-top,0px)] pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
+        <div className="min-h-14 py-1.5 px-2 sm:px-4 max-w-5xl mx-auto flex items-center justify-between gap-1 sm:gap-2">
+          {/* Left Brand Identity: Clean Borderless Drawer Trigger + App Name */}
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden">
             <button
               type="button"
               onClick={handleOpenMenu}
-              className="w-12 h-12 rounded-[14px] bg-slate-50 dark:bg-ink-800 hover:bg-disha-purple/[0.06] dark:hover:bg-disha-purple-light/[0.10] flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-[background-color,border-color,transform] shrink-0 cursor-pointer border border-slate-200/90 dark:border-ink-600 hover:border-disha-purple/30 dark:hover:border-disha-purple-light/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="m3-press w-12 h-12 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-transform shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Open menu drawer"
             >
               <svg
-                className="w-5 h-5"
+                className="w-[22px] h-[22px]"
                 viewBox="0 0 20 20"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.85"
+                strokeWidth="1.9"
                 strokeLinecap="round"
                 aria-hidden="true"
               >
@@ -349,33 +362,33 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <AppLogo size="sm" variant="horizontal" showIcon={false} showTagline={false} />
           </div>
 
-          {/* Right Action Icons: Notification, Theme, Compact Sign In / Avatar */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {/* Right Action Icons: Borderless Material 3 Icon Buttons + Avatar / Sign In */}
+          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
             <button
               type="button"
               onClick={onOpenNotifications || (() => onNavigateTab?.("notifications"))}
-              className="relative w-12 h-12 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-slate-50 active:scale-95 transition-[background-color,border-color,transform] cursor-pointer border border-slate-200 dark:border-ink-600 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="m3-press relative w-12 h-12 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label={unreadNotificationsCount > 0 ? `Notifications, ${unreadNotificationsCount} unread` : "Notifications"}
             >
-              <Bell className="w-5 h-5" />
+              <Bell className="w-[22px] h-[22px]" strokeWidth={1.9} />
               {unreadNotificationsCount > 0 && (
-                <span aria-hidden="true" className="absolute top-2 right-2 w-2 h-2 rounded-full bg-disha-purple dark:bg-disha-purple-light ring-2 ring-white dark:ring-ink-900" />
+                <span aria-hidden="true" className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-disha-purple dark:bg-disha-purple-light ring-2 ring-white dark:ring-ink-900" />
               )}
             </button>
 
             <button
               type="button"
               onClick={onToggleDarkMode}
-              className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200/80 dark:hover:bg-ink-700 flex items-center justify-center text-slate-900 dark:text-disha-purple-light active:scale-95 transition-[background-color,border-color,transform] cursor-pointer border border-slate-200 dark:border-ink-600 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="m3-press w-12 h-12 rounded-full flex items-center justify-center text-slate-800 dark:text-disha-purple-light active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label={!settings.darkMode ? "Switch to Charcoal Dark mode" : !settings.amoledBlack ? "Switch to AMOLED Black mode" : "Switch to Light mode"}
               title={!settings.darkMode ? "Switch to Charcoal Dark" : !settings.amoledBlack ? "Switch to AMOLED Black" : "Switch to Light"}
             >
               {!settings.darkMode ? (
-                <Moon className="w-5 h-5 text-disha-purple" />
+                <Moon className="w-[21px] h-[21px] text-disha-purple" strokeWidth={1.9} />
               ) : settings.amoledBlack ? (
-                <Sparkles className="w-5 h-5 text-amber-400" />
+                <Sparkles className="w-[21px] h-[21px] text-amber-400" strokeWidth={1.9} />
               ) : (
-                <Sun className="w-5 h-5 text-amber-400" />
+                <Sun className="w-[21px] h-[21px] text-amber-400" strokeWidth={1.9} />
               )}
             </button>
 
@@ -841,5 +854,6 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         )}
       </React.Suspense>
     </div>
+    </PullToRefresh>
   );
 };

@@ -380,7 +380,7 @@ Return strictly valid JSON only:
         temperature: 0.2,
         jsonMode: true,
         queryType: "exam_strategy",
-        timeoutMs: 10000,
+        timeoutMs: 22000,
         onMetadata: (m) => {
           resolvedMeta = m;
         },

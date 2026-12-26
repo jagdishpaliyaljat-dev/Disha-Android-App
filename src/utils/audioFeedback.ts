@@ -188,16 +188,44 @@ export function playVictoryFanfare(enabled: boolean = true): void {
 }
 
 /**
- * Trigger subtle haptic vibration on mobile devices
+ * Trigger crisp native haptic feedback on Android (via @capacitor/haptics)
+ * with graceful fallback to Web Vibration API in browsers.
  */
 export function triggerHaptic(
   type: "light" | "medium" | "success" | "warning" | "error" = "light",
   enabled: boolean = true
 ): void {
-  if (!enabled || typeof navigator === "undefined" || !("vibrate" in navigator)) {
+  if (!enabled || typeof window === "undefined") {
     return;
   }
   deferFeedback(() => {
+    const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+    if (cap?.isNativePlatform?.()) {
+      import("@capacitor/haptics")
+        .then(({ Haptics, ImpactStyle, NotificationType }) => {
+          if (type === "light") {
+            return Haptics.impact({ style: ImpactStyle.Light });
+          }
+          if (type === "medium") {
+            return Haptics.impact({ style: ImpactStyle.Medium });
+          }
+          if (type === "success") {
+            return Haptics.notification({ type: NotificationType.Success });
+          }
+          if (type === "warning") {
+            return Haptics.notification({ type: NotificationType.Warning });
+          }
+          return Haptics.notification({ type: NotificationType.Error });
+        })
+        .catch(() => {
+          // Ignore if native haptics plugin is unavailable
+        });
+      return;
+    }
+
+    if (typeof navigator === "undefined" || !("vibrate" in navigator)) {
+      return;
+    }
     if (type === "light") {
       navigator.vibrate(10);
     } else if (type === "medium") {

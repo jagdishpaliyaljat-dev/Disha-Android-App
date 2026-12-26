@@ -54,6 +54,31 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
   };
 
   const handleSave = async () => {
+    const androidWarning = validateVersionControl(
+      {
+        latestVersion: draft.updates.android.latestVersion,
+        minSupportedVersion: draft.updates.android.minSupportedVersion,
+        forceUpdate: draft.updates.android.forceUpdate,
+      },
+      CURRENT_APP_VERSION
+    );
+    const webWarning = validateVersionControl(
+      {
+        latestVersion: draft.updates.web.latestVersion,
+        minSupportedVersion: draft.updates.web.minSupportedVersion,
+        forceUpdate: draft.updates.web.forceUpdate,
+      },
+      CURRENT_APP_VERSION
+    );
+    if (androidWarning || webWarning) {
+      triggerAdminToast(
+        "error",
+        "Invalid Version Gate",
+        androidWarning || webWarning || "Please fix version settings before publishing."
+      );
+      return;
+    }
+
     setIsSaving(true);
     const res = await saveUsersAppControl(
       draft,

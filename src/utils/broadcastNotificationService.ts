@@ -159,8 +159,9 @@ export function normalizeAndValidateHttpUrl(raw?: string): { valid: boolean; nor
  * Send a new broadcast notification from Admin (persists to Supabase & local cache)
  */
 export async function sendBroadcastNotification(
-  input: Omit<BroadcastNotification, "id" | "createdAt" | "isActive">
-): Promise<{ success: boolean; id: string; error?: string }> {
+  input: Omit<BroadcastNotification, "id" | "createdAt" | "isActive">,
+  options?: { skipPush?: boolean }
+): Promise<{ success: boolean; id: string; error?: string; pushStatus?: string; pushWarning?: string }> {
   const id = `bcast_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
   const createdAt = new Date().toISOString();
 
@@ -207,12 +208,15 @@ export async function sendBroadcastNotification(
     isActive: true,
   };
 
-  // 1. Always update local storage cache immediately
+  // 1. Always update local storage cache immediately and invalidate TTL cache
   try {
     const raw = localStorage.getItem(LOCAL_BROADCASTS_KEY);
     const list: BroadcastNotification[] = raw ? JSON.parse(raw) : [];
     const updated = [record, ...list.filter((b) => b.id !== id)].slice(0, 100);
     localStorage.setItem(LOCAL_BROADCASTS_KEY, JSON.stringify(updated));
+    inMemoryBroadcasts = null;
+    lastBroadcastFetchTs = 0;
+    localStorage.removeItem(BROADCAST_LAST_FETCH_KEY);
   } catch (err) {
     console.warn("[Broadcast] Failed to save to local cache:", err);
   }
@@ -235,6 +239,9 @@ export async function sendBroadcastNotification(
   } catch (err) {
     console.warn("[Broadcast] Failed to add local student notification:", err);
   }
+
+  let pushStatus: string | undefined;
+  let pushWarning: string | undefined;
 
   // 3. Persist to Supabase if configured
   if (isSupabaseConfigured()) {
@@ -278,18 +285,36 @@ export async function sendBroadcastNotification(
         }
       }
 
-      // Best-effort background FCM push for Android devices
-      try {
-        supabase.functions?.invoke?.("send-fcm-push", {
-          body: {
-            mode: "broadcast",
-            title: record.hindiTitle || record.title,
-            message: record.hindiMessage || record.message,
-            actionUrl: record.actionUrl || undefined,
-          },
-        })?.catch?.(() => {});
-      } catch {
-        // Ignore best-effort push failures
+      // Best-effort background FCM/Web push for Android & browser devices (unless caller handles push)
+      if (!options?.skipPush && typeof supabase.functions?.invoke === "function") {
+        try {
+          const pushRes = await supabase.functions.invoke("send-fcm-push", {
+            body: {
+              mode: "broadcast",
+              title: record.hindiTitle || record.title,
+              message: record.hindiMessage || record.message,
+              actionUrl: record.actionUrl || undefined,
+            },
+          });
+          if (pushRes?.error) {
+            pushStatus = "failed";
+            pushWarning = pushRes.error.message || "Push service invocation failed.";
+          } else if (pushRes?.data) {
+            pushStatus = pushRes.data.pushStatus || (pushRes.data.success ? "sent" : "failed");
+            if (pushStatus !== "sent") {
+              pushWarning =
+                pushRes.data.error ||
+                (pushStatus === "no_token"
+                  ? "No active device push tokens registered yet."
+                  : pushStatus === "not_configured"
+                    ? "FCM/VAPID push secrets are not configured on server."
+                    : "Push delivery failed.");
+            }
+          }
+        } catch (pushErr: any) {
+          pushStatus = "failed";
+          pushWarning = pushErr?.message || "Push service unreachable.";
+        }
       }
     } catch (err: any) {
       if (isAbortLikeError(err)) {
@@ -299,7 +324,7 @@ export async function sendBroadcastNotification(
           timeoutMs: 30000,
         });
         if (fallbackRes.ok) {
-          return { success: true, id };
+          return { success: true, id, pushStatus, pushWarning };
         }
         return {
           success: false,
@@ -312,12 +337,12 @@ export async function sendBroadcastNotification(
     }
   }
 
-  return { success: true, id };
+  return { success: true, id, pushStatus, pushWarning };
 }
 
 const BROADCAST_COLUMNS =
   "id,title,hindi_title,message,hindi_message,category,priority,target_exam,action_type,action_url,action_payload,sent_by,created_at,expires_at,is_active";
-const BROADCAST_FETCH_TTL_MS = 5 * 60 * 1000;
+const BROADCAST_FETCH_TTL_MS = 60 * 1000;
 const BROADCAST_LAST_FETCH_KEY = "disha_broadcasts_last_fetch_ts";
 let lastBroadcastFetchTs = 0;
 let inFlightBroadcastFetch: Promise<BroadcastNotification[]> | null = null;
@@ -457,8 +482,11 @@ export async function fetchActiveBroadcasts(options?: { force?: boolean }): Prom
  * Delete / deactivate a broadcast notification
  */
 export async function deleteBroadcastNotification(id: string): Promise<boolean> {
-  // Update local cache
+  // Update local cache and invalidate TTL cache
   try {
+    inMemoryBroadcasts = null;
+    lastBroadcastFetchTs = 0;
+    localStorage.removeItem(BROADCAST_LAST_FETCH_KEY);
     const raw = localStorage.getItem(LOCAL_BROADCASTS_KEY);
     if (raw) {
       const list: BroadcastNotification[] = JSON.parse(raw);
@@ -532,10 +560,10 @@ export function mergeBroadcastsIntoUserNotifications(
     if (isNotificationExpired(b)) return false;
     // Do not re-show broadcasts the user has already seen
     if (seenSet.has(b.id)) return false;
-    // Do not show old broadcasts sent before the user registered
+    // Do not show old broadcasts sent before the user registered (5m clock-skew grace)
     if (Number.isFinite(userCreatedTs) && b.createdAt) {
       const bTs = Date.parse(b.createdAt);
-      if (Number.isFinite(bTs) && bTs < userCreatedTs) return false;
+      if (Number.isFinite(bTs) && bTs < userCreatedTs - 5 * 60 * 1000) return false;
     }
     // Target exam match: 'all' or matches student's target exam (fuzzy)
     if (b.targetExam && b.targetExam.trim().toLowerCase() !== "all") {
@@ -607,12 +635,12 @@ export function mergeBroadcastsIntoUserNotifications(
 
 /**
  * Visibility-aware polling listener for incoming broadcast announcements.
- * Uses 10m TTL polling instead of a persistent Realtime WebSocket so idle
+ * Uses 2m TTL polling instead of a persistent Realtime WebSocket so idle
  * students consume 0 slots against Supabase Free's 200 concurrent connection cap.
  */
 export function subscribeToBroadcastAnnouncements(
   onBroadcastReceived: (broadcast: BroadcastNotification) => void,
-  _onBroadcastDeleted?: (id: string) => void
+  onBroadcastDeleted?: (id: string) => void
 ): () => void {
   if (!isSupabaseConfigured() || typeof window === "undefined") {
     return () => {};
@@ -628,6 +656,15 @@ export function subscribeToBroadcastAnnouncements(
     if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
     fetchActiveBroadcasts()
       .then((list) => {
+        const activeIds = new Set(list.map((b) => b.id).filter(Boolean));
+        if (onBroadcastDeleted) {
+          for (const prevId of Array.from(seenIds)) {
+            if (!activeIds.has(prevId)) {
+              seenIds.delete(prevId);
+              onBroadcastDeleted(prevId);
+            }
+          }
+        }
         for (const b of list) {
           if (b?.id && !seenIds.has(b.id)) {
             seenIds.add(b.id);
@@ -638,7 +675,7 @@ export function subscribeToBroadcastAnnouncements(
       .catch(() => {});
   };
 
-  const timer = window.setInterval(poll, 10 * 60 * 1000);
+  const timer = window.setInterval(poll, 2 * 60 * 1000);
   return () => {
     window.clearInterval(timer);
   };

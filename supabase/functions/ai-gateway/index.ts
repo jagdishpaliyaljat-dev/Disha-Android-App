@@ -486,28 +486,46 @@ export async function callProviderChat(params: {
     headers["X-Title"] = "Disha PYQ";
   }
 
-  const res = await fetch(endpoint, {
-    method: "POST",
-    headers,
-    signal: AbortSignal.timeout(reqTimeoutMs),
-    body: JSON.stringify({
-      model: model || (provider === "groq" ? "llama-3.3-70b-versatile" : provider === "openrouter" ? "deepseek/deepseek-chat" : "gpt-4o-mini"),
-      messages,
-      temperature,
-      max_tokens: jsonMode ? jsonMaxOut : (maxOutOverride ?? 8192),
-      ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
-    }),
-  });
-  const data = await res.json().catch(() => null);
-  if (!res.ok || data?.error) {
-    const parsedErrStatus = Number(data?.error?.code || res.status || 502);
-    const err: any = new Error(data?.error?.message || `${provider} HTTP ${res.status}`);
-    err.status = Number.isFinite(parsedErrStatus) && parsedErrStatus >= 400 ? parsedErrStatus : 502;
-    throw err;
+  const sendRequest = async (includeJsonResponseFormat: boolean, timeoutForAttempt: number) => {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers,
+      signal: AbortSignal.timeout(timeoutForAttempt),
+      body: JSON.stringify({
+        model: model || (provider === "groq" ? "llama-3.3-70b-versatile" : provider === "openrouter" ? "deepseek/deepseek-chat" : "gpt-4o-mini"),
+        messages,
+        temperature,
+        max_tokens: jsonMode ? jsonMaxOut : (maxOutOverride ?? 8192),
+        ...(includeJsonResponseFormat ? { response_format: { type: "json_object" } } : {}),
+      }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || data?.error) {
+      const parsedErrStatus = Number(data?.error?.code || res.status || 502);
+      const err: any = new Error(data?.error?.message || `${provider} HTTP ${res.status}`);
+      err.status = Number.isFinite(parsedErrStatus) && parsedErrStatus >= 400 ? parsedErrStatus : 502;
+      throw err;
+    }
+    return { res, data };
+  };
+
+  let { data } = await sendRequest(jsonMode, reqTimeoutMs);
+  let text = extractOpenAIText(data);
+  if (!text.trim() && provider === "openrouter" && jsonMode) {
+    // Some OpenRouter upstream providers return empty content with json_object response_format.
+    const retryTimeoutMs = Math.min(Math.max(reqTimeoutMs, 3_000), 8_000);
+    ({ data } = await sendRequest(false, retryTimeoutMs));
+    text = extractOpenAIText(data);
   }
-  const text = extractOpenAIText(data);
   if (!text.trim()) {
-    const err: any = new Error(`${provider} returned an empty response`);
+    const choice = data?.choices?.[0];
+    const finishReason = choice?.finish_reason ? String(choice.finish_reason) : "";
+    const choiceError = choice?.error?.message ? String(choice.error.message) : "";
+    const detail = [
+      finishReason ? `finish_reason=${finishReason}` : "",
+      choiceError ? `error=${choiceError}` : "",
+    ].filter(Boolean).join(", ");
+    const err: any = new Error(`${provider} returned an empty response${detail ? ` (${detail})` : ""}`);
     err.status = 502;
     throw err;
   }
@@ -1330,11 +1348,16 @@ Deno.serve(async (req: Request) => {
       const rotated = [...activePool.slice(startIdx), ...activePool.slice(0, startIdx)];
       activePool.splice(0, activePool.length, ...rotated);
     } else if (activePool.length > 1) {
-      // Break priority ties in favor of faster direct providers so students don't wait 14s on slower gateways
+      // Break priority ties in favor of faster direct providers so students don't wait 14s on slower gateways,
+      // and prefer healthy ("available") keys ahead of recovering keys at the same priority/provider.
       activePool.sort((a: any, b: any) => {
         const pDiff = Number(a.priority ?? 99) - Number(b.priority ?? 99);
         if (pDiff !== 0) return pDiff;
-        return (PROVIDER_SPEED_RANK[a.provider] ?? 9) - (PROVIDER_SPEED_RANK[b.provider] ?? 9);
+        const speedDiff = (PROVIDER_SPEED_RANK[a.provider] ?? 9) - (PROVIDER_SPEED_RANK[b.provider] ?? 9);
+        if (speedDiff !== 0) return speedDiff;
+        const aHealthy = a.status === "available" ? 0 : 1;
+        const bHealthy = b.status === "available" ? 0 : 1;
+        return aHealthy - bHealthy;
       });
     }
 
@@ -1460,7 +1483,7 @@ Deno.serve(async (req: Request) => {
           // the first delta wins and is the only one forwarded to the client;
           // the loser's deltas are suppressed. Healthy fast paths never pay
           // for a second upstream call.
-          const HEDGE_DELAY_MS = 2_500;
+          const HEDGE_DELAY_MS = 3_200;
           let committedIdx = -1;
           let firstTokenMs: number | null = null;
           let launchedCount = 0;
@@ -1622,7 +1645,7 @@ Deno.serve(async (req: Request) => {
                       usage,
                       latencyMs,
                       status: "success",
-                      firstTokenMs: latencyMs,
+                      firstTokenMs: null,
                       attempts: launchedCount,
                     });
                     sendEvent({ type: "delta", text: result.text });
@@ -1633,7 +1656,7 @@ Deno.serve(async (req: Request) => {
                       provider: candidate.provider,
                       usage,
                       serverTelemetryLogged,
-                      firstTokenMs: latencyMs,
+                      firstTokenMs: null,
                       attempts: launchedCount,
                     });
                     succeeded = true;
@@ -1717,7 +1740,7 @@ Deno.serve(async (req: Request) => {
         usage,
         latencyMs,
         status: "success",
-        firstTokenMs: latencyMs,
+        firstTokenMs: null,
         attempts: nonStreamAttempts,
       });
 
@@ -1727,7 +1750,7 @@ Deno.serve(async (req: Request) => {
         provider: candidate.provider,
         usage,
         serverTelemetryLogged,
-        firstTokenMs: latencyMs,
+        firstTokenMs: null,
         attempts: nonStreamAttempts,
       }, 200);
     };
@@ -1738,6 +1761,8 @@ Deno.serve(async (req: Request) => {
     // gave up — every such request was logged as a 3000x ms error.
     const nonStreamBudgetMs = jsonMode ? 20_000 : 18_000;
     let lastErrorMsg = "";
+    let lastErrorProvider = "";
+    let lastErrorModel = "";
     const retryCandidates: any[] = [];
     for (let idx = 0; idx < activePool.length; idx++) {
       const candidate = activePool[idx];
@@ -1750,6 +1775,8 @@ Deno.serve(async (req: Request) => {
         return await attemptNonStream(candidate, timeoutOverride);
       } catch (err: any) {
         lastErrorMsg = String(err?.message || lastErrorMsg);
+        lastErrorProvider = String(candidate.provider || lastErrorProvider);
+        lastErrorModel = String(candidate.model || lastErrorModel);
         markCandidateFailure(candidate, err);
         const status = Number(err?.status || 500);
         if (status >= 500 && nonStreamBudgetMs - (Date.now() - t0) >= 6_000) {
@@ -1765,14 +1792,16 @@ Deno.serve(async (req: Request) => {
         return await attemptNonStream(candidate, Math.min(jsonMode ? 10_000 : 6_000, remainingMs));
       } catch (err: any) {
         lastErrorMsg = String(err?.message || lastErrorMsg);
+        lastErrorProvider = String(candidate.provider || lastErrorProvider);
+        lastErrorModel = String(candidate.model || lastErrorModel);
       }
     }
 
     const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
       userId: telemetryUserId,
       userName: telemetryUserName,
-      provider: activePool[0]?.provider || "gemini",
-      model: activePool[0]?.model || "gemini-flash-lite-latest",
+      provider: lastErrorProvider || activePool[0]?.provider || "gemini",
+      model: lastErrorModel || activePool[0]?.model || "gemini-flash-lite-latest",
       queryType,
       prompt,
       responseText: "",
@@ -1970,6 +1999,9 @@ Deno.serve(async (req: Request) => {
     const t0 = Date.now();
     const vnPromptLabel = `video_notes:${videoUrl}`;
     let lastErrorMsg = "All Gemini keys are currently unavailable.";
+    let lastErrorProvider = "";
+    let lastErrorModel = "";
+    let geminiAttempted = false;
 
     const markVnSuccess = (candidate: any) => {
       if (candidate._ephemeral) return;
@@ -2047,7 +2079,7 @@ Deno.serve(async (req: Request) => {
           const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
             userId: telemetryUserId, userName: telemetryUserName, provider: candidate.provider, model: result.model,
             queryType: isFinalChunk ? "video_notes" : "video_notes_chunk", prompt: vnPromptLabel, responseText: result.text, usage,
-            latencyMs: Date.now() - t0, status: "success", firstTokenMs: Date.now() - t0, attempts: 1,
+            latencyMs: Date.now() - t0, status: "success", firstTokenMs: null, attempts: 1,
           });
           return json({
             text: result.text, model: result.model, provider: candidate.provider, usage, serverTelemetryLogged,
@@ -2063,6 +2095,7 @@ Deno.serve(async (req: Request) => {
     }
 
     for (const candidate of geminiPool) {
+      geminiAttempted = true;
       const preferred = String(candidate.model || "").trim();
       const modelAttempts = Array.from(new Set([
         preferred && !/^gemini-(?:1\.|2\.0|2\.5)/i.test(preferred) ? preferred : "gemini-flash-latest",
@@ -2107,11 +2140,15 @@ Deno.serve(async (req: Request) => {
           }
         } catch (fetchErr: any) {
           lastErrorMsg = String(fetchErr?.message || "Video notes request timed out");
+          lastErrorProvider = "gemini";
+          lastErrorModel = mName;
           continue;
         }
         const data = await res.json().catch(() => null);
         if (!res.ok) {
           lastErrorMsg = data?.error?.message || `Gemini HTTP ${res.status}`;
+          lastErrorProvider = "gemini";
+          lastErrorModel = mName;
           if (res.status === 401 || res.status === 403 || res.status === 429) {
             markVnFailure(candidate, res.status, lastErrorMsg);
             break; // next key
@@ -2122,12 +2159,16 @@ Deno.serve(async (req: Request) => {
         }
         if (data?.promptFeedback?.blockReason) {
           lastErrorMsg = `Gemini ne is video ko rok diya (${data.promptFeedback.blockReason}). Dusra video try karo.`;
+          lastErrorProvider = "gemini";
+          lastErrorModel = mName;
           candidateBlocked = true;
           break;
         }
         const text = (data?.candidates?.[0]?.content?.parts || []).map((p: any) => (typeof p?.text === "string" ? p.text : "")).join("");
         if (!text.trim()) {
           lastErrorMsg = "Gemini ne khali jawab diya. Dobara try karo.";
+          lastErrorProvider = "gemini";
+          lastErrorModel = mName;
           continue;
         }
         const meta = data?.usageMetadata;
@@ -2144,7 +2185,7 @@ Deno.serve(async (req: Request) => {
         const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
           userId: telemetryUserId, userName: telemetryUserName, provider: "gemini", model: mName,
           queryType: "video_notes", prompt: vnPromptLabel, responseText: text, usage,
-          latencyMs: Date.now() - t0, status: "success", firstTokenMs: Date.now() - t0, attempts: 1,
+          latencyMs: Date.now() - t0, status: "success", firstTokenMs: null, attempts: 1,
         });
         return json({ text, model: mName, provider: "gemini", usage, serverTelemetryLogged }, 200);
       }
@@ -2182,23 +2223,34 @@ Deno.serve(async (req: Request) => {
             const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
               userId: telemetryUserId, userName: telemetryUserName, provider: candidate.provider, model: result.model,
               queryType: "video_notes", prompt: vnPromptLabel, responseText: result.text, usage,
-              latencyMs: Date.now() - t0, status: "success", firstTokenMs: Date.now() - t0, attempts: 1,
+              latencyMs: Date.now() - t0, status: "success", firstTokenMs: null, attempts: 1,
             });
             return json({ text: result.text, model: result.model, provider: candidate.provider, usage, serverTelemetryLogged }, 200);
           } catch (err: any) {
             lastErrorMsg = String(err?.message || lastErrorMsg);
+            lastErrorProvider = String(candidate.provider || lastErrorProvider);
+            lastErrorModel = String(candidate.model || lastErrorModel);
             markVnFailure(candidate, Number(err?.status || 500), lastErrorMsg);
             continue;
           }
         }
       } else {
-        lastErrorMsg = "Is video ke captions nahi mile aur Gemini pool se notes nahi ban paye. Admin panel me Gemini key ON karke dobara try karo, ya captions wala dusra video bhejo.";
+        const missingCaptionsMsg = "Is video ke captions nahi mile aur Gemini pool se notes nahi ban paye. Admin panel me Gemini key ON karke dobara try karo, ya captions wala dusra video bhejo.";
+        if (!geminiAttempted) {
+          lastErrorProvider = String(otherPool[0]?.provider || "gemini");
+          lastErrorModel = String(otherPool[0]?.model || "");
+          lastErrorMsg = missingCaptionsMsg;
+        } else {
+          lastErrorMsg = `${lastErrorMsg} | Fallback: ${missingCaptionsMsg}`;
+        }
       }
     }
 
     await recordServerTelemetry(adminClient, {
-      userId: telemetryUserId, userName: telemetryUserName, provider: "gemini",
-      model: String((geminiPool[0] || otherPool[0])?.model || "gemini-flash-latest"), queryType: "video_notes",
+      userId: telemetryUserId, userName: telemetryUserName,
+      provider: lastErrorProvider || (geminiPool[0] || otherPool[0])?.provider || "gemini",
+      model: lastErrorModel || String((geminiPool[0] || otherPool[0])?.model || "gemini-flash-latest"),
+      queryType: "video_notes",
       prompt: vnPromptLabel, responseText: "", usage: normalizeUsage(undefined, vnPromptLabel, systemPrompt, ""),
       latencyMs: Date.now() - t0, status: "error", errorMessage: lastErrorMsg, firstTokenMs: null, attempts: 1,
     });

@@ -522,9 +522,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       {/* ─────────────────────────────────────────────────────────────
           1. CLEAN RESPONSIVE HEADER (Non-overlapping on mobile & web)
       ───────────────────────────────────────────────────────────── */}
-      <header className="bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 select-none w-full max-w-full shadow-card transition-ui pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="min-h-[56px] sm:min-h-[60px] px-4 sm:px-6 lg:px-8 py-2.5 max-w-5xl mx-auto flex items-center justify-between gap-2.5 sm:gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+      <header className="sticky top-0 md:top-14 z-30 bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 select-none w-full max-w-full transition-ui pt-[env(safe-area-inset-top,0px)] md:pt-0">
+        <div className="min-h-14 px-2 sm:px-6 lg:px-8 py-1.5 max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
               type="button"
               onClick={() => {
@@ -537,19 +537,19 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   window.history.back();
                 }
               }}
-              className="md:hidden w-12 h-12 rounded-xl bg-slate-100 dark:bg-ink-800 hover:bg-slate-200 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition-ui cursor-pointer shrink-0"
+              className="m3-press md:hidden w-12 h-12 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Back to Home"
             >
-              <ArrowLeft className="w-4.5 h-4.5" />
+              <ArrowLeft className="w-[22px] h-[22px]" strokeWidth={1.9} />
             </button>
             <div className="min-w-0">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-tight truncate">
+              <h1 className="text-[19px] sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-tight truncate">
                 Profile
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             {/* App & Practice Settings */}
             <button
               type="button"
@@ -557,11 +557,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 triggerHaptic("light");
                 setShowSettingsModal(true);
               }}
-              className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-ink-800 hover:bg-slate-200 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 flex items-center justify-center gap-1.5 text-slate-700 dark:text-slate-200 active:scale-95 transition-ui cursor-pointer shrink-0"
+              className="m3-press min-h-[48px] px-3 rounded-full flex items-center justify-center gap-1.5 text-slate-800 dark:text-slate-100 active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="App & Practice Settings"
               title="Settings"
             >
-              <Settings className="w-4 h-4" />
+              <Settings className="w-5 h-5" strokeWidth={1.9} />
               <span className="text-xs font-bold">Settings</span>
             </button>
           </div>
@@ -575,12 +575,12 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        className="px-4 sm:px-6 lg:px-8 pt-5 space-y-5 max-w-5xl mx-auto w-full"
+        className="px-4 sm:px-6 lg:px-8 pt-4 space-y-4 max-w-5xl mx-auto w-full"
       >
         {/* 1. HERO ASPIRANT IDENTITY & STATS CARD */}
         <section
           aria-label="Aspirant Profile Summary"
-          className="bg-white dark:bg-ink-800 p-3 sm:p-3.5 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600 shadow-card relative overflow-hidden space-y-2"
+          className="bg-white dark:bg-ink-800 p-3.5 rounded-2xl border border-[var(--disha-border-subtle)]/70 dark:border-ink-700 relative overflow-hidden space-y-2"
         >
           {/* Top Identity Row: Avatar · Name/Role/Contact · Edit */}
           <div className="flex items-center gap-2.5">
@@ -815,11 +815,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-300 px-1">
             Community & Sharing
           </h3>
-          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-ink-600/60">
+          <div className="bg-white dark:bg-ink-800 rounded-2xl border border-slate-200/70 dark:border-ink-700 overflow-hidden divide-y divide-slate-100 dark:divide-ink-700/70">
             <button
               type="button"
               onClick={handleShareInvite}
-              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
+              className="m3-press w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
@@ -840,7 +840,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 triggerHaptic("light");
                 window.open("https://t.me/disha2020_official", "_blank", "noopener,noreferrer");
               }}
-              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
+              className="m3-press w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
@@ -863,7 +863,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 triggerHaptic("light");
                 setShowReviewModal(true);
               }}
-              className="w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
+              className="m3-press w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-amber-500 flex items-center justify-center shrink-0">
@@ -888,7 +888,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-300 px-1">
             Legal & Support
           </h3>
-          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden transition-ui">
+          <div className="bg-white dark:bg-ink-800 rounded-2xl border border-slate-200/70 dark:border-ink-700 overflow-hidden transition-ui">
             <button
               type="button"
               onClick={() => {
@@ -896,7 +896,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 setIsLegalExpanded((prev) => !prev);
               }}
               aria-expanded={isLegalExpanded}
-              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
+              className="m3-press w-full min-h-[52px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
@@ -1018,14 +1018,14 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           </h3>
 
           {/* Safe Account Actions */}
-          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-ink-600/60">
+          <div className="bg-white dark:bg-ink-800 rounded-2xl border border-slate-200/70 dark:border-ink-700 overflow-hidden divide-y divide-slate-100 dark:divide-ink-700/70">
             <button
               type="button"
               onClick={() => {
                 triggerHaptic("light");
                 setShowCacheResetConfirm(true);
               }}
-              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
+              className="m3-press w-full min-h-[52px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
@@ -1050,7 +1050,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 triggerHaptic("light");
                 onLogout?.();
               }}
-              className="w-full min-h-[50px] flex items-center justify-between p-3 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
+              className="m3-press w-full min-h-[52px] flex items-center justify-between p-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200/70 dark:border-ink-700 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
@@ -1067,7 +1067,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           )}
 
           {/* Collapsible Danger Zone */}
-          <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-rose-200/80 dark:border-rose-900/40 shadow-xs overflow-hidden transition-ui">
+          <div className="bg-white dark:bg-ink-800 rounded-2xl border border-rose-200/70 dark:border-rose-900/40 overflow-hidden transition-ui">
             <button
               type="button"
               onClick={() => {
@@ -1075,7 +1075,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 setIsDataControlsExpanded((prev) => !prev);
               }}
               aria-expanded={isDataControlsExpanded}
-              className="w-full min-h-[50px] flex items-center justify-between p-3 hover:bg-rose-50/40 dark:hover:bg-rose-950/20 transition-ui cursor-pointer text-left group"
+              className="m3-press w-full min-h-[52px] flex items-center justify-between p-3 hover:bg-rose-50/40 dark:hover:bg-rose-950/20 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">

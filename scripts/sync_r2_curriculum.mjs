@@ -205,14 +205,15 @@ async function fetchSupabaseHeadCount(pathWithQuery) {
 
 async function fetchAllQuestions() {
   const all = [];
-  const pageSize = 1000;
-  let offset = 0;
+  const pageSize = 500;
+  let lastId = null;
   let totalBytes = 0;
   while (true) {
+    const cursorFilter = lastId !== null ? `&id=gt.${encodeURIComponent(lastId)}` : '';
     let rows;
     try {
       rows = await fetchSupabaseRest(
-        `questions?select=${activeQuestionSelect}&deleted_at=is.null&or=(verified.is.null,verified.eq.true)&order=id.asc&offset=${offset}&limit=${pageSize}`
+        `questions?select=${activeQuestionSelect}&deleted_at=is.null&or=(verified.is.null,verified.eq.true)${cursorFilter}&order=id.asc&limit=${pageSize}`
       );
     } catch (err) {
       const msg = String(err?.message || err);
@@ -230,7 +231,10 @@ async function fetchAllQuestions() {
     totalBytes += Buffer.byteLength(JSON.stringify(rows), 'utf8');
     all.push(...rows);
     if (rows.length < pageSize) break;
-    offset += pageSize;
+    const nextLastId = rows[rows.length - 1]?.id;
+    const nextCursor = nextLastId !== undefined && nextLastId !== null ? String(nextLastId) : '';
+    if (!nextCursor || nextCursor === lastId) break;
+    lastId = nextCursor;
   }
   console.log(`[R2 Sync] Downloaded ~${(totalBytes / (1024 * 1024)).toFixed(2)} MB raw JSON for ${all.length} questions.`);
   return all;

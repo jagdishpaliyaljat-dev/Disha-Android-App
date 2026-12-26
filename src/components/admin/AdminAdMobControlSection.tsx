@@ -101,7 +101,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchAdMobConfigFromCloud().then((cloudCfg) => {
+    fetchAdMobConfigFromCloud({ force: true }).then((cloudCfg) => {
       setConfig(cloudCfg);
     });
   }, []);
@@ -147,7 +147,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
     setRefreshing(true);
     triggerHaptic('light');
     try {
-      const latest = await fetchAdMobConfigFromCloud();
+      const latest = await fetchAdMobConfigFromCloud({ force: true });
       setConfig(latest);
       triggerAdminToast('Synced latest AdMob settings.', 'info');
     } catch (err: any) {
@@ -165,7 +165,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
       enabled: !turningOff,
       emergencyKillSwitch: turningOff,
     };
-    updateConfig(optimistic);
+    setConfig(optimistic);
     try {
       const synced = await setEmergencyKillSwitch(turningOff, adminEmail);
       if (!synced) {

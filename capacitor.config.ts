@@ -26,6 +26,10 @@ const config: CapacitorConfig = {
       backgroundColor: "#130E26",
       androidScaleType: "CENTER_CROP",
       showSpinner: false
+    },
+    Keyboard: {
+      resize: 'body',
+      resizeOnFullScreen: true
     }
   }
 };

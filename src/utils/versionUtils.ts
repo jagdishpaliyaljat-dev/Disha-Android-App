@@ -44,6 +44,19 @@ export type UpdateCheckResult = {
   releaseNotes: string[];
 };
 
+export interface CenterVersionConfig {
+  latestVersion?: string;
+  minSupportedVersion?: string;
+  forceUpdate?: boolean;
+  downloadUrl?: string;
+  storeUrl?: string;
+  updateTitle?: string;
+  title?: string;
+  updateMessage?: string;
+  message?: string;
+  releaseNotes?: string;
+}
+
 /**
  * Determines whether the current running app version is outdated,
  * and if so, whether a soft or hard (forced) update is required.
@@ -51,20 +64,41 @@ export type UpdateCheckResult = {
 export function checkAppUpdateStatus(
   currentVersion: string = CURRENT_APP_VERSION,
   config?: GlobalAppConfig,
-  platform: 'android' | 'web' = (typeof window !== 'undefined' && (window as any).Capacitor?.isNativePlatform?.() ? 'android' : 'web'),
-  centerVersions?: { android?: any; web?: any }
+  platform: 'android' | 'web' = (typeof window !== 'undefined' && (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.() ? 'android' : 'web'),
+  centerVersions?: { android?: CenterVersionConfig; web?: CenterVersionConfig }
 ): UpdateCheckResult {
-  const vc = centerVersions?.[platform] || config?.versionControl;
+  const platformVc = centerVersions?.[platform];
+  const fallbackVc = config?.versionControl;
 
-  const latestVersion = vc?.latestVersion || config?.version || CURRENT_APP_VERSION;
-  const minSupportedVersion = vc?.minSupportedVersion || config?.minSupportedVersion || '1.0.0';
-  const forceUpdateGlobal = vc?.forceUpdate ?? false;
-  const downloadUrl = vc?.downloadUrl || config?.forceUpdateUrl || 'https://play.google.com/store/apps/details?id=com.rajexam.prep';
-  const title = vc?.updateTitle || vc?.title || 'New Update Available!';
-  const message = vc?.updateMessage || vc?.message || 'A newer version of DishaPYQ is available with new exam features and bug fixes.';
-  
+  const latestVersion =
+    platformVc?.latestVersion ||
+    fallbackVc?.latestVersion ||
+    config?.version ||
+    CURRENT_APP_VERSION;
+  const minSupportedVersion =
+    platformVc?.minSupportedVersion ||
+    fallbackVc?.minSupportedVersion ||
+    config?.minSupportedVersion ||
+    '1.0.0';
+  const forceUpdateGlobal = Boolean(platformVc?.forceUpdate ?? fallbackVc?.forceUpdate ?? false);
+  const downloadUrl =
+    platformVc?.downloadUrl ||
+    platformVc?.storeUrl ||
+    fallbackVc?.downloadUrl ||
+    config?.forceUpdateUrl ||
+    'https://play.google.com/store/apps/details?id=com.rajexam.prep';
+  const title =
+    platformVc?.updateTitle ||
+    platformVc?.title ||
+    fallbackVc?.title ||
+    'New Update Available!';
+  const message =
+    platformVc?.updateMessage ||
+    platformVc?.message ||
+    fallbackVc?.message ||
+    'A newer version of DishaPYQ is available with new exam features and bug fixes.';
   // Format release notes into array
-  const rawNotes = vc?.releaseNotes || '';
+  const rawNotes = platformVc?.releaseNotes || fallbackVc?.releaseNotes || '';
   const releaseNotes = rawNotes
     ? rawNotes.split('\n').map((n) => n.trim().replace(/^[-•*]\s*/, '')).filter(Boolean)
     : [
@@ -88,8 +122,8 @@ export function checkAppUpdateStatus(
       minSupportedVersion,
       isHardLock: true,
       downloadUrl,
-      title: vc?.updateTitle || vc?.title || 'Critical Update Required',
-      message: vc?.updateMessage || vc?.message || 'Your current app version is deprecated. Please update to continue practicing.',
+      title: platformVc?.updateTitle || platformVc?.title || fallbackVc?.title || 'Critical Update Required',
+      message: platformVc?.updateMessage || platformVc?.message || fallbackVc?.message || 'Your current app version is deprecated. Please update to continue practicing.',
       releaseNotes,
     };
   }

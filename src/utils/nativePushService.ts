@@ -10,7 +10,7 @@ let latestUserId: string | null = null;
 async function upsertFcmToken(token: string, userId: string | null): Promise<void> {
   if (!token || !isSupabaseConfigured()) return;
   try {
-    await supabase.from("fcm_tokens").upsert(
+    const { error } = await supabase.from("fcm_tokens").upsert(
       {
         token,
         user_id: userId || null,
@@ -20,6 +20,9 @@ async function upsertFcmToken(token: string, userId: string | null): Promise<voi
       },
       { onConflict: "token" }
     );
+    if (error) {
+      console.warn("[NativePush] Token upsert failed:", error.message);
+    }
   } catch (err) {
     console.warn("[NativePush] Token upsert note:", err);
   }
@@ -130,6 +133,7 @@ export async function initNativePushNotifications(options?: {
       isInitialized = false;
     };
   } catch (err) {
+    isInitialized = false;
     console.warn("[NativePush] Init skipped:", err);
     return () => {};
   }
