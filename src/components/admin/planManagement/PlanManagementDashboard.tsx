@@ -1,17 +1,11 @@
 import React, { useState, useEffect } from "react";
 import {
   Layers,
-  Crown,
   Sliders,
   Shield,
   Clock,
-  UserCheck,
-  TrendingUp,
-  History,
-  Eye,
   RotateCw,
   Plus,
-  Sparkles,
   Power,
 } from "lucide-react";
 import {
@@ -39,7 +33,7 @@ import { PlanEditorModal } from "./PlanEditorModal";
 import { FreePlanEditorTab } from "./FreePlanEditorTab";
 import { FeaturePermissionMatrixTab } from "./FeaturePermissionMatrixTab";
 import { UsageLimitConfigTab } from "./UsageLimitConfigTab";
-import { triggerHaptic, playClickSound } from "../../../utils/audioFeedback";
+import { triggerHaptic } from "../../../utils/audioFeedback";
 import { triggerAdminToast } from "../../../utils/adminToast";
 import {
   getLocalMonetizationConfig,
@@ -47,15 +41,7 @@ import {
   saveMonetizationConfigToCloud,
 } from "../../../services/payment/premiumConfigService";
 
-export type PlanManagementTab =
-  | "overview"
-  | "free"
-  | "matrix"
-  | "limits"
-  | "assignment"
-  | "analytics"
-  | "history"
-  | "preview";
+export type PlanManagementTab = "overview" | "free" | "matrix" | "limits";
 
 interface PlanManagementDashboardProps {
   adminEmail?: string;
@@ -220,14 +206,8 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
 
   return (
     <div className="space-y-4">
-      {/* Minimalist Header */}
-      <div className="flex items-center justify-between gap-2 px-1">
-        <div className="flex items-center gap-2 min-w-0">
-          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
-            VIP &amp; Plans
-          </h2>
-        </div>
-
+      {/* Compact Action Bar */}
+      <div className="flex items-center justify-end gap-2 px-1">
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"

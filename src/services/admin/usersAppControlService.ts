@@ -433,11 +433,13 @@ export async function saveUsersAppControl(
         "disha_ai",
         "live_battle",
         "live_tests",
+        "test_series",
         "pyq_vault",
         "custom_test",
         "news_articles",
         "omr_scanner",
         "pdf_export",
+        "leaderboard",
         "guest_mode",
         "ai_video_notes",
       ];
@@ -449,6 +451,7 @@ export async function saveUsersAppControl(
             name: mod.label,
             hindiName: mod.hindiLabel,
             description: mod.description,
+            state: mod.state,
             enabled: mod.state === "on" || mod.state === "vip_only",
             maintenanceMessage: mod.maintenanceMessage,
           };
@@ -503,6 +506,7 @@ export async function saveUsersAppControl(
           enabled: Boolean(stamped.status.noticeStripEnabled),
           type: stamped.status.noticeStripType,
           message: stamped.status.noticeStripText,
+          actionTab: stamped.status.noticeStripActionTab,
         },
         killSwitches: {
           ...(liveBase.killSwitches || {}),

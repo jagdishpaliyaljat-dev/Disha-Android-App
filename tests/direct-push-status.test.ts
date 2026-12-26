@@ -36,11 +36,7 @@ describe("Direct push delivery status chip", () => {
     expect(src).toContain('"failed"');
   });
 
-  it("both admin surfaces fetch push_status and render the chip", () => {
-    const drawer = read("src/components/admin/AdminUserDetailDrawer.tsx");
-    expect(drawer).toContain("push_status, push_attempted_at");
-    expect(drawer).toContain("DirectPushStatusChip");
-
+  it("unified Student 360 profile fetches push_status and renders the chip", () => {
     const crm360 = read("src/components/admin/crm/StudentProfile360View.tsx");
     expect(crm360).toContain("DirectPushStatusChip");
 

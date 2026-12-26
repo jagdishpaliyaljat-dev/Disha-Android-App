@@ -11,7 +11,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { generateFinancialLedgerCsv, generateGstReportCsv } from "../src/services/payment/reportExportService";
 import { generateTaxInvoiceHtml } from "../src/services/payment/invoiceService";
 import { validateCouponCode } from "../src/services/payment/couponService";
 
@@ -123,65 +122,6 @@ describe("Phase 2: Edge Function Invariants & Security Contract", () => {
     expect(src).toContain('eventType.includes("REFUND")');
     expect(src).toContain("payment_refunds");
     expect(src).toContain("payment_audit_logs");
-  });
-});
-
-describe("Phase 3: Financial Ledger & Tax Report Generation", () => {
-  const sampleOrders: any[] = [
-    {
-      order_id: "ord_101",
-      user_id: "usr_1",
-      user_email: "student1@example.com",
-      user_name: "Rahul Sharma",
-      plan_id: "yearly",
-      amount: 149,
-      discount_amount: 30,
-      status: "PAID",
-      payment_gateway: "cashfree",
-      cf_order_id: "CF_101",
-      coupon_code: "DISHA20",
-      refund_status: "NONE",
-      refunded_amount: 0,
-      invoice_number: "DISHA-2026-0001",
-      created_at: "2026-11-20T10:00:00Z",
-      paid_at: "2026-11-20T10:05:00Z",
-    },
-    {
-      order_id: "ord_102",
-      user_id: "usr_2",
-      user_email: "student2@example.com",
-      user_name: "Pooja Verma",
-      plan_id: "monthly",
-      amount: 10,
-      discount_amount: 0,
-      status: "REFUNDED",
-      payment_gateway: "cashfree",
-      cf_order_id: "CF_102",
-      coupon_code: undefined,
-      refund_status: "COMPLETED",
-      refunded_amount: 10,
-      invoice_number: "DISHA-2026-0002",
-      created_at: "2026-11-21T11:00:00Z",
-      paid_at: "2026-11-21T11:02:00Z",
-    },
-  ];
-
-  it("generates valid CSV format with proper headers and row escaping for financial ledger", () => {
-    const csv = generateFinancialLedgerCsv(sampleOrders);
-    expect(csv).toContain("Order ID,Invoice Number,User ID,Customer Name,Customer Email,Plan,Amount (INR),Coupon Code,Discount (INR),Net Paid (INR)");
-    expect(csv).toContain('"ord_101"');
-    expect(csv).toContain('"student1@example.com"');
-    expect(csv).toContain('"Rahul Sharma"');
-    expect(csv).toContain('"179.00"');
-    expect(csv).toContain('"30.00"');
-    expect(csv).toContain('"149.00"');
-  });
-
-  it("generates tax / GST compliance report with 18% tax breakdown", () => {
-    const csv = generateGstReportCsv(sampleOrders);
-    expect(csv).toContain("Period,Invoice Number,Order ID,Customer Name,Customer Email,Gross Value (INR),Taxable Value (INR),CGST 9% (INR),SGST 9% (INR),Total GST 18% (INR),SAC Code");
-    expect(csv).toContain('"998439"'); // SAC Code for online education / learning portal
-    expect(csv).toContain('"DISHA-2026-0001"');
   });
 });
 

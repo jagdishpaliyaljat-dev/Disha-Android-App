@@ -288,7 +288,7 @@ describe("Admin Panel — Content, SEO & Wiring", () => {
 
     it("ADM-WIRE-02 every AdminPillar id has a render branch", () => {
       const src = fs.readFileSync(path.resolve(process.cwd(), "src/components/AdminTab.tsx"), "utf8");
-      const pillars = ["dashboard", "academic", "tests", "editorial", "ai", "revenue", "system"];
+      const pillars = ["dashboard", "academic", "tests", "students", "comms", "revenue", "app_control", "system"];
       for (const id of pillars) {
         expect(src.includes(`activePillar === "${id}"`), `no render branch for ${id}`).toBe(true);
       }

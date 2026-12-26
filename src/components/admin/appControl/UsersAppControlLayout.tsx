@@ -21,7 +21,6 @@ interface UsersAppControlLayoutProps {
 }
 
 export const UsersAppControlLayout: React.FC<UsersAppControlLayoutProps> = ({
-  title,
   subtitle,
   config,
   isDirty,
@@ -42,33 +41,28 @@ export const UsersAppControlLayout: React.FC<UsersAppControlLayoutProps> = ({
 
   return (
     <div className="space-y-4 pb-8">
-      {/* Top Control Header */}
-      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white truncate">
-                {title}
-              </h2>
-              {isMaintenance ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
-                  <ShieldAlert className="w-3.5 h-3.5" />
-                  MAINTENANCE
-                </span>
-              ) : isReadOnly ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
-                  READ-ONLY
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  APP LIVE · v{config.version}
-                </span>
-              )}
-            </div>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+      {/* Compact Control Toolbar */}
+      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl px-4 py-3 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="min-w-0 flex flex-wrap items-center gap-2">
+            {isMaintenance ? (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
+                <ShieldAlert className="w-3.5 h-3.5" />
+                MAINTENANCE
+              </span>
+            ) : isReadOnly ? (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                READ-ONLY
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                APP LIVE · v{config.version}
+              </span>
+            )}
+            <span className="text-xs text-slate-500 dark:text-slate-400 truncate hidden sm:inline">
               {subtitle}
-            </p>
+            </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">

@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from "react";
 import {
   TrendingUp,
   CreditCard,
-  RotateCcw,
   Tag,
   Settings,
   Zap,
@@ -21,7 +20,6 @@ import { RefundManagementTab } from "./RefundManagementTab";
 import { CouponManagementTab } from "./CouponManagementTab";
 
 import {
-  MonetizationAnalytics,
   SubscriptionRecord,
   OrderRecord,
   RefundRecord,
@@ -33,7 +31,6 @@ import {
   getLocalPaymentGatewayConfig,
 } from "../../../services/payment/premiumConfigService";
 import {
-  fetchMonetizationAnalytics,
   fetchMonetizationOrders,
   fetchSubscriptions,
   fetchRefunds,
@@ -52,17 +49,26 @@ export type MonetizationTabId =
 interface MonetizationHubProps {
   adminEmail?: string;
   initialTab?: MonetizationTabId;
+  activeTab?: MonetizationTabId;
+  onTabChange?: (tab: MonetizationTabId) => void;
+  hideTabBar?: boolean;
 }
 
 export const MonetizationHub: React.FC<MonetizationHubProps> = ({
   adminEmail = "admin",
   initialTab = "overview",
+  activeTab: controlledTab,
+  onTabChange,
+  hideTabBar = false,
 }) => {
-  const [activeTab, setActiveTab] = useState<MonetizationTabId>(initialTab);
-  const [navCategory, setNavCategory] = useState<"analytics" | "operations" | "compliance">("analytics");
+  const [internalTab, setInternalTab] = useState<MonetizationTabId>(initialTab);
+  const activeTab = controlledTab ?? internalTab;
+  const setActiveTab = (tab: MonetizationTabId) => {
+    setInternalTab(tab);
+    onTabChange?.(tab);
+  };
 
   // Core Data States
-  const [analytics, setAnalytics] = useState<MonetizationAnalytics | null>(null);
   const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [refunds, setRefunds] = useState<RefundRecord[]>([]);
@@ -75,7 +81,6 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
   const [targetOrderForRefund, setTargetOrderForRefund] = useState<OrderRecord | null>(null);
 
   // Loading States
-  const [, setIsLoadingAnalytics] = useState(false);
   const [isLoadingOrders, setIsLoadingOrders] = useState(false);
   const [isLoadingSubs, setIsLoadingSubs] = useState(false);
   const [isLoadingRefunds, setIsLoadingRefunds] = useState(false);
@@ -91,17 +96,6 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
 
   // Track which lazy tabs have already been fetched at least once so switching tabs is instant
   const loadedTabsRef = React.useRef<Set<string>>(new Set());
-
-  // Load Primary Data (all wrapped in try/finally so loading spinners never get stuck)
-  const loadAnalytics = useCallback(async () => {
-    setIsLoadingAnalytics(true);
-    try {
-      const data = await fetchMonetizationAnalytics();
-      if (data) setAnalytics(data);
-    } finally {
-      setIsLoadingAnalytics(false);
-    }
-  }, []);
 
   const loadOrders = useCallback(async (force = false) => {
     if (!force && loadedTabsRef.current.has("orders")) return;
@@ -151,13 +145,12 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
     }
   }, []);
 
-  // Initial Boot: load only lightweight essential config + active overview data
+  // Initial Boot: load only lightweight essential config
   useEffect(() => {
-    loadAnalytics();
     fetchPaymentGatewayConfigFromCloud().then((res) => {
       if (res) setGatewayConfig(res);
     }).catch(() => {});
-  }, [loadAnalytics]);
+  }, []);
 
   // Lazy load tab data only when that tab is opened
   useEffect(() => {
@@ -183,8 +176,8 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
 
   useEffect(() => {
     if (autoRefreshTick === 0) return;
-    loadAnalytics();
     switch (activeTab) {
+      case "overview":
       case "orders":
         loadOrders(true);
         break;
@@ -200,7 +193,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
       default:
         break;
     }
-  }, [autoRefreshTick, activeTab, loadAnalytics, loadOrders, loadSubscriptions, loadRefunds, loadCoupons]);
+  }, [autoRefreshTick, activeTab, loadOrders, loadSubscriptions, loadRefunds, loadCoupons]);
 
   // Core Navigation Items (7 essential tabs)
   const navItems: Array<{ id: MonetizationTabId; label: string; icon: React.FC<{ className?: string }> }> = [
@@ -243,27 +236,29 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
       )}
 
       {/* Wrapping Sub-Tab Pills */}
-      <div className="p-1.5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-wrap items-center gap-1">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setActiveTab(item.id)}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-ui cursor-pointer ${
-                isActive
-                  ? "bg-disha-purple text-white shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700"
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5 shrink-0" />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      {!hideTabBar && (
+        <div className="p-1.5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 flex flex-wrap items-center gap-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-ui cursor-pointer ${
+                  isActive
+                    ? "bg-disha-purple text-white shadow-xs"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* 1. Revenue Analytics Dashboard */}
       {activeTab === "overview" && (
