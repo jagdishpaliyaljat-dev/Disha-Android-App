@@ -242,8 +242,12 @@ function syncLegacyAppConfigBridge(cfg: AppConfigurationPayload): void {
 
 export function invalidateConfigCache(newConfig?: AppConfigurationPayload): void {
   if (newConfig) {
-    inMemoryLiveConfig = mergeWithDefaults(newConfig);
-    safeSetStorage(KEY_LIVE_CONFIG, JSON.stringify(inMemoryLiveConfig));
+    const merged = mergeWithDefaults(newConfig);
+    const prevJson = inMemoryLiveConfig ? JSON.stringify(inMemoryLiveConfig) : null;
+    const nextJson = JSON.stringify(merged);
+    if (prevJson === nextJson) return;
+    inMemoryLiveConfig = merged;
+    safeSetStorage(KEY_LIVE_CONFIG, nextJson);
     syncLegacyAppConfigBridge(inMemoryLiveConfig);
   } else {
     inMemoryLiveConfig = null;

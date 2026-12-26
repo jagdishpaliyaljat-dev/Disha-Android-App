@@ -19,7 +19,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  * guarantees zero white strips and legible system bar icons in Light, Dark,
  * and AMOLED modes.
  */
-@CapacitorPlugin(name = "SystemBars")
+@CapacitorPlugin(name = "DishaSystemBars")
 public class SystemBarsPlugin extends Plugin {
 
     @PluginMethod

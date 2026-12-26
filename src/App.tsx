@@ -743,7 +743,13 @@ function AppContent({
       }
     };
     const onOnline = () => refreshCloudConfig();
-    const onConfigEvent = () => refreshCloudConfig();
+    const onConfigEvent = (e?: Event) => {
+      const detail = (e as CustomEvent | undefined)?.detail;
+      if (e?.type === 'disha_app_config_center_updated' && detail && typeof detail === 'object') {
+        return;
+      }
+      refreshCloudConfig();
+    };
     const onStorage = (e: StorageEvent) => {
       if (
         e.key === 'disha_global_app_config_v1' ||
@@ -2236,30 +2242,8 @@ function AppContent({
     return () => window.removeEventListener('popstate', handlePopState);
   }, [closeSeoLandingQuestion, handleNavigateBackTab, setActiveSession, setActiveTab, setSelectedArticleSlug, setSelectedChapterId, setSelectedCoachingId, setSelectedExamId, setSelectedSeriesId, setSelectedSubjectId, setSelectedTopicId]);
 
-  React.useEffect(() => {
-    const handleStoreUpdated = (event: any) => {
-      const detail = event?.detail;
-      if (
-        detail &&
-        typeof detail === "object" &&
-        !("sourceTabId" in detail) &&
-        (Array.isArray(detail.cloudCacheQuestions) ||
-          Array.isArray(detail.customSubjects) ||
-          Array.isArray(detail.customChapters) ||
-          Array.isArray(detail.customQuestions))
-      ) {
-        setQuestionsStore(detail);
-      } else {
-        setQuestionsStore(loadUserQuestionsStore());
-      }
-    };
-    window.addEventListener("disha2020_store_updated", handleStoreUpdated);
-    window.addEventListener("quizpro_store_updated", handleStoreUpdated);
-    return () => {
-      window.removeEventListener("disha2020_store_updated", handleStoreUpdated);
-      window.removeEventListener("quizpro_store_updated", handleStoreUpdated);
-    };
-  }, []);
+  // Store updates (disha2020_store_updated / quizpro_store_updated) are handled centrally
+  // by QuestionsContext using React.startTransition and skipBackgroundHydration.
 
   // Pre-warm primary student tab & MCQ session chunks during idle time for instant tab switching
   React.useEffect(() => {
@@ -2450,6 +2434,9 @@ function AppContent({
 
   React.useEffect(() => {
     saveSettingsToStorage(settings);
+  }, [settings]);
+
+  React.useEffect(() => {
     if (settings.darkMode) {
       document.documentElement.classList.add('dark');
     } else {
@@ -2462,7 +2449,7 @@ function AppContent({
       document.documentElement.classList.remove('amoled-black');
     }
     void syncNativeStatusBar(Boolean(settings.darkMode), Boolean(settings.amoledBlack));
-  }, [settings]);
+  }, [settings.darkMode, settings.amoledBlack]);
 
   const handleCycleTheme = React.useCallback(() => {
     triggerHaptic('light');
@@ -4279,7 +4266,7 @@ function AppContent({
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-ink-900 text-[#0F172A] dark:text-slate-50 flex flex-col font-sans selection:bg-disha-purple selection:text-white w-full max-w-full overflow-x-hidden">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-ink-900 text-[#0F172A] dark:text-slate-50 flex flex-col font-sans selection:bg-disha-purple selection:text-white w-full max-w-full overflow-x-clip">
       {bootSplashOverlay}
       <OverlayErrorBoundary viewName="System Overlays" fallbackComponent={null}>
         {/* P2: first-run onboarding auto-shows on native app only. */}
@@ -4519,9 +4506,9 @@ function AppContent({
         <RouteErrorBoundary tabName={activeTab} onNavigateHome={() => React.startTransition(() => setActiveTab('home'))}>
         <motion.div
           key={activeTab}
-          initial={activeTab === 'home' ? false : { opacity: 0, scale: 0.992 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
+          initial={activeTab === 'home' ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.14, ease: [0.2, 0, 0, 1] }}
         >
         <React.Suspense fallback={<TabContentSkeleton className="min-h-[60vh] py-8" />}>
         {activeTab === 'home' && (

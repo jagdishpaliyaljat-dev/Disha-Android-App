@@ -335,7 +335,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
       id="home-container"
     >
       {/* 1. OPTIMIZED COMPACT MATERIAL 3 APP BAR (Mobile: fixed 56–64px inner height to prevent CLS) */}
-      <header className="sticky top-0 z-40 bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 select-none md:hidden w-full max-w-full overflow-hidden transition-colors pt-[env(safe-area-inset-top,0px)] pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
+      <header className="sticky top-0 z-40 bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 select-none md:hidden w-full max-w-full overflow-x-clip transition-colors pt-[env(safe-area-inset-top,0px)] pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
         <div className="min-h-14 py-1.5 px-2 sm:px-4 max-w-5xl mx-auto flex items-center justify-between gap-1 sm:gap-2">
           {/* Left Brand Identity: Clean Borderless Drawer Trigger + App Name */}
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden">

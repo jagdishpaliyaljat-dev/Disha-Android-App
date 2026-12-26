@@ -117,13 +117,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               className="m3-press flex-1 min-w-0 h-full flex flex-col items-center justify-center gap-1 px-0.5 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-xl"
             >
               <span className="relative flex items-center justify-center w-14 h-8">
-                {isActive && (
-                  <motion.span
-                    layoutId="m3-bottom-nav-pill"
-                    transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                    className="absolute inset-0 rounded-full bg-disha-purple/12 dark:bg-disha-purple-light/20"
-                  />
-                )}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-0 rounded-full bg-disha-purple/12 dark:bg-disha-purple-light/20 transition-[opacity,transform] duration-200 ease-out ${
+                    isActive ? "opacity-100 scale-100" : "opacity-0 scale-75"
+                  }`}
+                />
                 <Icon
                   className={`relative z-10 w-[22px] h-[22px] transition-colors duration-200 ${
                     isActive

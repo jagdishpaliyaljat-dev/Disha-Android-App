@@ -686,6 +686,18 @@ export async function fetchAdMobConfigFromCloud(options?: {
   }
 
   inFlightCloudFetch = (async (): Promise<AdMobConfig> => {
+    const persistCloudAdMobIfChanged = (merged: AdMobConfig) => {
+      const stripTs = (cfg: AdMobConfig) => {
+        const { lastUpdated: _ts, ...rest } = cfg;
+        return JSON.stringify(rest);
+      };
+      if (stripTs(currentConfig) !== stripTs(merged)) {
+        saveAdMobConfig(merged);
+      } else {
+        notifySubscribers();
+      }
+    };
+
     try {
       // 1. Authoritative live Supabase read FIRST so admin ON/OFF toggles propagate within 2 minutes
       // (R2 config.json only refreshes once daily via cron).
@@ -698,7 +710,7 @@ export async function fetchAdMobConfigFromCloud(options?: {
       if (!settingError && settingData?.value && typeof settingData.value === 'object') {
         const merged = mergeAdMobConfig(settingData.value as any);
         recordAdMobCloudSynced();
-        saveAdMobConfig(merged);
+        persistCloudAdMobIfChanged(merged);
         if (merged.emergencyKillSwitch || !merged.enabled || merged.formats?.banner?.enabled === false) {
           hideBannerAd(true).catch(() => {});
         }
@@ -719,7 +731,7 @@ export async function fetchAdMobConfigFromCloud(options?: {
       if (!sysError && sysData?.config) {
         const cloudCfg = mergeAdMobConfig(sysData.config as any);
         recordAdMobCloudSynced();
-        saveAdMobConfig(cloudCfg);
+        persistCloudAdMobIfChanged(cloudCfg);
         if (cloudCfg.emergencyKillSwitch || !cloudCfg.enabled || cloudCfg.formats?.banner?.enabled === false) {
           hideBannerAd(true).catch(() => {});
         }
@@ -738,7 +750,7 @@ export async function fetchAdMobConfigFromCloud(options?: {
         if (r2Entry?.value && typeof r2Entry.value === 'object') {
           const merged = mergeAdMobConfig(r2Entry.value as any);
           recordAdMobCloudSynced();
-          saveAdMobConfig(merged);
+          persistCloudAdMobIfChanged(merged);
           if (merged.emergencyKillSwitch || !merged.enabled || merged.formats?.banner?.enabled === false) {
             hideBannerAd(true).catch(() => {});
           }

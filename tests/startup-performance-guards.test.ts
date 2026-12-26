@@ -79,4 +79,41 @@ describe("Android startup performance, black screen & hang guards", () => {
     expect(css).toContain("html.disha-low-end .disha-shimmer::after");
     expect(css).toContain("backdrop-filter: none !important;");
   });
+
+  it("avoids Capacitor 8 SystemBars plugin name collision and conflicting inset/background configs", () => {
+    const pluginJava = read("android/app/src/main/java/com/rajexam/prep/SystemBarsPlugin.java");
+    const syncTs = read("src/utils/statusBarSync.ts");
+    const mainJava = read("android/app/src/main/java/com/rajexam/prep/MainActivity.java");
+    const layout = read("android/app/src/main/res/layout/activity_main.xml");
+    const capCfg = read("capacitor.config.ts");
+
+    expect(pluginJava).toContain('@CapacitorPlugin(name = "DishaSystemBars")');
+    expect(syncTs).toContain('registerPlugin<SystemBarsPlugin>("DishaSystemBars")');
+    expect(syncTs).toContain("lastSyncedKey");
+    expect(mainJava).toContain("View.OVER_SCROLL_NEVER");
+    expect(layout).not.toContain("fitsSystemWindows");
+    expect(layout).not.toContain("#FFF9EF");
+    expect(capCfg).toContain("SystemBars:");
+    expect(capCfg).toContain("initialViewportFitValueHint: 'cover'");
+    expect(capCfg).not.toContain("resizeOnFullScreen");
+  });
+
+  it("eliminates boot splash fade-in blink, PullToRefresh drag re-renders, and full-tab scale jitter", () => {
+    const html = read("index.html");
+    const prepaint = read("public/boot/theme-prepaint.js");
+    const ptr = read("src/components/ui/PullToRefresh.tsx");
+    const bottomNav = read("src/components/BottomNav.tsx");
+    const app = read("src/App.tsx");
+    const css = read("src/index.css");
+
+    expect(html).not.toMatch(/\.splash-stage\s*\{[^}]*disha-html-enter/);
+    expect(prepaint).toContain("amoled-black");
+    expect(ptr).not.toContain("setPullDistance");
+    expect(bottomNav).not.toContain("layoutId=");
+    expect(app).toContain("overflow-x-clip");
+    expect(app).not.toContain("scale: 0.992");
+    expect(app).toContain("}, [settings.darkMode, settings.amoledBlack]);");
+    expect(app).not.toContain('window.addEventListener("disha2020_store_updated"');
+    expect(css).toMatch(/@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)\s*\{\s*html\s*\{\s*scrollbar-gutter:\s*stable;/);
+  });
 });

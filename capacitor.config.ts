@@ -27,9 +27,12 @@ const config: CapacitorConfig = {
       androidScaleType: "CENTER_CROP",
       showSpinner: false
     },
+    SystemBars: {
+      insetsHandling: 'css',
+      initialViewportFitValueHint: 'cover'
+    },
     Keyboard: {
-      resize: 'body',
-      resizeOnFullScreen: true
+      resize: 'body'
     }
   }
 };

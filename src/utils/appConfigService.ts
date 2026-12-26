@@ -196,10 +196,14 @@ class AppConfigService {
   }
 
   public applySnapshotFromCenter(nextConfig: GlobalAppConfig): void {
-    this.config = { ...this.config, ...nextConfig };
+    const merged = { ...this.config, ...nextConfig };
+    const prevJson = JSON.stringify(this.config);
+    const nextJson = JSON.stringify(merged);
+    if (prevJson === nextJson) return;
+    this.config = merged;
     if (typeof localStorage !== 'undefined') {
       try {
-        localStorage.setItem(APP_CONFIG_STORAGE_KEY, JSON.stringify(this.config));
+        localStorage.setItem(APP_CONFIG_STORAGE_KEY, nextJson);
       } catch {}
     }
     this.notify();
@@ -396,11 +400,16 @@ class AppConfigService {
             updatedAt: effectiveUpdatedAt || val.updatedAt || this.config.updatedAt,
             updatedBy: effectiveUpdatedBy || val.updatedBy || this.config.updatedBy,
           };
-          this.config = { ...this.config, ...mapped };
-          if (typeof localStorage !== 'undefined') {
-            localStorage.setItem(APP_CONFIG_STORAGE_KEY, JSON.stringify(this.config));
+          const merged = { ...this.config, ...mapped };
+          const prevJson = JSON.stringify(this.config);
+          const nextJson = JSON.stringify(merged);
+          if (prevJson !== nextJson) {
+            this.config = merged;
+            if (typeof localStorage !== 'undefined') {
+              localStorage.setItem(APP_CONFIG_STORAGE_KEY, nextJson);
+            }
+            this.notify();
           }
-          this.notify();
         }
       }
     } catch {
