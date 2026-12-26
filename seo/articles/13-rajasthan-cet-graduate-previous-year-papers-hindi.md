@@ -12,7 +12,7 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — RSSB द्वारा **16 दिसंबर 2026** को जारी **CET Graduation Level 2026** एडमिट कार्ड निर्देश (परीक्षा तिथि: **16, 17, 18 जनवरी 2027**) तथा **CET Graduate 2024 व 2022** के आधिकारिक प्रश्नपत्रों के साथ अपडेटेड।
 
-**Rajasthan CET Graduate Level** परीक्षा उन सभी स्नातक (Graduate) अभ्यर्थियों के लिए अनिवार्य पात्रता परीक्षा है जो राजस्थान में Patwar, VDO (ग्राम विकास अधिकारी), Junior Accountant, Tehsil Revenue Accountant, Hostel Superintendent और Platoon Commander जैसी प्रमुख भर्तियों में शामिल होना चाहते हैं। इस गाइड में आपको [CET Graduate Level परीक्षा हब](https://dishapyq.online/exam/cet/graduate), **2024 और 2022 के आधिकारिक CET Graduate Master Question Papers (Google Drive PDF)**, जनवरी 2027 परीक्षा का सटीक पैटर्न और विषय-वार वेटेज विश्लेषण मिलेगा।
+**Rajasthan CET Graduate Level** परीक्षा उन सभी स्नातक (Graduate) अभ्यर्थियों के लिए अनिवार्य पात्रता परीक्षा है जो राजस्थान में Patwar, VDO (ग्राम विकास अधिकारी), Junior Accountant, Tehsil Revenue Accountant, Hostel Superintendent और Platoon Commander जैसी प्रमुख भर्तियों में शामिल होना चाहते हैं। इस गाइड में आपको [CET Graduate Level परीक्षा हब](https://dishapyq.online/exam/cet/graduate), **2024 और 2022 के आधिकारिक CET Graduate Master Question Papers (Google Drive PDF)**, जनवरी 2027 परीक्षा का सटीक पैटर्न और विषय-वार वेटेज विश्लेषण मिलेगा। विषय-वार सिलेबस का हिंदी में पूरा विवरण [QuizPro के CET Graduate Syllabus 2026 गाइड](https://www.quizpro.shop/2026/12/rajasthan-cet-graduate-level-syllabus-2026.html) में भी उपलब्ध है।
 
 <ProductCallout
   title="CET Graduate 2026–27 के लिए विषय-वार अभ्यास शुरू करें"

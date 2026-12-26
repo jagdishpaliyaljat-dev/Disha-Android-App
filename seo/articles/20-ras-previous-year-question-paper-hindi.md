@@ -12,7 +12,7 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — RPSC RAS 2024–25 cycle (Prelims 02 February 2025, Revised Vacancies 1,096) के आधिकारिक आँकड़ों और पिछले वर्षों के प्रश्नपत्रों के आधार पर अपडेटेड।
 
-यदि आप **RAS previous year question paper Hindi** में खोज रहे हैं, तो सबसे ज़रूरी बात यह है कि केवल पेपर डाउनलोड करना काफ़ी नहीं है — आपको RPSC का सही **150-प्रश्न Prelims pattern**, **1/3rd negative marking**, **5वाँ विकल्प (5)** और विषय-वार weightage भी समझना होगा। इस गाइड में आपको **2016 से 2024–25 तक के RAS Prelims के पुराने प्रश्नपत्र (Google Drive PDF)**, आधिकारिक Prelims व Mains पैटर्न, **RAS 2024 Prelims का आधिकारिक Cut-off** और एक प्रैक्टिकल 60-दिन का PYQ स्टडी प्लान एक ही जगह मिल जाएगा।
+यदि आप **RAS previous year question paper Hindi** में खोज रहे हैं, तो सबसे ज़रूरी बात यह है कि केवल पेपर डाउनलोड करना काफ़ी नहीं है — आपको RPSC का सही **150-प्रश्न Prelims pattern**, **1/3rd negative marking**, **5वाँ विकल्प (5)** और विषय-वार weightage भी समझना होगा। इस गाइड में आपको **2016 से 2024–25 तक के RAS Prelims के पुराने प्रश्नपत्र (Google Drive PDF)**, आधिकारिक Prelims व Mains पैटर्न, **RAS 2024 Prelims का आधिकारिक Cut-off** और एक प्रैक्टिकल 60-दिन का PYQ स्टडी प्लान एक ही जगह मिल जाएगा। RAS Prelims के 150 प्रश्नों के pattern और practice MCQs का हिंदी overview [QuizPro की RAS Prelims PYQ गाइड](https://www.quizpro.shop/2026/12/rpsc-ras-prelims-pyq-hindi-me.html) में भी पढ़ सकते हैं।
 
 ---
 
