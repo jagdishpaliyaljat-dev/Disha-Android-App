@@ -12,7 +12,7 @@ language: "hi"
 
 **Last Updated: 17 December 2026** — RSSB द्वारा 1–3 दिसंबर 2026 को आयोजित **CET 12th Level 2026** के आधिकारिक प्रश्नपत्रों और **CET Graduation Level (2024 व 2022)** के Master Question Papers के साथ अपडेटेड।
 
-यदि आप **Rajasthan CET previous year paper PDF** हिंदी में ढूँढ रहे हैं, तो अब आपको अलग-अलग वेबसाइटों पर भटकने की ज़रूरत नहीं है। नीचे दी गई तालिका में **RSSB के आधिकारिक प्रश्नपत्र** (12वीं स्तर दिसंबर 2026 तथा स्नातक स्तर 2024 व 2022) सीधे **Google Drive PDF** के रूप में दिए गए हैं। साथ ही आप 150-प्रश्न पैटर्न, विषय-वार वेटेज और [राजस्थान CET परीक्षा हब](https://dishapyq.online/exam/cet) ([CET Graduate हब](https://dishapyq.online/exam/cet/graduate) व [CET 12th Level हब](https://dishapyq.online/exam/cet/12th)) पर ऑनलाइन अभ्यास करने की पूरी रणनीति भी पढ़ सकते हैं।
+यदि आप **Rajasthan CET previous year paper PDF** हिंदी में ढूँढ रहे हैं, तो अब आपको अलग-अलग वेबसाइटों पर भटकने की ज़रूरत नहीं है। नीचे दी गई तालिका में **RSSB के आधिकारिक प्रश्नपत्र** (12वीं स्तर दिसंबर 2026 तथा स्नातक स्तर 2024 व 2022) सीधे **Google Drive PDF** के रूप में दिए गए हैं। साथ ही आप 150-प्रश्न पैटर्न, विषय-वार वेटेज और [राजस्थान CET परीक्षा हब](https://dishapyq.online/exam/cet) ([CET Graduate हब](https://dishapyq.online/exam/cet/graduate) व [CET 12th Level हब](https://dishapyq.online/exam/cet/12th)) पर ऑनलाइन अभ्यास करने की पूरी रणनीति भी पढ़ सकते हैं। पैटर्न के साथ हिंदी में [CET Previous Year Paper गाइड](https://www.quizpro.shop/2026/12/rajasthan-cet-pyq-hindi-me.html) भी देखें — इसमें 12th और Graduate दोनों स्तरों के pattern और practice questions एक साथ दिए हैं।
 
 <ProductCallout
   title="CET 12th Level के 6 आधिकारिक पेपर (719 प्रश्न) अभी हल करें"
