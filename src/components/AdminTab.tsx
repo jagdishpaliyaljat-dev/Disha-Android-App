@@ -568,6 +568,35 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     };
   }, [props.userProfile, isSuperAdmin, staffRole]);
 
+  // Pre-warm the Students chunk & page-1 directory on idle so tapping Students renders instantly (0ms)
+  React.useEffect(() => {
+    if (!rbacPermissions.canViewUsers || typeof window === "undefined") return;
+    let cancelled = false;
+    const warm = () => {
+      if (cancelled) return;
+      void import("./admin/crm/StudentCrmHub").catch(() => {});
+      void import("../services/admin/studentCrmService")
+        .then(({ prefetchDefaultStudentDirectory, resolveCrmRole }) => {
+          if (cancelled) return;
+          prefetchDefaultStudentDirectory(resolveCrmRole(props.userProfile));
+        })
+        .catch(() => {});
+    };
+    const ric = (window as any).requestIdleCallback;
+    const handle =
+      typeof ric === "function"
+        ? ric(warm, { timeout: 1200 })
+        : window.setTimeout(warm, 500);
+    return () => {
+      cancelled = true;
+      if (typeof ric === "function" && typeof (window as any).cancelIdleCallback === "function") {
+        (window as any).cancelIdleCallback(handle);
+      } else {
+        window.clearTimeout(handle);
+      }
+    };
+  }, [rbacPermissions.canViewUsers, props.userProfile]);
+
   const handleSelectPillar = (pillar: AdminPillar, subTab?: string) => {
     if (pillar !== "students") {
       setSelectedCrmStudentId(null);

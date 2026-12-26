@@ -23,6 +23,7 @@ vi.mock('../src/lib/supabase', () => ({
 }));
 
 vi.mock('../src/services/admin/studentCrmService', () => ({
+  getCachedStudent360Profile: () => null,
   fetchStudent360Profile: vi.fn(async () => ({
     profile: {
       id: FULL_USER_ID,

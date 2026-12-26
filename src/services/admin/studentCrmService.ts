@@ -131,26 +131,206 @@ export function maskPhone(phone?: string | null): string | null {
 }
 
 // ============================================================================
-// 2. PAGINATED STUDENT DIRECTORY
+// 2. PAGINATED STUDENT DIRECTORY (SWR CACHE + IN-FLIGHT DEDUP + SLIM FALLBACK)
 // ============================================================================
 
-export async function searchStudentDirectory(
-  query: StudentDirectoryQuery,
-  role: CrmAdminRole = 'super_admin'
-): Promise<{
+export interface StudentDirectoryResult {
   students: StudentDirectoryRow[];
   total: number;
   page: number;
   pageSize: number;
   piiMasked: boolean;
   error?: string;
-}> {
+}
+
+interface DirectoryCacheEntry {
+  result: StudentDirectoryResult;
+  fetchedAt: number;
+}
+
+const DIRECTORY_SESSION_KEY_PREFIX = 'disha_crm_dir_v1:';
+const DIRECTORY_FRESH_TTL_MS = 2 * 60 * 1000; // 2 min fresh
+const DIRECTORY_STALE_TTL_MS = 15 * 60 * 1000; // 15 min stale-while-revalidate
+const DIRECTORY_RPC_TIMEOUT_MS = 6_500;
+const DIRECTORY_FALLBACK_TIMEOUT_MS = 6_000;
+
+const SLIM_PROFILE_COLUMNS =
+  'id,display_name,email,phone,created_at,last_active_at,updated_at,blocked,status,target_exam,is_premium,premium_plan_id,premium_plan,premium_until,vip_expiry,suspicious_flag,deletion_status,role,staff_role,streak_days,signup_platform';
+
+const directoryCache = new Map<string, DirectoryCacheEntry>();
+const inFlightDirectoryRequests = new Map<string, Promise<StudentDirectoryResult>>();
+
+const STUDENT_360_CACHE_TTL_MS = 5 * 60 * 1000;
+const student360Cache = new Map<string, { data: Student360Profile; fetchedAt: number }>();
+
+function buildDirectoryCacheKey(query: StudentDirectoryQuery, role: CrmAdminRole): string {
+  return [
+    role,
+    (query.search || '').trim().toLowerCase(),
+    query.status || 'all',
+    query.membership || 'all',
+    query.exam || 'all',
+    query.platform || 'all',
+    query.sortBy || 'created_at',
+    query.sortDir || 'desc',
+    query.page || 1,
+    query.pageSize || 50,
+  ].join('|');
+}
+
+function isDefaultFirstPageQuery(query: StudentDirectoryQuery): boolean {
+  return (
+    !(query.search || '').trim() &&
+    (query.status || 'all') === 'all' &&
+    (query.membership || 'all') === 'all' &&
+    (query.exam || 'all') === 'all' &&
+    (query.platform || 'all') === 'all' &&
+    (query.sortBy || 'created_at') === 'created_at' &&
+    (query.sortDir || 'desc') === 'desc' &&
+    (query.page || 1) === 1
+  );
+}
+
+function readDirectorySessionCache(role: CrmAdminRole, key: string): DirectoryCacheEntry | null {
+  if (typeof sessionStorage === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(`${DIRECTORY_SESSION_KEY_PREFIX}${role}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { key?: string; entry?: DirectoryCacheEntry };
+    if (parsed?.key !== key || !parsed.entry?.result || !Array.isArray(parsed.entry.result.students)) {
+      return null;
+    }
+    if (Date.now() - parsed.entry.fetchedAt > DIRECTORY_STALE_TTL_MS) {
+      sessionStorage.removeItem(`${DIRECTORY_SESSION_KEY_PREFIX}${role}`);
+      return null;
+    }
+    return parsed.entry;
+  } catch {
+    return null;
+  }
+}
+
+function writeDirectoryCache(query: StudentDirectoryQuery, role: CrmAdminRole, key: string, result: StudentDirectoryResult): void {
+  const entry: DirectoryCacheEntry = { result, fetchedAt: Date.now() };
+  // Keep in-memory cache bounded to 25 filter/page combinations
+  if (directoryCache.size >= 25 && !directoryCache.has(key)) {
+    const oldestKey = directoryCache.keys().next().value;
+    if (oldestKey) directoryCache.delete(oldestKey);
+  }
+  directoryCache.set(key, entry);
+
+  if (isDefaultFirstPageQuery(query) && typeof sessionStorage !== 'undefined') {
+    try {
+      sessionStorage.setItem(`${DIRECTORY_SESSION_KEY_PREFIX}${role}`, JSON.stringify({ key, entry }));
+    } catch {
+      // Ignore quota/storage errors
+    }
+  }
+}
+
+/**
+ * Returns a cached directory snapshot synchronously so the UI can paint rows
+ * immediately (0ms) while revalidating in the background.
+ */
+export function getCachedStudentDirectory(
+  query: StudentDirectoryQuery,
+  role: CrmAdminRole = 'super_admin'
+): { result: StudentDirectoryResult; isFresh: boolean } | null {
+  if (!hasCrmPermission(role, 'view_student_data')) return null;
+  const key = buildDirectoryCacheKey(query, role);
+  let entry = directoryCache.get(key) || null;
+  if (!entry && isDefaultFirstPageQuery(query)) {
+    entry = readDirectorySessionCache(role, key);
+    if (entry) directoryCache.set(key, entry);
+  }
+  if (!entry) return null;
+  const age = Date.now() - entry.fetchedAt;
+  if (age > DIRECTORY_STALE_TTL_MS) {
+    directoryCache.delete(key);
+    return null;
+  }
+  return { result: entry.result, isFresh: age <= DIRECTORY_FRESH_TTL_MS };
+}
+
+export function invalidateStudentDirectoryCache(): void {
+  directoryCache.clear();
+  if (typeof sessionStorage !== 'undefined') {
+    try {
+      const toRemove: string[] = [];
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith(DIRECTORY_SESSION_KEY_PREFIX)) toRemove.push(k);
+      }
+      toRemove.forEach((k) => sessionStorage.removeItem(k));
+    } catch {}
+  }
+}
+
+export function getCachedStudent360Profile(
+  userId: string,
+  role: CrmAdminRole = 'super_admin'
+): Student360Profile | null {
+  if (!userId || !hasCrmPermission(role, 'view_student_data')) return null;
+  const cached = student360Cache.get(`${role}:${userId}`);
+  if (!cached) return null;
+  if (Date.now() - cached.fetchedAt > STUDENT_360_CACHE_TTL_MS) {
+    student360Cache.delete(`${role}:${userId}`);
+    return null;
+  }
+  return cached.data;
+}
+
+export function invalidateStudent360Cache(userId?: string): void {
+  if (!userId) {
+    student360Cache.clear();
+    return;
+  }
+  for (const key of Array.from(student360Cache.keys())) {
+    if (key.endsWith(`:${userId}`)) student360Cache.delete(key);
+  }
+}
+
+/**
+ * Warms page 1 of the student directory on idle while Admin is on another pillar.
+ */
+export function prefetchDefaultStudentDirectory(role: CrmAdminRole = 'super_admin'): void {
+  if (isTestEnv() || !isSupabaseConfigured() || !hasCrmPermission(role, 'view_student_data')) return;
+  const defaultQuery: StudentDirectoryQuery = {
+    search: '',
+    status: 'all',
+    membership: 'all',
+    exam: 'all',
+    platform: 'all',
+    sortBy: 'created_at',
+    sortDir: 'desc',
+    page: 1,
+    pageSize: 50,
+  };
+  const cached = getCachedStudentDirectory(defaultQuery, role);
+  if (cached?.isFresh) return;
+  void searchStudentDirectory(defaultQuery, role).catch(() => {});
+}
+
+export async function searchStudentDirectory(
+  query: StudentDirectoryQuery,
+  role: CrmAdminRole = 'super_admin'
+): Promise<StudentDirectoryResult> {
   const canViewPii = hasCrmPermission(role, 'view_pii');
   if (!hasCrmPermission(role, 'view_student_data')) {
     return { students: [], total: 0, page: query.page, pageSize: query.pageSize, piiMasked: true };
   }
 
-  if (!isTestEnv() && isSupabaseConfigured()) {
+  if (isTestEnv() || !isSupabaseConfigured()) {
+    return { students: [], total: 0, page: query.page, pageSize: query.pageSize, piiMasked: !canViewPii };
+  }
+
+  const cacheKey = buildDirectoryCacheKey(query, role);
+  const existingInFlight = inFlightDirectoryRequests.get(cacheKey);
+  if (existingInFlight) {
+    return existingInFlight;
+  }
+
+  const requestPromise = (async (): Promise<StudentDirectoryResult> => {
     let rpcErrorMsg: string | undefined;
     try {
       const rpcResult: any = await withTimeout(
@@ -165,69 +345,65 @@ export async function searchStudentDirectory(
           p_page_size: query.pageSize || 25,
           p_platform: query.platform || 'all',
         }),
-        ADMIN_FETCH_TIMEOUT_MS
+        DIRECTORY_RPC_TIMEOUT_MS
       );
       if (!rpcResult) {
-        rpcErrorMsg = 'Student search timed out. Please check your connection and try again.';
-        console.warn('[CRM] crm_search_students RPC timed out');
-        return {
-          students: [],
-          total: 0,
-          page: query.page,
-          pageSize: query.pageSize,
-          piiMasked: !canViewPii,
-          error: rpcErrorMsg,
-        };
-      }
-      const { data, error } = rpcResult;
+        rpcErrorMsg = 'Student search RPC timed out; trying fast direct query.';
+        console.warn('[CRM] crm_search_students RPC timed out, attempting slim fallback');
+      } else {
+        const { data, error } = rpcResult;
 
-      if (!error && data && Array.isArray((data as any).students)) {
-        const rows: StudentDirectoryRow[] = (data as any).students.map((r: any) => ({
-          id: r.id,
-          displayName: r.display_name || 'Aspirant',
-          email: canViewPii ? (r.email || '') : maskEmail(r.email),
-          phone: canViewPii ? (r.phone || null) : maskPhone(r.phone),
-          piiMasked: !canViewPii || Boolean(r.pii_masked),
-          registrationDate: r.registration_date,
-          lastActiveAt: r.last_active_at || r.registration_date,
-          accountStatus: r.account_status || 'active',
-          targetExam: r.target_exam || 'Competitive Exams',
-          isPremium: Boolean(r.is_premium),
-          premiumPlan: r.premium_plan || 'free',
-          subscriptionExpiry: r.subscription_expiry || null,
-          suspiciousFlag: Boolean(r.suspicious_flag),
-          deletionStatus: r.deletion_status || 'none',
-          role: r.role || 'student',
-          staffRole: r.staff_role || 'student',
-          streakDays: Number(r.streak_days || 0),
-          signupPlatform:
-            r.signup_platform === 'android' || r.signup_platform === 'web'
-              ? r.signup_platform
-              : 'unknown',
-        }));
-        return {
-          students: rows,
-          total: Number((data as any).total || rows.length),
-          page: Number((data as any).page || query.page),
-          pageSize: Number((data as any).page_size || query.pageSize),
-          piiMasked: !canViewPii || Boolean((data as any).pii_masked),
-        };
-      }
-      if (error) {
-        rpcErrorMsg = error.message;
-        console.warn('[CRM] crm_search_students RPC fallback:', error.message);
+        if (!error && data && Array.isArray((data as any).students)) {
+          const rows: StudentDirectoryRow[] = (data as any).students.map((r: any) => ({
+            id: r.id,
+            displayName: r.display_name || 'Aspirant',
+            email: canViewPii ? (r.email || '') : maskEmail(r.email),
+            phone: canViewPii ? (r.phone || null) : maskPhone(r.phone),
+            piiMasked: !canViewPii || Boolean(r.pii_masked),
+            registrationDate: r.registration_date,
+            lastActiveAt: r.last_active_at || r.registration_date,
+            accountStatus: r.account_status || 'active',
+            targetExam: r.target_exam || 'Competitive Exams',
+            isPremium: Boolean(r.is_premium),
+            premiumPlan: r.premium_plan || 'free',
+            subscriptionExpiry: r.subscription_expiry || null,
+            suspiciousFlag: Boolean(r.suspicious_flag),
+            deletionStatus: r.deletion_status || 'none',
+            role: r.role || 'student',
+            staffRole: r.staff_role || 'student',
+            streakDays: Number(r.streak_days || 0),
+            signupPlatform:
+              r.signup_platform === 'android' || r.signup_platform === 'web'
+                ? r.signup_platform
+                : 'unknown',
+          }));
+          const okResult: StudentDirectoryResult = {
+            students: rows,
+            total: Number((data as any).total || rows.length),
+            page: Number((data as any).page || query.page),
+            pageSize: Number((data as any).page_size || query.pageSize),
+            piiMasked: !canViewPii || Boolean((data as any).pii_masked),
+          };
+          writeDirectoryCache(query, role, cacheKey, okResult);
+          return okResult;
+        }
+        if (error) {
+          rpcErrorMsg = error.message;
+          console.warn('[CRM] crm_search_students RPC fallback:', error.message);
+        }
       }
     } catch (err: any) {
       rpcErrorMsg = err?.message;
     }
 
-    // Direct profiles fallback when migration RPC is not yet deployed or fails
+    // Slim direct profiles fallback when RPC is missing, errors, or times out
     try {
       const offset = (Math.max(1, query.page) - 1) * query.pageSize;
+      const sortCol = query.sortBy === 'last_active' ? 'last_active_at' : 'created_at';
       let q = supabase
         .from('profiles')
-        .select('*', { count: 'exact' })
-        .order('created_at', { ascending: query.sortDir === 'asc' })
+        .select(SLIM_PROFILE_COLUMNS, { count: 'exact' })
+        .order(sortCol, { ascending: query.sortDir === 'asc', nullsFirst: false })
         .range(offset, offset + query.pageSize - 1);
 
       if (query.search?.trim()) {
@@ -265,7 +441,7 @@ export async function searchStudentDirectory(
         q = q.or('signup_platform.is.null,signup_platform.eq.unknown');
       }
 
-      const fallbackResult: any = await withTimeout(q, ADMIN_FETCH_TIMEOUT_MS);
+      const fallbackResult: any = await withTimeout(q, DIRECTORY_FALLBACK_TIMEOUT_MS);
       if (!fallbackResult) {
         return {
           students: [],
@@ -325,13 +501,15 @@ export async function searchStudentDirectory(
               ? r.signup_platform
               : 'unknown',
         }));
-        return {
+        const fallbackOk: StudentDirectoryResult = {
           students: mapped,
           total: count || mapped.length,
           page: query.page,
           pageSize: query.pageSize,
           piiMasked: !canViewPii,
         };
+        writeDirectoryCache(query, role, cacheKey, fallbackOk);
+        return fallbackOk;
       }
     } catch (err: any) {
       return {
@@ -343,9 +521,14 @@ export async function searchStudentDirectory(
         error: err?.message || rpcErrorMsg,
       };
     }
-  }
 
-  return { students: [], total: 0, page: query.page, pageSize: query.pageSize, piiMasked: !canViewPii };
+    return { students: [], total: 0, page: query.page, pageSize: query.pageSize, piiMasked: !canViewPii };
+  })().finally(() => {
+    inFlightDirectoryRequests.delete(cacheKey);
+  });
+
+  inFlightDirectoryRequests.set(cacheKey, requestPromise);
+  return requestPromise;
 }
 
 // ============================================================================
@@ -399,10 +582,15 @@ export async function fetchStudent360Profile(
 
   if (!isTestEnv() && isSupabaseConfigured()) {
     try {
-      const { data, error } = await supabase.rpc('crm_get_student_360', { p_user_id: userId });
+      const rpcRes: any = await withTimeout(
+        supabase.rpc('crm_get_student_360', { p_user_id: userId }),
+        ADMIN_FETCH_TIMEOUT_MS
+      );
+      const data = rpcRes?.data;
+      const error = rpcRes?.error;
       if (!error && data && (data as any).profile) {
         const d = data as any;
-        return {
+        const result: Student360Profile = {
           ...d,
           profile: {
             ...d.profile,
@@ -416,6 +604,8 @@ export async function fetchStudent360Profile(
           support_tickets: Array.isArray(d.support_tickets) ? d.support_tickets.map(mapSupportTicketRow) : [],
           entitlement_overrides: Array.isArray(d.entitlement_overrides) ? d.entitlement_overrides.map(mapOverrideRow) : [],
         } as Student360Profile;
+        student360Cache.set(`${role}:${userId}`, { data: result, fetchedAt: Date.now() });
+        return result;
       }
       if (error) {
         console.warn('[CRM] crm_get_student_360 RPC fallback:', error.message);
@@ -503,7 +693,7 @@ export async function fetchStudent360Profile(
       const totalQ = normalizedAttempts.reduce((s, a) => s + a.total_q, 0);
       const totalC = normalizedAttempts.reduce((s, a) => s + a.correct_q, 0);
 
-      return {
+      const fallbackProfile: Student360Profile = {
         profile: {
           id: prof.id,
           display_name: prof.display_name || 'Aspirant',
@@ -583,6 +773,8 @@ export async function fetchStudent360Profile(
             }))
           : [],
       };
+      student360Cache.set(`${role}:${userId}`, { data: fallbackProfile, fetchedAt: Date.now() });
+      return fallbackProfile;
     } catch (err: any) {
       console.warn('[CRM] fetchStudent360Profile fallback failed:', err?.message);
     }
@@ -623,6 +815,8 @@ export async function manageStudentMembership(params: {
         },
       });
       if (!error && data?.success) {
+        invalidateStudentDirectoryCache();
+        invalidateStudent360Cache(params.targetUserId);
         return { success: true, expiresAt: data.expiresAt || null };
       }
       if (data?.error) return { success: false, error: data.error };
@@ -675,7 +869,11 @@ export async function executeStudentAccountControl(params: {
           deletionStatus: params.deletionStatus,
         },
       });
-      if (!error && data?.success) return { success: true };
+      if (!error && data?.success) {
+        invalidateStudentDirectoryCache();
+        invalidateStudent360Cache(params.targetUserId);
+        return { success: true };
+      }
       return { success: false, error: data?.error || error?.message || 'Account control failed' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Account control request failed' };
@@ -1368,7 +1566,11 @@ export async function permanentlyDeleteStudent(params: {
           reason: params.reason.trim() || 'Permanent deletion by Super Admin',
         },
       });
-      if (!error && data?.success) return { success: true };
+      if (!error && data?.success) {
+        invalidateStudentDirectoryCache();
+        invalidateStudent360Cache(params.targetUserId);
+        return { success: true };
+      }
       return { success: false, error: data?.error || error?.message || 'Permanent deletion failed' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Permanent deletion failed' };

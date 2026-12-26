@@ -15,13 +15,29 @@ import {
   StudentDirectoryQuery,
   StudentDirectoryRow,
 } from '../../../types/studentCrm';
-import { searchStudentDirectory } from '../../../services/admin/studentCrmService';
+import {
+  getCachedStudentDirectory,
+  searchStudentDirectory,
+} from '../../../services/admin/studentCrmService';
 import { subscribeToProfilesChanges } from '../../../utils/userManagementStorage';
+import { CardGridSkeleton } from '../AdminSkeletonLoaders';
 
 interface Props {
   role: CrmAdminRole;
   onSelectStudent: (studentId: string) => void;
 }
+
+const DEFAULT_DIRECTORY_QUERY: StudentDirectoryQuery = {
+  search: '',
+  status: 'all',
+  membership: 'all',
+  exam: 'all',
+  platform: 'all',
+  sortBy: 'created_at',
+  sortDir: 'desc',
+  page: 1,
+  pageSize: 50,
+};
 
 const QUICK_FILTERS: Array<{
   id: string;
@@ -38,55 +54,99 @@ const QUICK_FILTERS: Array<{
 ];
 
 export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) => {
-  const [query, setQuery] = useState<StudentDirectoryQuery>({
-    search: '',
-    status: 'all',
-    membership: 'all',
-    exam: 'all',
-    platform: 'all',
-    sortBy: 'created_at',
-    sortDir: 'desc',
-    page: 1,
-    pageSize: 50,
-  });
+  const [query, setQuery] = useState<StudentDirectoryQuery>(DEFAULT_DIRECTORY_QUERY);
 
-  const [rows, setRows] = useState<StudentDirectoryRow[]>([]);
-  const [total, setTotal] = useState(0);
-  const [piiMasked, setPiiMasked] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const initialCache = React.useMemo(
+    () =>
+      typeof getCachedStudentDirectory === 'function'
+        ? getCachedStudentDirectory(DEFAULT_DIRECTORY_QUERY, role)
+        : null,
+    // Read once on mount for 0ms synchronous first paint
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  const [rows, setRows] = useState<StudentDirectoryRow[]>(initialCache?.result.students || []);
+  const [total, setTotal] = useState(initialCache?.result.total || 0);
+  const [piiMasked, setPiiMasked] = useState(initialCache?.result.piiMasked || false);
+  const [loading, setLoading] = useState(!initialCache);
+  const [refreshing, setRefreshing] = useState(false);
   const [todayOnly, setTodayOnly] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const loadDirectory = async (q: StudentDirectoryQuery) => {
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const res = await searchStudentDirectory(q, role);
-      setRows(res.students);
-      setTotal(res.total);
-      setPiiMasked(res.piiMasked);
-      if (res.error) setLoadError(res.error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      loadDirectory(query);
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [query, role]);
-
+  const requestIdRef = React.useRef(0);
+  const rowsCountRef = React.useRef(rows.length);
+  rowsCountRef.current = rows.length;
+  const prevSearchRef = React.useRef(query.search);
   const queryRef = React.useRef(query);
   queryRef.current = query;
 
-  // Live directory refresh when profiles change (throttled in the subscription helper)
+  const loadDirectory = React.useCallback(
+    async (q: StudentDirectoryQuery, options?: { background?: boolean }) => {
+      const reqId = ++requestIdRef.current;
+      const cached =
+        typeof getCachedStudentDirectory === 'function'
+          ? getCachedStudentDirectory(q, role)
+          : null;
+
+      if (cached && !options?.background) {
+        setRows(cached.result.students);
+        setTotal(cached.result.total);
+        setPiiMasked(cached.result.piiMasked);
+        setLoading(false);
+        if (cached.isFresh) {
+          setLoadError(null);
+          return;
+        }
+      }
+
+      const isSilent = Boolean(options?.background || cached || rowsCountRef.current > 0);
+      if (isSilent) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+      setLoadError(null);
+
+      try {
+        const res = await searchStudentDirectory(q, role);
+        if (reqId !== requestIdRef.current) return;
+        setRows(res.students);
+        setTotal(res.total);
+        setPiiMasked(res.piiMasked);
+        if (res.error) setLoadError(res.error);
+      } finally {
+        if (reqId === requestIdRef.current) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      }
+    },
+    [role]
+  );
+
+  // Fire immediately (0ms) on mount, filter, sort, and page changes; debounce ONLY search typing
+  useEffect(() => {
+    const searchChanged = prevSearchRef.current !== query.search;
+    prevSearchRef.current = query.search;
+
+    if (searchChanged && query.search.trim().length > 0) {
+      const timer = setTimeout(() => {
+        void loadDirectory(query);
+      }, 180);
+      return () => clearTimeout(timer);
+    }
+
+    void loadDirectory(query);
+    return undefined;
+  }, [query, role, loadDirectory]);
+
+  // Live directory refresh when profiles change (background — never wipes visible rows to a spinner)
   useEffect(() => {
     return subscribeToProfilesChanges(() => {
-      loadDirectory(queryRef.current);
+      void loadDirectory(queryRef.current, { background: true });
     });
-  }, []);
+  }, [loadDirectory]);
 
   const todayStr = new Date().toDateString();
   const displayRows = React.useMemo(() => {
@@ -151,12 +211,12 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
 
           <button
             type="button"
-            onClick={() => loadDirectory(query)}
-            disabled={loading}
+            onClick={() => loadDirectory(query, { background: rows.length > 0 })}
+            disabled={loading || refreshing}
             aria-label="Refresh students"
             className="h-10 w-10 rounded-xl border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 cursor-pointer hover:bg-slate-50 dark:hover:bg-ink-700 disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading || refreshing ? 'animate-spin' : ''}`} />
           </button>
 
           <button
@@ -284,16 +344,13 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
 
       {/* Mobile-First Student Card List */}
       {loading ? (
-        <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] py-12 text-center text-xs text-slate-400">
-          <RefreshCw className="w-4 h-4 animate-spin inline mr-2" />
-          Loading students...
-        </div>
+        <CardGridSkeleton count={6} cols={2} />
       ) : displayRows.length === 0 ? (
         <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] py-12 text-center text-xs text-slate-400">
           {todayOnly ? 'No students registered today yet.' : 'No students match your filters.'}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <div className={`grid grid-cols-1 md:grid-cols-2 gap-2.5 transition-opacity ${refreshing ? 'opacity-80' : 'opacity-100'}`}>
           {displayRows.map((st) => {
             const initial = (st.displayName || 'S').trim().charAt(0).toUpperCase();
             const normalizedEmail = (st.email || '').trim().toLowerCase();

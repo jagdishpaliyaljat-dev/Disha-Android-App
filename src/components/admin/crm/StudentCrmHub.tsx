@@ -45,8 +45,12 @@ export const StudentCrmHub: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Body */}
-      {selectedStudentId ? (
+      {/* Keep directory mounted so returning from a 360 profile is 0ms instant */}
+      <div className={selectedStudentId ? 'hidden' : 'block'}>
+        <StudentDirectoryTab role={role} onSelectStudent={setSelectedStudentId} />
+      </div>
+
+      {selectedStudentId && (
         <StudentProfile360View
           studentId={selectedStudentId}
           role={role}
@@ -54,8 +58,6 @@ export const StudentCrmHub: React.FC<Props> = ({
           adminEmail={adminEmail}
           onBack={handleCloseStudent}
         />
-      ) : (
-        <StudentDirectoryTab role={role} onSelectStudent={setSelectedStudentId} />
       )}
     </div>
   );

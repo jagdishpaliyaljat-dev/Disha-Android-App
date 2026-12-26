@@ -26,12 +26,14 @@ import {
 import { CrmAdminRole, Student360Profile } from '../../../types/studentCrm';
 import {
   fetchStudent360Profile,
+  getCachedStudent360Profile,
   manageStudentMembership,
   executeStudentAccountControl,
   sendDirectStudentNotification,
   permanentlyDeleteStudent,
   hasCrmPermission,
 } from '../../../services/admin/studentCrmService';
+import { CardGridSkeleton } from '../AdminSkeletonLoaders';
 import { triggerAdminToast } from '../../../utils/adminToast';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabase';
 import {
@@ -106,8 +108,15 @@ export const StudentProfile360View: React.FC<Props> = ({
   adminEmail,
   onBack,
 }) => {
-  const [data, setData] = useState<Student360Profile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const cachedProfile = React.useMemo(
+    () =>
+      typeof getCachedStudent360Profile === 'function'
+        ? getCachedStudent360Profile(studentId, role)
+        : null,
+    [studentId, role]
+  );
+  const [data, setData] = useState<Student360Profile | null>(cachedProfile);
+  const [loading, setLoading] = useState(!cachedProfile);
   const [busy, setBusy] = useState(false);
   const [activeTab, setActiveTab] = useState<ProfileSectionTab>('overview');
   const [resolvedAdminId, setResolvedAdminId] = useState<string>(adminId);
@@ -165,18 +174,35 @@ export const StudentProfile360View: React.FC<Props> = ({
     }
   };
 
-  const load360 = async () => {
-    setLoading(true);
+  const load360 = async (opts?: { silent?: boolean }) => {
+    if (!opts?.silent) {
+      setLoading((prev) => (!data ? true : prev));
+    }
     try {
       const profile360 = await fetchStudent360Profile(studentId, role);
-      setData(profile360);
+      if (profile360) {
+        setData(profile360);
+      } else if (!data) {
+        setData(null);
+      }
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    load360();
+    const cached =
+      typeof getCachedStudent360Profile === 'function'
+        ? getCachedStudent360Profile(studentId, role)
+        : null;
+    if (cached) {
+      setData(cached);
+      setLoading(false);
+      void load360({ silent: true });
+    } else {
+      setLoading(true);
+      void load360();
+    }
   }, [studentId, role]);
 
   // Live direct-notification read receipts: when the student taps the card,
@@ -314,10 +340,20 @@ export const StudentProfile360View: React.FC<Props> = ({
     }
   };
 
-  if (loading) {
+  if (loading && !data) {
     return (
-      <div className="py-16 text-center text-xs text-slate-400">
-        <RefreshCw className="w-5 h-5 animate-spin inline mr-2" /> Loading Student Profile...
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onBack}
+            className="h-9 px-3 rounded-xl bg-slate-100 dark:bg-ink-800 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer"
+          >
+            Back
+          </button>
+          <span className="text-xs font-medium text-slate-400">Loading profile...</span>
+        </div>
+        <CardGridSkeleton count={4} cols={2} />
       </div>
     );
   }
@@ -326,13 +362,22 @@ export const StudentProfile360View: React.FC<Props> = ({
     return (
       <div className="py-12 text-center space-y-3">
         <p className="text-xs text-rose-500 font-bold">Student profile could not be loaded or unauthorized.</p>
-        <button
-          type="button"
-          onClick={onBack}
-          className="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-ink-700 text-xs font-bold cursor-pointer"
-        >
-          Back to Directory
-        </button>
+        <div className="flex items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => void load360()}
+            className="px-4 py-2.5 rounded-xl bg-disha-purple text-white text-xs font-bold cursor-pointer"
+          >
+            Retry
+          </button>
+          <button
+            type="button"
+            onClick={onBack}
+            className="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-ink-700 text-xs font-bold cursor-pointer"
+          >
+            Back to Directory
+          </button>
+        </div>
       </div>
     );
   }
@@ -430,7 +475,7 @@ export const StudentProfile360View: React.FC<Props> = ({
 
           <button
             type="button"
-            onClick={load360}
+            onClick={() => void load360({ silent: Boolean(data) })}
             aria-label="Refresh profile"
             className="h-10 px-3 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
           >

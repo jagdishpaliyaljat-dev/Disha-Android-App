@@ -170,6 +170,21 @@ async function doTimedFetch(
   }
 }
 
+const READ_ONLY_RPC_NAMES = [
+  'crm_search_students',
+  'crm_get_student_360',
+  'get_admin_live_velocity_metrics',
+  'get_admin_user_funnel',
+  'get_feature_adoption',
+  'get_top_active_users',
+  'get_admin_dashboard_summary',
+];
+
+function isReadOnlyRpcUrl(urlStr: string): boolean {
+  if (!urlStr.includes('/rest/v1/rpc/')) return false;
+  return READ_ONLY_RPC_NAMES.some((fn) => urlStr.includes(`/rest/v1/rpc/${fn}`));
+}
+
 const fetchWithTimeout: typeof fetch = async (input, init) => {
   if (typeof AbortController === 'undefined') {
     return fetch(input, init);
@@ -178,7 +193,7 @@ const fetchWithTimeout: typeof fetch = async (input, init) => {
   const urlStr = typeof input === 'string' ? input : (input instanceof Request ? input.url : String(input || ''));
   const isAuthRequest = urlStr.includes('/auth/v1/');
   const method = String(init?.method || 'GET').toUpperCase();
-  const isReadMethod = method === 'GET' || method === 'HEAD';
+  const isReadMethod = method === 'GET' || method === 'HEAD' || isReadOnlyRpcUrl(urlStr);
   const isIdempotentUpsert = method === 'POST' && urlStr.includes('on_conflict=');
   const canFastProbeDirect = isReadMethod || method === 'PUT' || isIdempotentUpsert;
   const fullTimeoutMs = isReadMethod
