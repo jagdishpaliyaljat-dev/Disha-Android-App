@@ -1209,7 +1209,7 @@ export async function sendDirectStudentNotification(params: {
   const message = params.message.trim();
   const rawUrl = (params.actionUrl || '').trim();
   const actionUrl = rawUrl
-    ? /^https?:\/\//i.test(rawUrl) || /^disha:\/\/tab\/[a-z0-9_]+$/i.test(rawUrl)
+    ? /^https?:\/\//i.test(rawUrl) || /^disha:\/\/tab\/[a-z0-9_-]+$/i.test(rawUrl)
       ? rawUrl
       : `https://${rawUrl}`
     : undefined;

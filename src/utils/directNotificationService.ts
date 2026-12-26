@@ -1,5 +1,5 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
-import { ActiveTab, AppNotification } from "../types";
+import { AppNotification } from "../types";
 import {
   addNotification,
   DIRECT_NOTIFICATION_MAX_AGE_DAYS,
@@ -22,27 +22,18 @@ export interface DirectNotificationRecord {
   created_at: string;
 }
 
-const DEEP_LINK_TO_TAB: Record<string, ActiveTab> = {
-  home: "home",
-  revision: "wrong",
-  live_tests: "live_tests",
-  pyq_vault: "pyq_vault",
-  topics: "topics",
-  analytics: "analytics",
-  merit_rank: "analytics",
-  membership: "profile",
-  profile: "profile",
-  news: "news",
-};
+import {
+  getActionDataForTarget,
+  parseNotificationDeepLink,
+} from "./notificationDestinations";
 
 /**
  * Maps a raw user_direct_notifications row into an AppNotification for the student feed
  */
 export function mapDirectNotificationToAppNotification(row: DirectNotificationRecord): AppNotification {
-  const rawActionUrl = (row.action_url || "").trim();
-  const isHttpLink = /^https?:\/\//i.test(rawActionUrl);
-  const deepLinkMatch = rawActionUrl.match(/^disha:\/\/tab\/([a-z0-9_]+)/i);
-  const mappedTab = deepLinkMatch ? DEEP_LINK_TO_TAB[deepLinkMatch[1].toLowerCase()] : undefined;
+  const parsed = parseNotificationDeepLink(row.action_url);
+  const isHttpLink = parsed.kind === "external";
+  const destKey = parsed.kind === "destination" ? parsed.key : null;
 
   return {
     id: `direct_${row.id}`,
@@ -54,8 +45,12 @@ export function mapDirectNotificationToAppNotification(row: DirectNotificationRe
     priority: (row.type === "warning" ? "urgent" : row.type === "reward" || row.type === "promo" ? "high" : "normal") as any,
     timestamp: row.created_at || new Date().toISOString(),
     read: Boolean(row.is_read),
-    actionType: isHttpLink ? "open_link" : mappedTab ? "open_tab" : "none",
-    actionData: isHttpLink ? { url: rawActionUrl } : mappedTab ? { tab: mappedTab } : undefined,
+    actionType: isHttpLink ? "open_link" : destKey ? "open_tab" : "none",
+    actionData: isHttpLink
+      ? { url: parsed.url }
+      : destKey
+        ? getActionDataForTarget(destKey)
+        : undefined,
   };
 }
 

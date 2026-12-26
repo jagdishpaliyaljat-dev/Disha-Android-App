@@ -31,31 +31,44 @@ import type { CrmAdminRole, StudentDirectoryRow } from "../../../types/studentCr
 import { triggerAdminToast } from "../../../utils/adminToast";
 import { triggerHaptic } from "../../../utils/audioFeedback";
 
+import {
+  NOTIFICATION_DESTINATION_GROUPS,
+  TapActionTarget,
+  buildNotificationDeepLink,
+  getActionDataForTarget,
+  getNotificationDestination,
+  getNotificationDestinationLabel,
+} from "../../../utils/notificationDestinations";
+
 export type NotificationsPageTab = "send" | "history";
 type TargetAudience = "all" | "direct";
 type NotifCategory = "general" | "test" | "exam" | "update";
-type TapActionTarget =
-  | "none"
-  | "live_tests"
-  | "pyq_vault"
-  | "wrong"
-  | "news"
-  | "profile"
-  | "custom_url";
+type TemplateFilterGroup = "all" | "tests" | "study" | "exam" | "vip";
 
 interface QuickTemplate {
   id: string;
   label: string;
+  group: Exclude<TemplateFilterGroup, "all">;
   title: string;
   message: string;
   category: NotifCategory;
   tapAction: TapActionTarget;
 }
 
+const TEMPLATE_GROUP_TABS: Array<{ id: TemplateFilterGroup; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "tests", label: "Tests" },
+  { id: "study", label: "Study" },
+  { id: "exam", label: "Exam" },
+  { id: "vip", label: "VIP & Help" },
+];
+
 const QUICK_TEMPLATES: QuickTemplate[] = [
+  // Existing 6 templates (kept with improved landing for VIP Offer)
   {
     id: "live_test",
     label: "Live Test",
+    group: "tests",
     title: "नया लाइव टेस्ट शुरू हो गया है!",
     message: "अभी टेस्ट दें और राजस्थान के छात्रों के बीच अपनी रैंक जांचें।",
     category: "test",
@@ -64,6 +77,7 @@ const QUICK_TEMPLATES: QuickTemplate[] = [
   {
     id: "new_pyq",
     label: "New PYQ Set",
+    group: "study",
     title: "नया PYQ पेपर सेट जोड़ा गया",
     message: "आधिकारिक प्रश्न पत्र अब प्रैक्टिस के लिए उपलब्ध है। अभी हल करें।",
     category: "update",
@@ -72,6 +86,7 @@ const QUICK_TEMPLATES: QuickTemplate[] = [
   {
     id: "exam_alert",
     label: "Exam Alert",
+    group: "exam",
     title: "महत्वपूर्ण परीक्षा अपडेट",
     message: "परीक्षा तिथि और सिलेबस से जुड़ा नया अपडेट देखें।",
     category: "exam",
@@ -80,6 +95,7 @@ const QUICK_TEMPLATES: QuickTemplate[] = [
   {
     id: "revision",
     label: "Revision",
+    group: "study",
     title: "आज का रिवीज़न पूरा करें",
     message: "गलत हुए प्रश्नों को दोहराएं और अपनी सटीकता बढ़ाएं।",
     category: "update",
@@ -88,29 +104,184 @@ const QUICK_TEMPLATES: QuickTemplate[] = [
   {
     id: "vip_offer",
     label: "VIP Offer",
+    group: "vip",
     title: "Disha VIP अनलॉक करें",
     message: "सभी प्रीमियम टेस्ट सीरीज़ और अनलिमिटेड प्रैक्टिस का लाभ लें।",
     category: "general",
-    tapAction: "profile",
+    tapAction: "pricing",
   },
   {
     id: "comeback",
     label: "Comeback",
+    group: "study",
     title: "आपकी तैयारी इंतज़ार कर रही है",
     message: "आज कम से कम 20 PYQ प्रश्न हल करके अपनी स्ट्रीक बनाए रखें।",
     category: "update",
     tapAction: "pyq_vault",
   },
-];
-
-const TAP_ACTION_OPTIONS: Array<{ value: TapActionTarget; label: string }> = [
-  { value: "none", label: "No action (open app)" },
-  { value: "live_tests", label: "Live Tests" },
-  { value: "pyq_vault", label: "PYQ Vault" },
-  { value: "wrong", label: "Mistakes / Revision" },
-  { value: "news", label: "News & Articles" },
-  { value: "profile", label: "Profile / VIP" },
-  { value: "custom_url", label: "Custom Website URL" },
+  // 18 New readymade templates covering every major feature & page
+  {
+    id: "test_series_launch",
+    label: "Test Series Launch",
+    group: "tests",
+    title: "नई टेस्ट सीरीज़ लाइव हो गई!",
+    message: "फुल सिलेबस और टॉपिक-वाइज़ मॉक टेस्ट अभी शुरू करें और तैयारी मजबूत करें।",
+    category: "test",
+    tapAction: "test_series",
+  },
+  {
+    id: "live_battle",
+    label: "1v1 Live Battle",
+    group: "tests",
+    title: "1v1 लाइव क्विज़ बैटल में हिस्सा लें!",
+    message: "अन्य अभ्यर्थियों के साथ लाइव मुकाबला करें और अपनी स्पीड व सटीकता जांचें।",
+    category: "test",
+    tapAction: "live_battle",
+  },
+  {
+    id: "full_exam_sim",
+    label: "Full Exam Simulator",
+    group: "tests",
+    title: "फुल एग्जाम सिम्युलेटर तैयार है",
+    message: "असली परीक्षा जैसे टाइमर और पैटर्न के साथ आज एक पूरा पेपर हल करें।",
+    category: "test",
+    tapAction: "full_exam",
+  },
+  {
+    id: "custom_20_20",
+    label: "Custom 20-20 Test",
+    group: "tests",
+    title: "अपना 20-20 कस्टम टेस्ट बनाएं",
+    message: "अपनी पसंद के विषय और प्रश्न संख्या चुनकर तुरंत मिनी टेस्ट दें।",
+    category: "test",
+    tapAction: "custom_test",
+  },
+  {
+    id: "weekly_leaderboard",
+    label: "Weekly Leaderboard",
+    group: "tests",
+    title: "साप्ताहिक लीडरबोर्ड अपडेट हुआ!",
+    message: "देखें इस सप्ताह राजस्थान के टॉप अभ्यर्थियों में आपकी रैंक क्या है।",
+    category: "test",
+    tapAction: "leaderboard",
+  },
+  {
+    id: "topic_practice",
+    label: "Topic Practice",
+    group: "study",
+    title: "टॉपिक-वाइज़ अभ्यास शुरू करें",
+    message: "आज एक कमजोर टॉपिक चुनें और उसके सभी महत्वपूर्ण प्रश्न हल करें।",
+    category: "update",
+    tapAction: "topics",
+  },
+  {
+    id: "streak_saver",
+    label: "Streak Saver",
+    group: "study",
+    title: "अपनी स्टडी स्ट्रीक टूटने न दें!",
+    message: "सिर्फ 5 मिनट में आज के 10 प्रश्न हल करके अपनी स्ट्रीक सुरक्षित रखें।",
+    category: "update",
+    tapAction: "topics",
+  },
+  {
+    id: "ai_video_notes",
+    label: "AI Video Notes",
+    group: "study",
+    title: "YouTube लेक्चर से तुरंत नोट्स बनाएं",
+    message: "AI Video Notes से किसी भी वीडियो के शॉर्ट नोट्स, MCQ और PDF पाएं।",
+    category: "update",
+    tapAction: "ai_notes",
+  },
+  {
+    id: "pdf_export",
+    label: "PDF Export Ready",
+    group: "study",
+    title: "अपने प्रश्नों की PDF डाउनलोड करें",
+    message: "ऑफलाइन रिवीज़न के लिए प्रिंट-फ्रेंडली प्रश्न बैंक PDF अभी एक्सपोर्ट करें।",
+    category: "update",
+    tapAction: "pdf_export",
+  },
+  {
+    id: "weak_topic_check",
+    label: "Weak Topic Check",
+    group: "study",
+    title: "अपनी परफॉर्मेंस रिपोर्ट देखें",
+    message: "एनालिटिक्स में जानें कौन से विषयों में आपको ज्यादा अभ्यास की ज़रूरत है।",
+    category: "update",
+    tapAction: "analytics",
+  },
+  {
+    id: "current_affairs",
+    label: "Current Affairs",
+    group: "exam",
+    title: "आज का करंट अफेयर्स अपडेट",
+    message: "राजस्थान व राष्ट्रीय परीक्षा-उपयोगी मुख्य घटनाएं और क्विज़ अभी पढ़ें।",
+    category: "exam",
+    tapAction: "current_affairs",
+  },
+  {
+    id: "admit_card_result",
+    label: "Admit Card / Result",
+    group: "exam",
+    title: "एडमिट कार्ड / रिज़ल्ट अपडेट",
+    message: "नवीनतम आधिकारिक सूचना और डाउनलोड जानकारी न्यूज़ सेक्शन में देखें।",
+    category: "exam",
+    tapAction: "news",
+  },
+  {
+    id: "omr_scanner",
+    label: "Paper / OMR Scan",
+    group: "exam",
+    title: "अपना पेपर या OMR शीट स्कैन करें",
+    message: "कैमरे से प्रश्न पत्र स्कैन करके तुरंत विश्लेषण और अभ्यास शुरू करें।",
+    category: "exam",
+    tapAction: "analyzer",
+  },
+  {
+    id: "ai_doubt_help",
+    label: "Disha AI Doubt Help",
+    group: "exam",
+    title: "किसी प्रश्न में डाउट है?",
+    message: "Disha AI Tutor से तुरंत सरल हिंदी में व्याख्या और समाधान पूछें।",
+    category: "update",
+    tapAction: "ai_tutor",
+  },
+  {
+    id: "vip_expiry",
+    label: "VIP Expiry Reminder",
+    group: "vip",
+    title: "आपका VIP पास जल्द समाप्त हो रहा है",
+    message: "बिना किसी रुकावट के विज्ञापन-मुक्त तैयारी जारी रखने के लिए अभी रिन्यू करें।",
+    category: "general",
+    tapAction: "pricing",
+  },
+  {
+    id: "checkout_pending",
+    label: "Checkout Pending",
+    group: "vip",
+    title: "अपना VIP पास एक्टिवेशन पूरा करें",
+    message: "आपका चुना हुआ प्लान तैयार है। चेकआउट पूरा करके सभी टेस्ट अनलॉक करें।",
+    category: "general",
+    tapAction: "checkout",
+  },
+  {
+    id: "welcome_aspirant",
+    label: "Welcome Aspirant",
+    group: "vip",
+    title: "Disha PYQ में आपका स्वागत है!",
+    message: "आज ही अपना लक्ष्य चुनें और आधिकारिक PYQ प्रश्नों के साथ तैयारी शुरू करें।",
+    category: "general",
+    tapAction: "home",
+  },
+  {
+    id: "help_support",
+    label: "Help & Support",
+    group: "vip",
+    title: "कोई सवाल या समस्या है?",
+    message: "हमारी सहायता टीम आपकी मदद के लिए तैयार है। Contact Us पर संदेश भेजें।",
+    category: "general",
+    tapAction: "contact",
+  },
 ];
 
 const CATEGORY_LABELS: Record<NotifCategory, string> = {
@@ -173,6 +344,15 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
   const [customUrl, setCustomUrl] = useState("");
   const [sendPush, setSendPush] = useState(true);
   const [appliedTemplateId, setAppliedTemplateId] = useState<string | null>(null);
+  const [templateGroup, setTemplateGroup] = useState<TemplateFilterGroup>("all");
+
+  const filteredTemplates = useMemo(
+    () =>
+      templateGroup === "all"
+        ? QUICK_TEMPLATES
+        : QUICK_TEMPLATES.filter((t) => t.group === templateGroup),
+    [templateGroup]
+  );
 
   // Direct student picker state
   const [studentQuery, setStudentQuery] = useState("");
@@ -280,11 +460,15 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
     setStudentQuery("");
   };
 
-  const resolvedActionUrl = useMemo(() => {
-    if (tapAction === "none") return undefined;
-    if (tapAction === "custom_url") return customUrl.trim() || undefined;
-    return `disha://tab/${tapAction}`;
-  }, [tapAction, customUrl]);
+  const selectedDestinationSpec = useMemo(
+    () => (tapAction !== "none" && tapAction !== "custom_url" ? getNotificationDestination(tapAction) : null),
+    [tapAction]
+  );
+
+  const resolvedActionUrl = useMemo(
+    () => buildNotificationDeepLink(tapAction, customUrl),
+    [tapAction, customUrl]
+  );
 
   const handleRequestSend = (e: React.FormEvent) => {
     e.preventDefault();
@@ -334,7 +518,9 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
             actionType,
             actionUrl: tapAction === "custom_url" ? customUrl.trim() : undefined,
             actionPayload:
-              tapAction !== "none" && tapAction !== "custom_url" ? { tab: tapAction } : undefined,
+              tapAction !== "none" && tapAction !== "custom_url"
+                ? getActionDataForTarget(tapAction)
+                : undefined,
             sentBy: adminEmail,
           },
           { skipPush: true }
@@ -433,15 +619,24 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
     setTitle(item.hindiTitle || item.title);
     setMessage(item.hindiMessage || item.message);
     const mappedCat: NotifCategory =
-      item.category === "test" || item.category === "exam" ? item.category : "general";
+      item.category === "test" || item.category === "exam" || item.category === "update"
+        ? item.category
+        : "general";
     setCategory(mappedCat);
     if (item.actionType === "open_link" && item.actionUrl) {
       setTapAction("custom_url");
       setCustomUrl(item.actionUrl);
-    } else if (item.actionPayload?.tab) {
-      setTapAction(item.actionPayload.tab as TapActionTarget);
     } else {
-      setTapAction("none");
+      const payloadKey =
+        item.actionPayload?.target ||
+        item.actionPayload?.modal ||
+        item.actionPayload?.tab;
+      const spec = getNotificationDestination(payloadKey);
+      if (spec) {
+        setTapAction(spec.key);
+      } else {
+        setTapAction("none");
+      }
     }
     setActiveTab("send");
     triggerAdminToast("info", "Loaded into composer", "Edit karke dubara send kar sakte hain.");
@@ -633,26 +828,72 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
           </div>
 
           {/* Quick Templates */}
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-2.5">
-            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <Sparkles className="w-3.5 h-3.5 text-disha-purple" aria-hidden="true" />
-              <span>Quick Templates</span>
+          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <Sparkles className="w-3.5 h-3.5 text-disha-purple" aria-hidden="true" />
+                <span>Quick Templates ({filteredTemplates.length})</span>
+              </div>
+              <span className="text-[11px] font-medium text-slate-400">
+                Readymade Hindi presets
+              </span>
             </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              {TEMPLATE_GROUP_TABS.map((grp) => {
+                const isSelected = templateGroup === grp.id;
+                const count =
+                  grp.id === "all"
+                    ? QUICK_TEMPLATES.length
+                    : QUICK_TEMPLATES.filter((t) => t.group === grp.id).length;
+                return (
+                  <button
+                    key={grp.id}
+                    type="button"
+                    onClick={() => setTemplateGroup(grp.id)}
+                    className={`min-h-[34px] px-3 rounded-lg text-[11px] font-bold whitespace-nowrap border transition-colors cursor-pointer shrink-0 ${
+                      isSelected
+                        ? "border-disha-purple bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light"
+                        : "border-slate-200 dark:border-ink-600 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    }`}
+                  >
+                    {grp.label} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="flex flex-wrap gap-2">
-              {QUICK_TEMPLATES.map((tpl) => {
+              {filteredTemplates.map((tpl) => {
                 const active = appliedTemplateId === tpl.id;
+                const destLabel =
+                  tpl.tapAction !== "none" && tpl.tapAction !== "custom_url"
+                    ? getNotificationDestination(tpl.tapAction)?.key
+                    : undefined;
                 return (
                   <button
                     key={tpl.id}
                     type="button"
                     onClick={() => applyTemplate(tpl)}
-                    className={`min-h-[38px] px-3 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                    title={getNotificationDestinationLabel(tpl.tapAction)}
+                    className={`min-h-[38px] px-3 rounded-full text-xs font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                       active
                         ? "bg-disha-purple text-white border-disha-purple"
                         : "bg-slate-50 dark:bg-ink-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-ink-600 hover:border-disha-purple/50"
                     }`}
                   >
-                    {tpl.label}
+                    <span>{tpl.label}</span>
+                    {destLabel && (
+                      <span
+                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
+                          active
+                            ? "bg-white/20 text-white"
+                            : "bg-slate-200/70 dark:bg-ink-700 text-slate-500 dark:text-slate-400"
+                        }`}
+                      >
+                        {destLabel}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -734,12 +975,33 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                 onChange={(e) => setTapAction(e.target.value as TapActionTarget)}
                 className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-base text-slate-900 dark:text-white focus:outline-none focus:border-disha-purple"
               >
-                {TAP_ACTION_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
+                <option value="none">No action (open app)</option>
+                {NOTIFICATION_DESTINATION_GROUPS.map((group) => (
+                  <optgroup key={group.label} label={group.label}>
+                    {group.items.map((item) => (
+                      <option key={item.key} value={item.key}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
+                <option value="custom_url">Custom Website URL (https://...)</option>
               </select>
+
+              {selectedDestinationSpec && (
+                <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light font-semibold">
+                    {selectedDestinationSpec.kind === "modal" ? "Modal Overlay" : "App Page"}
+                  </span>
+                  <span className="font-mono truncate">
+                    {selectedDestinationSpec.webPath}
+                  </span>
+                  <span aria-hidden="true">•</span>
+                  <span className="font-mono truncate">
+                    disha://tab/{selectedDestinationSpec.key}
+                  </span>
+                </div>
+              )}
 
               {tapAction === "custom_url" && (
                 <input
@@ -985,7 +1247,7 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                   <>
                     <span>•</span>
                     <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                    <span>{tapAction}</span>
+                    <span>{getNotificationDestinationLabel(tapAction)}</span>
                   </>
                 )}
               </p>

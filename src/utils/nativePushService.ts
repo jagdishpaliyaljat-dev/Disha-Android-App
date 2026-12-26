@@ -49,7 +49,7 @@ export async function syncFcmTokenUser(userId: string | null): Promise<void> {
 export async function initNativePushNotifications(options?: {
   userId?: string | null;
   onForegroundNotification?: () => void;
-  onNotificationTap?: () => void;
+  onNotificationTap?: (target?: string) => void;
 }): Promise<() => void> {
   latestUserId = options?.userId ?? null;
   if (!isNativePlatform() || isInitialized) {
@@ -115,9 +115,18 @@ export async function initNativePushNotifications(options?: {
           await markDirectNotificationAsRead(`direct_${directNotificationId}`);
         } catch {}
       }
-      const actionUrl = typeof data.actionUrl === "string" ? data.actionUrl.trim() : "";
-      if (actionUrl && /^https?:\/\//i.test(actionUrl)) {
-        await openExternalNotificationLink(actionUrl);
+      const rawAction =
+        typeof data.actionUrl === "string" && data.actionUrl.trim()
+          ? data.actionUrl.trim()
+          : typeof data.deepLink === "string" && data.deepLink.trim()
+            ? data.deepLink.trim()
+            : "";
+      const { parseNotificationDeepLink } = await import("./notificationDestinations");
+      const parsed = parseNotificationDeepLink(rawAction);
+      if (parsed.kind === "external") {
+        await openExternalNotificationLink(parsed.url);
+      } else if (parsed.kind === "destination") {
+        options?.onNotificationTap?.(parsed.key);
       } else {
         options?.onNotificationTap?.();
       }

@@ -166,6 +166,7 @@ interface HomeTabProps {
   isAuthenticated?: boolean;
   onOpenLogin?: () => void;
   onOpenNotifications?: () => void;
+  onOpenNotificationTarget?: (target: string) => void;
   onStartSession: (session: MCQSession) => void;
   onNavigateToChapter: (chapterId: string) => void;
   onSelectSubject?: (subjectId: string) => void;
@@ -193,6 +194,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
   isAuthenticated = false,
   onOpenLogin,
   onOpenNotifications,
+  onOpenNotificationTarget,
   onOpenPremium,
   onStartSession,
   onSelectSubject,
@@ -662,6 +664,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           <HomeBroadcastBanner
             notifications={notifications}
             onNavigateTab={onNavigateTab || (() => {})}
+            onOpenTarget={onOpenNotificationTarget}
             onOpenNotifications={onOpenNotifications || (() => {})}
           />
         )}

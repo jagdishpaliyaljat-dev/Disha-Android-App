@@ -610,6 +610,8 @@ export interface AppNotification {
   actionType?: "open_session" | "open_tab" | "open_full_exam" | "open_link" | "open_practice" | "start_test" | "none";
   actionData?: {
     tab?: ActiveTab;
+    target?: string;
+    modal?: string;
     source?: MCQSession["source"];
     sessionTitle?: string;
     url?: string;

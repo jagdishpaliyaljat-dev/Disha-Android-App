@@ -4,11 +4,17 @@ import { AppNotification, ActiveTab } from '../../types';
 import { markDirectNotificationAsRead } from '../../utils/directNotificationService';
 import { openExternalNotificationLink } from '../../utils/notificationsStorage';
 
+import {
+  getNotificationDestinationLabel,
+  resolveNotificationActionKey,
+} from '../../utils/notificationDestinations';
+
 interface DirectNotificationAlertModalProps {
   notification: AppNotification | null;
   onDismiss: () => void;
   onMarkAsRead: (id: string) => void;
   onNavigateTab?: (tab: ActiveTab) => void;
+  onOpenTarget?: (target: string) => void;
 }
 
 function formatRelativeTime(iso?: string): string {
@@ -39,6 +45,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
   onDismiss,
   onMarkAsRead,
   onNavigateTab,
+  onOpenTarget,
 }) => {
   const busyRef = useRef(false);
   const primaryButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -68,6 +75,11 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
   const title = notification.title || notification.hindiTitle || 'New Notice';
   const message = notification.message || notification.hindiMessage || '';
   const relativeTime = formatRelativeTime(notification.timestamp);
+  const destinationKey = resolveNotificationActionKey(notification.actionType, notification.actionData);
+  const canNavigateDestination = Boolean(
+    destinationKey &&
+      ((onOpenTarget) || (notification.actionData?.tab && onNavigateTab))
+  );
 
   const markReadNow = async () => {
     onMarkAsRead(notification.id);
@@ -86,11 +98,14 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
         onDismiss();
         return;
       }
-      if (notification.actionType === 'open_tab' && notification.actionData?.tab && onNavigateTab) {
-        const targetTab = notification.actionData.tab as ActiveTab;
+      if (canNavigateDestination && destinationKey) {
         await markReadNow();
         onDismiss();
-        onNavigateTab(targetTab);
+        if (onOpenTarget) {
+          onOpenTarget(destinationKey);
+        } else if (notification.actionData?.tab && onNavigateTab) {
+          onNavigateTab(notification.actionData.tab as ActiveTab);
+        }
         return;
       }
       await markReadNow();
@@ -118,7 +133,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
 
   const primaryLabel = notification.actionType === 'open_link' && notification.actionData?.url
     ? 'Link खोलें'
-    : notification.actionType === 'open_tab' && notification.actionData?.tab && onNavigateTab
+    : canNavigateDestination
       ? 'Section खोलें'
       : 'ठीक है, समझ गया';
 
@@ -219,6 +234,12 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
               {message}
             </p>
           )}
+          {canNavigateDestination && destinationKey && (
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-disha-purple/10 px-2.5 py-1 text-[12px] font-semibold text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light">
+              <ArrowRight className="h-3.5 w-3.5" />
+              <span>{getNotificationDestinationLabel(destinationKey)}</span>
+            </p>
+          )}
         </div>
 
         {/* Footer actions */}
@@ -234,7 +255,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
           >
             {notification.actionType === 'open_link' && notification.actionData?.url ? (
               <ExternalLink className="h-4.5 w-4.5" />
-            ) : notification.actionType === 'open_tab' && notification.actionData?.tab && onNavigateTab ? (
+            ) : canNavigateDestination ? (
               <ArrowRight className="h-4.5 w-4.5" />
             ) : (
               <CheckCheck className="h-5 w-5" />

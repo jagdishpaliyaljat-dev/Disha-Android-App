@@ -1,1 +1,150 @@
-self.addEventListener("push",function(t){let u={};if(t.data)try{u=t.data.json()}catch{u={title:"DishaPYQ \u2014 \u0905\u092D\u094D\u092F\u093E\u0938 \u0905\u0932\u0930\u094D\u091F",body:t.data.text()||"\u0928\u092F\u093E \u0905\u0927\u094D\u092F\u092F\u0928 \u0905\u092A\u0921\u0947\u091F \u0909\u092A\u0932\u092C\u094D\u0927 \u0939\u0948\u0964"}}else u={title:"DishaPYQ",body:"\u0906\u091C \u0915\u093E \u0926\u0948\u0928\u093F\u0915 \u0905\u092D\u094D\u092F\u093E\u0938 \u0914\u0930 \u0906\u0930\u092A\u0940\u090F\u0938\u0938\u0940 \u092E\u0949\u0915 \u091F\u0947\u0938\u094D\u091F \u0909\u092A\u0932\u092C\u094D\u0927 \u0939\u0948\u0964"};const a=u.title||"DishaPYQ",i={body:u.body||"\u0928\u092F\u093E \u092A\u0930\u0940\u0915\u094D\u0937\u093E \u0905\u092A\u0921\u0947\u091F \u092F\u093E \u0905\u0927\u094D\u092F\u092F\u0928 \u0938\u093E\u092E\u0917\u094D\u0930\u0940 \u0924\u0948\u092F\u093E\u0930 \u0939\u0948\u0964",icon:u.icon||"/pwa-192x192.png",badge:u.badge||"/pwa-192x192.png",vibrate:[100,50,150],tag:u.tag||"disha-broadcast",renotify:!0,data:{url:u.url||"/",timestamp:Date.now(),category:u.category||"exam"},actions:u.actions||[{action:"open_app",title:"\u{1F680} \u0905\u092D\u094D\u092F\u093E\u0938 \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902"},{action:"dismiss",title:"\u092C\u093E\u0926 \u092E\u0947\u0902"}]};t.waitUntil(self.registration.showNotification(a,i))}),self.addEventListener("notificationclick",function(t){if(t.notification.close(),t.action==="dismiss")return;const rawUrl=t.notification.data&&t.notification.data.url||"/";let u="/";try{const parsed=new URL(rawUrl,self.location.origin);if(parsed.origin===self.location.origin)u=parsed.pathname+parsed.search+parsed.hash}catch{}t.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:!0}).then(function(a){for(let i=0;i<a.length;i++){const n=a[i];if(n.url&&"focus"in n){if("navigate"in n&&u!=="/")return n.navigate(u).then(function(){return n.focus()}).catch(function(){return n.focus()});return n.focus()}}if(self.clients.openWindow)return self.clients.openWindow(u)}))});
+const DISHA_DEEP_LINK_ROUTES = {
+  home: "/",
+  topics: "/topics",
+  practice: "/topics",
+  pyq_vault: "/pyq-vault",
+  "pyq-vault": "/pyq-vault",
+  wrong: "/wrong",
+  revision: "/wrong",
+  bookmarks: "/wrong",
+  ai_notes: "/ai-notes",
+  "ai-notes": "/ai-notes",
+  "video-notes": "/ai-notes",
+  live_tests: "/live-tests",
+  "live-tests": "/live-tests",
+  test_series: "/test-series",
+  "test-series": "/test-series",
+  full_exam: "/?open=full_exam",
+  "full-exam": "/?open=full_exam",
+  custom_test: "/?open=custom_test",
+  "custom-test": "/?open=custom_test",
+  live_battle: "/?open=live_battle",
+  "live-battle": "/?open=live_battle",
+  leaderboard: "/?open=leaderboard",
+  news: "/news",
+  current_affairs: "/current-affairs",
+  "current-affairs": "/current-affairs",
+  analyzer: "/analyzer",
+  scan: "/analyzer",
+  "paper-scan": "/analyzer",
+  ai_tutor: "/?open=ai_tutor",
+  "ai-tutor": "/?open=ai_tutor",
+  search: "/?open=search",
+  pdf_export: "/?open=pdf_export",
+  "pdf-export": "/?open=pdf_export",
+  analytics: "/analytics",
+  merit_rank: "/analytics",
+  stats: "/analytics",
+  performance: "/analytics",
+  notifications: "/notifications",
+  alerts: "/notifications",
+  profile: "/profile",
+  account: "/profile",
+  settings: "/?open=settings",
+  pricing: "/pricing",
+  membership: "/pricing",
+  checkout: "/checkout",
+  premium_modal: "/?open=premium_modal",
+  "premium-modal": "/?open=premium_modal",
+  about: "/about",
+  "about-us": "/about",
+  contact: "/contact",
+  "contact-us": "/contact",
+  "privacy-policy": "/privacy-policy",
+  privacy: "/privacy-policy",
+  "terms-of-service": "/terms-of-service",
+  terms: "/terms-of-service",
+  disclaimer: "/disclaimer",
+};
+
+function resolveSwNotificationTarget(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return "/";
+  const trimmed = rawUrl.trim();
+  const deepLinkMatch = trimmed.match(/^disha:\/\/tab\/([a-z0-9_-]+)$/i);
+  if (deepLinkMatch) {
+    const key = deepLinkMatch[1].toLowerCase();
+    return DISHA_DEEP_LINK_ROUTES[key] || "/";
+  }
+  try {
+    const parsed = new URL(trimmed, self.location.origin);
+    if (parsed.origin === self.location.origin) {
+      return parsed.pathname + parsed.search + parsed.hash;
+    }
+  } catch {
+    // Ignore malformed URLs and fall back to root
+  }
+  return "/";
+}
+
+self.addEventListener("push", function (event) {
+  let payload = {};
+  if (event.data) {
+    try {
+      payload = event.data.json();
+    } catch {
+      payload = {
+        title: "DishaPYQ — अभ्यास अलर्ट",
+        body: event.data.text() || "नया अध्ययन अपडेट उपलब्ध है।",
+      };
+    }
+  } else {
+    payload = {
+      title: "DishaPYQ",
+      body: "आज का दैनिक अभ्यास और आरपीएससी मॉक टेस्ट उपलब्ध है।",
+    };
+  }
+
+  const title = payload.title || "DishaPYQ";
+  const options = {
+    body: payload.body || "नया परीक्षा अपडेट या अध्ययन सामग्री तैयार है।",
+    icon: payload.icon || "/pwa-192x192.png",
+    badge: payload.badge || "/pwa-192x192.png",
+    vibrate: [100, 50, 150],
+    tag: payload.tag || "disha-broadcast",
+    renotify: true,
+    data: {
+      url: payload.url || "/",
+      timestamp: Date.now(),
+      category: payload.category || "exam",
+    },
+    actions: payload.actions || [
+      { action: "open_app", title: "🚀 अभ्यास शुरू करें" },
+      { action: "dismiss", title: "बाद में" },
+    ],
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", function (event) {
+  event.notification.close();
+  if (event.action === "dismiss") return;
+
+  const rawUrl = (event.notification.data && event.notification.data.url) || "/";
+  const targetPath = resolveSwNotificationTarget(rawUrl);
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (clientList) {
+      for (let i = 0; i < clientList.length; i++) {
+        const client = clientList[i];
+        if (client.url && "focus" in client) {
+          if ("navigate" in client && targetPath !== "/") {
+            return client
+              .navigate(targetPath)
+              .then(function () {
+                return client.focus();
+              })
+              .catch(function () {
+                return client.focus();
+              });
+          }
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetPath);
+      }
+      return undefined;
+    })
+  );
+});

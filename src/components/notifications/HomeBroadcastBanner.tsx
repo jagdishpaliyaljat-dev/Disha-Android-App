@@ -3,9 +3,12 @@ import { Megaphone, X, AlertCircle } from 'lucide-react';
 import { AppNotification, ActiveTab } from '../../types';
 import { openExternalNotificationLink } from '../../utils/notificationsStorage';
 
+import { resolveNotificationActionKey } from '../../utils/notificationDestinations';
+
 interface HomeBroadcastBannerProps {
   notifications: AppNotification[];
   onNavigateTab: (tab: ActiveTab) => void;
+  onOpenTarget?: (target: string) => void;
   onOpenNotifications: () => void;
 }
 
@@ -25,6 +28,7 @@ function loadFirstSeenMap(): Record<string, number> {
 export const HomeBroadcastBanner: React.FC<HomeBroadcastBannerProps> = ({
   notifications,
   onNavigateTab,
+  onOpenTarget,
   onOpenNotifications,
 }) => {
   const [dismissedIds, setDismissedIds] = useState<string[]>(() => {
@@ -87,6 +91,22 @@ export const HomeBroadcastBanner: React.FC<HomeBroadcastBannerProps> = ({
   const handleAction = () => {
     if (activeBroadcast.actionType === 'open_link' && activeBroadcast.actionData?.url) {
       openExternalNotificationLink(activeBroadcast.actionData.url);
+      return;
+    }
+    const targetKey = resolveNotificationActionKey(
+      activeBroadcast.actionType,
+      activeBroadcast.actionData
+    );
+    if (targetKey) {
+      if (onOpenTarget) {
+        onOpenTarget(targetKey);
+      } else if (activeBroadcast.actionData?.tab) {
+        onNavigateTab(activeBroadcast.actionData.tab as ActiveTab);
+      } else if (activeBroadcast.actionType === 'start_test') {
+        onNavigateTab('live_tests');
+      } else if (activeBroadcast.actionType === 'open_practice') {
+        onNavigateTab('topics');
+      }
       return;
     }
     if (activeBroadcast.actionType === 'start_test' || activeBroadcast.actionType === 'open_tab') {

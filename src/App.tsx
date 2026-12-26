@@ -48,6 +48,7 @@ const FloatingAIAssistant = safeLazy<typeof import('./components/FloatingAIAssis
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { crossTabSync } from './utils/crossTabSync';
 import { ToastNotificationContainer, ToastMessage } from './components/ToastNotification';
+import { getNotificationDestination, isValidNotificationModalTarget } from './utils/notificationDestinations';
 const PWAUpdateToast = safeLazy<typeof import('./components/PWAUpdateToast').PWAUpdateToast>(() => import('./components/PWAUpdateToast').then((m) => ({ default: m.PWAUpdateToast })), 'PWAUpdateToast');
 const QuestionLandingModal = React.lazy(() =>
   import('./components/QuestionLandingModal').then((m) => ({ default: m.QuestionLandingModal }))
@@ -849,6 +850,11 @@ function AppContent({
       .catch(() => {});
   }, [isAuthenticated, userProfile?.id]);
 
+  // Ref allows the once-on-boot FCM listener to call the latest destination handler without TDZ or re-subscribing
+  const handleNotificationDestinationRef = React.useRef<(target?: string | null) => void>(() => {
+    setActiveTab("notifications");
+  });
+
   // Register Android FCM background push notifications once on native boot (deferred past first paint to avoid TalkBack/WebView ANR)
   React.useEffect(() => {
     let cancelled = false;
@@ -862,8 +868,12 @@ function AppContent({
             onForegroundNotification: () => {
               syncAllNotifications({ force: true }).catch(() => {});
             },
-            onNotificationTap: () => {
-              setActiveTab("notifications");
+            onNotificationTap: (target?: string) => {
+              if (target) {
+                handleNotificationDestinationRef.current(target);
+              } else {
+                setActiveTab("notifications");
+              }
             },
           })
         )
@@ -1901,6 +1911,100 @@ function AppContent({
   const [globalSearchInitialQuery, setGlobalSearchInitialQuery] = React.useState("");
   const [isKeyboardShortcutsOpen, setIsKeyboardShortcutsOpen] = React.useState(false);
 
+  const handleNotificationDestination = React.useCallback((rawTarget?: string | null) => {
+    const spec = getNotificationDestination(rawTarget);
+    if (!spec) {
+      React.startTransition(() => setActiveTab('notifications'));
+      return;
+    }
+
+    if (spec.featureKey && !isFeatureEnabled(spec.featureKey as any)) {
+      addToast('info', 'Feature Unavailable', `${spec.label} अभी उपलब्ध नहीं है।`);
+      React.startTransition(() => setActiveTab('home'));
+      return;
+    }
+
+    if (spec.kind === 'tab' && spec.tab) {
+      if (spec.tab === 'analyzer') {
+        const access = canAccess('omr_scanner', userProfile);
+        if (!access.allowed) {
+          window.dispatchEvent(new CustomEvent('disha_open_premium_modal', { detail: { trigger: 'omr_scanner', message: access.message } }));
+          return;
+        }
+        setIsExamAnalyzerOpen(true);
+        return;
+      }
+      React.startTransition(() => setActiveTab(spec.tab!));
+      return;
+    }
+
+    switch (spec.modal) {
+      case 'full_exam':
+        setIsFullExamOpen(true);
+        break;
+      case 'custom_test':
+        setIsCustomTestOpen(true);
+        break;
+      case 'live_battle': {
+        const access = canAccess('live_battle', userProfile);
+        if (!access.allowed) {
+          setPremiumFeatureTrigger('live_battle');
+          setIsPremiumModalOpen(true);
+          return;
+        }
+        setBattleInitialRoomCode('');
+        setIsLiveBattleOpen(true);
+        break;
+      }
+      case 'leaderboard':
+        setIsLeaderboardOpen(true);
+        break;
+      case 'ai_tutor':
+        setIsAITutorOpen(true);
+        break;
+      case 'search':
+        setIsGlobalSearchOpen(true);
+        break;
+      case 'pdf_export': {
+        const access = canAccess('pdf_export', userProfile);
+        if (!access.allowed && !(userProfile && isUserAdmin(userProfile))) {
+          setPremiumFeatureTrigger('pdf_export');
+          setIsPremiumModalOpen(true);
+          return;
+        }
+        setIsPDFOpen(true);
+        break;
+      }
+      case 'settings':
+        setIsSettingsOpen(true);
+        break;
+      case 'premium_modal':
+        setPremiumFeatureTrigger('general');
+        setIsPremiumModalOpen(true);
+        break;
+      default:
+        React.startTransition(() => setActiveTab('home'));
+    }
+  }, [addToast, isFeatureEnabled, setActiveTab, setBattleInitialRoomCode, setIsAITutorOpen, setIsCustomTestOpen, setIsExamAnalyzerOpen, setIsFullExamOpen, setIsGlobalSearchOpen, setIsLeaderboardOpen, setIsLiveBattleOpen, setIsPDFOpen, setIsPremiumModalOpen, setIsSettingsOpen, setPremiumFeatureTrigger, userProfile]);
+
+  React.useEffect(() => {
+    handleNotificationDestinationRef.current = handleNotificationDestination;
+  }, [handleNotificationDestination]);
+
+  // Open modal overlay if Web Push SW navigated to /?open=<modalKey>
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const openParam = params.get('open');
+    if (openParam && isValidNotificationModalTarget(openParam)) {
+      params.delete('open');
+      const nextQs = params.toString();
+      const nextUrl = window.location.pathname + (nextQs ? `?${nextQs}` : '') + window.location.hash;
+      window.history.replaceState({}, document.title, nextUrl);
+      handleNotificationDestinationRef.current(openParam);
+    }
+  }, []);
+
   // Global Desktop Keyboard Shortcuts Listener
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -2235,6 +2339,13 @@ function AppContent({
       if (parsed.searchQuery) {
         setGlobalSearchInitialQuery(parsed.searchQuery);
         setIsGlobalSearchOpen(true);
+      }
+      const openModalParam = searchParams.get('open');
+      if (openModalParam && isValidNotificationModalTarget(openModalParam)) {
+        searchParams.delete('open');
+        const nextQs = searchParams.toString();
+        window.history.replaceState({}, document.title, path + (nextQs ? `?${nextQs}` : '') + window.location.hash);
+        handleNotificationDestinationRef.current(openModalParam);
       }
     };
 
@@ -4542,6 +4653,7 @@ function AppContent({
             unreadNotificationsCount={unreadNotificationsCount}
             notifications={notifications}
             onOpenNotifications={() => React.startTransition(() => setActiveTab('notifications'))}
+            onOpenNotificationTarget={handleNotificationDestination}
             onOpenLogin={() => setIsLoginOpen(true)}
             onStartSession={handleStartSession}
             onNavigateToChapter={(chapId) => {
@@ -4825,6 +4937,7 @@ function AppContent({
             onRefresh={syncAllNotifications}
             onBack={handleNavigateBackTab}
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
+            onOpenTarget={handleNotificationDestination}
             onStartSession={handleStartSession}
             onOpenFullExam={() => setIsFullExamOpen(true)}
           />
@@ -5660,6 +5773,7 @@ function AppContent({
             }
           }}
           onNavigateTab={(tab) => React.startTransition(() => setActiveTab(tab))}
+          onOpenTarget={handleNotificationDestination}
         />
       </OverlayErrorBoundary>
 

@@ -40,12 +40,18 @@ import {
   syncWebPushSubscription
 } from "../utils/webPushService";
 
+import {
+  getNotificationActionLabel,
+  resolveNotificationActionKey,
+} from "../utils/notificationDestinations";
+
 interface NotificationsPageProps {
   notifications: AppNotification[];
   onUpdateNotifications: (notifications: AppNotification[]) => void;
   onRefresh?: () => Promise<void>;
   onBack: () => void;
   onNavigateTab: (tab: ActiveTab) => void;
+  onOpenTarget?: (target: string) => void;
   onStartSession?: (session: MCQSession) => void;
   onOpenFullExam?: () => void;
 }
@@ -58,6 +64,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
   onRefresh,
   onBack,
   onNavigateTab,
+  onOpenTarget,
   onStartSession,
   onOpenFullExam,
 }) => {
@@ -243,6 +250,17 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
   const handleAction = (notif: AppNotification) => {
     handleMarkAsRead(notif.id);
 
+    if (notif.actionType === "open_link" && notif.actionData?.url) {
+      openExternalNotificationLink(notif.actionData.url);
+      return;
+    }
+
+    const targetKey = resolveNotificationActionKey(notif.actionType, notif.actionData);
+    if (targetKey && onOpenTarget) {
+      onOpenTarget(targetKey);
+      return;
+    }
+
     if (notif.actionType === "open_tab" && notif.actionData?.tab) {
       onNavigateTab(notif.actionData.tab);
       return;
@@ -255,11 +273,6 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
 
     if (notif.actionType === "start_test") {
       onNavigateTab("live_tests");
-      return;
-    }
-
-    if (notif.actionType === "open_link" && notif.actionData?.url) {
-      openExternalNotificationLink(notif.actionData.url);
       return;
     }
 
@@ -629,13 +642,13 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                           <span>
                             {item.actionType === "open_session"
                               ? "Start Practice"
-                              : item.actionType === "open_full_exam" || item.actionType === "start_test"
+                              : item.actionType === "open_full_exam"
                               ? "Take Mock Test"
-                              : item.actionType === "open_practice"
-                              ? "Open Question Bank"
                               : item.actionType === "open_link"
                               ? "View Official Link"
-                              : "View Details"}
+                              : getNotificationActionLabel(
+                                  resolveNotificationActionKey(item.actionType, item.actionData)
+                                )}
                           </span>
                           <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                         </button>

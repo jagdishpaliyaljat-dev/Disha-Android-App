@@ -200,7 +200,7 @@ Deno.serve(async (req: Request) => {
     const message = String(body?.message || "").trim().slice(0, 1000);
     const actionUrl =
       typeof body?.actionUrl === "string" &&
-      (/^https?:\/\//i.test(body.actionUrl.trim()) || /^disha:\/\/tab\/[a-z0-9_]+$/i.test(body.actionUrl.trim()))
+      (/^https?:\/\//i.test(body.actionUrl.trim()) || /^disha:\/\/tab\/[a-z0-9_-]+$/i.test(body.actionUrl.trim()))
         ? body.actionUrl.trim().slice(0, 500)
         : "";
     // Direct notifications carry their row id so a tray tap can mark that

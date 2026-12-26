@@ -34,6 +34,11 @@ import {
 } from '../../../services/admin/studentCrmService';
 import { triggerAdminToast } from '../../../utils/adminToast';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabase';
+import {
+  NOTIFICATION_DESTINATION_GROUPS,
+  TapActionTarget,
+  buildNotificationDeepLink,
+} from '../../../utils/notificationDestinations';
 import { DirectPushStatusChip } from '../DirectPushStatusChip';
 
 const PLAN_DEFAULT_DAYS: Record<string, number> = {
@@ -120,6 +125,7 @@ export const StudentProfile360View: React.FC<Props> = ({
   // Direct Notification state
   const [notifTitle, setNotifTitle] = useState('');
   const [notifMessage, setNotifMessage] = useState('');
+  const [notifTapTarget, setNotifTapTarget] = useState<TapActionTarget>('none');
   const [notifActionUrl, setNotifActionUrl] = useState('');
   const [showActionUrl, setShowActionUrl] = useState(false);
   const [notifType, setNotifType] = useState<DirectNotifType>('reminder');
@@ -239,13 +245,18 @@ export const StudentProfile360View: React.FC<Props> = ({
       triggerAdminToast('Enter both notification title and message.', 'error');
       return;
     }
+    const resolvedUrl = buildNotificationDeepLink(notifTapTarget, notifActionUrl);
+    if (notifTapTarget === 'custom_url' && notifActionUrl.trim() && !resolvedUrl) {
+      triggerAdminToast('Enter a valid https:// URL.', 'error');
+      return;
+    }
     setBusy(true);
     const res = await sendDirectStudentNotification({
       studentId,
       title: notifTitle,
       message: notifMessage,
       type: notifType,
-      actionUrl: notifActionUrl.trim() || undefined,
+      actionUrl: resolvedUrl,
       actorEmail: adminEmail,
       actorRole: role,
     });
@@ -253,6 +264,7 @@ export const StudentProfile360View: React.FC<Props> = ({
     if (res.success) {
       setNotifTitle('');
       setNotifMessage('');
+      setNotifTapTarget('none');
       setNotifActionUrl('');
       setShowActionUrl(false);
       await load360();
@@ -805,24 +817,51 @@ export const StudentProfile360View: React.FC<Props> = ({
             />
 
             {showActionUrl ? (
-              <div className="flex gap-2">
-                <input
-                  type="url"
-                  value={notifActionUrl}
-                  onChange={(e) => setNotifActionUrl(e.target.value)}
-                  placeholder="https://t.me/... or https://youtube.com/..."
-                  className="flex-1 min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNotifActionUrl('');
-                    setShowActionUrl(false);
-                  }}
-                  className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-ink-600 text-[11px] font-bold text-slate-500 cursor-pointer"
-                >
-                  Remove
-                </button>
+              <div className="space-y-2">
+                <div className="flex gap-2">
+                  <select
+                    value={notifTapTarget}
+                    onChange={(e) => {
+                      const next = e.target.value as TapActionTarget;
+                      setNotifTapTarget(next);
+                      if (next !== 'custom_url') setNotifActionUrl('');
+                    }}
+                    aria-label="Open app page on notification tap"
+                    className="flex-1 min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
+                  >
+                    <option value="none">No action (open app)</option>
+                    {NOTIFICATION_DESTINATION_GROUPS.map((group) => (
+                      <optgroup key={group.label} label={group.label}>
+                        {group.items.map((item) => (
+                          <option key={item.key} value={item.key}>
+                            {item.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                    <option value="custom_url">Custom Website URL (https://...)</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNotifTapTarget('none');
+                      setNotifActionUrl('');
+                      setShowActionUrl(false);
+                    }}
+                    className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-ink-600 text-[11px] font-bold text-slate-500 cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                </div>
+                {notifTapTarget === 'custom_url' && (
+                  <input
+                    type="url"
+                    value={notifActionUrl}
+                    onChange={(e) => setNotifActionUrl(e.target.value)}
+                    placeholder="https://t.me/... or https://youtube.com/..."
+                    className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
+                  />
+                )}
               </div>
             ) : (
               <button
@@ -830,7 +869,7 @@ export const StudentProfile360View: React.FC<Props> = ({
                 onClick={() => setShowActionUrl(true)}
                 className="inline-flex items-center gap-1.5 text-[11px] font-bold text-disha-purple dark:text-disha-purple-light cursor-pointer py-1"
               >
-                <LinkIcon className="w-3.5 h-3.5" /> + Add Link (Optional)
+                <LinkIcon className="w-3.5 h-3.5" /> + Add Landing Page / Link (Optional)
               </button>
             )}
 

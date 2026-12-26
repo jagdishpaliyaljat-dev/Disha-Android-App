@@ -264,4 +264,51 @@ describe("Direct Notification Service", () => {
     const fetched = await fetchUserDirectNotifications("user_test_123");
     expect(fetched).toHaveLength(0);
   });
+
+  it("maps hyphenated and modal disha://tab/ deep links properly", () => {
+    const privacy = mapDirectNotificationToAppNotification({
+      id: "notif_privacy",
+      user_id: "user_test_123",
+      sent_by: "admin_1",
+      title: "Policy Updated",
+      message: "Read our updated privacy policy.",
+      type: "info",
+      action_url: "disha://tab/privacy-policy",
+      is_read: false,
+      read_at: null,
+      created_at: new Date().toISOString(),
+    });
+    expect(privacy.actionType).toBe("open_tab");
+    expect(privacy.actionData).toEqual({ target: "privacy-policy", tab: "privacy-policy" });
+
+    const battle = mapDirectNotificationToAppNotification({
+      id: "notif_battle",
+      user_id: "user_test_123",
+      sent_by: "admin_1",
+      title: "1v1 Battle",
+      message: "Join now!",
+      type: "promo",
+      action_url: "disha://tab/live_battle",
+      is_read: false,
+      read_at: null,
+      created_at: new Date().toISOString(),
+    });
+    expect(battle.actionType).toBe("open_tab");
+    expect(battle.actionData).toEqual({ target: "live_battle", modal: "live_battle" });
+
+    const fullExam = mapDirectNotificationToAppNotification({
+      id: "notif_exam",
+      user_id: "user_test_123",
+      sent_by: "admin_1",
+      title: "Full Exam",
+      message: "Start now!",
+      type: "reminder",
+      action_url: "disha://tab/full_exam",
+      is_read: false,
+      read_at: null,
+      created_at: new Date().toISOString(),
+    });
+    expect(fullExam.actionType).toBe("open_tab");
+    expect(fullExam.actionData).toEqual({ target: "full_exam", modal: "full_exam" });
+  });
 });

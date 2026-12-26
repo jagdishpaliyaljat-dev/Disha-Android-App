@@ -19,6 +19,7 @@ export const KNOWN_TABS: readonly ActiveTab[] = [
   "pyq_vault",
   "live_tests",
   "test_series",
+  "current_affairs",
   "wrong",
   "profile",
   "admin",
@@ -169,6 +170,13 @@ export function resolvePathToNavigationState(
     isSubPathOf("/mock-tests")
   ) {
     tab = "live_tests";
+  }
+  // 6b. Current Affairs
+  else if (
+    isSubPathOf("/current-affairs") ||
+    isSubPathOf("/current_affairs")
+  ) {
+    tab = "current_affairs";
   }
   // 7. Wrong Questions & Revision
   else if (
@@ -337,6 +345,7 @@ export function buildCanonicalPath(
     pyq_vault: "pyq-vault",
     live_tests: "live-tests",
     test_series: "test-series",
+    current_affairs: "current-affairs",
     payment_return: "payment-return",
     admin_news: "admin/news",
     ai_notes: "ai-notes",
