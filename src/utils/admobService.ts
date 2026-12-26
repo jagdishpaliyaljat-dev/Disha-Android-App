@@ -628,7 +628,7 @@ export function isAdMobCloudConfigSynced(): boolean {
   return hasCloudConfigSynced;
 }
 
-const ADMOB_CLOUD_FETCH_TTL_MS = 2 * 60 * 1000;
+const ADMOB_CLOUD_FETCH_TTL_MS = 15 * 60 * 1000;
 const ADMOB_LAST_CLOUD_SYNC_KEY = 'disha_admob_last_cloud_sync_ts';
 let lastAdMobCloudSyncTs = 0;
 

@@ -73,10 +73,11 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
 
   React.useEffect(() => {
     loadVelocityData();
-    // Auto-refresh velocity counts every 60 seconds
+    // Auto-refresh velocity counts every 5 minutes (live WebSocket presence handles real-time counts)
     const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       loadVelocityData();
-    }, 60000);
+    }, 5 * 60_000);
 
     // Subscribe to live websocket presence
     let unsubscribe = () => {};

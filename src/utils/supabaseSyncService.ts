@@ -551,6 +551,34 @@ export async function syncCurriculumMetadataOnly(options?: { force?: boolean }):
   return activeMetadataSyncPromise;
 }
 
+/**
+ * Loads curriculum hierarchy metadata (subjects, chapters, topics, subtopics)
+ * from local IndexedDB after running the cooldown-guarded metadata-only sync.
+ * Never downloads the full 15k+ questions table from Supabase.
+ */
+export async function fetchCurriculumMetadataFromCacheOrCloud(options?: { force?: boolean }): Promise<{
+  subjects: Subject[];
+  chapters: Chapter[];
+  topics: Topic[];
+  subTopics: SubTopic[];
+}> {
+  await openLocalDatabase();
+  if (isSupabaseConfigured()) {
+    try {
+      await syncCurriculumMetadataOnly(options);
+    } catch (err) {
+      console.warn("[Supabase] fetchCurriculumMetadataFromCacheOrCloud notice:", err);
+    }
+  }
+  const [subjects, chapters, topics, subTopics] = await Promise.all([
+    idbGetAll<Subject>(STORES.SUBJECTS).catch(() => [] as Subject[]),
+    idbGetAll<Chapter>(STORES.CHAPTERS).catch(() => [] as Chapter[]),
+    idbGetAll<Topic>(STORES.TOPICS).catch(() => [] as Topic[]),
+    idbGetAll<SubTopic>(STORES.SUBTOPICS).catch(() => [] as SubTopic[]),
+  ]);
+  return { subjects, chapters, topics, subTopics };
+}
+
 export async function syncCurriculumAuthoritative(options?: { force?: boolean }): Promise<CurriculumSyncResult> {
   const emptyResult: CurriculumSyncResult = {
     subjectsCount: 0,

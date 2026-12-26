@@ -1066,11 +1066,31 @@ export async function fetchConsolidatedMonetizationIntelligence(
   if (isSupabaseConfigured()) {
     try {
       const [oRes, sRes, rRes, aRes, cRes, pRes] = await Promise.all([
-        supabase.from("orders").select("*").limit(2000),
-        supabase.from("user_subscriptions").select("*").limit(1000),
-        supabase.from("payment_refunds").select("*").limit(500),
-        supabase.from("abandoned_checkouts").select("*").limit(500),
-        supabase.from("monetization_campaigns").select("*").order("created_at", { ascending: false }).limit(100),
+        supabase
+          .from("orders")
+          .select("order_id,user_id,user_email,user_name,amount,plan_id,payment_method,status,cf_payment_id,created_at,paid_at,coupon_code,discount_amount,refund_status,refunded_amount,invoice_number")
+          .order("created_at", { ascending: false })
+          .limit(500),
+        supabase
+          .from("user_subscriptions")
+          .select("id,user_id,user_email,user_name,user_phone,plan_id,order_id,status,starts_at,expires_at,is_active,created_at,updated_at")
+          .order("created_at", { ascending: false })
+          .limit(500),
+        supabase
+          .from("payment_refunds")
+          .select("id,refund_id,order_id,user_id,user_email,user_name,amount,currency,reason,status,cf_refund_id,cf_order_id,created_by,processed_at,created_at")
+          .order("created_at", { ascending: false })
+          .limit(200),
+        supabase
+          .from("abandoned_checkouts")
+          .select("id,user_id,user_email,user_name,user_phone,plan_id,amount,order_id,drop_stage,recovery_status,recovered_order_id,created_at,updated_at")
+          .order("created_at", { ascending: false })
+          .limit(200),
+        supabase
+          .from("monetization_campaigns")
+          .select("id,name,description,exam_target,coupon_code,discount_type,discount_value,applicable_plans,banner_title,banner_subtitle,badge_text,starts_at,ends_at,is_active,impressions,clicks,conversions,revenue_generated,roi,created_by,created_at")
+          .order("created_at", { ascending: false })
+          .limit(50),
         supabase.from("profiles").select("id", { count: "exact", head: true }),
       ]);
 

@@ -113,61 +113,120 @@ export async function hydrateLiveTestForAdmin(test: LiveTest): Promise<LiveTest>
   return sanitizeLiveTestForPublic(test);
 }
 
+const LIVE_TEST_METADATA_COLUMNS =
+  "id,title,hindi_title,exam_category,status,start_time,end_time,duration_minutes,total_marks,marks_per_question,negative_marking,question_count,instructions,participant_count,coaching_id,exam_id,series_id,created_at,updated_at";
+const LIVE_TEST_METADATA_COLUMNS_LEGACY =
+  "id,title,hindi_title,exam_category,status,start_time,end_time,duration_minutes,total_marks,marks_per_question,negative_marking,question_count,instructions,participant_count,created_at,updated_at";
+
+const LIVE_TESTS_FETCH_TTL_MS = 60_000;
+let lastLiveTestsFetchAt = 0;
+let inFlightLiveTestsFetch: Promise<LiveTest[]> | null = null;
+
 /**
- * Fetches all live tests from Supabase with offline-first fallback to local storage.
+ * Fetches all live test metadata from Supabase (excluding the heavy `questions`
+ * JSON blob) with TTL + in-flight deduplication and offline-first local fallback.
+ * Individual test questions are fetched on-demand via `fetchMCQsByLiveTest` or
+ * `hydrateLiveTestForAdmin`.
  */
-export async function fetchLiveTests(): Promise<LiveTest[]> {
+export async function fetchLiveTests(options?: { force?: boolean }): Promise<LiveTest[]> {
   const admin = isUserAdmin(loadUserProfile());
   const deletedIds = new Set(getDeletedLiveTestIds());
+  const force = Boolean(options?.force);
 
-  if (isSupabaseConfigured()) {
+  const readSanitizedLocal = () =>
+    loadLocalLiveTests()
+      .filter((t) => !deletedIds.has(t.id))
+      .map((t) => (admin ? t : sanitizeLiveTestForPublic(t)));
+
+  if (!isSupabaseConfigured()) {
+    return readSanitizedLocal();
+  }
+
+  if (!force && lastLiveTestsFetchAt > 0 && Date.now() - lastLiveTestsFetchAt < LIVE_TESTS_FETCH_TTL_MS) {
+    const cached = readSanitizedLocal();
+    if (cached.length > 0) return cached;
+  }
+
+  if (inFlightLiveTestsFetch) {
+    const shared = await inFlightLiveTestsFetch;
+    return shared.filter((t) => !deletedIds.has(t.id)).map((t) => (admin ? t : sanitizeLiveTestForPublic(t)));
+  }
+
+  inFlightLiveTestsFetch = (async () => {
     try {
-      const { data, error } = await supabase
+      const primaryRes = await supabase
         .from("live_tests")
-        .select("*")
+        .select(LIVE_TEST_METADATA_COLUMNS)
         .order("created_at", { ascending: false });
+      let data: any[] | null = primaryRes.data as any[] | null;
+      let error: any = primaryRes.error;
+
+      if (error && /coach(ing_id)|exam_id|series_id/i.test(error.message || "")) {
+        const legacyRes = await supabase
+          .from("live_tests")
+          .select(LIVE_TEST_METADATA_COLUMNS_LEGACY)
+          .order("created_at", { ascending: false });
+        data = legacyRes.data as any[] | null;
+        error = legacyRes.error;
+      }
 
       if (!error && Array.isArray(data)) {
-        const mappedTests: LiveTest[] = data.map((row: any) => ({
-          id: row.id,
-          title: row.title,
-          hindiTitle: row.hindi_title || row.title,
-          examCategory: row.exam_category || "RAS Pre",
-          status: row.status || "upcoming",
-          startTime: row.start_time || undefined,
-          endTime: row.end_time || undefined,
-          durationMinutes: Number(row.duration_minutes) || 120,
-          totalMarks: Number(row.total_marks) || 200,
-          marksPerQuestion: Number(row.marks_per_question) || 2,
-          negativeMarking: row.negative_marking != null && Number.isFinite(Number(row.negative_marking)) ? Number(row.negative_marking) : 0.66,
-          questionCount: Number(row.question_count) || (Array.isArray(row.questions) ? row.questions.length : 0),
-          questions: Array.isArray(row.questions) ? row.questions : [],
-          instructions: row.instructions || "",
-          participantCount: Number(row.participant_count) || 0,
-          coachingId: row.coaching_id || undefined,
-          examId: row.exam_id || undefined,
-          seriesId: row.series_id || undefined,
-          createdAt: row.created_at || new Date().toISOString(),
-          updatedAt: row.updated_at || new Date().toISOString(),
-        }));
-
         const local = loadLocalLiveTests();
+        const localById = new Map(local.map((t) => [t.id, t]));
+
+        const mappedTests: LiveTest[] = data.map((row: any) => {
+          const existingLocal = localById.get(row.id);
+          const sameVersion = Boolean(
+            existingLocal &&
+              row.updated_at &&
+              existingLocal.updatedAt === row.updated_at &&
+              Array.isArray(existingLocal.questions) &&
+              existingLocal.questions.length > 0
+          );
+          const preservedQuestions = sameVersion ? existingLocal!.questions : [];
+          return {
+            id: row.id,
+            title: row.title,
+            hindiTitle: row.hindi_title || row.title,
+            examCategory: row.exam_category || "RAS Pre",
+            status: row.status || "upcoming",
+            startTime: row.start_time || undefined,
+            endTime: row.end_time || undefined,
+            durationMinutes: Number(row.duration_minutes) || 120,
+            totalMarks: Number(row.total_marks) || 200,
+            marksPerQuestion: Number(row.marks_per_question) || 2,
+            negativeMarking: row.negative_marking != null && Number.isFinite(Number(row.negative_marking)) ? Number(row.negative_marking) : 0.66,
+            questionCount: Number(row.question_count) || preservedQuestions.length,
+            questions: preservedQuestions,
+            instructions: row.instructions || "",
+            participantCount: Number(row.participant_count) || 0,
+            coachingId: row.coaching_id || undefined,
+            examId: row.exam_id || undefined,
+            seriesId: row.series_id || undefined,
+            createdAt: row.created_at || new Date().toISOString(),
+            updatedAt: row.updated_at || new Date().toISOString(),
+          };
+        });
+
         const serverIds = new Set(mappedTests.map((t) => t.id));
         const stagedLocal = local.filter((t) => !serverIds.has(t.id) && !deletedIds.has(t.id));
         const merged = [...mappedTests.filter((t) => !deletedIds.has(t.id)), ...stagedLocal];
 
         saveLocalLiveTests(merged);
-        return merged.map((t) => (admin ? t : sanitizeLiveTestForPublic(t)));
+        lastLiveTestsFetchAt = Date.now();
+        return merged;
       }
     } catch (e) {
       console.warn("[LiveTestStorage] Error fetching live tests from Supabase:", e);
     }
-  }
 
-  const local = loadLocalLiveTests()
-    .filter((t) => !deletedIds.has(t.id))
-    .map((t) => (admin ? t : sanitizeLiveTestForPublic(t)));
-  return local;
+    return loadLocalLiveTests().filter((t) => !deletedIds.has(t.id));
+  })().finally(() => {
+    inFlightLiveTestsFetch = null;
+  });
+
+  const result = await inFlightLiveTestsFetch;
+  return result.filter((t) => !deletedIds.has(t.id)).map((t) => (admin ? t : sanitizeLiveTestForPublic(t)));
 }
 
 /**
@@ -181,6 +240,12 @@ export async function saveLiveTest(test: Partial<LiveTest> & { id: string; title
     ? deduplicateQuestions(test.questions)
     : (existing && Array.isArray(existing.questions) ? existing.questions : []);
 
+  const isMetadataOnlyUpdate =
+    Boolean(existing) &&
+    (existing?.questionCount || 0) > 0 &&
+    (!existing?.questions || existing.questions.length === 0) &&
+    (!Array.isArray(test.questions) || test.questions.length === 0);
+
   const updatedTest: LiveTest = {
     ...(existing || {}),
     ...test,
@@ -192,7 +257,7 @@ export async function saveLiveTest(test: Partial<LiveTest> & { id: string; title
     negativeMarking: test.negativeMarking ?? existing?.negativeMarking ?? 0.66,
     questions,
     updatedAt: new Date().toISOString(),
-    questionCount: questions.length,
+    questionCount: isMetadataOnlyUpdate ? (existing?.questionCount || 0) : questions.length,
     createdAt: existing?.createdAt ? existing.createdAt : (test.createdAt || new Date().toISOString()),
   };
 
@@ -205,11 +270,11 @@ export async function saveLiveTest(test: Partial<LiveTest> & { id: string; title
   }
 
   saveLocalLiveTests(newList);
+  lastLiveTestsFetchAt = 0;
 
   // Sync to Supabase
   if (isSupabaseConfigured()) {
-    const upsertRow = {
-      id: updatedTest.id,
+    const metadataRow = {
       title: updatedTest.title,
       hindi_title: updatedTest.hindiTitle || updatedTest.title,
       exam_category: updatedTest.examCategory || "RAS Pre",
@@ -220,8 +285,6 @@ export async function saveLiveTest(test: Partial<LiveTest> & { id: string; title
       total_marks: Number(updatedTest.totalMarks) || 200,
       marks_per_question: Number(updatedTest.marksPerQuestion) || 2,
       negative_marking: updatedTest.negativeMarking != null && Number.isFinite(Number(updatedTest.negativeMarking)) ? Number(updatedTest.negativeMarking) : 0.66,
-      question_count: updatedTest.questionCount,
-      questions: updatedTest.questions,
       instructions: updatedTest.instructions || "",
       participant_count: Number(updatedTest.participantCount) || 0,
       coaching_id: updatedTest.coachingId || null,
@@ -229,13 +292,25 @@ export async function saveLiveTest(test: Partial<LiveTest> & { id: string; title
       series_id: updatedTest.seriesId || null,
       updated_at: updatedTest.updatedAt,
     };
+    const upsertRow = {
+      id: updatedTest.id,
+      ...metadataRow,
+      question_count: updatedTest.questionCount,
+      questions: updatedTest.questions,
+    };
     try {
-      let { error } = await supabase.from("live_tests").upsert(upsertRow);
+      const writeRow = async (row: any) =>
+        isMetadataOnlyUpdate
+          ? supabase.from("live_tests").update(row).eq("id", updatedTest.id)
+          : supabase.from("live_tests").upsert(row);
+
+      const initialRow = isMetadataOnlyUpdate ? metadataRow : upsertRow;
+      let { error } = await writeRow(initialRow);
       // Pre-migration databases lack coaching_id/exam_id/series_id columns:
       // retry without the tags instead of silently losing the whole save.
       if (error && /coach(ing_id)|exam_id|series_id/i.test(error.message || "")) {
-        const { coaching_id: _c, exam_id: _e, series_id: _s, ...rowWithoutTags } = upsertRow as any;
-        const retryRes = await supabase.from("live_tests").upsert(rowWithoutTags);
+        const { coaching_id: _c, exam_id: _e, series_id: _s, ...rowWithoutTags } = initialRow as any;
+        const retryRes = await writeRow(rowWithoutTags);
         error = retryRes.error;
         if (!error) {
           console.warn("[LiveTestStorage] Saved without coaching tags (run 20261215_coaching_hierarchy_cloud migration).");
@@ -244,7 +319,7 @@ export async function saveLiveTest(test: Partial<LiveTest> & { id: string; title
       const isTransientError = (err: any) =>
         /abort|timed?\s*out|fetch|network|429|502|503|504/i.test(`${err?.code || ""} ${err?.message || ""}`);
       if (error && isTransientError(error)) {
-        const retry = await supabase.from("live_tests").upsert(upsertRow);
+        const retry = await writeRow(initialRow);
         error = retry.error;
       }
       if (error) {
@@ -418,6 +493,7 @@ export function subscribeToLiveTests(
   }).catch(() => {});
 
   let channel: any = null;
+  let refreshTimer: ReturnType<typeof setTimeout> | null = null;
   if (isSupabaseConfigured()) {
     try {
       channel = supabase
@@ -426,7 +502,11 @@ export function subscribeToLiveTests(
           "postgres_changes",
           { event: "*", schema: "public", table: "live_tests" },
           () => {
-            fetchLiveTests().then((updated) => callback(updated)).catch(() => {});
+            if (refreshTimer) clearTimeout(refreshTimer);
+            refreshTimer = setTimeout(() => {
+              refreshTimer = null;
+              fetchLiveTests({ force: true }).then((updated) => callback(updated)).catch(() => {});
+            }, 4_000);
           }
         )
         .subscribe();
@@ -436,6 +516,10 @@ export function subscribeToLiveTests(
   }
 
   return () => {
+    if (refreshTimer) {
+      clearTimeout(refreshTimer);
+      refreshTimer = null;
+    }
     if (channel) {
       try {
         supabase.removeChannel(channel);
@@ -555,7 +639,7 @@ export async function gradeAndSubmitLiveTestDirectly(options: DirectGradeOptions
     try {
       const { data } = await supabase
         .from("live_tests")
-        .select("*")
+        .select("title,marks_per_question,negative_marking,total_marks,questions")
         .eq("id", testId)
         .maybeSingle();
 

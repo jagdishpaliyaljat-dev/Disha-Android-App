@@ -181,7 +181,7 @@ function saveFeaturesLocally(features: Record<FeatureKey, AppFeatureItem>): void
 
 let inFlightCloudFetch: Promise<Record<FeatureKey, AppFeatureItem>> | null = null;
 let lastCloudFetchAt = 0;
-const CLOUD_FETCH_TTL_MS = 15_000;
+const CLOUD_FETCH_TTL_MS = 10 * 60_000;
 
 /**
  * Fetch latest features from Supabase app_settings table (deduplicated)
@@ -363,7 +363,7 @@ export function subscribeToAppFeatureUpdates(
 
   const handleRefreshSignal = () => {
     if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
-    fetchAppFeaturesFromCloud(true).then(onUpdate).catch(() => {});
+    fetchAppFeaturesFromCloud(false).then(onUpdate).catch(() => {});
   };
 
   const handleUsersControlUpdated = () => {
@@ -376,7 +376,7 @@ export function subscribeToAppFeatureUpdates(
     window.addEventListener("disha-users-app-control-updated", handleUsersControlUpdated);
     window.addEventListener("storage", handleStorage);
     window.addEventListener("online", handleRefreshSignal);
-    pollTimer = window.setInterval(handleRefreshSignal, 120_000);
+    pollTimer = window.setInterval(handleRefreshSignal, 10 * 60_000);
   }
   if (typeof document !== "undefined") {
     document.addEventListener("visibilitychange", handleRefreshSignal);

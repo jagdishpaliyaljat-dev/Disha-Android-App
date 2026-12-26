@@ -164,13 +164,13 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
     if (activeTab === "coupons") loadCoupons();
   }, [activeTab, loadOrders, loadSubscriptions, loadRefunds, loadCoupons]);
 
-  // Auto-refresh active monetization tab data every 60s while the panel is visible
+  // Auto-refresh active monetization tab data every 5 minutes while the panel is visible
   const [autoRefreshTick, setAutoRefreshTick] = useState(0);
   useEffect(() => {
     const timer = window.setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
       setAutoRefreshTick((prev) => prev + 1);
-    }, 60000);
+    }, 5 * 60_000);
     return () => window.clearInterval(timer);
   }, []);
 

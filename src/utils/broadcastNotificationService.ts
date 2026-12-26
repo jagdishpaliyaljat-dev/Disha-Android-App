@@ -675,7 +675,10 @@ export function subscribeToBroadcastAnnouncements(
       .catch(() => {});
   };
 
-  const timer = window.setInterval(poll, 2 * 60 * 1000);
+  const timer = window.setInterval(() => {
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+    poll();
+  }, 10 * 60 * 1000);
   return () => {
     window.clearInterval(timer);
   };

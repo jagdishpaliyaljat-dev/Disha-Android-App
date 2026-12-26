@@ -135,6 +135,25 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
     }
   }, [liveTests, selectedTestId]);
 
+  useEffect(() => {
+    if (contentType !== "mock_test" || !selectedTestId) return;
+    const target = liveTests.find((t) => t.id === selectedTestId);
+    if (!target || (Array.isArray(target.questions) && target.questions.length > 0)) return;
+    let cancelled = false;
+    import("../utils/liveTestStorage")
+      .then(({ fetchMCQsByLiveTest }) => fetchMCQsByLiveTest(selectedTestId))
+      .then((qs) => {
+        if (cancelled || !Array.isArray(qs) || qs.length === 0) return;
+        setLiveTests((prev) =>
+          prev.map((t) => (t.id === selectedTestId ? { ...t, questions: qs, questionCount: qs.length } : t))
+        );
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [contentType, selectedTestId, liveTests]);
+
   const filterType: "all" | "wrong" | "bookmarked" =
     contentType === "wrong_practice" || contentType === "wrong_review"
       ? "wrong"

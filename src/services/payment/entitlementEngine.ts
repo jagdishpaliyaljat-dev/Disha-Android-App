@@ -194,7 +194,11 @@ export async function refreshUserEntitlements(): Promise<{
     syncEntitlementSnapshotFromServer().catch(() => ({ synced: false })),
   ]);
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("disha_subscription_updated", { detail: snap }));
+    window.dispatchEvent(
+      new CustomEvent("disha_subscription_updated", {
+        detail: { ...snap, source: "entitlement_engine" },
+      })
+    );
   }
   return snap;
 }

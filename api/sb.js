@@ -177,6 +177,35 @@ export default async function handler(req, res) {
     if (contentType) res.setHeader('Content-Type', contentType);
     if (contentRange) res.setHeader('Content-Range', contentRange);
 
+    // Edge-cache ONLY anonymous GET reads on public catalog tables to cut
+    // repeat Supabase egress during ISP-blocked proxy failover. Never cache
+    // authenticated requests or user-specific tables.
+    const isAnonGet =
+      method === 'GET' &&
+      upstream.status >= 200 &&
+      upstream.status < 300 &&
+      !req.headers?.authorization;
+    const PUBLIC_CATALOG_REST_PREFIXES = [
+      'rest/v1/subjects',
+      'rest/v1/chapters',
+      'rest/v1/topics',
+      'rest/v1/subtopics',
+      'rest/v1/app_settings',
+      'rest/v1/app_system_configs',
+      'rest/v1/broadcast_notifications',
+      'rest/v1/banners',
+      'rest/v1/articles',
+      'rest/v1/pyq_papers',
+      'rest/v1/pyq_folders',
+      'rest/v1/subscription_plans',
+      'rest/v1/feature_access_rules',
+    ];
+    if (isAnonGet && PUBLIC_CATALOG_REST_PREFIXES.some((p) => subPath === p || subPath.startsWith(`${p}?`))) {
+      res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    } else if (method === 'GET' || method === 'HEAD') {
+      res.setHeader('Cache-Control', 'no-store');
+    }
+
     if (method === 'HEAD') {
       return res.end();
     }

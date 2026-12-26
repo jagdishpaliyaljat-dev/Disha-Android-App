@@ -769,7 +769,12 @@ function AppContent({
       window.addEventListener('disha_app_config_center_updated', onConfigEvent);
       window.addEventListener('disha-users-app-control-updated', onConfigEvent);
     }
-    const pollTimer = typeof window !== 'undefined' ? window.setInterval(refreshCloudConfig, 120_000) : null;
+    const pollTimer = typeof window !== 'undefined'
+      ? window.setInterval(() => {
+          if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+          refreshCloudConfig();
+        }, 10 * 60_000)
+      : null;
     return () => {
       unsub();
       if (typeof document !== 'undefined') {
@@ -1152,7 +1157,7 @@ function AppContent({
           .then(({ refreshUserEntitlements }) => refreshUserEntitlements().catch(() => {}))
           .catch(() => {});
       }
-    }, 120000);
+    }, 10 * 60_000);
     return () => clearInterval(timer);
   }, [syncAllNotifications]);
 
@@ -3396,32 +3401,53 @@ function AppContent({
 
     const syncFromSupabase = async (force: boolean = false) => {
       try {
-        const { fetchFullAuthoritativeCurriculum } = await import('./utils/supabaseSyncService');
-        const { subjects: subs, chapters: chaps, topics: tops, subTopics: subTops, questions: mcqs } = await fetchFullAuthoritativeCurriculum({ force });
+        const { fetchCurriculumMetadataFromCacheOrCloud } = await import('./utils/supabaseSyncService');
+        const { subjects: subs, chapters: chaps, topics: tops, subTopics: subTops } = await fetchCurriculumMetadataFromCacheOrCloud({ force });
+        const mcqs: Question[] = [];
         if (!isSubscribed) return;
         if (subs && subs.length > 0) {
           setQuestionsStore((prev) => {
+            const prevSubCount = new Map((prev.customSubjects || []).map((s) => [s.id, s.questionCount || 0]));
+            const prevChapCount = new Map((prev.customChapters || []).map((c) => [c.id, c.questionCount || 0]));
+            const prevTopCount = new Map((prev.customTopics || []).map((t) => [t.id, t.questionCount || 0]));
+            const prevSubTopCount = new Map((prev.customSubTopics || []).map((st) => [st.id, st.questionCount || 0]));
+
             // 1. Non-destructive merge: preserve local user-added subjects not yet on server
             const existingUserSubs = (prev.customSubjects || []).filter(
               (s) => (s.isUserAdded || String(s.id).startsWith("subj-")) && !subs.some((sub) => sub.id === s.id)
             );
-            const mergedSubs = [...subs, ...existingUserSubs];
+            const mergedSubs = [
+              ...subs.map((s) => ({ ...s, questionCount: s.questionCount || prevSubCount.get(s.id) || 0 })),
+              ...existingUserSubs,
+            ];
 
             // 2. Non-destructive merge for chapters
             const existingUserChaps = (prev.customChapters || []).filter(
               (c) => (c.isUserAdded || String(c.id).startsWith("custom-ch-")) && !chaps.some((ch) => ch.id === c.id)
             );
-            const mergedChaps = [...(chaps && chaps.length > 0 ? chaps : prev.customChapters || []), ...existingUserChaps];
+            const mergedChaps = [
+              ...(chaps && chaps.length > 0
+                ? chaps.map((c) => ({ ...c, questionCount: c.questionCount || prevChapCount.get(c.id) || 0 }))
+                : prev.customChapters || []),
+              ...existingUserChaps,
+            ];
 
             // 3. Non-destructive merge for topics
             const existingUserTops = (prev.customTopics || []).filter(
               (t) => (t.isUserAdded || String(t.id).startsWith("custom-topic-")) && !tops.some((top) => top.id === t.id)
             );
-            const mergedTops = [...(tops && tops.length > 0 ? tops : prev.customTopics || []), ...existingUserTops];
+            const mergedTops = [
+              ...(tops && tops.length > 0
+                ? tops.map((t) => ({ ...t, questionCount: t.questionCount || prevTopCount.get(t.id) || 0 }))
+                : prev.customTopics || []),
+              ...existingUserTops,
+            ];
 
             // 3b. Non-destructive merge for sub-topics (preserving deletedSubTopicIds & pending local drafts)
             const deletedSubTopSet = new Set(prev.deletedSubTopicIds || []);
-            const serverSubTops = (subTops || []).filter((st) => st && st.id && !deletedSubTopSet.has(st.id));
+            const serverSubTops = (subTops || [])
+              .filter((st) => st && st.id && !deletedSubTopSet.has(st.id))
+              .map((st) => ({ ...st, questionCount: st.questionCount || prevSubTopCount.get(st.id) || 0 }));
             const existingUserSubTops = (prev.customSubTopics || []).filter(
               (st) =>
                 st &&

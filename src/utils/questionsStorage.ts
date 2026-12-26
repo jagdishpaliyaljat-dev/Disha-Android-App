@@ -517,7 +517,6 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
         const storedCurriculumHash = safeGetLocalStorageItem("disha2020_r2_curriculum_hash_v1");
         const needsCurriculumFetch =
           (inMemoryQuestionsStore.customSubjects?.length || 0) === 0 ||
-          (inMemoryQuestionsStore.cloudCacheQuestions?.length || 0) < 5000 ||
           !r2Manifest?.curriculumHash ||
           r2Manifest.curriculumHash !== storedCurriculumHash;
 
@@ -639,24 +638,26 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
       }
     }
 
-    // Hydrate directly from Supabase only for admins (student reads are served by R2/local cache)
+    // Hydrate curriculum metadata only from Supabase for admins when R2/local cache has no subjects.
+    // Never auto-pull the full 15k+ questions bank on startup (saves massive Supabase egress).
     if (
       storeSaveGeneration === hydrationStartGeneration &&
-      ((inMemoryQuestionsStore.customSubjects?.length || 0) === 0 || (inMemoryQuestionsStore.cloudCacheQuestions?.length || 0) < 5000)
+      (inMemoryQuestionsStore.customSubjects?.length || 0) === 0
     ) {
       try {
         const { isSupabaseConfigured } = await import("../lib/supabase");
         const { isUserAdmin, loadUserProfile } = await import("./userProfileStorage");
         if (isSupabaseConfigured() && isUserAdmin(loadUserProfile())) {
-          const { fetchFullAuthoritativeCurriculum } = await import("./supabaseSyncService");
-          const curriculumRes: any = await fetchFullAuthoritativeCurriculum();
+          const { fetchCurriculumMetadataFromCacheOrCloud } = await import("./supabaseSyncService");
+          const curriculumRes: any = await fetchCurriculumMetadataFromCacheOrCloud();
           if (storeSaveGeneration !== hydrationStartGeneration) {
             return Object.assign({}, inMemoryQuestionsStore, {
               __restoredFromIdb: restored,
               __restoredQuestionCount: restoredCount,
             });
           }
-          const { subjects: sbSubjects, chapters: sbChapters, topics: sbTopics, questions: sbQuestions } = curriculumRes;
+          const { subjects: sbSubjects, chapters: sbChapters, topics: sbTopics } = curriculumRes;
+          const sbQuestions: Question[] = [];
           const sbSubTopics: SubTopic[] = Array.isArray(curriculumRes?.subTopics) ? curriculumRes.subTopics : [];
           if (sbSubjects && sbSubjects.length > 0) {
             const currentSubs = inMemoryQuestionsStore.customSubjects || [];

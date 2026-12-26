@@ -267,12 +267,12 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
   const [range, setRange] = React.useState<RangeDays>(30);
   const [refreshToken, setRefreshToken] = React.useState(0);
 
-  // Auto-refresh analytics every 45s while the admin panel is visible
+  // Auto-refresh analytics every 5 minutes while the admin panel is visible
   React.useEffect(() => {
     const timer = window.setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
       setRefreshToken((prev) => prev + 1);
-    }, 45000);
+    }, 5 * 60_000);
     return () => window.clearInterval(timer);
   }, []);
 

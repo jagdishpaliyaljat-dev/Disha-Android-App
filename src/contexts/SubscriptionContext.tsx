@@ -411,14 +411,16 @@ export const SubscriptionProvider: React.FC<{
     }
 
     let lastFocusRefreshTs = 0;
-    const onExternalRefresh = () => {
+    const onExternalRefresh = (e?: Event) => {
       if (skipSelfDispatchRef.current) return;
+      const detail = (e as CustomEvent | undefined)?.detail;
+      if (detail?.source === "entitlement_engine") return;
       fetchSubscription();
     };
     const onFocusRefresh = () => {
       if (skipSelfDispatchRef.current) return;
       const now = Date.now();
-      if (now - lastFocusRefreshTs < 90_000) return;
+      if (now - lastFocusRefreshTs < 5 * 60_000) return;
       lastFocusRefreshTs = now;
       fetchSubscription();
     };

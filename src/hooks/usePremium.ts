@@ -319,14 +319,16 @@ export function usePremium(userProfile?: UserProfile | null): PremiumState {
 
     // 2. Window events from in-app checkout / login (throttled focus refresh)
     let lastFocusRefreshTs = 0;
-    const handleSubUpdated = () => {
+    const handleSubUpdated = (e?: Event) => {
       if (skipSelfDispatchRef.current) return;
+      const detail = (e as CustomEvent | undefined)?.detail;
+      if (detail?.source === "entitlement_engine") return;
       fetchSubscription();
     };
     const handleFocus = () => {
       if (skipSelfDispatchRef.current) return;
       const now = Date.now();
-      if (now - lastFocusRefreshTs < 90_000) return;
+      if (now - lastFocusRefreshTs < 5 * 60_000) return;
       lastFocusRefreshTs = now;
       fetchSubscription();
     };

@@ -2,12 +2,12 @@ name: Run Scheduled Notification Campaigns
 
 # Invokes the smart-notification-dispatcher edge function with
 # action=run_scheduled (secret-gated via x-reconcile-secret) so campaigns
-# scheduled from the Admin Panel fire automatically within ~10 minutes.
+# scheduled from the Admin Panel fire automatically within ~30 minutes.
 # GitHub cron schedules are best-effort and can be delayed at peak times.
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
