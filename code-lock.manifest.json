@@ -540,7 +540,7 @@
     "src/components/PWAUpdateToast.tsx": "7357411724656bc62e12386ad1faf0fec8637693a9e36964393b04ef5449662e",
     "src/components/PYQVaultTab.tsx": "4c4f427eec2fc948ebbfd3a776a3e1b6e6cb2dc41749530dd81ad2629a2d8d2b",
     "src/components/ParsedQuestion.tsx": "ff0aa91fd49de9b1adf68844a847f88172449559706cbd0190cb564ae1a2fe91",
-    "src/components/PlayStoreDownloadModal.tsx": "f152a7d2af478d2b9c0800755863e7e6a26d60d5aa9d2b819b3478f6ddb25b8c",
+    "src/components/PlayStoreDownloadModal.tsx": "e31d6f0765a83e35b205e33d7a71764a267eaf5cdcc8c17aea083f0704b39a7d",
     "src/components/PlayStoreReviewPromptModal.tsx": "9d1ccf4c95df6364e277c53a1505556ff1f99b9c863163022b9cdaa6a6bc023d",
     "src/components/PricingPage.tsx": "6d64bf123e8147c0326139c087b5aaec910d5abf88b8bb31989713698fe191f5",
     "src/components/PrivacyPolicyPage.tsx": "e0d2ee485b8bfd19540282f183f3653967abca0085365bcff7e77d553e5d34e7",
@@ -1142,6 +1142,7 @@
     "tests/phase8.4-admin-compatibility.test.ts": "cd244cf8e556fdb7918369aac58e4aa7bf29571d15b9548c0e0cd3d75340ceab",
     "tests/phase8_gap_remediation_test.ts": "5fa8afe02ff9c056951f24ad4033ea86b0ebda0e49a8d5e6d142ebfd584d83cd",
     "tests/pilot-import-readiness.test.ts": "4947ccc5f655b86455dcae963b0521ccf7569f51c1741f60f45d9f82deeb70b0",
+    "tests/play-store-download-modal.test.tsx": "f616134280749cd0a93a231b55f38dbd61a801ba1232678284d07a51f5c539c7",
     "tests/postgrest-filter.test.ts": "0e6693fb5a053c66e7411c6e67ec97aaf6b0f71a95bcc60e9dfa22ce40a5be94",
     "tests/practice-mcq-submit-and-back.test.tsx": "8c75881b98e7cd4d60407ad646f7f3bcb797f41e99ce3c98eade72682c5690d1",
     "tests/premium-launch-default.test.ts": "ed50f4394e1c694786e9993456665504060f558de382a5d45b3bbc14873aa9b8",
@@ -1216,7 +1217,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-26T15:15:32.408Z",
+  "lastSealedAt": "2026-12-26T15:29:58.893Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
