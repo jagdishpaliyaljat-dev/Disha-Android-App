@@ -180,3 +180,19 @@ export function validateVersionControl(
   }
   return null;
 }
+
+/**
+ * Non-blocking informational notice for admin force-update UI:
+ * highlights when forceUpdate is ON and latestVersion equals the running build
+ * (older users get forced, while devices already on currentVersion see no popup).
+ */
+export function getVersionControlNotice(
+  vc?: { latestVersion?: string; minSupportedVersion?: string; forceUpdate?: boolean } | null,
+  currentVersion: string = CURRENT_APP_VERSION
+): string | null {
+  if (!vc) return null;
+  if (vc.forceUpdate && vc.latestVersion && compareSemver(vc.latestVersion, currentVersion) === 0) {
+    return `Force update is ON for v${vc.latestVersion} (same as current build v${currentVersion}). Devices already on v${currentVersion} won't see a popup — only older versions (< v${vc.latestVersion}) will be forced to update.`;
+  }
+  return null;
+}

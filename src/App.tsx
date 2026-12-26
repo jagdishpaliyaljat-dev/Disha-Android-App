@@ -4142,6 +4142,15 @@ function AppContent({
 
   // Mandatory Force Update Hard-Lock Gate: runs BEFORE unauthenticated /admin login gate so it cannot be bypassed
   if (isUpdateModalOpen && updateInfo.isHardLock) {
+    const canOpenAdminFromLock = Boolean(
+      isProfileAuth && userProfile && isUserAdmin(userProfile) && serverVerifiedAdmin
+    );
+    const handleOpenAdminFromLock = canOpenAdminFromLock
+      ? () => {
+          warmAdminChunks();
+          setActiveTab('admin');
+        }
+      : undefined;
     const hardLockFallback = (
       <div className="max-w-sm w-full mx-4 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-6 text-center space-y-4 shadow-2xl">
         <h2 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -4158,6 +4167,15 @@ function AppContent({
         >
           Update Now
         </a>
+        {handleOpenAdminFromLock && (
+          <button
+            type="button"
+            onClick={handleOpenAdminFromLock}
+            className="w-full min-h-[44px] py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-ink-700 cursor-pointer"
+          >
+            Open Admin Panel
+          </button>
+        )}
       </div>
     );
     return (
@@ -4169,6 +4187,7 @@ function AppContent({
               <AppUpdateModal
                 isOpen={true}
                 updateInfo={updateInfo}
+                onOpenAdmin={handleOpenAdminFromLock}
               />
             </React.Suspense>
           </OverlayErrorBoundary>

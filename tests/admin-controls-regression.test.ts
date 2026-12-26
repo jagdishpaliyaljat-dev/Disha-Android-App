@@ -268,4 +268,27 @@ describe("Admin Controls End-to-End Regression Suite", () => {
     expect(isAppFeatureEnabled("test_series")).toBe(false);
     expect(isAppFeatureEnabled("leaderboard")).toBe(false);
   });
+
+  it("Force Update: UpdatesRollbackPage exposes releaseNotes editor, equal-version notice, and higher-min confirmation; App.tsx gates admin recovery on serverVerifiedAdmin", () => {
+    const pageSrc = fs.readFileSync(
+      path.resolve(__dirname, "../src/components/admin/appControl/UpdatesRollbackPage.tsx"),
+      "utf-8"
+    );
+    expect(pageSrc).toContain("p.releaseNotes");
+    expect(pageSrc).toContain("getVersionControlNotice");
+    expect(pageSrc).toContain("confirmHigherMin");
+    expect(pageSrc).toContain("Boolean(p.latestVersion && p.minSupportedVersion)");
+
+    const modalSrc = fs.readFileSync(
+      path.resolve(__dirname, "../src/components/AppUpdateModal.tsx"),
+      "utf-8"
+    );
+    expect(modalSrc).toContain("isHardLock && onOpenAdmin");
+
+    const appSrc = fs.readFileSync(path.resolve(__dirname, "../src/App.tsx"), "utf-8");
+    expect(appSrc).toContain(
+      "isProfileAuth && userProfile && isUserAdmin(userProfile) && serverVerifiedAdmin"
+    );
+    expect(appSrc).toContain("onOpenAdmin={handleOpenAdminFromLock}");
+  });
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateVersionControl } from "../src/utils/versionUtils";
+import { getVersionControlNotice, validateVersionControl } from "../src/utils/versionUtils";
 
 const CURRENT = "1.0.173";
 
@@ -59,5 +59,31 @@ describe("validateVersionControl", () => {
     expect(validateVersionControl(null, CURRENT)).toBeNull();
     expect(validateVersionControl(undefined, CURRENT)).toBeNull();
     expect(validateVersionControl({}, CURRENT)).toBeNull();
+  });
+});
+
+describe("getVersionControlNotice", () => {
+  it("returns info notice when forceUpdate is on and latestVersion equals currentVersion", () => {
+    const notice = getVersionControlNotice(
+      { latestVersion: CURRENT, minSupportedVersion: "1.0.100", forceUpdate: true },
+      CURRENT
+    );
+    expect(notice).toContain("won't see a popup");
+  });
+
+  it("returns null when forceUpdate is off or latestVersion differs", () => {
+    expect(
+      getVersionControlNotice(
+        { latestVersion: CURRENT, minSupportedVersion: "1.0.100", forceUpdate: false },
+        CURRENT
+      )
+    ).toBeNull();
+    expect(
+      getVersionControlNotice(
+        { latestVersion: "1.0.200", minSupportedVersion: "1.0.100", forceUpdate: true },
+        CURRENT
+      )
+    ).toBeNull();
+    expect(getVersionControlNotice(null, CURRENT)).toBeNull();
   });
 });

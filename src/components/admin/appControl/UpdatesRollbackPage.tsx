@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { AlertTriangle, Globe, History, RotateCcw, Smartphone } from "lucide-react";
+import { AlertTriangle, Globe, History, Info, RotateCcw, Smartphone } from "lucide-react";
 import {
   fetchUsersAppControlHistory,
   rollbackUsersAppControl,
@@ -15,6 +15,8 @@ import { triggerAdminToast } from "../../../utils/adminToast";
 import {
   CURRENT_APP_VERSION,
   checkAppUpdateStatus,
+  compareSemver,
+  getVersionControlNotice,
   validateVersionControl,
 } from "../../../utils/versionUtils";
 import { UsersAppControlLayout } from "./UsersAppControlLayout";
@@ -23,12 +25,47 @@ interface Props {
   adminEmail?: string;
 }
 
+function getPlatformGuardrail(p: PlatformUpdateConfig, currentVersion: string) {
+  const warning = validateVersionControl(
+    {
+      latestVersion: p.latestVersion,
+      minSupportedVersion: p.minSupportedVersion,
+      forceUpdate: p.forceUpdate,
+    },
+    currentVersion
+  );
+  const notice = getVersionControlNotice(
+    {
+      latestVersion: p.latestVersion,
+      minSupportedVersion: p.minSupportedVersion,
+      forceUpdate: p.forceUpdate,
+    },
+    currentVersion
+  );
+  const hasMinAboveLatest =
+    Boolean(p.latestVersion && p.minSupportedVersion) &&
+    compareSemver(p.minSupportedVersion, p.latestVersion) > 0;
+  const hasStaleForceLatest =
+    Boolean(p.forceUpdate && p.latestVersion) &&
+    compareSemver(p.latestVersion, currentVersion) < 0;
+  const isConfirmableHigherMin =
+    Boolean(p.latestVersion && p.minSupportedVersion) &&
+    compareSemver(p.minSupportedVersion, currentVersion) > 0 &&
+    !hasMinAboveLatest &&
+    !hasStaleForceLatest;
+  return { warning, notice, isConfirmableHigherMin };
+}
+
 export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) => {
   const { config, loading, refresh } = useUsersAppControl();
   const [draft, setDraft] = useState<UsersAppControlConfig>(config);
   const [history, setHistory] = useState<UsersAppControlHistoryEntry[]>([]);
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [confirmHigherMin, setConfirmHigherMin] = useState<{ android: boolean; web: boolean }>({
+    android: false,
+    web: false,
+  });
   const [notifyOnSave, setNotifyOnSave] = useState(false);
   const [notifyTitle, setNotifyTitle] = useState("नया ऐप अपडेट उपलब्ध!");
   const [notifyMessage, setNotifyMessage] = useState("बेहतर अनुभव के लिए Disha PYQ का नया वर्ज़न अपडेट करें।");
@@ -36,6 +73,7 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
   useEffect(() => {
     setDraft(config);
     setIsDirty(false);
+    setConfirmHigherMin({ android: false, web: false });
     fetchUsersAppControlHistory().then(setHistory);
   }, [config]);
 
@@ -43,6 +81,9 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
     platform: "android" | "web",
     patch: Partial<PlatformUpdateConfig>
   ) => {
+    if ("minSupportedVersion" in patch || "latestVersion" in patch || "forceUpdate" in patch) {
+      setConfirmHigherMin((prev) => ({ ...prev, [platform]: false }));
+    }
     setDraft((prev) => ({
       ...prev,
       updates: {
@@ -54,27 +95,28 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
   };
 
   const handleSave = async () => {
-    const androidWarning = validateVersionControl(
-      {
-        latestVersion: draft.updates.android.latestVersion,
-        minSupportedVersion: draft.updates.android.minSupportedVersion,
-        forceUpdate: draft.updates.android.forceUpdate,
-      },
-      CURRENT_APP_VERSION
-    );
-    const webWarning = validateVersionControl(
-      {
-        latestVersion: draft.updates.web.latestVersion,
-        minSupportedVersion: draft.updates.web.minSupportedVersion,
-        forceUpdate: draft.updates.web.forceUpdate,
-      },
-      CURRENT_APP_VERSION
-    );
-    if (androidWarning || webWarning) {
+    const androidCheck = getPlatformGuardrail(draft.updates.android, CURRENT_APP_VERSION);
+    const webCheck = getPlatformGuardrail(draft.updates.web, CURRENT_APP_VERSION);
+
+    const blockingAndroid =
+      androidCheck.warning && !(androidCheck.isConfirmableHigherMin && confirmHigherMin.android)
+        ? androidCheck.warning
+        : null;
+    const blockingWeb =
+      webCheck.warning && !(webCheck.isConfirmableHigherMin && confirmHigherMin.web)
+        ? webCheck.warning
+        : null;
+
+    if (blockingAndroid || blockingWeb) {
+      const needsConfirm =
+        (blockingAndroid && androidCheck.isConfirmableHigherMin) ||
+        (blockingWeb && webCheck.isConfirmableHigherMin);
       triggerAdminToast(
         "error",
-        "Invalid Version Gate",
-        androidWarning || webWarning || "Please fix version settings before publishing."
+        needsConfirm ? "Confirmation Required" : "Invalid Version Gate",
+        needsConfirm
+          ? "Please tick the confirmation box to confirm the new version is already live on the Store/Web before raising Min Supported."
+          : blockingAndroid || blockingWeb || "Please fix version settings before publishing."
       );
       return;
     }
@@ -89,6 +131,7 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
     setIsSaving(false);
     if (res.success) {
       setIsDirty(false);
+      setConfirmHigherMin({ android: false, web: false });
       fetchUsersAppControlHistory().then(setHistory);
       triggerAdminToast("success", "Updates Saved", "App version rules updated.");
     } else {
@@ -117,14 +160,8 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
     const preview = checkAppUpdateStatus(CURRENT_APP_VERSION, undefined, platform, {
       [platform]: { ...p, downloadUrl: p.storeUrl },
     });
-    const guardrailWarning = validateVersionControl(
-      {
-        latestVersion: p.latestVersion,
-        minSupportedVersion: p.minSupportedVersion,
-        forceUpdate: p.forceUpdate,
-      },
-      CURRENT_APP_VERSION
-    );
+    const { warning: guardrailWarning, notice: guardrailNotice, isConfirmableHigherMin } =
+      getPlatformGuardrail(p, CURRENT_APP_VERSION);
     return (
       <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between gap-3">
@@ -166,9 +203,35 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
         </div>
 
         {guardrailWarning && (
-          <div className="flex items-start gap-2 rounded-xl border border-amber-300/70 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 p-2.5 text-xs text-amber-800 dark:text-amber-200">
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
-            <span>{guardrailWarning}</span>
+          <div className="rounded-xl border border-amber-300/70 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 p-2.5 space-y-2 text-xs text-amber-800 dark:text-amber-200">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+              <span>{guardrailWarning}</span>
+            </div>
+            {isConfirmableHigherMin && (
+              <label className="flex items-start gap-2 pt-1 cursor-pointer select-none font-semibold text-amber-900 dark:text-amber-100">
+                <input
+                  type="checkbox"
+                  checked={confirmHigherMin[platform]}
+                  onChange={(e) =>
+                    setConfirmHigherMin((prev) => ({ ...prev, [platform]: e.target.checked }))
+                  }
+                  className="mt-0.5 rounded border-amber-400 text-amber-600 focus:ring-amber-500"
+                />
+                <span>
+                  I confirm v{p.minSupportedVersion}+ is already live on{" "}
+                  {platform === "android" ? "Google Play Store" : "Web"} (allow saving from this
+                  older build v{CURRENT_APP_VERSION}).
+                </span>
+              </label>
+            )}
+          </div>
+        )}
+
+        {!guardrailWarning && guardrailNotice && (
+          <div className="flex items-start gap-2 rounded-xl border border-sky-300/70 dark:border-sky-500/40 bg-sky-50 dark:bg-sky-950/30 p-2.5 text-xs text-sky-800 dark:text-sky-200">
+            <Info className="w-4 h-4 shrink-0 mt-0.5 text-sky-600 dark:text-sky-400" />
+            <span>{guardrailNotice}</span>
           </div>
         )}
 
@@ -211,6 +274,18 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
           placeholder="Update Message..."
           className="w-full p-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
         />
+        <div>
+          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+            What&apos;s New / Release Notes (one line per bullet)
+          </label>
+          <textarea
+            rows={3}
+            value={p.releaseNotes || ""}
+            onChange={(e) => updatePlatform(platform, { releaseNotes: e.target.value })}
+            placeholder={"New PYQ papers added\nFaster test loading & bug fixes\nImproved dark mode"}
+            className="w-full p-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
+          />
+        </div>
         <input
           type="url"
           value={p.storeUrl}
@@ -218,6 +293,13 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
           placeholder="Play Store / APK / Web URL"
           className="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
         />
+        {platform === "android" && (
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            Note: Verified admins opening Android while Force Lock is active can tap{" "}
+            <strong className="text-slate-700 dark:text-slate-200">Open Admin Panel</strong> on
+            the update screen to roll back if needed.
+          </p>
+        )}
       </div>
     );
   };
