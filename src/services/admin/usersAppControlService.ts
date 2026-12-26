@@ -598,6 +598,7 @@ export async function saveUsersAppControl(
           enabled: Boolean(stamped.status.noticeStripEnabled),
           type: stamped.status.noticeStripType,
           message: stamped.status.noticeStripText,
+          actionTab: stamped.status.noticeStripActionTab,
         },
         killSwitches: {
           ...(liveBase.killSwitches || {}),

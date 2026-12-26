@@ -105,6 +105,7 @@ export interface AdminAnalyticsDashboardProps {
   subjects?: Subject[];
   onInspectTopic?: (topicId: string, chapterId: string, subjectId: string) => void;
   onNavigateSection?: (section: string) => void;
+  onSelectUser?: (userId: string) => void;
 }
 
 const TELEMETRY_CACHE_KEY = "disha2020_cloud_telemetry_cache";
@@ -253,6 +254,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
   subjects,
   onInspectTopic,
   onNavigateSection,
+  onSelectUser,
 }) => {
   const [activeTab, setActiveTab] = React.useState<AnalyticsSection>(() =>
     resolveInitialTab(initialSection)
@@ -1342,7 +1344,11 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             />
           </div>
 
-          <AdminUserActivitySection days={range} refreshToken={refreshToken} />
+          <AdminUserActivitySection
+            days={range}
+            refreshToken={refreshToken}
+            onSelectUser={onSelectUser}
+          />
         </div>
       )}
     </div>

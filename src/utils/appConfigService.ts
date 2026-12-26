@@ -345,6 +345,7 @@ class AppConfigService {
                   enabled: Boolean(ctrl.status.noticeStripEnabled),
                   type: ctrl.status.noticeStripType ?? val.announcement?.type,
                   message: ctrl.status.noticeStripText ?? val.announcement?.message,
+                  actionTab: ctrl.status.noticeStripActionTab ?? val.announcement?.actionTab,
                 }
               : val.announcement,
             killSwitches: ctrl.status

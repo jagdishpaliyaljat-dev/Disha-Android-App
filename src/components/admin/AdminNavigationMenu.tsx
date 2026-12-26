@@ -29,7 +29,7 @@ export interface AdminMenuPillarItem {
   subtitle: string;
   icon: LucideIcon;
   badge?: string;
-  category: "Workspace" | "Exams & Community" | "Users App Control" | "AI & System";
+  category: "Workspace" | "Operations" | "System";
   subItems: AdminMenuSubItem[];
 }
 
@@ -42,7 +42,7 @@ export interface AdminNavigationDestination {
 export interface AdminNavigationMenuProps {
   pillars: AdminMenuPillarItem[];
   activePillar: AdminPillar;
-  activeSubItemId: string;
+  activeSubItemId?: string;
   isMobileOpen: boolean;
   onCloseMobile: () => void;
   isDesktopCollapsed: boolean;
@@ -51,24 +51,23 @@ export interface AdminNavigationMenuProps {
   userProfile: UserProfile | null;
   staffRole: string;
   isSuperAdmin: boolean;
-  isDark: boolean;
-  onToggleTheme: () => void;
-  /** 3-state theme (light/dark/amoled). Falls back to isDark binary when absent. */
+  /** Optional legacy props preserved for backwards compatibility with callers/tests. */
+  isDark?: boolean;
+  onToggleTheme?: () => void;
   themeMode?: AdminThemeMode;
   onSetThemeMode?: (mode: AdminThemeMode) => void;
-  canSyncCloud: boolean;
-  pendingSyncCount: number;
-  isSyncing: boolean;
-  onSyncClick: () => void;
+  canSyncCloud?: boolean;
+  pendingSyncCount?: number;
+  isSyncing?: boolean;
+  onSyncClick?: () => void;
   onExitAdmin?: () => void;
   onSignOut: () => void;
 }
 
 const MENU_CATEGORIES: ReadonlyArray<AdminMenuPillarItem["category"]> = [
   "Workspace",
-  "Exams & Community",
-  "Users App Control",
-  "AI & System",
+  "Operations",
+  "System",
 ];
 
 /**
@@ -108,7 +107,6 @@ export function filterAdminMenuPillars(
 export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
   pillars,
   activePillar,
-  activeSubItemId,
   isMobileOpen,
   onCloseMobile,
   isDesktopCollapsed,
@@ -117,15 +115,9 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
   userProfile,
   staffRole,
   isSuperAdmin,
-  isDark: _isDark,
-  onToggleTheme: _onToggleTheme,
-  themeMode: _themeMode,
-  onSetThemeMode: _onSetThemeMode,
   onExitAdmin,
   onSignOut,
 }) => {
-  const [searchQuery] = React.useState("");
-
   React.useEffect(() => {
     if (!isMobileOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {

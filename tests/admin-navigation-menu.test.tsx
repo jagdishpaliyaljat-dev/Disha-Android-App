@@ -43,7 +43,7 @@ const samplePillars: AdminMenuPillarItem[] = [
     title: "Cloud & System",
     subtitle: "Settings & Staff",
     icon: Settings,
-    category: "AI & System",
+    category: "System",
     subItems: [
       {
         id: "system:features:ads",

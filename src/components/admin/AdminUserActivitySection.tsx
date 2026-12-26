@@ -16,7 +16,6 @@ import {
   Users,
 } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "../../lib/supabase";
-import { AdminUserDetailDrawer, SelectedActivityUser } from "./AdminUserDetailDrawer";
 import {
   AnalyticsCard,
   AnalyticsEmptyState,
@@ -60,6 +59,8 @@ export interface AdminUserActivitySectionProps {
   days: number;
   /** Increment to force a refetch from the parent Refresh button. */
   refreshToken?: number;
+  /** Open the unified Student 360 profile view for the selected user. */
+  onSelectUser?: (userId: string) => void;
 }
 
 const numberValue = (value: number | null | undefined): number => Number(value) || 0;
@@ -90,6 +91,7 @@ const initials = (name: string): string => {
 export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> = ({
   days,
   refreshToken = 0,
+  onSelectUser,
 }) => {
   const [loading, setLoading] = React.useState<boolean>(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -99,7 +101,6 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
   const [funnel, setFunnel] = React.useState<UserFunnelData | null>(null);
   const [features, setFeatures] = React.useState<FeatureAdoptionRow[]>([]);
   const [topUsers, setTopUsers] = React.useState<TopActiveUserRow[]>([]);
-  const [selectedUser, setSelectedUser] = React.useState<SelectedActivityUser | null>(null);
 
   const requestKey = React.useRef("");
 
@@ -383,8 +384,8 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
                   <button
                     key={user.user_id}
                     type="button"
-                    onClick={() => setSelectedUser(user)}
-                    className="group flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-slate-50/70 dark:hover:bg-ink-700/40"
+                    onClick={() => onSelectUser?.(user.user_id)}
+                    className="group flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-slate-50/70 dark:hover:bg-ink-700/40 cursor-pointer"
                   >
                     <span className="w-6 shrink-0 text-center text-[10px] font-mono font-bold text-slate-400">
                       #{index + 1}
@@ -436,8 +437,6 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
           </AnalyticsCard>
         </>
       )}
-
-      <AdminUserDetailDrawer user={selectedUser} onClose={() => setSelectedUser(null)} />
     </div>
   );
 };

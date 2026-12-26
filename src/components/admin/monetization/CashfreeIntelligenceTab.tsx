@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  RotateCcw,
   AlertTriangle,
   Search,
   RefreshCw,
@@ -89,15 +88,6 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Real-time webhook health, duplicate order detection, and gateway reconciliation logs.
           </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => onNavigateTab("reconcile")}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-disha-purple text-white text-xs font-bold rounded-xl hover:bg-disha-purple transition-ui cursor-pointer shadow-xs"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Batch Reconciliation</span>
-          </button>
         </div>
       </div>
 

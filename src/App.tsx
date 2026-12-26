@@ -4789,7 +4789,6 @@ function AppContent({
                 setAddQuestionsMethod((method as any) || "paste");
                 setIsAddQuestionsOpen(true);
               }}
-              onShowManageQuestions={() => setIsManageQuestionsOpen(true)}
               onShowAIImport={() => setIsAIImportOpen(true)}
               onShowHTMLImport={() => {
                 setHtmlImportChapterId(undefined);

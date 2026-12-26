@@ -49,6 +49,7 @@ interface AdminDashboardSectionProps {
 export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   onNavigateSection,
   onSelectUser,
+  questionsStore,
 }) => {
   const [users, setUsers] = React.useState<UserProfile[]>([]);
   const [userTotalCount, setUserTotalCount] = React.useState<number>(0);
@@ -124,22 +125,24 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
 
   React.useEffect(() => {
     try {
-      const raw = localStorage.getItem("disha_questions_store");
-      if (!raw) {
+      const store =
+        questionsStore ??
+        (() => {
+          const raw = localStorage.getItem("disha_questions_store");
+          return raw ? (JSON.parse(raw) as UserQuestionsStore) : undefined;
+        })();
+      if (!store) {
         setLocalSubjectCount(0);
         setLocalQuestionCount(0);
         return;
       }
-      const parsed = JSON.parse(raw) as UserQuestionsStore;
-      const subjectCount = (parsed?.customSubjects || []).length;
-      const questionCount = getTotalDisplayCount(parsed);
-      setLocalSubjectCount(subjectCount);
-      setLocalQuestionCount(questionCount);
+      setLocalSubjectCount((store?.customSubjects || []).length);
+      setLocalQuestionCount(getTotalDisplayCount(store));
     } catch {
       setLocalSubjectCount(0);
       setLocalQuestionCount(0);
     }
-  }, [refreshTrigger]);
+  }, [questionsStore, refreshTrigger]);
 
   const totalUsers = Math.max(userTotalCount, users.length);
   const totalQuestionsDisplay = Math.max(cloudQuestionsCount, localQuestionCount);

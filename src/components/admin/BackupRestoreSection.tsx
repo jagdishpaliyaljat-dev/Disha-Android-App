@@ -130,27 +130,20 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
 
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
-  // Helper to fetch current admin ID token
-  const getAdminToken = async (): Promise<string> => {
-    try {
-      const { supabase } = await import("../../lib/supabase");
-      const { data } = await supabase.auth.getSession();
-      if (data?.session?.access_token) {
-        return data.session.access_token;
-      }
-    } catch {}
-    throw new Error("Admin authentication token required. Please sign in with an authorized administrator account.");
-  };
-
 const BACKUP_HISTORY_KEY = "disha2020_backup_history_v1";
 const CORE_BACKUP_TABLES = [
   "subjects",
   "chapters",
   "topics",
+  "subtopics",
   "questions",
+  "pyq_folders",
   "pyq_papers",
   "live_tests",
+  "question_reports",
   "banners",
+  "articles",
+  "notifications",
   "app_settings",
   "profiles",
   "orders",
