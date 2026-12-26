@@ -40,7 +40,7 @@ import {
   Flame,
   LogIn,
 } from "lucide-react";
-import confetti from "canvas-confetti";
+import { fireSafeConfetti } from "../utils/safeConfetti";
 import { MotionConfettiCelebration } from "./MotionConfettiCelebration";
 import { recordQuestionAttempt } from "../utils/performanceStorage";
 import { flushStudentWriteBuffer } from "../utils/studentWriteBuffer";
@@ -510,15 +510,11 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
       setShowPerfectCelebration(true);
     }
 
-    try {
-      confetti({
-        particleCount: 70,
-        spread: 80,
-        origin: { y: 0.6 },
-      });
-    } catch (e) {
-      // safe fail
-    }
+    fireSafeConfetti({
+      particleCount: 70,
+      spread: 80,
+      origin: { y: 0.6 },
+    });
   };
 
   // Active question details

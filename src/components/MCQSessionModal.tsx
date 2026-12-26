@@ -59,7 +59,7 @@ import {
 import { canAccess, isAdFreeEntitled } from "../services/payment/featureAccessService";
 import { handleSwipeGesture } from "../utils/swipeNavigation";
 import { speakHindiQuestion, stopHindiSpeech } from "../utils/hindiSpeechReader";
-import confetti from "canvas-confetti";
+import { fireSafeConfetti, resetSafeConfetti, shouldUseCanvasConfetti } from "../utils/safeConfetti";
 import { MotionConfettiCelebration } from "./MotionConfettiCelebration";
 import { GuestLoginPromptModal } from "./GuestLoginPromptModal";
 import { PlayStoreReviewPromptModal } from "./PlayStoreReviewPromptModal";
@@ -92,7 +92,6 @@ import {
 import {
   calculateNextStreak,
   getStreakBadgeTier,
-  shouldTriggerStreakCelebration,
   getOptionMicroDelightStyles,
 } from "../utils/streakManager";
 import { apiFetch } from "../utils/api";
@@ -238,9 +237,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         clearInterval(confettiIntervalRef.current);
         confettiIntervalRef.current = null;
       }
-      try {
-        confetti.reset?.();
-      } catch {}
+      resetSafeConfetti();
     };
   }, []);
 
@@ -947,23 +944,13 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
       if (is100Accuracy) {
         hasTriggered100CelebrationRef.current = true;
         setShowPerfectCelebration(true);
-        // Canvas confetti burst for a perfect score (skipped for reduced-motion users)
-        try {
-          const prefersReducedMotion =
-            typeof window !== "undefined" &&
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          if (!prefersReducedMotion) {
-            void import("canvas-confetti")
-              .then((mod) => {
-                const fire = mod.default;
-                const colors = ["#7045D8", "#A78BFA", "#F59E0B", "#10B981"];
-                fire({ particleCount: 90, spread: 75, origin: { y: 0.7 }, colors, zIndex: 9999 });
-                fire({ particleCount: 50, angle: 60, spread: 60, origin: { x: 0, y: 0.8 }, colors, zIndex: 9999 });
-                fire({ particleCount: 50, angle: 120, spread: 60, origin: { x: 1, y: 0.8 }, colors, zIndex: 9999 });
-              })
-              .catch(() => {});
-          }
-        } catch {}
+        // Canvas confetti burst runs only on non-native web browsers (avoids Android WebView white flash)
+        if (shouldUseCanvasConfetti()) {
+          const colors = ["#7045D8", "#A78BFA", "#F59E0B", "#10B981"];
+          fireSafeConfetti({ particleCount: 90, spread: 75, origin: { y: 0.7 }, colors, zIndex: 9999 });
+          fireSafeConfetti({ particleCount: 50, angle: 60, spread: 60, origin: { x: 0, y: 0.8 }, colors, zIndex: 9999 });
+          fireSafeConfetti({ particleCount: 50, angle: 120, spread: 60, origin: { x: 1, y: 0.8 }, colors, zIndex: 9999 });
+        }
       }
     }
   }, [isCompleted, sessionResults, questions.length]);
@@ -1571,32 +1558,33 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
       }
     }
     
-    // 4. Celebration Sequence
-    const duration = 3 * 1000;
-    const animationEnd = Date.now() + duration;
-    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
-    const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
+    // 4. Celebration Sequence (web-only — full-screen canvas-confetti causes 2-4s white flash on Android WebView)
+    if (shouldUseCanvasConfetti()) {
+      const duration = 3 * 1000;
+      const animationEnd = Date.now() + duration;
+      const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+      const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
 
-    if (confettiIntervalRef.current) clearInterval(confettiIntervalRef.current);
-    const interval: any = setInterval(function() {
-      const timeLeft = animationEnd - Date.now();
-      if (timeLeft <= 0) {
-        clearInterval(interval);
-        if (confettiIntervalRef.current === interval) confettiIntervalRef.current = null;
-        return;
-      }
-      const particleCount = 50 * (timeLeft / duration);
-      confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } });
-      confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } });
-    }, 250);
-    confettiIntervalRef.current = interval;
+      if (confettiIntervalRef.current) clearInterval(confettiIntervalRef.current);
+      const interval: any = setInterval(function() {
+        const timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) {
+          clearInterval(interval);
+          if (confettiIntervalRef.current === interval) confettiIntervalRef.current = null;
+          return;
+        }
+        const particleCount = 50 * (timeLeft / duration);
+        fireSafeConfetti({ ...defaults, particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } });
+        fireSafeConfetti({ ...defaults, particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } });
+      }, 250);
+      confettiIntervalRef.current = interval;
+    }
   };
 
   // ────────────────── STANDARD PRACTICE MODE HANDLERS ──────────────────
   // Exactly: Question → Answer (select option) → Result → Full Analysis → Next Question
   const handleSelectOptionPractice = (
-    selectedOriginalIndex: number,
-    burstOrigin?: { x: number; y: number }
+    selectedOriginalIndex: number
   ) => {
     if (isSubmitted || !currentQuestion) return;
 
@@ -1640,7 +1628,6 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
     // Update consecutive streak multiplier
     const nextStreak = calculateNextStreak(consecutiveStreak, isCorrect, isUnattemptedE);
-    const hasStreakCelebration = shouldTriggerStreakCelebration(consecutiveStreak, nextStreak);
     setConsecutiveStreak(nextStreak);
     setMaxStreak((prev) => Math.max(prev, nextStreak));
 
@@ -1649,31 +1636,8 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     } else if (isCorrect) {
       playCorrectSound(settings.soundEffects !== false);
       triggerHaptic("success", settings.hapticFeedback !== false);
-
-      // Telegram Quiz-style instant confetti burst from the tapped option
-      const prefersReducedMotion =
-        typeof window !== "undefined" &&
-        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      if (!prefersReducedMotion) {
-        try {
-          const origin = burstOrigin || { x: 0.5, y: 0.55 };
-          const colors = ["#10B981", "#F59E0B", "#3B82F6", "#EC4899", "#8B5CF6"];
-          confetti({
-            particleCount: hasStreakCelebration ? 65 : 45,
-            spread: hasStreakCelebration ? 90 : 70,
-            startVelocity: hasStreakCelebration ? 32 : 28,
-            gravity: 1.05,
-            scalar: 0.85,
-            ticks: 75,
-            origin,
-            colors,
-            zIndex: 9999,
-            disableForReducedMotion: true,
-          });
-        } catch {
-          // Ignore confetti canvas errors on unsupported devices
-        }
-      }
+      // Visual delight uses lightweight inline Framer-Motion pulse ring on the option badge
+      // (zero full-screen <canvas> overlay, eliminating Android WebView blank white flashes).
     } else {
       playWrongSound(settings.soundEffects !== false);
       triggerHaptic("warning", settings.hapticFeedback !== false);
@@ -2981,19 +2945,11 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                         : { x: 0, scale: 1 }
                     }
                     transition={{ duration: 0.4, ease: "easeOut" }}
-                    onClick={(e) => {
+                    onClick={() => {
                       if (isTestMode) {
                         handleOptionSelectTestMode(opt.originalIndex);
                       } else {
-                        const rect = e.currentTarget.getBoundingClientRect();
-                        const origin =
-                          typeof window !== "undefined" && window.innerWidth > 0 && window.innerHeight > 0
-                            ? {
-                                x: Math.min(0.95, Math.max(0.05, (rect.left + rect.width / 2) / window.innerWidth)),
-                                y: Math.min(0.95, Math.max(0.05, (rect.top + rect.height / 2) / window.innerHeight)),
-                              }
-                            : undefined;
-                        handleSelectOptionPractice(opt.originalIndex, origin);
+                        handleSelectOptionPractice(opt.originalIndex);
                       }
                     }}
                     className={`w-full text-left p-[0.68rem] sm:p-[0.85rem] rounded-2xl border-2 flex items-center justify-between gap-3.5 cursor-pointer relative active:scale-[0.99] transition-colors duration-150 ${optDelight.cardClass}`}
@@ -3015,6 +2971,13 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                         transition={{ type: "spring", stiffness: 500, damping: 22 }}
                         className="relative shrink-0 w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-sm z-10"
                       >
+                        <motion.span
+                          aria-hidden="true"
+                          initial={{ scale: 0.9, opacity: 0.65 }}
+                          animate={{ scale: 1.95, opacity: 0 }}
+                          transition={{ duration: 0.45, ease: "easeOut" }}
+                          className="absolute inset-0 rounded-full border-2 border-emerald-400 pointer-events-none"
+                        />
                         <CheckCircle2 size={18} className="relative z-10" />
                       </motion.div>
                     )}
