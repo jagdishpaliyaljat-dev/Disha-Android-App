@@ -367,9 +367,22 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     status: "idle" | "publishing" | "success" | "error";
     message?: string;
   }>({ status: "idle" });
+  const [showR2Toast, setShowR2Toast] = React.useState(false);
+  const r2ToastTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const r2ResetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (r2ToastTimerRef.current) clearTimeout(r2ToastTimerRef.current);
+      if (r2ResetTimerRef.current) clearTimeout(r2ResetTimerRef.current);
+    };
+  }, []);
 
   const handlePublishToR2 = React.useCallback(async () => {
     if (r2PublishState.status === "publishing") return;
+    if (r2ToastTimerRef.current) clearTimeout(r2ToastTimerRef.current);
+    if (r2ResetTimerRef.current) clearTimeout(r2ResetTimerRef.current);
+    setShowR2Toast(false);
     setR2PublishState({ status: "publishing" });
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -406,7 +419,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
           payload?.message ||
           "R2 publish started! Verified questions will be live in 2–5 min.",
       });
-      setTimeout(() => setR2PublishState({ status: "idle" }), 8000);
+      setShowR2Toast(true);
+      r2ToastTimerRef.current = setTimeout(() => setShowR2Toast(false), 2000);
+      r2ResetTimerRef.current = setTimeout(() => setR2PublishState({ status: "idle" }), 2000);
     } catch (err: any) {
       setR2PublishState({
         status: "error",
@@ -1194,6 +1209,18 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
             {/* Right: actions */}
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+              {showR2Toast && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="fixed left-1/2 -translate-x-1/2 z-[9999] pointer-events-none px-4 py-2.5 rounded-full bg-emerald-600 text-white shadow-[0_12px_28px_-8px_rgba(5,150,105,0.6)] flex items-center gap-2 text-xs sm:text-sm font-bold whitespace-nowrap"
+                  style={{ top: "max(14px, calc(env(safe-area-inset-top, 0px) + 10px))" }}
+                >
+                  <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>R2 Publish Success!</span>
+                </div>
+              )}
+
               {rbacPermissions.canSyncCloud && (
                 <button
                   type="button"
