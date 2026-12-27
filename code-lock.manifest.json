@@ -369,7 +369,7 @@
     "src/components/HomeTab.tsx": "1133ee71bb9689d07039dd9d84cf1d9ac170e9f9ed6c4ed7f7d764f15f9f80fe",
     "src/components/KeyboardShortcutsModal.tsx": "ebae9c31a25a430816d085ac72d278ff79245349ecb8864a6c1d7bdde36ed5f8",
     "src/components/LiveTestsTab.tsx": "377ec74f90cc2bd211cdea23178af7534a42c9e6023c26c6c3614d2a4b10e7d2",
-    "src/components/LoginPage.tsx": "ca631e842f76a7ccd5e1a6550715502c8ec1396efa8d6283549943cc9dfd742f",
+    "src/components/LoginPage.tsx": "33bed2346ba14c29632148e01c21a2c3faac0babbd7760da262d8ab0e174adfb",
     "src/components/MCQQuestionBlocks.tsx": "6b5128479b9870dc03e3d9759ee2302f1a7795756d0040d96371af2b1c38252b",
     "src/components/MCQSessionModal.tsx": "135c1987ae6fb5ad2b793dc85f7fb78b462df78066ad568a26330227bf812744",
     "src/components/ManageExamCategoriesModal.tsx": "363d5a5c43a6fddc74a780bda91a8388768f87984fff4016ce92f8ff2ae39538",

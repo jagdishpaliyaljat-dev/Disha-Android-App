@@ -18,7 +18,6 @@ import {
   X,
 } from "lucide-react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
-import { staggerContainer, staggerItem } from "../utils/motionPresets";
 import { UserProfile } from "../types";
 import * as supabaseModule from "../lib/supabase";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
@@ -652,13 +651,8 @@ export function LoginPage({
         {/* Responsive centered shell: focused single-column on mobile, balanced split showcase on desktop */}
         <div className="w-full max-w-[440px] lg:max-w-5xl mx-auto my-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1.08fr)_440px] lg:gap-12 xl:gap-16 items-center py-2 sm:py-4">
           {/* Desktop Editorial Brand Column */}
-          <motion.aside
-            variants={staggerContainer}
-            initial="hidden"
-            animate="show"
-            className="hidden lg:flex flex-col pr-2"
-          >
-            <motion.div variants={staggerItem} className="inline-flex items-center gap-3.5 self-start">
+          <aside className="hidden lg:flex flex-col pr-2">
+            <div className="inline-flex items-center gap-3.5 self-start">
               <div className="w-16 h-16 rounded-2xl bg-white border border-[#DDD6EE] shadow-card ring-1 ring-amber-400/25 flex items-center justify-center p-1.5 shrink-0">
                 <AppLogo size="md" variant="icon" showText={false} />
               </div>
@@ -675,27 +669,21 @@ export function LoginPage({
                   Official PYQ &amp; Mock Portal
                 </p>
               </div>
-            </motion.div>
+            </div>
 
-            <motion.h2
-              variants={staggerItem}
-              className="mt-8 text-3xl xl:text-[2.35rem] font-bold tracking-tight leading-[1.18] text-slate-900 dark:text-white"
-            >
+            <h2 className="mt-8 text-3xl xl:text-[2.35rem] font-bold tracking-tight leading-[1.18] text-slate-900 dark:text-white">
               Focused exam prep,{" "}
               <span className="bg-gradient-to-r from-disha-purple-deep via-disha-purple to-disha-indigo dark:from-disha-purple-light dark:to-indigo-300 bg-clip-text text-transparent">
                 built on official papers.
               </span>
-            </motion.h2>
+            </h2>
 
-            <motion.p
-              variants={staggerItem}
-              className="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-md"
-            >
+            <p className="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-md">
               असली परीक्षा पैटर्न पर सटीक अभ्यास — bilingual PYQ practice for RAS, CET, REET, Patwari, LDC, SI, SSC &amp; UPSC.
-            </motion.p>
+            </p>
 
             {/* Minimal feature rows */}
-            <motion.ul variants={staggerItem} className="mt-8 divide-y divide-[#DDD6EE] dark:divide-ink-600 border-y border-[#DDD6EE] dark:border-ink-600">
+            <ul className="mt-8 divide-y divide-[#DDD6EE] dark:divide-ink-600 border-y border-[#DDD6EE] dark:border-ink-600">
               {featureHighlights.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -716,11 +704,10 @@ export function LoginPage({
                   </li>
                 );
               })}
-            </motion.ul>
+            </ul>
 
             {/* Signature minimal OMR 5-Option motif */}
-            <motion.div
-              variants={staggerItem}
+            <div
               aria-hidden="true"
               className="mt-7 inline-flex items-center gap-3 self-start px-4 py-2.5 rounded-2xl bg-white dark:bg-ink-800 border border-[#DDD6EE] dark:border-ink-600 shadow-xs"
             >
@@ -744,50 +731,33 @@ export function LoginPage({
               <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/10 dark:bg-amber-400/15 px-2 py-0.5 rounded-md tabular-nums">
                 -1/3
               </span>
-            </motion.div>
-          </motion.aside>
+            </div>
+          </aside>
 
           {/* Main Auth Column (Full mobile view + Right desktop column) */}
           <div className="w-full">
-            {/* Mobile Brand Header — Focused Study Desk */}
-            <motion.div
-              className="flex lg:hidden flex-col items-center text-center"
-              variants={staggerContainer}
-              initial="hidden"
-              animate="show"
-            >
-              <motion.div
-                variants={staggerItem}
-                className="relative w-[76px] h-[76px] rounded-[22px] bg-white border border-[#DDD6EE] shadow-card ring-1 ring-amber-400/25 flex items-center justify-center overflow-hidden p-1.5"
-              >
+            {/* Mobile Brand Header — Focused Study Desk (instant-visible, never stuck at opacity 0) */}
+            <div className="flex lg:hidden flex-col items-center text-center">
+              <div className="relative w-[76px] h-[76px] rounded-[22px] bg-white border border-[#DDD6EE] shadow-card ring-1 ring-amber-400/25 flex items-center justify-center overflow-hidden p-1.5">
                 <AppLogo size="lg" variant="icon" showText={false} />
-              </motion.div>
-              <motion.div variants={staggerItem} className="mt-3 flex items-center gap-2">
+              </div>
+              <div className="mt-3 flex items-center gap-2">
                 <span className="text-sm font-bold tracking-[0.2em] text-slate-900 dark:text-white">
                   DISHA
                 </span>
                 <span className="px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-disha-purple-deep to-disha-purple text-white text-xs font-bold tracking-widest leading-none shadow-2xs">
                   PYQ
                 </span>
-              </motion.div>
-              <motion.h1
-                variants={staggerItem}
-                className="mt-3 text-2xl leading-tight font-bold tracking-tight text-slate-900 dark:text-white"
-              >
+              </div>
+              <h1 className="mt-3 text-2xl leading-tight font-bold tracking-tight text-slate-900 dark:text-white">
                 {headingText}
-              </motion.h1>
-              <motion.p
-                variants={staggerItem}
-                className="text-sm text-slate-600 dark:text-slate-400 font-medium mt-1 leading-relaxed"
-              >
+              </h1>
+              <p className="text-sm text-slate-600 dark:text-slate-400 font-medium mt-1 leading-relaxed">
                 {subtitleText}
-              </motion.p>
+              </p>
 
               {/* Slim bilingual feature cue strip */}
-              <motion.div
-                variants={staggerItem}
-                className="mt-3.5 flex flex-wrap items-center justify-center gap-1.5"
-              >
+              <div className="mt-3.5 flex flex-wrap items-center justify-center gap-1.5">
                 {["Official PYQs", "5-Option E OMR", "AI Tutor"].map((label) => (
                   <span
                     key={label}
@@ -797,16 +767,11 @@ export function LoginPage({
                     {label}
                   </span>
                 ))}
-              </motion.div>
-            </motion.div>
+              </div>
+            </div>
 
             {/* Elevated Form Card */}
-            <motion.section
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.34, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-5 lg:mt-0 bg-white dark:bg-ink-800 rounded-[24px] border border-[#DDD6EE] dark:border-ink-600 shadow-pop overflow-hidden"
-            >
+            <section className="mt-5 lg:mt-0 bg-white dark:bg-ink-800 rounded-[24px] border border-[#DDD6EE] dark:border-ink-600 shadow-pop overflow-hidden">
               {/* Signature Royal Purple → Indigo → Gold hairline accent */}
               <div
                 aria-hidden="true"
@@ -891,19 +856,16 @@ export function LoginPage({
                 ) : null}
 
                 {/* Email / Mobile & Password Form */}
-                <motion.form
+                <form
                   key={authMode}
                   method="post"
                   action="#"
                   onSubmit={handleEmailSubmit}
                   noValidate
                   className="mt-5 space-y-4"
-                  variants={staggerContainer}
-                  initial="hidden"
-                  animate="show"
                 >
                   {authMode === "signup" && (
-                    <motion.div variants={staggerItem}>
+                    <div>
                       <label
                         htmlFor="login-fullname"
                         className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
@@ -925,11 +887,11 @@ export function LoginPage({
                           className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[#F7F5FC] dark:bg-ink-900 border border-[#DDD6EE] dark:border-ink-600 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-ink-800 focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/12 transition-ui disabled:opacity-60"
                         />
                       </div>
-                    </motion.div>
+                    </div>
                   )}
 
                   {authMode !== "update-password" && (
-                    <motion.div variants={staggerItem}>
+                    <div>
                       <label
                         htmlFor="login-email"
                         className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
@@ -975,11 +937,11 @@ export function LoginPage({
                           className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[#F7F5FC] dark:bg-ink-900 border border-[#DDD6EE] dark:border-ink-600 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-ink-800 focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/12 transition-ui disabled:opacity-60"
                         />
                       </div>
-                    </motion.div>
+                    </div>
                   )}
 
                   {authMode === "signup" && (
-                    <motion.div variants={staggerItem}>
+                    <div>
                       <label
                         htmlFor="login-mobile"
                         className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
@@ -1007,11 +969,11 @@ export function LoginPage({
                           className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[#F7F5FC] dark:bg-ink-900 border border-[#DDD6EE] dark:border-ink-600 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-ink-800 focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/12 transition-ui disabled:opacity-60 tabular-nums"
                         />
                       </div>
-                    </motion.div>
+                    </div>
                   )}
 
                   {authMode !== "reset" && (
-                    <motion.div variants={staggerItem}>
+                    <div>
                       <div className="flex items-center justify-between mb-1.5">
                         <label
                           htmlFor={authMode === "update-password" ? "login-new-password" : "login-password"}
@@ -1058,11 +1020,11 @@ export function LoginPage({
                           {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                         </button>
                       </div>
-                    </motion.div>
+                    </div>
                   )}
 
                   {authMode === "update-password" && (
-                    <motion.div variants={staggerItem}>
+                    <div>
                       <label
                         htmlFor="login-confirm-password"
                         className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
@@ -1083,7 +1045,7 @@ export function LoginPage({
                           className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[#F7F5FC] dark:bg-ink-900 border border-[#DDD6EE] dark:border-ink-600 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-ink-800 focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/12 transition-ui disabled:opacity-60"
                         />
                       </div>
-                    </motion.div>
+                    </div>
                   )}
 
                   {/* Inline Status Notices (above submit button so visible above mobile keyboard) */}
@@ -1134,9 +1096,9 @@ export function LoginPage({
                       </>
                     )}
                   </button>
-                </motion.form>
+                </form>
               </div>
-            </motion.section>
+            </section>
 
             {/* Guest mode permanently removed — login is mandatory. */}
 
