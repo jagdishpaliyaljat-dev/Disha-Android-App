@@ -118,7 +118,7 @@ const LIVE_TEST_METADATA_COLUMNS =
 const LIVE_TEST_METADATA_COLUMNS_LEGACY =
   "id,title,hindi_title,exam_category,status,start_time,end_time,duration_minutes,total_marks,marks_per_question,negative_marking,question_count,instructions,participant_count,created_at,updated_at";
 
-const LIVE_TESTS_FETCH_TTL_MS = 60_000;
+const LIVE_TESTS_FETCH_TTL_MS = 5 * 60_000;
 let lastLiveTestsFetchAt = 0;
 let inFlightLiveTestsFetch: Promise<LiveTest[]> | null = null;
 

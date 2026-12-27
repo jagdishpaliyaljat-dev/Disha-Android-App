@@ -826,7 +826,7 @@
     "src/utils/indexNowService.ts": "a1cb7461bf8c4c47b3797ae3e5aad71d4b97da969ec9c49b3e815d453a1cbb38",
     "src/utils/indexedDbCache.ts": "eaaecad2d97696c06f6e52f8c385f2bb03cd66d8bdd9ed05317ba805b1b2bb03",
     "src/utils/leaderboardManagerService.ts": "d26475eeedcddacce4a7aa897d6f16c1a851e8d84f774c26bff3e81344b9d8e6",
-    "src/utils/liveTestStorage.ts": "f69511cbde13d2a1aa478204608510787b166c1b29d4c86d491c578cc1aeabbd",
+    "src/utils/liveTestStorage.ts": "4941d0eb7a103f06c8c4dc31eebd90a3fa67b4d8099d2da48f31577b10c91e2c",
     "src/utils/localDatabaseEngine.ts": "aadfd799e6d554b062a5c52907fd9a3a3107c56dd13d3c26ee584e232a3a4efa",
     "src/utils/mobileAuthService.ts": "c86645cf6432283f3822f1c928b4d9cda820825919037b016b8fca35911b0f8f",
     "src/utils/motionPresets.ts": "ecfc5a0c0639c042a7f96d37f4be620ab5934fd597449f75bf5883b6b3701be8",
@@ -844,7 +844,7 @@
     "src/utils/pyqFolderStorage.ts": "eaf8fb42c320eae52e0d054eb0636b63df810a46e1f4632285be2dc864b59093",
     "src/utils/pyqSort.ts": "4e2d30e0167b6c8e89f546d7e097c6229adc7596ecf7ddea416810e21c488a70",
     "src/utils/pyqStorage.ts": "8ff9d2a2ef5cfc610f5ae68fc5e6227166f1a5f79f725323c36186c1c3e5abff",
-    "src/utils/questionBankCache.ts": "21b6fe9773ba64b14384305ca33c77c3c1511116c9027b381f438f553e376276",
+    "src/utils/questionBankCache.ts": "d0c458a0de7736c995dd66b407aec908974cf6689212a5440bf6278557ce6826",
     "src/utils/questionFormatter.ts": "12e518d2c340d16fcb7de986c5195d8b21c78addec1c89728a11dd96d63a2368",
     "src/utils/questionParser.ts": "a48b6ea292f804a9aecfa677e11f94bb06c7a34b153fb6239ffcf28949288818",
     "src/utils/questionReportService.ts": "8d470631bdaf462662007f8539edf7d9389b45e359148307c215651d8ca9e149",
@@ -879,7 +879,7 @@
     "src/utils/streakManager.ts": "826d3f48e32b99f2b52a78a05261e844f729d7eb18cab98185e12f7d87ae29b7",
     "src/utils/studentBackupService.ts": "3045a26e02ff2ead481648dca6e99e6a5d4fa6061c70d6f723b81d6fcfd4d378",
     "src/utils/studentWriteBuffer.ts": "c61dcc91ecf1b052b412a7b38b631abec2eec602c9338cd4c79536e77d85b003",
-    "src/utils/supabaseSyncService.ts": "125d079756d514a46411cd043b91c8ea449492dcf4954554596c373f3d8972f5",
+    "src/utils/supabaseSyncService.ts": "7a93613844e1c886ca762754f88060d597247f3e38233aa9740afdc85345a407",
     "src/utils/svgSanitizer.ts": "c3784297d43079b0a54e660762f6269929985f11b92fe82edb9336209eeaf22b",
     "src/utils/swipeNavigation.ts": "77fd5a0ff09a2130bd9fa92a0d5412fb2dac0c21ff4b1a13692b0e44ab4e9fcc",
     "src/utils/syncCheckpointRegistry.ts": "cb539ccb7fac5bf6549f1e1513e5ba526b0298fa65e5770fe54daf748a484cd4",
@@ -1246,7 +1246,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-27T11:19:07.793Z",
+  "lastSealedAt": "2026-12-27T11:35:05.974Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

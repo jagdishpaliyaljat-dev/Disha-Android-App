@@ -471,23 +471,42 @@ export async function fetchQuestionsCacheFirst(
       }
     }
 
-    // Step 2: Cache Miss (or Force Refresh) — Attempt remote fetch if fetcher provided or via supabaseSyncService
+    // Step 2: Cache Miss (or Force Refresh) — Attempt remote fetch (R2 CDN first for $0 Supabase egress!)
     try {
       let remoteQuestions: Question[] = [];
+      let cacheSource: "supabase" | "sync" = "supabase";
       if (options?.remoteFetcher) {
         remoteQuestions = await options.remoteFetcher(topicId);
       } else {
-        const { fetchQuestionsByTopic } = await import("./supabaseSyncService");
-        const fetched = await fetchQuestionsByTopic(topicId);
-        if (Array.isArray(fetched) && fetched.length > 0) {
-          remoteQuestions = fetched.map(normalizeCachedQuestion);
+        try {
+          const { isUserAdmin, loadUserProfile } = await import("./userProfileStorage");
+          const isAdminViewer = isUserAdmin(loadUserProfile());
+          if (!isAdminViewer) {
+            const { isR2CurriculumEnabled, fetchR2TopicQuestions } = await import("./r2CurriculumLoader");
+            if (isR2CurriculumEnabled()) {
+              const r2Rows = await fetchR2TopicQuestions(topicId).catch(() => null);
+              if (Array.isArray(r2Rows) && r2Rows.length > 0) {
+                const { mapSupabaseQuestionRow } = await import("./supabaseSyncService");
+                remoteQuestions = r2Rows.map((q: any) => normalizeCachedQuestion(mapSupabaseQuestionRow(q)));
+                cacheSource = "sync";
+              }
+            }
+          }
+        } catch {}
+
+        if (remoteQuestions.length === 0) {
+          const { fetchQuestionsByTopic } = await import("./supabaseSyncService");
+          const fetched = await fetchQuestionsByTopic(topicId);
+          if (Array.isArray(fetched) && fetched.length > 0) {
+            remoteQuestions = fetched.map(normalizeCachedQuestion);
+          }
         }
       }
 
       if (remoteQuestions.length > 0) {
         const valid = deduplicateQuestionsList(remoteQuestions);
         // Persist in localforage IndexedDB for future offline practice sessions
-        saveQuestionsToCache(valid, { topicId, source: "supabase" }).catch(() => {});
+        saveQuestionsToCache(valid, { topicId, source: cacheSource }).catch(() => {});
         return valid;
       }
     } catch (remoteErr) {

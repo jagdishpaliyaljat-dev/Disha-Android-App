@@ -1032,16 +1032,44 @@ export async function fetchFullAuthoritativeCurriculum(options?: { force?: boole
     };
   });
 
-  // Direct network fallback if IndexedDB is blocked or private mode
+  // Direct network fallback if IndexedDB is blocked or private mode:
+  // Load lightweight curriculum metadata from Cloudflare R2 ($0 egress) first,
+  // and NEVER trigger a 25+ MB full-table `questions` download from Supabase.
   if ((!subs || subs.length === 0) && isSupabaseConfigured()) {
     try {
-      const [sRes, cRes, tRes, stRes, serverQuestions] = await Promise.all([
-        fetchAllCurriculumRows("subjects", "id,name,hindi_name,description,icon,color,order_index"),
-        fetchAllCurriculumRows("chapters", "id,subject_id,name,hindi_name,order_index"),
-        fetchAllCurriculumRows("topics", "id,chapter_id,subject_id,name,hindi_name,order_index"),
-        fetchAllCurriculumRows("subtopics", "id,topic_id,chapter_id,subject_id,name,hindi_name,order_index,is_premium"),
-        fetchAllServerQuestions(),
-      ]);
+      let sRows: any[] | null = null;
+      let cRows: any[] | null = null;
+      let tRows: any[] | null = null;
+      let stRows: any[] | null = null;
+
+      try {
+        const { isR2CurriculumEnabled, fetchR2ManifestCached, fetchR2Curriculum } = await import("./r2CurriculumLoader");
+        if (isR2CurriculumEnabled()) {
+          const manifest = await fetchR2ManifestCached().catch(() => null);
+          const r2Data = await fetchR2Curriculum(manifest?.curriculumHash).catch(() => null);
+          if (r2Data && Array.isArray(r2Data.subjects) && r2Data.subjects.length > 0) {
+            sRows = r2Data.subjects;
+            cRows = Array.isArray(r2Data.chapters) ? r2Data.chapters : [];
+            tRows = Array.isArray(r2Data.topics) ? r2Data.topics : [];
+            stRows = Array.isArray(r2Data.subtopics) ? r2Data.subtopics : [];
+          }
+        }
+      } catch {}
+
+      let serverQuestions: any[] = [];
+      let sRes: { data: any[] | null; error?: any } = { data: sRows };
+      let cRes: { data: any[] | null; error?: any } = { data: cRows };
+      let tRes: { data: any[] | null; error?: any } = { data: tRows };
+      let stRes: { data: any[] | null; error?: any } = { data: stRows };
+
+      if (!sRows || sRows.length === 0) {
+        [sRes, cRes, tRes, stRes] = await Promise.all([
+          fetchAllCurriculumRows("subjects", "id,name,hindi_name,description,icon,color,order_index"),
+          fetchAllCurriculumRows("chapters", "id,subject_id,name,hindi_name,order_index"),
+          fetchAllCurriculumRows("topics", "id,chapter_id,subject_id,name,hindi_name,order_index"),
+          fetchAllCurriculumRows("subtopics", "id,topic_id,chapter_id,subject_id,name,hindi_name,order_index,is_premium"),
+        ]);
+      }
       if (sRes.data && sRes.data.length > 0) {
         const directSubs: Subject[] = (sRes.data || []).map(s => ({
           id: s.id,
@@ -1253,6 +1281,30 @@ export function fetchQuestionsByTopic(topicId: string): Promise<Question[]> {
     const local = await getLocalMCQsByTopic(topicId);
     if (local.length > 0) return local;
 
+    // Try Cloudflare R2 CDN ($0 Supabase egress) first for non-admin learners.
+    // Admins continue reading Supabase directly so edits appear immediately.
+    try {
+      const { isUserAdmin, loadUserProfile } = await import("./userProfileStorage");
+      const isAdminViewer = isUserAdmin(loadUserProfile());
+      if (!isAdminViewer) {
+        const { isR2CurriculumEnabled, fetchR2TopicQuestions } = await import("./r2CurriculumLoader");
+        if (isR2CurriculumEnabled()) {
+          const r2Rows = await fetchR2TopicQuestions(topicId).catch(() => null);
+          if (Array.isArray(r2Rows) && r2Rows.length > 0) {
+            const normalized: Question[] = r2Rows.map((q: any) => mapSupabaseQuestionRow(q));
+            for (const q of normalized) {
+              await idbPut(STORES.MCQS, q);
+            }
+            try {
+              const { saveQuestionsToCache } = await import("./questionBankCache");
+              saveQuestionsToCache(normalized, { topicId, source: "sync" }).catch(() => {});
+            } catch {}
+            return normalized;
+          }
+        }
+      }
+    } catch {}
+
     if (!isSupabaseConfigured()) return local;
 
     try {
@@ -1312,6 +1364,27 @@ export function fetchQuestionsBySubTopic(subtopicId: string): Promise<Question[]
     const { getLocalMCQsBySubTopic } = await import("./localDatabaseEngine");
     const local = await getLocalMCQsBySubTopic(subtopicId);
     if (local.length > 0) return local;
+
+    // Try Cloudflare R2 CDN ($0 Supabase egress) first for non-admin learners.
+    try {
+      const { isUserAdmin, loadUserProfile } = await import("./userProfileStorage");
+      const isAdminViewer = isUserAdmin(loadUserProfile());
+      if (!isAdminViewer) {
+        const { isR2CurriculumEnabled, fetchR2QuestionsBySubTopic } = await import("./r2CurriculumLoader");
+        if (isR2CurriculumEnabled()) {
+          const r2Rows = await fetchR2QuestionsBySubTopic(subtopicId).catch(() => null);
+          if (Array.isArray(r2Rows) && r2Rows.length > 0) {
+            const normalized: Question[] = r2Rows.map((q: any) =>
+              mapSupabaseQuestionRow(q, { subtopicId: q.subtopic_id || subtopicId })
+            );
+            for (const q of normalized) {
+              await idbPut(STORES.MCQS, q);
+            }
+            return normalized;
+          }
+        }
+      }
+    } catch {}
 
     if (!isSupabaseConfigured()) return local;
 
