@@ -395,12 +395,17 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
             if (!topic) return null;
             const topicNum = index + 1;
             const subTopicsCount = Array.isArray(topic.subTopics) ? topic.subTopics.length : 0;
-            const qCount =
-            Array.isArray(topic.questions) && topic.questions.length > 0
-              ? topic.questions.length
-              : typeof topic.questionCount === "number"
-              ? topic.questionCount
+            const subTopicsSum = Array.isArray(topic.subTopics)
+              ? topic.subTopics.reduce(
+                  (s, st) => s + Math.max(st?.questions?.length || 0, st?.questionCount || 0),
+                  0
+                )
               : 0;
+            const qCount = Math.max(
+              Array.isArray(topic.questions) ? topic.questions.length : 0,
+              typeof topic.questionCount === "number" ? topic.questionCount : 0,
+              subTopicsSum
+            );
 
           return (
             <motion.div

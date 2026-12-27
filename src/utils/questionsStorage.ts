@@ -515,15 +515,89 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
         const { fetchR2Curriculum, fetchR2Manifest, resolveR2CurriculumCounts } = await import("./r2CurriculumLoader");
         const r2Manifest = await fetchR2Manifest();
         const storedCurriculumHash = safeGetLocalStorageItem("disha2020_r2_curriculum_hash_v1");
+        const manifestTopicCounts = r2Manifest?.topicCounts || {};
+        const hasManifestCounts = Object.keys(manifestTopicCounts).length > 0;
+        const currentTopicsForCheck = inMemoryQuestionsStore.customTopics || [];
+        const currentSubTopicsForCheck = inMemoryQuestionsStore.customSubTopics || [];
+        const hasMissingTopicCounts =
+          hasManifestCounts &&
+          currentTopicsForCheck.length > 0 &&
+          currentTopicsForCheck.some(
+            (t) =>
+              t?.id &&
+              typeof manifestTopicCounts[t.id] === "number" &&
+              manifestTopicCounts[t.id] > 0 &&
+              (!t.questionCount || t.questionCount <= 0)
+          );
+        const hasMissingSubTopicCounts =
+          currentSubTopicsForCheck.length > 0 &&
+          (currentSubTopicsForCheck.some((st) => st?.id && typeof st.questionCount !== "number") ||
+            currentSubTopicsForCheck.every((st) => !st?.questionCount || st.questionCount <= 0));
         const needsCurriculumFetch =
           (inMemoryQuestionsStore.customSubjects?.length || 0) === 0 ||
+          currentTopicsForCheck.length === 0 ||
           !r2Manifest?.curriculumHash ||
-          r2Manifest.curriculumHash !== storedCurriculumHash;
+          r2Manifest.curriculumHash !== storedCurriculumHash ||
+          hasMissingSubTopicCounts;
 
         const r2Raw = needsCurriculumFetch
           ? await fetchR2Curriculum(r2Manifest?.curriculumHash)
           : null;
         const r2 = r2Raw ? resolveR2CurriculumCounts(r2Raw, r2Manifest) : null;
+
+        // Fast zero-request heal: if curriculumHash matched (no full refetch)
+        // but local cache/sync wiped topic/chapter/subject questionCount to 0/undefined,
+        // apply r2Manifest.topicCounts directly and persist so Coming Soon never flashes.
+        if (
+          !r2 &&
+          hasMissingTopicCounts &&
+          storeSaveGeneration === hydrationStartGeneration
+        ) {
+          const patchedTopics = (inMemoryQuestionsStore.customTopics || []).map((t) => {
+            const mc = t?.id ? manifestTopicCounts[t.id] : undefined;
+            if (typeof mc === "number" && mc > 0 && (!t.questionCount || t.questionCount < mc)) {
+              return { ...t, questionCount: mc };
+            }
+            return t;
+          });
+          const chSum = new Map<string, number>();
+          const subSum = new Map<string, number>();
+          for (const t of patchedTopics) {
+            const cnt = typeof t.questionCount === "number" ? t.questionCount : 0;
+            if (cnt <= 0) continue;
+            if (t.chapterId) chSum.set(t.chapterId, (chSum.get(t.chapterId) || 0) + cnt);
+            if (t.subjectId) subSum.set(t.subjectId, (subSum.get(t.subjectId) || 0) + cnt);
+          }
+          const patchedChapters = (inMemoryQuestionsStore.customChapters || []).map((c) => {
+            const sum = chSum.get(c.id);
+            return typeof sum === "number" && sum > 0 && (!c.questionCount || c.questionCount < sum)
+              ? { ...c, questionCount: sum }
+              : c;
+          });
+          const patchedSubjects = (inMemoryQuestionsStore.customSubjects || []).map((s) => {
+            const sum = subSum.get(s.id);
+            return typeof sum === "number" && sum > 0 && (!s.questionCount || s.questionCount < sum)
+              ? { ...s, questionCount: sum }
+              : s;
+          });
+          inMemoryQuestionsStore = {
+            ...inMemoryQuestionsStore,
+            customSubjects: patchedSubjects,
+            customChapters: patchedChapters,
+            customTopics: patchedTopics,
+          };
+          isMemoryStoreHydrated = true;
+          const { saveCachedCurriculum } = await import("./indexedDbCache");
+          await saveCachedCurriculum(
+            patchedSubjects,
+            patchedChapters,
+            patchedTopics,
+            undefined,
+            undefined,
+            inMemoryQuestionsStore.customSubTopics || []
+          ).catch(() => {});
+          dispatchStoreUpdated(inMemoryQuestionsStore);
+        }
         if (storeSaveGeneration !== hydrationStartGeneration) {
           return Object.assign({}, inMemoryQuestionsStore, {
             __restoredFromIdb: restored,

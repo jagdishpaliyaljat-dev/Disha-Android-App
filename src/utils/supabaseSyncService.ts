@@ -477,10 +477,18 @@ export async function syncCurriculumMetadataOnly(options?: { force?: boolean }):
         idbGetAll<Topic>(STORES.TOPICS).catch(() => [] as Topic[]),
         idbGetAll<SubTopic>(STORES.SUBTOPICS).catch(() => [] as SubTopic[]),
       ]);
-      const subCountMap = new Map(localSubs.map((s) => [s.id, s.questionCount || 0]));
-      const chapCountMap = new Map(localChaps.map((c) => [c.id, c.questionCount || 0]));
-      const topCountMap = new Map(localTops.map((t) => [t.id, t.questionCount || 0]));
-      const stCountMap = new Map(localSubTops.map((st) => [st.id, st.questionCount || 0]));
+      const subCountMap = new Map<string, number>();
+      const chapCountMap = new Map<string, number>();
+      const topCountMap = new Map<string, number>();
+      const stCountMap = new Map<string, number>();
+      for (const s of localSubs) subCountMap.set(s.id, Math.max(subCountMap.get(s.id) || 0, s.questionCount || 0));
+      for (const s of currentStore.customSubjects || []) if (s?.id) subCountMap.set(s.id, Math.max(subCountMap.get(s.id) || 0, s.questionCount || 0));
+      for (const c of localChaps) chapCountMap.set(c.id, Math.max(chapCountMap.get(c.id) || 0, c.questionCount || 0));
+      for (const c of currentStore.customChapters || []) if (c?.id) chapCountMap.set(c.id, Math.max(chapCountMap.get(c.id) || 0, c.questionCount || 0));
+      for (const t of localTops) topCountMap.set(t.id, Math.max(topCountMap.get(t.id) || 0, t.questionCount || 0));
+      for (const t of currentStore.customTopics || []) if (t?.id) topCountMap.set(t.id, Math.max(topCountMap.get(t.id) || 0, t.questionCount || 0));
+      for (const st of localSubTops) stCountMap.set(st.id, Math.max(stCountMap.get(st.id) || 0, st.questionCount || 0));
+      for (const st of currentStore.customSubTopics || []) if (st?.id) stCountMap.set(st.id, Math.max(stCountMap.get(st.id) || 0, st.questionCount || 0));
 
       const subjectsToBatch: Subject[] = subsRes.data
         .filter((s: any) => s?.id && !deletedSubSet.has(s.id))
@@ -784,9 +792,14 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
           result.prunedSubjects++;
         }
       }
+      const existingSubCountMap = new Map<string, number>();
+      for (const s of localSubjects) existingSubCountMap.set(s.id, Math.max(existingSubCountMap.get(s.id) || 0, s.questionCount || 0));
+      for (const s of currentQuestionsStore.customSubjects || []) if (s?.id) existingSubCountMap.set(s.id, Math.max(existingSubCountMap.get(s.id) || 0, s.questionCount || 0));
+
       const subjectsToBatch: Subject[] = [];
       for (const s of serverSubjects) {
         if (deletedSubSet.has(s.id)) continue; // Respect local deletion
+        const computed = subjectQuestionCounts[s.id] || 0;
         subjectsToBatch.push({
           id: s.id,
           name: s.name,
@@ -795,7 +808,7 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
           icon: s.icon || "book",
           color: s.color || "#8B1E3F",
           order: s.order_index || 0,
-          questionCount: subjectQuestionCounts[s.id] || 0,
+          questionCount: computed > 0 ? computed : (existingSubCountMap.get(s.id) || 0),
           isUserAdded: false,
           isPremium: s.is_premium === true,
         });
@@ -817,16 +830,21 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
           result.prunedChapters++;
         }
       }
+      const existingChapCountMap = new Map<string, number>();
+      for (const c of localChapters) existingChapCountMap.set(c.id, Math.max(existingChapCountMap.get(c.id) || 0, c.questionCount || 0));
+      for (const c of currentQuestionsStore.customChapters || []) if (c?.id) existingChapCountMap.set(c.id, Math.max(existingChapCountMap.get(c.id) || 0, c.questionCount || 0));
+
       const chaptersToBatch: Chapter[] = [];
       for (const c of serverChapters) {
         if (deletedChapSet.has(c.id)) continue; // Respect local deletion
+        const computed = chapterQuestionCounts[c.id] || 0;
         chaptersToBatch.push({
           id: c.id,
           subjectId: c.subject_id,
           title: c.name,
           hindiTitle: c.hindi_name || c.name,
           number: c.order_index || 0,
-          questionCount: chapterQuestionCounts[c.id] || 0,
+          questionCount: computed > 0 ? computed : (existingChapCountMap.get(c.id) || 0),
           topics: [],
           isUserAdded: false,
           isPremium: c.is_premium === true,
@@ -850,9 +868,14 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
           result.prunedTopics++;
         }
       }
+      const existingTopCountMap = new Map<string, number>();
+      for (const t of localTopics) existingTopCountMap.set(t.id, Math.max(existingTopCountMap.get(t.id) || 0, t.questionCount || 0));
+      for (const t of currentQuestionsStore.customTopics || []) if (t?.id) existingTopCountMap.set(t.id, Math.max(existingTopCountMap.get(t.id) || 0, t.questionCount || 0));
+
       const topicsToBatch: Topic[] = [];
       for (const t of serverTopics) {
         if (deletedTopSet.has(t.id)) continue; // Respect local deletion
+        const computed = topicQuestionCounts[t.id] || 0;
         topicsToBatch.push({
           id: t.id,
           chapterId: t.chapter_id,
@@ -860,7 +883,7 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
           title: t.name,
           hindiTitle: t.hindi_name || t.name,
           number: t.order_index || 0,
-          questionCount: topicQuestionCounts[t.id] || 0,
+          questionCount: computed > 0 ? computed : (existingTopCountMap.get(t.id) || 0),
           questions: [],
           isUserAdded: false,
           isPremium: t.is_premium === true,
@@ -886,9 +909,14 @@ export async function syncCurriculumAuthoritative(options?: { force?: boolean })
             result.prunedSubTopics++;
           }
         }
+        const existingStCountMap = new Map<string, number>();
+        for (const st of localSubTopics) existingStCountMap.set(st.id, Math.max(existingStCountMap.get(st.id) || 0, st.questionCount || 0));
+        for (const st of currentQuestionsStore.customSubTopics || []) if (st?.id) existingStCountMap.set(st.id, Math.max(existingStCountMap.get(st.id) || 0, st.questionCount || 0));
+
         for (const st of serverSubTopics) {
           if (deletedSubTopSet.has(st.id)) continue; // Respect local deletion
-          subTopicsToBatch.push(mapServerSubTopicRow(st, subTopicQuestionCounts[st.id] || 0));
+          const computed = subTopicQuestionCounts[st.id] || 0;
+          subTopicsToBatch.push(mapServerSubTopicRow(st, computed > 0 ? computed : (existingStCountMap.get(st.id) || 0)));
           result.subTopicsCount++;
         }
         if (subTopicsToBatch.length > 0) {

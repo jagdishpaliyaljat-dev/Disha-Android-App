@@ -278,7 +278,13 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
             }
           }
         }
-        qCount += Math.max(localTopicCount, t.questionCount || 0);
+        const subTopicsSum = Array.isArray(t.subTopics)
+          ? t.subTopics.reduce(
+              (s, st) => s + Math.max(st?.questions?.length || 0, st?.questionCount || 0),
+              0
+            )
+          : 0;
+        qCount += Math.max(localTopicCount, t.questionCount || 0, subTopicsSum);
       });
       if (qCount === 0) qCount = ch.questionCount || 0;
       accMap.set(resolvedSubjectId, {
@@ -396,6 +402,10 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                     subTopic={subTopic}
                     idx={idx}
                     isLocked={isSubLocked}
+                    allowTapWhenZero={
+                      Math.max(activeTopic.questions?.length || 0, activeTopic.questionCount || 0) > 0 ||
+                      typeof subTopic.questionCount !== "number"
+                    }
                     onOpenPremium={vipEnabled ? onOpenPremium : undefined}
                     onClickSubTopic={() => handleSelectSubTopic(subTopic.id)}
                   />
@@ -563,10 +573,15 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
             {subjectChapters.map((chapter, idx) => {
               const chNum = idx + 1;
               const chQuestionCount = Math.max(
-                (chapter.topics || []).reduce(
-                  (sum, t) => sum + Math.max(t.questions?.length || 0, t.questionCount || 0),
-                  0
-                ),
+                (chapter.topics || []).reduce((sum, t) => {
+                  const subSum = Array.isArray(t.subTopics)
+                    ? t.subTopics.reduce(
+                        (s, st) => s + Math.max(st?.questions?.length || 0, st?.questionCount || 0),
+                        0
+                      )
+                    : 0;
+                  return sum + Math.max(t.questions?.length || 0, t.questionCount || 0, subSum);
+                }, 0),
                 chapter.questionCount || 0
               );
 
@@ -826,7 +841,13 @@ function TopicListItem({
 }: TopicListItemProps) {
   const topicNum = idx + 1;
   const subTopicsCount = Array.isArray(topic.subTopics) ? topic.subTopics.length : 0;
-  const qCount = Math.max(topic.questions?.length || 0, topic.questionCount || 0);
+  const subTopicsSum = Array.isArray(topic.subTopics)
+    ? topic.subTopics.reduce(
+        (s, st) => s + Math.max(st?.questions?.length || 0, st?.questionCount || 0),
+        0
+      )
+    : 0;
+  const qCount = Math.max(topic.questions?.length || 0, topic.questionCount || 0, subTopicsSum);
 
   return (
     <motion.button
@@ -880,6 +901,7 @@ interface SubTopicListItemProps {
   onClickSubTopic: () => void;
   isLocked?: boolean;
   onOpenPremium?: () => void;
+  allowTapWhenZero?: boolean;
 }
 
 function SubTopicListItem({
@@ -888,12 +910,14 @@ function SubTopicListItem({
   onClickSubTopic,
   isLocked = false,
   onOpenPremium,
+  allowTapWhenZero = false,
 }: SubTopicListItemProps) {
   const subNum = subTopic.number || idx + 1;
   const qCount =
     Array.isArray(subTopic.questions) && subTopic.questions.length > 0
       ? subTopic.questions.length
       : subTopic.questionCount || 0;
+  const canOpen = qCount > 0 || allowTapWhenZero;
   const secondary = getSubTopicSecondaryTitle(subTopic);
 
   return (
@@ -902,14 +926,14 @@ function SubTopicListItem({
       variants={staggerItem}
       whileTap={{ scale: 0.99 }}
       onClick={
-        qCount === 0
+        !canOpen
           ? () => showAppToast("इस टॉपिक के सवाल जल्द जोड़े जा रहे हैं — तब तक दूसरे टॉपिक्स से अभ्यास करें।", "info")
           : isLocked
           ? (onOpenPremium || (() => {}))
           : onClickSubTopic
       }
       className={`m3-press w-full text-left bg-white dark:bg-ink-800 border rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
- qCount === 0
+ !canOpen
  ? "border-[var(--disha-border-subtle)]/60 dark:border-ink-700 opacity-75 cursor-default"
  : isLocked
  ? "border-amber-300/70 dark:border-amber-700/60 opacity-80 cursor-pointer"
@@ -935,14 +959,18 @@ function SubTopicListItem({
               {secondary}
             </p>
           )}
-          <p className={`text-xs font-medium mt-0.5 tabular-nums ${qCount === 0 ? "text-slate-500 dark:text-slate-400" : "text-slate-500 dark:text-slate-400"}`}>
-            {qCount === 0 ? "सवाल जल्द आ रहे हैं" : (<><AnimatedCount value={qCount} /> {qCount === 1 ? "Question" : "Questions"}</>)}
+          <p className="text-xs font-medium mt-0.5 tabular-nums text-slate-500 dark:text-slate-400">
+            {qCount === 0
+              ? canOpen
+                ? "Open to practice"
+                : "सवाल जल्द आ रहे हैं"
+              : (<><AnimatedCount value={qCount} /> {qCount === 1 ? "Question" : "Questions"}</>)}
           </p>
         </div>
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
-        {qCount === 0 ? (
+        {!canOpen ? (
           <span className="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-medium whitespace-nowrap">
             Coming Soon
           </span>
@@ -1263,58 +1291,73 @@ function TopicDetailView({
     ? topic.questions.length
     : topic.questionCount || 0;
   const [topicCount, setTopicCount] = React.useState<number>(initialCount);
+  const [isResolvingCount, setIsResolvingCount] = React.useState<boolean>(initialCount === 0);
 
   React.useEffect(() => {
     let isMounted = true;
     if (subTopic) {
       if (scopedLocalQuestions.length > 0) {
         setTopicCount(scopedLocalQuestions.length);
+        setIsResolvingCount(false);
         return () => { isMounted = false; };
       }
       if (subTopic.questionCount && subTopic.questionCount > 0) {
         setTopicCount(subTopic.questionCount);
+        setIsResolvingCount(false);
+      } else {
+        setIsResolvingCount(true);
       }
-      import("../utils/localDatabaseEngine").then(({ getLocalMCQsBySubTopic }) => {
-        getLocalMCQsBySubTopic(subTopic.id).then((qs) => {
+      import("../utils/localDatabaseEngine")
+        .then(({ getLocalMCQsBySubTopic }) => getLocalMCQsBySubTopic(subTopic.id))
+        .then(async (qs) => {
           if (isMounted && qs && qs.length > 0) {
             setTopicCount(qs.length);
-          } else {
-            import("../utils/questionsStorage").then(({ fetchSubTopicQuestionsOnDemand }) => {
-              fetchSubTopicQuestionsOnDemand(subTopic.id).then((onDemand) => {
-                if (isMounted && onDemand && onDemand.length > 0) {
-                  setTopicCount(onDemand.length);
-                }
-              }).catch(() => {});
-            }).catch(() => {});
+            setIsResolvingCount(false);
+            return;
           }
-        }).catch(() => {});
-      });
+          const { fetchSubTopicQuestionsOnDemand } = await import("../utils/questionsStorage");
+          const onDemand = await fetchSubTopicQuestionsOnDemand(subTopic.id).catch(() => []);
+          if (isMounted) {
+            if (onDemand && onDemand.length > 0) setTopicCount(onDemand.length);
+            setIsResolvingCount(false);
+          }
+        })
+        .catch(() => {
+          if (isMounted) setIsResolvingCount(false);
+        });
       return () => { isMounted = false; };
     }
 
     if (scopedLocalQuestions.length === 0) {
       if (!isUnassignedBucket && topic.questionCount && topic.questionCount > 0) {
         setTopicCount(topic.questionCount);
+        setIsResolvingCount(false);
+      } else {
+        setIsResolvingCount(true);
       }
-      import("../utils/localDatabaseEngine").then(({ getLocalMCQsByTopic }) => {
-        getLocalMCQsByTopic(topic.id).then((qs) => {
+      import("../utils/localDatabaseEngine")
+        .then(({ getLocalMCQsByTopic }) => getLocalMCQsByTopic(topic.id))
+        .then(async (qs) => {
           const filtered = filterQuestionsForScope(qs || []);
           if (isMounted && filtered.length > 0) {
             setTopicCount(filtered.length);
-          } else {
-            import("../utils/questionsStorage").then(({ fetchTopicQuestionsOnDemand }) => {
-              fetchTopicQuestionsOnDemand(topic.id).then((onDemand) => {
-                const filteredOnDemand = filterQuestionsForScope(onDemand || []);
-                if (isMounted && filteredOnDemand.length > 0) {
-                  setTopicCount(filteredOnDemand.length);
-                }
-              }).catch(() => {});
-            }).catch(() => {});
+            setIsResolvingCount(false);
+            return;
           }
-        }).catch(() => {});
-      });
+          const { fetchTopicQuestionsOnDemand } = await import("../utils/questionsStorage");
+          const onDemand = await fetchTopicQuestionsOnDemand(topic.id).catch(() => []);
+          const filteredOnDemand = filterQuestionsForScope(onDemand || []);
+          if (isMounted) {
+            if (filteredOnDemand.length > 0) setTopicCount(filteredOnDemand.length);
+            setIsResolvingCount(false);
+          }
+        })
+        .catch(() => {
+          if (isMounted) setIsResolvingCount(false);
+        });
     } else {
       setTopicCount(scopedLocalQuestions.length);
+      setIsResolvingCount(false);
     }
     return () => { isMounted = false; };
   }, [
@@ -1479,12 +1522,12 @@ function TopicDetailView({
             <div className="px-2 min-w-0">
               <p
                 className={`text-lg font-semibold leading-tight tabular-nums ${
-                  questionCount === 0
+                  questionCount === 0 && !isResolvingCount
                     ? "text-amber-700 dark:text-amber-400"
                     : "text-[var(--disha-text-primary)]"
                 }`}
               >
-                {questionCount === 0 ? "Soon" : questionCount}
+                {questionCount === 0 ? (isResolvingCount ? "…" : "Soon") : questionCount}
               </p>
               <p className="text-xs font-medium text-[var(--disha-text-muted)] mt-0.5 truncate">
                 Questions
@@ -1540,7 +1583,23 @@ function TopicDetailView({
           </div>
         </section>
 
-        {questionCount === 0 && (
+        {questionCount === 0 && isResolvingCount && (
+          <section className="rounded-[20px] border border-[var(--disha-border-subtle)] bg-[var(--disha-bg-surface)] p-4 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-disha-purple/10 flex items-center justify-center text-disha-purple dark:text-disha-purple-light shrink-0">
+              <RefreshCw className="w-5 h-5 animate-spin" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-[var(--disha-text-primary)] font-hindi">
+                Loading questions…
+              </h2>
+              <p className="text-xs text-[var(--disha-text-secondary)] mt-0.5 leading-relaxed">
+                Checking question bank for this topic.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {questionCount === 0 && !isResolvingCount && (
           <section className="rounded-[20px] border border-amber-300/60 dark:border-amber-700/50 bg-amber-50/70 dark:bg-amber-950/25 p-4 flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
               <Clock className="w-5 h-5" />
@@ -1597,7 +1656,9 @@ function TopicDetailView({
               >
                 <span>
                   {questionCount === 0
-                    ? "Coming Soon"
+                    ? isResolvingCount
+                      ? "Loading…"
+                      : "Coming Soon"
                     : fetchingMode === "practice"
                       ? "Loading…"
                       : "Start Practice"}
@@ -1642,7 +1703,9 @@ function TopicDetailView({
               >
                 <span>
                   {questionCount === 0
-                    ? "Coming Soon"
+                    ? isResolvingCount
+                      ? "Loading…"
+                      : "Coming Soon"
                     : fetchingMode === "test"
                       ? "Loading…"
                       : "Start Test"}
