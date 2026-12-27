@@ -2303,9 +2303,9 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#FFF9EF] dark:bg-[#171923] font-hindi overflow-hidden">
+    <div className="fixed inset-0 z-[230] h-[100dvh] flex flex-col bg-[#FAF9F7] admin-studio font-hindi overflow-hidden pt-[env(safe-area-inset-top,0px)]">
       {/* Top Accent Strip */}
-      <div className="h-1 w-full bg-gradient-to-r from-disha-purple-deep via-disha-purple to-disha-purple-light shrink-0" />
+      <div className="h-[0.75px] w-full bg-[#E8E5DF] shrink-0" />
       {/* Header */}
       <div className="safe-top bg-white dark:bg-[#1F2330] border-b border-slate-200 dark:border-[#31374A] shrink-0">
         <div className="flex items-center justify-between px-5 h-16">

@@ -68,25 +68,25 @@ function getNonStreamLabel(queryType?: string): string {
 }
 
 function getLatencyToneClass(log: AIUsageRecord): string {
-  if (log.latencyMs == null) return "text-slate-400";
+  if (log.latencyMs == null) return "text-[#AAA8A1]";
   if (log.queryType === "video_notes" || log.queryType === "video_notes_chunk") {
-    if (log.latencyMs < 60_000) return "text-emerald-600 dark:text-emerald-400";
-    if (log.latencyMs < 110_000) return "text-amber-500";
-    return "text-rose-500";
+    if (log.latencyMs < 60_000) return "text-[#0E5A46]";
+    if (log.latencyMs < 110_000) return "text-[#9E6312]";
+    return "text-[#B8422B]";
   }
   if (
     log.queryType === "exam_strategy" ||
     log.queryType === "ai_import" ||
     log.queryType === "exam_ocr_extraction"
   ) {
-    if (log.latencyMs < 6_000) return "text-emerald-600 dark:text-emerald-400";
-    if (log.latencyMs < 12_000) return "text-amber-500";
-    return "text-rose-500";
+    if (log.latencyMs < 6_000) return "text-[#0E5A46]";
+    if (log.latencyMs < 12_000) return "text-[#9E6312]";
+    return "text-[#B8422B]";
   }
   const refMs = hasSeparateFirstToken(log) ? (log.firstTokenMs as number) : log.latencyMs;
-  if (refMs < 1_000) return "text-emerald-600 dark:text-emerald-400";
-  if (refMs < 2_000) return "text-amber-500";
-  return "text-rose-500";
+  if (refMs < 1_000) return "text-[#0E5A46]";
+  if (refMs < 2_000) return "text-[#9E6312]";
+  return "text-[#B8422B]";
 }
 
 export const DishaAIDashboard: React.FC = () => {
@@ -248,7 +248,7 @@ export const DishaAIDashboard: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Responsive Timeframe Pills */}
-      <div className="grid grid-cols-4 gap-1 p-1 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600 max-w-md">
+      <div className="grid grid-cols-4 gap-1 p-1 bg-white rounded-2xl border-[0.75px] border-[#E8E5DF] max-w-md">
         {[
           { id: "today", label: "Today" },
           { id: "7days", label: "7D" },
@@ -263,10 +263,10 @@ export const DishaAIDashboard: React.FC = () => {
               setTimeframe(t.id as any);
             }}
             className={`py-1.5 px-2 rounded-xl text-xs font-bold transition-ui cursor-pointer ${
-              timeframe === t.id
-                ? "bg-disha-purple text-white shadow-xs"
-                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700"
-            }`}
+ timeframe === t.id
+ ? "bg-[#111110] text-white"
+ : "text-[#4A4A46] hover:bg-[#F1EFEA]"
+ }`}
           >
             {t.label}
           </button>
@@ -277,16 +277,16 @@ export const DishaAIDashboard: React.FC = () => {
       {testResult && (
         <div
           className={`p-3.5 rounded-[20px] border flex items-center justify-between gap-3 text-xs animate-in fade-in duration-300 ${
-            testResult.success
-              ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300"
-              : "bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-300"
-          }`}
+ testResult.success
+ ? "bg-[#EAF2EF] border-[#C9DDD5] text-[#093E30]"
+ : "bg-[#FCEEEB] border-[#EBC8C0] text-[#B8422B]"
+ }`}
         >
           <div className="flex items-center gap-2">
             {testResult.success ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#0E5A46] shrink-0" />
             ) : (
-              <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+              <XCircle className="w-4 h-4 text-[#B8422B] shrink-0" />
             )}
             <span>
               <strong>Live Ping Result:</strong> {testResult.model} responded in{" "}
@@ -298,7 +298,7 @@ export const DishaAIDashboard: React.FC = () => {
           <button
             type="button"
             onClick={() => setTestResult(null)}
-            className="p-1 hover:bg-black/10 rounded-lg text-slate-500 cursor-pointer"
+            className="p-1 hover:bg-black/10 rounded-lg text-[#7D7C76] cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -308,32 +308,32 @@ export const DishaAIDashboard: React.FC = () => {
       {/* 2. EXECUTIVE METRICS GRID (4 HIGHLIGHT CARDS) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         {/* Metric 1: Total Messages (Input + Output) */}
-        <div className="bg-white dark:bg-ink-800 p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-ink-600 shadow-xs relative overflow-hidden flex flex-col justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border-[0.75px] border-[#E8E5DF]/80 relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#AAA8A1]">
               Total AI Messages
             </span>
-            <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center">
               <Send className="w-4 h-4" />
             </div>
           </div>
           <div>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono tabular-nums tracking-tight">
+            <div className="text-2xl sm:text-3xl font-black text-[#111110] font-mono tabular-nums tracking-tight">
               {summary.totalMessages}
             </div>
-            <div className="flex items-center gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-1">
-              <span className="text-purple-600 dark:text-purple-400 font-mono">
+            <div className="flex items-center gap-2 text-[11px] font-bold text-[#7D7C76] mt-1">
+              <span className="text-[#0E5A46] font-mono">
                 {summary.totalInputMessages} Input Qs
               </span>
               <span>•</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-mono">
+              <span className="text-[#0E5A46] font-mono">
                 {summary.totalOutputMessages} Output Ans
               </span>
             </div>
           </div>
-          <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden mt-3">
+          <div className="w-full bg-[#F1EFEA] h-1.5 rounded-full overflow-hidden mt-3">
             <div
-              className="bg-purple-600 h-full rounded-full transition-ui duration-700"
+              className="bg-[#111110] h-full rounded-full transition-ui duration-700"
               style={{
                 width: `${
                   summary.totalMessages > 0
@@ -346,84 +346,84 @@ export const DishaAIDashboard: React.FC = () => {
         </div>
 
         {/* Metric 2: Total Token Usage */}
-        <div className="bg-white dark:bg-ink-800 p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-ink-600 shadow-xs relative overflow-hidden flex flex-col justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border-[0.75px] border-[#E8E5DF]/80 relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#AAA8A1]">
               Total Tokens Used
             </span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#FBF2E1] text-[#9E6312] flex items-center justify-center">
               <Coins className="w-4 h-4" />
             </div>
           </div>
           <div>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono tabular-nums tracking-tight">
+            <div className="text-2xl sm:text-3xl font-black text-[#111110] font-mono tabular-nums tracking-tight">
               {summary.totalTokens.toLocaleString()}
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-1">
-              <span className="font-mono text-amber-600 dark:text-amber-400">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#7D7C76] mt-1">
+              <span className="font-mono text-[#9E6312]">
                 {summary.totalInputTokens.toLocaleString()} in
               </span>
               <span>•</span>
-              <span className="font-mono text-teal-600 dark:text-teal-400">
+              <span className="font-mono text-[#0E5A46]">
                 {summary.totalOutputTokens.toLocaleString()} out
               </span>
             </div>
           </div>
-          <div className="text-[9px] font-bold text-slate-400 mt-3 uppercase tracking-wider">
+          <div className="text-[9px] font-bold text-[#AAA8A1] mt-3 uppercase tracking-wider">
             Token Ratio: {(summary.totalOutputTokens / Math.max(1, summary.totalInputTokens)).toFixed(2)}x Expansion
           </div>
         </div>
 
         {/* Metric 3: Estimated Cost (USD & INR) */}
-        <div className="bg-white dark:bg-ink-800 p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-ink-600 shadow-xs relative overflow-hidden flex flex-col justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border-[0.75px] border-[#E8E5DF]/80 relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#AAA8A1]">
               Estimated AI Cost
             </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
           <div>
-            <div className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 font-mono tabular-nums tracking-tight">
+            <div className="text-2xl sm:text-3xl font-black text-[#0E5A46] font-mono tabular-nums tracking-tight">
               ₹{summary.totalCostInr}
             </div>
-            <div className="flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-1">
+            <div className="flex items-center gap-1 text-[11px] font-bold text-[#7D7C76] mt-1">
               <span className="font-mono">${summary.totalCostUsd} USD</span>
-              <span className="text-[10px] text-slate-400 truncate">({summary.activeModel || summary.activeProvider} • Est. Tokens)</span>
+              <span className="text-[10px] text-[#AAA8A1] truncate">({summary.activeModel || summary.activeProvider} • Est. Tokens)</span>
             </div>
           </div>
-          <div className="text-[9px] font-black text-emerald-600 dark:text-emerald-400 mt-3 uppercase tracking-wider flex items-center gap-1">
+          <div className="text-[9px] font-black text-[#0E5A46] mt-3 uppercase tracking-wider flex items-center gap-1">
             <CheckCircle2 className="w-3 h-3" />
             <span>{summary.totalMessages > 0 ? `${summary.successRate}% Success Rate` : "No AI Calls Yet"}</span>
           </div>
         </div>
 
         {/* Metric 4: Latency & Success Rate */}
-        <div className="bg-white dark:bg-ink-800 p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-ink-600 shadow-xs relative overflow-hidden flex flex-col justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border-[0.75px] border-[#E8E5DF]/80 relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#AAA8A1]">
               Avg Speed & Uptime
             </span>
-            <div className="w-8 h-8 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center">
               <Activity className="w-4 h-4" />
             </div>
           </div>
           <div>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono tabular-nums tracking-tight">
+            <div className="text-2xl sm:text-3xl font-black text-[#111110] font-mono tabular-nums tracking-tight">
               {formatDurationMs(
                 summary.chatMeasuredCount > 0 ? summary.avgChatLatencyMs : summary.avgLatencyMs
               )}
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-1">
-              <span className="font-mono text-emerald-600 dark:text-emerald-400">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#7D7C76] mt-1">
+              <span className="font-mono text-[#0E5A46]">
                 {summary.successRate}% Success
               </span>
               <span>•</span>
-              <span className="font-mono text-slate-400">{summary.errorCount} Errors</span>
+              <span className="font-mono text-[#AAA8A1]">{summary.errorCount} Errors</span>
             </div>
           </div>
-          <div className="text-[9px] font-bold text-slate-400 mt-3 truncate font-mono">
+          <div className="text-[9px] font-bold text-[#AAA8A1] mt-3 truncate font-mono">
             {summary.avgFirstTokenMs != null
               ? `TTFT ${formatDurationMs(summary.avgFirstTokenMs)}`
               : `Active: ${summary.activeModel}`}
@@ -437,24 +437,24 @@ export const DishaAIDashboard: React.FC = () => {
       {/* 3. VISUAL CHARTS: DAILY TOKEN USAGE TRENDS & QUERY TYPES */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Daily Token Usage Bar Chart (7 Cols) */}
-        <div className="lg:col-span-7 bg-white dark:bg-ink-800 p-5 rounded-3xl border border-slate-200/80 dark:border-ink-600 shadow-xs space-y-4">
+        <div className="lg:col-span-7 bg-white p-5 rounded-3xl border-[0.75px] border-[#E8E5DF]/80 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
+              <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-[#111110] flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-[#0E5A46]" />
                 <span>Daily Token Usage & Traffic</span>
               </h3>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
+              <p className="text-[10px] font-bold text-[#AAA8A1] uppercase tracking-widest mt-0.5">
                 Input vs Output Token Distribution over time
               </p>
             </div>
             <div className="flex items-center gap-3 text-[10px] font-black">
-              <span className="flex items-center gap-1 text-purple-600 dark:text-purple-400">
-                <span className="w-2.5 h-2.5 rounded-full bg-purple-600" />
+              <span className="flex items-center gap-1 text-[#0E5A46]">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#111110]" />
                 Input Tokens
               </span>
-              <span className="flex items-center gap-1 text-amber-500">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+              <span className="flex items-center gap-1 text-[#9E6312]">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#9E6312]" />
                 Output Tokens
               </span>
             </div>
@@ -463,7 +463,7 @@ export const DishaAIDashboard: React.FC = () => {
           {/* Daily Bar Visualization */}
           <div className="pt-2">
             {summary.dailyHistory.length === 0 ? (
-              <div className="h-44 flex items-center justify-center text-xs text-slate-400">
+              <div className="h-44 flex items-center justify-center text-xs text-[#AAA8A1]">
                 No telemetry recorded for this timeframe
               </div>
             ) : (
@@ -479,33 +479,33 @@ export const DishaAIDashboard: React.FC = () => {
                   return (
                     <div key={d.date} className="space-y-1">
                       <div className="flex items-center justify-between text-xs font-mono">
-                        <span className="font-bold text-slate-700 dark:text-slate-300">
+                        <span className="font-bold text-[#4A4A46]">
                           {d.displayDate}
                         </span>
                         <div className="flex items-center gap-2 text-[11px]">
-                          <span className="text-purple-600 dark:text-purple-400">
+                          <span className="text-[#0E5A46]">
                             {d.inputTokens.toLocaleString()} in
                           </span>
-                          <span className="text-slate-400">•</span>
-                          <span className="text-amber-600 dark:text-amber-400">
+                          <span className="text-[#AAA8A1]">•</span>
+                          <span className="text-[#9E6312]">
                             {d.outputTokens.toLocaleString()} out
                           </span>
-                          <span className="text-slate-400">•</span>
-                          <span className="font-bold text-slate-900 dark:text-white">
+                          <span className="text-[#AAA8A1]">•</span>
+                          <span className="font-bold text-[#111110]">
                             {d.totalTokens.toLocaleString()} Tok
                           </span>
                         </div>
                       </div>
 
                       {/* Stacked Bar */}
-                      <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
+                      <div className="w-full h-3 rounded-full bg-[#F1EFEA] overflow-hidden flex">
                         <div
-                          className="bg-purple-600 h-full transition-ui duration-500"
+                          className="bg-[#111110] h-full transition-ui duration-500"
                           style={{ width: `${Math.max(2, inPct)}%` }}
                           title={`Input: ${d.inputTokens}`}
                         />
                         <div
-                          className="bg-amber-500 h-full transition-ui duration-500"
+                          className="bg-[#9E6312] h-full transition-ui duration-500"
                           style={{ width: `${Math.max(2, outPct)}%` }}
                           title={`Output: ${d.outputTokens}`}
                         />
@@ -521,19 +521,19 @@ export const DishaAIDashboard: React.FC = () => {
         {/* Model & Query Type Distribution (5 Cols) */}
         <div className="lg:col-span-5 space-y-4">
           {/* Query Type Breakdown */}
-          <div className="bg-white dark:bg-ink-800 p-5 rounded-3xl border border-slate-200/80 dark:border-ink-600 shadow-xs space-y-3">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
+          <div className="bg-white p-5 rounded-3xl border-[0.75px] border-[#E8E5DF]/80 space-y-3">
+            <h3 className="text-xs font-black uppercase tracking-wider text-[#111110] flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#0E5A46]" />
               <span>Query Types Breakdown</span>
             </h3>
 
             <div className="space-y-2.5 pt-1">
               {[
-                { key: "doubt", label: "Subject Doubts & Concepts", color: "bg-purple-500" },
-                { key: "question_explain", label: "MCQ Deep Explanation", color: "bg-teal-500" },
-                { key: "exam_strategy", label: "Exam Strategy & Plans", color: "bg-amber-500" },
-                { key: "video_notes", label: "Video Notes (AI)", color: "bg-rose-500" },
-                { key: "video_notes_chunk", label: "Video Notes Chunks", color: "bg-pink-500" },
+                { key: "doubt", label: "Subject Doubts & Concepts", color: "bg-[#0E5A46]" },
+                { key: "question_explain", label: "MCQ Deep Explanation", color: "bg-[#0E5A46]" },
+                { key: "exam_strategy", label: "Exam Strategy & Plans", color: "bg-[#9E6312]" },
+                { key: "video_notes", label: "Video Notes (AI)", color: "bg-[#B8422B]" },
+                { key: "video_notes_chunk", label: "Video Notes Chunks", color: "bg-[#0E5A46]" },
                 { key: "general", label: "General Student Guidance", color: "bg-disha-purple" },
               ].map((item) => {
                 const count = summary.queryTypeBreakdown[item.key]?.count || 0;
@@ -543,14 +543,14 @@ export const DishaAIDashboard: React.FC = () => {
                 return (
                   <div key={item.key} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-700 dark:text-slate-300">
+                      <span className="font-bold text-[#4A4A46]">
                         {item.label}
                       </span>
-                      <span className="font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                      <span className="font-mono text-[#7D7C76] tabular-nums">
                         {count} Qs ({tokens.toLocaleString()} tok)
                       </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-[#F1EFEA] overflow-hidden">
                       <div
                         className={`${item.color} h-full rounded-full transition-ui duration-500`}
                         style={{ width: `${Math.max(3, pct)}%` }}
@@ -563,9 +563,9 @@ export const DishaAIDashboard: React.FC = () => {
           </div>
 
           {/* Model Breakdown */}
-          <div className="bg-white dark:bg-ink-800 p-5 rounded-3xl border border-slate-200/80 dark:border-ink-600 shadow-xs space-y-3">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
+          <div className="bg-white p-5 rounded-3xl border-[0.75px] border-[#E8E5DF]/80 space-y-3">
+            <h3 className="text-xs font-black uppercase tracking-wider text-[#111110] flex items-center gap-2">
+              <Cpu className="w-4 h-4 text-[#0E5A46]" />
               <span>Models Consumption Share</span>
             </h3>
 
@@ -575,21 +575,21 @@ export const DishaAIDashboard: React.FC = () => {
                 return (
                   <div
                     key={mName}
-                    className="p-2.5 rounded-[20px] bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs"
+                    className="p-2.5 rounded-[20px] bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/60 flex items-center justify-between text-xs"
                   >
                     <div>
-                      <span className="font-mono font-bold text-slate-900 dark:text-white block">
+                      <span className="font-mono font-bold text-[#111110] block">
                         {mName}
                       </span>
-                      <span className="text-[10px] text-slate-400 font-mono">
+                      <span className="text-[10px] text-[#AAA8A1] font-mono">
                         {data.count} calls • ${(data.costUsd || 0).toFixed(4)} USD
                       </span>
                     </div>
                     <div className="text-right font-mono">
-                      <span className="font-black text-disha-purple dark:text-disha-purple-light block">
+                      <span className="font-black text-[#0E5A46] block">
                         {data.totalTokens.toLocaleString()} Tok
                       </span>
-                      <span className="text-[10px] font-bold text-slate-400">
+                      <span className="text-[10px] font-bold text-[#AAA8A1]">
                         {pct}% share
                       </span>
                     </div>
@@ -602,14 +602,14 @@ export const DishaAIDashboard: React.FC = () => {
       </div>
 
       {/* 4. REAL-TIME AI INTERACTION LOGS TABLE */}
-      <div className="bg-white dark:bg-ink-800 p-5 rounded-3xl border border-slate-200/80 dark:border-ink-600 shadow-xs space-y-4">
+      <div className="bg-white p-5 rounded-3xl border-[0.75px] border-[#E8E5DF]/80 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
-              <Bot className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
+            <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-[#111110] flex items-center gap-2">
+              <Bot className="w-4 h-4 text-[#0E5A46]" />
               <span>Recent Disha AI Interaction Logs</span>
             </h3>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
+            <p className="text-[10px] font-bold text-[#AAA8A1] uppercase tracking-widest mt-0.5">
               Live audit of student prompts, token consumption and latency
             </p>
           </div>
@@ -617,13 +617,13 @@ export const DishaAIDashboard: React.FC = () => {
           <div className="flex items-center gap-2">
             {/* Search */}
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#AAA8A1]" />
               <input
                 type="text"
                 placeholder="Search queries or models..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-8 pr-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-disha-purple w-48 sm:w-64"
+                className="pl-8 pr-3 py-1.5 rounded-xl text-xs bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-[#111110] placeholder-[#AAA8A1] focus:outline-none focus:border-[#0E5A46] w-48 sm:w-64"
               />
             </div>
 
@@ -632,10 +632,10 @@ export const DishaAIDashboard: React.FC = () => {
               type="button"
               onClick={handleClearLogs}
               className={`px-2.5 py-2 rounded-xl transition-ui cursor-pointer flex items-center gap-1 text-xs font-bold ${
-                confirmClearLogs
-                  ? "bg-rose-600 text-white"
-                  : "text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
-              }`}
+ confirmClearLogs
+ ? "bg-[#B8422B] text-white"
+ : "text-[#AAA8A1] hover:text-[#B8422B] hover:bg-[#FCEEEB]"
+ }`}
               title={confirmClearLogs ? "Click again to confirm reset" : "Reset Telemetry Logs"}
             >
               <Trash2 className="w-4 h-4" />
@@ -647,7 +647,7 @@ export const DishaAIDashboard: React.FC = () => {
         {/* Mobile Card List (no horizontal clipping of Inspect button) */}
         <div className="md:hidden space-y-2.5">
           {filteredLogs.length === 0 ? (
-            <div className="py-8 text-center text-slate-400 text-xs font-medium rounded-[20px] border border-slate-200/80 dark:border-ink-600">
+            <div className="py-8 text-center text-[#AAA8A1] text-xs font-medium rounded-[20px] border-[0.75px] border-[#E8E5DF]/80">
               No interaction logs found.
             </div>
           ) : (
@@ -662,39 +662,39 @@ export const DishaAIDashboard: React.FC = () => {
               return (
                 <div
                   key={log.id}
-                  className="p-3 rounded-[20px] border border-slate-200/80 dark:border-ink-600 bg-slate-50/50 dark:bg-slate-800/30 space-y-2"
+                  className="p-3 rounded-[20px] border-[0.75px] border-[#E8E5DF]/80 bg-[#FAF9F7]/50 space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <span className="font-bold text-xs text-slate-900 dark:text-white block truncate">
+                      <span className="font-bold text-xs text-[#111110] block truncate">
                         {log.userName}
                       </span>
-                      <span className="text-[10px] font-mono text-slate-400">
+                      <span className="text-[10px] font-mono text-[#AAA8A1]">
                         {time} ·{" "}
-                        <span className="text-purple-600 dark:text-purple-400 uppercase tracking-wider">
+                        <span className="text-[#0E5A46] uppercase tracking-wider">
                           {log.queryType}
                         </span>
                       </span>
                     </div>
                     <span
                       className={`shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black uppercase ${
-                        isErr
-                          ? "bg-rose-500/10 text-rose-600 border border-rose-500/30"
-                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
-                      }`}
+ isErr
+ ? "bg-[#FCEEEB] text-[#B8422B] border border-[#EBC8C0]"
+ : "bg-[#EAF2EF] text-[#0E5A46] border border-[#C9DDD5]"
+ }`}
                     >
                       {isErr ? "Error" : "Success"}
                     </span>
                   </div>
 
-                  <p className="text-[11px] text-slate-700 dark:text-slate-300 line-clamp-2 break-words">
+                  <p className="text-[11px] text-[#4A4A46] line-clamp-2 break-words">
                     {log.promptSnippet}
                   </p>
 
-                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
+                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#E8E5DF]/70">
                     <div className="font-mono text-[11px] min-w-0">
                       {log.latencyMs == null ? (
-                        <span className="font-bold text-slate-400">—</span>
+                        <span className="font-bold text-[#AAA8A1]">—</span>
                       ) : (
                         <>
                           <span className={`font-bold block ${getLatencyToneClass(log)}`}>
@@ -702,7 +702,7 @@ export const DishaAIDashboard: React.FC = () => {
                               ? `${formatDurationMs(log.firstTokenMs as number)} first`
                               : formatDurationMs(log.latencyMs)}
                           </span>
-                          <span className="text-[10px] text-slate-400 block truncate">
+                          <span className="text-[10px] text-[#AAA8A1] block truncate">
                             {showFirstToken
                               ? `total ${formatDurationMs(log.latencyMs)}`
                               : getNonStreamLabel(log.queryType)}
@@ -713,7 +713,7 @@ export const DishaAIDashboard: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="font-mono text-[10px] text-slate-400 tabular-nums">
+                      <span className="font-mono text-[10px] text-[#AAA8A1] tabular-nums">
                         {log.totalTokens.toLocaleString()} tok
                       </span>
                       <button
@@ -722,7 +722,7 @@ export const DishaAIDashboard: React.FC = () => {
                           triggerHaptic("light");
                           setSelectedLog(log);
                         }}
-                        className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-disha-purple hover:text-white dark:hover:bg-disha-purple-light text-slate-700 dark:text-slate-200 text-[11px] font-bold transition-ui cursor-pointer flex items-center gap-1"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#F1EFEA] hover:bg-[#111110] hover:text-white text-[#4A4A46] text-[11px] font-bold transition-ui cursor-pointer flex items-center gap-1"
                       >
                         <Eye className="w-3 h-3" />
                         <span>Inspect</span>
@@ -736,9 +736,9 @@ export const DishaAIDashboard: React.FC = () => {
         </div>
 
         {/* Desktop Table */}
-        <div className="hidden md:block overflow-x-auto rounded-[20px] border border-slate-200/80 dark:border-ink-600">
-          <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
-            <thead className="bg-slate-50 dark:bg-slate-800/80 text-[10px] uppercase font-black text-slate-400 tracking-wider border-b border-slate-200 dark:border-slate-700">
+        <div className="hidden md:block overflow-x-auto rounded-[20px] border-[0.75px] border-[#E8E5DF]/80">
+          <table className="w-full text-left text-xs text-[#4A4A46]">
+            <thead className="bg-[#FAF9F7] text-[10px] uppercase font-black text-[#AAA8A1] tracking-wider border-b border-[#E8E5DF]">
               <tr>
                 <th className="py-3 px-3.5">Time & Student</th>
                 <th className="py-3 px-3.5">Topic / Prompt</th>
@@ -749,10 +749,10 @@ export const DishaAIDashboard: React.FC = () => {
                 <th className="py-3 px-3.5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-[#F1EFEA]">
               {filteredLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-400 text-xs font-medium">
+                  <td colSpan={7} className="py-8 text-center text-[#AAA8A1] text-xs font-medium">
                     No interaction logs found.
                   </td>
                 </tr>
@@ -768,42 +768,42 @@ export const DishaAIDashboard: React.FC = () => {
                   return (
                     <tr
                       key={log.id}
-                      className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
+                      className="hover:bg-[#FAF9F7]/80 transition-colors"
                     >
                       <td className="py-3 px-3.5 whitespace-nowrap">
-                        <span className="font-bold text-slate-900 dark:text-white block">
+                        <span className="font-bold text-[#111110] block">
                           {log.userName}
                         </span>
-                        <span className="text-[10px] font-mono text-slate-400">
+                        <span className="text-[10px] font-mono text-[#AAA8A1]">
                           {time}
                         </span>
                       </td>
 
                       <td className="py-3 px-3.5 max-w-xs">
-                        <span className="font-medium text-slate-800 dark:text-slate-200 truncate block">
+                        <span className="font-medium text-[#111110] truncate block">
                           {log.promptSnippet}
                         </span>
-                        <span className="text-[9px] font-mono text-purple-600 dark:text-purple-400 uppercase tracking-wider">
+                        <span className="text-[9px] font-mono text-[#0E5A46] uppercase tracking-wider">
                           {log.queryType}
                         </span>
                       </td>
 
-                      <td className="py-3 px-3.5 whitespace-nowrap font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                      <td className="py-3 px-3.5 whitespace-nowrap font-mono text-[11px] text-[#4A4A46]">
                         {log.model}
                       </td>
 
                       <td className="py-3 px-3.5 whitespace-nowrap text-right font-mono tabular-nums">
-                        <span className="font-bold text-slate-900 dark:text-white block">
+                        <span className="font-bold text-[#111110] block">
                           {log.totalTokens}
                         </span>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[10px] text-[#AAA8A1]">
                           {log.inputTokens} in / {log.outputTokens} out
                         </span>
                       </td>
 
                       <td className="py-3 px-3.5 whitespace-nowrap text-right font-mono text-[11px]">
                         {log.latencyMs == null ? (
-                          <span className="font-bold text-slate-400" title="Latency was not measured for this call">
+                          <span className="font-bold text-[#AAA8A1]" title="Latency was not measured for this call">
                             —
                           </span>
                         ) : (
@@ -813,7 +813,7 @@ export const DishaAIDashboard: React.FC = () => {
                                 ? `${formatDurationMs(log.firstTokenMs as number)} first`
                                 : formatDurationMs(log.latencyMs)}
                             </span>
-                            <span className="text-[10px] text-slate-400 block">
+                            <span className="text-[10px] text-[#AAA8A1] block">
                               {showFirstToken
                                 ? `total ${formatDurationMs(log.latencyMs)}`
                                 : getNonStreamLabel(log.queryType)}
@@ -826,10 +826,10 @@ export const DishaAIDashboard: React.FC = () => {
                       <td className="py-3 px-3.5 whitespace-nowrap text-center">
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black uppercase ${
-                            isErr
-                              ? "bg-rose-500/10 text-rose-600 border border-rose-500/30"
-                              : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
-                          }`}
+ isErr
+ ? "bg-[#FCEEEB] text-[#B8422B] border border-[#EBC8C0]"
+ : "bg-[#EAF2EF] text-[#0E5A46] border border-[#C9DDD5]"
+ }`}
                         >
                           {isErr ? "Error" : "Success"}
                         </span>
@@ -842,7 +842,7 @@ export const DishaAIDashboard: React.FC = () => {
                             triggerHaptic("light");
                             setSelectedLog(log);
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-disha-purple hover:text-white dark:hover:bg-disha-purple-light text-slate-600 dark:text-slate-300 text-[11px] font-bold transition-ui cursor-pointer flex items-center gap-1 ml-auto"
+                          className="px-2.5 py-1 rounded-lg bg-[#F1EFEA] hover:bg-[#111110] hover:text-white text-[#4A4A46] text-[11px] font-bold transition-ui cursor-pointer flex items-center gap-1 ml-auto"
                         >
                           <Eye className="w-3 h-3" />
                           <span>Inspect</span>
@@ -857,20 +857,20 @@ export const DishaAIDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* 5. INSPECT MODAL FOR LOG DETAILS */}
+      {/* 5. FULL-PAGE INSPECT VIEW FOR LOG DETAILS */}
       {selectedLog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="w-full max-w-lg bg-white dark:bg-ink-800 rounded-3xl p-5 border border-slate-200 dark:border-ink-600 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-ink-600 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center">
-                  <Bot className="w-4 h-4" />
+        <div className="admin-studio fixed inset-0 z-[180] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-y-auto px-[22px] sm:px-6 lg:px-8 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+          <div className="mx-auto w-full max-w-4xl bg-[#FFFFFF] rounded-[24px] p-6 border-[0.75px] border-[#E8E5DF] space-y-5 my-2 sm:my-6">
+            <div className="flex items-center justify-between border-b-[0.75px] border-[#F0EDE7] pb-4 gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-[14px] bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0">
+                  <Bot className="w-5 h-5" />
                 </div>
-                <div>
-                  <h4 className="text-sm font-black text-slate-900 dark:text-white">
+                <div className="min-w-0">
+                  <h4 className="as-headline-sm text-[#111110] truncate">
                     AI Interaction Audit Details
                   </h4>
-                  <span className="text-[10px] text-slate-400 font-mono">
+                  <span className="as-label-md text-[#7D7C76] tabular-nums">
                     {selectedLog.timestamp}
                   </span>
                 </div>
@@ -878,7 +878,8 @@ export const DishaAIDashboard: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedLog(null)}
-                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 cursor-pointer"
+                aria-label="Close"
+                className="w-10 h-10 rounded-full bg-[#F1EFEA] hover:bg-[#E8E5DF] flex items-center justify-center text-[#4A4A46] hover:text-[#111110] cursor-pointer transition-colors shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -886,20 +887,20 @@ export const DishaAIDashboard: React.FC = () => {
 
             {/* Metadata Pills */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-mono">
-              <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80">
-                <span className="text-[9px] text-slate-400 uppercase block">Model</span>
-                <span className="font-bold text-slate-900 dark:text-white truncate block">
+              <div className="p-2 rounded-xl bg-[#FAF9F7]">
+                <span className="text-[9px] text-[#AAA8A1] uppercase block">Model</span>
+                <span className="font-bold text-[#111110] truncate block">
                   {selectedLog.model}
                 </span>
               </div>
-              <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80">
-                <span className="text-[9px] text-slate-400 uppercase block">Total Tokens</span>
-                <span className="font-bold text-amber-500 block">
+              <div className="p-2 rounded-xl bg-[#FAF9F7]">
+                <span className="text-[9px] text-[#AAA8A1] uppercase block">Total Tokens</span>
+                <span className="font-bold text-[#9E6312] block">
                   {selectedLog.totalTokens}
                 </span>
               </div>
-              <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80">
-                <span className="text-[9px] text-slate-400 uppercase block">Latency</span>
+              <div className="p-2 rounded-xl bg-[#FAF9F7]">
+                <span className="text-[9px] text-[#AAA8A1] uppercase block">Latency</span>
                 <span className={`font-bold block ${getLatencyToneClass(selectedLog)}`}>
                   {selectedLog.latencyMs == null
                     ? "—"
@@ -908,12 +909,12 @@ export const DishaAIDashboard: React.FC = () => {
                     : `${formatDurationMs(selectedLog.latencyMs)} (${getNonStreamLabel(selectedLog.queryType)})`}
                 </span>
                 {selectedLog.attempts != null && selectedLog.attempts > 1 ? (
-                  <span className="text-[9px] text-slate-400 block">{selectedLog.attempts} upstream tries</span>
+                  <span className="text-[9px] text-[#AAA8A1] block">{selectedLog.attempts} upstream tries</span>
                 ) : null}
               </div>
-              <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80">
-                <span className="text-[9px] text-slate-400 uppercase block">Cost</span>
-                <span className="font-bold text-teal-500 block">
+              <div className="p-2 rounded-xl bg-[#FAF9F7]">
+                <span className="text-[9px] text-[#AAA8A1] uppercase block">Cost</span>
+                <span className="font-bold text-[#0E5A46] block">
                   ${selectedLog.estimatedCostUsd}
                 </span>
               </div>
@@ -921,22 +922,22 @@ export const DishaAIDashboard: React.FC = () => {
 
             {/* Prompt */}
             <div className="space-y-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#AAA8A1]">
                 Student Query (Prompt):
               </span>
-              <div className="p-3 rounded-[20px] bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 leading-relaxed max-h-36 overflow-y-auto">
+              <div className="p-3 rounded-[20px] bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-xs text-[#111110] leading-relaxed max-h-36 overflow-y-auto">
                 {selectedLog.promptSnippet}
               </div>
             </div>
 
             {/* Response */}
             <div className="space-y-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#AAA8A1]">
                 Disha AI Answer (Response):
               </span>
-              <div className="p-3 rounded-[20px] bg-purple-500/5 dark:bg-purple-950/20 border border-purple-500/20 text-xs text-slate-800 dark:text-slate-200 leading-relaxed max-h-48 overflow-y-auto">
+              <div className="p-3 rounded-[20px] bg-[#EAF2EF] border border-[#0E5A46]/20 text-xs text-[#111110] leading-relaxed max-h-48 overflow-y-auto">
                 {selectedLog.responseSnippet || (
-                  <span className="text-rose-500 italic">
+                  <span className="text-[#B8422B] italic">
                     {selectedLog.errorMessage || "No response received"}
                   </span>
                 )}
@@ -946,7 +947,7 @@ export const DishaAIDashboard: React.FC = () => {
             <button
               type="button"
               onClick={() => setSelectedLog(null)}
-              className="w-full h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-slate-200 transition-ui cursor-pointer"
+              className="w-full h-10 rounded-xl bg-[#F1EFEA] text-[#4A4A46] font-bold text-xs hover:bg-[#E8E5DF] transition-ui cursor-pointer"
             >
               Close
             </button>

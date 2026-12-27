@@ -21,6 +21,7 @@ import { AdminAnimatedNumber } from "./AdminAnimatedNumber";
 import { ListRowSkeleton } from "./AdminSkeletonLoaders";
 import { getTotalDisplayCount } from "../../utils/questionsStorage";
 import { AdminLiveUserPulseStrip } from "./AdminLiveUserPulseStrip";
+import { ConcentricAura } from "./ConcentricAura";
 
 interface AdminDashboardSectionProps {
   onNavigateSection?: (
@@ -162,8 +163,8 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
       num: totalUsers,
       val: totalUsers.toLocaleString("en-IN"),
       icon: Users,
-      tint: "text-disha-purple dark:text-disha-purple-light",
-      bg: "bg-disha-purple/10 dark:bg-disha-purple/18",
+      tint: "text-[#111110]",
+      bg: "bg-[#F1EFEA]",
       action: () => onNavigateSection?.("users"),
     },
     {
@@ -171,8 +172,8 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
       num: totalQuestionsDisplay,
       val: totalQuestionsDisplay.toLocaleString("en-IN"),
       icon: Database,
-      tint: "text-emerald-600 dark:text-emerald-400",
-      bg: "bg-emerald-500/10 dark:bg-emerald-500/15",
+      tint: "text-[#0E5A46]",
+      bg: "bg-[#EAF2EF]",
       action: () => onNavigateSection?.("curriculum"),
     },
     {
@@ -180,8 +181,8 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
       num: liveTestsCount,
       val: liveTestsCount.toLocaleString("en-IN"),
       icon: Timer,
-      tint: "text-sky-600 dark:text-sky-400",
-      bg: "bg-sky-500/10 dark:bg-sky-500/15",
+      tint: "text-[#0E5A46]",
+      bg: "bg-[#EAF2EF]",
       action: () => onNavigateSection?.("tests"),
     },
     {
@@ -189,8 +190,8 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
       num: pendingReportsCount,
       val: pendingReportsCount.toLocaleString("en-IN"),
       icon: AlertCircle,
-      tint: pendingReportsCount > 0 ? "text-rose-600 dark:text-rose-400" : "text-amber-600 dark:text-amber-400",
-      bg: pendingReportsCount > 0 ? "bg-rose-500/10 dark:bg-rose-500/15" : "bg-amber-500/10 dark:bg-amber-500/15",
+      tint: pendingReportsCount > 0 ? "text-[#B8422B]" : "text-[#9E6312]",
+      bg: pendingReportsCount > 0 ? "bg-[#FCEEEB]" : "bg-[#FBF2E1]",
       action: () => onNavigateSection?.("reports"),
     },
   ] as const;
@@ -204,7 +205,41 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   ];
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-300">
+    <div className="space-y-5 animate-in fade-in duration-300">
+      {/* Editorial Studio Hero Strip with ConcentricAura */}
+      <div className="relative overflow-hidden rounded-[26px] border-[0.75px] border-[#E8E5DF] bg-[#FFFFFF] px-[22px] py-6 sm:px-7 sm:py-7">
+        <ConcentricAura rings={5} innerSize={100} step={56} align="right" />
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <div className="inline-flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1F8A68]" aria-hidden="true" />
+              <span className="as-eyebrow text-[#7D7C76]">Editorial Console · Live</span>
+            </div>
+            <h2 className="as-headline-lg text-[#111110]">
+              Studio Overview
+            </h2>
+            <p className="as-body-sm text-[#7D7C76] max-w-md">
+              Monitor live students, question bank health, and daily platform activity.
+            </p>
+          </div>
+          <div className="flex items-end gap-5 shrink-0">
+            <div>
+              <p className="as-eyebrow text-[#7D7C76]">Subjects</p>
+              <p className="as-display-sm text-[#111110] tabular-nums mt-0.5">
+                {totalSubjectsDisplay.toLocaleString("en-IN")}
+              </p>
+            </div>
+            <div className="h-9 w-[0.75px] bg-[#E8E5DF]" aria-hidden="true" />
+            <div>
+              <p className="as-eyebrow text-[#7D7C76]">Questions</p>
+              <p className="as-display-sm text-[#0E5A46] tabular-nums mt-0.5">
+                {totalQuestionsDisplay.toLocaleString("en-IN")}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <AdminLiveUserPulseStrip
         onNavigateSection={(section) => {
           if (section === "students") {
@@ -215,7 +250,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
         }}
       />
 
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
         {kpiCards.map((card, idx) => {
           const Icon = card.icon;
           return (
@@ -226,25 +261,25 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
               initial={motionGate.shouldAnimateRich() ? { opacity: 0, y: 12 } : false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...springs.gentle, delay: idx * 0.06 }}
-              whileTap={{ scale: 0.98 }}
-              className="group relative overflow-hidden text-left rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200/90 dark:border-ink-600 p-4 sm:p-5 hover:border-disha-purple/25 dark:hover:border-disha-purple/35 hover:shadow-[0_8px_24px_rgba(15,23,42,0.05)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.2)] transition-[border-color,background-color,box-shadow,transform] duration-200 cursor-pointer active:scale-[0.99]"
+              whileTap={{ scale: 0.985 }}
+              className="group relative overflow-hidden text-left rounded-[22px] bg-[#FFFFFF] border-[0.75px] border-[#E8E5DF] p-[18px] sm:p-[22px] hover:border-[#D5D1C8] transition-[border-color,transform] duration-200 cursor-pointer"
             >
               <div className="flex items-start justify-between gap-3">
-                <div className={`w-10 h-10 rounded-xl ${card.bg} ${card.tint} flex items-center justify-center shrink-0`}>
-                  <Icon className="w-5 h-5" />
+                <div className={`w-10 h-10 rounded-[14px] ${card.bg} ${card.tint} flex items-center justify-center shrink-0`}>
+                  <Icon className="w-[18px] h-[18px]" strokeWidth={1.75} />
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors" />
+                <ArrowUpRight className="w-4 h-4 text-[#AAA8A1] group-hover:text-[#0E5A46] transition-colors" strokeWidth={1.75} />
               </div>
               <div className="mt-5">
-                <p className="text-2xl sm:text-[28px] leading-none font-semibold tracking-tight text-slate-900 dark:text-white tabular-nums">
+                <p className="as-display-sm text-[#111110] tabular-nums">
                   <AdminAnimatedNumber value={card.num} />
                 </p>
-                <p className="mt-2 text-[13px] font-medium text-slate-500 dark:text-slate-400">
+                <p className="mt-1.5 as-eyebrow text-[#7D7C76]">
                   {card.label}
                 </p>
                 {card.label === "Students" && platformCounts && (
-                  <p className="mt-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums">
-                    {platformCounts.android.toLocaleString("en-IN")} App • {platformCounts.web.toLocaleString("en-IN")} Web
+                  <p className="mt-1.5 as-label-md text-[#7D7C76] tabular-nums">
+                    {platformCounts.android.toLocaleString("en-IN")} App · {platformCounts.web.toLocaleString("en-IN")} Web
                   </p>
                 )}
               </div>
@@ -254,20 +289,20 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
       </div>
 
       {pendingReportsCount > 0 && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-[20px] border border-amber-200 dark:border-amber-900/50 bg-amber-50/90 dark:bg-amber-950/25 p-3.5 sm:px-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-[22px] border-[0.75px] border-[#E8D5B0] bg-[#FBF2E1] p-4 sm:px-[22px]">
           <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-            <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
-            <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
-              {pendingReportsCount} pending question report{pendingReportsCount > 1 ? "s" : ""} waiting for review.
+            <AlertCircle className="w-4 h-4 text-[#9E6312] shrink-0 mt-0.5 sm:mt-0" strokeWidth={1.75} />
+            <p className="as-body-sm font-medium text-[#9E6312]">
+              <span className="tabular-nums font-semibold">{pendingReportsCount}</span> pending question report{pendingReportsCount > 1 ? "s" : ""} waiting for review.
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigateSection?.("reports")}
-            className="h-8 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+            className="h-9 px-4 rounded-full as-btn-primary as-label-md inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
           >
             <span>Review Doubts</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
           </button>
         </div>
       )}
@@ -278,86 +313,90 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
             key={item.sec}
             type="button"
             onClick={() => onNavigateSection?.(item.sec)}
-            className="min-h-[44px] px-3.5 rounded-full bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-slate-300 dark:hover:border-ink-600 text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            className="min-h-[40px] px-4 rounded-full bg-[#FFFFFF] border-[0.75px] border-[#E8E5DF] hover:bg-[#F1EFEA] as-label-md text-[#4A4A46] hover:text-[#111110] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
             {item.label}
           </button>
         ))}
-        <span className="ml-auto hidden lg:inline text-xs text-slate-500 dark:text-slate-400 shrink-0 pl-2">
+        <span className="ml-auto hidden lg:inline as-label-md text-[#7D7C76] shrink-0 pl-2 tabular-nums">
           {totalSubjectsDisplay.toLocaleString("en-IN")} subjects
         </span>
       </div>
 
-      <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/90 dark:border-ink-600 overflow-hidden">
-            <div className="px-4 sm:px-5 py-4 border-b border-slate-100 dark:border-ink-600 flex items-center justify-between gap-3">
+      <div className="bg-[#FFFFFF] rounded-[24px] border-[0.75px] border-[#E8E5DF] overflow-hidden">
+            <div className="px-[22px] sm:px-6 py-4 border-b-[0.75px] border-[#F0EDE7] flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Recent students</h3>
+                <p className="as-eyebrow text-[#7D7C76]">Directory</p>
+                <h3 className="as-headline-sm text-[#111110] mt-0.5">Recent students</h3>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigateSection?.("users")}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-slate-50 dark:hover:bg-ink-700 transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1 min-h-[36px] px-3.5 rounded-full as-btn-secondary as-label-md cursor-pointer shrink-0"
               >
                 View all
-                <ChevronRight className="w-3.5 h-3.5" />
+                <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} />
               </button>
             </div>
 
-            <div className="p-2 sm:p-3">
+            <div className="px-2 sm:px-3 py-2">
               {loading ? (
                 <ListRowSkeleton count={5} />
               ) : recentUsers.length === 0 ? (
                 <div className="py-12 text-center">
-                  <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-400 flex items-center justify-center mx-auto">
-                    <Users className="w-5 h-5" />
+                  <div className="w-11 h-11 rounded-full bg-[#F1EFEA] text-[#7D7C76] flex items-center justify-center mx-auto">
+                    <Users className="w-5 h-5" strokeWidth={1.6} />
                   </div>
-                  <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-200">No students yet</p>
-                  <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">New registrations will appear here.</p>
+                  <p className="mt-3 as-title-sm text-[#111110]">No students yet</p>
+                  <p className="mt-1 as-body-sm text-[#7D7C76]">New registrations will appear here.</p>
                 </div>
               ) : (
-                <div className="space-y-1">
+                <div className="divide-y-[0.75px] divide-[#F0EDE7]">
                   {recentUsers.map((user) => (
                     <button
                       key={user.id}
                       type="button"
                       onClick={() => onSelectUser?.(user)}
-                      className="w-full text-left flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-ink-700/60 transition-colors cursor-pointer group"
+                      className="w-full text-left flex items-center gap-3.5 px-3 py-3 rounded-[14px] hover:bg-[#FAF9F7] transition-colors cursor-pointer group"
                     >
-                      <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200 flex items-center justify-center font-semibold text-sm shrink-0 uppercase">
+                      <div className="w-10 h-10 rounded-full bg-[#F1EFEA] text-[#111110] flex items-center justify-center as-headline-sm text-sm shrink-0 uppercase">
                         {user.name?.slice(0, 1) || "S"}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                        <p className="as-title-md text-[#111110] truncate">
                           {user.name || "Unknown student"}
                         </p>
-                        <p className="text-[12px] text-slate-500 dark:text-slate-400 truncate">
+                        <p className="as-body-sm text-[#7D7C76] truncate">
                           {user.email || "No email"}
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         {(user.signupPlatform === "android" || user.signupPlatform === "web") && (
                           <span
-                            className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                              user.signupPlatform === "android"
-                                ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
-                                : "bg-sky-500/12 text-sky-700 dark:text-sky-300"
-                            }`}
+                            className={`px-2 py-0.5 rounded-full as-eyebrow ${
+ user.signupPlatform === "android"
+ ? "bg-[#EAF2EF] text-[#093E30]"
+ : "bg-[#F1EFEA] text-[#4A4A46]"
+ }`}
                           >
                             {user.signupPlatform === "android" ? "App" : "Web"}
                           </span>
                         )}
                         <span
-                          className={`text-xs font-medium ${
-                            user.role === "admin"
-                              ? "text-disha-purple dark:text-disha-purple-light"
-                              : user.status === "blocked"
-                                ? "text-rose-500"
-                                : "text-emerald-600 dark:text-emerald-400"
-                          }`}
+                          className={`inline-flex items-center gap-1.5 as-label-md px-2.5 py-0.5 rounded-full ${
+ user.role === "admin"
+ ? "bg-[#111110] text-[#FFFFFF]"
+ : user.status === "blocked"
+ ? "bg-[#FCEEEB] text-[#B8422B]"
+ : "bg-[#EAF2EF] text-[#093E30]"
+ }`}
                         >
+                          {user.role !== "admin" && user.status !== "blocked" && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#1F8A68]" aria-hidden="true" />
+                          )}
                           {user.role === "admin" ? "Admin" : user.status === "blocked" ? "Blocked" : "Active"}
                         </span>
-                        <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-slate-500 dark:group-hover:text-slate-300 transition-colors" />
+                        <ChevronRight className="w-4 h-4 text-[#AAA8A1] group-hover:text-[#111110] transition-colors" strokeWidth={1.75} />
                       </div>
                     </button>
                   ))}

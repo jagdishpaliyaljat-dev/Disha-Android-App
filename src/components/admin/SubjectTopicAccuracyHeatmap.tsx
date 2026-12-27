@@ -275,10 +275,10 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
           <div className="flex items-center gap-2">
             <button
               onClick={handleExportCSV}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border border-[#E2E8F0] dark:border-ink-600 bg-white dark:bg-ink-900 text-[#0F172A] dark:text-white hover:bg-neutral-50 dark:hover:bg-ink-600 transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-[#111110] hover:bg-[#FAF9F7] transition-colors"
               title="Download CSV Audit Report"
             >
-              <Download className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
+              <Download className="w-3.5 h-3.5 text-[#0E5A46]" />
               <span className="hidden sm:inline">Export CSV</span>
             </button>
             <button
@@ -287,10 +287,10 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
                 if (ok) triggerAdminToast("Telemetry refreshed", "success");
               }}
               disabled={isLoading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border border-[#E2E8F0] dark:border-ink-600 bg-white dark:bg-ink-900 text-[#0F172A] dark:text-white hover:bg-neutral-50 dark:hover:bg-ink-600 transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-[#111110] hover:bg-[#FAF9F7] transition-colors"
               title="Refresh Data"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light ${isLoading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-[#0E5A46] ${isLoading ? "animate-spin" : ""}`} />
               <span className="hidden sm:inline">Refresh</span>
             </button>
           </div>
@@ -299,29 +299,29 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
         {/* KPI Cards Row */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6">
           {/* Card 1: Overall Accuracy */}
-          <div className="p-4 rounded-[20px] bg-[#F5F0FF] dark:bg-ink-800 border border-[#E2E8F0] dark:border-ink-600">
+          <div className="p-4 rounded-[20px] bg-[#EAF2EF] border-[0.75px] border-[#E8E5DF]">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">Platform Accuracy</span>
-              <BarChart3 className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
+              <span className="text-xs font-bold text-[#4A4A46]">Platform Accuracy</span>
+              <BarChart3 className="w-4 h-4 text-[#0E5A46]" />
             </div>
-            <div className="text-2xl font-black text-[#0F172A] dark:text-white">
+            <div className="text-2xl font-black text-[#111110]">
               {summary?.overallAccuracy ?? 0}%
             </div>
-            <div className="text-[11px] text-[#475569] dark:text-[#94A3B8] mt-1 flex items-center gap-1 font-medium">
+            <div className="text-[11px] text-[#4A4A46] mt-1 flex items-center gap-1 font-medium">
               <span>{summary?.totalAttempts ?? 0} total attempts</span>
             </div>
           </div>
 
           {/* Card 2: Monitored Topics */}
-          <div className="p-4 rounded-[20px] bg-[#F5F0FF] dark:bg-ink-800 border border-[#E2E8F0] dark:border-ink-600">
+          <div className="p-4 rounded-[20px] bg-[#EAF2EF] border-[0.75px] border-[#E8E5DF]">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">Monitored Topics</span>
-              <BookOpen className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
+              <span className="text-xs font-bold text-[#4A4A46]">Monitored Topics</span>
+              <BookOpen className="w-4 h-4 text-[#0E5A46]" />
             </div>
-            <div className="text-2xl font-black text-[#0F172A] dark:text-white">
+            <div className="text-2xl font-black text-[#111110]">
               {summary?.totalTopics ?? 0}
             </div>
-            <div className="text-[11px] text-[#475569] dark:text-[#94A3B8] mt-1 font-medium">
+            <div className="text-[11px] text-[#4A4A46] mt-1 font-medium">
               Across {subjects.length} subjects
             </div>
           </div>
@@ -338,19 +338,19 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
               }
             }}
             className={`p-4 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer ${
-              selectedTier === "critical"
-                ? "bg-rose-100 dark:bg-rose-950/60 border-rose-500 shadow-sm"
-                : "bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/50 hover:border-rose-400"
-            }`}
+ selectedTier === "critical"
+ ? "bg-[#FCEEEB] border-[#B8422B]"
+ : "bg-[#FCEEEB]/70 border-[#EBC8C0] hover:border-[#B8422B]"
+ }`}
           >
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-bold text-rose-800 dark:text-rose-300">Critical Review</span>
-              <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+              <span className="text-xs font-bold text-[#B8422B]">Critical Review</span>
+              <AlertTriangle className="w-4 h-4 text-[#B8422B]" />
             </div>
-            <div className="text-2xl font-black text-rose-700 dark:text-rose-300">
+            <div className="text-2xl font-black text-[#B8422B]">
               {summary?.criticalCount ?? 0}
             </div>
-            <div className="text-[11px] text-rose-700/80 dark:text-rose-400/80 mt-1 font-medium">
+            <div className="text-[11px] text-[#B8422B]/80 mt-1 font-medium">
               Accuracy &lt; 50% (High Error)
             </div>
           </div>
@@ -367,42 +367,42 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
               }
             }}
             className={`p-4 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] cursor-pointer ${
-              selectedTier === "healthy"
-                ? "bg-emerald-100 dark:bg-emerald-950/60 border-emerald-500 shadow-sm"
-                : "bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50 hover:border-emerald-400"
-            }`}
+ selectedTier === "healthy"
+ ? "bg-[#EAF2EF] border-[#0E5A46]"
+ : "bg-[#EAF2EF]/70 border-[#C9DDD5] hover:border-[#0E5A46]"
+ }`}
           >
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">High Mastery</span>
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <span className="text-xs font-bold text-[#093E30]">High Mastery</span>
+              <CheckCircle2 className="w-4 h-4 text-[#0E5A46]" />
             </div>
-            <div className="text-2xl font-black text-emerald-700 dark:text-emerald-300">
+            <div className="text-2xl font-black text-[#093E30]">
               {summary?.healthyCount ?? 0}
             </div>
-            <div className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80 mt-1 font-medium">
+            <div className="text-[11px] text-[#093E30]/80 mt-1 font-medium">
               Accuracy &gt; 70% (Well Understood)
             </div>
           </div>
         </div>
 
         {/* Filter & Search Toolbar */}
-        <div className="p-3.5 sm:p-4 rounded-[20px] bg-[#F5F0FF]/60 dark:bg-ink-800/60 border border-[#E2E8F0] dark:border-ink-600 space-y-3 mb-6">
+        <div className="p-3.5 sm:p-4 rounded-[20px] bg-[#EAF2EF]/60 border-[0.75px] border-[#E8E5DF] space-y-3 mb-6">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
             {/* Search Input */}
             <div className="sm:col-span-5 relative">
-              <Search className="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#AAA8A1] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 placeholder="Search topic, chapter, or subject..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-[#E2E8F0] dark:border-ink-600 bg-white dark:bg-ink-900 text-[#0F172A] dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple/20 dark:focus:ring-disha-purple-light/20"
+                className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46]/20"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear search input"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#AAA8A1] hover:text-[#4A4A46]"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -414,7 +414,7 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
               <select
                 value={selectedSubject}
                 onChange={(e) => setSelectedSubject(e.target.value)}
-                className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-[#E2E8F0] dark:border-ink-600 bg-white dark:bg-ink-900 text-[#0F172A] dark:text-white focus:outline-none"
+                className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-[#111110] focus:outline-none"
               >
                 <option value="all">All Subjects ({subjects.length})</option>
                 {subjects.map((sub) => (
@@ -431,7 +431,7 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as any)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-[#E2E8F0] dark:border-ink-600 bg-white dark:bg-ink-900 text-[#0F172A] dark:text-white focus:outline-none"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-[#111110] focus:outline-none"
                 >
                   <option value="accuracy_asc">Lowest Accuracy (Audit)</option>
                   <option value="accuracy_desc">Highest Accuracy</option>
@@ -444,57 +444,57 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
 
           {/* Health Tier Filter Pills (Horizontal scroll on mobile, wrap on desktop) */}
           <div className="flex items-center gap-2 pt-1 overflow-x-auto no-scrollbar sm:flex-wrap">
-            <span className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] flex items-center gap-1">
+            <span className="text-[11px] font-bold text-[#4A4A46] flex items-center gap-1">
               <Filter className="w-3 h-3" /> Status:
             </span>
             <button
               onClick={() => setSelectedTier("all")}
               className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-colors ${
-                selectedTier === "all"
-                  ? "bg-disha-purple text-white dark:bg-disha-purple-light dark:text-neutral-900 shadow-xs"
-                  : "bg-white dark:bg-ink-900 text-[#475569] dark:text-[#CBD5E1] border border-[#E2E8F0] dark:border-ink-600"
-              }`}
+ selectedTier === "all"
+ ? "bg-[#111110] text-white"
+ : "bg-white text-[#4A4A46] border-[0.75px] border-[#E8E5DF]"
+ }`}
             >
               All Topics ({summary?.totalTopics ?? 0})
             </button>
             <button
               onClick={() => setSelectedTier("critical")}
               className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-colors flex items-center gap-1 ${
-                selectedTier === "critical"
-                  ? "bg-rose-600 text-white shadow-xs"
-                  : "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/50"
-              }`}
+ selectedTier === "critical"
+ ? "bg-[#B8422B] text-white"
+ : "bg-[#FCEEEB] text-[#B8422B] border border-[#EBC8C0]"
+ }`}
             >
-              <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-[#B8422B] animate-pulse" />
               Critical &lt;50% ({summary?.criticalCount ?? 0})
             </button>
             <button
               onClick={() => setSelectedTier("moderate")}
               className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-colors ${
-                selectedTier === "moderate"
-                  ? "bg-amber-600 text-white shadow-xs"
-                  : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/50"
-              }`}
+ selectedTier === "moderate"
+ ? "bg-[#9E6312] text-white"
+ : "bg-[#FBF2E1] text-[#9E6312] border border-[#E8D5B0]"
+ }`}
             >
               Moderate 50-70% ({summary?.moderateCount ?? 0})
             </button>
             <button
               onClick={() => setSelectedTier("healthy")}
               className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-colors ${
-                selectedTier === "healthy"
-                  ? "bg-emerald-600 text-white shadow-xs"
-                  : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/50"
-              }`}
+ selectedTier === "healthy"
+ ? "bg-[#0E5A46] text-white"
+ : "bg-[#EAF2EF] text-[#093E30] border border-[#C9DDD5]"
+ }`}
             >
               Mastered &gt;70% ({summary?.healthyCount ?? 0})
             </button>
             <button
               onClick={() => setSelectedTier("unattempted")}
               className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-colors ${
-                selectedTier === "unattempted"
-                  ? "bg-slate-700 text-white shadow-xs"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
-              }`}
+ selectedTier === "unattempted"
+ ? "bg-[#4A4A46] text-white"
+ : "bg-[#F1EFEA] text-[#4A4A46] border-[0.75px] border-[#E8E5DF]"
+ }`}
             >
               Unattempted ({summary?.unattemptedCount ?? 0})
             </button>
@@ -506,7 +506,7 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
                   setSelectedTier("all");
                   setSearchQuery("");
                 }}
-                className="ml-auto text-[11px] font-bold text-disha-purple dark:text-disha-purple-light hover:underline"
+                className="ml-auto text-[11px] font-bold text-[#0E5A46] hover:underline"
               >
                 Reset Filters
               </button>
@@ -516,10 +516,10 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
 
         {/* Heatmap Grid */}
         {filteredMetrics.length === 0 ? (
-          <div className="py-12 text-center border border-dashed border-[#E2E8F0] dark:border-ink-600 rounded-[20px]">
-            <HelpCircle className="w-8 h-8 mx-auto text-[#94A3B8] mb-2 opacity-60" />
-            <h4 className="text-sm font-bold text-[#0F172A] dark:text-white">No topics found</h4>
-            <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-1 max-w-sm mx-auto">
+          <div className="py-12 text-center border border-dashed border-[#E8E5DF] rounded-[20px]">
+            <HelpCircle className="w-8 h-8 mx-auto text-[#AAA8A1] mb-2 opacity-60" />
+            <h4 className="text-sm font-bold text-[#111110]">No topics found</h4>
+            <p className="text-xs text-[#4A4A46] mt-1 max-w-sm mx-auto">
               No topics matched your search or filter criteria. Try clearing filters or searching for another keyword.
             </p>
           </div>
@@ -531,34 +531,34 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
               const isUnattempted = item.healthTier === "unattempted";
 
               const badgeColor = isCrit
-                ? "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800"
+                ? "bg-[#FCEEEB] text-[#B8422B] border-[#EBC8C0]"
                 : isMod
-                ? "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800"
+                ? "bg-[#FBF2E1] text-[#9E6312] border-[#E8D5B0]"
                 : isUnattempted
-                ? "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
-                : "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800";
+                ? "bg-[#F1EFEA] text-[#4A4A46] border-[#E8E5DF]"
+                : "bg-[#EAF2EF] text-[#093E30] border-[#C9DDD5]";
 
               const meterColor = isCrit
-                ? "bg-rose-500"
+                ? "bg-[#B8422B]"
                 : isMod
-                ? "bg-amber-500"
+                ? "bg-[#9E6312]"
                 : isUnattempted
-                ? "bg-slate-300 dark:bg-slate-600"
-                : "bg-emerald-500";
+                ? "bg-[#E6E3DC]"
+                : "bg-[#1F8A68]";
 
               return (
                 <div
                   key={`${item.chapterId}-${item.topicId}`}
                   className={`p-4 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] flex flex-col justify-between ${
-                    isCrit
-                      ? "bg-white dark:bg-ink-800 border-rose-300/80 dark:border-rose-900/60 shadow-xs hover:border-rose-500"
-                      : "bg-white dark:bg-ink-800 border-[#E2E8F0] dark:border-ink-600 shadow-xs hover:border-disha-purple/40 dark:hover:border-disha-purple-light/40"
-                  }`}
+ isCrit
+ ? "bg-white border-[#EBC8C0]/80 hover:border-[#B8422B]"
+ : "bg-white border-[#E8E5DF] hover:border-[#0E5A46]/40"
+ }`}
                 >
                   <div>
                     {/* Header: Subject & Chapter */}
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#F5F0FF] dark:bg-ink-900 text-[#475569] dark:text-[#CBD5E1] border border-[#E2E8F0]/60 dark:border-ink-600 truncate max-w-[150px]">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#4A4A46] border-[0.75px] border-[#E8E5DF]/60 truncate max-w-[150px]">
                         {item.subjectName}
                       </span>
                       <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${badgeColor}`}>
@@ -567,16 +567,16 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
                     </div>
 
                     {/* Topic Name */}
-                    <h4 className="text-sm font-black text-[#0F172A] dark:text-white line-clamp-2 font-hindi mb-1">
+                    <h4 className="text-sm font-black text-[#111110] line-clamp-2 font-hindi mb-1">
                       {item.topicName}
                     </h4>
-                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] truncate mb-3">
+                    <p className="text-[11px] text-[#4A4A46] truncate mb-3">
                       {item.chapterName}
                     </p>
 
                     {/* Visual Accuracy Meter */}
                     <div className="space-y-1 mb-3">
-                      <div className="h-2 w-full rounded-full bg-neutral-100 dark:bg-ink-900 overflow-hidden">
+                      <div className="h-2 w-full rounded-full bg-[#F1EFEA] overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-ui duration-500 ${meterColor}`}
                           style={{
@@ -586,7 +586,7 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
                           }}
                         />
                       </div>
-                      <div className="flex justify-between items-center text-[10px] text-[#94A3B8]">
+                      <div className="flex justify-between items-center text-[10px] text-[#AAA8A1]">
                         <span>0%</span>
                         <span>50%</span>
                         <span>100%</span>
@@ -594,32 +594,32 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
                     </div>
 
                     {/* Numerical Stats Pills */}
-                    <div className="grid grid-cols-3 gap-2 py-2 px-2.5 rounded-xl bg-[#F5F0FF]/70 dark:bg-ink-800/70 border border-[#E2E8F0]/60 dark:border-ink-600 text-center text-[11px] mb-3">
+                    <div className="grid grid-cols-3 gap-2 py-2 px-2.5 rounded-xl bg-[#EAF2EF]/70 border-[0.75px] border-[#E8E5DF]/60 text-center text-[11px] mb-3">
                       <div>
-                        <div className="text-[10px] text-[#475569] dark:text-[#94A3B8]">Attempts</div>
-                        <div className="font-black text-[#0F172A] dark:text-white">{item.totalAttempts}</div>
+                        <div className="text-[10px] text-[#4A4A46]">Attempts</div>
+                        <div className="font-black text-[#111110]">{item.totalAttempts}</div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-[#475569] dark:text-[#94A3B8]">Correct/Wrong</div>
-                        <div className="font-bold text-[#0F172A] dark:text-white">
-                          <span className="text-emerald-600 dark:text-emerald-400">{item.correctAttempts}</span> /{" "}
-                          <span className="text-rose-600 dark:text-rose-400">{item.wrongAttempts}</span>
+                        <div className="text-[10px] text-[#4A4A46]">Correct/Wrong</div>
+                        <div className="font-bold text-[#111110]">
+                          <span className="text-[#0E5A46]">{item.correctAttempts}</span> /{" "}
+                          <span className="text-[#B8422B]">{item.wrongAttempts}</span>
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-[#475569] dark:text-[#94A3B8]">Questions</div>
-                        <div className="font-black text-[#0F172A] dark:text-white">{item.totalQuestions}</div>
+                        <div className="text-[10px] text-[#4A4A46]">Questions</div>
+                        <div className="font-black text-[#111110]">{item.totalQuestions}</div>
                       </div>
                     </div>
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="pt-2 border-t border-[#E2E8F0]/50 dark:border-ink-600/50 flex items-center justify-between gap-2">
+                  <div className="pt-2 border-t border-[#E8E5DF]/50 flex items-center justify-between gap-2">
                     <button
                       onClick={() => setInspectingMetric(item)}
-                      className="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-[#F5F0FF] dark:bg-ink-900 text-[#0F172A] dark:text-white border border-[#E2E8F0] dark:border-ink-600 hover:bg-neutral-50 dark:hover:bg-ink-600 transition-colors flex items-center justify-center gap-1.5"
+                      className="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-[#EAF2EF] text-[#111110] border-[0.75px] border-[#E8E5DF] hover:bg-[#FAF9F7] transition-colors flex items-center justify-center gap-1.5"
                     >
-                      <Eye className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
+                      <Eye className="w-3.5 h-3.5 text-[#0E5A46]" />
                       <span>Inspect ({item.totalQuestions})</span>
                     </button>
 
@@ -627,10 +627,10 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
                       <button
                         onClick={() => onInspectTopic(item.topicId, item.chapterId, item.subjectId)}
                         className={`py-1.5 px-3 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 shrink-0 ${
-                          isCrit
-                            ? "bg-rose-600 hover:bg-rose-700 text-white shadow-xs"
-                            : "bg-disha-purple hover:bg-[#B91C1C] dark:bg-disha-purple-light dark:hover:bg-[#D97706] text-white dark:text-neutral-900 shadow-xs"
-                        }`}
+ isCrit
+ ? "bg-[#B8422B] hover:bg-[#B8422B] text-white"
+ : "bg-[#111110] hover:bg-[#B8422B] text-white"
+ }`}
                         title="Audit Questions for this topic"
                       >
                         <span>Audit</span>
@@ -645,48 +645,43 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
         )}
       </AdminCard>
 
-      {/* Inline Topic Questions Inspector Modal */}
+      {/* Full-Page Topic Questions Inspector */}
       {inspectingMetric && (
         <div
-          role="dialog"
-          aria-modal="true"
+          role="region"
           aria-labelledby="topic-inspector-title"
-          onClick={() => setInspectingMetric(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4"
+          className="admin-studio fixed inset-0 z-[180] flex flex-col w-full h-[100dvh] bg-[#FAF9F7] overflow-hidden"
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-ink-800 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col border border-[#E2E8F0] dark:border-ink-600 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
-          >
-            {/* Modal Header */}
-            <div className="p-4 sm:p-5 border-b border-[#E2E8F0] dark:border-ink-600 flex items-center justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#F5F0FF] dark:bg-ink-900 text-disha-purple dark:text-disha-purple-light border border-[#E2E8F0] dark:border-ink-600">
+          <div className="bg-[#FAF9F7] w-full h-full flex flex-col overflow-hidden">
+            {/* Header */}
+            <div className="px-[22px] sm:px-6 lg:px-8 pt-[calc(0.875rem+env(safe-area-inset-top,0px))] pb-4 border-b-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] flex items-center justify-between gap-3 shrink-0">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 mb-1 flex-wrap">
+                  <span className="as-eyebrow px-2.5 py-0.5 rounded-full bg-[#EAF2EF] text-[#093E30] border-[0.75px] border-[#C9DDD5]">
                     {inspectingMetric.subjectName}
                   </span>
-                  <span className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                  <span className="as-label-md text-[#7D7C76] truncate">
                     {inspectingMetric.chapterName}
                   </span>
                 </div>
-                <h3 id="topic-inspector-title" className="text-base sm:text-lg font-black text-[#0F172A] dark:text-white font-hindi">
+                <h3 id="topic-inspector-title" className="as-headline-sm text-[#111110] truncate">
                   {inspectingMetric.topicName}
                 </h3>
               </div>
               <button
                 onClick={() => setInspectingMetric(null)}
-                aria-label="Close Inspector Modal"
-                className="w-8 h-8 rounded-full bg-neutral-100 dark:bg-ink-900 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 flex items-center justify-center transition-colors"
+                aria-label="Close Inspector"
+                className="w-10 h-10 rounded-full bg-[#F1EFEA] text-[#4A4A46] hover:text-[#111110] hover:bg-[#E8E5DF] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Body: Question List */}
-            <div className="p-4 sm:p-5 overflow-y-auto space-y-4 divide-y divide-[#E2E8F0]/50 dark:divide-ink-600/50">
+            <div className="p-4 sm:p-5 overflow-y-auto space-y-4 divide-y divide-[#E8E5DF]/50">
               {inspectedTopicQuestions.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#475569] dark:text-[#94A3B8] flex flex-col items-center gap-2">
-                  <FileQuestion className="w-8 h-8 text-[#94A3B8] opacity-60" />
+                <div className="py-8 text-center text-xs text-[#4A4A46] flex flex-col items-center gap-2">
+                  <FileQuestion className="w-8 h-8 text-[#AAA8A1] opacity-60" />
                   <span>No questions currently loaded in this topic store.</span>
                 </div>
               ) : (
@@ -699,32 +694,32 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
                     <div key={q.id || idx} className={idx > 0 ? "pt-4" : ""}>
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-black text-disha-purple dark:text-disha-purple-light">
+                          <span className="text-xs font-black text-[#0E5A46]">
                             Q{idx + 1}.
                           </span>
                           {qAttempts > 0 && qAccuracy !== null && (
                             <span
                               className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                qAccuracy < 50
-                                  ? "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
-                                  : qAccuracy <= 70
-                                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                                  : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                              }`}
+ qAccuracy < 50
+ ? "bg-[#FCEEEB] text-[#B8422B]"
+ : qAccuracy <= 70
+ ? "bg-[#FBF2E1] text-[#9E6312]"
+ : "bg-[#EAF2EF] text-[#093E30]"
+ }`}
                             >
                               {qAccuracy}% Acc ({qAttempts} att)
                             </span>
                           )}
                         </div>
                         {q.difficulty && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-ink-900 text-[#475569] dark:text-[#CBD5E1]">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F1EFEA] text-[#4A4A46]">
                             {q.difficulty}
                           </span>
                         )}
                       </div>
 
                       {/* Question Text with compatibility fallback */}
-                      <p className="text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-white font-hindi mb-2.5 leading-relaxed">
+                      <p className="text-xs sm:text-sm font-semibold text-[#111110] font-hindi mb-2.5 leading-relaxed">
                         {q.text || q.question || "Untitled Question"}
                       </p>
 
@@ -739,12 +734,12 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
                               <div
                                 key={optIdx}
                                 className={`px-2.5 py-1.5 rounded-xl text-xs border font-hindi ${
-                                  isCorrect
-                                    ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 font-bold"
-                                    : "bg-neutral-50 dark:bg-ink-900/50 border-neutral-200 dark:border-ink-600 text-neutral-700 dark:text-neutral-300"
-                                }`}
+ isCorrect
+ ? "bg-[#EAF2EF] border-[#C9DDD5] text-[#093E30] font-bold"
+ : "bg-[#FAF9F7] border-[#E8E5DF] text-[#4A4A46]"
+ }`}
                               >
-                                <span className="font-mono font-bold mr-1.5 text-neutral-400">
+                                <span className="font-mono font-bold mr-1.5 text-[#AAA8A1]">
                                   {String.fromCharCode(65 + optIdx)}.
                                 </span>
                                 {opt}
@@ -756,8 +751,8 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
 
                       {/* Explanation preview if present */}
                       {q.explanation && (
-                        <div className="p-2.5 rounded-xl bg-[#F5F0FF] dark:bg-ink-800 border border-[#E2E8F0]/60 dark:border-ink-600 text-[11px] text-[#475569] dark:text-[#CBD5E1] font-hindi">
-                          <span className="font-bold text-disha-purple dark:text-disha-purple-light mr-1">
+                        <div className="p-2.5 rounded-xl bg-[#EAF2EF] border-[0.75px] border-[#E8E5DF]/60 text-[11px] text-[#4A4A46] font-hindi">
+                          <span className="font-bold text-[#0E5A46] mr-1">
                             व्याख्या:
                           </span>
                           {q.explanation}
@@ -770,13 +765,13 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
             </div>
 
             {/* Modal Footer */}
-            <div className="p-3.5 sm:p-4 border-t border-[#E2E8F0] dark:border-ink-600 bg-[#F5F0FF]/40 dark:bg-ink-800/40 flex items-center justify-between">
-              <span className="text-xs text-[#475569] dark:text-[#94A3B8] font-medium">
+            <div className="p-3.5 sm:p-4 border-t border-[#E8E5DF] bg-[#EAF2EF]/40 flex items-center justify-between">
+              <span className="text-xs text-[#4A4A46] font-medium">
                 Total {inspectedTopicQuestions.length} Questions
               </span>
               <button
                 onClick={() => setInspectingMetric(null)}
-                className="px-4 py-1.5 text-xs font-bold rounded-xl bg-neutral-200 dark:bg-ink-600 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-300 dark:hover:bg-ink-600 transition-colors"
+                className="px-4 py-1.5 text-xs font-bold rounded-xl bg-[#E8E5DF] text-[#111110] hover:bg-[#E6E3DC] transition-colors"
               >
                 Close
               </button>

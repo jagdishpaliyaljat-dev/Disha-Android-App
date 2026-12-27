@@ -220,9 +220,9 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
       {error && <AnalyticsErrorBanner message={error} onRetry={() => void fetchActivityData()} />}
 
       {loading && !funnel ? (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-[20px] border border-slate-200 bg-white py-12 dark:border-ink-600 dark:bg-ink-800">
-          <Loader2 className="h-6 w-6 animate-spin text-disha-purple" />
-          <span className="text-xs font-semibold text-slate-500">Loading growth analytics…</span>
+        <div className="flex flex-col items-center justify-center gap-2 rounded-[20px] border-[0.75px] border-[#E8E5DF] bg-white py-12">
+          <Loader2 className="h-6 w-6 animate-spin text-[#0E5A46]" />
+          <span className="text-xs font-semibold text-[#7D7C76]">Loading growth analytics…</span>
         </div>
       ) : (
         <>
@@ -233,7 +233,7 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
             subtitle={`Registered → logged in → practised → returned · last ${days} days`}
             action={
               funnel ? (
-                <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-black text-emerald-600 dark:text-emerald-400">
+                <span className="rounded-full bg-[#EAF2EF] px-2 py-0.5 text-[10px] font-black text-[#0E5A46]">
                   {numberValue(funnel.return_pct)}% retained
                 </span>
               ) : null
@@ -252,22 +252,22 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
                   return (
                     <div
                       key={step.id}
-                      className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-ink-600 dark:bg-ink-900"
+                      className="rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7]/60 p-3"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5">
-                          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light">
+                          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#EAF2EF] text-[#0E5A46]">
                             <Icon className="h-3 w-3" />
                           </span>
-                          <p className="text-[10px] font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                          <p className="text-[10px] font-black uppercase tracking-wide text-[#7D7C76]">
                             {step.label}
                           </p>
                         </div>
-                        <span className="text-[10px] font-mono font-bold text-slate-400">
+                        <span className="text-[10px] font-mono font-bold text-[#AAA8A1]">
                           {index + 1}/4
                         </span>
                       </div>
-                      <p className="mt-2 text-2xl font-black tabular-nums text-slate-900 dark:text-white">
+                      <p className="mt-2 text-2xl font-black tabular-nums text-[#111110]">
                         {formatCount(step.value)}
                       </p>
                       <AnalyticsProgressBar
@@ -275,11 +275,11 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
                         tone={index === 3 ? "emerald" : "purple"}
                         className="mt-1.5"
                       />
-                      <p className="mt-1.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                      <p className="mt-1.5 text-[10px] font-semibold text-[#7D7C76]">
                         {step.hint}
                       </p>
                       {step.drop > 0 && (
-                        <p className="mt-1 flex items-center gap-1 text-[10px] font-bold text-rose-500 dark:text-rose-400">
+                        <p className="mt-1 flex items-center gap-1 text-[10px] font-bold text-[#B8422B]">
                           <ArrowDownRight className="h-3 w-3" />
                           {formatCount(step.drop)} dropped off
                         </p>
@@ -298,7 +298,7 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
             subtitle={`Unique students using each feature · last ${days} days`}
             action={
               topFeature ? (
-                <span className="rounded-full bg-disha-purple/10 px-2 py-0.5 text-[10px] font-black text-disha-purple dark:text-disha-purple-light">
+                <span className="rounded-full bg-[#EAF2EF] px-2 py-0.5 text-[10px] font-black text-[#0E5A46]">
                   Top: {topFeature.feature_label}
                 </span>
               ) : null
@@ -318,10 +318,10 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
                   return (
                     <div key={feature.feature_name} className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                        <span className="truncate text-slate-700 dark:text-slate-200">
+                        <span className="truncate text-[#4A4A46]">
                           {feature.feature_label}
                         </span>
-                        <span className="shrink-0 font-mono text-[11px] text-slate-500">
+                        <span className="shrink-0 font-mono text-[11px] text-[#7D7C76]">
                           {formatCount(feature.unique_users)} users · {pct}%
                         </span>
                       </div>
@@ -340,7 +340,7 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
             subtitle="Tap a student to open their full profile and activity drawer"
             action={
               topUsers.length > 0 ? (
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-500 dark:bg-ink-900 dark:text-slate-400">
+                <span className="rounded-full bg-[#F1EFEA] px-2 py-0.5 text-[10px] font-black text-[#7D7C76]">
                   {formatCount(topUsers.length)} students
                 </span>
               ) : null
@@ -348,20 +348,20 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <label className="relative w-full sm:max-w-xs">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#AAA8A1]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder="Search by name, email or district…"
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-disha-purple dark:border-ink-600 dark:bg-ink-900 dark:text-white"
+                  className="w-full rounded-xl border-[0.75px] border-[#E8E5DF] bg-white py-2 pl-9 pr-3 text-xs text-[#111110] outline-none transition-colors placeholder:text-[#AAA8A1] focus:border-[#0E5A46]"
                 />
               </label>
               {!searchQuery && filteredUsers.length > 10 ? (
                 <button
                   type="button"
                   onClick={() => setShowAllUsers((value) => !value)}
-                  className="self-start rounded-lg bg-slate-100 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wide text-slate-600 transition-colors hover:bg-slate-200 dark:bg-ink-700 dark:text-slate-300 dark:hover:bg-ink-600 sm:self-auto"
+                  className="self-start rounded-lg bg-[#F1EFEA] px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wide text-[#4A4A46] transition-colors hover:bg-[#E8E5DF] sm:self-auto"
                 >
                   {showAllUsers ? "Show top 10" : `Show all ${filteredUsers.length}`}
                 </button>
@@ -379,26 +379,26 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
                 }
               />
             ) : (
-              <div className="mt-3 divide-y divide-slate-100 dark:divide-ink-600/60">
+              <div className="mt-3 divide-y divide-[#F1EFEA]">
                 {visibleUsers.map((user, index) => (
                   <button
                     key={user.user_id}
                     type="button"
                     onClick={() => onSelectUser?.(user.user_id)}
-                    className="group flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-slate-50/70 dark:hover:bg-ink-700/40 cursor-pointer"
+                    className="group flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-[#FAF9F7]/70 cursor-pointer"
                   >
-                    <span className="w-6 shrink-0 text-center text-[10px] font-mono font-bold text-slate-400">
+                    <span className="w-6 shrink-0 text-center text-[10px] font-mono font-bold text-[#AAA8A1]">
                       #{index + 1}
                     </span>
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-disha-purple/10 text-[10px] font-black text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAF2EF] text-[10px] font-black text-[#0E5A46]">
                       {initials(user.user_name)}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                        <p className="truncate text-xs font-bold text-[#111110]">
                           {user.user_name || "Student"}
                         </p>
-                        <span className="hidden shrink-0 items-center gap-0.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-500 dark:bg-ink-900 dark:text-slate-400 sm:inline-flex">
+                        <span className="hidden shrink-0 items-center gap-0.5 rounded-full bg-[#F1EFEA] px-1.5 py-0.5 text-[9px] font-bold text-[#7D7C76] sm:inline-flex">
                           {user.platform === "android" ? (
                             <Smartphone className="h-2.5 w-2.5" />
                           ) : (
@@ -407,29 +407,29 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
                           {user.platform === "android" ? "Android" : "Web"}
                         </span>
                       </div>
-                      <p className="truncate text-[10px] font-medium text-slate-400">
+                      <p className="truncate text-[10px] font-medium text-[#AAA8A1]">
                         {user.district || "District not set"} ·{" "}
                         <Clock className="mb-0.5 inline h-2.5 w-2.5" />{" "}
                         {formatLastActive(user.last_active)}
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="text-xs font-black tabular-nums text-slate-900 dark:text-white">
+                      <p className="text-xs font-black tabular-nums text-[#111110]">
                         {formatCount(user.total_attempts)}
                       </p>
-                      <p className="text-[9px] font-bold uppercase tracking-wide text-slate-400">
+                      <p className="text-[9px] font-bold uppercase tracking-wide text-[#AAA8A1]">
                         attempts
                       </p>
                     </div>
                     <div className="hidden w-14 shrink-0 text-right sm:block">
-                      <p className="text-xs font-black tabular-nums text-emerald-600 dark:text-emerald-400">
+                      <p className="text-xs font-black tabular-nums text-[#0E5A46]">
                         {user.avg_score !== null ? `${Number(user.avg_score).toFixed(1)}%` : "—"}
                       </p>
-                      <p className="text-[9px] font-bold uppercase tracking-wide text-slate-400">
+                      <p className="text-[9px] font-bold uppercase tracking-wide text-[#AAA8A1]">
                         avg score
                       </p>
                     </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-disha-purple" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-[#E6E3DC] transition-colors group-hover:text-[#0E5A46]" />
                   </button>
                 ))}
               </div>

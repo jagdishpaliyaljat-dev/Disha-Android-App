@@ -153,20 +153,20 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF]">
         <div>
-          <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Tag className="w-5 h-5 text-amber-500" />
+          <h2 className="text-base font-bold text-[#111110] flex items-center gap-2">
+            <Tag className="w-5 h-5 text-[#9E6312]" />
             Coupons & Promotional Offers Engine
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-[#7D7C76] mt-0.5">
             Create percentage or flat discount promo codes, set usage limits, and monitor student redemptions.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={openCreate}
-            className="flex items-center gap-2 px-3.5 py-2 bg-disha-purple hover:bg-disha-purple text-white text-xs font-bold rounded-xl transition-ui shadow-xs cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 bg-[#111110] hover:bg-[#111110] text-white text-xs font-bold rounded-xl transition-ui cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Create Promo Code
@@ -174,9 +174,9 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
           <button
             onClick={onRefresh}
             disabled={isLoading}
-            className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700 rounded-xl border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer"
+            className="p-2 text-[#4A4A46] hover:bg-[#F1EFEA] rounded-xl border-[0.75px] border-[#E8E5DF] transition-ui cursor-pointer"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-disha-purple" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-[#0E5A46]" : ""}`} />
           </button>
         </div>
       </div>
@@ -187,54 +187,54 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
           <div
             key={c.id}
             className={`p-5 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] ${
-              c.is_active
-                ? "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 shadow-xs"
-                : "bg-slate-50 dark:bg-ink-800/40 border-slate-200 dark:border-ink-600 opacity-60"
-            }`}
+ c.is_active
+ ? "bg-white border-[#E8E5DF]"
+ : "bg-[#FAF9F7] border-[#E8E5DF] opacity-60"
+ }`}
           >
             <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="font-mono text-base font-black text-slate-900 dark:text-white bg-slate-100 dark:bg-ink-900 px-3 py-1 rounded-xl border border-dashed border-slate-300 dark:border-ink-600">
+              <span className="font-mono text-base font-black text-[#111110] bg-[#F1EFEA] px-3 py-1 rounded-xl border border-dashed border-[#E6E3DC]">
                 {c.code}
               </span>
               <button
                 onClick={() => handleToggle(c)}
                 className={`text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full cursor-pointer ${
-                  c.is_active
-                    ? "bg-emerald-100 text-emerald-700"
-                    : "bg-slate-200 text-slate-600"
-                }`}
+ c.is_active
+ ? "bg-[#EAF2EF] text-[#093E30]"
+ : "bg-[#E8E5DF] text-[#4A4A46]"
+ }`}
               >
                 {c.is_active ? "Active" : "Disabled"}
               </button>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-300 mb-3">{c.description || "No description"}</p>
+            <p className="text-xs text-[#4A4A46] mb-3">{c.description || "No description"}</p>
 
             <div className="flex items-baseline gap-2 mb-2">
-              <span className="text-2xl font-black text-disha-purple">
+              <span className="text-2xl font-black text-[#0E5A46]">
                 {c.discount_type === "PERCENTAGE" ? `${c.discount_value}% OFF` : `₹${c.discount_value} OFF`}
               </span>
               {c.max_discount_amount && (
-                <span className="text-[11px] text-slate-400">up to ₹{c.max_discount_amount}</span>
+                <span className="text-[11px] text-[#AAA8A1]">up to ₹{c.max_discount_amount}</span>
               )}
             </div>
 
-            <div className="space-y-1 text-[11px] text-slate-500 border-t border-slate-100 dark:border-ink-600 pt-2.5 mb-4">
+            <div className="space-y-1 text-[11px] text-[#7D7C76] border-t border-[#F1EFEA] pt-2.5 mb-4">
               <div>Min Order: ₹{c.min_order_amount}</div>
               <div>Redeemed: <strong>{c.times_used}</strong> {c.usage_limit ? `/ ${c.usage_limit}` : "(unlimited)"} times</div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-ink-600">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#F1EFEA]">
               <button
                 onClick={() => openEdit(c)}
-                className="p-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded-lg cursor-pointer"
+                className="p-1.5 text-[#7D7C76] hover:text-[#111110] rounded-lg cursor-pointer"
                 title="Edit Coupon"
               >
                 <Edit2 className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => handleDelete(c)}
-                className="p-1.5 text-rose-500 hover:text-rose-700 rounded-lg cursor-pointer"
+                className="p-1.5 text-[#B8422B] hover:text-[#B8422B] rounded-lg cursor-pointer"
                 title="Delete Coupon"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -244,17 +244,17 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
         ))}
       </div>
 
-      {/* Create / Edit Modal */}
+      {/* Create / Edit Coupon Full Page */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-ink-800 w-full max-w-md rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl p-6 space-y-4">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Tag className="w-5 h-5 text-amber-500" />
+        <div className="admin-studio fixed inset-0 z-[180] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-y-auto px-[22px] sm:px-6 lg:px-8 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+          <div className="mx-auto my-auto bg-[#FFFFFF] w-full max-w-2xl rounded-[24px] border-[0.75px] border-[#E8E5DF] p-6 sm:p-7 space-y-5">
+            <h3 className="as-headline-sm text-[#111110] flex items-center gap-2.5 pb-3 border-b-[0.75px] border-[#F0EDE7]">
+              <Tag className="w-5 h-5 text-[#9E6312]" />
               {editingCoupon ? `Edit Coupon: ${editingCoupon.code}` : "Create New Promo Coupon"}
             </h3>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+              <label className="text-xs font-semibold text-[#4A4A46] block mb-1">
                 Coupon Code
               </label>
               <input
@@ -263,12 +263,12 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
                 placeholder="e.g. SELECTION20"
                 disabled={Boolean(editingCoupon)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white font-mono uppercase"
+                className="w-full px-3 py-2 text-xs bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] font-mono uppercase"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+              <label className="text-xs font-semibold text-[#4A4A46] block mb-1">
                 Description / Title
               </label>
               <input
@@ -276,65 +276,65 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="e.g. Flat 20% discount on all passes"
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-xs font-semibold text-[#4A4A46] block mb-1">
                   Discount Type
                 </label>
                 <select
                   value={discountType}
                   onChange={(e) => setDiscountType(e.target.value as any)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110]"
                 >
                   <option value="PERCENTAGE">Percentage (%)</option>
                   <option value="FLAT">Flat (₹)</option>
                 </select>
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-xs font-semibold text-[#4A4A46] block mb-1">
                   Value ({discountType === "PERCENTAGE" ? "%" : "₹"})
                 </label>
                 <input
                   type="number"
                   value={discountValue}
                   onChange={(e) => setDiscountValue(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-xs font-semibold text-[#4A4A46] block mb-1">
                   Min Order Amount (₹)
                 </label>
                 <input
                   type="number"
                   value={minOrderAmount}
                   onChange={(e) => setMinOrderAmount(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110]"
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-xs font-semibold text-[#4A4A46] block mb-1">
                   Max Cap (₹, optional)
                 </label>
                 <input
                   type="number"
                   value={maxDiscountAmount || ""}
                   onChange={(e) => setMaxDiscountAmount(e.target.value ? Number(e.target.value) : undefined)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-xs font-semibold text-[#4A4A46] block mb-1">
                   Usage Limit (Total)
                 </label>
                 <input
@@ -342,18 +342,18 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
                   value={usageLimit || ""}
                   onChange={(e) => setUsageLimit(e.target.value ? Number(e.target.value) : undefined)}
                   placeholder="Unlimited if blank"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110]"
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-xs font-semibold text-[#4A4A46] block mb-1">
                   Per-User Limit
                 </label>
                 <input
                   type="number"
                   value={userLimit}
                   onChange={(e) => setUserLimit(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110]"
                 />
               </div>
             </div>
@@ -361,14 +361,14 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 onClick={() => setShowModal(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 rounded-xl cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-[#4A4A46] rounded-xl cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSave}
                 disabled={isSubmitting}
-                className="px-5 py-2 bg-disha-purple hover:bg-disha-purple text-white text-xs font-bold rounded-xl shadow-md cursor-pointer disabled:opacity-50"
+                className="px-5 py-2 bg-[#111110] hover:bg-[#111110] text-white text-xs font-bold rounded-xl cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? "Saving..." : "Save Coupon"}
               </button>

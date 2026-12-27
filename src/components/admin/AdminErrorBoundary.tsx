@@ -36,25 +36,25 @@ export class AdminErrorBoundary extends React.Component<AdminErrorBoundaryProps,
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-[50vh] flex flex-col items-center justify-center p-6 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center mb-3">
-            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        <div className="admin-studio min-h-[60vh] flex flex-col items-center justify-center p-[22px] text-center bg-[#FAF9F7] text-[#111110]">
+          <div className="w-14 h-14 rounded-[18px] bg-[#FBF2E1] text-[#9E6312] border-[0.75px] border-[#E8D5B0] flex items-center justify-center mb-4">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">Admin Module Loading Notice</h3>
-          <p className="text-xs text-slate-500 max-w-sm mt-1 mb-3">
+          <h3 className="as-headline-sm text-[#111110]">Admin Module Loading Notice</h3>
+          <p className="as-body-sm text-[#7D7C76] max-w-sm mt-1.5 mb-4">
             The Admin Panel module encountered a temporary loading issue. Click retry to reload the panel.
           </p>
           {this.state.error && (
-            <p className="text-[10px] font-mono text-rose-500 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/40 px-3 py-1.5 rounded-xl max-w-md truncate mb-4">
+            <p className="as-label-md text-[#B8422B] bg-[#FCEEEB] border-[0.75px] border-[#EBC8C0] px-3.5 py-2 rounded-[14px] max-w-md truncate mb-5 tabular-nums">
               {this.state.error.message || String(this.state.error)}
             </p>
           )}
           <div className="flex items-center gap-2.5">
             <button
               onClick={this.handleRetry}
-              className="px-4 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold shadow-sm transition-ui active:scale-95 cursor-pointer"
+              className="px-5 py-2.5 as-btn-primary rounded-full as-label-lg active:scale-[0.98] cursor-pointer"
             >
               Retry Loading
             </button>
@@ -64,7 +64,7 @@ export class AdminErrorBoundary extends React.Component<AdminErrorBoundaryProps,
                   window.location.href = "/";
                 }
               }}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold transition-ui active:scale-95 cursor-pointer"
+              className="px-5 py-2.5 as-btn-secondary rounded-full as-label-lg active:scale-[0.98] cursor-pointer"
             >
               Go to Home
             </button>

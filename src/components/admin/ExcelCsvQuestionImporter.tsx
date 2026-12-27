@@ -567,44 +567,45 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
   const selectedCount = parsedRows.filter(r => r.selected && r.status !== "error").length;
 
   return (
-    <div className={fullScreen ? "fixed inset-0 z-[230] flex flex-col w-full h-[100dvh] bg-white dark:bg-ink-900 overflow-hidden" : "fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/80 backdrop-blur-sm animate-in fade-in duration-200"}>
-      <div className={fullScreen ? "bg-white dark:bg-ink-900 w-full h-full flex flex-col overflow-hidden" : "bg-white dark:bg-ink-900 w-full max-w-4xl max-h-[92vh] rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl flex flex-col overflow-hidden"}>
+    <div className="admin-studio fixed inset-0 z-[230] flex flex-col w-full h-[100dvh] bg-[#FAF9F7] overflow-hidden" data-fullscreen={fullScreen ? "true" : "false"}>
+      <div className="bg-[#FAF9F7] w-full h-full flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-ink-600 flex items-center justify-between shrink-0 bg-slate-50/50 dark:bg-ink-800/50">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <FileSpreadsheet className="w-5 h-5 sm:w-6 sm:h-6" />
+        <div className="px-[22px] sm:px-6 lg:px-8 pt-[calc(0.875rem+env(safe-area-inset-top,0px))] pb-4 border-b-[0.75px] border-[#E8E5DF] flex items-center justify-between gap-3 shrink-0 bg-[#FAF9F7]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-[14px] bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0">
+              <FileSpreadsheet className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <span>Excel & CSV Question Importer</span>
-                <span className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full font-bold">Fast Bulk MCQ</span>
+            <div className="min-w-0">
+              <h2 className="as-headline-sm text-[#111110] flex items-center gap-2 flex-wrap">
+                <span className="truncate">Excel &amp; CSV Question Importer</span>
+                <span className="as-eyebrow bg-[#EAF2EF] text-[#093E30] px-2.5 py-0.5 rounded-full shrink-0">Fast Bulk MCQ</span>
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Bulk upload MCQs from Excel (.csv, .tsv) with Topic Mapping & RPSC 5-option support
+              <p className="as-body-sm text-[#7D7C76] truncate">
+                Bulk upload MCQs from Excel (.csv, .tsv) with Topic Mapping &amp; RPSC 5-option support
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-ui cursor-pointer"
+            aria-label="Close"
+            className="w-10 h-10 rounded-full bg-[#F1EFEA] text-[#4A4A46] hover:text-[#111110] hover:bg-[#E8E5DF] flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Target Destination: Subject -> Chapter -> Topic -> Sub-Topic Selector */}
-        <div className="p-4 sm:p-6 space-y-4 shrink-0 border-b border-slate-100 dark:border-ink-600">
+        <div className="p-4 sm:p-6 space-y-4 shrink-0 border-b border-[#F1EFEA]">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Column 1: Subject */}
             <div>
-              <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1.5 flex items-center justify-between">
+              <label className="block text-[11px] font-black uppercase tracking-wider text-[#7D7C76] mb-1.5 flex items-center justify-between">
                 <span>1. Target Subject</span>
               </label>
               <select
                 value={selectedSubjectId}
                 onChange={(e) => setSelectedSubjectId(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-bold text-[#111110] focus:outline-hidden focus:ring-2 focus:ring-[#0E5A46] cursor-pointer"
               >
                 {subjects.map(s => (
                   <option key={s.id} value={s.id}>{s.name || s.hindiName}</option>
@@ -614,9 +615,9 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
 
             {/* Column 2: Chapter */}
             <div>
-              <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1.5 flex items-center justify-between">
+              <label className="block text-[11px] font-black uppercase tracking-wider text-[#7D7C76] mb-1.5 flex items-center justify-between">
                 <span>2. Target Chapter</span>
-                <span className="text-emerald-600 font-bold">{availableChapters.length}</span>
+                <span className="text-[#0E5A46] font-bold">{availableChapters.length}</span>
               </label>
               <select
                 value={selectedChapterId}
@@ -636,7 +637,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                     setSelectedSubTopicId("");
                   }
                 }}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-bold text-[#111110] focus:outline-hidden focus:ring-2 focus:ring-[#0E5A46] cursor-pointer"
               >
                 {availableChapters.map(c => (
                   <option key={c.id} value={c.id}>{c.title || c.hindiTitle}</option>
@@ -647,7 +648,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
             {/* Column 3: Topic */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500">
+                <label className="block text-[11px] font-black uppercase tracking-wider text-[#7D7C76]">
                   3. Target Topic
                 </label>
                 <button
@@ -665,7 +666,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                       setSelectedSubTopicId(latestSub ? latestSub.id : "");
                     }
                   }}
-                  className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-0.5"
+                  className="text-[10px] font-bold text-[#0E5A46] hover:underline cursor-pointer flex items-center gap-0.5"
                 >
                   <Plus className="w-3 h-3" />
                   <span>{isCustomTopic ? "Choose Existing" : "New Topic"}</span>
@@ -689,7 +690,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                       setSelectedSubTopicId(latestSub ? latestSub.id : "");
                     }
                   }}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                  className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-bold text-[#111110] focus:outline-hidden focus:ring-2 focus:ring-[#0E5A46] cursor-pointer"
                 >
                   {availableTopics.map(t => (
                     <option key={t.id} value={t.id}>{t.title || t.hindiTitle}</option>
@@ -703,7 +704,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                     value={newTopicName}
                     onChange={(e) => setNewTopicName(e.target.value)}
                     placeholder="New Topic Name (e.g. Major Rivers & Lakes)..."
-                    className="w-full px-3 py-2 bg-emerald-50/50 dark:bg-emerald-950/20 border-2 border-emerald-500/50 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 bg-[#EAF2EF]/50 border-2 border-[#C9DDD5] rounded-xl text-xs font-bold text-[#111110] focus:outline-hidden focus:ring-2 focus:ring-[#0E5A46]"
                   />
                 </div>
               )}
@@ -712,14 +713,14 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
             {/* Column 4: Sub-Topic (Optional) */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500">
+                <label className="block text-[11px] font-black uppercase tracking-wider text-[#7D7C76]">
                   4. Sub-Topic (Optional)
                 </label>
                 {!isCustomTopic && selectedTopicId && selectedTopicId !== "new_topic" && (
                   <button
                     type="button"
                     onClick={() => setShowAddSubTopicInput((v) => !v)}
-                    className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-0.5"
+                    className="text-[10px] font-bold text-[#0E5A46] hover:underline cursor-pointer flex items-center gap-0.5"
                   >
                     <Plus className="w-3 h-3" />
                     <span>{showAddSubTopicInput ? "Cancel" : "New Sub-Topic"}</span>
@@ -734,13 +735,13 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                     value={newSubTopicTitle}
                     onChange={(e) => setNewSubTopicTitle(e.target.value)}
                     placeholder="New Sub-Topic name..."
-                    className="flex-1 min-w-0 px-3 py-2 bg-emerald-50/50 dark:bg-emerald-950/20 border-2 border-emerald-500/50 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                    className="flex-1 min-w-0 px-3 py-2 bg-[#EAF2EF]/50 border-2 border-[#C9DDD5] rounded-xl text-xs font-bold text-[#111110] focus:outline-hidden focus:ring-2 focus:ring-[#0E5A46]"
                   />
                   <button
                     type="button"
                     onClick={handleCreateSubTopic}
                     disabled={isSavingNewSubTopic}
-                    className="px-2.5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold cursor-pointer shrink-0"
+                    className="px-2.5 py-2 bg-[#0E5A46] hover:bg-[#093E30] disabled:opacity-50 text-white rounded-xl text-xs font-bold cursor-pointer shrink-0"
                   >
                     {isSavingNewSubTopic ? "..." : "Add"}
                   </button>
@@ -750,7 +751,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                   value={selectedSubTopicId}
                   disabled={isCustomTopic || !selectedTopicId || selectedTopicId === "new_topic"}
                   onChange={(e) => setSelectedSubTopicId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 cursor-pointer disabled:opacity-50"
+                  className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-bold text-[#111110] focus:outline-hidden focus:ring-2 focus:ring-[#0E5A46] cursor-pointer disabled:opacity-50"
                 >
                   <option value="">None (General Topic MCQs)</option>
                   {availableSubTopics.map((st) => (
@@ -764,20 +765,20 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
           </div>
 
           <div className="flex items-center justify-between flex-wrap gap-2 pt-1">
-            <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+            <div className="flex items-center gap-1.5 bg-[#F1EFEA] p-1 rounded-xl">
               <button
                 onClick={() => setImportMode("file")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
-                  importMode === "file" ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs" : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-                }`}
+ importMode === "file" ? "bg-white text-[#111110]" : "text-[#7D7C76] hover:text-[#111110]"
+ }`}
               >
                 Upload File (.csv / .tsv)
               </button>
               <button
                 onClick={() => setImportMode("paste")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
-                  importMode === "paste" ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs" : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-                }`}
+ importMode === "paste" ? "bg-white text-[#111110]" : "text-[#7D7C76] hover:text-[#111110]"
+ }`}
               >
                 Paste Table Text
               </button>
@@ -785,7 +786,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
 
             <button
               onClick={handleDownloadSample}
-              className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 hover:underline cursor-pointer"
+              className="flex items-center gap-1.5 text-xs font-bold text-[#0E5A46] hover:text-[#093E30] hover:underline cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download Sample CSV Template (With Topic Column)</span>
@@ -796,7 +797,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
         {/* Input Area */}
         <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
           {importMode === "file" ? (
-            <div className="border-2 border-dashed border-slate-200 dark:border-ink-600 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-[20px] p-6 text-center transition-[border-color,background-color,box-shadow,transform] bg-slate-50/50 dark:bg-ink-800/20">
+            <div className="border-2 border-dashed border-[#E8E5DF] hover:border-[#0E5A46] rounded-[20px] p-6 text-center transition-[border-color,background-color,box-shadow,transform] bg-[#FAF9F7]/50">
               <input
                 type="file"
                 id="excel-csv-file-input"
@@ -805,11 +806,11 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                 className="hidden"
               />
               <label htmlFor="excel-csv-file-input" className="cursor-pointer flex flex-col items-center">
-                <Upload className="w-10 h-10 text-emerald-500 mb-2" />
-                <span className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                <Upload className="w-10 h-10 text-[#0E5A46] mb-2" />
+                <span className="text-sm font-bold text-[#111110]">
                   {fileName ? fileName : "Click to select or drag CSV file"}
                 </span>
-                <span className="text-xs text-slate-400 mt-1">
+                <span className="text-xs text-[#AAA8A1] mt-1">
                   Supports UTF-8 CSV, Tab-separated TSV, or plain exported tables
                 </span>
               </label>
@@ -821,12 +822,12 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                 onChange={(e) => setRawText(e.target.value)}
                 placeholder="Paste CSV or Tab-separated table data here (including header row: Question, Option A, Option B, Option C, Option D, Answer, Explanation, Topic)..."
                 rows={5}
-                className="w-full p-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-[20px] text-xs font-mono text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                className="w-full p-3 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-[20px] text-xs font-mono text-[#111110] focus:outline-hidden focus:ring-2 focus:ring-[#0E5A46]"
               />
               <button
                 onClick={handlePasteProcess}
                 disabled={!rawText.trim() || isProcessing}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-ui disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 bg-[#0E5A46] hover:bg-[#093E30] text-white rounded-xl text-xs font-bold transition-ui disabled:opacity-50 cursor-pointer"
               >
                 Process Pasted Data
               </button>
@@ -834,8 +835,8 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
           )}
 
           {statusMessage && (
-            <div className="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-2 bg-slate-100 dark:bg-slate-800/60 p-2.5 rounded-xl">
-              <HelpCircle className="w-4 h-4 text-emerald-500 shrink-0" />
+            <div className="text-xs font-bold text-[#4A4A46] flex items-center gap-2 bg-[#F1EFEA] p-2.5 rounded-xl">
+              <HelpCircle className="w-4 h-4 text-[#0E5A46] shrink-0" />
               <span>{statusMessage}</span>
             </div>
           )}
@@ -845,10 +846,10 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
             <div className="space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                  <span className="text-xs font-black text-[#4A4A46] uppercase tracking-wider">
                     Parsed Questions ({parsedRows.length})
                   </span>
-                  <span className="text-xs font-bold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-bold text-[#0E5A46] bg-[#EAF2EF] px-2 py-0.5 rounded-full">
                     {validCount} Ready
                   </span>
                 </div>
@@ -856,23 +857,23 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                 <div className="flex items-center gap-2 text-xs">
                   <button
                     onClick={() => handleSelectAll(true)}
-                    className="text-emerald-600 hover:underline font-bold cursor-pointer"
+                    className="text-[#0E5A46] hover:underline font-bold cursor-pointer"
                   >
                     Select All Valid
                   </button>
-                  <span className="text-slate-300">|</span>
+                  <span className="text-[#E6E3DC]">|</span>
                   <button
                     onClick={() => handleSelectAll(false)}
-                    className="text-slate-500 hover:underline font-bold cursor-pointer"
+                    className="text-[#7D7C76] hover:underline font-bold cursor-pointer"
                   >
                     Deselect All
                   </button>
                 </div>
               </div>
 
-              <div className="border border-slate-200 dark:border-ink-600 rounded-[20px] overflow-hidden max-h-72 overflow-y-auto">
+              <div className="border-[0.75px] border-[#E8E5DF] rounded-[20px] overflow-hidden max-h-72 overflow-y-auto">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold sticky top-0 z-10">
+                  <thead className="bg-[#F1EFEA] text-[#4A4A46] font-bold sticky top-0 z-10">
                     <tr>
                       <th className="p-2.5 w-10 text-center">Sel</th>
                       <th className="p-2.5 w-12">#</th>
@@ -881,13 +882,13 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                       <th className="p-2.5 w-28">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-[#F1EFEA]">
                     {parsedRows.map((r, idx) => (
                       <tr 
                         key={r.id} 
-                        className={`hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors ${
-                          r.status === "error" ? "bg-rose-50/50 dark:bg-rose-950/20" : ""
-                        }`}
+                        className={`hover:bg-[#FAF9F7] transition-colors ${
+ r.status === "error" ? "bg-[#FCEEEB]/50" : ""
+ }`}
                       >
                         <td className="p-2.5 text-center">
                           <input
@@ -895,40 +896,40 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                             checked={r.selected}
                             disabled={r.status === "error"}
                             onChange={() => handleToggleRow(r.id)}
-                            className="rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                            className="rounded text-[#0E5A46] focus:ring-[#0E5A46] cursor-pointer"
                           />
                         </td>
-                        <td className="p-2.5 font-bold text-slate-400">{idx + 1}</td>
+                        <td className="p-2.5 font-bold text-[#AAA8A1]">{idx + 1}</td>
                         <td className="p-2.5">
-                          <div className="font-bold text-slate-900 dark:text-white line-clamp-2">
+                          <div className="font-bold text-[#111110] line-clamp-2">
                             {r.questionText}
                           </div>
-                          <div className="text-[10px] text-slate-500 mt-1 flex flex-wrap gap-1.5 items-center">
+                          <div className="text-[10px] text-[#7D7C76] mt-1 flex flex-wrap gap-1.5 items-center">
                             {r.options.map((opt, oIdx) => (
                               <span 
                                 key={oIdx} 
                                 className={`px-1.5 py-0.5 rounded ${
-                                  oIdx === r.correctIndex 
-                                    ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black" 
-                                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
-                                }`}
+ oIdx === r.correctIndex 
+ ? "bg-[#EAF2EF] text-[#093E30] font-black" 
+ : "bg-[#F1EFEA] text-[#4A4A46]"
+ }`}
                               >
                                 {String.fromCharCode(65 + oIdx)}: {opt.slice(0, 20)}
                               </span>
                             ))}
                             {r.rowTopic && (
-                              <span className="px-1.5 py-0.5 rounded bg-[#F5F0FF] dark:bg-[#2E1065]/40 text-disha-purple dark:text-disha-purple-light font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-[#EAF2EF] text-[#0E5A46] font-bold">
                                 📌 {r.rowTopic}
                               </span>
                             )}
                             {r.rowSubTopic && r.rowSubTopic.trim() && (
                               resolveSubTopicFromRow(selectedTopic, r.rowSubTopic) ? (
-                                <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold">
+                                <span className="px-1.5 py-0.5 rounded bg-[#EAF2EF] text-[#093E30] font-bold">
                                   ↳ {r.rowSubTopic}
                                 </span>
                               ) : (
                                 <span
-                                  className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/60 font-bold"
+                                  className="px-1.5 py-0.5 rounded bg-[#FBF2E1] text-[#9E6312] border border-[#E8D5B0]/60 font-bold"
                                   title="This Sub-Topic name does not match any Sub-Topic under the selected Topic and will be imported unassigned."
                                 >
                                   ⚠ Unmatched Sub-Topic: {r.rowSubTopic} (will import unassigned)
@@ -938,21 +939,21 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                           </div>
                         </td>
                         <td className="p-2.5 text-center font-black">
-                          <span className="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+                          <span className="px-2 py-1 rounded bg-[#F1EFEA] text-[#111110]">
                             {String.fromCharCode(65 + r.correctIndex)}
                           </span>
                         </td>
                         <td className="p-2.5">
                           {r.status === "valid" ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0E5A46]">
                               <CheckCircle2 className="w-3.5 h-3.5" /> Valid
                             </span>
                           ) : r.status === "warning" ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-600" title={r.errorMsg}>
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#9E6312]" title={r.errorMsg}>
                               <AlertCircle className="w-3.5 h-3.5" /> No Expl.
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600" title={r.errorMsg}>
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#B8422B]" title={r.errorMsg}>
                               <AlertCircle className="w-3.5 h-3.5" /> Error
                             </span>
                           )}
@@ -967,22 +968,22 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
         </div>
 
         {/* Footer */}
-        <div className="p-4 sm:p-6 border-t border-slate-100 dark:border-ink-600 flex items-center justify-between shrink-0 bg-slate-50/50 dark:bg-ink-800/50">
-          <div className="text-xs text-slate-500">
-            Selected: <strong className="text-slate-800 dark:text-slate-200">{selectedCount}</strong> questions
+        <div className="p-4 sm:p-6 border-t border-[#F1EFEA] flex items-center justify-between shrink-0 bg-[#FAF9F7]/50">
+          <div className="text-xs text-[#7D7C76]">
+            Selected: <strong className="text-[#111110]">{selectedCount}</strong> questions
           </div>
 
           <div className="flex items-center gap-3">
             <button
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-ui cursor-pointer"
+              className="px-4 py-2 rounded-xl text-xs font-bold text-[#4A4A46] hover:bg-[#E8E5DF] transition-ui cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={handleCommitImport}
               disabled={selectedCount === 0}
-              className="px-5 py-2.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/20 transition-ui active:scale-95 disabled:opacity-50 cursor-pointer flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl text-xs font-black bg-[#0E5A46] hover:bg-[#093E30] text-white transition-ui active:scale-95 disabled:opacity-50 cursor-pointer flex items-center gap-2"
             >
               <Upload className="w-4 h-4" />
               <span>Import {selectedCount} MCQs</span>

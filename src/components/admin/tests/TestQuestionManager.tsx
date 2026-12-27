@@ -206,14 +206,14 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
     saveLabel: string,
     onCancel?: () => void
   ) => (
-    <div className="space-y-2 p-3 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600">
+    <div className="space-y-2 p-3 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]">
       <textarea
         aria-label="Question text"
         rows={2}
         value={draft.text}
         onChange={(e) => setDraft((d) => ({ ...d, text: e.target.value }))}
         placeholder="Question text..."
-        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple resize-none"
+        className="w-full px-3 py-2 rounded-xl bg-white border-[0.75px] border-[#E8E5DF] text-xs text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46] resize-none"
       />
       <div className="space-y-1.5">
         {draft.options.map((opt, i) => (
@@ -225,9 +225,9 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
                 checked={draft.correctIndex === i}
                 onChange={() => setDraft((d) => ({ ...d, correctIndex: i }))}
                 aria-label={`Option ${String.fromCharCode(65 + i)} is correct`}
-                className="accent-disha-purple"
+                className="accent-[#111110]"
               />
-              <span className="text-[11px] font-bold text-slate-500">{String.fromCharCode(65 + i)}</span>
+              <span className="text-[11px] font-bold text-[#7D7C76]">{String.fromCharCode(65 + i)}</span>
             </label>
             <input
               type="text"
@@ -240,7 +240,7 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
                 })
               }
               placeholder={`Option ${String.fromCharCode(65 + i)}`}
-              className="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
+              className="flex-1 px-3 py-1.5 rounded-lg bg-white border-[0.75px] border-[#E8E5DF] text-xs text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46]"
             />
             {draft.options.length > 2 && (
               <button
@@ -256,7 +256,7 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
                     };
                   })
                 }
-                className="p-1 text-slate-400 hover:text-rose-500 cursor-pointer"
+                className="p-1 text-[#AAA8A1] hover:text-[#B8422B] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -268,7 +268,7 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
         <button
           type="button"
           onClick={() => setDraft((d) => ({ ...d, options: [...d.options, ""] }))}
-          className="text-[11px] font-bold text-disha-purple hover:underline cursor-pointer"
+          className="text-[11px] font-bold text-[#0E5A46] hover:underline cursor-pointer"
         >
           + Add option
         </button>
@@ -279,10 +279,10 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
         value={draft.explanation}
         onChange={(e) => setDraft((d) => ({ ...d, explanation: e.target.value }))}
         placeholder="Explanation (optional)..."
-        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple resize-none"
+        className="w-full px-3 py-2 rounded-xl bg-white border-[0.75px] border-[#E8E5DF] text-xs text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46] resize-none"
       />
       {error && (
-        <p className="text-[11px] font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">
+        <p className="text-[11px] font-bold text-[#B8422B] flex items-center gap-1">
           <AlertTriangle className="w-3.5 h-3.5" /> {error}
         </p>
       )}
@@ -290,7 +290,7 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
         <button
           type="button"
           onClick={onSave}
-          className="h-8 px-3 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-lg text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+          className="h-8 px-3 bg-[#111110] hover:bg-[#111110] text-white rounded-lg text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
         >
           <Check className="w-3.5 h-3.5" /> {saveLabel}
         </button>
@@ -298,7 +298,7 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="h-8 px-3 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-lg text-[11px] font-bold cursor-pointer"
+            className="h-8 px-3 bg-white border-[0.75px] border-[#E8E5DF] rounded-lg text-[11px] font-bold cursor-pointer"
           >
             Cancel
           </button>
@@ -310,54 +310,54 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-black text-slate-900 dark:text-white">
+        <span className="text-xs font-black text-[#111110]">
           Questions ({questions.length})
         </span>
         <div className="flex flex-wrap items-center gap-1.5">
-          <button type="button" onClick={openPicker} className="h-8 px-2.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
+          <button type="button" onClick={openPicker} className="h-8 px-2.5 bg-[#111110] hover:bg-[#111110] text-white rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
             <Database className="w-3.5 h-3.5" /> From Bank
           </button>
-          <button type="button" onClick={() => setShowManualAdd((v) => !v)} className="h-8 px-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
+          <button type="button" onClick={() => setShowManualAdd((v) => !v)} className="h-8 px-2.5 bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
             <Plus className="w-3.5 h-3.5" /> Single
           </button>
-          <button type="button" onClick={() => { setImportMethod("paste"); setShowBulkImport(true); }} className="h-8 px-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
-            <Zap className="w-3.5 h-3.5 text-emerald-500" /> Bulk Paste
+          <button type="button" onClick={() => { setImportMethod("paste"); setShowBulkImport(true); }} className="h-8 px-2.5 bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
+            <Zap className="w-3.5 h-3.5 text-[#0E5A46]" /> Bulk Paste
           </button>
-          <button type="button" onClick={() => setShowExcelImport(true)} className="h-8 px-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
-            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" /> Excel/CSV
+          <button type="button" onClick={() => setShowExcelImport(true)} className="h-8 px-2.5 bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#0E5A46]" /> Excel/CSV
           </button>
-          <button type="button" onClick={() => setShowHTMLImport(true)} className="h-8 px-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
-            <FileCode className="w-3.5 h-3.5 text-amber-500" /> HTML
+          <button type="button" onClick={() => setShowHTMLImport(true)} className="h-8 px-2.5 bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
+            <FileCode className="w-3.5 h-3.5 text-[#9E6312]" /> HTML
           </button>
-          <button type="button" onClick={() => setShowAIImport(true)} className="h-8 px-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-disha-purple" /> AI Import
+          <button type="button" onClick={() => setShowAIImport(true)} className="h-8 px-2.5 bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
+            <Sparkles className="w-3.5 h-3.5 text-[#0E5A46]" /> AI Import
           </button>
         </div>
       </div>
 
       {duplicateIds.length > 0 && (
-        <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl px-3 py-2 flex items-center gap-1.5">
+        <p className="text-[11px] font-bold text-[#9E6312] bg-[#FBF2E1] border border-[#E8D5B0] rounded-xl px-3 py-2 flex items-center gap-1.5">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
           {duplicateIds.length} duplicate question(s) detected in this test.
         </p>
       )}
 
       {showManualAdd && (
-        <div className="fixed inset-0 z-[230] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-[100dvh] overflow-hidden">
-          <div className="px-4 py-3.5 sm:px-6 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center gap-3 shrink-0">
+        <div className="admin-studio fixed inset-0 z-[230] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-hidden pt-[env(safe-area-inset-top,0px)]">
+          <div className="px-4 py-3.5 sm:px-6 bg-white border-b border-[#E8E5DF] flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => setShowManualAdd(false)}
               aria-label="Back to paper editor"
-              className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-xl bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] text-[#4A4A46] flex items-center justify-center cursor-pointer shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
+              <h3 className="text-sm sm:text-base font-black text-[#111110] truncate">
                 Add Single Question
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-[11px] text-[#7D7C76] truncate">
                 Enter question text, options, correct answer, and explanation
               </p>
             </div>
@@ -373,12 +373,12 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
       )}
 
       {selectedIndexes.size > 0 && (
-        <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-disha-purple/10 border border-disha-purple/30">
-          <span className="text-[11px] font-bold text-disha-purple">{selectedIndexes.size} selected</span>
+        <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#EAF2EF] border border-[#0E5A46]/30">
+          <span className="text-[11px] font-bold text-[#0E5A46]">{selectedIndexes.size} selected</span>
           <button
             type="button"
             onClick={() => setPendingDeleteIndexes(Array.from(selectedIndexes))}
-            className="h-7 px-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+            className="h-7 px-2.5 bg-[#B8422B] hover:bg-[#B8422B] text-white rounded-lg text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
           >
             <Trash2 className="w-3.5 h-3.5" /> Delete selected
           </button>
@@ -391,10 +391,10 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
             <div key={`${q.id}-${idx}`}>
               <div
                 className={`px-3 py-2 rounded-xl border text-xs flex items-start gap-2 ${
-                  duplicateIds.includes(q.id)
-                    ? "bg-amber-50 dark:bg-amber-950/20 border-amber-300 dark:border-amber-800"
-                    : "bg-slate-50 dark:bg-ink-900 border-slate-200/80 dark:border-ink-600"
-                }`}
+ duplicateIds.includes(q.id)
+ ? "bg-[#FBF2E1] border-[#E8D5B0]"
+ : "bg-[#FAF9F7] border-[#E8E5DF]/80"
+ }`}
               >
                 <input
                   type="checkbox"
@@ -408,33 +408,33 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
                       return next;
                     })
                   }
-                  className="mt-0.5 rounded accent-disha-purple shrink-0"
+                  className="mt-0.5 rounded accent-[#111110] shrink-0"
                 />
-                <span className="flex-1 min-w-0 font-semibold text-slate-800 dark:text-slate-200">
-                  <strong className="text-disha-purple dark:text-disha-purple-light mr-1.5">Q{idx + 1}.</strong>
+                <span className="flex-1 min-w-0 font-semibold text-[#111110]">
+                  <strong className="text-[#0E5A46] mr-1.5">Q{idx + 1}.</strong>
                   <span className="line-clamp-2">{q.text || q.question}</span>
-                  <span className="block text-[10px] font-medium text-slate-400 mt-0.5">
+                  <span className="block text-[10px] font-medium text-[#AAA8A1] mt-0.5">
                     {(q.options || []).length} options · Correct: {String.fromCharCode(65 + (q.correctIndex ?? 0))}
                   </span>
                 </span>
                 <span className="flex items-center gap-0.5 shrink-0">
-                  <button type="button" aria-label={`Move question ${idx + 1} up`} disabled={idx === 0} onClick={() => onChange(moveQuestion(questions, idx, -1))} className="p-1 text-slate-400 hover:text-disha-purple disabled:opacity-30 cursor-pointer">
+                  <button type="button" aria-label={`Move question ${idx + 1} up`} disabled={idx === 0} onClick={() => onChange(moveQuestion(questions, idx, -1))} className="p-1 text-[#AAA8A1] hover:text-[#0E5A46] disabled:opacity-30 cursor-pointer">
                     <ChevronUp className="w-4 h-4" />
                   </button>
-                  <button type="button" aria-label={`Move question ${idx + 1} down`} disabled={idx === questions.length - 1} onClick={() => onChange(moveQuestion(questions, idx, 1))} className="p-1 text-slate-400 hover:text-disha-purple disabled:opacity-30 cursor-pointer">
+                  <button type="button" aria-label={`Move question ${idx + 1} down`} disabled={idx === questions.length - 1} onClick={() => onChange(moveQuestion(questions, idx, 1))} className="p-1 text-[#AAA8A1] hover:text-[#0E5A46] disabled:opacity-30 cursor-pointer">
                     <ChevronDown className="w-4 h-4" />
                   </button>
-                  <button type="button" aria-label={`Edit question ${idx + 1}`} onClick={() => startEdit(idx)} className="p-1 text-slate-400 hover:text-disha-purple cursor-pointer">
+                  <button type="button" aria-label={`Edit question ${idx + 1}`} onClick={() => startEdit(idx)} className="p-1 text-[#AAA8A1] hover:text-[#0E5A46] cursor-pointer">
                     <Edit2 className="w-3.5 h-3.5" />
                   </button>
-                  <button type="button" aria-label={`Delete question ${idx + 1}`} onClick={() => setPendingDeleteIndexes([idx])} className="p-1 text-slate-400 hover:text-rose-500 cursor-pointer">
+                  <button type="button" aria-label={`Delete question ${idx + 1}`} onClick={() => setPendingDeleteIndexes([idx])} className="p-1 text-[#AAA8A1] hover:text-[#B8422B] cursor-pointer">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </span>
               </div>
               {editingIndex === idx && (
-                <div className="fixed inset-0 z-[230] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-[100dvh] overflow-hidden">
-                  <div className="px-4 py-3.5 sm:px-6 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center gap-3 shrink-0">
+                <div className="admin-studio fixed inset-0 z-[230] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-hidden pt-[env(safe-area-inset-top,0px)]">
+                  <div className="px-4 py-3.5 sm:px-6 bg-white border-b border-[#E8E5DF] flex items-center gap-3 shrink-0">
                     <button
                       type="button"
                       onClick={() => {
@@ -442,15 +442,15 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
                         setEditError(null);
                       }}
                       aria-label="Back to paper editor"
-                      className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+                      className="w-9 h-9 rounded-xl bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] text-[#4A4A46] flex items-center justify-center cursor-pointer shrink-0"
                     >
                       <ArrowLeft className="w-4 h-4" />
                     </button>
                     <div className="min-w-0">
-                      <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
+                      <h3 className="text-sm sm:text-base font-black text-[#111110] truncate">
                         Edit Question #{idx + 1}
                       </h3>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      <p className="text-[11px] text-[#7D7C76] truncate">
                         Update question text, options, correct answer, and explanation
                       </p>
                     </div>
@@ -470,7 +470,7 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
         </div>
       ) : (
         !showManualAdd && (
-          <p className="text-xs text-slate-400 py-3 text-center">
+          <p className="text-xs text-[#AAA8A1] py-3 text-center">
             No questions added yet. Pick from Bank, add a single question, or import above.
           </p>
         )
@@ -478,22 +478,22 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
 
       {/* QUESTION BANK PICKER — FULL-SCREEN PAGE */}
       {showPicker && (
-        <div className="fixed inset-0 z-[230] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-[100dvh] overflow-hidden">
-          <div className="px-4 py-3.5 sm:px-6 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shrink-0">
+        <div className="admin-studio fixed inset-0 z-[230] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-hidden pt-[env(safe-area-inset-top,0px)]">
+          <div className="px-4 py-3.5 sm:px-6 bg-white border-b border-[#E8E5DF] flex items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setShowPicker(false)}
                 aria-label="Back to paper editor"
-                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-xl bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] text-[#4A4A46] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
               <div className="min-w-0">
-                <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
+                <h3 className="text-sm sm:text-base font-black text-[#111110] truncate">
                   Pick Questions from Bank
                 </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-[11px] text-[#7D7C76] truncate">
                   {pickerStaged.length} staged · {filteredBankQuestions.length} matching questions
                 </p>
               </div>
@@ -502,27 +502,27 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
 
           <div className="flex-1 overflow-y-auto p-4 sm:p-6">
             <div className="max-w-4xl mx-auto w-full space-y-3.5">
-              <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3.5 space-y-2.5">
+              <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-3.5 space-y-2.5">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-[#AAA8A1] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={pickerSearch}
                     onChange={(e) => setPickerSearch(e.target.value)}
                     placeholder="Search question bank..."
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-xs font-medium text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46]"
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <select aria-label="Filter by subject" value={pickerSubjectId} onChange={(e) => { setPickerSubjectId(e.target.value); setPickerChapterId(""); setPickerTopicId(""); }} className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white cursor-pointer">
+                  <select aria-label="Filter by subject" value={pickerSubjectId} onChange={(e) => { setPickerSubjectId(e.target.value); setPickerChapterId(""); setPickerTopicId(""); }} className="px-3 py-2 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-xs font-bold text-[#111110] cursor-pointer">
                     <option value="">All Subjects</option>
                     {subjects.map((s) => (<option key={s.id} value={s.id}>{s.name}</option>))}
                   </select>
-                  <select aria-label="Filter by chapter" value={pickerChapterId} onChange={(e) => { setPickerChapterId(e.target.value); setPickerTopicId(""); }} className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white cursor-pointer">
+                  <select aria-label="Filter by chapter" value={pickerChapterId} onChange={(e) => { setPickerChapterId(e.target.value); setPickerTopicId(""); }} className="px-3 py-2 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-xs font-bold text-[#111110] cursor-pointer">
                     <option value="">All Chapters</option>
                     {pickerChapters.map((c) => (<option key={c.id} value={c.id}>{c.title}</option>))}
                   </select>
-                  <select aria-label="Filter by topic" value={pickerTopicId} onChange={(e) => setPickerTopicId(e.target.value)} className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white cursor-pointer">
+                  <select aria-label="Filter by topic" value={pickerTopicId} onChange={(e) => setPickerTopicId(e.target.value)} className="px-3 py-2 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-xs font-bold text-[#111110] cursor-pointer">
                     <option value="">All Topics</option>
                     {pickerTopics.map((t) => (<option key={t.id} value={t.id}>{t.title}</option>))}
                   </select>
@@ -544,46 +544,46 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
                         )
                       }
                       className={`w-full text-left p-3.5 rounded-2xl border text-xs cursor-pointer flex items-start gap-3 transition-ui ${
-                        alreadyInTest
-                          ? "opacity-40 bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600"
-                          : isStaged
-                            ? "bg-disha-purple/10 border-disha-purple font-semibold"
-                            : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600"
-                      }`}
+ alreadyInTest
+ ? "opacity-40 bg-white border-[#E8E5DF]"
+ : isStaged
+ ? "bg-[#EAF2EF] border-[#0E5A46] font-semibold"
+ : "bg-white border-[#E8E5DF]"
+ }`}
                     >
-                      <input type="checkbox" checked={isStaged || alreadyInTest} readOnly className="mt-0.5 rounded accent-disha-purple" />
+                      <input type="checkbox" checked={isStaged || alreadyInTest} readOnly className="mt-0.5 rounded accent-[#111110]" />
                       <span className="flex-1 leading-relaxed">
                         {q.text || q.question}
-                        {alreadyInTest && <span className="block text-[10px] text-slate-400 font-bold mt-1">Already in test</span>}
+                        {alreadyInTest && <span className="block text-[10px] text-[#AAA8A1] font-bold mt-1">Already in test</span>}
                       </span>
                     </button>
                   );
                 })}
                 {filteredBankQuestions.length === 0 && (
-                  <p className="text-xs text-slate-400 text-center py-12 font-semibold bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
+                  <p className="text-xs text-[#AAA8A1] text-center py-12 font-semibold bg-white rounded-2xl border-[0.75px] border-[#E8E5DF]">
                     No bank questions match the filters.
                   </p>
                 )}
                 {filteredBankQuestions.length > 200 && (
-                  <p className="text-[11px] text-slate-400 text-center py-2">Showing first 200 — narrow the search/filters.</p>
+                  <p className="text-[11px] text-[#AAA8A1] text-center py-2">Showing first 200 — narrow the search/filters.</p>
                 )}
               </div>
             </div>
           </div>
 
-          <div className="px-4 sm:px-6 py-3 bg-white dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="px-4 sm:px-6 py-3 bg-white border-t border-[#E8E5DF] shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="max-w-4xl mx-auto w-full flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowPicker(false)}
-                className="flex-1 h-10 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer"
+                className="flex-1 h-10 bg-white border-[0.75px] border-[#E8E5DF] text-[#4A4A46] rounded-xl text-xs font-bold cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => { appendQuestions(pickerStaged); setShowPicker(false); }}
-                className="flex-[2] h-10 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer"
+                className="flex-[2] h-10 bg-[#111110] hover:bg-[#111110] text-white rounded-xl text-xs font-bold cursor-pointer"
               >
                 Add Selected ({pickerStaged.length})
               </button>

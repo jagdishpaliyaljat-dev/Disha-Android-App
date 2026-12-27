@@ -147,21 +147,21 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
   return (
     <div className="space-y-6">
       {/* Top Header & Search Controls */}
-      <div className="p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
+      <div className="p-5 bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Users className="w-5 h-5 text-disha-purple" />
+            <h2 className="text-base font-bold text-[#111110] flex items-center gap-2">
+              <Users className="w-5 h-5 text-[#0E5A46]" />
               Student Subscription Lifecycle Desk
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-[#7D7C76] mt-0.5">
               Monitor active student passes, expiry dates, extensions, manual VIP grants, and cancellations.
             </p>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowGrantModal(true)}
-              className="flex items-center gap-2 px-3.5 py-2 bg-disha-purple hover:bg-disha-purple text-white text-xs font-bold rounded-xl transition-ui shadow-xs cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2 bg-[#111110] hover:bg-[#111110] text-white text-xs font-bold rounded-xl transition-ui cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               Manual VIP Grant
@@ -169,26 +169,26 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
             <button
               onClick={onRefresh}
               disabled={isLoading}
-              className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700 rounded-xl border border-slate-200 dark:border-ink-600 transition-ui cursor-pointer"
+              className="p-2 text-[#4A4A46] hover:bg-[#F1EFEA] rounded-xl border-[0.75px] border-[#E8E5DF] transition-ui cursor-pointer"
               title="Refresh subscriptions"
             >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-disha-purple" : ""}`} />
+              <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-[#0E5A46]" : ""}`} />
             </button>
           </div>
         </div>
 
         {/* Filter Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-          <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl border border-slate-200 dark:border-ink-600 self-start">
+          <div className="flex items-center gap-1.5 p-1 bg-[#F1EFEA] rounded-xl border-[0.75px] border-[#E8E5DF] self-start">
             {(["all", "active", "expired", "cancelled"] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setFilter(tab)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-ui cursor-pointer ${
-                  filter === tab
-                    ? "bg-white dark:bg-ink-800 text-disha-purple shadow-xs"
-                    : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-                }`}
+ filter === tab
+ ? "bg-white text-[#0E5A46]"
+ : "text-[#7D7C76] hover:text-[#111110]"
+ }`}
               >
                 {tab}
               </button>
@@ -196,23 +196,23 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
           </div>
 
           <div className="relative flex-1 sm:max-w-xs">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-[#AAA8A1] absolute left-3 top-2.5" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by student, email or plan..."
-              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400"
+              className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] placeholder:text-[#AAA8A1]"
             />
           </div>
         </div>
       </div>
 
       {/* Subscriptions Table */}
-      <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 dark:bg-ink-900 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-ink-600 uppercase tracking-wider font-semibold">
+            <thead className="bg-[#FAF9F7] text-[#7D7C76] border-b border-[#E8E5DF] uppercase tracking-wider font-semibold">
               <tr>
                 <th className="py-3 px-4">Student</th>
                 <th className="py-3 px-4">Plan</th>
@@ -222,11 +222,11 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-ink-700">
+            <tbody className="divide-y divide-[#F1EFEA]">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-10 text-slate-400">
-                    <RefreshCw className="w-6 h-6 animate-spin mx-auto text-disha-purple mb-2" />
+                  <td colSpan={6} className="text-center py-10 text-[#AAA8A1]">
+                    <RefreshCw className="w-6 h-6 animate-spin mx-auto text-[#0E5A46] mb-2" />
                     Loading subscriptions...
                   </td>
                 </tr>
@@ -238,32 +238,32 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
                     : 0;
 
                   return (
-                    <tr key={sub.id} className="hover:bg-slate-50/50 dark:hover:bg-ink-800 transition-colors">
+                    <tr key={sub.id} className="hover:bg-[#FAF9F7]/50 transition-colors">
                       <td className="py-3.5 px-4">
-                        <div className="font-bold text-slate-900 dark:text-white">
+                        <div className="font-bold text-[#111110]">
                           {sub.user_name || "Aspirant"}
                         </div>
-                        <div className="text-[11px] text-slate-400">{sub.user_email || sub.user_id}</div>
+                        <div className="text-[11px] text-[#AAA8A1]">{sub.user_email || sub.user_id}</div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="font-bold text-slate-800 dark:text-slate-200 uppercase bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-[10px]">
+                        <span className="font-bold text-[#111110] uppercase bg-[#F1EFEA] px-2 py-0.5 rounded text-[10px]">
                           {sub.plan_id.replace(/_/g, " ")}
                         </span>
                       </td>
                       <td className="py-3.5 px-4">
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                            sub.is_active
-                              ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"
-                              : sub.status === "cancelled"
-                              ? "bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300"
-                              : "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
-                          }`}
+ sub.is_active
+ ? "bg-[#EAF2EF] text-[#093E30]"
+ : sub.status === "cancelled"
+ ? "bg-[#FCEEEB] text-[#B8422B]"
+ : "bg-[#E8E5DF] text-[#4A4A46]"
+ }`}
                         >
                           {sub.is_active ? "Active" : sub.status}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 text-[11px]">
+                      <td className="py-3.5 px-4 text-[#4A4A46] text-[11px]">
                         {new Date(sub.starts_at).toLocaleDateString("en-IN", {
                           day: "numeric",
                           month: "short",
@@ -273,7 +273,7 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
                       <td className="py-3.5 px-4">
                         {expiryDate ? (
                           <div>
-                            <div className="text-slate-900 dark:text-white font-medium text-[11px]">
+                            <div className="text-[#111110] font-medium text-[11px]">
                               {expiryDate.toLocaleDateString("en-IN", {
                                 day: "numeric",
                                 month: "short",
@@ -282,32 +282,32 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
                             </div>
                             <div
                               className={`text-[10px] font-semibold ${
-                                daysLeft > 5
-                                  ? "text-emerald-600 dark:text-emerald-400"
-                                  : daysLeft > 0
-                                  ? "text-amber-500"
-                                  : "text-slate-400"
-                              }`}
+ daysLeft > 5
+ ? "text-[#0E5A46]"
+ : daysLeft > 0
+ ? "text-[#9E6312]"
+ : "text-[#AAA8A1]"
+ }`}
                             >
                               {daysLeft > 0 ? `${daysLeft} days remaining` : "Expired"}
                             </div>
                           </div>
                         ) : (
-                          <span className="text-slate-400 text-[11px]">No Expiry (Lifetime)</span>
+                          <span className="text-[#AAA8A1] text-[11px]">No Expiry (Lifetime)</span>
                         )}
                       </td>
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => setExtendModalSub(sub)}
-                            className="px-2 py-1 text-[11px] font-bold text-disha-purple bg-disha-purple/10 hover:bg-disha-purple/20 rounded-lg transition-colors cursor-pointer"
+                            className="px-2 py-1 text-[11px] font-bold text-[#0E5A46] bg-[#EAF2EF] hover:bg-[#EAF2EF] rounded-lg transition-colors cursor-pointer"
                             title="Extend Subscription"
                           >
                             Extend
                           </button>
                           <button
                             onClick={() => handleOpenHistory(sub)}
-                            className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg cursor-pointer"
+                            className="p-1 text-[#AAA8A1] hover:text-[#4A4A46] rounded-lg cursor-pointer"
                             title="View Purchase History"
                           >
                             <History className="w-4 h-4" />
@@ -315,7 +315,7 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
                           {sub.is_active && (
                             <button
                               onClick={() => handleRevoke(sub)}
-                              className="p-1 text-rose-400 hover:text-rose-600 rounded-lg cursor-pointer"
+                              className="p-1 text-[#B8422B] hover:text-[#B8422B] rounded-lg cursor-pointer"
                               title="Revoke VIP Access"
                             >
                               <UserX className="w-4 h-4" />
@@ -328,7 +328,7 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
                 })
               ) : (
                 <tr>
-                  <td colSpan={6} className="text-center py-10 text-slate-400">
+                  <td colSpan={6} className="text-center py-10 text-[#AAA8A1]">
                     No subscriptions found matching the filter.
                   </td>
                 </tr>
@@ -338,20 +338,20 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
         </div>
       </div>
 
-      {/* Extend Days Modal */}
+      {/* Extend Days Full Page */}
       {extendModalSub && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-ink-800 w-full max-w-md rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl p-6 space-y-4">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Clock className="w-5 h-5 text-disha-purple" />
+        <div className="admin-studio fixed inset-0 z-[180] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-y-auto px-[22px] sm:px-6 lg:px-8 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+          <div className="mx-auto my-auto bg-[#FFFFFF] w-full max-w-2xl rounded-[24px] border-[0.75px] border-[#E8E5DF] p-6 sm:p-7 space-y-5">
+            <h3 className="as-headline-sm text-[#111110] flex items-center gap-2.5 pb-3 border-b-[0.75px] border-[#F0EDE7]">
+              <Clock className="w-5 h-5 text-[#0E5A46]" />
               Extend Student Subscription
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#7D7C76]">
               Extending pass for: <strong>{extendModalSub.user_name || extendModalSub.user_email}</strong>
             </p>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-semibold text-[#4A4A46]">
                 Days to Add
               </label>
               <div className="flex gap-2 mt-1.5">
@@ -361,10 +361,10 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
                     type="button"
                     onClick={() => setExtendDays(d)}
                     className={`flex-1 py-1.5 text-xs font-bold rounded-xl border cursor-pointer ${
-                      extendDays === d
-                        ? "bg-disha-purple text-white border-disha-purple"
-                        : "bg-slate-50 dark:bg-ink-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-ink-600"
-                    }`}
+ extendDays === d
+ ? "bg-[#111110] text-white border-[#0E5A46]"
+ : "bg-[#FAF9F7] text-[#4A4A46] border-[#E8E5DF]"
+ }`}
                   >
                     +{d}d
                   </button>
@@ -373,7 +373,7 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-semibold text-[#4A4A46]">
                 Reason / Internal Note
               </label>
               <input
@@ -381,21 +381,21 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
                 value={extendReason}
                 onChange={(e) => setExtendReason(e.target.value)}
                 placeholder="e.g. Compensation for downtime or special reward"
-                className="w-full mt-1.5 px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
+                className="w-full mt-1.5 px-3 py-2 text-xs bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110]"
               />
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 onClick={() => setExtendModalSub(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 rounded-xl cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-[#4A4A46] rounded-xl cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleExtend}
                 disabled={isSubmittingExtend}
-                className="px-5 py-2 bg-disha-purple hover:bg-disha-purple text-white text-xs font-bold rounded-xl shadow-md cursor-pointer disabled:opacity-50"
+                className="px-5 py-2 bg-[#111110] hover:bg-[#111110] text-white text-xs font-bold rounded-xl cursor-pointer disabled:opacity-50"
               >
                 {isSubmittingExtend ? "Extending..." : "Confirm Extension"}
               </button>
@@ -404,20 +404,20 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
         </div>
       )}
 
-      {/* Manual Grant Modal */}
+      {/* Manual Grant Full Page */}
       {showGrantModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-ink-800 w-full max-w-md rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl p-6 space-y-4">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-emerald-500" />
+        <div className="admin-studio fixed inset-0 z-[180] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-y-auto px-[22px] sm:px-6 lg:px-8 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+          <div className="mx-auto my-auto bg-[#FFFFFF] w-full max-w-2xl rounded-[24px] border-[0.75px] border-[#E8E5DF] p-6 sm:p-7 space-y-5">
+            <h3 className="as-headline-sm text-[#111110] flex items-center gap-2.5 pb-3 border-b-[0.75px] border-[#F0EDE7]">
+              <UserCheck className="w-5 h-5 text-[#0E5A46]" />
               Direct VIP Pass Grant
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#7D7C76]">
               Grant immediate VIP access without payment (e.g. for scholarship, support, or offline payment).
             </p>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-semibold text-[#4A4A46]">
                 Student Email or User UUID
               </label>
               <input
@@ -425,19 +425,19 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
                 value={grantEmail}
                 onChange={(e) => setGrantEmail(e.target.value)}
                 placeholder="e.g. student@gmail.com"
-                className="w-full mt-1.5 px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
+                className="w-full mt-1.5 px-3 py-2 text-xs bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-semibold text-[#4A4A46]">
                   Select Plan
                 </label>
                 <select
                   value={grantPlanId}
                   onChange={(e) => setGrantPlanId(e.target.value)}
-                  className="w-full mt-1.5 px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
+                  className="w-full mt-1.5 px-3 py-2 text-xs bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110]"
                 >
                   <option value="trial_weekly">7-Day Trial</option>
                   <option value="monthly">1 Month Pass</option>
@@ -446,14 +446,14 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
                 </select>
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-semibold text-[#4A4A46]">
                   Duration (Days)
                 </label>
                 <input
                   type="number"
                   value={grantDays}
                   onChange={(e) => setGrantDays(Number(e.target.value))}
-                  className="w-full mt-1.5 px-3 py-2 text-xs bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-slate-900 dark:text-white"
+                  className="w-full mt-1.5 px-3 py-2 text-xs bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110]"
                 />
               </div>
             </div>
@@ -461,14 +461,14 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 onClick={() => setShowGrantModal(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 rounded-xl cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-[#4A4A46] rounded-xl cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleManualGrant}
                 disabled={isSubmittingGrant}
-                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md cursor-pointer disabled:opacity-50"
+                className="px-5 py-2 bg-[#0E5A46] hover:bg-[#093E30] text-white text-xs font-bold rounded-xl cursor-pointer disabled:opacity-50"
               >
                 {isSubmittingGrant ? "Granting..." : "Grant VIP Access"}
               </button>
@@ -477,22 +477,23 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
         </div>
       )}
 
-      {/* Student History Modal */}
+      {/* Student History Full Page */}
       {selectedSubForHistory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-ink-800 w-full max-w-2xl max-h-[85vh] rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl flex flex-col overflow-hidden">
-            <div className="p-5 border-b border-slate-200 dark:border-ink-600 flex justify-between items-center">
-              <div>
-                <h3 className="font-bold text-slate-900 dark:text-white text-sm">
-                  Student Purchase & Subscription History
+        <div className="admin-studio fixed inset-0 z-[180] flex flex-col w-full h-[100dvh] bg-[#FAF9F7] overflow-hidden">
+          <div className="bg-[#FAF9F7] w-full h-full flex flex-col overflow-hidden">
+            <div className="px-[22px] sm:px-6 lg:px-8 pt-[calc(0.875rem+env(safe-area-inset-top,0px))] pb-4 border-b-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] flex justify-between items-center gap-3 shrink-0">
+              <div className="min-w-0">
+                <h3 className="as-headline-sm text-[#111110] truncate">
+                  Student Purchase &amp; Subscription History
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="as-body-sm text-[#7D7C76] mt-0.5 truncate">
                   {selectedSubForHistory.user_name || "Aspirant"} ({selectedSubForHistory.user_email || selectedSubForHistory.user_id})
                 </p>
               </div>
               <button
                 onClick={() => setSelectedSubForHistory(null)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+                aria-label="Close"
+                className="w-10 h-10 rounded-full bg-[#F1EFEA] hover:bg-[#E8E5DF] text-[#4A4A46] hover:text-[#111110] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
                 ✕
               </button>
@@ -500,32 +501,32 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
 
             <div className="p-5 overflow-y-auto space-y-3">
               {isLoadingHistory ? (
-                <div className="text-center py-8 text-xs text-slate-400">Loading orders...</div>
+                <div className="text-center py-8 text-xs text-[#AAA8A1]">Loading orders...</div>
               ) : userHistoryOrders.length > 0 ? (
                 userHistoryOrders.map((ord) => (
                   <div
                     key={ord.order_id}
-                    className="p-3.5 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-200/60 dark:border-ink-600/60 flex items-center justify-between text-xs"
+                    className="p-3.5 bg-[#FAF9F7] rounded-xl border-[0.75px] border-[#E8E5DF]/60 flex items-center justify-between text-xs"
                   >
                     <div>
-                      <div className="font-bold text-slate-900 dark:text-white">
+                      <div className="font-bold text-[#111110]">
                         {ord.order_id}
                       </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">
+                      <div className="text-[11px] text-[#7D7C76] mt-0.5">
                         Plan: <span className="uppercase">{ord.plan_id}</span> • Method: {ord.payment_method}
                       </div>
-                      <div className="text-[10px] text-slate-400 mt-0.5">
+                      <div className="text-[10px] text-[#AAA8A1] mt-0.5">
                         {ord.paid_at ? new Date(ord.paid_at).toLocaleString("en-IN") : new Date(ord.created_at).toLocaleString("en-IN")}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm font-black text-slate-900 dark:text-white">₹{ord.amount}</div>
+                      <div className="text-sm font-black text-[#111110]">₹{ord.amount}</div>
                       <span
                         className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
-                          ord.status === "PAID"
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-amber-100 text-amber-700"
-                        }`}
+ ord.status === "PAID"
+ ? "bg-[#EAF2EF] text-[#093E30]"
+ : "bg-[#FBF2E1] text-[#9E6312]"
+ }`}
                       >
                         {ord.status}
                       </span>
@@ -533,7 +534,7 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
                   </div>
                 ))
               ) : (
-                <div className="text-center py-8 text-xs text-slate-400">
+                <div className="text-center py-8 text-xs text-[#AAA8A1]">
                   No orders found for this student.
                 </div>
               )}

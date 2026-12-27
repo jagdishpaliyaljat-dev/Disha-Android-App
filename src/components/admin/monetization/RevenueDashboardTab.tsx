@@ -100,7 +100,7 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
         <button
           type="button"
           onClick={() => exportReportToCsv("SUMMARY", timeframe, orders)}
-          className="h-9 px-3 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
+          className="h-9 px-3 rounded-xl bg-white border-[0.75px] border-[#E8E5DF] text-xs font-bold text-[#4A4A46] flex items-center gap-1.5 cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" />
           <span>CSV</span>
@@ -108,7 +108,7 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
       </div>
 
       {/* Responsive Timeframe Pills */}
-      <div className="grid grid-cols-7 gap-1 p-1 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
+      <div className="grid grid-cols-7 gap-1 p-1 bg-white rounded-2xl border-[0.75px] border-[#E8E5DF]">
         {timeframePresets.map((preset) => {
           const active = timeframe === preset.id && !showCustomRange;
           return (
@@ -120,10 +120,10 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
                 setShowCustomRange(false);
               }}
               className={`py-1.5 px-1 rounded-xl text-[11px] font-bold transition-ui cursor-pointer truncate ${
-                active
-                  ? "bg-disha-purple text-white shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700"
-              }`}
+ active
+ ? "bg-[#111110] text-white"
+ : "text-[#4A4A46] hover:bg-[#F1EFEA]"
+ }`}
             >
               {preset.label}
             </button>
@@ -137,10 +137,10 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
           }}
           aria-label="Custom date range"
           className={`py-1.5 px-1 rounded-xl text-[11px] font-bold transition-ui cursor-pointer flex items-center justify-center gap-1 truncate ${
-            timeframe === "custom" || showCustomRange
-              ? "bg-disha-purple text-white shadow-xs"
-              : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700"
-          }`}
+ timeframe === "custom" || showCustomRange
+ ? "bg-[#111110] text-white"
+ : "text-[#4A4A46] hover:bg-[#F1EFEA]"
+ }`}
         >
           <Calendar className="w-3 h-3 shrink-0" />
           <span className="hidden sm:inline">Custom</span>
@@ -149,8 +149,8 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
 
       {/* Custom Date Range Picker */}
       {showCustomRange && (
-        <div className="p-3.5 bg-white dark:bg-ink-800 rounded-[20px] border border-disha-purple/30 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500">
+        <div className="p-3.5 bg-white rounded-[20px] border border-[#0E5A46]/30 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="flex items-center justify-between gap-2 text-xs font-semibold text-[#7D7C76]">
             <span>From:</span>
             <input
               type="date"
@@ -161,10 +161,10 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
                   startDate: e.target.value,
                 }))
               }
-              className="px-3 py-1.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-800 dark:text-white"
+              className="px-3 py-1.5 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-bold text-[#111110]"
             />
           </label>
-          <label className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500">
+          <label className="flex items-center justify-between gap-2 text-xs font-semibold text-[#7D7C76]">
             <span>To:</span>
             <input
               type="date"
@@ -175,7 +175,7 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
                   endDate: e.target.value,
                 }))
               }
-              className="px-3 py-1.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-800 dark:text-white"
+              className="px-3 py-1.5 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-bold text-[#111110]"
             />
           </label>
         </div>
@@ -183,21 +183,21 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
 
       {/* 4 Primary KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600">
-          <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
+        <div className="p-4 bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF]">
+          <div className="flex items-center justify-between text-[11px] font-bold text-[#7D7C76] mb-1.5">
             <span>Gross Revenue</span>
-            <TrendingUp className="w-4 h-4 text-emerald-500" />
+            <TrendingUp className="w-4 h-4 text-[#0E5A46]" />
           </div>
-          <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+          <div className="text-xl sm:text-2xl font-black text-[#111110] tabular-nums">
             ₹{gross.toLocaleString("en-IN")}
           </div>
           <div className="mt-1.5 text-[11px] font-bold">
             {growthPct >= 0 ? (
-              <span className="inline-flex items-center text-emerald-600 dark:text-emerald-400">
+              <span className="inline-flex items-center text-[#0E5A46]">
                 <ArrowUpRight className="w-3.5 h-3.5" />+{growthPct}%
               </span>
             ) : (
-              <span className="inline-flex items-center text-rose-500">
+              <span className="inline-flex items-center text-[#B8422B]">
                 <ArrowDownRight className="w-3.5 h-3.5" />
                 {growthPct}%
               </span>
@@ -205,45 +205,45 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
           </div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600">
-          <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
+        <div className="p-4 bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF]">
+          <div className="flex items-center justify-between text-[11px] font-bold text-[#7D7C76] mb-1.5">
             <span>Net Revenue</span>
-            <Wallet className="w-4 h-4 text-disha-purple" />
+            <Wallet className="w-4 h-4 text-[#0E5A46]" />
           </div>
-          <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+          <div className="text-xl sm:text-2xl font-black text-[#111110] tabular-nums">
             ₹{net.toLocaleString("en-IN")}
           </div>
-          <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
+          <div className="mt-1.5 text-[11px] text-[#7D7C76] truncate">
             ₹{refunded.toLocaleString("en-IN")} refunded
           </div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600">
-          <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
+        <div className="p-4 bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF]">
+          <div className="flex items-center justify-between text-[11px] font-bold text-[#7D7C76] mb-1.5">
             <span>ARPU</span>
-            <Sparkles className="w-4 h-4 text-disha-purple" />
+            <Sparkles className="w-4 h-4 text-[#0E5A46]" />
           </div>
-          <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+          <div className="text-xl sm:text-2xl font-black text-[#111110] tabular-nums">
             ₹{arpu.toLocaleString("en-IN")}
           </div>
-          <div className="mt-1.5 text-[11px] text-disha-purple dark:text-disha-purple-light font-semibold truncate">
+          <div className="mt-1.5 text-[11px] text-[#0E5A46] font-semibold truncate">
             {successful} paying users
           </div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600">
-          <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
+        <div className="p-4 bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF]">
+          <div className="flex items-center justify-between text-[11px] font-bold text-[#7D7C76] mb-1.5">
             <span>Orders</span>
-            <CheckCircle2 className="w-4 h-4 text-amber-500" />
+            <CheckCircle2 className="w-4 h-4 text-[#9E6312]" />
           </div>
-          <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+          <div className="text-xl sm:text-2xl font-black text-[#111110] tabular-nums">
             {successful}{" "}
-            <span className="text-xs font-bold text-slate-400">/ {totalTx}</span>
+            <span className="text-xs font-bold text-[#AAA8A1]">/ {totalTx}</span>
           </div>
-          <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-            <span className="text-emerald-600 font-bold">{successRate}%</span>
+          <div className="mt-1.5 text-[11px] text-[#7D7C76] flex items-center gap-1.5">
+            <span className="text-[#0E5A46] font-bold">{successRate}%</span>
             <span>•</span>
-            <span className="text-rose-500">{failed} failed</span>
+            <span className="text-[#B8422B]">{failed} failed</span>
           </div>
         </div>
       </div>
@@ -258,20 +258,20 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
           {
             label: "Pending",
             val: `₹${pendingSettlements.toLocaleString("en-IN")} (${pending})`,
-            accent: "text-amber-500",
+            accent: "text-[#9E6312]",
           },
         ].map((item) => (
           <div
             key={item.label}
-            className="p-3 bg-white dark:bg-ink-800 rounded-xl border border-slate-200 dark:border-ink-600 text-center"
+            className="p-3 bg-white rounded-xl border-[0.75px] border-[#E8E5DF] text-center"
           >
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            <div className="text-[10px] font-bold text-[#AAA8A1] uppercase tracking-wider">
               {item.label}
             </div>
             <div
               className={`text-sm font-black mt-0.5 tabular-nums ${
-                item.accent || "text-slate-900 dark:text-white"
-              }`}
+ item.accent || "text-[#111110]"
+ }`}
             >
               {item.val}
             </div>
@@ -280,14 +280,14 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
       </div>
 
       {/* Daily Revenue Timeline */}
-      <div className="p-4 sm:p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 space-y-4">
+      <div className="p-4 sm:p-5 bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-disha-purple" />
+          <h3 className="text-sm font-bold text-[#111110] flex items-center gap-2">
+            <BarChart3 className="w-4 h-4 text-[#0E5A46]" />
             <span>Daily Revenue</span>
           </h3>
           {hoveredTrendDay && (
-            <span className="px-2.5 py-1 bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light rounded-lg text-[11px] font-bold">
+            <span className="px-2.5 py-1 bg-[#EAF2EF] text-[#0E5A46] rounded-lg text-[11px] font-bold">
               {hoveredTrendDay.date}: ₹
               {hoveredTrendDay.gross.toLocaleString("en-IN")} (
               {hoveredTrendDay.orders} orders)
@@ -296,12 +296,12 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
         </div>
 
         {dailyTrend.length === 0 ? (
-          <div className="py-10 text-center text-xs text-slate-400">
+          <div className="py-10 text-center text-xs text-[#AAA8A1]">
             No transactions in this timeframe.
           </div>
         ) : (
           <div className="space-y-1.5">
-            <div className="h-36 flex items-end gap-1 pt-2 border-b border-slate-100 dark:border-ink-600 pb-1.5 overflow-x-auto no-scrollbar">
+            <div className="h-36 flex items-end gap-1 pt-2 border-b border-[#F1EFEA] pb-1.5 overflow-x-auto no-scrollbar">
               {dailyTrend.map((d) => {
                 const heightPct = Math.max(
                   4,
@@ -319,18 +319,18 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
                     <div
                       style={{ height: `${heightPct}%` }}
                       className={`w-full rounded-t transition-ui ${
-                        isHovered
-                          ? "bg-disha-purple"
-                          : d.gross > 0
-                            ? "bg-disha-purple/65 hover:bg-disha-purple"
-                            : "bg-slate-200 dark:bg-ink-700"
-                      }`}
+ isHovered
+ ? "bg-[#111110]"
+ : d.gross > 0
+ ? "bg-[#EAF2EF] hover:bg-[#111110]"
+ : "bg-[#E8E5DF]"
+ }`}
                     />
                   </div>
                 );
               })}
             </div>
-            <div className="flex items-center justify-between text-[10px] text-slate-400">
+            <div className="flex items-center justify-between text-[10px] text-[#AAA8A1]">
               <span>{dailyTrend[0]?.date}</span>
               <span>{dailyTrend[dailyTrend.length - 1]?.date}</span>
             </div>
@@ -340,16 +340,16 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
 
       {/* Plan & Channel Breakdowns */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-4 sm:p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 space-y-3.5">
+        <div className="p-4 sm:p-5 bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF] space-y-3.5">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <CreditCard className="w-4 h-4 text-disha-purple" />
+            <h3 className="text-sm font-bold text-[#111110] flex items-center gap-2">
+              <CreditCard className="w-4 h-4 text-[#0E5A46]" />
               <span>By Plan</span>
             </h3>
             <button
               type="button"
               onClick={() => onNavigateTab("plans")}
-              className="text-xs font-bold text-disha-purple hover:underline cursor-pointer"
+              className="text-xs font-bold text-[#0E5A46] hover:underline cursor-pointer"
             >
               Manage →
             </button>
@@ -357,27 +357,27 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
 
           <div className="space-y-3">
             {Object.keys(planBreakdown).length === 0 ? (
-              <div className="text-xs text-slate-400 py-6 text-center">
+              <div className="text-xs text-[#AAA8A1] py-6 text-center">
                 No plan data yet.
               </div>
             ) : (
               Object.values(planBreakdown).map((p) => (
                 <div key={p.planId} className="space-y-1">
                   <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="text-slate-700 dark:text-slate-200">
+                    <span className="text-[#4A4A46]">
                       {p.planName}
                     </span>
-                    <span className="text-slate-900 dark:text-white tabular-nums">
+                    <span className="text-[#111110] tabular-nums">
                       ₹{p.revenue.toLocaleString("en-IN")} ({p.percentage}%)
                     </span>
                   </div>
-                  <div className="w-full bg-slate-100 dark:bg-ink-900 h-1.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-[#F1EFEA] h-1.5 rounded-full overflow-hidden">
                     <div
                       style={{ width: `${Math.min(100, p.percentage)}%` }}
-                      className="h-full bg-disha-purple rounded-full"
+                      className="h-full bg-[#111110] rounded-full"
                     />
                   </div>
-                  <div className="text-[10px] text-slate-400 flex justify-between">
+                  <div className="text-[10px] text-[#AAA8A1] flex justify-between">
                     <span>{p.count} orders</span>
                     <span>
                       Avg ₹{p.count > 0 ? (p.revenue / p.count).toFixed(0) : 0}
@@ -389,16 +389,16 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 space-y-3.5">
+        <div className="p-4 sm:p-5 bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF] space-y-3.5">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Zap className="w-4 h-4 text-emerald-500" />
+            <h3 className="text-sm font-bold text-[#111110] flex items-center gap-2">
+              <Zap className="w-4 h-4 text-[#0E5A46]" />
               <span>By Payment Method</span>
             </h3>
             <button
               type="button"
               onClick={() => onNavigateTab("gateway")}
-              className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+              className="text-xs font-bold text-[#0E5A46] hover:underline cursor-pointer"
             >
               Gateway →
             </button>
@@ -406,27 +406,27 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
 
           <div className="space-y-3">
             {Object.keys(methodBreakdown).length === 0 ? (
-              <div className="text-xs text-slate-400 py-6 text-center">
+              <div className="text-xs text-[#AAA8A1] py-6 text-center">
                 No payment logs yet.
               </div>
             ) : (
               Object.values(methodBreakdown).map((m) => (
                 <div key={m.method} className="space-y-1">
                   <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="text-slate-700 dark:text-slate-200">
+                    <span className="text-[#4A4A46]">
                       {m.method}
                     </span>
-                    <span className="text-slate-900 dark:text-white tabular-nums">
+                    <span className="text-[#111110] tabular-nums">
                       ₹{m.revenue.toLocaleString("en-IN")} ({m.percentage}%)
                     </span>
                   </div>
-                  <div className="w-full bg-slate-100 dark:bg-ink-900 h-1.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-[#F1EFEA] h-1.5 rounded-full overflow-hidden">
                     <div
                       style={{ width: `${Math.min(100, m.percentage)}%` }}
-                      className="h-full bg-emerald-500 rounded-full"
+                      className="h-full bg-[#1F8A68] rounded-full"
                     />
                   </div>
-                  <div className="text-[10px] text-slate-400">
+                  <div className="text-[10px] text-[#AAA8A1]">
                     {m.count} verified transactions
                   </div>
                 </div>

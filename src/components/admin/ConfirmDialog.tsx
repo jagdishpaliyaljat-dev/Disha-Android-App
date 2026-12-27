@@ -42,21 +42,21 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       zIndex={1200}
       noPadding
     >
-      <div className="px-5 sm:px-6 py-5 space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/10 text-disha-purple dark:text-disha-purple-light ring-1 ring-inset ring-disha-purple/20 dark:ring-disha-purple-light/20 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-5 h-5" aria-hidden="true" />
+      <div className="px-[22px] sm:px-6 py-5 space-y-4">
+        <div className="flex items-start gap-3.5">
+          <div className="w-10 h-10 rounded-[14px] bg-[#FCEEEB] text-[#B8422B] flex items-center justify-center shrink-0">
+            <AlertTriangle className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
           </div>
-          <p className="text-xs admin-text-2 font-medium leading-relaxed">{message}</p>
+          <p className="as-body-md text-[#4A4A46] leading-relaxed">{message}</p>
         </div>
       </div>
 
-      <div className="px-5 sm:px-6 py-4 admin-subtle border-t admin-border flex items-center gap-3">
+      <div className="px-[22px] sm:px-6 py-4 bg-[#FAF9F7] border-t-[0.75px] border-[#F0EDE7] flex items-center gap-3">
         <button
           type="button"
           onClick={handleClose}
           disabled={isDeleting}
-          className="flex-1 min-h-[44px] py-2 text-xs font-bold admin-text-2 hover:text-[var(--disha-text-primary)] transition-colors cursor-pointer disabled:opacity-50 admin-focus rounded-xl"
+          className="flex-1 min-h-[44px] py-2 as-btn-secondary rounded-full as-label-lg cursor-pointer disabled:opacity-50 admin-focus"
         >
           {cancelText}
         </button>
@@ -65,9 +65,9 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           onClick={onConfirm}
           disabled={isDeleting}
           aria-busy={isDeleting}
-          className="flex-1 min-h-[44px] py-2.5 bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.98] text-white rounded-xl text-xs font-bold shadow-xs transition-ui flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer admin-focus"
+          className="flex-1 min-h-[44px] py-2.5 as-btn-primary active:scale-[0.98] rounded-full as-label-lg flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer admin-focus"
         >
-          {isDeleting ? <InlineSpinner size="xs" /> : <Trash2 className="w-4 h-4" aria-hidden="true" />}
+          {isDeleting ? <InlineSpinner size="xs" /> : <Trash2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />}
           <span>{confirmText}</span>
         </button>
       </div>

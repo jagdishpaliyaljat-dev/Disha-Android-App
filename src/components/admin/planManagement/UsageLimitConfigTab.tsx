@@ -91,16 +91,16 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
   return (
     <div className="space-y-4">
       {/* Compact Action Bar */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div className="p-4 rounded-2xl bg-white border-[0.75px] border-[#E8E5DF] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+          <div className="p-2.5 rounded-xl bg-[#FBF2E1] text-[#9E6312]">
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            <h3 className="text-sm font-bold text-[#111110]">
               Global Usage Limits & Anti-Abuse
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#7D7C76]">
               Daily scraping cap, burst cooldown, and quota reset schedule.
             </p>
           </div>
@@ -109,7 +109,7 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="h-9 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50 shrink-0"
+          className="h-9 px-4 rounded-xl bg-[#9E6312] hover:bg-[#9E6312] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50 shrink-0"
         >
           <Save className="w-3.5 h-3.5" />
           <span>{isSaving ? "Saving..." : "Save Limits"}</span>
@@ -117,7 +117,7 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
       </div>
 
       {saveSuccess && (
-        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+        <div className="p-3 rounded-xl bg-[#EAF2EF] border border-[#C9DDD5] flex items-center gap-2 text-[#0E5A46] text-xs font-semibold">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>Usage limits saved to cloud.</span>
         </div>
@@ -126,16 +126,16 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
       {/* Settings Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Anti-Scraping Daily Question Limit */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-3">
+        <div className="p-4 rounded-2xl bg-white border-[0.75px] border-[#E8E5DF] space-y-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
+            <div className="p-2 rounded-xl bg-[#EAF2EF] text-[#0E5A46]">
               <Zap className="w-4 h-4" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-slate-800 dark:text-white">
+              <h4 className="text-sm font-bold text-[#111110]">
                 Daily Question Cap
               </h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-[#7D7C76]">
                 Max questions per user in 24h
               </p>
             </div>
@@ -147,22 +147,22 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
             max="5000"
             value={maxDailyQuestions}
             onChange={(e) => setMaxDailyQuestions(Number(e.target.value))}
-            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-bold text-slate-800 dark:text-white"
+            className="w-full px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-xs font-bold text-[#111110]"
           />
-          <p className="text-[11px] text-slate-400">Recommended: 200–500 / day.</p>
+          <p className="text-[11px] text-[#AAA8A1]">Recommended: 200–500 / day.</p>
         </div>
 
         {/* Burst Protection */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-3">
+        <div className="p-4 rounded-2xl bg-white border-[0.75px] border-[#E8E5DF] space-y-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400">
+            <div className="p-2 rounded-xl bg-[#FBF2E1] text-[#9E6312]">
               <Activity className="w-4 h-4" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-slate-800 dark:text-white">
+              <h4 className="text-sm font-bold text-[#111110]">
                 Burst Protection
               </h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-[#7D7C76]">
                 Cooldown on rapid requests
               </p>
             </div>
@@ -173,25 +173,25 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
               type="checkbox"
               checked={enableBurstProtection}
               onChange={(e) => setEnableBurstProtection(e.target.checked)}
-              className="rounded border-slate-300 text-orange-600 focus:ring-orange-500"
+              className="rounded border-[#E6E3DC] text-[#9E6312] focus:ring-[#9E6312]"
             />
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+            <span className="text-xs font-medium text-[#4A4A46]">
               Enable 15-min burst cooldown
             </span>
           </label>
         </div>
 
         {/* Daily Quota Reset Cycle */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-3">
+        <div className="p-4 rounded-2xl bg-white border-[0.75px] border-[#E8E5DF] space-y-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
+            <div className="p-2 rounded-xl bg-[#EAF2EF] text-[#0E5A46]">
               <Clock className="w-4 h-4" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-slate-800 dark:text-white">
+              <h4 className="text-sm font-bold text-[#111110]">
                 Quota Reset Time
               </h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-[#7D7C76]">
                 Daily reset hour (IST)
               </p>
             </div>
@@ -200,7 +200,7 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
           <select
             value={resetTimeHour}
             onChange={(e) => setResetTimeHour(Number(e.target.value))}
-            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+            className="w-full px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-xs text-[#111110] focus:outline-hidden focus:border-[#0E5A46]"
           >
             <option value="0">12:00 AM Midnight IST</option>
             <option value="4">04:00 AM IST</option>

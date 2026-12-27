@@ -97,7 +97,7 @@ const NumericLimitInput: React.FC<{
         setDraft(String(finalVal));
         onCommit(finalVal);
       }}
-      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500/40"
+      className="w-full px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-xs font-bold text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46]/40"
     />
   );
 };
@@ -237,13 +237,13 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Status & Publish Control Header */}
-      <div className="p-4 rounded-3xl bg-gradient-to-r from-disha-purple/10 via-disha-purple/5 to-transparent border border-disha-purple/20">
+      <div className="p-4 rounded-3xl border border-[#0E5A46]/20">
         <div className="flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => handleSaveAction(false)}
             disabled={isSaving}
-            className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-ink-600 bg-white dark:bg-ink-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-4 py-2.5 rounded-xl border border-[#E6E3DC] bg-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <Save className="w-3.5 h-3.5" />
             <span>Save Draft</span>
@@ -252,7 +252,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
             type="button"
             onClick={() => handleSaveAction(true)}
             disabled={isSaving}
-            className="px-5 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold shadow-md shadow-disha-purple/20 flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-[#111110] hover:bg-[#111110] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50"
           >
             <Rocket className="w-4 h-4" />
             <span>{isSaving ? "Saving & Publishing..." : "Save & Publish to Student Apps"}</span>
@@ -263,10 +263,10 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
       {saveFeedback && (
         <div
           className={`p-4 rounded-[20px] border flex items-center gap-2 text-xs font-bold ${
-            saveFeedback.type === "success"
-              ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
-              : "bg-rose-500/10 border-rose-500/20 text-rose-600"
-          }`}
+ saveFeedback.type === "success"
+ ? "bg-[#EAF2EF] border-[#C9DDD5] text-[#0E5A46]"
+ : "bg-[#FCEEEB] border-[#EBC8C0] text-[#B8422B]"
+ }`}
         >
           {saveFeedback.type === "success" ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
           <span>{saveFeedback.text}</span>
@@ -276,22 +276,22 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
       {/* Grid of Limits */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Daily & Monthly Question Limits */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
+        <div className="p-5 rounded-3xl bg-white border-[0.75px] border-[#E8E5DF] space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
+            <div className="p-2 rounded-xl bg-[#EAF2EF] text-[#0E5A46]">
               <BookOpen className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-800 dark:text-white">प्रश्न सीमा (Questions Cap)</h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">दैनिक व मासिक प्रश्न अभ्यास सीमा</p>
+              <h3 className="text-sm font-bold text-[#111110]">प्रश्न सीमा (Questions Cap)</h3>
+              <p className="text-[11px] text-[#7D7C76]">दैनिक व मासिक प्रश्न अभ्यास सीमा</p>
             </div>
           </div>
 
           <div className="space-y-3">
             <div>
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">दैनिक प्रश्न (Daily)</span>
-                <label className="flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer">
+                <span className="font-semibold text-[#4A4A46]">दैनिक प्रश्न (Daily)</span>
+                <label className="flex items-center gap-1.5 text-[11px] text-[#7D7C76] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.questionLimitDaily === null}
@@ -303,7 +303,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                         questionLimitDaily: checked ? null : 30,
                       }));
                     }}
-                    className="rounded border-slate-300 text-violet-600"
+                    className="rounded border-[#E6E3DC] text-[#0E5A46]"
                   />
                   <span>असीमित (Unlimited)</span>
                 </label>
@@ -319,7 +319,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                   }}
                 />
               ) : (
-                <div className="px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
+                <div className="px-3 py-2 rounded-xl bg-[#EAF2EF] text-[#0E5A46] text-xs font-bold">
                   ∞ असीमित दैनिक प्रश्न (Unlimited)
                 </div>
               )}
@@ -327,8 +327,8 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
 
             <div>
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">मासिक प्रश्न (Monthly)</span>
-                <label className="flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer">
+                <span className="font-semibold text-[#4A4A46]">मासिक प्रश्न (Monthly)</span>
+                <label className="flex items-center gap-1.5 text-[11px] text-[#7D7C76] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.questionLimitMonthly === null}
@@ -340,7 +340,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                         questionLimitMonthly: checked ? null : 600,
                       }));
                     }}
-                    className="rounded border-slate-300 text-violet-600"
+                    className="rounded border-[#E6E3DC] text-[#0E5A46]"
                   />
                   <span>असीमित (Unlimited)</span>
                 </label>
@@ -356,7 +356,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                   }}
                 />
               ) : (
-                <div className="px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
+                <div className="px-3 py-2 rounded-xl bg-[#EAF2EF] text-[#0E5A46] text-xs font-bold">
                   ∞ असीमित मासिक प्रश्न (Unlimited)
                 </div>
               )}
@@ -365,22 +365,22 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
         </div>
 
         {/* Mock Test Limits */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
+        <div className="p-5 rounded-3xl bg-white border-[0.75px] border-[#E8E5DF] space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <div className="p-2 rounded-xl bg-[#FBF2E1] text-[#9E6312]">
               <Zap className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-800 dark:text-white">मॉक टेस्ट सीमा (Mock Tests)</h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">मुफ़्त छात्र कितने टेस्ट दे सकते हैं</p>
+              <h3 className="text-sm font-bold text-[#111110]">मॉक टेस्ट सीमा (Mock Tests)</h3>
+              <p className="text-[11px] text-[#7D7C76]">मुफ़्त छात्र कितने टेस्ट दे सकते हैं</p>
             </div>
           </div>
 
           <div className="space-y-3">
             <div>
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">दैनिक मॉक टेस्ट (Daily)</span>
-                <label className="flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer">
+                <span className="font-semibold text-[#4A4A46]">दैनिक मॉक टेस्ट (Daily)</span>
+                <label className="flex items-center gap-1.5 text-[11px] text-[#7D7C76] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.mockTestLimitDaily === null}
@@ -392,7 +392,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                         mockTestLimitDaily: checked ? null : 1,
                       }));
                     }}
-                    className="rounded border-slate-300 text-violet-600"
+                    className="rounded border-[#E6E3DC] text-[#0E5A46]"
                   />
                   <span>असीमित</span>
                 </label>
@@ -408,7 +408,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                   }}
                 />
               ) : (
-                <div className="px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
+                <div className="px-3 py-2 rounded-xl bg-[#EAF2EF] text-[#0E5A46] text-xs font-bold">
                   ∞ असीमित दैनिक टेस्ट्स
                 </div>
               )}
@@ -416,8 +416,8 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
 
             <div>
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">मासिक मॉक टेस्ट (Monthly)</span>
-                <label className="flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer">
+                <span className="font-semibold text-[#4A4A46]">मासिक मॉक टेस्ट (Monthly)</span>
+                <label className="flex items-center gap-1.5 text-[11px] text-[#7D7C76] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.mockTestLimitMonthly === null}
@@ -429,7 +429,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                         mockTestLimitMonthly: checked ? null : 5,
                       }));
                     }}
-                    className="rounded border-slate-300 text-violet-600"
+                    className="rounded border-[#E6E3DC] text-[#0E5A46]"
                   />
                   <span>असीमित</span>
                 </label>
@@ -445,7 +445,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                   }}
                 />
               ) : (
-                <div className="px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
+                <div className="px-3 py-2 rounded-xl bg-[#EAF2EF] text-[#0E5A46] text-xs font-bold">
                   ∞ असीमित मासिक टेस्ट्स
                 </div>
               )}
@@ -454,22 +454,22 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
         </div>
 
         {/* Bookmarks & Test History Retention */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-4">
+        <div className="p-5 rounded-3xl bg-white border-[0.75px] border-[#E8E5DF] space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
+            <div className="p-2 rounded-xl bg-[#FCEEEB] text-[#B8422B]">
               <Bookmark className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-800 dark:text-white">बुकमार्क्स व टेस्ट इतिहास</h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">डेटा रिटेंशन व सेव करने की सीमा</p>
+              <h3 className="text-sm font-bold text-[#111110]">बुकमार्क्स व टेस्ट इतिहास</h3>
+              <p className="text-[11px] text-[#7D7C76]">डेटा रिटेंशन व सेव करने की सीमा</p>
             </div>
           </div>
 
           <div className="space-y-3">
             <div>
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">अधिकतम बुकमार्क (Max Bookmarks)</span>
-                <label className="flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer">
+                <span className="font-semibold text-[#4A4A46]">अधिकतम बुकमार्क (Max Bookmarks)</span>
+                <label className="flex items-center gap-1.5 text-[11px] text-[#7D7C76] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.bookmarksMax === null}
@@ -481,7 +481,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                         bookmarksMax: checked ? null : 50,
                       }));
                     }}
-                    className="rounded border-slate-300 text-violet-600"
+                    className="rounded border-[#E6E3DC] text-[#0E5A46]"
                   />
                   <span>असीमित</span>
                 </label>
@@ -497,7 +497,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                   }}
                 />
               ) : (
-                <div className="px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
+                <div className="px-3 py-2 rounded-xl bg-[#EAF2EF] text-[#0E5A46] text-xs font-bold">
                   ∞ असीमित बुकमार्क्स
                 </div>
               )}
@@ -505,8 +505,8 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
 
             <div>
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">टेस्ट इतिहास रिटेंशन (दिन)</span>
-                <label className="flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer">
+                <span className="font-semibold text-[#4A4A46]">टेस्ट इतिहास रिटेंशन (दिन)</span>
+                <label className="flex items-center gap-1.5 text-[11px] text-[#7D7C76] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.testHistoryRetentionDays === null}
@@ -518,7 +518,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                         testHistoryRetentionDays: checked ? null : 14,
                       }));
                     }}
-                    className="rounded border-slate-300 text-violet-600"
+                    className="rounded border-[#E6E3DC] text-[#0E5A46]"
                   />
                   <span>आजीवन (Lifetime)</span>
                 </label>
@@ -534,7 +534,7 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                   }}
                 />
               ) : (
-                <div className="px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
+                <div className="px-3 py-2 rounded-xl bg-[#EAF2EF] text-[#0E5A46] text-xs font-bold">
                   ∞ आजीवन सुरक्षित (Lifetime Retention)
                 </div>
               )}
@@ -544,13 +544,13 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
       </div>
 
       {/* Accessible Features Checklist */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs">
+      <div className="p-6 rounded-3xl bg-white border-[0.75px] border-[#E8E5DF]">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h3 className="text-sm font-bold text-slate-800 dark:text-white">
+            <h3 className="text-sm font-bold text-[#111110]">
               मुफ़्त प्लान में सुलभ फ़ीचर्स (Accessible Features for Free Students)
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#7D7C76]">
               टिक हटाए गए फ़ीचर्स मुफ़्त छात्रों के लिए पूरी तरह बंद (VIP Locked) रहते हैं।
             </p>
           </div>
@@ -558,18 +558,18 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
             <button
               type="button"
               onClick={() => handleSelectAllAccessible(true)}
-              className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
+              className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#EAF2EF] text-[#093E30] hover:bg-[#EAF2EF] cursor-pointer"
             >
               सभी चुनें
             </button>
             <button
               type="button"
               onClick={() => handleSelectAllAccessible(false)}
-              className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 cursor-pointer"
+              className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#FCEEEB] text-[#B8422B] hover:bg-[#FCEEEB] cursor-pointer"
             >
               सभी बंद करें
             </button>
-            <span className="text-xs font-bold text-violet-600 dark:text-violet-400 bg-violet-500/10 px-3 py-1 rounded-full">
+            <span className="text-xs font-bold text-[#0E5A46] bg-[#EAF2EF] px-3 py-1 rounded-full">
               {enabledCount} Enabled / {disabledCount} Disabled
             </span>
           </div>
@@ -584,19 +584,19 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
               <div
                 key={f.key}
                 className={`flex items-center justify-between p-3 rounded-[20px] border transition-[border-color,background-color,box-shadow,transform] ${
-                  isAccessible
-                    ? "bg-slate-50 dark:bg-white/[0.03] border-slate-200 dark:border-white/10"
-                    : "bg-slate-100/50 dark:bg-white/[0.01] border-dashed border-slate-200 dark:border-white/5 opacity-60"
-                }`}
+ isAccessible
+ ? "bg-[#FAF9F7] border-[#E8E5DF]"
+ : "bg-[#F1EFEA]/50 border-dashed border-[#E8E5DF] opacity-60"
+ }`}
               >
                 <label className="flex items-center gap-3 py-0.5 cursor-pointer flex-1 min-w-0 select-none">
                   <input
                     type="checkbox"
                     checked={isAccessible}
                     onChange={() => handleToggleAccessibleFeature(f.key)}
-                    className="w-5 h-5 rounded border-slate-300 text-disha-purple focus:ring-disha-purple shrink-0 cursor-pointer"
+                    className="w-5 h-5 rounded border-[#E6E3DC] text-[#0E5A46] focus:ring-[#0E5A46] shrink-0 cursor-pointer"
                   />
-                  <span className="text-xs font-medium text-slate-700 dark:text-slate-200 truncate">
+                  <span className="text-xs font-medium text-[#4A4A46] truncate">
                     {f.label}
                   </span>
                 </label>
@@ -606,10 +606,10 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
                     type="button"
                     onClick={() => handleToggleUnlimitedFeature(f.key)}
                     className={`ml-2 px-2 py-0.5 rounded-lg text-[10px] font-bold transition-ui cursor-pointer ${
-                      isUnlimited
-                        ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                        : "bg-slate-200 dark:bg-white/10 text-slate-500 dark:text-slate-400"
-                    }`}
+ isUnlimited
+ ? "bg-[#EAF2EF] text-[#0E5A46]"
+ : "bg-[#E8E5DF] text-[#7D7C76]"
+ }`}
                     title="Toggle unlimited free access"
                   >
                     {isUnlimited ? "∞ Unlimited" : "सीमित"}
@@ -623,16 +623,16 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
 
       {/* Preview as Free Student & Test Access Permission + Version History / Rollback */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-3">
+        <div className="p-5 rounded-3xl bg-white border-[0.75px] border-[#E8E5DF] space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-black uppercase text-slate-700 dark:text-white flex items-center gap-1.5">
-              <Eye className="w-4 h-4 text-disha-purple" /> Preview as Free Student (Live Test Access)
+            <h4 className="text-xs font-black uppercase text-[#4A4A46] flex items-center gap-1.5">
+              <Eye className="w-4 h-4 text-[#0E5A46]" /> Preview as Free Student (Live Test Access)
             </h4>
           </div>
           <select
             value={previewFeatureKey}
             onChange={(e) => setPreviewFeatureKey(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
+            className="w-full px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-xs font-bold"
           >
             {ALL_DISHA_FEATURE_OPTIONS.map((f) => (
               <option key={f.key} value={f.key}>
@@ -642,10 +642,10 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
           </select>
           <div
             className={`p-3.5 rounded-[20px] border text-xs space-y-1 ${
-              simulatedAccess.allowed
-                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
-                : "bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300"
-            }`}
+ simulatedAccess.allowed
+ ? "bg-[#EAF2EF] border-[#C9DDD5] text-[#093E30]"
+ : "bg-[#FCEEEB] border-[#EBC8C0] text-[#B8422B]"
+ }`}
           >
             <p className="font-black">
               Result: {simulatedAccess.allowed ? "ALLOWED (Free Student Can Access)" : "DENIED (Blocked + Upgrade Gate)"}
@@ -661,36 +661,36 @@ export const FreePlanEditorTab: React.FC<FreePlanEditorTabProps> = ({
           </div>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-3">
+        <div className="p-5 rounded-3xl bg-white border-[0.75px] border-[#E8E5DF] space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-black uppercase text-slate-700 dark:text-white flex items-center gap-1.5">
-              <History className="w-4 h-4 text-disha-purple" /> Free Plan Change History &amp; Rollback
+            <h4 className="text-xs font-black uppercase text-[#4A4A46] flex items-center gap-1.5">
+              <History className="w-4 h-4 text-[#0E5A46]" /> Free Plan Change History &amp; Rollback
             </h4>
-            <button type="button" onClick={loadVersions} className="p-1.5 rounded-lg border border-slate-200 dark:border-ink-600 cursor-pointer">
+            <button type="button" onClick={loadVersions} className="p-1.5 rounded-lg border-[0.75px] border-[#E8E5DF] cursor-pointer">
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
           </div>
           {versions.length === 0 ? (
-            <p className="text-xs text-slate-400 py-4 text-center">Save or publish a change to record version history.</p>
+            <p className="text-xs text-[#AAA8A1] py-4 text-center">Save or publish a change to record version history.</p>
           ) : (
             <div className="space-y-2 max-h-48 overflow-y-auto">
               {versions.map((v) => (
                 <div
                   key={v.id}
-                  className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 flex items-center justify-between gap-2 text-xs"
+                  className="p-2.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] flex items-center justify-between gap-2 text-xs"
                 >
                   <div className="min-w-0">
                     <p className="font-bold">
-                      v{v.versionNumber} <span className="text-[10px] uppercase text-disha-purple">({v.status})</span>
+                      v{v.versionNumber} <span className="text-[10px] uppercase text-[#0E5A46]">({v.status})</span>
                     </p>
-                    <p className="text-[10px] text-slate-500 truncate">{v.releaseNotes}</p>
+                    <p className="text-[10px] text-[#7D7C76] truncate">{v.releaseNotes}</p>
                   </div>
                   {v.status !== "published" && (
                     <button
                       type="button"
                       disabled={rollingBackId === v.id}
                       onClick={() => handleRollback(v)}
-                      className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-ink-600 hover:border-disha-purple text-[11px] font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                      className="px-2.5 py-1 rounded-lg border-[0.75px] border-[#E8E5DF] hover:border-[#0E5A46] text-[11px] font-bold flex items-center gap-1 cursor-pointer shrink-0"
                     >
                       <RotateCcw className="w-3 h-3" /> Rollback
                     </button>

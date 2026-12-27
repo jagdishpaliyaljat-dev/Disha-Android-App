@@ -42,10 +42,10 @@ interface PendingDelete {
 
 const statusBadge = (st: LiveTest["status"]) => {
   switch (st) {
-    case "live": return "bg-rose-500/15 text-rose-600 dark:text-rose-400";
-    case "upcoming": return "bg-amber-500/15 text-amber-600 dark:text-amber-400";
-    case "ended": return "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300";
-    default: return "bg-slate-100 dark:bg-ink-900 text-slate-500 dark:text-slate-400";
+    case "live": return "bg-[#FCEEEB] text-[#B8422B]";
+    case "upcoming": return "bg-[#FBF2E1] text-[#9E6312]";
+    case "ended": return "bg-[#F1EFEA] text-[#4A4A46]";
+    default: return "bg-[#F1EFEA] text-[#7D7C76]";
   }
 };
 
@@ -424,7 +424,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
         <AdminSegmentedControl
           ariaLabel="Test management tabs"
           options={[
-            { id: "live", label: "Live Tests", icon: Radio, badge: liveCount > 0 ? <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-black">{liveCount} Live</span> : undefined },
+            { id: "live", label: "Live Tests", icon: Radio, badge: liveCount > 0 ? <span className="px-1.5 py-0.5 rounded-full bg-[#B8422B] text-white text-[9px] font-black">{liveCount} Live</span> : undefined },
             { id: "pyq", label: "PYQ Papers", icon: FileText },
             { id: "coaching", label: "Premium Test Series", icon: Building2 },
           ]}
@@ -433,14 +433,14 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
         />
         {tab !== "coaching" && (
           <div className="flex items-center gap-2">
-            <button type="button" onClick={loadAll} aria-label="Refresh tests" className="h-9 w-9 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-center cursor-pointer">
-              <RefreshCw className={`w-4 h-4 text-slate-600 dark:text-slate-300 ${loading ? "animate-spin" : ""}`} />
+            <button type="button" onClick={loadAll} aria-label="Refresh tests" className="h-9 w-9 rounded-xl bg-white border-[0.75px] border-[#E8E5DF] flex items-center justify-center cursor-pointer">
+              <RefreshCw className={`w-4 h-4 text-[#4A4A46] ${loading ? "animate-spin" : ""}`} />
             </button>
             {canCreate && (
               <button
                 type="button"
                 onClick={() => setEditor({ kind: tab === "live" ? "live" : "pyq", initial: null })}
-                className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-3.5 bg-[#111110] hover:bg-[#111110] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" /> New {tab === "live" ? "Test" : "PYQ Paper"}
               </button>
@@ -451,26 +451,26 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
 
       {tab !== "coaching" && (
         <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3 sm:p-3.5">
-            <p className="text-[11px] font-bold text-slate-400 leading-tight">{tab === "live" ? "Live Tests" : "PYQ Papers"}</p>
-            <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight mt-1 tabular-nums">{tab === "live" ? liveTests.length : pyqPapers.length}</p>
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-3 sm:p-3.5">
+            <p className="text-[11px] font-bold text-[#AAA8A1] leading-tight">{tab === "live" ? "Live Tests" : "PYQ Papers"}</p>
+            <p className="text-base sm:text-lg font-black text-[#111110] leading-tight mt-1 tabular-nums">{tab === "live" ? liveTests.length : pyqPapers.length}</p>
           </div>
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3 sm:p-3.5">
-            <p className="text-[11px] font-bold text-slate-400 leading-tight">{tab === "live" ? "Currently Live" : "Published"}</p>
-            <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight mt-1 tabular-nums">{tab === "live" ? liveCount : pyqPapers.filter((p) => p.isPublished !== false).length}</p>
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-3 sm:p-3.5">
+            <p className="text-[11px] font-bold text-[#AAA8A1] leading-tight">{tab === "live" ? "Currently Live" : "Published"}</p>
+            <p className="text-base sm:text-lg font-black text-[#111110] leading-tight mt-1 tabular-nums">{tab === "live" ? liveCount : pyqPapers.filter((p) => p.isPublished !== false).length}</p>
           </div>
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3 sm:p-3.5">
-            <p className="text-[11px] font-bold text-slate-400 leading-tight">Total Attempts</p>
-            <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight mt-1 tabular-nums">{tab === "live" ? totalAttempts : pyqPapers.reduce((a, p) => a + (p.attemptStats?.totalAttempts || 0), 0)}</p>
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-3 sm:p-3.5">
+            <p className="text-[11px] font-bold text-[#AAA8A1] leading-tight">Total Attempts</p>
+            <p className="text-base sm:text-lg font-black text-[#111110] leading-tight mt-1 tabular-nums">{tab === "live" ? totalAttempts : pyqPapers.reduce((a, p) => a + (p.attemptStats?.totalAttempts || 0), 0)}</p>
           </div>
         </div>
       )}
 
       {loadError && (
-        <div className="p-4 text-center bg-rose-50 dark:bg-rose-950/30 rounded-2xl border border-rose-200 dark:border-rose-800 space-y-2">
-          <AlertTriangle className="w-6 h-6 text-rose-500 mx-auto" />
-          <p className="text-xs font-bold text-rose-700 dark:text-rose-300">{loadError}</p>
-          <button type="button" onClick={loadAll} className="px-3.5 py-1.5 bg-rose-600 text-white rounded-xl text-xs font-bold cursor-pointer">Retry</button>
+        <div className="p-4 text-center bg-[#FCEEEB] rounded-2xl border border-[#EBC8C0] space-y-2">
+          <AlertTriangle className="w-6 h-6 text-[#B8422B] mx-auto" />
+          <p className="text-xs font-bold text-[#B8422B]">{loadError}</p>
+          <button type="button" onClick={loadAll} className="px-3.5 py-1.5 bg-[#B8422B] text-white rounded-xl text-xs font-bold cursor-pointer">Retry</button>
         </div>
       )}
 
@@ -495,7 +495,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
       ) : (
         <>
           {tab === "live" ? (
-            <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl p-1 grid grid-cols-5 gap-1">
+            <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-xl p-1 grid grid-cols-5 gap-1">
               {([
                 { id: "all", label: "All" },
                 { id: "live", label: "Live" },
@@ -507,26 +507,26 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                   key={st.id}
                   type="button"
                   onClick={() => setStatusFilter(st.id)}
-                  className={`py-1.5 px-1 rounded-lg text-[11px] font-bold cursor-pointer truncate ${statusFilter === st.id ? "bg-disha-purple text-white" : "text-slate-600 dark:text-slate-300"}`}
+                  className={`py-1.5 px-1 rounded-lg text-[11px] font-bold cursor-pointer truncate ${statusFilter === st.id ? "bg-[#111110] text-white" : "text-[#4A4A46]"}`}
                 >
                   {st.label}
                 </button>
               ))}
             </div>
           ) : (
-            <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3.5 sm:p-4 space-y-3">
+            <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-3.5 sm:p-4 space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-[1fr_260px] gap-2.5 items-center">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-[#AAA8A1] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search PYQ papers, board, year…"
-                    className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
+                    className="w-full pl-9 pr-3 py-2 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-medium text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46]"
                   />
                 </div>
-                <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl">
+                <div className="grid grid-cols-3 gap-1 p-1 bg-[#F1EFEA] rounded-xl">
                   {([
                     { id: "all", label: "All" },
                     { id: "published", label: "Published" },
@@ -536,7 +536,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                       key={st.id}
                       type="button"
                       onClick={() => setPyqFilter(st.id)}
-                      className={`py-1.5 px-1 rounded-lg text-[11px] font-bold cursor-pointer ${pyqFilter === st.id ? "bg-disha-purple text-white" : "text-slate-600 dark:text-slate-300"}`}
+                      className={`py-1.5 px-1 rounded-lg text-[11px] font-bold cursor-pointer ${pyqFilter === st.id ? "bg-[#111110] text-white" : "text-[#4A4A46]"}`}
                     >
                       {st.label}
                     </button>
@@ -549,7 +549,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                   <button
                     type="button"
                     onClick={() => setSelectedFolderFilter("all")}
-                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer ${selectedFolderFilter === "all" ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300"}`}
+                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer ${selectedFolderFilter === "all" ? "bg-[#111110] text-white" : "bg-[#F1EFEA] text-[#4A4A46]"}`}
                   >
                     All Folders
                   </button>
@@ -558,7 +558,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                       key={f.id}
                       type="button"
                       onClick={() => setSelectedFolderFilter(f.id)}
-                      className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer inline-flex items-center gap-1 ${selectedFolderFilter === f.id ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300"}`}
+                      className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer inline-flex items-center gap-1 ${selectedFolderFilter === f.id ? "bg-[#111110] text-white" : "bg-[#F1EFEA] text-[#4A4A46]"}`}
                     >
                       <Folder className="w-3 h-3" /> {f.name}
                     </button>
@@ -566,7 +566,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                   <button
                     type="button"
                     onClick={() => setSelectedFolderFilter("unassigned")}
-                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer ${selectedFolderFilter === "unassigned" ? "bg-disha-purple text-white" : "bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300"}`}
+                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer ${selectedFolderFilter === "unassigned" ? "bg-[#111110] text-white" : "bg-[#F1EFEA] text-[#4A4A46]"}`}
                   >
                     Unassigned
                   </button>
@@ -574,20 +574,20 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
               )}
 
               {canEdit && (
-                <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-ink-700/70 flex-wrap">
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#F1EFEA] flex-wrap">
                   <button
                     type="button"
                     onClick={() => setShowFolderManager(true)}
-                    className="h-8.5 px-3 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:border-disha-purple/50"
+                    className="h-8.5 px-3 rounded-xl bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] text-[#4A4A46] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:border-[#0E5A46]/50"
                   >
-                    <Folder className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
+                    <Folder className="w-3.5 h-3.5 text-[#0E5A46]" />
                     Manage Folders ({pyqFolders.length})
                   </button>
                   {pyqPapers.length > 1 && (
                     <button
                       type="button"
                       onClick={handleAutoNumberPyq}
-                      className="h-8.5 px-3 rounded-xl bg-disha-purple/10 hover:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                      className="h-8.5 px-3 rounded-xl bg-[#EAF2EF] hover:bg-[#EAF2EF] text-[#0E5A46] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                     >
                       <ListOrdered className="w-3.5 h-3.5" /> Auto-Serial (1–{pyqPapers.length})
                     </button>
@@ -598,12 +598,12 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
           )}
 
           {tab === "live" && selectedLiveIds.size > 0 && canDelete && (
-            <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-disha-purple/10 border border-disha-purple/30">
-              <span className="text-xs font-bold text-disha-purple">{selectedLiveIds.size} selected</span>
+            <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#EAF2EF] border border-[#0E5A46]/30">
+              <span className="text-xs font-bold text-[#0E5A46]">{selectedLiveIds.size} selected</span>
               <button
                 type="button"
                 onClick={() => setPendingDelete({ kind: "live", ids: Array.from(selectedLiveIds) })}
-                className="h-7 px-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+                className="h-7 px-2.5 bg-[#B8422B] hover:bg-[#B8422B] text-white rounded-lg text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
               >
                 <Trash2 className="w-3 h-3" /> Delete
               </button>
@@ -611,18 +611,18 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
           )}
 
           {loading ? (
-            <div className="py-12 text-center text-xs font-semibold text-slate-400 flex flex-col items-center gap-2 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
-              <RefreshCw className="w-5 h-5 text-disha-purple animate-spin" /> Loading tests…
+            <div className="py-12 text-center text-xs font-semibold text-[#AAA8A1] flex flex-col items-center gap-2 bg-white rounded-2xl border-[0.75px] border-[#E8E5DF]">
+              <RefreshCw className="w-5 h-5 text-[#0E5A46] animate-spin" /> Loading tests…
             </div>
           ) : tab === "live" ? (
             filteredLive.length === 0 ? (
-              <div className="py-12 px-4 text-center bg-white dark:bg-ink-800 border border-dashed border-slate-200 dark:border-ink-600 rounded-2xl">
-                <Radio className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
-                <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
+              <div className="py-12 px-4 text-center bg-white border border-dashed border-[#E8E5DF] rounded-2xl">
+                <Radio className="w-8 h-8 text-[#E6E3DC] mx-auto mb-2" />
+                <p className="text-xs font-bold text-[#4A4A46]">
                   {liveTests.length === 0 ? "No live tests created yet." : "No tests match your filter."}
                 </p>
                 {canCreate && (
-                  <button type="button" onClick={() => setEditor({ kind: "live", initial: null })} className="mt-3 h-9 px-3.5 bg-disha-purple text-white rounded-xl text-xs font-bold cursor-pointer">
+                  <button type="button" onClick={() => setEditor({ kind: "live", initial: null })} className="mt-3 h-9 px-3.5 bg-[#111110] text-white rounded-xl text-xs font-bold cursor-pointer">
                     Create your first test
                   </button>
                 )}
@@ -630,7 +630,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
             ) : (
               <div className="space-y-1.5">
                 {filteredLive.map((test) => (
-                  <div key={test.id} className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div key={test.id} className="bg-white border-[0.75px] border-[#E8E5DF] rounded-xl px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-start gap-2 min-w-0 flex-1">
                       {canDelete && (
                         <input
@@ -645,19 +645,19 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                               return next;
                             })
                           }
-                          className="mt-0.5 rounded accent-disha-purple shrink-0"
+                          className="mt-0.5 rounded accent-[#111110] shrink-0"
                         />
                       )}
                       <div className="min-w-0 flex-1 space-y-0.5">
                         <div className="flex items-center gap-1 flex-wrap">
                           <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-black uppercase leading-none ${statusBadge(test.status)}`}>{test.status}</span>
-                          <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold leading-none bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">{test.examCategory}</span>
+                          <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold leading-none bg-[#EAF2EF] text-[#0E5A46]">{test.examCategory}</span>
                           {seriesNameFor(test) && (
-                            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold leading-none bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">{seriesNameFor(test)}</span>
+                            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold leading-none bg-[#EAF2EF] text-[#0E5A46]">{seriesNameFor(test)}</span>
                           )}
                         </div>
-                        <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate leading-snug">{test.title}</h3>
-                        <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 leading-tight">
+                        <h3 className="text-xs font-bold text-[#111110] truncate leading-snug">{test.title}</h3>
+                        <div className="text-[11px] font-medium text-[#7D7C76] flex flex-wrap items-center gap-x-2 gap-y-0.5 leading-tight">
                           <span>{test.questionCount} Qs</span>
                           <span>{test.durationMinutes}m</span>
                           <span>{test.totalMarks} Marks</span>
@@ -669,7 +669,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                       </div>
                     </div>
                     <div className="flex items-center justify-end gap-1 shrink-0">
-                      <button type="button" onClick={() => openResults(test)} className="h-7 px-2 bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light hover:bg-disha-purple hover:text-white rounded-lg text-[11px] font-bold cursor-pointer flex items-center gap-1">
+                      <button type="button" onClick={() => openResults(test)} className="h-7 px-2 bg-[#EAF2EF] text-[#0E5A46] hover:bg-[#111110] hover:text-white rounded-lg text-[11px] font-bold cursor-pointer flex items-center gap-1">
                         <Trophy className="w-3 h-3" /> Results
                       </button>
                       {canEdit && (
@@ -678,23 +678,23 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                             aria-label={`Change status of ${test.title}`}
                             value={test.status}
                             onChange={(e) => handleStatusChange(test, e.target.value as LiveTest["status"])}
-                            className="h-7 px-1.5 rounded-lg bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                            className="h-7 px-1.5 rounded-lg bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] text-[11px] font-bold text-[#4A4A46] cursor-pointer"
                           >
                             <option value="live">Live</option>
                             <option value="upcoming">Upcoming</option>
                             <option value="ended">Ended</option>
                             <option value="draft">Draft</option>
                           </select>
-                          <button type="button" aria-label={`Duplicate ${test.title}`} onClick={() => handleDuplicateLive(test)} className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer">
+                          <button type="button" aria-label={`Duplicate ${test.title}`} onClick={() => handleDuplicateLive(test)} className="h-7 w-7 rounded-lg bg-[#F1EFEA] text-[#4A4A46] hover:text-[#0E5A46] flex items-center justify-center cursor-pointer">
                             <Copy className="w-3 h-3" />
                           </button>
-                          <button type="button" aria-label={`Edit ${test.title}`} onClick={() => openEditLive(test)} className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer">
+                          <button type="button" aria-label={`Edit ${test.title}`} onClick={() => openEditLive(test)} className="h-7 w-7 rounded-lg bg-[#F1EFEA] text-[#4A4A46] hover:text-[#0E5A46] flex items-center justify-center cursor-pointer">
                             <Edit2 className="w-3 h-3" />
                           </button>
                         </>
                       )}
                       {canDelete && (
-                        <button type="button" aria-label={`Delete ${test.title}`} onClick={() => setPendingDelete({ kind: "live", ids: [test.id] })} className="h-7 w-7 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white flex items-center justify-center cursor-pointer">
+                        <button type="button" aria-label={`Delete ${test.title}`} onClick={() => setPendingDelete({ kind: "live", ids: [test.id] })} className="h-7 w-7 rounded-lg bg-[#FCEEEB] text-[#B8422B] hover:bg-[#B8422B] hover:text-white flex items-center justify-center cursor-pointer">
                           <Trash2 className="w-3 h-3" />
                         </button>
                       )}
@@ -704,13 +704,13 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
               </div>
             )
           ) : filteredPyq.length === 0 ? (
-            <div className="py-12 px-4 text-center bg-white dark:bg-ink-800 border border-dashed border-slate-200 dark:border-ink-600 rounded-2xl">
-              <FileText className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
-              <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
+            <div className="py-12 px-4 text-center bg-white border border-dashed border-[#E8E5DF] rounded-2xl">
+              <FileText className="w-8 h-8 text-[#E6E3DC] mx-auto mb-2" />
+              <p className="text-xs font-bold text-[#4A4A46]">
                 {pyqPapers.length === 0 ? "No PYQ papers yet." : "No papers match your filter."}
               </p>
               {canCreate && (
-                <button type="button" onClick={() => setEditor({ kind: "pyq", initial: null })} className="mt-3 h-9 px-3.5 bg-disha-purple text-white rounded-xl text-xs font-bold cursor-pointer">
+                <button type="button" onClick={() => setEditor({ kind: "pyq", initial: null })} className="mt-3 h-9 px-3.5 bg-[#111110] text-white rounded-xl text-xs font-bold cursor-pointer">
                   Add your first PYQ paper
                 </button>
               )}
@@ -720,50 +720,50 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
               {filteredPyq.map((paper, idx) => {
                 const serialDisplay = paper.sortOrder && paper.sortOrder > 0 ? paper.sortOrder : idx + 1;
                 return (
-                <div key={paper.id} className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-3">
+                <div key={paper.id} className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 space-y-3">
                   <div className="min-w-0 space-y-1.5">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light tabular-nums">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#EAF2EF] text-[#0E5A46] tabular-nums">
                         #{serialDisplay}
                       </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${paper.isPublished === false ? "bg-slate-100 dark:bg-ink-900 text-slate-500" : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${paper.isPublished === false ? "bg-[#F1EFEA] text-[#7D7C76]" : "bg-[#EAF2EF] text-[#0E5A46]"}`}>
                         {paper.isPublished === false ? "Draft" : "Published"}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">{paper.examBoard} {paper.paperYear}</span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FBF2E1] text-[#9E6312]">{paper.examBoard} {paper.paperYear}</span>
                       {(() => {
                         const assigned = pyqFolders.find((f) => f.id === paper.folderId);
                         const label = assigned?.name || (paper.category ? `Auto: ${paper.category}` : "Unassigned");
                         return (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 inline-flex items-center gap-1">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F1EFEA] text-[#4A4A46] inline-flex items-center gap-1">
                             <Folder className="w-2.5 h-2.5" /> {label}
                           </span>
                         );
                       })()}
                     </div>
-                    <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">{paper.title}</h3>
-                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                    <h3 className="text-sm sm:text-[15px] font-bold text-[#111110] leading-snug line-clamp-2">{paper.title}</h3>
+                    <div className="text-[11px] font-medium text-[#7D7C76] flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
                       <span>{paper.questionCount} Qs</span><span>·</span>
                       <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {paper.durationMinutes}m</span><span>·</span>
                       <span>{paper.totalMarks} Marks</span><span>·</span>
                       <span>{paper.attemptStats?.totalAttempts || 0} Attempts</span>
                     </div>
                   </div>
-                  <div className="pt-3 border-t border-slate-100 dark:border-ink-700/70 flex flex-wrap items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-[#F1EFEA] flex flex-wrap items-center justify-between gap-2">
                     {canEdit ? (
                       <div className="flex flex-wrap items-center gap-1.5">
                         <select
                           aria-label={`Assign folder for ${paper.title}`}
                           value={paper.folderId || ""}
                           onChange={(e) => handleAssignPaperFolder(paper, e.target.value)}
-                          className="h-8 max-w-[160px] px-2.5 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                          className="h-8 max-w-[160px] px-2.5 rounded-xl bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] text-[11px] font-bold text-[#4A4A46] cursor-pointer"
                         >
                           <option value="">Auto (Category)</option>
                           {pyqFolders.map((f) => (
                             <option key={f.id} value={f.id}>{f.name}</option>
                           ))}
                         </select>
-                        <div className="flex items-center gap-1 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl px-2 h-8">
-                          <span className="text-[10px] font-bold text-slate-400">#</span>
+                        <div className="flex items-center gap-1 bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] rounded-xl px-2 h-8">
+                          <span className="text-[10px] font-bold text-[#AAA8A1]">#</span>
                           <input
                             type="number"
                             min={1}
@@ -776,7 +776,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                                 e.currentTarget.blur();
                               }
                             }}
-                            className="w-10 bg-transparent text-[11px] font-bold text-slate-900 dark:text-white text-center focus:outline-none tabular-nums"
+                            className="w-10 bg-transparent text-[11px] font-bold text-[#111110] text-center focus:outline-none tabular-nums"
                           />
                         </div>
                         <button
@@ -784,7 +784,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                           aria-label={`Move ${paper.title} up`}
                           disabled={idx === 0}
                           onClick={() => handleMovePyq(idx, -1)}
-                          className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple disabled:opacity-35 flex items-center justify-center cursor-pointer"
+                          className="h-8 w-8 rounded-xl bg-[#F1EFEA] text-[#4A4A46] hover:text-[#0E5A46] disabled:opacity-35 flex items-center justify-center cursor-pointer"
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
                         </button>
@@ -793,7 +793,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                           aria-label={`Move ${paper.title} down`}
                           disabled={idx === filteredPyq.length - 1}
                           onClick={() => handleMovePyq(idx, 1)}
-                          className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple disabled:opacity-35 flex items-center justify-center cursor-pointer"
+                          className="h-8 w-8 rounded-xl bg-[#F1EFEA] text-[#4A4A46] hover:text-[#0E5A46] disabled:opacity-35 flex items-center justify-center cursor-pointer"
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
                         </button>
@@ -802,15 +802,15 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                     <div className="flex items-center gap-1.5 ml-auto">
                       {canEdit && (
                         <>
-                          <button type="button" onClick={() => handleTogglePyqPublished(paper)} className="h-8 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-[11px] font-bold cursor-pointer">
+                          <button type="button" onClick={() => handleTogglePyqPublished(paper)} className="h-8 px-3 bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] rounded-xl text-[11px] font-bold cursor-pointer">
                             {paper.isPublished === false ? "Publish" : "Unpublish"}
                           </button>
-                          <button type="button" aria-label={`Duplicate ${paper.title}`} onClick={() => handleDuplicatePyq(paper)} className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:text-disha-purple flex items-center justify-center cursor-pointer"><Copy className="w-3.5 h-3.5" /></button>
-                          <button type="button" aria-label={`Edit ${paper.title}`} onClick={() => setEditor({ kind: "pyq", initial: paper })} className="h-8 px-3 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light hover:bg-disha-purple hover:text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"><Edit2 className="w-3.5 h-3.5" /> Edit</button>
+                          <button type="button" aria-label={`Duplicate ${paper.title}`} onClick={() => handleDuplicatePyq(paper)} className="h-8 w-8 rounded-xl bg-[#F1EFEA] text-[#4A4A46] hover:text-[#0E5A46] flex items-center justify-center cursor-pointer"><Copy className="w-3.5 h-3.5" /></button>
+                          <button type="button" aria-label={`Edit ${paper.title}`} onClick={() => setEditor({ kind: "pyq", initial: paper })} className="h-8 px-3 rounded-xl bg-[#EAF2EF] text-[#0E5A46] hover:bg-[#111110] hover:text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"><Edit2 className="w-3.5 h-3.5" /> Edit</button>
                         </>
                       )}
                       {canDelete && (
-                        <button type="button" aria-label={`Delete ${paper.title}`} onClick={() => setPendingDelete({ kind: "pyq", ids: [paper.id] })} className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white flex items-center justify-center cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
+                        <button type="button" aria-label={`Delete ${paper.title}`} onClick={() => setPendingDelete({ kind: "pyq", ids: [paper.id] })} className="h-8 w-8 rounded-xl bg-[#FCEEEB] text-[#B8422B] hover:bg-[#B8422B] hover:text-white flex items-center justify-center cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
                       )}
                     </div>
                   </div>
@@ -824,22 +824,22 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
 
       {/* Manage Folders — Full-Screen Page */}
       {showFolderManager && canEdit && (
-        <div className="fixed inset-0 z-[200] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-[100dvh] overflow-hidden">
-          <div className="px-4 py-3.5 sm:px-6 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shrink-0">
+        <div className="admin-studio fixed inset-0 z-[200] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-hidden pt-[env(safe-area-inset-top,0px)]">
+          <div className="px-4 py-3.5 sm:px-6 bg-white border-b border-[#E8E5DF] flex items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setShowFolderManager(false)}
                 aria-label="Back to PYQ papers"
-                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-xl bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] text-[#4A4A46] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
               <div className="min-w-0">
-                <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
+                <h3 className="text-sm sm:text-base font-black text-[#111110] truncate">
                   Exam-Wise PYQ Folders
                 </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-[11px] text-[#7D7C76] truncate">
                   {pyqFolders.length} folder(s) · Organize papers &amp; display order
                 </p>
               </div>
@@ -848,7 +848,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
               <button
                 type="button"
                 onClick={handleAutoCreateFoldersFromCategories}
-                className="h-9 px-3 rounded-xl bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 text-xs font-bold cursor-pointer shrink-0"
+                className="h-9 px-3 rounded-xl bg-[#EAF2EF] text-[#093E30] text-xs font-bold cursor-pointer shrink-0"
               >
                 Auto-Create from Categories
               </button>
@@ -859,10 +859,10 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
             <div className="max-w-4xl mx-auto w-full space-y-4">
               <form
                 onSubmit={handleCreateFolder}
-                className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-3"
+                className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 space-y-3"
               >
-                <span className="text-xs font-black text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5">
-                  <FolderPlus className="w-4 h-4 text-disha-purple" /> Create New Folder
+                <span className="text-xs font-black text-[#111110] inline-flex items-center gap-1.5">
+                  <FolderPlus className="w-4 h-4 text-[#0E5A46]" /> Create New Folder
                 </span>
                 <div className="flex flex-col sm:flex-row gap-2.5">
                   <input
@@ -870,12 +870,12 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                     value={newFolderName}
                     onChange={(e) => setNewFolderName(e.target.value)}
                     placeholder="Folder name (e.g. CET 12th Level, RAS Pre)"
-                    className="flex-1 px-3.5 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
+                    className="flex-1 px-3.5 py-2.5 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-medium text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46]"
                   />
                   <select
                     value={newFolderBoard}
                     onChange={(e) => setNewFolderBoard(e.target.value)}
-                    className="px-3 py-2.5 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                    className="px-3 py-2.5 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-bold text-[#4A4A46] cursor-pointer"
                   >
                     <option value="RSMSSB">RSMSSB</option>
                     <option value="RPSC">RPSC</option>
@@ -885,7 +885,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                   <button
                     type="submit"
                     disabled={!newFolderName.trim()}
-                    className="h-10 px-4 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer shrink-0"
+                    className="h-10 px-4 bg-[#111110] hover:bg-[#111110] text-white rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer shrink-0"
                   >
                     + Add Folder
                   </button>
@@ -893,7 +893,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
               </form>
 
               {pyqFolders.length === 0 ? (
-                <div className="py-12 text-center bg-white dark:bg-ink-800 border border-dashed border-slate-200 dark:border-ink-600 rounded-2xl text-xs font-semibold text-slate-400">
+                <div className="py-12 text-center bg-white border border-dashed border-[#E8E5DF] rounded-2xl text-xs font-semibold text-[#AAA8A1]">
                   No folders yet. Create one above or auto-create from existing categories.
                 </div>
               ) : (
@@ -902,7 +902,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                     const count = pyqPapers.filter((p) => p.folderId === f.id).length;
                     const isEditing = editingFolderId === f.id;
                     return (
-                      <div key={f.id} className="bg-white dark:bg-ink-800 p-3.5 rounded-2xl border border-slate-200 dark:border-ink-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                      <div key={f.id} className="bg-white p-3.5 rounded-2xl border-[0.75px] border-[#E8E5DF] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
                         {isEditing ? (
                           <div className="flex flex-1 flex-wrap items-center gap-2">
                             <input
@@ -919,13 +919,13 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                               }}
                               aria-label={`Edit name for folder ${f.name}`}
                               autoFocus
-                              className="flex-1 min-w-[160px] px-3 py-2 bg-slate-50 dark:bg-ink-900 border border-disha-purple rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none"
+                              className="flex-1 min-w-[160px] px-3 py-2 bg-[#FAF9F7] border border-[#0E5A46] rounded-xl text-xs font-semibold text-[#111110] focus:outline-none"
                             />
                             <select
                               value={editingFolderBoard}
                               onChange={(e) => setEditingFolderBoard(e.target.value)}
                               aria-label={`Edit board for folder ${f.name}`}
-                              className="px-2.5 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200"
+                              className="px-2.5 py-2 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-bold text-[#4A4A46]"
                             >
                               <option value="RSMSSB">RSMSSB</option>
                               <option value="RPSC">RPSC</option>
@@ -937,7 +937,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                               disabled={!editingFolderName.trim()}
                               onClick={() => handleSaveEditFolder(f)}
                               aria-label={`Save folder ${f.name}`}
-                              className="h-8 px-3 rounded-xl bg-disha-purple text-white font-bold flex items-center gap-1 disabled:opacity-50 cursor-pointer"
+                              className="h-8 px-3 rounded-xl bg-[#111110] text-white font-bold flex items-center gap-1 disabled:opacity-50 cursor-pointer"
                             >
                               <Check className="w-3.5 h-3.5" />
                               <span>Save</span>
@@ -946,7 +946,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                               type="button"
                               onClick={handleCancelEditFolder}
                               aria-label="Cancel folder rename"
-                              className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
+                              className="h-8 w-8 rounded-xl bg-[#F1EFEA] text-[#4A4A46] flex items-center justify-center cursor-pointer"
                             >
                               <X className="w-3.5 h-3.5" />
                             </button>
@@ -954,12 +954,12 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                         ) : (
                           <>
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-disha-purple/15 text-disha-purple tabular-nums">#{fIdx + 1}</span>
-                              <span className="text-sm font-bold text-slate-900 dark:text-white truncate">{f.name}</span>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#EAF2EF] text-[#0E5A46] tabular-nums">#{fIdx + 1}</span>
+                              <span className="text-sm font-bold text-[#111110] truncate">{f.name}</span>
                               {f.examBoard && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">{f.examBoard}</span>
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FBF2E1] text-[#9E6312]">{f.examBoard}</span>
                               )}
-                              <span className="text-[11px] font-semibold text-slate-400 tabular-nums">· {count} papers</span>
+                              <span className="text-[11px] font-semibold text-[#AAA8A1] tabular-nums">· {count} papers</span>
                             </div>
                             <div className="flex items-center gap-1.5 shrink-0">
                               <button
@@ -967,7 +967,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                                 onClick={() => handleStartEditFolder(f)}
                                 aria-label={`Rename folder ${f.name}`}
                                 title="Rename folder"
-                                className="h-8 w-8 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center cursor-pointer"
+                                className="h-8 w-8 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center cursor-pointer"
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
                               </button>
@@ -976,7 +976,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                                 disabled={fIdx === 0}
                                 onClick={() => handleMoveFolder(fIdx, -1)}
                                 aria-label={`Move folder ${f.name} up`}
-                                className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 disabled:opacity-35 flex items-center justify-center cursor-pointer"
+                                className="h-8 w-8 rounded-xl bg-[#F1EFEA] text-[#4A4A46] disabled:opacity-35 flex items-center justify-center cursor-pointer"
                               >
                                 <ArrowUp className="w-3.5 h-3.5" />
                               </button>
@@ -985,7 +985,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                                 disabled={fIdx === pyqFolders.length - 1}
                                 onClick={() => handleMoveFolder(fIdx, 1)}
                                 aria-label={`Move folder ${f.name} down`}
-                                className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 disabled:opacity-35 flex items-center justify-center cursor-pointer"
+                                className="h-8 w-8 rounded-xl bg-[#F1EFEA] text-[#4A4A46] disabled:opacity-35 flex items-center justify-center cursor-pointer"
                               >
                                 <ArrowDown className="w-3.5 h-3.5" />
                               </button>
@@ -993,7 +993,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
                                 type="button"
                                 onClick={() => handleDeleteFolder(f)}
                                 aria-label={`Delete folder ${f.name}`}
-                                className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center cursor-pointer"
+                                className="h-8 w-8 rounded-xl bg-[#FCEEEB] text-[#B8422B] flex items-center justify-center cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1012,42 +1012,42 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
 
       {/* Results — Full-Screen Page */}
       {resultsTest && (
-        <div className="fixed inset-0 z-[200] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-[100dvh] overflow-hidden">
-          <div className="px-4 py-3.5 sm:px-6 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shrink-0">
+        <div className="admin-studio fixed inset-0 z-[200] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-hidden pt-[env(safe-area-inset-top,0px)]">
+          <div className="px-4 py-3.5 sm:px-6 bg-white border-b border-[#E8E5DF] flex items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setResultsTest(null)}
                 aria-label="Back to tests"
-                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-xl bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] text-[#4A4A46] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
               <div className="min-w-0">
-                <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">Leaderboard &amp; Results</h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{resultsTest.title}</p>
+                <h3 className="text-sm sm:text-base font-black text-[#111110] truncate">Leaderboard &amp; Results</h3>
+                <p className="text-[11px] text-[#7D7C76] truncate">{resultsTest.title}</p>
               </div>
             </div>
-            <button type="button" onClick={exportResultsCsv} disabled={submissions.length === 0} className="h-9 px-3 bg-disha-purple text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 shrink-0">
+            <button type="button" onClick={exportResultsCsv} disabled={submissions.length === 0} className="h-9 px-3 bg-[#111110] text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 shrink-0">
               <Download className="w-3.5 h-3.5" /> CSV
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
             <div className="max-w-4xl mx-auto w-full space-y-2.5">
               {loadingSubmissions ? (
-                <div className="py-12 flex justify-center"><RefreshCw className="w-5 h-5 text-disha-purple animate-spin" /></div>
+                <div className="py-12 flex justify-center"><RefreshCw className="w-5 h-5 text-[#0E5A46] animate-spin" /></div>
               ) : submissions.length === 0 ? (
-                <p className="text-xs text-slate-400 text-center py-12 font-semibold bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">No submissions yet for this test.</p>
+                <p className="text-xs text-[#AAA8A1] text-center py-12 font-semibold bg-white rounded-2xl border-[0.75px] border-[#E8E5DF]">No submissions yet for this test.</p>
               ) : (
                 submissions.map((sub, idx) => (
-                  <div key={sub.submissionId} className="p-3.5 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs flex items-center justify-between gap-3">
+                  <div key={sub.submissionId} className="p-3.5 rounded-2xl bg-white border-[0.75px] border-[#E8E5DF] text-xs flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-7 text-center font-mono font-black text-disha-purple dark:text-disha-purple-light">#{idx + 1}</span>
-                      <span className="font-bold text-slate-900 dark:text-white truncate">{sub.userName || "Student"}</span>
+                      <span className="w-7 text-center font-mono font-black text-[#0E5A46]">#{idx + 1}</span>
+                      <span className="font-bold text-[#111110] truncate">{sub.userName || "Student"}</span>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="font-black text-emerald-600 dark:text-emerald-400 block tabular-nums">{sub.score} / {sub.totalMarks}</span>
-                      <span className="text-[10px] text-slate-400 tabular-nums">{sub.accuracy.toFixed(0)}% Acc</span>
+                      <span className="font-black text-[#0E5A46] block tabular-nums">{sub.score} / {sub.totalMarks}</span>
+                      <span className="text-[10px] text-[#AAA8A1] tabular-nums">{sub.accuracy.toFixed(0)}% Acc</span>
                     </div>
                   </div>
                 ))

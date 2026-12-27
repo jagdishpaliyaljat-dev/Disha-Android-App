@@ -186,23 +186,23 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
   return (
     <div className="space-y-3">
       {/* Search + Quick Controls */}
-      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3 space-y-2.5">
+      <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-3 space-y-2.5">
         <div className="flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#AAA8A1] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={query.search}
               onChange={(e) => setQuery((p) => ({ ...p, search: e.target.value, page: 1 }))}
               placeholder="Search name, email, phone..."
-              className="w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-disha-purple"
+              className="w-full pl-9 pr-8 py-2.5 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-xs font-medium text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46]"
             />
             {query.search && (
               <button
                 type="button"
                 aria-label="Clear search"
                 onClick={() => setQuery((p) => ({ ...p, search: '', page: 1 }))}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#AAA8A1] hover:text-[#4A4A46] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -214,7 +214,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
             onClick={() => loadDirectory(query, { background: rows.length > 0 })}
             disabled={loading || refreshing}
             aria-label="Refresh students"
-            className="h-10 w-10 rounded-xl border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 cursor-pointer hover:bg-slate-50 dark:hover:bg-ink-700 disabled:opacity-50"
+            className="h-10 w-10 rounded-xl border-[0.75px] border-[#E8E5DF] text-[#4A4A46] flex items-center justify-center shrink-0 cursor-pointer hover:bg-[#FAF9F7] disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading || refreshing ? 'animate-spin' : ''}`} />
           </button>
@@ -230,7 +230,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
               }))
             }
             aria-label="Toggle sort order"
-            className="h-10 px-3 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1 shrink-0 cursor-pointer"
+            className="h-10 px-3 rounded-xl border-[0.75px] border-[#E8E5DF] text-xs font-bold text-[#4A4A46] flex items-center gap-1 shrink-0 cursor-pointer"
           >
             <ArrowUpDown className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">
@@ -259,16 +259,16 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                   }));
                 }}
                 className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap cursor-pointer transition-ui ${
-                  active
-                    ? 'bg-disha-purple text-white'
-                    : 'bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-ink-700'
-                }`}
+ active
+ ? 'bg-[#111110] text-white'
+ : 'bg-[#F1EFEA] text-[#4A4A46] hover:bg-[#E8E5DF]'
+ }`}
               >
                 {f.label}
               </button>
             );
           })}
-          <span className="h-4 w-px bg-slate-200 dark:bg-ink-600 shrink-0 mx-0.5" aria-hidden="true" />
+          <span className="h-4 w-px bg-[#E8E5DF] shrink-0 mx-0.5" aria-hidden="true" />
           {([
             { id: 'android', label: 'App' },
             { id: 'web', label: 'Web' },
@@ -286,12 +286,12 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                   }))
                 }
                 className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap cursor-pointer transition-ui ${
-                  active
-                    ? pf.id === 'android'
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-sky-600 text-white'
-                    : 'bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-ink-700'
-                }`}
+ active
+ ? pf.id === 'android'
+ ? 'bg-[#0E5A46] text-white'
+ : 'bg-[#093E30] text-white'
+ : 'bg-[#F1EFEA] text-[#4A4A46] hover:bg-[#E8E5DF]'
+ }`}
               >
                 {pf.label}
               </button>
@@ -301,12 +301,12 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
       </div>
 
       {loadError && (
-        <div className="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs font-medium text-rose-700 dark:text-rose-300 flex items-center justify-between gap-2">
+        <div className="px-3 py-2 rounded-xl bg-[#FCEEEB] border border-[#EBC8C0] text-xs font-medium text-[#B8422B] flex items-center justify-between gap-2">
           <span>Error loading users: {loadError}</span>
           <button
             type="button"
             onClick={() => loadDirectory(query)}
-            className="px-2 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/50 font-bold cursor-pointer shrink-0"
+            className="px-2 py-1 rounded-lg bg-[#FCEEEB] font-bold cursor-pointer shrink-0"
           >
             Retry
           </button>
@@ -314,7 +314,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
       )}
 
       {/* Minimalist Meta Strip */}
-      <div className="flex items-center justify-between px-1 text-[11px] text-slate-500">
+      <div className="flex items-center justify-between px-1 text-[11px] text-[#7D7C76]">
         <span>
           {todayOnly ? (
             <>
@@ -330,13 +330,13 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
             </>
           )}
           {duplicateEmailTotal > 0 && (
-            <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/12 text-rose-600 dark:text-rose-400 font-bold">
+            <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FCEEEB] text-[#B8422B] font-bold">
               ⚠️ {duplicateEmailTotal} duplicate email
             </span>
           )}
         </span>
         {piiMasked && (
-          <span className="inline-flex items-center gap-1 text-amber-600 font-bold">
+          <span className="inline-flex items-center gap-1 text-[#9E6312] font-bold">
             <Lock className="w-3 h-3" /> PII Masked
           </span>
         )}
@@ -346,7 +346,7 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
       {loading ? (
         <CardGridSkeleton count={6} cols={2} />
       ) : displayRows.length === 0 ? (
-        <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] py-12 text-center text-xs text-slate-400">
+        <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] py-12 text-center text-xs text-[#AAA8A1]">
           {todayOnly ? 'No students registered today yet.' : 'No students match your filters.'}
         </div>
       ) : (
@@ -364,15 +364,15 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                 key={st.id}
                 type="button"
                 onClick={() => onSelectStudent(st.id)}
-                className="w-full text-left bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700/60 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5 flex items-center gap-3 transition-[border-color,background-color,box-shadow,transform] active:scale-[0.99] cursor-pointer group"
+                className="w-full text-left bg-white hover:bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-[20px] p-3.5 flex items-center gap-3 transition-[border-color,background-color,box-shadow,transform] active:scale-[0.99] cursor-pointer group"
               >
                 {/* Avatar */}
                 <div
                   className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${
-                    st.isPremium
-                      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30'
-                      : 'bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light'
-                  }`}
+ st.isPremium
+ ? 'bg-[#FBF2E1] text-[#9E6312] ring-1 ring-[#E8D5B0]'
+ : 'bg-[#EAF2EF] text-[#0E5A46]'
+ }`}
                 >
                   {initial}
                 </div>
@@ -380,54 +380,54 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
                 {/* Main Info */}
                 <div className="flex-1 min-w-0 space-y-0.5">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                    <p className="text-sm font-bold text-[#111110] truncate">
                       {st.displayName}
                     </p>
                     <div className="flex items-center gap-1 shrink-0">
                       {(st.signupPlatform === 'android' || st.signupPlatform === 'web') && (
                         <span
                           className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
-                            st.signupPlatform === 'android'
-                              ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                              : 'bg-sky-500/12 text-sky-700 dark:text-sky-300'
-                          }`}
+ st.signupPlatform === 'android'
+ ? 'bg-[#EAF2EF] text-[#093E30]'
+ : 'bg-[#0E5A46]/12 text-[#093E30]'
+ }`}
                         >
                           {st.signupPlatform === 'android' ? 'App' : 'Web'}
                         </span>
                       )}
                       {st.isPremium && (
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-black">
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#FBF2E1] text-[#9E6312] text-[10px] font-black">
                           <Crown className="w-2.5 h-2.5" /> VIP
                         </span>
                       )}
                       {isDuplicateEmail && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-rose-500/12 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-[10px] font-black">
+                        <span className="px-1.5 py-0.5 rounded-full bg-[#FCEEEB] text-[#B8422B] border border-[#EBC8C0] text-[10px] font-black">
                           Duplicate
                         </span>
                       )}
                       {st.accountStatus !== 'active' && (
                         <span
                           className={`px-1.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
-                            st.accountStatus === 'blocked'
-                              ? 'bg-rose-500/15 text-rose-600'
-                              : 'bg-amber-500/15 text-amber-600'
-                          }`}
+ st.accountStatus === 'blocked'
+ ? 'bg-[#FCEEEB] text-[#B8422B]'
+ : 'bg-[#FBF2E1] text-[#9E6312]'
+ }`}
                         >
                           {st.accountStatus}
                         </span>
                       )}
                       {st.suspiciousFlag && (
-                        <ShieldAlert className="w-3.5 h-3.5 text-rose-500" />
+                        <ShieldAlert className="w-3.5 h-3.5 text-[#B8422B]" />
                       )}
                     </div>
                   </div>
 
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  <p className="text-[11px] text-[#7D7C76] truncate">
                     {contactLine}
                   </p>
                 </div>
 
-                <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-disha-purple shrink-0 transition-colors" />
+                <ChevronRight className="w-4 h-4 text-[#E6E3DC] group-hover:text-[#0E5A46] shrink-0 transition-colors" />
               </button>
             );
           })}
@@ -441,18 +441,18 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
             type="button"
             disabled={query.page <= 1}
             onClick={() => setQuery((p) => ({ ...p, page: Math.max(1, p.page - 1) }))}
-            className="h-9 px-3.5 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-bold flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+            className="h-9 px-3.5 rounded-xl bg-white border-[0.75px] border-[#E8E5DF] text-xs font-bold flex items-center gap-1 disabled:opacity-40 cursor-pointer"
           >
             <ChevronLeft className="w-3.5 h-3.5" /> Prev
           </button>
-          <span className="text-xs font-bold text-slate-500">
+          <span className="text-xs font-bold text-[#7D7C76]">
             {query.page} / {totalPages}
           </span>
           <button
             type="button"
             disabled={query.page >= totalPages}
             onClick={() => setQuery((p) => ({ ...p, page: Math.min(totalPages, p.page + 1) }))}
-            className="h-9 px-3.5 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs font-bold flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+            className="h-9 px-3.5 rounded-xl bg-white border-[0.75px] border-[#E8E5DF] text-xs font-bold flex items-center gap-1 disabled:opacity-40 cursor-pointer"
           >
             Next <ChevronRight className="w-3.5 h-3.5" />
           </button>

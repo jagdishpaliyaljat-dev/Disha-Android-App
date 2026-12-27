@@ -347,11 +347,11 @@ export const StudentProfile360View: React.FC<Props> = ({
           <button
             type="button"
             onClick={onBack}
-            className="h-9 px-3 rounded-xl bg-slate-100 dark:bg-ink-800 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer"
+            className="h-9 px-3 rounded-xl bg-[#F1EFEA] text-xs font-bold text-[#4A4A46] cursor-pointer"
           >
             Back
           </button>
-          <span className="text-xs font-medium text-slate-400">Loading profile...</span>
+          <span className="text-xs font-medium text-[#AAA8A1]">Loading profile...</span>
         </div>
         <CardGridSkeleton count={4} cols={2} />
       </div>
@@ -361,19 +361,19 @@ export const StudentProfile360View: React.FC<Props> = ({
   if (!data) {
     return (
       <div className="py-12 text-center space-y-3">
-        <p className="text-xs text-rose-500 font-bold">Student profile could not be loaded or unauthorized.</p>
+        <p className="text-xs text-[#B8422B] font-bold">Student profile could not be loaded or unauthorized.</p>
         <div className="flex items-center justify-center gap-2">
           <button
             type="button"
             onClick={() => void load360()}
-            className="px-4 py-2.5 rounded-xl bg-disha-purple text-white text-xs font-bold cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-[#111110] text-white text-xs font-bold cursor-pointer"
           >
             Retry
           </button>
           <button
             type="button"
             onClick={onBack}
-            className="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-ink-700 text-xs font-bold cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-[#E8E5DF] text-xs font-bold cursor-pointer"
           >
             Back to Directory
           </button>
@@ -426,48 +426,48 @@ export const StudentProfile360View: React.FC<Props> = ({
   return (
     <div className="space-y-3.5">
       {/* 1. MINIMALIST PROFILE HEADER */}
-      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3">
+      <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 space-y-3">
         <div className="flex items-start justify-between gap-2.5">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={onBack}
               aria-label="Back to student directory"
-              className="w-10 h-10 rounded-xl border border-slate-200 dark:border-ink-600 hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-center shrink-0 cursor-pointer"
+              className="w-10 h-10 rounded-xl border-[0.75px] border-[#E8E5DF] hover:bg-[#F1EFEA] flex items-center justify-center shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
-            <div className="w-10 h-10 rounded-full bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center font-black text-sm shrink-0">
+            <div className="w-10 h-10 rounded-full bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center font-black text-sm shrink-0">
               {studentName.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
-                <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
+                <h3 className="text-sm sm:text-base font-black text-[#111110] truncate">
                   {studentName}
                 </h3>
                 {p.role && (
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 ${
-                      p.role === 'super_admin' || p.role === 'admin'
-                        ? 'bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light'
-                        : 'bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300'
-                    }`}
+ p.role === 'super_admin' || p.role === 'admin'
+ ? 'bg-[#EAF2EF] text-[#0E5A46]'
+ : 'bg-[#F1EFEA] text-[#4A4A46]'
+ }`}
                   >
                     {p.role.replace('_', ' ')}
                   </span>
                 )}
                 {p.is_premium && (
-                  <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-black shrink-0">
+                  <span className="px-2 py-0.5 rounded-full bg-[#FBF2E1] text-[#9E6312] text-[10px] font-black shrink-0">
                     VIP ({p.premium_plan})
                   </span>
                 )}
                 {p.blocked && (
-                  <span className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 text-[10px] font-black shrink-0">
+                  <span className="px-2 py-0.5 rounded-full bg-[#FCEEEB] text-[#B8422B] text-[10px] font-black shrink-0">
                     BLOCKED
                   </span>
                 )}
               </div>
-              <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
+              <p className="text-[11px] font-semibold text-[#0E5A46] mt-0.5">
                 Last Open: {formatLastOpenSafe(p.last_active_at)}
               </p>
             </div>
@@ -477,7 +477,7 @@ export const StudentProfile360View: React.FC<Props> = ({
             type="button"
             onClick={() => void load360({ silent: Boolean(data) })}
             aria-label="Refresh profile"
-            className="h-10 px-3 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+            className="h-10 px-3 rounded-xl bg-[#EAF2EF] text-[#0E5A46] text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Refresh</span>
@@ -485,13 +485,13 @@ export const StudentProfile360View: React.FC<Props> = ({
         </div>
 
         {/* Complete User / Admin Identity Block (Never Truncated) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-ink-600">
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 flex items-start justify-between gap-2 min-w-0">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-3 border-t border-[#F1EFEA]">
+          <div className="p-2.5 rounded-xl bg-[#FAF9F7] flex items-start justify-between gap-2 min-w-0">
             <div className="min-w-0">
-              <p className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-1">
+              <p className="text-[10px] font-bold text-[#AAA8A1] uppercase flex items-center gap-1">
                 <Hash className="w-3 h-3 shrink-0" /> User / Admin ID
               </p>
-              <p className="text-[11px] font-mono font-bold text-slate-900 dark:text-white break-all mt-0.5" data-testid="profile360-user-id">
+              <p className="text-[11px] font-mono font-bold text-[#111110] break-all mt-0.5" data-testid="profile360-user-id">
                 {p.id}
               </p>
             </div>
@@ -499,18 +499,18 @@ export const StudentProfile360View: React.FC<Props> = ({
               type="button"
               onClick={() => handleCopy('User ID', p.id)}
               aria-label="Copy User ID"
-              className="w-7 h-7 rounded-lg border border-slate-200 dark:border-ink-600 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center shrink-0 cursor-pointer"
+              className="w-7 h-7 rounded-lg border-[0.75px] border-[#E8E5DF] hover:bg-[#E8E5DF] flex items-center justify-center shrink-0 cursor-pointer"
             >
-              <Copy className="w-3.5 h-3.5 text-slate-500" />
+              <Copy className="w-3.5 h-3.5 text-[#7D7C76]" />
             </button>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 flex items-start justify-between gap-2 min-w-0">
+          <div className="p-2.5 rounded-xl bg-[#FAF9F7] flex items-start justify-between gap-2 min-w-0">
             <div className="min-w-0">
-              <p className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-1">
+              <p className="text-[10px] font-bold text-[#AAA8A1] uppercase flex items-center gap-1">
                 <Mail className="w-3 h-3 shrink-0" /> Email
               </p>
-              <p className="text-[11px] font-bold text-slate-900 dark:text-white break-all mt-0.5" data-testid="profile360-user-email">
+              <p className="text-[11px] font-bold text-[#111110] break-all mt-0.5" data-testid="profile360-user-email">
                 {p.email || 'No email'}
               </p>
             </div>
@@ -519,19 +519,19 @@ export const StudentProfile360View: React.FC<Props> = ({
                 type="button"
                 onClick={() => handleCopy('Email', p.email)}
                 aria-label="Copy User Email"
-                className="w-7 h-7 rounded-lg border border-slate-200 dark:border-ink-600 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center shrink-0 cursor-pointer"
+                className="w-7 h-7 rounded-lg border-[0.75px] border-[#E8E5DF] hover:bg-[#E8E5DF] flex items-center justify-center shrink-0 cursor-pointer"
               >
-                <Copy className="w-3.5 h-3.5 text-slate-500" />
+                <Copy className="w-3.5 h-3.5 text-[#7D7C76]" />
               </button>
             )}
           </div>
 
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 flex items-start justify-between gap-2 min-w-0">
+          <div className="p-2.5 rounded-xl bg-[#FAF9F7] flex items-start justify-between gap-2 min-w-0">
             <div className="min-w-0">
-              <p className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-1">
+              <p className="text-[10px] font-bold text-[#AAA8A1] uppercase flex items-center gap-1">
                 <Smartphone className="w-3 h-3 shrink-0" /> Mobile
               </p>
-              <p className="text-[11px] font-bold text-slate-900 dark:text-white break-all mt-0.5" data-testid="profile360-user-phone">
+              <p className="text-[11px] font-bold text-[#111110] break-all mt-0.5" data-testid="profile360-user-phone">
                 {p.phone || 'Not provided'}
               </p>
             </div>
@@ -540,9 +540,9 @@ export const StudentProfile360View: React.FC<Props> = ({
                 type="button"
                 onClick={() => handleCopy('Mobile', p.phone || '')}
                 aria-label="Copy User Mobile"
-                className="w-7 h-7 rounded-lg border border-slate-200 dark:border-ink-600 hover:bg-slate-200 dark:hover:bg-ink-700 flex items-center justify-center shrink-0 cursor-pointer"
+                className="w-7 h-7 rounded-lg border-[0.75px] border-[#E8E5DF] hover:bg-[#E8E5DF] flex items-center justify-center shrink-0 cursor-pointer"
               >
-                <Copy className="w-3.5 h-3.5 text-slate-500" />
+                <Copy className="w-3.5 h-3.5 text-[#7D7C76]" />
               </button>
             )}
           </div>
@@ -550,36 +550,36 @@ export const StudentProfile360View: React.FC<Props> = ({
 
         {/* Admin Operator Strip — Always Shows Signed-in Admin ID & Email */}
         <div
-          className="p-2.5 rounded-xl bg-disha-purple/5 dark:bg-disha-purple/10 border border-disha-purple/15 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+          className="p-2.5 rounded-xl bg-[#EAF2EF] border border-[#0E5A46]/15 flex flex-wrap items-center justify-between gap-2 text-[11px]"
           data-testid="profile360-admin-operator"
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-            <span className="inline-flex items-center gap-1 font-black text-disha-purple dark:text-disha-purple-light uppercase tracking-wider text-[10px] shrink-0">
+            <span className="inline-flex items-center gap-1 font-black text-[#0E5A46] uppercase tracking-wider text-[10px] shrink-0">
               <ShieldCheck className="w-3.5 h-3.5" /> Admin ({role.replace('_', ' ')})
             </span>
-            <span className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-200 font-semibold break-all">
+            <span className="inline-flex items-center gap-1 text-[#4A4A46] font-semibold break-all">
               <span>Email: {adminEmail || '—'}</span>
               {adminEmail && (
                 <button
                   type="button"
                   onClick={() => handleCopy('Admin Email', adminEmail)}
                   aria-label="Copy Admin Email"
-                  className="p-1 rounded hover:bg-disha-purple/10 cursor-pointer"
+                  className="p-1 rounded hover:bg-[#EAF2EF] cursor-pointer"
                 >
-                  <Copy className="w-3 h-3 text-disha-purple dark:text-disha-purple-light" />
+                  <Copy className="w-3 h-3 text-[#0E5A46]" />
                 </button>
               )}
             </span>
-            <span className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-200 font-mono break-all">
+            <span className="inline-flex items-center gap-1 text-[#4A4A46] font-mono break-all">
               <span>ID: {resolvedAdminId || '—'}</span>
               {resolvedAdminId && (
                 <button
                   type="button"
                   onClick={() => handleCopy('Admin ID', resolvedAdminId)}
                   aria-label="Copy Admin ID"
-                  className="p-1 rounded hover:bg-disha-purple/10 cursor-pointer"
+                  className="p-1 rounded hover:bg-[#EAF2EF] cursor-pointer"
                 >
-                  <Copy className="w-3 h-3 text-disha-purple dark:text-disha-purple-light" />
+                  <Copy className="w-3 h-3 text-[#0E5A46]" />
                 </button>
               )}
             </span>
@@ -587,22 +587,22 @@ export const StudentProfile360View: React.FC<Props> = ({
         </div>
 
         {/* 2-Card Fundamental Metric Strip */}
-        <div className="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100 dark:border-ink-600">
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900">
-            <p className="text-[10px] font-bold text-slate-400 uppercase">Questions Solved</p>
-            <p className="text-xs sm:text-sm font-black mt-0.5 tabular-nums text-slate-900 dark:text-white">
-              Today: {(data.attempt_summary as any).today_questions ?? 0} <span className="text-slate-400 font-semibold">•</span> Total: {data.attempt_summary.total_questions}
+        <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#F1EFEA]">
+          <div className="p-2.5 rounded-xl bg-[#FAF9F7]">
+            <p className="text-[10px] font-bold text-[#AAA8A1] uppercase">Questions Solved</p>
+            <p className="text-xs sm:text-sm font-black mt-0.5 tabular-nums text-[#111110]">
+              Today: {(data.attempt_summary as any).today_questions ?? 0} <span className="text-[#AAA8A1] font-semibold">•</span> Total: {data.attempt_summary.total_questions}
             </p>
-            <p className="text-[10px] text-slate-500">
+            <p className="text-[10px] text-[#7D7C76]">
               {data.attempt_summary.total_correct} correct ({data.attempt_summary.accuracy_pct}%)
             </p>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900">
-            <p className="text-[10px] font-bold text-slate-400 uppercase">Account &amp; VIP</p>
-            <p className="text-xs sm:text-sm font-black mt-0.5 truncate text-slate-900 dark:text-white">
+          <div className="p-2.5 rounded-xl bg-[#FAF9F7]">
+            <p className="text-[10px] font-bold text-[#AAA8A1] uppercase">Account &amp; VIP</p>
+            <p className="text-xs sm:text-sm font-black mt-0.5 truncate text-[#111110]">
               {p.blocked ? 'Blocked' : 'Active'} • {p.is_premium ? `VIP (${p.premium_plan})` : 'Free'}
             </p>
-            <p className="text-[10px] text-slate-500">
+            <p className="text-[10px] text-[#7D7C76]">
               {p.is_premium && p.premium_until ? `Exp: ${formatDateSafe(p.premium_until)}` : 'No active pass'}
             </p>
           </div>
@@ -610,7 +610,7 @@ export const StudentProfile360View: React.FC<Props> = ({
       </div>
 
       {/* 2. CLEAN 2-COLUMN SEGMENTED NAV */}
-      <div className="grid grid-cols-2 gap-1.5 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-1.5 rounded-2xl">
+      <div className="grid grid-cols-2 gap-1.5 bg-white border-[0.75px] border-[#E8E5DF] p-1.5 rounded-2xl">
         {[
           { id: 'overview' as ProfileSectionTab, label: 'Overview', icon: BarChart3 },
           { id: 'actions' as ProfileSectionTab, label: 'Actions', icon: SlidersHorizontal },
@@ -623,10 +623,10 @@ export const StudentProfile360View: React.FC<Props> = ({
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className={`min-h-[40px] py-2 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
-                isActive
-                  ? 'bg-disha-purple text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-ink-700'
-              }`}
+ isActive
+ ? 'bg-[#111110] text-white'
+ : 'text-[#4A4A46] hover:bg-[#FAF9F7]'
+ }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />
               <span>{tab.label}</span>
@@ -639,21 +639,21 @@ export const StudentProfile360View: React.FC<Props> = ({
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
           {/* Recent Mock Tests */}
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3">
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
-              <ClipboardCheck className="w-4 h-4 text-disha-purple" /> Recent Mock Tests ({data.mock_tests.length})
+              <ClipboardCheck className="w-4 h-4 text-[#0E5A46]" /> Recent Mock Tests ({data.mock_tests.length})
             </h4>
             {data.mock_tests.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">No mock tests attempted yet.</p>
+              <p className="text-xs text-[#AAA8A1] py-4 text-center">No mock tests attempted yet.</p>
             ) : (
               <div className="max-h-60 overflow-y-auto space-y-1.5 pr-0.5">
                 {data.mock_tests.slice(0, 8).map((mt, idx) => (
                   <div
                     key={`${mt.test_title}-${mt.submitted_at || idx}`}
-                    className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 flex items-center justify-between gap-2 text-xs"
+                    className="p-2.5 rounded-xl bg-[#FAF9F7] flex items-center justify-between gap-2 text-xs"
                   >
                     <span className="font-bold truncate">{mt.test_title}</span>
-                    <span className="text-[11px] font-black text-disha-purple shrink-0 tabular-nums">
+                    <span className="text-[11px] font-black text-[#0E5A46] shrink-0 tabular-nums">
                       {mt.score}/{mt.total_marks} ({mt.accuracy}%)
                     </span>
                   </div>
@@ -663,13 +663,13 @@ export const StudentProfile360View: React.FC<Props> = ({
           </div>
 
           {/* Recent App Activity */}
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3">
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-disha-purple" /> Recent App Activity
+              <Clock className="w-4 h-4 text-[#0E5A46]" /> Recent App Activity
             </h4>
             <div className="space-y-2 max-h-60 overflow-y-auto pr-0.5">
               {!Array.isArray(data.activity_logs) || data.activity_logs.length === 0 ? (
-                <p className="text-xs text-slate-400 py-4 text-center">No recent in-app activity recorded yet.</p>
+                <p className="text-xs text-[#AAA8A1] py-4 text-center">No recent in-app activity recorded yet.</p>
               ) : (
                 data.activity_logs.slice(0, 10).map((act) => {
                   const secs = Number(act.duration_seconds || 0);
@@ -682,21 +682,21 @@ export const StudentProfile360View: React.FC<Props> = ({
                   return (
                     <div
                       key={act.id}
-                      className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 text-xs"
+                      className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#FAF9F7] text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="font-bold text-slate-900 dark:text-white truncate">
-                          {act.screen} <span className="font-medium text-slate-500">• {act.action}</span>
+                        <p className="font-bold text-[#111110] truncate">
+                          {act.screen} <span className="font-medium text-[#7D7C76]">• {act.action}</span>
                         </p>
                         {act.details && (
-                          <p className="text-[11px] text-slate-500 truncate">{act.details}</p>
+                          <p className="text-[11px] text-[#7D7C76] truncate">{act.details}</p>
                         )}
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="inline-block px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light font-bold text-[10px] tabular-nums">
+                        <span className="inline-block px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#0E5A46] font-bold text-[10px] tabular-nums">
                           {durText}
                         </span>
-                        <p className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
+                        <p className="text-[10px] text-[#AAA8A1] mt-0.5 tabular-nums">
                           {formatLastOpenSafe(act.started_at)}
                         </p>
                       </div>
@@ -713,12 +713,12 @@ export const StudentProfile360View: React.FC<Props> = ({
       {activeTab === 'actions' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
           {/* CARD 1: VIP MEMBERSHIP */}
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-ink-600 pb-2">
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-[#F1EFEA] pb-2">
               <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
-                <Crown className="w-4 h-4 text-amber-500" /> VIP Membership
+                <Crown className="w-4 h-4 text-[#9E6312]" /> VIP Membership
               </h4>
-              <span className="text-[10px] font-bold text-slate-400">
+              <span className="text-[10px] font-bold text-[#AAA8A1]">
                 {p.premium_until ? `Exp: ${formatDateSafe(p.premium_until)}` : 'No expiry'}
               </span>
             </div>
@@ -734,7 +734,7 @@ export const StudentProfile360View: React.FC<Props> = ({
                     setDays(PLAN_DEFAULT_DAYS[nextPlan]);
                   }
                 }}
-                className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold"
+                className="min-h-[40px] px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-xs font-bold"
               >
                 <option value="trial_weekly">Trial Weekly (7d)</option>
                 <option value="monthly">Monthly Pass</option>
@@ -756,7 +756,7 @@ export const StudentProfile360View: React.FC<Props> = ({
                   if (!days || days < 1) setDays(PLAN_DEFAULT_DAYS[planId] || 30);
                 }}
                 placeholder="Days"
-                className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-mono"
+                className="min-h-[40px] px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-xs font-mono"
               />
             </div>
 
@@ -766,7 +766,7 @@ export const StudentProfile360View: React.FC<Props> = ({
               value={memberReason}
               onChange={(e) => setMemberReason(e.target.value)}
               placeholder="Reason (e.g. Support grant, Scholarship)..."
-              className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
+              className="w-full min-h-[40px] px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-xs"
             />
 
             <div className="grid grid-cols-3 gap-2">
@@ -774,7 +774,7 @@ export const StudentProfile360View: React.FC<Props> = ({
                 type="button"
                 disabled={!canManageMembership || busy}
                 onClick={() => handleMembershipAction('grant')}
-                className="min-h-[40px] py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer disabled:opacity-40"
+                className="min-h-[40px] py-2 rounded-xl bg-[#0E5A46] text-white text-xs font-bold cursor-pointer disabled:opacity-40"
               >
                 Grant VIP
               </button>
@@ -782,7 +782,7 @@ export const StudentProfile360View: React.FC<Props> = ({
                 type="button"
                 disabled={!canManageMembership || busy}
                 onClick={() => handleMembershipAction('extend')}
-                className="min-h-[40px] py-2 rounded-xl bg-disha-purple text-white text-xs font-bold cursor-pointer disabled:opacity-40"
+                className="min-h-[40px] py-2 rounded-xl bg-[#111110] text-white text-xs font-bold cursor-pointer disabled:opacity-40"
               >
                 Extend +{days}d
               </button>
@@ -790,7 +790,7 @@ export const StudentProfile360View: React.FC<Props> = ({
                 type="button"
                 disabled={!canManageMembership || busy}
                 onClick={() => handleMembershipAction('revoke')}
-                className="min-h-[40px] py-2 rounded-xl bg-rose-600 text-white text-xs font-bold cursor-pointer disabled:opacity-40"
+                className="min-h-[40px] py-2 rounded-xl bg-[#B8422B] text-white text-xs font-bold cursor-pointer disabled:opacity-40"
               >
                 Revoke
               </button>
@@ -798,17 +798,17 @@ export const StudentProfile360View: React.FC<Props> = ({
           </div>
 
           {/* CARD 2: DIRECT NOTIFICATION (WITH READYMADE TEMPLATES + COLLAPSIBLE HISTORY) */}
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-ink-600 pb-2">
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-[#F1EFEA] pb-2">
               <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
-                <Send className="w-4 h-4 text-disha-purple" /> Direct Notification
+                <Send className="w-4 h-4 text-[#0E5A46]" /> Direct Notification
               </h4>
-              <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">Inbox + Push</span>
+              <span className="text-[10px] font-bold text-[#0E5A46]">Inbox + Push</span>
             </div>
 
             {/* Readymade Templates (1-Tap Fill) */}
             <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase text-slate-400">Readymade Templates</p>
+              <p className="text-[10px] font-bold uppercase text-[#AAA8A1]">Readymade Templates</p>
               <div className="flex flex-wrap gap-1.5">
                 {readymadeTemplates.map((tpl) => (
                   <button
@@ -819,7 +819,7 @@ export const StudentProfile360View: React.FC<Props> = ({
                       setNotifTitle(tpl.title);
                       setNotifMessage(tpl.msg);
                     }}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-ink-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-disha-purple/15 active:scale-95 transition-transform cursor-pointer"
+                    className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[#F1EFEA] text-[11px] font-bold text-[#4A4A46] hover:bg-[#EAF2EF] active:scale-95 transition-transform cursor-pointer"
                   >
                     {tpl.label}
                   </button>
@@ -835,10 +835,10 @@ export const StudentProfile360View: React.FC<Props> = ({
                   type="button"
                   onClick={() => setNotifType(opt.id)}
                   className={`min-h-[34px] py-1.5 px-2 rounded-xl text-[11px] font-bold border cursor-pointer transition-colors ${
-                    notifType === opt.id
-                      ? 'bg-disha-purple/15 border-disha-purple text-disha-purple dark:text-disha-purple-light'
-                      : 'border-slate-200 dark:border-ink-600 text-slate-500 dark:text-slate-400'
-                  }`}
+ notifType === opt.id
+ ? 'bg-[#EAF2EF] border-[#0E5A46] text-[#0E5A46]'
+ : 'border-[#E8E5DF] text-[#7D7C76]'
+ }`}
                 >
                   {opt.label}
                 </button>
@@ -850,7 +850,7 @@ export const StudentProfile360View: React.FC<Props> = ({
               value={notifTitle}
               onChange={(e) => setNotifTitle(e.target.value)}
               placeholder="Notification title..."
-              className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
+              className="w-full min-h-[40px] px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-xs"
             />
 
             <textarea
@@ -858,7 +858,7 @@ export const StudentProfile360View: React.FC<Props> = ({
               value={notifMessage}
               onChange={(e) => setNotifMessage(e.target.value)}
               placeholder={`Write personal message for ${studentName}...`}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
+              className="w-full px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-xs"
             />
 
             {showActionUrl ? (
@@ -872,7 +872,7 @@ export const StudentProfile360View: React.FC<Props> = ({
                       if (next !== 'custom_url') setNotifActionUrl('');
                     }}
                     aria-label="Open app page on notification tap"
-                    className="flex-1 min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
+                    className="flex-1 min-h-[40px] px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-xs"
                   >
                     <option value="none">No action (open app)</option>
                     {NOTIFICATION_DESTINATION_GROUPS.map((group) => (
@@ -893,7 +893,7 @@ export const StudentProfile360View: React.FC<Props> = ({
                       setNotifActionUrl('');
                       setShowActionUrl(false);
                     }}
-                    className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-ink-600 text-[11px] font-bold text-slate-500 cursor-pointer"
+                    className="min-h-[40px] px-3 rounded-xl border-[0.75px] border-[#E8E5DF] text-[11px] font-bold text-[#7D7C76] cursor-pointer"
                   >
                     Remove
                   </button>
@@ -904,7 +904,7 @@ export const StudentProfile360View: React.FC<Props> = ({
                     value={notifActionUrl}
                     onChange={(e) => setNotifActionUrl(e.target.value)}
                     placeholder="https://t.me/... or https://youtube.com/..."
-                    className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
+                    className="w-full min-h-[40px] px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-xs"
                   />
                 )}
               </div>
@@ -912,7 +912,7 @@ export const StudentProfile360View: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setShowActionUrl(true)}
-                className="inline-flex items-center gap-1.5 text-[11px] font-bold text-disha-purple dark:text-disha-purple-light cursor-pointer py-1"
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0E5A46] cursor-pointer py-1"
               >
                 <LinkIcon className="w-3.5 h-3.5" /> + Add Landing Page / Link (Optional)
               </button>
@@ -922,21 +922,21 @@ export const StudentProfile360View: React.FC<Props> = ({
               type="button"
               disabled={busy || !notifTitle.trim() || !notifMessage.trim()}
               onClick={handleSendDirectNotification}
-              className="w-full min-h-[42px] py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-40 text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full min-h-[42px] py-2.5 rounded-xl bg-[#111110] hover:bg-[#111110] disabled:opacity-40 text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{busy ? 'Sending...' : 'Send Notification'}</span>
             </button>
 
             {/* Collapsible Sent History */}
-            <div className="pt-2 border-t border-slate-100 dark:border-ink-600">
+            <div className="pt-2 border-t border-[#F1EFEA]">
               <button
                 type="button"
                 onClick={() => setShowNotifHistory((prev) => !prev)}
-                className="w-full flex items-center justify-between py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer"
+                className="w-full flex items-center justify-between py-1.5 text-xs font-bold text-[#4A4A46] cursor-pointer"
               >
                 <span className="flex items-center gap-1.5">
-                  <Bell className="w-3.5 h-3.5 text-amber-500" />
+                  <Bell className="w-3.5 h-3.5 text-[#9E6312]" />
                   Sent History ({data.notifications.length})
                 </span>
                 {showNotifHistory ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -945,26 +945,26 @@ export const StudentProfile360View: React.FC<Props> = ({
               {showNotifHistory && (
                 <div className="mt-2 max-h-56 overflow-y-auto space-y-2 text-xs">
                   {data.notifications.length === 0 ? (
-                    <p className="text-slate-400 text-[11px] py-3 text-center">
+                    <p className="text-[#AAA8A1] text-[11px] py-3 text-center">
                       No direct notifications sent yet.
                     </p>
                   ) : (
                     data.notifications.map((n) => (
-                      <div key={n.id} className="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 space-y-1">
+                      <div key={n.id} className="p-2.5 rounded-xl bg-[#FAF9F7] space-y-1">
                         <div className="flex items-center justify-between gap-2">
                           <p className="font-bold truncate">{n.title}</p>
                           <span
                             className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                              n.is_read
-                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                                : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                            }`}
+ n.is_read
+ ? 'bg-[#EAF2EF] text-[#0E5A46]'
+ : 'bg-[#FBF2E1] text-[#9E6312]'
+ }`}
                           >
                             {n.is_read ? '✓✓ Seen' : '⏳ Sent'}
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2">{n.message}</p>
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-slate-400">
+                        <p className="text-[11px] text-[#4A4A46] line-clamp-2">{n.message}</p>
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-[#AAA8A1]">
                           <span>{new Date(n.created_at).toLocaleString()}</span>
                           <DirectPushStatusChip status={n.push_status} />
                         </div>
@@ -977,12 +977,12 @@ export const StudentProfile360View: React.FC<Props> = ({
           </div>
 
           {/* CARD 3: ACCOUNT CONTROLS (MINIMAL SAFETY) */}
-          <div className="lg:col-span-2 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-ink-600 pb-2">
+          <div className="lg:col-span-2 bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-[#F1EFEA] pb-2">
               <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
-                <ShieldAlert className="w-4 h-4 text-rose-500" /> Account Controls
+                <ShieldAlert className="w-4 h-4 text-[#B8422B]" /> Account Controls
               </h4>
-              <span className="text-[10px] font-bold uppercase text-slate-500">
+              <span className="text-[10px] font-bold uppercase text-[#7D7C76]">
                 Status: {p.blocked ? 'BLOCKED' : p.status}
               </span>
             </div>
@@ -993,7 +993,7 @@ export const StudentProfile360View: React.FC<Props> = ({
               value={controlReason}
               onChange={(e) => setControlReason(e.target.value)}
               placeholder="Audit reason (e.g. Spam, User request)..."
-              className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs"
+              className="w-full min-h-[40px] px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-xs"
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1001,12 +1001,12 @@ export const StudentProfile360View: React.FC<Props> = ({
                 type="button"
                 disabled={!canRestrict || busy}
                 onClick={() => handleAccountControl(p.blocked ? 'activate' : 'deactivate')}
-                className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40"
+                className="min-h-[40px] px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40"
               >
                 {p.blocked ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#0E5A46]" />
                 ) : (
-                  <Ban className="w-3.5 h-3.5 text-rose-500" />
+                  <Ban className="w-3.5 h-3.5 text-[#B8422B]" />
                 )}
                 <span>{p.blocked ? 'Unblock Account' : 'Block Account'}</span>
               </button>
@@ -1015,9 +1015,9 @@ export const StudentProfile360View: React.FC<Props> = ({
                 type="button"
                 disabled={!canRestrict || busy}
                 onClick={() => handleAccountControl('force_logout')}
-                className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40"
+                className="min-h-[40px] px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40"
               >
-                <LogOut className="w-3.5 h-3.5 text-amber-500" /> Force Logout
+                <LogOut className="w-3.5 h-3.5 text-[#9E6312]" /> Force Logout
               </button>
 
               {isSuperAdminRole && (
@@ -1028,7 +1028,7 @@ export const StudentProfile360View: React.FC<Props> = ({
                     setDeleteConfirmText('');
                     setShowDeleteModal(true);
                   }}
-                  className="sm:col-span-2 min-h-[42px] px-3 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 transition-colors"
+                  className="sm:col-span-2 min-h-[42px] px-3 py-2.5 rounded-xl bg-[#B8422B] hover:bg-[#B8422B] text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Permanent Delete User (Super Admin)</span>
@@ -1041,34 +1041,34 @@ export const StudentProfile360View: React.FC<Props> = ({
 
       {/* SUPER ADMIN PERMANENT DELETE MODAL */}
       {showDeleteModal && isSuperAdminRole && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-sm bg-white dark:bg-ink-800 border border-rose-200 dark:border-rose-900/50 rounded-[20px] p-5 shadow-2xl space-y-4">
-            <div className="flex items-center gap-2.5 text-rose-600">
-              <div className="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center shrink-0">
+        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 backdrop-blur-xs">
+          <div className="w-full max-w-sm bg-white border border-[#EBC8C0] rounded-[20px] p-5 space-y-4">
+            <div className="flex items-center gap-2.5 text-[#B8422B]">
+              <div className="w-10 h-10 rounded-xl bg-[#FCEEEB] flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-sm font-black text-slate-900 dark:text-white">Permanently Delete User?</h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <h4 className="text-sm font-black text-[#111110]">Permanently Delete User?</h4>
+                <p className="text-[11px] text-[#7D7C76]">
                   {p.display_name || p.email || studentId}
                 </p>
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-xs text-[#4A4A46] leading-relaxed">
               This action is irreversible and will permanently delete this user profile and directory record.
             </p>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
-                Type <span className="text-rose-600 font-black">DELETE</span> to confirm:
+              <label className="block text-[11px] font-bold text-[#7D7C76] mb-1">
+                Type <span className="text-[#B8422B] font-black">DELETE</span> to confirm:
               </label>
               <input
                 type="text"
                 value={deleteConfirmText}
                 onChange={(e) => setDeleteConfirmText(e.target.value.toUpperCase())}
                 placeholder="DELETE"
-                className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-rose-500"
+                className="w-full min-h-[40px] px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#B8422B]"
               />
             </div>
 
@@ -1077,7 +1077,7 @@ export const StudentProfile360View: React.FC<Props> = ({
                 type="button"
                 disabled={busy}
                 onClick={() => setShowDeleteModal(false)}
-                className="flex-1 min-h-[40px] py-2 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer"
+                className="flex-1 min-h-[40px] py-2 rounded-xl border-[0.75px] border-[#E8E5DF] text-xs font-bold text-[#4A4A46] cursor-pointer"
               >
                 Cancel
               </button>
@@ -1085,7 +1085,7 @@ export const StudentProfile360View: React.FC<Props> = ({
                 type="button"
                 disabled={deleteConfirmText !== 'DELETE' || busy}
                 onClick={handlePermanentDelete}
-                className="flex-1 min-h-[40px] py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white text-xs font-black cursor-pointer"
+                className="flex-1 min-h-[40px] py-2 rounded-xl bg-[#B8422B] hover:bg-[#B8422B] disabled:opacity-40 text-white text-xs font-black cursor-pointer"
               >
                 {busy ? 'Deleting...' : 'Delete Permanently'}
               </button>

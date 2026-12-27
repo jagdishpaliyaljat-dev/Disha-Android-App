@@ -39,7 +39,7 @@ export const StudentCrmHub: React.FC<Props> = ({
       {/* Role indicator (header already shown in top bar) */}
       {!selectedStudentId && (
         <div className="flex items-center justify-end px-1">
-          <span className="px-2.5 py-1 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[10px] font-black uppercase tracking-wider">
+          <span className="px-2.5 py-1 rounded-full bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-black uppercase tracking-wider">
             {role.replace('_', ' ')}
           </span>
         </div>

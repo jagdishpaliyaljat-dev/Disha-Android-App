@@ -59,7 +59,7 @@ export const CardGridSkeleton: React.FC<{ count?: number; cols?: 1 | 2 | 3 | 4 }
   return (
     <div className={`grid ${gridCols} gap-4`} aria-hidden="true">
       {Array.from({ length: count }).map((_, idx) => (
-        <div key={idx} className="admin-surface admin-shadow-card rounded-[20px] p-5 space-y-4">
+        <div key={idx} className="admin-surface rounded-[20px] p-5 space-y-4">
           <div className="flex items-center space-x-3.5">
             <Block className="w-12 h-12 rounded-2xl shrink-0" />
             <div className="space-y-2 flex-1 min-w-0">
@@ -85,7 +85,7 @@ export const StatMetricsSkeleton: React.FC<{ count?: number; className?: string 
   return (
     <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 ${className}`} aria-hidden="true">
       {Array.from({ length: count }).map((_, idx) => (
-        <div key={idx} className="admin-surface admin-shadow-card rounded-[20px] p-5 space-y-3">
+        <div key={idx} className="admin-surface rounded-[20px] p-5 space-y-3">
           <div className="flex items-center justify-between">
             <Block className="h-3 w-24" />
             <Block className="w-9 h-9 rounded-xl shrink-0" />
@@ -104,7 +104,7 @@ export const TableSkeleton: React.FC<{ rows?: number; cols?: number }> = ({
   cols = 4,
 }) => {
   return (
-    <div className="w-full overflow-hidden admin-surface admin-shadow-card rounded-[20px]" aria-hidden="true">
+    <div className="w-full overflow-hidden admin-surface rounded-[20px]" aria-hidden="true">
       <div className="admin-subtle p-4 flex items-center gap-4 border-b admin-border">
         {Array.from({ length: cols }).map((_, cIdx) => (
           <Block key={cIdx} className="h-3.5 flex-1" />
@@ -147,7 +147,7 @@ export const ChartSkeleton: React.FC<{ bars?: number; className?: string }> = ({
   bars = 10,
   className = "",
 }) => (
-  <div className={`admin-surface admin-shadow-card rounded-[20px] p-5 ${className}`} aria-hidden="true">
+  <div className={`admin-surface rounded-[20px] p-5 ${className}`} aria-hidden="true">
     <div className="flex items-center justify-between mb-5">
       <Block className="h-4 w-40" />
       <SoftBlock className="h-3 w-20" />
@@ -296,17 +296,17 @@ export const AdminTopProgressBar: React.FC<{ active?: boolean }> = ({ active = t
   if (!active) return null;
   return (
     <div
-      className="relative h-[3px] w-full overflow-hidden rounded-full bg-disha-purple/15 dark:bg-disha-purple-light/20"
+      className="relative h-[2px] w-full overflow-hidden rounded-full bg-[#E8E5DF]"
       role="progressbar"
       aria-label="Refreshing content"
       aria-busy="true"
     >
-      <div className="disha-splash-bar absolute inset-y-0 left-0 rounded-full" />
+      <div className="disha-splash-bar absolute inset-y-0 left-0 rounded-full bg-[#0E5A46]" />
     </div>
   );
 };
 
-/** Premium tokenized empty state for admin lists/sections. */
+/** Editorial tokenized empty state for admin lists/sections. */
 export const AdminEmptyState: React.FC<{
   title?: string;
   description?: string;
@@ -317,14 +317,14 @@ export const AdminEmptyState: React.FC<{
     initial={{ opacity: 0, y: 8 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-    className={`admin-surface rounded-[20px] sm:rounded-3xl px-5 py-10 text-center ${className}`}
+    className={`admin-surface rounded-[24px] px-[22px] py-12 text-center ${className}`}
   >
-    <div className="w-12 h-12 mx-auto rounded-2xl bg-disha-purple/10 dark:bg-disha-purple-light/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center">
-      <Inbox className="w-5 h-5" aria-hidden="true" />
+    <div className="w-12 h-12 mx-auto rounded-full bg-[#F1EFEA] text-[#7D7C76] flex items-center justify-center">
+      <Inbox className="w-5 h-5" strokeWidth={1.6} aria-hidden="true" />
     </div>
-    <p className="mt-4 text-sm font-black admin-text-1 font-hindi">{title}</p>
+    <p className="mt-4 as-headline-sm text-[#111110]">{title}</p>
     {description && (
-      <p className="mt-1.5 text-xs admin-text-2 max-w-sm mx-auto leading-relaxed">{description}</p>
+      <p className="mt-1.5 as-body-sm text-[#7D7C76] max-w-sm mx-auto leading-relaxed">{description}</p>
     )}
     {action && <div className="mt-5 flex justify-center">{action}</div>}
   </motion.div>

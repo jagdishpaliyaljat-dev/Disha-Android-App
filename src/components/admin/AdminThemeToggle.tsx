@@ -1,18 +1,7 @@
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { Eclipse, Moon, Sun } from "lucide-react";
-import { springs } from "../../lib/motion-tokens";
+import { Sun } from "lucide-react";
 
 export type AdminThemeMode = "light" | "dark" | "amoled";
-
-const MODE_META: Record<
-  AdminThemeMode,
-  { label: string; nextLabel: string; Icon: React.ElementType }
-> = {
-  light: { label: "Light Mode", nextLabel: "Switch to Dark Mode", Icon: Sun },
-  dark: { label: "Charcoal Dark Mode", nextLabel: "Switch to AMOLED Black", Icon: Moon },
-  amoled: { label: "AMOLED Black Mode", nextLabel: "Switch to Light Mode", Icon: Eclipse },
-};
 
 interface AdminThemeToggleProps {
   mode: AdminThemeMode;
@@ -23,90 +12,38 @@ interface AdminThemeToggleProps {
 }
 
 /**
- * 3-state admin theme control — Light / Charcoal Dark / AMOLED Black.
- * App settings (darkMode + amoledBlack) are the single source of truth;
- * this component only renders state and forwards intent.
- * `segmented` = sidebar (direct select when onSelect given, else cycle).
- * `icon` = top header (single cycling button with animated icon swap).
+ * Alabaster Studio enforces pure Light Mode across the Admin Panel.
+ * Existing props are preserved so callers remain API-compatible.
  */
 export const AdminThemeToggle: React.FC<AdminThemeToggleProps> = ({
-  mode,
-  onCycle,
-  onSelect,
   variant = "segmented",
   className = "",
 }) => {
-  const meta = MODE_META[mode];
-  const CurrentIcon = meta.Icon;
-  const pillId = React.useId().replace(/[^a-zA-Z0-9]/g, "");
 
   if (variant === "icon") {
     return (
-      <button
-        type="button"
-        onClick={onCycle}
-        title={`${meta.label} — ${meta.nextLabel}`}
-        aria-label={meta.nextLabel}
-        className={`relative w-11 h-11 rounded-xl flex items-center justify-center admin-text-2 hover:text-[var(--disha-text-primary)] hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/10 cursor-pointer admin-focus overflow-hidden ${className}`}
+      <div
+        title="Alabaster Studio — Light Mode locked"
+        aria-label="Alabaster Studio Light Mode"
+        className={`relative h-9 px-2.5 rounded-full border-[0.75px] border-[#E8E5DF] bg-[#FFFFFF] flex items-center gap-1.5 text-[#4A4A46] select-none ${className}`}
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={mode}
-            initial={{ opacity: 0, y: 8, rotate: -30 }}
-            animate={{ opacity: 1, y: 0, rotate: 0 }}
-            exit={{ opacity: 0, y: -8, rotate: 30 }}
-            transition={springs.snappy}
-            className="flex items-center justify-center"
-            aria-hidden="true"
-          >
-            <CurrentIcon className="w-[18px] h-[18px]" />
-          </motion.span>
-        </AnimatePresence>
-      </button>
+        <Sun className="w-3.5 h-3.5 text-[#0E5A46]" strokeWidth={1.9} aria-hidden="true" />
+        <span className="hidden md:inline as-label-md text-[#4A4A46]">Studio</span>
+      </div>
     );
   }
 
-  const modes: AdminThemeMode[] = ["light", "dark", "amoled"];
-
   return (
     <div
-      role="radiogroup"
-      aria-label="Admin theme"
-      className={`grid grid-cols-3 gap-1 p-1 rounded-2xl admin-surface ${className}`}
+      role="status"
+      aria-label="Alabaster Studio Light Mode"
+      className={`flex items-center justify-between gap-2 px-3 py-2 rounded-[16px] bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] ${className}`}
     >
-      {modes.map((m) => {
-        const Icon = MODE_META[m].Icon;
-        const active = mode === m;
-        return (
-          <button
-            key={m}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            aria-label={MODE_META[m].label}
-            title={MODE_META[m].label}
-            onClick={() => (onSelect ? onSelect(m) : onCycle())}
-            className={`relative flex flex-col items-center justify-center gap-1 min-h-[44px] px-1 rounded-xl text-xs font-bold cursor-pointer admin-focus transition-colors duration-150 ${
-              active
-                ? "text-white"
-                : "admin-text-2 hover:text-[var(--disha-text-primary)] hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/10"
-            }`}
-          >
-            {active && (
-              <motion.span
-                layoutId={`admin-theme-${pillId}`}
-                transition={springs.snappy}
-                className="absolute inset-0 rounded-xl bg-disha-purple shadow-xs"
-                aria-hidden="true"
-              />
-            )}
-            <Icon className="w-4 h-4 relative z-10" aria-hidden="true" />
-            <span className="relative z-10 leading-none">
-              {m === "light" ? "Light" : m === "dark" ? "Dark" : "AMOLED"}
-            </span>
-          </button>
-        );
-      })}
+      <div className="flex items-center gap-2 min-w-0">
+        <Sun className="w-4 h-4 text-[#0E5A46] shrink-0" strokeWidth={1.9} aria-hidden="true" />
+        <span className="as-label-md text-[#111110] truncate">Alabaster Light</span>
+      </div>
+      <span className="w-1.5 h-1.5 rounded-full bg-[#1F8A68] shrink-0" aria-hidden="true" />
     </div>
   );
 };

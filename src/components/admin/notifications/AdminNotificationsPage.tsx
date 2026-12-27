@@ -661,17 +661,17 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
   return (
     <div className="max-w-2xl mx-auto space-y-4">
       {/* Minimal Header + Segmented Tabs */}
-      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-3">
+      <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0">
               <Bell className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white truncate">
+              <h2 className="text-base font-bold text-[#111110] truncate">
                 Notifications
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-xs text-[#7D7C76] truncate">
                 Send alerts & manage sent broadcasts
               </p>
             </div>
@@ -681,7 +681,7 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
         <div
           role="tablist"
           aria-label="Notifications sections"
-          className="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-ink-900 p-1 rounded-xl"
+          className="grid grid-cols-2 gap-1.5 bg-[#F1EFEA] p-1 rounded-xl"
         >
           <button
             type="button"
@@ -689,10 +689,10 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
             aria-selected={activeTab === "send"}
             onClick={() => setActiveTab("send")}
             className={`min-h-[44px] rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-              activeTab === "send"
-                ? "bg-white dark:bg-ink-800 text-slate-900 dark:text-white shadow-xs"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
+ activeTab === "send"
+ ? "bg-white text-[#111110]"
+ : "text-[#4A4A46] hover:text-[#111110]"
+ }`}
           >
             <Send className="w-4 h-4" aria-hidden="true" />
             <span>Send</span>
@@ -703,10 +703,10 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
             aria-selected={activeTab === "history"}
             onClick={() => setActiveTab("history")}
             className={`min-h-[44px] rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-              activeTab === "history"
-                ? "bg-white dark:bg-ink-800 text-slate-900 dark:text-white shadow-xs"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
+ activeTab === "history"
+ ? "bg-white text-[#111110]"
+ : "text-[#4A4A46] hover:text-[#111110]"
+ }`}
           >
             <History className="w-4 h-4" aria-hidden="true" />
             <span>History</span>
@@ -718,8 +718,8 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
       {activeTab === "send" && (
         <form onSubmit={handleRequestSend} className="space-y-4">
           {/* Audience Toggle */}
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-3">
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 space-y-3">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#7D7C76]">
               Audience
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -730,10 +730,10 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                   setSelectedStudent(null);
                 }}
                 className={`min-h-[44px] px-3 rounded-xl border text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-                  target === "all"
-                    ? "border-disha-purple bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light"
-                    : "border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-300"
-                }`}
+ target === "all"
+ ? "border-[#0E5A46] bg-[#EAF2EF] text-[#0E5A46]"
+ : "border-[#E8E5DF] text-[#4A4A46]"
+ }`}
               >
                 <Users className="w-4 h-4" aria-hidden="true" />
                 <span>All Students</span>
@@ -742,10 +742,10 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                 type="button"
                 onClick={() => setTarget("direct")}
                 className={`min-h-[44px] px-3 rounded-xl border text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-                  target === "direct"
-                    ? "border-disha-purple bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light"
-                    : "border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-300"
-                }`}
+ target === "direct"
+ ? "border-[#0E5A46] bg-[#EAF2EF] text-[#0E5A46]"
+ : "border-[#E8E5DF] text-[#4A4A46]"
+ }`}
               >
                 <User className="w-4 h-4" aria-hidden="true" />
                 <span>Direct Student</span>
@@ -755,12 +755,12 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
             {target === "direct" && (
               <div className="pt-1 space-y-2">
                 {selectedStudent ? (
-                  <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-disha-purple/10 border border-disha-purple/30">
+                  <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#EAF2EF] border border-[#0E5A46]/30">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                      <p className="text-sm font-semibold text-[#111110] truncate">
                         {selectedStudent.displayName || "Student"}
                       </p>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
+                      <p className="text-xs text-[#4A4A46] truncate">
                         {selectedStudent.email}
                       </p>
                     </div>
@@ -771,7 +771,7 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                         setSelectedStudent(null);
                         setStudentQuery("");
                       }}
-                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[#7D7C76] hover:text-[#111110] cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -780,7 +780,7 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                   <div className="space-y-2">
                     <div className="relative">
                       <Search
-                        className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                        className="w-4 h-4 text-[#AAA8A1] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                         aria-hidden="true"
                       />
                       <input
@@ -788,14 +788,14 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                         value={studentQuery}
                         onChange={(e) => setStudentQuery(e.target.value)}
                         placeholder="Search student by name or email..."
-                        className="w-full min-h-[44px] pl-10 pr-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-disha-purple"
+                        className="w-full min-h-[44px] pl-10 pr-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-base text-[#111110] placeholder:text-[#AAA8A1] focus:outline-none focus:border-[#0E5A46]"
                       />
                     </div>
                     {searchingStudents && (
-                      <p className="text-xs text-slate-500 px-1">Searching...</p>
+                      <p className="text-xs text-[#7D7C76] px-1">Searching...</p>
                     )}
                     {!searchingStudents && studentResults.length > 0 && (
-                      <div className="divide-y divide-slate-100 dark:divide-ink-700 border border-slate-200 dark:border-ink-600 rounded-xl overflow-hidden">
+                      <div className="divide-y divide-[#F1EFEA] border-[0.75px] border-[#E8E5DF] rounded-xl overflow-hidden">
                         {studentResults.map((stu) => (
                           <button
                             key={stu.id}
@@ -804,17 +804,17 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                               setSelectedStudent(stu);
                               setStudentResults([]);
                             }}
-                            className="w-full min-h-[44px] px-3 py-2 text-left flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-ink-700/50 cursor-pointer"
+                            className="w-full min-h-[44px] px-3 py-2 text-left flex items-center justify-between gap-2 hover:bg-[#FAF9F7] cursor-pointer"
                           >
                             <div className="min-w-0">
-                              <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                              <p className="text-sm font-medium text-[#111110] truncate">
                                 {stu.displayName || "Unnamed"}
                               </p>
-                              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                              <p className="text-xs text-[#7D7C76] truncate">
                                 {stu.email}
                               </p>
                             </div>
-                            <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 shrink-0">
+                            <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-[#F1EFEA] text-[#4A4A46] shrink-0">
                               {stu.isPremium ? "VIP" : "Free"}
                             </span>
                           </button>
@@ -828,13 +828,13 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
           </div>
 
           {/* Quick Templates */}
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-3">
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <Sparkles className="w-3.5 h-3.5 text-disha-purple" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#7D7C76]">
+                <Sparkles className="w-3.5 h-3.5 text-[#0E5A46]" aria-hidden="true" />
                 <span>Quick Templates ({filteredTemplates.length})</span>
               </div>
-              <span className="text-[11px] font-medium text-slate-400">
+              <span className="text-[11px] font-medium text-[#AAA8A1]">
                 Readymade Hindi presets
               </span>
             </div>
@@ -852,10 +852,10 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                     type="button"
                     onClick={() => setTemplateGroup(grp.id)}
                     className={`min-h-[34px] px-3 rounded-lg text-[11px] font-bold whitespace-nowrap border transition-colors cursor-pointer shrink-0 ${
-                      isSelected
-                        ? "border-disha-purple bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light"
-                        : "border-slate-200 dark:border-ink-600 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                    }`}
+ isSelected
+ ? "border-[#0E5A46] bg-[#EAF2EF] text-[#0E5A46]"
+ : "border-[#E8E5DF] text-[#7D7C76] hover:text-[#111110]"
+ }`}
                   >
                     {grp.label} ({count})
                   </button>
@@ -877,19 +877,19 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                     onClick={() => applyTemplate(tpl)}
                     title={getNotificationDestinationLabel(tpl.tapAction)}
                     className={`min-h-[38px] px-3 rounded-full text-xs font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-                      active
-                        ? "bg-disha-purple text-white border-disha-purple"
-                        : "bg-slate-50 dark:bg-ink-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-ink-600 hover:border-disha-purple/50"
-                    }`}
+ active
+ ? "bg-[#111110] text-white border-[#0E5A46]"
+ : "bg-[#FAF9F7] text-[#4A4A46] border-[#E8E5DF] hover:border-[#0E5A46]/50"
+ }`}
                   >
                     <span>{tpl.label}</span>
                     {destLabel && (
                       <span
                         className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
-                          active
-                            ? "bg-white/20 text-white"
-                            : "bg-slate-200/70 dark:bg-ink-700 text-slate-500 dark:text-slate-400"
-                        }`}
+ active
+ ? "bg-white/20 text-white"
+ : "bg-[#E8E5DF]/70 text-[#7D7C76]"
+ }`}
                       >
                         {destLabel}
                       </span>
@@ -901,11 +901,11 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
           </div>
 
           {/* Message Composer */}
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-4">
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 space-y-4">
             <div className="space-y-1.5">
               <label
                 htmlFor="notif-title"
-                className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                className="block text-xs font-bold uppercase tracking-wider text-[#7D7C76]"
               >
                 Title
               </label>
@@ -916,14 +916,14 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={140}
                 placeholder="e.g., नया लाइव टेस्ट शुरू हो गया है!"
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-disha-purple"
+                className="w-full min-h-[44px] px-3.5 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-base text-[#111110] placeholder:text-[#AAA8A1] focus:outline-none focus:border-[#0E5A46]"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="notif-message"
-                className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                className="block text-xs font-bold uppercase tracking-wider text-[#7D7C76]"
               >
                 Message
               </label>
@@ -934,13 +934,13 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                 onChange={(e) => setMessage(e.target.value)}
                 maxLength={500}
                 placeholder="Write a clear, short message for students..."
-                className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-disha-purple resize-y"
+                className="w-full p-3.5 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-base text-[#111110] placeholder:text-[#AAA8A1] focus:outline-none focus:border-[#0E5A46] resize-y"
               />
             </div>
 
             {/* Category */}
             <div className="space-y-1.5">
-              <span className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="block text-xs font-bold uppercase tracking-wider text-[#7D7C76]">
                 Category
               </span>
               <div className="grid grid-cols-4 gap-1.5">
@@ -950,10 +950,10 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                     type="button"
                     onClick={() => setCategory(cat)}
                     className={`min-h-[40px] rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
-                      category === cat
-                        ? "border-disha-purple bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light"
-                        : "border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300"
-                    }`}
+ category === cat
+ ? "border-[#0E5A46] bg-[#EAF2EF] text-[#0E5A46]"
+ : "border-[#E8E5DF] text-[#4A4A46]"
+ }`}
                   >
                     {CATEGORY_LABELS[cat]}
                   </button>
@@ -965,7 +965,7 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="notif-action"
-                className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                className="block text-xs font-bold uppercase tracking-wider text-[#7D7C76]"
               >
                 On Tap Open
               </label>
@@ -973,7 +973,7 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                 id="notif-action"
                 value={tapAction}
                 onChange={(e) => setTapAction(e.target.value as TapActionTarget)}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-base text-slate-900 dark:text-white focus:outline-none focus:border-disha-purple"
+                className="w-full min-h-[44px] px-3.5 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-base text-[#111110] focus:outline-none focus:border-[#0E5A46]"
               >
                 <option value="none">No action (open app)</option>
                 {NOTIFICATION_DESTINATION_GROUPS.map((group) => (
@@ -989,8 +989,8 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
               </select>
 
               {selectedDestinationSpec && (
-                <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light font-semibold">
+                <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-[#7D7C76]">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#0E5A46] font-semibold">
                     {selectedDestinationSpec.kind === "modal" ? "Modal Overlay" : "App Page"}
                   </span>
                   <span className="font-mono truncate">
@@ -1009,7 +1009,7 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                   value={customUrl}
                   onChange={(e) => setCustomUrl(e.target.value)}
                   placeholder="https://dishapyq.online/..."
-                  className="w-full min-h-[44px] px-3.5 mt-2 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-disha-purple"
+                  className="w-full min-h-[44px] px-3.5 mt-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-base text-[#111110] placeholder:text-[#AAA8A1] focus:outline-none focus:border-[#0E5A46]"
                 />
               )}
             </div>
@@ -1017,12 +1017,12 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
             {/* Push Toggle */}
             <label className="flex items-center justify-between gap-3 pt-1 min-h-[44px] cursor-pointer">
               <div className="flex items-center gap-2.5 min-w-0">
-                <Smartphone className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+                <Smartphone className="w-4 h-4 text-[#7D7C76] shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <p className="text-sm font-semibold text-[#111110]">
                     Also send Push (FCM)
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[#7D7C76]">
                     Delivers to device tray + in-app bell
                   </p>
                 </div>
@@ -1031,26 +1031,26 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                 type="checkbox"
                 checked={sendPush}
                 onChange={(e) => setSendPush(e.target.checked)}
-                className="w-5 h-5 accent-disha-purple rounded cursor-pointer shrink-0"
+                className="w-5 h-5 accent-[#111110] rounded cursor-pointer shrink-0"
               />
             </label>
           </div>
 
           {/* Minimal Live Preview */}
           {(title.trim() || message.trim()) && (
-            <div className="bg-slate-50 dark:bg-ink-900/70 border border-slate-200 dark:border-ink-700 rounded-2xl p-3.5 space-y-1.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-2xl p-3.5 space-y-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#AAA8A1]">
                 Student Preview
               </p>
-              <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-xl p-3 flex items-start gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-disha-purple/10 text-disha-purple flex items-center justify-center shrink-0 mt-0.5">
+              <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-xl p-3 flex items-start gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0 mt-0.5">
                   <Bell className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-slate-900 dark:text-white break-words">
+                  <p className="text-sm font-bold text-[#111110] break-words">
                     {title.trim() || "Notification Title"}
                   </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 break-words">
+                  <p className="text-xs text-[#4A4A46] mt-0.5 break-words">
                     {message.trim() || "Message preview..."}
                   </p>
                 </div>
@@ -1061,7 +1061,7 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
           {/* Primary Submit */}
           <button
             type="submit"
-            className="w-full min-h-[48px] rounded-2xl bg-disha-purple hover:bg-disha-purple/90 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+            className="w-full min-h-[48px] rounded-full bg-[#111110] hover:bg-[#242422] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <Send className="w-4 h-4" aria-hidden="true" />
             <span>
@@ -1075,16 +1075,16 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
       {activeTab === "history" && (
         <div className="space-y-4">
           {/* Active Broadcasts */}
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-3">
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              <h3 className="text-sm font-bold text-[#111110]">
                 Active Broadcasts ({broadcasts.length})
               </h3>
               <button
                 type="button"
                 onClick={loadHistory}
                 disabled={historyLoading}
-                className="min-h-[36px] px-3 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[36px] px-3 rounded-lg text-xs font-semibold text-[#4A4A46] hover:bg-[#F1EFEA] flex items-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${historyLoading ? "animate-spin" : ""}`} />
                 <span>Refresh</span>
@@ -1092,9 +1092,9 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
             </div>
 
             {historyLoading && broadcasts.length === 0 ? (
-              <p className="text-sm text-slate-500 py-4 text-center">Loading history...</p>
+              <p className="text-sm text-[#7D7C76] py-4 text-center">Loading history...</p>
             ) : broadcasts.length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400 py-4 text-center">
+              <p className="text-sm text-[#7D7C76] py-4 text-center">
                 Abhi koi active broadcast nahi hai.
               </p>
             ) : (
@@ -1102,24 +1102,24 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                 {broadcasts.map((item) => (
                   <div
                     key={item.id}
-                    className="border border-slate-200 dark:border-ink-600 rounded-xl p-3 space-y-2"
+                    className="border-[0.75px] border-[#E8E5DF] rounded-xl p-3 space-y-2"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-900 dark:text-white break-words">
+                        <p className="text-sm font-bold text-[#111110] break-words">
                           {item.hindiTitle || item.title}
                         </p>
-                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 break-words">
+                        <p className="text-xs text-[#4A4A46] mt-0.5 line-clamp-2 break-words">
                           {item.hindiMessage || item.message}
                         </p>
                       </div>
-                      <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-100 dark:bg-ink-900 text-slate-600 dark:text-slate-300 shrink-0">
+                      <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-[#F1EFEA] text-[#4A4A46] shrink-0">
                         {item.category}
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                      <span className="text-[11px] text-[#AAA8A1] flex items-center gap-1">
                         <Clock className="w-3 h-3" aria-hidden="true" />
                         {formatShortTime(item.createdAt)}
                       </span>
@@ -1127,7 +1127,7 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                         <button
                           type="button"
                           onClick={() => handleResend(item)}
-                          className="min-h-[36px] px-2.5 rounded-lg border border-slate-200 dark:border-ink-600 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-ink-700 flex items-center gap-1 cursor-pointer"
+                          className="min-h-[36px] px-2.5 rounded-lg border-[0.75px] border-[#E8E5DF] text-xs font-semibold text-[#4A4A46] hover:bg-[#FAF9F7] flex items-center gap-1 cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Resend</span>
@@ -1137,7 +1137,7 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                             type="button"
                             disabled={deletingId === item.id}
                             onClick={() => handleDeleteBroadcast(item.id)}
-                            className="min-h-[36px] px-2.5 rounded-lg bg-rose-600 text-white text-xs font-semibold cursor-pointer"
+                            className="min-h-[36px] px-2.5 rounded-lg bg-[#B8422B] text-white text-xs font-semibold cursor-pointer"
                           >
                             {deletingId === item.id ? "..." : "Confirm"}
                           </button>
@@ -1146,7 +1146,7 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                             type="button"
                             aria-label="Delete broadcast"
                             onClick={() => setPendingDeleteId(item.id)}
-                            className="min-h-[36px] min-w-[36px] px-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center justify-center cursor-pointer"
+                            className="min-h-[36px] min-w-[36px] px-2 rounded-lg text-[#B8422B] hover:bg-[#FCEEEB] flex items-center justify-center cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </button>
@@ -1160,12 +1160,12 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
           </div>
 
           {/* Recent Direct Alerts */}
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 space-y-3">
+            <h3 className="text-sm font-bold text-[#111110]">
               Recent Direct Alerts ({directLogs.length})
             </h3>
             {directLogs.length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400 py-3 text-center">
+              <p className="text-sm text-[#7D7C76] py-3 text-center">
                 No recent direct alerts.
               </p>
             ) : (
@@ -1173,25 +1173,25 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                 {directLogs.map((row) => (
                   <div
                     key={row.id}
-                    className="border border-slate-200 dark:border-ink-600 rounded-xl p-3 flex items-start justify-between gap-3"
+                    className="border-[0.75px] border-[#E8E5DF] rounded-xl p-3 flex items-start justify-between gap-3"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                      <p className="text-sm font-semibold text-[#111110] truncate">
                         {row.title}
                       </p>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-1 mt-0.5">
+                      <p className="text-xs text-[#4A4A46] line-clamp-1 mt-0.5">
                         {row.message}
                       </p>
-                      <p className="text-[11px] text-slate-400 mt-1">
+                      <p className="text-[11px] text-[#AAA8A1] mt-1">
                         {formatShortTime(row.created_at)}
                       </p>
                     </div>
                     <span
                       className={`text-[11px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 shrink-0 ${
-                        row.is_read
-                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                          : "bg-slate-100 dark:bg-ink-900 text-slate-500 dark:text-slate-400"
-                      }`}
+ row.is_read
+ ? "bg-[#EAF2EF] text-[#0E5A46]"
+ : "bg-[#F1EFEA] text-[#7D7C76]"
+ }`}
                     >
                       <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                       {row.is_read ? "Seen" : "Sent"}
@@ -1210,37 +1210,37 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Confirm notification send"
-          className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-3"
+          className="fixed inset-0 z-[260] bg-[#111110]/30 flex items-end sm:items-center justify-center p-3"
         >
-          <div className="w-full max-w-md bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-4">
+          <div className="w-full max-w-md bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base font-bold text-[#111110]">
                 Confirm Send
               </h3>
               <button
                 type="button"
                 aria-label="Close confirmation"
                 onClick={() => !sending && setConfirmOpen(false)}
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-500 cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-[#7D7C76] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="bg-slate-50 dark:bg-ink-900 rounded-xl p-3 space-y-1.5 text-sm">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <div className="bg-[#FAF9F7] rounded-xl p-3 space-y-1.5 text-sm">
+              <p className="text-xs font-semibold text-[#7D7C76]">
                 Target:{" "}
-                <span className="text-slate-900 dark:text-white">
+                <span className="text-[#111110]">
                   {target === "all"
                     ? "All Students"
                     : selectedStudent?.displayName || selectedStudent?.email}
                 </span>
               </p>
-              <p className="font-bold text-slate-900 dark:text-white break-words">{title.trim()}</p>
-              <p className="text-xs text-slate-600 dark:text-slate-300 break-words">
+              <p className="font-bold text-[#111110] break-words">{title.trim()}</p>
+              <p className="text-xs text-[#4A4A46] break-words">
                 {message.trim()}
               </p>
-              <p className="text-xs text-slate-500 pt-1 flex items-center gap-1.5">
+              <p className="text-xs text-[#7D7C76] pt-1 flex items-center gap-1.5">
                 <Smartphone className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Push (FCM): {sendPush ? "ON" : "OFF"}</span>
                 {tapAction !== "none" && (
@@ -1258,7 +1258,7 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                 type="button"
                 disabled={sending}
                 onClick={() => setConfirmOpen(false)}
-                className="min-h-[44px] rounded-xl border border-slate-200 dark:border-ink-600 text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                className="min-h-[44px] rounded-xl border-[0.75px] border-[#E8E5DF] text-sm font-semibold text-[#4A4A46] cursor-pointer"
               >
                 Cancel
               </button>
@@ -1266,7 +1266,7 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
                 type="button"
                 disabled={sending}
                 onClick={handleConfirmSend}
-                className="min-h-[44px] rounded-xl bg-disha-purple text-white text-sm font-bold cursor-pointer disabled:opacity-60"
+                className="min-h-[44px] rounded-xl bg-[#111110] text-white text-sm font-bold cursor-pointer disabled:opacity-60"
               >
                 {sending ? "Sending..." : "Send Now"}
               </button>

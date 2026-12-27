@@ -163,21 +163,21 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
     const { warning: guardrailWarning, notice: guardrailNotice, isConfirmableHigherMin } =
       getPlatformGuardrail(p, CURRENT_APP_VERSION);
     return (
-      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 sm:p-5 space-y-3">
+      <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Icon className="w-5 h-5 text-disha-purple dark:text-disha-purple-light" />
+            <Icon className="w-5 h-5 text-[#0E5A46]" />
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">{title}</h3>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <h3 className="text-base font-bold text-[#111110]">{title}</h3>
+              <p className="text-[11px] font-medium text-[#7D7C76]">
                 Current Build: v{CURRENT_APP_VERSION} ·{" "}
                 <span
                   className={
                     preview.isHardLock
-                      ? "text-rose-600 dark:text-rose-400 font-bold"
+                      ? "text-[#B8422B] font-bold"
                       : preview.status === "UPDATE_AVAILABLE"
-                      ? "text-amber-600 dark:text-amber-400 font-bold"
-                      : "text-emerald-600 dark:text-emerald-400 font-semibold"
+                      ? "text-[#9E6312] font-bold"
+                      : "text-[#0E5A46] font-semibold"
                   }
                 >
                   {preview.isHardLock
@@ -193,30 +193,30 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
             type="button"
             onClick={() => updatePlatform(platform, { forceUpdate: !p.forceUpdate })}
             className={`min-h-[38px] px-3.5 rounded-xl text-xs font-bold cursor-pointer ${
-              p.forceUpdate
-                ? "bg-rose-600 text-white"
-                : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200"
-            }`}
+ p.forceUpdate
+ ? "bg-[#B8422B] text-white"
+ : "bg-[#F1EFEA] text-[#4A4A46]"
+ }`}
           >
             {p.forceUpdate ? "Force Update: ON" : "Soft Update"}
           </button>
         </div>
 
         {guardrailWarning && (
-          <div className="rounded-xl border border-amber-300/70 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 p-2.5 space-y-2 text-xs text-amber-800 dark:text-amber-200">
+          <div className="rounded-xl border border-[#E8D5B0]/70 bg-[#FBF2E1] p-2.5 space-y-2 text-xs text-[#9E6312]">
             <div className="flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#9E6312]" />
               <span>{guardrailWarning}</span>
             </div>
             {isConfirmableHigherMin && (
-              <label className="flex items-start gap-2 pt-1 cursor-pointer select-none font-semibold text-amber-900 dark:text-amber-100">
+              <label className="flex items-start gap-2 pt-1 cursor-pointer select-none font-semibold text-[#9E6312]">
                 <input
                   type="checkbox"
                   checked={confirmHigherMin[platform]}
                   onChange={(e) =>
                     setConfirmHigherMin((prev) => ({ ...prev, [platform]: e.target.checked }))
                   }
-                  className="mt-0.5 rounded border-amber-400 text-amber-600 focus:ring-amber-500"
+                  className="mt-0.5 rounded border-[#9E6312] text-[#9E6312] focus:ring-[#9E6312]"
                 />
                 <span>
                   I confirm v{p.minSupportedVersion}+ is already live on{" "}
@@ -229,33 +229,33 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
         )}
 
         {!guardrailWarning && guardrailNotice && (
-          <div className="flex items-start gap-2 rounded-xl border border-sky-300/70 dark:border-sky-500/40 bg-sky-50 dark:bg-sky-950/30 p-2.5 text-xs text-sky-800 dark:text-sky-200">
-            <Info className="w-4 h-4 shrink-0 mt-0.5 text-sky-600 dark:text-sky-400" />
+          <div className="flex items-start gap-2 rounded-xl border border-[#C9DDD5]/70 bg-[#EAF2EF] p-2.5 text-xs text-[#093E30]">
+            <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#093E30]" />
             <span>{guardrailNotice}</span>
           </div>
         )}
 
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-[#4A4A46] mb-1">
               Latest Version
             </label>
             <input
               type="text"
               value={p.latestVersion}
               onChange={(e) => updatePlatform(platform, { latestVersion: e.target.value })}
-              className="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
+              className="w-full min-h-[42px] px-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-sm text-[#111110]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-[#4A4A46] mb-1">
               Min Supported
             </label>
             <input
               type="text"
               value={p.minSupportedVersion}
               onChange={(e) => updatePlatform(platform, { minSupportedVersion: e.target.value })}
-              className="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
+              className="w-full min-h-[42px] px-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-sm text-[#111110]"
             />
           </div>
         </div>
@@ -265,17 +265,17 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
           value={p.updateTitle}
           onChange={(e) => updatePlatform(platform, { updateTitle: e.target.value })}
           placeholder="Update Popup Title"
-          className="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
+          className="w-full min-h-[42px] px-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-sm text-[#111110]"
         />
         <textarea
           rows={2}
           value={p.updateMessage}
           onChange={(e) => updatePlatform(platform, { updateMessage: e.target.value })}
           placeholder="Update Message..."
-          className="w-full p-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
+          className="w-full p-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-sm text-[#111110]"
         />
         <div>
-          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+          <label className="block text-xs font-semibold text-[#4A4A46] mb-1">
             What&apos;s New / Release Notes (one line per bullet)
           </label>
           <textarea
@@ -283,7 +283,7 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
             value={p.releaseNotes || ""}
             onChange={(e) => updatePlatform(platform, { releaseNotes: e.target.value })}
             placeholder={"New PYQ papers added\nFaster test loading & bug fixes\nImproved dark mode"}
-            className="w-full p-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
+            className="w-full p-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-sm text-[#111110]"
           />
         </div>
         <input
@@ -291,12 +291,12 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
           value={p.storeUrl}
           onChange={(e) => updatePlatform(platform, { storeUrl: e.target.value })}
           placeholder="Play Store / APK / Web URL"
-          className="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
+          className="w-full min-h-[42px] px-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-sm text-[#111110]"
         />
         {platform === "android" && (
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] text-[#7D7C76]">
             Note: Verified admins opening Android while Force Lock is active can tap{" "}
-            <strong className="text-slate-700 dark:text-slate-200">Open Admin Panel</strong> on
+            <strong className="text-[#4A4A46]">Open Admin Panel</strong> on
             the update screen to roll back if needed.
           </p>
         )}
@@ -327,21 +327,21 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
       </div>
 
       {/* Change History & One-Tap Rollback */}
-      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 sm:p-5 space-y-3">
+      <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 sm:p-5 space-y-3">
         <div className="flex items-center gap-2.5">
-          <History className="w-5 h-5 text-disha-purple dark:text-disha-purple-light" />
+          <History className="w-5 h-5 text-[#0E5A46]" />
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="text-base font-bold text-[#111110]">
               Change History & One-Tap Rollback
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#7D7C76]">
               पिछले 25 बदलावों का रिकॉर्ड — किसी भी पुराने वर्ज़न पर तुरंत वापस लौटें
             </p>
           </div>
         </div>
 
         {history.length === 0 ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400 py-4 text-center">
+          <p className="text-sm text-[#7D7C76] py-4 text-center">
             अभी तक कोई बदलाव सेव नहीं हुआ है।
           </p>
         ) : (
@@ -349,18 +349,18 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
             {history.map((entry) => (
               <div
                 key={entry.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border border-slate-100 dark:border-ink-700 bg-slate-50 dark:bg-ink-900"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border border-[#F1EFEA] bg-[#FAF9F7]"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#0E5A46]">
                       v{entry.version}
                     </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    <span className="text-xs text-[#7D7C76] truncate">
                       {new Date(entry.changedAt).toLocaleString()} · {entry.changedBy}
                     </span>
                   </div>
-                  <p className="text-sm font-medium text-slate-800 dark:text-slate-100 mt-1">
+                  <p className="text-sm font-medium text-[#111110] mt-1">
                     {entry.summary}
                   </p>
                 </div>
@@ -369,7 +369,7 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
                   type="button"
                   onClick={() => handleRollback(entry)}
                   disabled={isSaving}
-                  className="min-h-[38px] px-3.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 flex items-center justify-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-50"
+                  className="min-h-[38px] px-3.5 rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-xs font-semibold text-[#4A4A46] hover:bg-[#F1EFEA] flex items-center justify-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-50"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Restore</span>

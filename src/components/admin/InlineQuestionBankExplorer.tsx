@@ -469,41 +469,41 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
     <div className="space-y-3">
       {/* Notification toast */}
       {bannerMessage && (
-        <div className="px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-2 shadow-sm">
+        <div className="px-3.5 py-2.5 rounded-xl bg-[#0E5A46] text-white text-xs font-bold flex items-center gap-2">
           <Check className="w-4 h-4 shrink-0" />
           <span>{bannerMessage}</span>
         </div>
       )}
 
       {/* Minimal Header + Breadcrumb Bar */}
-      <div className="bg-white dark:bg-ink-800 rounded-[20px] p-3.5 sm:p-4 border border-slate-200 dark:border-ink-600 space-y-3">
+      <div className="bg-white rounded-[20px] p-3.5 sm:p-4 border-[0.75px] border-[#E8E5DF] space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             {selectedSubjectId ? (
               <button
                 type="button"
                 onClick={handleStepBack}
-                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-[#F1EFEA] hover:bg-[#E8E5DF] text-[#4A4A46] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                 title="Back"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
             ) : (
-              <div className="w-8 h-8 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0">
                 <Database className="w-4 h-4" />
               </div>
             )}
 
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
+                <h2 className="text-sm sm:text-base font-black text-[#111110] truncate">
                   Question Bank
                 </h2>
-                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light shrink-0">
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#EAF2EF] text-[#0E5A46] shrink-0">
                   {totalQuestionsCount.toLocaleString()} MCQs
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-[11px] text-[#7D7C76] truncate">
                 {subjects.length} subjects · {chapters.length} chapters
               </p>
             </div>
@@ -512,7 +512,7 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
           {/* Hierarchy quick search when browsing Subjects / Chapters / Topics */}
           {!selectedTopicId && (
             <div className="relative w-full sm:w-64">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-[#AAA8A1] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={hierarchySearch}
@@ -524,13 +524,13 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                     ? "Filter chapters..."
                     : "Filter topics..."
                 }
-                className="w-full h-8 pl-8 pr-7 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-disha-purple"
+                className="w-full h-8 pl-8 pr-7 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-xs text-[#111110] placeholder:text-[#AAA8A1] focus:outline-none focus:border-[#0E5A46]"
               />
               {hierarchySearch && (
                 <button
                   type="button"
                   onClick={() => setHierarchySearch("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#AAA8A1] hover:text-[#4A4A46] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -541,24 +541,24 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
 
         {/* Clickable Breadcrumb */}
         {selectedSubjectId && (
-          <div className="flex items-center flex-wrap gap-1 pt-2 border-t border-slate-100 dark:border-ink-700 text-[11px] font-semibold">
+          <div className="flex items-center flex-wrap gap-1 pt-2 border-t border-[#F1EFEA] text-[11px] font-semibold">
             <button
               type="button"
               onClick={handleJumpToRoot}
-              className="text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer"
+              className="text-[#0E5A46] hover:underline cursor-pointer"
             >
               All Subjects
             </button>
 
-            <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <ChevronRight className="w-3.5 h-3.5 text-[#AAA8A1] shrink-0" />
             <button
               type="button"
               onClick={handleJumpToSubject}
               className={`truncate max-w-[180px] cursor-pointer ${
-                !selectedChapterId
-                  ? "text-slate-900 dark:text-white font-bold"
-                  : "text-disha-purple dark:text-disha-purple-light hover:underline"
-              }`}
+ !selectedChapterId
+ ? "text-[#111110] font-bold"
+ : "text-[#0E5A46] hover:underline"
+ }`}
             >
               {selectedSubjectId === "__unassigned__"
                 ? "Other / Unassigned"
@@ -567,15 +567,15 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
 
             {activeChapter && (
               <>
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <ChevronRight className="w-3.5 h-3.5 text-[#AAA8A1] shrink-0" />
                 <button
                   type="button"
                   onClick={handleJumpToChapter}
                   className={`truncate max-w-[200px] cursor-pointer ${
-                    !selectedTopicId
-                      ? "text-slate-900 dark:text-white font-bold"
-                      : "text-disha-purple dark:text-disha-purple-light hover:underline"
-                  }`}
+ !selectedTopicId
+ ? "text-[#111110] font-bold"
+ : "text-[#0E5A46] hover:underline"
+ }`}
                 >
                   {getChapterDisplayName(activeChapter)}
                 </button>
@@ -584,8 +584,8 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
 
             {activeTopic && (
               <>
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="text-slate-900 dark:text-white font-bold truncate max-w-[220px]">
+                <ChevronRight className="w-3.5 h-3.5 text-[#AAA8A1] shrink-0" />
+                <span className="text-[#111110] font-bold truncate max-w-[220px]">
                   {getTopicDisplayName(activeTopic)}
                 </span>
               </>
@@ -604,17 +604,17 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                 key={subj.id}
                 type="button"
                 onClick={() => handleSelectSubject(subj.id)}
-                className="w-full text-left p-3.5 rounded-[18px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/60 dark:hover:border-disha-purple/60 transition-colors flex items-center justify-between gap-2.5 cursor-pointer group"
+                className="w-full text-left p-3.5 rounded-[18px] bg-white border-[0.75px] border-[#E8E5DF] hover:border-[#0E5A46]/60 transition-colors flex items-center justify-between gap-2.5 cursor-pointer group"
               >
                 <div className="min-w-0">
-                  <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate font-hindi">
+                  <p className="text-xs sm:text-sm font-bold text-[#111110] truncate font-hindi">
                     {subj.hindiName || subj.name}
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-[#7D7C76] mt-0.5">
                     {stats.chapterCount} chapters · {stats.questionCount.toLocaleString()} MCQs
                   </p>
                 </div>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0 transition-colors" />
+                <ChevronRight className="w-4 h-4 text-[#AAA8A1] group-hover:text-[#0E5A46] shrink-0 transition-colors" />
               </button>
             );
           })}
@@ -623,18 +623,18 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
             <button
               type="button"
               onClick={() => handleSelectSubject("__unassigned__")}
-              className="w-full text-left p-3.5 rounded-[18px] bg-white dark:bg-ink-800 border border-dashed border-slate-300 dark:border-ink-600 hover:border-disha-purple/60 transition-colors flex items-center justify-between gap-2.5 cursor-pointer group"
+              className="w-full text-left p-3.5 rounded-[18px] bg-white border border-dashed border-[#E6E3DC] hover:border-[#0E5A46]/60 transition-colors flex items-center justify-between gap-2.5 cursor-pointer group"
             >
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 truncate">
+                <p className="text-xs sm:text-sm font-bold text-[#4A4A46] truncate">
                   Other / Unassigned
                 </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-[#7D7C76] mt-0.5">
                   {unassignedStats.chapterCount} chapters ·{" "}
                   {unassignedStats.questionCount.toLocaleString()} MCQs
                 </p>
               </div>
-              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0 transition-colors" />
+              <ChevronRight className="w-4 h-4 text-[#AAA8A1] group-hover:text-[#0E5A46] shrink-0 transition-colors" />
             </button>
           )}
         </div>
@@ -644,7 +644,7 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
       {selectedSubjectId && !selectedChapterId && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
           {filteredChapters.length === 0 ? (
-            <div className="col-span-full p-8 text-center rounded-[18px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs text-slate-500">
+            <div className="col-span-full p-8 text-center rounded-[18px] bg-white border-[0.75px] border-[#E8E5DF] text-xs text-[#7D7C76]">
               No chapters found in this subject.
             </div>
           ) : (
@@ -658,17 +658,17 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                   key={chap.id}
                   type="button"
                   onClick={() => handleSelectChapter(chap)}
-                  className="w-full text-left p-3.5 rounded-[18px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/60 transition-colors flex items-center justify-between gap-2.5 cursor-pointer group"
+                  className="w-full text-left p-3.5 rounded-[18px] bg-white border-[0.75px] border-[#E8E5DF] hover:border-[#0E5A46]/60 transition-colors flex items-center justify-between gap-2.5 cursor-pointer group"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate font-hindi">
+                    <p className="text-xs sm:text-sm font-bold text-[#111110] truncate font-hindi">
                       {getChapterDisplayName(chap)}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-[11px] text-[#7D7C76] mt-0.5">
                       {(chap.topics || []).length} topics · {qCount.toLocaleString()} MCQs
                     </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0 transition-colors" />
+                  <ChevronRight className="w-4 h-4 text-[#AAA8A1] group-hover:text-[#0E5A46] shrink-0 transition-colors" />
                 </button>
               );
             })
@@ -680,7 +680,7 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
       {selectedSubjectId && selectedChapterId && !selectedTopicId && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
           {filteredTopics.length === 0 ? (
-            <div className="col-span-full p-8 text-center rounded-[18px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs text-slate-500">
+            <div className="col-span-full p-8 text-center rounded-[18px] bg-white border-[0.75px] border-[#E8E5DF] text-xs text-[#7D7C76]">
               No topics found in this chapter.
             </div>
           ) : (
@@ -692,18 +692,18 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                   key={topic.id}
                   type="button"
                   onClick={() => handleSelectTopic(topic)}
-                  className="w-full text-left p-3.5 rounded-[18px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/60 transition-colors flex items-center justify-between gap-2.5 cursor-pointer group"
+                  className="w-full text-left p-3.5 rounded-[18px] bg-white border-[0.75px] border-[#E8E5DF] hover:border-[#0E5A46]/60 transition-colors flex items-center justify-between gap-2.5 cursor-pointer group"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate font-hindi">
+                    <p className="text-xs sm:text-sm font-bold text-[#111110] truncate font-hindi">
                       {getTopicDisplayName(topic)}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-[11px] text-[#7D7C76] mt-0.5">
                       {subCount > 0 ? `${subCount} sub-topics · ` : ""}
                       {qCount.toLocaleString()} MCQs
                     </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0 transition-colors" />
+                  <ChevronRight className="w-4 h-4 text-[#AAA8A1] group-hover:text-[#0E5A46] shrink-0 transition-colors" />
                 </button>
               );
             })
@@ -716,9 +716,9 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
         <div className="space-y-3">
           {/* Sub-topic pills (shown only when topic has sub-topics) */}
           {activeTopicSubTopics.length > 0 && (
-            <div className="bg-white dark:bg-ink-800 rounded-[18px] p-3 border border-slate-200 dark:border-ink-600">
-              <div className="flex items-center gap-1.5 mb-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                <Layers className="w-3.5 h-3.5 text-disha-purple" />
+            <div className="bg-white rounded-[18px] p-3 border-[0.75px] border-[#E8E5DF]">
+              <div className="flex items-center gap-1.5 mb-2 text-[11px] font-bold text-[#7D7C76]">
+                <Layers className="w-3.5 h-3.5 text-[#0E5A46]" />
                 <span>Sub-topics</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -729,10 +729,10 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                     setSelectedQuestionIds(new Set());
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                    subTopicFilter === "all"
-                      ? "bg-disha-purple text-white"
-                      : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-ink-600"
-                  }`}
+ subTopicFilter === "all"
+ ? "bg-[#111110] text-white"
+ : "bg-[#F1EFEA] text-[#4A4A46] hover:bg-[#E8E5DF]"
+ }`}
                 >
                   All ({baseTopicQuestions.length})
                 </button>
@@ -748,10 +748,10 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                         setSelectedQuestionIds(new Set());
                       }}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer font-hindi ${
-                        subTopicFilter === st.id
-                          ? "bg-disha-purple text-white"
-                          : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-ink-600"
-                      }`}
+ subTopicFilter === st.id
+ ? "bg-[#111110] text-white"
+ : "bg-[#F1EFEA] text-[#4A4A46] hover:bg-[#E8E5DF]"
+ }`}
                     >
                       {getSubTopicDisplayName(st)} ({cnt})
                     </button>
@@ -766,10 +766,10 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                       setSelectedQuestionIds(new Set());
                     }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                      subTopicFilter === "__none__"
-                        ? "bg-disha-purple text-white"
-                        : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-ink-600"
-                    }`}
+ subTopicFilter === "__none__"
+ ? "bg-[#111110] text-white"
+ : "bg-[#F1EFEA] text-[#4A4A46] hover:bg-[#E8E5DF]"
+ }`}
                   >
                     Direct ({subTopicCounts.unassigned})
                   </button>
@@ -780,10 +780,10 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
 
           {/* Year Filter Pills & Quick Move */}
           {(yearCounts.years.length > 0 || yearFilter !== YEAR_FILTER_ALL) && (
-            <div className="bg-white dark:bg-ink-800 rounded-[18px] p-3 border border-slate-200 dark:border-ink-600 space-y-2">
+            <div className="bg-white rounded-[18px] p-3 border-[0.75px] border-[#E8E5DF] space-y-2">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                  <Calendar className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#7D7C76]">
+                  <Calendar className="w-3.5 h-3.5 text-[#9E6312]" />
                   <span>Filter by Year</span>
                 </div>
                 {yearFilter !== YEAR_FILTER_ALL &&
@@ -795,7 +795,7 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                         setSelectedQuestionIds(new Set(filteredTopicQuestions.map((q) => q.id)));
                         setShowBulkMoveModal(true);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap shadow-xs cursor-pointer active:scale-95 transition-ui"
+                      className="px-3 py-1.5 rounded-xl bg-[#111110] hover:bg-[#111110] text-white text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer active:scale-95 transition-ui"
                     >
                       <FolderInput className="w-3.5 h-3.5" />
                       <span>
@@ -815,10 +815,10 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                     setVisibleLimit(INITIAL_VISIBLE_LIMIT);
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                    yearFilter === YEAR_FILTER_ALL
-                      ? "bg-amber-600 text-white"
-                      : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-ink-600"
-                  }`}
+ yearFilter === YEAR_FILTER_ALL
+ ? "bg-[#9E6312] text-white"
+ : "bg-[#F1EFEA] text-[#4A4A46] hover:bg-[#E8E5DF]"
+ }`}
                 >
                   All Years ({scopedTopicQuestions.length})
                 </button>
@@ -833,10 +833,10 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                       setVisibleLimit(INITIAL_VISIBLE_LIMIT);
                     }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-colors cursor-pointer ${
-                      yearFilter === year
-                        ? "bg-amber-600 text-white"
-                        : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-ink-600"
-                    }`}
+ yearFilter === year
+ ? "bg-[#9E6312] text-white"
+ : "bg-[#F1EFEA] text-[#4A4A46] hover:bg-[#E8E5DF]"
+ }`}
                   >
                     {year} ({count})
                   </button>
@@ -851,10 +851,10 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                       setVisibleLimit(INITIAL_VISIBLE_LIMIT);
                     }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                      yearFilter === YEAR_FILTER_NONE
-                        ? "bg-amber-600 text-white"
-                        : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-ink-600"
-                    }`}
+ yearFilter === YEAR_FILTER_NONE
+ ? "bg-[#9E6312] text-white"
+ : "bg-[#F1EFEA] text-[#4A4A46] hover:bg-[#E8E5DF]"
+ }`}
                   >
                     No Year ({yearCounts.noYearCount})
                   </button>
@@ -864,22 +864,22 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
           )}
 
           {/* Manage Questions Toolbar */}
-          <div className="bg-white dark:bg-ink-800 rounded-[18px] p-3.5 border border-slate-200 dark:border-ink-600 space-y-2.5">
+          <div className="bg-white rounded-[18px] p-3.5 border-[0.75px] border-[#E8E5DF] space-y-2.5">
             <div className="flex flex-col sm:flex-row gap-2">
               <div className="relative flex-1">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-[#AAA8A1] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={questionSearch}
                   onChange={(e) => setQuestionSearch(e.target.value)}
                   placeholder="Search question text, option, exam, or ID..."
-                  className="w-full h-9 pl-8 pr-8 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-disha-purple"
+                  className="w-full h-9 pl-8 pr-8 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-xs text-[#111110] placeholder:text-[#AAA8A1] focus:outline-none focus:border-[#0E5A46]"
                 />
                 {questionSearch && (
                   <button
                     type="button"
                     onClick={() => setQuestionSearch("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#AAA8A1] hover:text-[#4A4A46] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -893,10 +893,10 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                     type="button"
                     onClick={() => setFilterType(type)}
                     className={`h-9 px-3 rounded-xl text-xs font-bold capitalize transition-colors cursor-pointer ${
-                      filterType === type
-                        ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900"
-                        : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300"
-                    }`}
+ filterType === type
+ ? "bg-[#111110] text-white"
+ : "bg-[#F1EFEA] text-[#4A4A46]"
+ }`}
                   >
                     {type === "custom" ? "Added" : type}
                   </button>
@@ -905,12 +905,12 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
             </div>
 
             {/* Bulk Selection & Actions Row */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-ink-700">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F1EFEA]">
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={handleToggleSelectAll}
-                  className="h-8 px-2.5 rounded-lg bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                  className="h-8 px-2.5 rounded-lg bg-[#F1EFEA] hover:bg-[#E8E5DF] text-xs font-bold text-[#4A4A46] cursor-pointer"
                 >
                   {allFilteredSelected ? "Deselect All" : `Select All (${filteredTopicQuestions.length})`}
                 </button>
@@ -920,7 +920,7 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                     key={qty}
                     type="button"
                     onClick={() => handleSelectCustomQuantity(qty)}
-                    className="h-8 px-2 rounded-lg bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:border-disha-purple cursor-pointer"
+                    className="h-8 px-2 rounded-lg bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-[11px] font-bold text-[#4A4A46] hover:border-[#0E5A46] cursor-pointer"
                   >
                     {qty}
                   </button>
@@ -936,31 +936,31 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                       setQuantityError(null);
                     }}
                     placeholder="Qty"
-                    className="w-14 h-8 px-2 rounded-lg bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-[11px] text-slate-900 dark:text-white focus:outline-none focus:border-disha-purple"
+                    className="w-14 h-8 px-2 rounded-lg bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-[11px] text-[#111110] focus:outline-none focus:border-[#0E5A46]"
                   />
                   <button
                     type="button"
                     onClick={() => handleSelectCustomQuantity()}
-                    className="h-8 px-2 rounded-lg bg-slate-100 dark:bg-ink-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                    className="h-8 px-2 rounded-lg bg-[#F1EFEA] text-[11px] font-bold text-[#4A4A46] cursor-pointer"
                   >
                     Pick
                   </button>
                 </div>
                 {quantityError && (
-                  <span className="text-[11px] text-rose-500 font-semibold">{quantityError}</span>
+                  <span className="text-[11px] text-[#B8422B] font-semibold">{quantityError}</span>
                 )}
               </div>
 
               {selectedQuestionIds.size > 0 && (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light mr-1">
+                  <span className="text-xs font-bold text-[#0E5A46] mr-1">
                     {selectedQuestionIds.size} selected
                   </span>
                   {onBulkMoveQuestions && (
                     <button
                       type="button"
                       onClick={() => setShowBulkMoveModal(true)}
-                      className="h-8 px-2.5 rounded-lg bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      className="h-8 px-2.5 rounded-lg bg-[#111110] hover:bg-[#111110] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <FolderInput className="w-3.5 h-3.5" />
                       <span>Move</span>
@@ -970,7 +970,7 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                     <button
                       type="button"
                       onClick={() => setShowBulkDeleteModal(true)}
-                      className="h-8 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      className="h-8 px-2.5 rounded-lg bg-[#B8422B] hover:bg-[#B8422B] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Delete</span>
@@ -979,7 +979,7 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                   <button
                     type="button"
                     onClick={() => setSelectedQuestionIds(new Set())}
-                    className="h-8 w-8 rounded-lg bg-slate-100 dark:bg-ink-700 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center cursor-pointer"
+                    className="h-8 w-8 rounded-lg bg-[#F1EFEA] text-[#7D7C76] hover:text-[#111110] flex items-center justify-center cursor-pointer"
                     title="Clear selection"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -991,11 +991,11 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
 
           {/* Questions List */}
           {isLoadingTopicQuestions ? (
-            <div className="p-8 text-center rounded-[18px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs text-slate-500">
+            <div className="p-8 text-center rounded-[18px] bg-white border-[0.75px] border-[#E8E5DF] text-xs text-[#7D7C76]">
               Loading questions...
             </div>
           ) : filteredTopicQuestions.length === 0 ? (
-            <div className="p-8 text-center rounded-[18px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-xs text-slate-500">
+            <div className="p-8 text-center rounded-[18px] bg-white border-[0.75px] border-[#E8E5DF] text-xs text-[#7D7C76]">
               No questions found in this selection.
             </div>
           ) : (
@@ -1025,7 +1025,7 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                 <button
                   type="button"
                   onClick={() => setVisibleLimit((prev) => prev + VISIBLE_STEP)}
-                  className="w-full py-2.5 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-white border-[0.75px] border-[#E8E5DF] hover:border-[#0E5A46] text-xs font-bold text-[#4A4A46] cursor-pointer"
                 >
                   Load more ({filteredTopicQuestions.length - visibleLimit} remaining)
                 </button>

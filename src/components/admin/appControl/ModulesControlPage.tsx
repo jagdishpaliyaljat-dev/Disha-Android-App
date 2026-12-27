@@ -27,25 +27,25 @@ const STATE_OPTIONS: Array<{
     id: "on",
     label: "ON",
     icon: CheckCircle2,
-    activeClass: "bg-emerald-600 text-white border-emerald-600",
+    activeClass: "bg-[#0E5A46] text-white border-[#0E5A46]",
   },
   {
     id: "vip_only",
     label: "VIP Only",
     icon: Crown,
-    activeClass: "bg-amber-500 text-white border-amber-500",
+    activeClass: "bg-[#9E6312] text-white border-[#9E6312]",
   },
   {
     id: "maintenance",
     label: "Maint.",
     icon: Wrench,
-    activeClass: "bg-rose-600 text-white border-rose-600",
+    activeClass: "bg-[#B8422B] text-white border-[#B8422B]",
   },
   {
     id: "hidden",
     label: "Hidden",
     icon: EyeOff,
-    activeClass: "bg-slate-700 text-white border-slate-700",
+    activeClass: "bg-[#4A4A46] text-white border-[#4A4A46]",
   },
 ];
 
@@ -144,15 +144,15 @@ export const ModulesControlPage: React.FC<Props> = ({ adminEmail = "admin" }) =>
       onChangeNotifyMessage={setNotifyMessage}
     >
       {/* Search + Category Filter + Bulk ON */}
-      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-3.5 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+      <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-3.5 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#AAA8A1] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="फ़ीचर खोजें (e.g. Live Test, AI, PYQ)..."
-            className="w-full min-h-[42px] pl-9 pr-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
+            className="w-full min-h-[42px] pl-9 pr-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-sm text-[#111110]"
           />
         </div>
 
@@ -163,10 +163,10 @@ export const ModulesControlPage: React.FC<Props> = ({ adminEmail = "admin" }) =>
               type="button"
               onClick={() => setCategoryFilter(cat)}
               className={`min-h-[38px] px-3 rounded-xl text-xs font-semibold capitalize cursor-pointer shrink-0 ${
-                categoryFilter === cat
-                  ? "bg-disha-purple text-white"
-                  : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200"
-              }`}
+ categoryFilter === cat
+ ? "bg-[#111110] text-white"
+ : "bg-[#F1EFEA] text-[#4A4A46]"
+ }`}
             >
               {cat}
             </button>
@@ -174,7 +174,7 @@ export const ModulesControlPage: React.FC<Props> = ({ adminEmail = "admin" }) =>
           <button
             type="button"
             onClick={handleBulkAllOn}
-            className="min-h-[38px] px-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 cursor-pointer shrink-0"
+            className="min-h-[38px] px-3 rounded-xl text-xs font-semibold bg-[#EAF2EF] text-[#093E30] border border-[#C9DDD5] cursor-pointer shrink-0"
           >
             All ON
           </button>
@@ -186,21 +186,21 @@ export const ModulesControlPage: React.FC<Props> = ({ adminEmail = "admin" }) =>
         {modulesList.map((mod) => (
           <div
             key={mod.key}
-            className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-3"
+            className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 space-y-3"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                <h3 className="text-sm sm:text-base font-bold text-[#111110] truncate">
                   {mod.label}
                 </h3>
-                <p className="text-xs font-medium text-disha-purple dark:text-disha-purple-light">
+                <p className="text-xs font-medium text-[#0E5A46]">
                   {mod.hindiLabel}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-[#7D7C76] mt-0.5">
                   {mod.description}
                 </p>
               </div>
-              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 shrink-0">
+              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-md bg-[#F1EFEA] text-[#4A4A46] shrink-0">
                 {mod.category}
               </span>
             </div>
@@ -216,10 +216,10 @@ export const ModulesControlPage: React.FC<Props> = ({ adminEmail = "admin" }) =>
                     type="button"
                     onClick={() => setModuleState(mod.key, opt.id)}
                     className={`min-h-[40px] px-1.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors ${
-                      active
-                        ? opt.activeClass
-                        : "border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100"
-                    }`}
+ active
+ ? opt.activeClass
+ : "border-[#E8E5DF] bg-[#FAF9F7] text-[#4A4A46] hover:bg-[#F1EFEA]"
+ }`}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">{opt.label}</span>
@@ -234,7 +234,7 @@ export const ModulesControlPage: React.FC<Props> = ({ adminEmail = "admin" }) =>
                 value={mod.maintenanceMessage}
                 onChange={(e) => setModuleMessage(mod.key, e.target.value)}
                 placeholder="Maintenance message for users..."
-                className="w-full min-h-[40px] px-3 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/50 dark:bg-rose-950/30 text-xs text-slate-900 dark:text-white"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#EBC8C0] bg-[#FCEEEB]/50 text-xs text-[#111110]"
               />
             )}
           </div>

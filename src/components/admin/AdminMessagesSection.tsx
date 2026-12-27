@@ -130,31 +130,31 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
     switch (status) {
       case "new":
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#EAF2EF] text-[#0E5A46]">
             New
           </span>
         );
       case "read":
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-100 dark:bg-ink-900 text-slate-500 dark:text-slate-400">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#F1EFEA] text-[#7D7C76]">
             Read
           </span>
         );
       case "replied":
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#EAF2EF] text-[#0E5A46]">
             Solved
           </span>
         );
       case "archived":
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#FBF2E1] text-[#9E6312]">
             Archived
           </span>
         );
       default:
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-100 dark:bg-ink-900 text-slate-500">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#F1EFEA] text-[#7D7C76]">
             {status}
           </span>
         );
@@ -164,23 +164,23 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
   return (
     <div className="space-y-4 pb-12">
       {/* Minimal Header */}
-      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-4 flex items-center justify-between gap-3">
+      <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0">
             <Inbox className="w-4 h-4" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
+              <h2 className="text-base sm:text-lg font-black text-[#111110] tracking-tight truncate">
                 Inbox
               </h2>
               {newCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[10px] font-black shrink-0">
+                <span className="px-2 py-0.5 rounded-full bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-black shrink-0">
                   {newCount} New
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+            <p className="text-[11px] text-[#7D7C76] truncate">
               Student inquiries &amp; contact messages ({messages.length})
             </p>
           </div>
@@ -191,9 +191,9 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
           onClick={() => fetchMessages(true)}
           disabled={refreshing || loading}
           aria-label="Refresh inbox"
-          className="h-9 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+          className="h-9 px-3 bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] text-[#4A4A46] hover:border-[#0E5A46] rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-disha-purple" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-[#0E5A46]" : ""}`} />
           <span className="hidden sm:inline">{refreshing ? "Syncing..." : "Refresh"}</span>
         </button>
       </div>
@@ -201,19 +201,19 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Left: Message List (hidden on mobile when a thread is open) */}
         <div className={`lg:col-span-5 space-y-3 ${selectedMessage ? "hidden lg:block" : "block"}`}>
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3 space-y-2.5">
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-3 space-y-2.5">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#AAA8A1]" />
               <input
                 type="text"
                 placeholder="Search name, email or subject..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple"
+                className="w-full pl-9 pr-3 py-2 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-medium text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46]"
               />
             </div>
 
-            <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl">
+            <div className="grid grid-cols-4 gap-1 p-1 bg-[#F1EFEA] rounded-xl">
               {[
                 { id: "all", label: "All" },
                 { id: "new", label: "New" },
@@ -225,10 +225,10 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
                   type="button"
                   onClick={() => setFilterStatus(st.id)}
                   className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-ui cursor-pointer truncate ${
-                    filterStatus === st.id
-                      ? "bg-disha-purple text-white shadow-xs"
-                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                  }`}
+ filterStatus === st.id
+ ? "bg-[#111110] text-white"
+ : "text-[#4A4A46] hover:text-[#111110]"
+ }`}
                 >
                   {st.label}
                 </button>
@@ -236,18 +236,18 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
             </div>
           </div>
 
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] overflow-hidden">
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] overflow-hidden">
             {loading ? (
               <ListRowSkeleton count={6} />
             ) : filteredMessages.length === 0 ? (
               <div className="py-14 px-4 text-center space-y-2">
-                <Mail className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
-                <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                <Mail className="w-8 h-8 text-[#E6E3DC] mx-auto" />
+                <p className="text-xs font-bold text-[#7D7C76]">
                   No messages found
                 </p>
               </div>
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-ink-600/60 max-h-[580px] overflow-y-auto">
+              <div className="divide-y divide-[#F1EFEA] max-h-[580px] overflow-y-auto">
                 {filteredMessages.map((msg) => {
                   const isActive = selectedMessage?.id === msg.id;
                   return (
@@ -259,30 +259,30 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
                         if (msg.status === "new") handleUpdateStatus(msg.id, "read");
                       }}
                       className={`w-full text-left p-3.5 transition-colors flex items-start gap-3 cursor-pointer ${
-                        isActive
-                          ? "bg-disha-purple/8 dark:bg-disha-purple/15 border-l-2 border-disha-purple"
-                          : "hover:bg-slate-50 dark:hover:bg-ink-700/40"
-                      }`}
+ isActive
+ ? "bg-[#EAF2EF] border-l-2 border-[#0E5A46]"
+ : "hover:bg-[#FAF9F7]"
+ }`}
                     >
                       <div
                         className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-black text-xs uppercase ${
-                          msg.status === "new"
-                            ? "bg-disha-purple text-white"
-                            : "bg-slate-100 dark:bg-ink-900 text-slate-500 dark:text-slate-400"
-                        }`}
+ msg.status === "new"
+ ? "bg-[#111110] text-white"
+ : "bg-[#F1EFEA] text-[#7D7C76]"
+ }`}
                       >
                         {msg.name.charAt(0)}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          <p className="text-xs font-bold text-[#111110] truncate">
                             {msg.name}
                           </p>
-                          <span className="text-[10px] font-medium text-slate-400 tabular-nums shrink-0">
+                          <span className="text-[10px] font-medium text-[#AAA8A1] tabular-nums shrink-0">
                             {formatDate(msg.createdAt).split(",")[0]}
                           </span>
                         </div>
-                        <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate mt-0.5">
+                        <p className="text-[11px] font-semibold text-[#4A4A46] truncate mt-0.5">
                           {msg.subject}
                         </p>
                         <div className="mt-1.5 flex items-center gap-2">
@@ -300,13 +300,13 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
         {/* Right: Message Detail (primary on mobile when selected) */}
         <div className={`lg:col-span-7 ${selectedMessage ? "block" : "hidden lg:block"}`}>
           {selectedMessage ? (
-            <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] overflow-hidden">
+            <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] overflow-hidden">
               {/* Mobile Back Bar */}
-              <div className="lg:hidden px-4 py-2.5 border-b border-slate-100 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 flex items-center justify-between">
+              <div className="lg:hidden px-4 py-2.5 border-b border-[#F1EFEA] bg-[#FAF9F7] flex items-center justify-between">
                 <button
                   type="button"
                   onClick={() => setSelectedMessage(null)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-disha-purple cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4A4A46] hover:text-[#0E5A46] cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Back to Inbox</span>
@@ -314,16 +314,16 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
                 {getStatusBadge(selectedMessage.status)}
               </div>
 
-              <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-ink-600 flex items-center justify-between gap-3">
+              <div className="p-4 sm:p-5 border-b border-[#F1EFEA] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center font-black text-sm uppercase shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center font-black text-sm uppercase shrink-0">
                     {selectedMessage.name.charAt(0)}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                    <h3 className="text-sm sm:text-base font-bold text-[#111110] truncate">
                       {selectedMessage.name}
                     </h3>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    <p className="text-[11px] text-[#7D7C76] truncate">
                       {selectedMessage.email}
                     </p>
                   </div>
@@ -333,7 +333,7 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
                   type="button"
                   onClick={() => handleDelete(selectedMessage.id)}
                   disabled={Boolean(isDeleting)}
-                  className="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white flex items-center justify-center transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
+                  className="w-9 h-9 rounded-xl bg-[#FCEEEB] text-[#B8422B] hover:bg-[#B8422B] hover:text-white flex items-center justify-center transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
                   title="Delete Inquiry"
                   aria-label="Delete Inquiry"
                 >
@@ -347,9 +347,9 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
 
               <div className="p-4 sm:p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                  <span className="text-slate-500 dark:text-slate-400">
+                  <span className="text-[#7D7C76]">
                     Received:{" "}
-                    <strong className="text-slate-800 dark:text-slate-200 tabular-nums">
+                    <strong className="text-[#111110] tabular-nums">
                       {formatDate(selectedMessage.createdAt)}
                     </strong>
                   </span>
@@ -357,15 +357,15 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
                 </div>
 
                 <div className="space-y-1">
-                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                  <p className="text-[10px] font-black uppercase tracking-wider text-[#AAA8A1]">
                     Subject
                   </p>
-                  <p className="text-sm font-bold text-slate-900 dark:text-white">
+                  <p className="text-sm font-bold text-[#111110]">
                     {selectedMessage.subject}
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl border border-slate-200/80 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-slate-700 dark:text-slate-200 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">
+                <div className="p-4 rounded-xl border-[0.75px] border-[#E8E5DF]/80 bg-[#FAF9F7] text-[#4A4A46] text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">
                   {selectedMessage.message}
                 </div>
 
@@ -373,7 +373,7 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
                   <button
                     type="button"
                     onClick={() => handleUpdateStatus(selectedMessage.id, "replied")}
-                    className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-9 px-3.5 bg-[#111110] hover:bg-[#111110] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>Mark Solved</span>
@@ -382,7 +382,7 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
                   {selectedMessage.email && (
                     <a
                       href={`mailto:${encodeURIComponent(selectedMessage.email)}?subject=${encodeURIComponent(`Re: ${selectedMessage.subject}`)}`}
-                      className="h-9 px-3.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-disha-purple rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
+                      className="h-9 px-3.5 bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] text-[#4A4A46] hover:border-[#0E5A46] rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>Reply Email</span>
@@ -392,7 +392,7 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
                   <button
                     type="button"
                     onClick={() => handleUpdateStatus(selectedMessage.id, "archived")}
-                    className="h-9 px-3.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:border-amber-500 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-9 px-3.5 bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] text-[#4A4A46] hover:border-[#9E6312] rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Archive className="w-3.5 h-3.5" />
                     <span>Archive</span>
@@ -401,14 +401,14 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
               </div>
             </div>
           ) : (
-            <div className="h-full min-h-[360px] rounded-[20px] border border-dashed border-slate-200 dark:border-ink-600 bg-white/50 dark:bg-ink-800/50 flex flex-col items-center justify-center p-8 text-center">
-              <div className="w-11 h-11 rounded-2xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center mb-3">
+            <div className="h-full min-h-[360px] rounded-[20px] border border-dashed border-[#E8E5DF] bg-white/50 flex flex-col items-center justify-center p-8 text-center">
+              <div className="w-11 h-11 rounded-2xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center mb-3">
                 <Mail className="w-5 h-5" />
               </div>
-              <p className="text-xs font-black text-slate-800 dark:text-white">
+              <p className="text-xs font-black text-[#111110]">
                 Select a message
               </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 max-w-[220px]">
+              <p className="text-[11px] text-[#7D7C76] mt-1 max-w-[220px]">
                 Tap any student inquiry from the list to read and resolve it.
               </p>
             </div>

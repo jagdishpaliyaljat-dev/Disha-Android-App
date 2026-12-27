@@ -276,62 +276,63 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="admin-studio fixed inset-0 z-[180] flex flex-col w-full h-[100dvh] bg-[#FAF9F7] overflow-hidden">
       <motion.div
-        initial={{ opacity: 0, y: 16, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 12, scale: 0.985 }}
-        transition={{ type: "spring", stiffness: 260, damping: 28 }}
-        className="admin-elevated rounded-[20px] w-full max-w-5xl max-h-[92dvh] flex flex-col overflow-hidden"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.16 }}
+        className="w-full h-full bg-[#FAF9F7] flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-800/90 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+        <div className="px-[22px] sm:px-6 lg:px-8 pt-[calc(0.875rem+env(safe-area-inset-top,0px))] pb-4 border-b-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-[14px] bg-[#FBF2E1] border-[0.75px] border-[#E8D5B0] flex items-center justify-center text-[#9E6312] shrink-0">
               <ArchiveRestore className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="as-headline-sm text-[#111110] truncate">
                   Question Recycle Bin (क्वेश्चन रीसायकल बिन)
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FBF2E1] text-[#9E6312] border-[0.75px] border-[#E8D5B0] tabular-nums shrink-0">
                   {recycleBinQuestions.length} हटाये गये प्रश्न
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="as-body-sm text-[#7D7C76] truncate">
                 गलती से हटाए गए प्रश्नों को एक-क्लिक में रीस्टोर करें या सुरक्षित रूप से हमेशा के लिए हटाएं।
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {isSupabaseConfigured() && (
               <button
                 onClick={handleFetchCloudRecycleBin}
                 disabled={isFetchingCloud || isProcessing}
-                className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition-ui flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-2 bg-[#F1EFEA] hover:bg-[#E8E5DF] border-[0.75px] border-[#E8E5DF] text-[#4A4A46] hover:text-[#111110] rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 title="Fetch soft-deleted questions from Supabase"
               >
-                <Cloud className="w-3.5 h-3.5 text-sky-400" />
+                <Cloud className="w-3.5 h-3.5 text-[#0E5A46]" />
                 <span className="hidden sm:inline">Fetch Cloud</span>
-                {isFetchingCloud && <Loader2 className="w-3 h-3 animate-spin text-sky-400" />}
+                {isFetchingCloud && <Loader2 className="w-3 h-3 animate-spin text-[#0E5A46]" />}
               </button>
             )}
             <button
               onClick={onClose}
-              className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+              aria-label="Close"
+              className="w-10 h-10 rounded-full bg-[#F1EFEA] text-[#4A4A46] hover:text-[#111110] hover:bg-[#E8E5DF] flex items-center justify-center transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {/* Action Controls & Filters */}
-        <div className="p-4 bg-slate-100 dark:bg-ink-800/60 border-b border-slate-200 dark:border-ink-600 space-y-3">
+        <div className="p-4 bg-[#F1EFEA] border-b border-[#E8E5DF] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Search */}
             <div className="relative flex-1 min-w-[240px]">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#7D7C76]" />
               <input
                 type="text"
                 placeholder="प्रश्न, आईडी, विकल्प या व्याख्या खोजें..."
@@ -340,7 +341,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
                   setSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full pl-9 pr-3 py-2 bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm text-slate-700 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:border-amber-500 transition-colors"
+                className="w-full pl-9 pr-3 py-2 bg-[#F1EFEA]/80 border-[0.75px] border-[#E8E5DF] rounded-xl text-sm text-[#4A4A46] placeholder-[#AAA8A1] focus:outline-hidden focus:border-[#9E6312] transition-colors"
               />
             </div>
 
@@ -353,7 +354,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
                   setSelectedChapterId("ALL");
                   setCurrentPage(1);
                 }}
-                className="px-3 py-2 bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs text-slate-700 dark:text-slate-200 focus:outline-hidden focus:border-amber-500"
+                className="px-3 py-2 bg-[#F1EFEA]/80 border-[0.75px] border-[#E8E5DF] rounded-xl text-xs text-[#4A4A46] focus:outline-hidden focus:border-[#9E6312]"
               >
                 <option value="ALL">सभी विषय (All Subjects)</option>
                 {subjects.map((s) => (
@@ -369,7 +370,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
               <button
                 disabled={selectedIds.size === 0 || isProcessing}
                 onClick={() => setConfirmAction("restore")}
-                className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 bg-[#0E5A46] hover:bg-[#1F8A68] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl transition-ui flex items-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>चयनित रीस्टोर करें ({selectedIds.size})</span>
@@ -378,7 +379,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
               <button
                 disabled={selectedIds.size === 0 || isProcessing}
                 onClick={() => setConfirmAction("permanent_delete")}
-                className="px-3.5 py-2 bg-rose-600/80 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 bg-[#B8422B] hover:bg-[#993420] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl transition-ui flex items-center gap-1.5 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>स्थायी हटाएं ({selectedIds.size})</span>
@@ -388,10 +389,10 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
                 <button
                   disabled={isProcessing}
                   onClick={() => setConfirmAction("empty_all")}
-                  className="px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-rose-950/60 hover:text-rose-400 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded-xl transition-ui flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-2 bg-[#F1EFEA] hover:bg-[#FCEEEB] hover:text-[#B8422B] border-[0.75px] border-[#E8E5DF] text-[#4A4A46] text-xs font-semibold rounded-xl transition-ui flex items-center gap-1.5 cursor-pointer"
                   title="रीसायकल बिन खाली करें"
                 >
-                  <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                  <Trash2 className="w-3.5 h-3.5 text-[#B8422B]" />
                   <span>बिन खाली करें</span>
                 </button>
               )}
@@ -399,16 +400,16 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
           </div>
 
           {/* Select all & Stats Bar */}
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1">
+          <div className="flex items-center justify-between text-xs text-[#7D7C76] pt-1">
             <button
               onClick={toggleSelectAllPage}
-              className="flex items-center gap-2 hover:text-slate-200 cursor-pointer font-medium"
+              className="flex items-center gap-2 hover:text-[#E8E5DF] cursor-pointer font-medium"
             >
               {paginatedQuestions.length > 0 &&
               paginatedQuestions.every((q) => selectedIds.has(q.id)) ? (
-                <CheckSquare className="w-4 h-4 text-amber-400" />
+                <CheckSquare className="w-4 h-4 text-[#9E6312]" />
               ) : (
-                <Square className="w-4 h-4 text-slate-600" />
+                <Square className="w-4 h-4 text-[#4A4A46]" />
               )}
               <span>इस पेज के सभी चुनें ({paginatedQuestions.length})</span>
             </button>
@@ -421,12 +422,12 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
         {/* Question List */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {filteredQuestions.length === 0 ? (
-            <div className="py-16 text-center text-slate-500 flex flex-col items-center justify-center">
-              <ArchiveRestore className="w-12 h-12 text-slate-700 mb-3" />
-              <p className="text-base font-semibold text-slate-500 dark:text-slate-400">
+            <div className="py-16 text-center text-[#7D7C76] flex flex-col items-center justify-center">
+              <ArchiveRestore className="w-12 h-12 text-[#4A4A46] mb-3" />
+              <p className="text-base font-semibold text-[#7D7C76]">
                 रीसायकल बिन में कोई प्रश्न नहीं है!
               </p>
-              <p className="text-xs text-slate-500 max-w-md mt-1">
+              <p className="text-xs text-[#7D7C76] max-w-md mt-1">
                 जब भी कोई प्रश्न हटाया जाता है, वह यहाँ सुरक्षित संग्रहीत होता है ताकि आवश्यकता पड़ने पर उसे तुरंत वापस लाया जा सके।
               </p>
             </div>
@@ -440,43 +441,43 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
                   key={q.id}
                   onClick={() => toggleSelect(q.id)}
                   className={`p-3.5 rounded-xl border transition-ui cursor-pointer ${
-                    isSelected
-                      ? "bg-amber-950/20 border-amber-500/50 shadow-xs"
-                      : "bg-slate-100/40 dark:bg-slate-800/40 border-slate-200 dark:border-ink-600 hover:border-slate-700"
-                  }`}
+ isSelected
+ ? "bg-[#FBF2E1] border-[#E8D5B0]"
+ : "bg-[#F1EFEA]/40 border-[#E8E5DF] hover:border-[#4A4A46]"
+ }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 flex-1">
                       <div className="pt-0.5" onClick={(e) => e.stopPropagation()}>
                         <button
                           onClick={() => toggleSelect(q.id)}
-                          className="text-slate-500 dark:text-slate-400 hover:text-amber-400 cursor-pointer"
+                          className="text-[#7D7C76] hover:text-[#9E6312] cursor-pointer"
                         >
                           {isSelected ? (
-                            <CheckSquare className="w-4 h-4 text-amber-400" />
+                            <CheckSquare className="w-4 h-4 text-[#9E6312]" />
                           ) : (
-                            <Square className="w-4 h-4 text-slate-600" />
+                            <Square className="w-4 h-4 text-[#4A4A46]" />
                           )}
                         </button>
                       </div>
                       <div className="space-y-1.5 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[11px] font-mono px-2 py-0.5 bg-white dark:bg-ink-800 rounded border border-slate-200 dark:border-slate-700/80 text-amber-300">
+                          <span className="text-[11px] font-mono px-2 py-0.5 bg-white rounded border-[0.75px] border-[#E8E5DF] text-[#E8D5B0]">
                             #{q.id}
                           </span>
                           {deletedDate && (
-                            <span className="text-[11px] text-slate-500 flex items-center gap-1">
+                            <span className="text-[11px] text-[#7D7C76] flex items-center gap-1">
                               <Calendar className="w-3 h-3" />
                               हटाया गया: {new Date(deletedDate).toLocaleString("hi-IN")}
                             </span>
                           )}
                           {q.chapterTitle && (
-                            <span className="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-100/80 dark:bg-slate-800/80 px-2 py-0.5 rounded">
+                            <span className="text-[11px] text-[#7D7C76] bg-[#F1EFEA]/80 px-2 py-0.5 rounded">
                               {q.chapterTitle}
                             </span>
                           )}
                         </div>
-                        <p className="text-sm font-medium text-slate-700 dark:text-slate-200 line-clamp-2">
+                        <p className="text-sm font-medium text-[#4A4A46] line-clamp-2">
                           {q.text}
                         </p>
 
@@ -486,13 +487,13 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
                             {q.options.map((opt, idx) => (
                               <div
                                 key={idx}
-                                className={`px-2 py-1 rounded text-slate-500 dark:text-slate-400 ${
-                                  idx === (q.correctIndex ?? (q as any).correct_answer)
-                                    ? "bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 font-semibold"
-                                    : "bg-slate-100 dark:bg-ink-800/40"
-                                }`}
+                                className={`px-2 py-1 rounded text-[#7D7C76] ${
+ idx === (q.correctIndex ?? (q as any).correct_answer)
+ ? "bg-[#093E30]/40 border border-[#C9DDD5] text-[#C9DDD5] font-semibold"
+ : "bg-[#F1EFEA]"
+ }`}
                               >
-                                <span className="font-mono mr-1.5 text-slate-500">
+                                <span className="font-mono mr-1.5 text-[#7D7C76]">
                                   {String.fromCharCode(65 + idx)}.
                                 </span>
                                 {opt}
@@ -524,7 +525,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
                             `प्रश्न #${q.id} सफलतापूर्वक रीस्टोर कर दिया गया।`
                           );
                         }}
-                        className="p-1.5 bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-500/30 text-emerald-400 rounded-lg transition-colors cursor-pointer"
+                        className="p-1.5 bg-[#093E30]/60 hover:bg-[#093E30] border border-[#C9DDD5] text-[#0E5A46] rounded-lg transition-colors cursor-pointer"
                       >
                         <RotateCcw className="w-4 h-4" />
                       </button>
@@ -535,7 +536,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
                           setSelectedIds(new Set([q.id]));
                           setConfirmAction("permanent_delete");
                         }}
-                        className="p-1.5 bg-rose-950/40 hover:bg-rose-900 border border-rose-500/30 text-rose-400 rounded-lg transition-colors cursor-pointer"
+                        className="p-1.5 bg-[#FCEEEB] hover:bg-[#B8422B] border border-[#EBC8C0] text-[#B8422B] rounded-lg transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -548,22 +549,22 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
         </div>
 
         {/* Footer with pagination */}
-        <div className="px-5 py-3 border-t border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-800/90 flex items-center justify-between">
-          <div className="text-xs text-slate-500 dark:text-slate-400">
+        <div className="px-5 py-3 border-t border-[#E8E5DF] bg-[#FAF9F7] flex items-center justify-between">
+          <div className="text-xs text-[#7D7C76]">
             पेज {currentPage} का {totalPages}
           </div>
           <div className="flex items-center gap-2">
             <button
               disabled={currentPage <= 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 text-xs text-slate-600 dark:text-slate-300 rounded-lg cursor-pointer"
+              className="px-3 py-1.5 bg-[#F1EFEA] hover:bg-[#E8E5DF] disabled:opacity-40 text-xs text-[#4A4A46] rounded-lg cursor-pointer"
             >
               पिछला
             </button>
             <button
               disabled={currentPage >= totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 text-xs text-slate-600 dark:text-slate-300 rounded-lg cursor-pointer"
+              className="px-3 py-1.5 bg-[#F1EFEA] hover:bg-[#E8E5DF] disabled:opacity-40 text-xs text-[#4A4A46] rounded-lg cursor-pointer"
             >
               अगला
             </button>
@@ -573,15 +574,15 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
 
       {/* Confirmation Dialog Modal */}
       {confirmAction && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 backdrop-blur-[2px] animate-in fade-in">
           <div className="admin-elevated rounded-[20px] max-w-md w-full p-5 space-y-4">
             <div className="flex items-start gap-3">
               <div
                 className={`p-3 rounded-xl ${
-                  confirmAction === "restore"
-                    ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
-                    : "bg-rose-500/10 text-rose-400 border border-rose-500/30"
-                }`}
+ confirmAction === "restore"
+ ? "bg-[#EAF2EF] text-[#0E5A46] border border-[#C9DDD5]"
+ : "bg-[#FCEEEB] text-[#B8422B] border border-[#EBC8C0]"
+ }`}
               >
                 {confirmAction === "restore" ? (
                   <RotateCcw className="w-6 h-6" />
@@ -590,14 +591,14 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
                 )}
               </div>
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="text-base font-bold text-[#111110]">
                   {confirmAction === "restore"
                     ? "प्रश्नों को रीस्टोर करें?"
                     : confirmAction === "empty_all"
                     ? "पूरा रीसायकल बिन खाली करें?"
                     : "हमेशा के लिए हटाएं?"}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[#7D7C76]">
                   {confirmAction === "restore"
                     ? `क्या आप चयनित ${selectedIds.size} प्रश्नों को वापस लाइव प्रश्न बैंक में रीस्टोर करना चाहते हैं?`
                     : confirmAction === "empty_all"
@@ -611,7 +612,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
               <button
                 disabled={isProcessing}
                 onClick={() => setConfirmAction(null)}
-                className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded-xl cursor-pointer"
+                className="px-4 py-2 bg-[#F1EFEA] hover:bg-[#E8E5DF] text-[#4A4A46] text-xs font-semibold rounded-xl cursor-pointer"
               >
                 रद्द करें
               </button>
@@ -622,11 +623,11 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
                   else if (confirmAction === "empty_all") handleEmptyRecycleBin();
                   else handlePermanentDeleteSelected();
                 }}
-                className={`px-4 py-2 text-white text-xs font-bold rounded-xl shadow-xs transition-ui flex items-center gap-2 cursor-pointer ${
-                  confirmAction === "restore"
-                    ? "bg-emerald-600 hover:bg-emerald-500"
-                    : "bg-rose-600 hover:bg-rose-500"
-                }`}
+                className={`px-4 py-2 text-white text-xs font-bold rounded-xl transition-ui flex items-center gap-2 cursor-pointer ${
+ confirmAction === "restore"
+ ? "bg-[#0E5A46] hover:bg-[#1F8A68]"
+ : "bg-[#B8422B] hover:bg-[#B8422B]"
+ }`}
               >
                 {isProcessing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>

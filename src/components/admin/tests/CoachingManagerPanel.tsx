@@ -81,10 +81,10 @@ type MovingTestState = {
 } | null;
 
 const inputCls =
-  "w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple";
-const labelCls = "text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1.5";
+  "w-full px-3 py-2.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-xs font-semibold text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46]";
+const labelCls = "text-[11px] font-bold text-[#7D7C76] block mb-1.5";
 const iconBtnCls =
-  "h-8 w-8 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:border-disha-purple/50 hover:text-disha-purple disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-ui";
+  "h-8 w-8 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] flex items-center justify-center text-[#4A4A46] hover:border-[#0E5A46]/50 hover:text-[#0E5A46] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-ui";
 
 /**
  * Admin manager for Premium Test Series:
@@ -621,8 +621,8 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
 
   if (loading) {
     return (
-      <div className="py-12 flex flex-col items-center gap-2 text-xs font-semibold text-slate-400">
-        <RefreshCw className="w-5 h-5 animate-spin text-disha-purple" /> Loading premium test series…
+      <div className="py-12 flex flex-col items-center gap-2 text-xs font-semibold text-[#AAA8A1]">
+        <RefreshCw className="w-5 h-5 animate-spin text-[#0E5A46]" /> Loading premium test series…
       </div>
     );
   }
@@ -662,28 +662,28 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
     subtitle: string;
     actions?: React.ReactNode;
   }) => (
-    <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+    <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5">
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
         {opts.onBack && (
           <button
             type="button"
             onClick={opts.onBack}
             aria-label="Go back"
-            className="h-9 w-9 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-disha-purple/50 cursor-pointer shrink-0"
+            className="h-9 w-9 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] flex items-center justify-center text-[#4A4A46] hover:border-[#0E5A46]/50 cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
         )}
         <div className="min-w-0 flex-1">
           {opts.eyebrow && (
-            <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400 truncate">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-[#AAA8A1] truncate">
               {opts.eyebrow}
             </p>
           )}
-          <h3 className="text-[15px] font-black text-slate-900 dark:text-white truncate leading-tight">
+          <h3 className="text-[15px] font-black text-[#111110] truncate leading-tight">
             {opts.title}
           </h3>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+          <p className="text-[11px] text-[#7D7C76] truncate mt-0.5">
             {opts.subtitle}
           </p>
         </div>
@@ -703,30 +703,30 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
       {tests.map((test, idx) => (
         <div
           key={test.id}
-          className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl px-3.5 py-3 space-y-2.5"
+          className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl px-3.5 py-3 space-y-2.5"
         >
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-mono font-bold text-slate-400 tabular-nums">
+                <span className="text-xs font-mono font-bold text-[#AAA8A1] tabular-nums">
                   {String(idx + 1).padStart(2, "0")}
                 </span>
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                <h4 className="text-sm font-bold text-[#111110] truncate">
                   {test.title}
                 </h4>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                    test.status === "draft"
-                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
-                      : test.status === "live"
-                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                        : "bg-slate-100 dark:bg-ink-900 text-slate-500 dark:text-slate-300"
-                  }`}
+ test.status === "draft"
+ ? "bg-[#FBF2E1] text-[#9E6312]"
+ : test.status === "live"
+ ? "bg-[#EAF2EF] text-[#093E30]"
+ : "bg-[#F1EFEA] text-[#7D7C76]"
+ }`}
                 >
                   {test.status === "draft" ? "Draft · Hidden" : test.status}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+              <p className="text-[11px] text-[#7D7C76] mt-0.5 tabular-nums">
                 {test.questionCount} Qs · {test.durationMinutes} min · {test.totalMarks} marks
                 {test.status === "draft" ? " · Tap Publish so students can see it" : ""}
               </p>
@@ -744,7 +744,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                       onTestsChanged?.();
                       triggerAdminToast("edit", "Published", `"${test.title}" is now visible to students`);
                     }}
-                    className="h-8 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+                    className="h-8 px-2.5 rounded-xl bg-[#0E5A46] hover:bg-[#093E30] text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
                   >
                     <Eye className="w-3.5 h-3.5" /> Publish
                   </button>
@@ -804,7 +804,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                   aria-label={`Unlink ${test.title}`}
                   title="Remove from series"
                   onClick={() => opts.onUnlink(test)}
-                  className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center cursor-pointer hover:bg-rose-500/20"
+                  className="h-8 w-8 rounded-xl bg-[#FCEEEB] text-[#B8422B] flex items-center justify-center cursor-pointer hover:bg-[#FCEEEB]"
                 >
                   <Unlink className="w-3.5 h-3.5" />
                 </button>
@@ -813,7 +813,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
           </div>
 
           {canManage && movingTest && movingTest.testId === test.id && (
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-ink-700">
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#F1EFEA]">
               <select
                 aria-label="Target series"
                 value={movingTest.targetKey}
@@ -831,14 +831,14 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
               <button
                 type="button"
                 onClick={handleMoveTest}
-                className="h-9 px-3.5 bg-disha-purple text-white rounded-xl text-xs font-bold cursor-pointer"
+                className="h-9 px-3.5 bg-[#111110] text-white rounded-xl text-xs font-bold cursor-pointer"
               >
                 Move Here
               </button>
               <button
                 type="button"
                 onClick={() => setMovingTest(null)}
-                className="h-9 px-3 bg-slate-100 dark:bg-ink-900 rounded-xl text-xs font-bold cursor-pointer"
+                className="h-9 px-3 bg-[#F1EFEA] rounded-xl text-xs font-bold cursor-pointer"
               >
                 Cancel
               </button>
@@ -880,7 +880,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
           subtitle: "Fill details and save",
         })}
 
-        <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 space-y-4">
+        <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 space-y-4">
           {modal.kind === "coaching" && (
             <div className="space-y-3">
               <div>
@@ -903,7 +903,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                   className={inputCls}
                 />
               </div>
-              <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs font-bold text-[#4A4A46] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={modal.isActive}
@@ -963,7 +963,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                   />
                 </div>
               </div>
-              <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs font-bold text-[#4A4A46] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={modal.isActive}
@@ -1051,7 +1051,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                   />
                 </div>
               </div>
-              <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs font-bold text-[#4A4A46] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={modal.isActive}
@@ -1062,11 +1062,11 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-ink-700">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#F1EFEA]">
             <button
               type="button"
               onClick={() => setModal(null)}
-              className="h-9 px-4 rounded-xl bg-slate-100 dark:bg-ink-900 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="h-9 px-4 rounded-xl bg-[#F1EFEA] text-xs font-bold text-[#4A4A46] cursor-pointer"
             >
               Cancel
             </button>
@@ -1074,7 +1074,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
               type="button"
               disabled={savingModal}
               onClick={handleSaveModal}
-              className="h-9 px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+              className="h-9 px-4 rounded-xl bg-[#111110] hover:bg-[#111110] disabled:opacity-50 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
             >
               <Check className="w-3.5 h-3.5" /> {modal.id ? "Save Changes" : "Create"}
             </button>
@@ -1104,7 +1104,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                     isActive: true,
                   })
                 }
-                className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+                className="h-9 px-3.5 bg-[#111110] hover:bg-[#111110] text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" /> New Exam
               </button>
@@ -1112,10 +1112,10 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
           })}
 
           {orderedCoachings.length === 0 ? (
-            <div className="bg-white dark:bg-ink-800 border border-dashed border-slate-300 dark:border-ink-600 rounded-2xl p-8 text-center space-y-2">
-              <Folder className="w-9 h-9 text-disha-purple mx-auto opacity-75" />
-              <p className="text-sm font-bold text-slate-900 dark:text-white">No exams yet</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+            <div className="bg-white border border-dashed border-[#E6E3DC] rounded-2xl p-8 text-center space-y-2">
+              <Folder className="w-9 h-9 text-[#0E5A46] mx-auto opacity-75" />
+              <p className="text-sm font-bold text-[#111110]">No exams yet</p>
+              <p className="text-xs text-[#7D7C76]">
                 Create your first exam folder (e.g., RAS Pre, REET, Patwar) to organize premium test series.
               </p>
             </div>
@@ -1128,47 +1128,47 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                 return (
                   <div
                     key={examFolder.id}
-                    className={`bg-white dark:bg-ink-800 border rounded-2xl px-3.5 py-3 flex flex-col gap-2.5 transition-ui hover:border-disha-purple/40 ${
-                      examFolder.isActive
-                        ? "border-slate-200 dark:border-ink-600"
-                        : "border-amber-300/60 dark:border-amber-500/30 opacity-80"
-                    }`}
+                    className={`bg-white border rounded-2xl px-3.5 py-3 flex flex-col gap-2.5 transition-ui hover:border-[#0E5A46]/40 ${
+ examFolder.isActive
+ ? "border-[#E8E5DF]"
+ : "border-[#E8D5B0]/60 opacity-80"
+ }`}
                   >
                     <button
                       type="button"
                       onClick={() => goLevel2(examFolder.id)}
                       className="flex items-center gap-3 text-left w-full cursor-pointer group"
                     >
-                      <div className="w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0 group-hover:bg-disha-purple/15">
+                      <div className="w-11 h-11 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0 group-hover:bg-[#EAF2EF]">
                         <Folder className="w-5 h-5" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[11px] font-mono text-slate-400 tabular-nums">#{idx + 1}</span>
-                          <h4 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                          <span className="text-[11px] font-mono text-[#AAA8A1] tabular-nums">#{idx + 1}</span>
+                          <h4 className="text-sm font-extrabold text-[#111110] truncate">
                             {examFolder.name}
                           </h4>
                           {!examFolder.isActive && (
-                            <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 text-[10px] font-bold">
+                            <span className="px-1.5 py-0.5 rounded bg-[#FBF2E1] text-[#9E6312] text-[10px] font-bold">
                               Hidden
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        <p className="text-[11px] text-[#7D7C76] truncate mt-0.5">
                           {examFolder.description ? `${examFolder.description} · ` : ""}
                           {tsCount} test series
                           {groupCount > 0 ? ` · ${groupCount} sub-series` : ""}
                         </p>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-disha-purple shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-[#E6E3DC] group-hover:text-[#0E5A46] shrink-0" />
                     </button>
 
                     {canManage && (
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-ink-700">
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F1EFEA]">
                         <button
                           type="button"
                           onClick={() => goLevel2(examFolder.id)}
-                          className="text-[11px] font-bold text-disha-purple hover:underline cursor-pointer inline-flex items-center gap-1"
+                          className="text-[11px] font-bold text-[#0E5A46] hover:underline cursor-pointer inline-flex items-center gap-1"
                         >
                           <FolderOpen className="w-3.5 h-3.5" /> Open Test Series
                         </button>
@@ -1199,7 +1199,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                             aria-label={examFolder.isActive ? `Hide ${examFolder.name}` : `Show ${examFolder.name}`}
                             className={iconBtnCls}
                           >
-                            {examFolder.isActive ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-amber-500" />}
+                            {examFolder.isActive ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-[#9E6312]" />}
                           </button>
                           <button
                             type="button"
@@ -1223,7 +1223,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                             onClick={() =>
                               setPendingDelete({ kind: "coaching", id: examFolder.id, label: examFolder.name })
                             }
-                            className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center cursor-pointer hover:bg-rose-500/20"
+                            className="h-8 w-8 rounded-xl bg-[#FCEEEB] text-[#B8422B] flex items-center justify-center cursor-pointer hover:bg-[#FCEEEB]"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1260,7 +1260,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                     isActive: true,
                   })
                 }
-                className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+                className="h-9 px-3.5 bg-[#111110] hover:bg-[#111110] text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" /> New Test Series
               </button>
@@ -1268,12 +1268,12 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
           })}
 
           {orderedExams.length === 0 ? (
-            <div className="bg-white dark:bg-ink-800 border border-dashed border-slate-300 dark:border-ink-600 rounded-2xl p-8 text-center space-y-2">
-              <Layers className="w-9 h-9 text-disha-purple mx-auto opacity-75" />
-              <p className="text-sm font-bold text-slate-900 dark:text-white">
+            <div className="bg-white border border-dashed border-[#E6E3DC] rounded-2xl p-8 text-center space-y-2">
+              <Layers className="w-9 h-9 text-[#0E5A46] mx-auto opacity-75" />
+              <p className="text-sm font-bold text-[#111110]">
                 No test series in {activeCoaching.name}
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#7D7C76]">
                 Create a test series inside this exam, then add tests directly or group them into optional Test Name Series folders.
               </p>
             </div>
@@ -1286,52 +1286,52 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                 return (
                   <div
                     key={ts.id}
-                    className={`bg-white dark:bg-ink-800 border rounded-2xl px-3.5 py-3 flex flex-col gap-2.5 transition-ui hover:border-disha-purple/40 ${
-                      ts.isActive
-                        ? "border-slate-200 dark:border-ink-600"
-                        : "border-amber-300/60 dark:border-amber-500/30 opacity-80"
-                    }`}
+                    className={`bg-white border rounded-2xl px-3.5 py-3 flex flex-col gap-2.5 transition-ui hover:border-[#0E5A46]/40 ${
+ ts.isActive
+ ? "border-[#E8E5DF]"
+ : "border-[#E8D5B0]/60 opacity-80"
+ }`}
                   >
                     <button
                       type="button"
                       onClick={() => goLevel3(activeCoaching.id, ts.id)}
                       className="flex items-center gap-3 text-left w-full cursor-pointer group"
                     >
-                      <div className="w-11 h-11 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                      <div className="w-11 h-11 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0">
                         <Layers className="w-5 h-5" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[11px] font-mono text-slate-400 tabular-nums">#{idx + 1}</span>
-                          <h4 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                          <span className="text-[11px] font-mono text-[#AAA8A1] tabular-nums">#{idx + 1}</span>
+                          <h4 className="text-sm font-extrabold text-[#111110] truncate">
                             {ts.examName}
                           </h4>
                           {ts.badge && (
-                            <span className="px-2 py-0.5 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[10px] font-black">
+                            <span className="px-2 py-0.5 rounded-full bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-black">
                               {ts.badge}
                             </span>
                           )}
                           {!ts.isActive && (
-                            <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 text-[10px] font-bold">
+                            <span className="px-1.5 py-0.5 rounded bg-[#FBF2E1] text-[#9E6312] text-[10px] font-bold">
                               Hidden
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        <p className="text-[11px] text-[#7D7C76] truncate mt-0.5">
                           {ts.description ? `${ts.description} · ` : ""}
                           {subCount > 0 ? `${subCount} sub-series · ` : ""}
                           {testCount} {testCount === 1 ? "test" : "tests"}
                         </p>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-disha-purple shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-[#E6E3DC] group-hover:text-[#0E5A46] shrink-0" />
                     </button>
 
                     {canManage && (
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-ink-700">
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F1EFEA]">
                         <button
                           type="button"
                           onClick={() => goLevel3(activeCoaching.id, ts.id)}
-                          className="text-[11px] font-bold text-disha-purple hover:underline cursor-pointer inline-flex items-center gap-1"
+                          className="text-[11px] font-bold text-[#0E5A46] hover:underline cursor-pointer inline-flex items-center gap-1"
                         >
                           <FolderOpen className="w-3.5 h-3.5" /> Manage
                         </button>
@@ -1362,7 +1362,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                             aria-label={ts.isActive ? `Hide ${ts.examName}` : `Show ${ts.examName}`}
                             className={iconBtnCls}
                           >
-                            {ts.isActive ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-amber-500" />}
+                            {ts.isActive ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-[#9E6312]" />}
                           </button>
                           <button
                             type="button"
@@ -1388,7 +1388,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                             onClick={() =>
                               setPendingDelete({ kind: "exam", id: ts.id, label: ts.examName })
                             }
-                            className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center cursor-pointer hover:bg-rose-500/20"
+                            className="h-8 w-8 rounded-xl bg-[#FCEEEB] text-[#B8422B] flex items-center justify-center cursor-pointer hover:bg-[#FCEEEB]"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1427,14 +1427,14 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                       isActive: true,
                     })
                   }
-                  className="h-9 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 hover:border-disha-purple/50"
+                  className="h-9 px-3 bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] text-[#4A4A46] rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 hover:border-[#0E5A46]/50"
                 >
                   <Plus className="w-3.5 h-3.5" /> New Test Name Series
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowLinkPicker((v) => !v)}
-                  className="h-9 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 hover:border-disha-purple/50"
+                  className="h-9 px-3 bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] text-[#4A4A46] rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 hover:border-[#0E5A46]/50"
                 >
                   <Link2 className="w-3.5 h-3.5" /> Link Test
                 </button>
@@ -1446,7 +1446,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                       examId: activeExam.id,
                     })
                   }
-                  className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+                  className="h-9 px-3.5 bg-[#111110] hover:bg-[#111110] text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <FlaskConical className="w-3.5 h-3.5" /> New Test
                 </button>
@@ -1455,7 +1455,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
           })}
 
           {canManage && showLinkPicker && (
-            <div className="bg-white dark:bg-ink-800 border-2 border-disha-purple/30 rounded-2xl p-3.5 flex flex-wrap items-center gap-2.5">
+            <div className="bg-white border-2 border-[#0E5A46]/30 rounded-2xl p-3.5 flex flex-wrap items-center gap-2.5">
               <select
                 aria-label="Test to link"
                 value={linkTestId}
@@ -1473,14 +1473,14 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                 type="button"
                 disabled={!linkTestId}
                 onClick={handleLinkDirectTest}
-                className="h-9 px-4 bg-disha-purple disabled:opacity-45 text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+                className="h-9 px-4 bg-[#111110] disabled:opacity-45 text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
               >
                 <Link2 className="w-3.5 h-3.5" /> Link Directly
               </button>
               <button
                 type="button"
                 onClick={() => setShowLinkPicker(false)}
-                className="h-9 px-3 bg-slate-100 dark:bg-ink-900 rounded-xl text-xs font-bold cursor-pointer"
+                className="h-9 px-3 bg-[#F1EFEA] rounded-xl text-xs font-bold cursor-pointer"
               >
                 Cancel
               </button>
@@ -1491,18 +1491,18 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2 px-1">
               <div>
-                <h4 className="text-xs font-black uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                <h4 className="text-xs font-black uppercase tracking-wide text-[#4A4A46]">
                   Test Name Series (Optional)
                 </h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-[#7D7C76]">
                   Group tests into sub-series folders, or skip and add tests directly below.
                 </p>
               </div>
             </div>
 
             {orderedSeries.length === 0 ? (
-              <div className="bg-white/60 dark:bg-ink-800/60 border border-dashed border-slate-200 dark:border-ink-600 rounded-2xl px-4 py-4 text-center">
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <div className="bg-white/60 border border-dashed border-[#E8E5DF] rounded-2xl px-4 py-4 text-center">
+                <p className="text-xs font-semibold text-[#7D7C76]">
                   No optional sub-series folders yet.
                 </p>
               </div>
@@ -1514,52 +1514,52 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                   return (
                     <div
                       key={series.id}
-                      className={`bg-white dark:bg-ink-800 border rounded-2xl px-3.5 py-3 space-y-2.5 transition-ui hover:border-disha-purple/40 ${
-                        series.isActive
-                          ? "border-slate-200 dark:border-ink-600"
-                          : "border-amber-300/60 dark:border-amber-500/30 opacity-80"
-                      }`}
+                      className={`bg-white border rounded-2xl px-3.5 py-3 space-y-2.5 transition-ui hover:border-[#0E5A46]/40 ${
+ series.isActive
+ ? "border-[#E8E5DF]"
+ : "border-[#E8D5B0]/60 opacity-80"
+ }`}
                     >
                       <button
                         type="button"
                         onClick={() => goLevel4(activeCoaching.id, activeExam.id, series.id)}
                         className="flex items-center gap-3 min-w-0 w-full text-left cursor-pointer group"
                       >
-                        <div className="w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                        <div className="w-11 h-11 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0">
                           <Folder className="w-5 h-5" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[11px] font-mono text-slate-400 tabular-nums">#{idx + 1}</span>
-                            <h4 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                            <span className="text-[11px] font-mono text-[#AAA8A1] tabular-nums">#{idx + 1}</span>
+                            <h4 className="text-sm font-extrabold text-[#111110] truncate">
                               {series.seriesName}
                             </h4>
                             {series.badge && (
-                              <span className="px-2 py-0.5 rounded-full bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light text-[10px] font-black">
+                              <span className="px-2 py-0.5 rounded-full bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-black">
                                 {series.badge}
                               </span>
                             )}
                             {!series.isActive && (
-                              <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 text-[10px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-[#FBF2E1] text-[#9E6312] text-[10px] font-bold">
                                 Hidden
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          <p className="text-[11px] text-[#7D7C76] truncate mt-0.5">
                             {series.description ? `${series.description} · ` : ""}
                             {linkedCount} {linkedCount === 1 ? "test" : "tests"}
                           </p>
                         </div>
-                        <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-disha-purple shrink-0" />
+                        <ChevronRight className="w-4 h-4 text-[#E6E3DC] group-hover:text-[#0E5A46] shrink-0" />
                       </button>
 
                       {canManage && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-ink-700">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#F1EFEA]">
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
                               onClick={() => goLevel4(activeCoaching.id, activeExam.id, series.id)}
-                              className="h-8 px-3 rounded-xl bg-slate-100 dark:bg-ink-900 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-disha-purple cursor-pointer inline-flex items-center gap-1.5"
+                              className="h-8 px-3 rounded-xl bg-[#F1EFEA] text-xs font-bold text-[#4A4A46] hover:text-[#0E5A46] cursor-pointer inline-flex items-center gap-1.5"
                             >
                               <FileText className="w-3.5 h-3.5" /> Manage Tests ({linkedCount})
                             </button>
@@ -1572,7 +1572,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                                   seriesId: series.id,
                                 })
                               }
-                              className="h-8 px-3 rounded-xl bg-disha-purple text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1 hover:bg-disha-purple-deep"
+                              className="h-8 px-3 rounded-xl bg-[#111110] text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1 hover:bg-[#111110]"
                             >
                               <FlaskConical className="w-3.5 h-3.5" /> New Test
                             </button>
@@ -1604,7 +1604,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                               aria-label={series.isActive ? `Hide ${series.seriesName}` : `Show ${series.seriesName}`}
                               className={iconBtnCls}
                             >
-                              {series.isActive ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-amber-500" />}
+                              {series.isActive ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-[#9E6312]" />}
                             </button>
                             <button
                               type="button"
@@ -1631,7 +1631,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                               onClick={() =>
                                 setPendingDelete({ kind: "series", id: series.id, label: series.seriesName })
                               }
-                              className="h-8 w-8 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center cursor-pointer hover:bg-rose-500/20"
+                              className="h-8 w-8 rounded-xl bg-[#FCEEEB] text-[#B8422B] flex items-center justify-center cursor-pointer hover:bg-[#FCEEEB]"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1648,21 +1648,21 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
           {/* Section B: Direct Tests inside Test Series Name */}
           <div className="space-y-2.5">
             <div className="px-1">
-              <h4 className="text-xs font-black uppercase tracking-wide text-slate-600 dark:text-slate-300">
+              <h4 className="text-xs font-black uppercase tracking-wide text-[#4A4A46]">
                 Direct Tests ({activeExamDirectTests.length})
               </h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-[#7D7C76]">
                 Tests shown directly under {activeExam.examName} without needing a sub-series folder.
               </p>
             </div>
 
             {activeExamDirectTests.length === 0 ? (
-              <div className="bg-white dark:bg-ink-800 border border-dashed border-slate-300 dark:border-ink-600 rounded-2xl p-6 text-center space-y-1.5">
-                <FileText className="w-8 h-8 text-disha-purple mx-auto opacity-75" />
-                <p className="text-xs font-bold text-slate-900 dark:text-white">
+              <div className="bg-white border border-dashed border-[#E6E3DC] rounded-2xl p-6 text-center space-y-1.5">
+                <FileText className="w-8 h-8 text-[#0E5A46] mx-auto opacity-75" />
+                <p className="text-xs font-bold text-[#111110]">
                   No direct tests in {activeExam.examName} yet
                 </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-[#7D7C76]">
                   Use &ldquo;New Test&rdquo; or &ldquo;Link Test&rdquo; above to add tests directly here.
                 </p>
               </div>
@@ -1689,7 +1689,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowLinkPicker((v) => !v)}
-                  className="h-9 px-3 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 hover:border-disha-purple/50"
+                  className="h-9 px-3 bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] text-[#4A4A46] rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 hover:border-[#0E5A46]/50"
                 >
                   <Link2 className="w-3.5 h-3.5" /> Link Test
                 </button>
@@ -1702,7 +1702,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                       seriesId: activeSeries.id,
                     })
                   }
-                  className="h-9 px-3.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+                  className="h-9 px-3.5 bg-[#111110] hover:bg-[#111110] text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <FlaskConical className="w-3.5 h-3.5" /> New Test
                 </button>
@@ -1711,7 +1711,7 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
           })}
 
           {canManage && showLinkPicker && (
-            <div className="bg-white dark:bg-ink-800 border-2 border-disha-purple/30 rounded-2xl p-3.5 flex flex-wrap items-center gap-2.5">
+            <div className="bg-white border-2 border-[#0E5A46]/30 rounded-2xl p-3.5 flex flex-wrap items-center gap-2.5">
               <select
                 aria-label="Test to link"
                 value={linkTestId}
@@ -1729,14 +1729,14 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
                 type="button"
                 disabled={!linkTestId}
                 onClick={handleLinkTestToSeries}
-                className="h-9 px-4 bg-disha-purple disabled:opacity-45 text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+                className="h-9 px-4 bg-[#111110] disabled:opacity-45 text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
               >
                 <Link2 className="w-3.5 h-3.5" /> Link to Group
               </button>
               <button
                 type="button"
                 onClick={() => setShowLinkPicker(false)}
-                className="h-9 px-3 bg-slate-100 dark:bg-ink-900 rounded-xl text-xs font-bold cursor-pointer"
+                className="h-9 px-3 bg-[#F1EFEA] rounded-xl text-xs font-bold cursor-pointer"
               >
                 Cancel
               </button>
@@ -1744,12 +1744,12 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
           )}
 
           {activeSeriesTests.length === 0 ? (
-            <div className="bg-white dark:bg-ink-800 border border-dashed border-slate-300 dark:border-ink-600 rounded-2xl p-8 text-center space-y-2">
-              <FileText className="w-9 h-9 text-disha-purple mx-auto opacity-75" />
-              <p className="text-sm font-bold text-slate-900 dark:text-white">
+            <div className="bg-white border border-dashed border-[#E6E3DC] rounded-2xl p-8 text-center space-y-2">
+              <FileText className="w-9 h-9 text-[#0E5A46] mx-auto opacity-75" />
+              <p className="text-sm font-bold text-[#111110]">
                 No tests in {activeSeries.seriesName} yet
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#7D7C76]">
                 Use &ldquo;New Test&rdquo; or &ldquo;Link Test&rdquo; above to add tests here.
               </p>
             </div>

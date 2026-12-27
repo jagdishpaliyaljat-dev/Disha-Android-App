@@ -65,10 +65,12 @@ export const ImportTemplatesModal: React.FC<ImportTemplatesModalProps> = ({ isOp
     <AdminModalShell
       open={isOpen}
       onClose={onClose}
+      presentation="page"
+      eyebrow="Question Importer"
       title="Import Templates"
       description="Copy a ready-made format, paste your questions into it, then import via Excel/CSV or the text parser."
       size="xl"
-      zIndex={50}
+      zIndex={180}
       noPadding
     >
       <div className="px-5 sm:px-6 py-5 space-y-5">
@@ -94,13 +96,13 @@ export const ImportTemplatesModal: React.FC<ImportTemplatesModalProps> = ({ isOp
                 <button
                   type="button"
                   aria-label={copied === type ? "Copied" : `Copy ${type} ${activeTab} template`}
-                  className="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg admin-elevated admin-border border flex items-center justify-center admin-text-2 hover:text-disha-purple dark:hover:text-disha-purple-light cursor-pointer admin-focus transition-colors"
+                  className="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg admin-elevated admin-border border flex items-center justify-center admin-text-2 hover:text-[#0E5A46] cursor-pointer admin-focus transition-colors"
                   onClick={() =>
                     copyToClipboard(data[activeTab.toLowerCase() as keyof typeof data], type)
                   }
                 >
                   {copied === type ? (
-                    <Check className="w-4 h-4 text-emerald-500" aria-hidden="true" />
+                    <Check className="w-4 h-4 text-[#0E5A46]" aria-hidden="true" />
                   ) : (
                     <Copy className="w-4 h-4" aria-hidden="true" />
                   )}

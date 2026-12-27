@@ -136,7 +136,7 @@ const SerialChip: React.FC<{
           e.stopPropagation();
           onBegin();
         }}
-        className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-semibold font-mono tabular-nums flex items-center justify-center shrink-0 shadow-2xs transition-transform cursor-pointer active:scale-95 hover:bg-disha-purple dark:hover:bg-disha-purple"
+        className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#111110] text-white text-xs font-semibold font-mono tabular-nums flex items-center justify-center shrink-0 shadow-2xs transition-transform cursor-pointer active:scale-95 hover:bg-[#111110]"
       >
         {String(value).padStart(2, "0")}
       </button>
@@ -172,7 +172,7 @@ const SerialChip: React.FC<{
         const parsed = Number.parseInt(e.target.value, 10);
         onCommit(Number.isFinite(parsed) ? parsed : value);
       }}
-      className="w-14 h-9 sm:h-10 rounded-xl border-2 border-disha-purple bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold font-mono text-center shrink-0 focus:outline-none focus:ring-2 focus:ring-disha-purple/30"
+      className="w-14 h-9 sm:h-10 rounded-xl border-2 border-[#0E5A46] bg-white text-[#111110] text-xs font-semibold font-mono text-center shrink-0 focus:outline-none focus:ring-2 focus:ring-[#0E5A46]/30"
     />
   );
 };
@@ -188,10 +188,10 @@ const MenuButton: React.FC<{
     title={title}
     onClick={onClick}
     className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-left text-[11px] font-medium transition-colors cursor-pointer ${
-      tone === "danger"
-        ? "text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
-        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-    }`}
+ tone === "danger"
+ ? "text-[#B8422B] hover:bg-[#FCEEEB]"
+ : "text-[#4A4A46] hover:bg-[#F1EFEA]"
+ }`}
   >
     {children}
   </button>
@@ -961,7 +961,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           onUp();
         }}
         disabled={isFirst}
-        className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-20 cursor-pointer transition-colors"
+        className="p-1 rounded-md text-[#7D7C76] hover:bg-[#F1EFEA] disabled:opacity-20 cursor-pointer transition-colors"
       >
         <ArrowUp className="w-3.5 h-3.5" />
       </button>
@@ -973,7 +973,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           onDown();
         }}
         disabled={isLast}
-        className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-20 cursor-pointer transition-colors"
+        className="p-1 rounded-md text-[#7D7C76] hover:bg-[#F1EFEA] disabled:opacity-20 cursor-pointer transition-colors"
       >
         <ArrowDown className="w-3.5 h-3.5" />
       </button>
@@ -986,24 +986,24 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         type="button"
         onClick={openManageRoot}
         className={`px-2 py-1 rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
-          !drillPath.subjectId
-            ? "bg-slate-900 dark:bg-slate-700 text-white"
-            : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-        }`}
+ !drillPath.subjectId
+ ? "bg-[#111110] text-white"
+ : "text-[#7D7C76] hover:bg-[#F1EFEA]"
+ }`}
       >
         All Subjects
       </button>
       {drillSubject && (
         <>
-          <ChevronRight className="w-3 h-3 shrink-0 text-slate-300 dark:text-slate-600" />
+          <ChevronRight className="w-3 h-3 shrink-0 text-[#E6E3DC]" />
           <button
             type="button"
             onClick={() => setDrillPath({ subjectId: drillSubject.id })}
             className={`px-2 py-1 rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
-              drillPath.subjectId && !drillPath.chapterId
-                ? "bg-disha-purple text-white"
-                : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-            }`}
+ drillPath.subjectId && !drillPath.chapterId
+ ? "bg-[#111110] text-white"
+ : "text-[#7D7C76] hover:bg-[#F1EFEA]"
+ }`}
           >
             {getSubjectDisplayName(drillSubject)}
           </button>
@@ -1011,15 +1011,15 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
       )}
       {drillChapter && (
         <>
-          <ChevronRight className="w-3 h-3 shrink-0 text-slate-300 dark:text-slate-600" />
+          <ChevronRight className="w-3 h-3 shrink-0 text-[#E6E3DC]" />
           <button
             type="button"
             onClick={() => setDrillPath({ subjectId: drillPath.subjectId, chapterId: drillChapter.id })}
             className={`px-2 py-1 rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
-              drillPath.chapterId && !drillPath.topicId
-                ? "bg-disha-purple text-white"
-                : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-            }`}
+ drillPath.chapterId && !drillPath.topicId
+ ? "bg-[#111110] text-white"
+ : "text-[#7D7C76] hover:bg-[#F1EFEA]"
+ }`}
           >
             {getChapterDisplayName(drillChapter)}
           </button>
@@ -1027,8 +1027,8 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
       )}
       {drillTopic && (
         <>
-          <ChevronRight className="w-3 h-3 shrink-0 text-slate-300 dark:text-slate-600" />
-          <span className="px-2 py-1 rounded-lg bg-purple-600 text-white whitespace-nowrap">
+          <ChevronRight className="w-3 h-3 shrink-0 text-[#E6E3DC]" />
+          <span className="px-2 py-1 rounded-lg bg-[#111110] text-white whitespace-nowrap">
             {getTopicDisplayName(drillTopic)}
           </span>
         </>
@@ -1044,18 +1044,18 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     onAction?: () => void
   ) => (
     <div className="py-12 text-center space-y-3">
-      <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mx-auto">
+      <div className="w-12 h-12 rounded-2xl bg-[#F1EFEA] text-[#AAA8A1] flex items-center justify-center mx-auto">
         {icon}
       </div>
       <div>
-        <p className="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-200">{title}</p>
-        <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">{subtitle}</p>
+        <p className="text-sm sm:text-base font-medium text-[#111110]">{title}</p>
+        <p className="text-xs text-[#AAA8A1] mt-1 max-w-sm mx-auto">{subtitle}</p>
       </div>
       {actionLabel && onAction && (
         <button
           type="button"
           onClick={onAction}
-          className="px-4 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-medium shadow-xs transition-ui inline-flex items-center gap-1.5 cursor-pointer active:scale-95"
+          className="px-4 py-2 bg-[#111110] hover:bg-[#111110] text-white rounded-xl text-xs font-medium transition-ui inline-flex items-center gap-1.5 cursor-pointer active:scale-95"
         >
           <PlusCircle className="w-4 h-4" />
           <span>{actionLabel}</span>
@@ -1089,7 +1089,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           return (
             <div
               key={subj.id || idx}
-              className="rounded-[20px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-900 overflow-hidden shadow-2xs transition-colors"
+              className="rounded-[20px] border-[0.75px] border-[#E8E5DF]/90 bg-white overflow-hidden shadow-2xs transition-colors"
             >
               <div className="p-3 flex items-center gap-2.5">
                 {renderSerial("subject", subj.id, idx + 1, subjects.length)}
@@ -1104,19 +1104,19 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   onClick={() => openSubject(subj.id)}
                   className="min-w-0 flex-1 cursor-pointer select-none"
                 >
-                  <h3 className="text-sm sm:text-base font-medium text-slate-900 dark:text-white truncate">
+                  <h3 className="text-sm sm:text-base font-medium text-[#111110] truncate">
                     {getSubjectDisplayName(subj)}
                   </h3>
                   {getSubjectSecondaryName(subj) && (
-                    <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-hindi truncate">
+                    <p className="text-[11px] sm:text-xs text-[#7D7C76] font-hindi truncate">
                       {getSubjectSecondaryName(subj)}
                     </p>
                   )}
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F5F0FF] dark:bg-[#2E1065]/60 text-disha-purple dark:text-disha-purple-light text-[10px] font-medium">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-medium">
                       {subjectChapters.length} Chapters
                     </span>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 text-[10px] font-medium">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-medium">
                       {mcqs} MCQs
                     </span>
                   </div>
@@ -1126,7 +1126,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   type="button"
                   title="Add Chapter to Subject"
                   onClick={() => onShowAddChapter(subj.id)}
-                  className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light hover:bg-disha-purple/20 transition-colors cursor-pointer shrink-0"
+                  className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#EAF2EF] text-[#0E5A46] hover:bg-[#EAF2EF] transition-colors cursor-pointer shrink-0"
                 >
                   <FolderPlus className="w-4 h-4" />
                 </button>
@@ -1135,10 +1135,10 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   title="More Subject Actions"
                   onClick={() => toggleMenu("subject", subj.id)}
                   className={`p-2 rounded-lg transition-colors cursor-pointer shrink-0 ${
-                    isMenuOpen("subject", subj.id)
-                      ? "bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white"
-                      : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-                  }`}
+ isMenuOpen("subject", subj.id)
+ ? "bg-[#E8E5DF] text-[#111110]"
+ : "text-[#AAA8A1] hover:text-[#4A4A46] hover:bg-[#F1EFEA]"
+ }`}
                 >
                   <MoreVertical className="w-4 h-4" />
                 </button>
@@ -1146,7 +1146,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   type="button"
                   title="Open Subject"
                   onClick={() => openSubject(subj.id)}
-                  className="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                  className="p-2 rounded-lg text-[#AAA8A1] hover:text-[#4A4A46] hover:bg-[#F1EFEA] transition-colors cursor-pointer shrink-0"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -1155,7 +1155,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <div
                 className={
                   isMenuOpen("subject", subj.id)
-                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-ink-600 p-2"
+                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-[#F1EFEA] p-2"
                     : "hidden"
                 }
               >
@@ -1227,7 +1227,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           return (
             <div
               key={ch.id || idx}
-              className="rounded-[20px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-900 overflow-hidden shadow-2xs"
+              className="rounded-[20px] border-[0.75px] border-[#E8E5DF]/90 bg-white overflow-hidden shadow-2xs"
             >
               <div className="p-3 flex items-center gap-2.5">
                 {renderSerial("chapter", ch.id, idx + 1, drillChapters.length, {
@@ -1244,19 +1244,19 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   onClick={() => openChapter(drillSubject.id, ch.id)}
                   className="min-w-0 flex-1 cursor-pointer select-none"
                 >
-                  <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                  <p className="text-sm font-medium text-[#111110] truncate">
                     {getChapterDisplayName(ch)}
                   </p>
                   {getChapterSecondaryTitle(ch) && (
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-hindi truncate">
+                    <p className="text-[11px] text-[#7D7C76] font-hindi truncate">
                       {getChapterSecondaryTitle(ch)}
                     </p>
                   )}
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 text-[10px] font-medium">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-medium">
                       {topicsList.length} Topics
                     </span>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 text-[10px] font-medium">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-medium">
                       {qs} Qs
                     </span>
                   </div>
@@ -1266,7 +1266,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   type="button"
                   title="Add Topic to Chapter"
                   onClick={() => onShowAddTopic(drillSubject.id, ch.id)}
-                  className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 hover:bg-purple-100 dark:hover:bg-purple-900 transition-colors cursor-pointer shrink-0"
+                  className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#EAF2EF] text-[#0E5A46] hover:bg-[#EAF2EF] transition-colors cursor-pointer shrink-0"
                 >
                   <Layers className="w-4 h-4" />
                 </button>
@@ -1275,10 +1275,10 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   title="More Chapter Actions"
                   onClick={() => toggleMenu("chapter", ch.id)}
                   className={`p-2 rounded-lg transition-colors cursor-pointer shrink-0 ${
-                    isMenuOpen("chapter", ch.id)
-                      ? "bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white"
-                      : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-                  }`}
+ isMenuOpen("chapter", ch.id)
+ ? "bg-[#E8E5DF] text-[#111110]"
+ : "text-[#AAA8A1] hover:text-[#4A4A46] hover:bg-[#F1EFEA]"
+ }`}
                 >
                   <MoreVertical className="w-4 h-4" />
                 </button>
@@ -1286,7 +1286,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   type="button"
                   title="Open Chapter"
                   onClick={() => openChapter(drillSubject.id, ch.id)}
-                  className="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                  className="p-2 rounded-lg text-[#AAA8A1] hover:text-[#4A4A46] hover:bg-[#F1EFEA] transition-colors cursor-pointer shrink-0"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -1295,7 +1295,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <div
                 className={
                   isMenuOpen("chapter", ch.id)
-                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-ink-600 p-2"
+                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-[#F1EFEA] p-2"
                     : "hidden"
                 }
               >
@@ -1379,7 +1379,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
     return (
       <div
         key={st.id || idx}
-        className="rounded-xl border border-slate-200/80 dark:border-ink-600 bg-white dark:bg-ink-900 overflow-hidden"
+        className="rounded-xl border-[0.75px] border-[#E8E5DF]/80 bg-white overflow-hidden"
       >
         <div className="p-2.5 flex items-center gap-2.5">
           {renderSerial("subtopic", st.id, idx + 1, max, {
@@ -1395,15 +1395,15 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           )}
 
           <div className="min-w-0 flex-1">
-            <p className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
+            <p className="text-xs sm:text-sm font-medium text-[#111110] truncate">
               {getSubTopicDisplayName(st)}
             </p>
             {getSubTopicSecondaryTitle(st) && (
-              <p className="text-[10px] sm:text-[11px] text-slate-400 font-hindi truncate">
+              <p className="text-[10px] sm:text-[11px] text-[#AAA8A1] font-hindi truncate">
                 {getSubTopicSecondaryTitle(st)}
               </p>
             )}
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+            <p className="text-[10px] text-[#7D7C76] truncate mt-0.5">
               {options?.showPath
                 ? `Topic: ${getTopicDisplayName(topic)} • Chapter: ${getChapterDisplayName(chapter)} • ${count} ${countLabel}`
                 : `${count} ${countLabel}`}
@@ -1415,7 +1415,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               type="button"
               title="Add MCQs to this Sub-Topic"
               onClick={() => onShowAddQuestions(chapterId, topicId, subjectId, "paste", st.id)}
-              className="inline-flex items-center gap-1 px-2 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-medium transition-colors cursor-pointer shrink-0 active:scale-95"
+              className="inline-flex items-center gap-1 px-2 py-1.5 bg-[#0E5A46] hover:bg-[#093E30] text-white rounded-lg text-[10px] font-medium transition-colors cursor-pointer shrink-0 active:scale-95"
             >
               <FileQuestion className="w-3 h-3" />
               <span className="hidden xs:inline">+ Qs</span>
@@ -1427,10 +1427,10 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
             title="More Sub-Topic Actions"
             onClick={() => toggleMenu("subtopic", st.id)}
             className={`p-1.5 rounded-lg transition-colors cursor-pointer shrink-0 ${
-              isMenuOpen("subtopic", st.id)
-                ? "bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white"
-                : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-            }`}
+ isMenuOpen("subtopic", st.id)
+ ? "bg-[#E8E5DF] text-[#111110]"
+ : "text-[#AAA8A1] hover:text-[#4A4A46] hover:bg-[#F1EFEA]"
+ }`}
           >
             <MoreVertical className="w-3.5 h-3.5" />
           </button>
@@ -1439,7 +1439,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         <div
           className={
             isMenuOpen("subtopic", st.id)
-              ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-ink-600 p-2"
+              ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-[#F1EFEA] p-2"
               : "hidden"
           }
         >
@@ -1515,7 +1515,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           return (
             <div
               key={top.id || idx}
-              className="rounded-[20px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-900 overflow-hidden shadow-2xs"
+              className="rounded-[20px] border-[0.75px] border-[#E8E5DF]/90 bg-white overflow-hidden shadow-2xs"
             >
               <div className="p-3 flex items-center gap-2.5">
                 {renderSerial("topic", top.id, idx + 1, drillTopics.length, { subjectId, chapterId })}
@@ -1530,19 +1530,19 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   onClick={() => openTopic(subjectId, chapterId, top.id)}
                   className="min-w-0 flex-1 cursor-pointer select-none"
                 >
-                  <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                  <p className="text-sm font-medium text-[#111110] truncate">
                     {getTopicDisplayName(top)}
                   </p>
                   {getTopicSecondaryTitle(top) && (
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-hindi truncate">
+                    <p className="text-[11px] text-[#7D7C76] font-hindi truncate">
                       {getTopicSecondaryTitle(top)}
                     </p>
                   )}
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-fuchsia-50 dark:bg-fuchsia-950/40 text-fuchsia-600 dark:text-fuchsia-400 text-[10px] font-medium">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-medium">
                       {subTopics.length} Sub-Topics
                     </span>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 text-[10px] font-medium">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-medium">
                       {qs} Qs
                     </span>
                   </div>
@@ -1553,7 +1553,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                     type="button"
                     title="Add Sub-Topic to Topic"
                     onClick={() => onShowAddSubTopic(subjectId, chapterId, top.id)}
-                    className="inline-flex items-center gap-1 px-2 py-1.5 bg-fuchsia-600 hover:bg-fuchsia-700 text-white rounded-lg text-[10px] font-medium transition-colors cursor-pointer shrink-0 active:scale-95"
+                    className="inline-flex items-center gap-1 px-2 py-1.5 bg-[#0E5A46] hover:bg-[#093E30] text-white rounded-lg text-[10px] font-medium transition-colors cursor-pointer shrink-0 active:scale-95"
                   >
                     <ListTree className="w-3 h-3" />
                     <span>+ Sub-Topic</span>
@@ -1567,7 +1567,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                     onClick={() =>
                       setExpandedTopics((prev) => ({ ...prev, [top.id]: !prev[top.id] }))
                     }
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                    className="p-1.5 rounded-lg text-[#AAA8A1] hover:text-[#4A4A46] hover:bg-[#F1EFEA] transition-colors cursor-pointer shrink-0"
                   >
                     <ChevronRight className={`w-4 h-4 transition-transform ${expanded ? "rotate-90" : ""}`} />
                   </button>
@@ -1578,10 +1578,10 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   title="More Topic Actions"
                   onClick={() => toggleMenu("topic", top.id)}
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer shrink-0 ${
-                    isMenuOpen("topic", top.id)
-                      ? "bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white"
-                      : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-                  }`}
+ isMenuOpen("topic", top.id)
+ ? "bg-[#E8E5DF] text-[#111110]"
+ : "text-[#AAA8A1] hover:text-[#4A4A46] hover:bg-[#F1EFEA]"
+ }`}
                 >
                   <MoreVertical className="w-3.5 h-3.5" />
                 </button>
@@ -1590,7 +1590,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   type="button"
                   title="Open Sub-Topics"
                   onClick={() => openTopic(subjectId, chapterId, top.id)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                  className="p-1.5 rounded-lg text-[#AAA8A1] hover:text-[#4A4A46] hover:bg-[#F1EFEA] transition-colors cursor-pointer shrink-0"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -1599,7 +1599,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <div
                 className={
                   isMenuOpen("topic", top.id)
-                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-ink-600 p-2"
+                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-[#F1EFEA] p-2"
                     : "hidden"
                 }
               >
@@ -1644,7 +1644,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               </div>
 
               {expanded && subTopics.length > 0 && (
-                <div className="border-t border-slate-100 dark:border-ink-600 p-2 space-y-1.5 bg-slate-50/40 dark:bg-ink-800/20">
+                <div className="border-t border-[#F1EFEA] p-2 space-y-1.5 bg-[#FAF9F7]/40">
                   {subTopics.map((st, stIdx) => renderSubTopicRow(drillChapter, top, st, stIdx))}
                 </div>
               )}
@@ -1715,7 +1715,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           return (
             <div
               key={subj.id || idx}
-              className="rounded-[20px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-900 p-3.5 shadow-2xs space-y-2.5"
+              className="rounded-[20px] border-[0.75px] border-[#E8E5DF]/90 bg-white p-3.5 shadow-2xs space-y-2.5"
             >
               <div className="flex items-start gap-2.5">
                 {renderSerial("subject", subj.id, idx + 1, subjects.length)}
@@ -1726,30 +1726,30 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   () => handleMoveSubject(subj.id, "down")
                 )}
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                  <h3 className="text-sm font-medium text-[#111110] truncate">
                     {getSubjectDisplayName(subj)}
                   </h3>
                   {getSubjectSecondaryName(subj) && (
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-hindi truncate">
+                    <p className="text-[11px] text-[#7D7C76] font-hindi truncate">
                       {getSubjectSecondaryName(subj)}
                     </p>
                   )}
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F5F0FF] dark:bg-[#2E1065]/60 text-disha-purple dark:text-disha-purple-light text-[10px] font-medium">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-medium">
                       {subjectChapters.length} Chapters
                     </span>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 text-[10px] font-medium">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-medium">
                       {mcqs} MCQs
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-ink-600">
+              <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#F1EFEA]">
                 <button
                   type="button"
                   onClick={() => onShowAddChapter(subj.id)}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0E5A46] hover:underline cursor-pointer"
                 >
                   <FolderPlus className="w-3.5 h-3.5" />
                   <span>+ Chapter</span>
@@ -1759,7 +1759,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                     type="button"
                     title="Rename Subject"
                     onClick={() => beginQuickEdit("subject", subj, subj.name || "", subj.hindiName || "")}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg text-[#AAA8A1] hover:text-[#4A4A46] hover:bg-[#F1EFEA] transition-colors cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
@@ -1767,7 +1767,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                     type="button"
                     title="Delete Subject"
                     onClick={() => promptDeleteSubject(subj.id, getSubjectDisplayName(subj))}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg text-[#AAA8A1] hover:text-[#B8422B] hover:bg-[#FCEEEB] transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -1777,7 +1777,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                       openSubject(subj.id);
                       setSyllabusViewTab("tree");
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-700 text-white text-[10px] font-medium transition-colors cursor-pointer active:scale-95"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#111110] text-white text-[10px] font-medium transition-colors cursor-pointer active:scale-95"
                   >
                     <span>Manage</span>
                     <ChevronRight className="w-3 h-3" />
@@ -1828,22 +1828,22 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           return (
             <div
               key={ch.id || globalIdx}
-              className="rounded-[20px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-900 overflow-hidden shadow-2xs"
+              className="rounded-[20px] border-[0.75px] border-[#E8E5DF]/90 bg-white overflow-hidden shadow-2xs"
             >
               <div className="p-3 flex items-center gap-2.5">
                 {renderSerial("chapter", ch.id, serial, Math.max(parentList.length, 1), {
                   subjectId: ch.subjectId,
                 })}
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                  <p className="text-sm font-medium text-[#111110] truncate">
                     {getChapterDisplayName(ch)}
                   </p>
                   {getChapterSecondaryTitle(ch) && (
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-hindi truncate">
+                    <p className="text-[11px] text-[#7D7C76] font-hindi truncate">
                       {getChapterSecondaryTitle(ch)}
                     </p>
                   )}
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                  <p className="text-[10px] text-[#7D7C76] truncate mt-0.5">
                     Subject: {parentSub ? getSubjectDisplayName(parentSub) : ch.subjectId || "Unlinked"} •{" "}
                     {(ch.topics || []).length} Topics • {qs} Qs
                   </p>
@@ -1852,7 +1852,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   type="button"
                   title="Add Topic to Chapter"
                   onClick={() => onShowAddTopic(ch.subjectId, ch.id)}
-                  className="inline-flex items-center gap-1 px-2 py-1.5 bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 rounded-lg text-[10px] font-medium transition-colors cursor-pointer shrink-0 active:scale-95"
+                  className="inline-flex items-center gap-1 px-2 py-1.5 bg-[#EAF2EF] text-[#0E5A46] rounded-lg text-[10px] font-medium transition-colors cursor-pointer shrink-0 active:scale-95"
                 >
                   <Layers className="w-3 h-3" />
                   <span>+ Topic</span>
@@ -1862,10 +1862,10 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   title="More Chapter Actions"
                   onClick={() => toggleMenu("chapter", ch.id)}
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer shrink-0 ${
-                    isMenuOpen("chapter", ch.id)
-                      ? "bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white"
-                      : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-                  }`}
+ isMenuOpen("chapter", ch.id)
+ ? "bg-[#E8E5DF] text-[#111110]"
+ : "text-[#AAA8A1] hover:text-[#4A4A46] hover:bg-[#F1EFEA]"
+ }`}
                 >
                   <MoreVertical className="w-3.5 h-3.5" />
                 </button>
@@ -1873,7 +1873,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <div
                 className={
                   isMenuOpen("chapter", ch.id)
-                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-ink-600 p-2"
+                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-[#F1EFEA] p-2"
                     : "hidden"
                 }
               >
@@ -1907,7 +1907,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
             <button
               type="button"
               onClick={() => setVisibleChaptersLimit((prev) => prev + 40)}
-              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#F1EFEA] hover:bg-[#E8E5DF] text-xs font-medium text-[#4A4A46] cursor-pointer"
             >
               Show more ({list.length - visibleChaptersLimit} remaining)
             </button>
@@ -1949,7 +1949,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           return (
             <div
               key={top.id || globalIdx}
-              className="rounded-[20px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-900 overflow-hidden shadow-2xs"
+              className="rounded-[20px] border-[0.75px] border-[#E8E5DF]/90 bg-white overflow-hidden shadow-2xs"
             >
               <div className="p-3 flex items-center gap-2.5">
                 {renderSerial("topic", top.id, serial, Math.max(parentTopics.length, 1), {
@@ -1957,15 +1957,15 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   chapterId: top.chapterId,
                 })}
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                  <p className="text-sm font-medium text-[#111110] truncate">
                     {getTopicDisplayName(top)}
                   </p>
                   {getTopicSecondaryTitle(top) && (
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-hindi truncate">
+                    <p className="text-[11px] text-[#7D7C76] font-hindi truncate">
                       {getTopicSecondaryTitle(top)}
                     </p>
                   )}
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                  <p className="text-[10px] text-[#7D7C76] truncate mt-0.5">
                     Chapter: {top.parentChapterTitle} • {(top.subTopics || []).length} Sub-Topics • {qs} Questions
                   </p>
                 </div>
@@ -1974,7 +1974,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                     type="button"
                     title="Add Sub-Topic to Topic"
                     onClick={() => onShowAddSubTopic(top.parentSubjectId, top.chapterId, top.id)}
-                    className="inline-flex items-center gap-1 px-2 py-1.5 bg-fuchsia-50 dark:bg-fuchsia-950/50 text-fuchsia-600 dark:text-fuchsia-400 rounded-lg text-[10px] font-medium transition-colors cursor-pointer shrink-0 active:scale-95"
+                    className="inline-flex items-center gap-1 px-2 py-1.5 bg-[#EAF2EF] text-[#0E5A46] rounded-lg text-[10px] font-medium transition-colors cursor-pointer shrink-0 active:scale-95"
                   >
                     <ListTree className="w-3 h-3" />
                     <span>+ Sub-Topic</span>
@@ -1985,7 +1985,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                     type="button"
                     title="Add MCQs to Topic"
                     onClick={() => onShowAddQuestions(top.chapterId, top.id, top.parentSubjectId, "paste")}
-                    className="inline-flex items-center gap-1 px-2 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-medium transition-colors cursor-pointer shrink-0 active:scale-95"
+                    className="inline-flex items-center gap-1 px-2 py-1.5 bg-[#0E5A46] hover:bg-[#093E30] text-white rounded-lg text-[10px] font-medium transition-colors cursor-pointer shrink-0 active:scale-95"
                   >
                     <FileQuestion className="w-3 h-3" />
                     <span>+ Qs</span>
@@ -1996,10 +1996,10 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   title="More Topic Actions"
                   onClick={() => toggleMenu("topic", top.id)}
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer shrink-0 ${
-                    isMenuOpen("topic", top.id)
-                      ? "bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white"
-                      : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-                  }`}
+ isMenuOpen("topic", top.id)
+ ? "bg-[#E8E5DF] text-[#111110]"
+ : "text-[#AAA8A1] hover:text-[#4A4A46] hover:bg-[#F1EFEA]"
+ }`}
                 >
                   <MoreVertical className="w-3.5 h-3.5" />
                 </button>
@@ -2007,7 +2007,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <div
                 className={
                   isMenuOpen("topic", top.id)
-                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-slate-100 dark:border-ink-600 p-2"
+                    ? "grid grid-cols-1 sm:grid-cols-2 gap-1.5 border-t border-[#F1EFEA] p-2"
                     : "hidden"
                 }
               >
@@ -2049,7 +2049,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
             <button
               type="button"
               onClick={() => setVisibleTopicsLimit((prev) => prev + 40)}
-              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#F1EFEA] hover:bg-[#E8E5DF] text-xs font-medium text-[#4A4A46] cursor-pointer"
             >
               Show more ({list.length - visibleTopicsLimit} remaining)
             </button>
@@ -2103,7 +2103,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
             <button
               type="button"
               onClick={() => setVisibleSubTopicsLimit((prev) => prev + 40)}
-              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#F1EFEA] hover:bg-[#E8E5DF] text-xs font-medium text-[#4A4A46] cursor-pointer"
             >
               Show more ({list.length - visibleSubTopicsLimit} remaining)
             </button>
@@ -2148,7 +2148,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         <button
           type="button"
           onClick={onShowAddSubject}
-          className="px-3 py-2.5 bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-medium rounded-xl shadow-xs transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+          className="px-3 py-2.5 bg-[#111110] hover:bg-[#111110] text-white text-xs font-medium rounded-xl transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
         >
           <PlusCircle className="w-4 h-4 shrink-0" />
           <span>Add Subject</span>
@@ -2156,7 +2156,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         <button
           type="button"
           onClick={() => onShowAddChapter(drillSubject?.id)}
-          className="px-3 py-2.5 bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-medium rounded-xl shadow-xs transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+          className="px-3 py-2.5 bg-[#111110] hover:bg-[#111110] text-white text-xs font-medium rounded-xl transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
         >
           <FolderPlus className="w-4 h-4 shrink-0" />
           <span>Add Chapter</span>
@@ -2164,7 +2164,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         <button
           type="button"
           onClick={() => onShowAddTopic(drillSubject?.id || drillChapter?.subjectId, drillChapter?.id)}
-          className="px-3 py-2.5 bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-medium rounded-xl shadow-xs transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+          className="px-3 py-2.5 bg-[#111110] hover:bg-[#111110] text-white text-xs font-medium rounded-xl transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
         >
           <Layers className="w-4 h-4 shrink-0" />
           <span>Add Topic</span>
@@ -2179,7 +2179,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               drillTopic?.id
             )
           }
-          className="px-3 py-2.5 bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium rounded-xl shadow-xs transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+          className="px-3 py-2.5 bg-[#111110] hover:bg-[#111110] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium rounded-xl transition-ui flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
         >
           <ListTree className="w-4 h-4 shrink-0" />
           <span>Add Sub-Topic</span>
@@ -2189,18 +2189,18 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
       {/* Stats strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
         {[
-          { label: "Subjects", value: subjects.length, icon: <BookOpen className="w-4 h-4" />, tone: "bg-[#F5F0FF] dark:bg-[#2E1065]/50 text-disha-purple dark:text-disha-purple-light" },
-          { label: "Chapters", value: chapters.length, icon: <FolderPlus className="w-4 h-4" />, tone: "bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400" },
-          { label: "Topics", value: allTopics.length, icon: <Layers className="w-4 h-4" />, tone: "bg-fuchsia-50 dark:bg-fuchsia-950/50 text-fuchsia-600 dark:text-fuchsia-400" },
-          { label: "Syllabus MCQs", value: totalQuestions, icon: <Database className="w-4 h-4" />, tone: "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400" },
+          { label: "Subjects", value: subjects.length, icon: <BookOpen className="w-4 h-4" />, tone: "bg-[#EAF2EF] text-[#0E5A46]" },
+          { label: "Chapters", value: chapters.length, icon: <FolderPlus className="w-4 h-4" />, tone: "bg-[#EAF2EF] text-[#0E5A46]" },
+          { label: "Topics", value: allTopics.length, icon: <Layers className="w-4 h-4" />, tone: "bg-[#EAF2EF] text-[#0E5A46]" },
+          { label: "Syllabus MCQs", value: totalQuestions, icon: <Database className="w-4 h-4" />, tone: "bg-[#EAF2EF] text-[#0E5A46]" },
         ].map((stat) => (
           <div
             key={stat.label}
-            className="p-3 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 shadow-2xs flex items-center justify-between gap-2"
+            className="p-3 rounded-[20px] bg-white border-[0.75px] border-[#E8E5DF]/80 shadow-2xs flex items-center justify-between gap-2"
           >
             <div className="min-w-0">
-              <p className="text-[10px] font-medium text-slate-500 tracking-wider truncate">{stat.label}</p>
-              <p className="text-xl font-semibold text-slate-900 dark:text-white mt-0.5">{stat.value}</p>
+              <p className="text-[10px] font-medium text-[#7D7C76] tracking-wider truncate">{stat.label}</p>
+              <p className="text-xl font-semibold text-[#111110] mt-0.5">{stat.value}</p>
             </div>
             <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${stat.tone}`}>
               {stat.icon}
@@ -2210,10 +2210,10 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
       </div>
 
       {/* Control center */}
-      <div className="bg-white dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 rounded-[20px] sm:rounded-3xl shadow-sm overflow-hidden">
-        <div className="p-3 sm:p-4 border-b border-slate-100 dark:border-ink-600 space-y-2.5 bg-slate-50/50 dark:bg-ink-800/30">
+      <div className="bg-white border-[0.75px] border-[#E8E5DF]/80 rounded-[20px] sm:rounded-3xl overflow-hidden">
+        <div className="p-3 sm:p-4 border-b border-[#F1EFEA] space-y-2.5 bg-[#FAF9F7]/50">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-            <div className="flex items-center gap-1 p-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-x-auto no-scrollbar w-full md:w-auto">
+            <div className="flex items-center gap-1 p-1 bg-white border-[0.75px] border-[#E8E5DF] rounded-xl overflow-x-auto no-scrollbar w-full md:w-auto">
               {([
                 { key: "overview", label: "Overview" },
                 { key: "manage", label: "Manage" },
@@ -2230,10 +2230,10 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                     } else openAllItems();
                   }}
                   className={`flex-1 md:flex-none px-3.5 py-1.5 text-xs font-medium rounded-lg transition-ui cursor-pointer whitespace-nowrap ${
-                    view === tab.key
-                      ? "bg-disha-purple text-white shadow-xs"
-                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                  }`}
+ view === tab.key
+ ? "bg-[#111110] text-white"
+ : "text-[#4A4A46] hover:text-[#111110]"
+ }`}
                 >
                   {tab.label}
                 </button>
@@ -2242,20 +2242,20 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
 
             <div className="flex items-center gap-2 w-full md:w-auto">
               <div className="relative flex-1 md:w-64">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#AAA8A1] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   placeholder="Search subjects, chapters, topics, sub-topics..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple/30"
+                  className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46]/30"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#AAA8A1] hover:text-[#4A4A46] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -2266,10 +2266,10 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                 type="button"
                 onClick={() => setOrderMode((prev) => !prev)}
                 className={`px-3 py-2 text-xs font-medium rounded-xl border transition-ui shrink-0 cursor-pointer flex items-center gap-1.5 ${
-                  orderMode
-                    ? "bg-disha-purple border-disha-purple text-white"
-                    : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
-                }`}
+ orderMode
+ ? "bg-[#111110] border-[#0E5A46] text-white"
+ : "bg-white border-[#E8E5DF] text-[#4A4A46] hover:bg-[#FAF9F7]"
+ }`}
                 title="Toggle Order Mode"
               >
                 <ArrowUpDown className="w-3.5 h-3.5" />
@@ -2280,7 +2280,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
 
           {(view === "all" || view === "manage") && (
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              <span className="text-[10px] font-medium tracking-wider text-slate-400 shrink-0">
+              <span className="text-[10px] font-medium tracking-wider text-[#AAA8A1] shrink-0">
                 {view === "all" ? "Level" : "Browse all"}
               </span>
               {(view === "all" ? LEVEL_ORDER.filter((level) => level !== "subjects") : LEVEL_ORDER).map((level) => {
@@ -2291,10 +2291,10 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                     type="button"
                     onClick={() => changeFlatLevel(level)}
                     className={`px-2.5 py-1 rounded-lg text-[10px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
-                      active
-                        ? "bg-slate-900 dark:bg-slate-700 text-white border-slate-900 dark:border-slate-700"
-                        : "bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
-                    }`}
+ active
+ ? "bg-[#111110] text-white border-[#111110]"
+ : "bg-white text-[#7D7C76] border-[#E8E5DF] hover:bg-[#FAF9F7]"
+ }`}
                   >
                     {LEVEL_LABEL[level]} ({levelCount[level]})
                   </button>
@@ -2310,7 +2310,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           ) : (
             <>
               {orderMode && (
-                <div className="mb-3 flex items-start gap-2 rounded-xl border border-disha-purple/20 bg-disha-purple/5 dark:bg-disha-purple/10 p-2.5 text-[11px] font-medium text-disha-purple-deep dark:text-[#C4B5FD]">
+                <div className="mb-3 flex items-start gap-2 rounded-xl border border-[#0E5A46]/20 bg-[#EAF2EF] p-2.5 text-[11px] font-medium text-[#0E5A46]">
                   <ArrowUpDown className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
                     Order mode is on. Use the arrows or tap a serial number to change position. Serial numbers renumber automatically.
@@ -2322,7 +2322,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                 <button
                   type="button"
                   onClick={goBackOneLevel}
-                  className="mb-2 inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                  className="mb-2 inline-flex items-center gap-1 text-[11px] font-medium text-[#7D7C76] hover:text-[#111110] cursor-pointer"
                 >
                   <ChevronRight className="w-3.5 h-3.5 rotate-180" />
                   <span>{manageBackLabel}</span>
@@ -2337,11 +2337,11 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         </div>
 
         {/* Mobile quick actions */}
-        <div className="sm:hidden flex items-center justify-between gap-2 border-t border-slate-100 dark:border-ink-600 p-2.5 bg-slate-50/50 dark:bg-ink-800/30">
+        <div className="sm:hidden flex items-center justify-between gap-2 border-t border-[#F1EFEA] p-2.5 bg-[#FAF9F7]/50">
           <button
             type="button"
             onClick={onShowAddSubject}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-disha-purple text-white text-[11px] font-medium cursor-pointer active:scale-95"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#111110] text-white text-[11px] font-medium cursor-pointer active:scale-95"
           >
             <PlusCircle className="w-3.5 h-3.5" />
             <span>Add</span>
@@ -2349,7 +2349,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           <button
             type="button"
             onClick={focusSearch}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-medium cursor-pointer active:scale-95"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border-[0.75px] border-[#E8E5DF] text-[#4A4A46] text-[11px] font-medium cursor-pointer active:scale-95"
           >
             <Search className="w-3.5 h-3.5" />
             <span>Search</span>
@@ -2357,7 +2357,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           <button
             type="button"
             onClick={onShowManageSyllabus}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-medium cursor-pointer active:scale-95"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border-[0.75px] border-[#E8E5DF] text-[#4A4A46] text-[11px] font-medium cursor-pointer active:scale-95"
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span>Tree</span>
@@ -2365,29 +2365,32 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         </div>
       </div>
 
-      {/* Inline Quick Edit Dialog */}
+      {/* Inline Quick Edit Full Page */}
       {editingItem && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-ink-600">
-              <div className="flex items-center gap-2">
-                <Edit3 className="w-5 h-5 text-disha-purple dark:text-disha-purple-light" />
-                <h3 className="text-base font-medium text-slate-900 dark:text-white capitalize">
+        <div className="admin-studio fixed inset-0 z-[180] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-y-auto px-[22px] sm:px-6 lg:px-8 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+          <div className="mx-auto w-full max-w-2xl bg-[#FFFFFF] border-[0.75px] border-[#E8E5DF] rounded-[24px] p-6 sm:p-7 space-y-5 my-auto">
+            <div className="flex items-center justify-between pb-3.5 border-b-[0.75px] border-[#F0EDE7]">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-[12px] bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0">
+                  <Edit3 className="w-4 h-4" />
+                </div>
+                <h3 className="as-headline-sm text-[#111110] capitalize">
                   Edit {editingItem.type === "subtopic" ? "Sub-Topic" : editingItem.type}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingItem(null)}
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                aria-label="Close"
+                className="w-9 h-9 rounded-full bg-[#F1EFEA] hover:bg-[#E8E5DF] text-[#4A4A46] hover:text-[#111110] flex items-center justify-center cursor-pointer transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-[#4A4A46] mb-1">
                   English Title / Name
                 </label>
                 <input
@@ -2396,13 +2399,13 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   onChange={(e) =>
                     setEditingItem((prev) => (prev ? { ...prev, englishTitle: e.target.value } : null))
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-disha-purple/30"
+                  className="w-full px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-[#111110] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0E5A46]/30"
                   placeholder="e.g. Physical Geography of Rajasthan"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-[#4A4A46] mb-1">
                   Hindi Title (Optional)
                 </label>
                 <input
@@ -2411,7 +2414,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   onChange={(e) =>
                     setEditingItem((prev) => (prev ? { ...prev, hindiTitle: e.target.value } : null))
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs sm:text-sm font-hindi focus:outline-none focus:ring-2 focus:ring-disha-purple/30"
+                  className="w-full px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-[#111110] text-xs sm:text-sm font-hindi focus:outline-none focus:ring-2 focus:ring-[#0E5A46]/30"
                   placeholder="e.g. राजस्थान के भौतिक प्रदेश"
                 />
               </div>
@@ -2421,14 +2424,14 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
               <button
                 type="button"
                 onClick={() => setEditingItem(null)}
-                className="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-medium text-[#4A4A46] hover:bg-[#F1EFEA] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveQuickEdit}
-                className="px-4 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-medium shadow-xs transition-ui cursor-pointer active:scale-95"
+                className="px-4 py-2 bg-[#111110] hover:bg-[#111110] text-white rounded-xl text-xs font-medium transition-ui cursor-pointer active:scale-95"
               >
                 Save Changes
               </button>

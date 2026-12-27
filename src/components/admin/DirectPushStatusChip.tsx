@@ -10,32 +10,27 @@ export function pushStatusMeta(status?: string | null): { label: string; classNa
     case "sent":
       return {
         label: "Push ✓ device पर पहुँचा",
-        className:
-          "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20",
+        className: "bg-[#EAF2EF] text-[#093E30] border-[#C9DDD5]",
       };
     case "failed":
       return {
         label: "Push ✗ fail हुआ",
-        className:
-          "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20",
+        className: "bg-[#FCEEEB] text-[#B8422B] border-[#EBC8C0]",
       };
     case "not_configured":
       return {
         label: "Push ⚠ server configured नहीं",
-        className:
-          "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20",
+        className: "bg-[#FBF2E1] text-[#9E6312] border-[#E8D5B0]",
       };
     case "no_token":
       return {
         label: "Push — device token नहीं",
-        className:
-          "bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20",
+        className: "bg-[#F1EFEA] text-[#4A4A46] border-[#E8E5DF]",
       };
     default:
       return {
         label: "Push —",
-        className:
-          "bg-slate-500/10 text-slate-400 dark:text-slate-500 border border-slate-500/20",
+        className: "bg-[#F1EFEA] text-[#7D7C76] border-[#E8E5DF]",
       };
   }
 }
@@ -43,7 +38,7 @@ export function pushStatusMeta(status?: string | null): { label: string; classNa
 export const DirectPushStatusChip: React.FC<{ status?: string | null }> = ({ status }) => {
   const meta = pushStatusMeta(status);
   return (
-    <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${meta.className}`}>
+    <span className={`shrink-0 rounded-full border-[0.75px] px-2.5 py-0.5 as-eyebrow ${meta.className}`}>
       {meta.label}
     </span>
   );

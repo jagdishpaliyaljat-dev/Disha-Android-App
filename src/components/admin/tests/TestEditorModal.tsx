@@ -31,10 +31,10 @@ interface TestEditorModalProps {
 }
 
 const inputCls =
-  "w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple cursor-pointer";
+  "w-full px-3 py-2.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-xs font-bold text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46] cursor-pointer";
 const textInputCls =
-  "w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-disha-purple";
-const labelCls = "text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1";
+  "w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-xs font-semibold text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46]";
+const labelCls = "text-[11px] font-bold text-[#7D7C76] block mb-1";
 
 function toLocalInputValue(iso?: string): string {
   if (!iso) return "";
@@ -217,22 +217,22 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[200] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col w-full h-[100dvh] overflow-hidden">
-      <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-3 shrink-0">
+    <div className="admin-studio fixed inset-0 z-[200] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-hidden">
+      <div className="px-[22px] pt-[calc(0.875rem+env(safe-area-inset-top,0px))] pb-3.5 sm:px-6 bg-[#FAF9F7] border-b-[0.75px] border-[#E8E5DF] flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setShowDiscardConfirm(true)}
             aria-label="Back"
-            className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+            className="w-10 h-10 rounded-full bg-[#F1EFEA] hover:bg-[#E8E5DF] text-[#111110] flex items-center justify-center cursor-pointer shrink-0 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div className="min-w-0">
-            <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight truncate">
+            <h2 className="text-sm sm:text-base font-black text-[#111110] tracking-tight truncate">
               {initial ? `Edit ${isLive ? "Live Test" : "PYQ Paper"}` : `Create ${isLive ? "Live Test" : "PYQ Paper"}`}
             </h2>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+            <p className="text-[11px] text-[#7D7C76] truncate">
               {isLive ? "Timed mock exam with ranking & negative marking" : "Official previous-year paper with answer key"}
             </p>
           </div>
@@ -241,7 +241,7 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
 
       {errorMsg && (
         <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 pt-3 shrink-0">
-          <div className="px-3.5 py-2.5 rounded-xl flex items-center gap-2 text-xs font-bold border bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200">
+          <div className="px-3.5 py-2.5 rounded-xl flex items-center gap-2 text-xs font-bold border bg-[#FCEEEB] border-[#EBC8C0] text-[#B8422B]">
             <AlertTriangle className="w-4 h-4 shrink-0" /> <span>{errorMsg}</span>
           </div>
         </div>
@@ -249,7 +249,7 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
 
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5">
         <div className="max-w-5xl mx-auto w-full space-y-4">
-          <div className="bg-white dark:bg-ink-800 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-ink-600 space-y-3.5">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border-[0.75px] border-[#E8E5DF] space-y-3.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sm:col-span-2">
                 <label className={labelCls}>Test Title *</label>
@@ -407,7 +407,7 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
             )}
           </div>
 
-          <div className="p-4 sm:p-5 bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600">
+          <div className="p-4 sm:p-5 bg-white rounded-2xl border-[0.75px] border-[#E8E5DF]">
             <TestQuestionManager
               questions={questions}
               onChange={setQuestions}
@@ -428,12 +428,12 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
         </div>
       </div>
 
-      <div className="px-4 sm:px-6 py-3 bg-white dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="px-4 sm:px-6 py-3 bg-white border-t border-[#E8E5DF] shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="max-w-5xl mx-auto w-full flex items-center gap-2.5">
-          <button type="button" onClick={() => setShowDiscardConfirm(true)} className="flex-1 h-10 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer">
+          <button type="button" onClick={() => setShowDiscardConfirm(true)} className="flex-1 h-10 bg-white border-[0.75px] border-[#E8E5DF] text-[#4A4A46] rounded-xl text-xs font-bold cursor-pointer">
             Cancel
           </button>
-          <button type="button" onClick={handleSave} disabled={saving} className="flex-[2] h-10 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-1.5">
+          <button type="button" onClick={handleSave} disabled={saving} className="flex-[2] h-10 bg-[#111110] hover:bg-[#111110] text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-1.5">
             <CheckCircle2 className="w-4 h-4" />
             {saving ? "Saving…" : initial ? "Save Changes" : `Create ${isLive ? "Live Test" : "PYQ Paper"}`}
           </button>

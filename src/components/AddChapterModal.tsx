@@ -9,6 +9,7 @@ interface AddChapterModalProps {
   initialSubjectId?: string;
   onAddChapter: (newChapter: Chapter) => void;
   onClose: () => void;
+  fullPage?: boolean;
 }
 
 export const AddChapterModal: React.FC<AddChapterModalProps> = ({
@@ -17,6 +18,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
   initialSubjectId,
   onAddChapter,
   onClose,
+  fullPage = false,
 }) => {
   const normalizedSubjects = useMemo(() => {
     if (subjects && subjects.length > 0) return subjects;
@@ -81,21 +83,23 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
   return (
     <div
       id="add-chapter-modal-backdrop"
-      className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm transition-ui"
+      className={fullPage ? "admin-studio fixed inset-0 z-[1000] flex flex-col w-full h-[100dvh] bg-[#FAF9F7] overflow-hidden" : "fixed inset-0 z-[1000] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm transition-ui"}
     >
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        onClick={onClose}
-        className="absolute inset-0"
-      />
+      {!fullPage && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          onClick={onClose}
+          className="absolute inset-0"
+        />
+      )}
       
       <motion.div
         id="add-chapter-modal-card"
-        initial={{ y: "100%" }}
-        animate={{ y: 0 }}
-        transition={{ type: "spring", damping: 25, stiffness: 300 }}
-        className="w-full sm:max-w-lg bg-white dark:bg-[#0B1220] border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-[2rem] sm:rounded-[2.5rem] shadow-2xl flex flex-col max-h-[90dvh] sm:max-h-[90vh] relative z-10 overflow-hidden"
+        initial={fullPage ? { opacity: 0 } : { y: "100%" }}
+        animate={fullPage ? { opacity: 1 } : { y: 0 }}
+        transition={fullPage ? { duration: 0.16 } : { type: "spring", damping: 25, stiffness: 300 }}
+        className={fullPage ? "w-full max-w-3xl mx-auto h-full bg-[#FAF9F7] pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] flex flex-col relative z-10 overflow-hidden" : "w-full sm:max-w-lg bg-white dark:bg-[#0B1220] border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-[2rem] sm:rounded-[2.5rem] shadow-2xl flex flex-col max-h-[90dvh] sm:max-h-[90vh] relative z-10 overflow-hidden"}
       >
         {/* Modal Header - Fixed */}
         <div className="flex items-center justify-between p-5 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 dark:border-slate-800/60 shrink-0">

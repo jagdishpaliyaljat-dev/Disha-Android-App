@@ -70,23 +70,23 @@ export const AppStatusControlPage: React.FC<Props> = ({ adminEmail = "admin" }) 
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* 1. Global Maintenance Mode */}
-        <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                  draft.status.maintenanceMode
-                    ? "bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300"
-                    : "bg-slate-100 text-slate-600 dark:bg-ink-700 dark:text-slate-300"
-                }`}
+ draft.status.maintenanceMode
+ ? "bg-[#FCEEEB] text-[#B8422B]"
+ : "bg-[#F1EFEA] text-[#4A4A46]"
+ }`}
               >
                 <ShieldAlert className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base font-bold text-[#111110]">
                   Global Maintenance Mode
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[#7D7C76]">
                   ON करने पर सभी यूज़र्स के लिए पूरा ऐप लॉक हो जाएगा
                 </p>
               </div>
@@ -95,43 +95,43 @@ export const AppStatusControlPage: React.FC<Props> = ({ adminEmail = "admin" }) 
               type="button"
               onClick={() => updateStatus({ maintenanceMode: !draft.status.maintenanceMode })}
               className={`min-h-[40px] px-4 rounded-xl text-sm font-bold cursor-pointer transition-colors shrink-0 ${
-                draft.status.maintenanceMode
-                  ? "bg-rose-600 text-white"
-                  : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200"
-              }`}
+ draft.status.maintenanceMode
+ ? "bg-[#B8422B] text-white"
+ : "bg-[#F1EFEA] text-[#4A4A46]"
+ }`}
             >
               {draft.status.maintenanceMode ? "ON (Locked)" : "OFF"}
             </button>
           </div>
 
-          <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-ink-700">
+          <div className="space-y-3 pt-2 border-t border-[#F1EFEA]">
             <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#4A4A46] mb-1">
                 Maintenance Title
               </label>
               <input
                 type="text"
                 value={draft.status.maintenanceTitle}
                 onChange={(e) => updateStatus({ maintenanceTitle: e.target.value })}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
+                className="w-full min-h-[44px] px-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-sm text-[#111110]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#4A4A46] mb-1">
                 Maintenance Message (यूज़र्स को दिखने वाला संदेश)
               </label>
               <textarea
                 rows={3}
                 value={draft.status.maintenanceMessage}
                 onChange={(e) => updateStatus({ maintenanceMessage: e.target.value })}
-                className="w-full p-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
+                className="w-full p-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-sm text-[#111110]"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#4A4A46] mb-1">
                   Estimated End Time (Optional)
                 </label>
                 <input
@@ -139,14 +139,14 @@ export const AppStatusControlPage: React.FC<Props> = ({ adminEmail = "admin" }) 
                   value={draft.status.estimatedEndTime}
                   onChange={(e) => updateStatus({ estimatedEndTime: e.target.value })}
                   placeholder="e.g. रात 10:00 बजे तक"
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full min-h-[44px] px-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-sm text-[#111110]"
                 />
               </div>
 
-              <label className="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 cursor-pointer">
+              <label className="flex items-center justify-between gap-2 p-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] cursor-pointer">
                 <div className="flex items-center gap-2 min-w-0">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">
+                  <ShieldCheck className="w-4 h-4 text-[#0E5A46] shrink-0" />
+                  <span className="text-xs font-semibold text-[#4A4A46] truncate">
                     Admin Bypass Allow
                   </span>
                 </div>
@@ -154,7 +154,7 @@ export const AppStatusControlPage: React.FC<Props> = ({ adminEmail = "admin" }) 
                   type="checkbox"
                   checked={draft.status.allowAdminBypass}
                   onChange={(e) => updateStatus({ allowAdminBypass: e.target.checked })}
-                  className="w-5 h-5 accent-disha-purple cursor-pointer"
+                  className="w-5 h-5 accent-[#111110] cursor-pointer"
                 />
               </label>
             </div>
@@ -164,22 +164,22 @@ export const AppStatusControlPage: React.FC<Props> = ({ adminEmail = "admin" }) 
         {/* 2. Read-Only Mode & Top Notice Strip */}
         <div className="space-y-4">
           {/* Read-Only Mode */}
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                  draft.status.readOnlyMode
-                    ? "bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300"
-                    : "bg-slate-100 text-slate-600 dark:bg-ink-700 dark:text-slate-300"
-                }`}
+ draft.status.readOnlyMode
+ ? "bg-[#FBF2E1] text-[#9E6312]"
+ : "bg-[#F1EFEA] text-[#4A4A46]"
+ }`}
               >
                 <EyeOff className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base font-bold text-[#111110]">
                   Read-Only Mode
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[#7D7C76]">
                   यूज़र सिर्फ PYQ/News पढ़ पाएंगे, टेस्ट सबमिट या AI चैट बंद रहेगा
                 </p>
               </div>
@@ -188,27 +188,27 @@ export const AppStatusControlPage: React.FC<Props> = ({ adminEmail = "admin" }) 
               type="button"
               onClick={() => updateStatus({ readOnlyMode: !draft.status.readOnlyMode })}
               className={`min-h-[40px] px-4 rounded-xl text-sm font-bold cursor-pointer shrink-0 ${
-                draft.status.readOnlyMode
-                  ? "bg-amber-500 text-white"
-                  : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200"
-              }`}
+ draft.status.readOnlyMode
+ ? "bg-[#9E6312] text-white"
+ : "bg-[#F1EFEA] text-[#4A4A46]"
+ }`}
             >
               {draft.status.readOnlyMode ? "ON" : "OFF"}
             </button>
           </div>
 
           {/* Emergency / Top Notice Strip */}
-          <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0">
                   <Megaphone className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-base font-bold text-[#111110]">
                     Top Notice Strip
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[#7D7C76]">
                     होम स्क्रीन के सबसे ऊपर दिखने वाली सूचना पट्टी
                   </p>
                 </div>
@@ -217,10 +217,10 @@ export const AppStatusControlPage: React.FC<Props> = ({ adminEmail = "admin" }) 
                 type="button"
                 onClick={() => updateStatus({ noticeStripEnabled: !draft.status.noticeStripEnabled })}
                 className={`min-h-[40px] px-4 rounded-xl text-sm font-bold cursor-pointer shrink-0 ${
-                  draft.status.noticeStripEnabled
-                    ? "bg-disha-purple text-white"
-                    : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-200"
-                }`}
+ draft.status.noticeStripEnabled
+ ? "bg-[#111110] text-white"
+ : "bg-[#F1EFEA] text-[#4A4A46]"
+ }`}
               >
                 {draft.status.noticeStripEnabled ? "Visible" : "Hidden"}
               </button>
@@ -233,10 +233,10 @@ export const AppStatusControlPage: React.FC<Props> = ({ adminEmail = "admin" }) 
                   type="button"
                   onClick={() => updateStatus({ noticeStripType: t })}
                   className={`min-h-[40px] rounded-xl text-xs font-bold uppercase cursor-pointer border ${
-                    draft.status.noticeStripType === t
-                      ? "border-disha-purple bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light"
-                      : "border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300"
-                  }`}
+ draft.status.noticeStripType === t
+ ? "border-[#0E5A46] bg-[#EAF2EF] text-[#0E5A46]"
+ : "border-[#E8E5DF] text-[#4A4A46]"
+ }`}
                 >
                   {t}
                 </button>
@@ -244,7 +244,7 @@ export const AppStatusControlPage: React.FC<Props> = ({ adminEmail = "admin" }) 
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#4A4A46] mb-1">
                 Notice Text
               </label>
               <input
@@ -252,18 +252,18 @@ export const AppStatusControlPage: React.FC<Props> = ({ adminEmail = "admin" }) 
                 value={draft.status.noticeStripText}
                 onChange={(e) => updateStatus({ noticeStripText: e.target.value })}
                 placeholder="जैसे: आज रात 8 बजे Mega Live Test शुरू होगा!"
-                className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
+                className="w-full min-h-[44px] px-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-sm text-[#111110]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#4A4A46] mb-1">
                 Click Action (टैप करने पर कहाँ खुले)
               </label>
               <select
                 value={draft.status.noticeStripActionTab}
                 onChange={(e) => updateStatus({ noticeStripActionTab: e.target.value })}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
+                className="w-full min-h-[44px] px-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-sm text-[#111110]"
               >
                 <option value="home">Home Screen</option>
                 <option value="live_tests">Live Tests Hub</option>
@@ -274,7 +274,7 @@ export const AppStatusControlPage: React.FC<Props> = ({ adminEmail = "admin" }) 
           </div>
 
           {draft.status.maintenanceMode && (
-            <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs">
+            <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#FCEEEB] border border-[#EBC8C0] text-[#B8422B] text-xs">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>
                 सावधान: <strong>Maintenance Mode ON</strong> है। Save & Publish दबाते ही सभी सामान्य यूज़र्स का ऐप लॉक हो जाएगा।

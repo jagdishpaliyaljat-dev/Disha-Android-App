@@ -656,11 +656,11 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
   return (
     <div className="space-y-4 pb-24 sm:pb-16">
       {/* Tab switcher */}
-      <div className="rounded-[20px] border border-slate-200 bg-white p-1.5 dark:border-ink-600 dark:bg-ink-800">
+      <div className="rounded-[20px] border-[0.75px] border-[#E8E5DF] bg-white p-1.5">
         <div
           role="tablist"
           aria-label="Analytics sections"
-          className="grid grid-cols-4 gap-1 rounded-[14px] bg-slate-100/90 p-1 dark:bg-ink-900"
+          className="grid grid-cols-4 gap-1 rounded-[14px] bg-[#F1EFEA]/90 p-1"
         >
           {ANALYTICS_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -672,11 +672,11 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-[10px] px-1 py-2 text-xs font-bold transition-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-disha-purple sm:flex-row sm:gap-1.5 ${
-                  isActive
-                    ? "bg-disha-purple text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
-                }`}
+                className={`flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-[10px] px-1 py-2 text-xs font-bold transition-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E5A46] sm:flex-row sm:gap-1.5 ${
+ isActive
+ ? "bg-[#111110] text-white"
+ : "text-[#4A4A46] hover:text-[#111110]"
+ }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{tab.label}</span>
@@ -748,14 +748,14 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             subtitle="Items that need an admin decision"
           >
             {needsAttention ? (
-              <div className="flex flex-col gap-3 rounded-xl bg-amber-50 p-3 dark:bg-amber-950/25 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 rounded-xl bg-[#FBF2E1] p-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-start gap-2.5">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#9E6312]" />
                   <div>
-                    <p className="text-xs font-black text-amber-900 dark:text-amber-200">
+                    <p className="text-xs font-black text-[#9E6312]">
                       {formatCount(telemetry?.total_reports)} question reports are waiting for review
                     </p>
-                    <p className="text-xs font-medium text-amber-800/80 dark:text-amber-300/80">
+                    <p className="text-xs font-medium text-[#9E6312]/80">
                       Resolve student objections to keep the question bank trustworthy.
                     </p>
                   </div>
@@ -763,14 +763,14 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                 <button
                   type="button"
                   onClick={() => onNavigateSection?.("reports")}
-                  className="flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-3.5 text-xs font-black text-white transition-colors hover:bg-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-disha-purple"
+                  className="flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#9E6312] px-3.5 text-xs font-black text-white transition-colors hover:bg-[#9E6312] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E5A46]"
                 >
                   Review reports
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50 p-3 text-emerald-800 dark:bg-emerald-950/25 dark:text-emerald-200">
+              <div className="flex items-center gap-2.5 rounded-xl bg-[#EAF2EF] p-3 text-[#093E30]">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <p className="text-xs font-bold">All caught up — no pending question reports.</p>
               </div>
@@ -784,8 +784,8 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
         <div className="space-y-4 animate-in fade-in duration-200">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-black text-slate-900 dark:text-white">Website audience</h3>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <h3 className="text-sm font-black text-[#111110]">Website audience</h3>
+              <p className="text-xs font-medium text-[#7D7C76]">
                 Traffic, devices, districts and study timing.
               </p>
             </div>
@@ -841,7 +841,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
               range === 90 ? "weekly totals" : "daily totals"
             }`}
             action={
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-slate-500 dark:bg-ink-900 dark:text-slate-400">
+              <span className="rounded-full bg-[#F1EFEA] px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-[#7D7C76]">
                 Peak {formatCount(maxDailyVisits)}
               </span>
             }
@@ -867,17 +867,17 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                       className="group flex h-full flex-1 flex-col items-center justify-end gap-1"
                       title={`${bucket.label}: ${bucket.visits} visits`}
                     >
-                      <span className="text-xs font-black text-disha-purple opacity-0 transition-opacity group-hover:opacity-100 dark:text-disha-purple-light tabular-nums">
+                      <span className="text-xs font-black text-[#0E5A46] opacity-0 transition-opacity group-hover:opacity-100 tabular-nums">
                         {bucket.visits}
                       </span>
                       <div
                         style={{ height: `${height}%` }}
-                        className="w-full max-w-[26px] rounded-t-lg bg-disha-purple transition-ui duration-500 group-hover:bg-disha-purple-deep dark:group-hover:bg-disha-purple-light"
+                        className="w-full max-w-[26px] rounded-t-lg bg-[#111110] transition-ui duration-500 group-hover:bg-[#111110]"
                       />
                       <span
-                        className={`h-4 truncate text-[10px] font-bold text-slate-500 dark:text-slate-400 ${
-                          showLabel ? "opacity-100" : "opacity-0"
-                        }`}
+                        className={`h-4 truncate text-[10px] font-bold text-[#7D7C76] ${
+ showLabel ? "opacity-100" : "opacity-0"
+ }`}
                       >
                         {bucket.label}
                       </span>
@@ -897,26 +897,26 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
               {hourlyData.slots.map((slot) => (
                 <div
                   key={slot.key}
-                  className="rounded-xl bg-slate-50 p-3 dark:bg-ink-900/70"
+                  className="rounded-xl bg-[#FAF9F7] p-3"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-black text-slate-800 dark:text-slate-200">
+                    <p className="text-xs font-black text-[#111110]">
                       {slot.label}
                     </p>
-                    <span className="text-xs font-black tabular-nums text-disha-purple dark:text-disha-purple-light">
+                    <span className="text-xs font-black tabular-nums text-[#0E5A46]">
                       {slot.percent}%
                     </span>
                   </div>
-                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{slot.window}</p>
+                  <p className="text-xs font-semibold text-[#7D7C76]">{slot.window}</p>
                   <AnalyticsProgressBar value={slot.percent} className="mt-2" />
-                  <p className="mt-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <p className="mt-1.5 text-xs font-medium text-[#7D7C76]">
                     {formatCount(slot.hits)} visits · {slot.description}
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-5 flex h-28 items-end gap-1 border-b border-slate-100 pb-1 dark:border-ink-600 sm:gap-1.5">
+            <div className="mt-5 flex h-28 items-end gap-1 border-b border-[#F1EFEA] pb-1 sm:gap-1.5">
               {hourlyData.hours.map((hour) => {
                 const isPeak = hourlyData.totalHits > 0 && hour.hour === hourlyData.peak.hour;
                 const isCurrent = hour.hour === hourlyData.currentHourIST;
@@ -933,16 +933,16 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                     <div
                       style={{ height: `${height}%` }}
                       className={`w-full max-w-[20px] rounded-t-md transition-ui ${
-                        isPeak
-                          ? "bg-amber-500"
-                          : isCurrent
-                            ? "bg-emerald-500"
-                            : hour.hits > 0
-                              ? "bg-disha-purple/80 group-hover:bg-disha-purple"
-                              : "bg-slate-200 dark:bg-ink-700"
-                      }`}
+ isPeak
+ ? "bg-[#9E6312]"
+ : isCurrent
+ ? "bg-[#1F8A68]"
+ : hour.hits > 0
+ ? "bg-[#EAF2EF] group-hover:bg-[#111110]"
+ : "bg-[#E8E5DF]"
+ }`}
                     />
-                    <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 tabular-nums">
+                    <span className="text-[10px] font-mono font-bold text-[#7D7C76] tabular-nums">
                       {hour.hour % 3 === 0 ? String(hour.hour).padStart(2, "0") : ""}
                     </span>
                   </div>
@@ -950,27 +950,27 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
               })}
             </div>
 
-            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-bold text-slate-500 dark:text-slate-400">
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-bold text-[#7D7C76]">
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-disha-purple" />
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#111110]" />
                 Normal
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-amber-500" />
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#9E6312]" />
                 Peak
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#1F8A68]" />
                 Current hour ({hourlyData.currentHourIST}:00)
               </span>
-              <span className="ml-auto font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+              <span className="ml-auto font-mono text-[#7D7C76] tabular-nums">
                 {formatCount(hourlyData.totalHits)} visits
               </span>
             </div>
 
-            <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-amber-50 p-3 dark:bg-amber-950/25">
-              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-              <p className="text-xs font-semibold leading-relaxed text-amber-900 dark:text-amber-200">
+            <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-[#FBF2E1] p-3">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[#9E6312]" />
+              <p className="text-xs font-semibold leading-relaxed text-[#9E6312]">
                 {hourlyData.insight}
               </p>
             </div>
@@ -982,7 +982,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             subtitle="Where your students are studying from"
             action={
               districtData.top ? (
-                <span className="rounded-full bg-rose-500/10 px-2 py-0.5 text-[10px] font-black text-rose-600 dark:text-rose-400">
+                <span className="rounded-full bg-[#FCEEEB] px-2 py-0.5 text-[10px] font-black text-[#B8422B]">
                   #{districtData.top[0]} · {formatCount(districtData.top[1])}
                 </span>
               ) : null
@@ -994,15 +994,15 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                 return (
                   <div
                     key={hub.label}
-                    className="rounded-xl bg-slate-50 p-3 dark:bg-ink-900/70"
+                    className="rounded-xl bg-[#FAF9F7] p-3"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-black text-slate-800 dark:text-slate-200">
+                      <p className="text-xs font-black text-[#111110]">
                         {hub.label}
                       </p>
-                      <span className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 tabular-nums">{percent}%</span>
+                      <span className="text-xs font-mono font-bold text-[#7D7C76] tabular-nums">{percent}%</span>
                     </div>
-                    <p className="mt-1 text-lg font-black tabular-nums text-slate-900 dark:text-white">
+                    <p className="mt-1 text-lg font-black tabular-nums text-[#111110]">
                       {formatCount(hub.count)}
                     </p>
                     <AnalyticsProgressBar value={percent} tone="rose" className="mt-1.5" />
@@ -1013,21 +1013,21 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
 
             <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <label className="relative w-full sm:max-w-xs">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#AAA8A1]" />
                 <input
                   type="text"
                   value={districtQuery}
                   onChange={(event) => setDistrictQuery(event.target.value)}
                   placeholder="Search districts..."
                   aria-label="Search districts"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-disha-purple dark:border-ink-600 dark:bg-ink-900 dark:text-white"
+                  className="min-h-[44px] w-full rounded-xl border-[0.75px] border-[#E8E5DF] bg-white py-2 pl-9 pr-3 text-xs text-[#111110] outline-none transition-colors placeholder:text-[#AAA8A1] focus:border-[#0E5A46]"
                 />
               </label>
               {!districtQuery && districtData.filtered.length > 10 ? (
                 <button
                   type="button"
                   onClick={() => setShowAllDistricts((value) => !value)}
-                  className="min-h-[44px] self-start rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-disha-purple dark:bg-ink-700 dark:text-slate-200 dark:hover:bg-ink-600 sm:self-auto"
+                  className="min-h-[44px] self-start rounded-xl bg-[#F1EFEA] px-3.5 py-2 text-xs font-bold text-[#4A4A46] transition-colors hover:bg-[#E8E5DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E5A46] sm:self-auto"
                 >
                   {showAllDistricts
                     ? "Show top 10"
@@ -1054,17 +1054,17 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                   return (
                     <div
                       key={district}
-                      className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-2.5 dark:bg-ink-900/70"
+                      className="flex items-center gap-2.5 rounded-xl bg-[#FAF9F7] p-2.5"
                     >
-                      <span className="w-7 shrink-0 text-center text-xs font-black text-slate-500 dark:text-slate-400 tabular-nums">
+                      <span className="w-7 shrink-0 text-center text-xs font-black text-[#7D7C76] tabular-nums">
                         #{rank}
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-200">
+                          <p className="truncate text-xs font-bold text-[#111110]">
                             {district}
                           </p>
-                          <span className="shrink-0 text-xs font-mono font-bold text-slate-500 dark:text-slate-400 tabular-nums">
+                          <span className="shrink-0 text-xs font-mono font-bold text-[#7D7C76] tabular-nums">
                             {formatCount(count)} · {percent}%
                           </span>
                         </div>
@@ -1096,10 +1096,10 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                     return (
                       <div key={source} className="space-y-1.5">
                         <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                          <span className="truncate text-slate-700 dark:text-slate-200">
+                          <span className="truncate text-[#4A4A46]">
                             {sourceLabel(source)}
                           </span>
-                          <span className="shrink-0 font-mono text-[11px] text-slate-500">
+                          <span className="shrink-0 font-mono text-[11px] text-[#7D7C76]">
                             {formatCount(count)} · {percent}%
                           </span>
                         </div>
@@ -1127,12 +1127,12 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                   {aggregatedPages.map(([page, hits]) => (
                     <div
                       key={page}
-                      className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2.5 dark:bg-ink-900/70"
+                      className="flex items-center justify-between gap-3 rounded-xl bg-[#FAF9F7] px-3 py-2.5"
                     >
-                      <p className="truncate font-mono text-xs font-bold text-slate-700 dark:text-slate-200">
+                      <p className="truncate font-mono text-xs font-bold text-[#4A4A46]">
                         {page === "/" ? "Home" : page}
                       </p>
-                      <span className="shrink-0 font-mono text-xs font-bold text-slate-500 dark:text-slate-400 tabular-nums">
+                      <span className="shrink-0 font-mono text-xs font-bold text-[#7D7C76] tabular-nums">
                         {formatCount(hits)} hits
                       </span>
                     </div>
@@ -1149,10 +1149,10 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
         <div className="space-y-4 animate-in fade-in duration-200">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-black text-slate-900 dark:text-white">
+              <h3 className="text-sm font-black text-[#111110]">
                 Learning performance
               </h3>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <p className="text-xs font-medium text-[#7D7C76]">
                 Practice depth, exam mix and topic-level accuracy.
               </p>
             </div>
@@ -1222,10 +1222,10 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                     return (
                       <div key={exam.name} className="space-y-1.5">
                         <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                          <span className="truncate text-slate-700 dark:text-slate-200">
+                          <span className="truncate text-[#4A4A46]">
                             {exam.name}
                           </span>
-                          <span className="shrink-0 font-mono text-[11px] text-slate-500">
+                          <span className="shrink-0 font-mono text-[11px] text-[#7D7C76]">
                             {formatCount(exam.count)} · {percent}%
                           </span>
                         </div>
@@ -1255,10 +1255,10 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                     return (
                       <div key={subject.id} className="space-y-1.5">
                         <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                          <span className="truncate text-slate-700 dark:text-slate-200">
+                          <span className="truncate text-[#4A4A46]">
                             {subject.name}
                           </span>
-                          <span className="shrink-0 font-mono text-[11px] text-slate-500">
+                          <span className="shrink-0 font-mono text-[11px] text-[#7D7C76]">
                             {formatCount(subject.count)} attempts
                           </span>
                         </div>
@@ -1292,26 +1292,26 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                 hint="Attempts in this period will appear here with average score and weak percentage."
               />
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-ink-600/60">
+              <div className="divide-y divide-[#F1EFEA]">
                 {subjectPerformance.map((row) => (
                   <div
                     key={row.subject}
                     className="flex items-center justify-between gap-3 py-2.5"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-200">
+                      <p className="truncate text-xs font-bold text-[#111110]">
                         {row.displayName}
                       </p>
-                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                      <p className="text-xs font-medium text-[#7D7C76] tabular-nums">
                         {formatCount(row.total_attempts)} attempts ·{" "}
                         {formatCount(row.unique_students)} students
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
-                      <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                      <span className="rounded-full bg-[#EAF2EF] px-2.5 py-0.5 text-xs font-bold text-[#093E30] tabular-nums">
                         {Number(row.avg_score || 0).toFixed(1)}% avg
                       </span>
-                      <span className="rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-bold text-amber-700 dark:text-amber-400 tabular-nums">
+                      <span className="rounded-full bg-[#FBF2E1] px-2.5 py-0.5 text-xs font-bold text-[#9E6312] tabular-nums">
                         {Number(row.weak_pct || 0).toFixed(1)}% weak
                       </span>
                     </div>
@@ -1332,8 +1332,8 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
         <div className="space-y-4 animate-in fade-in duration-200">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-black text-slate-900 dark:text-white">Growth & retention</h3>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <h3 className="text-sm font-black text-[#111110]">Growth & retention</h3>
+              <p className="text-xs font-medium text-[#7D7C76]">
                 Registration funnel, feature adoption and the most active students.
               </p>
             </div>

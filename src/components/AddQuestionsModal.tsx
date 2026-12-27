@@ -1961,13 +1961,13 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
   };
 
   return (
-    <div className={fullScreen ? "fixed inset-0 z-[230] bg-[#FFF9EF] dark:bg-[#171923] flex flex-col w-full h-[100dvh] overflow-hidden" : "fixed inset-0 z-[200] bg-[#171923]/80 backdrop-blur-xs flex flex-col sm:p-4 sm:justify-center sm:items-center overflow-hidden"}>
+    <div className={fullScreen ? "admin-studio fixed inset-0 z-[230] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-hidden pt-[env(safe-area-inset-top,0px)]" : "fixed inset-0 z-[200] bg-[#171923]/80 backdrop-blur-xs flex flex-col sm:p-4 sm:justify-center sm:items-center overflow-hidden"}>
       <div
         id="add-questions-modal-card"
-        className={fullScreen ? "w-full h-full bg-[#FFF9EF] dark:bg-[#171923] overflow-hidden flex flex-col" : "w-full h-[100dvh] sm:h-auto sm:max-h-[92vh] sm:max-w-4xl bg-[#FFF9EF] dark:bg-[#171923] border-0 sm:border border-slate-200 dark:border-[#31374A] rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in slide-in-from-bottom-2 sm:zoom-in-95 duration-150"}
+        className={fullScreen ? "w-full h-full bg-[#FAF9F7] overflow-hidden flex flex-col" : "w-full h-[100dvh] sm:h-auto sm:max-h-[92vh] sm:max-w-4xl bg-[#FFF9EF] dark:bg-[#171923] border-0 sm:border border-slate-200 dark:border-[#31374A] rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in slide-in-from-bottom-2 sm:zoom-in-95 duration-150"}
       >
-        {/* Heritage accent strip */}
-        <div className="h-1 w-full bg-gradient-to-r from-disha-purple-deep via-disha-purple to-disha-purple-light shrink-0" />
+        {/* Hairline accent divider */}
+        <div className={fullScreen ? "h-[0.75px] w-full bg-[#E8E5DF] shrink-0" : "h-1 w-full bg-gradient-to-r from-disha-purple-deep via-disha-purple to-disha-purple-light shrink-0"} />
         {/* Mobile Pull Handle Indicator */}
         <div className="pt-2 pb-1 sm:hidden flex justify-center bg-white dark:bg-[#1F2330] shrink-0">
           <div className="w-10 h-1 bg-[#E8D9C0] dark:bg-[#31374A] rounded-full" />

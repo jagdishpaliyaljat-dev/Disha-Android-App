@@ -162,26 +162,27 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl overflow-hidden my-8">
+    <div className="admin-studio fixed inset-0 z-[180] flex flex-col w-full h-[100dvh] bg-[#FAF9F7] overflow-y-auto">
+      <div className="mx-auto w-full max-w-4xl flex-1 flex flex-col bg-[#FAF9F7] px-[22px] sm:px-6 lg:px-8 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+        <div className="bg-[#FFFFFF] w-full rounded-[24px] border-[0.75px] border-[#E8E5DF] overflow-hidden my-2 sm:my-6">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.02]">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
+        <div className="flex items-center justify-between px-6 py-4 border-b-[0.75px] border-[#F0EDE7] bg-[#FFFFFF]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-[14px] bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0">
               <Crown className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-800 dark:text-white">
+            <div className="min-w-0">
+              <h2 className="as-headline-sm text-[#111110] truncate">
                 {isNew ? "नया सब्सक्रिप्शन प्लान बनाएं" : "सब्सक्रिप्शन प्लान संपादित करें"}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="as-body-sm text-[#7D7C76] truncate">
                 {isNew ? "Create a new Free or VIP Plan" : `Editing: ${plan?.name} (${plan?.id})`}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
+            className="p-2 text-[#AAA8A1] hover:text-[#4A4A46] rounded-xl hover:bg-[#F1EFEA] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -190,7 +191,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
           {error && (
-            <div className="p-3.5 bg-rose-500/10 border border-rose-500/20 rounded-[20px] flex items-center gap-2.5 text-rose-600 dark:text-rose-400 text-xs font-semibold">
+            <div className="p-3.5 bg-[#FCEEEB] border border-[#EBC8C0] rounded-[20px] flex items-center gap-2.5 text-[#B8422B] text-xs font-semibold">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -199,7 +200,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
           {/* Row 1: ID & Plan Type */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#4A4A46] mb-1.5">
                 Plan ID (Permanent Slug)
               </label>
               <input
@@ -208,19 +209,19 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                 onChange={(e) => setId(e.target.value)}
                 disabled={!isNew}
                 placeholder="e.g. quarterly_special"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs text-slate-800 dark:text-white font-mono focus:outline-hidden focus:border-violet-500 disabled:opacity-60"
+                className="w-full px-3.5 py-2.5 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-xs text-[#111110] font-mono focus:outline-hidden focus:border-[#0E5A46] disabled:opacity-60"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#4A4A46] mb-1.5">
                 Plan Tier Category
               </label>
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as PlanType)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-xs text-[#111110] focus:outline-hidden focus:border-[#0E5A46]"
               >
                 <option value="free">Free Tier (₹0)</option>
                 <option value="monthly">Monthly (1 Month)</option>
@@ -236,7 +237,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
           {/* Row 2: English & Hindi Names */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#4A4A46] mb-1.5">
                 Plan Name (English)
               </label>
               <input
@@ -244,13 +245,13 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. 3 Months Booster Pass"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-xs text-[#111110] focus:outline-hidden focus:border-[#0E5A46]"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#4A4A46] mb-1.5">
                 Plan Name (Hindi)
               </label>
               <input
@@ -258,16 +259,16 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                 value={hindiName}
                 onChange={(e) => setHindiName(e.target.value)}
                 placeholder="e.g. 3 माह बूस्टर पास"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-xs text-[#111110] focus:outline-hidden focus:border-[#0E5A46]"
                 required
               />
             </div>
           </div>
 
           {/* Row 3: Pricing & Discounts */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-[20px] bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-[20px] bg-[#FAF9F7] border border-[#F1EFEA]">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#4A4A46] mb-1.5">
                 Final Price (₹ INR)
               </label>
               <input
@@ -276,13 +277,13 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                 step="0.01"
                 value={amount}
                 onChange={(e) => setAmount(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-sm font-bold text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                className="w-full px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-sm font-bold text-[#111110] focus:outline-hidden focus:border-[#0E5A46]"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#4A4A46] mb-1.5">
                 Strikethrough Price (₹)
               </label>
               <input
@@ -291,15 +292,15 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                 step="0.01"
                 value={originalAmount}
                 onChange={(e) => setOriginalAmount(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-sm text-slate-500 dark:text-slate-400 line-through focus:outline-hidden focus:border-violet-500"
+                className="w-full px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-sm text-[#7D7C76] line-through focus:outline-hidden focus:border-[#0E5A46]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#4A4A46] mb-1.5">
                 Discount Calculated
               </label>
-              <div className="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold flex items-center gap-1.5 h-[38px]">
+              <div className="px-3 py-2 rounded-xl bg-[#EAF2EF] border border-[#C9DDD5] text-[#0E5A46] text-xs font-bold flex items-center gap-1.5 h-[38px]">
                 <Percent className="w-3.5 h-3.5" />
                 <span>{discountPercent > 0 ? `${discountPercent}% छूट (Save ₹${originalAmount - amount})` : "कोई छूट नहीं"}</span>
               </div>
@@ -309,13 +310,13 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
           {/* Row 4: Duration & Tags */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#4A4A46] mb-1.5">
                 Validity Type
               </label>
               <select
                 value={durationType}
                 onChange={(e) => setDurationType(e.target.value as any)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                className="w-full px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-xs text-[#111110] focus:outline-hidden focus:border-[#0E5A46]"
               >
                 <option value="days">Specific Days (दिन)</option>
                 <option value="lifetime">Lifetime (आजीवन)</option>
@@ -324,7 +325,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
 
             {durationType === "days" && (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold text-[#4A4A46] mb-1.5">
                   Duration (Days)
                 </label>
                 <input
@@ -333,14 +334,14 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                   max="3650"
                   value={durationDays}
                   onChange={(e) => setDurationDays(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                  className="w-full px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-xs text-[#111110] focus:outline-hidden focus:border-[#0E5A46]"
                   required
                 />
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#4A4A46] mb-1.5">
                 Badge / Tag
               </label>
               <input
@@ -348,21 +349,21 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                 value={tag}
                 onChange={(e) => setTag(e.target.value)}
                 placeholder="e.g. 🔥 बेस्ट वैल्यू"
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                className="w-full px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-xs text-[#111110] focus:outline-hidden focus:border-[#0E5A46]"
               />
             </div>
           </div>
 
           {/* Row 5: Flags (Popular, AutoPay, Active, Display Order) */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-[20px] bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-[20px] bg-[#FAF9F7] border border-[#F1EFEA]">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isPopular}
                 onChange={(e) => setIsPopular(e.target.checked)}
-                className="rounded border-slate-300 text-violet-600 focus:ring-violet-500"
+                className="rounded border-[#E6E3DC] text-[#0E5A46] focus:ring-[#0E5A46]"
               />
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <span className="text-xs font-medium text-[#4A4A46]">
                 Popular Pass ⭐
               </span>
             </label>
@@ -372,9 +373,9 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                 type="checkbox"
                 checked={isAutoPay}
                 onChange={(e) => setIsAutoPay(e.target.checked)}
-                className="rounded border-slate-300 text-violet-600 focus:ring-violet-500"
+                className="rounded border-[#E6E3DC] text-[#0E5A46] focus:ring-[#0E5A46]"
               />
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <span className="text-xs font-medium text-[#4A4A46]">
                 Auto-Pay Mandate ⚡
               </span>
             </label>
@@ -384,43 +385,43 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                 type="checkbox"
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
-                className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                className="rounded border-[#E6E3DC] text-[#0E5A46] focus:ring-[#0E5A46]"
               />
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <span className="text-xs font-medium text-[#4A4A46]">
                 Active in App ✅
               </span>
             </label>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Order:</span>
+              <span className="text-xs font-medium text-[#7D7C76]">Order:</span>
               <input
                 type="number"
                 value={displayOrder}
                 onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                className="w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs font-bold text-center"
+                className="w-16 px-2 py-1 rounded-lg border-[0.75px] border-[#E8E5DF] bg-white text-xs font-bold text-center"
               />
             </div>
           </div>
 
           {/* Row 6: Benefits List */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-[#4A4A46] mb-1.5">
               Plan Benefits & Features ({benefits.length})
             </label>
             <div className="space-y-2 mb-3">
               {benefits.map((b, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/5 text-xs text-slate-700 dark:text-slate-200"
+                  className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#FAF9F7] border border-[#F1EFEA] text-xs text-[#4A4A46]"
                 >
                   <div className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <Check className="w-3.5 h-3.5 text-[#0E5A46] shrink-0" />
                     <span>{b}</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleRemoveBenefit(idx)}
-                    className="p-1 text-slate-400 hover:text-rose-500 transition-colors"
+                    className="p-1 text-[#AAA8A1] hover:text-[#B8422B] transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -440,12 +441,12 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
                   }
                 }}
                 placeholder="नया लाभ लिखें (e.g. 100% विज्ञापन-मुक्त)..."
-                className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs text-slate-800 dark:text-white focus:outline-hidden focus:border-violet-500"
+                className="flex-1 px-3.5 py-2.5 rounded-xl border-[0.75px] border-[#E8E5DF] bg-white text-xs text-[#111110] focus:outline-hidden focus:border-[#0E5A46]"
               />
               <button
                 type="button"
                 onClick={handleAddBenefit}
-                className="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#111110] hover:bg-[#111110] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>जोड़ें</span>
@@ -454,25 +455,26 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-white/10">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#F1EFEA]">
             <button
               type="button"
               onClick={onClose}
               disabled={isSaving}
-              className="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
+              className="px-5 py-2.5 rounded-xl text-xs font-semibold text-[#4A4A46] hover:bg-[#F1EFEA] transition-colors cursor-pointer"
             >
               रद्द करें
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-violet-500/20 transition-ui cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-full bg-[#111110] hover:bg-[#242422] text-white text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               <span>{isSaving ? "सहेज रहे हैं..." : "प्लान सहेजें (Save)"}</span>
             </button>
           </div>
         </form>
+        </div>
       </div>
     </div>
   );

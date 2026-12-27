@@ -10,8 +10,8 @@ export const SyncConfirmationModal: React.FC<{
   return (
     <AdminModalShell open onClose={onClose} title="Confirm Sync" size="sm" noPadding>
       <div className="px-5 sm:px-6 py-5 space-y-4">
-        <div className="p-4 bg-disha-purple/8 dark:bg-disha-purple-light/10 rounded-[20px] border border-disha-purple/20 dark:border-disha-purple-light/20 space-y-2">
-          <div className="flex items-center gap-2 text-disha-purple dark:text-disha-purple-light font-bold text-sm">
+        <div className="p-4 bg-[#EAF2EF] rounded-[20px] border border-[#0E5A46]/20 space-y-2">
+          <div className="flex items-center gap-2 text-[#0E5A46] font-bold text-sm">
             <AlertTriangle className="w-5 h-5 shrink-0" aria-hidden="true" />
             <span>Cloud Sync Confirmation</span>
           </div>
@@ -24,7 +24,7 @@ export const SyncConfirmationModal: React.FC<{
         <button
           type="button"
           onClick={onConfirm}
-          className="w-full min-h-[44px] py-3 bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.98] text-white rounded-2xl font-black text-sm transition-ui cursor-pointer admin-focus shadow-xs"
+          className="w-full min-h-[44px] py-3 bg-[#111110] hover:bg-[#111110] active:scale-[0.98] text-white rounded-2xl font-black text-sm transition-ui cursor-pointer admin-focus"
         >
           Proceed with Sync
         </button>

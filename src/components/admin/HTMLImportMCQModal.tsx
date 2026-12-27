@@ -1283,7 +1283,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col w-full h-full bg-[#F8FAFC] dark:bg-ink-900 overflow-hidden"
+      className="admin-studio fixed inset-0 z-[230] flex flex-col w-full h-[100dvh] bg-[#FAF9F7] overflow-hidden pt-[env(safe-area-inset-top,0px)]"
       role="region"
       aria-label="HTML Import MCQ"
     >
@@ -1295,31 +1295,31 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
         className="relative w-full h-full flex flex-col overflow-hidden"
       >
         {/* Full-Page Sticky Header */}
-        <header className="shrink-0 bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 pt-[env(safe-area-inset-top,0px)]">
+        <header className="shrink-0 bg-white border-b border-[#E8E5DF] pt-[env(safe-area-inset-top,0px)]">
           <div className="max-w-5xl mx-auto w-full px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={isCommitting}
-                className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-ui cursor-pointer shrink-0 disabled:opacity-40"
+                className="w-11 h-11 rounded-xl bg-[#F1EFEA] hover:bg-[#E8E5DF] text-[#4A4A46] flex items-center justify-center transition-ui cursor-pointer shrink-0 disabled:opacity-40"
                 aria-label="Back"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
-              <div className="w-10 h-10 rounded-xl bg-disha-purple text-white hidden sm:flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#111110] text-white hidden sm:flex items-center justify-center shrink-0">
                 <FileCode className="w-5 h-5" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
+                  <h1 className="text-base sm:text-lg font-bold text-[#111110] truncate">
                     HTML Import MCQ
                   </h1>
-                  <span className="hidden xs:inline-flex text-xs font-bold px-2.5 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light shrink-0">
+                  <span className="hidden xs:inline-flex text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAF2EF] text-[#0E5A46] shrink-0">
                     Web Parser
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
+                <p className="text-xs text-[#7D7C76] font-medium truncate">
                   Upload or paste HTML test papers with automatic MCQ &amp; answer extraction
                 </p>
               </div>
@@ -1329,7 +1329,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={isCommitting}
-              className="w-11 h-11 text-slate-500 hover:text-slate-800 dark:hover:text-slate-100 rounded-xl hover:bg-slate-100 dark:hover:bg-ink-700 transition-colors cursor-pointer flex items-center justify-center shrink-0 disabled:opacity-40"
+              className="w-11 h-11 text-[#7D7C76] hover:text-[#111110] rounded-xl hover:bg-[#F1EFEA] transition-colors cursor-pointer flex items-center justify-center shrink-0 disabled:opacity-40"
               aria-label="Close HTML Import Page"
             >
               <X className="w-5 h-5" />
@@ -1341,39 +1341,39 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
         {commitSuccessInfo ? (
           <div className="p-8 flex flex-col items-center justify-center text-center space-y-4 my-auto">
             {commitSuccessInfo.cloudSynced === false ? (
-              <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-sm">
+              <div className="w-16 h-16 rounded-full bg-[#FBF2E1] text-[#9E6312] flex items-center justify-center">
                 <AlertTriangle className="w-9 h-9" />
               </div>
             ) : (
-              <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-sm">
+              <div className="w-16 h-16 rounded-full bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
             )}
             <div className="space-y-1">
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+              <h3 className="text-xl font-bold text-[#111110]">
                 {commitSuccessInfo.cloudSynced === false
                   ? "Saved Locally Only (Cloud Sync Pending)"
                   : "Import Completed Successfully!"}
               </h3>
-              <p className="text-sm text-slate-500 max-w-md">
+              <p className="text-sm text-[#7D7C76] max-w-md">
                 {commitSuccessInfo.cloudSynced === false ? (
                   <>
-                    Saved <span className="font-bold text-amber-600">{commitSuccessInfo.count} MCQs</span> locally in{" "}
+                    Saved <span className="font-bold text-[#9E6312]">{commitSuccessInfo.count} MCQs</span> locally in{" "}
                     {commitSuccessInfo.destinationName || "your Question Bank"}, but Supabase cloud sync did not complete.
                   </>
                 ) : (
                   <>
-                    Successfully saved <span className="font-bold text-emerald-600">{commitSuccessInfo.count} MCQs</span> directly to{" "}
+                    Successfully saved <span className="font-bold text-[#0E5A46]">{commitSuccessInfo.count} MCQs</span> directly to{" "}
                     {commitSuccessInfo.destinationName || "your Question Bank"}.
                   </>
                 )}
               </p>
               {commitSuccessInfo.warningMessage && (
-                <p className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl px-3 py-2 max-w-md mx-auto mt-2">
+                <p className="text-xs text-[#9E6312] bg-[#FBF2E1] border border-[#E8D5B0] rounded-xl px-3 py-2 max-w-md mx-auto mt-2">
                   {commitSuccessInfo.warningMessage}
                 </p>
               )}
-              <p className="text-xs text-slate-400 font-mono pt-1">
+              <p className="text-xs text-[#AAA8A1] font-mono pt-1">
                 Batch ID: {commitSuccessInfo.batchId}
               </p>
             </div>
@@ -1387,13 +1387,13 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   setHtmlContent("");
                   setUploadedFileName(null);
                 }}
-                className="px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-ui cursor-pointer"
+                className="px-4 py-2 text-xs font-bold text-[#4A4A46] bg-[#F1EFEA] hover:bg-[#E8E5DF] rounded-xl transition-ui cursor-pointer"
               >
                 Import Another HTML File
               </button>
               <button
                 onClick={onClose}
-                className="px-5 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 dark:bg-disha-purple dark:hover:bg-disha-purple-deep rounded-xl shadow-xs transition-ui cursor-pointer"
+                className="px-5 py-2 text-xs font-bold text-white bg-[#111110] hover:bg-[#111110] rounded-xl transition-ui cursor-pointer"
               >
                 Done & Close
               </button>
@@ -1403,14 +1403,14 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           <div className="flex-1 overflow-y-auto">
             <div className="max-w-5xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-6 space-y-4">
               {/* Top Toolbar: Destination Switcher & Options */}
-              <div className="p-4 sm:p-5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs space-y-3.5">
+              <div className="p-4 sm:p-5 rounded-[20px] bg-white border-[0.75px] border-[#E8E5DF] space-y-3.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div>
-                  <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                    <Layers className="w-4 h-4 text-orange-500" />
+                  <span className="text-xs font-black uppercase tracking-wider text-[#4A4A46] flex items-center gap-1.5">
+                    <Layers className="w-4 h-4 text-[#9E6312]" />
                     Upload Target Destination
                   </span>
-                  <p className="text-[11px] text-slate-500 font-medium">
+                  <p className="text-[11px] text-[#7D7C76] font-medium">
                     Select where the extracted questions should be added
                   </p>
                 </div>
@@ -1418,7 +1418,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 <button
                   type="button"
                   onClick={handleLoadSample}
-                  className="text-xs font-bold text-orange-600 dark:text-orange-400 hover:text-orange-700 dark:hover:text-orange-300 flex items-center gap-1 cursor-pointer self-start sm:self-auto"
+                  className="text-xs font-bold text-[#9E6312] hover:text-[#9E6312] flex items-center gap-1 cursor-pointer self-start sm:self-auto"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>{isSampleLoaded ? "Sample Loaded ✓" : "Load Sample HTML Paper"}</span>
@@ -1426,15 +1426,15 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
               </div>
 
               {/* 4 Destination Tabs */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-slate-200/70 dark:bg-slate-800/80 rounded-xl">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-[#E8E5DF]/70 rounded-xl">
                 <button
                   type="button"
                   onClick={() => setTargetDestination("question_bank")}
                   className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
-                    targetDestination === "question_bank"
-                      ? "bg-white dark:bg-ink-800 text-orange-600 dark:text-orange-400 shadow-xs"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                  }`}
+ targetDestination === "question_bank"
+ ? "bg-white text-[#9E6312]"
+ : "text-[#4A4A46] hover:text-[#111110]"
+ }`}
                 >
                   <BookOpen className="w-3.5 h-3.5" />
                   <span className="truncate">Question Bank</span>
@@ -1444,10 +1444,10 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   type="button"
                   onClick={() => setTargetDestination("live_test")}
                   className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
-                    targetDestination === "live_test"
-                      ? "bg-white dark:bg-ink-800 text-orange-600 dark:text-orange-400 shadow-xs"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                  }`}
+ targetDestination === "live_test"
+ ? "bg-white text-[#9E6312]"
+ : "text-[#4A4A46] hover:text-[#111110]"
+ }`}
                 >
                   <Radio className="w-3.5 h-3.5" />
                   <span className="truncate">Live Test</span>
@@ -1457,10 +1457,10 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   type="button"
                   onClick={() => setTargetDestination("pyq_paper")}
                   className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
-                    targetDestination === "pyq_paper"
-                      ? "bg-white dark:bg-ink-800 text-orange-600 dark:text-orange-400 shadow-xs"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                  }`}
+ targetDestination === "pyq_paper"
+ ? "bg-white text-[#9E6312]"
+ : "text-[#4A4A46] hover:text-[#111110]"
+ }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span className="truncate">PYQ Test / Paper</span>
@@ -1470,10 +1470,10 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   type="button"
                   onClick={() => setTargetDestination("coaching_series")}
                   className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-ui cursor-pointer ${
-                    targetDestination === "coaching_series"
-                      ? "bg-white dark:bg-ink-800 text-orange-600 dark:text-orange-400 shadow-xs"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                  }`}
+ targetDestination === "coaching_series"
+ ? "bg-white text-[#9E6312]"
+ : "text-[#4A4A46] hover:text-[#111110]"
+ }`}
                 >
                   <Building2 className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate sm:hidden">Premium Series</span>
@@ -1486,45 +1486,45 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                   {/* Subject */}
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                       Subject
                     </label>
                     <button
                       type="button"
                       onClick={() => openSelectionModal("subject")}
-                      className="w-full flex items-center justify-between px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium hover:border-orange-400/50 transition-colors min-h-[38px]"
+                      className="w-full flex items-center justify-between px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] font-medium hover:border-[#E8D5B0] transition-colors min-h-[38px]"
                     >
                       <span className="truncate">
                         {selectedSubject?.hindiName && selectedSubject?.hindiName !== selectedSubject?.name 
                           ? `${selectedSubject.hindiName} (${selectedSubject.name})` 
                           : (selectedSubject?.hindiName || selectedSubject?.name || "Select Subject")}
                       </span>
-                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1" />
+                      <ChevronDown className="w-3.5 h-3.5 text-[#AAA8A1] shrink-0 ml-1" />
                     </button>
                   </div>
 
                   {/* Chapter */}
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                       Chapter
                     </label>
                     <button
                       type="button"
                       onClick={() => openSelectionModal("chapter")}
                       disabled={!selectedSubjectId && availableChapters.length === 0}
-                      className="w-full flex items-center justify-between px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium hover:border-orange-400/50 transition-colors disabled:opacity-50 min-h-[38px]"
+                      className="w-full flex items-center justify-between px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] font-medium hover:border-[#E8D5B0] transition-colors disabled:opacity-50 min-h-[38px]"
                     >
                       <span className="truncate">
                         {selectedChapter?.hindiTitle || selectedChapter?.title || "Select Chapter"}
                       </span>
-                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1" />
+                      <ChevronDown className="w-3.5 h-3.5 text-[#AAA8A1] shrink-0 ml-1" />
                     </button>
                   </div>
 
                   {/* Topic */}
                   <div className="space-y-1">
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                      <label className="block text-[11px] font-bold text-[#4A4A46]">
                         Topic
                       </label>
                       {selectedChapterId && (
@@ -1534,7 +1534,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                             setShowAddTopicInput((v) => !v);
                             setAddTopicError(null);
                           }}
-                          className="text-[11px] font-bold text-orange-600 dark:text-orange-400 hover:underline flex items-center gap-0.5 cursor-pointer"
+                          className="text-[11px] font-bold text-[#9E6312] hover:underline flex items-center gap-0.5 cursor-pointer"
                         >
                           <Plus className="w-3 h-3" />
                           <span>{showAddTopicInput ? "Cancel" : "New Topic"}</span>
@@ -1549,19 +1549,19 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                             value={newTopicTitle}
                             onChange={(e) => setNewTopicTitle(e.target.value)}
                             placeholder="Enter new topic name..."
-                            className="flex-1 px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 min-h-[38px]"
+                            className="flex-1 px-2.5 py-1.5 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#9E6312] min-h-[38px]"
                           />
                           <button
                             type="button"
                             onClick={handleCreateTopic}
                             disabled={isSavingNewTopic}
-                            className="px-3 py-1.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-50 rounded-xl min-h-[38px] cursor-pointer"
+                            className="px-3 py-1.5 text-xs font-bold text-white bg-[#9E6312] hover:bg-[#9E6312] disabled:opacity-50 rounded-xl min-h-[38px] cursor-pointer"
                           >
                             {isSavingNewTopic ? "..." : "Add"}
                           </button>
                         </div>
                         {addTopicError && (
-                          <p className="text-[11px] text-rose-600">{addTopicError}</p>
+                          <p className="text-[11px] text-[#B8422B]">{addTopicError}</p>
                         )}
                       </div>
                     ) : (
@@ -1569,20 +1569,20 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                         type="button"
                         onClick={() => openSelectionModal("topic")}
                         disabled={!selectedChapterId && availableTopics.length === 0}
-                        className="w-full flex items-center justify-between px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium hover:border-orange-400/50 transition-colors disabled:opacity-50 min-h-[38px]"
+                        className="w-full flex items-center justify-between px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] font-medium hover:border-[#E8D5B0] transition-colors disabled:opacity-50 min-h-[38px]"
                       >
                         <span className="truncate">
                           {selectedTopic?.hindiTitle || selectedTopic?.title || (availableTopics.length === 0 && selectedChapterId ? "No Topic — Click + New Topic" : "Select Topic")}
                         </span>
-                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1" />
+                        <ChevronDown className="w-3.5 h-3.5 text-[#AAA8A1] shrink-0 ml-1" />
                       </button>
                     )}
                   </div>
 
                   {/* Sub-Topic Selector (Optional) */}
-                  <div className="sm:col-span-3 pt-2 border-t border-slate-100 dark:border-ink-600/80">
+                  <div className="sm:col-span-3 pt-2 border-t border-[#F1EFEA]">
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                      <label className="text-[11px] font-bold text-[#4A4A46]">
                         Sub-Topic (Optional)
                       </label>
                       {selectedTopicId && (
@@ -1592,7 +1592,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                             setShowAddSubTopicInput((v) => !v);
                             setAddSubTopicError(null);
                           }}
-                          className="text-[11px] font-bold text-orange-600 dark:text-orange-400 hover:underline flex items-center gap-0.5 cursor-pointer"
+                          className="text-[11px] font-bold text-[#9E6312] hover:underline flex items-center gap-0.5 cursor-pointer"
                         >
                           <Plus className="w-3 h-3" />
                           <span>{showAddSubTopicInput ? "Cancel" : "New Sub-Topic"}</span>
@@ -1607,19 +1607,19 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                             value={newSubTopicTitle}
                             onChange={(e) => setNewSubTopicTitle(e.target.value)}
                             placeholder="Enter new Sub-Topic name..."
-                            className="flex-1 px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 min-h-[38px]"
+                            className="flex-1 px-2.5 py-1.5 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#9E6312] min-h-[38px]"
                           />
                           <button
                             type="button"
                             onClick={handleCreateSubTopic}
                             disabled={isSavingNewSubTopic}
-                            className="px-3 py-1.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-50 rounded-xl min-h-[38px] cursor-pointer"
+                            className="px-3 py-1.5 text-xs font-bold text-white bg-[#9E6312] hover:bg-[#9E6312] disabled:opacity-50 rounded-xl min-h-[38px] cursor-pointer"
                           >
                             {isSavingNewSubTopic ? "..." : "Add"}
                           </button>
                         </div>
                         {addSubTopicError && (
-                          <p className="text-[11px] text-rose-600">{addSubTopicError}</p>
+                          <p className="text-[11px] text-[#B8422B]">{addSubTopicError}</p>
                         )}
                       </div>
                     ) : (
@@ -1627,7 +1627,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                         value={selectedSubTopicId}
                         disabled={!selectedTopicId}
                         onChange={(e) => setSelectedSubTopicId(e.target.value)}
-                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50 min-h-[38px] cursor-pointer"
+                        className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] font-medium focus:outline-none focus:ring-2 focus:ring-[#9E6312] disabled:opacity-50 min-h-[38px] cursor-pointer"
                       >
                         <option value="">None (General Topic MCQs)</option>
                         {availableSubTopics.map((st) => (
@@ -1645,23 +1645,23 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
               {targetDestination === "live_test" && (
                 <div className="space-y-3 pt-1">
                   <div className="flex items-center gap-4 text-xs font-semibold">
-                    <label className="flex items-center gap-1.5 cursor-pointer text-slate-700 dark:text-slate-300">
+                    <label className="flex items-center gap-1.5 cursor-pointer text-[#4A4A46]">
                       <input
                         type="radio"
                         name="liveTestMode"
                         checked={liveTestMode === "existing"}
                         onChange={() => setLiveTestMode("existing")}
-                        className="text-orange-600 focus:ring-orange-500 cursor-pointer"
+                        className="text-[#9E6312] focus:ring-[#9E6312] cursor-pointer"
                       />
                       <span>Add to Existing Live Test</span>
                     </label>
-                    <label className="flex items-center gap-1.5 cursor-pointer text-slate-700 dark:text-slate-300">
+                    <label className="flex items-center gap-1.5 cursor-pointer text-[#4A4A46]">
                       <input
                         type="radio"
                         name="liveTestMode"
                         checked={liveTestMode === "new"}
                         onChange={() => setLiveTestMode("new")}
-                        className="text-orange-600 focus:ring-orange-500 cursor-pointer"
+                        className="text-[#9E6312] focus:ring-[#9E6312] cursor-pointer"
                       />
                       <span>Create New Live Test</span>
                     </label>
@@ -1669,13 +1669,13 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
                   {liveTestMode === "existing" ? (
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                      <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                         Select Target Live Test
                       </label>
                       <select
                         value={selectedLiveTestId}
                         onChange={(e) => setSelectedLiveTestId(e.target.value)}
-                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer"
+                        className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] font-medium focus:outline-none focus:ring-2 focus:ring-[#9E6312] cursor-pointer"
                       >
                         {initialLiveTestId === "current_form" && (
                           <option value="current_form">
@@ -1693,7 +1693,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <div className="sm:col-span-2">
-                        <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                           New Live Test Title *
                         </label>
                         <input
@@ -1701,17 +1701,17 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                           value={newLiveTestTitle}
                           onChange={(e) => setNewLiveTestTitle(e.target.value)}
                           placeholder="e.g. RAS Pre 2026 — Special Mock Test 02"
-                          className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#9E6312]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                           Exam Category
                         </label>
                         <select
                           value={newLiveTestCategory}
                           onChange={(e) => setNewLiveTestCategory(e.target.value)}
-                          className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer"
+                          className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#9E6312] cursor-pointer"
                         >
                           {categories.map((cat) => (
                             <option key={cat} value={cat}>
@@ -1729,23 +1729,23 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
               {targetDestination === "pyq_paper" && (
                 <div className="space-y-3 pt-1">
                   <div className="flex items-center gap-4 text-xs font-semibold">
-                    <label className="flex items-center gap-1.5 cursor-pointer text-slate-700 dark:text-slate-300">
+                    <label className="flex items-center gap-1.5 cursor-pointer text-[#4A4A46]">
                       <input
                         type="radio"
                         name="pyqMode"
                         checked={pyqMode === "existing"}
                         onChange={() => setPyqMode("existing")}
-                        className="text-orange-600 focus:ring-orange-500 cursor-pointer"
+                        className="text-[#9E6312] focus:ring-[#9E6312] cursor-pointer"
                       />
                       <span>Add to Existing PYQ Paper</span>
                     </label>
-                    <label className="flex items-center gap-1.5 cursor-pointer text-slate-700 dark:text-slate-300">
+                    <label className="flex items-center gap-1.5 cursor-pointer text-[#4A4A46]">
                       <input
                         type="radio"
                         name="pyqMode"
                         checked={pyqMode === "new"}
                         onChange={() => setPyqMode("new")}
-                        className="text-orange-600 focus:ring-orange-500 cursor-pointer"
+                        className="text-[#9E6312] focus:ring-[#9E6312] cursor-pointer"
                       />
                       <span>Create New PYQ Paper</span>
                     </label>
@@ -1753,13 +1753,13 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
                   {pyqMode === "existing" ? (
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                      <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                         Select Target PYQ Paper
                       </label>
                       <select
                         value={selectedPaperId}
                         onChange={(e) => setSelectedPaperId(e.target.value)}
-                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer"
+                        className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] font-medium focus:outline-none focus:ring-2 focus:ring-[#9E6312] cursor-pointer"
                       >
                         {initialPaperId === "current_form" && (
                           <option value="current_form">
@@ -1777,7 +1777,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                       <div className="sm:col-span-2">
-                        <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                           New PYQ Paper Title *
                         </label>
                         <input
@@ -1785,11 +1785,11 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                           value={newPaperTitle}
                           onChange={(e) => setNewPaperTitle(e.target.value)}
                           placeholder="e.g. RPSC RAS Pre 2023 Official Paper"
-                          className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#9E6312]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                           Exam Board
                         </label>
                         <input
@@ -1797,11 +1797,11 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                           value={newPaperBoard}
                           onChange={(e) => setNewPaperBoard(e.target.value)}
                           placeholder="RPSC"
-                          className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#9E6312]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                           Year
                         </label>
                         <input
@@ -1809,17 +1809,17 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                           value={newPaperYear}
                           onChange={(e) => setNewPaperYear(e.target.value)}
                           placeholder="2024"
-                          className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#9E6312]"
                         />
                       </div>
                       <div className="sm:col-span-4">
-                        <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                           Exam Folder (PYQ Vault)
                         </label>
                         <select
                           value={newPaperFolderId}
                           onChange={(e) => setNewPaperFolderId(e.target.value)}
-                          className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer"
+                          className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] font-medium focus:outline-none focus:ring-2 focus:ring-[#9E6312] cursor-pointer"
                         >
                           <option value="">Auto (from Category)</option>
                           {pyqFoldersList.map((f) => (
@@ -1837,12 +1837,12 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
               {/* Destination 4: Premium Test Series */}
               {targetDestination === "coaching_series" && (
                 <div className="space-y-3 pt-1">
-                  <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] font-semibold text-[#7D7C76]">
                     Questions will be added directly to a test inside the selected test series, or inside an optional Test Name Series sub-folder.
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                      <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                         Exam Name
                       </label>
                       <select
@@ -1854,7 +1854,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                           setSelectedSeriesId("");
                           setSelectedCoachingTestId("");
                         }}
-                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer"
+                        className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] font-medium focus:outline-none focus:ring-2 focus:ring-[#9E6312] cursor-pointer"
                       >
                         <option value="">-- Select Exam ({coachingsList.length} available) --</option>
                         {coachingsList.map((c) => (
@@ -1863,7 +1863,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                      <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                         Test Series Name
                       </label>
                       <select
@@ -1875,7 +1875,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                           setSelectedSeriesId("");
                           setSelectedCoachingTestId("");
                         }}
-                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer disabled:opacity-50"
+                        className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] font-medium focus:outline-none focus:ring-2 focus:ring-[#9E6312] cursor-pointer disabled:opacity-50"
                       >
                         <option value="">-- Select Test Series --</option>
                         {coachingExamsForSelected.map((e) => (
@@ -1884,7 +1884,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                      <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                         Test Name Series (optional)
                       </label>
                       <select
@@ -1895,7 +1895,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                           setSelectedSeriesId(e.target.value);
                           setSelectedCoachingTestId("");
                         }}
-                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer disabled:opacity-50"
+                        className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] font-medium focus:outline-none focus:ring-2 focus:ring-[#9E6312] cursor-pointer disabled:opacity-50"
                       >
                         <option value="">-- None (Direct in Test Series) --</option>
                         {coachingSeriesForSelected.map((s) => (
@@ -1909,10 +1909,10 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                     <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
                       <label
                         className={`flex items-center gap-1.5 ${
-                          coachingTestsForSeries.length === 0 && initialCoachingTestId !== "current_form"
-                            ? "opacity-50 cursor-not-allowed text-slate-400 dark:text-slate-500"
-                            : "cursor-pointer text-slate-700 dark:text-slate-300"
-                        }`}
+ coachingTestsForSeries.length === 0 && initialCoachingTestId !== "current_form"
+ ? "opacity-50 cursor-not-allowed text-[#AAA8A1]"
+ : "cursor-pointer text-[#4A4A46]"
+ }`}
                       >
                         <input
                           type="radio"
@@ -1922,17 +1922,17 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                             coachingTestsForSeries.length === 0 && initialCoachingTestId !== "current_form"
                           }
                           onChange={() => setCoachingMode("existing")}
-                          className="text-orange-600 focus:ring-orange-500 cursor-pointer disabled:cursor-not-allowed"
+                          className="text-[#9E6312] focus:ring-[#9E6312] cursor-pointer disabled:cursor-not-allowed"
                         />
                         <span>Add to Existing Test ({coachingTestsForSeries.length})</span>
                       </label>
-                      <label className="flex items-center gap-1.5 cursor-pointer text-slate-700 dark:text-slate-300">
+                      <label className="flex items-center gap-1.5 cursor-pointer text-[#4A4A46]">
                         <input
                           type="radio"
                           name="coachingMode"
                           checked={coachingMode === "new"}
                           onChange={() => setCoachingMode("new")}
-                          className="text-orange-600 focus:ring-orange-500 cursor-pointer"
+                          className="text-[#9E6312] focus:ring-[#9E6312] cursor-pointer"
                         />
                         <span>Create New Test</span>
                       </label>
@@ -1940,7 +1940,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                     {selectedCoachingExamId &&
                       coachingTestsForSeries.length === 0 &&
                       initialCoachingTestId !== "current_form" && (
-                        <p className="text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                        <p className="text-[11px] font-medium text-[#9E6312]">
                           {coachingSeriesForSelected.length > 0 && !selectedSeriesId
                             ? "No direct tests here yet — creating a new direct test, or choose a Test Name Series above."
                             : "No existing tests in this series yet — a new test will be created automatically."}
@@ -1950,14 +1950,14 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
                   {coachingMode === "existing" ? (
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                      <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                         {selectedSeriesId ? "Select Test in Sub-Series" : "Select Direct Test in Series"}
                       </label>
                       <select
                         aria-label="Premium series test"
                         value={selectedCoachingTestId}
                         onChange={(e) => setSelectedCoachingTestId(e.target.value)}
-                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer"
+                        className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] font-medium focus:outline-none focus:ring-2 focus:ring-[#9E6312] cursor-pointer"
                       >
                         {initialCoachingTestId === "current_form" && (
                           <option value="current_form">
@@ -1975,7 +1975,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                       <div className="sm:col-span-2">
-                        <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                           New Test Title (optional)
                         </label>
                         <input
@@ -1987,17 +1987,17 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                             selectedCoachingExam?.examName ||
                             "e.g. RAS Pre 2026 — Mock Test 02"
                           }
-                          className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#9E6312]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                           Exam Category
                         </label>
                         <select
                           value={newCoachingTestCategory}
                           onChange={(e) => setNewCoachingTestCategory(e.target.value)}
-                          className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer"
+                          className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#9E6312] cursor-pointer"
                         >
                           {categories.map((cat) => (
                             <option key={cat} value={cat}>{cat}</option>
@@ -2005,25 +2005,25 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                           Duration (mins)
                         </label>
                         <input
                           type="number"
                           value={newCoachingTestDuration}
                           onChange={(e) => setNewCoachingTestDuration(Number(e.target.value))}
-                          className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#9E6312]"
                         />
                       </div>
                       <div className="sm:col-span-4">
-                        <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[11px] font-bold text-[#4A4A46] mb-1">
                           Visibility Status
                         </label>
                         <select
                           aria-label="New test visibility status"
                           value={newCoachingTestStatus}
                           onChange={(e) => setNewCoachingTestStatus(e.target.value === "draft" ? "draft" : "live")}
-                          className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer"
+                          className="w-full px-3 py-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] font-medium focus:outline-none focus:ring-2 focus:ring-[#9E6312] cursor-pointer"
                         >
                           <option value="live">Live (Visible to students immediately)</option>
                           <option value="draft">Draft (Hidden — Admin only)</option>
@@ -2039,7 +2039,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
             <div className="p-4 space-y-4">
               
               {/* Segmented Tab Control */}
-              <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl max-w-sm">
+              <div className="flex items-center gap-1 p-1 bg-[#F1EFEA] rounded-xl max-w-sm">
                 <button
                   type="button"
                   onClick={() => {
@@ -2047,10 +2047,10 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                     setActiveTab("file");
                   }}
                   className={`flex-1 py-1.5 px-3 text-xs font-bold rounded-lg transition-ui flex items-center justify-center gap-1.5 cursor-pointer ${
-                    activeTab === "file"
-                      ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
-                      : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-                  }`}
+ activeTab === "file"
+ ? "bg-white text-[#111110]"
+ : "text-[#7D7C76] hover:text-[#111110]"
+ }`}
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>Upload .html File</span>
@@ -2063,10 +2063,10 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                     setActiveTab("paste");
                   }}
                   className={`flex-1 py-1.5 px-3 text-xs font-bold rounded-lg transition-ui flex items-center justify-center gap-1.5 cursor-pointer ${
-                    activeTab === "paste"
-                      ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
-                      : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-                  }`}
+ activeTab === "paste"
+ ? "bg-white text-[#111110]"
+ : "text-[#7D7C76] hover:text-[#111110]"
+ }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>Paste HTML Source</span>
@@ -2081,10 +2081,10 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   onDrop={handleDrop}
                   onClick={() => fileInputRef.current?.click()}
                   className={`p-6 sm:p-8 border-2 border-dashed rounded-[20px] flex flex-col items-center justify-center text-center transition-[border-color,background-color,box-shadow,transform] cursor-pointer ${
-                    isDragging
-                      ? "border-orange-500 bg-orange-50/50 dark:bg-orange-950/20"
-                      : "border-slate-200 dark:border-ink-600 hover:border-orange-400 dark:hover:border-orange-600 bg-slate-50/40 dark:bg-ink-800/20"
-                  }`}
+ isDragging
+ ? "border-[#9E6312] bg-[#FBF2E1]/50"
+ : "border-[#E8E5DF] hover:border-[#9E6312] bg-[#FAF9F7]/40"
+ }`}
                 >
                   <input
                     type="file"
@@ -2098,19 +2098,19 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                     className="hidden"
                   />
 
-                  <div className="w-12 h-12 rounded-2xl bg-orange-100 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 flex items-center justify-center mb-3">
+                  <div className="w-12 h-12 rounded-2xl bg-[#FBF2E1] text-[#9E6312] flex items-center justify-center mb-3">
                     <Upload className="w-6 h-6" />
                   </div>
 
-                  <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                  <h4 className="text-sm font-bold text-[#111110]">
                     {uploadedFileName ? uploadedFileName : "Click or drag & drop HTML file here"}
                   </h4>
-                  <p className="text-xs text-slate-500 mt-1 max-w-sm">
-                    Supports <span className="font-semibold text-slate-700 dark:text-slate-300">.html</span> and <span className="font-semibold text-slate-700 dark:text-slate-300">.htm</span> files. Scripts and unwanted styling are automatically stripped safely.
+                  <p className="text-xs text-[#7D7C76] mt-1 max-w-sm">
+                    Supports <span className="font-semibold text-[#4A4A46]">.html</span> and <span className="font-semibold text-[#4A4A46]">.htm</span> files. Scripts and unwanted styling are automatically stripped safely.
                   </p>
 
                   {uploadedFileSize && (
-                    <span className="text-[11px] font-mono font-medium text-slate-400 mt-2 bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700">
+                    <span className="text-[11px] font-mono font-medium text-[#AAA8A1] mt-2 bg-white px-2 py-0.5 rounded-md border-[0.75px] border-[#E8E5DF]">
                       {(uploadedFileSize / 1024).toFixed(1)} KB
                     </span>
                   )}
@@ -2126,7 +2126,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                       onChange={(e) => setHtmlContent(e.target.value)}
                       placeholder="Paste your HTML code here (e.g. <div><h3>1. Question...</h3><ul><li>Option A</li>...</ul></div>)..."
                       rows={6}
-                      className="w-full p-3 font-mono text-xs bg-slate-50 dark:bg-ink-800/60 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="w-full p-3 font-mono text-xs bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#9E6312]"
                     />
                     {htmlContent && (
                       <button
@@ -2135,7 +2135,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                           setParsedQuestions([]);
                           setSummary(null);
                         }}
-                        className="absolute top-2 right-2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-white/80 dark:bg-slate-800/80 rounded-md cursor-pointer"
+                        className="absolute top-2 right-2 p-1 text-[#AAA8A1] hover:text-[#4A4A46] bg-white/80 rounded-md cursor-pointer"
                         title="Clear"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -2144,7 +2144,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-[#AAA8A1]">
                       {htmlContent.length} characters
                     </span>
 
@@ -2152,7 +2152,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                       type="button"
                       disabled={isParsing || !htmlContent.trim()}
                       onClick={() => handleRunParse(htmlContent)}
-                      className="min-h-[44px] px-4 py-2 text-xs font-black text-white bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 rounded-xl flex items-center gap-1.5 transition-ui cursor-pointer"
+                      className="min-h-[44px] px-4 py-2 text-xs font-black text-white bg-[#111110] hover:bg-[#111110] disabled:opacity-50 rounded-xl flex items-center gap-1.5 transition-ui cursor-pointer"
                     >
                       {isParsing ? <InlineSpinner size="xs" /> : <FileCode className="w-3.5 h-3.5" />}
                       <span>{isParsing ? "Analyzing HTML..." : "Parse HTML Questions"}</span>
@@ -2163,7 +2163,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
               {/* Error Banners */}
               {parseError && (
-                <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 rounded-xl flex items-start gap-2.5 text-rose-700 dark:text-rose-300 text-xs">
+                <div className="p-3 bg-[#FCEEEB] border border-[#EBC8C0] rounded-xl flex items-start gap-2.5 text-[#B8422B] text-xs">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <div className="flex-1">
                     <span className="font-bold">Parsing Notice:</span> {parseError}
@@ -2171,7 +2171,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 </div>
               )}
               {commitError && (
-                <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 rounded-xl flex items-start gap-2.5 text-rose-700 dark:text-rose-300 text-xs">
+                <div className="p-3 bg-[#FCEEEB] border border-[#EBC8C0] rounded-xl flex items-start gap-2.5 text-[#B8422B] text-xs">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <div className="flex-1">
                     <span className="font-bold">Import Error:</span> {commitError}
@@ -2186,24 +2186,24 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 
                 {/* Statistics Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  <div className="p-3 bg-slate-50 dark:bg-ink-800/40 border border-slate-200 dark:border-ink-600 rounded-xl">
-                    <span className="text-[10px] font-bold uppercase text-slate-400 block">Total Detected</span>
-                    <span className="text-xl font-black text-slate-800 dark:text-white">{summary.totalDetected}</span>
+                  <div className="p-3 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl">
+                    <span className="text-[10px] font-bold uppercase text-[#AAA8A1] block">Total Detected</span>
+                    <span className="text-xl font-black text-[#111110]">{summary.totalDetected}</span>
                   </div>
 
-                  <div className="p-3 bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 rounded-xl">
-                    <span className="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400 block">Valid Ready</span>
-                    <span className="text-xl font-black text-emerald-700 dark:text-emerald-400">{summary.validCount}</span>
+                  <div className="p-3 bg-[#EAF2EF]/60 border border-[#C9DDD5] rounded-xl">
+                    <span className="text-[10px] font-bold uppercase text-[#0E5A46] block">Valid Ready</span>
+                    <span className="text-xl font-black text-[#093E30]">{summary.validCount}</span>
                   </div>
 
-                  <div className="p-3 bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-xl">
-                    <span className="text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400 block">Duplicates</span>
-                    <span className="text-xl font-black text-amber-700 dark:text-amber-400">{summary.duplicateCount}</span>
+                  <div className="p-3 bg-[#FBF2E1]/60 border border-[#E8D5B0] rounded-xl">
+                    <span className="text-[10px] font-bold uppercase text-[#9E6312] block">Duplicates</span>
+                    <span className="text-xl font-black text-[#9E6312]">{summary.duplicateCount}</span>
                   </div>
 
-                  <div className="p-3 bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 rounded-xl">
-                    <span className="text-[10px] font-bold uppercase text-rose-600 dark:text-rose-400 block">Invalid / Missing</span>
-                    <span className="text-xl font-black text-rose-700 dark:text-rose-400">{summary.invalidCount}</span>
+                  <div className="p-3 bg-[#FCEEEB]/60 border border-[#EBC8C0] rounded-xl">
+                    <span className="text-[10px] font-bold uppercase text-[#B8422B] block">Invalid / Missing</span>
+                    <span className="text-xl font-black text-[#B8422B]">{summary.invalidCount}</span>
                   </div>
                 </div>
 
@@ -2225,10 +2225,10 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                         type="button"
                         onClick={() => setFilterMode(tab.id)}
                         className={`px-2.5 py-1 rounded-lg font-bold transition-ui cursor-pointer text-xs ${
-                          filterMode === tab.id
-                            ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
-                            : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-                        }`}
+ filterMode === tab.id
+ ? "bg-[#111110] text-white"
+ : "text-[#7D7C76] hover:text-[#111110]"
+ }`}
                       >
                         {tab.label}
                       </button>
@@ -2240,23 +2240,23 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                     <button
                       type="button"
                       onClick={handleSelectAll}
-                      className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                      className="text-xs font-bold text-[#4A4A46] hover:text-[#111110] cursor-pointer"
                     >
                       Select All
                     </button>
-                    <span className="text-slate-300 dark:text-slate-700">·</span>
+                    <span className="text-[#E6E3DC]">·</span>
                     <button
                       type="button"
                       onClick={handleSelectValidOnly}
-                      className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#0E5A46] hover:underline cursor-pointer"
                     >
                       Select Valid Only
                     </button>
-                    <span className="text-slate-300 dark:text-slate-700">·</span>
+                    <span className="text-[#E6E3DC]">·</span>
                     <button
                       type="button"
                       onClick={handleDeselectAll}
-                      className="text-xs font-bold text-slate-400 hover:text-slate-600 cursor-pointer"
+                      className="text-xs font-bold text-[#AAA8A1] hover:text-[#4A4A46] cursor-pointer"
                     >
                       Deselect
                     </button>
@@ -2265,13 +2265,13 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
                 {/* Search in preview */}
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
+                  <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#AAA8A1]" />
                   <input
                     type="text"
                     value={searchFilter}
                     onChange={(e) => setSearchFilter(e.target.value)}
                     placeholder="Search within parsed questions..."
-                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#9E6312]"
                   />
                 </div>
 
@@ -2285,28 +2285,28 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                       <div
                         key={q.tempId}
                         className={`p-3.5 rounded-xl border transition-ui ${
-                          isSelected
-                            ? "bg-white dark:bg-slate-800/80 border-orange-500/50 shadow-xs ring-1 ring-orange-500/20"
-                            : "bg-slate-50/60 dark:bg-ink-800/30 border-slate-200 dark:border-ink-600"
-                        }`}
+ isSelected
+ ? "bg-white border-[#E8D5B0] ring-1 ring-[#9E6312]/20"
+ : "bg-[#FAF9F7]/60 border-[#E8E5DF]"
+ }`}
                       >
                         {isEditing && editForm ? (
                           /* Inline Edit View */
                           <div className="space-y-3">
                             <div>
-                              <label className="text-[11px] font-bold text-slate-500 block mb-1">
+                              <label className="text-[11px] font-bold text-[#7D7C76] block mb-1">
                                 Question Text
                               </label>
                               <textarea
                                 value={editForm.text}
                                 onChange={(e) => setEditForm({ ...editForm, text: e.target.value })}
                                 rows={2}
-                                className="w-full p-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg"
+                                className="w-full p-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-lg"
                               />
                             </div>
 
                             <div className="space-y-1.5">
-                              <label className="text-[11px] font-bold text-slate-500 block">
+                              <label className="text-[11px] font-bold text-[#7D7C76] block">
                                 Options & Correct Answer
                               </label>
                               {editForm.options.map((opt, oIdx) => (
@@ -2316,9 +2316,9 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                                     name={`edit_correct_${q.tempId}`}
                                     checked={editForm.correctIndex === oIdx}
                                     onChange={() => setEditForm({ ...editForm, correctIndex: oIdx })}
-                                    className="text-orange-600 focus:ring-orange-500"
+                                    className="text-[#9E6312] focus:ring-[#9E6312]"
                                   />
-                                  <span className="text-xs font-bold text-slate-400 w-4">
+                                  <span className="text-xs font-bold text-[#AAA8A1] w-4">
                                     {String.fromCharCode(65 + oIdx)}
                                   </span>
                                   <input
@@ -2329,14 +2329,14 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                                       next[oIdx] = e.target.value;
                                       setEditForm({ ...editForm, options: next });
                                     }}
-                                    className="flex-1 p-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg"
+                                    className="flex-1 p-1.5 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-lg"
                                   />
                                 </div>
                               ))}
                             </div>
 
                             <div>
-                              <label className="text-[11px] font-bold text-slate-500 block mb-1">
+                              <label className="text-[11px] font-bold text-[#7D7C76] block mb-1">
                                 Explanation
                               </label>
                               <textarea
@@ -2345,7 +2345,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                                   setEditForm({ ...editForm, explanation: e.target.value })
                                 }
                                 rows={2}
-                                className="w-full p-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg"
+                                className="w-full p-2 text-xs bg-white border-[0.75px] border-[#E8E5DF] rounded-lg"
                               />
                             </div>
 
@@ -2356,14 +2356,14 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                                   setEditingQuestionId(null);
                                   setEditForm(null);
                                 }}
-                                className="px-3 py-1 text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
+                                className="px-3 py-1 text-xs font-bold text-[#7D7C76] hover:bg-[#F1EFEA] rounded-lg"
                               >
                                 Cancel
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleSaveEdit(q.tempId)}
-                                className="px-3 py-1 text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 rounded-lg"
+                                className="px-3 py-1 text-xs font-bold text-white bg-[#9E6312] hover:bg-[#9E6312] rounded-lg"
                               >
                                 Save Changes
                               </button>
@@ -2376,10 +2376,10 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => toggleSelectQuestion(q.tempId)}
-                                className="mt-0.5 text-slate-400 hover:text-orange-600 cursor-pointer"
+                                className="mt-0.5 text-[#AAA8A1] hover:text-[#9E6312] cursor-pointer"
                               >
                                 {isSelected ? (
-                                  <CheckSquare className="w-4 h-4 text-orange-600" />
+                                  <CheckSquare className="w-4 h-4 text-[#9E6312]" />
                                 ) : (
                                   <Square className="w-4 h-4" />
                                 )}
@@ -2388,20 +2388,20 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                               <div className="flex-1 space-y-2">
                                 <div className="flex items-center justify-between gap-2">
                                   <div className="flex items-center gap-2">
-                                    <span className="text-xs font-bold text-slate-400">
+                                    <span className="text-xs font-bold text-[#AAA8A1]">
                                       #{q.questionNumber}
                                     </span>
                                     {q.isDuplicate && (
-                                      <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/60 px-1.5 py-0.5 rounded">
+                                      <span className="text-[10px] font-bold text-[#9E6312] bg-[#FBF2E1] px-1.5 py-0.5 rounded">
                                         Duplicate
                                       </span>
                                     )}
                                     {!q.isValid && (
-                                      <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-100 dark:bg-rose-950/60 px-1.5 py-0.5 rounded">
+                                      <span className="text-[10px] font-bold text-[#B8422B] bg-[#FCEEEB] px-1.5 py-0.5 rounded">
                                         Invalid
                                       </span>
                                     )}
-                                    <span className="text-[10px] font-medium text-slate-400 uppercase">
+                                    <span className="text-[10px] font-medium text-[#AAA8A1] uppercase">
                                       {q.questionType}
                                     </span>
                                   </div>
@@ -2409,14 +2409,14 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => handleStartEdit(q)}
-                                    className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded cursor-pointer"
+                                    className="p-1 text-[#AAA8A1] hover:text-[#4A4A46] rounded cursor-pointer"
                                     title="Edit Question"
                                   >
                                     <Edit3 className="w-3.5 h-3.5" />
                                   </button>
                                 </div>
 
-                                <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap">
+                                <p className="text-xs font-semibold text-[#111110] leading-relaxed whitespace-pre-wrap">
                                   {q.questionText}
                                 </p>
                                 {(() => {
@@ -2426,7 +2426,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                                   return (
                                     <>
                                       {truncated && (
-                                        <div className="mt-1.5 p-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[11px] font-bold flex items-center gap-1.5">
+                                        <div className="mt-1.5 p-2 rounded-lg bg-[#FCEEEB] border border-[#EBC8C0] text-[#B8422B] text-[11px] font-bold flex items-center gap-1.5">
                                           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                                           <span>सूची-I / सूची-II तालिका गायब या अधूरी है — कृपया जांचें।</span>
                                         </div>
@@ -2447,17 +2447,17 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                                       <div
                                         key={oIdx}
                                         className={`px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-2 ${
-                                          isCorrect
-                                            ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800/60"
-                                            : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700/60"
-                                        }`}
+ isCorrect
+ ? "bg-[#EAF2EF] text-[#093E30] font-bold border border-[#C9DDD5]"
+ : "bg-white text-[#4A4A46] border-[0.75px] border-[#E8E5DF]/60"
+ }`}
                                       >
                                         <span className="w-4 text-[10px] font-bold shrink-0">
                                           ({String.fromCharCode(65 + oIdx)})
                                         </span>
                                         <span className="truncate">{opt}</span>
                                         {isCorrect && (
-                                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 ml-auto" />
+                                          <CheckCircle2 className="w-3.5 h-3.5 text-[#0E5A46] shrink-0 ml-auto" />
                                         )}
                                       </div>
                                     );
@@ -2466,8 +2466,8 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
                                 {/* Explanation */}
                                 {q.explanation && (
-                                  <div className="text-[11px] text-slate-500 bg-slate-100/70 dark:bg-slate-800/50 p-2 rounded-lg">
-                                    <span className="font-bold text-slate-700 dark:text-slate-300">
+                                  <div className="text-[11px] text-[#7D7C76] bg-[#F1EFEA]/70 p-2 rounded-lg">
+                                    <span className="font-bold text-[#4A4A46]">
                                       Explanation:
                                     </span>{" "}
                                     {q.explanation}
@@ -2476,7 +2476,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
                                 {/* Errors & Warnings list */}
                                 {q.errors.length > 0 && (
-                                  <div className="text-[11px] text-rose-600 space-y-0.5">
+                                  <div className="text-[11px] text-[#B8422B] space-y-0.5">
                                     {q.errors.map((err, eIdx) => (
                                       <div key={eIdx}>• {err}</div>
                                     ))}
@@ -2498,10 +2498,10 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
         {/* Sticky Full-Page Footer with Selection Summary & Commit Action */}
         {!commitSuccessInfo && (
-          <div className="shrink-0 px-3 sm:px-6 py-3.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))] border-t border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-900">
+          <div className="shrink-0 px-3 sm:px-6 py-3.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))] border-t border-[#E8E5DF] bg-white">
             <div className="max-w-5xl mx-auto w-full space-y-2.5">
             {commitError && (
-              <div className="p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 rounded-xl flex items-start gap-2 text-rose-700 dark:text-rose-300 text-xs">
+              <div className="p-2.5 bg-[#FCEEEB] border border-[#EBC8C0] rounded-xl flex items-start gap-2 text-[#B8422B] text-xs">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <span className="font-bold">Save Failed:</span> {commitError}
@@ -2509,8 +2509,8 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
               </div>
             )}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs text-slate-600 dark:text-slate-400">
-              <span className="font-bold text-slate-900 dark:text-white">
+            <div className="text-xs text-[#4A4A46]">
+              <span className="font-bold text-[#111110]">
                 {selectedTempIds.size}
               </span>{" "}
               of {parsedQuestions.length} questions selected for import.
@@ -2521,7 +2521,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 type="button"
                 onClick={onClose}
                 disabled={isCommitting}
-                className="min-h-[44px] px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-800 rounded-xl transition-ui cursor-pointer"
+                className="min-h-[44px] px-4 py-2 text-xs font-bold text-[#4A4A46] hover:bg-[#F1EFEA] rounded-xl transition-ui cursor-pointer"
               >
                 Cancel
               </button>
@@ -2548,7 +2548,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                   setCommitError(null);
                   setShowConfirmModal(true);
                 }}
-                className="min-h-[44px] px-5 py-2 text-xs font-black text-white bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 rounded-xl flex items-center gap-2 transition-ui cursor-pointer"
+                className="min-h-[44px] px-5 py-2 text-xs font-black text-white bg-[#111110] hover:bg-[#111110] disabled:opacity-50 rounded-xl flex items-center gap-2 transition-ui cursor-pointer"
               >
                 {isCommitting ? (
                   <>
@@ -2570,20 +2570,20 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
         {/* Explicit Confirmation Dialog */}
         {showConfirmModal && (
-          <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-            <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-slate-700 p-6 max-w-md w-full shadow-2xl space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-orange-100 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+          <div className="fixed inset-0 z-[260] flex items-center justify-center bg-[#111110]/30 backdrop-blur-[2px] p-4">
+            <div className="bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF] p-6 max-w-md w-full space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-[#FBF2E1] text-[#9E6312] flex items-center justify-center">
                 <FileCode className="w-6 h-6" />
               </div>
 
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base font-bold text-[#111110]">
                   Confirm HTML MCQ Import
                 </h3>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  You are about to import <span className="font-bold text-orange-600">{selectedTempIds.size} questions</span>.
+                <p className="text-xs text-[#7D7C76] leading-relaxed">
+                  You are about to import <span className="font-bold text-[#9E6312]">{selectedTempIds.size} questions</span>.
                 </p>
-                <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl text-xs space-y-1 text-slate-600 dark:text-slate-300 mt-2">
+                <div className="p-3 bg-[#FAF9F7] rounded-xl text-xs space-y-1 text-[#4A4A46] mt-2">
                   {targetDestination === "live_test" ? (
                     <>
                       <div>
@@ -2656,7 +2656,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                     </>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-400 pt-1">
+                <p className="text-[11px] text-[#AAA8A1] pt-1">
                   Existing questions will never be overwritten. Immutable document IDs will be generated securely.
                 </p>
               </div>
@@ -2665,14 +2665,14 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowConfirmModal(false)}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"
+                  className="px-4 py-2 text-xs font-bold text-[#4A4A46] hover:bg-[#F1EFEA] rounded-xl"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleProceedToImport}
-                  className="px-5 py-2 text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 rounded-xl shadow-xs"
+                  className="px-5 py-2 text-xs font-bold text-white bg-[#9E6312] hover:bg-[#9E6312] rounded-xl"
                 >
                   Yes, Import Now
                 </button>

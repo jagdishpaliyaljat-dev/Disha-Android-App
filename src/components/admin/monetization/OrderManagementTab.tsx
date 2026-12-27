@@ -103,17 +103,17 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Filter bar */}
-      <div className="p-4 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs">
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-ink-900 rounded-xl border border-slate-200 dark:border-ink-600 self-start overflow-x-auto no-scrollbar">
+      <div className="p-4 bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF]">
+        <div className="flex items-center gap-1.5 p-1 bg-[#F1EFEA] rounded-xl border-[0.75px] border-[#E8E5DF] self-start overflow-x-auto no-scrollbar">
           {(["all", "paid", "pending", "failed", "refunded"] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setFilter(tab)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-ui cursor-pointer whitespace-nowrap ${
-                filter === tab
-                  ? "bg-white dark:bg-ink-800 text-disha-purple shadow-xs"
-                  : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-              }`}
+ filter === tab
+ ? "bg-white text-[#0E5A46]"
+ : "text-[#7D7C76] hover:text-[#111110]"
+ }`}
             >
               {tab}
             </button>
@@ -122,10 +122,10 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
       </div>
 
       {/* Orders Table */}
-      <div className="bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 dark:bg-ink-900 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-ink-600 uppercase tracking-wider font-semibold">
+            <thead className="bg-[#FAF9F7] text-[#7D7C76] border-b border-[#E8E5DF] uppercase tracking-wider font-semibold">
               <tr>
                 <th className="py-3 px-4">Order Details</th>
                 <th className="py-3 px-4">Student</th>
@@ -136,11 +136,11 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-ink-700">
+            <tbody className="divide-y divide-[#F1EFEA]">
               {isLoading ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-10 text-slate-400">
-                    <RefreshCw className="w-6 h-6 animate-spin mx-auto text-disha-purple mb-2" />
+                  <td colSpan={7} className="text-center py-10 text-[#AAA8A1]">
+                    <RefreshCw className="w-6 h-6 animate-spin mx-auto text-[#0E5A46] mb-2" />
                     Loading orders...
                   </td>
                 </tr>
@@ -151,50 +151,50 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                   const isManualUpi = ord.payment_method === "UPI_QR";
 
                   return (
-                    <tr key={ord.order_id} className="hover:bg-slate-50/50 dark:hover:bg-ink-800 transition-colors">
+                    <tr key={ord.order_id} className="hover:bg-[#FAF9F7]/50 transition-colors">
                       <td className="py-3.5 px-4">
-                        <div className="font-bold text-slate-900 dark:text-white font-mono text-[11px]">
+                        <div className="font-bold text-[#111110] font-mono text-[11px]">
                           {ord.order_id}
                         </div>
-                        <div className="text-[10px] text-slate-400 uppercase mt-0.5">
+                        <div className="text-[10px] text-[#AAA8A1] uppercase mt-0.5">
                           {ord.plan_id.replace(/_/g, " ")}
                         </div>
                         {ord.coupon_code && (
-                          <span className="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.2 rounded mt-1">
+                          <span className="inline-flex items-center gap-1 text-[9px] font-bold text-[#0E5A46] bg-[#EAF2EF] px-1.5 py-0.2 rounded mt-1">
                             <Tag className="w-2.5 h-2.5" />
                             {ord.coupon_code}
                           </span>
                         )}
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="font-semibold text-slate-800 dark:text-slate-200">
+                        <div className="font-semibold text-[#111110]">
                           {ord.user_name || "Aspirant"}
                         </div>
-                        <div className="text-[11px] text-slate-400 truncate max-w-[140px]">
+                        <div className="text-[11px] text-[#AAA8A1] truncate max-w-[140px]">
                           {ord.user_email || ord.user_id}
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="font-black text-slate-900 dark:text-white text-sm">
+                        <div className="font-black text-[#111110] text-sm">
                           ₹{ord.amount}
                         </div>
                         {ord.discount_amount && ord.discount_amount > 0 ? (
-                          <div className="text-[10px] text-emerald-600">
+                          <div className="text-[10px] text-[#0E5A46]">
                             -₹{ord.discount_amount} off
                           </div>
                         ) : null}
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="font-semibold text-slate-700 dark:text-slate-300 text-[11px]">
+                        <div className="font-semibold text-[#4A4A46] text-[11px]">
                           {ord.payment_method || "ONLINE"}
                         </div>
                         {ord.utr_number && (
-                          <div className="font-mono text-[10px] text-purple-600 dark:text-purple-400 mt-0.5">
+                          <div className="font-mono text-[10px] text-[#0E5A46] mt-0.5">
                             UTR: {ord.utr_number}
                           </div>
                         )}
                         {ord.cf_payment_id && (
-                          <div className="font-mono text-[9px] text-slate-400 mt-0.5 truncate max-w-[120px]">
+                          <div className="font-mono text-[9px] text-[#AAA8A1] mt-0.5 truncate max-w-[120px]">
                             {ord.cf_payment_id}
                           </div>
                         )}
@@ -202,22 +202,22 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                       <td className="py-3.5 px-4">
                         <span
                           className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                            isPaid
-                              ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"
-                              : isPending
-                              ? "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
-                              : "bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300"
-                          }`}
+ isPaid
+ ? "bg-[#EAF2EF] text-[#093E30]"
+ : isPending
+ ? "bg-[#FBF2E1] text-[#9E6312]"
+ : "bg-[#FCEEEB] text-[#B8422B]"
+ }`}
                         >
                           {ord.status}
                         </span>
                         {ord.refund_status && ord.refund_status !== "NONE" && (
-                          <div className="text-[9px] font-bold text-rose-500 mt-0.5">
+                          <div className="text-[9px] font-bold text-[#B8422B] mt-0.5">
                             {ord.refund_status}
                           </div>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 text-[11px]">
+                      <td className="py-3.5 px-4 text-[#7D7C76] text-[11px]">
                         {new Date(ord.created_at).toLocaleDateString("en-IN", {
                           day: "numeric",
                           month: "short",
@@ -231,14 +231,14 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                               <button
                                 onClick={() => handleApproveUpi(ord)}
                                 disabled={actionInProgress === ord.order_id}
-                                className="px-2.5 py-1 text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs cursor-pointer disabled:opacity-50"
+                                className="px-2.5 py-1 text-[11px] font-bold text-white bg-[#0E5A46] hover:bg-[#093E30] rounded-lg cursor-pointer disabled:opacity-50"
                               >
                                 Approve
                               </button>
                               <button
                                 onClick={() => handleRejectUpi(ord)}
                                 disabled={actionInProgress === ord.order_id}
-                                className="px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer disabled:opacity-50"
+                                className="px-2 py-1 text-[11px] font-semibold text-[#B8422B] hover:bg-[#FCEEEB] rounded-lg cursor-pointer disabled:opacity-50"
                               >
                                 Reject
                               </button>
@@ -250,7 +250,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                             <button
                               onClick={() => handleReconcile(ord.order_id)}
                               disabled={actionInProgress === ord.order_id}
-                              className="px-2 py-1 text-[11px] font-bold text-disha-purple bg-disha-purple/10 hover:bg-disha-purple/20 rounded-lg cursor-pointer disabled:opacity-50"
+                              className="px-2 py-1 text-[11px] font-bold text-[#0E5A46] bg-[#EAF2EF] hover:bg-[#EAF2EF] rounded-lg cursor-pointer disabled:opacity-50"
                             >
                               Reconcile
                             </button>
@@ -260,7 +260,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                           {isPaid && onOpenRefundModal && (
                             <button
                               onClick={() => onOpenRefundModal(ord)}
-                              className="px-2 py-1 text-[11px] font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 rounded-lg cursor-pointer"
+                              className="px-2 py-1 text-[11px] font-bold text-[#B8422B] bg-[#FCEEEB] hover:bg-[#FCEEEB] rounded-lg cursor-pointer"
                               title="Initiate Refund"
                             >
                               Refund
@@ -270,7 +270,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                           {/* Inspector */}
                           <button
                             onClick={() => setSelectedOrder(ord)}
-                            className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg cursor-pointer"
+                            className="p-1 text-[#AAA8A1] hover:text-[#4A4A46] rounded-lg cursor-pointer"
                             title="Inspect Details & Invoice"
                           >
                             <Eye className="w-4 h-4" />
@@ -282,7 +282,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                 })
               ) : (
                 <tr>
-                  <td colSpan={7} className="text-center py-10 text-slate-400">
+                  <td colSpan={7} className="text-center py-10 text-[#AAA8A1]">
                     No orders found matching the filter.
                   </td>
                 </tr>
@@ -292,62 +292,62 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
         </div>
       </div>
 
-      {/* Order Detail & Invoice Modal */}
+      {/* Order Detail & Invoice Full Page */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-ink-800 w-full max-w-lg rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-ink-600 pb-3">
+        <div className="admin-studio fixed inset-0 z-[180] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-y-auto px-[22px] sm:px-6 lg:px-8 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+          <div className="mx-auto my-auto bg-[#FFFFFF] w-full max-w-3xl rounded-[24px] border-[0.75px] border-[#E8E5DF] p-6 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between border-b-[0.75px] border-[#F0EDE7] pb-4 gap-3">
               <div>
-                <h3 className="font-bold text-slate-900 dark:text-white text-base">
+                <h3 className="as-headline-sm text-[#111110]">
                   Order Inspector
                 </h3>
-                <p className="text-xs text-slate-500 font-mono mt-0.5">{selectedOrder.order_id}</p>
+                <p className="as-label-md text-[#7D7C76] tabular-nums mt-0.5">{selectedOrder.order_id}</p>
               </div>
               <button
                 onClick={() => setSelectedOrder(null)}
-                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                className="p-1 text-[#AAA8A1] hover:text-[#4A4A46] cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-200/60 dark:border-ink-600/60">
+              <div className="grid grid-cols-2 gap-3 p-3 bg-[#FAF9F7] rounded-xl border-[0.75px] border-[#E8E5DF]/60">
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase">Status</span>
-                  <span className="font-bold text-slate-900 dark:text-white">{selectedOrder.status}</span>
+                  <span className="text-[#AAA8A1] block text-[10px] uppercase">Status</span>
+                  <span className="font-bold text-[#111110]">{selectedOrder.status}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase">Total Paid</span>
-                  <span className="font-bold text-slate-900 dark:text-white">₹{selectedOrder.amount}</span>
+                  <span className="text-[#AAA8A1] block text-[10px] uppercase">Total Paid</span>
+                  <span className="font-bold text-[#111110]">₹{selectedOrder.amount}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase">Plan</span>
-                  <span className="font-bold text-slate-900 dark:text-white uppercase">{selectedOrder.plan_id}</span>
+                  <span className="text-[#AAA8A1] block text-[10px] uppercase">Plan</span>
+                  <span className="font-bold text-[#111110] uppercase">{selectedOrder.plan_id}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase">Payment Method</span>
-                  <span className="font-bold text-slate-900 dark:text-white">{selectedOrder.payment_method}</span>
+                  <span className="text-[#AAA8A1] block text-[10px] uppercase">Payment Method</span>
+                  <span className="font-bold text-[#111110]">{selectedOrder.payment_method}</span>
                 </div>
               </div>
 
               <div>
-                <span className="text-slate-400 block text-[10px] uppercase mb-1">Customer Info</span>
-                <div className="p-3 bg-slate-50 dark:bg-ink-900 rounded-xl border border-slate-200/60 dark:border-ink-600/60">
-                  <div className="font-bold text-slate-900 dark:text-white">{selectedOrder.user_name || "Aspirant"}</div>
-                  <div className="text-slate-500">{selectedOrder.user_email || "No email"}</div>
-                  <div className="text-[10px] text-slate-400 font-mono mt-1">User ID: {selectedOrder.user_id}</div>
+                <span className="text-[#AAA8A1] block text-[10px] uppercase mb-1">Customer Info</span>
+                <div className="p-3 bg-[#FAF9F7] rounded-xl border-[0.75px] border-[#E8E5DF]/60">
+                  <div className="font-bold text-[#111110]">{selectedOrder.user_name || "Aspirant"}</div>
+                  <div className="text-[#7D7C76]">{selectedOrder.user_email || "No email"}</div>
+                  <div className="text-[10px] text-[#AAA8A1] font-mono mt-1">User ID: {selectedOrder.user_id}</div>
                 </div>
               </div>
 
               {selectedOrder.utr_number && (
-                <div className="p-2.5 bg-purple-50 dark:bg-purple-950/30 rounded-xl border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300">
+                <div className="p-2.5 bg-[#EAF2EF] rounded-xl border border-[#C9DDD5] text-[#0E5A46]">
                   <strong>Student Provided UTR:</strong> {selectedOrder.utr_number}
                 </div>
               )}
 
               {selectedOrder.cf_payment_id && (
-                <div className="p-2.5 bg-[#F5F0FF] dark:bg-[#2E1065]/30 rounded-xl border border-[#DDD6FE] dark:border-disha-purple-deep text-disha-purple-deep dark:text-[#C4B5FD]">
+                <div className="p-2.5 bg-[#EAF2EF] rounded-xl border border-[#C9DDD5] text-[#0E5A46]">
                   <strong>Cashfree Payment ID:</strong> {selectedOrder.cf_payment_id}
                 </div>
               )}
@@ -355,7 +355,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
 
             {/* Invoice Print & Download Bar */}
             {selectedOrder.status === "PAID" && (
-              <div className="flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-ink-600">
+              <div className="flex items-center gap-2 pt-2 border-t border-[#E8E5DF]">
                 <button
                   onClick={() =>
                     printInvoice({
@@ -374,7 +374,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                       date: selectedOrder.paid_at || selectedOrder.created_at,
                     })
                   }
-                  className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold bg-disha-purple hover:bg-disha-purple text-white rounded-xl shadow-xs cursor-pointer"
+                  className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold bg-[#111110] hover:bg-[#111110] text-white rounded-xl cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   Print Tax Invoice
@@ -397,10 +397,10 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
                       date: selectedOrder.paid_at || selectedOrder.created_at,
                     })
                   }
-                  className="p-2 border border-slate-200 dark:border-ink-600 rounded-xl hover:bg-slate-50 dark:hover:bg-ink-700 cursor-pointer"
+                  className="p-2 border-[0.75px] border-[#E8E5DF] rounded-xl hover:bg-[#FAF9F7] cursor-pointer"
                   title="Download HTML Invoice"
                 >
-                  <Download className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+                  <Download className="w-4 h-4 text-[#4A4A46]" />
                 </button>
               </div>
             )}

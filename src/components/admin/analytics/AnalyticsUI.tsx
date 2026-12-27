@@ -5,30 +5,30 @@ import { AdminAnimatedNumber } from "../AdminAnimatedNumber";
 export type AnalyticsTone = "purple" | "emerald" | "amber" | "rose" | "blue" | "slate";
 
 const TONE_CHIP: Record<AnalyticsTone, string> = {
-  purple: "bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light",
-  emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  amber: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  rose: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
-  blue: "bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light",
-  slate: "bg-slate-500/10 text-slate-600 dark:text-slate-300",
+  purple: "bg-[#F1EFEA] text-[#111110]",
+  emerald: "bg-[#EAF2EF] text-[#0E5A46]",
+  amber: "bg-[#FBF2E1] text-[#9E6312]",
+  rose: "bg-[#FCEEEB] text-[#B8422B]",
+  blue: "bg-[#EAF2EF] text-[#0E5A46]",
+  slate: "bg-[#F1EFEA] text-[#4A4A46]",
 };
 
 const TONE_VALUE: Record<AnalyticsTone, string> = {
-  purple: "text-slate-900 dark:text-white",
-  emerald: "text-emerald-600 dark:text-emerald-400",
-  amber: "text-amber-600 dark:text-amber-400",
-  rose: "text-rose-600 dark:text-rose-400",
-  blue: "text-disha-purple dark:text-disha-purple-light",
-  slate: "text-slate-900 dark:text-white",
+  purple: "text-[#111110]",
+  emerald: "text-[#0E5A46]",
+  amber: "text-[#9E6312]",
+  rose: "text-[#B8422B]",
+  blue: "text-[#0E5A46]",
+  slate: "text-[#111110]",
 };
 
 const TONE_BAR: Record<AnalyticsTone, string> = {
-  purple: "bg-gradient-to-r from-disha-purple to-disha-purple-light",
-  emerald: "bg-emerald-500",
-  amber: "bg-amber-500",
-  rose: "bg-rose-500",
-  blue: "bg-disha-purple",
-  slate: "bg-slate-400",
+  purple: "bg-[#0E5A46]",
+  emerald: "bg-[#0E5A46]",
+  amber: "bg-[#9E6312]",
+  rose: "bg-[#B8422B]",
+  blue: "bg-[#0E5A46]",
+  slate: "bg-[#7D7C76]",
 };
 
 export const clampPercent = (value: number): number => {
@@ -49,21 +49,21 @@ export const AnalyticsCard: React.FC<{
   bodyClassName?: string;
 }> = ({ icon: Icon, title, subtitle, action, children, className = "", bodyClassName = "" }) => (
   <section
-    className={`overflow-hidden rounded-[20px] border border-slate-200 bg-white dark:border-ink-600 dark:bg-ink-800 ${className}`}
+    className={`overflow-hidden rounded-[24px] border-[0.75px] border-[#E8E5DF] bg-[#FFFFFF] ${className}`}
   >
-    <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3.5 dark:border-ink-600 sm:px-5">
-      <div className="flex min-w-0 items-start gap-2.5">
+    <div className="flex items-start justify-between gap-3 border-b-[0.75px] border-[#F0EDE7] px-[22px] py-4 sm:px-6">
+      <div className="flex min-w-0 items-start gap-3">
         {Icon ? (
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light">
-            <Icon className="h-4 w-4" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[#F1EFEA] text-[#111110]">
+            <Icon className="h-4 w-4" strokeWidth={1.75} />
           </div>
         ) : null}
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-black tracking-tight text-slate-900 dark:text-white">
+          <h3 className="truncate as-headline-sm text-[#111110]">
             {title}
           </h3>
           {subtitle ? (
-            <p className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 as-body-sm text-[#7D7C76]">
               {subtitle}
             </p>
           ) : null}
@@ -71,7 +71,7 @@ export const AnalyticsCard: React.FC<{
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
-    <div className={`p-4 sm:p-5 ${bodyClassName}`}>{children}</div>
+    <div className={`p-[22px] sm:p-6 ${bodyClassName}`}>{children}</div>
   </section>
 );
 
@@ -89,19 +89,19 @@ export const AnalyticsKpiCard: React.FC<{
     <>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <p className="as-eyebrow text-[#7D7C76]">
             {label}
           </p>
-          <p className={`mt-1 text-2xl font-black tabular-nums tracking-tight ${TONE_VALUE[tone]}`}>
+          <p className={`mt-2 as-display-sm tabular-nums ${TONE_VALUE[tone]}`}>
             {numericValue != null ? <AdminAnimatedNumber value={numericValue} /> : value}
           </p>
         </div>
-        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${TONE_CHIP[tone]}`}>
-          <Icon className="h-4 w-4" />
+        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] ${TONE_CHIP[tone]}`}>
+          <Icon className="h-4 w-4" strokeWidth={1.75} />
         </div>
       </div>
       {hint ? (
-        <p className="mt-1.5 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+        <p className="mt-2 as-label-md text-[#7D7C76]">
           {hint}
         </p>
       ) : null}
@@ -113,7 +113,7 @@ export const AnalyticsKpiCard: React.FC<{
       <button
         type="button"
         onClick={onClick}
-        className="rounded-[20px] border border-slate-200 bg-white p-3.5 text-left transition-[border-color,background-color,box-shadow,transform] hover:border-disha-purple/50 active:scale-[0.99] dark:border-ink-600 dark:bg-ink-800 sm:p-4"
+        className="rounded-[22px] border-[0.75px] border-[#E8E5DF] bg-[#FFFFFF] p-4 text-left transition-colors hover:border-[#0E5A46]/40 active:scale-[0.99] sm:p-5 cursor-pointer"
       >
         {content}
       </button>
@@ -121,7 +121,7 @@ export const AnalyticsKpiCard: React.FC<{
   }
 
   return (
-    <div className="rounded-[20px] border border-slate-200 bg-white p-3.5 dark:border-ink-600 dark:bg-ink-800 sm:p-4">
+    <div className="rounded-[22px] border-[0.75px] border-[#E8E5DF] bg-[#FFFFFF] p-4 sm:p-5">
       {content}
     </div>
   );
@@ -134,7 +134,7 @@ export const AnalyticsProgressBar: React.FC<{
   colorClass?: string;
 }> = ({ value, tone = "purple", className = "", colorClass }) => (
   <div
-    className={`h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-ink-700 ${className}`}
+    className={`h-1.5 w-full overflow-hidden rounded-full bg-[#E8E5DF] ${className}`}
   >
     <div
       className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${colorClass || TONE_BAR[tone]}`}
@@ -148,17 +148,17 @@ export const AnalyticsRangePills: React.FC<{
   options?: readonly number[];
   onChange: (value: number) => void;
 }> = ({ value, options = [7, 30, 90], onChange }) => (
-  <div className="flex items-center rounded-xl border border-slate-200 bg-white p-1 dark:border-ink-600 dark:bg-ink-900">
+  <div className="flex items-center rounded-full border-[0.75px] border-[#E8E5DF] bg-[#F1EFEA] p-1">
     {options.map((option) => (
       <button
         key={option}
         type="button"
         onClick={() => onChange(option)}
-        className={`rounded-lg px-2.5 py-1 text-[10px] font-black uppercase tracking-wide transition-ui ${
-          value === option
-            ? "bg-disha-purple text-white shadow-xs"
-            : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-        }`}
+        className={`rounded-full px-3 py-1 as-eyebrow transition-colors cursor-pointer ${
+ value === option
+ ? "bg-[#FFFFFF] text-[#111110] border-[0.75px] border-[#E8E5DF]"
+ : "text-[#7D7C76] hover:text-[#111110]"
+ }`}
       >
         {option}D
       </button>
@@ -171,12 +171,12 @@ export const AnalyticsEmptyState: React.FC<{
   hint?: string;
   icon?: React.ElementType;
 }> = ({ title, hint, icon: Icon = Inbox }) => (
-  <div className="flex flex-col items-center justify-center gap-1.5 py-8 text-center">
-    <div className="flex h-10 w-10 items-center justify-center rounded-[20px] bg-slate-100 text-slate-400 dark:bg-ink-700 dark:text-slate-500">
-      <Icon className="h-5 w-5" />
+  <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
+    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F1EFEA] text-[#7D7C76]">
+      <Icon className="h-5 w-5" strokeWidth={1.6} />
     </div>
-    <p className="text-xs font-bold text-slate-600 dark:text-slate-300">{title}</p>
-    {hint ? <p className="max-w-xs text-[11px] font-medium text-slate-400">{hint}</p> : null}
+    <p className="as-title-sm text-[#111110]">{title}</p>
+    {hint ? <p className="max-w-xs as-body-sm text-[#7D7C76]">{hint}</p> : null}
   </div>
 );
 
@@ -187,20 +187,20 @@ export const AnalyticsErrorBanner: React.FC<{
 }> = ({ message, onRetry, tone = "rose" }) => {
   const classes =
     tone === "amber"
-      ? "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-200"
-      : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/20 dark:text-rose-300";
+      ? "border-[#E8D5B0] bg-[#FBF2E1] text-[#9E6312]"
+      : "border-[#EBC8C0] bg-[#FCEEEB] text-[#B8422B]";
 
   return (
-    <div className={`flex items-start justify-between gap-3 rounded-xl border px-3 py-2.5 ${classes}`}>
-      <div className="flex min-w-0 items-start gap-2">
-        <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        <p className="text-[11px] font-semibold leading-relaxed">{message}</p>
+    <div className={`flex items-start justify-between gap-3 rounded-[16px] border-[0.75px] px-4 py-3 ${classes}`}>
+      <div className="flex min-w-0 items-start gap-2.5">
+        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
+        <p className="as-body-sm leading-relaxed">{message}</p>
       </div>
       {onRetry ? (
         <button
           type="button"
           onClick={onRetry}
-          className="shrink-0 rounded-lg bg-white/70 px-2 py-1 text-[10px] font-black uppercase tracking-wide text-slate-700 transition-colors hover:bg-white dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+          className="shrink-0 rounded-full bg-[#FFFFFF] border-[0.75px] border-[#E8E5DF] px-3 py-1 as-eyebrow text-[#111110] transition-colors hover:bg-[#F1EFEA] cursor-pointer"
         >
           Retry
         </button>

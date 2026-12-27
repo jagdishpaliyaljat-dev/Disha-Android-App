@@ -539,55 +539,55 @@ function downloadJsonFile(filename: string, content: string): void {
   return (
     <div className={`space-y-6 ${className}`}>
       {/* Sub-Tab Navigation Bar */}
-      <div className="bg-white dark:bg-ink-800 p-3 rounded-3xl border border-slate-200/80 dark:border-ink-600 shadow-xs flex items-center justify-between gap-4">
-        <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800/80 rounded-[20px] border border-slate-200 dark:border-slate-700/60 overflow-x-auto max-w-full no-scrollbar self-start sm:self-auto">
+      <div className="bg-white p-3 rounded-3xl border-[0.75px] border-[#E8E5DF]/80 flex items-center justify-between gap-4">
+        <div className="flex items-center p-1 bg-[#F1EFEA] rounded-[20px] border-[0.75px] border-[#E8E5DF] overflow-x-auto max-w-full no-scrollbar self-start sm:self-auto">
           <button
             onClick={() => setActiveTab("dashboard")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui whitespace-nowrap cursor-pointer ${
-              activeTab === "dashboard"
-                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
-                : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
-            }`}
+ activeTab === "dashboard"
+ ? "bg-white text-[#111110]"
+ : "text-[#7D7C76] hover:text-[#4A4A46]"
+ }`}
           >
             Dashboard
           </button>
           <button
             onClick={() => setActiveTab("export")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui whitespace-nowrap cursor-pointer ${
-              activeTab === "export"
-                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
-                : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
-            }`}
+ activeTab === "export"
+ ? "bg-white text-[#111110]"
+ : "text-[#7D7C76] hover:text-[#4A4A46]"
+ }`}
           >
             Full Export
           </button>
           <button
             onClick={() => setActiveTab("selective")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui whitespace-nowrap cursor-pointer ${
-              activeTab === "selective"
-                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
-                : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
-            }`}
+ activeTab === "selective"
+ ? "bg-white text-[#111110]"
+ : "text-[#7D7C76] hover:text-[#4A4A46]"
+ }`}
           >
             Selective Export
           </button>
           <button
             onClick={() => setActiveTab("import")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui whitespace-nowrap cursor-pointer ${
-              activeTab === "import"
-                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
-                : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
-            }`}
+ activeTab === "import"
+ ? "bg-white text-[#111110]"
+ : "text-[#7D7C76] hover:text-[#4A4A46]"
+ }`}
           >
             Import & Restore
           </button>
           <button
             onClick={() => setActiveTab("history")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-ui whitespace-nowrap cursor-pointer ${
-              activeTab === "history"
-                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
-                : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
-            }`}
+ activeTab === "history"
+ ? "bg-white text-[#111110]"
+ : "text-[#7D7C76] hover:text-[#4A4A46]"
+ }`}
           >
             Archives ({storedBackups.length})
           </button>
@@ -598,12 +598,12 @@ function downloadJsonFile(filename: string, content: string): void {
       {noticeMessage && (
         <div
           className={`p-3.5 rounded-[20px] flex items-center justify-between text-xs font-semibold ${
-            noticeMessage.type === "success"
-              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20"
-              : noticeMessage.type === "error"
-              ? "bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20"
-              : "bg-disha-purple/10 text-disha-purple-deep dark:text-[#C4B5FD] border border-disha-purple/20"
-          }`}
+ noticeMessage.type === "success"
+ ? "bg-[#EAF2EF] text-[#093E30] border border-[#C9DDD5]"
+ : noticeMessage.type === "error"
+ ? "bg-[#FCEEEB] text-[#B8422B] border border-[#EBC8C0]"
+ : "bg-[#EAF2EF] text-[#0E5A46] border border-[#0E5A46]/20"
+ }`}
         >
           <div className="flex items-center gap-2">
             {noticeMessage.type === "success" ? (
@@ -623,58 +623,58 @@ function downloadJsonFile(filename: string, content: string): void {
 
       {/* Active Job Progress Card (Real-time live progress) */}
       {activeJob && (
-        <AdminCard className="p-4 sm:p-5 border-disha-purple/30 bg-disha-purple/5 dark:bg-[#2E1065]/20">
+        <AdminCard className="p-4 sm:p-5 border-[#0E5A46]/30 bg-[#EAF2EF]">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-disha-purple text-white flex items-center justify-center font-bold text-xs animate-pulse">
+                <div className="w-8 h-8 rounded-xl bg-[#111110] text-white flex items-center justify-center font-bold text-xs animate-pulse">
                   <RefreshCw className="w-4 h-4 animate-spin" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-black uppercase tracking-wider text-disha-purple dark:text-disha-purple-light">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-[#0E5A46]">
                     {activeJob.type === "export" ? "Backup Export in Progress" : "Disaster Recovery in Progress"}
                   </h4>
-                  <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{activeJob.phase}</p>
+                  <p className="text-xs font-bold text-[#111110]">{activeJob.phase}</p>
                 </div>
               </div>
-              <span className="text-sm font-black text-disha-purple dark:text-disha-purple-light">
+              <span className="text-sm font-black text-[#0E5A46]">
                 {activeJob.progressPercent}%
               </span>
             </div>
 
             {/* Progress Bar */}
-            <div className="w-full bg-slate-200 dark:bg-slate-700 h-2.5 rounded-full overflow-hidden">
+            <div className="w-full bg-[#E8E5DF] h-2.5 rounded-full overflow-hidden">
               <div
-                className="bg-disha-purple h-full rounded-full transition-ui duration-300"
+                className="bg-[#111110] h-full rounded-full transition-ui duration-300"
                 style={{ width: `${Math.max(5, activeJob.progressPercent)}%` }}
               />
             </div>
 
             {/* Metrics Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs text-slate-600 dark:text-slate-300">
-              <div className="p-2 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/50">
-                <div className="text-[10px] text-slate-400 font-bold uppercase">Collections</div>
-                <div className="font-black text-slate-900 dark:text-white">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs text-[#4A4A46]">
+              <div className="p-2 rounded-xl bg-white border-[0.75px] border-[#E8E5DF]">
+                <div className="text-[10px] text-[#AAA8A1] font-bold uppercase">Collections</div>
+                <div className="font-black text-[#111110]">
                   {activeJob.completedCollections} / {activeJob.totalCollections}
                 </div>
               </div>
-              <div className="p-2 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/50">
-                <div className="text-[10px] text-slate-400 font-bold uppercase">
+              <div className="p-2 rounded-xl bg-white border-[0.75px] border-[#E8E5DF]">
+                <div className="text-[10px] text-[#AAA8A1] font-bold uppercase">
                   {activeJob.type === "export" ? "Documents Exported" : "Documents Restored"}
                 </div>
-                <div className="font-black text-slate-900 dark:text-white">
+                <div className="font-black text-[#111110]">
                   {activeJob.type === "export" ? activeJob.exportedDocuments : activeJob.restoredDocuments}
                 </div>
               </div>
-              <div className="p-2 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/50">
-                <div className="text-[10px] text-slate-400 font-bold uppercase">Storage Assets</div>
-                <div className="font-black text-slate-900 dark:text-white">
+              <div className="p-2 rounded-xl bg-white border-[0.75px] border-[#E8E5DF]">
+                <div className="text-[10px] text-[#AAA8A1] font-bold uppercase">Storage Assets</div>
+                <div className="font-black text-[#111110]">
                   {activeJob.type === "export" ? activeJob.storageFilesExported : activeJob.storageFilesRestored}
                 </div>
               </div>
-              <div className="p-2 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/50">
-                <div className="text-[10px] text-slate-400 font-bold uppercase">Warnings / Skips</div>
-                <div className="font-black text-amber-600 dark:text-amber-400">
+              <div className="p-2 rounded-xl bg-white border-[0.75px] border-[#E8E5DF]">
+                <div className="text-[10px] text-[#AAA8A1] font-bold uppercase">Warnings / Skips</div>
+                <div className="font-black text-[#9E6312]">
                   {activeJob.warnings.length + activeJob.skippedDocuments}
                 </div>
               </div>
@@ -682,14 +682,14 @@ function downloadJsonFile(filename: string, content: string): void {
 
             {/* Completion Actions */}
             {(activeJob.status === "completed" || activeJob.status === "completed_with_warnings") && activeJob.downloadUrl && (
-              <div className="pt-2 flex items-center justify-between border-t border-slate-200/60 dark:border-slate-700/60">
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+              <div className="pt-2 flex items-center justify-between border-t border-[#E8E5DF]/60">
+                <span className="text-xs font-bold text-[#0E5A46] flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" /> Backup archive ready for download
                 </span>
                 <a
                   href={activeJob.downloadUrl}
                   download={activeJob.backupFilename || "DISHA_2020_BACKUP.zip"}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black flex items-center gap-2 shadow-xs cursor-pointer"
+                  className="px-4 py-2 bg-[#0E5A46] hover:bg-[#093E30] text-white rounded-xl text-xs font-black flex items-center gap-2 cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download ZIP ({((activeJob.fileSizeBytes || 0) / 1024).toFixed(1)} KB)</span>
@@ -707,12 +707,12 @@ function downloadJsonFile(filename: string, content: string): void {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
             <AdminCard className="p-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0">
                   <Clock className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Last Backup</div>
-                  <div className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">
+                  <div className="text-[10px] font-black uppercase text-[#AAA8A1] tracking-wider">Last Backup</div>
+                  <div className="text-xs sm:text-sm font-black text-[#111110] truncate">
                     {latestBackup ? new Date(latestBackup.createdAt).toLocaleDateString() : "No backups yet"}
                   </div>
                 </div>
@@ -721,12 +721,12 @@ function downloadJsonFile(filename: string, content: string): void {
 
             <AdminCard className="p-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0">
                   <Database className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Total Collections</div>
-                  <div className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                  <div className="text-[10px] font-black uppercase text-[#AAA8A1] tracking-wider">Total Collections</div>
+                  <div className="text-xs sm:text-sm font-black text-[#111110]">
                     {availableCollections.length} Verified
                   </div>
                 </div>
@@ -735,12 +735,12 @@ function downloadJsonFile(filename: string, content: string): void {
 
             <AdminCard className="p-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0">
                   <HardDrive className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Saved Archives</div>
-                  <div className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                  <div className="text-[10px] font-black uppercase text-[#AAA8A1] tracking-wider">Saved Archives</div>
+                  <div className="text-xs sm:text-sm font-black text-[#111110]">
                     {storedBackups.length} Archives
                   </div>
                 </div>
@@ -749,12 +749,12 @@ function downloadJsonFile(filename: string, content: string): void {
 
             <AdminCard className="p-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#FBF2E1] text-[#9E6312] flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Integrity Format</div>
-                  <div className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                  <div className="text-[10px] font-black uppercase text-[#AAA8A1] tracking-wider">Integrity Format</div>
+                  <div className="text-xs sm:text-sm font-black text-[#111110]">
                     SHA-256 Verified
                   </div>
                 </div>
@@ -764,40 +764,40 @@ function downloadJsonFile(filename: string, content: string): void {
 
           {/* Primary Action Hero Card */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <AdminCard className="p-5 flex flex-col justify-between space-y-4 bg-gradient-to-br from-[#F5F0FF]/50 to-[#F5F0FF]/30 dark:from-slate-900 dark:to-ink-800">
+            <AdminCard className="p-5 flex flex-col justify-between space-y-4 from-[#EAF2EF]/50 to-[#EAF2EF]/30">
               <div className="space-y-2">
-                <div className="w-10 h-10 rounded-2xl bg-disha-purple text-white flex items-center justify-center shadow-md shadow-disha-purple/20">
+                <div className="w-10 h-10 rounded-2xl bg-[#111110] text-white flex items-center justify-center">
                   <Download className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-black text-slate-900 dark:text-white">Full Application Export</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                <h3 className="text-base font-black text-[#111110]">Full Application Export</h3>
+                <p className="text-xs text-[#7D7C76] leading-relaxed">
                   Export database tables, questions repository, syllabus hierarchy, and application configuration into a single downloadable ZIP container.
                 </p>
               </div>
 
               <button
                 onClick={handleStartFullExport}
-                className="w-full py-3 px-4 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-disha-purple/20 active:scale-95 transition-ui cursor-pointer"
+                className="w-full py-3 px-4 bg-[#111110] hover:bg-[#111110] text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 active:scale-95 transition-ui cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>Export Full Backup ZIP</span>
               </button>
             </AdminCard>
 
-            <AdminCard className="p-5 flex flex-col justify-between space-y-4 bg-white dark:bg-ink-800">
+            <AdminCard className="p-5 flex flex-col justify-between space-y-4 bg-white">
               <div className="space-y-2">
-                <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shadow-md shadow-purple-500/20">
+                <div className="w-10 h-10 rounded-2xl bg-[#111110] text-white flex items-center justify-center">
                   <Upload className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-black text-slate-900 dark:text-white">Disaster Recovery Restore</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                <h3 className="text-base font-black text-[#111110]">Disaster Recovery Restore</h3>
+                <p className="text-xs text-[#7D7C76] leading-relaxed">
                   Upload a previously created ZIP backup archive, preview conflicts, and restore into this project or an empty Supabase database with full ID preservation.
                 </p>
               </div>
 
               <button
                 onClick={() => setActiveTab("import")}
-                className="w-full py-3 px-4 bg-purple-600 hover:bg-purple-700 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-purple-600/20 active:scale-95 transition-ui cursor-pointer"
+                className="w-full py-3 px-4 bg-[#111110] hover:bg-[#111110] text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 active:scale-95 transition-ui cursor-pointer"
               >
                 <Upload className="w-4 h-4" />
                 <span>Open Restore Console</span>
@@ -808,11 +808,11 @@ function downloadJsonFile(filename: string, content: string): void {
           {/* Recent Backups Table */}
           <div className="space-y-3">
             <div className="flex items-center justify-between px-1">
-              <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Recent Backup Archives</h3>
+              <h3 className="text-xs font-black text-[#AAA8A1] uppercase tracking-widest">Recent Backup Archives</h3>
               <button
                 onClick={fetchBackupHistory}
                 disabled={isLoadingHistory}
-                className="text-xs font-bold text-disha-purple dark:text-disha-purple-light flex items-center gap-1 hover:underline cursor-pointer"
+                className="text-xs font-bold text-[#0E5A46] flex items-center gap-1 hover:underline cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isLoadingHistory ? "animate-spin" : ""}`} />
                 <span>Refresh</span>
@@ -820,7 +820,7 @@ function downloadJsonFile(filename: string, content: string): void {
             </div>
 
             {storedBackups.length === 0 ? (
-              <AdminCard className="p-8 text-center text-slate-400 text-xs font-medium">
+              <AdminCard className="p-8 text-center text-[#AAA8A1] text-xs font-medium">
                 No backup archives found on server. Click "Export Full Backup ZIP" to create your first archive.
               </AdminCard>
             ) : (
@@ -828,14 +828,14 @@ function downloadJsonFile(filename: string, content: string): void {
                 {storedBackups.slice(0, 5).map((backup) => (
                   <AdminCard key={backup.backupId} className="p-3.5 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 truncate">
-                      <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#F1EFEA] text-[#4A4A46] flex items-center justify-center shrink-0">
                         <FileText className="w-4 h-4" />
                       </div>
                       <div className="truncate">
-                        <div className="text-xs font-black text-slate-900 dark:text-white truncate">
+                        <div className="text-xs font-black text-[#111110] truncate">
                           {backup.filename}
                         </div>
-                        <div className="text-[11px] text-slate-400 flex items-center gap-2">
+                        <div className="text-[11px] text-[#AAA8A1] flex items-center gap-2">
                           <span>{new Date(backup.createdAt).toLocaleString()}</span>
                           <span>•</span>
                           <span>{(backup.fileSizeBytes / 1024).toFixed(1)} KB</span>
@@ -850,21 +850,21 @@ function downloadJsonFile(filename: string, content: string): void {
                         type="button"
                         onClick={() => runClientBackupExport(CORE_BACKUP_TABLES)}
                         disabled={activeJob?.status === "running"}
-                        className="p-2 rounded-xl text-disha-purple hover:bg-[#F5F0FF] dark:hover:bg-[#2E1065]/40 transition-colors disabled:opacity-50"
+                        className="p-2 rounded-xl text-[#0E5A46] hover:bg-[#EAF2EF] transition-colors disabled:opacity-50"
                         title="Re-export Backup JSON"
                       >
                         <Download className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => setSelectedBackupForDetails(backup)}
-                        className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                        className="p-2 rounded-xl text-[#7D7C76] hover:bg-[#F1EFEA] transition-colors"
                         title="View Details"
                       >
                         <Eye className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => setDeleteCandidate(backup)}
-                        className="p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                        className="p-2 rounded-xl text-[#B8422B] hover:bg-[#FCEEEB] transition-colors"
                         title="Delete Archive Record"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -882,17 +882,17 @@ function downloadJsonFile(filename: string, content: string): void {
       {activeTab === "export" && (
         <div className="space-y-6">
           <AdminCard className="p-5 space-y-4">
-            <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
+            <h3 className="text-sm font-black text-[#111110] uppercase tracking-wider">
               Full Application Backup Engine
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#7D7C76]">
               Generates a verified ZIP archive containing all application tables, typed serialization markers, blueprint schema, and checksum integrity reports.
             </p>
 
-            <div className="p-4 rounded-[20px] bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 space-y-3">
+            <div className="p-4 rounded-[20px] bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-700 dark:text-slate-300">Target Database Instance:</span>
-                <span className="font-mono text-slate-500">
+                <span className="font-bold text-[#4A4A46]">Target Database Instance:</span>
+                <span className="font-mono text-[#7D7C76]">
                   {(() => {
                     try {
                       const url = import.meta.env.VITE_SUPABASE_URL;
@@ -904,22 +904,22 @@ function downloadJsonFile(filename: string, content: string): void {
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-700 dark:text-slate-300">Database Engine:</span>
-                <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">Supabase PostgreSQL</span>
+                <span className="font-bold text-[#4A4A46]">Database Engine:</span>
+                <span className="font-mono text-[#0E5A46] font-bold">Supabase PostgreSQL</span>
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-700 dark:text-slate-300">Format Standard:</span>
-                <span className="font-bold text-emerald-600 dark:text-emerald-400">Reversible Typed PKZIP (v2.0)</span>
+                <span className="font-bold text-[#4A4A46]">Format Standard:</span>
+                <span className="font-bold text-[#0E5A46]">Reversible Typed PKZIP (v2.0)</span>
               </div>
-              <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-200 dark:border-slate-700">
+              <div className="flex items-center justify-between text-xs pt-1 border-t border-[#E8E5DF]">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={exportStorageAssets}
                     onChange={(e) => setExportStorageAssets(e.target.checked)}
-                    className="rounded text-disha-purple"
+                    className="rounded text-[#0E5A46]"
                   />
-                  <span className="font-bold text-slate-700 dark:text-slate-300">Include media assets & banners</span>
+                  <span className="font-bold text-[#4A4A46]">Include media assets & banners</span>
                 </label>
               </div>
             </div>
@@ -927,7 +927,7 @@ function downloadJsonFile(filename: string, content: string): void {
             <button
               onClick={handleStartFullExport}
               disabled={activeJob?.status === "running"}
-              className="w-full py-3.5 px-4 bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-disha-purple/20 active:scale-95 transition-ui cursor-pointer"
+              className="w-full py-3.5 px-4 bg-[#111110] hover:bg-[#111110] disabled:opacity-50 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 active:scale-95 transition-ui cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>{activeJob?.status === "running" ? "Export Running..." : "Start Complete Backup Export"}</span>
@@ -942,23 +942,23 @@ function downloadJsonFile(filename: string, content: string): void {
           <AdminCard className="p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                <h3 className="text-sm font-black text-[#111110] uppercase tracking-wider">
                   Selective Collection Export
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[#7D7C76]">
                   Select specific collections to include in a focused backup archive.
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setSelectedCollections(new Set(availableCollections))}
-                  className="px-2.5 py-1 text-xs font-bold text-disha-purple hover:underline"
+                  className="px-2.5 py-1 text-xs font-bold text-[#0E5A46] hover:underline"
                 >
                   Select All
                 </button>
                 <button
                   onClick={() => setSelectedCollections(new Set())}
-                  className="px-2.5 py-1 text-xs font-bold text-slate-500 hover:underline"
+                  className="px-2.5 py-1 text-xs font-bold text-[#7D7C76] hover:underline"
                 >
                   Clear All
                 </button>
@@ -966,17 +966,17 @@ function downloadJsonFile(filename: string, content: string): void {
             </div>
 
             {/* Checkbox Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-96 overflow-y-auto p-2 border border-slate-200 dark:border-slate-700 rounded-[20px]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-96 overflow-y-auto p-2 border-[0.75px] border-[#E8E5DF] rounded-[20px]">
               {availableCollections.map((col) => {
                 const isChecked = selectedCollections.has(col);
                 return (
                   <label
                     key={col}
                     className={`flex items-center gap-2 p-2 rounded-xl text-xs cursor-pointer transition-colors ${
-                      isChecked
-                        ? "bg-disha-purple/10 text-disha-purple-deep dark:text-[#C4B5FD] font-bold"
-                        : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-                    }`}
+ isChecked
+ ? "bg-[#EAF2EF] text-[#0E5A46] font-bold"
+ : "text-[#4A4A46] hover:bg-[#F1EFEA]"
+ }`}
                   >
                     <input
                       type="checkbox"
@@ -987,7 +987,7 @@ function downloadJsonFile(filename: string, content: string): void {
                         else next.delete(col);
                         setSelectedCollections(next);
                       }}
-                      className="rounded text-disha-purple"
+                      className="rounded text-[#0E5A46]"
                     />
                     <span className="truncate">{col}</span>
                   </label>
@@ -995,14 +995,14 @@ function downloadJsonFile(filename: string, content: string): void {
               })}
             </div>
 
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+            <div className="flex items-center justify-between text-xs font-bold text-[#7D7C76]">
               <span>{selectedCollections.size} of {availableCollections.length} collections selected</span>
             </div>
 
             <button
               onClick={handleStartSelectiveExport}
               disabled={selectedCollections.size === 0 || activeJob?.status === "running"}
-              className="w-full py-3.5 px-4 bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-disha-purple/20 active:scale-95 transition-ui cursor-pointer"
+              className="w-full py-3.5 px-4 bg-[#111110] hover:bg-[#111110] disabled:opacity-50 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 active:scale-95 transition-ui cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Export Selected Collections ({selectedCollections.size})</span>
@@ -1015,7 +1015,7 @@ function downloadJsonFile(filename: string, content: string): void {
       {activeTab === "import" && (
         <div className="space-y-6">
           {/* File Upload Dropzone */}
-          <AdminCard className="p-6 text-center space-y-4 border-dashed border-2 border-slate-300 dark:border-slate-700">
+          <AdminCard className="p-6 text-center space-y-4 border-dashed border-2 border-[#E6E3DC]">
             <input
               type="file"
               ref={fileInputRef}
@@ -1027,15 +1027,15 @@ function downloadJsonFile(filename: string, content: string): void {
               }}
             />
 
-            <div className="w-12 h-12 rounded-2xl bg-purple-500/10 text-purple-600 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center mx-auto">
               <Upload className="w-6 h-6" />
             </div>
 
             <div>
-              <h3 className="text-sm font-black text-slate-900 dark:text-white">
+              <h3 className="text-sm font-black text-[#111110]">
                 Upload Backup JSON File
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs text-[#7D7C76] mt-1">
                 Select your Disha PYQ exported .json backup file to preview & restore
               </p>
             </div>
@@ -1043,7 +1043,7 @@ function downloadJsonFile(filename: string, content: string): void {
             <button
               onClick={() => fileInputRef.current?.click()}
               disabled={isValidatingUpload}
-              className="px-5 py-2.5 bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white rounded-xl text-xs font-black shadow-xs cursor-pointer"
+              className="px-5 py-2.5 bg-[#111110] hover:bg-[#111110] text-white rounded-xl text-xs font-black cursor-pointer"
             >
               {isValidatingUpload ? "Validating Checksums..." : "Select Backup File"}
             </button>
@@ -1051,39 +1051,39 @@ function downloadJsonFile(filename: string, content: string): void {
 
           {/* Restore Preview Section */}
           {restorePreview && (
-            <AdminCard className="p-5 space-y-5 border-purple-500/30">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700/60 pb-3">
+            <AdminCard className="p-5 space-y-5 border-[#0E5A46]/30">
+              <div className="flex items-center justify-between border-b border-[#E8E5DF] pb-3">
                 <div className="flex items-center gap-2">
-                  <FileCheck className="w-5 h-5 text-emerald-500" />
-                  <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                  <FileCheck className="w-5 h-5 text-[#0E5A46]" />
+                  <h3 className="text-sm font-black text-[#111110] uppercase tracking-wider">
                     Restore Preview & Compatibility
                   </h3>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EAF2EF] text-[#0E5A46]">
                   {restorePreview.integrityVerified ? "Checksum Verified" : "Integrity Notice"}
                 </span>
               </div>
 
               {/* Source vs Destination comparison */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded-[20px] bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
-                  <div className="text-[10px] font-bold text-slate-400 uppercase">Backup Source</div>
-                  <div className="font-black text-slate-900 dark:text-white">{restorePreview.sourceProjectId}</div>
-                  <div className="text-slate-500">Database: {restorePreview.sourceDatabaseId}</div>
-                  <div className="text-slate-400 text-[10px]">{new Date(restorePreview.exportTimestamp).toLocaleString()}</div>
+                <div className="p-3 rounded-[20px] bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] space-y-1">
+                  <div className="text-[10px] font-bold text-[#AAA8A1] uppercase">Backup Source</div>
+                  <div className="font-black text-[#111110]">{restorePreview.sourceProjectId}</div>
+                  <div className="text-[#7D7C76]">Database: {restorePreview.sourceDatabaseId}</div>
+                  <div className="text-[#AAA8A1] text-[10px]">{new Date(restorePreview.exportTimestamp).toLocaleString()}</div>
                 </div>
 
-                <div className="p-3 rounded-[20px] bg-[#F5F0FF]/50 dark:bg-[#2E1065]/20 border border-[#DDD6FE] dark:border-disha-purple-deep/50 space-y-1">
-                  <div className="text-[10px] font-bold text-disha-purple uppercase">Destination Target</div>
-                  <div className="font-black text-slate-900 dark:text-white">{restorePreview.destinationProjectId}</div>
-                  <div className="text-slate-500">Database: {restorePreview.destinationDatabaseId}</div>
-                  <div className="text-disha-purple dark:text-disha-purple-light text-[10px] font-bold">Active Live Supabase Instance</div>
+                <div className="p-3 rounded-[20px] bg-[#EAF2EF]/50 border border-[#C9DDD5] space-y-1">
+                  <div className="text-[10px] font-bold text-[#0E5A46] uppercase">Destination Target</div>
+                  <div className="font-black text-[#111110]">{restorePreview.destinationProjectId}</div>
+                  <div className="text-[#7D7C76]">Database: {restorePreview.destinationDatabaseId}</div>
+                  <div className="text-[#0E5A46] text-[10px] font-bold">Active Live Supabase Instance</div>
                 </div>
               </div>
 
               {/* Warnings if any */}
               {restorePreview.compatibilityWarnings.length > 0 && (
-                <div className="p-3 rounded-[20px] bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs space-y-1 border border-amber-500/20">
+                <div className="p-3 rounded-[20px] bg-[#FBF2E1] text-[#9E6312] text-xs space-y-1 border border-[#E8D5B0]">
                   <div className="font-black flex items-center gap-1.5">
                     <AlertTriangle className="w-4 h-4" /> Compatibility Notices:
                   </div>
@@ -1095,7 +1095,7 @@ function downloadJsonFile(filename: string, content: string): void {
 
               {/* Restore Mode Selector */}
               <div className="space-y-2">
-                <label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                <label className="text-xs font-black text-[#111110] uppercase tracking-wider">
                   Select Restoration Mode:
                 </label>
                 <div className="space-y-2">
@@ -1103,10 +1103,10 @@ function downloadJsonFile(filename: string, content: string): void {
                     <label
                       key={m.mode}
                       className={`flex items-start gap-3 p-3 rounded-[20px] border cursor-pointer transition-[border-color,background-color,box-shadow,transform] ${
-                        selectedRestoreMode === m.mode
-                          ? "border-purple-600 bg-purple-50/50 dark:bg-purple-950/30"
-                          : "border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                      }`}
+ selectedRestoreMode === m.mode
+ ? "border-[#0E5A46] bg-[#EAF2EF]/50"
+ : "border-[#E8E5DF] hover:bg-[#FAF9F7]"
+ }`}
                     >
                       <input
                         type="radio"
@@ -1114,18 +1114,18 @@ function downloadJsonFile(filename: string, content: string): void {
                         value={m.mode}
                         checked={selectedRestoreMode === m.mode}
                         onChange={(e) => setSelectedRestoreMode(e.target.value)}
-                        className="mt-0.5 text-purple-600"
+                        className="mt-0.5 text-[#0E5A46]"
                       />
                       <div className="text-xs">
-                        <div className="font-black text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <div className="font-black text-[#111110] flex items-center gap-1.5">
                           {m.label}
                           {m.safe && (
-                            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-500/10 px-1.5 py-0.2 rounded">
+                            <span className="text-[10px] font-bold text-[#0E5A46] bg-[#EAF2EF] px-1.5 py-0.2 rounded">
                               Safe
                             </span>
                           )}
                         </div>
-                        <p className="text-slate-500 dark:text-slate-400 mt-0.5">{m.description}</p>
+                        <p className="text-[#7D7C76] mt-0.5">{m.description}</p>
                       </div>
                     </label>
                   ))}
@@ -1135,7 +1135,7 @@ function downloadJsonFile(filename: string, content: string): void {
               {/* Action Button */}
               <button
                 onClick={() => setShowConfirmModal(true)}
-                className="w-full py-3.5 px-4 bg-purple-600 hover:bg-purple-700 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-purple-600/20 active:scale-95 transition-ui cursor-pointer"
+                className="w-full py-3.5 px-4 bg-[#111110] hover:bg-[#111110] text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 active:scale-95 transition-ui cursor-pointer"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>Proceed to Restore Confirmation</span>
@@ -1149,13 +1149,13 @@ function downloadJsonFile(filename: string, content: string): void {
       {activeTab === "history" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between px-1">
-            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">
+            <h3 className="text-xs font-black text-[#AAA8A1] uppercase tracking-widest">
               Available Local Backup Archives ({storedBackups.length})
             </h3>
             <button
               onClick={fetchBackupHistory}
               disabled={isLoadingHistory}
-              className="text-xs font-bold text-disha-purple dark:text-disha-purple-light flex items-center gap-1 hover:underline cursor-pointer"
+              className="text-xs font-bold text-[#0E5A46] flex items-center gap-1 hover:underline cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoadingHistory ? "animate-spin" : ""}`} />
               <span>Refresh</span>
@@ -1163,7 +1163,7 @@ function downloadJsonFile(filename: string, content: string): void {
           </div>
 
           {storedBackups.length === 0 ? (
-            <AdminCard className="p-8 text-center text-slate-400 text-xs font-medium">
+            <AdminCard className="p-8 text-center text-[#AAA8A1] text-xs font-medium">
               No saved backup archives found in the storage directory.
             </AdminCard>
           ) : (
@@ -1172,14 +1172,14 @@ function downloadJsonFile(filename: string, content: string): void {
                 <AdminCard key={backup.backupId} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-black text-slate-900 dark:text-white">
+                      <span className="text-xs font-black text-[#111110]">
                         {backup.filename}
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F1EFEA] text-[#4A4A46]">
                         {backup.exportStatus}
                       </span>
                     </div>
-                    <div className="text-xs text-slate-400 flex flex-wrap items-center gap-2">
+                    <div className="text-xs text-[#AAA8A1] flex flex-wrap items-center gap-2">
                       <span>Created: {new Date(backup.createdAt).toLocaleString()}</span>
                       <span>•</span>
                       <span>Project: {backup.sourceProjectId}</span>
@@ -1196,20 +1196,20 @@ function downloadJsonFile(filename: string, content: string): void {
                     <button
                       type="button"
                       onClick={() => runClientBackupExport(CORE_BACKUP_TABLES)}
-                      className="px-3 py-1.5 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
+                      className="px-3 py-1.5 bg-[#111110] hover:bg-[#111110] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Re-Export</span>
                     </button>
                     <button
                       onClick={() => setSelectedBackupForDetails(backup)}
-                      className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold"
+                      className="px-3 py-1.5 bg-[#F1EFEA] hover:bg-[#E8E5DF] text-[#4A4A46] rounded-xl text-xs font-bold"
                     >
                       Manifest
                     </button>
                     <button
                       onClick={() => setDeleteCandidate(backup)}
-                      className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors"
+                      className="p-1.5 text-[#B8422B] hover:bg-[#FCEEEB] rounded-lg transition-colors"
                       title="Delete archive file"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -1224,23 +1224,23 @@ function downloadJsonFile(filename: string, content: string): void {
 
       {/* CONFIRMATION MODAL FOR RESTORE */}
       {showConfirmModal && restorePreview && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white dark:bg-ink-800 w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-ink-600 space-y-4">
-            <div className="flex items-center gap-3 text-rose-600">
-              <div className="w-10 h-10 rounded-2xl bg-rose-500/10 flex items-center justify-center shrink-0">
+        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-white w-full max-w-lg rounded-3xl p-6 border-[0.75px] border-[#E8E5DF] space-y-4">
+            <div className="flex items-center gap-3 text-[#B8422B]">
+              <div className="w-10 h-10 rounded-2xl bg-[#FCEEEB] flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-base font-black text-slate-900 dark:text-white">
+                <h3 className="text-base font-black text-[#111110]">
                   Confirm Database Restoration
                 </h3>
-                <p className="text-xs text-rose-600 font-bold">
+                <p className="text-xs text-[#B8422B] font-bold">
                   Mode: {selectedRestoreMode}
                 </p>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 space-y-2 border border-slate-200 dark:border-slate-700">
+            <div className="p-3.5 rounded-[20px] bg-[#FAF9F7] text-xs text-[#4A4A46] space-y-2 border-[0.75px] border-[#E8E5DF]">
               <div>
                 <strong>Destination Project:</strong> {restorePreview.destinationProjectId}
               </div>
@@ -1250,21 +1250,21 @@ function downloadJsonFile(filename: string, content: string): void {
               <div>
                 <strong>Total Documents to Process:</strong> {restorePreview.totalDocuments}
               </div>
-              <div className="text-slate-500 text-[11px] pt-1 border-t border-slate-200 dark:border-slate-700">
+              <div className="text-[#7D7C76] text-[11px] pt-1 border-t border-[#E8E5DF]">
                 A pre-restore safety snapshot will automatically be archived before any writes take place.
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                To confirm, type <span className="font-mono text-rose-600 font-black">CONFIRM_RESTORE_{selectedRestoreMode}</span> below:
+              <label className="text-xs font-bold text-[#4A4A46]">
+                To confirm, type <span className="font-mono text-[#B8422B] font-black">CONFIRM_RESTORE_{selectedRestoreMode}</span> below:
               </label>
               <input
                 type="text"
                 value={typedConfirmation}
                 onChange={(e) => setTypedConfirmation(e.target.value)}
                 placeholder={`CONFIRM_RESTORE_${selectedRestoreMode}`}
-                className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-ink-800 text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-[#E6E3DC] bg-white text-[#111110]"
               />
             </div>
 
@@ -1274,14 +1274,14 @@ function downloadJsonFile(filename: string, content: string): void {
                   setShowConfirmModal(false);
                   setTypedConfirmation("");
                 }}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="px-4 py-2 rounded-xl text-xs font-bold text-[#7D7C76] hover:bg-[#F1EFEA]"
               >
                 Cancel
               </button>
               <button
                 onClick={handleExecuteRestore}
                 disabled={typedConfirmation.trim() !== `CONFIRM_RESTORE_${selectedRestoreMode}` && typedConfirmation.trim() !== "CONFIRM"}
-                className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white rounded-xl text-xs font-black shadow-md cursor-pointer"
+                className="px-5 py-2.5 bg-[#B8422B] hover:bg-[#B8422B] disabled:opacity-50 text-white rounded-xl text-xs font-black cursor-pointer"
               >
                 Execute Restore
               </button>
@@ -1292,25 +1292,25 @@ function downloadJsonFile(filename: string, content: string): void {
 
       {/* CONFIRMATION MODAL FOR ARCHIVE DELETION */}
       {deleteCandidate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-          <div className="bg-white dark:bg-ink-800 w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-ink-600 space-y-4">
-            <h3 className="text-base font-black text-slate-900 dark:text-white">Delete Local Archive File</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Are you sure you want to delete <span className="font-mono font-bold text-slate-800 dark:text-slate-200">{deleteCandidate.filename}</span>?
+        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 backdrop-blur-sm">
+          <div className="bg-white w-full max-w-md rounded-3xl p-6 border-[0.75px] border-[#E8E5DF] space-y-4">
+            <h3 className="text-base font-black text-[#111110]">Delete Local Archive File</h3>
+            <p className="text-xs text-[#7D7C76]">
+              Are you sure you want to delete <span className="font-mono font-bold text-[#111110]">{deleteCandidate.filename}</span>?
             </p>
-            <div className="p-3 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold">
+            <div className="p-3 rounded-xl bg-[#FBF2E1] text-[#9E6312] text-xs font-semibold">
               Notice: This only removes the local ZIP file on the server. It will NEVER modify or delete production Supabase PostgreSQL data.
             </div>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 onClick={() => setDeleteCandidate(null)}
-                className="px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"
+                className="px-4 py-2 text-xs font-bold text-[#7D7C76] hover:bg-[#F1EFEA] rounded-xl"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleDeleteBackup(deleteCandidate)}
-                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-black rounded-xl"
+                className="px-4 py-2 bg-[#B8422B] hover:bg-[#B8422B] text-white text-xs font-black rounded-xl"
               >
                 Delete File
               </button>
@@ -1319,18 +1319,22 @@ function downloadJsonFile(filename: string, content: string): void {
         </div>
       )}
 
-      {/* DETAILS MODAL */}
+      {/* FULL-PAGE BACKUP DETAILS */}
       {selectedBackupForDetails && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-          <div className="bg-white dark:bg-ink-800 w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-ink-600 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-black text-slate-900 dark:text-white">Backup Manifest Details</h3>
-              <button onClick={() => setSelectedBackupForDetails(null)} className="p-1 hover:opacity-75">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="space-y-2 text-xs font-mono bg-slate-50 dark:bg-ink-800 p-4 rounded-[20px] max-h-80 overflow-y-auto">
-              <pre>{JSON.stringify(selectedBackupForDetails, null, 2)}</pre>
+        <div className="admin-studio fixed inset-0 z-[180] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-hidden">
+          <div className="px-[22px] sm:px-6 lg:px-8 pt-[calc(0.875rem+env(safe-area-inset-top,0px))] pb-4 border-b-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] flex items-center justify-between gap-3 shrink-0">
+            <h3 className="as-headline-sm text-[#111110]">Backup Manifest Details</h3>
+            <button
+              onClick={() => setSelectedBackupForDetails(null)}
+              aria-label="Close"
+              className="w-10 h-10 rounded-full bg-[#F1EFEA] hover:bg-[#E8E5DF] text-[#4A4A46] hover:text-[#111110] flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto admin-scroll px-[22px] sm:px-6 lg:px-8 py-6">
+            <div className="mx-auto max-w-4xl text-xs bg-[#FFFFFF] border-[0.75px] border-[#E8E5DF] p-5 rounded-[22px] overflow-x-auto tabular-nums">
+              <pre className="whitespace-pre-wrap break-words">{JSON.stringify(selectedBackupForDetails, null, 2)}</pre>
             </div>
           </div>
         </div>

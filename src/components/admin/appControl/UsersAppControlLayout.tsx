@@ -42,25 +42,25 @@ export const UsersAppControlLayout: React.FC<UsersAppControlLayoutProps> = ({
   return (
     <div className="space-y-4 pb-8">
       {/* Compact Control Toolbar */}
-      <div className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl px-4 py-3 space-y-3">
+      <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl px-4 py-3 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="min-w-0 flex flex-wrap items-center gap-2">
             {isMaintenance ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FCEEEB] text-[#B8422B]">
                 <ShieldAlert className="w-3.5 h-3.5" />
                 MAINTENANCE
               </span>
             ) : isReadOnly ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FBF2E1] text-[#9E6312]">
                 READ-ONLY
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EAF2EF] text-[#093E30]">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 APP LIVE · v{config.version}
               </span>
             )}
-            <span className="text-xs text-slate-500 dark:text-slate-400 truncate hidden sm:inline">
+            <span className="text-xs text-[#7D7C76] truncate hidden sm:inline">
               {subtitle}
             </span>
           </div>
@@ -71,7 +71,7 @@ export const UsersAppControlLayout: React.FC<UsersAppControlLayoutProps> = ({
               onClick={onRefresh}
               disabled={isLoading || isSaving}
               aria-label="Refresh settings"
-              className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-center gap-1.5 text-sm font-medium cursor-pointer disabled:opacity-50"
+              className="min-h-[44px] min-w-[44px] px-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-[#4A4A46] hover:bg-[#F1EFEA] flex items-center justify-center gap-1.5 text-sm font-medium cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
               <span className="hidden sm:inline">Sync</span>
@@ -82,10 +82,10 @@ export const UsersAppControlLayout: React.FC<UsersAppControlLayoutProps> = ({
               onClick={onSave}
               disabled={isSaving}
               className={`min-h-[44px] px-4 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold text-white cursor-pointer transition-colors disabled:opacity-50 ${
-                isDirty
-                  ? "bg-disha-purple hover:bg-disha-purple/90 shadow-sm"
-                  : "bg-slate-800 dark:bg-slate-700 hover:bg-slate-700"
-              }`}
+ isDirty
+ ? "bg-[#111110] hover:bg-[#EAF2EF]"
+ : "bg-[#111110] hover:bg-[#4A4A46]"
+ }`}
             >
               <Save className="w-4 h-4" />
               <span>{isSaving ? "Saving..." : isDirty ? "Save & Publish" : "Saved"}</span>
@@ -95,17 +95,17 @@ export const UsersAppControlLayout: React.FC<UsersAppControlLayoutProps> = ({
 
         {/* Optional Fundamental Notification Trigger on Save */}
         {typeof notifyOnSave === "boolean" && onToggleNotifyOnSave && (
-          <div className="pt-3 border-t border-slate-100 dark:border-ink-700">
+          <div className="pt-3 border-t border-[#F1EFEA]">
             <label className="flex items-center justify-between gap-3 cursor-pointer">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center shrink-0">
                   <Bell className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                  <p className="text-sm font-semibold text-[#111110]">
                     Notify Users on Save (Push Alert)
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[#7D7C76]">
                     Save करते ही सभी यूज़र्स को इस बदलाव की नोटिफिकेशन भेजें
                   </p>
                 </div>
@@ -114,7 +114,7 @@ export const UsersAppControlLayout: React.FC<UsersAppControlLayoutProps> = ({
                 type="checkbox"
                 checked={notifyOnSave}
                 onChange={(e) => onToggleNotifyOnSave(e.target.checked)}
-                className="w-5 h-5 accent-disha-purple rounded cursor-pointer shrink-0"
+                className="w-5 h-5 accent-[#111110] rounded cursor-pointer shrink-0"
               />
             </label>
 
@@ -125,14 +125,14 @@ export const UsersAppControlLayout: React.FC<UsersAppControlLayoutProps> = ({
                   value={notifyTitle || ""}
                   onChange={(e) => onChangeNotifyTitle(e.target.value)}
                   placeholder="Notification Title (e.g. नया अपडेट)"
-                  className="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full min-h-[42px] px-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-sm text-[#111110]"
                 />
                 <input
                   type="text"
                   value={notifyMessage || ""}
                   onChange={(e) => onChangeNotifyMessage(e.target.value)}
                   placeholder="Short message for students..."
-                  className="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-50 dark:bg-ink-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full min-h-[42px] px-3 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-sm text-[#111110]"
                 />
               </div>
             )}

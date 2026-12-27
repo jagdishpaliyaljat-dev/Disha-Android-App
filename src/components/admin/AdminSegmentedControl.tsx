@@ -44,8 +44,8 @@ export const AdminSegmentedControl = <T extends string = string>({
       role="tablist"
       aria-label={ariaLabel}
       className={`${
-        wrap ? "flex flex-wrap gap-1.5 p-1.5 rounded-[20px]" : "grid auto-cols-fr grid-flow-col gap-1 p-1 rounded-2xl"
-      } admin-surface admin-shadow-card ${className}`}
+ wrap ? "flex flex-wrap gap-1.5 p-1.5 rounded-[22px]" : "grid auto-cols-fr grid-flow-col gap-1 p-1 rounded-[18px]"
+ } bg-[#F1EFEA] border-[0.75px] border-[#E8E5DF] ${className}`}
     >
       {options.map((opt) => {
         const Icon = opt.icon;
@@ -59,28 +59,32 @@ export const AdminSegmentedControl = <T extends string = string>({
             onClick={() => onChange(opt.id)}
             title={opt.label}
             aria-label={opt.label}
-            className={`relative flex items-center justify-center gap-1.5 rounded-xl font-bold cursor-pointer admin-focus transition-colors duration-150 ${
-              wrap
-                ? "shrink-0 min-h-[44px] px-3.5 text-xs"
-                : compact
-                  ? "flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-[44px] px-2 py-1.5 sm:py-0 text-xs"
-                  : "min-h-[44px] px-3 text-xs"
-            } ${
-              active
-                ? "text-white"
-                : "admin-text-2 hover:text-[var(--disha-text-primary)] hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/10"
-            }`}
+            className={`relative flex items-center justify-center gap-1.5 rounded-[14px] cursor-pointer admin-focus transition-colors duration-150 ${
+ wrap
+ ? "shrink-0 min-h-[40px] px-3.5 text-[13px]"
+ : compact
+ ? "flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-[40px] px-2 py-1.5 sm:py-0 text-[12px]"
+ : "min-h-[40px] px-3 text-[13px]"
+ } ${
+ active
+ ? "text-[#111110] font-semibold"
+ : "text-[#7D7C76] font-medium hover:text-[#111110]"
+ }`}
           >
             {active && (
               <motion.span
                 layoutId={pillId}
                 transition={springs.snappy}
-                className="absolute inset-0 rounded-xl bg-disha-purple shadow-xs"
+                className="absolute inset-0 rounded-[14px] bg-[#FFFFFF] border-[0.75px] border-[#E8E5DF]"
                 aria-hidden="true"
               />
             )}
             {Icon && (
-              <Icon className={compact ? "w-4 h-4 shrink-0 relative z-10" : "w-4 h-4 shrink-0 relative z-10"} aria-hidden="true" />
+              <Icon
+                className={`w-4 h-4 shrink-0 relative z-10 ${active ? "text-[#0E5A46]" : "text-[#7D7C76]"}`}
+                strokeWidth={active ? 2 : 1.75}
+                aria-hidden="true"
+              />
             )}
             <span className="relative z-10 truncate">
               {opt.label}

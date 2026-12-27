@@ -164,18 +164,18 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
   return (
     <div className="space-y-6">
       {/* Top Actions */}
-      <div className="p-4 rounded-3xl bg-gradient-to-r from-violet-500/10 via-purple-500/5 to-transparent border border-violet-500/20 flex items-center justify-end gap-2 flex-wrap">
+      <div className="p-4 rounded-3xl border border-[#0E5A46]/20 flex items-center justify-end gap-2 flex-wrap">
         {/* Presets */}
         <button
           onClick={() => applyPreset("promo")}
-          className="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-ui cursor-pointer"
+          className="px-3 py-2 rounded-xl text-xs font-semibold bg-[#EAF2EF] text-[#0E5A46] hover:bg-[#EAF2EF] transition-ui cursor-pointer"
           title="Temporarily make features free for promotions"
         >
           🎁 प्रोमो मोड (Promo Mode)
         </button>
         <button
           onClick={() => applyPreset("strict_vip")}
-          className="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition-ui cursor-pointer"
+          className="px-3 py-2 rounded-xl text-xs font-semibold bg-[#FBF2E1] text-[#9E6312] hover:bg-[#FBF2E1] transition-ui cursor-pointer"
           title="Lock premium modules exclusively to VIP"
         >
           👑 स्ट्रिक्ट VIP (Strict VIP)
@@ -183,7 +183,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-md shadow-violet-500/20 flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50"
+          className="px-5 py-2 rounded-xl bg-[#111110] hover:bg-[#111110] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-ui disabled:opacity-50"
         >
           <Save className="w-4 h-4" />
           <span>{isSaving ? "सहेज रहे हैं..." : "मैट्रिक्स सहेजें (Save)"}</span>
@@ -191,14 +191,14 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
       </div>
 
       {saveSuccess && (
-        <div className="p-4 rounded-[20px] bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-bold animate-in fade-in">
+        <div className="p-4 rounded-[20px] bg-[#EAF2EF] border border-[#C9DDD5] flex items-center gap-2 text-[#0E5A46] text-xs font-bold animate-in fade-in">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>फ़ीचर परमिशन मैट्रिक्स Supabase Cloud पर लाइव अपडेट हो गई है!</span>
         </div>
       )}
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-3 bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200 dark:border-ink-600">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-3 bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF]">
         {CATEGORY_TABS.map((tab) => (
           <button
             key={tab.id}
@@ -207,10 +207,10 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
               setSelectedCategory(tab.id);
             }}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-ui whitespace-nowrap cursor-pointer ${
-              selectedCategory === tab.id
-                ? "bg-violet-600 text-white shadow-xs"
-                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
-            }`}
+ selectedCategory === tab.id
+ ? "bg-[#111110] text-white"
+ : "text-[#4A4A46] hover:bg-[#F1EFEA]"
+ }`}
           >
             {tab.label}
           </button>
@@ -218,11 +218,11 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
       </div>
 
       {/* Permission Matrix Table */}
-      <div className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-3xl border-[0.75px] border-[#E8E5DF] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+              <tr className="border-b border-[#E8E5DF] bg-[#FAF9F7]/70 text-[#7D7C76] font-bold uppercase tracking-wider text-[10px]">
                 <th className="py-3.5 px-4 min-w-[220px]">फ़ीचर (Feature)</th>
                 <th className="py-3.5 px-3 min-w-[130px]">एक्सेस लेवल (Access)</th>
                 <th className="py-3.5 px-3 min-w-[100px]">दैनिक सीमा (Daily)</th>
@@ -232,7 +232,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                 <th className="py-3.5 px-3 text-right min-w-[80px]">स्थिति (Status)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+            <tbody className="divide-y divide-[#F1EFEA]">
               {filteredRules.map((rule) => {
                 const isPremiumOnly = rule.accessLevel === "premium";
                 const isBoth = rule.accessLevel === "both";
@@ -242,27 +242,27 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                 return (
                   <tr
                     key={rule.featureKey}
-                    className={`hover:bg-slate-50/50 dark:hover:bg-white/[0.01] transition-colors ${
-                      isDisabled ? "opacity-60 bg-slate-100/30 dark:bg-white/[0.01]" : ""
-                    }`}
+                    className={`hover:bg-[#FAF9F7]/50 transition-colors ${
+ isDisabled ? "opacity-60 bg-[#F1EFEA]/30" : ""
+ }`}
                   >
                     {/* Feature Details */}
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2.5">
                         <div
                           className={`p-2 rounded-xl shrink-0 ${
-                            isPremiumOnly
-                              ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                              : "bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light"
-                          }`}
+ isPremiumOnly
+ ? "bg-[#FBF2E1] text-[#9E6312]"
+ : "bg-[#EAF2EF] text-[#0E5A46]"
+ }`}
                         >
                           {isPremiumOnly ? <Crown className="w-4 h-4" /> : <BookOpen className="w-4 h-4" />}
                         </div>
                         <div className="min-w-0">
-                          <div className="font-bold text-slate-800 dark:text-white truncate">
+                          <div className="font-bold text-[#111110] truncate">
                             {rule.titleHi}
                           </div>
-                          <div className="text-[11px] text-slate-400 truncate">
+                          <div className="text-[11px] text-[#AAA8A1] truncate">
                             {rule.titleEn} • <span className="font-mono text-[10px]">{rule.featureKey}</span>
                           </div>
                         </div>
@@ -277,14 +277,14 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                           handleLevelChange(rule.featureKey, e.target.value as FeatureAccessLevel)
                         }
                         className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-ui ${
-                          isPremiumOnly
-                            ? "bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-300"
-                            : isBoth
-                            ? "bg-violet-500/10 border-violet-500/20 text-violet-700 dark:text-violet-300"
-                            : isFreeOnly
-                            ? "bg-disha-purple/10 border-disha-purple/20 text-disha-purple-deep dark:text-[#C4B5FD]"
-                            : "bg-rose-500/10 border-rose-500/20 text-rose-700 dark:text-rose-300"
-                        }`}
+ isPremiumOnly
+ ? "bg-[#FBF2E1] border-[#E8D5B0] text-[#9E6312]"
+ : isBoth
+ ? "bg-[#EAF2EF] border-[#0E5A46]/20 text-[#0E5A46]"
+ : isFreeOnly
+ ? "bg-[#EAF2EF] border-[#0E5A46]/20 text-[#0E5A46]"
+ : "bg-[#FCEEEB] border-[#EBC8C0] text-[#B8422B]"
+ }`}
                       >
                         <option value="both">Both (दोनों प्लान)</option>
                         <option value="premium">Premium Only (केवल VIP)</option>
@@ -302,9 +302,9 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                           value={rule.dailyLimit !== null && rule.dailyLimit !== undefined ? rule.dailyLimit : ""}
                           onChange={(e) => handleDailyLimitChange(rule.featureKey, e.target.value)}
                           placeholder="∞ Unltd"
-                          className="w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs font-bold text-center"
+                          className="w-16 px-2 py-1 rounded-lg border-[0.75px] border-[#E8E5DF] bg-white text-xs font-bold text-center"
                         />
-                        <span className="text-[10px] text-slate-400">/दिन</span>
+                        <span className="text-[10px] text-[#AAA8A1]">/दिन</span>
                       </div>
                     </td>
 
@@ -317,9 +317,9 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                           value={rule.monthlyLimit !== null && rule.monthlyLimit !== undefined ? rule.monthlyLimit : ""}
                           onChange={(e) => handleMonthlyLimitChange(rule.featureKey, e.target.value)}
                           placeholder="∞ Unltd"
-                          className="w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-700 text-xs font-bold text-center"
+                          className="w-16 px-2 py-1 rounded-lg border-[0.75px] border-[#E8E5DF] bg-white text-xs font-bold text-center"
                         />
-                        <span className="text-[10px] text-slate-400">/माह</span>
+                        <span className="text-[10px] text-[#AAA8A1]">/माह</span>
                       </div>
                     </td>
 
@@ -328,10 +328,10 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                       <button
                         onClick={() => handleToggleUpgradeRequired(rule.featureKey)}
                         className={`px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer transition-colors ${
-                          rule.upgradeRequired
-                            ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
-                            : "bg-slate-100 dark:bg-white/5 text-slate-400"
-                        }`}
+ rule.upgradeRequired
+ ? "bg-[#FBF2E1] text-[#9E6312] border border-[#E8D5B0]"
+ : "bg-[#F1EFEA] text-[#AAA8A1]"
+ }`}
                       >
                         {rule.upgradeRequired ? "हाँ (Yes 👑)" : "नहीं (No)"}
                       </button>
@@ -355,19 +355,19 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                               }
                             }}
                             autoFocus
-                            className="w-full px-2 py-1 text-xs rounded-lg border border-violet-500 bg-white dark:bg-ink-700"
+                            className="w-full px-2 py-1 text-xs rounded-lg border border-[#0E5A46] bg-white"
                           />
                         </div>
                       ) : (
                         <div
                           onClick={() => setEditingMsgKey(rule.featureKey)}
-                          className="text-slate-600 dark:text-slate-300 text-xs truncate max-w-[220px] cursor-pointer hover:text-violet-600 dark:hover:text-violet-400 flex items-center gap-1.5"
+                          className="text-[#4A4A46] text-xs truncate max-w-[220px] cursor-pointer hover:text-[#0E5A46] flex items-center gap-1.5"
                           title="Click to edit custom lock message"
                         >
                           <span className="truncate">
-                            {rule.customLockMessage || <span className="text-slate-400 italic">डिफ़ॉल्ट संदेश</span>}
+                            {rule.customLockMessage || <span className="text-[#AAA8A1] italic">डिफ़ॉल्ट संदेश</span>}
                           </span>
-                          <Edit2 className="w-3 h-3 text-slate-400 shrink-0 opacity-0 hover:opacity-100" />
+                          <Edit2 className="w-3 h-3 text-[#AAA8A1] shrink-0 opacity-0 hover:opacity-100" />
                         </div>
                       )}
                     </td>
@@ -377,10 +377,10 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
                       <button
                         onClick={() => handleToggleStatus(rule.featureKey)}
                         className={`p-1.5 rounded-xl cursor-pointer transition-colors ${
-                          rule.isEnabled
-                            ? "bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20"
-                            : "bg-rose-500/10 text-rose-500 hover:bg-rose-500/20"
-                        }`}
+ rule.isEnabled
+ ? "bg-[#EAF2EF] text-[#0E5A46] hover:bg-[#EAF2EF]"
+ : "bg-[#FCEEEB] text-[#B8422B] hover:bg-[#FCEEEB]"
+ }`}
                         title={rule.isEnabled ? "Feature is Enabled" : "Feature is Disabled"}
                       >
                         <Power className="w-4 h-4" />

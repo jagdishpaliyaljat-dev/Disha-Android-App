@@ -5366,6 +5366,7 @@ function AppContent({
             existingSubjects={combinedSubjects}
             onAddSubject={(subject: any) => handleAddSubject(subject)}
             onClose={() => setIsAddSubjectOpen(false)}
+            fullPage={activeTab === 'admin'}
           />
         </OverlayErrorBoundary>
       )}
@@ -5378,6 +5379,7 @@ function AppContent({
             initialSubjectId={addChapterSubjectId}
             onAddChapter={(chapter: any) => handleAddChapter(chapter)}
             onClose={() => setIsAddChapterOpen(false)}
+            fullPage={activeTab === 'admin'}
           />
         </OverlayErrorBoundary>
       )}
@@ -5396,6 +5398,7 @@ function AppContent({
               setAddChapterSubjectId(subId || undefined);
               setIsAddChapterOpen(true);
             }}
+            fullPage={activeTab === 'admin'}
           />
         </OverlayErrorBoundary>
       )}
@@ -5410,6 +5413,7 @@ function AppContent({
             initialTopicId={addSubTopicTopicId}
             onAddSubTopic={(topId: string, subTopic: SubTopic) => handleAddSubTopic(topId, subTopic)}
             onClose={() => setIsAddSubTopicOpen(false)}
+            fullPage={activeTab === 'admin'}
           />
         </OverlayErrorBoundary>
       )}
@@ -5437,6 +5441,7 @@ function AppContent({
               setAddChapterSubjectId(subId || undefined);
               setIsAddChapterOpen(true);
             }}
+            fullPage={activeTab === 'admin'}
           />
         </OverlayErrorBoundary>
       )}
@@ -5457,6 +5462,7 @@ function AppContent({
             initialTopicId={addQuestionsTopicId}
             initialSubTopicId={addQuestionsSubTopicId}
             initialMethod={addQuestionsMethod}
+            fullScreen={activeTab === 'admin'}
             onClose={() => {
               setIsAddQuestionsOpen(false);
               setAddQuestionsSubTopicId(undefined);
@@ -5527,7 +5533,7 @@ function AppContent({
 
       {isManageCategoriesOpen && (
         <OverlayErrorBoundary viewName="Manage Exam Categories Modal" onClose={() => setIsManageCategoriesOpen(false)}>
-          <ManageExamCategoriesModal onClose={() => setIsManageCategoriesOpen(false)} />
+          <ManageExamCategoriesModal onClose={() => setIsManageCategoriesOpen(false)} fullPage={activeTab === 'admin'} />
         </OverlayErrorBoundary>
       )}
 
