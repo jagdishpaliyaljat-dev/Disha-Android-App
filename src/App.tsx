@@ -702,6 +702,13 @@ function AppContent({
     if (isLoginOpen) loginReturnTabRef.current = activeTab;
   }, [isLoginOpen, activeTab]);
   const [loginInitialMode, setLoginInitialMode] = React.useState<'signin' | 'signup' | 'reset' | 'update-password'>('signin');
+  const [showPreLoginOnboarding, setShowPreLoginOnboarding] = React.useState<boolean>(
+    () => !safeGetLocalStorageItem('disha_onboarding_done_v1')
+  );
+  const handleFinishPreLoginOnboarding = React.useCallback(() => {
+    setShowPreLoginOnboarding(false);
+    setLoginInitialMode('signup');
+  }, []);
   React.useEffect(() => {
     if (!isLoginOpen) {
       setLoginInitialMode('signin');
@@ -4335,7 +4342,7 @@ function AppContent({
     );
   }
 
-  // Mandatory Login Gate: Guests are disabled — sign in required to access the app.
+  // Mandatory Login Gate: Splash -> 4-Screen Onboarding (first run) -> Create Account / Login.
   if (!hasAppAccess && !allowLegalRoute) {
     return (
       <>
@@ -4344,6 +4351,7 @@ function AppContent({
       <React.Suspense fallback={<TabContentSkeleton className="min-h-[60vh] py-8" />}>
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <LoginPage
+          initialMode={loginInitialMode}
           isMandatory={true}
           allowGuestMode={false}
           onLoginSuccess={(profile: UserProfile) => {
@@ -4363,6 +4371,13 @@ function AppContent({
             }
           }}
         />
+        {showPreLoginOnboarding && (
+          <OnboardingDialog
+            allowAutoOnboarding={true}
+            onComplete={handleFinishPreLoginOnboarding}
+            onSkip={handleFinishPreLoginOnboarding}
+          />
+        )}
       </React.Suspense>
       </>
     );
@@ -4373,9 +4388,9 @@ function AppContent({
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-ink-900 text-[#0F172A] dark:text-slate-50 flex flex-col font-sans selection:bg-disha-purple selection:text-white w-full max-w-full overflow-x-clip">
       {bootSplashOverlay}
       <OverlayErrorBoundary viewName="System Overlays" fallbackComponent={null}>
-        {/* P2: first-run onboarding auto-shows on native app only. */}
+        {/* Onboarding replay listener only (first-run runs before Create Account). */}
         <React.Suspense fallback={null}>
-          <OnboardingDialog allowAutoOnboarding={isNativePlatform()} />
+          <OnboardingDialog allowAutoOnboarding={false} />
         </React.Suspense>
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <React.Suspense fallback={null}>
