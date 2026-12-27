@@ -232,9 +232,9 @@ export const PricingPage: React.FC<PricingPageProps> = ({
             <a href="/topics" onClick={(e) => navigateInApp("/topics", e)} className="text-disha-purple dark:text-disha-purple-light font-semibold underline">16,004 bilingual topic MCQs</a>,{" "}
             <a href="/live-tests" onClick={(e) => navigateInApp("/live-tests", e)} className="text-disha-purple dark:text-disha-purple-light font-semibold underline">5th Option (E) OMR live mock tests</a>, and{" "}
             <a href="/test-series" onClick={(e) => navigateInApp("/test-series", e)} className="text-disha-purple dark:text-disha-purple-light font-semibold underline">full-length exam test series</a>, or read our side-by-side comparisons:{" "}
-            <a href="/compare" className="text-disha-purple dark:text-disha-purple-light font-semibold underline">compare Rajasthan PYQ platforms</a>,{" "}
-            <a href="/compare/dishapyq-vs-tayari24" className="text-disha-purple dark:text-disha-purple-light font-semibold underline">DishaPYQ vs Tayari24</a>, and{" "}
-            <a href="/compare/dishapyq-vs-testline" className="text-disha-purple dark:text-disha-purple-light font-semibold underline">DishaPYQ vs Testline</a>.
+            <a href="https://dishapyq.online/compare" className="text-disha-purple dark:text-disha-purple-light font-semibold underline">compare Rajasthan PYQ platforms</a>,{" "}
+            <a href="https://dishapyq.online/compare/dishapyq-vs-tayari24" className="text-disha-purple dark:text-disha-purple-light font-semibold underline">DishaPYQ vs Tayari24</a>, and{" "}
+            <a href="https://dishapyq.online/compare/dishapyq-vs-testline" className="text-disha-purple dark:text-disha-purple-light font-semibold underline">DishaPYQ vs Testline</a>.
           </p>
         </section>
       </main>
