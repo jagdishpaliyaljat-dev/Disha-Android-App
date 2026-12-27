@@ -222,7 +222,7 @@ describe("Supabase quota fixes", () => {
         { method: "GET", headers: { origin: "https://dishapyq.online" }, query: { __sbpath: "rest/v1/subjects" } },
         anonRes
       );
-      expect(anonRes.headers["cache-control"]).toBe("public, s-maxage=60, stale-while-revalidate=300");
+      expect(anonRes.headers["cache-control"]).toBe("public, s-maxage=600, stale-while-revalidate=3600");
 
       const authRes = makeRes();
       await sbHandler(

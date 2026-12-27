@@ -201,7 +201,7 @@ export default async function handler(req, res) {
       'rest/v1/feature_access_rules',
     ];
     if (isAnonGet && PUBLIC_CATALOG_REST_PREFIXES.some((p) => subPath === p || subPath.startsWith(`${p}?`))) {
-      res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+      res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=3600');
     } else if (method === 'GET' || method === 'HEAD') {
       res.setHeader('Cache-Control', 'no-store');
     }

@@ -1001,32 +1001,7 @@ export function isAdFreeEntitled(userProfile?: UserProfile | null, freePlanOverr
 let realtimeChannelSubscribed = false;
 
 export function setupFeatureAccessRealtimeSubscription(): () => void {
-  if (typeof window === "undefined" || !isSupabaseConfigured() || realtimeChannelSubscribed) {
-    return () => {};
-  }
-
-  try {
-    const channel = supabase
-      .channel("disha_feature_access_realtime")
-      .on("postgres_changes", { event: "*", schema: "public", table: "feature_access" }, () => {
-        fetchFeatureRulesFromCloud().catch(() => {});
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "app_settings" }, () => {
-        fetchFreePlanConfig().catch(() => {});
-        syncEntitlementSnapshotFromServer().catch(() => {});
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "subscription_plans" }, () => {
-        window.dispatchEvent(new CustomEvent("disha_plans_cloud_sync_needed"));
-      })
-      .subscribe();
-
-    realtimeChannelSubscribed = true;
-
-    return () => {
-      supabase.removeChannel(channel).catch(() => {});
-      realtimeChannelSubscribed = false;
-    };
-  } catch {
-    return () => {};
-  }
+  // Static config tables (feature_access, app_settings, subscription_plans) no longer
+  // hold open a Realtime WebSocket per student — refreshes occur on login / focus / 30m poll.
+  return () => {};
 }

@@ -3563,31 +3563,12 @@ function AppContent({
       }, 1500);
     };
 
-    // Supabase Realtime channel for metadata tables only (questions excluded to avoid WAL/egress storms)
-    let realtimeChannel: any = null;
-    import("./lib/supabase").then(({ supabase, isSupabaseConfigured }) => {
-      if (!isSubscribed || !isSupabaseConfigured() || !supabase) return;
-
-      try {
-        realtimeChannel = supabase
-          .channel("public:curriculum_realtime_stream")
-          .on("postgres_changes", { event: "*", schema: "public", table: "subjects" }, () => handleCurriculumSynced())
-          .on("postgres_changes", { event: "*", schema: "public", table: "chapters" }, () => handleCurriculumSynced())
-          .on("postgres_changes", { event: "*", schema: "public", table: "topics" }, () => handleCurriculumSynced())
-          .subscribe();
-      } catch (err) {
-        console.warn("[App] Realtime curriculum subscription notice:", err);
-      }
-    }).catch(() => {});
-
+    // Static curriculum tables (subjects/chapters/topics) no longer hold open a
+    // Realtime WebSocket channel per student (saves WAL CPU & Supabase Log Ingestion).
+    // Curriculum updates sync via R2 manifest hash + foreground/cooldown refresh.
     return () => {
       isSubscribed = false;
       clearTimeout(syncThrottleTimeout);
-      if (realtimeChannel) {
-        import("./lib/supabase").then(({ supabase }) => {
-          try { supabase.removeChannel(realtimeChannel); } catch {}
-        }).catch(() => {});
-      }
     };
   }, [setQuestionsStore]);
 

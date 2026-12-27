@@ -161,27 +161,9 @@ export function subscribeToPYQFolders(callback: (folders: PYQFolder[]) => void):
 
   fetchPYQFolders().then(callback).catch(() => {});
 
-  let channel: any = null;
-  if (isSupabaseConfigured()) {
-    try {
-      channel = supabase
-        .channel("public:pyq_folders_changes")
-        .on("postgres_changes", { event: "*", schema: "public", table: "pyq_folders" }, () => {
-          fetchPYQFolders().then(callback).catch(() => {});
-        })
-        .subscribe();
-    } catch (err) {
-      console.warn("[PYQFolderStorage] Realtime error:", err);
-    }
-  }
-
-  return () => {
-    if (channel) {
-      try {
-        supabase.removeChannel(channel);
-      } catch {}
-    }
-  };
+  // Static pyq_folders table no longer opens a Realtime WebSocket per student
+  // (reduces WAL overhead & Supabase Log Ingestion).
+  return () => {};
 }
 
 /**
