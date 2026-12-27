@@ -106,19 +106,70 @@ export function mapCAMcqsToSessionQuestions(mcqs: CAMcq[], subTopicTitle: string
   });
 }
 
+// ── Egress optimization: 5-min in-memory TTL cache + slim projections ──────
+const CA_CACHE_TTL_MS = 5 * 60_000;
+const CA_CHAPTER_COLS = "id,title,description,month_tag,display_order,is_published,created_at";
+const CA_TOPIC_COLS = "id,chapter_id,title,description,display_order,is_published,created_at";
+const CA_SUBTOPIC_COLS = "id,topic_id,title,summary,pdf_drive_url,pdf_title,display_order,is_published,created_at";
+const CA_MCQ_COLS = "id,subtopic_id,question,option_a,option_b,option_c,option_d,correct_option,explanation,exam_tag,display_order,created_at";
+
+const caCache = new Map<string, { at: number; data: any }>();
+const caInFlight = new Map<string, Promise<any>>();
+
+function getCachedCA<T>(key: string): T | null {
+  const entry = caCache.get(key);
+  if (entry && Date.now() - entry.at < CA_CACHE_TTL_MS) return entry.data as T;
+  return null;
+}
+
+function invalidateCACache(prefix?: string): void {
+  if (!prefix) {
+    caCache.clear();
+    return;
+  }
+  for (const k of Array.from(caCache.keys())) {
+    if (k.startsWith(prefix)) caCache.delete(k);
+  }
+}
+
+async function fetchCachedCA<T>(key: string, loader: () => Promise<T>, skipCache: boolean): Promise<T> {
+  if (!skipCache) {
+    const hit = getCachedCA<T>(key);
+    if (hit !== null) return hit;
+    const inflight = caInFlight.get(key);
+    if (inflight) return inflight as Promise<T>;
+  }
+  const promise = loader()
+    .then((data) => {
+      if (!skipCache) caCache.set(key, { at: Date.now(), data });
+      return data;
+    })
+    .finally(() => {
+      caInFlight.delete(key);
+    });
+  if (!skipCache) caInFlight.set(key, promise);
+  return promise;
+}
+
 // ── Chapters ────────────────────────────────────────────────────────────────
 
 export async function fetchCAChapters(includeUnpublished = false): Promise<CAChapter[]> {
   if (!isSupabaseConfigured()) return [];
-  let q = supabase
-    .from("current_affairs_chapters")
-    .select("*")
-    .order("display_order", { ascending: true })
-    .order("created_at", { ascending: false });
-  if (!includeUnpublished) q = q.eq("is_published", true);
-  const { data, error } = await awaitWithTimeout(q, "Current Affairs chapters");
-  if (error) throw error;
-  return (data || []) as CAChapter[];
+  return fetchCachedCA<CAChapter[]>(
+    "chapters:pub",
+    async () => {
+      let q = supabase
+        .from("current_affairs_chapters")
+        .select(CA_CHAPTER_COLS)
+        .order("display_order", { ascending: true })
+        .order("created_at", { ascending: false });
+      if (!includeUnpublished) q = q.eq("is_published", true);
+      const { data, error } = await awaitWithTimeout(q, "Current Affairs chapters");
+      if (error) throw error;
+      return (data || []) as CAChapter[];
+    },
+    includeUnpublished
+  );
 }
 
 export async function upsertCAChapter(
@@ -138,28 +189,36 @@ export async function upsertCAChapter(
     .select()
     .single();
   if (error) throw error;
+  invalidateCACache("chapters:");
   return data as CAChapter;
 }
 
 export async function deleteCAChapter(id: string): Promise<void> {
   const { error } = await supabase.from("current_affairs_chapters").delete().eq("id", id);
   if (error) throw error;
+  invalidateCACache();
 }
 
 // ── Topics ──────────────────────────────────────────────────────────────────
 
 export async function fetchCATopics(chapterId: string, includeUnpublished = false): Promise<CATopic[]> {
   if (!isSupabaseConfigured()) return [];
-  let q = supabase
-    .from("current_affairs_topics")
-    .select("*")
-    .eq("chapter_id", chapterId)
-    .order("display_order", { ascending: true })
-    .order("created_at", { ascending: true });
-  if (!includeUnpublished) q = q.eq("is_published", true);
-  const { data, error } = await awaitWithTimeout(q, "Current Affairs topics");
-  if (error) throw error;
-  return (data || []) as CATopic[];
+  return fetchCachedCA<CATopic[]>(
+    `topics:${chapterId}`,
+    async () => {
+      let q = supabase
+        .from("current_affairs_topics")
+        .select(CA_TOPIC_COLS)
+        .eq("chapter_id", chapterId)
+        .order("display_order", { ascending: true })
+        .order("created_at", { ascending: true });
+      if (!includeUnpublished) q = q.eq("is_published", true);
+      const { data, error } = await awaitWithTimeout(q, "Current Affairs topics");
+      if (error) throw error;
+      return (data || []) as CATopic[];
+    },
+    includeUnpublished
+  );
 }
 
 export async function upsertCATopic(
@@ -179,28 +238,36 @@ export async function upsertCATopic(
     .select()
     .single();
   if (error) throw error;
+  invalidateCACache(`topics:${payload.chapter_id}`);
   return data as CATopic;
 }
 
 export async function deleteCATopic(id: string): Promise<void> {
   const { error } = await supabase.from("current_affairs_topics").delete().eq("id", id);
   if (error) throw error;
+  invalidateCACache();
 }
 
 // ── Sub-Topics ──────────────────────────────────────────────────────────────
 
 export async function fetchCASubTopics(topicId: string, includeUnpublished = false): Promise<CASubTopic[]> {
   if (!isSupabaseConfigured()) return [];
-  let q = supabase
-    .from("current_affairs_subtopics")
-    .select("*")
-    .eq("topic_id", topicId)
-    .order("display_order", { ascending: true })
-    .order("created_at", { ascending: true });
-  if (!includeUnpublished) q = q.eq("is_published", true);
-  const { data, error } = await awaitWithTimeout(q, "Current Affairs sub-topics");
-  if (error) throw error;
-  return (data || []) as CASubTopic[];
+  return fetchCachedCA<CASubTopic[]>(
+    `subtopics:${topicId}`,
+    async () => {
+      let q = supabase
+        .from("current_affairs_subtopics")
+        .select(CA_SUBTOPIC_COLS)
+        .eq("topic_id", topicId)
+        .order("display_order", { ascending: true })
+        .order("created_at", { ascending: true });
+      if (!includeUnpublished) q = q.eq("is_published", true);
+      const { data, error } = await awaitWithTimeout(q, "Current Affairs sub-topics");
+      if (error) throw error;
+      return (data || []) as CASubTopic[];
+    },
+    includeUnpublished
+  );
 }
 
 export async function upsertCASubTopic(
@@ -222,29 +289,37 @@ export async function upsertCASubTopic(
     .select()
     .single();
   if (error) throw error;
+  invalidateCACache(`subtopics:${payload.topic_id}`);
   return data as CASubTopic;
 }
 
 export async function deleteCASubTopic(id: string): Promise<void> {
   const { error } = await supabase.from("current_affairs_subtopics").delete().eq("id", id);
   if (error) throw error;
+  invalidateCACache();
 }
 
 // ── MCQs ────────────────────────────────────────────────────────────────────
 
 export async function fetchCAMcqs(subtopicId: string): Promise<CAMcq[]> {
   if (!isSupabaseConfigured()) return [];
-  const { data, error } = await awaitWithTimeout(
-    supabase
-      .from("current_affairs_mcqs")
-      .select("*")
-      .eq("subtopic_id", subtopicId)
-      .order("display_order", { ascending: true })
-      .order("created_at", { ascending: true }),
-    "Current Affairs MCQs"
+  return fetchCachedCA<CAMcq[]>(
+    `mcqs:${subtopicId}`,
+    async () => {
+      const { data, error } = await awaitWithTimeout(
+        supabase
+          .from("current_affairs_mcqs")
+          .select(CA_MCQ_COLS)
+          .eq("subtopic_id", subtopicId)
+          .order("display_order", { ascending: true })
+          .order("created_at", { ascending: true }),
+        "Current Affairs MCQs"
+      );
+      if (error) throw error;
+      return (data || []) as CAMcq[];
+    },
+    false
   );
-  if (error) throw error;
-  return (data || []) as CAMcq[];
 }
 
 export async function createCAMcq(
@@ -267,10 +342,12 @@ export async function createCAMcq(
     .select()
     .single();
   if (error) throw error;
+  invalidateCACache(`mcqs:${payload.subtopic_id}`);
   return data as CAMcq;
 }
 
 export async function deleteCAMcq(id: string): Promise<void> {
   const { error } = await supabase.from("current_affairs_mcqs").delete().eq("id", id);
   if (error) throw error;
+  invalidateCACache("mcqs:");
 }

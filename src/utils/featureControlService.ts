@@ -376,7 +376,7 @@ export function subscribeToAppFeatureUpdates(
     window.addEventListener("disha-users-app-control-updated", handleUsersControlUpdated);
     window.addEventListener("storage", handleStorage);
     window.addEventListener("online", handleRefreshSignal);
-    pollTimer = window.setInterval(handleRefreshSignal, 10 * 60_000);
+    pollTimer = window.setInterval(handleRefreshSignal, 30 * 60_000);
   }
   if (typeof document !== "undefined") {
     document.addEventListener("visibilitychange", handleRefreshSignal);

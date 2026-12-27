@@ -424,7 +424,7 @@ async function main() {
     await uploadToR2(
       `pyq/${encodeURIComponent(paper.id)}.json`,
       paperPayload,
-      'public, max-age=86400, s-maxage=604800'
+      'public, max-age=604800, s-maxage=2592000'
     );
     pyqIndexPapers.push({
       ...meta,
@@ -477,7 +477,7 @@ async function main() {
     await uploadToR2(
       `topics/${encodeURIComponent(topicId)}.json`,
       payload,
-      'public, max-age=86400, s-maxage=604800'
+      'public, max-age=604800, s-maxage=2592000'
     );
     uploadedTopics++;
   }
@@ -489,7 +489,7 @@ async function main() {
     topics: topicsWithCounts,
     subtopics: subtopicsWithCounts,
   });
-  await uploadToR2('curriculum.json', curriculumPayload, 'public, max-age=86400, s-maxage=604800');
+  await uploadToR2('curriculum.json', curriculumPayload, 'public, max-age=604800, s-maxage=2592000');
 
   const newsPayload = JSON.stringify({
     generatedAt: new Date().toISOString(),
@@ -512,7 +512,7 @@ async function main() {
     count: pyqIndexPapers.length,
     papers: pyqIndexPapers,
   });
-  await uploadToR2('pyq_index.json', pyqIndexPayload, 'public, max-age=86400, s-maxage=604800');
+  await uploadToR2('pyq_index.json', pyqIndexPayload, 'public, max-age=604800, s-maxage=2592000');
 
   const maxIsoFromRows = (rows) => {
     let maxMs = 0;
@@ -544,7 +544,7 @@ async function main() {
     topicHashes,
     topicCounts,
   });
-  await uploadToR2('manifest.json', manifestPayload, 'public, max-age=60, s-maxage=60');
+  await uploadToR2('manifest.json', manifestPayload, 'public, max-age=300, s-maxage=300');
 
   console.log(`[R2 Sync] Done! ${DRY_RUN ? '(DRY RUN) ' : ''}Uploaded ${uploadedTopics} topic chunks + ${uploadedPyqCount} PYQ chunks + curriculum.json + news.json (${visibleNews.length}) + config.json + pyq_index.json + manifest.json.`);
   console.log('[R2 Sync] Students fetch these files from VITE_CURRICULUM_CDN_URL (bucket public r2.dev / custom domain).');

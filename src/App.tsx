@@ -773,7 +773,7 @@ function AppContent({
       ? window.setInterval(() => {
           if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
           refreshCloudConfig();
-        }, 10 * 60_000)
+        }, 30 * 60_000)
       : null;
     return () => {
       unsub();
