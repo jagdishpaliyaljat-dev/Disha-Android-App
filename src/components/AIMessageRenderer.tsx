@@ -2,7 +2,7 @@ import React from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { RichText } from "./RichText";
-import { normalizeGfmTables } from "./news/GfmMarkdown";
+import { normalizeGfmTables } from "./GfmMarkdown";
 
 interface AIMessageRendererProps {
   content: string;

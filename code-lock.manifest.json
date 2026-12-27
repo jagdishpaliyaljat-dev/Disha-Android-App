@@ -339,7 +339,7 @@
     "scripts/verify_supabase.mjs": "db66b310b34944e6f9141d30f4c70b1707a1958285d147733a48aa887c0995bb",
     "src/App.tsx": "d6c93548704fcc97e3cd44f3d93df1bcf00886643260a81b2bda7c49713b007a",
     "src/components/AIImportModal.tsx": "e832347fc462ff87da90806aa435f05ac497260d8ed64274e9176e5fd01be7a7",
-    "src/components/AIMessageRenderer.tsx": "015240f107b17ef55363ce218037e69ad8608a49ed5d6c9a751a79c35cc3040c",
+    "src/components/AIMessageRenderer.tsx": "72c556a6f96e7b631017b973b5a214bbec3478fed3b79e2a3fb8ab4073adb888",
     "src/components/AboutPage.tsx": "c2635813eca625bef5aae0a9f2f718c50e102302fa9d222c4cc7ac5661c8b421",
     "src/components/AddChapterModal.tsx": "54ff8e4e6b23d4bbd1c6e6d1b2801063991610fb086948c630ddbc6a200b61b6",
     "src/components/AddQuestionsModal.tsx": "c093000105888449b3043927d8eb03afe550e15c28bc2735db869db8244d744e",
@@ -1048,9 +1048,10 @@
     "tsconfig.json": "b372428c260b25b239407c8fb55eafa0d4091a4ad5493332bd778b62834f1f73",
     "tsconfig.strict.json": "5ae73a73b94dfa481f54658cd8060a4dde195dfab9b78827bd400289a9f37d0d",
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
-    "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
+    "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa",
+    "src/components/GfmMarkdown.tsx": "293d31401003bf32fd76ac5ad62ffdb94906aa1bcfe03e723580f6c8d5bee0d3"
   },
-  "lastSealedAt": "2026-12-27T12:32:38.037Z",
+  "lastSealedAt": "2026-12-27T12:34:00.389Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
