@@ -88,14 +88,32 @@ RSSB ने **18 सितंबर 2026** को Basic & Senior Computer Instru
 
 ## अक्सर पूछे जाने वाले प्रश्न (FAQs)
 
-### Rajasthan Computer Instructor परीक्षा में कितने पेपर होते हैं?
-इस परीक्षा में 2 पेपर होते हैं: Paper I (सामान्य ज्ञान व मानसिक योग्यता — 100 अंक) और Paper II (कंप्यूटर विज्ञान व पेडागोजी — 100 अंक)। दोनों के लिए 2-2 घंटे का समय मिलता है।
+### Basic और Senior Computer Instructor की योग्यता में क्या अंतर है?
+**Basic Computer Instructor** के लिए B.E./B.Tech (CS/IT), BCA, B.Sc (IT/CS) या PGDCA मान्य है। **Senior Computer Instructor** के लिए M.E./M.Tech (CS/IT), MCA या M.Sc (CS/IT) अनिवार्य है।
 
-### क्या दोनों पेपरों में अलग-अलग 40% अंक लाना अनिवार्य है?
-हाँ, सामान्य व ओबीसी वर्ग के लिए प्रत्येक पेपर में न्यूनतम 40% अंक (तथा SC/ST वर्ग के लिए 35% अंक) प्राप्त करना अनिवार्य है।
+### Basic और Senior Computer Instructor का Pay Matrix Level क्या है?
+**Basic Computer Instructor** राजस्थान 7th CPC के **Pay Matrix Level-8** और **Senior Computer Instructor** **Pay Matrix Level-10** में आता है (2 वर्ष प्रोबेशन मानदेय के बाद नियमित बेसिक पे + DA, HRA व राज्य भत्ते; सटीक राशि नवीनतम राज्य आदेशानुसार)।
 
-### Computer Instructor 2026 के पुराने पेपर PDF कहाँ से डाउनलोड करें?
-आप ऊपर दी गई Google Drive तालिका से 18 सितंबर 2026 को जारी आधिकारिक पेपर (`Code 25RK` और `Code DU15`) सीधे डाउनलोड कर सकते हैं।
+### Computer Instructor में दोनों पेपरों में न्यूनतम पासिंग मार्क्स कितने हैं?
+दोनों पेपरों (Paper-1 व Paper-2) में अलग-अलग न्यूनतम **40% अंक** लाना अनिवार्य है (SC/ST वर्ग को नियमानुसार 5% छूट)।
 
-### Computer Instructor की तैयारी में सबसे ज़्यादा वेटेज किस विषय का रहता है?
-Paper II में DBMS, Computer Networks, Operating System, Data Structures और Programming (C/C++/OOPs) से सबसे अधिक प्रश्न पूछे जाते हैं, जबकि Paper I में राजस्थान GK निर्णायक होता है।
+### क्या Computer Instructor भर्ती के लिए B.Ed ज़रूरी है?
+नहीं, Rajasthan Computer Instructor भर्ती में पारंपरिक B.Ed अनिवार्य नहीं है; कंप्यूटर/IT की तकनीकी डिग्री/डिप्लोमा मुख्य पात्रता होती है (नवीनतम RSSB विज्ञप्ति से सत्यापित करें)।
+
+### Computer Instructor में नेगेटिव मार्किंग और 5वाँ विकल्प (E) नियम क्या है?
+प्रत्येक गलत उत्तर पर **1/3rd अंक** कटता है और अनुत्तरित प्रश्न के लिए OMR में **5वाँ विकल्प (E)** भरना अनिवार्य है।
+
+### क्या Computer Instructor भर्ती के लिए CET अनिवार्य है?
+नहीं, यह विशिष्ट तकनीकी शिक्षण पद है और सामान्यतः CET के दायरे से बाहर सीधे RSSB द्वारा आयोजित किया जाता है (नवीनतम विज्ञप्ति अवश्य जांचें)।
+
+### Paper-1 और Paper-2 का वेटेज व समय कितना होता है?
+**Paper-1 (GK, Reasoning, Maths & Pedagogy):** 100 प्रश्न / 100 अंक (2 घंटे) और **Paper-2 (Core CS/IT + Pedagogy):** 100 प्रश्न / 100 अंक (2 घंटे) — कुल **200 अंक**।
+
+### क्या PGDCA डिग्री वाले Basic Computer Instructor के लिए योग्य हैं?
+हाँ, मान्यता प्राप्त विश्वविद्यालय से PGDCA + स्नातक अभ्यर्थी Basic Computer Instructor के लिए योग्य माने जाते हैं।
+
+### Computer Instructor Paper-2 में सबसे अधिक प्रश्न किन विषयों से आते हैं?
+**DBMS (SQL), Computer Networks (OSI/TCP-IP), Data Structures & Algorithms, Operating System, Programming (C/C++/Java/Python), Web Development और Computer Architecture।**
+
+### Rajasthan Computer Instructor के पुराने प्रश्नपत्र व MCQ कहाँ अभ्यास करें?
+आप **[DishaPYQ Topics Hub](/topics)** पर कंप्यूटर, नेटवर्किंग, DBMS और राजस्थान GK के PYQs मुफ्त अभ्यास कर सकते हैं।

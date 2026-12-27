@@ -1,11 +1,13 @@
 import * as React from "react";
 import DOMPurify from "dompurify";
+import { splitHtmlForMidCard } from "./ArticlePlayStoreCard";
 
 interface RawHtmlArticleViewerProps {
   htmlContent: string;
   className?: string;
   fontScale?: "sm" | "md" | "lg";
   onPracticeClick?: (url: string) => void;
+  midArticleSlot?: React.ReactNode;
 }
 
 /**
@@ -31,6 +33,7 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
   className = "",
   fontScale = "md",
   onPracticeClick,
+  midArticleSlot,
 }) => {
   const bodyFs = fontScale === "sm" ? 15 : fontScale === "lg" ? 17.5 : 16;
   const rxFs = fontScale === "sm" ? 16 : fontScale === "lg" ? 18.5 : 17;
@@ -288,6 +291,37 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
                 cleanups.push(() => headerBtn.removeEventListener("click", onFaqClick));
               }
             }
+          }
+        }
+
+        // Inject compact FAQ count + Expand All / Collapse All toolbar for rich FAQ sections
+        if (faqIndex >= 4 && !heading.parentElement?.querySelector(`[data-faq-toolbar-for="${heading.id}"]`)) {
+          const toolbar = document.createElement("div");
+          toolbar.className = "rx-faq-toolbar";
+          toolbar.setAttribute("data-faq-toolbar-for", heading.id || "faq");
+          toolbar.innerHTML = `
+            <span class="rx-faq-count">${faqIndex} FAQs · Google Searched</span>
+            <button type="button" class="rx-faq-toggle-all" aria-label="Expand or collapse all FAQs">सभी खोलें</button>
+          `;
+          heading.insertAdjacentElement("afterend", toolbar);
+          const toggleBtn = toolbar.querySelector(".rx-faq-toggle-all") as HTMLButtonElement | null;
+          if (toggleBtn) {
+            let expanded = false;
+            const onToggleAll = () => {
+              expanded = !expanded;
+              let cursor = toolbar.nextElementSibling;
+              while (cursor && cursor.tagName !== "H2" && !cursor.classList.contains("rx-section-divider")) {
+                if (cursor.classList.contains("rx-faq-accordion")) {
+                  cursor.classList.toggle("is-open", expanded);
+                  const btn = cursor.querySelector(".rx-faq-header");
+                  if (btn) btn.setAttribute("aria-expanded", expanded ? "true" : "false");
+                }
+                cursor = cursor.nextElementSibling;
+              }
+              toggleBtn.textContent = expanded ? "सभी बंद करें" : "सभी खोलें";
+            };
+            toggleBtn.addEventListener("click", onToggleAll);
+            cleanups.push(() => toggleBtn.removeEventListener("click", onToggleAll));
           }
         }
       }
@@ -1181,6 +1215,53 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         }
 
         /* ───────────── INTERACTIVE FAQ ACCORDION ───────────── */
+        .rx-faq-toolbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+          flex-wrap: wrap;
+          margin: 0.5rem 0 0.85rem;
+        }
+        .rx-faq-count {
+          display: inline-flex;
+          align-items: center;
+          padding: 0.25rem 0.65rem;
+          border-radius: 9999px;
+          background: rgba(109, 40, 217, 0.1);
+          color: #4c1d95;
+          font-size: 0.75rem;
+          font-weight: 600;
+          font-variant-numeric: tabular-nums;
+        }
+        .dark .rx-faq-count {
+          background: rgba(180, 151, 255, 0.16);
+          color: #d8c8ff;
+        }
+        .rx-faq-toggle-all {
+          min-height: 44px;
+          padding: 0.45rem 0.9rem;
+          border-radius: 0.75rem;
+          border: 1px solid #ddd6ee;
+          background: #ffffff;
+          color: #4c1d95;
+          font-size: 0.75rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: background-color 150ms cubic-bezier(0.4,0,0.2,1), border-color 150ms cubic-bezier(0.4,0,0.2,1);
+        }
+        .rx-faq-toggle-all:hover {
+          background: #f4f2fa;
+          border-color: #6d28d9;
+        }
+        .dark .rx-faq-toggle-all {
+          background: #191233;
+          border-color: #3a2e6e;
+          color: #d8c8ff;
+        }
+        .dark .rx-faq-toggle-all:hover {
+          background: #241b47;
+        }
         .rx-faq-accordion {
           background: #ffffff;
           border: 1px solid #e2e8f0;
@@ -1523,12 +1604,34 @@ export const RawHtmlArticleViewer: React.FC<RawHtmlArticleViewerProps> = ({
         }
       `}</style>
 
-      {/* Render HTML with preserved styles and dynamic DOM enhancements */}
-      <div
-        ref={containerRef}
-        className="blogger-raw-html-content w-full max-w-full overflow-hidden"
-        dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
-      />
+      {/* Render HTML with preserved styles, smooth below-fold rendering, and mid-article slot */}
+      {(() => {
+        const parts = midArticleSlot ? splitHtmlForMidCard(sanitizedHtml) : null;
+        if (parts) {
+          return (
+            <div ref={containerRef} className="w-full max-w-full overflow-hidden">
+              <div
+                className="blogger-raw-html-content w-full max-w-full overflow-hidden"
+                dangerouslySetInnerHTML={{ __html: parts[0] }}
+              />
+              {midArticleSlot}
+              <div
+                className="blogger-raw-html-content w-full max-w-full overflow-hidden [content-visibility:auto] [contain-intrinsic-size:auto_900px]"
+                dangerouslySetInnerHTML={{ __html: parts[1] }}
+              />
+            </div>
+          );
+        }
+        return (
+          <div ref={containerRef} className="w-full max-w-full overflow-hidden">
+            <div
+              className="blogger-raw-html-content w-full max-w-full overflow-hidden"
+              dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
+            />
+            {midArticleSlot}
+          </div>
+        );
+      })()}
 
     </div>
   );

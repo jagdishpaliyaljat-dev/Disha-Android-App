@@ -76,7 +76,25 @@ import {
   GfmMarkdown,
 } from "./ArticleTable";
 import { RawHtmlArticleViewer } from "./RawHtmlArticleViewer";
+import { ArticlePlayStoreCard } from "./ArticlePlayStoreCard";
+import { ArticleQuickFacts, extractQuickFacts } from "./ArticleQuickFacts";
+import { ArticleSectionBar } from "./ArticleSectionBar";
+import { ExamGuideDirectory } from "./ExamGuideDirectory";
 import { useBackHandler } from "../../hooks/useBackHandler";
+
+// Grapheme-safe title truncation so Devanagari matras are never split mid-character.
+function truncateTitleGraphemeSafe(raw: string, maxGraphemes = 47): string {
+  const clean = raw.trim();
+  const SegmenterCtor = (Intl as unknown as { Segmenter?: new (locale: string, opts: { granularity: string }) => { segment: (s: string) => Iterable<{ segment: string }> } }).Segmenter;
+  const units = SegmenterCtor
+    ? Array.from(new SegmenterCtor("hi", { granularity: "grapheme" }).segment(clean), (s) => s.segment)
+    : Array.from(clean);
+  if (units.length <= maxGraphemes) return clean;
+  const sliced = units.slice(0, maxGraphemes - 1).join("");
+  const lastSpace = sliced.lastIndexOf(" ");
+  const safe = lastSpace > sliced.length * 0.6 ? sliced.slice(0, lastSpace) : sliced;
+  return `${safe.trim()}…`;
+}
 
 // Editorial display stack for article headings only (Latin serif + Devanagari serif).
 // Loaded route-scoped when an article opens — app pages never pay for these fonts.
@@ -419,10 +437,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           }
 
           const rawArticleTitle = (art.seoTitle || art.title || "Exam Guide").trim();
-          const trimmedHeadline =
-            rawArticleTitle.length > 47
-              ? `${rawArticleTitle.slice(0, 46).trim()}…`
-              : rawArticleTitle;
+          const trimmedHeadline = truncateTitleGraphemeSafe(rawArticleTitle, 47);
 
           updateSEOHead({
             title: `${trimmedHeadline} | DishaPYQ`,
@@ -535,6 +550,11 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           "General",
         ]),
   ];
+
+  const availableArticleSlugs = useMemo(
+    () => new Set(articles.map((a) => a.slug).filter(Boolean)),
+    [articles]
+  );
 
   const filteredArticles = useMemo(() => {
     return articles.filter((a) => {
@@ -1463,15 +1483,24 @@ export const NewsPage: React.FC<NewsPageProps> = ({
     const hay = `${art?.category || ""} ${art?.title || ""} ${art?.focusKeyword || ""} ${(art?.tags || []).join(" ")}`.toLowerCase();
     const slugHas = (w: string) => new RegExp(`(^|-)${w}(-|$)`).test(slug);
     if (slugHas("ras")) return { href: "/exam/ras", short: "RAS", practiceLabel: "RAS PYQs" };
+    if (slugHas("reet") && (slug.includes("level-1") || slug.includes("l1"))) return { href: "/exam/reet/level-1", short: "REET L1", practiceLabel: "REET Level 1 PYQs" };
+    if (slugHas("reet") && (slug.includes("level-2") || slug.includes("l2"))) return { href: "/exam/reet/level-2", short: "REET L2", practiceLabel: "REET Level 2 PYQs" };
     if (slugHas("reet")) return { href: "/exam/reet", short: "REET", practiceLabel: "REET PYQs" };
+    if (slugHas("cet") && slug.includes("12th")) return { href: "/exam/cet/12th", short: "CET 12th", practiceLabel: "CET 12th Level PYQs" };
+    if (slugHas("cet") && slug.includes("graduate")) return { href: "/exam/cet/graduate", short: "CET Grad", practiceLabel: "CET Graduate PYQs" };
     if (slugHas("cet")) return { href: "/exam/cet", short: "CET", practiceLabel: "CET PYQs" };
     if (slugHas("patwar") || slugHas("patwari")) return { href: "/exam/patwar", short: "Patwar", practiceLabel: "Patwar PYQs" };
     if (slugHas("vdo")) return { href: "/exam/vdo", short: "VDO", practiceLabel: "RSSB VDO PYQs" };
     if (slug.includes("1st-grade")) return { href: "/exam/1st-grade-teacher", short: "1st Grade", practiceLabel: "1st Grade Teacher PYQs" };
     if (slug.includes("2nd-grade")) return { href: "/exam/2nd-grade-teacher", short: "2nd Grade", practiceLabel: "2nd Grade Teacher PYQs" };
-    if (slugHas("ldc") || slug.includes("high-court")) return { href: "/exam/high-court-ldc", short: "LDC", practiceLabel: "High Court LDC PYQs" };
+    if (slugHas("ldc") || slug.includes("high-court")) return { href: "/exam/high-court-ldc", short: "LDC", practiceLabel: "High Court & RSSB LDC PYQs" };
+    if (slugHas("police") && slugHas("si")) return { href: "/exam/rajasthan-police", short: "Police SI", practiceLabel: "Rajasthan Police SI PYQs" };
     if (slugHas("police") || slugHas("constable")) return { href: "/exam/rajasthan-police", short: "Police", practiceLabel: "Police PYQs" };
+    if (slugHas("ssc")) return { href: "/exam/ssc", short: "SSC", practiceLabel: "SSC CGL/CHSL/GD PYQs" };
+    if (slugHas("upsc")) return { href: "/exam/upsc", short: "UPSC", practiceLabel: "UPSC Prelims GS PYQs" };
     if (slugHas("computer") || slugHas("rscit")) return { href: "/topics", short: "Computer", practiceLabel: "Computer MCQs" };
+    if (/\bssc\b/.test(hay)) return { href: "/exam/ssc", short: "SSC", practiceLabel: "SSC PYQs" };
+    if (/\bupsc\b/.test(hay)) return { href: "/exam/upsc", short: "UPSC", practiceLabel: "UPSC Prelims GS PYQs" };
     if (/\bras\b/.test(hay)) return { href: "/exam/ras", short: "RAS", practiceLabel: "RAS PYQs" };
     if (/\breet\b/.test(hay)) return { href: "/exam/reet", short: "REET", practiceLabel: "REET PYQs" };
     if (/\bcet\b/.test(hay)) return { href: "/exam/cet", short: "CET", practiceLabel: "CET PYQs" };
@@ -1797,6 +1826,19 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           </div>
         </header>
 
+        {/* Mobile Sticky Section-Jump Pill Bar */}
+        <ArticleSectionBar
+          items={tableOfContents}
+          activeId={activeSectionId}
+          onSelect={(id) => {
+            const el = document.getElementById(id);
+            if (el) {
+              el.scrollIntoView({ behavior: "smooth", block: "start" });
+              setActiveSectionId(id);
+            }
+          }}
+        />
+
         {/* Institutional Editorial Masthead Banner */}
         <section className="bg-white dark:bg-ink-900 border-b border-slate-200/80 dark:border-ink-600">
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-5 sm:py-8">
@@ -1955,6 +1997,12 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           </section>
           </Reveal>
 
+          {/* Exam Quick Facts Snapshot (auto-derived from overview table, zero schema change) */}
+          <ArticleQuickFacts
+            facts={extractQuickFacts(activeArticle.content, effectiveBlocks)}
+            examShort={examTarget.short !== "Exam" ? examTarget.short : undefined}
+          />
+
           {/* Mobile Quick-Jump ToC (above article body on mobile) */}
           {tableOfContents.length > 0 && (
             <div className="lg:hidden px-4 py-2 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600">
@@ -2013,17 +2061,46 @@ export const NewsPage: React.FC<NewsPageProps> = ({
  }`}
               >
                 {activeArticle.content && activeArticle.content.trim() && /<[a-z][\s\S]*>/i.test(activeArticle.content) ? (
-                  <RawHtmlArticleViewer htmlContent={activeArticle.content} fontScale={fontScale} onPracticeClick={handleInternalLinkClick} />
+                  <RawHtmlArticleViewer
+                    htmlContent={activeArticle.content}
+                    fontScale={fontScale}
+                    onPracticeClick={handleInternalLinkClick}
+                    midArticleSlot={
+                      <ArticlePlayStoreCard
+                        examShort={examTarget.short}
+                        examLabel={examTarget.practiceLabel}
+                        practiceHref={examTarget.href}
+                        articleSlug={activeArticle.slug}
+                        placement="mid"
+                        onPracticeClick={handleInternalLinkClick}
+                      />
+                    }
+                  />
                 ) : effectiveBlocks && effectiveBlocks.length > 0 ? (
                   <div className="space-y-4">
-                    {effectiveBlocks.map((blk, idx) => {
-                      if (idx === 0 && blk.type === "heading" && blk.level === 1) return null;
-                      return (
-                        <React.Fragment key={blk.id || idx}>
-                          {renderBlock(blk, idx)}
-                        </React.Fragment>
-                      );
-                    })}
+                    {(() => {
+                      const midIdx = effectiveBlocks.length >= 4
+                        ? Math.floor(effectiveBlocks.length * 0.45)
+                        : -1;
+                      return effectiveBlocks.map((blk, idx) => {
+                        if (idx === 0 && blk.type === "heading" && blk.level === 1) return null;
+                        return (
+                          <React.Fragment key={blk.id || idx}>
+                            {renderBlock(blk, idx)}
+                            {idx === midIdx && (
+                              <ArticlePlayStoreCard
+                                examShort={examTarget.short}
+                                examLabel={examTarget.practiceLabel}
+                                practiceHref={examTarget.href}
+                                articleSlug={activeArticle.slug}
+                                placement="mid"
+                                onPracticeClick={handleInternalLinkClick}
+                              />
+                            )}
+                          </React.Fragment>
+                        );
+                      });
+                    })()}
                   </div>
                 ) : (
                   <div className="space-y-4 break-words">
@@ -2032,6 +2109,14 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                         (activeArticle.content || "").replace(/^\s*#\s+[^\n]+\n+/, "")
                       )}
                       onLinkClick={handleInternalLinkClick}
+                    />
+                    <ArticlePlayStoreCard
+                      examShort={examTarget.short}
+                      examLabel={examTarget.practiceLabel}
+                      practiceHref={examTarget.href}
+                      articleSlug={activeArticle.slug}
+                      placement="mid"
+                      onPracticeClick={handleInternalLinkClick}
                     />
                   </div>
                 )}
@@ -2585,26 +2670,43 @@ export const NewsPage: React.FC<NewsPageProps> = ({
       {/* Category Filter Bar */}
       <section className="bg-white dark:bg-ink-900 border-b border-slate-200/80 dark:border-ink-600">
         <div className="max-w-6xl mx-auto px-4 py-3 sm:py-4">
-          {/* Interactive Category Filter Buttons */}
+          {/* Interactive Category Filter Buttons with smooth layoutId indicator */}
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-ui cursor-pointer active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
- selectedCategory === cat
- ? "bg-disha-purple text-white shadow-xs"
- : "bg-[#F8FAFC] dark:bg-ink-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50"
- }`}
-              >
-                {cat}
-              </button>
-            ))}
+            {categories.map((cat) => {
+              const isSelected = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`relative inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                    isSelected
+                      ? "text-white"
+                      : "bg-[#F8FAFC] dark:bg-ink-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600 hover:border-disha-purple/50"
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="news-category-pill-active"
+                      transition={springs.snappy}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-xl bg-disha-purple shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10">{cat}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
 
       <div className="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+
+        {/* Exam-wise Complete Guides Directory (18 dedicated exam pages) */}
+        <ExamGuideDirectory
+          onSelectSlug={handleSelectArticle}
+          availableSlugs={availableArticleSlugs}
+        />
 
         {/* Featured Hero Article Banner */}
         {!loading && heroArticle && selectedCategory === "All" && (
@@ -2695,10 +2797,17 @@ export const NewsPage: React.FC<NewsPageProps> = ({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {gridArticles.map((article) => (
-              <div
+          <motion.div
+            key={selectedCategory}
+            initial="hidden"
+            animate="show"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+          >
+            {gridArticles.map((article, idx) => (
+              <motion.div
                 key={article.id}
+                custom={idx}
+                variants={staggerItemCapped}
                 onClick={() => handleSelectArticle(article.slug)}
                 className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 p-4 shadow-xs hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 hover:-translate-y-0.5 hover:shadow-md transition-ui duration-200 cursor-pointer flex flex-col justify-between space-y-3 group"
               >
@@ -2780,9 +2889,9 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                     </button>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         )}
       </div>
 
