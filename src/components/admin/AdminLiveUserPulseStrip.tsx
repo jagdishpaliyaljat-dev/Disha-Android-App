@@ -124,10 +124,10 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
       {/* ── 4 Main Pulse & Velocity KPI Cards ──────────────────────── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Card 1: Live Users (Right Now) */}
-        <div className="p-4 sm:p-5 rounded-[20px] bg-white border-[0.75px] border-[#E8E5DF] hover:border-[#C9DDD5] transition-ui relative overflow-hidden flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2 mb-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center font-black shrink-0">
-              <Radio className="w-5 h-5" />
+        <div className="p-3.5 sm:p-5 rounded-[20px] bg-white border-[0.75px] border-[#E8E5DF] hover:border-[#C9DDD5] transition-ui relative overflow-hidden flex flex-col justify-between min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 mb-2.5">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center font-black shrink-0">
+              <Radio className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <button
               type="button"
@@ -136,14 +136,14 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
                 setShowLiveBreakdown((prev) => !prev);
               }}
               aria-expanded={showLiveBreakdown}
-              className="shrink-0 whitespace-nowrap min-h-[44px] px-2.5 py-1 rounded-full bg-[#EAF2EF] hover:bg-[#EAF2EF] text-[#093E30] text-xs font-bold border border-[#C9DDD5] flex items-center gap-1.5 transition-ui cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E5A46]"
+              className="shrink-0 whitespace-nowrap min-h-[30px] px-2 sm:px-2.5 py-1 rounded-full bg-[#EAF2EF] hover:bg-[#DCEAE4] text-[#093E30] text-[11px] sm:text-xs font-bold border border-[#C9DDD5] flex items-center gap-1 transition-ui cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E5A46]"
               title="Toggle live page breakdown"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#1F8A68] inline-block" />
-              <span>Right Now</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1F8A68] inline-block shrink-0" />
+              <span>Live</span>
               <ChevronDown
                 size={12}
-                className={`transition-transform duration-200 ${showLiveBreakdown ? "rotate-180" : ""}`}
+                className={`transition-transform duration-200 shrink-0 ${showLiveBreakdown ? "rotate-180" : ""}`}
               />
             </button>
           </div>
@@ -153,26 +153,26 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
             onClick={() => onNavigateSection?.("analytics")}
             className="text-left w-full cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E5A46] rounded-lg"
           >
-            <div className="flex items-baseline gap-2">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <span className="text-2xl sm:text-3xl font-black text-[#111110] tabular-nums tracking-tight">
                 {livePresence.onlineCount}
               </span>
-              <span className="text-xs font-bold text-[#0E5A46]">
-                Live Students
+              <span className="text-[11px] sm:text-xs font-bold text-[#0E5A46]">
+                Online
               </span>
             </div>
 
             <p className="text-xs font-bold text-[#4A4A46] mt-1 group-hover:text-[#0E5A46] transition-ui">
-              Online Active Students
+              Active Students
             </p>
 
-            <div className="flex items-center gap-2 mt-2 pt-2 border-t border-[#F1EFEA] text-xs text-[#7D7C76] font-semibold">
-              <span className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-2 pt-2 border-t border-[#F1EFEA] text-[11px] sm:text-xs text-[#7D7C76] font-semibold">
+              <span className="flex items-center gap-1 whitespace-nowrap">
                 <Smartphone size={12} className="text-[#AAA8A1]" />
                 <span>{livePresence.appCount} App</span>
               </span>
               <span>•</span>
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1 whitespace-nowrap">
                 <Globe size={12} className="text-[#AAA8A1]" />
                 <span>{livePresence.webCount} Web</span>
               </span>
@@ -182,9 +182,9 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
 
         {/* Card 2: Today vs Yesterday Registered (App vs Website split) */}
         <div className="p-4 sm:p-5 rounded-[20px] bg-white border-[0.75px] border-[#E8E5DF] hover:border-[#0E5A46]/50 transition-ui relative overflow-hidden flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2 mb-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center font-black shrink-0">
-              <UserPlus className="w-5 h-5" />
+          <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 mb-2.5">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center font-black shrink-0">
+              <UserPlus className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <button
               type="button"
@@ -193,11 +193,11 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
                 setShowRegBreakdown((prev) => !prev);
               }}
               aria-expanded={showRegBreakdown}
-              className={`shrink-0 whitespace-nowrap min-h-[44px] sm:min-h-[32px] flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border cursor-pointer transition-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E5A46] ${
- velocity.registrationGrowthPct >= 0
- ? "bg-[#EAF2EF] text-[#093E30] border-[#C9DDD5]"
- : "bg-[#FCEEEB] text-[#B8422B] border-[#EBC8C0]"
- }`}
+              className={`shrink-0 whitespace-nowrap min-h-[30px] flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold border cursor-pointer transition-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E5A46] ${
+                velocity.registrationGrowthPct >= 0
+                  ? "bg-[#EAF2EF] text-[#093E30] border-[#C9DDD5]"
+                  : "bg-[#FCEEEB] text-[#B8422B] border-[#EBC8C0]"
+              }`}
               title="Toggle App vs Web registration breakdown"
             >
               {velocity.registrationGrowthPct >= 0 ? (
@@ -220,21 +220,21 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
             onClick={() => onNavigateSection?.("users")}
             className="text-left w-full cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E5A46] rounded-lg"
           >
-            <div className="flex items-baseline gap-2">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <span className="text-2xl sm:text-3xl font-black text-[#111110] tabular-nums tracking-tight">
                 {loading ? "—" : velocity.todayRegistered}
               </span>
-              <span className="text-xs font-bold text-[#0E5A46]">
+              <span className="text-[11px] sm:text-xs font-bold text-[#0E5A46]">
                 Today
               </span>
             </div>
 
             <p className="text-xs font-bold text-[#4A4A46] mt-1 group-hover:text-[#0E5A46] transition-ui">
-              New Registrations Today
+              New Signups
             </p>
 
             {velocity.registrationBreakdown && !loading ? (
-              <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 mt-2 pt-2 border-t border-[#F1EFEA] text-xs text-[#7D7C76] font-semibold">
+              <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 mt-2 pt-2 border-t border-[#F1EFEA] text-[11px] sm:text-xs text-[#7D7C76] font-semibold">
                 <span className="flex items-center gap-1 whitespace-nowrap">
                   <Smartphone size={12} className="text-[#0E5A46]" />
                   <span><strong className="text-[#111110] tabular-nums">{velocity.registrationBreakdown.today.android}</strong> App</span>
@@ -251,7 +251,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
                 )}
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-1 mt-2 pt-2 border-t border-[#F1EFEA] text-xs text-[#7D7C76] font-semibold">
+              <div className="flex flex-wrap items-center justify-between gap-1 mt-2 pt-2 border-t border-[#F1EFEA] text-[11px] sm:text-xs text-[#7D7C76] font-semibold">
                 <span>Yesterday: <strong className="text-[#111110] tabular-nums">{loading ? "—" : velocity.yesterdayRegistered}</strong></span>
                 <span>Total: <strong className="text-[#111110] tabular-nums">{loading ? "—" : velocity.totalRegistered.toLocaleString()}</strong></span>
               </div>
@@ -263,18 +263,18 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         <button
           type="button"
           onClick={() => onNavigateSection?.("activity")}
-          className="text-left p-4 sm:p-5 rounded-[20px] bg-white border-[0.75px] border-[#E8E5DF] hover:border-[#E8D5B0] transition-ui cursor-pointer group relative overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E5A46]"
+          className="text-left p-3.5 sm:p-5 rounded-[20px] bg-white border-[0.75px] border-[#E8E5DF] hover:border-[#E8D5B0] transition-ui cursor-pointer group relative overflow-hidden min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E5A46]"
         >
-          <div className="flex items-center justify-between gap-2 mb-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#FBF2E1] text-[#9E6312] flex items-center justify-center font-black shrink-0">
-              <Flame className="w-5 h-5" />
+          <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 mb-2.5">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#FBF2E1] text-[#9E6312] flex items-center justify-center font-black shrink-0">
+              <Flame className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div
-              className={`shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
- velocity.activeGrowthPct >= 0
- ? "bg-[#EAF2EF] text-[#093E30] border-[#C9DDD5]"
- : "bg-[#FBF2E1] text-[#9E6312] border-[#E8D5B0]"
- }`}
+              className={`shrink-0 whitespace-nowrap min-h-[30px] flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold border ${
+                velocity.activeGrowthPct >= 0
+                  ? "bg-[#EAF2EF] text-[#093E30] border-[#C9DDD5]"
+                  : "bg-[#FBF2E1] text-[#9E6312] border-[#E8D5B0]"
+              }`}
             >
               {velocity.activeGrowthPct >= 0 ? (
                 <TrendingUp size={12} />
@@ -285,30 +285,30 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
             </div>
           </div>
 
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="text-2xl sm:text-3xl font-black text-[#111110] tabular-nums tracking-tight">
               {loading ? "—" : velocity.todayActive}
             </span>
-            <span className="text-xs font-bold text-[#9E6312]">
+            <span className="text-[11px] sm:text-xs font-bold text-[#9E6312]">
               DAU
             </span>
           </div>
 
           <p className="text-xs font-bold text-[#4A4A46] mt-1">
-            Daily Active Students (DAU)
+            Daily Active
           </p>
 
-          <div className="flex items-center justify-between gap-1 mt-2 pt-2 border-t border-[#F1EFEA] text-xs text-[#7D7C76] font-semibold">
+          <div className="flex flex-wrap items-center justify-between gap-1 mt-2 pt-2 border-t border-[#F1EFEA] text-[11px] sm:text-xs text-[#7D7C76] font-semibold">
             <span className="whitespace-nowrap">Yesterday: <strong className="text-[#111110] tabular-nums">{loading ? "—" : velocity.yesterdayActive}</strong></span>
             <span className="whitespace-nowrap text-[#9E6312] font-bold">Active</span>
           </div>
         </button>
 
         {/* Card 4: Questions Today (All Users: Practice + Test + PYQ) */}
-        <div className="p-4 sm:p-5 rounded-[20px] bg-white border-[0.75px] border-[#E8E5DF] hover:border-[#0E5A46]/50 transition-ui relative overflow-hidden flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2 mb-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#0E5A46]/15 text-[#093E30] flex items-center justify-center font-black shrink-0">
-              <Target className="w-5 h-5" />
+        <div className="p-3.5 sm:p-5 rounded-[20px] bg-white border-[0.75px] border-[#E8E5DF] hover:border-[#0E5A46]/50 transition-ui relative overflow-hidden flex flex-col justify-between min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 mb-2.5">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#0E5A46]/15 text-[#093E30] flex items-center justify-center font-black shrink-0">
+              <Target className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <button
               type="button"
@@ -317,10 +317,10 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
                 setShowQuestionBreakdown((prev) => !prev);
               }}
               aria-expanded={showQuestionBreakdown}
-              className="shrink-0 whitespace-nowrap min-h-[44px] px-2.5 py-1 rounded-full bg-[#0E5A46]/10 hover:bg-[#0E5A46]/20 text-[#093E30] text-xs font-bold border border-[#0E5A46]/20 flex items-center gap-1 transition-ui cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E5A46]"
+              className="shrink-0 whitespace-nowrap min-h-[30px] px-2 sm:px-2.5 py-1 rounded-full bg-[#0E5A46]/10 hover:bg-[#0E5A46]/20 text-[#093E30] text-[11px] sm:text-xs font-bold border border-[#0E5A46]/20 flex items-center gap-1 transition-ui cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E5A46]"
               title="Toggle Practice / Test / PYQ breakdown"
             >
-              <span>All Modes</span>
+              <span>Modes</span>
               <ChevronDown
                 size={12}
                 className={`transition-transform duration-200 ${showQuestionBreakdown ? "rotate-180" : ""}`}
@@ -333,12 +333,12 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
             onClick={() => onNavigateSection?.("analytics")}
             className="text-left w-full cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E5A46] rounded-lg"
           >
-            <div className="flex items-baseline gap-2">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <span className="text-2xl sm:text-3xl font-black text-[#111110] tabular-nums tracking-tight">
                 {loading ? "—" : velocity.todayQuestionsAttempted.toLocaleString()}
               </span>
-              <span className="text-xs font-bold text-[#093E30]">
-                Questions
+              <span className="text-[11px] sm:text-xs font-bold text-[#093E30]">
+                MCQs
               </span>
             </div>
 
@@ -346,7 +346,7 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
               Questions Today
             </p>
 
-            <div className="flex items-center justify-between gap-1 mt-2 pt-2 border-t border-[#F1EFEA] text-xs text-[#7D7C76] font-semibold">
+            <div className="flex flex-wrap items-center justify-between gap-1 mt-2 pt-2 border-t border-[#F1EFEA] text-[11px] sm:text-xs text-[#7D7C76] font-semibold">
               <span className="whitespace-nowrap">Yesterday: <strong className="text-[#111110] tabular-nums">{loading ? "—" : velocity.yesterdayQuestionsAttempted.toLocaleString()}</strong></span>
               <span className="whitespace-nowrap text-[#093E30] font-bold">All Modes</span>
             </div>
@@ -527,10 +527,10 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
                 activeChartMode === "questions"
                   ? isToday
                     ? "bg-[#0E5A46]"
-                    : "bg-[#0E5A46]/45"
+                    : "bg-[#0E5A46]/40"
                   : isToday
                     ? "bg-[#9E6312]"
-                    : "bg-[#FBF2E1]";
+                    : "bg-[#D8AC59]/65";
 
               const todayTextTone =
                 activeChartMode === "questions"

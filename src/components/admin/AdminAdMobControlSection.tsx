@@ -261,16 +261,16 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
  : 'bg-[#FCEEEB] text-[#B8422B]'
  }`}
                 >
-                  {adsActive ? 'Active' : 'Paused'}
+                  {adsActive ? 'Ads On' : 'Ads Off'}
                 </span>
                 <span
                   className={`px-2 py-0.5 text-[11px] font-bold rounded-full ${
- config.testMode
- ? 'bg-[#FBF2E1] text-[#9E6312]'
- : 'bg-[#EAF2EF] text-[#0E5A46]'
- }`}
+                    config.testMode
+                      ? 'bg-[#FBF2E1] text-[#9E6312]'
+                      : 'bg-[#F1EFEA] text-[#4A4A46]'
+                  }`}
                 >
-                  {config.testMode ? 'Test' : 'Live'}
+                  {config.testMode ? 'Test IDs' : 'Live IDs'}
                 </span>
               </div>
               <p className="text-xs text-[#7D7C76] mt-0.5">
@@ -407,7 +407,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start">
               {/* Banner */}
               <div className="p-3.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70 space-y-2.5">
                 <div className="flex items-center justify-between">

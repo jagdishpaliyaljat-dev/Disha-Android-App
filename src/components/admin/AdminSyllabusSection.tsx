@@ -1114,7 +1114,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   )}
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
                     <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-medium">
-                      {subjectChapters.length} Chapters
+                      {subjectChapters.length} {subjectChapters.length === 1 ? "Chapter" : "Chapters"}
                     </span>
                     <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-medium">
                       {mcqs} MCQs
@@ -1736,7 +1736,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                   )}
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
                     <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-medium">
-                      {subjectChapters.length} Chapters
+                      {subjectChapters.length} {subjectChapters.length === 1 ? "Chapter" : "Chapters"}
                     </span>
                     <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#EAF2EF] text-[#0E5A46] text-[10px] font-medium">
                       {mcqs} MCQs
@@ -2192,7 +2192,7 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
           { label: "Subjects", value: subjects.length, icon: <BookOpen className="w-4 h-4" />, tone: "bg-[#EAF2EF] text-[#0E5A46]" },
           { label: "Chapters", value: chapters.length, icon: <FolderPlus className="w-4 h-4" />, tone: "bg-[#EAF2EF] text-[#0E5A46]" },
           { label: "Topics", value: allTopics.length, icon: <Layers className="w-4 h-4" />, tone: "bg-[#EAF2EF] text-[#0E5A46]" },
-          { label: "Syllabus MCQs", value: totalQuestions, icon: <Database className="w-4 h-4" />, tone: "bg-[#EAF2EF] text-[#0E5A46]" },
+          { label: "Syllabus MCQs", value: totalQuestions.toLocaleString("en-IN"), icon: <Database className="w-4 h-4" />, tone: "bg-[#EAF2EF] text-[#0E5A46]" },
         ].map((stat) => (
           <div
             key={stat.label}

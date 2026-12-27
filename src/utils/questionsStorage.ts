@@ -91,7 +91,7 @@ export function dispatchStoreUpdated(detail: any): void {
   }
 }
 
-const REMOTE_SNAPSHOT_URL = "https://dishapyq.online/api/snapshots/v1/content.json";
+const REMOTE_SNAPSHOT_URL = "https://app.dishapyq.online/api/snapshots/v1/content.json";
 const REMOTE_SNAPSHOT_ETAG_KEY = "disha_remote_snapshot_etag_v1";
 const REMOTE_SNAPSHOT_CHECK_KEY = "disha_remote_snapshot_checked_at_v1";
 const REMOTE_SNAPSHOT_COOLDOWN_MS = 12 * 60 * 60 * 1000;

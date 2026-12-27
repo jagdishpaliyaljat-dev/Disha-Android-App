@@ -107,7 +107,10 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
     const map = new Map<string, { chapterCount: number; questionCount: number }>();
     chapters.forEach((ch) => {
       const subId = ch.subjectId && subjectIdSet.has(ch.subjectId) ? ch.subjectId : "__unassigned__";
-      const qCount = (ch.topics || []).reduce((acc, t) => acc + (t.questions || []).length, 0);
+      const qCount = (ch.topics || []).reduce((acc, t) => {
+        const len = (t.questions || []).length;
+        return acc + (len > 0 ? len : t.questionCount || 0);
+      }, 0);
       const prev = map.get(subId) || { chapterCount: 0, questionCount: 0 };
       map.set(subId, {
         chapterCount: prev.chapterCount + 1,
@@ -611,7 +614,7 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
                     {subj.hindiName || subj.name}
                   </p>
                   <p className="text-[11px] text-[#7D7C76] mt-0.5">
-                    {stats.chapterCount} chapters · {stats.questionCount.toLocaleString()} MCQs
+                    {stats.chapterCount} {stats.chapterCount === 1 ? "chapter" : "chapters"} · {stats.questionCount.toLocaleString()} MCQs
                   </p>
                 </div>
                 <ChevronRight className="w-4 h-4 text-[#AAA8A1] group-hover:text-[#0E5A46] shrink-0 transition-colors" />
@@ -650,7 +653,7 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
           ) : (
             filteredChapters.map((chap) => {
               const qCount = (chap.topics || []).reduce(
-                (acc, t) => acc + (t.questions || []).length,
+                (acc, t) => acc + ((t.questions || []).length > 0 ? (t.questions || []).length : t.questionCount || 0),
                 0
               );
               return (
@@ -686,7 +689,7 @@ export const InlineQuestionBankExplorer: React.FC<InlineQuestionBankExplorerProp
           ) : (
             filteredTopics.map((topic) => {
               const subCount = (topic.subTopics || []).length;
-              const qCount = (topic.questions || []).length;
+              const qCount = (topic.questions || []).length > 0 ? (topic.questions || []).length : topic.questionCount || 0;
               return (
                 <button
                   key={topic.id}

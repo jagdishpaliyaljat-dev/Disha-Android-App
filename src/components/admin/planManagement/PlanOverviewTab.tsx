@@ -166,18 +166,6 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
             </button>
           ))}
         </div>
-
-        <button
-          onClick={() => {
-            triggerHaptic("medium");
-            playClickSound();
-            onOpenCreate();
-          }}
-          className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#111110] hover:bg-[#111110] text-white text-xs font-bold transition-ui cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>नया प्लान बनाएं (New Plan)</span>
-        </button>
       </div>
 
       {/* Plan Cards Grid */}

@@ -194,12 +194,20 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
         id: "returned",
         label: "Returned (2+ sessions)",
         value: returned,
-        pct: numberValue(funnel.return_pct),
+        pct: registered > 0 ? Math.min(100, Math.round((returned / registered) * 1000) / 10) : 0,
         icon: TrendingUp,
-        hint: `${numberValue(funnel.return_pct)}% came back for another session`,
-        drop: Math.max(0, attempted - returned),
+        hint: `${registered > 0 ? Math.min(100, Math.round((returned / registered) * 1000) / 10) : 0}% of registered students returned`,
+        drop: Math.max(0, registered - returned),
       },
     ];
+  }, [funnel]);
+
+  const safeRetentionPct = React.useMemo(() => {
+    if (!funnel) return 0;
+    const reg = numberValue(funnel.registered);
+    const ret = numberValue(funnel.returned);
+    if (reg > 0) return Math.min(100, Math.round((ret / reg) * 1000) / 10);
+    return Math.min(100, numberValue(funnel.return_pct));
   }, [funnel]);
 
   const topFeature = React.useMemo(
@@ -234,7 +242,7 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
             action={
               funnel ? (
                 <span className="rounded-full bg-[#EAF2EF] px-2 py-0.5 text-[10px] font-black text-[#0E5A46]">
-                  {numberValue(funnel.return_pct)}% retained
+                  {safeRetentionPct}% retained
                 </span>
               ) : null
             }
@@ -350,7 +358,10 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
               <label className="relative w-full sm:max-w-xs">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#AAA8A1]" />
                 <input
+                  id="admin-growth-student-search"
+                  name="adminGrowthStudentSearch"
                   type="text"
+                  aria-label="Search students by name, email or district"
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder="Search by name, email or district…"

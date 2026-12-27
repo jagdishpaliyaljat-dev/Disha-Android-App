@@ -599,7 +599,13 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
   const totalQuestionsCount = React.useMemo(() => {
     return combinedChaptersList.reduce((acc, ch) => {
-      return acc + (ch.topics || []).reduce((tAcc, t) => tAcc + (t.questions || []).length, 0);
+      return (
+        acc +
+        (ch.topics || []).reduce((tAcc, t) => {
+          const len = (t.questions || []).length;
+          return tAcc + (len > 0 ? len : t.questionCount || 0);
+        }, 0)
+      );
     }, 0);
   }, [combinedChaptersList]);
 
@@ -607,7 +613,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     const map = new Map<string, { chapterCount: number; questionCount: number }>();
     combinedChaptersList.forEach((ch) => {
       const subId = ch.subjectId || "";
-      const qCount = (ch.topics || []).reduce((tAcc, t) => tAcc + (t.questions || []).length, 0);
+      const qCount = (ch.topics || []).reduce((tAcc, t) => {
+        const len = (t.questions || []).length;
+        return tAcc + (len > 0 ? len : t.questionCount || 0);
+      }, 0);
       const prev = map.get(subId) || { chapterCount: 0, questionCount: 0 };
       map.set(subId, {
         chapterCount: prev.chapterCount + 1,
@@ -762,10 +771,40 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     setIsSidebarOpen(false);
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
-      url.searchParams.set("section", pillar);
-      window.history.replaceState({}, "", url.toString());
+      if (url.searchParams.get("section") !== pillar) {
+        url.searchParams.set("section", pillar);
+        window.history.pushState({}, "", url.toString());
+      }
     }
   };
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onPopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const sec = params.get("section");
+      const validPillars: AdminPillar[] = [
+        "dashboard",
+        "academic",
+        "tests",
+        "students",
+        "comms",
+        "revenue",
+        "app_control",
+        "system",
+      ];
+      if (sec && validPillars.includes(sec as AdminPillar)) {
+        if (sec !== "students") setSelectedCrmStudentId(null);
+        setActivePillar(sec as AdminPillar);
+        setIsSidebarOpen(false);
+      } else if (window.location.pathname === "/admin" || window.location.pathname === "/admin/") {
+        setActivePillar("dashboard");
+        setIsSidebarOpen(false);
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   const handleSelectDestination = (dest: AdminNavigationDestination) => {
     handleSelectPillar(dest.pillar, dest.subTab);
@@ -1004,11 +1043,11 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         title: "Content Hub",
         subtitle: "Syllabus, question bank, import, health & doubts",
         icon: BookOpen,
-        badge: `${totalQuestionsCount}`,
+        badge: totalQuestionsCount > 0 ? totalQuestionsCount.toLocaleString() : undefined,
         category: "Workspace",
         subItems: [
           { id: "academic:syllabus", label: "Syllabus", keywords: "subjects chapters topics", subTab: "syllabus" },
-          { id: "academic:questions", label: "Questions", keywords: "mcq browse edit", subTab: "questions", badge: `${totalQuestionsCount}` },
+          { id: "academic:questions", label: "Questions", keywords: "mcq browse edit", subTab: "questions", badge: totalQuestionsCount > 0 ? totalQuestionsCount.toLocaleString() : undefined },
           ...(rbacPermissions.canCreateQ
             ? [{ id: "academic:import", label: "Import", keywords: "excel csv ai html paste manual", subTab: "import" }]
             : []),
@@ -1255,16 +1294,16 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
  isHeaderScrolled ? "border-[#E6E3DC]" : "border-[#E8E5DF]"
  }`}
         >
-          <div className="px-[22px] sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 max-w-6xl mx-auto w-full">
+          <div className="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3 max-w-6xl mx-auto w-full">
             {/* Left: Menu trigger + context */}
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
               <button
                 type="button"
                 onClick={() => setIsSidebarOpen(true)}
                 aria-label="Open admin menu"
                 aria-expanded={isSidebarOpen}
                 aria-controls="admin-mobile-menu"
-                className="lg:hidden relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[0.75px] border-[#E8E5DF] bg-[#FFFFFF] text-[#111110] transition-colors cursor-pointer hover:bg-[#F1EFEA] active:scale-[0.97] admin-focus"
+                className="lg:hidden relative inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full border-[0.75px] border-[#E8E5DF] bg-[#FFFFFF] text-[#111110] transition-colors cursor-pointer hover:bg-[#F1EFEA] active:scale-[0.97] admin-focus"
               >
                 <span className="relative flex flex-col items-start justify-center gap-[3.5px]" aria-hidden="true">
                   <span className="h-[1.5px] w-4 rounded-full bg-current" />
@@ -1273,13 +1312,13 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 </span>
               </button>
 
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-2 min-w-0">
                   <h1 className="as-headline-sm text-[#111110] truncate">
                     {currentPillarMeta.title}
                   </h1>
-                  <span className="text-[#AAA8A1] text-xs shrink-0" aria-hidden="true">/</span>
-                  <span className="as-eyebrow text-[#7D7C76] truncate">
+                  <span className="hidden sm:inline text-[#AAA8A1] text-xs shrink-0" aria-hidden="true">/</span>
+                  <span className="hidden sm:inline as-eyebrow text-[#7D7C76] truncate">
                     {currentSubItemLabel}
                   </span>
                 </div>
@@ -1430,7 +1469,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
         {/* MAIN SCROLLABLE CONTENT */}
         <div
-          className="flex-1 overflow-y-auto px-[22px] sm:px-6 lg:px-8 py-5 sm:py-6 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:pb-12 admin-scroll"
+          className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] lg:pb-12 admin-scroll"
           onScroll={(e) => setIsHeaderScrolled(e.currentTarget.scrollTop > 8)}
         >
           <div className="max-w-6xl mx-auto">

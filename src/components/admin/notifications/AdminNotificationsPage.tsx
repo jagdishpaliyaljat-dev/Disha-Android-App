@@ -866,10 +866,6 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
             <div className="flex flex-wrap gap-2">
               {filteredTemplates.map((tpl) => {
                 const active = appliedTemplateId === tpl.id;
-                const destLabel =
-                  tpl.tapAction !== "none" && tpl.tapAction !== "custom_url"
-                    ? getNotificationDestination(tpl.tapAction)?.key
-                    : undefined;
                 return (
                   <button
                     key={tpl.id}
@@ -883,17 +879,6 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
  }`}
                   >
                     <span>{tpl.label}</span>
-                    {destLabel && (
-                      <span
-                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
- active
- ? "bg-white/20 text-white"
- : "bg-[#E8E5DF]/70 text-[#7D7C76]"
- }`}
-                      >
-                        {destLabel}
-                      </span>
-                    )}
                   </button>
                 );
               })}

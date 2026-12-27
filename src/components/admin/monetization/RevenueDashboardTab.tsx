@@ -82,7 +82,8 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
 
   const maxGross = Math.max(...dailyTrend.map((d) => d.gross), 100);
   const successRate =
-    totalTx > 0 ? Math.round((successful / totalTx) * 1000) / 10 : 100;
+    totalTx > 0 ? Math.round((successful / totalTx) * 1000) / 10 : null;
+  const hasAnyRevenue = dailyTrend.some((d) => d.gross > 0 || d.orders > 0);
 
   const timeframePresets: Array<{ id: TimeframePreset; label: string }> = [
     { id: "today", label: "Today" },
@@ -95,55 +96,55 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* CSV Export */}
-      <div className="flex items-center justify-end px-1">
+      {/* Responsive Timeframe Pills + CSV Export */}
+      <div className="flex items-center gap-2">
+        <div className="flex-1 min-w-0 grid grid-cols-7 gap-1 p-1 bg-white rounded-2xl border-[0.75px] border-[#E8E5DF]">
+          {timeframePresets.map((preset) => {
+            const active = timeframe === preset.id && !showCustomRange;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => {
+                  setTimeframe(preset.id);
+                  setShowCustomRange(false);
+                }}
+                className={`py-1.5 px-1 rounded-xl text-[11px] font-bold transition-ui cursor-pointer truncate ${
+                  active
+                    ? "bg-[#111110] text-white"
+                    : "text-[#4A4A46] hover:bg-[#F1EFEA]"
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => {
+              setShowCustomRange(!showCustomRange);
+              setTimeframe("custom");
+            }}
+            aria-label="Custom date range"
+            className={`py-1.5 px-1 rounded-xl text-[11px] font-bold transition-ui cursor-pointer flex items-center justify-center gap-1 truncate ${
+              timeframe === "custom" || showCustomRange
+                ? "bg-[#111110] text-white"
+                : "text-[#4A4A46] hover:bg-[#F1EFEA]"
+            }`}
+          >
+            <Calendar className="w-3 h-3 shrink-0" />
+            <span className="hidden sm:inline">Custom</span>
+          </button>
+        </div>
+
         <button
           type="button"
           onClick={() => exportReportToCsv("SUMMARY", timeframe, orders)}
-          className="h-9 px-3 rounded-xl bg-white border-[0.75px] border-[#E8E5DF] text-xs font-bold text-[#4A4A46] flex items-center gap-1.5 cursor-pointer"
+          className="h-9 px-3 rounded-xl bg-white border-[0.75px] border-[#E8E5DF] hover:bg-[#F1EFEA] text-xs font-bold text-[#4A4A46] flex items-center gap-1.5 cursor-pointer shrink-0"
+          aria-label="Export CSV"
         >
           <Download className="w-3.5 h-3.5" />
-          <span>CSV</span>
-        </button>
-      </div>
-
-      {/* Responsive Timeframe Pills */}
-      <div className="grid grid-cols-7 gap-1 p-1 bg-white rounded-2xl border-[0.75px] border-[#E8E5DF]">
-        {timeframePresets.map((preset) => {
-          const active = timeframe === preset.id && !showCustomRange;
-          return (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => {
-                setTimeframe(preset.id);
-                setShowCustomRange(false);
-              }}
-              className={`py-1.5 px-1 rounded-xl text-[11px] font-bold transition-ui cursor-pointer truncate ${
- active
- ? "bg-[#111110] text-white"
- : "text-[#4A4A46] hover:bg-[#F1EFEA]"
- }`}
-            >
-              {preset.label}
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          onClick={() => {
-            setShowCustomRange(!showCustomRange);
-            setTimeframe("custom");
-          }}
-          aria-label="Custom date range"
-          className={`py-1.5 px-1 rounded-xl text-[11px] font-bold transition-ui cursor-pointer flex items-center justify-center gap-1 truncate ${
- timeframe === "custom" || showCustomRange
- ? "bg-[#111110] text-white"
- : "text-[#4A4A46] hover:bg-[#F1EFEA]"
- }`}
-        >
-          <Calendar className="w-3 h-3 shrink-0" />
-          <span className="hidden sm:inline">Custom</span>
+          <span className="hidden sm:inline">CSV</span>
         </button>
       </div>
 
@@ -241,7 +242,9 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
             <span className="text-xs font-bold text-[#AAA8A1]">/ {totalTx}</span>
           </div>
           <div className="mt-1.5 text-[11px] text-[#7D7C76] flex items-center gap-1.5">
-            <span className="text-[#0E5A46] font-bold">{successRate}%</span>
+            <span className="text-[#0E5A46] font-bold">
+              {successRate !== null ? `${successRate}%` : "—"}
+            </span>
             <span>•</span>
             <span className="text-[#B8422B]">{failed} failed</span>
           </div>
@@ -295,8 +298,8 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
           )}
         </div>
 
-        {dailyTrend.length === 0 ? (
-          <div className="py-10 text-center text-xs text-[#AAA8A1]">
+        {dailyTrend.length === 0 || !hasAnyRevenue ? (
+          <div className="py-8 text-center text-xs text-[#7D7C76]">
             No transactions in this timeframe.
           </div>
         ) : (

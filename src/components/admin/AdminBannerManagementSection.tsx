@@ -245,13 +245,13 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
         </span>
       </div>
 
-      <div className="relative aspect-[2/1] rounded-xl overflow-hidden bg-[#111110] border-[0.75px] border-[#E8E5DF] group">
-        {activeBanners.length > 0 ? (
-          (() => {
-            const safePreviewIndex = previewIndex < activeBanners.length ? previewIndex : 0;
-            const previewBanner = activeBanners[safePreviewIndex];
-            return (
-              <>
+      {activeBanners.length > 0 ? (
+        (() => {
+          const safePreviewIndex = previewIndex < activeBanners.length ? previewIndex : 0;
+          const previewBanner = activeBanners[safePreviewIndex];
+          return (
+            <div className="space-y-2.5">
+              <div className="relative aspect-[2/1] rounded-xl overflow-hidden bg-[#111110] border-[0.75px] border-[#E8E5DF] group">
                 <img
                   src={previewBanner?.imageUrl}
                   alt={previewBanner?.title || "Banner preview"}
@@ -261,28 +261,13 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                   decoding="async"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-[#111110]/55 p-3.5 flex flex-col justify-end">
-                  {previewBanner?.badge && (
-                    <span className="self-start px-2 py-0.5 rounded-full bg-[#9E6312] text-[10px] font-semibold text-white mb-1.5 uppercase tracking-wider">
-                      {previewBanner.badge}
-                    </span>
-                  )}
-                  <h4 className="text-white font-semibold text-sm leading-tight truncate">
-                    {previewBanner?.title}
-                  </h4>
-                  {previewBanner?.subtitle && (
-                    <p className="text-white/80 text-[11px] font-medium mt-0.5 truncate">
-                      {previewBanner.subtitle}
-                    </p>
-                  )}
-                </div>
-                <div className="absolute bottom-2.5 right-3 flex gap-1">
+                <div className="absolute bottom-2.5 right-3 flex gap-1 bg-black/40 px-2 py-1 rounded-full">
                   {activeBanners.map((_, i) => (
                     <div
                       key={i}
                       className={`h-1 rounded-full transition-ui ${
- i === safePreviewIndex ? "w-4 bg-white" : "w-1.5 bg-white/40"
- }`}
+                        i === safePreviewIndex ? "w-4 bg-white" : "w-1.5 bg-white/50"
+                      }`}
                     />
                   ))}
                 </div>
@@ -296,16 +281,31 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 )}
-              </>
-            );
-          })()
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center text-[#AAA8A1] text-xs gap-1">
-            <ImageIcon className="w-5 h-5 opacity-60" />
-            <span>No active slides</span>
-          </div>
-        )}
-      </div>
+              </div>
+              <div className="rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] p-3 space-y-1">
+                {previewBanner?.badge && (
+                  <span className="inline-block px-2 py-0.5 rounded-full bg-[#FBF2E1] text-[10px] font-semibold text-[#9E6312] uppercase tracking-wider">
+                    {previewBanner.badge}
+                  </span>
+                )}
+                <h4 className="text-[#111110] font-semibold text-sm leading-tight truncate">
+                  {previewBanner?.title}
+                </h4>
+                {previewBanner?.subtitle && (
+                  <p className="text-[#7D7C76] text-[11px] font-medium truncate">
+                    {previewBanner.subtitle}
+                  </p>
+                )}
+              </div>
+            </div>
+          );
+        })()
+      ) : (
+        <div className="relative aspect-[2/1] rounded-xl overflow-hidden bg-[#111110] border-[0.75px] border-[#E8E5DF] flex flex-col items-center justify-center text-[#AAA8A1] text-xs gap-1">
+          <ImageIcon className="w-5 h-5 opacity-60" />
+          <span>No active slides</span>
+        </div>
+      )}
 
       <div className="flex items-center justify-between text-[11px] text-[#7D7C76] pt-1">
         <span>Home Carousel</span>

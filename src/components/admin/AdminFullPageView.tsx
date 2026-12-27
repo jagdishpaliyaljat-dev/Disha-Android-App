@@ -63,9 +63,9 @@ export const AdminFullPageView: React.FC<AdminFullPageViewProps> = ({
 
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        // Only handle Escape if no nested compact dialog is sitting on top
+        // AdminFullPageView uses role="region", so any open role="dialog" is nested on top.
         const dialogs = document.querySelectorAll('[role="dialog"]');
-        if (dialogs.length > 1) return;
+        if (dialogs.length > 0) return;
         e.stopPropagation();
         onCloseRef.current();
       }
@@ -92,14 +92,14 @@ export const AdminFullPageView: React.FC<AdminFullPageViewProps> = ({
       {/* Sticky Top Header */}
       <header className="shrink-0 bg-[#FAF9F7]/95 md:backdrop-blur-xs border-b-[0.75px] border-[#E8E5DF] pt-[env(safe-area-inset-top,0px)]">
         <div
-          className={`mx-auto w-full ${widthClass} px-[22px] sm:px-6 lg:px-8 min-h-[64px] py-3 flex items-center justify-between gap-3`}
+          className={`mx-auto w-full ${widthClass} px-4 sm:px-6 lg:px-8 min-h-[60px] py-2.5 sm:py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3`}
         >
-          <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={onClose}
               aria-label={backLabel}
-              className="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-10 px-2.5 sm:px-3.5 rounded-full bg-[#F1EFEA] hover:bg-[#E8E5DF] text-[#111110] as-label-md transition-colors shrink-0 cursor-pointer admin-focus"
+              className="inline-flex items-center justify-center gap-1.5 min-w-[38px] h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-full bg-[#F1EFEA] hover:bg-[#E8E5DF] text-[#111110] as-label-md transition-colors shrink-0 cursor-pointer admin-focus"
             >
               <ArrowLeft className="w-4 h-4 shrink-0" strokeWidth={1.85} />
               <span className="hidden sm:inline">{backLabel}</span>
@@ -108,7 +108,7 @@ export const AdminFullPageView: React.FC<AdminFullPageViewProps> = ({
               {eyebrow && (
                 <p className="as-eyebrow text-[#7D7C76] truncate">{eyebrow}</p>
               )}
-              <h2 className="as-headline-sm text-[#111110] truncate leading-snug">
+              <h2 className="as-headline-sm text-[#111110] leading-snug break-words sm:truncate">
                 {title}
               </h2>
               {subtitle && (
@@ -119,7 +119,7 @@ export const AdminFullPageView: React.FC<AdminFullPageViewProps> = ({
             </div>
           </div>
           {headerActions && (
-            <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+            <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end w-full sm:w-auto">
               {headerActions}
             </div>
           )}

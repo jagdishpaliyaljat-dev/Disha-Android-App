@@ -242,8 +242,12 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
 
       <AdminLiveUserPulseStrip
         onNavigateSection={(section) => {
-          if (section === "students") {
+          if (section === "students" || section === "users" || section === "activity") {
             onNavigateSection?.("users");
+            return;
+          }
+          if (section === "analytics") {
+            onNavigateSection?.("analytics");
             return;
           }
           onNavigateSection?.("health");
@@ -307,13 +311,13 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
         </div>
       )}
 
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <div className="flex flex-wrap items-center gap-2">
         {quickLinks.map((item) => (
           <button
             key={item.sec}
             type="button"
             onClick={() => onNavigateSection?.(item.sec)}
-            className="min-h-[40px] px-4 rounded-full bg-[#FFFFFF] border-[0.75px] border-[#E8E5DF] hover:bg-[#F1EFEA] as-label-md text-[#4A4A46] hover:text-[#111110] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            className="min-h-[38px] px-3.5 rounded-full bg-[#FFFFFF] border-[0.75px] border-[#E8E5DF] hover:bg-[#F1EFEA] as-label-md text-[#4A4A46] hover:text-[#111110] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
             {item.label}
           </button>

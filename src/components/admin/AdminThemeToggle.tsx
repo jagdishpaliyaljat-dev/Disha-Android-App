@@ -25,10 +25,10 @@ export const AdminThemeToggle: React.FC<AdminThemeToggleProps> = ({
       <div
         title="Alabaster Studio — Light Mode locked"
         aria-label="Alabaster Studio Light Mode"
-        className={`relative h-9 px-2.5 rounded-full border-[0.75px] border-[#E8E5DF] bg-[#FFFFFF] flex items-center gap-1.5 text-[#4A4A46] select-none ${className}`}
+        className={`relative hidden md:flex h-9 px-2.5 rounded-full border-[0.75px] border-[#E8E5DF] bg-[#FFFFFF] items-center gap-1.5 text-[#4A4A46] select-none ${className}`}
       >
         <Sun className="w-3.5 h-3.5 text-[#0E5A46]" strokeWidth={1.9} aria-hidden="true" />
-        <span className="hidden md:inline as-label-md text-[#4A4A46]">Studio</span>
+        <span className="as-label-md text-[#4A4A46]">Studio</span>
       </div>
     );
   }
