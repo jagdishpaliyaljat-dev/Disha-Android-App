@@ -2,7 +2,7 @@ import * as React from "react";
 import { 
   BookOpen, LayoutDashboard, Users, 
   Database, Settings, ShieldCheck, 
-  Upload, Sparkles, Activity, Cpu, RefreshCw, Newspaper,
+  Upload, Sparkles, Activity, Cpu, RefreshCw, Newspaper, CloudUpload,
   Trophy, ChevronDown, Trash2,
   FileCode, Archive, LogOut, FileSpreadsheet, Home, Bot, ShieldAlert,
   ArchiveRestore, Stethoscope, BarChart3, Layers, Wrench,
@@ -363,6 +363,57 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [showConfirm, setShowConfirm] = React.useState(false);
   const [syncProgress, setSyncProgress] = React.useState<SyncProgressState | null>(null);
   const [pendingSyncCount, setPendingSyncCount] = React.useState<number>(0);
+  const [r2PublishState, setR2PublishState] = React.useState<{
+    status: "idle" | "publishing" | "success" | "error";
+    message?: string;
+  }>({ status: "idle" });
+
+  const handlePublishToR2 = React.useCallback(async () => {
+    if (r2PublishState.status === "publishing") return;
+    setR2PublishState({ status: "publishing" });
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token;
+      if (!token) {
+        setR2PublishState({ status: "error", message: "Please sign in as admin first." });
+        return;
+      }
+      const isNative =
+        typeof window !== "undefined" &&
+        (window as any).Capacitor?.isNativePlatform?.() === true;
+      const endpoint = isNative
+        ? "https://app.dishapyq.online/api/publish-r2"
+        : "/api/publish-r2";
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ force: false }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok || !payload?.ok) {
+        setR2PublishState({
+          status: "error",
+          message: payload?.error || `Failed (HTTP ${res.status})`,
+        });
+        return;
+      }
+      setR2PublishState({
+        status: "success",
+        message:
+          payload?.message ||
+          "R2 publish started! Verified questions will be live in 2–5 min.",
+      });
+      setTimeout(() => setR2PublishState({ status: "idle" }), 8000);
+    } catch (err: any) {
+      setR2PublishState({
+        status: "error",
+        message: err?.message || "Network error triggering R2 publish",
+      });
+    }
+  }, [r2PublishState.status]);
 
   React.useEffect(() => {
     let active = true;
@@ -1143,6 +1194,41 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
             {/* Right: actions */}
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+              {rbacPermissions.canSyncCloud && (
+                <button
+                  type="button"
+                  onClick={handlePublishToR2}
+                  disabled={r2PublishState.status === "publishing"}
+                  className={`flex items-center gap-1.5 min-h-[44px] h-11 px-2.5 sm:px-3 rounded-xl text-sm font-medium transition-colors active:scale-95 cursor-pointer disabled:opacity-60 ${
+                    r2PublishState.status === "success"
+                      ? "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300"
+                      : r2PublishState.status === "error"
+                      ? "bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300"
+                      : "text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
+                  }`}
+                  title={
+                    r2PublishState.message ||
+                    "Publish verified Supabase questions to Cloudflare R2 CDN (students see updates in 2–5 min)"
+                  }
+                  aria-label="Publish to R2 CDN"
+                >
+                  <CloudUpload
+                    className={`w-4 h-4 shrink-0 ${
+                      r2PublishState.status === "publishing" ? "animate-pulse" : ""
+                    }`}
+                  />
+                  <span className="hidden sm:inline">
+                    {r2PublishState.status === "publishing"
+                      ? "Publishing..."
+                      : r2PublishState.status === "success"
+                      ? "R2 Queued"
+                      : r2PublishState.status === "error"
+                      ? "R2 Error"
+                      : "Publish R2"}
+                  </span>
+                </button>
+              )}
+
               {rbacPermissions.canSyncCloud && (
                 <button
                   type="button"

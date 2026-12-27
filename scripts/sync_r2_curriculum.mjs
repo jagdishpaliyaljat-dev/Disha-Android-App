@@ -103,7 +103,6 @@ async function uploadToR2(key, bodyString, cacheControl) {
   const dateStamp = amzDate.slice(0, 8);
   // Objects are stored gzip-compressed: R2 serves the stored
   // Content-Encoding as-is and browsers decompress transparently.
-  // news.json drops from ~484KB to ~96KB on the wire.
   const body = gzipSync(Buffer.from(bodyString, 'utf8'));
   const payloadHash = sha256Hex(body);
 
@@ -283,12 +282,10 @@ async function main() {
 
   const forceSync = process.env.FORCE_R2_SYNC === '1';
   if (!DRY_RUN && !forceSync) {
-    const [remoteManifest, qCount, qMaxUpdated, newsCount, newsMaxUpdated] = await Promise.all([
+    const [remoteManifest, qCount, qMaxUpdated] = await Promise.all([
       fetchRemoteManifest(),
       fetchSupabaseHeadCount('questions?select=id&deleted_at=is.null&or=(verified.is.null,verified.eq.true)'),
       getMaxUpdatedAt('questions', '&deleted_at=is.null&or=(verified.is.null,verified.eq.true)'),
-      fetchSupabaseHeadCount('news_articles?select=id&status=in.(published,scheduled)'),
-      getMaxUpdatedAt('news_articles'),
     ]);
     if (
       remoteManifest &&
@@ -297,12 +294,10 @@ async function main() {
       typeof qCount === 'number' &&
       remoteManifest.totalQuestions === qCount &&
       remoteManifest.maxQuestionUpdatedAt &&
-      remoteManifest.maxQuestionUpdatedAt === qMaxUpdated &&
-      remoteManifest.newsCount === newsCount &&
-      (!newsMaxUpdated || remoteManifest.maxNewsUpdatedAt === newsMaxUpdated)
+      remoteManifest.maxQuestionUpdatedAt === qMaxUpdated
     ) {
       console.log(
-        `[R2 Sync] No changes detected (questions=${qCount}, maxUpdatedAt=${qMaxUpdated}, news=${newsCount}). Skipping full export to save Supabase egress.`
+        `[R2 Sync] No changes detected (questions=${qCount}, maxUpdatedAt=${qMaxUpdated}). Skipping full export to save Supabase egress.`
       );
       return;
     }
@@ -363,16 +358,7 @@ async function main() {
     console.log('[R2 Sync] Orphan check: 0 inconsistencies.');
   }
 
-  console.log('[R2 Sync] Fetching news articles...');
-  const allNewsRows = await fetchAllRestRows('news_articles').catch(() => []);
-  const nowMs = Date.now();
-  const visibleNews = allNewsRows.filter((r) => {
-    if (r.status === 'published') return true;
-    if (r.status === 'scheduled' && r.scheduled_for) return new Date(r.scheduled_for).getTime() <= nowMs;
-    return false;
-  });
-  console.log(`[R2 Sync] Loaded ${visibleNews.length} visible news articles (of ${allNewsRows.length} total).`);
-
+  // News/Exam Guides moved to dishapyq.online website; skip news_articles egress.
   // Strictly allowlisted PUBLIC config keys (never export admin/draft/secret keys)
   const PUBLIC_SETTINGS_KEYS = [
     'admob_config',
@@ -491,13 +477,6 @@ async function main() {
   });
   await uploadToR2('curriculum.json', curriculumPayload, 'public, max-age=604800, s-maxage=2592000');
 
-  const newsPayload = JSON.stringify({
-    generatedAt: new Date().toISOString(),
-    count: visibleNews.length,
-    articles: visibleNews,
-  });
-  await uploadToR2('news.json', newsPayload, 'public, max-age=300, s-maxage=300');
-
   const configPayload = JSON.stringify({
     generatedAt: new Date().toISOString(),
     appSettings: publicSettings,
@@ -534,9 +513,6 @@ async function main() {
     generatedAt: new Date().toISOString(),
     totalQuestions: questions.length,
     maxQuestionUpdatedAt: maxIsoFromRows(questions),
-    newsCount: visibleNews.length,
-    maxNewsUpdatedAt: maxIsoFromRows(allNewsRows),
-    newsHash: sha256Hex(newsPayload).slice(0, 12),
     pyqCount: pyqIndexPapers.length,
     pyqIndexHash: sha256Hex(pyqIndexPayload).slice(0, 12),
     configHash: sha256Hex(configPayload).slice(0, 12),
@@ -546,7 +522,7 @@ async function main() {
   });
   await uploadToR2('manifest.json', manifestPayload, 'public, max-age=300, s-maxage=300');
 
-  console.log(`[R2 Sync] Done! ${DRY_RUN ? '(DRY RUN) ' : ''}Uploaded ${uploadedTopics} topic chunks + ${uploadedPyqCount} PYQ chunks + curriculum.json + news.json (${visibleNews.length}) + config.json + pyq_index.json + manifest.json.`);
+  console.log(`[R2 Sync] Done! ${DRY_RUN ? '(DRY RUN) ' : ''}Uploaded ${uploadedTopics} topic chunks + ${uploadedPyqCount} PYQ chunks + curriculum.json + config.json + pyq_index.json + manifest.json.`);
   console.log('[R2 Sync] Students fetch these files from VITE_CURRICULUM_CDN_URL (bucket public r2.dev / custom domain).');
 }
 
