@@ -382,7 +382,7 @@
     "src/components/NotFoundView.tsx": "87cfa784e7e940fad844bec0c228ccdfae5cf5b0ed84dfffffdc75d242e9285b",
     "src/components/NotificationsPage.tsx": "6ad2d7e62d52252168e9445bce295e9befb3b53f8bec3c04b39485815dd6628b",
     "src/components/OfflineIndicator.tsx": "8d9001e03d12b60ad40c257722a978fdfb2c1e811aae62148d1d3ed9b44a2523",
-    "src/components/OnboardingDialog.tsx": "fdbd6a744a24d4c15acb68a26313420d5c0fbbc26e7bac363508db23c1411c76",
+    "src/components/OnboardingDialog.tsx": "54d453dc0c5e20cbd0a12e5f9c4108e3b0a22cc24d75a1f3806f39bf85d1c7a4",
     "src/components/OverlayErrorBoundary.tsx": "fc742f117cb3feb21d9ab7910fe01b2102737636dbfa3c050ca5cde1a1c46fa9",
     "src/components/PDFExportModal.tsx": "c472ce96d4f9c79bcfd51923c18dfa92208b149d8172f27304062462fff04787",
     "src/components/PWAUpdateToast.tsx": "7357411724656bc62e12386ad1faf0fec8637693a9e36964393b04ef5449662e",

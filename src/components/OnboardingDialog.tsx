@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -526,42 +525,53 @@ export const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
           </button>
         </header>
 
-        {/* Swipeable main slide stage — frame-0 visible (initial={false} prevents WebView rAF opacity-0 trap) */}
+        {/* Swipeable main slide stage — pure CSS entrance (never stalls on WebView rAF / AnimatePresence exit) */}
         <div
           className="flex-1 flex flex-col justify-center py-4 sm:py-6"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={currentSlide.id}
-              initial={{ opacity: 0.4, x: direction > 0 ? 22 : -22 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0.4, x: direction > 0 ? -22 : 22 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-col items-center text-center"
-            >
-              {/* Minimal EduTech Illustration */}
-              <div className="w-full py-2 sm:py-4">
-                <SlideIllustration id={currentSlide.id} />
-              </div>
+          <div
+            key={currentSlide.id}
+            style={{
+              animation: `${direction > 0 ? "disha-onboard-next" : "disha-onboard-prev"} 220ms cubic-bezier(0.22, 1, 0.36, 1) both`,
+            }}
+            className="flex flex-col items-center text-center"
+          >
+            {/* Minimal EduTech Illustration */}
+            <div className="w-full py-2 sm:py-4">
+              <SlideIllustration id={currentSlide.id} />
+            </div>
 
-              {/* Step badge */}
-              <span className="mt-4 inline-flex items-center px-3 py-1 rounded-full bg-[#EEF3FF] text-[#155EEF] text-[11px] font-bold tracking-[0.1em] tabular-nums">
-                {currentSlide.step}
-              </span>
+            {/* Step badge */}
+            <span className="mt-4 inline-flex items-center px-3 py-1 rounded-full bg-[#EEF3FF] text-[#155EEF] text-[11px] font-bold tracking-[0.1em] tabular-nums">
+              {currentSlide.step}
+            </span>
 
-              {/* Title */}
-              <h1 className="mt-3 text-2xl sm:text-[1.75rem] font-bold tracking-tight text-[#0B1F5B] leading-tight">
-                {currentSlide.title}
-              </h1>
+            {/* Title */}
+            <h1 className="mt-3 text-2xl sm:text-[1.75rem] font-bold tracking-tight text-[#0B1F5B] leading-tight">
+              {currentSlide.title}
+            </h1>
 
-              {/* Description (Hindi & English crisp readability) */}
-              <p className="mt-3 max-w-[360px] text-[15px] sm:text-base text-[#334155] leading-relaxed font-medium">
-                {currentSlide.description}
-              </p>
-            </motion.div>
-          </AnimatePresence>
+            {/* Description (Hindi & English crisp readability) */}
+            <p className="mt-3 max-w-[360px] text-[15px] sm:text-base text-[#334155] leading-relaxed font-medium">
+              {currentSlide.description}
+            </p>
+          </div>
+          <style>{`
+            @keyframes disha-onboard-next {
+              from { opacity: 0.72; transform: translate3d(18px, 0, 0); }
+              to { opacity: 1; transform: translate3d(0, 0, 0); }
+            }
+            @keyframes disha-onboard-prev {
+              from { opacity: 0.72; transform: translate3d(-18px, 0, 0); }
+              to { opacity: 1; transform: translate3d(0, 0, 0); }
+            }
+            @media (prefers-reduced-motion: reduce) {
+              @keyframes disha-onboard-next { from { opacity: 1; transform: none; } to { opacity: 1; transform: none; } }
+              @keyframes disha-onboard-prev { from { opacity: 1; transform: none; } to { opacity: 1; transform: none; } }
+            }
+          `}</style>
         </div>
 
         {/* Bottom navigation: 4 Progress indicators + Back + Next / Get Started */}
