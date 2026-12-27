@@ -34,7 +34,7 @@
     "DESIGN.md": "61c0bd1273b89b5147d0c7d790fc0c145014e1b6059f69f4f96bda6265065593",
     "Disha-PYQ-Icon-512x512.png": "c6491e28af39648a6eef3f8299797bbaba8896efa11feaeeb5ed1edf7a22c364",
     "MOTION_AUDIT_2026-12-13.md": "ae9b1c687682d239ae0a447ad10acc0247fb9f4077f8cc4982d59862a3825d2e",
-    "README.md": "4721e3e05eabde9938d3b8e4151a2c8a01ea9cc6b295f1f8ec3ccf35e9b09635",
+    "README.md": "72cdad7b7e47ebae8d4527edb44e664e2ca57110348251f706ac7045dfb323fa",
     "android/.gitignore": "065e4a92a240fe11a0ea230491ad9dabef143f5fd5a3e6884ad6f0395666a971",
     "android/.kotlin/sessions/kotlin-compiler-156929595857392226.salive": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "android/app/.gitignore": "99c54e51ee601a60fbde8016b2cbf717483bc2e92773be86c9247d02a7fa6ea4",
@@ -112,6 +112,7 @@
     "docs/CASHFREE_DOMAIN_SETUP.md": "f1c1902f791041f89b4dda021e939b4418b4cec4cd8c8b776602dd6ae6c1c31f",
     "docs/CLOUDFLARE_MIGRATION_PLAN.md": "0569e1b620c3aec6cb214a32fe25d45586edfdaf6f1349922635940f41ff32cb",
     "docs/PAYMENT_GATEWAY_AUDIT_REPORT.md": "366315aba512509d235e5b858e0df502b346be0b26c1c8d4500281b82c3a39c9",
+    "docs/PLATFORM_ARCHITECTURE.md": "c24390c935c99384e3fd736d41bc1d39ed98a2891afe6b3328afe4335e4b4f76",
     "docs/PREMIUM_SUBSCRIPTION_AUDIT_HINDI_2026-12-12.md": "66c3ef21c4ef988be41f487210c456ab6493e2c44754d30beb2bc667ae8751ce",
     "docs/README.md": "7462081dc805a535a510ba1e6a36fbb379b9abacbd29dcb1f03993d112276b6c",
     "docs/REFACTOR_ROADMAP.md": "498dc4c350bd414cdf1c9a013edcbc3348fa2ef3e9a52d7e2d9fa5a0ae6008a4",
@@ -1245,7 +1246,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-27T10:55:57.233Z",
+  "lastSealedAt": "2026-12-27T11:19:07.793Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
