@@ -1,20 +1,12 @@
-import React, { useState, useRef } from "react";
+import React, { useRef, useState } from "react";
 import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronDown,
+  Globe,
+  Loader2,
   Mail,
   Send,
-  CheckCircle2,
-  AlertCircle,
-  HelpCircle,
-  LifeBuoy,
-  FileQuestion,
-  Sparkles,
-  ExternalLink,
-  Loader2,
-  MessageSquare,
-  ShieldCheck,
-  User,
-  RefreshCw,
-  Globe,
 } from "lucide-react";
 import { LegalPageHeader } from "./legal/LegalPageHeader";
 import { submitContactMessage } from "../utils/contactStorage";
@@ -36,58 +28,41 @@ type SubjectOption =
   | "Account Related Issue"
   | "Other";
 
-const SUBJECT_OPTIONS: SubjectOption[] = [
-  "General Inquiry",
-  "Technical Support",
-  "Incorrect Question Report",
-  "Feedback and Suggestions",
-  "Account Related Issue",
-  "Other",
-];
+type FieldName = "fullName" | "email" | "subject" | "message";
 
-const HELP_CATEGORIES: {
-  title: string;
-  subject: SubjectOption;
-  desc: string;
-  icon: React.ComponentType<{ className?: string }>;
-  iconColor: string;
-  bg: string;
-}[] = [
-  {
-    title: "General Inquiries",
-    subject: "General Inquiry",
-    desc: "Have questions about DishaPYQ or its available features? Send us your message.",
-    icon: HelpCircle,
-    iconColor: "text-disha-purple dark:text-disha-purple-light",
-    bg: "bg-disha-purple/10 dark:bg-disha-purple/15",
-  },
-  {
-    title: "Technical Support",
-    subject: "Technical Support",
-    desc: "Experiencing a problem with login, tests, question loading, or another feature? Tell us what happened so we can investigate.",
-    icon: LifeBuoy,
-    iconColor: "text-amber-600 dark:text-amber-400",
-    bg: "bg-amber-500/10 dark:bg-amber-500/20",
-  },
-  {
-    title: "Report an Incorrect Question",
-    subject: "Incorrect Question Report",
-    desc: "Found an incorrect answer, explanation, or question? Please share the relevant subject, question details, and correct information if available.",
-    icon: FileQuestion,
-    iconColor: "text-disha-purple dark:text-disha-purple-light",
-    bg: "bg-disha-purple/10 dark:bg-disha-purple/20",
-  },
-  {
-    title: "Suggestions and Feedback",
-    subject: "Feedback and Suggestions",
-    desc: "Have an idea that could improve DishaPYQ? We welcome constructive feedback and suggestions.",
-    icon: Sparkles,
-    iconColor: "text-emerald-600 dark:text-emerald-400",
-    bg: "bg-emerald-500/10 dark:bg-emerald-500/20",
-  },
+const SUBJECT_OPTIONS: ReadonlyArray<{ value: SubjectOption; label: string }> = [
+  { value: "General Inquiry", label: "General Inquiry" },
+  { value: "Technical Support", label: "Technical Issue / Bug" },
+  { value: "Incorrect Question Report", label: "Wrong Question / Answer" },
+  { value: "Account Related Issue", label: "Account / Payment Issue" },
+  { value: "Feedback and Suggestions", label: "Feedback / Suggestion" },
+  { value: "Other", label: "Other" },
 ];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const validateField = (field: FieldName, value: string): string => {
+  const trimmed = value.trim();
+  switch (field) {
+    case "fullName":
+      if (!trimmed) return "Please enter your name.";
+      if (trimmed.length < 2) return "Name must be at least 2 characters.";
+      return "";
+    case "email":
+      if (!trimmed) return "Please enter your email address.";
+      if (!EMAIL_REGEX.test(trimmed)) {
+        return "Enter a valid email address (e.g. you@example.com).";
+      }
+      return "";
+    case "subject":
+      if (!value) return "Please choose a topic.";
+      return "";
+    case "message":
+      if (!trimmed) return "Please write your message.";
+      if (trimmed.length < 10) return "Write at least 10 characters so we can help.";
+      return "";
+  }
+};
 
 export const ContactUsPage: React.FC<ContactUsPageProps> = ({
   onNavigateHome,
@@ -97,92 +72,85 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
   onOpenTerms,
   onOpenDisclaimer,
 }) => {
-  // Form State
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState<SubjectOption | "">("");
   const [message, setMessage] = useState("");
 
-  // Validation States
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
+  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
+  const [announcement, setAnnouncement] = useState("");
 
-  // Submission Status
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const formContainerRef = useRef<HTMLElement | null>(null);
-  const formRef = useRef<HTMLFormElement | null>(null);
+  const fieldRefs = useRef<Record<FieldName, HTMLElement | null>>({
+    fullName: null,
+    email: null,
+    subject: null,
+    message: null,
+  });
 
-  // Validate form
-  const validateForm = (values: {
-    fullName: string;
-    email: string;
-    subject: string;
-    message: string;
-  }) => {
-    const errs: Record<string, string> = {};
+  const getValues = (): Record<FieldName, string> => ({
+    fullName,
+    email,
+    subject,
+    message,
+  });
 
-    if (!values.fullName.trim()) {
-      errs.fullName = "Full name is required.";
-    } else if (values.fullName.trim().length < 2) {
-      errs.fullName = "Please enter a valid full name.";
+  const handleFieldChange = (field: FieldName, value: string) => {
+    if (field === "fullName") setFullName(value);
+    if (field === "email") setEmail(value);
+    if (field === "subject") setSubject(value as SubjectOption | "");
+    if (field === "message") setMessage(value);
+
+    // Clear error as soon as the user starts fixing the field
+    if (errors[field]) {
+      const nextErr = validateField(field, value);
+      if (!nextErr) {
+        setErrors((prev) => ({ ...prev, [field]: "" }));
+        setAnnouncement("");
+      }
     }
-
-    if (!values.email.trim()) {
-      errs.email = "Email address is required.";
-    } else if (!EMAIL_REGEX.test(values.email.trim())) {
-      errs.email = "Please enter a valid email address (e.g., student@example.com).";
-    }
-
-    if (!values.subject) {
-      errs.subject = "Please select a subject from the list.";
-    }
-
-    if (!values.message.trim()) {
-      errs.message = "Message cannot be empty.";
-    } else if (values.message.trim().length < 10) {
-      errs.message = "Please describe your question or issue in a little more detail (at least 10 characters).";
-    }
-
-    return errs;
+    if (submitError) setSubmitError(null);
   };
 
-  const handleBlur = (field: string) => {
+  const handleBlur = (field: FieldName) => {
+    const value = getValues()[field];
+    // Validate only after the user has entered something or already touched the field
+    if (!value && !touched[field]) return;
     setTouched((prev) => ({ ...prev, [field]: true }));
-    const currentErrors = validateForm({ fullName, email, subject, message });
-    setErrors(currentErrors);
-  };
-
-  const handleSelectCategory = (cat: SubjectOption) => {
-    setSubject(cat);
-    setTouched((prev) => ({ ...prev, subject: true }));
-    const target = formContainerRef.current || formRef.current;
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    const err = validateField(field, value);
+    setErrors((prev) => ({ ...prev, [field]: err }));
+    if (err) setAnnouncement(err);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
-    // Mark all as touched
-    setTouched({
-      fullName: true,
-      email: true,
-      subject: true,
-      message: true,
-    });
+    const values = getValues();
+    const order: FieldName[] = ["fullName", "email", "subject", "message"];
+    const nextErrors: Partial<Record<FieldName, string>> = {};
+    let firstInvalid: FieldName | null = null;
 
-    const currentErrors = validateForm({ fullName, email, subject, message });
-    setErrors(currentErrors);
-
-    if (Object.keys(currentErrors).length > 0) {
-      return;
+    for (const field of order) {
+      const err = validateField(field, values[field]);
+      if (err) {
+        nextErrors[field] = err;
+        if (!firstInvalid) firstInvalid = field;
+      }
     }
 
-    if (isSubmitting) return; // Prevent duplicate submission
+    setTouched({ fullName: true, email: true, subject: true, message: true });
+    setErrors(nextErrors);
+
+    if (firstInvalid) {
+      fieldRefs.current[firstInvalid]?.focus();
+      setAnnouncement(nextErrors[firstInvalid] || "");
+      return;
+    }
 
     setIsSubmitting(true);
     setSubmitError(null);
@@ -191,28 +159,24 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
       const result = await submitContactMessage({
         name: fullName.trim(),
         email: email.trim(),
-        subject: subject,
+        subject,
         message: message.trim(),
       });
 
       if (result.success) {
         setSubmitSuccess(true);
-        // Clear fields only after confirmed successful persistence
         setFullName("");
         setEmail("");
         setSubject("");
         setMessage("");
         setTouched({});
         setErrors({});
+        setAnnouncement("Message sent successfully.");
       } else {
-        // Preserve entered values on failure and show the real reason
         setSubmitError(result.message);
       }
     } catch (err) {
-      // Unexpected failure - preserve entered values
-      setSubmitError(
-        "We couldn't submit your message right now. Please try again in a moment."
-      );
+      setSubmitError("Could not send your message right now. Please try again.");
       if (import.meta.env.DEV) {
         console.error("Contact submission unexpected error:", err);
       }
@@ -221,384 +185,261 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
     }
   };
 
-  const handleResetFormToSubmitAnother = () => {
-    setSubmitSuccess(false);
-    setSubmitError(null);
+  const inputBaseClass = (hasError: boolean) =>
+    `w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-white dark:bg-ink-900 border text-base text-slate-900 dark:text-slate-50 placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors focus-visible:outline-none focus-visible:ring-2 ${
+      hasError
+        ? "border-rose-500 dark:border-rose-400 focus-visible:ring-rose-500/30"
+        : "border-slate-300 dark:border-ink-600 focus-visible:border-disha-purple dark:focus-visible:border-disha-purple-light focus-visible:ring-disha-purple/25"
+    }`;
+
+  const errorText = (field: FieldName) =>
+    touched[field] && errors[field] ? (
+      <p
+        id={`contact-${field}-error`}
+        className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1"
+      >
+        <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span>{errors[field]}</span>
+      </p>
+    ) : null;
+
+  const describedBy = (field: FieldName, hintId?: string) => {
+    const ids: string[] = [];
+    if (hintId) ids.push(hintId);
+    if (touched[field] && errors[field]) ids.push(`contact-${field}-error`);
+    return ids.length > 0 ? ids.join(" ") : undefined;
   };
 
   return (
     <div className="min-h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 flex flex-col pb-24 select-text">
-      {/* Top Header / Sticky Navigation Bar */}
-            <LegalPageHeader
-        title="Support"
+      <LegalPageHeader
+        title="Contact Us"
         onNavigateHome={onNavigateHome}
         variant="stacked"
         showClose={false}
       />
 
-      {/* Main Content Article */}
-      <div className="max-w-3xl w-full mx-auto px-4 py-8 space-y-8 flex-1">
-        {/* Hero Header */}
-        <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light text-[12px] font-semibold uppercase tracking-wider border border-disha-purple/20 dark:border-disha-purple-light/25">
-            <Mail className="w-3.5 h-3.5" />
-            <span>Support &amp; Assistance</span>
-          </div>
+      {/* Single polite live region for screen reader announcements */}
+      <div className="sr-only" aria-live="polite" role="status">
+        {announcement}
+      </div>
 
-          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
+      <main className="max-w-lg w-full mx-auto px-4 py-6 sm:py-10 space-y-6 flex-1">
+        {/* Minimal Title */}
+        <div className="space-y-1.5">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
             Contact Us
           </h1>
-
-          <p className="text-lg font-bold text-disha-purple dark:text-disha-purple-light">
-            We're Here to Help!
+          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Have a question or issue? Send us a message below.
           </p>
-
-          <div className="max-w-xl mx-auto space-y-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
-            <p>
-              Have a question, suggestion, or issue while using DishaPYQ? We'd love to hear from you.
-            </p>
-            <p>
-              Whether you need technical assistance, want to report an incorrect question, or have
-              suggestions to improve our platform, please contact us using the form below.
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold pt-1">
-              Our goal is to provide a smooth and helpful learning experience for every DishaPYQ user.
-            </p>
-          </div>
         </div>
 
-        {/* How Can We Help You Section */}
+        {/* Main Form */}
         <section
-          aria-labelledby="help-categories-heading"
-          className="space-y-3.5"
-        >
-          <div className="text-center sm:text-left">
-            <h2
-              id="help-categories-heading"
-              className="text-lg font-bold text-slate-900 dark:text-slate-50"
-            >
-              How Can We Help You?
-            </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
-              Select an area below to quickly specify your topic in the form.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {HELP_CATEGORIES.map((cat) => {
-              const Icon = cat.icon;
-              const isSelected = subject === cat.subject;
-              return (
-                <button
-                  key={cat.title}
-                  type="button"
-                  onClick={() => handleSelectCategory(cat.subject)}
-                  className={`text-left p-4 rounded-2xl border transition-ui active:scale-[0.99] cursor-pointer space-y-2 flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
-                    isSelected
-                      ? "ring-2 ring-disha-purple dark:ring-disha-purple-light border-disha-purple dark:border-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/15 shadow-sm"
-                      : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 shadow-xs"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className={`p-2 rounded-xl shrink-0 ${cat.bg}`}>
-                      <Icon className={`w-4 h-4 ${cat.iconColor}`} />
-                    </div>
-                    <span className="text-xs font-semibold text-slate-900 dark:text-slate-50 leading-tight">
-                      {cat.title}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
-                    {cat.desc}
-                  </p>
-                  <div className="pt-1 flex items-center gap-1 text-[12px] font-bold text-disha-purple dark:text-disha-purple-light">
-                    <span>{isSelected ? "Selected for Form" : "Select Topic"}</span>
-                    <span>→</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Contact Form Section */}
-        <section
-          ref={formContainerRef}
           aria-labelledby="contact-form-heading"
-          className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 p-6 sm:p-8 shadow-xs space-y-6"
+          className="bg-white dark:bg-ink-800 rounded-2xl border border-slate-200 dark:border-ink-600 p-5 sm:p-6 shadow-xs"
         >
-          <div>
-            <h2
-              id="contact-form-heading"
-              className="text-xl font-bold text-slate-900 dark:text-slate-50 flex items-center gap-2 font-hindi"
-            >
-              <Send className="w-5 h-5 text-disha-purple dark:text-disha-purple-light" />
-              <span>Send Us a Message</span>
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
-              Fill in the form below. We read every message and respond as quickly as possible.
-            </p>
-          </div>
+          <h2 id="contact-form-heading" className="sr-only">
+            Send a message
+          </h2>
 
-          {/* Success Notification Alert */}
           {submitSuccess ? (
-            <div
-              role="alert"
-              aria-live="polite"
-              className="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-100 space-y-3 animate-in fade-in duration-300"
-            >
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <h3 className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-                    Message Submitted Successfully
-                  </h3>
-                  <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-200 leading-relaxed">
-                    Thank you for contacting DishaPYQ. Your message has been received.
-                  </p>
-                </div>
+            <div role="status" className="py-4 text-center space-y-4">
+              <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
               </div>
-
-              <div className="pt-2 flex flex-wrap gap-3">
+              <div className="space-y-1">
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+                  Message Sent
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  Thanks for contacting us. We&apos;ll get back to you on your email soon.
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
                 <button
                   type="button"
-                  onClick={handleResetFormToSubmitAnother}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-semibold transition-ui cursor-pointer flex items-center gap-1.5 shadow-sm"
+                  onClick={() => {
+                    setSubmitSuccess(false);
+                    setSubmitError(null);
+                    setAnnouncement("");
+                  }}
+                  className="flex-1 min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-ink-600 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-ink-700 text-sm font-semibold transition-colors cursor-pointer"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Send Another Message</span>
+                  Send Another
                 </button>
                 <button
                   type="button"
                   onClick={onStartPracticing}
-                  className="px-4 py-2 bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-slate-700 active:scale-95 text-emerald-800 dark:text-emerald-200 rounded-xl text-xs font-bold transition-ui cursor-pointer"
+                  className="flex-1 min-h-[44px] px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-sm font-semibold transition-colors cursor-pointer"
                 >
-                  <span>Continue Practicing</span>
+                  Back to Practice
                 </button>
               </div>
             </div>
           ) : (
             <form
-              ref={formRef}
               onSubmit={handleSubmit}
+              method="POST"
               noValidate
-              className="space-y-5"
+              aria-labelledby="contact-form-heading"
+              className="space-y-4"
             >
-              {/* Server / Network Error Alert */}
               {submitError && (
                 <div
                   role="alert"
-                  aria-live="assertive"
-                  className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 text-rose-900 dark:text-rose-100 flex items-start gap-3 animate-in fade-in duration-200"
+                  className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-200 text-sm flex items-start gap-2.5"
                 >
-                  <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-                  <div className="space-y-0.5 text-xs">
-                    <span className="font-semibold text-rose-700 dark:text-rose-300 block">
-                      Submission Failed
-                    </span>
-                    <p className="text-rose-800 dark:text-rose-200 font-medium">
-                      {submitError}
-                    </p>
-                  </div>
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+                  <span>{submitError}</span>
                 </div>
               )}
 
-              {/* Field 1: Full Name */}
-              <div className="space-y-1.5">
+              <div>
                 <label
                   htmlFor="contact-full-name"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-between"
+                  className="block text-sm font-medium text-slate-800 dark:text-slate-200 mb-1.5"
                 >
-                  <span>
-                    Full Name <span className="text-rose-500">*</span>
-                  </span>
-                  {touched.fullName && errors.fullName && (
-                    <span className="text-[12px] font-bold text-rose-500" role="alert">
-                      {errors.fullName}
-                    </span>
-                  )}
+                  Name <span className="text-rose-500" aria-hidden="true">*</span>
                 </label>
-                <div className="relative">
-                  <input
-                    id="contact-full-name"
-                    name="fullName"
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => {
-                      setFullName(e.target.value);
-                      if (errors.fullName) {
-                        setErrors((prev) => ({ ...prev, fullName: "" }));
-                      }
-                    }}
-                    onBlur={() => handleBlur("fullName")}
-                    placeholder="Enter your full name"
-                    aria-required="true"
-                    aria-invalid={Boolean(touched.fullName && errors.fullName)}
-                    disabled={isSubmitting}
-                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-ink-700 border text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-hidden transition-ui ${
-                      touched.fullName && errors.fullName
-                        ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-400/20"
-                        : "border-slate-200 dark:border-ink-600 focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20"
-                    }`}
-                  />
-                  <User className="w-4 h-4 text-slate-400 absolute right-3.5 top-3.5 pointer-events-none" />
-                </div>
+                <input
+                  ref={(el) => {
+                    fieldRefs.current.fullName = el;
+                  }}
+                  id="contact-full-name"
+                  name="fullName"
+                  type="text"
+                  required
+                  autoComplete="name"
+                  enterKeyHint="next"
+                  value={fullName}
+                  onChange={(e) => handleFieldChange("fullName", e.target.value)}
+                  onBlur={() => handleBlur("fullName")}
+                  placeholder="Your name"
+                  aria-invalid={Boolean(touched.fullName && errors.fullName)}
+                  aria-describedby={describedBy("fullName")}
+                  disabled={isSubmitting}
+                  className={inputBaseClass(Boolean(touched.fullName && errors.fullName))}
+                />
+                {errorText("fullName")}
               </div>
 
-              {/* Field 2: Email Address */}
-              <div className="space-y-1.5">
+              <div>
                 <label
                   htmlFor="contact-email"
-                  className="text-xs font-semibold text-slate-900 dark:text-slate-50 flex items-center justify-between"
+                  className="block text-sm font-medium text-slate-800 dark:text-slate-200 mb-1.5"
                 >
-                  <span>
-                    Email Address <span className="text-rose-500">*</span>
-                  </span>
-                  {touched.email && errors.email && (
-                    <span className="text-[12px] font-bold text-rose-500" role="alert">
-                      {errors.email}
-                    </span>
-                  )}
+                  Email <span className="text-rose-500" aria-hidden="true">*</span>
                 </label>
-                <div className="relative">
-                  <input
-                    id="contact-email"
-                    name="email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (errors.email) {
-                        setErrors((prev) => ({ ...prev, email: "" }));
-                      }
-                    }}
-                    onBlur={() => handleBlur("email")}
-                    placeholder="Enter your email address"
-                    aria-required="true"
-                    aria-invalid={Boolean(touched.email && errors.email)}
-                    disabled={isSubmitting}
-                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-ink-700 border text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-hidden transition-ui ${
-                      touched.email && errors.email
-                        ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-400/20"
-                        : "border-slate-200 dark:border-ink-600 focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20"
-                    }`}
-                  />
-                  <Mail className="w-4 h-4 text-slate-400 absolute right-3.5 top-3.5 pointer-events-none" />
-                </div>
+                <input
+                  ref={(el) => {
+                    fieldRefs.current.email = el;
+                  }}
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  autoCorrect="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  enterKeyHint="next"
+                  value={email}
+                  onChange={(e) => handleFieldChange("email", e.target.value)}
+                  onBlur={() => handleBlur("email")}
+                  placeholder="you@example.com"
+                  aria-invalid={Boolean(touched.email && errors.email)}
+                  aria-describedby={describedBy("email")}
+                  disabled={isSubmitting}
+                  className={inputBaseClass(Boolean(touched.email && errors.email))}
+                />
+                {errorText("email")}
               </div>
 
-              {/* Field 3: Subject Dropdown */}
-              <div className="space-y-1.5">
+              <div>
                 <label
                   htmlFor="contact-subject"
-                  className="text-xs font-semibold text-slate-900 dark:text-slate-50 flex items-center justify-between"
+                  className="block text-sm font-medium text-slate-800 dark:text-slate-200 mb-1.5"
                 >
-                  <span>
-                    Subject <span className="text-rose-500">*</span>
-                  </span>
-                  {touched.subject && errors.subject && (
-                    <span className="text-[12px] font-bold text-rose-500" role="alert">
-                      {errors.subject}
-                    </span>
-                  )}
+                  Topic <span className="text-rose-500" aria-hidden="true">*</span>
                 </label>
                 <div className="relative">
                   <select
+                    ref={(el) => {
+                      fieldRefs.current.subject = el;
+                    }}
                     id="contact-subject"
                     name="subject"
                     required
                     value={subject}
-                    onChange={(e) => {
-                      setSubject(e.target.value as SubjectOption);
-                      if (errors.subject) {
-                        setErrors((prev) => ({ ...prev, subject: "" }));
-                      }
-                    }}
+                    onChange={(e) => handleFieldChange("subject", e.target.value)}
                     onBlur={() => handleBlur("subject")}
-                    aria-required="true"
                     aria-invalid={Boolean(touched.subject && errors.subject)}
+                    aria-describedby={describedBy("subject")}
                     disabled={isSubmitting}
-                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-ink-700 border text-sm text-slate-900 dark:text-slate-50 focus:outline-hidden transition-ui appearance-none cursor-pointer ${
-                      touched.subject && errors.subject
-                        ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-400/20"
-                        : "border-slate-200 dark:border-ink-600 focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20"
-                    }`}
+                    className={`${inputBaseClass(Boolean(touched.subject && errors.subject))} appearance-none pr-10 cursor-pointer`}
                   >
-                    <option value="" disabled>
-                      Select a reason or topic
-                    </option>
+                    <option value="">Select a topic</option>
                     {SUBJECT_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
                       </option>
                     ))}
                   </select>
-                  <div className="absolute right-3.5 top-3.5 pointer-events-none text-slate-400">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </div>
+                  <ChevronDown
+                    className="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
                 </div>
+                {errorText("subject")}
               </div>
 
-              {/* Field 4: Message Multiline */}
-              <div className="space-y-1.5">
+              <div>
                 <label
                   htmlFor="contact-message"
-                  className="text-xs font-semibold text-slate-900 dark:text-slate-50 flex items-center justify-between"
+                  className="block text-sm font-medium text-slate-800 dark:text-slate-200 mb-1.5"
                 >
-                  <span>
-                    Message <span className="text-rose-500">*</span>
-                  </span>
-                  {touched.message && errors.message && (
-                    <span className="text-[12px] font-bold text-rose-500" role="alert">
-                      {errors.message}
-                    </span>
-                  )}
+                  Message <span className="text-rose-500" aria-hidden="true">*</span>
                 </label>
+                <p id="contact-message-hint" className="text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+                  At least 10 characters.
+                </p>
                 <textarea
+                  ref={(el) => {
+                    fieldRefs.current.message = el;
+                  }}
                   id="contact-message"
                   name="message"
-                  rows={5}
+                  rows={4}
                   required
+                  minLength={10}
+                  maxLength={5000}
                   value={message}
-                  onChange={(e) => {
-                    setMessage(e.target.value);
-                    if (errors.message) {
-                      setErrors((prev) => ({ ...prev, message: "" }));
-                    }
-                  }}
+                  onChange={(e) => handleFieldChange("message", e.target.value)}
                   onBlur={() => handleBlur("message")}
-                  placeholder="Describe your question or issue in detail"
-                  aria-required="true"
+                  placeholder="Write your question or issue here..."
                   aria-invalid={Boolean(touched.message && errors.message)}
+                  aria-describedby={describedBy("message", "contact-message-hint")}
                   disabled={isSubmitting}
-                  className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-ink-700 border text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-hidden transition-ui resize-y font-hindi ${
-                    touched.message && errors.message
-                      ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-400/20"
-                      : "border-slate-200 dark:border-ink-600 focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-2 focus:ring-disha-purple/20"
-                  }`}
+                  className={`${inputBaseClass(Boolean(touched.message && errors.message))} resize-y font-hindi`}
                 />
-                <span className="text-[12px] text-slate-500 dark:text-slate-400 block text-right font-medium">
-                  {message.length} characters
-                </span>
+                {errorText("message")}
               </div>
 
-              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full min-h-[46px] py-3.5 px-6 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100 text-white font-semibold text-sm shadow-sm transition-ui flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="w-full min-h-[48px] px-5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-ink-800"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Sending Message...</span>
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <span>Sending...</span>
                   </>
                 ) : (
                   <>
-                    <Send className="w-4 h-4" />
+                    <Send className="w-4 h-4" aria-hidden="true" />
                     <span>Send Message</span>
                   </>
                 )}
@@ -607,153 +448,79 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
           )}
         </section>
 
-        {/* Contact Information Section */}
-        <section
-          aria-labelledby="contact-info-heading"
-          className="bg-white dark:bg-ink-800 rounded-3xl border border-slate-200 dark:border-ink-600 p-6 sm:p-7 shadow-xs space-y-4"
-        >
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-            <h2
-              id="contact-info-heading"
-              className="text-base font-semibold text-slate-900 dark:text-white"
-            >
-              DishaPYQ Contact Information
-            </h2>
-          </div>
-
-          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-            You can also connect with DishaPYQ through our official website and verified support channel:
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-            {/* Telegram Channel */}
-            <a
-              href="https://t.me/disha2020_official"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-3.5 rounded-2xl bg-slate-50 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light transition-colors flex items-center gap-3 group"
-            >
-              <div className="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-900/40 text-sky-600 dark:text-sky-300 flex items-center justify-center shrink-0">
-                <Send className="w-4 h-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <span className="text-[12px] font-bold uppercase tracking-wider text-slate-400 block">
-                  Telegram Channel
-                </span>
-                <span className="text-xs font-semibold text-slate-800 dark:text-white truncate block group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
-                  t.me/disha2020_official
-                </span>
-              </div>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors" />
-            </a>
-
-            {/* Website Link */}
-            <a
-              href="https://dishapyq.online"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-3.5 rounded-2xl bg-slate-50 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light transition-colors flex items-center gap-3 group"
-            >
-              <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                <Globe className="w-4 h-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <span className="text-[12px] font-bold uppercase tracking-wider text-slate-400 block">
-                  Official Website
-                </span>
-                <span className="text-xs font-semibold text-slate-800 dark:text-white truncate block group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
-                  https://dishapyq.online
-                </span>
-              </div>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors" />
-            </a>
-
-            {/* Verified Support Email */}
-            <a
-              href="mailto:contact@dishapyq.online"
-              className="p-3.5 rounded-2xl bg-slate-50 dark:bg-ink-700 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light transition-colors flex items-center gap-3 group"
-            >
-              <div className="w-9 h-9 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                <Mail className="w-4 h-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <span className="text-[12px] font-bold uppercase tracking-wider text-slate-400 block">
-                  Support Email
-                </span>
-                <span className="text-xs font-semibold text-slate-800 dark:text-white truncate block group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors">
-                  contact@dishapyq.online
-                </span>
-              </div>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light transition-colors" />
-            </a>
-          </div>
-
-          <div className="pt-2 text-xs text-slate-400 dark:text-slate-500 leading-normal">
-            <p>
-              Note: DishaPYQ is an independent online learning and MCQ practice platform. All technical and question queries submitted through the form or official support email are reviewed by our team.
-            </p>
-          </div>
-        </section>
-
-        {/* Practice Callout Banner */}
-        <section className="bg-gradient-to-br from-disha-purple to-disha-purple-deep text-white rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-lg">
-          <div className="space-y-1">
-            <h3 className="text-xl sm:text-2xl font-bold text-white">
-              Ready to Practice MCQs?
-            </h3>
-            <p className="text-xs text-purple-100 max-w-md mx-auto">
-              Test your knowledge with chapter-wise quizzes, official PYQ vault, and timed test simulator.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onStartPracticing}
-            className="min-h-[44px] px-6 py-2.5 bg-white hover:bg-slate-100 active:scale-95 text-disha-purple font-semibold text-xs rounded-xl shadow-md transition-ui cursor-pointer inline-flex items-center gap-2"
+        {/* Simple Direct Contact Links */}
+        <section aria-label="Direct contact links" className="divide-y divide-slate-200 dark:divide-ink-600 rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 overflow-hidden">
+          <a
+            href="mailto:contact@dishapyq.online"
+            className="flex items-center justify-between gap-3 px-4 min-h-[52px] hover:bg-slate-50 dark:hover:bg-ink-700/60 transition-colors"
           >
-            <span>Start Practicing Now</span>
-            <span>→</span>
-          </button>
+            <span className="flex items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-200">
+              <Mail className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0" aria-hidden="true" />
+              Email
+            </span>
+            <span className="text-sm text-slate-900 dark:text-slate-50 font-medium truncate">
+              contact@dishapyq.online
+            </span>
+          </a>
+
+          <a
+            href="https://t.me/disha2020_official"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between gap-3 px-4 min-h-[52px] hover:bg-slate-50 dark:hover:bg-ink-700/60 transition-colors"
+          >
+            <span className="flex items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-200">
+              <Send className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
+              Telegram
+            </span>
+            <span className="text-sm text-slate-900 dark:text-slate-50 font-medium truncate">
+              @disha2020_official
+            </span>
+          </a>
+
+          <a
+            href="https://dishapyq.online"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between gap-3 px-4 min-h-[52px] hover:bg-slate-50 dark:hover:bg-ink-700/60 transition-colors"
+          >
+            <span className="flex items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-200">
+              <Globe className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
+              Website
+            </span>
+            <span className="text-sm text-slate-900 dark:text-slate-50 font-medium truncate">
+              dishapyq.online
+            </span>
+          </a>
         </section>
 
-        {/* Trust & Legal Navigation Footer */}
-        <footer className="pt-4 border-t border-slate-200/80 dark:border-ink-600 text-center space-y-3">
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-            <button
-              type="button"
-              onClick={onNavigateHome}
-              className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
-            >
-              Home
-            </button>
-            <span>•</span>
+        {/* Minimal Footer */}
+        <footer className="pt-2 text-center space-y-2">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
             <button
               type="button"
               onClick={onOpenAbout}
               className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
-              About Us
+              About
             </button>
-            <span>•</span>
+            <span aria-hidden="true">·</span>
             <button
               type="button"
               onClick={onOpenPrivacyPolicy}
               className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
-              Privacy Policy
+              Privacy
             </button>
-            <span>•</span>
+            <span aria-hidden="true">·</span>
             <button
               type="button"
               onClick={onOpenTerms}
               className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors cursor-pointer"
             >
-              Terms of Service
+              Terms
             </button>
-            <span>•</span>
-            <span className="text-slate-800 dark:text-slate-200 font-bold">Contact Us</span>
-            <span>•</span>
+            <span aria-hidden="true">·</span>
             <button
               type="button"
               onClick={onOpenDisclaimer}
@@ -762,12 +529,9 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
               Disclaimer
             </button>
           </div>
-
-          <p className="text-[12px] text-slate-400 dark:text-slate-500">
-            © 2026 DishaPYQ. All rights reserved. Online MCQ Practice Platform.
-          </p>
+          <p className="text-xs text-slate-400 dark:text-slate-500">© 2026 DishaPYQ</p>
         </footer>
-      </div>
+      </main>
     </div>
   );
 };

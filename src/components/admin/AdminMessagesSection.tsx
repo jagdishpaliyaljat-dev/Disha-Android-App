@@ -120,7 +120,7 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
   const formatDate = (date: any) => {
     if (!date) return "N/A";
     try {
-      return new Date(date).toLocaleString();
+      return new Date(date).toLocaleString("en-IN");
     } catch {
       return "N/A";
     }
@@ -205,7 +205,10 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
             <div className="relative">
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#AAA8A1]" />
               <input
+                id="admin-inbox-search"
+                name="admin-inbox-search"
                 type="text"
+                aria-label="Search inbox messages"
                 placeholder="Search name, email or subject..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -213,10 +216,11 @@ export const AdminMessagesSection: React.FC<{ onBackToAdmin?: () => void }> = ()
               />
             </div>
 
-            <div className="grid grid-cols-4 gap-1 p-1 bg-[#F1EFEA] rounded-xl">
+            <div className="grid grid-cols-5 gap-1 p-1 bg-[#F1EFEA] rounded-xl">
               {[
                 { id: "all", label: "All" },
                 { id: "new", label: "New" },
+                { id: "read", label: "Read" },
                 { id: "replied", label: "Solved" },
                 { id: "archived", label: "Archived" },
               ].map((st) => (

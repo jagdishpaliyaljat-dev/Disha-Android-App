@@ -43,6 +43,7 @@ function corsHeaders(origin: string | null): Record<string, string> {
     DEFAULT_ORIGIN,
     "https://dishapyq.online",
     "https://www.dishapyq.online",
+    "https://app.dishapyq.online",
     "https://localhost",
     "http://localhost",
     "http://localhost:5173",

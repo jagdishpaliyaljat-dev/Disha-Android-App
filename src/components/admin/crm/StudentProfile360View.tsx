@@ -54,7 +54,7 @@ const PLAN_DEFAULT_DAYS: Record<string, number> = {
 const formatDateSafe = (val?: string | null): string => {
   if (!val) return '—';
   const ts = Date.parse(val);
-  return Number.isFinite(ts) ? new Date(ts).toLocaleDateString() : '—';
+  return Number.isFinite(ts) ? new Date(ts).toLocaleDateString("en-IN") : '—';
 };
 
 const formatLastOpenSafe = (val?: string | null): string => {
@@ -965,7 +965,7 @@ export const StudentProfile360View: React.FC<Props> = ({
                         </div>
                         <p className="text-[11px] text-[#4A4A46] line-clamp-2">{n.message}</p>
                         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-[#AAA8A1]">
-                          <span>{new Date(n.created_at).toLocaleString()}</span>
+                          <span>{new Date(n.created_at).toLocaleString('en-IN')}</span>
                           <DirectPushStatusChip status={n.push_status} />
                         </div>
                       </div>

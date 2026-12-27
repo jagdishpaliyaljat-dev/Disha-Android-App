@@ -446,7 +446,10 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
           <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-[#AAA8A1] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
+              id="admin-question-reports-search"
+              name="admin-question-reports-search"
               type="text"
+              aria-label="Search question reports by text, ID, or student"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search question, ID, student..."
@@ -560,7 +563,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
 
                   <span className="text-[10px] text-[#AAA8A1] flex items-center gap-1">
                     <Clock className="w-3 h-3" />
-                    {new Date(report.reportedAt).toLocaleDateString()}
+                    {new Date(report.reportedAt).toLocaleDateString("en-IN")}
                   </span>
                 </div>
 

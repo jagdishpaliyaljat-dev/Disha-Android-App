@@ -403,7 +403,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                 Ad Formats
               </h3>
               <span className="text-[11px] font-semibold text-[#AAA8A1]">
-                {isTestBanner ? 'Using Test Banner' : 'Custom Banner ID'}
+                {isTestBanner ? 'Using Test Banner' : 'Live Banner ID'}
               </span>
             </div>
 

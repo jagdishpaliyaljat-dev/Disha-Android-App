@@ -307,10 +307,19 @@ export const HomeTab: React.FC<HomeTabProps> = ({
 
   const [centerConfig, setCenterConfig] = useState<AppConfigurationPayload>(() => getLocalLiveConfiguration());
   useEffect(() => {
-    fetchLiveAppConfiguration().then(setCenterConfig).catch(() => {});
+    fetchLiveAppConfiguration(true).then(setCenterConfig).catch(() => {});
     const onConfigChange = () => setCenterConfig(getLocalLiveConfiguration());
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        fetchLiveAppConfiguration(true).then(setCenterConfig).catch(() => {});
+      }
+    };
     window.addEventListener("disha_app_config_center_updated", onConfigChange);
-    return () => window.removeEventListener("disha_app_config_center_updated", onConfigChange);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("disha_app_config_center_updated", onConfigChange);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
 
   const isHomeSectionVisible = (sectionId: string) => {
@@ -320,7 +329,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
 
   const handlePullRefresh = async () => {
     try {
-      const latest = await fetchLiveAppConfiguration();
+      const latest = await fetchLiveAppConfiguration(true);
       setCenterConfig(latest);
       window.dispatchEvent(new CustomEvent("disha_app_config_center_updated"));
       window.dispatchEvent(new CustomEvent("disha_broadcast_refresh_requested"));
@@ -436,6 +445,58 @@ export const HomeTab: React.FC<HomeTabProps> = ({
 
       {/* MAIN CONTENT CANVAS (outer App.tsx owns the single <main> landmark and bottom nav clearance) */}
       <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-2.5 sm:pt-4 space-y-2.5 sm:space-y-4 pb-2">
+
+        {/* TOP NOTICE STRIP (controlled from Admin → App Control → Status) */}
+        {centerConfig.announcement?.enabled && centerConfig.announcement?.message?.trim() && (() => {
+          const ann = centerConfig.announcement;
+          const toneClass =
+            ann.type === "critical"
+              ? "bg-rose-50 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-100"
+              : ann.type === "warning"
+              ? "bg-amber-50 dark:bg-amber-950/35 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-100"
+              : ann.type === "success"
+              ? "bg-emerald-50 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-100"
+              : "bg-disha-purple/10 dark:bg-disha-purple/20 border-disha-purple/25 dark:border-disha-purple-light/30 text-slate-900 dark:text-slate-100";
+          const hasActionTab = Boolean(ann.actionTab && ann.actionTab !== "home");
+          const canWholeClick = hasActionTab && !ann.actionText;
+          return (
+            <div
+              role="status"
+              onClick={canWholeClick ? () => onNavigateTab?.(ann.actionTab as ActiveTab) : undefined}
+              onKeyDown={
+                canWholeClick
+                  ? (e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onNavigateTab?.(ann.actionTab as ActiveTab);
+                      }
+                    }
+                  : undefined
+              }
+              tabIndex={canWholeClick ? 0 : undefined}
+              className={`rounded-2xl px-3.5 py-2.5 border text-xs sm:text-sm leading-relaxed font-hindi flex items-center justify-between gap-2.5 ${toneClass} ${canWholeClick ? "cursor-pointer active:scale-[0.99] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple" : ""}`}
+            >
+              <div className="min-w-0 flex-1">
+                {ann.title && (
+                  <span className="font-semibold mr-1.5">{ann.title}:</span>
+                )}
+                <span className="font-medium break-words">{ann.message}</span>
+              </div>
+              {ann.actionText && ann.actionTab && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab?.(ann.actionTab as ActiveTab)}
+                  className="shrink-0 inline-flex items-center min-h-[38px] px-3 py-1.5 rounded-lg bg-disha-purple text-white font-medium text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                >
+                  {ann.actionText}
+                </button>
+              )}
+              {canWholeClick && (
+                <ChevronRight className="w-4 h-4 shrink-0 opacity-70" aria-hidden="true" />
+              )}
+            </div>
+          );
+        })()}
 
         {/* 2. PROMINENT BANNER CAROUSEL (Fixed-height hero painted before async alerts for zero above-the-fold CLS) */}
         {isHomeSectionVisible("hero_banners") && (
@@ -628,37 +689,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </section>
         </div>
 
-        {/* ASYNC ANNOUNCEMENTS, BROADCASTS & VIP STRIP (placed below core above-the-fold grid to keep CLS < 0.1) */}
-        {centerConfig.announcement?.enabled && centerConfig.announcement?.message && (
-          <div
-            className={`rounded-[20px] px-4 py-2.5 border text-xs flex items-center justify-between gap-2 ${
- centerConfig.announcement.type === "critical"
- ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200"
- : centerConfig.announcement.type === "warning"
- ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200"
- : centerConfig.announcement.type === "success"
- ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
- : "bg-disha-purple/10 border-disha-purple/25 text-slate-800 dark:text-slate-100"
- }`}
-          >
-            <div className="min-w-0">
-              {centerConfig.announcement.title && (
-                <span className="font-semibold mr-1.5">{centerConfig.announcement.title}:</span>
-              )}
-              <span className="font-medium">{centerConfig.announcement.message}</span>
-            </div>
-            {centerConfig.announcement.actionText && centerConfig.announcement.actionTab && (
-              <button
-                type="button"
-                onClick={() => onNavigateTab?.(centerConfig.announcement.actionTab as ActiveTab)}
-                className="shrink-0 inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-lg bg-disha-purple text-white font-medium text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-              >
-                {centerConfig.announcement.actionText}
-              </button>
-            )}
-          </div>
-        )}
-
+        {/* ASYNC BROADCASTS & VIP STRIP */}
         {isHomeSectionVisible("announcement_bar") && (
           <HomeBroadcastBanner
             notifications={notifications}

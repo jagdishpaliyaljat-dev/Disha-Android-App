@@ -191,7 +191,10 @@ export const StudentDirectoryTab: React.FC<Props> = ({ role, onSelectStudent }) 
           <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-[#AAA8A1] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
+              id="admin-student-directory-search"
+              name="admin-student-directory-search"
               type="text"
+              aria-label="Search students by name, email, or phone"
               value={query.search}
               onChange={(e) => setQuery((p) => ({ ...p, search: e.target.value, page: 1 }))}
               placeholder="Search name, email, phone..."

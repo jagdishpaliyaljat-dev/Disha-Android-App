@@ -12,7 +12,15 @@ const FALLBACK_ADMIN_EMAILS = [
 
 function getCorsHeaders(req: Request) {
   const defaultOrigin = Deno.env.get("APP_URL") || "https://dishapyq.online";
-  const allowed = [defaultOrigin, "https://localhost", "http://localhost", "capacitor://localhost"];
+  const allowed = [
+    defaultOrigin,
+    "https://dishapyq.online",
+    "https://www.dishapyq.online",
+    "https://app.dishapyq.online",
+    "https://localhost",
+    "http://localhost",
+    "capacitor://localhost",
+  ];
   const origin = req.headers.get("origin");
   const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
   return {

@@ -26,6 +26,7 @@ const KEY_VERSIONS_CACHE = 'disha_app_config_versions_v1';
 const KEY_FEATURE_CACHE = 'disha_feature_control_ext_v1';
 
 let inMemoryLiveConfig: AppConfigurationPayload | null = null;
+let hasFetchedLiveFromCloud = false;
 let inMemoryDraftConfig: AppConfigurationPayload | null = null;
 let inMemoryVersions: AppConfigurationVersionRecord[] = [];
 let inMemoryFeatures: FeatureControlItem[] = [];
@@ -251,6 +252,7 @@ export function invalidateConfigCache(newConfig?: AppConfigurationPayload): void
     syncLegacyAppConfigBridge(inMemoryLiveConfig);
   } else {
     inMemoryLiveConfig = null;
+    hasFetchedLiveFromCloud = false;
     if (typeof localStorage !== 'undefined') {
       try {
         localStorage.removeItem(KEY_LIVE_CONFIG);
@@ -263,21 +265,53 @@ export function invalidateConfigCache(newConfig?: AppConfigurationPayload): void
 }
 
 export async function fetchLiveAppConfiguration(forceRefresh = false): Promise<AppConfigurationPayload> {
-  if (!forceRefresh && inMemoryLiveConfig) return inMemoryLiveConfig;
+  if (!forceRefresh && hasFetchedLiveFromCloud && inMemoryLiveConfig) return inMemoryLiveConfig;
   if (!isTestEnv() && isSupabaseConfigured()) {
     try {
-      const { data, error } = await supabase
+      const { data: rows, error } = await supabase
         .from('app_settings')
-        .select('value, updated_at, updated_by')
-        .eq('key', 'app_global_configuration_live')
-        .maybeSingle();
+        .select('key, value, updated_at, updated_by')
+        .in('key', ['app_global_configuration_live', 'users_app_control_v2']);
 
-      if (!error && data?.value) {
+      if (!error && Array.isArray(rows) && rows.length > 0) {
+        const liveRow = rows.find((r: any) => r.key === 'app_global_configuration_live');
+        const controlRow = rows.find((r: any) => r.key === 'users_app_control_v2');
+
+        const baseVal = (liveRow?.value as Partial<AppConfigurationPayload>) || {};
+        const liveTs = liveRow?.updated_at ? Date.parse(liveRow.updated_at) : 0;
+        const controlTs = controlRow?.updated_at ? Date.parse(controlRow.updated_at) : 0;
+        const useControlOverlay = Boolean(
+          controlRow?.value && (!liveRow?.value || controlTs >= liveTs)
+        );
+
+        let effectiveVal: Partial<AppConfigurationPayload> = { ...baseVal };
+        let effectiveUpdatedAt = liveRow?.updated_at || (baseVal as any).updatedAt;
+        let effectiveUpdatedBy = liveRow?.updated_by || (baseVal as any).updatedBy;
+
+        if (useControlOverlay) {
+          const ctrl = controlRow!.value as any;
+          if (ctrl?.status) {
+            effectiveVal = {
+              ...effectiveVal,
+              announcement: {
+                ...(effectiveVal.announcement || DEFAULT_APP_CONFIGURATION.announcement),
+                enabled: Boolean(ctrl.status.noticeStripEnabled),
+                type: ctrl.status.noticeStripType ?? effectiveVal.announcement?.type ?? 'info',
+                message: ctrl.status.noticeStripText ?? effectiveVal.announcement?.message ?? '',
+                actionTab: ctrl.status.noticeStripActionTab ?? effectiveVal.announcement?.actionTab ?? 'home',
+              },
+            };
+          }
+          effectiveUpdatedAt = controlRow!.updated_at || effectiveUpdatedAt;
+          effectiveUpdatedBy = controlRow!.updated_by || effectiveUpdatedBy;
+        }
+
         const merged = mergeWithDefaults({
-          ...(data.value as Partial<AppConfigurationPayload>),
-          updatedAt: data.updated_at || (data.value as any).updatedAt,
-          updatedBy: data.updated_by || (data.value as any).updatedBy,
+          ...effectiveVal,
+          updatedAt: effectiveUpdatedAt,
+          updatedBy: effectiveUpdatedBy,
         });
+        hasFetchedLiveFromCloud = true;
         invalidateConfigCache(merged);
         return merged;
       }

@@ -283,7 +283,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     initialNav.pillar === "app_control" && initialNav.subTab ? (initialNav.subTab as AppControlTabId) : "status"
   );
   const [subTabSystem, setSubTabSystem] = React.useState<SystemTabId>(
-    initialNav.pillar === "system" && initialNav.subTab ? (initialNav.subTab as SystemTabId) : "admob"
+    initialNav.pillar === "system" && initialNav.subTab ? (initialNav.subTab as SystemTabId) : "ai"
   );
   const [subTabAI, setSubTabAI] = React.useState<"tokens" | "keys">("tokens");
 
@@ -378,7 +378,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [isAdminMenuOpen, setIsAdminMenuOpen] = React.useState(false);
   const adminMenuRef = React.useRef<HTMLDivElement>(null);
 
-  useBackHandler(activePillar !== "dashboard", () => handleSelectPillar("dashboard"));
   useBackHandler(isSidebarOpen, () => setIsSidebarOpen(false));
   useBackHandler(isAdminMenuOpen, () => setIsAdminMenuOpen(false));
   useBackHandler(showExcelCsvImporter, () => setShowExcelCsvImporter(false));

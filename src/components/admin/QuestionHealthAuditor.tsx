@@ -69,12 +69,29 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
 }) => {
   // Store & chapters resolution
   const [localStore, setLocalStore] = useState<UserQuestionsStore>(() => propsStore || loadUserQuestionsStore());
+  useEffect(() => {
+    if (propsStore) {
+      setLocalStore(propsStore);
+    }
+  }, [propsStore]);
   const chapters = useMemo(() => propsChapters || getCombinedChapters(localStore), [propsChapters, localStore]);
 
   // All combined active questions
   const allQuestions = useMemo(() => {
     return getCombinedQuestions(chapters, localStore);
   }, [chapters, localStore]);
+
+  // Catalog total (includes R2 lazy-loaded topics whose questions haven't been hydrated locally yet)
+  const catalogQuestionCount = useMemo(() => {
+    let total = 0;
+    for (const ch of chapters) {
+      for (const t of ch.topics || []) {
+        const inlineCount = (t.questions || []).length;
+        total += inlineCount > 0 ? inlineCount : Number(t.questionCount) || 0;
+      }
+    }
+    return total;
+  }, [chapters]);
 
   // Auditor summary & scan state
   const [summary, setSummary] = useState<ContentHealthSummary | null>(() => loadHealthAuditCache());
@@ -570,10 +587,20 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#AAA8A1]">Total MCQs</p>
               <Layers className="w-4 h-4 text-[#AAA8A1]" />
             </div>
-            <p className="text-xl font-black text-[#111110] mt-1">
-              {summary ? summary.totalAudited : allQuestions.length}
+            <p className="text-xl font-black text-[#111110] mt-1 tabular-nums">
+              {summary && summary.totalAudited > 0
+                ? summary.totalAudited.toLocaleString("en-IN")
+                : allQuestions.length > 0
+                  ? allQuestions.length.toLocaleString("en-IN")
+                  : catalogQuestionCount > 0
+                    ? catalogQuestionCount.toLocaleString("en-IN")
+                    : "0"}
             </p>
-            <p className="text-[10px] text-[#7D7C76] font-medium">In active repository</p>
+            <p className="text-[10px] text-[#7D7C76] font-medium">
+              {allQuestions.length === 0 && catalogQuestionCount > 0
+                ? "Catalog count (open topic to hydrate)"
+                : "In active repository"}
+            </p>
           </div>
 
           {/* Critical Issues */}
@@ -702,7 +729,10 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
           <div className="relative flex-1 max-w-sm">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#AAA8A1]" />
             <input
+              id="admin-health-auditor-search"
+              name="admin-health-auditor-search"
               type="text"
+              aria-label="Search questions by text, formula, or ID"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search question text, formula, or ID..."

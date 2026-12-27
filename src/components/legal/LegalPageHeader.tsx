@@ -59,7 +59,7 @@ export const LegalPageHeader: React.FC<LegalPageHeaderProps> = ({
         >
           {stacked ? (
             <>
-              <AppLogo size="sm" />
+              <AppLogo size="sm" variant="icon" />
               <div className="flex flex-col min-w-0">
                 <span className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight tracking-tight truncate">
                   DISHA{" "}

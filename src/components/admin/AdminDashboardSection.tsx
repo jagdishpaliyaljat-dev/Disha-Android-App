@@ -63,6 +63,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   const [localSubjectCount, setLocalSubjectCount] = React.useState(0);
   const [localQuestionCount, setLocalQuestionCount] = React.useState(0);
   const [liveTestsCount, setLiveTestsCount] = React.useState(0);
+  const [pyqPapersCount, setPyqPapersCount] = React.useState(0);
   const [pendingReportsCount, setPendingReportsCount] = React.useState(0);
   const [loading, setLoading] = React.useState(true);
   const [refreshTrigger, setRefreshTrigger] = React.useState(0);
@@ -78,10 +79,11 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
     const loadData = async () => {
       setLoading(true);
       try {
-        const [usersRes, fetchedUserCounts, liveTestsRes, questionsRes, reportsRes] = await Promise.all([
+        const [usersRes, fetchedUserCounts, liveTestsRes, pyqRes, questionsRes, reportsRes] = await Promise.all([
           fetchRegisteredUsers(undefined, 120),
           fetchRegisteredUserCounts(),
           supabase.from("live_tests").select("id", { count: "exact", head: true }),
+          supabase.from("pyq_papers").select("id", { count: "exact", head: true }),
           supabase.from("questions").select("id", { count: "exact", head: true }).is("deleted_at", null),
           supabase.from("question_reports").select("id", { count: "exact", head: true }).eq("status", "pending"),
         ]);
@@ -101,6 +103,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
             });
           }
           setLiveTestsCount(liveTestsRes.error ? 0 : liveTestsRes.count || 0);
+          setPyqPapersCount(pyqRes.error ? 0 : pyqRes.count || 0);
           setCloudQuestionsCount(questionsRes.error ? 0 : questionsRes.count || 0);
           setPendingReportsCount(reportsRes.error ? 0 : reportsRes.count || 0);
         }
@@ -110,6 +113,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
           setUsers(getLocalUsersDirectory());
           setUserTotalCount(0);
           setLiveTestsCount(0);
+          setPyqPapersCount(0);
           setCloudQuestionsCount(0);
           setPendingReportsCount(0);
         }
@@ -177,9 +181,9 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
       action: () => onNavigateSection?.("curriculum"),
     },
     {
-      label: "Mock & Live Tests",
-      num: liveTestsCount,
-      val: liveTestsCount.toLocaleString("en-IN"),
+      label: "Tests & PYQ Papers",
+      num: liveTestsCount + pyqPapersCount,
+      val: (liveTestsCount + pyqPapersCount).toLocaleString("en-IN"),
       icon: Timer,
       tint: "text-[#0E5A46]",
       bg: "bg-[#EAF2EF]",

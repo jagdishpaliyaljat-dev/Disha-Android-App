@@ -21,7 +21,15 @@ const ALLOWED_ORIGIN = normalizeOrigin(
 );
 
 function corsHeaders(origin: string | null): Record<string, string> {
-  const allowed = [ALLOWED_ORIGIN, "https://localhost", "http://localhost", "capacitor://localhost"];
+  const allowed = [
+    ALLOWED_ORIGIN,
+    "https://dishapyq.online",
+    "https://www.dishapyq.online",
+    "https://app.dishapyq.online",
+    "https://localhost",
+    "http://localhost",
+    "capacitor://localhost",
+  ];
   const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
   return {
     "Access-Control-Allow-Origin": allowOrigin,

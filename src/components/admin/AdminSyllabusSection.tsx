@@ -2245,7 +2245,10 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
                 <Search className="w-4 h-4 text-[#AAA8A1] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   ref={searchInputRef}
+                  id="admin-syllabus-search"
+                  name="admin-syllabus-search"
                   type="text"
+                  aria-label="Search subjects, chapters, topics, or sub-topics"
                   placeholder="Search subjects, chapters, topics, sub-topics..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}

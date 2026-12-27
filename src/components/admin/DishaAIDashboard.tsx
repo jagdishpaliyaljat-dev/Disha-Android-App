@@ -42,7 +42,7 @@ import { triggerHaptic, playClickSound } from "../../utils/audioFeedback";
 
 function formatDurationMs(ms: number): string {
   if (!Number.isFinite(ms) || ms < 0) return "—";
-  if (ms < 10_000) return `${Math.round(ms)}ms`;
+  if (ms < 1_000) return `${Math.round(ms)}ms`;
   if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`;
   const totalSec = Math.round(ms / 1000);
   const mins = Math.floor(totalSec / 60);
@@ -393,9 +393,8 @@ export const DishaAIDashboard: React.FC = () => {
               <span className="text-[10px] text-[#AAA8A1] truncate">({summary.activeModel || summary.activeProvider} • Est. Tokens)</span>
             </div>
           </div>
-          <div className="text-[9px] font-black text-[#0E5A46] mt-3 uppercase tracking-wider flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3" />
-            <span>{summary.totalMessages > 0 ? `${summary.successRate}% Success Rate` : "No AI Calls Yet"}</span>
+          <div className="text-[9px] font-bold text-[#AAA8A1] mt-3 uppercase tracking-wider flex items-center gap-1 truncate">
+            <span className="truncate">{summary.totalMessages > 0 ? `Est. across ${summary.totalMessages} calls` : "No AI Calls Yet"}</span>
           </div>
         </div>
 

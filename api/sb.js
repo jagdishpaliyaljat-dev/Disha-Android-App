@@ -3,6 +3,7 @@ const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://eaidivceejkdqsshl
 const ALLOWED_ORIGINS = new Set([
   'https://dishapyq.online',
   'https://www.dishapyq.online',
+  'https://app.dishapyq.online',
   'https://localhost',
   'http://localhost',
   'http://localhost:5173',

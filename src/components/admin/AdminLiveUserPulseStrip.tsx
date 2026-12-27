@@ -354,6 +354,87 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
         </div>
       </div>
 
+      {/* ── Expandable Live Page Breakdown ─────────────────────────── */}
+      {showLiveBreakdown && (
+        <div className="p-4 sm:p-5 rounded-[20px] bg-white border-[0.75px] border-[#E8E5DF] space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="flex items-center justify-between pb-2 border-b border-[#F1EFEA]">
+            <div className="flex items-center gap-2">
+              <Sparkles size={14} className="text-[#0E5A46]" />
+              <h4 className="text-xs font-black uppercase tracking-wider text-[#111110]">
+                Current Live Student Page Activity (Real-Time)
+              </h4>
+            </div>
+            <span className="text-xs font-semibold text-[#7D7C76]">
+              {livePresence.onlineCount} active students across pages
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3">
+            {pagesArray.length > 0 ? (
+              pagesArray.map(([page, count], idx) => (
+                <div
+                  key={idx}
+                  className="p-3 rounded-xl bg-[#FAF9F7] text-center"
+                >
+                  <p className="text-lg font-black text-[#111110] tabular-nums">
+                    {count}
+                  </p>
+                  <p className="text-xs font-bold text-[#4A4A46] truncate mt-0.5" title={page}>
+                    {page}
+                  </p>
+                  <span className="text-xs text-[#0E5A46] font-semibold">
+                    online now
+                  </span>
+                </div>
+              ))
+            ) : (
+              <div className="col-span-full py-4 text-center text-xs font-semibold text-[#7D7C76]">
+                {livePresence.onlineCount === 0
+                  ? "No students online right now."
+                  : "All active students are currently on Home or the main Question Bank."}
+              </div>
+            )}
+          </div>
+
+          {livePresence.activeUsers.length > 0 && (
+            <div className="pt-2 border-t border-[#F1EFEA] space-y-1.5">
+              <p className="text-xs font-black uppercase tracking-wider text-[#7D7C76]">
+                Online Students Right Now ({livePresence.activeUsers.length})
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                {livePresence.activeUsers.slice(0, 12).map((u, idx) => {
+                  const isApp = u.platform ? u.platform === "app" : u.device !== "desktop";
+                  return (
+                    <div
+                      key={u.userId || u.visitorId || idx}
+                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FAF9F7] text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-bold text-[#111110] truncate">
+                          {u.userName || "Student"}
+                        </p>
+                        <p className="text-xs text-[#7D7C76] truncate">
+                          {u.page || "Home"}{u.targetExam ? ` • ${u.targetExam}` : ""}
+                        </p>
+                      </div>
+                      <span
+                        className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-bold uppercase ${
+ isApp
+ ? "bg-[#EAF2EF] text-[#093E30]"
+ : "bg-[#EAF2EF] text-[#0E5A46]"
+ }`}
+                      >
+                        {isApp ? "App" : "Web"}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* ── Expandable Registrations Breakdown (App vs Website) ────── */}
       {showRegBreakdown && velocity.registrationBreakdown && (
         <div className="p-3.5 sm:p-4 rounded-[20px] bg-white border-[0.75px] border-[#E8E5DF] animate-in fade-in slide-in-from-top-2 duration-200">
@@ -567,87 +648,6 @@ export const AdminLiveUserPulseStrip: React.FC<AdminLiveUserPulseStripProps> = (
               );
             })}
           </div>
-        </div>
-      )}
-
-      {/* ── Expandable Live Page Breakdown ─────────────────────────── */}
-      {showLiveBreakdown && (
-        <div className="p-4 sm:p-5 rounded-[20px] bg-white border-[0.75px] border-[#E8E5DF] space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
-          <div className="flex items-center justify-between pb-2 border-b border-[#F1EFEA]">
-            <div className="flex items-center gap-2">
-              <Sparkles size={14} className="text-[#0E5A46]" />
-              <h4 className="text-xs font-black uppercase tracking-wider text-[#111110]">
-                Current Live Student Page Activity (Real-Time)
-              </h4>
-            </div>
-            <span className="text-xs font-semibold text-[#7D7C76]">
-              {livePresence.onlineCount} active students across pages
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3">
-            {pagesArray.length > 0 ? (
-              pagesArray.map(([page, count], idx) => (
-                <div
-                  key={idx}
-                  className="p-3 rounded-xl bg-[#FAF9F7] text-center"
-                >
-                  <p className="text-lg font-black text-[#111110] tabular-nums">
-                    {count}
-                  </p>
-                  <p className="text-xs font-bold text-[#4A4A46] truncate mt-0.5" title={page}>
-                    {page}
-                  </p>
-                  <span className="text-xs text-[#0E5A46] font-semibold">
-                    online now
-                  </span>
-                </div>
-              ))
-            ) : (
-              <div className="col-span-full py-4 text-center text-xs font-semibold text-[#7D7C76]">
-                {livePresence.onlineCount === 0
-                  ? "No students online right now."
-                  : "All active students are currently on Home or the main Question Bank."}
-              </div>
-            )}
-          </div>
-
-          {livePresence.activeUsers.length > 0 && (
-            <div className="pt-2 border-t border-[#F1EFEA] space-y-1.5">
-              <p className="text-xs font-black uppercase tracking-wider text-[#7D7C76]">
-                Online Students Right Now ({livePresence.activeUsers.length})
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                {livePresence.activeUsers.slice(0, 12).map((u, idx) => {
-                  const isApp = u.platform ? u.platform === "app" : u.device !== "desktop";
-                  return (
-                    <div
-                      key={u.userId || u.visitorId || idx}
-                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FAF9F7] text-xs"
-                    >
-                      <div className="min-w-0">
-                        <p className="font-bold text-[#111110] truncate">
-                          {u.userName || "Student"}
-                        </p>
-                        <p className="text-xs text-[#7D7C76] truncate">
-                          {u.page || "Home"}{u.targetExam ? ` • ${u.targetExam}` : ""}
-                        </p>
-                      </div>
-                      <span
-                        className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-bold uppercase ${
- isApp
- ? "bg-[#EAF2EF] text-[#093E30]"
- : "bg-[#EAF2EF] text-[#0E5A46]"
- }`}
-                      >
-                        {isApp ? "App" : "Web"}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </div>
       )}
     </div>

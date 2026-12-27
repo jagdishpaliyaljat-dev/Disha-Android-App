@@ -357,7 +357,7 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
                       v{entry.version}
                     </span>
                     <span className="text-xs text-[#7D7C76] truncate">
-                      {new Date(entry.changedAt).toLocaleString()} · {entry.changedBy}
+                      {new Date(entry.changedAt).toLocaleString("en-IN")} · {entry.changedBy}
                     </span>
                   </div>
                   <p className="text-sm font-medium text-[#111110] mt-1">
