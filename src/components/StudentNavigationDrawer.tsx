@@ -141,16 +141,6 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
           },
         ]
       : []),
-    ...(isEnabled("news_articles")
-      ? [
-          {
-            label: "Exam News & Guides",
-            icon: Newspaper,
-            iconClassName: "bg-sky-500/12 dark:bg-sky-500/20 text-sky-700 dark:text-sky-400",
-            tab: "news" as ActiveTab,
-          },
-        ]
-      : []),
   ];
 
   const groups: { label: string; items: DrawerItem[] }[] = [

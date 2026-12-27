@@ -268,7 +268,6 @@ export const AppStatusControlPage: React.FC<Props> = ({ adminEmail = "admin" }) 
                 <option value="home">Home Screen</option>
                 <option value="live_tests">Live Tests Hub</option>
                 <option value="pyq_vault">PYQ Vault</option>
-                <option value="news">Exam News</option>
                 <option value="profile">Profile / VIP</option>
               </select>
             </div>

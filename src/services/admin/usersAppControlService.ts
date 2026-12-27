@@ -176,8 +176,7 @@ export const DEFAULT_USERS_APP_CONTROL: UsersAppControlConfig = {
       { id: "home", label: "Home", enabled: true, order: 1 },
       { id: "tests", label: "Tests", enabled: true, order: 2 },
       { id: "pyq", label: "PYQ", enabled: true, order: 3 },
-      { id: "news", label: "News", enabled: true, order: 4 },
-      { id: "profile", label: "Profile", enabled: true, order: 5 },
+      { id: "profile", label: "Profile", enabled: true, order: 4 },
     ],
     homeSections: [
       { id: "announcement_bar", label: "Top Notice Strip", enabled: true, order: 1 },

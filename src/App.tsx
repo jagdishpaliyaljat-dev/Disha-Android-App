@@ -718,7 +718,7 @@ function AppContent({
     if (
       (activeTab === 'live_tests' && !isFeatureEnabled('live_tests')) ||
       (activeTab === 'pyq_vault' && !isFeatureEnabled('pyq_vault')) ||
-      ((activeTab === 'news' || activeTab === 'current_affairs') && !isFeatureEnabled('news_articles')) ||
+      (activeTab === 'current_affairs' && !isFeatureEnabled('news_articles')) ||
       (activeTab === 'test_series' && !isFeatureEnabled('test_series')) ||
       (activeTab === 'ai_notes' && !isFeatureEnabled('ai_video_notes')) ||
       (activeTab === 'analyzer' && !isFeatureEnabled('omr_scanner'))
@@ -4438,7 +4438,6 @@ function AppContent({
                 { id: 'pyq_vault' as ActiveTab, href: '/pyq-vault', label: 'PYQ Vault', icon: FileText },
                 { id: 'live_tests' as ActiveTab, href: '/live-tests', label: 'Live Tests', icon: Trophy },
                 { id: 'test_series' as ActiveTab, href: '/test-series', label: 'Test Series', icon: Layers },
-                { id: 'news' as ActiveTab, href: '/news', label: 'Exam News', icon: Newspaper },
               ].map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
@@ -4446,11 +4445,8 @@ function AppContent({
                 return (
                   <a
                     key={item.id}
-                    href={item.id === 'news' ? 'https://dishapyq.online/news' : item.href}
-                    target={item.id === 'news' ? '_blank' : undefined}
-                    rel={item.id === 'news' ? 'noopener noreferrer' : undefined}
+                    href={item.href}
                     onClick={(e) => {
-                      if (item.id === 'news') return;
                       e.preventDefault();
                       handleDesktopNavigateTab(item.id);
                     }}
@@ -4982,35 +4978,6 @@ function AppContent({
                 : undefined
             }
           />
-        )}
-
-        {activeTab === 'news' && (
-          <div className="max-w-xl mx-auto my-12 px-6 py-10 text-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-            <Newspaper className="w-10 h-10 mx-auto mb-3 text-disha-purple dark:text-disha-purple-light" />
-            <h2 className="text-xl font-bold mb-2 text-slate-900 dark:text-white">
-              Exam Guides &amp; News moved to dishapyq.online
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
-              All 41+ Exam Guides, PDF links, and latest exam updates now live on our dedicated website for faster loading.
-            </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <a
-                href={selectedArticleSlug ? `https://dishapyq.online/news/${encodeURIComponent(selectedArticleSlug)}` : 'https://dishapyq.online/news'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-5 py-2.5 rounded-xl bg-disha-purple text-white text-sm font-semibold hover:opacity-90 transition"
-              >
-                Open Exam Guides ↗
-              </a>
-              <button
-                type="button"
-                onClick={handleNavigateBackTab}
-                className="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200"
-              >
-                Go Back
-              </button>
-            </div>
-          </div>
         )}
 
         {activeTab === 'pricing' && (

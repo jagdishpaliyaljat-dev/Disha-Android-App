@@ -145,7 +145,7 @@ export type AdminPillar =
   | "app_control"
   | "system";
 
-type CommsTabId = "articles" | "banners" | "notifications" | "inbox";
+type CommsTabId = "banners" | "notifications" | "inbox";
 type RevenueTabId = MonetizationTabId | "plans";
 type AppControlTabId = "status" | "modules" | "updates";
 type SystemTabId = "ai" | "admob" | "staff" | "backup";
@@ -176,7 +176,7 @@ function resolvePillarAndSubTab(input: string | null): { pillar: AdminPillar; su
     case "content":
     case "news":
     case "articles":
-      return { pillar: "comms", subTab: "articles" };
+      return { pillar: "comms", subTab: "banners" };
     case "banners":
       return { pillar: "comms", subTab: "banners" };
     case "notifications":
@@ -247,7 +247,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         return { pillar: "system" as AdminPillar, subTab: "admob" };
       }
       if (p.includes("/admin/news") || h.includes("#admin/news") || p.includes("/admin/articles") || h.includes("#admin/articles")) {
-        return { pillar: "comms" as AdminPillar, subTab: "articles" };
+        return { pillar: "comms" as AdminPillar, subTab: "banners" };
       }
       if (p.includes("/admin/content-health") || h.includes("#admin/content-health")) {
         return { pillar: "academic" as AdminPillar, subTab: "qa" };
@@ -272,7 +272,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     initialNav.pillar === "academic" && initialNav.subTab ? (initialNav.subTab as any) : "syllabus"
   );
   const [subTabComms, setSubTabComms] = React.useState<CommsTabId>(
-    initialNav.pillar === "comms" && initialNav.subTab ? (initialNav.subTab as CommsTabId) : "articles"
+    initialNav.pillar === "comms" && initialNav.subTab && initialNav.subTab !== "articles" ? (initialNav.subTab as CommsTabId) : "banners"
   );
   const [subTabNotifications, setSubTabNotifications] = React.useState<"send" | "history">("send");
   const [subTabRevenue, setSubTabRevenue] = React.useState<RevenueTabId>(
@@ -896,13 +896,13 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         id: "comms",
         shortTitle: "Comms",
         title: "Comms",
-        subtitle: "Articles, banners, notifications & inbox",
+        subtitle: "Banners, notifications & inbox",
         icon: Megaphone,
         category: "Operations",
         subItems: [
           ...(rbacPermissions.canViewContent
             ? [
-                { id: "comms:articles", label: "Articles", keywords: "news blog seo cms articles", subTab: "articles" },
+                // Exam Guides/Articles removed — managed in dishapyq-website repo
                 { id: "comms:banners", label: "Banners", keywords: "carousel promo", subTab: "banners" },
               ]
             : []),
@@ -1034,7 +1034,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   React.useEffect(() => {
     if (activePillar !== "comms") return;
     const commsAllowed: Record<CommsTabId, boolean> = {
-      articles: rbacPermissions.canViewContent,
       banners: rbacPermissions.canViewContent,
       notifications: rbacPermissions.canSendBroadcasts,
       inbox: rbacPermissions.canViewSupport,
@@ -1326,8 +1325,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                           users: ["students"],
                           students: ["students"],
                           banners: ["comms", "banners"],
-                          news: ["comms", "articles"],
-                          articles: ["comms", "articles"],
+                          news: ["comms", "banners"],
+                          articles: ["comms", "banners"],
                           messages: ["comms", "inbox"],
                           tests: ["tests"],
                           "ai-api": ["system", "ai"],
@@ -1649,7 +1648,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 <AdminSegmentedControl
                   ariaLabel="Comms tabs"
                   options={[
-                    ...(rbacPermissions.canViewContent ? [{ id: "articles", label: "Articles", icon: Newspaper }] : []),
                     ...(rbacPermissions.canViewContent ? [{ id: "banners", label: "Banners", icon: ImageIcon }] : []),
                     ...(rbacPermissions.canSendBroadcasts ? [{ id: "notifications", label: "Notifications", icon: Bell }] : []),
                     ...(rbacPermissions.canViewSupport ? [{ id: "inbox", label: "Inbox", icon: Mail }] : []),
@@ -1659,34 +1657,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                  />
 
                 <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Comms..." />}>
-                  {subTabComms === "articles" && rbacPermissions.canViewContent && (
-                    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-center">
-                      <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                        Exam Guides &amp; Articles Moved to dishapyq-website
-                      </h3>
-                      <p className="text-sm text-slate-600 dark:text-slate-400 mb-5 max-w-lg mx-auto">
-                        All SEO articles and Exam Guides (/news/*) are now managed in the dedicated lightweight website repository and auto-deploy to dishapyq.online on git push.
-                      </p>
-                      <div className="flex flex-wrap justify-center gap-3">
-                        <a
-                          href="https://dishapyq.online/news"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-4 py-2 rounded-xl bg-disha-purple text-white text-sm font-semibold"
-                        >
-                          View Live /news ↗
-                        </a>
-                        <a
-                          href="https://github.com/jagdishpaliyaljat-dev/dishapyq-website"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200"
-                        >
-                          Open Website Repo ↗
-                        </a>
-                      </div>
-                    </div>
-                  )}
                   {subTabComms === "banners" && rbacPermissions.canViewContent && (
                     <AdminBannerManagementSection />
                   )}
