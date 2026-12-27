@@ -316,6 +316,46 @@ const ARTICLE_CONFIG = {
     seoDesc:
       "Disha 2020 book new edition 2026 PDF खोज रहे हैं? पुस्तक के सभी विषयों का free PYQ अभ्यास DishaPYQ app व website पर — chapter-wise Hindi practice guide।",
   },
+  "37-ssc-cgl-chsl-gd-complete-exam-guide-hindi": {
+    dbSlug: "ssc-cgl-chsl-gd-complete-exam-guide-hindi",
+    category: "Exam Guides & Strategy",
+    focus: "SSC CGL CHSL GD complete guide Hindi",
+    seoTitle: "SSC CGL, CHSL & GD Complete Guide: Pattern & Syllabus",
+    seoDesc:
+      "SSC CGL, CHSL व GD की पूरी जानकारी हिंदी में: Eligibility, Age Limit, Tier 1/2 Pattern, Syllabus, Salary Pay Matrix और फ्री PYQ अभ्यास।",
+  },
+  "38-upsc-prelims-complete-exam-guide-syllabus-pyq-hindi": {
+    dbSlug: "upsc-prelims-complete-exam-guide-syllabus-pyq-hindi",
+    category: "Exam Guides & Strategy",
+    focus: "UPSC Prelims complete guide Hindi",
+    seoTitle: "UPSC Prelims Guide Hindi: Pattern, CSAT & Syllabus",
+    seoDesc:
+      "UPSC CSE Prelims की पूरी जानकारी हिंदी में: Eligibility, Age Limit, GS Paper 1 व CSAT Pattern, Syllabus, Booklist और फ्री PYQ अभ्यास।",
+  },
+  "39-rajasthan-police-si-complete-exam-guide-hindi": {
+    dbSlug: "rajasthan-police-si-complete-exam-guide-hindi",
+    category: "Exam Guides & Strategy",
+    focus: "Rajasthan Police SI complete guide Hindi",
+    seoTitle: "Rajasthan Police SI Guide: Pattern, Physical & Salary",
+    seoDesc:
+      "RPSC Rajasthan Police SI की पूरी जानकारी हिंदी में: Eligibility, Hindi & GK Pattern, 5th Option (E), Physical PET/PST, Pay Level-11 और PYQs।",
+  },
+  "40-rssb-ldc-complete-exam-guide-syllabus-pyq-hindi": {
+    dbSlug: "rssb-ldc-complete-exam-guide-syllabus-pyq-hindi",
+    category: "Exam Guides & Strategy",
+    focus: "RSSB LDC complete guide Hindi",
+    seoTitle: "RSSB LDC Complete Guide: Pattern, Typing & Syllabus",
+    seoDesc:
+      "RSSB (RSMSSB) LDC की पूरी जानकारी हिंदी में: CET पात्रता, Paper 1 व Paper 2 Pattern, Hindi/English Typing Test, Pay Matrix L-5 और PYQs।",
+  },
+  "41-rajasthan-cet-12th-level-complete-exam-guide-hindi": {
+    dbSlug: "rajasthan-cet-12th-level-complete-exam-guide-hindi",
+    category: "Exam Guides & Strategy",
+    focus: "Rajasthan CET 12th level complete guide Hindi",
+    seoTitle: "Rajasthan CET 12th Guide: Pattern, Syllabus & PYQs",
+    seoDesc:
+      "RSSB Rajasthan CET 12th Level की पूरी जानकारी हिंदी में: Eligibility, 150-प्रश्न Pattern, 1/3 Negative Marking, 3-Year Validity, Syllabus व PYQs।",
+  },
 };
 
 const esc = (s = "") =>
