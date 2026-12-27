@@ -4399,9 +4399,9 @@ function AppContent({
         <OfflineIndicator />
       </OverlayErrorBoundary>
 
-      {/* Desktop Top Navigation Header */}
+      {/* Desktop website top navbar removed — unified mobile BottomNav app shell on all screens */}
       <OverlayErrorBoundary viewName="Desktop Navigation Header" fallbackComponent={null}>
-        <header className="hidden md:block sticky top-0 z-40 bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 select-none shadow-xs">
+        <header className="hidden sticky top-0 z-40 bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 select-none shadow-xs">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
             {/* Brand Logo */}
             <button
@@ -4578,8 +4578,8 @@ function AppContent({
         </header>
       </OverlayErrorBoundary>
 
-      {/* Main Content Rendering */}
-      <main className="flex-1 pb-28 md:pb-10">
+      {/* Main Content Rendering (bottom padding clears BottomNav on all screen sizes) */}
+      <main className="flex-1 pb-28">
         {isUserBlocked ? (
           <div className="max-w-xl mx-auto my-12 px-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="p-6 sm:p-8 bg-white dark:bg-ink-800 rounded-3xl border-2 border-rose-500/30 shadow-2xl text-center space-y-6">
@@ -5082,20 +5082,7 @@ function AppContent({
         </OverlayErrorBoundary>
       )}
 
-      {/* Floating AI Assistant (Desktop only since mobile BottomNav has center Disha AI button) */}
-      {activeTab !== 'admin' && !isUserBlocked && isFeatureEnabled('disha_ai') && (
-        <div className="hidden md:block">
-          <React.Suspense fallback={null}>
-            <FloatingAIAssistant
-              onOpen={() => {
-                setAiTutorContextQuestion(null);
-                setIsAITutorOpen(true);
-              }}
-              isHidden={Boolean(activeSession || isFullExamOpen || isCustomTestOpen)}
-            />
-          </React.Suspense>
-        </div>
-      )}
+      {/* Center Disha AI lives inside BottomNav on all screen sizes (no duplicate floating button) */}
 
       {/* Disha AI Tutor Drawer / Modal */}
       {isAITutorOpen && !isUserBlocked && isFeatureEnabled('disha_ai') && (
