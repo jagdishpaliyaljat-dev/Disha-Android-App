@@ -465,7 +465,7 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
  : "bg-[#FCEEEB] text-[#B8422B] border border-[#EBC8C0]"
  }`}
             >
-              <span className="w-2 h-2 rounded-full bg-[#B8422B] animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-[#B8422B]" />
               Critical &lt;50% ({summary?.criticalCount ?? 0})
             </button>
             <button

@@ -349,7 +349,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
 
       return (
         <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="subtopics-explorer">
-          <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
+          <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
             <div className="px-2 sm:px-4 lg:px-8 py-1.5 min-h-14 flex items-center gap-1.5 sm:gap-2.5 max-w-6xl mx-auto w-full">
               <button
                 type="button"
@@ -476,7 +476,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   if (activeChapter) {
     return (
       <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="topics-explorer">
-        <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
+        <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
           <div className="px-2 sm:px-4 lg:px-8 py-1.5 min-h-14 flex items-center gap-1.5 sm:gap-2.5 max-w-6xl mx-auto w-full">
             <button
               type="button"
@@ -534,7 +534,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   if (activeSubject) {
     return (
       <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="subject-chapters">
-        <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
+        <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
           <div className="px-2 sm:px-4 lg:px-8 py-1.5 min-h-14 flex items-center gap-1.5 sm:gap-2.5 max-w-6xl mx-auto w-full">
             <button
               type="button"
@@ -632,7 +632,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   // ─────────────────────────────────────────────────────────────
   return (
     <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="all-subjects">
-      <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 sticky top-0 md:top-14 z-30 select-none pt-[env(safe-area-inset-top,0px)] md:pt-0">
+      <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 sticky top-0 z-30 select-none pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-6xl mx-auto w-full px-2 sm:px-4 lg:px-8 py-1.5 space-y-2">
           <div className="min-h-14 flex items-center justify-between gap-1.5">
             <button
@@ -1409,7 +1409,7 @@ function TopicDetailView({
   return (
     <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)]" id="topic-detail-view">
       {/* Minimal Header — generous breathing room & clear title */}
-      <header className="bg-[var(--disha-bg-surface)] border-b border-[var(--disha-border-subtle)]/70 sticky top-0 md:top-14 z-30 pt-[env(safe-area-inset-top,0px)] md:pt-0">
+      <header className="bg-[var(--disha-bg-surface)] border-b border-[var(--disha-border-subtle)]/70 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
         <div className="px-2 sm:px-4 lg:px-8 py-1.5 min-h-14 flex items-center justify-between gap-2 max-w-4xl mx-auto w-full">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
             <button

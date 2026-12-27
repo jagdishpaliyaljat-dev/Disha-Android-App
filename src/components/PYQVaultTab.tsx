@@ -455,7 +455,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
       className="flex flex-col w-full min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900 pb-2 text-slate-900 dark:text-slate-50 select-none antialiased"
       id="pyq-vault-view"
     >
-      <header className="sticky top-0 md:top-14 z-30 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 transition-ui pt-[env(safe-area-inset-top,0px)] md:pt-0">
+      <header className="sticky top-0 z-30 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 transition-ui pt-[env(safe-area-inset-top,0px)]">
         <div className="px-3.5 sm:px-4 lg:px-8 py-2.5 min-h-[60px] flex items-center justify-between gap-2.5 sm:gap-3 max-w-6xl mx-auto w-full">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             {(activeFolder || onBack || onNavigateTab) && (
@@ -668,7 +668,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                   key={paper.id}
                   custom={idx}
                   variants={staggerItemCapped}
-                  className="bg-white dark:bg-ink-800 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600/90 p-4 shadow-card flex flex-col justify-between gap-3 transition-ui hover:border-disha-purple/70 dark:hover:border-disha-purple-light/70"
+                  className={`${idx >= 6 ? "cv-auto " : ""}bg-white dark:bg-ink-800 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600/90 p-4 shadow-card flex flex-col justify-between gap-3 transition-ui hover:border-disha-purple/70 dark:hover:border-disha-purple-light/70`}
                 >
                   <div className="space-y-2.5">
                     <div className="flex justify-between items-start gap-2">
@@ -774,7 +774,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="bg-[#F8FAFC] dark:bg-ink-900 w-full max-w-lg h-[90vh] sm:h-[80vh] sm:rounded-[20px] rounded-t-[20px] flex flex-col overflow-hidden border border-slate-200 dark:border-ink-600 shadow-pop"
+              className="bg-[#F8FAFC] dark:bg-ink-900 w-full max-w-lg h-[90dvh] sm:h-[80dvh] sm:rounded-[20px] rounded-t-[20px] flex flex-col overflow-hidden border border-slate-200 dark:border-ink-600 shadow-pop"
             >
               {/* Modal Header */}
               <div className="px-5 py-4 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between bg-white dark:bg-ink-800 shrink-0">

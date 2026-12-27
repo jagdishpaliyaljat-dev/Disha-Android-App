@@ -114,8 +114,8 @@ export const ManageExamCategoriesModal: React.FC<ManageExamCategoriesModalProps>
   };
 
   return (
-    <div className={fullPage ? "admin-studio fixed inset-0 z-[250] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-hidden" : "fixed inset-0 z-[250] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"}>
-      <div className={fullPage ? "bg-[#FAF9F7] w-full max-w-3xl mx-auto h-full flex flex-col overflow-hidden pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]" : "bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"}>
+    <div className={fullPage ? "admin-studio fixed inset-0 z-[250] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-hidden" : "fixed inset-0 z-[250] bg-slate-900/60 md:backdrop-blur-xs flex items-center justify-center p-4"}>
+      <div className={fullPage ? "bg-[#FAF9F7] w-full max-w-3xl mx-auto h-full flex flex-col overflow-hidden pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]" : "bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg max-h-[85dvh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"}>
         
         {/* Header */}
         <div className="p-4 sm:p-5 bg-slate-900 text-white flex items-center justify-between shrink-0">

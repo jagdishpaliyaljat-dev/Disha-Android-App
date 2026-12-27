@@ -1041,7 +1041,7 @@ export const StudentProfile360View: React.FC<Props> = ({
 
       {/* SUPER ADMIN PERMANENT DELETE MODAL */}
       {showDeleteModal && isSuperAdminRole && (
-        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 backdrop-blur-xs">
+        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 md:backdrop-blur-xs">
           <div className="w-full max-w-sm bg-white border border-[#EBC8C0] rounded-[20px] p-5 space-y-4">
             <div className="flex items-center gap-2.5 text-[#B8422B]">
               <div className="w-10 h-10 rounded-xl bg-[#FCEEEB] flex items-center justify-center shrink-0">

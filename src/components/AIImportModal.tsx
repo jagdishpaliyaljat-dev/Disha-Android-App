@@ -2290,7 +2290,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
   );
 
   const MobileBottomAction = ({ onClick, disabled, icon: Icon, label, loading }: any) => (
-    <div className="sticky bottom-0 left-0 right-0 p-4 bg-white/90 dark:bg-[#111622]/90 backdrop-blur-md border-t border-slate-200 dark:border-[#263045] z-50">
+    <div className="sticky bottom-0 left-0 right-0 p-4 bg-white/90 dark:bg-[#111622]/90 md:backdrop-blur-xs border-t border-slate-200 dark:border-[#263045] z-50">
       <button 
         onClick={onClick} 
         disabled={disabled || loading}
@@ -3383,7 +3383,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
                         <div className="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden">
-                              <img src={manualUploadedImage.dataUrl} alt={manualUploadedImage.fileName || "Uploaded question diagram preview"} width={40} height={40} decoding="async" className="max-w-full max-h-full object-contain" />
+                              <img src={manualUploadedImage.dataUrl} alt={manualUploadedImage.fileName || "Uploaded question diagram preview"} width={40} height={40} loading="lazy" decoding="async" className="max-w-full max-h-full object-contain" />
                             </div>
                             <div>
                               <p className="text-[10px] font-black text-slate-900 dark:text-white truncate max-w-[150px]">{manualUploadedImage.fileName}</p>
@@ -4048,7 +4048,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
               </div>
 
               {/* Separate Import Action Footer */}
-              <div className="p-4 bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 shrink-0 z-20 shadow-2xl safe-bottom w-full">
+              <div className="p-4 bg-white/95 dark:bg-[#0f172a]/95 md:backdrop-blur-xs border-t border-slate-100 dark:border-slate-800 shrink-0 z-20 shadow-2xl safe-bottom w-full">
                 <div className="max-w-3xl mx-auto w-full space-y-2.5">
                   {/* Requirement 7: Clear Error Message Banner in Preview Screen */}
                   {errorMessage && (
@@ -4163,7 +4163,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
 
       {/* Bulk Exam Assignment Modal */}
       {showBulkExamModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 md:backdrop-blur-xs animate-in fade-in">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">

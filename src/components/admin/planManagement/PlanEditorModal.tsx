@@ -189,7 +189,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[75dvh] overflow-y-auto">
           {error && (
             <div className="p-3.5 bg-[#FCEEEB] border border-[#EBC8C0] rounded-[20px] flex items-center gap-2.5 text-[#B8422B] text-xs font-semibold">
               <AlertTriangle className="w-4 h-4 shrink-0" />

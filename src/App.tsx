@@ -4306,7 +4306,7 @@ function AppContent({
     );
     return (
       <MotionConfig reducedMotion="user">
-        <div className="min-h-screen bg-[#0E0A19] text-slate-50 flex items-center justify-center">
+        <div className="min-h-dvh bg-[#0E0A19] text-slate-50 flex items-center justify-center">
           {bootSplashOverlay}
           <OverlayErrorBoundary viewName="Force Update" onReset={() => {}}>
             <React.Suspense fallback={hardLockFallback}>
@@ -4327,7 +4327,7 @@ function AppContent({
     return (
       <>
         {bootSplashOverlay}
-      <React.Suspense fallback={<TabContentSkeleton className="min-h-[60vh] py-8" />}>
+      <React.Suspense fallback={<TabContentSkeleton className="min-h-[60dvh] py-8" />}>
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <LoginPage
           isMandatory={true}
@@ -4360,7 +4360,7 @@ function AppContent({
       <>
         {bootSplashOverlay}
       {/* P1: skeleton fallback — the full boot splash is only for app start. */}
-      <React.Suspense fallback={<TabContentSkeleton className="min-h-[60vh] py-8" />}>
+      <React.Suspense fallback={<TabContentSkeleton className="min-h-[60dvh] py-8" />}>
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <LoginPage
           initialMode={loginInitialMode}
@@ -4397,7 +4397,7 @@ function AppContent({
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-ink-900 text-[#0F172A] dark:text-slate-50 flex flex-col font-sans selection:bg-disha-purple selection:text-white w-full max-w-full overflow-x-clip">
+    <div className="min-h-dvh bg-[#F8FAFC] dark:bg-ink-900 text-[#0F172A] dark:text-slate-50 flex flex-col font-sans selection:bg-disha-purple selection:text-white w-full max-w-full overflow-x-clip">
       {bootSplashOverlay}
       <OverlayErrorBoundary viewName="System Overlays" fallbackComponent={null}>
         {/* Onboarding replay listener only (first-run runs before Create Account). */}
@@ -4640,7 +4640,7 @@ function AppContent({
           animate={{ opacity: 1 }}
           transition={{ duration: 0.14, ease: [0.2, 0, 0, 1] }}
         >
-        <React.Suspense fallback={<TabContentSkeleton className="min-h-[60vh] py-8" />}>
+        <React.Suspense fallback={<TabContentSkeleton className="min-h-[60dvh] py-8" />}>
         {activeTab === 'home' && (
           <HomeTab
             progressStore={progressStore}
@@ -4847,7 +4847,7 @@ function AppContent({
         )}
 
         {activeTab === 'admin' && isAdmin && !serverVerifiedAdmin && (
-          <div className="min-h-[50vh] flex flex-col items-center justify-center gap-4 px-4 text-center">
+          <div className="min-h-[50dvh] flex flex-col items-center justify-center gap-4 px-4 text-center">
             <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
               {adminVerifyTimedOut ? "Server verification is taking too long…" : "Verifying staff access…"}
             </p>
@@ -5599,7 +5599,7 @@ function AppContent({
         !activeSession &&
         appConfigService.isMaintenanceActive(userProfile?.email) &&
         !isAdmin && (
-          <div className="fixed inset-0 z-[150] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-5">
+          <div className="fixed inset-0 z-[150] bg-slate-950/90 md:backdrop-blur-xs flex items-center justify-center p-5">
             <div className="max-w-md w-full rounded-3xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-6 sm:p-8 text-center shadow-2xl space-y-4">
               <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
                 <AlertCircle className="w-7 h-7" />
@@ -5689,10 +5689,10 @@ function AppContent({
       {isLeaderboardOpen && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center sm:p-6" role="dialog" aria-modal="true" aria-label="Weekly Rankings">
           <div
-            className="hidden sm:block fixed inset-0 bg-slate-950/70 backdrop-blur-xs"
+            className="hidden sm:block fixed inset-0 bg-slate-950/70 md:backdrop-blur-xs"
             onClick={() => setIsLeaderboardOpen(false)}
           />
-          <div className="relative w-full h-full sm:h-auto sm:max-w-lg sm:max-h-[88vh] bg-[#FAFAFC] dark:bg-ink-900 sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col sm:border border-slate-200 dark:border-ink-600 z-10">
+          <div className="relative w-full h-full sm:h-auto sm:max-w-lg sm:max-h-[88dvh] bg-[#FAFAFC] dark:bg-ink-900 sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col sm:border border-slate-200 dark:border-ink-600 z-10">
             <div className="px-5 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 border-b border-slate-200/80 dark:border-ink-600 flex items-center justify-between bg-white dark:bg-ink-800 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-9 h-9 rounded-2xl bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">

@@ -400,7 +400,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ onClose, onS
       <div className="bg-[#FAF9F7] w-full h-full flex flex-col overflow-hidden">
         
         {/* Header */}
-        <div className="bg-[#FAF9F7]/95 backdrop-blur-sm border-b-[0.75px] border-[#E8E5DF] pt-[env(safe-area-inset-top,0px)] shrink-0">
+        <div className="bg-[#FAF9F7]/95 md:backdrop-blur-xs border-b-[0.75px] border-[#E8E5DF] pt-[env(safe-area-inset-top,0px)] shrink-0">
           <div className="max-w-3xl mx-auto w-full px-[22px] sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <button

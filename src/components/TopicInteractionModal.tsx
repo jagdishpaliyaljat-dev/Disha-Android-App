@@ -240,12 +240,12 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/70 backdrop-blur-sm animate-in fade-in">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/70 md:backdrop-blur-xs animate-in fade-in">
         <motion.div
           initial={{ scale: 0.95, opacity: 0, y: 20 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.95, opacity: 0, y: 20 }}
-          className="w-full max-w-lg bg-[#F8FAFC] dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+          className="w-full max-w-lg bg-[#F8FAFC] dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]"
         >
           {/* Header */}
           <div className="relative p-6 sm:p-7 bg-disha-purple text-white">

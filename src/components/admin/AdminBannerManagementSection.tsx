@@ -257,6 +257,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                   alt={previewBanner?.title || "Banner preview"}
                   width={800}
                   height={400}
+                  loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover"
                 />
@@ -446,6 +447,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                           alt={currentBanner.title || "Uploaded banner preview"}
                           width={800}
                           height={333}
+                          loading="lazy"
                           decoding="async"
                           className="w-full h-full object-cover"
                         />

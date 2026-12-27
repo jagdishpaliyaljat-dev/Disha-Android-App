@@ -177,8 +177,8 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
   return (
     <div className="min-h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50">
       {/* Header */}
-      <header className="sticky top-0 md:top-14 z-30 bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 pt-[env(safe-area-inset-top,0px)]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -210,7 +210,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
         </div>
       </header>
 
-      <div className="max-w-3xl mx-auto px-4 pt-4 space-y-3">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-3">
         {isLoading ? (
           <div className="space-y-2.5">
             {[1, 2, 3].map((i) => (

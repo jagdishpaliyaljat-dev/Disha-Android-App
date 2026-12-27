@@ -332,8 +332,8 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
   return (
     <div id="chapter-detail-screen" className="fixed inset-0 z-50 flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 overflow-y-auto pb-24 select-none">
       {/* Header */}
-      <div className="bg-white/95 dark:bg-ink-800/95 backdrop-blur-md px-5 pt-4 pb-4 border-b border-slate-200 dark:border-ink-600 sticky top-0 z-10 shadow-xs">
-        <div className="flex items-center justify-between max-w-3xl mx-auto w-full">
+      <div className="bg-white/95 dark:bg-ink-800/95 md:backdrop-blur-xs px-5 pt-4 pb-4 border-b border-slate-200 dark:border-ink-600 sticky top-0 z-10 shadow-xs">
+        <div className="flex items-center justify-between max-w-5xl mx-auto w-full">
           <button
             onClick={() => {
               if (selectedTopicForModal) {
@@ -372,7 +372,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
         </div>
       </div>
 
-      <motion.main className="p-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 max-w-3xl mx-auto w-full" variants={staggerContainer} initial="hidden" animate="show">
+      <motion.main className="p-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 max-w-5xl mx-auto w-full" variants={staggerContainer} initial="hidden" animate="show">
         {(chapter.topics || []).length === 0 && (
           <div className="col-span-full rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/20 p-6 shadow-xs flex flex-col items-center text-center gap-2">
             <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-300/50 dark:border-amber-700/50 flex items-center justify-center text-amber-600 dark:text-amber-400">

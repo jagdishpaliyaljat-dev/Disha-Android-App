@@ -809,7 +809,7 @@ ${stepsMarkdown}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-[250] bg-slate-50 dark:bg-ink-900 flex flex-col w-full h-full overflow-hidden"
     >
-      <div className="w-full max-w-3xl mx-auto h-full flex flex-col overflow-hidden bg-slate-50 dark:bg-ink-900 md:border-x md:border-slate-200/80 dark:md:border-ink-600">
+      <div className="w-full max-w-4xl mx-auto h-full flex flex-col overflow-hidden bg-slate-50 dark:bg-ink-900 md:border-x md:border-slate-200/80 dark:md:border-ink-600">
         {/* Header */}
         <div className="px-4 pt-[calc(12px+env(safe-area-inset-top,0px))] pb-3 bg-white dark:bg-ink-800 flex items-center justify-between gap-2 shrink-0 border-b border-slate-200 dark:border-ink-600">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">

@@ -1220,7 +1220,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   }, [currentPillarMeta, activeSubItemId]);
 
   return (
-    <div className="admin-studio min-h-screen flex bg-[#FAF9F7] text-[#111110] font-sans transition-colors duration-200">
+    <div className="admin-studio min-h-dvh flex bg-[#FAF9F7] text-[#111110] font-sans transition-colors duration-200">
       <AdminNavigationMenu
         pillars={visiblePillars}
         activePillar={activePillar}
@@ -1251,7 +1251,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       <div className="flex-1 min-w-0 flex flex-col bg-[#FAF9F7]">
         {/* UNIFIED TOP BAR (Safe-area aware for Android + clean on Web) */}
         <header
-          className={`sticky top-0 z-30 bg-[#FAF9F7]/95 backdrop-blur-sm border-b-[0.75px] pt-[env(safe-area-inset-top,0px)] transition-colors duration-200 ${
+          className={`sticky top-0 z-30 bg-[#FAF9F7]/95 md:backdrop-blur-xs border-b-[0.75px] pt-[env(safe-area-inset-top,0px)] transition-colors duration-200 ${
  isHeaderScrolled ? "border-[#E6E3DC]" : "border-[#E8E5DF]"
  }`}
         >

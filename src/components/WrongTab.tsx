@@ -476,7 +476,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
     return (
       <div
         key={`${badgeType}_${q.id}`}
-        className="relative bg-white dark:bg-ink-800 border border-slate-200/70 dark:border-ink-600 rounded-[20px] p-4 shadow-none space-y-3"
+        className={`${index >= 6 ? "cv-auto " : ""}relative bg-white dark:bg-ink-800 border border-slate-200/70 dark:border-ink-600 rounded-[20px] p-4 shadow-none space-y-3`}
       >
         {isWrong && (
           <span aria-hidden="true" className="absolute inset-y-3 left-0 w-[3px] rounded-full bg-rose-400 dark:bg-rose-500" />
@@ -631,7 +631,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
   return (
     <div id="wrong-tab-view" className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900 overflow-y-auto select-none">
       {/* Header */}
-      <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-600 sticky top-0 md:top-14 z-30 select-none pt-[env(safe-area-inset-top,0px)] md:pt-0">
+      <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-600 sticky top-0 z-30 select-none pt-[env(safe-area-inset-top,0px)]">
         <div className="px-4 lg:px-8 py-3 min-h-[60px] flex items-center justify-between gap-2.5 max-w-6xl mx-auto w-full">
           <div className="flex items-center gap-2.5 min-w-0">
             {onBack && (

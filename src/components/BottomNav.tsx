@@ -65,7 +65,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       className="fixed inset-x-0 bottom-0 z-50 w-full bg-white dark:bg-ink-900 border-t border-slate-200/80 dark:border-ink-700/90 shadow-[0_-4px_20px_-8px_rgba(15,11,31,0.12)]"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
-      <div className="relative mx-auto w-full max-w-lg flex items-center justify-around gap-1 px-1.5 h-[68px]">
+      <div className="relative mx-auto w-full max-w-lg md:max-w-xl lg:max-w-2xl flex items-center justify-around gap-1 px-1.5 md:gap-3 lg:gap-4 sm:px-4 h-[68px]">
         {items.map((item) => {
           if (item.kind === "ai") {
             return (

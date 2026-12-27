@@ -185,7 +185,7 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
       const isChunk = this.state.isChunkError;
 
       return (
-        <div className="min-h-screen bg-[#F8FAFC] dark:bg-ink-800 flex flex-col items-center justify-center p-4 sm:p-6 text-center select-none font-sans">
+        <div className="min-h-dvh bg-[#F8FAFC] dark:bg-ink-800 flex flex-col items-center justify-center p-4 sm:p-6 text-center select-none font-sans">
           <div className="max-w-md w-full bg-white dark:bg-[#17223B] rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-[#25324D] space-y-5 sm:space-y-6">
             <div className="w-16 h-16 mx-auto rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shadow-inner">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">

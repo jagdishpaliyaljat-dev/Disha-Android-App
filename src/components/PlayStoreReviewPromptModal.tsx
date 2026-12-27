@@ -127,7 +127,7 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 bg-[#0F0B1F]/72 dark:bg-black/80 backdrop-blur-xs"
+          className="fixed inset-0 bg-[#0F0B1F]/72 dark:bg-black/80 md:backdrop-blur-xs"
           onClick={handleRemindLater}
         />
 
@@ -194,6 +194,7 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
                   alt="Disha PYQ"
                   width={132}
                   height={96}
+                  loading="lazy"
                   decoding="async"
                   className="h-[58px] w-auto object-contain block"
                 />

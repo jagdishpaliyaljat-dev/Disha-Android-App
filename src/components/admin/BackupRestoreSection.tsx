@@ -1224,7 +1224,7 @@ function downloadJsonFile(filename: string, content: string): void {
 
       {/* CONFIRMATION MODAL FOR RESTORE */}
       {showConfirmModal && restorePreview && (
-        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 backdrop-blur-sm animate-in fade-in">
+        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 md:backdrop-blur-xs animate-in fade-in">
           <div className="bg-white w-full max-w-lg rounded-3xl p-6 border-[0.75px] border-[#E8E5DF] space-y-4">
             <div className="flex items-center gap-3 text-[#B8422B]">
               <div className="w-10 h-10 rounded-2xl bg-[#FCEEEB] flex items-center justify-center shrink-0">
@@ -1292,7 +1292,7 @@ function downloadJsonFile(filename: string, content: string): void {
 
       {/* CONFIRMATION MODAL FOR ARCHIVE DELETION */}
       {deleteCandidate && (
-        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 md:backdrop-blur-xs">
           <div className="bg-white w-full max-w-md rounded-3xl p-6 border-[0.75px] border-[#E8E5DF] space-y-4">
             <h3 className="text-base font-black text-[#111110]">Delete Local Archive File</h3>
             <p className="text-xs text-[#7D7C76]">

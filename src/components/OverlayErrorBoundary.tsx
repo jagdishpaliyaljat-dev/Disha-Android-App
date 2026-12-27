@@ -57,7 +57,7 @@ export class OverlayErrorBoundary extends React.Component<
         <div
           role="alert"
           aria-live="assertive"
-          className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 select-none"
+          className="fixed inset-0 z-[120] bg-black/60 md:backdrop-blur-xs flex items-center justify-center p-4 select-none"
         >
           <div className="bg-[#F8FAFC] dark:bg-[#1A202C] border border-slate-200 dark:border-ink-600 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center space-y-4">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center">

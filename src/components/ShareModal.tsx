@@ -112,7 +112,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"
+          className="fixed inset-0 bg-slate-950/60 md:backdrop-blur-xs transition-opacity"
         />
 
         {/* Modal Sheet */}
@@ -121,7 +121,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: "100%", opacity: 0 }}
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="relative z-10 w-full max-w-md bg-white dark:bg-ink-800 rounded-t-[20px] sm:rounded-[20px] shadow-pop border border-slate-200 dark:border-ink-600 overflow-hidden flex flex-col max-h-[90vh]"
+          className="relative z-10 w-full max-w-md bg-white dark:bg-ink-800 rounded-t-[20px] sm:rounded-[20px] shadow-pop border border-slate-200 dark:border-ink-600 overflow-hidden flex flex-col max-h-[90dvh]"
         >
           {/* Header */}
           <div className="px-5 pt-5 pb-3 flex items-center justify-between border-b border-slate-200 dark:border-ink-600">

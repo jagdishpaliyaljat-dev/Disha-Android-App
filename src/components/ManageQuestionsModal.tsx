@@ -663,10 +663,10 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#171923]/75 backdrop-blur-xs flex flex-col items-center justify-end sm:justify-center p-0 sm:p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-[#171923]/75 md:backdrop-blur-xs flex flex-col items-center justify-end sm:justify-center p-0 sm:p-4 overflow-y-auto">
       <div
         id="manage-questions-modal-card"
-        className="w-full sm:max-w-2xl bg-[#F8FAFC] dark:bg-ink-900 border-t sm:border border-slate-200 dark:border-ink-600 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[94vh] sm:h-auto sm:max-h-[90vh] relative animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
+        className="w-full sm:max-w-2xl bg-[#F8FAFC] dark:bg-ink-900 border-t sm:border border-slate-200 dark:border-ink-600 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[94dvh] sm:h-auto sm:max-h-[90dvh] relative animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
       >
         {/* Top Header */}
         <div className="px-3.5 sm:px-6 pt-3.5 pb-3 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between gap-2 shrink-0">
@@ -1328,7 +1328,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
 
         {/* STICKY FLOATING BULK ACTION BAR (When items are selected) */}
         {selectedQuestionIds.size > 0 && (
-          <div className="absolute bottom-20 sm:bottom-18 inset-x-3 sm:inset-x-6 z-30 bg-slate-900/95 dark:bg-black/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between border border-slate-700/60 animate-in fade-in slide-in-from-bottom-2 duration-150">
+          <div className="absolute bottom-20 sm:bottom-18 inset-x-3 sm:inset-x-6 z-30 bg-slate-900/95 dark:bg-black/95 md:backdrop-blur-xs text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between border border-slate-700/60 animate-in fade-in slide-in-from-bottom-2 duration-150">
             <div className="flex items-center gap-2">
               <span className="w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-bold flex items-center justify-center">
                 {selectedQuestionIds.size}
@@ -1430,7 +1430,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
       )}
       {/* MODAL 4: DUPLICATE AUDIT DIALOG */}
       {showAuditModal && auditReport && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[100] bg-black/60 md:backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-[#111A2E] w-full max-w-lg rounded-3xl p-6 space-y-4 shadow-2xl">
             <h3 className="text-lg font-black text-slate-900 dark:text-white">Duplicate Audit Report</h3>
             <p className="text-sm text-slate-500">Found {auditReport.duplicateGroupCount} groups of duplicate questions ({auditReport.totalDuplicateRecords} total redundant records).</p>

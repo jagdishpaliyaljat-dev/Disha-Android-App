@@ -139,7 +139,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200 motion-reduce:animate-none sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 md:backdrop-blur-xs animate-in fade-in duration-200 motion-reduce:animate-none sm:items-center sm:p-4"
       onClick={onDismiss}
     >
       <div
@@ -151,7 +151,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
           e.stopPropagation();
           void handlePrimary();
         }}
-        className="relative flex max-h-[92dvh] w-full cursor-pointer flex-col overflow-hidden rounded-t-[28px] border border-disha-purple/20 bg-white/95 shadow-[0_24px_60px_-12px_rgba(112,69,216,0.35)] backdrop-blur-xl animate-in slide-in-from-bottom-6 duration-300 motion-reduce:animate-none dark:border-ink-600 dark:bg-ink-800/95 dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)] sm:max-w-[440px] sm:rounded-[24px] sm:animate-in sm:zoom-in-95 sm:slide-in-from-bottom-0 sm:duration-200"
+        className="relative flex max-h-[92dvh] w-full cursor-pointer flex-col overflow-hidden rounded-t-[28px] border border-disha-purple/20 bg-white/95 shadow-[0_24px_60px_-12px_rgba(112,69,216,0.35)] md:backdrop-blur-xs animate-in slide-in-from-bottom-6 duration-300 motion-reduce:animate-none dark:border-ink-600 dark:bg-ink-800/95 dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)] sm:max-w-[440px] sm:rounded-[24px] sm:animate-in sm:zoom-in-95 sm:slide-in-from-bottom-0 sm:duration-200"
       >
         {/* Top Brand Gradient Accent Bar */}
         <div

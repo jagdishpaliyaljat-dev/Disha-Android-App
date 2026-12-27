@@ -369,7 +369,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
       {/* MOBILE-OPTIMIZED TOP APP BAR */}
       <header className="sticky top-0 z-30 bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 pt-[env(safe-area-inset-top,0px)] transition-colors shadow-card">
         <div className="px-3.5 sm:px-5 py-2.5">
-        <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
+        <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
           {/* Back button with 44px touch target */}
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -440,7 +440,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
         </div>
 
         {/* TOUCH-FRIENDLY HORIZONTAL FILTER PILLS */}
-        <div className="max-w-2xl mx-auto mt-2.5">
+        <div className="max-w-4xl mx-auto mt-2.5">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth py-1 -mx-3.5 px-3.5 sm:mx-0 sm:px-0">
             <button
               type="button"
@@ -507,7 +507,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
       </header>
 
       {/* MAIN FEED: outer App.tsx owns <main> and bottom-nav clearance */}
-      <div className="flex-1 px-3.5 sm:px-4 py-3 max-w-2xl mx-auto w-full space-y-3">
+      <div className="flex-1 px-3.5 sm:px-4 py-3 max-w-4xl mx-auto w-full space-y-3">
         {/* MOBILE UTILITY BAR */}
         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1 pt-1">
           <span className="font-semibold text-xs">
@@ -574,7 +574,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                 transition={pressSpring}
                 id={`notification-card-${item.id}`}
                 onClick={() => handleMarkAsRead(item.id)}
-                className={`relative rounded-[20px] p-3.5 sm:p-4 transition-colors border select-none ${
+                className={`${idx >= 8 ? "cv-auto " : ""}relative rounded-[20px] p-3.5 sm:p-4 transition-colors border select-none ${
                   !item.read
                     ? "bg-white dark:bg-ink-800 border-disha-purple/35 dark:border-disha-purple-light/40 shadow-xs ring-1 ring-disha-purple/15"
                     : "bg-white/85 dark:bg-ink-800/75 border-slate-200 dark:border-ink-600 hover:bg-white dark:hover:bg-ink-800"
@@ -676,10 +676,10 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
 
       {/* MOBILE-FIRST BOTTOM SHEET FOR SETTINGS */}
       {showSettingsModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 dark:bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 dark:bg-black/80 md:backdrop-blur-xs flex items-end sm:items-center justify-center">
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#F8FAFC] dark:bg-ink-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-ink-600 w-full sm:max-w-md max-h-[90vh] overflow-y-auto p-5 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] sm:pb-5 shadow-2xl animate-in slide-in-from-bottom sm:slide-in-from-bottom-0 sm:zoom-95"
+            className="bg-[#F8FAFC] dark:bg-ink-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-ink-600 w-full sm:max-w-md max-h-[90dvh] overflow-y-auto p-5 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] sm:pb-5 shadow-2xl animate-in slide-in-from-bottom sm:slide-in-from-bottom-0 sm:zoom-95"
           >
             {/* Mobile Sheet Drag Indicator Pill */}
             <div className="sm:hidden w-12 h-1.5 bg-slate-300 dark:bg-ink-600 rounded-full mx-auto mb-3" />

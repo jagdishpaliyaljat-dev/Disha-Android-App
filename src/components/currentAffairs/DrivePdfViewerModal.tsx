@@ -25,7 +25,7 @@ export const DrivePdfViewerModal: React.FC<DrivePdfViewerModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[130] bg-slate-950/85 backdrop-blur-sm flex flex-col"
+      className="fixed inset-0 z-[130] bg-slate-950/85 md:backdrop-blur-xs flex flex-col"
       role="dialog"
       aria-modal="true"
       aria-label={title}

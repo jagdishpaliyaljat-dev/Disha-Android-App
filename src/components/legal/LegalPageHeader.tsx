@@ -30,7 +30,7 @@ export const LegalPageHeader: React.FC<LegalPageHeaderProps> = ({
   const stacked = variant === "stacked";
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-b border-slate-200 dark:border-ink-600 px-4 py-2.5 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top,0px)]">
+    <header className="sticky top-0 z-40 bg-white/95 dark:bg-ink-900/95 md:backdrop-blur-xs border-b border-slate-200 dark:border-ink-600 px-4 py-2.5 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top,0px)]">
       <div className="flex items-center gap-2.5 min-w-0">
         <button
           type="button"

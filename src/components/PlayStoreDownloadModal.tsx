@@ -212,7 +212,7 @@ export const PlayStoreDownloadModal: React.FC<PlayStoreDownloadModalProps> = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 28, scale: 0.97 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 w-full max-w-none sm:max-w-[420px] max-h-[92vh] flex flex-col overflow-hidden rounded-t-[28px] sm:rounded-3xl bg-white dark:bg-ink-800 border-t sm:border border-slate-200/80 dark:border-ink-600 shadow-pop outline-none"
+          className="relative z-10 w-full max-w-none sm:max-w-[420px] max-h-[92dvh] flex flex-col overflow-hidden rounded-t-[28px] sm:rounded-3xl bg-white dark:bg-ink-800 border-t sm:border border-slate-200/80 dark:border-ink-600 shadow-pop outline-none"
         >
           {/* Branded Royal Purple Hero Header */}
           <div className="relative disha-hero-gradient px-5 pt-3 pb-6 sm:px-6 sm:pt-5 sm:pb-6 text-white text-center shrink-0 overflow-hidden">

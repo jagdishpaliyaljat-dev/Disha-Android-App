@@ -150,6 +150,8 @@
     text-size-adjust: 100%;
     scrollbar-width: none;
     -ms-overflow-style: none;
+    scroll-padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+    scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
   }
 
   html::-webkit-scrollbar,
@@ -166,6 +168,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100%;
     overflow-wrap: break-word;
     touch-action: manipulation;

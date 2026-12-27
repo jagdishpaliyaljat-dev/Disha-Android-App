@@ -935,7 +935,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
 
       {/* MODAL: SINGLE QUESTION DELETE CONFIRMATION */}
       {singleDeleteId && (
-        <div className="fixed inset-0 z-[260] bg-[#111110]/30 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[260] bg-[#111110]/30 md:backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl p-5 sm:p-6 w-full max-w-sm border-[0.75px] border-[#E8E5DF] text-center space-y-4 animate-in zoom-in-95 duration-150">
             <div className="w-12 h-12 rounded-2xl bg-[#FCEEEB] text-[#B8422B] flex items-center justify-center mx-auto">
               <Trash2 className="w-6 h-6" />
@@ -971,7 +971,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
 
       {/* MODAL: SAFE DOUBLE CONFIRMATION FOR BULK DELETE */}
       {showConfirmModal && (
-        <div className="fixed inset-0 z-[260] bg-[#111110]/30 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[260] bg-[#111110]/30 md:backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border-[0.75px] border-[#E8E5DF] space-y-4 animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200">
             {/* Header */}
             <div className="flex items-center gap-3">

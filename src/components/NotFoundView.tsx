@@ -18,11 +18,11 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
       id="disha-not-found-screen"
       role="region"
       aria-label="404 Page Not Found"
-      className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-12 text-center max-w-xl mx-auto"
+      className="min-h-[75dvh] flex flex-col items-center justify-center px-4 py-12 text-center max-w-xl mx-auto"
     >
       {/* 404 Visual Icon Badge */}
       <div className="relative mb-6">
-        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-disha-purple dark:text-disha-purple-light shadow-xl shadow-disha-purple/5 animate-pulse">
+        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-disha-purple dark:text-disha-purple-light shadow-xl shadow-disha-purple/5">
           <Compass className="w-10 h-10 sm:w-12 sm:h-12 stroke-[1.8]" />
         </div>
         <span className="absolute -bottom-2 -right-2 px-2.5 py-0.5 rounded-full text-[12px] font-semibold tracking-wider uppercase bg-disha-purple text-white dark:bg-disha-purple shadow-md">

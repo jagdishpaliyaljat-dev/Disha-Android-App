@@ -233,7 +233,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
     <div className="space-y-6">
       {/* Toast Notification */}
       {toast && (
-        <div className={`fixed top-4 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-[20px] border text-sm font-bold backdrop-blur-md transition-[border-color,background-color,box-shadow,transform] animate-in fade-in slide-in-from-top-2 ${
+        <div className={`fixed top-4 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-[20px] border text-sm font-bold md:backdrop-blur-xs transition-[border-color,background-color,box-shadow,transform] animate-in fade-in slide-in-from-top-2 ${
  toast.type === "success" 
  ? "bg-[#0E5A46] text-white border-[#0E5A46]" 
  : "bg-[#B8422B] text-white border-[#B8422B]"
@@ -429,7 +429,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
  : "bg-[#FBF2E1] text-[#9E6312] border-[#E8D5B0]"
  }`}>
                         <span className={`w-1.5 h-1.5 rounded-full ${
- member.status === "active" ? "bg-[#1F8A68] animate-pulse" : member.status === "suspended" ? "bg-[#B8422B]" : "bg-[#9E6312]"
+ member.status === "active" ? "bg-[#1F8A68]" : member.status === "suspended" ? "bg-[#B8422B]" : "bg-[#9E6312]"
  }`} />
                         {member.status === "active" ? "Active" : member.status === "suspended" ? "Suspended" : "Invited"}
                       </span>
@@ -713,7 +713,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
       {/* MODAL 3: Suspend Confirmation Dialog */}
       {/* ───────────────────────────────────────────────────────── */}
       {suspendingStaffMember && (
-        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 backdrop-blur-xs">
+        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 md:backdrop-blur-xs">
           <div className="bg-white rounded-3xl border-[0.75px] border-[#E8E5DF] p-6 max-w-md w-full space-y-4">
             <div className="flex items-center gap-3 text-[#9E6312]">
               <div className="w-10 h-10 rounded-2xl bg-[#FBF2E1] flex items-center justify-center shrink-0">
@@ -773,7 +773,7 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
       {/* MODAL 4: Revoke Confirmation Dialog */}
       {/* ───────────────────────────────────────────────────────── */}
       {deletingStaffMember && (
-        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 backdrop-blur-xs">
+        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 md:backdrop-blur-xs">
           <div className="bg-white rounded-3xl border border-[#EBC8C0] p-6 max-w-md w-full space-y-4">
             <div className="flex items-center gap-3 text-[#B8422B]">
               <div className="w-10 h-10 rounded-2xl bg-[#FCEEEB] flex items-center justify-center shrink-0">

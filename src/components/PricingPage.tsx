@@ -24,10 +24,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-ink-900 pb-24">
+    <div className="min-h-dvh bg-slate-50 dark:bg-ink-900 pb-24">
       <LegalPageHeader title="Plans & Pricing" onNavigateHome={onNavigateHome} />
 
-      <main className="max-w-4xl mx-auto px-4 pt-6 space-y-6">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
           <a
             href="/"

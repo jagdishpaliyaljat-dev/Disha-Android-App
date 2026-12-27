@@ -651,7 +651,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
         id="full-exam-modal-container"
         className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-200"
       >
-        <div className="w-full max-w-xl bg-white dark:bg-ink-800 rounded-[24px] border border-slate-200/80 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+        <div className="w-full max-w-xl bg-white dark:bg-ink-800 rounded-[24px] border border-slate-200/80 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
           {/* Header - Sleek */}
           <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0 bg-white dark:bg-ink-800 sticky top-0 z-10">
             <div className="flex items-center gap-3">

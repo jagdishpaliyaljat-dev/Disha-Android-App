@@ -319,7 +319,7 @@ export function AIVideoNotesTab({
   const RING_C = 2 * Math.PI * 52
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-3.5 sm:px-6 pt-3 sm:pt-5 pb-8">
+    <div className="mx-auto w-full max-w-4xl px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-8">
       {/* Minimal Header — home view only (sub-views carry their own headers) */}
       {view === 'home' && (
         <header className="flex items-center justify-between gap-3">

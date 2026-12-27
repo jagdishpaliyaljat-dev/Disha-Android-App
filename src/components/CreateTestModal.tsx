@@ -378,7 +378,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
         className="bg-[#F8FAFC] dark:bg-ink-900 w-full h-full flex flex-col overflow-hidden animate-in fade-in duration-150"
       >
         {/* Top Header */}
-        <div className="border-b border-slate-200/80 dark:border-ink-600 bg-white/95 dark:bg-ink-800/95 backdrop-blur-md flex-shrink-0">
+        <div className="border-b border-slate-200/80 dark:border-ink-600 bg-white/95 dark:bg-ink-800/95 md:backdrop-blur-xs flex-shrink-0">
           <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0 flex-1">
               {scope !== "options" && (

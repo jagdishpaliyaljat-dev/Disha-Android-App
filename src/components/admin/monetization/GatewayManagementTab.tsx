@@ -351,6 +351,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
                 alt="UPI Payment Live QR Code Preview"
                 width={80}
                 height={80}
+                loading="lazy"
                 decoding="async"
                 className="w-20 h-20 rounded-xl border-[0.75px] border-[#E8E5DF] bg-white p-1 shrink-0"
               />

@@ -871,8 +871,13 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
                 </div>
               </div>
 
-              <div className="border-[0.75px] border-[#E8E5DF] rounded-[20px] overflow-hidden max-h-72 overflow-y-auto">
-                <table className="w-full text-left text-xs border-collapse">
+              <div
+                tabIndex={0}
+                role="region"
+                aria-label="Imported questions preview table"
+                className="border-[0.75px] border-[#E8E5DF] rounded-[20px] overflow-auto max-h-72 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E5A46]"
+              >
+                <table className="w-full min-w-[540px] text-left text-xs border-collapse">
                   <thead className="bg-[#F1EFEA] text-[#4A4A46] font-bold sticky top-0 z-10">
                     <tr>
                       <th className="p-2.5 w-10 text-center">Sel</th>

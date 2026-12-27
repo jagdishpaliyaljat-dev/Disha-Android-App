@@ -2570,7 +2570,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
         {/* Explicit Confirmation Dialog */}
         {showConfirmModal && (
-          <div className="fixed inset-0 z-[260] flex items-center justify-center bg-[#111110]/30 backdrop-blur-[2px] p-4">
+          <div className="fixed inset-0 z-[260] flex items-center justify-center bg-[#111110]/30 md:backdrop-blur-xs p-4">
             <div className="bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF] p-6 max-w-md w-full space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-[#FBF2E1] text-[#9E6312] flex items-center justify-center">
                 <FileCode className="w-6 h-6" />

@@ -226,7 +226,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
     <>
       {/* Desktop sidebar */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen bg-[#FAF9F7] border-r-[0.75px] border-[#E8E5DF] transition-[width] duration-200 ease-out z-30 ${
+        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-dvh bg-[#FAF9F7] border-r-[0.75px] border-[#E8E5DF] transition-[width] duration-200 ease-out z-30 ${
  isDesktopCollapsed ? "w-[76px]" : "w-[272px]"
  }`}
         aria-label="Admin Desktop Sidebar"
@@ -312,7 +312,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="fixed inset-0 bg-[#111110]/25 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-[#111110]/25 md:backdrop-blur-xs"
               onClick={onCloseMobile}
               aria-label="Close navigation menu backdrop"
               tabIndex={-1}

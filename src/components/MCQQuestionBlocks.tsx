@@ -358,7 +358,7 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
           className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/90 cursor-zoom-out animate-in fade-in"
           onClick={() => setIsZoomed(false)}
         >
-          <div className="relative max-w-5xl max-h-[90vh] w-full flex flex-col items-center">
+          <div className="relative max-w-5xl max-h-[90dvh] w-full flex flex-col items-center">
             <button
               type="button"
               aria-label="Close diagram zoom"
@@ -370,7 +370,7 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
             
             {sanitizedSvg ? (
               <div 
-                className="max-h-[85vh] w-full bg-white dark:bg-slate-900 p-4 rounded-xl shadow-2xl flex items-center justify-center overflow-auto [&>svg]:max-w-full [&>svg]:h-auto [&>svg]:max-h-[80vh]"
+                className="max-h-[85dvh] w-full bg-white dark:bg-slate-900 p-4 rounded-xl shadow-2xl flex items-center justify-center overflow-auto [&>svg]:max-w-full [&>svg]:h-auto [&>svg]:max-h-[80dvh]"
                 dangerouslySetInnerHTML={{ __html: sanitizedSvg }}
               />
             ) : (
@@ -379,8 +379,9 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
                 alt={caption ? `${caption} (Enlarged)` : "Exam Question Diagram Enlarged — DishaPYQ"} 
                 width={1024}
                 height={768}
+                loading="lazy"
                 decoding="async"
-                className="max-h-[85vh] w-auto object-contain rounded-xl shadow-2xl"
+                className="max-h-[85dvh] w-auto object-contain rounded-xl shadow-2xl"
               />
             )}
 

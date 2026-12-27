@@ -45,8 +45,8 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/65 backdrop-blur-xs p-0 sm:p-4">
-      <div className="w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-white dark:bg-ink-800 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl p-5 sm:p-6 space-y-4">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/65 md:backdrop-blur-xs p-0 sm:p-4">
+      <div className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-ink-800 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl p-5 sm:p-6 space-y-4">
         <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1 text-[12px] font-bold text-slate-500 dark:text-slate-400">
           <a href="/" onClick={(e) => navigateInApp("/", e)} className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors">
             Home

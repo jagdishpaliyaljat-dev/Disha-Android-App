@@ -84,7 +84,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
   };
 
   return (
-    <div className="min-h-[80vh] flex flex-col items-center justify-center px-4 py-12 text-center max-w-md mx-auto">
+    <div className="min-h-[80dvh] flex flex-col items-center justify-center px-4 py-12 text-center max-w-md mx-auto">
       <div className="w-full p-8 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-card flex flex-col items-center">
         {status === "verifying" && (
           <>

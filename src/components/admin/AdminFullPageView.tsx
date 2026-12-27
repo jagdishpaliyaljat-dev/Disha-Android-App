@@ -90,7 +90,7 @@ export const AdminFullPageView: React.FC<AdminFullPageViewProps> = ({
       aria-label={ariaLabel || title}
     >
       {/* Sticky Top Header */}
-      <header className="shrink-0 bg-[#FAF9F7]/95 backdrop-blur-sm border-b-[0.75px] border-[#E8E5DF] pt-[env(safe-area-inset-top,0px)]">
+      <header className="shrink-0 bg-[#FAF9F7]/95 md:backdrop-blur-xs border-b-[0.75px] border-[#E8E5DF] pt-[env(safe-area-inset-top,0px)]">
         <div
           className={`mx-auto w-full ${widthClass} px-[22px] sm:px-6 lg:px-8 min-h-[64px] py-3 flex items-center justify-between gap-3`}
         >
@@ -141,7 +141,7 @@ export const AdminFullPageView: React.FC<AdminFullPageViewProps> = ({
 
       {/* Optional Sticky Footer Action Bar */}
       {footer && (
-        <footer className="shrink-0 bg-[#FAF9F7]/95 backdrop-blur-sm border-t-[0.75px] border-[#E8E5DF] pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] pt-3.5">
+        <footer className="shrink-0 bg-[#FAF9F7]/95 md:backdrop-blur-xs border-t-[0.75px] border-[#E8E5DF] pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] pt-3.5">
           <div
             className={`mx-auto w-full ${widthClass} px-[22px] sm:px-6 lg:px-8 flex flex-wrap items-center justify-end gap-2.5`}
           >

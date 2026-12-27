@@ -1484,7 +1484,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Live Quiz Battle"
-        className="relative w-full max-w-lg h-full sm:h-[90vh] sm:max-h-[760px] bg-[var(--disha-bg-surface)] sm:rounded-[20px] shadow-pop flex flex-col overflow-hidden border border-slate-200/70 dark:border-ink-600"
+        className="relative w-full max-w-lg h-full sm:h-[90dvh] sm:max-h-[760px] bg-[var(--disha-bg-surface)] sm:rounded-[20px] shadow-pop flex flex-col overflow-hidden border border-slate-200/70 dark:border-ink-600"
       >
         {/* Phase: Initial Screen (Create or Join) */}
         {phase === "initial" && (

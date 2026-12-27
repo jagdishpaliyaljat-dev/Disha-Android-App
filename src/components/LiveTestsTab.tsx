@@ -363,7 +363,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
       className="flex flex-col w-full min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none antialiased pb-2"
       id="tests-hub-mobile-view"
     >
-      <header className="sticky top-0 md:top-14 z-30 bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 transition-ui pt-[env(safe-area-inset-top,0px)] md:pt-0">
+      <header className="sticky top-0 z-30 bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 transition-ui pt-[env(safe-area-inset-top,0px)]">
         <div className="px-2 sm:px-4 lg:px-8 py-1.5 min-h-14 flex items-center gap-1.5 sm:gap-2.5 max-w-6xl mx-auto w-full">
           {(onBack || onNavigateTab) && (
             <button
@@ -546,7 +546,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                   </div>
                 )}
 
-                <div className="mx-auto w-full max-w-3xl space-y-2.5">
+                <div className="mx-auto w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
                   {visibleTests.map((test, index) => {
                     const existingSub = getTestSubmission(test.id);
                     const questionCount = test.questionCount || (test.questions ? test.questions.length : 0);
@@ -569,7 +569,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                         initial="hidden"
                         animate="show"
                         custom={index}
-                        className="rounded-2xl border border-[var(--disha-border-subtle)]/70 bg-white px-3.5 py-3 transition-ui hover:border-disha-purple/50 dark:border-ink-700 dark:bg-ink-800 dark:hover:border-disha-purple-light/50"
+                        className={`${index >= 6 ? "cv-auto " : ""}rounded-2xl border border-[var(--disha-border-subtle)]/70 bg-white px-3.5 py-3 transition-ui hover:border-disha-purple/50 dark:border-ink-700 dark:bg-ink-800 dark:hover:border-disha-purple-light/50 flex flex-col justify-between`}
                       >
                         {/* Top strip: status · exam · access · share */}
                         <div className="flex items-center gap-1.5">

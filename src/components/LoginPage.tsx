@@ -652,7 +652,7 @@ export function LoginPage({
                 {["PYQs 2010–2026", "Practice & Test", "Mistake Bank"].map((label) => (
                   <span
                     key={label}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EEF3FF] dark:bg-ink-800 border border-[#155EEF]/15 dark:border-ink-600 text-[11px] font-semibold text-[#0B1F5B] dark:text-slate-200"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EEF3FF] dark:bg-ink-800 border border-[#155EEF]/15 dark:border-ink-600 text-xs font-semibold text-[#0B1F5B] dark:text-slate-200"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-[#155EEF] dark:bg-[#FFB800]" aria-hidden="true" />
                     {label}

@@ -522,8 +522,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       {/* ─────────────────────────────────────────────────────────────
           1. CLEAN RESPONSIVE HEADER (Non-overlapping on mobile & web)
       ───────────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 md:top-14 z-30 bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 select-none w-full max-w-full transition-ui pt-[env(safe-area-inset-top,0px)] md:pt-0">
-        <div className="min-h-14 px-2 sm:px-6 lg:px-8 py-1.5 max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+      <header className="sticky top-0 z-30 bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 select-none w-full max-w-full transition-ui pt-[env(safe-area-inset-top,0px)]">
+        <div className="min-h-14 px-2 sm:px-6 lg:px-8 py-1.5 max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
               type="button"
@@ -575,7 +575,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        className="px-4 sm:px-6 lg:px-8 pt-4 space-y-4 max-w-5xl mx-auto w-full"
+        className="px-4 sm:px-6 lg:px-8 pt-4 space-y-4 max-w-6xl mx-auto w-full"
       >
         {/* 1. HERO ASPIRANT IDENTITY & STATS CARD */}
         <section

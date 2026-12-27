@@ -195,7 +195,7 @@ export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = (
         })}
       </div>
 
-      <div className="fixed left-0 right-0 bottom-0 z-20 bg-[var(--disha-bg-surface)]/95 backdrop-blur-md border-t border-[var(--disha-border-subtle)] p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
+      <div className="fixed left-0 right-0 bottom-0 z-20 bg-[var(--disha-bg-surface)]/95 md:backdrop-blur-xs border-t border-[var(--disha-border-subtle)] p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
         <div className="max-w-3xl mx-auto flex items-center gap-3">
           <button
             onClick={onBackToUpload}

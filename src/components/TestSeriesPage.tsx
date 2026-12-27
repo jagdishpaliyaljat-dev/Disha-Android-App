@@ -413,7 +413,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
     >
       {/* ── LEVEL 4: TESTS INSIDE OPTIONAL TEST NAME SERIES ────────────── */}
       {coachingId && examId && seriesId ? (
-        <div className="w-full max-w-3xl mx-auto px-3.5 py-3 space-y-3">
+        <div className="w-full max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3 sm:py-4 space-y-3">
           {renderHeader({
             onBack: handleGoPage3,
             backLabel: "Back to Test Series",
@@ -437,7 +437,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                 return (
                   <div
                     key={test.id}
-                    className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 dark:border-ink-600 dark:bg-ink-800"
+                    className="cv-auto flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 dark:border-ink-600 dark:bg-ink-800"
                   >
                     <div className="min-w-0 flex-1">
                       <h3 className="text-sm font-semibold leading-snug text-slate-900 dark:text-slate-50">
@@ -473,7 +473,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
         </div>
       ) : coachingId && examId ? (
         /* ── LEVEL 3: TEST SERIES CONTENT (OPTIONAL SUB-SERIES + DIRECT TESTS) */
-        <div className="w-full max-w-3xl mx-auto px-3.5 py-3 space-y-3">
+        <div className="w-full max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3 sm:py-4 space-y-3">
           {renderHeader({
             onBack: handleGoPage2,
             backLabel: "Back to Test Series list",
@@ -615,7 +615,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
         </div>
       ) : coachingId ? (
         /* ── LEVEL 2: TEST SERIES NAMES FOR EXAM ───────────────────────── */
-        <div className="w-full max-w-3xl mx-auto px-3.5 py-3 space-y-3">
+        <div className="w-full max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3 sm:py-4 space-y-3">
           {renderHeader({
             onBack: handleGoPage1,
             backLabel: "Back to Exams",
@@ -673,7 +673,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
         </div>
       ) : (
         /* ── LEVEL 1: EXAM NAMES DIRECTORY ─────────────────────────────── */
-        <div className="w-full max-w-3xl mx-auto px-3.5 py-3 space-y-3">
+        <div className="w-full max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3 sm:py-4 space-y-3">
           {renderHeader({
             onBack: () => {
               triggerHaptic("light");

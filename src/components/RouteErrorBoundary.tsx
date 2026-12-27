@@ -50,7 +50,7 @@ export class RouteErrorBoundary extends React.Component<
         <div
           role="alert"
           aria-live="assertive"
-          className="min-h-[60vh] flex flex-col items-center justify-center px-4 py-12 text-center max-w-md mx-auto"
+          className="min-h-[60dvh] flex flex-col items-center justify-center px-4 py-12 text-center max-w-md mx-auto"
         >
           <div className="w-16 h-16 rounded-2xl bg-disha-purple-light/15 border border-disha-purple-light/30 text-amber-500 flex items-center justify-center mb-5 shadow-lg shadow-disha-purple-light/5">
             <AlertTriangle className="w-8 h-8 stroke-[2]" />

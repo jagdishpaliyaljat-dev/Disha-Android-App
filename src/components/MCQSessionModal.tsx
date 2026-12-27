@@ -3148,7 +3148,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         {/* 8. QUESTION PALETTE OVERLAY */}
         {showPalette && (
           <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center bg-black/40 animate-in fade-in duration-300">
-            <div className="bg-white dark:bg-ink-800 w-full max-w-2xl rounded-t-[32px] sm:rounded-[32px] overflow-hidden shadow-2xl animate-in slide-in-from-bottom-10 duration-300 max-h-[80vh] flex flex-col">
+            <div className="bg-white dark:bg-ink-800 w-full max-w-2xl rounded-t-[32px] sm:rounded-[32px] overflow-hidden shadow-2xl animate-in slide-in-from-bottom-10 duration-300 max-h-[80dvh] flex flex-col">
               <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center">
@@ -4038,7 +4038,7 @@ function RedesignedLiveAndPYQTestView({
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="bg-white dark:bg-ink-800 w-full max-w-lg h-[85vh] sm:rounded-[40px] rounded-t-[40px] flex flex-col overflow-hidden shadow-2xl"
+              className="bg-white dark:bg-ink-800 w-full max-w-lg h-[85dvh] sm:rounded-[40px] rounded-t-[40px] flex flex-col overflow-hidden shadow-2xl"
             >
               {/* Drawer Handle */}
               <div className="flex justify-center pt-3 pb-1 shrink-0">

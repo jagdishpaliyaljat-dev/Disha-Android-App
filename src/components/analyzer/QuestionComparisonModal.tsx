@@ -104,12 +104,12 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-xs">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 md:backdrop-blur-xs">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          className="bg-[var(--disha-bg-subtle)] rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-[var(--disha-border-subtle)] overflow-hidden"
+          className="bg-[var(--disha-bg-subtle)] rounded-3xl max-w-2xl w-full max-h-[90dvh] flex flex-col shadow-2xl border border-[var(--disha-border-subtle)] overflow-hidden"
         >
           {/* Header */}
           <div className="px-5 py-4 border-b border-[var(--disha-border-subtle)] flex items-center justify-between shrink-0 bg-white dark:bg-ink-700">

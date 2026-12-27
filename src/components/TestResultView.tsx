@@ -414,7 +414,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
       className="fixed inset-0 z-[100] bg-[var(--disha-bg-canvas)] flex flex-col w-full"
     >
       {/* Minimal Top Bar */}
-      <header className="sticky top-0 z-20 bg-[var(--disha-bg-surface)]/95 backdrop-blur-sm border-b border-[var(--disha-border-subtle)] shrink-0 pt-[env(safe-area-inset-top,0px)]">
+      <header className="sticky top-0 z-20 bg-[var(--disha-bg-surface)]/95 md:backdrop-blur-xs border-b border-[var(--disha-border-subtle)] shrink-0 pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-2xl mx-auto px-3 py-2 flex items-center gap-2">
           <button
             type="button"
@@ -730,7 +730,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
       </div>
 
       {/* Minimal Sticky Bottom Actions */}
-      <footer className="shrink-0 bg-[var(--disha-bg-surface)]/95 backdrop-blur-sm border-t border-[var(--disha-border-subtle)] px-4 pt-2.5 pb-[calc(env(safe-area-inset-bottom,0px)+10px)]">
+      <footer className="shrink-0 bg-[var(--disha-bg-surface)]/95 md:backdrop-blur-xs border-t border-[var(--disha-border-subtle)] px-4 pt-2.5 pb-[calc(env(safe-area-inset-bottom,0px)+10px)]">
         <div className="max-w-2xl mx-auto flex items-center gap-2.5">
           {primaryAction && (
             <button

@@ -150,7 +150,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
         className="bg-[#F8FAFC] dark:bg-ink-900 w-full h-full overflow-hidden flex flex-col"
       >
         {/* Header */}
-        <div className="border-b border-slate-200/80 dark:border-ink-600 bg-white/95 dark:bg-ink-800/95 backdrop-blur-md shrink-0">
+        <div className="border-b border-slate-200/80 dark:border-ink-600 bg-white/95 dark:bg-ink-800/95 md:backdrop-blur-xs shrink-0">
           <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <div className="w-10 h-10 rounded-2xl bg-disha-purple text-white flex items-center justify-center shadow-sm shadow-disha-purple/25 shrink-0">
@@ -526,7 +526,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="border-t border-slate-200/80 dark:border-ink-600 bg-white/95 dark:bg-ink-800/95 backdrop-blur-md shrink-0">
+        <div className="border-t border-slate-200/80 dark:border-ink-600 bg-white/95 dark:bg-ink-800/95 md:backdrop-blur-xs shrink-0">
           <div className="max-w-2xl mx-auto w-full p-4 sm:px-6 sm:py-4 pb-[calc(env(safe-area-inset-bottom,16px)+16px)] sm:pb-4 flex items-center justify-between gap-3">
             <button
               type="button"

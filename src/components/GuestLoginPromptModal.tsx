@@ -65,7 +65,7 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={handleDismissClick}
-            className="fixed inset-0 bg-ink-950/45 dark:bg-black/60 backdrop-blur-[3px]"
+            className="fixed inset-0 bg-ink-950/45 dark:bg-black/60 md:backdrop-blur-xs"
           />
 
           {/* Modal Dialog */}

@@ -117,9 +117,9 @@ export const MoveQuestionsDialog: React.FC<MoveQuestionsDialogProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="move-dialog-title"
-      className="fixed inset-0 z-60 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-60 bg-black/60 md:backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
     >
-      <div className="w-full sm:max-w-md bg-white dark:bg-[#111A2E] border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-150">
+      <div className="w-full sm:max-w-md bg-white dark:bg-[#111A2E] border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92dvh] overflow-y-auto animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-150">
         {/* Header */}
         <div className="flex items-center justify-between pb-1">
           <div className="flex items-center gap-3">
@@ -311,7 +311,7 @@ export const BulkDeleteConfirmDialog: React.FC<BulkDeleteConfirmDialogProps> = (
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-dialog-title"
-      className="fixed inset-0 z-60 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-60 bg-black/60 md:backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
     >
       <div className="w-full sm:max-w-sm bg-white dark:bg-[#111A2E] border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-150 text-center">
         {/* Warning Icon */}
@@ -510,9 +510,9 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="edit-dialog-title"
-      className="fixed inset-0 z-60 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-60 bg-black/60 md:backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
     >
-      <div className="w-full sm:max-w-2xl bg-white dark:bg-[#111A2E] border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-150">
+      <div className="w-full sm:max-w-2xl bg-white dark:bg-[#111A2E] border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92dvh] overflow-y-auto animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-150">
         <div className="flex items-center justify-between pb-1">
           <h3 id="edit-dialog-title" className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
             Edit Question
@@ -528,7 +528,7 @@ export const EditQuestionDialog: React.FC<EditQuestionDialogProps> = ({
               {isFormatting ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : (
-                <Sparkles className="w-3.5 h-3.5 text-amber-200 animate-pulse" />
+                <Sparkles className="w-3.5 h-3.5 text-amber-200" />
               )}
               <span>{isFormatting ? "Formatting..." : "Format with AI"}</span>
             </button>

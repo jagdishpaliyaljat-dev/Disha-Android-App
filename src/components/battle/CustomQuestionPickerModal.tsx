@@ -111,8 +111,8 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-5 select-none">
-      <div className="bg-[#F8FAFC] dark:bg-ink-900 w-full max-w-2xl h-[90vh] max-h-[720px] rounded-3xl shadow-2xl flex flex-col overflow-hidden border-2 border-amber-300/80 dark:border-amber-500/50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 md:backdrop-blur-xs p-3 sm:p-5 select-none">
+      <div className="bg-[#F8FAFC] dark:bg-ink-900 w-full max-w-2xl h-[90dvh] max-h-[720px] rounded-3xl shadow-2xl flex flex-col overflow-hidden border-2 border-amber-300/80 dark:border-amber-500/50">
         {/* Royal Header */}
         <div className="bg-white dark:bg-ink-800 text-slate-900 dark:text-slate-50 px-4 py-3.5 sm:px-5 flex items-center justify-between border-b border-slate-200/70 dark:border-ink-600">
           <div className="flex items-center gap-3">

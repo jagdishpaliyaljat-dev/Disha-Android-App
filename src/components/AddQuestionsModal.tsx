@@ -1961,10 +1961,10 @@ Explanation: Both statements are true. Indira Gandhi Canal originates from Harik
   };
 
   return (
-    <div className={fullScreen ? "admin-studio fixed inset-0 z-[230] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-hidden pt-[env(safe-area-inset-top,0px)]" : "fixed inset-0 z-[200] bg-[#171923]/80 backdrop-blur-xs flex flex-col sm:p-4 sm:justify-center sm:items-center overflow-hidden"}>
+    <div className={fullScreen ? "admin-studio fixed inset-0 z-[230] bg-[#FAF9F7] flex flex-col w-full h-[100dvh] overflow-hidden pt-[env(safe-area-inset-top,0px)]" : "fixed inset-0 z-[200] bg-[#171923]/80 md:backdrop-blur-xs flex flex-col sm:p-4 sm:justify-center sm:items-center overflow-hidden"}>
       <div
         id="add-questions-modal-card"
-        className={fullScreen ? "w-full h-full bg-[#FAF9F7] overflow-hidden flex flex-col" : "w-full h-[100dvh] sm:h-auto sm:max-h-[92vh] sm:max-w-4xl bg-[#FFF9EF] dark:bg-[#171923] border-0 sm:border border-slate-200 dark:border-[#31374A] rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in slide-in-from-bottom-2 sm:zoom-in-95 duration-150"}
+        className={fullScreen ? "w-full h-full bg-[#FAF9F7] overflow-hidden flex flex-col" : "w-full h-[100dvh] sm:h-auto sm:max-h-[92dvh] sm:max-w-4xl bg-[#FFF9EF] dark:bg-[#171923] border-0 sm:border border-slate-200 dark:border-[#31374A] rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in slide-in-from-bottom-2 sm:zoom-in-95 duration-150"}
       >
         {/* Hairline accent divider */}
         <div className={fullScreen ? "h-[0.75px] w-full bg-[#E8E5DF] shrink-0" : "h-1 w-full bg-gradient-to-r from-disha-purple-deep via-disha-purple to-disha-purple-light shrink-0"} />
@@ -3950,8 +3950,8 @@ Format B: { "testId": "...", "questions": [ { "question": "...", "options": { "A
 
       {/* Original vs Recovered Comparison Modal */}
       {inspectingOriginalDraft && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-[#111A2E] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 md:backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white dark:bg-[#111A2E] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-4xl w-full max-h-[90dvh] flex flex-col overflow-hidden">
             <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <FileCode className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -4169,14 +4169,14 @@ export const SyllabusSelectionModal: React.FC<SyllabusSelectionModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-slate-900/60 md:backdrop-blur-xs"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="relative w-full max-w-[calc(100vw-32px)] sm:max-w-md max-h-[55vh] bg-white dark:bg-[#111A2E] rounded-[12px] shadow-2xl flex flex-col overflow-hidden"
+            className="relative w-full max-w-[calc(100vw-32px)] sm:max-w-md max-h-[55dvh] bg-white dark:bg-[#111A2E] rounded-[12px] shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0 bg-slate-50/50 dark:bg-slate-900/50">

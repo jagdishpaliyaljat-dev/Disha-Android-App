@@ -142,7 +142,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 12 }}
           transition={{ duration: 0.2 }}
-          className="bg-white dark:bg-ink-800 w-full max-w-lg rounded-3xl sm:rounded-[32px] overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 my-auto flex flex-col max-h-[92vh]"
+          className="bg-white dark:bg-ink-800 w-full max-w-lg rounded-3xl sm:rounded-[32px] overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 my-auto flex flex-col max-h-[92dvh]"
         >
           {/* Header */}
           <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">

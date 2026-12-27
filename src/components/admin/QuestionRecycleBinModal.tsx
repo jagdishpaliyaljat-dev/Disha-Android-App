@@ -574,7 +574,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
 
       {/* Confirmation Dialog Modal */}
       {confirmAction && (
-        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 backdrop-blur-[2px] animate-in fade-in">
+        <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 md:backdrop-blur-xs animate-in fade-in">
           <div className="admin-elevated rounded-[20px] max-w-md w-full p-5 space-y-4">
             <div className="flex items-start gap-3">
               <div
