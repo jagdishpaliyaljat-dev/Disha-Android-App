@@ -38,7 +38,6 @@ import { buildPYQShareData } from "../utils/shareService";
 import { InlineSpinner } from "./ui/LoadingScreen";
 import { showAppToast } from "../utils/adminToast";
 import { useBackHandler } from "../hooks/useBackHandler";
-import { SeoLandingStrip } from "./seo/SeoLandingStrip";
 import { sortPYQPapers, formatCleanPYQTitle } from "../utils/pyqSort";
 
 interface PYQVaultTabProps {
@@ -509,9 +508,6 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
 
       {/* MAIN CONTENT CONTAINER (outer App.tsx owns the single <main> landmark) */}
       <div className="p-3.5 sm:p-5 lg:px-8 space-y-3.5 sm:space-y-4 max-w-6xl mx-auto w-full">
-        {/* Exam landing intro for /exam/:slug (web only, null otherwise) */}
-        <SeoLandingStrip />
-
         {isEmptyExamHub && (
           <div className="rounded-[20px] border border-amber-300/80 dark:border-amber-500/30 bg-amber-50/90 dark:bg-amber-950/25 px-4 py-3.5 space-y-2">
             <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">

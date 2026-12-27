@@ -134,8 +134,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             <a href="/test-series" onClick={(e) => navigateInApp("/test-series", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">full-length exam test series</a>,{" "}
             with verified board answer keys, Mistake Bank spaced repetition, offline PWA caching, and{" "}
             <a href="/live-tests" onClick={(e) => navigateInApp("/live-tests", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">5th Option (E) OMR mock tests</a>. All practice features are <strong>100% Free (₹0)</strong> with no paid subscription required — view our{" "}
-            <a href="/pricing" onClick={(e) => navigateInApp("/pricing", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">free plan &amp; pricing overview</a>{" "}
-            or <a href="https://dishapyq.online/compare" className="text-disha-purple dark:text-disha-purple-light font-bold underline">compare Rajasthan PYQ platforms</a>. Note: DishaPYQ is an independent digital practice app and is not affiliated with Disha Publication or any government board.
+            <a href="/pricing" onClick={(e) => navigateInApp("/pricing", e)} className="text-disha-purple dark:text-disha-purple-light font-bold underline">free plan &amp; pricing overview</a>. Note: DishaPYQ is an independent digital practice app and is not affiliated with Disha Publication or any government board.
           </p>
 
           <div className="pt-2 flex flex-wrap gap-2.5">

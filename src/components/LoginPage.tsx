@@ -12,9 +12,6 @@ import {
   CheckCircle2,
   CirclePlus,
   LogIn,
-  BookOpenCheck,
-  Sparkles,
-  ListChecks,
   X,
 } from "lucide-react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
@@ -585,27 +582,6 @@ export function LoginPage({
       ? "Update Password"
       : "Sign In";
 
-  const featureHighlights = [
-    {
-      icon: BookOpenCheck,
-      title: "Complete PYQ Collection",
-      desc: "RPSC & RSSB previous year questions from 2010 to December 2026.",
-      tone: "text-[#0B1F5B] dark:text-[#93C5FD] bg-[#EEF3FF] dark:bg-[#155EEF]/15 border-[#155EEF]/20 dark:border-[#155EEF]/30",
-    },
-    {
-      icon: ListChecks,
-      title: "Practice & Test Mode",
-      desc: "Practice at your own pace or take real exam-like timed tests.",
-      tone: "text-[#155EEF] dark:text-[#93C5FD] bg-[#EEF3FF] dark:bg-[#155EEF]/15 border-[#155EEF]/20 dark:border-[#155EEF]/30",
-    },
-    {
-      icon: Sparkles,
-      title: "Smart Mistake Bank",
-      desc: "Incorrect answers are saved automatically so you can retry and improve.",
-      tone: "text-[#0B1F5B] dark:text-[#FFB800] bg-[#FFB800]/15 dark:bg-[#FFB800]/15 border-[#FFB800]/35 dark:border-[#FFB800]/30",
-    },
-  ];
-
   return (
     <MotionConfig reducedMotion="user">
     <div className="fixed inset-0 z-[100] bg-white dark:bg-ink-900 text-[#0B1F5B] dark:text-slate-50 overflow-y-auto overflow-x-hidden selection:bg-[#155EEF] selection:text-white pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
@@ -633,10 +609,10 @@ export function LoginPage({
         />
       </div>
 
-      <div className="relative z-10 min-h-full flex flex-col px-4 sm:px-6 lg:px-10 py-5 sm:py-8">
+      <div className="relative z-10 min-h-full flex flex-col px-4 sm:px-6 py-5 sm:py-8">
         {/* Top bar: close button (only when non-mandatory) */}
         {!isMandatory && onClose && (
-          <div className="w-full max-w-[440px] lg:max-w-5xl mx-auto flex justify-end mb-2">
+          <div className="w-full max-w-[440px] mx-auto flex justify-end mb-2">
             <button
               type="button"
               onClick={onClose}
@@ -648,82 +624,11 @@ export function LoginPage({
           </div>
         )}
 
-        {/* Responsive centered shell: focused single-column on mobile, balanced split showcase on desktop */}
-        <div className="w-full max-w-[440px] lg:max-w-5xl mx-auto my-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1.08fr)_440px] lg:gap-12 xl:gap-16 items-center py-2 sm:py-4">
-          {/* Desktop Editorial Brand Column */}
-          <aside className="hidden lg:flex flex-col pr-2">
-            <div className="inline-flex items-center gap-3.5 self-start">
-              <div className="w-16 h-16 rounded-2xl bg-white border border-[#E2E8F0] shadow-[0_10px_24px_-10px_rgba(11,31,91,0.18)] ring-1 ring-[#FFB800]/30 flex items-center justify-center p-1.5 shrink-0">
-                <AppLogo size="md" variant="icon" showText={false} />
-              </div>
-              <div>
-                <div className="flex items-center gap-2 leading-none">
-                  <span className="text-xl font-bold tracking-[0.14em] text-[#0B1F5B] dark:text-white">
-                    DISHA
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-lg bg-[#0B1F5B] text-[#FFB800] text-xs font-bold tracking-widest shadow-2xs">
-                    PYQ
-                  </span>
-                </div>
-                <p className="mt-1.5 text-xs font-semibold tracking-[0.14em] uppercase text-[#155EEF] dark:text-[#93C5FD]">
-                  RPSC &amp; RSSB Exam Prep
-                </p>
-              </div>
-            </div>
-
-            <h2 className="mt-8 text-3xl xl:text-[2.35rem] font-bold tracking-tight leading-[1.18] text-[#0B1F5B] dark:text-white">
-              Prepare smarter with{" "}
-              <span className="text-[#155EEF] dark:text-[#60A5FA]">
-                official PYQs.
-              </span>
-            </h2>
-
-            <p className="mt-3 text-base text-[#334155] dark:text-slate-300 leading-relaxed max-w-md">
-              RPSC एवं RSSB परीक्षाओं के 2010 से दिसंबर 2026 तक के Previous Year Questions, Practice &amp; Test Mode और Mistake Bank — सब एक ही जगह।
-            </p>
-
-            {/* Minimal feature rows */}
-            <ul className="mt-8 divide-y divide-[#E2E8F0] dark:divide-ink-600 border-y border-[#E2E8F0] dark:border-ink-600">
-              {featureHighlights.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <li key={item.title} className="flex items-start gap-3.5 py-4">
-                    <div
-                      className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${item.tone}`}
-                    >
-                      <Icon className="w-5 h-5" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#0B1F5B] dark:text-white leading-snug">
-                        {item.title}
-                      </p>
-                      <p className="text-xs text-[#475569] dark:text-slate-400 leading-relaxed mt-0.5">
-                        {item.desc}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {/* Minimal Year & Mode badge */}
-            <div
-              aria-hidden="true"
-              className="mt-7 inline-flex items-center gap-2.5 self-start px-4 py-2.5 rounded-2xl bg-[#F4F7FC] dark:bg-ink-800 border border-[#E2E8F0] dark:border-ink-600"
-            >
-              <span className="px-2.5 py-0.5 rounded-lg bg-[#FFB800] text-[#0B1F5B] text-[11px] font-bold tabular-nums">
-                2010 – 2026
-              </span>
-              <span className="text-xs font-semibold text-[#0B1F5B] dark:text-slate-200">
-                Practice Mode · Test Mode · Mistake Bank
-              </span>
-            </div>
-          </aside>
-
-          {/* Main Auth Column (Full mobile view + Right desktop column) */}
+        {/* Focused single-column native app auth layout on all screen sizes */}
+        <div className="w-full max-w-[440px] mx-auto my-auto py-2 sm:py-4">
           <div className="w-full">
-            {/* Mobile Brand Header (instant-visible, never stuck at opacity 0) */}
-            <div className="flex lg:hidden flex-col items-center text-center">
+            {/* App Brand Header (instant-visible, never stuck at opacity 0) */}
+            <div className="flex flex-col items-center text-center">
               <div className="relative w-[76px] h-[76px] rounded-[22px] bg-white border border-[#E2E8F0] shadow-[0_10px_24px_-10px_rgba(11,31,91,0.18)] ring-1 ring-[#FFB800]/35 flex items-center justify-center overflow-hidden p-1.5">
                 <AppLogo size="lg" variant="icon" showText={false} />
               </div>
@@ -757,7 +662,7 @@ export function LoginPage({
             </div>
 
             {/* Elevated Form Card */}
-            <section className="mt-5 lg:mt-0 bg-white dark:bg-ink-800 rounded-[24px] border border-[#E2E8F0] dark:border-ink-600 shadow-[0_18px_40px_-18px_rgba(11,31,91,0.22)] overflow-hidden">
+            <section className="mt-5 bg-white dark:bg-ink-800 rounded-[24px] border border-[#E2E8F0] dark:border-ink-600 shadow-[0_18px_40px_-18px_rgba(11,31,91,0.22)] overflow-hidden">
               {/* Signature Navy → Royal Blue → Golden Yellow hairline accent */}
               <div
                 aria-hidden="true"
@@ -765,15 +670,6 @@ export function LoginPage({
               />
 
               <div className="p-5 sm:p-7">
-                {/* Desktop Card Heading */}
-                <div className="hidden lg:block mb-5">
-                  <h1 className="text-2xl font-bold tracking-tight text-[#0B1F5B] dark:text-white leading-tight">
-                    {headingText}
-                  </h1>
-                  <p className="text-sm text-[#475569] dark:text-slate-400 mt-1 leading-relaxed">
-                    {subtitleText}
-                  </p>
-                </div>
 
                 {/* Mode Switcher — silky sliding segmented control */}
                 {authMode === "signin" || authMode === "signup" ? (

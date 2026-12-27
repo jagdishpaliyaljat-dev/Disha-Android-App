@@ -19,7 +19,6 @@ import { useAppFeatures } from "../utils/featureControlService";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { navigateInApp } from "../utils/routeNavigation";
 import { isNativePlatform } from "../utils/mobileAuthService";
-import { HOME_FAQS } from "../utils/routeSeoConfig";
 import {
   CHAPTERS_DATA,
   ALL_QUESTIONS,
@@ -816,24 +815,6 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </a>
         )}
 
-        {!isNativePlatform() && (
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1 pb-2">
-            <a
-              href="https://goodaitools.com/ai/dishapyq"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Listed on Good AI Tools"
-            >
-              <img
-                src="https://goodaitools.com/assets/images/badge.png"
-                alt="Listed on Good AI Tools"
-                height={42}
-                loading="lazy"
-                className="h-[42px] w-auto rounded-lg"
-              />
-            </a>
-          </div>
-        )}
       </div>
 
       <React.Suspense fallback={null}>

@@ -223,18 +223,15 @@ export const PricingPage: React.FC<PricingPageProps> = ({
           </section>
         )}
 
-        <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-3" aria-label="Explore Practice Hubs & Comparisons">
+        <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-3" aria-label="Explore Practice Hubs">
           <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">
-            Explore Free Practice Hubs &amp; Platform Comparisons
+            Explore Free Practice Hubs
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
             Jump directly into{" "}
             <a href="/topics" onClick={(e) => navigateInApp("/topics", e)} className="text-disha-purple dark:text-disha-purple-light font-semibold underline">16,004 bilingual topic MCQs</a>,{" "}
             <a href="/live-tests" onClick={(e) => navigateInApp("/live-tests", e)} className="text-disha-purple dark:text-disha-purple-light font-semibold underline">5th Option (E) OMR live mock tests</a>, and{" "}
-            <a href="/test-series" onClick={(e) => navigateInApp("/test-series", e)} className="text-disha-purple dark:text-disha-purple-light font-semibold underline">full-length exam test series</a>, or read our side-by-side comparisons:{" "}
-            <a href="https://dishapyq.online/compare" className="text-disha-purple dark:text-disha-purple-light font-semibold underline">compare Rajasthan PYQ platforms</a>,{" "}
-            <a href="https://dishapyq.online/compare/dishapyq-vs-tayari24" className="text-disha-purple dark:text-disha-purple-light font-semibold underline">DishaPYQ vs Tayari24</a>, and{" "}
-            <a href="https://dishapyq.online/compare/dishapyq-vs-testline" className="text-disha-purple dark:text-disha-purple-light font-semibold underline">DishaPYQ vs Testline</a>.
+            <a href="/test-series" onClick={(e) => navigateInApp("/test-series", e)} className="text-disha-purple dark:text-disha-purple-light font-semibold underline">full-length exam test series</a>.
           </p>
         </section>
       </main>

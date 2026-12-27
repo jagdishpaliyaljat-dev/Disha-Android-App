@@ -5,7 +5,6 @@ import { AnimatedCount } from "./motion/AnimatedCount";
 import { NativeInFeedAdCard } from "./ads/NativeInFeedAdCard";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { useBackHandler } from "../hooks/useBackHandler";
-import { SeoLandingStrip } from "./seo/SeoLandingStrip";
 import {
   Chapter,
   ProgressStore,
@@ -673,8 +672,6 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
       </header>
 
       <div className="flex-1 overflow-y-auto px-4 lg:px-8 pt-4 pb-4 max-w-6xl mx-auto w-full">
-        {/* Topic landing intro for /topics/:slug (web only, null otherwise) */}
-        <SeoLandingStrip className="mb-3" />
         <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3" variants={staggerContainer} initial="hidden" animate="show">
           {onOpenPYQVault && (
             <motion.button
