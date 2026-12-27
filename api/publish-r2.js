@@ -13,6 +13,17 @@
 
 const GITHUB_REPO = "jagdishpaliyaljat-dev/Disha-Android-App";
 const DISPATCH_EVENT = "publish-r2";
+const DEFAULT_SUPABASE_URL = "https://eaidivceejkdqsshlraj.supabase.co";
+const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0";
+
+const ALLOWED_ORIGINS = new Set([
+  "https://app.dishapyq.online",
+  "https://dishapyq.online",
+  "https://www.dishapyq.online",
+  "https://localhost",
+  "http://localhost",
+  "capacitor://localhost",
+]);
 
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 4;
@@ -50,6 +61,16 @@ const STAFF_ROLES = new Set([
 ]);
 
 export default async function handler(req, res) {
+  const origin = String(req.headers?.origin || "").trim();
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    res.setHeader("Vary", "Origin");
+  }
+  if (req.method === "OPTIONS") {
+    return res.status(204).end();
+  }
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ ok: false, error: "Method not allowed" });
@@ -66,13 +87,17 @@ export default async function handler(req, res) {
   let triggeredBy = providedSecret ? "secret" : "";
 
   if (!authorized && bearerToken) {
-    const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "")
+    const supabaseUrl = (
+      process.env.SUPABASE_URL ||
+      process.env.VITE_SUPABASE_URL ||
+      DEFAULT_SUPABASE_URL
+    )
       .trim()
       .replace(/\/+$/, "");
     const supabaseAnonKey = (
       process.env.SUPABASE_ANON_KEY ||
       process.env.VITE_SUPABASE_ANON_KEY ||
-      ""
+      DEFAULT_SUPABASE_ANON_KEY
     ).trim();
 
     if (supabaseUrl && supabaseAnonKey) {
