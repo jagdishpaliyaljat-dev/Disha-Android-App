@@ -77,6 +77,14 @@ let isGA4Injected = false;
 export function initGA4(): void {
   if (typeof window === "undefined" || isGA4Injected) return;
 
+  const host = (window.location?.hostname || "").toLowerCase();
+  if (
+    !isNativePlatform() &&
+    (host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0" || host === "[::1]")
+  ) {
+    return;
+  }
+
   const measurementId = SITE_CONFIG.gaMeasurementId;
   if (!measurementId) return;
 
