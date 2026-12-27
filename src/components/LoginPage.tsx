@@ -36,7 +36,7 @@ import {
   saveNativeOrWebPassword,
   getNativeSavedPassword,
 } from "../utils/mobileAuthService";
-import { createGuestUserProfile } from "../utils/guestManager";
+// Guest Mode permanently removed — login is mandatory.
 import { triggerHaptic } from "../utils/audioFeedback";
 import { trackLogin, trackSignup } from "../utils/analytics";
 
@@ -69,8 +69,8 @@ function isExistingAccountError(message?: string): boolean {
 export function LoginPage({
   onLoginSuccess,
   onClose,
-  isMandatory = false,
-  allowGuestMode = true,
+  isMandatory = true,
+  allowGuestMode = false,
   initialMode = "signin",
 }: LoginPageProps) {
   const [authMode, setAuthMode] = useState<AuthMode>(initialMode);
@@ -555,14 +555,7 @@ export function LoginPage({
     }
   };
 
-  const handleContinueAsGuest = () => {
-    setActionState(null);
-    try {
-      triggerHaptic("medium");
-    } catch {}
-    const guest = createGuestUserProfile();
-    onLoginSuccessRef.current(guest);
-  };
+  // Guest mode removed — login is mandatory.
 
   const headingText =
     authMode === "signup"
@@ -937,23 +930,7 @@ export function LoginPage({
             </motion.form>
           </motion.section>
 
-          {/* Guest link */}
-          {allowGuestMode && authMode !== "update-password" && (
-            <div className="mt-5 flex items-center gap-3">
-              <span aria-hidden="true" className="h-px flex-1 bg-slate-200 dark:bg-ink-600" />
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={handleContinueAsGuest}
-                className="inline-flex items-center gap-2 min-h-[44px] px-2 text-sm font-bold text-disha-purple dark:text-disha-purple-light hover:underline transition-ui cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-xl"
-              >
-                <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Continue as Guest</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </button>
-              <span aria-hidden="true" className="h-px flex-1 bg-slate-200 dark:bg-ink-600" />
-            </div>
-          )}
+          {/* Guest mode permanently removed — login is mandatory. */}
 
           {/* Trust pill */}
           <div className="mt-3 w-full min-h-[48px] px-4 py-3 rounded-xl bg-slate-100/80 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 flex items-center justify-center gap-2 text-center">
