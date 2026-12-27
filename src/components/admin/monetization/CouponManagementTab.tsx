@@ -14,6 +14,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { CouponRecord } from "../../../types/monetization";
+import { ConfirmDialog } from "../ConfirmDialog";
 import {
   createCoupon,
   updateCoupon,
@@ -38,6 +39,8 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
   const [showModal, setShowModal] = useState(false);
   const [editingCoupon, setEditingCoupon] = useState<CouponRecord | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pendingDeleteCoupon, setPendingDeleteCoupon] = useState<CouponRecord | null>(null);
+  const [isDeletingCoupon, setIsDeletingCoupon] = useState(false);
 
   // Form state
   const [code, setCode] = useState("");
@@ -129,14 +132,24 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
     }
   };
 
-  const handleDelete = async (c: CouponRecord) => {
-    if (!window.confirm(`क्या आप वाकई कूपन "${c.code}" हटाना चाहते हैं?`)) return;
-    const res = await deleteCoupon(c.id);
-    if (res.success) {
-      showToast("कूपन हटा दिया गया");
-      onRefresh();
-    } else {
-      showToast(res.error || "हटाने में त्रुटि हुई", "error");
+  const handleDelete = (c: CouponRecord) => {
+    setPendingDeleteCoupon(c);
+  };
+
+  const confirmDeleteCoupon = async () => {
+    if (!pendingDeleteCoupon) return;
+    setIsDeletingCoupon(true);
+    try {
+      const res = await deleteCoupon(pendingDeleteCoupon.id);
+      if (res.success) {
+        showToast("कूपन हटा दिया गया");
+        onRefresh();
+      } else {
+        showToast(res.error || "हटाने में त्रुटि हुई", "error");
+      }
+    } finally {
+      setIsDeletingCoupon(false);
+      setPendingDeleteCoupon(null);
     }
   };
 
@@ -376,6 +389,17 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingDeleteCoupon)}
+        title="कूपन हटाएँ"
+        message={`क्या आप वाकई कूपन "${pendingDeleteCoupon?.code || ""}" हटाना चाहते हैं?`}
+        confirmText="हटाएँ"
+        cancelText="रद्द करें"
+        isDeleting={isDeletingCoupon}
+        onConfirm={confirmDeleteCoupon}
+        onClose={() => setPendingDeleteCoupon(null)}
+      />
     </div>
   );
 };

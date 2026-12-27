@@ -3,7 +3,11 @@ import { supabase, isSupabaseConfigured, isRealUserId } from "../lib/supabase";
 import { hasSupabaseSession, sameTimestamp } from "../lib/supabaseGuards";
 import { UserProfile } from "../types";
 import { loadUserProfile, saveUserProfile } from "../utils/userProfileStorage";
-import { syncEntitlementSnapshotFromServer } from "../services/payment/featureAccessService";
+import {
+  syncEntitlementSnapshotFromServer,
+  fetchStudentSubscriptionSummaryShared,
+  invalidateEntitlementRpcCaches,
+} from "../services/payment/featureAccessService";
 
 export type SubscriptionLifecycleState =
   | "FREE"
@@ -168,6 +172,7 @@ export const SubscriptionProvider: React.FC<{
       try {
         localStorage.removeItem(CACHE_KEY_SUBSCRIPTION);
       } catch {}
+      invalidateEntitlementRpcCaches();
       return;
     }
 
@@ -186,8 +191,8 @@ export const SubscriptionProvider: React.FC<{
     }
 
     try {
-      // 1. Primary Single-Source-of-Truth RPC
-      const { data: rpcData, error: rpcErr } = await supabase.rpc("get_student_subscription_summary");
+      // 1. Primary Single-Source-of-Truth RPC (shared in-flight + 15s TTL cache)
+      const { data: rpcData, error: rpcErr } = await fetchStudentSubscriptionSummaryShared();
       if (!rpcErr && rpcData && typeof rpcData === "object") {
         const d = rpcData as any;
         const isPremium = Boolean(d.is_premium);
@@ -390,6 +395,7 @@ export const SubscriptionProvider: React.FC<{
           "postgres_changes",
           { event: "*", schema: "public", table: "user_subscriptions", filter: `user_id=eq.${profileId}` },
           () => {
+            invalidateEntitlementRpcCaches();
             fetchSubscription();
           }
         )
@@ -397,6 +403,7 @@ export const SubscriptionProvider: React.FC<{
           "postgres_changes",
           { event: "*", schema: "public", table: "profiles", filter: `id=eq.${profileId}` },
           () => {
+            invalidateEntitlementRpcCaches();
             fetchSubscription();
           }
         )
@@ -404,6 +411,7 @@ export const SubscriptionProvider: React.FC<{
           "postgres_changes",
           { event: "UPDATE", schema: "public", table: "orders", filter: `user_id=eq.${profileId}` },
           () => {
+            invalidateEntitlementRpcCaches();
             fetchSubscription();
           }
         )
@@ -415,6 +423,7 @@ export const SubscriptionProvider: React.FC<{
       if (skipSelfDispatchRef.current) return;
       const detail = (e as CustomEvent | undefined)?.detail;
       if (detail?.source === "entitlement_engine") return;
+      invalidateEntitlementRpcCaches();
       fetchSubscription();
     };
     const onFocusRefresh = () => {

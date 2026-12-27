@@ -8,6 +8,7 @@ import {
   getLocalFeatureRules,
   fetchFeatureRulesFromCloud,
   syncEntitlementSnapshotFromServer,
+  fetchStudentSubscriptionSummaryShared,
   AccessCheckResult,
   AccessCheckOptions,
   FeatureAccessRule,
@@ -39,7 +40,7 @@ export async function getUserSubscription(
   const profile = userProfile !== undefined ? userProfile : loadUserProfile();
   if (isSupabaseConfigured() && isRealUserId(profile?.id) && (await hasSupabaseSession())) {
     try {
-      const { data, error } = await supabase.rpc("get_student_subscription_summary");
+      const { data, error } = await fetchStudentSubscriptionSummaryShared();
       if (!error && data && typeof data === "object") {
         const d = data as any;
         return {

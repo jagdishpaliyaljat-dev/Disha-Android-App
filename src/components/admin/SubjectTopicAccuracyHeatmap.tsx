@@ -94,21 +94,36 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
               .limit(500),
           ]);
 
+          if (attRes.status === "fulfilled" && attRes.value.error) {
+            console.warn("[Heatmap] attempts query error:", attRes.value.error.message);
+          }
+          if (quizAttRes.status === "fulfilled" && quizAttRes.value.error) {
+            console.warn("[Heatmap] quiz_attempts query error:", quizAttRes.value.error.message);
+          }
+
+          const META_KEYS = new Set(["_student_meta", "wrong", "correct", "skipped"]);
           const cloudAttempts = attRes.status === "fulfilled" ? attRes.value.data : null;
           if (cloudAttempts && Array.isArray(cloudAttempts)) {
             cloudAttempts.forEach((att) => {
               // Extract question answers if structured
-              if (att.answers && typeof att.answers === "object") {
-                Object.entries(att.answers).forEach(([qId, ans]: [string, any]) => {
+              const answerEntries =
+                att.answers && typeof att.answers === "object"
+                  ? Object.entries(att.answers).filter(([k]) => !META_KEYS.has(k))
+                  : [];
+              if (answerEntries.length > 0) {
+                answerEntries.forEach(([qId, ans]: [string, any]) => {
+                  const selected = typeof ans === "string" ? ans : ans?.selectedOption;
+                  if (selected === "E" || selected === "4") return;
                   cloudAttemptLogs.push({
                     questionId: qId,
                     topicId: att.topic_id || undefined,
                     subjectId: att.subject_id || undefined,
                     isCorrect: ans === true || ans?.isCorrect === true,
-                    timeTakenSeconds: Number(ans?.timeSpent) || undefined,
+                    timeTakenSeconds:
+                      Number(ans?.timeSpentSeconds ?? ans?.timeSpent) || undefined,
                   });
                 });
-              } else if (att.topic_id && Number.isFinite(att.total_questions)) {
+              } else if (att.topic_id && Number.isFinite(att.total_questions) && Number(att.total_questions) > 0) {
                 // If question-level breakdown is absent, aggregate topic-level summary
                 const score = Number(att.score) || 0;
                 const total = Number(att.total_questions) || 1;

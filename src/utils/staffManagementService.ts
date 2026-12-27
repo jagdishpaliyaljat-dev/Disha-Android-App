@@ -183,14 +183,38 @@ export async function fetchStaffMembers(): Promise<{
   }
 
   try {
-    // 1. Fetch profiles having a staff role or admin role
-    const profResult: any = await withTimeout(
+    // 1. Fetch profiles having a staff role, admin/super_admin role, or listed in ADMIN_EMAILS
+    const adminEmailsFilter = ADMIN_EMAILS.map((e) => e.trim().toLowerCase())
+      .filter(Boolean)
+      .join(",");
+    const roleFilter = [
+      "staff_role.in.(super_admin,admin,sme_teacher,content_reviewer,support_agent)",
+      "role.in.(admin,super_admin)",
+      ...(adminEmailsFilter ? [`email.in.(${adminEmailsFilter})`] : []),
+    ].join(",");
+
+    let profResult: any = await withTimeout(
       supabase
         .from("profiles")
         .select("id, email, display_name, photo_url, role, staff_role, staff_status, staff_permissions, assigned_subjects, invited_by, invited_at, last_active_at, created_at, updated_at")
-        .or("staff_role.in.(super_admin,admin,sme_teacher,content_reviewer,support_agent),role.eq.admin"),
+        .or(roleFilter),
       ADMIN_FETCH_TIMEOUT_MS
     );
+
+    if (profResult?.error) {
+      // Retry with core columns in case an optional RBAC column isn't present in this environment
+      profResult = await withTimeout(
+        supabase
+          .from("profiles")
+          .select("id, email, display_name, photo_url, role, created_at, updated_at")
+          .or([
+            "role.in.(admin,super_admin)",
+            ...(adminEmailsFilter ? [`email.in.(${adminEmailsFilter})`] : []),
+          ].join(",")),
+        ADMIN_FETCH_TIMEOUT_MS
+      );
+    }
+
     if (!profResult) {
       // Hung network: surface a retryable error instead of silently
       // showing an empty directory when there is no cache to fall back on.

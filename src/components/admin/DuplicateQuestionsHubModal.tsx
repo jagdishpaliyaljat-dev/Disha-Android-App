@@ -30,6 +30,7 @@ import {
 import { deleteQuestionFromSupabase, deleteQuestionsBulkFromSupabase } from "../../utils/supabaseSyncService";
 import { loadUserQuestionsStore, getCombinedChapters, getCombinedQuestions, saveUserQuestionsStore } from "../../utils/questionsStorage";
 import { triggerAdminToast } from "../../utils/adminToast";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 interface DuplicateQuestionsHubModalProps {
   isOpen: boolean;
@@ -56,6 +57,12 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
   const [expandedGroupId, setExpandedGroupId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState<string | null>(null);
   const [isBulkDeleting, setIsBulkDeleting] = useState(false);
+  const [pendingConfirm, setPendingConfirm] = useState<
+    | { type: "single"; groupId: string; questionId: string }
+    | { type: "group"; group: FuzzyDuplicateGroup; dupCount: number }
+    | { type: "bulk"; dupIds: string[] }
+    | null
+  >(null);
 
   // Load all current questions across syllabus and local storage
   const allCurrentQuestions = useMemo(() => {
@@ -116,12 +123,8 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
     }
   }, [isOpen, allCurrentQuestions.length]);
 
-  // Delete a specific duplicate question
-  const handleDeleteDuplicate = async (groupId: string, questionId: string) => {
-    if (!window.confirm("Are you sure you want to permanently delete this duplicate question?")) {
-      return;
-    }
-
+  // Delete a specific duplicate question (after ConfirmDialog)
+  const executeDeleteDuplicate = async (groupId: string, questionId: string) => {
     setIsDeleting(questionId);
     try {
       // 1. Delete from Supabase & sync service
@@ -182,14 +185,10 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
     }
   };
 
-  // 1-Click Group Clean: Keep canonical, delete all duplicates in that group
-  const handleCleanGroup = async (group: FuzzyDuplicateGroup) => {
+  // 1-Click Group Clean: Keep canonical, delete all duplicates in that group (after ConfirmDialog)
+  const executeCleanGroup = async (group: FuzzyDuplicateGroup) => {
     const dupIds = group.duplicates.map((d) => d.question.id).filter(Boolean);
     if (dupIds.length === 0) return;
-
-    if (!window.confirm(`Are you sure you want to delete all ${dupIds.length} duplicate copies in this group and retain only the master question?`)) {
-      return;
-    }
 
     setIsDeleting(group.groupId);
     try {
@@ -239,23 +238,9 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
     }
   };
 
-  // Bulk Clean ALL Groups in the current report
-  const handleBulkPurgeAll = async () => {
-    if (!scanReport || scanReport.groups.length === 0) return;
-    const allDupIds: string[] = [];
-    scanReport.groups.forEach((g) => {
-      g.duplicates.forEach((d) => {
-        if (d.question.id) allDupIds.push(d.question.id);
-      });
-    });
-
+  // Bulk Clean ALL Groups in the current report (after ConfirmDialog)
+  const executeBulkPurgeAll = async (allDupIds: string[]) => {
     if (allDupIds.length === 0) return;
-
-    const confirmed = window.confirm(
-      `⚠️ Are you sure you want to permanently remove all ${allDupIds.length} duplicate copies from the entire question bank?\n\nOnly the canonical master question in each group will be kept and all other copies will be purged.`
-    );
-    if (!confirmed) return;
-
     setIsBulkDeleting(true);
     try {
       await deleteQuestionsBulkFromSupabase(allDupIds);
@@ -272,12 +257,16 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
       }
       saveUserQuestionsStore(store);
 
-      setScanReport({
-        ...scanReport,
-        groups: [],
-        duplicateGroupCount: 0,
-        totalDuplicateCopies: 0,
-      });
+      setScanReport((prev) =>
+        prev
+          ? {
+              ...prev,
+              groups: [],
+              duplicateGroupCount: 0,
+              totalDuplicateCopies: 0,
+            }
+          : null
+      );
 
       triggerAdminToast(
         "delete",
@@ -296,6 +285,41 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
       );
     } finally {
       setIsBulkDeleting(false);
+    }
+  };
+
+  const handleDeleteDuplicate = (groupId: string, questionId: string) => {
+    setPendingConfirm({ type: "single", groupId, questionId });
+  };
+
+  const handleCleanGroup = (group: FuzzyDuplicateGroup) => {
+    const dupCount = group.duplicates.map((d) => d.question.id).filter(Boolean).length;
+    if (dupCount === 0) return;
+    setPendingConfirm({ type: "group", group, dupCount });
+  };
+
+  const handleBulkPurgeAll = () => {
+    if (!scanReport || scanReport.groups.length === 0) return;
+    const allDupIds: string[] = [];
+    scanReport.groups.forEach((g) => {
+      g.duplicates.forEach((d) => {
+        if (d.question.id) allDupIds.push(d.question.id);
+      });
+    });
+    if (allDupIds.length === 0) return;
+    setPendingConfirm({ type: "bulk", dupIds: allDupIds });
+  };
+
+  const handleConfirmAction = async () => {
+    if (!pendingConfirm) return;
+    const action = pendingConfirm;
+    setPendingConfirm(null);
+    if (action.type === "single") {
+      await executeDeleteDuplicate(action.groupId, action.questionId);
+    } else if (action.type === "group") {
+      await executeCleanGroup(action.group);
+    } else {
+      await executeBulkPurgeAll(action.dupIds);
     }
   };
 
@@ -795,6 +819,29 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
           </button>
         </div>
       </motion.div>
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingConfirm)}
+        title={
+          pendingConfirm?.type === "bulk"
+            ? "Remove All Duplicates"
+            : pendingConfirm?.type === "group"
+              ? "Clean Duplicate Group"
+              : "Delete Duplicate Question"
+        }
+        message={
+          pendingConfirm?.type === "bulk"
+            ? `Are you sure you want to permanently remove all ${pendingConfirm.dupIds.length} duplicate copies from the entire question bank?\n\nOnly the canonical master question in each group will be kept and all other copies will be purged.`
+            : pendingConfirm?.type === "group"
+              ? `Are you sure you want to delete all ${pendingConfirm.dupCount} duplicate copies in this group and retain only the master question?`
+              : "Are you sure you want to permanently delete this duplicate question?"
+        }
+        confirmText={pendingConfirm?.type === "bulk" ? "Purge All" : "Delete"}
+        cancelText="Cancel"
+        isDeleting={isBulkDeleting || Boolean(isDeleting)}
+        onConfirm={handleConfirmAction}
+        onClose={() => setPendingConfirm(null)}
+      />
     </div>
   );
 };

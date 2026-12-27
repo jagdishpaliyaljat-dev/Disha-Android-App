@@ -19,6 +19,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { SubscriptionRecord, OrderRecord } from "../../../types/monetization";
+import { ConfirmDialog } from "../ConfirmDialog";
 import {
   extendSubscription,
   cancelSubscription,
@@ -59,6 +60,11 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
   const [grantPlanId, setGrantPlanId] = useState("monthly");
   const [grantDays, setGrantDays] = useState(30);
   const [isSubmittingGrant, setIsSubmittingGrant] = useState(false);
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    type: "cancel" | "revoke";
+    sub: SubscriptionRecord;
+  } | null>(null);
+  const [isProcessingConfirm, setIsProcessingConfirm] = useState(false);
 
   const filteredSubs = subscriptions.filter((s) => {
     if (filter === "active" && !s.is_active) return false;
@@ -96,29 +102,38 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
     }
   };
 
-  const handleCancel = async (sub: SubscriptionRecord) => {
-    if (!window.confirm(`क्या आप वाकई ${sub.user_name || sub.user_email || "इस छात्र"} का सब्सक्रिप्शन रद्द करना चाहते हैं?`)) {
-      return;
-    }
-    const res = await cancelSubscription(sub.user_id, "Admin cancellation");
-    if (res.success) {
-      showToast("सब्सक्रिप्शन रद्द कर दिया गया");
-      onRefresh();
-    } else {
-      showToast(res.error || "रद्द करने में त्रुटि हुई", "error");
-    }
+  const handleCancel = (sub: SubscriptionRecord) => {
+    setPendingConfirm({ type: "cancel", sub });
   };
 
-  const handleRevoke = async (sub: SubscriptionRecord) => {
-    if (!window.confirm(`⚠️ सावधान: यह क्रिया तुरंत VIP एक्सेस बंद कर देगी। क्या आप जारी रखना चाहते हैं?`)) {
-      return;
-    }
-    const res = await revokeVipAccess({ userId: sub.user_id });
-    if (res.success) {
-      showToast("VIP एक्सेस तुरंत रद्द कर दिया गया");
-      onRefresh();
-    } else {
-      showToast(res.error || "रद्द करने में त्रुटि हुई", "error");
+  const handleRevoke = (sub: SubscriptionRecord) => {
+    setPendingConfirm({ type: "revoke", sub });
+  };
+
+  const handleConfirmAction = async () => {
+    if (!pendingConfirm) return;
+    setIsProcessingConfirm(true);
+    try {
+      if (pendingConfirm.type === "cancel") {
+        const res = await cancelSubscription(pendingConfirm.sub.user_id, "Admin cancellation");
+        if (res.success) {
+          showToast("सब्सक्रिप्शन रद्द कर दिया गया");
+          onRefresh();
+        } else {
+          showToast(res.error || "रद्द करने में त्रुटि हुई", "error");
+        }
+      } else {
+        const res = await revokeVipAccess({ userId: pendingConfirm.sub.user_id });
+        if (res.success) {
+          showToast("VIP एक्सेस तुरंत रद्द कर दिया गया");
+          onRefresh();
+        } else {
+          showToast(res.error || "रद्द करने में त्रुटि हुई", "error");
+        }
+      }
+    } finally {
+      setIsProcessingConfirm(false);
+      setPendingConfirm(null);
     }
   };
 
@@ -542,6 +557,21 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingConfirm)}
+        title={pendingConfirm?.type === "revoke" ? "VIP एक्सेस रद्द करें" : "सब्सक्रिप्शन रद्द करें"}
+        message={
+          pendingConfirm?.type === "revoke"
+            ? "सावधान: यह क्रिया तुरंत VIP एक्सेस बंद कर देगी। क्या आप जारी रखना चाहते हैं?"
+            : `क्या आप वाकई ${pendingConfirm?.sub.user_name || pendingConfirm?.sub.user_email || "इस छात्र"} का सब्सक्रिप्शन रद्द करना चाहते हैं?`
+        }
+        confirmText={pendingConfirm?.type === "revoke" ? "रद्द करें" : "पुष्टि करें"}
+        cancelText="वापस जाएँ"
+        isDeleting={isProcessingConfirm}
+        onConfirm={handleConfirmAction}
+        onClose={() => setPendingConfirm(null)}
+      />
     </div>
   );
 };

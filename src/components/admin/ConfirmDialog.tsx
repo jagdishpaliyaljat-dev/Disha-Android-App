@@ -1,5 +1,5 @@
 import * as React from "react";
-import { AlertTriangle, Trash2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Trash2 } from "lucide-react";
 import { InlineSpinner } from "../ui/LoadingScreen";
 import { AdminModalShell } from "./AdminModalShell";
 
@@ -10,6 +10,7 @@ interface ConfirmDialogProps {
   confirmText?: string;
   cancelText?: string;
   isDeleting?: boolean;
+  tone?: "danger" | "primary";
   onConfirm: () => void;
   onClose: () => void;
 }
@@ -26,12 +27,15 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   confirmText = "Delete",
   cancelText = "Cancel",
   isDeleting = false,
+  tone = "danger",
   onConfirm,
   onClose,
 }) => {
   const handleClose = React.useCallback(() => {
     if (!isDeleting) onClose();
   }, [isDeleting, onClose]);
+
+  const isPrimary = tone === "primary";
 
   return (
     <AdminModalShell
@@ -44,10 +48,20 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     >
       <div className="px-[22px] sm:px-6 py-5 space-y-4">
         <div className="flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-[14px] bg-[#FCEEEB] text-[#B8422B] flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
+          <div
+            className={`w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0 ${
+              isPrimary
+                ? "bg-[#EAF2EF] text-[#0E5A46]"
+                : "bg-[#FCEEEB] text-[#B8422B]"
+            }`}
+          >
+            {isPrimary ? (
+              <CheckCircle2 className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <AlertTriangle className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
+            )}
           </div>
-          <p className="as-body-md text-[#4A4A46] leading-relaxed">{message}</p>
+          <p className="as-body-md text-[#4A4A46] leading-relaxed whitespace-pre-line">{message}</p>
         </div>
       </div>
 
@@ -67,7 +81,13 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           aria-busy={isDeleting}
           className="flex-1 min-h-[44px] py-2.5 as-btn-primary active:scale-[0.98] rounded-full as-label-lg flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer admin-focus"
         >
-          {isDeleting ? <InlineSpinner size="xs" /> : <Trash2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />}
+          {isDeleting ? (
+            <InlineSpinner size="xs" />
+          ) : isPrimary ? (
+            <CheckCircle2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          ) : (
+            <Trash2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          )}
           <span>{confirmText}</span>
         </button>
       </div>

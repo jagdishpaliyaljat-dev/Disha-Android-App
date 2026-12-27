@@ -23,9 +23,9 @@ describe("Minimalist AdminTab shell (Comms & Content Hub)", () => {
     expect(adminTabSrc).not.toContain("AdminCurrentAffairsSection");
   });
 
-  it("unifies Articles, Banners, Notifications and Inbox under the comms pillar", () => {
+  it("unifies Banners, Notifications and Inbox under the comms pillar without removed Articles tab", () => {
     expect(adminTabSrc).toContain('activePillar === "comms"');
-    expect(adminTabSrc).toContain('subTabComms === "articles"');
+    expect(adminTabSrc).not.toContain('subTabComms === "articles"');
     expect(adminTabSrc).toContain('subTabComms === "banners"');
     expect(adminTabSrc).toContain('subTabComms === "notifications"');
     expect(adminTabSrc).toContain('subTabComms === "inbox"');

@@ -74,6 +74,7 @@ import { getLatestTopicForChapter, getLatestSubTopicForTopic } from "../../utils
 import { QuestionTable } from "../QuestionTable";
 import { MatchFollowingBlock } from "../MCQQuestionBlocks";
 import { isTableSameAsMatchTable, isTruncatedMatchQuestion, resolveMatchTable } from "../../utils/tableUtils";
+import { HTMLImportStatsCards, HTMLImportSuccessScreen } from "./htmlImport/HTMLImportParts";
 
 export type HTMLImportDestination = "question_bank" | "live_test" | "pyq_paper" | "coaching_series";
 
@@ -1339,66 +1340,17 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
 
         {/* Success / Local Pending Screen */}
         {commitSuccessInfo ? (
-          <div className="p-8 flex flex-col items-center justify-center text-center space-y-4 my-auto">
-            {commitSuccessInfo.cloudSynced === false ? (
-              <div className="w-16 h-16 rounded-full bg-[#FBF2E1] text-[#9E6312] flex items-center justify-center">
-                <AlertTriangle className="w-9 h-9" />
-              </div>
-            ) : (
-              <div className="w-16 h-16 rounded-full bg-[#EAF2EF] text-[#0E5A46] flex items-center justify-center">
-                <CheckCircle2 className="w-9 h-9" />
-              </div>
-            )}
-            <div className="space-y-1">
-              <h3 className="text-xl font-bold text-[#111110]">
-                {commitSuccessInfo.cloudSynced === false
-                  ? "Saved Locally Only (Cloud Sync Pending)"
-                  : "Import Completed Successfully!"}
-              </h3>
-              <p className="text-sm text-[#7D7C76] max-w-md">
-                {commitSuccessInfo.cloudSynced === false ? (
-                  <>
-                    Saved <span className="font-bold text-[#9E6312]">{commitSuccessInfo.count} MCQs</span> locally in{" "}
-                    {commitSuccessInfo.destinationName || "your Question Bank"}, but Supabase cloud sync did not complete.
-                  </>
-                ) : (
-                  <>
-                    Successfully saved <span className="font-bold text-[#0E5A46]">{commitSuccessInfo.count} MCQs</span> directly to{" "}
-                    {commitSuccessInfo.destinationName || "your Question Bank"}.
-                  </>
-                )}
-              </p>
-              {commitSuccessInfo.warningMessage && (
-                <p className="text-xs text-[#9E6312] bg-[#FBF2E1] border border-[#E8D5B0] rounded-xl px-3 py-2 max-w-md mx-auto mt-2">
-                  {commitSuccessInfo.warningMessage}
-                </p>
-              )}
-              <p className="text-xs text-[#AAA8A1] font-mono pt-1">
-                Batch ID: {commitSuccessInfo.batchId}
-              </p>
-            </div>
-
-            <div className="pt-4 flex items-center gap-3">
-              <button
-                onClick={() => {
-                  setCommitSuccessInfo(null);
-                  setParsedQuestions([]);
-                  setSummary(null);
-                  setHtmlContent("");
-                  setUploadedFileName(null);
-                }}
-                className="px-4 py-2 text-xs font-bold text-[#4A4A46] bg-[#F1EFEA] hover:bg-[#E8E5DF] rounded-xl transition-ui cursor-pointer"
-              >
-                Import Another HTML File
-              </button>
-              <button
-                onClick={onClose}
-                className="px-5 py-2 text-xs font-bold text-white bg-[#111110] hover:bg-[#111110] rounded-xl transition-ui cursor-pointer"
-              >
-                Done & Close
-              </button>
-            </div>
-          </div>
+          <HTMLImportSuccessScreen
+            info={commitSuccessInfo}
+            onImportAnother={() => {
+              setCommitSuccessInfo(null);
+              setParsedQuestions([]);
+              setSummary(null);
+              setHtmlContent("");
+              setUploadedFileName(null);
+            }}
+            onClose={onClose}
+          />
         ) : (
           <div className="flex-1 overflow-y-auto">
             <div className="max-w-5xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-6 space-y-4">
@@ -2185,27 +2137,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
               <div className="p-4 space-y-4">
                 
                 {/* Statistics Cards */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  <div className="p-3 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl">
-                    <span className="text-[10px] font-bold uppercase text-[#AAA8A1] block">Total Detected</span>
-                    <span className="text-xl font-black text-[#111110]">{summary.totalDetected}</span>
-                  </div>
-
-                  <div className="p-3 bg-[#EAF2EF]/60 border border-[#C9DDD5] rounded-xl">
-                    <span className="text-[10px] font-bold uppercase text-[#0E5A46] block">Valid Ready</span>
-                    <span className="text-xl font-black text-[#093E30]">{summary.validCount}</span>
-                  </div>
-
-                  <div className="p-3 bg-[#FBF2E1]/60 border border-[#E8D5B0] rounded-xl">
-                    <span className="text-[10px] font-bold uppercase text-[#9E6312] block">Duplicates</span>
-                    <span className="text-xl font-black text-[#9E6312]">{summary.duplicateCount}</span>
-                  </div>
-
-                  <div className="p-3 bg-[#FCEEEB]/60 border border-[#EBC8C0] rounded-xl">
-                    <span className="text-[10px] font-bold uppercase text-[#B8422B] block">Invalid / Missing</span>
-                    <span className="text-xl font-black text-[#B8422B]">{summary.invalidCount}</span>
-                  </div>
-                </div>
+                <HTMLImportStatsCards summary={summary} />
 
                 {/* Filtering & Bulk Selection Bar */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">

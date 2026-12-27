@@ -326,98 +326,177 @@ function setLocalCounters(featureKey: string, nextDaily: number, nextMonthly: nu
   }
 }
 
-/** Sync server entitlement & usage snapshot into local cache (prevents stale offline override) */
-export async function syncEntitlementSnapshotFromServer(): Promise<{
+const ENTITLEMENT_RPC_CACHE_TTL_MS = 15_000;
+
+type EntitlementSyncResult = {
   synced: boolean;
   configVersion?: number;
   isPremium?: boolean;
   planId?: string | null;
-}> {
+};
+
+let entitlementSnapshotInFlight: Promise<EntitlementSyncResult> | null = null;
+let entitlementSnapshotCache: { ts: number; result: EntitlementSyncResult } | null = null;
+
+type SubscriptionSummaryRpcResult = { data: any; error: any };
+let subscriptionSummaryInFlight: Promise<SubscriptionSummaryRpcResult> | null = null;
+let subscriptionSummaryCache: { ts: number; result: SubscriptionSummaryRpcResult } | null = null;
+
+/** Clears short-TTL entitlement & subscription RPC caches (call on sign-out or after purchase). */
+export function invalidateEntitlementRpcCaches(): void {
+  entitlementSnapshotCache = null;
+  entitlementSnapshotInFlight = null;
+  subscriptionSummaryCache = null;
+  subscriptionSummaryInFlight = null;
+}
+
+/** Shared in-flight deduplicated + 15s cached wrapper for get_student_subscription_summary RPC. */
+export async function fetchStudentSubscriptionSummaryShared(options?: {
+  force?: boolean;
+}): Promise<SubscriptionSummaryRpcResult> {
+  const force = Boolean(options?.force);
+  const now = Date.now();
+  if (
+    !force &&
+    subscriptionSummaryCache &&
+    now - subscriptionSummaryCache.ts < ENTITLEMENT_RPC_CACHE_TTL_MS
+  ) {
+    return subscriptionSummaryCache.result;
+  }
+  if (!force && subscriptionSummaryInFlight) {
+    return subscriptionSummaryInFlight;
+  }
+  const req = Promise.resolve(supabase.rpc("get_student_subscription_summary"))
+    .then((res) => {
+      const normalized = { data: res?.data ?? null, error: res?.error ?? null };
+      if (!normalized.error && normalized.data) {
+        subscriptionSummaryCache = { ts: Date.now(), result: normalized };
+      }
+      return normalized;
+    })
+    .catch((err) => ({ data: null, error: err }))
+    .finally(() => {
+      if (subscriptionSummaryInFlight === req) {
+        subscriptionSummaryInFlight = null;
+      }
+    });
+  subscriptionSummaryInFlight = req;
+  return req;
+}
+
+/** Sync server entitlement & usage snapshot into local cache (prevents stale offline override) */
+export async function syncEntitlementSnapshotFromServer(options?: {
+  force?: boolean;
+}): Promise<EntitlementSyncResult> {
   if (isTestEnvironment() || !isSupabaseConfigured()) {
     return { synced: false };
   }
-  try {
-    // Snapshot is per-user; without a session it can only return anonymous
-    // data, so skip the round-trip entirely (startup/expired-token races).
-    if (!(await hasSupabaseSession())) {
+  const force = Boolean(options?.force);
+  const now = Date.now();
+  if (
+    !force &&
+    entitlementSnapshotCache &&
+    now - entitlementSnapshotCache.ts < ENTITLEMENT_RPC_CACHE_TTL_MS
+  ) {
+    return entitlementSnapshotCache.result;
+  }
+  if (!force && entitlementSnapshotInFlight) {
+    return entitlementSnapshotInFlight;
+  }
+
+  const run = (async (): Promise<EntitlementSyncResult> => {
+    try {
+      // Snapshot is per-user; without a session it can only return anonymous
+      // data, so skip the round-trip entirely (startup/expired-token races).
+      if (!(await hasSupabaseSession())) {
+        return { synced: false };
+      }
+      const { data, error } = await supabase.rpc("get_my_entitlement_snapshot");
+      if (error || !data) return { synced: false };
+
+      const snap = data as any;
+      if (snap.authenticated) {
+        try {
+          const currentProfile = loadUserProfile();
+          if (currentProfile && currentProfile.id) {
+            const nextIsPremium = Boolean(snap.is_premium);
+            const nextPlanId = snap.plan_id ?? undefined;
+            const nextUntil = snap.premium_until ?? undefined;
+            if (
+              Boolean(currentProfile.isPremium) !== nextIsPremium ||
+              (currentProfile.premiumPlan || undefined) !== nextPlanId ||
+              !sameTimestamp(currentProfile.premiumUntil, nextUntil)
+            ) {
+              const { saveUserProfile } = await import("../../utils/userProfileStorage");
+              saveUserProfile({
+                ...currentProfile,
+                isPremium: nextIsPremium,
+                premiumPlan: nextPlanId,
+                premiumUntil: nextUntil,
+              });
+            }
+          }
+        } catch {}
+      }
+      if (snap.free_plan_config && typeof snap.free_plan_config === "object") {
+        const cfg: FreePlanConfig = {
+          ...DEFAULT_FREE_PLAN_CONFIG,
+          ...snap.free_plan_config,
+          syncSource: "cloud",
+        };
+        markFreePlanConfigSynced(cfg);
+        syncFreePlanToFeatureMatrix(cfg);
+        if (typeof localStorage !== "undefined") {
+          try {
+            localStorage.setItem("disha_free_plan_config_v2", JSON.stringify(cfg));
+          } catch {}
+        }
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("disha_free_config_updated", { detail: cfg }));
+        }
+      }
+
+      if (snap.global_usage_limit_config && typeof snap.global_usage_limit_config === "object") {
+        if (typeof localStorage !== "undefined") {
+          try {
+            localStorage.setItem("disha_global_usage_limit_config", JSON.stringify(snap.global_usage_limit_config));
+          } catch {}
+        }
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("disha_global_usage_config_updated", { detail: snap.global_usage_limit_config }));
+        }
+      }
+
+      const usageToday = snap.usage_today || {};
+      const usageMonth = snap.usage_month || {};
+      const allKeys = new Set([...Object.keys(usageToday), ...Object.keys(usageMonth)]);
+      allKeys.forEach((fk) => {
+        setLocalCounters(fk, Number(usageToday[fk] || 0), Number(usageMonth[fk] || 0));
+      });
+
+      if (typeof snap.bookmark_count === "number") {
+        serverBookmarkCountCache = snap.bookmark_count;
+      }
+
+      const result: EntitlementSyncResult = {
+        synced: true,
+        configVersion: Number(snap.config_version || 1),
+        isPremium: Boolean(snap.is_premium),
+        planId: snap.plan_id ?? null,
+      };
+      entitlementSnapshotCache = { ts: Date.now(), result };
+      return result;
+    } catch {
       return { synced: false };
     }
-    const { data, error } = await supabase.rpc("get_my_entitlement_snapshot");
-    if (error || !data) return { synced: false };
-
-    const snap = data as any;
-    if (snap.authenticated) {
-      try {
-        const currentProfile = loadUserProfile();
-        if (currentProfile && currentProfile.id) {
-          const nextIsPremium = Boolean(snap.is_premium);
-          const nextPlanId = snap.plan_id ?? undefined;
-          const nextUntil = snap.premium_until ?? undefined;
-          if (
-            Boolean(currentProfile.isPremium) !== nextIsPremium ||
-            (currentProfile.premiumPlan || undefined) !== nextPlanId ||
-            !sameTimestamp(currentProfile.premiumUntil, nextUntil)
-          ) {
-            const { saveUserProfile } = await import("../../utils/userProfileStorage");
-            saveUserProfile({
-              ...currentProfile,
-              isPremium: nextIsPremium,
-              premiumPlan: nextPlanId,
-              premiumUntil: nextUntil,
-            });
-          }
-        }
-      } catch {}
+  })().finally(() => {
+    if (entitlementSnapshotInFlight === run) {
+      entitlementSnapshotInFlight = null;
     }
-    if (snap.free_plan_config && typeof snap.free_plan_config === "object") {
-      const cfg: FreePlanConfig = {
-        ...DEFAULT_FREE_PLAN_CONFIG,
-        ...snap.free_plan_config,
-        syncSource: "cloud",
-      };
-      markFreePlanConfigSynced(cfg);
-      syncFreePlanToFeatureMatrix(cfg);
-      if (typeof localStorage !== "undefined") {
-        try {
-          localStorage.setItem("disha_free_plan_config_v2", JSON.stringify(cfg));
-        } catch {}
-      }
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("disha_free_config_updated", { detail: cfg }));
-      }
-    }
+  });
 
-    if (snap.global_usage_limit_config && typeof snap.global_usage_limit_config === "object") {
-      if (typeof localStorage !== "undefined") {
-        try {
-          localStorage.setItem("disha_global_usage_limit_config", JSON.stringify(snap.global_usage_limit_config));
-        } catch {}
-      }
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("disha_global_usage_config_updated", { detail: snap.global_usage_limit_config }));
-      }
-    }
-
-    const usageToday = snap.usage_today || {};
-    const usageMonth = snap.usage_month || {};
-    const allKeys = new Set([...Object.keys(usageToday), ...Object.keys(usageMonth)]);
-    allKeys.forEach((fk) => {
-      setLocalCounters(fk, Number(usageToday[fk] || 0), Number(usageMonth[fk] || 0));
-    });
-
-    if (typeof snap.bookmark_count === "number") {
-      serverBookmarkCountCache = snap.bookmark_count;
-    }
-
-    return {
-      synced: true,
-      configVersion: Number(snap.config_version || 1),
-      isPremium: Boolean(snap.is_premium),
-      planId: snap.plan_id ?? null,
-    };
-  } catch {
-    return { synced: false };
-  }
+  entitlementSnapshotInFlight = run;
+  return run;
 }
 
 /** Increment daily and monthly usage (only call after entitlement confirmed) */

@@ -16,6 +16,7 @@ import {
   Filter,
 } from "lucide-react";
 import { OrderRecord } from "../../../types/monetization";
+import { ConfirmDialog } from "../ConfirmDialog";
 import {
   approveStudentOrder,
   rejectStudentOrder,
@@ -42,6 +43,7 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
   const [search, setSearch] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<OrderRecord | null>(null);
   const [actionInProgress, setActionInProgress] = useState<string | null>(null);
+  const [pendingApproveOrder, setPendingApproveOrder] = useState<OrderRecord | null>(null);
 
   const filteredOrders = orders.filter((o) => {
     if (filter === "paid" && o.status !== "PAID") return false;
@@ -61,16 +63,25 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
     );
   });
 
-  const handleApproveUpi = async (order: OrderRecord) => {
-    if (!window.confirm(`क्या आप ₹${order.amount} का UPI भुगतान स्वीकार करना चाहते हैं?`)) return;
+  const handleApproveUpi = (order: OrderRecord) => {
+    setPendingApproveOrder(order);
+  };
+
+  const confirmApproveUpi = async () => {
+    if (!pendingApproveOrder) return;
+    const order = pendingApproveOrder;
     setActionInProgress(order.order_id);
-    const res = await approveStudentOrder(order as any);
-    setActionInProgress(null);
-    if (res.success) {
-      showToast("भुगतान स्वीकृत! छात्र को VIP पास सक्रिय कर दिया गया।");
-      onRefresh();
-    } else {
-      showToast(res.error || "स्वीकृति में त्रुटि हुई", "error");
+    try {
+      const res = await approveStudentOrder(order as any);
+      if (res.success) {
+        showToast("भुगतान स्वीकृत! छात्र को VIP पास सक्रिय कर दिया गया।");
+        onRefresh();
+      } else {
+        showToast(res.error || "स्वीकृति में त्रुटि हुई", "error");
+      }
+    } finally {
+      setActionInProgress(null);
+      setPendingApproveOrder(null);
     }
   };
 
@@ -407,6 +418,18 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingApproveOrder)}
+        title="UPI भुगतान स्वीकार करें"
+        message={`क्या आप ₹${pendingApproveOrder?.amount ?? 0} का UPI भुगतान स्वीकार करना चाहते हैं?`}
+        confirmText="स्वीकार करें"
+        cancelText="रद्द करें"
+        tone="primary"
+        isDeleting={Boolean(pendingApproveOrder && actionInProgress === pendingApproveOrder.order_id)}
+        onConfirm={confirmApproveUpi}
+        onClose={() => setPendingApproveOrder(null)}
+      />
     </div>
   );
 };
