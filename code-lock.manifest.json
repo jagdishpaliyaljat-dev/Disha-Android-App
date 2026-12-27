@@ -112,7 +112,7 @@
     "docs/CASHFREE_DOMAIN_SETUP.md": "f1c1902f791041f89b4dda021e939b4418b4cec4cd8c8b776602dd6ae6c1c31f",
     "docs/CLOUDFLARE_MIGRATION_PLAN.md": "0569e1b620c3aec6cb214a32fe25d45586edfdaf6f1349922635940f41ff32cb",
     "docs/PAYMENT_GATEWAY_AUDIT_REPORT.md": "366315aba512509d235e5b858e0df502b346be0b26c1c8d4500281b82c3a39c9",
-    "docs/PLATFORM_ARCHITECTURE.md": "c24390c935c99384e3fd736d41bc1d39ed98a2891afe6b3328afe4335e4b4f76",
+    "docs/PLATFORM_ARCHITECTURE.md": "bd32c731fe8adc9ac5134789e1458859e952d3a8929e52c294c0ba60b74a77d7",
     "docs/PREMIUM_SUBSCRIPTION_AUDIT_HINDI_2026-12-12.md": "66c3ef21c4ef988be41f487210c456ab6493e2c44754d30beb2bc667ae8751ce",
     "docs/README.md": "7462081dc805a535a510ba1e6a36fbb379b9abacbd29dcb1f03993d112276b6c",
     "docs/REFACTOR_ROADMAP.md": "498dc4c350bd414cdf1c9a013edcbc3348fa2ef3e9a52d7e2d9fa5a0ae6008a4",
@@ -1005,6 +1005,7 @@
     "supabase/migrations/20261226_quizpro_crosslinks_push.sql": "2dc309fe9781cfd4a247c27a2e4e903c568d6de27c6560d6d26c8edb264e8135",
     "supabase/migrations/20261227_exam_guide_5_new_articles.sql": "8847e10f6b7f5d3c56b2a5d4818f540d86e921e4bc36d0daa817316b2af32c62",
     "supabase/migrations/20261227_expand_exam_faqs_18_articles.sql": "593156b9f781841dd6c8a7319084495d250abcd3284443d34e65256a4086f32c",
+    "supabase/migrations/20261227_extend_telemetry_retention.sql": "9433a0e6e37b9e386682b2190d831b33080de15731ff27139f3c4b8741c8f82a",
     "supabase/schema.sql": "f24ac9d35050c211b3aff0db604b75c8eade7df7c0ea966462cbdcc09b0569df",
     "supabase/set_admin_role.sql": "fdd0a5779b478a54c165815a57c461016809f9bc166029a80491621710fb3fbd",
     "supabase/sql/audit_secdef_search_path.sql": "a4045c886219283bf182a6d869d94d249f420759a5593717a5bda47ac54f92aa",
@@ -1246,7 +1247,7 @@
     "vite.config.ts": "67723b05e3d7e0bad6f826a943d30c87b50627e96a5ae623a9109b913530d8bd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-27T11:57:31.272Z",
+  "lastSealedAt": "2026-12-27T12:00:56.576Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
