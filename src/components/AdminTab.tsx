@@ -441,21 +441,63 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         .catch(() => {});
     };
     refreshPendingCount();
-    // Retry any locally-pending MCQ imports (offline/failed cloud syncs) on
-    // mount and automatically whenever network connectivity returns.
+    // Retry any locally-pending MCQ imports (offline/weak-network cloud syncs)
+    // on mount, on `online` / tab refocus, AND on an adaptive background timer
+    // whenever pending items remain (even when navigator.onLine stays true on weak 2G/3G).
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let consecutiveFailures = 0;
+
+    const scheduleRetry = (hasPending: boolean) => {
+      if (retryTimer) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+      if (!active || !hasPending) return;
+      const delayMs = consecutiveFailures >= 2 ? 30_000 : 15_000;
+      retryTimer = setTimeout(() => {
+        if (!active) return;
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          scheduleRetry(true);
+          return;
+        }
+        retryPendingSync();
+      }, delayMs);
+    };
+
     const retryPendingSync = () => {
       import("../lib/mcqImport/commit")
         .then(({ flushPendingQuestionSync }) => flushPendingQuestionSync())
-        .then(() => refreshPendingCount())
-        .catch(() => {});
+        .then((res) => {
+          if (!active) return;
+          if (res.synced > 0) consecutiveFailures = 0;
+          else if (res.failed > 0) consecutiveFailures += 1;
+          refreshPendingCount();
+          scheduleRetry(res.failed > 0);
+        })
+        .catch(() => {
+          if (active) {
+            consecutiveFailures += 1;
+            scheduleRetry(true);
+          }
+        });
     };
+
+    const handleVisibility = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        retryPendingSync();
+      }
+    };
+
     retryPendingSync();
     window.addEventListener("online", retryPendingSync);
     window.addEventListener("disha_cloud_sync_completed", refreshPendingCount);
+    document.addEventListener("visibilitychange", handleVisibility);
     return () => {
       active = false;
+      if (retryTimer) clearTimeout(retryTimer);
       window.removeEventListener("online", retryPendingSync);
       window.removeEventListener("disha_cloud_sync_completed", refreshPendingCount);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [props.questionsStore]);
 
@@ -1989,18 +2031,31 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     await saveTopicToSupabase(newTopic);
                   }
                   const syncRes = await upsertQuestionsToSupabase(pendingQuestions);
-                  if (syncRes.success && syncRes.cloudSynced) {
-                    const syncedIds = new Set(pendingQuestions.map((q: any) => q.id));
+                  const syncedIds = new Set<string>(
+                    syncRes.cloudSynced
+                      ? pendingQuestions.map((q: any) => q.id)
+                      : Array.isArray(syncRes.syncedIds)
+                      ? syncRes.syncedIds
+                      : []
+                  );
+                  if (syncedIds.size > 0) {
                     const cacheMap = new Map<string, any>();
                     currentCache.forEach((q: any) => q?.id && cacheMap.set(q.id, q));
-                    pendingQuestions.forEach((q: any) => q?.id && cacheMap.set(q.id, { ...q, syncStatus: "synced" }));
-                    const syncedStore: UserQuestionsStore = {
+                    pendingQuestions.forEach((q: any) => {
+                      if (q?.id && syncedIds.has(q.id)) {
+                        cacheMap.set(q.id, { ...q, syncStatus: "synced" });
+                      }
+                    });
+                    const updatedStore: UserQuestionsStore = {
                       ...initialStore,
                       customQuestions: (initialStore.customQuestions || []).filter((q: any) => !syncedIds.has(q.id)),
                       cloudCacheQuestions: Array.from(cacheMap.values()),
                     };
-                    props.onStoreUpdated?.(syncedStore);
-                    saveUserQuestionsStore(syncedStore, { skipQuestionBankCacheMirror: true });
+                    props.onStoreUpdated?.(updatedStore);
+                    saveUserQuestionsStore(updatedStore, { skipQuestionBankCacheMirror: true });
+                    window.dispatchEvent(new CustomEvent("disha_cloud_sync_completed", { detail: { synced: syncedIds.size } }));
+                  }
+                  if (syncRes.success && syncRes.cloudSynced) {
                     triggerAdminToast(
                       "success",
                       "Excel Import Complete",
@@ -2009,8 +2064,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   } else {
                     triggerAdminToast(
                       "info",
-                      "Saved Locally (Cloud Sync Pending)",
-                      syncRes.cloudErrorMessage || syncRes.message || `${pendingQuestions.length} questions saved locally. Run Cloud Sync to upload.`
+                      "Saved Locally (Auto-Syncing...)",
+                      syncRes.message || syncRes.cloudErrorMessage || `${pendingQuestions.length} questions saved locally. Background sync will finish automatically.`
                     );
                   }
                 }).catch((syncErr: any) => {

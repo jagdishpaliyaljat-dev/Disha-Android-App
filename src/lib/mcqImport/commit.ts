@@ -524,22 +524,57 @@ export function flushPendingQuestionSync(): Promise<{ attempted: number; synced:
       const pending = (all || []).filter((q) => q && q.id && q.syncStatus === "pending");
       if (pending.length === 0) return empty;
 
-      const res = await upsertQuestionsToSupabase(pending);
-      if (!res.cloudSynced) {
-        console.warn("[MCQ Import] Pending flush failed:", (res as any).cloudErrorMessage || res.message);
+      const res = await upsertQuestionsToSupabase(pending, { skipInitialLocalWrite: true });
+      const syncedIdSet = new Set<string>(
+        res.cloudSynced
+          ? pending.map((q) => q.id)
+          : Array.isArray((res as any).syncedIds)
+          ? (res as any).syncedIds
+          : []
+      );
+      const syncedRows = pending.filter((q) => syncedIdSet.has(q.id));
+      const failedCount = pending.length - syncedRows.length;
+
+      if (syncedRows.length > 0) {
+        await idbPutBatch(
+          STORES.MCQS,
+          syncedRows.map((q) => ({ ...q, isUserAdded: Boolean(q.isUserAdded), syncStatus: "synced" as const }))
+        );
+        try {
+          mergeQuestionsIntoStore(
+            syncedRows.map((q) => ({ ...q, syncStatus: "synced" as const }))
+          );
+          const { recordCloudSyncSuccess } = await import("../../utils/syncStorage");
+          recordCloudSyncSuccess();
+        } catch {}
         if (typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent("disha2020_import_cloud_failed", {
-            detail: { batchId: "pending-flush", error: (res as any).cloudErrorMessage || res.message, questionIds: pending.map((q) => q.id) },
+          window.dispatchEvent(new CustomEvent("disha2020_import_cloud_synced", {
+            detail: {
+              batchId: "pending-flush",
+              count: syncedRows.length,
+              questionIds: syncedRows.map((q) => q.id),
+            },
+          }));
+          window.dispatchEvent(new CustomEvent("disha_cloud_sync_completed", {
+            detail: { synced: syncedRows.length, failed: failedCount },
           }));
         }
-        return { attempted: pending.length, synced: 0, failed: pending.length };
       }
 
-      await idbPutBatch(
-        STORES.MCQS,
-        pending.map((q) => ({ ...q, isUserAdded: Boolean(q.isUserAdded), syncStatus: "synced" as const }))
-      );
-      return { attempted: pending.length, synced: pending.length, failed: 0 };
+      if (failedCount > 0) {
+        console.warn("[MCQ Import] Pending flush partial/failed:", failedCount, (res as any).cloudErrorMessage || res.message);
+        if (syncedRows.length === 0 && typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("disha2020_import_cloud_failed", {
+            detail: {
+              batchId: "pending-flush",
+              error: (res as any).cloudErrorMessage || res.message,
+              questionIds: pending.map((q) => q.id),
+            },
+          }));
+        }
+      }
+
+      return { attempted: pending.length, synced: syncedRows.length, failed: failedCount };
     } catch (err) {
       console.warn("[MCQ Import] Pending flush error:", err);
       return { attempted: 0, synced: 0, failed: 0 };

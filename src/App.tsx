@@ -4057,20 +4057,32 @@ function AppContent({
 
     import('./utils/supabaseSyncService').then(async ({ upsertQuestionsToSupabase }) => {
       const commitRes = await upsertQuestionsToSupabase(pendingDrafts);
-      if (commitRes.success && commitRes.cloudSynced) {
+      const syncedIdSet = new Set<string>(
+        commitRes.cloudSynced
+          ? pendingDrafts.map((q) => q.id)
+          : Array.isArray(commitRes.syncedIds)
+          ? commitRes.syncedIds
+          : []
+      );
+      if (syncedIdSet.size > 0) {
         setQuestionsStore((prev) => {
-          const newIds = new Set(pendingDrafts.map((q) => q.id));
           const cacheMap = new Map<string, Question>();
           (prev.cloudCacheQuestions || []).forEach((q) => q?.id && cacheMap.set(q.id, q));
-          pendingDrafts.forEach((q) => q?.id && cacheMap.set(q.id, { ...q, syncStatus: "synced" }));
+          pendingDrafts.forEach((q) => {
+            if (q?.id && syncedIdSet.has(q.id)) {
+              cacheMap.set(q.id, { ...q, syncStatus: "synced" });
+            }
+          });
           const nextStore = {
             ...prev,
             cloudCacheQuestions: Array.from(cacheMap.values()),
-            customQuestions: (prev.customQuestions || []).filter((q) => !newIds.has(q.id)),
+            customQuestions: (prev.customQuestions || []).filter((q) => !syncedIdSet.has(q.id)),
           };
           saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
           return nextStore;
         });
+      }
+      if (commitRes.success && commitRes.cloudSynced) {
         addToast('success', 'Backend Sync Success', commitRes.message);
         triggerDatabaseSavedToast({
           type: "add",
@@ -4079,7 +4091,7 @@ function AppContent({
           count: newQuestions.length,
         });
       } else if (commitRes.success) {
-        addToast('info', 'Saved Locally (Pending Cloud Sync)', commitRes.message || 'Saved locally; run Cloud Sync to upload.');
+        addToast('info', 'Saved Locally (Auto-Syncing...)', commitRes.message || 'Saved locally; background sync will retry automatically.');
       } else {
         addToast('error', 'Save Notice', commitRes.message || 'Failed to save questions');
       }

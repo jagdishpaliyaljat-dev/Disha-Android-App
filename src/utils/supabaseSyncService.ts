@@ -2152,9 +2152,11 @@ export async function upsertQuestionsToSupabase(
   message: string;
   cloudErrorCode?: string;
   cloudErrorMessage?: string;
+  syncedIds?: string[];
+  pendingCount?: number;
 }> {
   if (!questions || questions.length === 0) {
-    return { success: true, count: 0, cloudSynced: true, message: 'No questions to save' };
+    return { success: true, count: 0, cloudSynced: true, message: 'No questions to save', syncedIds: [], pendingCount: 0 };
   }
 
   // Deduplicate by ID (last wins) so PostgreSQL ON CONFLICT (id) DO UPDATE never receives duplicate IDs in one batch
@@ -2247,167 +2249,226 @@ export async function upsertQuestionsToSupabase(
   let cloudErrorMsg = '';
   let cloudErrorCode = '';
   let uploadedCount = 0;
+  const syncedIdSet = new Set<string>();
+  const failedQuestions: Question[] = [];
 
   if (isSupabaseConfigured()) {
-    try {
-      const BATCH_SIZE = 250;
-      const isTransientSyncError = (err: any): boolean => {
-        const msg = String(err?.message || err || '').toLowerCase();
-        return /timed?\s*out|abort|network|failed to fetch|load failed|fetch|connection|502|503|504/.test(msg);
-      };
+    const BATCH_SIZE = 200;
+    const SUB_BATCH_SIZE = 50;
+    const CONCURRENCY = 6;
+    const RETRY_DELAYS_MS = [400, 1000, 2200];
 
-      // Build all chunks upfront; each chunk is independent so they can run concurrently.
-      const chunks: Question[][] = [];
-      for (let i = 0; i < uniqueQuestions.length; i += BATCH_SIZE) {
-        chunks.push(uniqueQuestions.slice(i, i + BATCH_SIZE));
+    const isTransientSyncError = (err: any): boolean => {
+      const msg = String(err?.message || err || '').toLowerCase();
+      return /timed?\s*out|abort|network|failed to fetch|load failed|fetch|connection|502|503|504|429/.test(msg);
+    };
+
+    const isHardOrAuthError = (err: any): boolean => {
+      const code = String(err?.code || err?.status || '');
+      const msg = String(err?.message || err || '').toLowerCase();
+      return (
+        code === '42501' ||
+        code === '23503' ||
+        code === '23514' ||
+        code === '23502' ||
+        code === '22P02' ||
+        code === '21000' ||
+        /permission|violates row-level security|policy|jwt|foreign key constraint|check constraint/.test(msg)
+      );
+    };
+
+    const buildRows = (chunk: Question[], includeExtended: boolean, includeStructured: boolean) =>
+      chunk.map(q => {
+        const safeText = includeStructured ? q.text : embedStructuredTablesInText(q, q.text);
+        const base: Record<string, any> = {
+          id: q.id,
+          subject_id: normalizeFkId(q.subjectId),
+          chapter_id: normalizeFkId(q.chapterId),
+          topic_id: normalizeFkId(q.topicId),
+          subtopic_id: normalizeFkId(q.subtopicId ?? (q as any).subtopic_id),
+          question: safeText,
+          options: Array.isArray(q.options) ? q.options : [],
+          correct_answer: clampCorrectIndex(q.correctIndex),
+          explanation: q.explanation || '',
+          exam: q.exam && String(q.exam).trim() ? String(q.exam).trim() : null,
+          year: q.year !== undefined && q.year !== null && String(q.year).trim() !== '' ? String(q.year).trim() : null,
+          level: q.difficulty || 'medium',
+          verified: true,
+          updated_at: new Date().toISOString(),
+        };
+        const withStructured = includeStructured ? { ...base, ...buildStructuredDbFields(q) } : base;
+        if (!includeExtended) return withStructured;
+        return {
+          ...withStructured,
+          approval_status: q.approvalStatus || (q as any).approval_status || 'published',
+          submitted_by: q.submittedBy || (q as any).submitted_by || null,
+          submitted_at: q.submittedAt || (q as any).submitted_at || null,
+          reviewed_by: q.reviewedBy || (q as any).reviewed_by || null,
+          reviewed_at: q.reviewedAt || (q as any).reviewed_at || null,
+          review_notes: q.reviewNotes || (q as any).review_notes || null,
+          deleted_at: q.deleted_at || q.deletedAt || null,
+        };
+      });
+
+    const upsertChunkOnce = async (chunk: Question[], useExtended: boolean) => {
+      let useStructured = !structuredColumnsUnavailable;
+      let { error } = await supabase.from('questions').upsert(buildRows(chunk, useExtended, useStructured), { onConflict: 'id' });
+      if (error && isMissingColumnError(error)) {
+        if (useStructured) {
+          // Retry first with extended approval cols intact but structured cols embedded inline into question text
+          useStructured = false;
+          structuredColumnsUnavailable = true;
+          console.warn('[Supabase] Structured columns missing; embedding match/table inline into question text on retry:', error.message);
+          const structRetry = await supabase.from('questions').upsert(buildRows(chunk, useExtended, false), { onConflict: 'id' });
+          error = structRetry.error;
+        }
+        if (error && isMissingColumnError(error) && useExtended) {
+          useExtended = false;
+          console.warn('[Supabase] Retrying questions upsert with core schema fields (and inline table fallback):', error.message);
+          const retryRes = await supabase.from('questions').upsert(buildRows(chunk, false, false), { onConflict: 'id' });
+          error = retryRes.error;
+        }
+      }
+      // Auto-recover if parent subject/chapter/topic was only local and not yet on Supabase (FK 23503)
+      if (error && (String((error as any).code || '') === '23503' || /foreign key constraint/i.test(error.message || ''))) {
+        await ensureParentsSyncedForChunk(chunk);
+        const fkRetryRes = await supabase.from('questions').upsert(buildRows(chunk, useExtended, useStructured), { onConflict: 'id' });
+        error = fkRetryRes.error;
+      }
+      if (error) {
+        throw error;
+      }
+    };
+
+    const uploadChunkResilient = async (chunk: Question[]): Promise<void> => {
+      let lastErr: any = null;
+      for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+        try {
+          await upsertChunkOnce(chunk, true);
+          chunk.forEach((q) => q?.id && syncedIdSet.add(q.id));
+          return;
+        } catch (err: any) {
+          lastErr = err;
+          if (!isTransientSyncError(err) || isHardOrAuthError(err)) {
+            throw err;
+          }
+          if (attempt < RETRY_DELAYS_MS.length) {
+            await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]));
+          }
+        }
       }
 
-      const buildRows = (chunk: Question[], includeExtended: boolean, includeStructured: boolean) =>
-        chunk.map(q => {
-          const safeText = includeStructured ? q.text : embedStructuredTablesInText(q, q.text);
-          const base: Record<string, any> = {
-            id: q.id,
-            subject_id: normalizeFkId(q.subjectId),
-            chapter_id: normalizeFkId(q.chapterId),
-            topic_id: normalizeFkId(q.topicId),
-            subtopic_id: normalizeFkId(q.subtopicId ?? (q as any).subtopic_id),
-            question: safeText,
-            options: Array.isArray(q.options) ? q.options : [],
-            correct_answer: clampCorrectIndex(q.correctIndex),
-            explanation: q.explanation || '',
-            exam: q.exam && String(q.exam).trim() ? String(q.exam).trim() : null,
-            year: q.year !== undefined && q.year !== null && String(q.year).trim() !== '' ? String(q.year).trim() : null,
-            level: q.difficulty || 'medium',
-            verified: true,
-            updated_at: new Date().toISOString(),
-          };
-          const withStructured = includeStructured ? { ...base, ...buildStructuredDbFields(q) } : base;
-          if (!includeExtended) return withStructured;
-          return {
-            ...withStructured,
-            approval_status: q.approvalStatus || (q as any).approval_status || 'published',
-            submitted_by: q.submittedBy || (q as any).submitted_by || null,
-            submitted_at: q.submittedAt || (q as any).submitted_at || null,
-            reviewed_by: q.reviewedBy || (q as any).reviewed_by || null,
-            reviewed_at: q.reviewedAt || (q as any).reviewed_at || null,
-            review_notes: q.reviewNotes || (q as any).review_notes || null,
-            deleted_at: q.deleted_at || q.deletedAt || null,
-          };
-        });
-
-      const upsertChunkOnce = async (chunk: Question[], useExtended: boolean) => {
-        let useStructured = !structuredColumnsUnavailable;
-        let { error } = await supabase.from('questions').upsert(buildRows(chunk, useExtended, useStructured), { onConflict: 'id' });
-        if (error && isMissingColumnError(error)) {
-          if (useStructured) {
-            // Retry first with extended approval cols intact but structured cols embedded inline into question text
-            useStructured = false;
-            structuredColumnsUnavailable = true;
-            console.warn('[Supabase] Structured columns missing; embedding match/table inline into question text on retry:', error.message);
-            const structRetry = await supabase.from('questions').upsert(buildRows(chunk, useExtended, false), { onConflict: 'id' });
-            error = structRetry.error;
-          }
-          if (error && isMissingColumnError(error) && useExtended) {
-            useExtended = false;
-            console.warn('[Supabase] Retrying questions upsert with core schema fields (and inline table fallback):', error.message);
-            const retryRes = await supabase.from('questions').upsert(buildRows(chunk, false, false), { onConflict: 'id' });
-            error = retryRes.error;
-          }
-        }
-        // Auto-recover if parent subject/chapter/topic was only local and not yet on Supabase (FK 23503)
-        if (error && (String((error as any).code || '') === '23503' || /foreign key constraint/i.test(error.message || ''))) {
-          await ensureParentsSyncedForChunk(chunk);
-          const fkRetryRes = await supabase.from('questions').upsert(buildRows(chunk, useExtended, useStructured), { onConflict: 'id' });
-          error = fkRetryRes.error;
-        }
-        if (error) {
-          throw error;
-        }
-      };
-
-      // Run chunks with bounded concurrency so the network isn't overwhelmed but chunks don't wait on each other serially.
-      const CONCURRENCY = 4;
-      for (let i = 0; i < chunks.length; i += CONCURRENCY) {
-        const group = chunks.slice(i, i + CONCURRENCY);
-        type ChunkOk = { status: "ok"; idx: number };
-        type ChunkErr = { status: "error"; idx: number; err: any };
-        type ChunkResult = ChunkOk | ChunkErr;
-        const groupResults = await Promise.allSettled<ChunkResult>(
-          group.map((chunk, chunkIdx) => upsertChunkOnce(chunk, true).then(
-            (): ChunkOk => ({ status: "ok", idx: chunkIdx }),
-            (err): ChunkErr => ({ status: "error", idx: chunkIdx, err })
-          ))
-        );
-        let groupFailed = false;
-        for (const res of groupResults) {
-          if (res.status === "rejected") {
-            groupFailed = true;
-            throw res.reason;
-          }
-          const value = res.value;
-          if (value.status === "error") {
-            const chunkErr = value.err;
-            if (isTransientSyncError(chunkErr)) {
-              // Retry the failed chunk once after a short backoff
-              const failedChunk = group[value.idx];
-              await new Promise((r) => setTimeout(r, 600));
-              try {
-                await upsertChunkOnce(failedChunk, true);
-              } catch (retryErr) {
-                groupFailed = true;
-                throw retryErr;
-              }
-            } else {
-              groupFailed = true;
-              throw chunkErr;
+      // Final adaptive fallback on weak internet: split into smaller sub-batches (50 rows each)
+      if (chunk.length > SUB_BATCH_SIZE) {
+        let subErr: any = null;
+        for (let s = 0; s < chunk.length; s += SUB_BATCH_SIZE) {
+          const sub = chunk.slice(s, s + SUB_BATCH_SIZE);
+          try {
+            await upsertChunkOnce(sub, true);
+            sub.forEach((q) => q?.id && syncedIdSet.add(q.id));
+          } catch (err: any) {
+            subErr = err;
+            failedQuestions.push(...sub);
+            if (isHardOrAuthError(err)) {
+              const rest = chunk.slice(s + SUB_BATCH_SIZE);
+              if (rest.length > 0) failedQuestions.push(...rest);
+              throw err;
             }
           }
         }
-        if (!groupFailed) {
-          uploadedCount += group.reduce((sum, c) => sum + c.length, 0);
+        if (subErr && !cloudErrorMsg) {
+          cloudErrorMsg = subErr?.message || 'Cloud sync error';
+          cloudErrorCode = String(subErr?.code || subErr?.status || '');
         }
+        return;
       }
-      cloudSynced = true;
-    } catch (err: any) {
-      cloudErrorMsg = err?.message || 'Cloud sync error';
-      cloudErrorCode = String(err?.code || err?.status || '');
-      console.warn('[Supabase] Failed to upsert questions to cloud:', err);
+
+      throw lastErr;
+    };
+
+    // Build all chunks upfront; each chunk runs with bounded parallelism & partial-success tracking.
+    const chunks: Question[][] = [];
+    for (let i = 0; i < uniqueQuestions.length; i += BATCH_SIZE) {
+      chunks.push(uniqueQuestions.slice(i, i + BATCH_SIZE));
     }
+
+    let abortAll = false;
+    for (let i = 0; i < chunks.length && !abortAll; i += CONCURRENCY) {
+      const group = chunks.slice(i, i + CONCURRENCY);
+      const groupResults = await Promise.allSettled(
+        group.map(async (chunk) => {
+          try {
+            await uploadChunkResilient(chunk);
+          } catch (err: any) {
+            failedQuestions.push(...chunk);
+            if (!cloudErrorMsg) {
+              cloudErrorMsg = err?.message || 'Cloud sync error';
+              cloudErrorCode = String(err?.code || err?.status || '');
+            }
+            console.warn('[Supabase] Chunk sync deferred (saved locally):', err);
+            if (!abortAll && isHardOrAuthError(err)) {
+              abortAll = true;
+              // Mark remaining unattempted chunks as pending locally
+              const nextGroupStart = i + CONCURRENCY;
+              for (let r = nextGroupStart; r < chunks.length; r++) {
+                failedQuestions.push(...chunks[r]);
+              }
+            }
+          }
+        })
+      );
+      void groupResults;
+    }
+
+    uploadedCount = syncedIdSet.size;
+    cloudSynced = failedQuestions.length === 0 && uploadedCount === uniqueQuestions.length;
   } else {
     uploadedCount = uniqueQuestions.length;
   }
 
-  // Update local IDB syncStatus accurately
+  // Update local IDB syncStatus accurately per question so already-synced chunks are never re-uploaded
   try {
     await idbPutBatch(
       STORES.MCQS,
-      uniqueQuestions.map(q => ({
-        ...q,
-        isUserAdded: cloudSynced ? Boolean(q.isUserAdded) : true,
-        syncStatus: cloudSynced ? 'synced' : 'pending',
-      }))
+      uniqueQuestions.map(q => {
+        const isRowSynced = cloudSynced || syncedIdSet.has(q.id);
+        return {
+          ...q,
+          isUserAdded: isRowSynced ? Boolean(q.isUserAdded) : true,
+          syncStatus: isRowSynced ? 'synced' : 'pending',
+        };
+      })
     );
   } catch {}
+
+  const syncedIds = Array.from(syncedIdSet);
+  const pendingCount = failedQuestions.length;
 
   if (cloudSynced) {
     return {
       success: true,
       count: uploadedCount,
       cloudSynced: true,
+      syncedIds,
+      pendingCount: 0,
       message: `${uploadedCount} question(s) saved to Supabase!`
     };
   }
 
-  // Offline / local persistence fallback: questions are safely stored in IndexedDB with syncStatus='pending'
+  // Offline / weak-network partial fallback: succeeded rows are synced, remaining rows stay safely pending in IndexedDB
   const isAuthErr = cloudErrorMsg.toLowerCase().includes('permission') || cloudErrorMsg.toLowerCase().includes('jwt') || cloudErrorMsg.toLowerCase().includes('policy') || cloudErrorMsg.toLowerCase().includes('42501') || cloudErrorCode === '42501';
   return {
     success: true,
-    count: uniqueQuestions.length,
+    count: uploadedCount > 0 ? uploadedCount : uniqueQuestions.length,
     cloudSynced: false,
     cloudErrorCode: cloudErrorCode || undefined,
     cloudErrorMessage: cloudErrorMsg || undefined,
+    syncedIds,
+    pendingCount,
     message: isAuthErr
       ? `${uniqueQuestions.length} question(s) saved locally! Sign in with Admin Google Account (jagdishpaliyaljat@gmail.com) to sync to cloud.`
+      : uploadedCount > 0
+      ? `${uploadedCount} synced, ${pendingCount} saved locally (auto-retrying in background).`
       : (cloudErrorMsg
           ? `${uniqueQuestions.length} question(s) saved locally (cloud sync pending: ${cloudErrorMsg}).`
           : `${uniqueQuestions.length} question(s) saved locally! Will sync when connected.`)
