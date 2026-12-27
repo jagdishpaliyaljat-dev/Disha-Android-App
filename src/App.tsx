@@ -243,7 +243,6 @@ const AIVideoNotesTab = safeLazy<typeof import('./features/aiVideoNotes/componen
 const WrongTab = safeLazy<typeof import('./components/WrongTab').WrongTab>(() => import('./components/WrongTab'), 'WrongTab');
 const NotificationsPage = safeLazy<typeof import('./components/NotificationsPage').NotificationsPage>(() => import('./components/NotificationsPage'), 'NotificationsPage');
 const AnalyticsTab = safeLazy<typeof import('./components/AnalyticsTab').AnalyticsTab>(() => import('./components/AnalyticsTab'), 'AnalyticsTab');
-const NewsPage = safeLazy<typeof import('./components/news/NewsPage').NewsPage>(() => import('./components/news/NewsPage'), 'NewsPage');
 const PricingPage = safeLazy<typeof import('./components/PricingPage').PricingPage>(() => import('./components/PricingPage'), 'PricingPage');
 const AboutPage = safeLazy<typeof import('./components/AboutPage').AboutPage>(() => import('./components/AboutPage'), 'AboutPage');
 const PrivacyPolicyPage = safeLazy<typeof import('./components/PrivacyPolicyPage').PrivacyPolicyPage>(() => import('./components/PrivacyPolicyPage'), 'PrivacyPolicyPage');
@@ -4447,8 +4446,11 @@ function AppContent({
                 return (
                   <a
                     key={item.id}
-                    href={item.href}
+                    href={item.id === 'news' ? 'https://dishapyq.online/news' : item.href}
+                    target={item.id === 'news' ? '_blank' : undefined}
+                    rel={item.id === 'news' ? 'noopener noreferrer' : undefined}
                     onClick={(e) => {
+                      if (item.id === 'news') return;
                       e.preventDefault();
                       handleDesktopNavigateTab(item.id);
                     }}
@@ -4983,16 +4985,32 @@ function AppContent({
         )}
 
         {activeTab === 'news' && (
-          <NewsPage
-            initialSlug={selectedArticleSlug}
-            isAuthenticated={isAuthenticated}
-            onOpenLogin={() => setIsLoginOpen(true)}
-            onNavigateHome={() => setActiveTab('home')}
-            onBack={handleNavigateBackTab}
-            onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
-            onSelectArticleSlug={(slug: string | null) => setSelectedArticleSlug(slug)}
-            isAdmin={isAdmin}
-          />
+          <div className="max-w-xl mx-auto my-12 px-6 py-10 text-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+            <Newspaper className="w-10 h-10 mx-auto mb-3 text-disha-purple dark:text-disha-purple-light" />
+            <h2 className="text-xl font-bold mb-2 text-slate-900 dark:text-white">
+              Exam Guides &amp; News moved to dishapyq.online
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
+              All 41+ Exam Guides, PDF links, and latest exam updates now live on our dedicated website for faster loading.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <a
+                href={selectedArticleSlug ? `https://dishapyq.online/news/${encodeURIComponent(selectedArticleSlug)}` : 'https://dishapyq.online/news'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-5 py-2.5 rounded-xl bg-disha-purple text-white text-sm font-semibold hover:opacity-90 transition"
+              >
+                Open Exam Guides ↗
+              </a>
+              <button
+                type="button"
+                onClick={handleNavigateBackTab}
+                className="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200"
+              >
+                Go Back
+              </button>
+            </div>
+          </div>
         )}
 
         {activeTab === 'pricing' && (

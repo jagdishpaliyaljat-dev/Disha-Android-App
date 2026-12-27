@@ -4,7 +4,6 @@ import { supabase } from "../lib/supabase";
 import { normalizeTable } from "./tableUtils";
 import { loadLocalPYQPapers } from "./pyqStorage";
 import { loadLocalLiveTests } from "./liveTestStorage";
-import { fetchArticleBySlug } from "./articleStorage";
 import { fetchQuestionsByTopic } from "./supabaseSyncService";
 import { safeDecodeURIComponent } from "./routeNavigation";
 import { getPublicShareOrigin } from "../config/siteConfig";
@@ -195,7 +194,8 @@ export async function fetchShareContentFromCloud(
     }
 
     if (type === "news") {
-      return await fetchArticleBySlug(id);
+      // Exam News & Guides moved to https://dishapyq.online/news (dishapyq-website repo)
+      return null;
     }
 
     if (type === "question") {

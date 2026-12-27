@@ -9,8 +9,8 @@
 /index.php / 301
 /home / 301
 /delete-account.html /delete-account 301
-/news/rajasthan-cet-graduate-previous-year-papers-hindi-1 /news/rajasthan-cet-graduate-previous-year-papers-hindi 301
-/news/rajasthan-cet-graduate-previous-year-papers-hindi-2 /news/rajasthan-cet-graduate-previous-year-papers-hindi 301
+/news https://dishapyq.online/news 301
+/news/* https://dishapyq.online/news/:splat 301
 /practice /topics 301
 /subjects /topics 301
 /chapters /topics 301
@@ -50,7 +50,6 @@
 /pyq-vault / 200
 /live-tests / 200
 /test-series / 200
-/news / 200
 /pricing / 200
 /about / 200
 /contact / 200
@@ -77,7 +76,6 @@
 /scan / 200
 
 # --- SPA fallback: sub-routes ---
-/news/* / 200
 /topics/* / 200
 /question/* / 200
 /exam/* / 200
