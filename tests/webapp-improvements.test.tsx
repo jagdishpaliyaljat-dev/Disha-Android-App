@@ -197,7 +197,7 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
       expect(home).toContain("min-h-[44px]");
       expect(home).toContain("unread");
       expect(home).not.toMatch(/>\s*DAILY\s*</);
-      expect(home).toContain("दैनिक अभ्यास और सटीकता स्कोर");
+      expect(home).toContain("Daily Practice & Accuracy Score");
     });
 
     it("student drawer does not render Light/Dark/AMOLED mode switcher buttons", () => {

@@ -528,7 +528,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               <ArrowLeft className="w-[22px] h-[22px]" strokeWidth={1.9} />
             </button>
             <div className="min-w-0">
-              <h1 className="text-[19px] sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-tight truncate">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-tight truncate">
                 Profile
               </h1>
             </div>

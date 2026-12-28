@@ -158,7 +158,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                 {updateInfo.title ||
                   (isHardLock ? 'Critical Update Required' : 'New Update Available')}
               </h2>
-              <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
                 {updateInfo.message}
               </p>
 

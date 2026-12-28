@@ -18,18 +18,18 @@ export interface GuestLoginPromptModalProps {
 const benefits = [
   {
     icon: TrendingUp,
-    title: "ऑल-राजस्थान रैंक",
-    desc: "सभी aspirants में आपकी असली position",
+    title: "All-Rajasthan Rank",
+    desc: "Saare aspirants mein apni real position",
   },
   {
     icon: BookmarkCheck,
     title: "Mistake Bank",
-    desc: "गलत प्रश्न auto-save, कभी भी revision",
+    desc: "Galat questions auto-save, anytime revision",
   },
   {
     icon: ShieldCheck,
     title: "Cloud Sync",
-    desc: "किसी भी phone पर progress जारी रखें",
+    desc: "Kisi bhi phone par progress continue rakho",
   },
 ];
 
@@ -94,10 +94,10 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
               {hasScore && scoreSummary && (
                 <div className="flex flex-col items-center">
                   <span className="text-[12px] font-bold text-slate-400 dark:text-slate-500">
-                    आपका स्कोर
+                    Your Score
                   </span>
                   <div className="flex items-center gap-2.5 mt-1.5">
-                    <span className="text-[34px] leading-none font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
+                    <span className="text-3xl leading-none font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
                       {scoreSummary.correct}
                       <span className="text-lg font-bold text-slate-400 dark:text-slate-500">
                         /{scoreSummary.total}
@@ -105,7 +105,7 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
                     </span>
                     {scoreSummary.accuracy !== undefined && (
                       <span className="px-2.5 py-1 rounded-full bg-disha-purple/10 dark:bg-ink-700 text-disha-purple dark:text-disha-purple-light text-xs font-bold tabular-nums">
-                        {Math.round(scoreSummary.accuracy)}% सटीकता
+                        {Math.round(scoreSummary.accuracy)}% Accuracy
                       </span>
                     )}
                   </div>
@@ -119,12 +119,12 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
 
               <h3
                 id="guest-login-title"
-                className="text-[21px] font-semibold leading-snug tracking-tight mt-4"
+                className="text-xl font-semibold leading-snug tracking-tight mt-4"
               >
-                अपना स्कोर सुरक्षित करें
+                Save Your Score
               </h3>
-              <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed mt-1.5 max-w-[300px]">
-                अतिथि mode में हैं — लॉगिन से प्रगति हमेशा के लिए सेव होगी।
+              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mt-1.5 max-w-[300px]">
+                Guest mode active hai — sign in karne se progress permanently save hogi.
               </p>
 
               {/* Benefits — single-tint icon rows, hairline dividers */}
@@ -138,7 +138,7 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
                       <benefit.icon className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h4 className="text-[13px] font-bold text-slate-900 dark:text-white leading-tight">
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">
                         {benefit.title}
                       </h4>
                       <p className="text-xs text-slate-400 dark:text-slate-500 leading-tight mt-0.5">
@@ -153,18 +153,18 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
               <button
                 type="button"
                 onClick={handleLoginClick}
-                className="w-full h-12 mt-5 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.99] text-white text-[15px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-disha-purple dark:focus-visible:ring-offset-ink-800"
+                className="w-full h-12 mt-5 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.99] text-white text-base font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-disha-purple dark:focus-visible:ring-offset-ink-800"
               >
-                <span>मुफ़्त लॉगिन करें</span>
+                <span>Sign In Free</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
                 onClick={handleDismissClick}
-                className="w-full min-h-[44px] mt-1 rounded-xl text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 text-[13px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="w-full min-h-[44px] mt-1 rounded-xl text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
-                परिणाम देखें
+                View Results
               </button>
             </div>
           </motion.div>

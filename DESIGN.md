@@ -18,6 +18,7 @@ colors:
   ink-surface: "#191233"
   ink-elevated: "#241b47"
   ink-border: "#3a2e6e"
+  text-muted-dark: "#a39bc7"
   amoled-canvas: "#000000"
   amoled-surface: "#0b0912"
   amoled-border: "#2a2242"

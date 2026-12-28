@@ -1108,7 +1108,7 @@ ${stepsMarkdown}
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 min-w-0">
-                <h3 className="font-bold text-[15px] sm:text-base tracking-tight text-[var(--disha-text-primary)] truncate leading-tight">
+                <h3 className="font-bold text-base sm:text-base tracking-tight text-[var(--disha-text-primary)] truncate leading-tight">
                   Disha AI Tutor
                 </h3>
                 {liveSummary.vipEnabled && (
@@ -1272,7 +1272,7 @@ ${stepsMarkdown}
                         <h2 className="text-base sm:text-[18px] font-bold tracking-tight text-white leading-snug">
                           Hello Aspirant! Welcome to Disha AI
                         </h2>
-                        <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed max-w-xl">
+                        <p className="text-xs sm:text-sm text-white/85 leading-relaxed max-w-xl">
                           Ask doubts in Hindi or Hinglish, analyze mock test mistakes, or get a focused revision plan tailored to your data.
                         </p>
                       </div>
@@ -1287,7 +1287,7 @@ ${stepsMarkdown}
                       <BookOpen className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                       <span className="text-xs font-medium truncate">Total Practice</span>
                     </div>
-                    <p className="text-[15px] font-bold text-[var(--disha-text-primary)] tabular-nums mt-1 leading-tight">
+                    <p className="text-base font-bold text-[var(--disha-text-primary)] tabular-nums mt-1 leading-tight">
                       {liveSummary.totalPracticed > 0 ? `${liveSummary.totalPracticed} Qs` : "New Session"}
                     </p>
                   </div>
@@ -1298,7 +1298,7 @@ ${stepsMarkdown}
                       <span className="text-xs font-medium truncate">Accuracy</span>
                     </div>
                     <div className="mt-1 space-y-1">
-                      <p className="text-[15px] font-bold text-disha-purple-deep dark:text-disha-purple-light tabular-nums leading-tight">
+                      <p className="text-base font-bold text-disha-purple-deep dark:text-disha-purple-light tabular-nums leading-tight">
                         {liveSummary.totalPracticed > 0 ? `${liveSummary.overallAccuracy}%` : "--"}
                       </p>
                       <div className="h-1.5 w-full rounded-full bg-disha-purple/15 dark:bg-disha-purple-light/20 overflow-hidden">
@@ -1322,7 +1322,7 @@ ${stepsMarkdown}
                       <ClipboardCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <span className="text-xs font-medium truncate">Last Test</span>
                     </div>
-                    <p className="text-[15px] font-bold text-emerald-700 dark:text-emerald-400 tabular-nums mt-1 truncate leading-tight">
+                    <p className="text-base font-bold text-emerald-700 dark:text-emerald-400 tabular-nums mt-1 truncate leading-tight">
                       {liveSummary.lastTest
                         ? `${Math.round(liveSummary.lastTest.accuracy || 0)}% (${liveSummary.lastTest.score ?? 0})`
                         : "No Tests Yet"}
@@ -1348,7 +1348,7 @@ ${stepsMarkdown}
                       <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                       <span className="text-xs font-medium truncate">Weak Topic</span>
                     </div>
-                    <p className="text-xs sm:text-[13px] font-bold text-amber-800 dark:text-amber-300 mt-1 truncate leading-tight tabular-nums">
+                    <p className="text-xs sm:text-sm font-bold text-amber-800 dark:text-amber-300 mt-1 truncate leading-tight tabular-nums">
                       {liveSummary.weakest
                         ? `${liveSummary.weakest.name} (${liveSummary.weakest.accuracy}%)`
                         : "No Data Yet"}
@@ -1386,7 +1386,7 @@ ${stepsMarkdown}
                           <Icon className="w-5 h-5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-[13.5px] sm:text-sm font-semibold text-[var(--disha-text-primary)] leading-snug">
+                          <p className="text-sm sm:text-sm font-semibold text-[var(--disha-text-primary)] leading-snug">
                             {card.title}
                           </p>
                           <p className="text-xs text-[var(--disha-text-muted)] mt-0.5 line-clamp-1 leading-snug">
@@ -1471,7 +1471,7 @@ ${stepsMarkdown}
                 >
                   {isUser ? (
                     <div className="max-w-[88%] sm:max-w-[78%] rounded-[20px] rounded-br-md disha-btn-gradient text-white px-4 py-3 shadow-card border border-white/15">
-                      <p className="whitespace-pre-wrap text-[14px] sm:text-[15px] leading-[1.6] font-medium break-words">
+                      <p className="whitespace-pre-wrap text-[14px] sm:text-base leading-[1.6] font-medium break-words">
                         {msg.content}
                       </p>
                       <span className="text-xs text-white/75 block text-right mt-1.5 tabular-nums">
@@ -1620,7 +1620,7 @@ ${stepsMarkdown}
                     <DishaAIIcon size={20} glow />
                   </div>
                   <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-2 text-[13.5px] font-semibold text-disha-purple-deep dark:text-disha-purple-light">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-disha-purple-deep dark:text-disha-purple-light">
                       <span className="inline-flex items-center gap-1" aria-hidden="true">
                         {[0, 1, 2].map((dot) => (
                           <motion.span
@@ -1758,7 +1758,7 @@ ${stepsMarkdown}
               placeholder={isListening ? "Listening... speak now" : "Ask your exam doubt or question..."}
               disabled={isLoading}
               aria-label="Ask your exam doubt or question"
-              className="flex-1 min-w-0 min-h-[44px] max-h-[112px] py-2.5 px-1.5 bg-transparent text-[15px] sm:text-sm font-medium leading-[1.5] text-[var(--disha-text-primary)] placeholder:text-[var(--disha-text-muted)] focus:outline-none resize-none no-scrollbar"
+              className="flex-1 min-w-0 min-h-[44px] max-h-[112px] py-2.5 px-1.5 bg-transparent text-base sm:text-sm font-medium leading-[1.5] text-[var(--disha-text-primary)] placeholder:text-[var(--disha-text-muted)] focus:outline-none resize-none no-scrollbar"
             />
 
             {isBusy ? (

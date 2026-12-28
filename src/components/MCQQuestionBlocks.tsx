@@ -35,7 +35,7 @@ export const StatementBlock: React.FC<{ statements: string[] | Statement[] }> = 
                 </span>
                 <div className="h-[1px] flex-grow bg-slate-200 dark:bg-ink-600" />
               </div>
-              <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-900 dark:text-slate-100 leading-[1.6] sm:leading-relaxed font-bold">
+              <div className="text-[1.07rem] sm:text-lg text-slate-900 dark:text-slate-100 leading-[1.6] sm:leading-relaxed font-bold">
                 <RichText text={body} enablePronunciation={true} />
               </div>
             </div>
@@ -136,13 +136,13 @@ export const AssertionReasonBlock: React.FC<{ assertion: string; reason: string 
   return (
     <div className="space-y-2.5 sm:space-y-3.5 my-2.5 sm:my-3 w-full">
       {cleanA && (
-        <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-900 dark:text-slate-100 font-bold leading-[1.4] sm:leading-relaxed break-words">
+        <div className="text-[1.07rem] sm:text-lg text-slate-900 dark:text-slate-100 font-bold leading-[1.4] sm:leading-relaxed break-words">
           <span className="text-disha-purple dark:text-disha-purple-light font-semibold mr-2">Assertion (A):</span>
           <RichText text={cleanA} inline enablePronunciation={true} />
         </div>
       )}
       {cleanR && (
-        <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-900 dark:text-slate-100 font-bold leading-[1.4] sm:leading-relaxed break-words">
+        <div className="text-[1.07rem] sm:text-lg text-slate-900 dark:text-slate-100 font-bold leading-[1.4] sm:leading-relaxed break-words">
           <span className="text-amber-700 dark:text-amber-400 font-semibold mr-2">Reason (R):</span>
           <RichText text={cleanR} inline enablePronunciation={true} />
         </div>
@@ -161,7 +161,7 @@ export const PassageBlock: React.FC<{ passage: string; title?: string }> = ({ pa
         <FileText className="w-4 h-4 text-slate-400" />
         <h3 className="text-[12px] sm:text-xs font-bold text-slate-500 ">{title}</h3>
       </div>
-      <div className="text-[1.07rem] sm:text-[1.2rem] text-slate-800 dark:text-slate-200 leading-[1.5] sm:leading-relaxed border-l-4 border-disha-purple dark:border-disha-purple-light pl-3.5 sm:pl-4 py-0.5 sm:py-1 font-bold">
+      <div className="text-[1.07rem] sm:text-lg text-slate-800 dark:text-slate-200 leading-[1.5] sm:leading-relaxed border-l-4 border-disha-purple dark:border-disha-purple-light pl-3.5 sm:pl-4 py-0.5 sm:py-1 font-bold">
         <RichText text={passage} enablePronunciation={true} />
       </div>
     </div>
@@ -196,7 +196,7 @@ export const SequenceBlock: React.FC<{ items: (string | { number?: number; text:
               <span className="w-[1.35rem] h-[1.35rem] sm:w-[1.575rem] sm:h-[1.575rem] rounded-lg sm:rounded-xl bg-violet-50 dark:bg-violet-950/70 border border-violet-200/60 dark:border-violet-800/50 flex items-center justify-center text-xs font-bold text-disha-purple dark:text-disha-purple-light tabular-nums shrink-0 mt-0.5">
                 {displayNumber}.
               </span>
-              <div className="text-[13.9px] sm:text-[15px] font-bold text-slate-900 dark:text-slate-100 leading-[1.5] sm:leading-relaxed pt-0.5 flex-1 min-w-0">
+              <div className="text-[13.9px] sm:text-base font-bold text-slate-900 dark:text-slate-100 leading-[1.5] sm:leading-relaxed pt-0.5 flex-1 min-w-0">
                 <RichText text={cleanText || rawText} enablePronunciation={true} />
               </div>
             </div>
@@ -234,7 +234,7 @@ export const DataTableBlock: React.FC<{ headers: string[]; rows: { cells: string
             {rows.map((row, ri) => (
               <tr key={ri} className="group hover:bg-slate-50/60 dark:hover:bg-slate-900/30 transition-colors">
                 {row.cells.map((cell, ci) => (
-                  <td key={ci} className="px-3.5 sm:px-4 py-2.5 sm:py-3 text-[12.8px] sm:text-[15px] font-bold text-slate-900 dark:text-slate-100 leading-relaxed min-w-[90px] font-hindi">
+                  <td key={ci} className="px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 leading-relaxed min-w-[90px] font-hindi">
                     <RichText text={cell} inline />
                   </td>
                 ))}

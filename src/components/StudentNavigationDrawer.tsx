@@ -237,7 +237,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     <span className="block text-[18.5px] font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50 truncate leading-tight">
                       Guest Aspirant
                     </span>
-                    <span className="block text-[14.5px] text-slate-500 dark:text-slate-400 mt-1 leading-tight">
+                    <span className="block text-sm text-slate-500 dark:text-slate-400 mt-1 leading-tight">
                       Progress save karne ke liye sign in karo
                     </span>
                   </span>
@@ -250,7 +250,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                       <h3 className="text-[18.5px] font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50 truncate leading-tight">
                         {userName}
                       </h3>
-                      <div className="flex items-center gap-1.5 text-[14.5px] text-slate-500 dark:text-slate-400 mt-1 leading-tight">
+                      <div className="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 mt-1 leading-tight">
                         <span className="font-medium text-slate-600 dark:text-slate-300">
                           {isAdmin ? "Admin" : "Aspirant"}
                         </span>
@@ -282,7 +282,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                         <p className="text-[18px] font-semibold text-slate-900 dark:text-slate-50  tabular-nums leading-tight">
                           {attemptedCount}
                         </p>
-                        <p className="text-[13px] font-medium text-slate-500 dark:text-slate-400 mt-1">
+                        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
                           Solved
                         </p>
                       </div>
@@ -290,7 +290,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                         <p className="text-[18px] font-semibold text-disha-purple dark:text-disha-purple-light  tabular-nums leading-tight">
                           {accuracy}%
                         </p>
-                        <p className="text-[13px] font-medium text-slate-500 dark:text-slate-400 mt-1">
+                        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
                           Accuracy
                         </p>
                       </div>
@@ -298,7 +298,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                         <p className="text-[18px] font-semibold text-emerald-700 dark:text-emerald-400  tabular-nums leading-tight">
                           {correctCount}
                         </p>
-                        <p className="text-[13px] font-medium text-slate-500 dark:text-slate-400 mt-1">
+                        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
                           Correct
                         </p>
                       </div>
@@ -326,7 +326,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     <span className="block text-[16px] font-semibold text-emerald-800 dark:text-emerald-300 leading-snug truncate">
                       Get it on Google Play
                     </span>
-                    <span className="block text-[13.5px] text-slate-500 dark:text-slate-400 leading-snug truncate mt-0.5">
+                    <span className="block text-sm text-slate-500 dark:text-slate-400 leading-snug truncate mt-0.5">
                       Official Disha PYQ Android App
                     </span>
                   </span>
@@ -351,7 +351,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                       <span className="block text-[16px] font-semibold text-disha-purple-deep dark:text-disha-purple-light leading-snug truncate">
                         Install Web App
                       </span>
-                      <span className="block text-[13.5px] text-slate-500 dark:text-slate-400 leading-snug truncate mt-0.5">
+                      <span className="block text-sm text-slate-500 dark:text-slate-400 leading-snug truncate mt-0.5">
                         Offline practice on home screen
                       </span>
                     </span>

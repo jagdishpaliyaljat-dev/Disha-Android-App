@@ -666,7 +666,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               <ArrowLeft className="w-[22px] h-[22px]" strokeWidth={1.9} />
             </button>
             <div className="flex-1 text-center md:text-left min-w-0 px-2 md:px-0">
-              <h1 className="text-[19px] sm:text-xl font-bold text-slate-900 dark:text-slate-50 leading-snug truncate">
+              <h1 className="text-xl sm:text-xl font-bold text-slate-900 dark:text-slate-50 leading-snug truncate">
                 Curriculum &amp; Subjects
               </h1>
               <p className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light mt-0.5 truncate">

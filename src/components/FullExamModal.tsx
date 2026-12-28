@@ -1011,7 +1011,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                           {optionLetter}
                         </div>
 
-                        <RichText text={optionText} enablePronunciation={true} className={`text-[0.965rem] sm:text-[1.03rem] leading-relaxed flex-1 min-w-0 break-words [overflow-wrap:anywhere] transition-ui ${
+                        <RichText text={optionText} enablePronunciation={true} className={`text-base sm:text-[1.03rem] leading-relaxed flex-1 min-w-0 break-words [overflow-wrap:anywhere] transition-ui ${
  isSelected
  ? "font-semibold text-disha-purple dark:text-disha-purple-light"
  : "font-semibold text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white"

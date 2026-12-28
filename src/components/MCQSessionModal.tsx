@@ -1144,17 +1144,17 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
   // ParsedQuestion / option base classes (semibold) — no duplicate weights.
   const questionFontSizeClass =
     settings.textSize === "S"
-      ? "text-[0.965rem] sm:text-[1.03rem] leading-relaxed"
+      ? "text-base sm:text-[1.03rem] leading-relaxed"
       : settings.textSize === "L"
-      ? "text-[1.24rem] sm:text-[1.37rem] leading-relaxed"
+      ? "text-[1.24rem] sm:text-xl leading-relaxed"
       : "text-[1.10rem] sm:text-[1.22rem] leading-relaxed";
 
   const optionFontSizeClass =
     settings.textSize === "S"
-      ? "text-[0.87rem] sm:text-[0.92rem] leading-relaxed font-semibold"
+      ? "text-[0.87rem] sm:text-sm leading-relaxed font-semibold"
       : settings.textSize === "L"
       ? "text-[1.03rem] sm:text-[1.15rem] leading-relaxed font-semibold"
-      : "text-[0.965rem] sm:text-[1.03rem] leading-relaxed font-semibold";
+      : "text-base sm:text-[1.03rem] leading-relaxed font-semibold";
 
   // Progress percentage
   const totalQuestions = questions.length;
@@ -2525,7 +2525,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                     <Shuffle className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-[13px] font-bold text-slate-900 dark:text-white block tracking-tight">Shuffle Content</span>
+                    <span className="text-sm font-bold text-slate-900 dark:text-white block tracking-tight">Shuffle Content</span>
                     <span className="text-[12px] font-bold text-slate-500 dark:text-slate-400 block">Randomize question order</span>
                   </div>
                 </div>
@@ -2955,7 +2955,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                     className={`w-full text-left p-[0.68rem] sm:p-[0.85rem] rounded-2xl border-2 flex items-center justify-between gap-3.5 cursor-pointer relative active:scale-[0.99] transition-colors duration-150 ${optDelight.cardClass}`}
                   >
                     <div className="flex items-start gap-2.5 sm:gap-3 flex-1 min-w-0 relative z-10">
-                      <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-bold text-xs sm:text-[13px] tabular-nums transition-colors ${optDelight.labelClass}`}>
+                      <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-bold text-xs sm:text-sm tabular-nums transition-colors ${optDelight.labelClass}`}>
                         {optionLabels[idx]}
                       </span>
                       <div className={`flex-1 pt-0.5 font-hindi leading-relaxed font-semibold min-w-0 break-words [overflow-wrap:anywhere] ${optDelight.textClass} ${optionFontSizeClass}`}>
@@ -3010,7 +3010,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                     </div>
                     <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">Mastery Keys</h3>
                   </div>
-                  <div className="text-[15px] sm:text-[16px] text-slate-800 dark:text-slate-100 font-hindi leading-relaxed font-semibold">
+                  <div className="text-base sm:text-[16px] text-slate-800 dark:text-slate-100 font-hindi leading-relaxed font-semibold">
                     {canAccess("pyq_solutions", userProfile).allowed ? (
                       <RichText text={currentQuestion?.explanation || "Explanation not available."} enablePronunciation={true} />
                     ) : (
@@ -3024,9 +3024,9 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                       >
                         <div className="flex items-center gap-2.5">
                           <Lock className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
-                          <span className="text-sm font-semibold">विस्तृत व्याख्या व शॉर्ट ट्रिक्स VIP पास में उपलब्ध हैं।</span>
+                          <span className="text-sm font-semibold">Detailed explanation aur short tricks VIP Pass mein available hain.</span>
                         </div>
-                        <span className="text-xs font-bold text-amber-700 dark:text-amber-400 underline shrink-0">अनलॉक करें</span>
+                        <span className="text-xs font-bold text-amber-700 dark:text-amber-400 underline shrink-0">Unlock</span>
                       </button>
                     )}
                   </div>
@@ -3690,7 +3690,7 @@ function RedesignedLiveAndPYQTestView({
             <ArrowLeft size={18} />
           </button>
           <div className="flex flex-col min-w-0">
-            <h1 className="text-[13px] font-bold text-slate-900 dark:text-slate-50 truncate max-w-[120px] sm:max-w-xs leading-none font-hindi">
+            <h1 className="text-sm font-bold text-slate-900 dark:text-slate-50 truncate max-w-[120px] sm:max-w-xs leading-none font-hindi">
               {session.title}
             </h1>
             <div className="flex items-center gap-1.5 mt-1">
@@ -3704,7 +3704,7 @@ function RedesignedLiveAndPYQTestView({
         <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Timer with Warning State */}
           <div
-            className={`min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2  tabular-nums font-bold text-[13px] transition-ui shadow-2xs ${
+            className={`min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2  tabular-nums font-bold text-sm transition-ui shadow-2xs ${
  isTimeUrgent
  ? 'bg-rose-700 text-white border-rose-800'
  : 'bg-[#F8FAFC] dark:bg-ink-700 border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50'
@@ -3837,12 +3837,12 @@ function RedesignedLiveAndPYQTestView({
  : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 shadow-2xs"
  }`}
                   >
-                    <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-bold text-xs sm:text-[13px] tabular-nums transition-ui ${
+                    <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-bold text-xs sm:text-sm tabular-nums transition-ui ${
  isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300'
  }`}>
                       {optionLabels[idx]}
                     </span>
-                    <div className={`flex-1 pt-0.5 font-hindi font-semibold min-w-0 break-words [overflow-wrap:anywhere] text-[0.965rem] sm:text-[1.03rem] leading-relaxed ${
+                    <div className={`flex-1 pt-0.5 font-hindi font-semibold min-w-0 break-words [overflow-wrap:anywhere] text-base sm:text-[1.03rem] leading-relaxed ${
  isSelected ? 'text-white' : 'text-slate-900 dark:text-slate-50'
  }`}>
                       <RichText text={opt.text} enablePronunciation={true} />
@@ -4388,7 +4388,7 @@ const RedesignedTestInstructionsView: React.FC<RedesignedTestInstructionsViewPro
               {confirmed && <Check className="w-4 h-4" strokeWidth={4} />}
             </div>
             <div className="flex-1">
-              <span className="text-[13px] font-bold text-slate-900 dark:text-slate-50 block">Ready to Begin?</span>
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block">Ready to Begin?</span>
               <span className="text-[12px] font-bold text-slate-600 dark:text-slate-300 block mt-0.5">I have read and understood all the test rules and guidelines.</span>
             </div>
           </button>

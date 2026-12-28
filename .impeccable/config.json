@@ -45,6 +45,79 @@
         ],
         "createdAt": "2026-12-17T15:34:21.044Z",
         "reason": "Splash loading progress bar slide, not a text marquee"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "2px",
+        "files": [
+          "src/components/MotionConfettiCelebration.tsx"
+        ],
+        "createdAt": "2026-12-28T16:31:00.000Z",
+        "reason": "Confetti particle corner radius"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "3px",
+        "files": [
+          "src/components/MotionConfettiCelebration.tsx"
+        ],
+        "createdAt": "2026-12-28T16:31:00.000Z",
+        "reason": "Confetti particle corner radius"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "3pt",
+        "files": [
+          "src/index.css"
+        ],
+        "createdAt": "2026-12-28T16:31:00.000Z",
+        "reason": "Print-only A4 notebook sheet border radius"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#8C7355",
+        "files": [
+          "src/index.css"
+        ],
+        "createdAt": "2026-12-28T16:31:00.000Z",
+        "reason": "Print-only A4 notebook sheet accent border"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#D6CCC2",
+        "files": [
+          "src/index.css"
+        ],
+        "createdAt": "2026-12-28T16:31:00.000Z",
+        "reason": "Print-only A4 notebook sheet hairline rule"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "3px",
+        "files": [
+          "src/utils/pdfGenerator.ts"
+        ],
+        "createdAt": "2026-12-28T16:31:00.000Z",
+        "reason": "Print-only A4 PDF micro-badge radius"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "4px",
+        "files": [
+          "src/utils/pdfGenerator.ts"
+        ],
+        "createdAt": "2026-12-28T16:31:00.000Z",
+        "reason": "Print-only A4 PDF micro-badge radius"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#8B1E3F",
+        "files": [
+          "src/utils/questionsStorage.ts",
+          "src/utils/supabaseSyncService.ts"
+        ],
+        "createdAt": "2026-12-28T16:31:00.000Z",
+        "reason": "Persisted category color fallback for existing DB records"
       }
     ]
   }

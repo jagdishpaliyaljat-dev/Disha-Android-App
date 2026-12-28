@@ -242,7 +242,7 @@ const CompactToastItem: React.FC<ItemProps> = ({ toast, onDismiss }) => {
 
       {/* Concise Notification Text (12–13px, max 2 lines, no oversized descriptions) */}
       <div className="flex-1 min-w-0 pr-1">
-        <p className="text-[12px] sm:text-[13px] font-semibold text-white leading-tight line-clamp-2">
+        <p className="text-[12px] sm:text-sm font-semibold text-white leading-tight line-clamp-2">
           {displayText}
         </p>
       </div>

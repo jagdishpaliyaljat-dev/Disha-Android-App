@@ -1166,7 +1166,7 @@ export function AIVideoNotesTab({
                   <button
                     type="button"
                     onClick={() => void handleGenerate()}
-                    className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl font-hindi text-[15px] font-bold text-white shadow-xs transition-ui active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-disha-purple ${
+                    className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl font-hindi text-base font-bold text-white shadow-xs transition-ui active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-disha-purple ${
                       cachedMatch
                         ? 'bg-emerald-600 hover:bg-emerald-700'
                         : 'bg-disha-purple hover:bg-disha-purple-deep'

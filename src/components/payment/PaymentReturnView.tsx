@@ -12,7 +12,7 @@ interface PaymentReturnViewProps {
 
 export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigateHome }) => {
   const [status, setStatus] = useState<"verifying" | "success" | "pending" | "error">("verifying");
-  const [message, setMessage] = useState("भुगतान सत्यापित किया जा रहा है...");
+  const [message, setMessage] = useState("Payment verify ho raha hai...");
   const [orderId, setOrderId] = useState("");
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
 
     if (!ordId && !subId) {
       setStatus("error");
-      setMessage("ऑर्डर विवरण नहीं मिला।");
+      setMessage("Order details nahi mili.");
       return;
     }
 
@@ -40,7 +40,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
 
         if (result.success || result.isPremium) {
           setStatus("success");
-          setMessage("आपका VIP पास सक्रिय हो गया है।");
+          setMessage("Aapka VIP Pass activate ho gaya hai!");
           triggerSuccessCelebration();
 
           // Try redirecting back into the mobile app if on Android/iOS
@@ -59,12 +59,12 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
           }
         } else {
           setStatus("pending");
-          setMessage("पेमेंट अभी प्रोसेस हो रहा है। कृपया कुछ पलों में ऐप खोलकर चेक करें।");
+          setMessage("Payment abhi process ho raha hai. Thodi der baad app open karke check karein.");
         }
       } catch (err: any) {
         if (!isCancelled) {
           setStatus("error");
-          setMessage(err?.message || "भुगतान सत्यापन में समस्या आई।");
+          setMessage(err?.message || "Payment verification mein problem aayi.");
         }
       }
     };
@@ -92,7 +92,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
               <div className="w-16 h-16 rounded-full border-4 border-disha-purple/20 border-t-disha-purple animate-spin" />
               <Loader2 className="w-6 h-6 text-disha-purple dark:text-disha-purple-light absolute" />
             </div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50 mb-2">सत्यापन किया जा रहा है...</h2>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50 mb-2">Verifying Payment...</h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{message}</p>
           </>
         )}
@@ -106,7 +106,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
               <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               <span>VIP Pass Unlocked</span>
             </div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50 mb-2">भुगतान सफल रहा!</h2>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50 mb-2">Payment Successful!</h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">{message}</p>
             {orderId && (
               <p className="tabular-nums text-xs text-slate-500 dark:text-slate-400 mb-6">
@@ -120,7 +120,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
                 className="w-full min-h-[44px] py-3 px-6 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm tracking-wide transition-ui flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Smartphone className="w-4 h-4" />
-                <span>Disha PYQ ऐप पर वापस जाएं</span>
+                <span>Back to Disha PYQ App</span>
               </button>
               <button
                 type="button"
@@ -128,7 +128,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
                 className="w-full min-h-[44px] py-3 px-6 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-ink-700 dark:hover:bg-ink-600 active:scale-95 text-slate-800 dark:text-slate-200 font-semibold text-sm transition-ui flex items-center justify-center gap-2 cursor-pointer border border-slate-200 dark:border-ink-600"
               >
                 <Home className="w-4 h-4" />
-                <span>वेब होम पेज पर जाएं</span>
+                <span>Go to Home</span>
               </button>
             </div>
           </>
@@ -139,7 +139,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
             <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 mb-4">
               <AlertCircle className="w-8 h-8" />
             </div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50 mb-2">भुगतान स्थिति</h2>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50 mb-2">Payment Status</h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">{message}</p>
             <div className="flex flex-col gap-3 w-full">
               <button
@@ -148,7 +148,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
                 className="w-full min-h-[44px] py-3 px-6 rounded-full bg-disha-purple hover:bg-disha-purple-deep active:scale-95 text-white font-bold text-sm tracking-wide transition-ui flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Smartphone className="w-4 h-4" />
-                <span>Disha PYQ ऐप खोलें</span>
+                <span>Open Disha PYQ App</span>
               </button>
               <button
                 type="button"
@@ -156,7 +156,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
                 className="w-full min-h-[44px] py-3 px-6 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-ink-700 dark:hover:bg-ink-600 active:scale-95 text-slate-800 dark:text-slate-200 font-semibold text-sm transition-ui flex items-center justify-center gap-2 cursor-pointer border border-slate-200 dark:border-ink-600"
               >
                 <Home className="w-4 h-4" />
-                <span>होम पेज पर जाएं</span>
+                <span>Go to Home</span>
               </button>
             </div>
           </>
