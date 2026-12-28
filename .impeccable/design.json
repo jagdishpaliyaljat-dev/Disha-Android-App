@@ -94,24 +94,6 @@
         "canonical": "#3a2e6e",
         "tonalRamp": ["#000000", "#0f0b1f", "#191233", "#241b47", "#3a2e6e", "#5b547a", "#a39bc7", "#f8f7fc"]
       },
-      "amoled-canvas": {
-        "role": "neutral",
-        "displayName": "AMOLED Pitch Black",
-        "canonical": "#000000",
-        "tonalRamp": ["#000000", "#0b0912", "#151122", "#2a2242", "#524a70", "#a39bc7", "#d4cef0", "#f8f7fc"]
-      },
-      "amoled-surface": {
-        "role": "neutral",
-        "displayName": "AMOLED Obsidian Surface",
-        "canonical": "#0b0912",
-        "tonalRamp": ["#000000", "#0b0912", "#151122", "#2a2242", "#524a70", "#a39bc7", "#d4cef0", "#f8f7fc"]
-      },
-      "amoled-border": {
-        "role": "neutral",
-        "displayName": "AMOLED Hairline Border",
-        "canonical": "#2a2242",
-        "tonalRamp": ["#000000", "#0b0912", "#151122", "#2a2242", "#524a70", "#a39bc7", "#d4cef0", "#f8f7fc"]
-      },
       "emerald-deep": {
         "role": "secondary",
         "displayName": "Emerald Deep (AA+)",

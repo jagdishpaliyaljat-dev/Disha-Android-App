@@ -19,7 +19,7 @@ interface AdminCardProps {
 }
 
 /**
- * Premium admin card — single palette across Light / Dark / AMOLED via
+ * Premium admin card — single palette across Light / Dark via
  * CSS tokens (index.css), layered shadow, entrance rise, optional hover lift.
  */
 export const AdminCard: React.FC<AdminCardProps> = ({

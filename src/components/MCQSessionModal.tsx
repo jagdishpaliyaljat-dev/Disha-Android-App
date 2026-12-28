@@ -2820,28 +2820,20 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                       onClick={() => {
                         setShowMoreMenu(false);
                         triggerHaptic("light");
-                        if (!settings.darkMode) {
-                          onUpdateSettings?.({ darkMode: true, amoledBlack: false });
-                        } else if (!settings.amoledBlack) {
-                          onUpdateSettings?.({ darkMode: true, amoledBlack: true });
-                        } else {
-                          onUpdateSettings?.({ darkMode: false, amoledBlack: false });
-                        }
+                        onUpdateSettings?.({ darkMode: !settings.darkMode });
                       }}
                       className="w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-3">
                         {!settings.darkMode ? (
                           <Moon className="w-4 h-4 text-disha-purple" />
-                        ) : settings.amoledBlack ? (
-                          <Sparkles className="w-4 h-4 text-amber-400" />
                         ) : (
                           <Sun className="w-4 h-4 text-amber-400" />
                         )}
                         <span>Display Theme</span>
                       </span>
                       <span className="text-[12px] font-bold text-disha-purple dark:text-disha-purple-light">
-                        {!settings.darkMode ? "Light" : settings.amoledBlack ? "AMOLED" : "Dark"}
+                        {!settings.darkMode ? "Light" : "Dark"}
                       </span>
                     </button>
                   </div>

@@ -16,8 +16,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  * icon contrast in sync with the active in-app theme on Android 7 through 16.
  * StatusBar.setBackgroundColor() is a no-op under targetSdk 36 edge-to-edge,
  * so updating the root background and WindowInsetsControllerCompat directly
- * guarantees zero white strips and legible system bar icons in Light, Dark,
- * and AMOLED modes.
+ * guarantees zero white strips and legible system bar icons in Light and Dark
+ * modes.
  */
 @CapacitorPlugin(name = "DishaSystemBars")
 public class SystemBarsPlugin extends Plugin {

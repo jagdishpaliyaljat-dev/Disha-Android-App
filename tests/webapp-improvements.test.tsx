@@ -209,11 +209,11 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
       expect(app).toContain("syncNativeStatusBar");
     });
 
-    it("native status bar sync util targets the three theme surfaces", () => {
+    it("native status bar sync util targets Light and Dark theme surfaces", () => {
       const util = read("src/utils/statusBarSync.ts");
       expect(util).toContain("#0F0B1F");
-      expect(util).toContain("#000000");
-      expect(util).toContain("#F4F2FA");
+      expect(util).toContain("#ECE8F6");
+      expect(util).not.toContain("#000000");
       expect(util).toContain("@capacitor/status-bar");
     });
 

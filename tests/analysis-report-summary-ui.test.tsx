@@ -100,7 +100,6 @@ const practiceSession: MCQSession = {
 
 const baseSettings: AppSettings = {
   darkMode: false,
-  amoledBlack: false,
   eyeComfort: false,
   textSize: "M",
   shuffleQuestions: false,

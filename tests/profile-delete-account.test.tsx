@@ -45,7 +45,7 @@ vi.mock("../src/utils/indexedDbCache", () => ({
 }));
 
 const baseSettings = {
-  darkMode: false, amoledBlack: false, eyeComfort: false, fontSize: "medium",
+  darkMode: false, eyeComfort: false, fontSize: "medium",
   language: "hi", dailyGoal: 40, soundEffects: true, hapticFeedback: true,
 } as AppSettings;
 

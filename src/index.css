@@ -133,19 +133,6 @@
     --disha-skeleton-soft: #191233;
   }
 
-  :root.dark.amoled-black {
-    /* 100% Pure Pitch Black Canvas with Luminous Indigo-Tinted Surfaces */
-    --disha-bg-canvas: #000000;
-    --disha-bg-surface: #0B0912;
-    --disha-bg-subtle: #151122;
-    --disha-border-subtle: #2A2242;
-    --disha-bg-elevated: #151122;
-    --disha-skeleton-base: #1D1730;
-    --disha-skeleton-soft: #100C1C;
-    --disha-shadow-card: 0 1px 2px rgb(0 0 0 / 0.65), 0 10px 28px -12px rgb(109 40 217 / 0.18);
-    --disha-shadow-pop: 0 6px 18px -4px rgb(0 0 0 / 0.75), 0 20px 44px -12px rgb(109 40 217 / 0.25);
-  }
-
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -240,69 +227,6 @@
   html.dark body {
     background-color: var(--disha-bg-canvas);
     color: var(--disha-text-primary);
-  }
-
-  html.dark.amoled-black,
-  html.dark.amoled-black body {
-    background-color: #000000 !important;
-  }
-
-  /* Deep Black Surface Adaptations for AMOLED */
-  html.dark.amoled-black .dark\:bg-\[\#130E26\],
-  html.dark.amoled-black .dark\:bg-\[\#17122C\],
-  html.dark.amoled-black .dark\:bg-\[\#17122C\]\/97,
-  html.dark.amoled-black .dark\:bg-\[\#171923\],
-  html.dark.amoled-black .dark\:bg-\[\#1A1417\],
-  html.dark.amoled-black .dark\:bg-\[\#111A2E\],
-  html.dark.amoled-black .dark\:bg-\[\#0B1220\],
-  html.dark.amoled-black .dark\:bg-\[\#111622\],
-  html.dark.amoled-black .dark\:bg-\[\#0D111A\],
-  html.dark.amoled-black .dark\:bg-slate-950 {
-    background-color: #000000 !important;
-  }
-
-  html.dark.amoled-black .dark\:bg-\[\#1B1536\],
-  html.dark.amoled-black .dark\:bg-\[\#171329\],
-  html.dark.amoled-black .dark\:bg-\[\#241D48\],
-  html.dark.amoled-black .dark\:bg-\[\#1F2330\],
-  html.dark.amoled-black .dark\:bg-\[\#252A3A\],
-  html.dark.amoled-black .dark\:bg-\[\#1C1518\],
-  html.dark.amoled-black .dark\:bg-\[\#1E1938\],
-  html.dark.amoled-black .dark\:bg-\[\#201B38\],
-  html.dark.amoled-black .dark\:bg-\[\#1E2230\],
-  html.dark.amoled-black .dark\:bg-\[\#262B3D\],
-  html.dark.amoled-black .dark\:bg-\[\#1E173D\],
-  html.dark.amoled-black .dark\:bg-\[\#1B1536\]\/95,
-  html.dark.amoled-black .dark\:bg-\[\#241D48\]\/70,
-  html.dark.amoled-black .dark\:bg-\[\#252048\],
-  html.dark.amoled-black .dark\:bg-slate-900,
-  html.dark.amoled-black .dark\:bg-slate-800 {
-    background-color: #070709 !important;
-  }
-
-  /* Token classes carry the same deep-black mapping for migrated surfaces. */
-  html.dark.amoled-black [class*="dark:bg-ink-900"] {
-    background-color: #000000 !important;
-  }
-
-  html.dark.amoled-black [class*="dark:bg-ink-800"],
-  html.dark.amoled-black [class*="dark:bg-ink-700"] {
-    background-color: #0B0912 !important;
-  }
-
-  html.dark.amoled-black [class*="dark:border-ink-600"] {
-    border-color: #2A2242 !important;
-  }
-
-  html.dark.amoled-black .dark\:border-\[\#2D264E\],
-  html.dark.amoled-black .dark\:border-\[\#31374A\],
-  html.dark.amoled-black .dark\:border-\[\#31275E\],
-  html.dark.amoled-black .dark\:border-\[\#2F2227\],
-  html.dark.amoled-black .dark\:border-\[\#2D2226\],
-  html.dark.amoled-black .dark\:border-\[\#263045\],
-  html.dark.amoled-black .dark\:border-\[\#2D2552\],
-  html.dark.amoled-black .dark\:border-\[\#362E5B\] {
-    border-color: #171720 !important;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -6,7 +6,7 @@
 
 export type CrossTabSyncEvent =
   | { type: "AUTH_STATE_CHANGED"; userId?: string | null }
-  | { type: "THEME_CHANGED"; darkMode: boolean; amoledBlack?: boolean }
+  | { type: "THEME_CHANGED"; darkMode: boolean }
   | { type: "PROGRESS_UPDATED"; timestamp: number }
   | { type: "BOOKMARK_UPDATED"; questionId: string; bookmarked: boolean };
 

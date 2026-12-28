@@ -19,9 +19,6 @@ colors:
   ink-elevated: "#241b47"
   ink-border: "#3a2e6e"
   text-muted-dark: "#a39bc7"
-  amoled-canvas: "#000000"
-  amoled-surface: "#0b0912"
-  amoled-border: "#2a2242"
   indigo-accent: "#4f46e5"
   indigo-deep: "#3730a3"
   emerald-reward: "#059669"
@@ -137,7 +134,7 @@ components:
 
 DishaPYQ is a high-trust, mobile-first preparation workspace built for aspirants taking Rajasthan and national competitive exams. Every screen should feel like a well-organized study desk: quiet, legible under long reading sessions, and free of decorative noise. Surfaces stay flat with crisp hairline borders and gentle tonal layering so question text, official PYQ entry points, and accuracy metrics always command attention first.
 
-The system adapts cleanly across three calibrated lighting modes—Daylight Slate, Charcoal Ink, and pure AMOLED Black—while keeping interactive rhythm fast and predictable on budget Android devices. Decorative glows, unrequested gradients, and nested bordered boxes are explicitly rejected in favor of clear hierarchy, tabular numerals, and generous thumb targets.
+The system adapts cleanly across two calibrated lighting modes—Crisp Light and Charcoal Ink Dark—while keeping interactive rhythm fast and predictable on budget Android devices. Decorative glows, unrequested gradients, and nested bordered boxes are explicitly rejected in favor of clear hierarchy, tabular numerals, and generous thumb targets.
 
 **Key Characteristics:**
 - **60/30/10 Visual Budget:** 60% calm neutral canvas and card surfaces, 30% Royal Purple institutional brand actions, and 10% Emerald/Amber semantic rewards and status.
@@ -151,7 +148,7 @@ The palette pairs calm, low-fatigue reading canvases with a disciplined Royal Pu
 ### Primary
 - **Royal Purple** (`#6d28d9`): Primary CTAs, active navigation highlights, and featured hero banner surfaces (6.9:1 contrast with white text).
 - **Royal Purple Deep** (`#4c1d95`): Hover states for primary buttons, high-contrast badge fills (`PYQ`), and active text on light tints (10.6:1 contrast with white text).
-- **Lavender Tint** (`#b497ff`): Dark-mode active icons, links, and secondary highlights on Charcoal Ink or AMOLED surfaces.
+- **Lavender Tint** (`#b497ff`): Dark-mode active icons, links, and secondary highlights on Charcoal Ink surfaces.
 
 ### Secondary & Category Accents
 - **Indigo** (`#4f46e5`): Custom Test, test series highlights, and paired hero gradient end-stop.
@@ -163,7 +160,6 @@ The palette pairs calm, low-fatigue reading canvases with a disciplined Royal Pu
 ### Neutral (Tinted for Crisp Separation)
 - **Canvas & Surface (Light):** Crisp Pearl-Lavender Canvas (`#ece8f6`), Pure Surface (`#ffffff`), Subtle Tinted Inset (`#e6e0f5`), Crisp Hairline Border (`#cfc6e6`), Primary Ink (`#110d24`), Secondary Ink (`#3d365c`), Muted Ink (`#5b547a`).
 - **Canvas & Surface (Charcoal Dark):** Deep Ink Canvas (`#0f0b1f`), Ink Surface (`#191233`), Elevated Ink (`#241b47`), Crisp Ink Border (`#3a2e6e`).
-- **Canvas & Surface (AMOLED Black):** Pure Pitch Black (`#000000`), Obsidian-Violet Surface (`#0b0912`), Defined Hairline Border (`#2a2242`).
 
 **The 60/30/10 Authority Rule.** Keep 60% of every screen on crisp tinted neutral canvas/surface tokens, 30% on rich Royal Purple brand anchors and tasteful hero/CTA gradients, and reserve Indigo, Emerald, Amber, Rose, and Sky for category icon containers, status pills, mastery feedback, and VIP gating.
 
@@ -199,7 +195,7 @@ The palette pairs calm, low-fatigue reading canvases with a disciplined Royal Pu
 - **Single `<main>` Landmark:** `App.tsx` owns the single `<main>` landmark and bottom navigation clearance (`pb-28 md:pb-10`); tab views render inside `<div>` containers without stacking extra bottom padding.
 
 ## Elevation & Depth
-Surfaces are **flat with hairline borders and subtle tonal layering** rather than shadow-driven. Cards sit directly on the canvas with `1px` borders (`#cfc6e6` light, `#3a2e6e` dark, `#2a2242` AMOLED) and use soft tonal inset fills (`#e6e0f5` light, `#241b47` dark) without inner borders to avoid nested-card clutter.
+Surfaces are **flat with hairline borders and subtle tonal layering** rather than shadow-driven. Cards sit directly on the canvas with `1px` borders (`#cfc6e6` light, `#3a2e6e` dark) and use soft tonal inset fills (`#e6e0f5` light, `#241b47` dark) without inner borders to avoid nested-card clutter.
 
 - **Shadow Vocabulary:**
   - `card`: `0 1px 2px rgb(76 29 149 / 0.05), 0 8px 24px -12px rgb(76 29 149 / 0.14)` (light); `0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -12px rgb(0 0 0 / 0.6)` (dark).

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Sun } from "lucide-react";
 
-export type AdminThemeMode = "light" | "dark" | "amoled";
+export type AdminThemeMode = "light" | "dark";
 
 interface AdminThemeToggleProps {
   mode: AdminThemeMode;

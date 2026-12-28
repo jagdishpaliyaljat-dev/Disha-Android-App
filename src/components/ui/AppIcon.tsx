@@ -20,7 +20,6 @@ export type AppFeatureIconName =
   | "notifications"
   | "theme-moon"
   | "theme-sun"
-  | "theme-amoled"
   | "streak-flame"
   | "pyq-vault"
   | "current-affairs"
@@ -81,7 +80,6 @@ export const ALL_APP_ICON_NAMES: readonly AppIconName[] = [
   "notifications",
   "theme-moon",
   "theme-sun",
-  "theme-amoled",
   "streak-flame",
   "pyq-vault",
   "current-affairs",

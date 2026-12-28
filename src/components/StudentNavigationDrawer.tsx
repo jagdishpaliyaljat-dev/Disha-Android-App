@@ -28,7 +28,7 @@ interface StudentNavigationDrawerProps {
   onOpenExamAnalyzer?: () => void;
   onOpenApiSettings?: () => void;
   onToggleDarkMode?: () => void;
-  onSetThemeMode?: (mode: "light" | "dark" | "amoled") => void;
+  onSetThemeMode?: (mode: "light" | "dark") => void;
   onOpenLogin: () => void;
   onLogout: () => void;
 }

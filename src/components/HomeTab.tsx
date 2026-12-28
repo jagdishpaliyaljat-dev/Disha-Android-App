@@ -357,13 +357,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               type="button"
               onClick={onToggleDarkMode}
               className="m3-press w-12 h-12 rounded-full flex items-center justify-center active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-              aria-label={!settings.darkMode ? "Switch to Charcoal Dark mode" : !settings.amoledBlack ? "Switch to AMOLED Black mode" : "Switch to Light mode"}
-              title={!settings.darkMode ? "Switch to Charcoal Dark" : !settings.amoledBlack ? "Switch to AMOLED Black" : "Switch to Light"}
+              aria-label={!settings.darkMode ? "Switch to Dark mode" : "Switch to Light mode"}
+              title={!settings.darkMode ? "Switch to Dark mode" : "Switch to Light mode"}
             >
               {!settings.darkMode ? (
                 <AppIcon name="theme-moon" size={23} />
-              ) : settings.amoledBlack ? (
-                <AppIcon name="theme-amoled" size={23} />
               ) : (
                 <AppIcon name="theme-sun" size={24} />
               )}
