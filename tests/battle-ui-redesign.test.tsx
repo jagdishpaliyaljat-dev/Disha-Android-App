@@ -327,7 +327,7 @@ describe("Live Quiz Battle — Premium UI Redesign", () => {
       );
       expect(src).not.toContain("#EC4899");
       expect(src).not.toContain("#3B82F6");
-      expect(src).toContain("#7045D8");
+      expect(src).toContain("#6D28D9");
     });
 
     it("battle views are flat minimal — no gradient utilities in any battle surface", () => {

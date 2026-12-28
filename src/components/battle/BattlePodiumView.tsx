@@ -53,7 +53,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
         particleCount: 80,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ["#7045D8", "#F59E0B", "#10B981", "#A78BFA", "#5B32BF"],
+        colors: ["#6D28D9", "#F59E0B", "#10B981", "#B497FF", "#4C1D95"],
       });
 
       const timer = setTimeout(() => {
@@ -62,14 +62,14 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
           angle: 60,
           spread: 55,
           origin: { x: 0 },
-          colors: ["#F59E0B", "#7045D8", "#A78BFA"],
+          colors: ["#F59E0B", "#6D28D9", "#B497FF"],
         });
         confetti({
           particleCount: 50,
           angle: 120,
           spread: 55,
           origin: { x: 1 },
-          colors: ["#F59E0B", "#7045D8", "#A78BFA"],
+          colors: ["#F59E0B", "#6D28D9", "#B497FF"],
         });
       }, 500);
 

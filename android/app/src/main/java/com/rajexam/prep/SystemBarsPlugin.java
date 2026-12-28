@@ -24,7 +24,7 @@ public class SystemBarsPlugin extends Plugin {
 
     @PluginMethod
     public void sync(PluginCall call) {
-        final String colorHex = call.getString("color", "#130E26");
+        final String colorHex = call.getString("color", "#0F0B1F");
         final boolean darkIcons = call.getBoolean("darkIcons", false);
 
         final int parsedColor;

@@ -710,7 +710,7 @@
   }
   .disha-splash-bar {
     width: 45%;
-    background: #A78BFA;
+    background: #B497FF;
     animation: disha-splash-slide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     will-change: transform;
   }

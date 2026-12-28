@@ -14,7 +14,7 @@ let lastSyncedKey = "";
 // edge-to-edge where StatusBar.setBackgroundColor() is a no-op).
 export async function syncNativeStatusBar(darkMode: boolean, amoledBlack: boolean): Promise<void> {
   if (!isNativePlatform()) return;
-  const color = amoledBlack ? "#000000" : darkMode ? "#130E26" : "#F8FAFC";
+  const color = amoledBlack ? "#000000" : darkMode ? "#0F0B1F" : "#F4F2FA";
   const darkIcons = !darkMode && !amoledBlack;
   const syncKey = `${color}:${darkIcons ? 1 : 0}`;
   if (syncKey === lastSyncedKey) return;

@@ -16,7 +16,7 @@ import com.getcapacitor.WebViewListener;
 
 public class MainActivity extends BridgeActivity {
     private static final String TAG = "DishaMainActivity";
-    private static final int LAUNCH_BG_COLOR = Color.parseColor("#130E26");
+    private static final int LAUNCH_BG_COLOR = Color.parseColor("#0F0B1F");
     private static final long RENDER_RECOVERY_COOLDOWN_MS = 10_000L;
     private static long lastRendererRecoveryMs = 0L;
 
