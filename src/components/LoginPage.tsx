@@ -13,6 +13,7 @@ import {
   CirclePlus,
   GraduationCap,
   LogIn,
+  UserCheck,
   X,
 } from "lucide-react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
@@ -34,7 +35,7 @@ import {
   saveNativeOrWebPassword,
   getNativeSavedPassword,
 } from "../utils/mobileAuthService";
-// Guest Mode permanently removed — login is mandatory.
+import { createGuestUserProfile } from "../utils/guestManager";
 import { triggerHaptic } from "../utils/audioFeedback";
 import { trackLogin, trackSignup } from "../utils/analytics";
 
@@ -67,8 +68,8 @@ function isExistingAccountError(message?: string): boolean {
 export function LoginPage({
   onLoginSuccess,
   onClose,
-  isMandatory = true,
-  allowGuestMode = false,
+  isMandatory = false,
+  allowGuestMode = true,
   initialMode = "signin",
 }: LoginPageProps) {
   const [authMode, setAuthMode] = useState<AuthMode>(initialMode);
@@ -553,7 +554,14 @@ export function LoginPage({
     }
   };
 
-  // Guest mode removed — login is mandatory.
+  const handleContinueAsGuest = () => {
+    setActionState(null);
+    try {
+      triggerHaptic("medium");
+    } catch {}
+    const guest = createGuestUserProfile();
+    onLoginSuccessRef.current(guest);
+  };
 
   const headingText =
     authMode === "signup"
@@ -971,7 +979,23 @@ export function LoginPage({
               </div>
             </section>
 
-            {/* Guest mode permanently removed — login is mandatory. */}
+            {/* Guest link */}
+            {allowGuestMode && authMode !== "update-password" && (
+              <div className="mt-5 flex items-center gap-3">
+                <span aria-hidden="true" className="h-px flex-1 bg-[var(--disha-border-subtle)]" />
+                <button
+                  type="button"
+                  disabled={isLoading}
+                  onClick={handleContinueAsGuest}
+                  className="inline-flex items-center gap-2 min-h-[44px] px-2 text-sm font-bold text-disha-purple dark:text-disha-purple-light hover:underline transition-ui cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-xl"
+                >
+                  <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Continue as Guest</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </button>
+                <span aria-hidden="true" className="h-px flex-1 bg-[var(--disha-border-subtle)]" />
+              </div>
+            )}
 
             {/* Trust caption */}
             <div className="mt-3.5 flex items-center justify-center gap-1.5 text-center text-xs font-medium text-[var(--disha-text-muted)] dark:text-slate-400">

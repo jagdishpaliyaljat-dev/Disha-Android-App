@@ -628,7 +628,10 @@ function AppContent({
   }
   const [isAuthReady, setIsAuthReady] = React.useState<boolean>(() => {
     if (bootHasPendingCallbackRef.current) return false;
-    const isLocalUserReady = Boolean(userProfile && isProfileAuthenticated(userProfile));
+    const isLocalUserReady =
+      Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
+      userProfile?.id === 'guest' ||
+      safeGetLocalStorageItem('disha_guest_mode_active') === 'true';
     if (isLocalUserReady) return true;
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
@@ -2642,7 +2645,10 @@ function AppContent({
   // If local user or Guest session is already saved (without pending OAuth/payment return), unlock after a
   // 250ms minimum display; otherwise 1.2s max.
   React.useEffect(() => {
-    const isLocalUserReady = Boolean(userProfile && isProfileAuthenticated(userProfile));
+    const isLocalUserReady =
+      Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
+      userProfile?.id === 'guest' ||
+      safeGetLocalStorageItem('disha_guest_mode_active') === 'true';
     const hasPendingCallback =
       typeof window !== 'undefined' &&
       (window.location.search.includes('order_id=') ||
@@ -4261,14 +4267,17 @@ function AppContent({
     <BootSplashScreen key="boot-splash-exit" exiting message="Loading your study space..." />
   ) : null;
 
-  // 2. Access & Authentication Gate (Mandatory Login):
-  // - Guest Mode is permanently disabled. Real authenticated login is required on both Web and Android.
+  // 2. Access & Authentication Gate:
+  // - Authenticated cloud users have full access across the entire app.
+  // - Guest users (when guest_mode feature flag is enabled) have access to study materials (Home, Syllabus, Practice, etc.).
+  // - Protected administrative routes ('admin') strictly require authenticated staff credentials.
   // - Legal/policy routes (Terms, Privacy, Disclaimer, Contact, About) remain accessible for Play Store & Cashfree compliance.
   const isProfileAuth = Boolean(userProfile && isProfileAuthenticated(userProfile));
-  if (safeGetLocalStorageItem('disha_guest_mode_active') === 'true') {
-    safeRemoveLocalStorageItem('disha_guest_mode_active');
-  }
-  const hasAppAccess = isProfileAuth;
+  const isGuestActive = Boolean(
+    (userProfile && userProfile.id === 'guest') ||
+    safeGetLocalStorageItem('disha_guest_mode_active') === 'true'
+  );
+  const hasAppAccess = isProfileAuth || isGuestActive;
   const allowLegalRoute = isLegalInfoTab(activeTab);
 
   // Mandatory Force Update Hard-Lock Gate: runs BEFORE unauthenticated /admin login gate so it cannot be bypassed
@@ -4336,14 +4345,19 @@ function AppContent({
       <React.Suspense fallback={<TabContentSkeleton className="min-h-[60dvh] py-8" />}>
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <LoginPage
-          isMandatory={true}
-          allowGuestMode={false}
+          isMandatory={false}
+          allowGuestMode={isFeatureEnabled('guest_mode')}
+          onClose={() => setActiveTab('home')}
           onLoginSuccess={(profile: UserProfile) => {
             setUserProfile(profile);
             const isAuth = isProfileAuthenticated(profile);
             setIsAuthenticated(isAuth);
             saveUserProfile(profile);
-            safeRemoveLocalStorageItem('disha_guest_mode_active');
+            if (isAuth) {
+              safeRemoveLocalStorageItem('disha_guest_mode_active');
+            } else {
+              safeSetLocalStorageItem('disha_guest_mode_active', 'true');
+            }
             setIsLoginOpen(false);
             if (isUserAdmin(profile)) {
               warmAdminChunks();
@@ -4360,8 +4374,9 @@ function AppContent({
     );
   }
 
-  // Mandatory Login Gate: Splash -> Sign In / Create Account.
+  // Login / Guest Gate: Splash -> Sign In / Create Account (or Continue as Guest when enabled).
   if (!hasAppAccess && !allowLegalRoute) {
+    const guestAllowed = isFeatureEnabled('guest_mode');
     return (
       <>
         {bootSplashOverlay}
@@ -4370,14 +4385,30 @@ function AppContent({
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <LoginPage
           initialMode={loginInitialMode}
-          isMandatory={true}
-          allowGuestMode={false}
+          isMandatory={!guestAllowed}
+          allowGuestMode={guestAllowed}
+          onClose={
+            guestAllowed
+              ? () => {
+                  const guest = createGuestUserProfile();
+                  setUserProfile(guest);
+                  saveUserProfile(guest);
+                  safeSetLocalStorageItem('disha_guest_mode_active', 'true');
+                  setIsAuthenticated(false);
+                  setActiveTab(loginReturnTabRef.current || 'home');
+                }
+              : undefined
+          }
           onLoginSuccess={(profile: UserProfile) => {
             setUserProfile(profile);
             const isAuth = isProfileAuthenticated(profile);
             setIsAuthenticated(isAuth);
             saveUserProfile(profile);
-            safeRemoveLocalStorageItem('disha_guest_mode_active');
+            if (!isAuth) {
+              safeSetLocalStorageItem('disha_guest_mode_active', 'true');
+            } else {
+              safeRemoveLocalStorageItem('disha_guest_mode_active');
+            }
             setIsLoginOpen(false);
             if (isUserAdmin(profile)) {
               warmAdminChunks();
@@ -5122,15 +5153,19 @@ function AppContent({
         <OverlayErrorBoundary viewName="Login Modal" onClose={() => setIsLoginOpen(false)}>
           <LoginPage
             initialMode={loginInitialMode}
-            isMandatory={!isProfileAuth}
-            allowGuestMode={false}
-            onClose={isProfileAuth ? () => setIsLoginOpen(false) : undefined}
+            isMandatory={false}
+            allowGuestMode={isFeatureEnabled('guest_mode')}
+            onClose={() => setIsLoginOpen(false)}
             onLoginSuccess={(profile: any) => {
               setUserProfile(profile);
               const isAuth = isProfileAuthenticated(profile);
               setIsAuthenticated(isAuth);
               saveUserProfile(profile);
-              safeRemoveLocalStorageItem('disha_guest_mode_active');
+              if (isAuth) {
+                safeRemoveLocalStorageItem('disha_guest_mode_active');
+              } else {
+                safeSetLocalStorageItem('disha_guest_mode_active', 'true');
+              }
               setIsLoginOpen(false);
               if (isUserAdmin(profile)) {
                 warmAdminChunks();
