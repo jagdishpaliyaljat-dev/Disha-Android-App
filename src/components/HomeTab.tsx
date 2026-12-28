@@ -59,7 +59,7 @@ type HomeActionCardProps = {
 };
 
 const HOME_CARD_BASE =
-  "m3-press bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)]/70 dark:border-ink-700 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 active:border-disha-purple/60 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
+  "m3-press bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light active:border-disha-purple cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
 
 const HomeActionCard: React.FC<HomeActionCardProps> = ({
   variant,
@@ -312,7 +312,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
       id="home-container"
     >
       {/* 1. COMPACT MATERIAL 3 APP BAR (all screen sizes — unified native app chrome) */}
-      <header className="sticky top-0 z-40 bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 select-none w-full max-w-full overflow-x-clip transition-colors pt-[env(safe-area-inset-top,0px)] pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
+      <header className="sticky top-0 z-40 bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-600 select-none w-full max-w-full overflow-x-clip transition-colors pt-[env(safe-area-inset-top,0px)] pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
         <div className="min-h-14 py-1.5 px-2 sm:px-6 lg:px-8 max-w-6xl mx-auto flex items-center justify-between gap-1 sm:gap-2">
           {/* Left Brand Identity: Clean Borderless Drawer Trigger + App Name */}
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden">

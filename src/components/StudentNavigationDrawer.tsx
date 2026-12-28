@@ -211,15 +211,15 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
             animate={prefersReducedMotion ? { opacity: 1 } : { x: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { x: "-100%" }}
             transition={prefersReducedMotion ? { duration: 0.15 } : { type: "spring", damping: 32, stiffness: 280 }}
-            className="relative w-[84vw] max-w-[312px] bg-white dark:bg-ink-900 h-full flex flex-col shadow-2xl z-10 overflow-hidden border-r border-slate-200/90 dark:border-ink-600"
+            className="relative w-[84vw] max-w-[312px] bg-white dark:bg-ink-900 h-full flex flex-col shadow-pop z-10 overflow-hidden border-r border-[var(--disha-border-subtle)] dark:border-ink-600"
           >
             {/* Identity header */}
-            <div className="relative px-4 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-4 border-b border-slate-200/80 dark:border-ink-600">
+            <div className="relative px-4 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-4 border-b border-[var(--disha-border-subtle)] dark:border-ink-600">
               <button
                 ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
-                className="absolute top-3 right-3 w-10 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-ink-800 flex items-center justify-center text-slate-500 dark:text-slate-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="absolute top-3 right-3 w-11 h-11 rounded-xl hover:bg-[var(--disha-bg-subtle)] dark:hover:bg-ink-800 flex items-center justify-center text-[var(--disha-text-muted)] dark:text-slate-400 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 aria-label="Close drawer"
               >
                 <X className="w-[18px] h-[18px]" strokeWidth={1.75} />
@@ -237,7 +237,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     <span className="block text-[18.5px] font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50 truncate leading-tight">
                       Guest Aspirant
                     </span>
-                    <span className="block text-sm text-slate-500 dark:text-slate-400 mt-1 leading-tight">
+                    <span className="block text-sm text-[var(--disha-text-muted)] dark:text-slate-400 mt-1 leading-tight">
                       Progress save karne ke liye sign in karo
                     </span>
                   </span>
@@ -250,14 +250,14 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                       <h3 className="text-[18.5px] font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50 truncate leading-tight">
                         {userName}
                       </h3>
-                      <div className="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 mt-1 leading-tight">
-                        <span className="font-medium text-slate-600 dark:text-slate-300">
+                      <div className="flex items-center gap-1.5 text-sm text-[var(--disha-text-muted)] dark:text-slate-400 mt-1 leading-tight">
+                        <span className="font-medium text-[var(--disha-text-secondary)] dark:text-slate-300">
                           {isAdmin ? "Admin" : "Aspirant"}
                         </span>
                         {(userProfile?.streakDays ?? 0) > 0 && (
                           <>
-                            <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
-                            <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium tabular-nums">
+                            <span aria-hidden="true" className="text-slate-300 dark:text-ink-600">·</span>
+                            <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 font-semibold tabular-nums">
                               <AppIcon name="streak-flame" size={16} />
                               {userProfile?.streakDays} day streak
                             </span>
@@ -271,34 +271,34 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     <button
                       type="button"
                       onClick={() => navigateAndClose(() => onNavigateTab("topics"))}
-                      className="mt-3.5 w-full min-h-[46px] px-3 rounded-xl bg-slate-50 dark:bg-ink-800/80 border border-slate-200/80 dark:border-ink-600/80 hover:border-disha-purple/40 dark:hover:border-disha-purple-light/40 flex items-center justify-between text-[15.5px] font-semibold text-disha-purple-deep dark:text-disha-purple-light transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="mt-3.5 w-full min-h-[46px] px-3.5 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-ink-800 hover:bg-disha-purple/12 dark:hover:bg-ink-700 flex items-center justify-between text-[15.5px] font-semibold text-disha-purple-deep dark:text-disha-purple-light transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       <span>Pehla test shuru karo</span>
                       <ArrowRight className="w-[19px] h-[19px] shrink-0" strokeWidth={1.85} />
                     </button>
                   ) : (
-                    <div className="mt-3.5 grid grid-cols-3 divide-x divide-slate-200/80 dark:divide-ink-600/80 rounded-xl bg-slate-50/90 dark:bg-ink-800/60 border border-slate-200/70 dark:border-ink-600/70 py-2.5">
+                    <div className="mt-3.5 grid grid-cols-3 divide-x divide-[var(--disha-border-subtle)] dark:divide-ink-600 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-ink-800 py-2.5">
                       <div className="text-center px-2">
-                        <p className="text-[18px] font-semibold text-slate-900 dark:text-slate-50  tabular-nums leading-tight">
+                        <p className="text-[18px] font-semibold text-slate-900 dark:text-slate-50 tabular-nums leading-tight">
                           {attemptedCount}
                         </p>
-                        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
+                        <p className="text-xs font-medium text-[var(--disha-text-muted)] dark:text-slate-400 mt-1">
                           Solved
                         </p>
                       </div>
                       <div className="text-center px-2">
-                        <p className="text-[18px] font-semibold text-disha-purple dark:text-disha-purple-light  tabular-nums leading-tight">
+                        <p className="text-[18px] font-semibold text-disha-purple-deep dark:text-disha-purple-light tabular-nums leading-tight">
                           {accuracy}%
                         </p>
-                        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
+                        <p className="text-xs font-medium text-[var(--disha-text-muted)] dark:text-slate-400 mt-1">
                           Accuracy
                         </p>
                       </div>
                       <div className="text-center px-2">
-                        <p className="text-[18px] font-semibold text-emerald-700 dark:text-emerald-400  tabular-nums leading-tight">
+                        <p className="text-[18px] font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums leading-tight">
                           {correctCount}
                         </p>
-                        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
+                        <p className="text-xs font-medium text-[var(--disha-text-muted)] dark:text-slate-400 mt-1">
                           Correct
                         </p>
                       </div>
@@ -386,7 +386,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
 
             {/* Footer — Sign Out only (theme mode switcher removed) */}
             {isAuthenticated && (
-              <div className="border-t border-slate-200/80 dark:border-ink-600 px-3 py-2.5 pb-[calc(10px+env(safe-area-inset-bottom,0px))]">
+              <div className="border-t border-[var(--disha-border-subtle)] dark:border-ink-600 px-3 py-2.5 pb-[calc(10px+env(safe-area-inset-bottom,0px))]">
                 <button
                   type="button"
                   onClick={() => navigateAndClose(onLogout)}
