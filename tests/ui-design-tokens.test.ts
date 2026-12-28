@@ -159,5 +159,35 @@ describe("UI design tokens (Phase 2)", () => {
       );
     }
   });
+
+  it("uses fixed dark ink on Onboarding gold tile for Dark/AMOLED contrast", () => {
+    const src = fs.readFileSync(
+      path.join(ROOT, "src/components/OnboardingDialog.tsx"),
+      "utf8"
+    );
+    expect(src).not.toMatch(
+      /label:\s*"PDF & Tests"[\s\S]{0,180}text-\[var\(--disha-text-primary\)\]/
+    );
+  });
+
+  it("keeps legacy #130E26 out of Android night styles and launcher backgrounds", () => {
+    for (const rel of [
+      "android/app/src/main/res/values-night/styles.xml",
+      "android/app/src/main/res/drawable/ic_launcher_background.xml",
+      "android/app/src/main/res/values/ic_launcher_background.xml",
+    ]) {
+      const src = fs.readFileSync(path.join(ROOT, rel), "utf8");
+      expect(src, rel).not.toContain("#130E26");
+    }
+  });
+
+  it("uses AA-safe #047857 for invoice discount row text on white", () => {
+    const src = fs.readFileSync(
+      path.join(ROOT, "src/services/payment/invoiceService.ts"),
+      "utf8"
+    );
+    expect(src).not.toContain("color: #059669;");
+    expect(src).toContain("color: #047857;");
+  });
 });
 

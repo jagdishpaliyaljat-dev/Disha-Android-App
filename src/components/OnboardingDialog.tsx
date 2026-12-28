@@ -322,8 +322,8 @@ function AllInOneIllustration() {
       icon: FileDown,
       label: "PDF & Tests",
       bg: "bg-disha-gold",
-      iconColor: "text-[var(--disha-text-primary)]",
-      textColor: "text-[var(--disha-text-primary)]",
+      iconColor: "text-ink-900",
+      textColor: "text-ink-900",
       subColor: "bg-disha-purple-deep/20",
     },
     {

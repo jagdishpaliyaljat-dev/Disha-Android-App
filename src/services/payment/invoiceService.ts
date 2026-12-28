@@ -147,7 +147,7 @@ export function generateTaxInvoiceHtml(details: TaxInvoiceDetails): string {
         <span>₹${gross.toFixed(2)}</span>
       </div>
       ${discount > 0 ? `
-      <div class="total-row" style="color: #059669;">
+      <div class="total-row" style="color: #047857;">
         <span>Discount Applied</span>
         <span>-₹${discount.toFixed(2)}</span>
       </div>` : ""}
