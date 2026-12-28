@@ -3,12 +3,18 @@ import {
   ArrowLeft,
   BookOpen,
   Check,
+  CheckCircle2,
   ChevronRight,
   ClipboardPaste,
+  Clock,
   Coins,
+  FileText,
+  Info,
+  Layers,
   Loader2,
   Play,
   Printer,
+  RotateCcw,
   Search,
   Sparkles,
   Trash2,
@@ -17,6 +23,7 @@ import {
   X,
   Youtube,
 } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { ActiveTab } from '../../../types'
 import { useBackHandler } from '../../../hooks/useBackHandler'
 import { loadUserProfile } from '../../../utils/userProfileStorage'
@@ -24,57 +31,418 @@ import { isAdFreeEntitled } from '../../../services/payment/featureAccessService
 import { triggerRewardedAd } from '../../../utils/admobService'
 import {
   addVideoNotesCoins,
-  calculateVideoCoinCost,
   getVideoNotesCoinRules,
   getVideoNotesCoins,
-  spendVideoNotesCoins,
 } from '../lib/coins'
-import { buildDemoNotes, deleteNote, findCachedNote, generateNotesViaGateway, listNotes, saveAttempt, saveNote } from '../lib/engine'
-import { formatDuration, relativeDate, sleep, youtubeThumb } from '../lib/format'
-import { parseYouTubeUrl } from '../lib/youtube'
+import {
+  cancelBackgroundVideoNotesJob,
+  clearFinishedVideoNotesJob,
+  clearInterruptedVideoNotesJob,
+  getInterruptedVideoNotesJob,
+  startBackgroundVideoNotesJob,
+  subscribeVideoNotesJob,
+  type PersistedVideoNotesJob,
+} from '../lib/backgroundJob'
+import { deleteNote, findCachedNote, listNotes, saveAttempt } from '../lib/engine'
+import { formatDuration, relativeDate, youtubeThumb } from '../lib/format'
+import { parseYouTubePlaylistUrl, parseYouTubeUrl } from '../lib/youtube'
 import type { GenerateOptions, McqCountPref, NoteRecord, NotesLang, NotesStyle } from '../lib/types'
 import { NotesPrintSheet, NotesView, printNotes } from './NotesView'
 import { PracticeView, type PracticeResultData } from './PracticeView'
 
 type View = 'home' | 'processing' | 'notes' | 'practice' | 'result' | 'print'
 
+interface VideoPreviewMeta {
+  title: string
+  author?: string
+}
+
 const PROCESSING_STEPS = [
-  'वीडियो की जानकारी ली जा रही है…',
-  'AI वीडियो देख रहा है…',
-  'टॉपर स्टाइल नोट्स बनाए जा रहे हैं…',
-  'अभ्यास प्रश्न (MCQ) तैयार हो रहे हैं…',
+  { label: 'वीडियो की जानकारी ली जा रही है…', hint: 'लिंक और अवधि सत्यापित हो रही है' },
+  { label: 'AI वीडियो देख रहा है…', hint: 'मुख्य बिंदु और तथ्य समझे जा रहे हैं' },
+  { label: 'टॉपर स्टाइल नोट्स बनाए जा रहे हैं…', hint: 'अध्याय, टेबल और "याद रखो" तैयार हो रहे हैं' },
+  { label: 'अभ्यास प्रश्न (MCQ) तैयार हो रहे हैं…', hint: 'व्याख्या सहित परीक्षा-स्तरीय प्रश्न' },
 ]
+
+const PROCESSING_TIPS = [
+  'हर अध्याय के साथ टाइमस्टैम्प मिलेगा — टैप करते ही सीधे उस भाग से वीडियो चलेगा।',
+  'तैयार नोट्स को A4 PDF में सेव करके ऑफलाइन प्रिंट कर सकते हैं।',
+  'अभ्यास MCQ में गलत हुए प्रश्नों को तुरंत फिर से दोहरा सकते हैं।',
+  'ये नोट्स आपके डिवाइस पर सुरक्षित सेव रहते हैं — दोबारा खोलने पर 0 कॉइन लगेंगे।',
+]
+
+function formatElapsed(sec: number): string {
+  const m = Math.floor(sec / 60)
+  const s = sec % 60
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
+function NotesGenerationStage({
+  step,
+  elapsedSec,
+  processingPct,
+  chunkProgress,
+  processingTarget,
+  onCancel,
+}: {
+  step: number
+  elapsedSec: number
+  processingPct: number
+  chunkProgress: string | null
+  processingTarget: { videoId?: string; title?: string } | null
+  onCancel: () => void
+}) {
+  const reduceMotion = useReducedMotion()
+  const tipIndex = Math.floor(elapsedSec / 6) % PROCESSING_TIPS.length
+  const stepIcons = [Youtube, Sparkles, BookOpen, Layers]
+  const ActiveIcon = stepIcons[step] ?? Sparkles
+
+  return (
+    <motion.div
+      initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 14, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className="mx-auto mt-3 sm:mt-8 max-w-xl"
+    >
+      <section className="relative overflow-hidden rounded-[26px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-800 p-5 sm:p-7 text-center shadow-card space-y-5">
+        {/* Subtle top animated hairline sheen (transform only, zero blur) */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] overflow-hidden bg-slate-100 dark:bg-ink-700/80">
+          {!reduceMotion ? (
+            <motion.div
+              className="h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-disha-purple to-transparent"
+              initial={{ x: '-100%' }}
+              animate={{ x: '300%' }}
+              transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
+            />
+          ) : (
+            <div className="h-full w-full bg-disha-purple/40" />
+          )}
+        </div>
+
+        {/* Centerpiece: Orbital AI Synthesis Core */}
+        <div className="relative mx-auto flex h-[128px] w-[128px] items-center justify-center pt-1">
+          {/* Outer slow-rotating orbit ring with micro-node */}
+          <motion.div
+            aria-hidden
+            className="absolute inset-0 rounded-full border border-dashed border-disha-purple/30 dark:border-disha-purple-light/30"
+            animate={reduceMotion ? undefined : { rotate: 360 }}
+            transition={reduceMotion ? undefined : { duration: 16, repeat: Infinity, ease: 'linear' }}
+          >
+            <span className="absolute -top-1 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full bg-disha-purple dark:bg-disha-purple-light ring-4 ring-white dark:ring-ink-800" />
+          </motion.div>
+
+          {/* Counter-rotating secondary orbit ring */}
+          <motion.div
+            aria-hidden
+            className="absolute inset-3 rounded-full border border-disha-purple/20 dark:border-disha-purple-light/20"
+            animate={reduceMotion ? undefined : { rotate: -360 }}
+            transition={reduceMotion ? undefined : { duration: 11, repeat: Infinity, ease: 'linear' }}
+          >
+            <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-ink-800" />
+            <span className="absolute top-1/2 -right-1 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-amber-400" />
+          </motion.div>
+
+          {/* Subtle breathing halo ring (opacity + scale only, zero blur) */}
+          <motion.span
+            aria-hidden
+            className="absolute inset-6 rounded-[26px] border border-disha-purple/35 dark:border-disha-purple-light/35"
+            animate={
+              reduceMotion
+                ? undefined
+                : { scale: [1, 1.16, 1], opacity: [0.65, 0.15, 0.65] }
+            }
+            transition={reduceMotion ? undefined : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+          />
+
+          {/* Center Icon Tile with smooth stage crossfade */}
+          <div className="relative flex h-[64px] w-[64px] items-center justify-center rounded-[22px] bg-gradient-to-br from-disha-purple via-disha-indigo to-disha-purple-deep text-white shadow-card">
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={step}
+                initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.72, rotate: -12 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.72, rotate: 12 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                className="flex items-center justify-center"
+              >
+                <ActiveIcon className="h-7 w-7" />
+              </motion.span>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* Minimal 3-bar Signal Equalizer + Live Timer Pill */}
+        <div className="flex items-center justify-center gap-2.5">
+          <div className="flex h-4 items-center gap-[3px]" aria-hidden>
+            {[0, 1, 2].map((bar) => (
+              <motion.span
+                key={bar}
+                className="w-[3px] h-full rounded-full bg-disha-purple dark:bg-disha-purple-light origin-center"
+                animate={
+                  reduceMotion
+                    ? { scaleY: 0.5 }
+                    : { scaleY: [0.35, 1, 0.45, 0.85, 0.35] }
+                }
+                transition={
+                  reduceMotion
+                    ? undefined
+                    : {
+                        duration: 1.25,
+                        repeat: Infinity,
+                        delay: bar * 0.16,
+                        ease: 'easeInOut',
+                      }
+                }
+              />
+            ))}
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-ink-700 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
+            <Clock className="h-3.5 w-3.5 text-disha-purple dark:text-disha-purple-light" />
+            {formatElapsed(elapsedSec)}
+          </span>
+          <span className="inline-flex items-center rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 px-2.5 py-1 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light tabular-nums">
+            {processingPct}%
+          </span>
+        </div>
+
+        {/* Anchored Target Video Card with AI Scan Sweep */}
+        {processingTarget?.videoId && (
+          <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 dark:border-ink-600 bg-slate-50/90 dark:bg-ink-900 p-2.5 text-left">
+            <div className="relative aspect-video w-24 sm:w-28 shrink-0 overflow-hidden rounded-xl bg-slate-200 dark:bg-ink-700">
+              <img
+                src={youtubeThumb(processingTarget.videoId, 'mq')}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+              {!reduceMotion && (
+                <motion.span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+                  initial={{ x: '-120%' }}
+                  animate={{ x: '120%' }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.4 }}
+                />
+              )}
+              <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white">
+                <Sparkles className="h-3 w-3 text-amber-300" /> AI स्कैन
+              </span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 font-hindi text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-snug">
+                {processingTarget.title || 'YouTube वीडियो प्रोसेस हो रहा है'}
+              </p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                दूसरा टैब खोल सकते हैं या स्क्रीन लॉक कर सकते हैं — नोट्स बैकग्राउंड में बनते रहेंगे।
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Animated Stage Headline + GPU scaleX Progress Track */}
+        <div className="space-y-2.5">
+          <div className="min-h-[28px] flex items-center justify-center overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={chunkProgress || `step-${step}`}
+                initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                className="font-hindi text-base sm:text-lg font-bold text-slate-900 dark:text-white"
+              >
+                {chunkProgress || PROCESSING_STEPS[step].label}
+              </motion.p>
+            </AnimatePresence>
+          </div>
+          {!processingTarget?.videoId && (
+            <p className="mx-auto max-w-sm text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              ऐप खुला रखो — लंबे वीडियो में 2–5 मिनट लग सकते हैं। तैयार होते ही नोट्स डिवाइस पर सेव हो जाएँगे।
+            </p>
+          )}
+          <div className="relative mx-auto h-2.5 w-full max-w-sm overflow-hidden rounded-full bg-slate-100 dark:bg-ink-700">
+            <motion.div
+              className="relative h-full w-full origin-left overflow-hidden rounded-full bg-gradient-to-r from-disha-purple via-disha-indigo to-disha-purple-light"
+              initial={{ scaleX: 0.06 }}
+              animate={{ scaleX: Math.max(0.06, Math.min(1, processingPct / 100)) }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {!reduceMotion && (
+                <motion.span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent"
+                  initial={{ x: '-100%' }}
+                  animate={{ x: '200%' }}
+                  transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                />
+              )}
+            </motion.div>
+          </div>
+        </div>
+
+        {/* Choreographed 4-Step Vertical Timeline */}
+        <div className="mx-auto max-w-sm space-y-0 text-left pt-1">
+          {PROCESSING_STEPS.map((item, i) => {
+            const done = i < step
+            const current = i === step
+            return (
+              <motion.div
+                key={item.label}
+                initial={reduceMotion ? { opacity: 1 } : { opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.25, delay: i * 0.05 }}
+                className="relative flex gap-3 pb-4 last:pb-0"
+              >
+                {i < PROCESSING_STEPS.length - 1 && (
+                  <span aria-hidden className="absolute left-[13px] top-7 h-[calc(100%-24px)] w-0.5 overflow-hidden rounded-full bg-slate-200 dark:bg-ink-600">
+                    <motion.span
+                      className="block h-full w-full origin-top rounded-full bg-emerald-500"
+                      initial={{ scaleY: 0 }}
+                      animate={{ scaleY: done ? 1 : 0 }}
+                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    />
+                  </span>
+                )}
+                <span className="relative flex h-7 w-7 shrink-0 items-center justify-center">
+                  {current && !reduceMotion && (
+                    <motion.span
+                      aria-hidden
+                      className="absolute inset-0 rounded-full bg-disha-purple/30 dark:bg-disha-purple-light/30"
+                      animate={{ scale: [1, 1.55], opacity: [0.65, 0] }}
+                      transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }}
+                    />
+                  )}
+                  <motion.span
+                    animate={current ? { scale: 1.06 } : { scale: 1 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                    className={`relative flex h-7 w-7 items-center justify-center rounded-full ${
+                      done
+                        ? 'bg-emerald-500 text-white'
+                        : current
+                          ? 'bg-disha-purple text-white'
+                          : 'border border-slate-300 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-400 dark:text-slate-500'
+                    }`}
+                  >
+                    {done ? (
+                      <motion.span
+                        initial={reduceMotion ? false : { scale: 0.4, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ type: 'spring', stiffness: 520, damping: 22 }}
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                      </motion.span>
+                    ) : current ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                    )}
+                  </motion.span>
+                </span>
+                <div className="min-w-0 pt-0.5">
+                  <p
+                    className={`text-sm leading-snug transition-colors duration-200 ${
+                      done
+                        ? 'font-medium text-emerald-600 dark:text-emerald-400'
+                        : current
+                          ? 'font-bold text-slate-900 dark:text-white'
+                          : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {item.label}
+                  </p>
+                  <AnimatePresence initial={false}>
+                    {current && (
+                      <motion.p
+                        initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.22 }}
+                        className="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
+                      >
+                        {item.hint}
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+            )
+          })}
+        </div>
+
+        {/* Calm Rotating Study Tip */}
+        <div className="mx-auto max-w-sm rounded-2xl border border-disha-purple/15 bg-disha-purple/6 dark:bg-disha-purple/12 px-3.5 py-2.5 text-left">
+          <div className="flex items-start gap-2">
+            <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-disha-purple dark:text-disha-purple-light" />
+            <div className="min-h-[34px] flex-1 overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={tipIndex}
+                  initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  className="text-xs leading-relaxed text-slate-700 dark:text-slate-200"
+                >
+                  {PROCESSING_TIPS[tipIndex]}
+                </motion.p>
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onCancel}
+          className="min-h-[44px] rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 px-6 text-sm font-bold text-slate-700 dark:text-slate-200 transition-ui active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+        >
+          रद्द करो
+        </button>
+      </section>
+    </motion.div>
+  )
+}
 
 function Segmented<T extends string>({
   label,
   value,
   options,
   onChange,
+  compact = false,
 }: {
   label: string
   value: T
-  options: { value: T; label: string }[]
+  options: { value: T; label: string; hint?: string }[]
   onChange: (v: T) => void
+  compact?: boolean
 }) {
   return (
-    <div>
-      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
-      <div className="mt-1.5 flex gap-1 rounded-xl bg-slate-100/90 dark:bg-ink-900 p-1">
-        {options.map((opt) => (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => onChange(opt.value)}
-            aria-pressed={value === opt.value}
-            className={`min-h-[38px] flex-1 rounded-lg px-2 text-xs font-semibold transition-ui ${
-              value === opt.value
-                ? 'bg-white dark:bg-ink-700 text-slate-900 dark:text-white shadow-2xs'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
-            }`}
-          >
-            {opt.label}
-          </button>
-        ))}
+    <div role="group" aria-label={label}>
+      <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">{label}</p>
+      <div className="mt-1.5 flex gap-1.5 rounded-2xl bg-slate-100 dark:bg-ink-900 p-1 border border-slate-200/70 dark:border-ink-700/80">
+        {options.map((opt) => {
+          const selected = value === opt.value
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => onChange(opt.value)}
+              aria-pressed={selected}
+              className={`min-h-[44px] flex-1 min-w-0 rounded-xl px-2 py-1.5 text-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                selected
+                  ? 'bg-white dark:bg-ink-700 text-disha-purple-deep dark:text-disha-purple-light shadow-2xs ring-1 ring-disha-purple/25 dark:ring-disha-purple-light/30'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-white/50 dark:hover:bg-ink-800/50'
+              }`}
+            >
+              <span className={`block text-xs truncate ${selected ? 'font-bold' : 'font-semibold'}`}>
+                {opt.label}
+              </span>
+              {opt.hint && !compact && (
+                <span className={`mt-0.5 block text-xs truncate ${selected ? 'text-slate-500 dark:text-slate-300' : 'text-slate-400 dark:text-slate-500'}`}>
+                  {opt.hint}
+                </span>
+              )}
+            </button>
+          )
+        })}
       </div>
     </div>
   )
@@ -99,12 +467,17 @@ export function AIVideoNotesTab({
   const [error, setError] = React.useState<string | null>(null)
   const [notice, setNotice] = React.useState<string | null>(null)
   const [step, setStep] = React.useState(0)
+  const [elapsedSec, setElapsedSec] = React.useState(0)
   const [chunkProgress, setChunkProgress] = React.useState<string | null>(null)
   const [search, setSearch] = React.useState('')
+  const [langFilter, setLangFilter] = React.useState<'all' | NotesLang>('all')
   const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(null)
   const [practiceIndices, setPracticeIndices] = React.useState<number[]>([])
   const [lastResult, setLastResult] = React.useState<PracticeResultData | null>(null)
-  const abortRef = React.useRef<AbortController | null>(null)
+  const [previewMeta, setPreviewMeta] = React.useState<VideoPreviewMeta | null>(null)
+  const [cachedMatch, setCachedMatch] = React.useState<NoteRecord | null>(null)
+  const [processingTarget, setProcessingTarget] = React.useState<{ videoId?: string; title?: string } | null>(null)
+  const [interruptedJob, setInterruptedJob] = React.useState<PersistedVideoNotesJob | null>(null)
   const userProfile = React.useMemo(() => loadUserProfile(), [])
   const userId = userProfile?.id || (userProfile as { uid?: string } | null)?.uid || 'guest'
   const isPro = isAdFreeEntitled(userProfile)
@@ -130,16 +503,144 @@ export function AIVideoNotesTab({
     void refresh()
   }, [refresh])
 
+  // Subscribe to module-level background runner (survives in-app tab switches,
+  // browser backgrounding, and screen lock; instantly re-attaches on remount).
+  React.useEffect(() => {
+    const unsubscribe = subscribeVideoNotesJob((snap) => {
+      if (snap.status === 'running') {
+        setView('processing')
+        setStep(snap.step)
+        setElapsedSec(snap.elapsedSec)
+        setChunkProgress(snap.chunkProgress)
+        setProcessingTarget(
+          snap.videoId || snap.title ? { videoId: snap.videoId, title: snap.title } : null
+        )
+        setInterruptedJob(null)
+        setError(null)
+        return
+      }
+      if (snap.status === 'completed' && snap.record) {
+        const doneRecord = snap.record
+        const doneNotice = snap.notice
+        clearFinishedVideoNotesJob()
+        setProcessingTarget(null)
+        setChunkProgress(null)
+        setInterruptedJob(null)
+        setCoins(getVideoNotesCoins(userId))
+        void refresh()
+        setActive(doneRecord)
+        if (doneNotice) setNotice(doneNotice)
+        setView('notes')
+        return
+      }
+      if (snap.status === 'error') {
+        const msg = snap.error
+        clearFinishedVideoNotesJob()
+        setProcessingTarget(null)
+        setChunkProgress(null)
+        if (msg) setError(msg)
+        setView('home')
+      }
+    })
+    return unsubscribe
+  }, [refresh, userId])
+
+  // If the OS killed the tab mid-generation before completion, check whether
+  // notes actually finished saving; otherwise offer a 1-tap Resume banner.
+  React.useEffect(() => {
+    const pending = getInterruptedVideoNotesJob()
+    if (!pending) return
+    let cancelled = false
+    void findCachedNote(
+      pending.videoId,
+      pending.options.language,
+      pending.options.style,
+      pending.options.mcqCount
+    ).then((hit) => {
+      if (cancelled) return
+      if (hit) {
+        clearInterruptedVideoNotesJob()
+        void refresh()
+        setNotice('बैकग्राउंड में आपके पिछले नोट्स तैयार हो गए थे — नीचे से तुरंत खोलें!')
+      } else {
+        setInterruptedJob(pending)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [refresh])
+
   const parsedLink = React.useMemo(() => parseYouTubeUrl(link), [link])
+  const parsedPlaylist = React.useMemo(() => (!parsedLink ? parseYouTubePlaylistUrl(link) : null), [link, parsedLink])
+  const hasInvalidNonEmptyLink = link.trim().length > 6 && !parsedLink && !parsedPlaylist
+
+  // Fetch public YouTube title/channel via oEmbed (best-effort, no API key needed)
+  React.useEffect(() => {
+    const videoId = parsedLink?.videoId
+    if (!videoId) {
+      setPreviewMeta(null)
+      return
+    }
+    let cancelled = false
+    const controller = new AbortController()
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`,
+          { signal: controller.signal }
+        )
+        if (!res.ok) return
+        const data = (await res.json()) as { title?: string; author_name?: string }
+        if (!cancelled && data?.title) {
+          setPreviewMeta({ title: data.title, author: data.author_name })
+        }
+      } catch {
+        // Silent fallback — preview still shows thumbnail & ID
+      }
+    }, 300)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [parsedLink?.videoId])
+
+  // Check if notes for this exact video + options are already saved on device
+  React.useEffect(() => {
+    const videoId = parsedLink?.videoId
+    if (!videoId) {
+      setCachedMatch(null)
+      return
+    }
+    let cancelled = false
+    const mcqCount: McqCountPref = mcqChoice === 'auto' ? 'auto' : Number(mcqChoice)
+    void findCachedNote(videoId, language, style, mcqCount).then((hit) => {
+      if (!cancelled) setCachedMatch(hit)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [parsedLink?.videoId, language, style, mcqChoice, records])
+
+  const availableLanguages = React.useMemo(() => {
+    const set = new Set<NotesLang>()
+    for (const r of records) set.add(r.data.language)
+    return Array.from(set)
+  }, [records])
 
   const filtered = React.useMemo(() => {
     const q = search.trim().toLowerCase()
-    if (!q) return records
-    return records.filter((r) => r.data.title.toLowerCase().includes(q) || (r.data.channel || '').toLowerCase().includes(q))
-  }, [records, search])
+    return records.filter((r) => {
+      if (langFilter !== 'all' && r.data.language !== langFilter) return false
+      if (!q) return true
+      return r.data.title.toLowerCase().includes(q) || (r.data.channel || '').toLowerCase().includes(q)
+    })
+  }, [records, search, langFilter])
 
   const goHomeTab = () => {
-    if (view !== 'home') {
+    // Switching away keeps any active background generation running uninterrupted.
+    if (view !== 'home' && view !== 'processing') {
       setView('home')
       setError(null)
       return
@@ -149,41 +650,41 @@ export function AIVideoNotesTab({
   }
 
   useBackHandler(view !== 'home', () => {
+    if (view === 'processing') {
+      if (onBack) onBack()
+      else onNavigateTab?.('home')
+      return
+    }
     setView('home')
     setError(null)
   })
 
-  const startProcessing = () => {
-    setView('processing')
-    setStep(0)
-    setChunkProgress(null)
+  const launchJob = (params: {
+    videoId: string
+    url: string
+    title?: string
+    channel?: string
+    options: GenerateOptions
+  }) => {
     setError(null)
     setNotice(null)
-  }
-
-  const runWithSteps = async (job: () => Promise<NoteRecord>) => {
-    startProcessing()
-    const timer = window.setInterval(() => {
-      setStep((s) => (s < PROCESSING_STEPS.length - 1 ? s + 1 : s))
-    }, 4500)
-    try {
-      const record = await job()
-      await refresh()
-      setActive(record)
-      setView('notes')
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'कुछ गलत हो गया। दोबारा कोशिश करो।'
-      setError(msg)
-      setView('home')
-    } finally {
-      window.clearInterval(timer)
-    }
+    setInterruptedJob(null)
+    startBackgroundVideoNotesJob({
+      ...params,
+      userId,
+      isPro,
+      personalKey: personalGeminiKey,
+    })
   }
 
   const handleGenerate = async () => {
     const parsed = parseYouTubeUrl(link)
     if (!parsed) {
-      setError('सही YouTube लिंक डालो — जैसे https://www.youtube.com/watch?v=… या youtu.be/… वाला लिंक।')
+      if (parseYouTubePlaylistUrl(link)) {
+        setError('यह प्लेलिस्ट लिंक है — कृपया किसी एक वीडियो का लिंक कॉपी करके यहाँ डालें।')
+      } else {
+        setError('सही YouTube लिंक डालो — जैसे https://www.youtube.com/watch?v=… या youtu.be/… वाला लिंक।')
+      }
       return
     }
     const mcqCount: McqCountPref = mcqChoice === 'auto' ? 'auto' : Number(mcqChoice)
@@ -198,39 +699,35 @@ export function AIVideoNotesTab({
     }
 
     if (!isPro && coins < 1) {
-      setError('नोट्स बनाने के लिए कम से कम 1 कॉइन चाहिए। पूरा वीडियो Ad देखकर +5 मुफ्त कॉइन्स प्राप्त करें।')
+      setError(`नोट्स बनाने के लिए कम से कम 1 कॉइन चाहिए। पूरा वीडियो Ad देखकर +${coinRules.coinsPerRewardedAd} मुफ्त कॉइन्स प्राप्त करें।`)
       return
     }
 
-    const controller = new AbortController()
-    abortRef.current = controller
-    await runWithSteps(async () => {
-      const notes = await generateNotesViaGateway(
-        {
-          videoId: parsed.videoId,
-          url: `https://www.youtube.com/watch?v=${parsed.videoId}`,
-          options,
-          signal: controller.signal,
-          personalKey: personalGeminiKey,
-        },
-        (done, total) => {
-          setChunkProgress(
-            total > 1
-              ? `AI वीडियो का हिस्सा ${done}/${total} पढ़ रहा है…`
-              : total === 0
-                ? `AI वीडियो का हिस्सा ${done} पढ़ रहा है…`
-                : 'AI वीडियो पढ़ रहा है…'
-          )
-        }
-      )
-      const saved = await saveNote(notes)
-      if (!isPro) {
-        const cost = calculateVideoCoinCost(saved.data.durationSec)
-        const { spent, remaining } = spendVideoNotesCoins(cost, userId)
-        setCoins(remaining)
-        setNotice(`नोट्स तैयार! ${spent} कॉइन उपयोग हुए • शेष बैलेंस: ${remaining} कॉइन्स`)
-      }
-      return saved
+    launchJob({
+      videoId: parsed.videoId,
+      url: `https://www.youtube.com/watch?v=${parsed.videoId}`,
+      title: previewMeta?.title,
+      channel: previewMeta?.author,
+      options,
+    })
+  }
+
+  const handleResumeInterrupted = () => {
+    if (!interruptedJob) return
+    setLink(interruptedJob.url)
+    setLanguage(interruptedJob.options.language)
+    setStyle(interruptedJob.options.style)
+    setMcqChoice(
+      interruptedJob.options.mcqCount === 'auto'
+        ? 'auto'
+        : (String(interruptedJob.options.mcqCount) as '10' | '20' | '30' | 'auto')
+    )
+    launchJob({
+      videoId: interruptedJob.videoId,
+      url: interruptedJob.url,
+      title: interruptedJob.title,
+      channel: interruptedJob.channel,
+      options: interruptedJob.options,
     })
   }
 
@@ -260,18 +757,29 @@ export function AIVideoNotesTab({
     }
   }
 
-  const handleDemo = async () => {
-    await runWithSteps(async () => {
-      await sleep(2600)
-      return saveNote(buildDemoNotes(language))
+  const handleDemo = () => {
+    setError(null)
+    setNotice(null)
+    startBackgroundVideoNotesJob({
+      videoId: 'disha_demo01',
+      url: 'https://www.youtube.com/watch?v=disha_demo01',
+      title: 'डेमो नोट्स तैयार हो रहे हैं…',
+      options: { language, style, mcqCount: mcqChoice === 'auto' ? 'auto' : Number(mcqChoice) },
+      userId,
+      isPro,
+      isDemo: true,
     })
   }
 
   const handlePaste = async () => {
     try {
       const text = await navigator.clipboard.readText()
-      if (text.trim()) setLink(text.trim())
-      else setNotice('क्लिपबोर्ड खाली है — पहले वीडियो का लिंक कॉपी करो।')
+      if (text.trim()) {
+        setLink(text.trim())
+        setError(null)
+      } else {
+        setNotice('क्लिपबोर्ड खाली है — पहले YouTube वीडियो का लिंक कॉपी करो।')
+      }
     } catch {
       setNotice('इस डिवाइस पर ऑटो-पेस्ट नहीं हो पा रहा — लिंक हाथ से डालो।')
     }
@@ -316,538 +824,820 @@ export function AIVideoNotesTab({
   const resultCorrect = lastResult ? lastResult.indices.length - lastResult.wrongPositions.length : 0
   const resultTotal = lastResult?.indices.length ?? 0
   const resultFrac = resultTotal > 0 ? resultCorrect / resultTotal : 0
+  const resultPct = Math.round(resultFrac * 100)
   const RING_C = 2 * Math.PI * 52
+  const processingPct = Math.min(95, Math.round(((step + 1) / PROCESSING_STEPS.length) * 85 + 8))
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-8">
-      {/* Minimal Header — home view only (sub-views carry their own headers) */}
+    <div className="min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900 text-slate-900 dark:text-slate-50">
+      {/* Sticky App Header — Home view only (sub-views carry their own headers) */}
       {view === 'home' && (
-        <header className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <button
-              type="button"
-              onClick={goHomeTab}
-              aria-label="पीछे"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200 transition-ui hover:border-slate-300 active:scale-95"
-            >
-              <ArrowLeft className="h-4.5 w-4.5" />
-            </button>
+        <header className="sticky top-0 z-30 bg-white dark:bg-ink-900 border-b border-slate-200/80 dark:border-ink-700/80 pt-[env(safe-area-inset-top,0px)]">
+          <div className="mx-auto flex min-h-14 w-full max-w-5xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8 py-1.5">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
-                <Youtube className="h-4.5 w-4.5" />
-              </span>
-              <h1 className="truncate font-hindi text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-                Video Notes AI
-              </h1>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {!isPro && (
               <button
                 type="button"
-                onClick={() => void handleWatchAdForCoins()}
-                disabled={isWatchingAd}
-                title={`पूरा वीडियो Ad देखें और +${coinRules.coinsPerRewardedAd} कॉइन्स पाएँ`}
-                className="flex h-9 items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-3 text-xs font-bold text-amber-800 dark:text-amber-300 transition-ui hover:bg-amber-500/15 active:scale-95 disabled:opacity-60"
+                onClick={goHomeTab}
+                aria-label="पीछे"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-800 transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
-                <Coins className="h-3.5 w-3.5 text-amber-500" />
-                <span className="tabular-nums">{coins}</span>
-                <span className="text-[12px] font-semibold text-amber-700 dark:text-amber-200">+{coinRules.coinsPerRewardedAd}</span>
+                <ArrowLeft className="h-5 w-5" />
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => void handleDemo()}
-              className="h-9 shrink-0 rounded-full border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3.5 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-ui hover:border-disha-purple/40 hover:text-disha-purple dark:hover:text-disha-purple-light active:scale-95"
-            >
-              डेमो
-            </button>
-          </div>
-        </header>
-      )}
-
-      {notice && view !== 'processing' && (
-        <div className="mt-4 flex items-center gap-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5 text-xs font-medium text-emerald-800 dark:text-emerald-200">
-          <Check className="h-4 w-4 shrink-0" />
-          <span className="flex-1">{notice}</span>
-          <button type="button" aria-label="बंद करो" onClick={() => setNotice(null)} className="shrink-0 opacity-70 hover:opacity-100">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      )}
-
-      {view === 'home' && (
-        <div className="mt-4 space-y-6">
-          <section className="rounded-[24px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-6 shadow-card space-y-4">
-            {/* Unified YouTube Link Bar */}
-            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 dark:border-ink-600 bg-slate-50/80 dark:bg-ink-900/90 p-1.5 pl-3.5 transition-ui focus-within:border-disha-purple focus-within:bg-white dark:focus-within:bg-ink-900 focus-within:ring-2 focus-within:ring-disha-purple/15">
-              <Youtube
-                className={`h-5 w-5 shrink-0 transition-ui ${
-                  parsedLink ? 'text-rose-500' : 'text-slate-400'
-                }`}
-              />
-              <input
-                id="ai-videonotes-link"
-                type="url"
-                inputMode="url"
-                aria-label="YouTube video link"
-                value={link}
-                onChange={(e) => {
-                  setLink(e.target.value)
-                  if (error) setError(null)
-                }}
-                placeholder="YouTube लिंक यहाँ पेस्ट करें…"
-                className="min-h-[44px] min-w-0 flex-1 bg-transparent text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none"
-              />
-              {link.trim() ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLink('')
-                    setError(null)
-                  }}
-                  aria-label="साफ़ करें"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-ui hover:bg-slate-200/60 dark:hover:bg-ink-700 hover:text-slate-700 dark:hover:text-white"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => void handlePaste()}
-                  className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-ink-600 bg-white dark:bg-ink-800 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs transition-ui hover:border-slate-300 active:scale-95"
-                >
-                  <ClipboardPaste className="h-3.5 w-3.5" /> पेस्ट
-                </button>
-              )}
-            </div>
-
-            {/* Instant Video Preview when valid link is detected */}
-            {parsedLink && (
-              <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 dark:border-ink-600 bg-slate-50/70 dark:bg-ink-900/60 p-2">
-                <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-xl bg-slate-200 dark:bg-ink-700">
-                  <img
-                    src={youtubeThumb(parsedLink.videoId, 'mq')}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-white">
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                  </span>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">
-                    YouTube वीडियो तैयार
-                  </p>
-                  <p className="mt-0.5 truncate tabular-nums text-[12px] text-slate-400">
-                    {parsedLink.videoId}
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400">
+                  <Youtube className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <h1 className="truncate font-hindi text-base sm:text-lg font-bold leading-tight tracking-tight text-slate-900 dark:text-white">
+                    Video Notes AI
+                  </h1>
+                  <p className="hidden sm:block truncate text-xs text-slate-500 dark:text-slate-400">
+                    YouTube लिंक से स्मार्ट नोट्स, MCQ &amp; PDF
                   </p>
                 </div>
-                <span aria-hidden className="mr-2 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
-              </div>
-            )}
-
-            {/* Compact Options Grid */}
-            <div className="space-y-3 pt-0.5">
-              <Segmented
-                label="भाषा"
-                value={language}
-                options={[
-                  { value: 'hi', label: 'हिंदी' },
-                  { value: 'en', label: 'English' },
-                  { value: 'hinglish', label: 'Hinglish' },
-                ]}
-                onChange={(v) => setLanguage(v)}
-              />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Segmented
-                  label="स्टाइल"
-                  value={style}
-                  options={[
-                    { value: 'detailed', label: 'विस्तृत' },
-                    { value: 'short', label: 'संक्षिप्त' },
-                  ]}
-                  onChange={(v) => setStyle(v)}
-                />
-                <Segmented
-                  label="MCQ"
-                  value={mcqChoice}
-                  options={[
-                    { value: '10', label: '10' },
-                    { value: '20', label: '20' },
-                    { value: '30', label: '30' },
-                    { value: 'auto', label: 'ऑटो' },
-                  ]}
-                  onChange={(v) => setMcqChoice(v)}
-                />
               </div>
             </div>
 
-            {error && (
-              <div className="rounded-2xl bg-rose-500/10 border border-rose-500/25 p-3">
-                <p className="text-xs leading-relaxed text-rose-700 dark:text-rose-200">{error}</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {!isPro && (
-                    <button
-                      type="button"
-                      onClick={() => void handleWatchAdForCoins()}
-                      disabled={isWatchingAd}
-                      className="min-h-[36px] flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3 text-xs font-semibold text-white transition-ui disabled:opacity-60"
-                    >
-                      <Video className="h-3.5 w-3.5" /> पूरा Ad देखें (+{coinRules.coinsPerRewardedAd} कॉइन्स)
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => void handleDemo()}
-                    className="min-h-[36px] rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3 text-xs font-semibold text-white transition-ui"
-                  >
-                    डेमो देखें
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setError(null)}
-                    className="min-h-[36px] rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-ui"
-                  >
-                    बंद करें
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {!isPro && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-500/25 bg-amber-500/8 px-3.5 py-2.5">
-                <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
-                  <Coins className="h-4 w-4 shrink-0 text-amber-500" />
-                  <span>
-                    <strong className="tabular-nums">{coins} कॉइन्स</strong> · {coinRules.minutesPerCoin} मिनट वीडियो = 1 कॉइन
-                  </span>
-                </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {!isPro ? (
                 <button
                   type="button"
                   onClick={() => void handleWatchAdForCoins()}
                   disabled={isWatchingAd}
-                  className="flex min-h-[34px] items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3 text-xs font-bold text-white shadow-2xs transition-ui active:scale-95 disabled:opacity-60"
+                  title={`पूरा वीडियो Ad देखें और +${coinRules.coinsPerRewardedAd} कॉइन्स पाएँ`}
+                  aria-label={`${coins} कॉइन्स — Ad देखकर +${coinRules.coinsPerRewardedAd} कॉइन्स पाएँ`}
+                  className="flex min-h-[40px] items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-3 text-xs font-bold text-amber-800 dark:text-amber-300 transition-ui hover:bg-amber-500/15 active:scale-95 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 >
-                  <Video className="h-3.5 w-3.5" />
-                  {isWatchingAd ? 'Ad लोड हो रहा है…' : `पूरा Ad देखें (+${coinRules.coinsPerRewardedAd} कॉइन्स)`}
+                  <Coins className="h-4 w-4 text-amber-500 shrink-0" />
+                  <span className="tabular-nums">{coins}</span>
                 </button>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => void handleGenerate()}
-              className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep font-hindi text-[15px] font-bold text-white shadow-xs transition-ui active:scale-[0.99]"
-            >
-              <Sparkles className="h-4.5 w-4.5" /> नोट्स बनाएँ
-            </button>
-
-            {personalGeminiKey && (
-              <p className="flex items-center justify-center gap-1.5 text-[12px] font-medium text-emerald-600 dark:text-emerald-400">
-                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                Personal Gemini Key सक्रिय
-              </p>
-            )}
-          </section>
-
-          {/* Library (device only) */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between gap-2 px-1">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                मेरे नोट्स <span className="ml-1 text-xs font-medium text-slate-400">{records.length}</span>
-              </h2>
-            </div>
-
-            {records.length > 0 && (
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="नोट्स खोजें…"
-                  aria-label="नोट्स खोजें"
-                  className="min-h-[42px] w-full rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 pl-10 pr-3 text-sm text-slate-900 dark:text-white outline-none focus:border-disha-purple focus:ring-2 focus:ring-disha-purple/15"
-                />
-              </div>
-            )}
-
-            {filtered.length === 0 ? (
-              <div className="rounded-[20px] border border-dashed border-slate-200 dark:border-ink-600 bg-white/50 dark:bg-ink-800/40 py-8 px-4 text-center">
-                <BookOpen className="mx-auto h-6 w-6 text-slate-300 dark:text-slate-600" />
-                <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-                  {records.length === 0 ? 'अभी कोई नोट्स नहीं हैं' : 'कोई नोट्स नहीं मिला'}
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {filtered.map((record) => {
-                  const validThumb = /^[A-Za-z0-9_-]{11}$/.test(record.videoId)
-                  const confirming = confirmDeleteId === record.id
-                  return (
-                    <article
-                      key={record.id}
-                      className="flex items-center gap-3.5 rounded-[20px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-800 p-3 shadow-card transition-ui"
-                    >
-                      <div className="relative h-[70px] w-[112px] shrink-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-ink-700">
-                        {validThumb ? (
-                          <img
-                            src={youtubeThumb(record.videoId, 'mq')}
-                            alt=""
-                            loading="lazy"
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-disha-purple to-disha-purple-deep text-white">
-                            <Play className="h-5 w-5" />
-                          </div>
-                        )}
-                        <span className="absolute inset-0 flex items-center justify-center">
-                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/45 text-white">
-                            <Play className="ml-0.5 h-3.5 w-3.5" />
-                          </span>
-                        </span>
-                        {typeof record.data.durationSec === 'number' && record.data.durationSec > 0 && (
-                          <span className="absolute bottom-1 right-1 rounded-md bg-black/75 px-1.5 py-0.5 text-[12px] font-semibold text-white">
-                            {formatDuration(record.data.durationSec, 'hi')}
-                          </span>
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="line-clamp-2 font-hindi text-sm font-semibold leading-snug text-slate-900 dark:text-white">
-                          {record.data.title}
-                        </h3>
-                        <p className="mt-1 truncate text-[12px] text-slate-500 dark:text-slate-400">
-                          {langLabel(record.data.language)} · {record.data.sections.length} अध्याय · {record.data.mcqs.length} MCQ · {relativeDate(record.createdAt, 'hi')}
-                        </p>
-                        {confirming ? (
-                          <div className="mt-2 flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => void handleDelete(record.id)}
-                              className="min-h-[32px] rounded-lg bg-rose-600 px-3 text-xs font-semibold text-white"
-                            >
-                              मिटाएँ
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="min-h-[32px] rounded-lg bg-slate-100 dark:bg-ink-700 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200"
-                            >
-                              रद्द
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="mt-2 flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActive(record)
-                                setNotice(null)
-                                setView('notes')
-                              }}
-                              className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-semibold text-white transition-ui active:scale-95"
-                            >
-                              खोलो <ChevronRight className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(record.id)}
-                              aria-label={`नोट्स मिटाओ: ${record.data.title}`}
-                              className="flex h-[34px] w-[34px] items-center justify-center rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-300 transition-ui hover:text-rose-600 dark:hover:text-rose-400"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </article>
-                  )
-                })}
-              </div>
-            )}
-          </section>
-        </div>
-      )}
-
-      {view === 'processing' && (
-        <div className="mt-6 space-y-4">
-          <section className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-6 text-center shadow-card">
-            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-[20px] bg-disha-purple">
-              <Loader2 className="h-8 w-8 animate-spin text-white" />
-            </span>
-            <p className="mt-4 font-hindi text-base font-bold text-slate-900 dark:text-white">{chunkProgress || PROCESSING_STEPS[step]}</p>
-            <p className="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              ऐप खुला रखो — AI वीडियो देखकर नोट्स बना रहा है। लंबे वीडियो में 2–5 मिनट लग सकते हैं।
-            </p>
-            <div className="mx-auto mt-6 max-w-sm space-y-0 text-left">
-              {PROCESSING_STEPS.map((label, i) => (
-                <div key={label} className="relative flex gap-3 pb-4 last:pb-0">
-                  {i < PROCESSING_STEPS.length - 1 && (
-                    <span aria-hidden className={`absolute left-[13px] top-7 h-[calc(100%-24px)] w-0.5 rounded-full ${i < step ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-ink-600'}`} />
-                  )}
-                  <span className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-                    i < step
-                      ? 'bg-emerald-500 text-white'
-                      : i === step
-                        ? 'bg-disha-purple text-white'
-                        : 'border border-slate-300 dark:border-ink-600 text-slate-500 dark:text-slate-400'
-                  }`}>
-                    {i < step ? <Check className="h-3.5 w-3.5" /> : i === step ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}
-                  </span>
-                  <p className={`pt-0.5 text-sm ${i < step ? 'text-emerald-600 dark:text-emerald-400' : i === step ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>
-                    {label}
-                  </p>
-                </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                abortRef.current?.abort()
-                setView('home')
-                setError('नोट्स बनाना रोक दिया गया।')
-              }}
-              className="mt-5 min-h-[44px] rounded-xl bg-slate-100 dark:bg-ink-700 px-5 text-sm font-bold text-slate-700 dark:text-slate-200"
-            >
-              रद्द करो
-            </button>
-          </section>
-        </div>
-      )}
-
-      {view === 'notes' && active && (
-        <div className="mt-4">
-          <NotesView
-            record={active}
-            onBack={() => setView('home')}
-            onPractice={() => openPractice()}
-            onPrint={() => setView('print')}
-          />
-        </div>
-      )}
-
-      {view === 'practice' && active && (
-        <div className="mt-4">
-          <PracticeView
-            record={active}
-            indices={practiceIndices}
-            onExit={() => setView('notes')}
-            onComplete={(result) => void handlePracticeComplete(result)}
-          />
-        </div>
-      )}
-
-      {view === 'result' && active && lastResult && (
-        <div className="mt-4 space-y-3.5">
-          <section className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-6 text-center shadow-card">
-            <div className="relative mx-auto h-[132px] w-[132px]">
-              <svg width="132" height="132" viewBox="0 0 120 120" className="absolute inset-0 -rotate-90">
-                <defs>
-                  <linearGradient id="aiNotesScoreGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#7045D8" />
-                    <stop offset="100%" stopColor="#5B32BF" />
-                  </linearGradient>
-                </defs>
-                <circle cx="60" cy="60" r="52" fill="none" strokeWidth="10" className="stroke-slate-200 dark:stroke-ink-600" />
-                <circle
-                  cx="60" cy="60" r="52" fill="none" strokeWidth="10" strokeLinecap="round"
-                  stroke="url(#aiNotesScoreGrad)"
-                  strokeDasharray={RING_C}
-                  strokeDashoffset={RING_C * (1 - resultFrac)}
-                />
-              </svg>
-              <div className="flex h-full flex-col items-center justify-center">
-                <Trophy className="h-5 w-5 text-amber-500" />
-                <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
-                  {resultCorrect}<span className="text-base text-slate-400">/{resultTotal}</span>
-                </p>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">सही उत्तर</p>
-              </div>
-            </div>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
-              <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                {resultCorrect} सही
-              </span>
-              <span className="rounded-full bg-rose-500/10 px-2.5 py-1 text-xs font-bold text-rose-600 dark:text-rose-400">
-                {lastResult.wrongPositions.length} गलत
-              </span>
-              <span className="rounded-full bg-slate-100 dark:bg-ink-700 px-2.5 py-1 text-xs font-bold text-slate-500 dark:text-slate-300">
-                समय: {formatDuration(lastResult.durationSec, 'hi')}
-              </span>
-            </div>
-            {lastResult.wrongPositions.length === 0 && (
-              <p className="mt-2.5 font-hindi text-sm font-bold text-emerald-600 dark:text-emerald-400">वाह, सब सही!</p>
-            )}
-            <div className="mt-4 flex flex-wrap justify-center gap-2">
-              {lastResult.wrongPositions.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => openPractice(lastResult.wrongPositions.map((p) => lastResult.indices[p]))}
-                  className="min-h-[46px] rounded-xl bg-disha-purple px-4 text-sm font-bold text-white"
-                >
-                  गलत प्रश्न फिर से ({lastResult.wrongPositions.length})
-                </button>
+              ) : (
+                <span className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/25 px-3 text-xs font-bold text-disha-purple dark:text-disha-purple-light">
+                  <Sparkles className="h-3.5 w-3.5" /> PRO
+                </span>
               )}
               <button
                 type="button"
-                onClick={() => setView('notes')}
-                className="min-h-[46px] rounded-xl bg-slate-100 dark:bg-ink-700 px-4 text-sm font-bold text-slate-700 dark:text-slate-200"
+                onClick={() => void handleDemo()}
+                className="min-h-[40px] shrink-0 rounded-full border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-ui hover:border-disha-purple/40 hover:text-disha-purple dark:hover:text-disha-purple-light active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
-                नोट्स पर वापस
+                डेमो
               </button>
             </div>
-          </section>
-
-          {lastResult.wrongPositions.length > 0 && (
-            <section className="space-y-2.5">
-              <h3 className="px-0.5 text-sm font-bold text-slate-900 dark:text-white">गलत हुए प्रश्न</h3>
-              {lastResult.wrongPositions.map((pos) => {
-                const mcq = active.data.mcqs[lastResult.indices[pos]]
-                const picked = lastResult.answers[pos]
-                if (!mcq) return null
-                return (
-                  <article key={pos} className="rounded-[18px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4">
-                    <p className="text-base font-semibold leading-relaxed text-slate-900 dark:text-white">{mcq.question}</p>
-                    {picked !== null && picked !== undefined && (
-                      <p className="mt-1.5 text-sm text-rose-600 dark:text-rose-400">आपका उत्तर: {mcq.options[picked]}</p>
-                    )}
-                    <p className="text-sm text-emerald-600 dark:text-emerald-400">सही उत्तर: {mcq.options[mcq.correctIndex]}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{mcq.explanation}</p>
-                  </article>
-                )
-              })}
-            </section>
-          )}
-        </div>
+          </div>
+        </header>
       )}
 
-      {view === 'print' && active && (
-        <div className="mt-4 space-y-3.5">
-          <div className="flex items-center gap-2 print:hidden">
+      <div className="mx-auto w-full max-w-5xl px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-10">
+        {notice && view !== 'processing' && (
+          <div
+            role="status"
+            className="mb-4 flex items-start gap-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-3 text-xs font-medium text-emerald-800 dark:text-emerald-200"
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+            <span className="flex-1 leading-relaxed">{notice}</span>
             <button
               type="button"
-              onClick={() => setView('notes')}
-              aria-label="वापस नोट्स पर"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 transition-ui"
+              aria-label="बंद करो"
+              onClick={() => setNotice(null)}
+              className="flex h-7 w-7 -mr-1 -my-0.5 shrink-0 items-center justify-center rounded-lg text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 cursor-pointer"
             >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => void printNotes(active)}
-              className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-sm font-bold text-white transition-ui active:scale-[0.99]"
-            >
-              <Printer className="h-4.5 w-4.5" /> PDF बनाओ / प्रिंट करो
+              <X className="h-4 w-4" />
             </button>
           </div>
-          <p className="text-center text-xs text-slate-500 dark:text-slate-400 print:hidden">
-            प्रिंट डायलॉग में "Save as PDF" चुनो — A4 हैंडआउट तैयार हो जाएगा।
-          </p>
-          <NotesPrintSheet record={active} />
-        </div>
-      )}
+        )}
+
+        {view === 'home' && (
+          <div className="space-y-6">
+            {interruptedJob && (
+              <div
+                role="status"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-amber-500/35 bg-amber-50/80 dark:bg-amber-950/25 p-3.5 sm:p-4"
+              >
+                <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                  <RotateCcw className="mt-0.5 h-4.5 w-4.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                      पिछला वीडियो नोट्स अधूरा रह गया था
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-300">
+                      {interruptedJob.title || interruptedJob.url}
+                      {interruptedJob.totalChunks > 1 && interruptedJob.doneChunks > 0
+                        ? ` · ${interruptedJob.doneChunks}/${interruptedJob.totalChunks} हिस्से`
+                        : ''}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleResumeInterrupted}
+                    className="min-h-[40px] rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-bold text-white transition-ui cursor-pointer"
+                  >
+                    फिर से शुरू करें
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearInterruptedVideoNotesJob()
+                      setInterruptedJob(null)
+                    }}
+                    aria-label="अधूरा काम हटाएँ"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-500 dark:text-slate-300 cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Hero Intro + Responsive 2-col Generator Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
+              {/* LEFT: Primary Generator Workspace */}
+              <section className="lg:col-span-7 rounded-[24px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-6 shadow-card space-y-4">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 px-2.5 py-0.5 text-xs font-semibold text-disha-purple-deep dark:text-disha-purple-light">
+                      <Sparkles className="h-3 w-3" /> AI स्टडी नोट्स
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-ink-700 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                      <FileText className="h-3 w-3" /> A4 PDF
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-ink-700 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                      <Layers className="h-3 w-3" /> अध्याय &amp; MCQ
+                    </span>
+                  </div>
+                  <h2 className="font-hindi text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-snug">
+                    YouTube क्लास से टॉपर-स्टाइल नोट्स बनाएँ
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                    वीडियो का लिंक पेस्ट करें — कुछ ही मिनटों में सार, टेबल, &ldquo;याद रखो&rdquo; पॉइंट्स और अभ्यास प्रश्न तैयार।
+                  </p>
+                </div>
+
+                {/* Unified YouTube Link Input */}
+                <div className="space-y-1.5">
+                  <label htmlFor="ai-videonotes-link" className="text-xs font-semibold text-slate-600 dark:text-slate-300 block">
+                    YouTube वीडियो लिंक
+                  </label>
+                  <div
+                    className={`flex items-center gap-2 rounded-2xl border p-1.5 pl-3.5 transition-ui ${
+                      hasInvalidNonEmptyLink || parsedPlaylist
+                        ? 'border-amber-400 dark:border-amber-500/70 bg-amber-50/40 dark:bg-amber-950/20 focus-within:ring-2 focus-within:ring-amber-400/20'
+                        : parsedLink
+                          ? 'border-emerald-400/80 dark:border-emerald-500/60 bg-emerald-50/30 dark:bg-emerald-950/15 focus-within:ring-2 focus-within:ring-emerald-400/20'
+                          : 'border-slate-200 dark:border-ink-600 bg-slate-50/80 dark:bg-ink-900/90 focus-within:border-disha-purple focus-within:bg-white dark:focus-within:bg-ink-900 focus-within:ring-2 focus-within:ring-disha-purple/15'
+                    }`}
+                  >
+                    {parsedLink ? (
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+                    ) : (
+                      <Youtube className="h-5 w-5 shrink-0 text-rose-500/85" />
+                    )}
+                    <input
+                      id="ai-videonotes-link"
+                      type="url"
+                      inputMode="url"
+                      enterKeyHint="go"
+                      aria-label="YouTube video link"
+                      aria-invalid={hasInvalidNonEmptyLink || Boolean(parsedPlaylist)}
+                      value={link}
+                      onChange={(e) => {
+                        setLink(e.target.value)
+                        if (error) setError(null)
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          void handleGenerate()
+                        }
+                      }}
+                      placeholder="https://youtube.com/watch?v=... या youtu.be/..."
+                      className="min-h-[44px] min-w-0 flex-1 bg-transparent text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none"
+                    />
+                    {link.trim() ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLink('')
+                          setError(null)
+                          setPreviewMeta(null)
+                          setCachedMatch(null)
+                        }}
+                        aria-label="साफ़ करें"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-ui hover:bg-slate-200/70 dark:hover:bg-ink-700 hover:text-slate-800 dark:hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void handlePaste()}
+                        className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3.5 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs transition-ui hover:border-disha-purple/40 hover:text-disha-purple dark:hover:text-disha-purple-light active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      >
+                        <ClipboardPaste className="h-4 w-4" /> पेस्ट
+                      </button>
+                    )}
+                  </div>
+
+                  {parsedPlaylist && (
+                    <p className="flex items-center gap-1.5 px-1 text-xs font-medium text-amber-700 dark:text-amber-300">
+                      <Info className="h-3.5 w-3.5 shrink-0" />
+                      यह प्लेलिस्ट लिंक है — किसी एक वीडियो का लिंक कॉपी करके डालें।
+                    </p>
+                  )}
+                  {hasInvalidNonEmptyLink && (
+                    <p className="flex items-center gap-1.5 px-1 text-xs font-medium text-amber-700 dark:text-amber-300">
+                      <Info className="h-3.5 w-3.5 shrink-0" />
+                      सही YouTube लिंक पहचान नहीं पाए — Watch, youtu.be, Shorts या Live लिंक डालें।
+                    </p>
+                  )}
+                </div>
+
+                {/* Rich Instant Video Preview */}
+                {parsedLink && (
+                  <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20 p-2.5">
+                    <div className="relative aspect-video w-28 sm:w-32 shrink-0 overflow-hidden rounded-xl bg-slate-200 dark:bg-ink-700">
+                      <img
+                        src={youtubeThumb(parsedLink.videoId, 'mq')}
+                        alt={previewMeta?.title || 'YouTube वीडियो थंबनेल'}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                      />
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-white">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/50">
+                          <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                        </span>
+                      </span>
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="line-clamp-2 font-hindi text-xs sm:text-sm font-semibold leading-snug text-slate-900 dark:text-white">
+                        {previewMeta?.title || 'YouTube वीडियो तैयार है'}
+                      </p>
+                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                        {previewMeta?.author ? previewMeta.author : <span className="tabular-nums">ID: {parsedLink.videoId}</span>}
+                      </p>
+                      {cachedMatch ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                          <Check className="h-3 w-3" /> पहले से सेव (0 कॉइन)
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-white/80 dark:bg-ink-800 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                          <CheckCircle2 className="h-3 w-3" /> लिंक सत्यापित
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Custom Options */}
+                <div className="space-y-3.5 pt-0.5">
+                  <Segmented
+                    label="नोट्स की भाषा"
+                    value={language}
+                    options={[
+                      { value: 'hi', label: 'हिंदी' },
+                      { value: 'en', label: 'English' },
+                      { value: 'hinglish', label: 'Hinglish' },
+                    ]}
+                    onChange={(v) => setLanguage(v)}
+                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <Segmented
+                      label="नोट्स स्टाइल"
+                      value={style}
+                      options={[
+                        { value: 'detailed', label: 'विस्तृत', hint: 'गहन समझ' },
+                        { value: 'short', label: 'संक्षिप्त', hint: 'तेज़ रिवीज़न' },
+                      ]}
+                      onChange={(v) => setStyle(v)}
+                    />
+                    <Segmented
+                      label="अभ्यास MCQ"
+                      value={mcqChoice}
+                      compact
+                      options={[
+                        { value: '10', label: '10' },
+                        { value: '20', label: '20' },
+                        { value: '30', label: '30' },
+                        { value: 'auto', label: 'ऑटो' },
+                      ]}
+                      onChange={(v) => setMcqChoice(v)}
+                    />
+                  </div>
+                </div>
+
+                {/* Error Feedback */}
+                {error && (
+                  <div role="alert" className="rounded-2xl bg-rose-500/10 border border-rose-500/25 p-3.5 space-y-2.5">
+                    <p className="text-xs sm:text-sm leading-relaxed text-rose-700 dark:text-rose-200">{error}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {!isPro && (
+                        <button
+                          type="button"
+                          onClick={() => void handleWatchAdForCoins()}
+                          disabled={isWatchingAd}
+                          className="min-h-[40px] flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3.5 text-xs font-bold text-white transition-ui disabled:opacity-60 cursor-pointer"
+                        >
+                          <Video className="h-3.5 w-3.5" /> Ad देखें (+{coinRules.coinsPerRewardedAd} कॉइन्स)
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => void handleDemo()}
+                        className="min-h-[40px] rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-bold text-white transition-ui cursor-pointer"
+                      >
+                        डेमो देखें
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setError(null)}
+                        className="min-h-[40px] rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-ui cursor-pointer"
+                      >
+                        बंद करें
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Primary Action */}
+                <div className="space-y-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => void handleGenerate()}
+                    className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl font-hindi text-[15px] font-bold text-white shadow-xs transition-ui active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-disha-purple ${
+                      cachedMatch
+                        ? 'bg-emerald-600 hover:bg-emerald-700'
+                        : 'bg-disha-purple hover:bg-disha-purple-deep'
+                    }`}
+                  >
+                    {cachedMatch ? (
+                      <>
+                        <BookOpen className="h-5 w-5" /> सेव नोट्स खोलें (0 कॉइन)
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-5 w-5" /> नोट्स और MCQ बनाएँ
+                      </>
+                    )}
+                  </button>
+                  <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-slate-500 dark:text-slate-400">
+                    {personalGeminiKey ? (
+                      <span className="inline-flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
+                        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        Personal Gemini Key सक्रिय
+                      </span>
+                    ) : isPro ? (
+                      <span className="inline-flex items-center gap-1 font-medium text-disha-purple dark:text-disha-purple-light">
+                        <Sparkles className="h-3.5 w-3.5" /> PRO प्लान — 0 कॉइन
+                      </span>
+                    ) : (
+                      <span>
+                        अनुमानित लागत: <strong className="tabular-nums text-slate-700 dark:text-slate-200">{coinRules.minutesPerCoin} मिनट = 1 कॉइन</strong> (न्यूनतम 1)
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </section>
+
+              {/* RIGHT: Guide & Coin Balance Panel */}
+              <aside className="lg:col-span-5 space-y-4">
+                {!isPro && (
+                  <div className="rounded-[24px] border border-amber-500/30 bg-amber-50/70 dark:bg-amber-950/20 p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                          <Coins className="h-5 w-5" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-medium text-amber-800/80 dark:text-amber-300/80">उपलब्ध बैलेंस</p>
+                          <p className="text-lg font-bold leading-tight text-slate-900 dark:text-white tabular-nums">
+                            {coins} कॉइन्स
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void handleWatchAdForCoins()}
+                        disabled={isWatchingAd}
+                        className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3.5 text-xs font-bold text-white shadow-2xs transition-ui active:scale-95 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                      >
+                        <Video className="h-4 w-4" />
+                        {isWatchingAd ? 'लोड हो रहा…' : `+${coinRules.coinsPerRewardedAd} पाएँ`}
+                      </button>
+                    </div>
+                    <p className="text-xs leading-relaxed text-amber-900/80 dark:text-amber-200/80">
+                      एक छोटा वीडियो Ad पूरा देखकर <strong className="tabular-nums">+{coinRules.coinsPerRewardedAd} मुफ्त कॉइन्स</strong> पाएँ। पहले से सेव नोट्स दोबारा खोलने पर <strong className="tabular-nums">0 कॉइन</strong> लगते हैं।
+                    </p>
+                  </div>
+                )}
+
+                <div className="rounded-[24px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 space-y-3.5">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">कैसे काम करता है?</h3>
+                  <ol className="space-y-3">
+                    {[
+                      { num: '1', title: 'लिंक कॉपी व पेस्ट करें', desc: 'Watch, youtu.be, Shorts या Live वीडियो लिंक' },
+                      { num: '2', title: 'भाषा व MCQ चुनें', desc: 'हिंदी, English या Hinglish में विस्तृत या संक्षिप्त' },
+                      { num: '3', title: 'पढ़ें, टेस्ट दें & PDF सेव करें', desc: 'नोट्स ऑफलाइन आपके डिवाइस पर सुरक्षित रहते हैं' },
+                    ].map((item) => (
+                      <li key={item.num} className="flex items-start gap-3">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light tabular-nums">
+                          {item.num}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-slate-900 dark:text-white">{item.title}</p>
+                          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">{item.desc}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </aside>
+            </div>
+
+            {/* Library (device only) */}
+            <section className="space-y-3.5 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+                <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
+                  <span>मेरे नोट्स</span>
+                  <span className="rounded-full bg-slate-200/80 dark:bg-ink-700 px-2 py-0.5 text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
+                    {records.length}
+                  </span>
+                </h2>
+                {availableLanguages.length > 1 && (
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                    {(['all', ...availableLanguages] as const).map((lang) => (
+                      <button
+                        key={lang}
+                        type="button"
+                        onClick={() => setLangFilter(lang)}
+                        aria-pressed={langFilter === lang}
+                        className={`min-h-[36px] shrink-0 rounded-full px-3 text-xs font-semibold transition-ui cursor-pointer ${
+                          langFilter === lang
+                            ? 'bg-disha-purple text-white'
+                            : 'bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:border-disha-purple/40'
+                        }`}
+                      >
+                        {lang === 'all' ? 'सभी' : langLabel(lang)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {records.length > 0 && (
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="शीर्षक या चैनल से नोट्स खोजें…"
+                    aria-label="नोट्स खोजें"
+                    className="min-h-[44px] w-full rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 pl-10 pr-10 text-sm text-slate-900 dark:text-white outline-none focus:border-disha-purple focus:ring-2 focus:ring-disha-purple/15"
+                  />
+                  {search && (
+                    <button
+                      type="button"
+                      onClick={() => setSearch('')}
+                      aria-label="खोज साफ़ करें"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {filtered.length === 0 ? (
+                <div className="rounded-[24px] border border-dashed border-slate-300/90 dark:border-ink-600 bg-white/70 dark:bg-ink-800/50 py-10 px-5 text-center space-y-3">
+                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light">
+                    <BookOpen className="h-6 w-6" />
+                  </span>
+                  <div className="space-y-1">
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                      {records.length === 0 ? 'अभी कोई सेव नोट्स नहीं हैं' : 'इस खोज से कोई नोट्स नहीं मिला'}
+                    </p>
+                    <p className="mx-auto max-w-sm text-xs text-slate-500 dark:text-slate-400">
+                      {records.length === 0
+                        ? 'ऊपर कोई YouTube लिंक पेस्ट करें या पहले एक सैंपल डेमो नोट्स बनाकर देखें।'
+                        : 'कोई दूसरा शब्द या भाषा फ़िल्टर चुनकर फिर कोशिश करें।'}
+                    </p>
+                  </div>
+                  {records.length === 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => void handleDemo()}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-disha-purple/10 hover:bg-disha-purple/15 dark:bg-disha-purple/20 px-4 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light transition-ui cursor-pointer"
+                    >
+                      <Sparkles className="h-4 w-4" /> डेमो नोट्स आज़माएँ
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearch('')
+                        setLangFilter('all')
+                      }}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-ink-700 px-4 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" /> फ़िल्टर रीसेट करें
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {filtered.map((record, idx) => {
+                    const validThumb = /^[A-Za-z0-9_-]{11}$/.test(record.videoId)
+                    const confirming = confirmDeleteId === record.id
+                    return (
+                      <article
+                        key={record.id}
+                        className={`${idx >= 6 ? 'cv-auto ' : ''}flex items-stretch gap-3 rounded-[20px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-800 p-3 shadow-card transition-ui hover:border-disha-purple/40 dark:hover:border-disha-purple-light/40`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActive(record)
+                            setNotice(null)
+                            setView('notes')
+                          }}
+                          aria-label={`नोट्स खोलो: ${record.data.title}`}
+                          className="relative aspect-video w-[116px] sm:w-[132px] shrink-0 self-center overflow-hidden rounded-xl bg-slate-100 dark:bg-ink-700 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                        >
+                          {validThumb ? (
+                            <img
+                              src={youtubeThumb(record.videoId, 'mq')}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-disha-purple to-disha-purple-deep text-white">
+                              <Play className="h-5 w-5" />
+                            </div>
+                          )}
+                          <span className="absolute inset-0 flex items-center justify-center">
+                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-white">
+                              <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                            </span>
+                          </span>
+                          {typeof record.data.durationSec === 'number' && record.data.durationSec > 0 && (
+                            <span className="absolute bottom-1 right-1 rounded-md bg-black/75 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums">
+                              {formatDuration(record.data.durationSec, 'hi')}
+                            </span>
+                          )}
+                        </button>
+                        <div className="min-w-0 flex-1 flex flex-col justify-between gap-2">
+                          <div>
+                            <h3 className="line-clamp-2 font-hindi text-sm font-semibold leading-snug text-slate-900 dark:text-white">
+                              {record.data.title}
+                            </h3>
+                            <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+                              <span className="font-medium text-disha-purple-deep dark:text-disha-purple-light">
+                                {langLabel(record.data.language)}
+                              </span>
+                              <span>·</span>
+                              <span className="tabular-nums">{record.data.sections.length} अध्याय</span>
+                              <span>·</span>
+                              <span className="tabular-nums">{record.data.mcqs.length} MCQ</span>
+                            </p>
+                            <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
+                              {relativeDate(record.createdAt, 'hi')}
+                            </p>
+                          </div>
+                          {confirming ? (
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => void handleDelete(record.id)}
+                                className="min-h-[38px] rounded-xl bg-rose-600 hover:bg-rose-700 px-3 text-xs font-bold text-white cursor-pointer"
+                              >
+                                मिटाएँ
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="min-h-[38px] rounded-xl bg-slate-100 dark:bg-ink-700 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                              >
+                                रद्द
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActive(record)
+                                  setNotice(null)
+                                  setView('notes')
+                                }}
+                                className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-bold text-white transition-ui active:scale-95 cursor-pointer"
+                              >
+                                खोलो <ChevronRight className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(record.id)}
+                                aria-label={`नोट्स मिटाओ: ${record.data.title}`}
+                                className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-300 transition-ui hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </article>
+                    )
+                  })}
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+
+        {view === 'processing' && (
+          <NotesGenerationStage
+            step={step}
+            elapsedSec={elapsedSec}
+            processingPct={processingPct}
+            chunkProgress={chunkProgress}
+            processingTarget={processingTarget}
+            onCancel={() => {
+              cancelBackgroundVideoNotesJob('नोट्स बनाना रोक दिया गया।')
+            }}
+          />
+        )}
+
+        {view === 'notes' && active && (
+          <div className="mt-1">
+            <NotesView
+              record={active}
+              onBack={() => setView('home')}
+              onPractice={() => openPractice()}
+              onPrint={() => setView('print')}
+            />
+          </div>
+        )}
+
+        {view === 'practice' && active && (
+          <div className="mt-1">
+            <PracticeView
+              record={active}
+              indices={practiceIndices}
+              onExit={() => setView('notes')}
+              onComplete={(result) => void handlePracticeComplete(result)}
+            />
+          </div>
+        )}
+
+        {view === 'result' && active && lastResult && (
+          <div className="space-y-4">
+            <section className="rounded-[24px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-6 text-center shadow-card">
+              <div className="relative mx-auto h-[140px] w-[140px]">
+                <svg width="140" height="140" viewBox="0 0 120 120" className="absolute inset-0 -rotate-90">
+                  <defs>
+                    <linearGradient id="aiNotesScoreGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="var(--color-disha-purple, #7045D8)" />
+                      <stop offset="100%" stopColor="var(--color-disha-purple-deep, #5B32BF)" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="52" fill="none" strokeWidth="10" className="stroke-slate-200 dark:stroke-ink-600" />
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r="52"
+                    fill="none"
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    stroke="url(#aiNotesScoreGrad)"
+                    strokeDasharray={RING_C}
+                    strokeDashoffset={RING_C * (1 - resultFrac)}
+                  />
+                </svg>
+                <div className="flex h-full flex-col items-center justify-center">
+                  <Trophy className="h-5 w-5 text-amber-500" />
+                  <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+                    {resultCorrect}
+                    <span className="text-base text-slate-400">/{resultTotal}</span>
+                  </p>
+                  <p className="text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light tabular-nums">
+                    {resultPct}% सटीकता
+                  </p>
+                </div>
+              </div>
+
+              <div className="mx-auto mt-5 grid max-w-sm grid-cols-3 gap-2">
+                <div className="rounded-2xl bg-emerald-500/10 py-2.5 px-2">
+                  <p className="text-base font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">{resultCorrect}</p>
+                  <p className="text-xs font-medium text-emerald-700/80 dark:text-emerald-300">सही</p>
+                </div>
+                <div className="rounded-2xl bg-rose-500/10 py-2.5 px-2">
+                  <p className="text-base font-bold text-rose-700 dark:text-rose-400 tabular-nums">
+                    {lastResult.wrongPositions.length}
+                  </p>
+                  <p className="text-xs font-medium text-rose-700/80 dark:text-rose-300">गलत</p>
+                </div>
+                <div className="rounded-2xl bg-slate-100 dark:bg-ink-700 py-2.5 px-2">
+                  <p className="text-base font-bold text-slate-800 dark:text-slate-100 tabular-nums">
+                    {formatDuration(lastResult.durationSec, 'hi')}
+                  </p>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">समय</p>
+                </div>
+              </div>
+
+              {lastResult.wrongPositions.length === 0 && (
+                <p className="mt-3 font-hindi text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                  शानदार! सभी उत्तर बिल्कुल सही हैं!
+                </p>
+              )}
+
+              <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                {lastResult.wrongPositions.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => openPractice(lastResult.wrongPositions.map((p) => lastResult.indices[p]))}
+                    className="min-h-[46px] rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-5 text-sm font-bold text-white cursor-pointer"
+                  >
+                    गलत प्रश्न फिर से ({lastResult.wrongPositions.length})
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setView('notes')}
+                  className="min-h-[46px] rounded-xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 px-5 text-sm font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                >
+                  नोट्स पर वापस
+                </button>
+              </div>
+            </section>
+
+            {lastResult.wrongPositions.length > 0 && (
+              <section className="space-y-3">
+                <h3 className="px-0.5 text-sm font-bold text-slate-900 dark:text-white">
+                  गलत हुए प्रश्न ({lastResult.wrongPositions.length})
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {lastResult.wrongPositions.map((pos) => {
+                    const mcq = active.data.mcqs[lastResult.indices[pos]]
+                    const picked = lastResult.answers[pos]
+                    if (!mcq) return null
+                    return (
+                      <article
+                        key={pos}
+                        className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 space-y-1.5"
+                      >
+                        <p className="text-sm sm:text-base font-semibold leading-relaxed text-slate-900 dark:text-white">
+                          {mcq.question}
+                        </p>
+                        {picked !== null && picked !== undefined && (
+                          <p className="text-xs sm:text-sm text-rose-600 dark:text-rose-400">
+                            आपका उत्तर: {mcq.options[picked]}
+                          </p>
+                        )}
+                        <p className="text-xs sm:text-sm font-medium text-emerald-600 dark:text-emerald-400">
+                          सही उत्तर: {mcq.options[mcq.correctIndex]}
+                        </p>
+                        <p className="text-xs sm:text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+                          {mcq.explanation}
+                        </p>
+                      </article>
+                    )
+                  })}
+                </div>
+              </section>
+            )}
+          </div>
+        )}
+
+        {view === 'print' && active && (
+          <div className="space-y-3.5">
+            <div className="sticky top-0 z-20 -mx-3.5 sm:mx-0 flex items-center gap-2 bg-[var(--disha-bg-canvas)]/95 dark:bg-ink-900/95 px-3.5 sm:px-0 py-2 print:hidden">
+              <button
+                type="button"
+                onClick={() => setView('notes')}
+                aria-label="वापस नोट्स पर"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-200 transition-ui cursor-pointer"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => void printNotes(active)}
+                className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-sm font-bold text-white transition-ui active:scale-[0.99] cursor-pointer"
+              >
+                <Printer className="h-4.5 w-4.5" /> PDF बनाओ / प्रिंट करो
+              </button>
+            </div>
+            <p className="text-center text-xs text-slate-500 dark:text-slate-400 print:hidden">
+              प्रिंट डायलॉग में &ldquo;Save as PDF&rdquo; चुनो — A4 हैंडआउट तैयार हो जाएगा।
+            </p>
+            <NotesPrintSheet record={active} />
+          </div>
+        )}
+      </div>
     </div>
   )
 }

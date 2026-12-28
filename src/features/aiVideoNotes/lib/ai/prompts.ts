@@ -60,12 +60,28 @@ export function buildNotesPrompt(input: {
   videoTitle: string
   channel: string
   durationSec: number
+  chunkContext?: { index: number; total: number }
 }): string {
+  const isChunk = Boolean(input.chunkContext && input.chunkContext.total > 1)
+  const chunkTotal = input.chunkContext?.total ?? 1
+  const perChunkMcq =
+    input.mcqCount === 'auto'
+      ? null
+      : isChunk
+        ? Math.max(3, Math.ceil(input.mcqCount / chunkTotal))
+        : input.mcqCount
   const countInstruction =
     input.mcqCount === 'auto'
-      ? 'Create as many high-quality, non-duplicate MCQs as the video content genuinely supports (typically 15-80+ across the full video; if the video is a question/PYQ session, convert ALL distinct questions from the video into MCQs). Do NOT stop early if more testable facts or questions exist.'
-      : `Create up to ${input.mcqCount} MCQs (aim for ${input.mcqCount} if the video has enough distinct testable facts or questions; never pad with duplicates or invented facts).`
-  return `Watch this YouTube lecture end to end and create complete study notes.
+      ? isChunk
+        ? `Create high-quality, non-duplicate MCQs strictly from this chunk (typically 5-15+ if testable facts/questions exist; if this chunk is a Q&A/PYQ session, extract ALL distinct questions in this chunk).`
+        : 'Create as many high-quality, non-duplicate MCQs as the video content genuinely supports (typically 15-80+ across the full video; if the video is a question/PYQ session, convert ALL distinct questions from the video into MCQs). Do NOT stop early if more testable facts or questions exist.'
+      : `Create up to ${perChunkMcq} MCQs (aim for ${perChunkMcq} if this ${isChunk ? 'chunk' : 'video'} has enough distinct testable facts or questions; never pad with duplicates or invented facts).`
+  const sectionRange = isChunk ? '2-4' : '4-12'
+  const summaryRange = isChunk ? '3-5' : '10-15'
+  const chunkHeader = isChunk
+    ? `CHUNKING NOTE: This is part ${input.chunkContext!.index + 1} of ${chunkTotal} of the video. Cover ONLY this part concisely and accurately — do NOT repeat intro/outro from other parts.\n\n`
+    : ''
+  return `${chunkHeader}Watch this YouTube lecture end to end and create complete study notes.
 
 VIDEO: ${input.videoTitle || 'Untitled'}${input.channel ? ` — ${input.channel}` : ''}
 ${input.durationSec ? `DURATION: ${formatClock(input.durationSec)}` : ''}
@@ -77,7 +93,7 @@ Return JSON in exactly this shape:
   "title": "the video's real title",
   "channel": "channel name",
   "durationSec": 0,
-  "overview": "2-3 sentences on what the video covers and why it matters for exams",
+  "overview": "${isChunk ? '1 short sentence summarizing this part' : '2-3 sentences on what the video covers and why it matters for exams'}",
   "sections": [
     {
       "heading": "specific chapter/topic heading",
@@ -92,7 +108,7 @@ Return JSON in exactly this shape:
       "visual": {"kind": "flow", "title": "short title", "steps": ["step 1", "step 2", "step 3"]}
     }
   ],
-  "summary": ["10-15 short revision lines, in video order"],
+  "summary": ["${summaryRange} short revision lines, in video order"],
   "mcqs": [
     {
       "question": "...",
@@ -106,11 +122,11 @@ Return JSON in exactly this shape:
 }
 
 Rules for this response:
-- 4-12 sections in video order. Cover the whole video evenly, not just the beginning.
+- ${sectionRange} sections in video order. Cover the whole ${isChunk ? 'part' : 'video'} evenly, not just the beginning.
 - startTime and timestamp are integer SECONDS from the video start (not a clock string). They must point to real video content.
 - points must not repeat across sections. Omit empty arrays/fields instead of writing filler.
 - questions: 1-4 pairs only when the video actually asks or solves them in that section. If the video is mostly Q&A, questions may carry the section and points can be few.
-- summary must contain 10 to 15 lines. Each line = one complete exam-ready fact (max ~22 words).
+- summary must contain ${summaryRange} lines. Each line = one complete exam-ready fact (max ~22 words).
 - ${countInstruction} Exactly 4 options, exactly ONE correct answer, shuffled positions.
 - Explanation: exactly 2 short lines/sentences, max ~35 words. State the reason, not just "option A is correct".
 - Mixed difficulty, balanced: roughly 30% easy, 50% medium, 20% hard.

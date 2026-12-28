@@ -63,6 +63,9 @@ export interface GenerateInput {
    *  long lectures work; the Admin pool path is time-limited by the
    *  Edge Function wall clock and suits shorter videos. */
   personalKey?: string
+  /** Optional pre-fetched oEmbed metadata from the preview card so we skip
+   *  a duplicate network round-trip before starting generation. */
+  initialMeta?: { title?: string; channel?: string }
 }
 
 interface GatewayPayload {
@@ -125,9 +128,9 @@ function parseGatewayJson(text: string | undefined): Record<string, unknown> {
 
 /**
  * Direct browser -> Gemini call with the student's OWN key (NoteTube design).
- * No server in the middle, so the 9-minute browser timeout applies instead
- * of the Edge Function's ~150s wall clock — this is the path that works
- * for long lectures. AQ/OAuth keys get one Bearer retry (NoteTube pattern).
+ * Disables unnecessary thinking tokens (`thinkingBudget: 0`) for much faster
+ * structured JSON output, with an automatic fallback retry if a model rejects
+ * `thinkingConfig`. AQ/OAuth keys get one Bearer retry (NoteTube pattern).
  */
 async function generateDirectWithUserKey(
   input: GenerateInput,
@@ -136,7 +139,8 @@ async function generateDirectWithUserKey(
 ): Promise<NotesData> {
   const apiKey = (input.personalKey || '').trim()
   const { language, style, mcqCount } = input.options
-  const body = JSON.stringify({
+  const maxOutputTokens = mcqCount === 'auto' || (typeof mcqCount === 'number' && mcqCount > 30) ? 65536 : 32768
+  const makeBody = (disableThinking: boolean) => JSON.stringify({
     systemInstruction: { parts: [{ text: NOTES_SYSTEM }] },
     contents: [
       { role: 'user', parts: [{ file_data: { file_uri: input.url } }, { text: prompt }] }
@@ -144,9 +148,10 @@ async function generateDirectWithUserKey(
     generationConfig: {
       temperature: 0.35,
       topP: 0.95,
-      maxOutputTokens: mcqCount === 'auto' || (typeof mcqCount === 'number' && mcqCount > 30) ? 65536 : 32768,
+      maxOutputTokens,
       responseMimeType: 'application/json',
-      responseSchema: NOTES_RESPONSE_SCHEMA
+      responseSchema: NOTES_RESPONSE_SCHEMA,
+      ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {})
     }
   })
   const controller = new AbortController()
@@ -154,9 +159,15 @@ async function generateDirectWithUserKey(
   const onAbort = () => controller.abort()
   input.signal?.addEventListener('abort', onAbort, { once: true })
   let lastMsg = 'AI ne jawab nahi diya. Dobara try karo.'
+  // Prefer ultra-fast lite model for short revision notes; standard flash for detailed notes.
+  const models =
+    style === 'short'
+      ? ['gemini-3.5-flash-lite', 'gemini-flash-latest']
+      : ['gemini-flash-latest', 'gemini-3.5-flash-lite']
   try {
-    for (const model of ['gemini-flash-latest', 'gemini-3.5-flash-lite']) {
+    for (const model of models) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
+      let body = makeBody(true)
       let res: Response
       try {
         res = await fetch(url, {
@@ -165,6 +176,19 @@ async function generateDirectWithUserKey(
           signal: controller.signal,
           body
         })
+        if (res.status === 400) {
+          const peek = (await res.clone().json().catch(() => null)) as { error?: { message?: string } } | null
+          const peekMsg = peek?.error?.message || ''
+          if (/thinking/i.test(peekMsg)) {
+            body = makeBody(false)
+            res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+              signal: controller.signal,
+              body
+            })
+          }
+        }
         if (res.status === 400 || res.status === 401 || res.status === 403) {
           const peek = (await res.clone().json().catch(() => null)) as { error?: { message?: string } } | null
           const peekMsg = peek?.error?.message || ''
@@ -223,7 +247,7 @@ async function generateDirectWithUserKey(
 }
 
 /** Merges per-chunk raw JSON pieces into one raw notes object for the sanitizer. */
-function mergeChunkRaws(raws: Record<string, unknown>[]): Record<string, unknown> {
+function mergeChunkRaws(raws: Record<string, unknown>[], maxMcqs?: number): Record<string, unknown> {
   let title = ''
   let overview = ''
   const sections: unknown[] = []
@@ -255,22 +279,76 @@ function mergeChunkRaws(raws: Record<string, unknown>[]): Record<string, unknown
       }
     }
   }
-  return { title, overview, sections, summary: summary.slice(0, 15), mcqs }
+  const cappedMcqs = typeof maxMcqs === 'number' && maxMcqs > 0 ? mcqs.slice(0, maxMcqs) : mcqs
+  return { title, overview, sections, summary: summary.slice(0, 15), mcqs: cappedMcqs }
 }
 
+const CHUNK_CONCURRENCY = 3
+
 /**
- * One generation, orchestrated in chunks when captions exist:
- * plan -> per-chunk calls (each well inside the Edge time limit, any
- * Admin-pool provider) -> merge -> sanitize. Videos without captions
- * fall back to the one-shot native Gemini watch (best for short videos).
+ * One generation, orchestrated in parallel chunks when captions exist:
+ * plan (in parallel with metadata) -> bounded parallel chunk calls
+ * (up to 3 at once, scaled output quotas) -> merge -> sanitize.
  */
 export async function generateNotesViaGateway(
   input: GenerateInput,
   onProgress?: (doneChunks: number, totalChunks: number) => void
 ): Promise<NotesData> {
-  const meta = await fetchVideoMeta(input.videoId)
   const { language, style, mcqCount } = input.options
-  const prompt = buildNotesPrompt({
+  const hasInitialMeta = Boolean(input.initialMeta?.title?.trim())
+  const metaPromise: Promise<VideoMetaLite> = hasInitialMeta
+    ? Promise.resolve({
+        videoId: input.videoId,
+        title: input.initialMeta!.title!.trim(),
+        channel: (input.initialMeta?.channel || '').trim(),
+        thumbnail: youtubeThumb(input.videoId)
+      })
+    : fetchVideoMeta(input.videoId)
+
+  // Student's own key present: go direct (long videos work; no Edge limit).
+  if (input.personalKey?.trim()) {
+    onProgress?.(0, 1)
+    const meta = await metaPromise
+    const prompt = buildNotesPrompt({
+      language,
+      style,
+      mcqCount,
+      videoTitle: meta.title,
+      channel: meta.channel,
+      durationSec: 0
+    })
+    const notes = await generateDirectWithUserKey(input, prompt, meta)
+    onProgress?.(1, 1)
+    return notes
+  }
+
+  const maxOutputTokens = mcqCount === 'auto' || (typeof mcqCount === 'number' && mcqCount > 30) ? 65536 : 32768
+  const makeBaseBody = (promptText: string): Record<string, unknown> => ({
+    action: 'video_notes',
+    videoUrl: input.url,
+    videoId: input.videoId,
+    prompt: promptText,
+    systemPrompt: NOTES_SYSTEM,
+    responseSchema: NOTES_RESPONSE_SCHEMA,
+    maxOutputTokens
+  })
+
+  // Kick off lightweight plan check in parallel with metadata fetch (zero waterfall).
+  const placeholderPrompt = buildNotesPrompt({
+    language,
+    style,
+    mcqCount,
+    videoTitle: input.initialMeta?.title?.trim() || '',
+    channel: (input.initialMeta?.channel || '').trim(),
+    durationSec: 0
+  })
+  const planPromise = gatewayPost({ ...makeBaseBody(placeholderPrompt), mode: 'plan' }, input.signal).catch((err) => {
+    if (err instanceof AppError && err.code === 'RATE_LIMITED') throw err
+    return null
+  })
+
+  const [meta, plan] = await Promise.all([metaPromise, planPromise])
+  const fullPrompt = buildNotesPrompt({
     language,
     style,
     mcqCount,
@@ -278,23 +356,7 @@ export async function generateNotesViaGateway(
     channel: meta.channel,
     durationSec: 0
   })
-  // Student's own key present: go direct (long videos work; no Edge limit).
-  if (input.personalKey?.trim()) {
-    onProgress?.(0, 1)
-    const notes = await generateDirectWithUserKey(input, prompt, meta)
-    onProgress?.(1, 1)
-    return notes
-  }
-
-  const baseBody: Record<string, unknown> = {
-    action: 'video_notes',
-    videoUrl: input.url,
-    videoId: input.videoId,
-    prompt,
-    systemPrompt: NOTES_SYSTEM,
-    responseSchema: NOTES_RESPONSE_SCHEMA,
-    maxOutputTokens: mcqCount === 'auto' || (typeof mcqCount === 'number' && mcqCount > 30) ? 65536 : 32768
-  }
+  const baseBody = makeBaseBody(fullPrompt)
   const normalizeOpts = {
     videoId: input.videoId,
     title: meta.title || 'YouTube video',
@@ -306,37 +368,48 @@ export async function generateNotesViaGateway(
     mcqCount
   }
 
-  // Plan first (light call). If planning itself fails, fall through to the
-  // one-shot path in the catch below via the native call.
-  let plan: GatewayPayload | null = null
-  try {
-    plan = await gatewayPost({ ...baseBody, mode: 'plan' }, input.signal)
-  } catch (err) {
-    if (err instanceof AppError && err.code === 'RATE_LIMITED') throw err
-    plan = null
-  }
-
   if (plan?.hasCaptions && typeof plan.chunkCount === 'number' && plan.chunkCount > 0) {
     const total = plan.chunkCount
     onProgress?.(0, total)
-    const raws: Record<string, unknown>[] = []
-    for (let i = 0; i < total; i++) {
-      if (input.signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
-      const chunkPayload = await gatewayPost(
-        { ...baseBody, mode: 'chunk', chunkIndex: i, chunkCount: total },
-        input.signal
-      )
-      raws.push(parseGatewayJson(chunkPayload.text))
-      onProgress?.(i + 1, total)
+    const raws: Record<string, unknown>[] = new Array(total)
+    let nextIndex = 0
+    let doneCount = 0
+    const workerCount = Math.min(CHUNK_CONCURRENCY, total)
+
+    const worker = async () => {
+      while (true) {
+        if (input.signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
+        const idx = nextIndex++
+        if (idx >= total) return
+        const chunkPrompt = buildNotesPrompt({
+          language,
+          style,
+          mcqCount,
+          videoTitle: meta.title,
+          channel: meta.channel,
+          durationSec: 0,
+          chunkContext: { index: idx, total }
+        })
+        const chunkPayload = await gatewayPost(
+          { ...makeBaseBody(chunkPrompt), mode: 'chunk', chunkIndex: idx, chunkCount: total },
+          input.signal
+        )
+        raws[idx] = parseGatewayJson(chunkPayload.text)
+        doneCount++
+        onProgress?.(doneCount, total)
+      }
     }
-    const notes = normalizeGeneratedNotes(mergeChunkRaws(raws), normalizeOpts)
+
+    await Promise.all(Array.from({ length: workerCount }, () => worker()))
+    const notes = normalizeGeneratedNotes(
+      mergeChunkRaws(raws, typeof mcqCount === 'number' ? mcqCount : undefined),
+      normalizeOpts
+    )
     assertNotes(notes)
     return notes
   }
 
-  // No usable captions: one-shot native Gemini watch via the Admin pool
-  // (best for shorter videos; long ones hit the Edge time limit — the
-  // student's own key path above is the long-lecture route).
+  // No usable captions: one-shot native Gemini watch via the Admin pool.
   const payload = await gatewayPost(baseBody, input.signal)
   const notes = normalizeGeneratedNotes(parseGatewayJson(payload.text), normalizeOpts)
   assertNotes(notes)

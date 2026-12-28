@@ -2529,6 +2529,16 @@ function AppContent({
       addToast('error', 'Cloud Sync Pending', errMsg);
     };
 
+    const handleVideoNotesJobEvent = (ev: Event) => {
+      const detail = (ev as CustomEvent)?.detail;
+      if (!detail?.title) return;
+      addToast(
+        detail.type === 'error' ? 'error' : 'success',
+        String(detail.title),
+        String(detail.message || '')
+      );
+    };
+
     const startupSyncTimer =
       typeof navigator !== 'undefined' && navigator.onLine
         ? setTimeout(pushPendingAdminData, 4000)
@@ -2540,6 +2550,7 @@ function AppContent({
     window.addEventListener('disha_cloud_sync_completed', handleCloudSyncCompleted);
     window.addEventListener('disha2020_import_cloud_synced', handleImportCloudSynced);
     window.addEventListener('disha2020_import_cloud_failed', handleImportCloudFailed);
+    window.addEventListener('disha_video_notes_job_event', handleVideoNotesJobEvent);
     return () => {
       if (startupSyncTimer) clearTimeout(startupSyncTimer);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
@@ -2548,6 +2559,7 @@ function AppContent({
       window.removeEventListener('disha_cloud_sync_completed', handleCloudSyncCompleted);
       window.removeEventListener('disha2020_import_cloud_synced', handleImportCloudSynced);
       window.removeEventListener('disha2020_import_cloud_failed', handleImportCloudFailed);
+      window.removeEventListener('disha_video_notes_job_event', handleVideoNotesJobEvent);
     };
   }, []);
 

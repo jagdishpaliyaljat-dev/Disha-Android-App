@@ -1006,7 +1006,16 @@ function json3ToTranscript(data: any): string {
   return lines.join("\n");
 }
 
+const VN_TRANSCRIPT_CACHE_TTL_MS = 5 * 60 * 1000;
+const VN_TRANSCRIPT_CACHE_MAX = 60;
+
 async function fetchVideoTranscript(videoId: string): Promise<string> {
+  const cache: Map<string, { text: string; exp: number }> =
+    ((globalThis as any).__vnTranscriptCache ||= new Map());
+  const hit = cache.get(videoId);
+  if (hit && hit.exp > Date.now()) {
+    return hit.text;
+  }
   try {
     const listRes = await fetch(`https://www.youtube.com/api/timedtext?v=${encodeURIComponent(videoId)}&type=list`, {
       headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36" },
@@ -1024,8 +1033,17 @@ async function fetchVideoTranscript(videoId: string): Promise<string> {
     if (!trackRes.ok) return "";
     const json = await trackRes.json().catch(() => null);
     const transcript = json3ToTranscript(json);
-    if (transcript.length <= 120_000) return transcript;
-    return `${transcript.slice(0, 120_000)}\n[...transcript ka baaki hissa lamba hone ki wajah se cut hai...]`;
+    const finalTranscript = transcript.length <= 120_000
+      ? transcript
+      : `${transcript.slice(0, 120_000)}\n[...transcript ka baaki hissa lamba hone ki wajah se cut hai...]`;
+    if (finalTranscript.trim()) {
+      if (cache.size >= VN_TRANSCRIPT_CACHE_MAX) {
+        const oldestKey = cache.keys().next().value;
+        if (oldestKey) cache.delete(oldestKey);
+      }
+      cache.set(videoId, { text: finalTranscript, exp: Date.now() + VN_TRANSCRIPT_CACHE_TTL_MS });
+    }
+    return finalTranscript;
   } catch {
     return "";
   }
@@ -2208,14 +2226,16 @@ Deno.serve(async (req: Request) => {
         const mName = modelAttempts[mi];
         let res: Response;
         const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`;
-        const geminiBody = JSON.stringify({
+        const makeGeminiBody = (disableThinking: boolean) => JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ role: "user", parts: [{ file_data: { file_uri: videoUrl } }, { text: prompt }] }],
           generationConfig: {
             temperature: 0.35, topP: 0.95, maxOutputTokens,
             responseMimeType: "application/json", responseSchema,
+            ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
           },
         });
+        let geminiBody = makeGeminiBody(true);
         try {
           res = await fetch(geminiUrl, {
             method: "POST",
@@ -2223,6 +2243,18 @@ Deno.serve(async (req: Request) => {
             signal: AbortSignal.timeout(240_000),
             body: geminiBody,
           });
+          if (res.status === 400) {
+            const peek = await res.clone().json().catch(() => null) as any;
+            if (/thinking/i.test(String(peek?.error?.message || ""))) {
+              geminiBody = makeGeminiBody(false);
+              res = await fetch(geminiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "x-goog-api-key": candidate.api_key },
+                signal: AbortSignal.timeout(240_000),
+                body: geminiBody,
+              });
+            }
+          }
           // Newer "AQ." auth keys and OAuth tokens are rejected in the
           // x-goog-api-key header but accepted as a Bearer token — retry once
           // with that scheme before giving up on this key (NoteTube pattern).
