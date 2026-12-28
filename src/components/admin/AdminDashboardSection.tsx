@@ -21,7 +21,6 @@ import { AdminAnimatedNumber } from "./AdminAnimatedNumber";
 import { ListRowSkeleton } from "./AdminSkeletonLoaders";
 import { getTotalDisplayCount } from "../../utils/questionsStorage";
 import { AdminLiveUserPulseStrip } from "./AdminLiveUserPulseStrip";
-import { ConcentricAura } from "./ConcentricAura";
 
 interface AdminDashboardSectionProps {
   onNavigateSection?: (
@@ -210,40 +209,6 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
 
   return (
     <div className="space-y-5 animate-in fade-in duration-300">
-      {/* Editorial Studio Hero Strip with ConcentricAura */}
-      <div className="relative overflow-hidden rounded-[26px] border-[0.75px] border-[#E8E5DF] bg-[#FFFFFF] px-[22px] py-6 sm:px-7 sm:py-7">
-        <ConcentricAura rings={5} innerSize={100} step={56} align="right" />
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1.5 min-w-0">
-            <div className="inline-flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#1F8A68]" aria-hidden="true" />
-              <span className="as-eyebrow text-[#7D7C76]">Editorial Console · Live</span>
-            </div>
-            <h2 className="as-headline-lg text-[#111110]">
-              Studio Overview
-            </h2>
-            <p className="as-body-sm text-[#7D7C76] max-w-md">
-              Monitor live students, question bank health, and daily platform activity.
-            </p>
-          </div>
-          <div className="flex items-end gap-5 shrink-0">
-            <div>
-              <p className="as-eyebrow text-[#7D7C76]">Subjects</p>
-              <p className="as-display-sm text-[#111110] tabular-nums mt-0.5">
-                {totalSubjectsDisplay.toLocaleString("en-IN")}
-              </p>
-            </div>
-            <div className="h-9 w-[0.75px] bg-[#E8E5DF]" aria-hidden="true" />
-            <div>
-              <p className="as-eyebrow text-[#7D7C76]">Questions</p>
-              <p className="as-display-sm text-[#0E5A46] tabular-nums mt-0.5">
-                {totalQuestionsDisplay.toLocaleString("en-IN")}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <AdminLiveUserPulseStrip
         onNavigateSection={(section) => {
           if (section === "students" || section === "users" || section === "activity") {
