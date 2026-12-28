@@ -584,8 +584,8 @@ export function LoginPage({
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="fixed inset-0 z-[100] bg-white dark:bg-ink-900 text-[#0B1F5B] dark:text-slate-50 overflow-y-auto overflow-x-hidden selection:bg-[#155EEF] selection:text-white pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
-      {/* Subtle Material 3 EduTech backdrop (Navy / Royal Blue / Gold tint) */}
+    <div className="fixed inset-0 z-[100] bg-[var(--disha-bg-canvas)] text-[var(--disha-text-primary)] overflow-y-auto overflow-x-hidden selection:bg-disha-purple selection:text-white pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
+      {/* Subtle Focused Study Desk backdrop (Royal Purple / Indigo / Amber tint) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 overflow-hidden"
@@ -594,14 +594,14 @@ export function LoginPage({
           className="absolute inset-0 opacity-[0.48] dark:opacity-[0.22]"
           style={{
             backgroundImage:
-              "radial-gradient(ellipse 80% 52% at 15% 0%, rgba(21, 94, 239, 0.12), transparent 65%), radial-gradient(ellipse 65% 48% at 92% 12%, rgba(11, 31, 91, 0.09), transparent 65%), radial-gradient(ellipse 50% 40% at 50% 100%, rgba(255, 184, 0, 0.09), transparent 70%)",
+              "radial-gradient(ellipse 80% 52% at 15% 0%, rgba(109, 40, 217, 0.14), transparent 65%), radial-gradient(ellipse 65% 48% at 92% 12%, rgba(76, 29, 149, 0.10), transparent 65%), radial-gradient(ellipse 50% 40% at 50% 100%, rgba(245, 158, 11, 0.08), transparent 70%)",
           }}
         />
         <div
           className="absolute inset-0 opacity-[0.28] dark:opacity-[0.12]"
           style={{
             backgroundImage:
-              "radial-gradient(rgba(11, 31, 91, 0.16) 1px, transparent 1px)",
+              "radial-gradient(rgba(109, 40, 217, 0.16) 1px, transparent 1px)",
             backgroundSize: "24px 24px",
             maskImage: "linear-gradient(to bottom, rgba(0,0,0,0.6), transparent 55%)",
             WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,0.6), transparent 55%)",
@@ -617,7 +617,7 @@ export function LoginPage({
               type="button"
               onClick={onClose}
               aria-label="Close sign in"
-              className="w-12 h-12 rounded-2xl bg-white dark:bg-ink-800 border border-[#CBD5E1] dark:border-ink-600 text-[#334155] dark:text-slate-300 hover:text-[#0B1F5B] dark:hover:text-white shadow-xs flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]"
+              className="w-12 h-12 rounded-2xl bg-white dark:bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] text-[var(--disha-text-secondary)] dark:text-slate-300 hover:text-[var(--disha-text-primary)] dark:hover:text-white shadow-xs flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <X className="w-5 h-5" />
             </button>
@@ -629,21 +629,21 @@ export function LoginPage({
           <div className="w-full">
             {/* App Brand Header (instant-visible, never stuck at opacity 0) */}
             <div className="flex flex-col items-center text-center">
-              <div className="relative w-[76px] h-[76px] rounded-[22px] bg-white border border-[#E2E8F0] shadow-[0_10px_24px_-10px_rgba(11,31,91,0.18)] ring-1 ring-[#FFB800]/35 flex items-center justify-center overflow-hidden p-1.5">
+              <div className="relative w-[76px] h-[76px] rounded-[20px] bg-white border border-[var(--disha-border-subtle)] shadow-[0_10px_24px_-10px_rgba(76,29,149,0.18)] ring-1 ring-disha-purple/20 flex items-center justify-center overflow-hidden p-1.5">
                 <AppLogo size="lg" variant="icon" showText={false} />
               </div>
               <div className="mt-3 flex items-center gap-2">
-                <span className="text-sm font-bold tracking-[0.2em] text-[#0B1F5B] dark:text-white">
+                <span className="text-sm font-bold tracking-[0.2em] text-[var(--disha-text-primary)] dark:text-white">
                   DISHA
                 </span>
-                <span className="px-2.5 py-0.5 rounded-lg bg-[#0B1F5B] text-[#FFB800] text-xs font-bold tracking-widest leading-none shadow-2xs">
+                <span className="px-2.5 py-0.5 rounded-lg bg-disha-purple-deep text-white text-xs font-bold tracking-widest leading-none shadow-2xs">
                   PYQ
                 </span>
               </div>
-              <h1 className="mt-3 text-2xl leading-tight font-bold tracking-tight text-[#0B1F5B] dark:text-white">
+              <h1 className="mt-3 text-2xl leading-tight font-bold tracking-tight text-[var(--disha-text-primary)] dark:text-white">
                 {headingText}
               </h1>
-              <p className="text-sm text-[#475569] dark:text-slate-400 font-medium mt-1 leading-relaxed">
+              <p className="text-sm text-[var(--disha-text-muted)] dark:text-slate-400 font-medium mt-1 leading-relaxed">
                 {subtitleText}
               </p>
 
@@ -652,9 +652,9 @@ export function LoginPage({
                 {["PYQs 2010–2026", "Practice & Test", "Mistake Bank"].map((label) => (
                   <span
                     key={label}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EEF3FF] dark:bg-ink-800 border border-[#155EEF]/15 dark:border-ink-600 text-xs font-semibold text-[#0B1F5B] dark:text-slate-200"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-surface)] border border-disha-purple/20 dark:border-[var(--disha-border-subtle)] text-xs font-semibold text-[var(--disha-text-primary)] dark:text-slate-200"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#155EEF] dark:bg-[#FFB800]" aria-hidden="true" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light" aria-hidden="true" />
                     {label}
                   </span>
                 ))}
@@ -662,11 +662,11 @@ export function LoginPage({
             </div>
 
             {/* Elevated Form Card */}
-            <section className="mt-5 bg-white dark:bg-ink-800 rounded-[24px] border border-[#E2E8F0] dark:border-ink-600 shadow-[0_18px_40px_-18px_rgba(11,31,91,0.22)] overflow-hidden">
-              {/* Signature Navy → Royal Blue → Golden Yellow hairline accent */}
+            <section className="mt-5 bg-[var(--disha-bg-surface)] rounded-[20px] border border-[var(--disha-border-subtle)] shadow-card overflow-hidden">
+              {/* Signature Royal Purple → Indigo hairline accent */}
               <div
                 aria-hidden="true"
-                className="h-1 w-full bg-gradient-to-r from-[#0B1F5B] via-[#155EEF] to-[#FFB800]"
+                className="h-1 w-full bg-gradient-to-r from-disha-purple-deep via-disha-purple to-disha-indigo"
               />
 
               <div className="p-5 sm:p-7">
@@ -676,7 +676,7 @@ export function LoginPage({
                   <div
                     role="tablist"
                     aria-label="Authentication mode"
-                    className="relative grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[#EEF3FF] dark:bg-ink-900 border border-[#CBD5E1]/70 dark:border-ink-600"
+                    className="relative grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)]"
                   >
                     <button
                       type="button"
@@ -684,17 +684,17 @@ export function LoginPage({
                       aria-selected={authMode === "signin"}
                       disabled={isLoading}
                       onClick={() => switchMode("signin")}
-                      className={`relative z-10 min-h-[44px] rounded-xl text-sm font-bold transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF] flex items-center justify-center gap-2 ${
+                      className={`relative z-10 min-h-[44px] rounded-xl text-sm font-bold transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple flex items-center justify-center gap-2 ${
                         authMode === "signin"
-                          ? "text-[#0B1F5B] dark:text-white"
-                          : "text-[#475569] dark:text-slate-300 hover:text-[#0B1F5B] dark:hover:text-white"
+                          ? "text-[var(--disha-text-primary)] dark:text-white"
+                          : "text-[var(--disha-text-muted)] dark:text-slate-300 hover:text-[var(--disha-text-primary)] dark:hover:text-white"
                       }`}
                     >
                       {authMode === "signin" && (
                         <motion.span
                           layoutId="auth-mode-active-pill"
                           transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                          className="absolute inset-0 -z-10 rounded-xl bg-white dark:bg-ink-800 shadow-xs border border-[#CBD5E1]/80 dark:border-ink-600"
+                          className="absolute inset-0 -z-10 rounded-xl bg-white dark:bg-[var(--disha-bg-surface)] shadow-xs border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)]"
                           aria-hidden="true"
                         />
                       )}
@@ -707,17 +707,17 @@ export function LoginPage({
                       aria-selected={authMode === "signup"}
                       disabled={isLoading}
                       onClick={() => switchMode("signup")}
-                      className={`relative z-10 min-h-[44px] rounded-xl text-sm font-bold transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF] flex items-center justify-center gap-2 ${
+                      className={`relative z-10 min-h-[44px] rounded-xl text-sm font-bold transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple flex items-center justify-center gap-2 ${
                         authMode === "signup"
-                          ? "text-[#0B1F5B] dark:text-white"
-                          : "text-[#475569] dark:text-slate-300 hover:text-[#0B1F5B] dark:hover:text-white"
+                          ? "text-[var(--disha-text-primary)] dark:text-white"
+                          : "text-[var(--disha-text-muted)] dark:text-slate-300 hover:text-[var(--disha-text-primary)] dark:hover:text-white"
                       }`}
                     >
                       {authMode === "signup" && (
                         <motion.span
                           layoutId="auth-mode-active-pill"
                           transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                          className="absolute inset-0 -z-10 rounded-xl bg-white dark:bg-ink-800 shadow-xs border border-[#CBD5E1]/80 dark:border-ink-600"
+                          className="absolute inset-0 -z-10 rounded-xl bg-white dark:bg-[var(--disha-bg-surface)] shadow-xs border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)]"
                           aria-hidden="true"
                         />
                       )}
@@ -730,7 +730,7 @@ export function LoginPage({
                     type="button"
                     disabled={isLoading}
                     onClick={() => switchMode("signin")}
-                    className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl bg-[#EEF3FF] dark:bg-ink-700 text-xs font-bold text-[#0B1F5B] dark:text-[#93C5FD] hover:bg-[#E2ECFF] transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-ink-700 text-xs font-bold text-[var(--disha-text-primary)] dark:text-disha-purple-light hover:bg-disha-purple/15 transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
                     <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                     <span>Back to Sign In</span>
@@ -750,12 +750,12 @@ export function LoginPage({
                     <div>
                       <label
                         htmlFor="login-fullname"
-                        className="block text-xs font-semibold text-[#0B1F5B] dark:text-slate-200 mb-1.5"
+                        className="block text-xs font-semibold text-[var(--disha-text-primary)] dark:text-slate-200 mb-1.5"
                       >
                         Full Name
                       </label>
                       <div className="relative group">
-                        <User className="w-4 h-4 text-[#155EEF] dark:text-[#93C5FD] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors" aria-hidden="true" />
+                        <User className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors" aria-hidden="true" />
                         <input
                           ref={fullNameInputRef}
                           id="login-fullname"
@@ -766,7 +766,7 @@ export function LoginPage({
                           onChange={(e) => setFullName(e.target.value)}
                           placeholder="Enter your full name"
                           disabled={isLoading}
-                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[#F4F7FC] dark:bg-ink-900 border border-[#CBD5E1] dark:border-ink-600 text-base text-[#0B1F5B] dark:text-slate-100 placeholder:text-[#64748B] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-ink-800 focus:outline-none focus:border-[#155EEF] dark:focus:border-[#60A5FA] focus:ring-4 focus:ring-[#155EEF]/15 transition-ui disabled:opacity-60"
+                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
                         />
                       </div>
                     </div>
@@ -776,7 +776,7 @@ export function LoginPage({
                     <div>
                       <label
                         htmlFor="login-email"
-                        className="block text-xs font-semibold text-[#0B1F5B] dark:text-slate-200 mb-1.5"
+                        className="block text-xs font-semibold text-[var(--disha-text-primary)] dark:text-slate-200 mb-1.5"
                       >
                         {authMode === "reset"
                           ? "Email address"
@@ -786,9 +786,9 @@ export function LoginPage({
                       </label>
                       <div className="relative">
                         {authMode === "signin" && parseLoginIdentifier(email)?.kind === "phone" ? (
-                          <Smartphone className="w-4 h-4 text-[#155EEF] dark:text-[#93C5FD] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                          <Smartphone className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                         ) : (
-                          <Mail className="w-4 h-4 text-[#155EEF] dark:text-[#93C5FD] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                          <Mail className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                         )}
                         <input
                           id="login-email"
@@ -816,7 +816,7 @@ export function LoginPage({
                               : "10-digit mobile or email"
                           }
                           disabled={isLoading}
-                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[#F4F7FC] dark:bg-ink-900 border border-[#CBD5E1] dark:border-ink-600 text-base text-[#0B1F5B] dark:text-slate-100 placeholder:text-[#64748B] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-ink-800 focus:outline-none focus:border-[#155EEF] dark:focus:border-[#60A5FA] focus:ring-4 focus:ring-[#155EEF]/15 transition-ui disabled:opacity-60"
+                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
                         />
                       </div>
                     </div>
@@ -826,12 +826,12 @@ export function LoginPage({
                     <div>
                       <label
                         htmlFor="login-mobile"
-                        className="block text-xs font-semibold text-[#0B1F5B] dark:text-slate-200 mb-1.5"
+                        className="block text-xs font-semibold text-[var(--disha-text-primary)] dark:text-slate-200 mb-1.5"
                       >
                         Mobile Number *
                       </label>
                       <div className="relative">
-                        <Smartphone className="w-4 h-4 text-[#155EEF] dark:text-[#93C5FD] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                        <Smartphone className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                         <input
                           id="login-mobile"
                           name="tel"
@@ -848,7 +848,7 @@ export function LoginPage({
                           }}
                           placeholder="10-digit mobile number"
                           disabled={isLoading}
-                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[#F4F7FC] dark:bg-ink-900 border border-[#CBD5E1] dark:border-ink-600 text-base text-[#0B1F5B] dark:text-slate-100 placeholder:text-[#64748B] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-ink-800 focus:outline-none focus:border-[#155EEF] dark:focus:border-[#60A5FA] focus:ring-4 focus:ring-[#155EEF]/15 transition-ui disabled:opacity-60 tabular-nums"
+                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60 tabular-nums"
                         />
                       </div>
                     </div>
@@ -859,7 +859,7 @@ export function LoginPage({
                       <div className="flex items-center justify-between mb-1.5">
                         <label
                           htmlFor={authMode === "update-password" ? "login-new-password" : "login-password"}
-                          className="block text-xs font-semibold text-[#0B1F5B] dark:text-slate-200"
+                          className="block text-xs font-semibold text-[var(--disha-text-primary)] dark:text-slate-200"
                         >
                           {authMode === "update-password" ? "New Password" : "Password"}
                         </label>
@@ -868,14 +868,14 @@ export function LoginPage({
                             type="button"
                             disabled={isLoading}
                             onClick={() => switchMode("reset")}
-                            className="min-h-[48px] inline-flex items-center px-1 -my-2 text-xs font-semibold text-[#155EEF] dark:text-[#93C5FD] hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF] rounded-sm"
+                            className="min-h-[48px] inline-flex items-center px-1 -my-2 text-xs font-semibold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-sm"
                           >
                             Forgot password?
                           </button>
                         )}
                       </div>
                       <div className="relative">
-                        <Lock className="w-4 h-4 text-[#155EEF] dark:text-[#93C5FD] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                        <Lock className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                         <input
                           id={authMode === "update-password" ? "login-new-password" : "login-password"}
                           name="password"
@@ -890,14 +890,14 @@ export function LoginPage({
                           }}
                           placeholder="Minimum 6 characters"
                           disabled={isLoading}
-                          className="w-full min-h-[48px] pl-10 pr-12 rounded-xl bg-[#F4F7FC] dark:bg-ink-900 border border-[#CBD5E1] dark:border-ink-600 text-base text-[#0B1F5B] dark:text-slate-100 placeholder:text-[#64748B] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-ink-800 focus:outline-none focus:border-[#155EEF] dark:focus:border-[#60A5FA] focus:ring-4 focus:ring-[#155EEF]/15 transition-ui disabled:opacity-60"
+                          className="w-full min-h-[48px] pl-10 pr-12 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
                         />
                         <button
                           type="button"
                           disabled={isLoading}
                           onClick={() => setShowPassword((prev) => !prev)}
                           aria-label={showPassword ? "Hide password" : "Show password"}
-                          className="absolute right-0.5 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full flex items-center justify-center text-[#475569] dark:text-slate-400 hover:text-[#155EEF] dark:hover:text-white transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]"
+                          className="absolute right-0.5 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full flex items-center justify-center text-[var(--disha-text-muted)] dark:text-slate-400 hover:text-disha-purple dark:hover:text-white transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                         >
                           {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                         </button>
@@ -909,12 +909,12 @@ export function LoginPage({
                     <div>
                       <label
                         htmlFor="login-confirm-password"
-                        className="block text-xs font-semibold text-[#0B1F5B] dark:text-slate-200 mb-1.5"
+                        className="block text-xs font-semibold text-[var(--disha-text-primary)] dark:text-slate-200 mb-1.5"
                       >
                         Confirm New Password
                       </label>
                       <div className="relative">
-                        <Lock className="w-4 h-4 text-[#155EEF] dark:text-[#93C5FD] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                        <Lock className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                         <input
                           id="login-confirm-password"
                           type={showPassword ? "text" : "password"}
@@ -924,7 +924,7 @@ export function LoginPage({
                           onChange={(e) => setConfirmPassword(e.target.value)}
                           placeholder="Re-enter your new password"
                           disabled={isLoading}
-                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[#F4F7FC] dark:bg-ink-900 border border-[#CBD5E1] dark:border-ink-600 text-base text-[#0B1F5B] dark:text-slate-100 placeholder:text-[#64748B] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-ink-800 focus:outline-none focus:border-[#155EEF] dark:focus:border-[#60A5FA] focus:ring-4 focus:ring-[#155EEF]/15 transition-ui disabled:opacity-60"
+                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
                         />
                       </div>
                     </div>
@@ -967,14 +967,14 @@ export function LoginPage({
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full min-h-[52px] py-3 px-6 rounded-2xl bg-[#0B1F5B] hover:bg-[#102A78] text-white font-bold text-base shadow-[0_12px_26px_-10px_rgba(11,31,91,0.55)] active:scale-[0.985] transition-ui cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#155EEF] dark:focus-visible:ring-offset-ink-800"
+                    className="w-full min-h-[52px] py-3 px-6 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-base shadow-card active:scale-[0.985] transition-ui cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-disha-purple dark:focus-visible:ring-offset-ink-800"
                   >
                     {activeAction === "email" ? (
                       <InlineSpinner size="sm" />
                     ) : (
                       <>
                         <span>{submitLabel}</span>
-                        <ArrowRight className="w-5 h-5 text-[#FFB800] shrink-0" aria-hidden="true" />
+                        <ArrowRight className="w-5 h-5 text-white/90 shrink-0" aria-hidden="true" />
                       </>
                     )}
                   </button>
@@ -985,14 +985,14 @@ export function LoginPage({
             {/* Guest mode permanently removed — login is mandatory. */}
 
             {/* Trust pill */}
-            <div className="mt-3.5 w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-[#F4F7FC] dark:bg-ink-800 border border-[#E2E8F0] dark:border-ink-600 flex items-center justify-center gap-2 text-center">
-              <ShieldCheck className="w-4 h-4 text-[#155EEF] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
-              <span className="text-xs font-medium text-[#334155] dark:text-slate-200">
+            <div className="mt-3.5 w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] flex items-center justify-center gap-2 text-center">
+              <ShieldCheck className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0" aria-hidden="true" />
+              <span className="text-xs font-medium text-[var(--disha-text-secondary)] dark:text-slate-200">
                 Encrypted cloud sync for bookmarks &amp; mock history
               </span>
             </div>
 
-            <p className="mt-3 px-2 text-xs font-medium text-[#475569] dark:text-slate-400 text-center leading-relaxed">
+            <p className="mt-3 px-2 text-xs font-medium text-[var(--disha-text-muted)] dark:text-slate-400 text-center leading-relaxed">
               By continuing, you agree to our{" "}
               <a
                 href="/terms-of-service"
@@ -1000,7 +1000,7 @@ export function LoginPage({
                   e.preventDefault();
                   window.location.href = "/terms-of-service";
                 }}
-                className="inline-flex items-center min-h-[44px] px-0.5 -my-2 text-[#155EEF] dark:text-[#93C5FD] font-semibold underline underline-offset-2 decoration-[#155EEF]/30 hover:decoration-[#155EEF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF] rounded-sm"
+                className="inline-flex items-center min-h-[44px] px-0.5 -my-2 text-disha-purple dark:text-disha-purple-light font-semibold underline underline-offset-2 decoration-disha-purple/35 hover:decoration-disha-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-sm"
               >
                 Terms of Service
               </a>{" "}
@@ -1011,7 +1011,7 @@ export function LoginPage({
                   e.preventDefault();
                   window.location.href = "/privacy-policy";
                 }}
-                className="inline-flex items-center min-h-[44px] px-0.5 -my-2 text-[#155EEF] dark:text-[#93C5FD] font-semibold underline underline-offset-2 decoration-[#155EEF]/30 hover:decoration-[#155EEF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF] rounded-sm"
+                className="inline-flex items-center min-h-[44px] px-0.5 -my-2 text-disha-purple dark:text-disha-purple-light font-semibold underline underline-offset-2 decoration-disha-purple/35 hover:decoration-disha-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-sm"
               >
                 Privacy Policy
               </a>
