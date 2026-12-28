@@ -98,6 +98,28 @@
     /* Skeleton loading pair (base block + softer block) */
     --disha-skeleton-base: #E2DCF0;
     --disha-skeleton-soft: #EDE9F7;
+
+    /* Auth screen (always light native palette, Choice 4B) */
+    --auth-canvas: #FFFFFF;
+    --auth-desk: #F3F6FC;
+    --auth-blob: #E8EFFC;
+    --auth-blob-accent: #DCE7FA;
+    --auth-navy: #041A46;
+    --auth-navy-top: #0B2E73;
+    --auth-navy-hover: #072663;
+    --auth-blue: #1248B8;
+    --auth-gold: #F4B400;
+    --auth-input-bg: #F6F8FC;
+    --auth-input-focus: #FFFFFF;
+    --auth-input-icon: #475569;
+    --auth-border: #DCE3EE;
+    --auth-border-hover: #C2CEE0;
+    --auth-muted: #58677E;
+    --auth-placeholder: #738299;
+    --auth-cta-shadow: 0 12px 26px -10px rgb(4 26 70 / 0.44), 0 4px 10px -3px rgb(4 26 70 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.18);
+    --auth-cta-shadow-hover: 0 16px 30px -10px rgb(4 26 70 / 0.50), 0 6px 12px -3px rgb(4 26 70 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.22);
+    --auth-input-shadow: 0 1px 2px rgb(4 26 70 / 0.04);
+    --auth-sheet-shadow: 0 24px 64px -22px rgb(4 26 70 / 0.14), 0 4px 16px -6px rgb(4 26 70 / 0.06);
   }
 
   :root.dark {

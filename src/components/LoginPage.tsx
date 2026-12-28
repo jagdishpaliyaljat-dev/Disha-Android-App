@@ -6,13 +6,10 @@ import {
   User,
   Eye,
   EyeOff,
-  ArrowLeft,
+  ChevronLeft,
   ArrowRight,
-  ShieldCheck,
   CheckCircle2,
-  CirclePlus,
-  GraduationCap,
-  LogIn,
+  ShieldCheck,
   UserCheck,
   X,
 } from "lucide-react";
@@ -83,6 +80,7 @@ export function LoginPage({
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [activeAction, setActiveAction] = useState<ActiveAuthAction>(null);
   const activeActionRef = React.useRef<ActiveAuthAction>(null);
   const fullNameInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -184,6 +182,10 @@ export function LoginPage({
     setAuthMode(nextMode);
     if (nextMode !== "signup") {
       setSignupPhone("");
+    }
+    if (nextMode !== "signup" && nextMode !== "update-password") {
+      setConfirmPassword("");
+      setShowConfirmPassword(false);
     }
     setConfigNotice(null);
     setSuccessNotice(null);
@@ -328,6 +330,10 @@ export function LoginPage({
       }
       if (password.length < 6) {
         setConfigNotice("Password must be at least 6 characters.");
+        return;
+      }
+      if (password !== confirmPassword) {
+        setConfigNotice("Passwords do not match.");
         return;
       }
       resolvedSignupEmail = trimmedEmail;
@@ -565,475 +571,530 @@ export function LoginPage({
 
   const headingText =
     authMode === "signup"
-      ? "Create your account"
+      ? "Create Account"
       : authMode === "reset"
-      ? "Reset your password"
+      ? "Forgot Password"
       : authMode === "update-password"
-      ? "Set a new password"
-      : "Welcome back";
+      ? "Set New Password"
+      : "Welcome Back";
 
   const subtitleText =
     authMode === "signup"
-      ? "Start practicing official PYQs & OMR mock tests"
+      ? "Start your preparation journey"
       : authMode === "reset"
-      ? "Enter your email to receive a password reset link"
+      ? "Enter your email to receive a reset link"
       : authMode === "update-password"
-      ? "Choose a strong password for your DISHA PYQ account"
-      : "Sign in to continue your exam preparation";
+      ? "Choose a strong password for your account"
+      : "Login to continue";
 
   const submitLabel =
     authMode === "signup"
-      ? "Create Account"
+      ? "Register"
       : authMode === "reset"
       ? "Send Reset Link"
       : authMode === "update-password"
       ? "Update Password"
-      : "Sign In";
+      : "Login";
+
+  const isSignup = authMode === "signup";
+  const showBackChevron = authMode === "signup" || authMode === "reset";
+  const isTypingPhone =
+    authMode === "signin" &&
+    email.trim().length >= 3 &&
+    !email.includes("@") &&
+    /^[+\d\s()-]+$/.test(email.trim());
+
+  const inputBaseClass =
+    "w-full min-h-[52px] h-[52px] pl-12 pr-4 rounded-2xl bg-[var(--auth-input-bg)] border border-[var(--auth-border)] hover:border-[var(--auth-border-hover)] shadow-[var(--auth-input-shadow)] text-[15px] font-medium text-[var(--auth-navy)] placeholder:font-normal placeholder:text-[var(--auth-placeholder)] focus:bg-[var(--auth-input-focus)] focus:outline-none focus:border-[var(--auth-blue)] focus:ring-4 focus:ring-[var(--auth-blue)]/10 transition-ui disabled:opacity-60";
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="fixed inset-0 z-[100] bg-[var(--disha-bg-canvas)] text-[var(--disha-text-primary)] overflow-y-auto overflow-x-hidden selection:bg-disha-purple selection:text-white pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
-      {/* Subtle Focused Study Desk backdrop (Royal Purple / Indigo / Amber tint) */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 overflow-hidden"
+        style={{ colorScheme: "light" }}
+        className="fixed inset-0 z-[100] bg-[var(--auth-canvas)] sm:bg-[var(--auth-desk)] text-[var(--auth-navy)] overflow-y-auto overflow-x-hidden selection:bg-[var(--auth-navy)] selection:text-white pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
       >
+        {/* Soft atmospheric ambient wash (no crude flat corner triangles) */}
         <div
-          className="absolute inset-0 opacity-[0.48] dark:opacity-[0.22]"
-          style={{
-            backgroundImage:
-              "radial-gradient(ellipse 80% 52% at 15% 0%, rgba(109, 40, 217, 0.14), transparent 65%), radial-gradient(ellipse 65% 48% at 92% 12%, rgba(76, 29, 149, 0.10), transparent 65%), radial-gradient(ellipse 50% 40% at 50% 100%, rgba(245, 158, 11, 0.08), transparent 70%)",
-          }}
-        />
-        <div
-          className="absolute inset-0 opacity-[0.28] dark:opacity-[0.12]"
-          style={{
-            backgroundImage:
-              "radial-gradient(rgba(109, 40, 217, 0.16) 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
-            maskImage: "linear-gradient(to bottom, rgba(0,0,0,0.6), transparent 55%)",
-            WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,0.6), transparent 55%)",
-          }}
-        />
-      </div>
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 overflow-hidden"
+        >
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage:
+                "radial-gradient(ellipse 75% 48% at 10% 0%, rgba(18, 72, 184, 0.085), transparent 62%), radial-gradient(ellipse 65% 46% at 92% 100%, rgba(18, 72, 184, 0.075), transparent 62%), radial-gradient(ellipse 46% 32% at 88% 8%, rgba(244, 180, 0, 0.06), transparent 65%)",
+            }}
+          />
+          <div
+            className="absolute inset-0 opacity-[0.35]"
+            style={{
+              backgroundImage:
+                "radial-gradient(rgba(4, 26, 70, 0.075) 1px, transparent 1px)",
+              backgroundSize: "26px 26px",
+              maskImage:
+                "radial-gradient(ellipse 80% 55% at 50% 0%, rgba(0,0,0,0.65), transparent 72%)",
+              WebkitMaskImage:
+                "radial-gradient(ellipse 80% 55% at 50% 0%, rgba(0,0,0,0.65), transparent 72%)",
+            }}
+          />
+        </div>
 
-      <div className="relative z-10 min-h-full flex flex-col px-4 sm:px-6 py-4 sm:py-6">
-        {/* Top bar: close button (only when non-mandatory) */}
-        {!isMandatory && onClose && (
-          <div className="w-full max-w-[420px] mx-auto flex justify-end mb-2">
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close sign in"
-              className="w-11 h-11 rounded-2xl bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] text-[var(--disha-text-secondary)] dark:text-slate-300 hover:text-[var(--disha-text-primary)] dark:hover:text-white shadow-xs flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        )}
-
-        {/* Focused single-column native app auth layout on all screen sizes */}
-        <div className="w-full max-w-[420px] mx-auto my-auto py-2">
-          <div className="w-full">
-            {/* Cohesive Royal Purple brand lockup (no box-in-a-box or app-explain clutter) */}
-            <div className="flex flex-col items-center text-center">
-              <div className="inline-flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-disha-purple text-white shadow-[0_8px_20px_-6px_rgba(109,40,217,0.45)] flex items-center justify-center shrink-0">
-                  <GraduationCap className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div className="flex items-center gap-1.5 leading-none">
-                  <span className="text-lg font-bold tracking-[0.14em] text-[var(--disha-text-primary)] dark:text-white">
-                    DISHA
-                  </span>
-                  <span className="px-2 py-0.5 rounded-md bg-disha-purple-deep text-white text-xs font-bold tracking-widest leading-none">
-                    PYQ
-                  </span>
-                </div>
-              </div>
-              <h1 className="mt-4 text-2xl leading-tight font-bold tracking-tight text-[var(--disha-text-primary)] dark:text-white">
-                {headingText}
-              </h1>
-              <p className="text-sm text-[var(--disha-text-muted)] dark:text-slate-400 font-medium mt-1 leading-relaxed">
-                {subtitleText}
-              </p>
-            </div>
-
-            {/* Elevated Form Card */}
-            <section className="mt-4 bg-[var(--disha-bg-surface)] rounded-[20px] border border-[var(--disha-border-subtle)] shadow-card overflow-hidden">
-              {/* Signature Royal Purple → Indigo hairline accent */}
-              <div
-                aria-hidden="true"
-                className="h-1 w-full bg-gradient-to-r from-disha-purple-deep via-disha-purple to-disha-indigo"
-              />
-
-              <div className="p-5 sm:p-6">
-
-                {/* Mode Switcher — silky sliding segmented control */}
-                {authMode === "signin" || authMode === "signup" ? (
-                  <div
-                    role="tablist"
-                    aria-label="Authentication mode"
-                    className="relative grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)]"
-                  >
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={authMode === "signin"}
-                      disabled={isLoading}
-                      onClick={() => switchMode("signin")}
-                      className={`relative z-10 min-h-[44px] rounded-xl text-sm font-bold transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple flex items-center justify-center gap-2 ${
-                        authMode === "signin"
-                          ? "text-[var(--disha-text-primary)] dark:text-white"
-                          : "text-[var(--disha-text-muted)] dark:text-slate-300 hover:text-[var(--disha-text-primary)] dark:hover:text-white"
-                      }`}
-                    >
-                      {authMode === "signin" && (
-                        <motion.span
-                          layoutId="auth-mode-active-pill"
-                          transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                          className="absolute inset-0 -z-10 rounded-xl bg-white dark:bg-[var(--disha-bg-surface)] shadow-xs border border-[var(--disha-border-subtle)]"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>Sign In</span>
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={authMode === "signup"}
-                      disabled={isLoading}
-                      onClick={() => switchMode("signup")}
-                      className={`relative z-10 min-h-[44px] rounded-xl text-sm font-bold transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple flex items-center justify-center gap-2 ${
-                        authMode === "signup"
-                          ? "text-[var(--disha-text-primary)] dark:text-white"
-                          : "text-[var(--disha-text-muted)] dark:text-slate-300 hover:text-[var(--disha-text-primary)] dark:hover:text-white"
-                      }`}
-                    >
-                      {authMode === "signup" && (
-                        <motion.span
-                          layoutId="auth-mode-active-pill"
-                          transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                          className="absolute inset-0 -z-10 rounded-xl bg-white dark:bg-[var(--disha-bg-surface)] shadow-xs border border-[var(--disha-border-subtle)]"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <CirclePlus className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>Create Account</span>
-                    </button>
-                  </div>
-                ) : authMode === "reset" ? (
-                  <button
+        <div className="relative z-10 min-h-full flex flex-col sm:items-center sm:justify-center px-5 sm:px-6 py-4 sm:py-4">
+          {/* Mobile: seamless edge-to-edge native canvas. Desktop: refined elevated app sheet */}
+          <div className="relative w-full max-w-[400px] sm:max-w-[420px] mx-auto my-auto sm:my-0 py-3 sm:px-8 sm:py-5 sm:bg-[var(--auth-canvas)] sm:rounded-[28px] sm:border sm:border-[var(--auth-border)]/80 sm:shadow-[var(--auth-sheet-shadow)]">
+            {/* Floating overlay header controls — never shift centered content vertically */}
+            {(showBackChevron || (!isMandatory && onClose)) && (
+              <div className="absolute top-1 left-0 right-0 sm:top-4 sm:left-4 sm:right-4 flex items-center justify-between pointer-events-none z-20">
+                {showBackChevron ? (
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.92 }}
                     disabled={isLoading}
                     onClick={() => switchMode("signin")}
-                    className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-ink-700 text-xs font-bold text-[var(--disha-text-primary)] dark:text-disha-purple-light hover:bg-disha-purple/15 transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                    aria-label="Back to Login"
+                    className="pointer-events-auto min-w-[44px] min-h-[44px] rounded-full bg-[var(--auth-input-bg)] border border-[var(--auth-border)]/80 shadow-[var(--auth-input-shadow)] flex items-center justify-center text-[var(--auth-navy)] hover:bg-[var(--auth-blob)] hover:border-[var(--auth-border-hover)] transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-blue)]"
                   >
-                    <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                    <span>Back to Sign In</span>
-                  </button>
-                ) : null}
+                    <ChevronLeft className="w-5 h-5 stroke-[2.25]" aria-hidden="true" />
+                  </motion.button>
+                ) : (
+                  <span aria-hidden="true" />
+                )}
 
-                {/* Email / Mobile & Password Form */}
-                <form
-                  key={authMode}
-                  method="post"
-                  action="#"
-                  onSubmit={handleEmailSubmit}
-                  noValidate
-                  className="mt-5 space-y-4"
+                {!isMandatory && onClose && (
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.92 }}
+                    onClick={onClose}
+                    aria-label="Close sign in"
+                    className="pointer-events-auto min-w-[44px] min-h-[44px] rounded-full bg-[var(--auth-input-bg)] border border-[var(--auth-border)]/80 shadow-[var(--auth-input-shadow)] flex items-center justify-center text-[var(--auth-muted)] hover:text-[var(--auth-navy)] hover:bg-[var(--auth-blob)] hover:border-[var(--auth-border-hover)] transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-blue)]"
+                  >
+                    <X className="w-4.5 h-4.5 stroke-[2]" aria-hidden="true" />
+                  </motion.button>
+                )}
+              </div>
+            )}
+
+            {/* Official DISHA PYQ Brand Emblem with subtle radial halo */}
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col items-center text-center pt-1 sm:pt-0"
+            >
+              <div className="relative flex items-center justify-center">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-8 -inset-y-4 rounded-full opacity-70"
+                  style={{
+                    backgroundImage:
+                      "radial-gradient(closest-side, rgba(18, 72, 184, 0.10), transparent)",
+                  }}
+                />
+                <picture className="relative block">
+                  <source srcSet="/brand-logo-transparent.webp" type="image/webp" />
+                  <img
+                    src="/brand-logo-transparent.png"
+                    alt="DISHA PYQ — Prepare, Practice, Excel"
+                    width={220}
+                    height={146}
+                    decoding="async"
+                    className={`mx-auto h-auto object-contain select-none transition-ui ${
+                      isSignup ? "w-[134px] sm:w-[126px]" : "w-[168px] sm:w-[144px]"
+                    }`}
+                  />
+                </picture>
+              </div>
+
+              {authMode === "signin" && (
+                <p className="mt-2 sm:mt-1.5 inline-flex items-center justify-center gap-2 px-3 py-1 rounded-full bg-[var(--auth-blob)]/55 border border-[var(--auth-blob-accent)] text-[12px] font-bold tracking-wider text-[var(--auth-navy)]">
+                  <span>Prepare</span>
+                  <span
+                    aria-hidden="true"
+                    className="w-1.5 h-1.5 rounded-full bg-[var(--auth-gold)] shrink-0"
+                  />
+                  <span>Practice</span>
+                  <span
+                    aria-hidden="true"
+                    className="w-1.5 h-1.5 rounded-full bg-[var(--auth-gold)] shrink-0"
+                  />
+                  <span>Excel</span>
+                </p>
+              )}
+            </motion.div>
+
+            {/* Animated mode body: instant mount + smooth slide/fade entrance */}
+            <motion.div
+              key={authMode}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="text-center">
+                <h1
+                  className={`${
+                    isSignup ? "mt-3.5 sm:mt-2.5 text-[25px]" : "mt-5 sm:mt-3.5 text-[28px] sm:text-[26px]"
+                  } leading-tight font-bold tracking-[-0.025em] text-[var(--auth-navy)]`}
                 >
-                  {authMode === "signup" && (
-                    <div>
-                      <label
-                        htmlFor="login-fullname"
-                        className="block text-xs font-semibold text-[var(--disha-text-primary)] dark:text-slate-200 mb-1.5"
-                      >
-                        Full Name
-                      </label>
-                      <div className="relative group">
-                        <User className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors" aria-hidden="true" />
-                        <input
-                          ref={fullNameInputRef}
-                          id="login-fullname"
-                          name="name"
-                          type="text"
-                          autoComplete="name"
-                          value={fullName}
-                          onChange={(e) => setFullName(e.target.value)}
-                          placeholder="Enter your full name"
-                          disabled={isLoading}
-                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
-                        />
-                      </div>
-                    </div>
-                  )}
+                  {headingText}
+                </h1>
+                <p className="mt-1 sm:mt-0.5 text-[14px] sm:text-[14px] font-medium text-[var(--auth-muted)] leading-snug">
+                  {subtitleText}
+                </p>
+              </div>
 
-                  {authMode !== "update-password" && (
-                    <div>
-                      <label
-                        htmlFor="login-email"
-                        className="block text-xs font-semibold text-[var(--disha-text-primary)] dark:text-slate-200 mb-1.5"
-                      >
-                        {authMode === "reset"
-                          ? "Email address"
-                          : authMode === "signup"
-                          ? "Email Address *"
-                          : "Email or Mobile Number"}
-                      </label>
-                      <div className="relative">
-                        {authMode === "signin" && parseLoginIdentifier(email)?.kind === "phone" ? (
-                          <Smartphone className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-                        ) : (
-                          <Mail className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-                        )}
-                        <input
-                          id="login-email"
-                          name="email"
-                          type="email"
-                          required={authMode === "signup" || authMode === "reset"}
-                          aria-required={authMode === "signup" || authMode === "reset" ? "true" : undefined}
-                          aria-label={
-                            authMode === "reset"
-                              ? "Email address"
-                              : authMode === "signup"
-                              ? "Email Address"
-                              : "Email or Mobile Number"
-                          }
-                          inputMode={authMode === "reset" || authMode === "signup" ? "email" : "text"}
-                          autoComplete={authMode === "signup" ? "email" : "username"}
-                          value={email}
-                          onChange={(e) => {
-                            userEditedRef.current = true;
-                            setEmail(e.target.value);
-                          }}
-                          placeholder={
-                            authMode === "reset" || authMode === "signup"
-                              ? "student@example.com"
-                              : "10-digit mobile or email"
-                          }
-                          disabled={isLoading}
-                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {authMode === "signup" && (
-                    <div>
-                      <label
-                        htmlFor="login-mobile"
-                        className="block text-xs font-semibold text-[var(--disha-text-primary)] dark:text-slate-200 mb-1.5"
-                      >
-                        Mobile Number *
-                      </label>
-                      <div className="relative">
-                        <Smartphone className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-                        <input
-                          id="login-mobile"
-                          name="tel"
-                          type="tel"
-                          required
-                          aria-required="true"
-                          aria-label="Mobile Number"
-                          inputMode="tel"
-                          autoComplete="tel-national"
-                          value={signupPhone}
-                          onChange={(e) => {
-                            userEditedRef.current = true;
-                            setSignupPhone(e.target.value);
-                          }}
-                          placeholder="10-digit mobile number"
-                          disabled={isLoading}
-                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60 tabular-nums"
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {authMode !== "reset" && (
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label
-                          htmlFor={authMode === "update-password" ? "login-new-password" : "login-password"}
-                          className="block text-xs font-semibold text-[var(--disha-text-primary)] dark:text-slate-200"
-                        >
-                          {authMode === "update-password" ? "New Password" : "Password"}
-                        </label>
-                        {authMode === "signin" && (
-                          <button
-                            type="button"
-                            disabled={isLoading}
-                            onClick={() => switchMode("reset")}
-                            className="min-h-[48px] inline-flex items-center px-1 -my-2 text-xs font-semibold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-sm"
-                          >
-                            Forgot password?
-                          </button>
-                        )}
-                      </div>
-                      <div className="relative">
-                        <Lock className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-                        <input
-                          id={authMode === "update-password" ? "login-new-password" : "login-password"}
-                          name="password"
-                          type={showPassword ? "text" : "password"}
-                          aria-label={authMode === "update-password" ? "New Password" : "Password"}
-                          autoComplete={authMode === "signin" ? "current-password" : "new-password"}
-                          minLength={6}
-                          value={password}
-                          onChange={(e) => {
-                            userEditedRef.current = true;
-                            setPassword(e.target.value);
-                          }}
-                          placeholder="Minimum 6 characters"
-                          disabled={isLoading}
-                          className="w-full min-h-[48px] pl-10 pr-12 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
-                        />
-                        <button
-                          type="button"
-                          disabled={isLoading}
-                          onClick={() => setShowPassword((prev) => !prev)}
-                          aria-label={showPassword ? "Hide password" : "Show password"}
-                          className="absolute right-0.5 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full flex items-center justify-center text-[var(--disha-text-muted)] dark:text-slate-400 hover:text-disha-purple dark:hover:text-white transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                        >
-                          {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {authMode === "update-password" && (
-                    <div>
-                      <label
-                        htmlFor="login-confirm-password"
-                        className="block text-xs font-semibold text-[var(--disha-text-primary)] dark:text-slate-200 mb-1.5"
-                      >
-                        Confirm New Password
-                      </label>
-                      <div className="relative">
-                        <Lock className="w-4 h-4 text-disha-purple dark:text-disha-purple-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-                        <input
-                          id="login-confirm-password"
-                          type={showPassword ? "text" : "password"}
-                          autoComplete="new-password"
-                          minLength={6}
-                          value={confirmPassword}
-                          onChange={(e) => setConfirmPassword(e.target.value)}
-                          placeholder="Re-enter your new password"
-                          disabled={isLoading}
-                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Inline Status Notices (above submit button so visible above mobile keyboard) */}
-                  <div aria-live="polite" className="space-y-2 empty:hidden">
-                    <AnimatePresence mode="popLayout">
-                      {configNotice && (
-                        <motion.div
-                          key="auth-error-notice"
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={{ duration: 0.18 }}
-                          role="alert"
-                          className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl text-xs font-medium text-rose-700 dark:text-rose-300 leading-relaxed text-center"
-                        >
-                          {configNotice}
-                        </motion.div>
-                      )}
-
-                      {successNotice && (
-                        <motion.div
-                          key="auth-success-notice"
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={{ duration: 0.18 }}
-                          role="status"
-                          className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-xl text-xs font-medium text-emerald-800 dark:text-emerald-300 leading-relaxed text-center flex items-center justify-center gap-1.5"
-                        >
-                          <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          <span>{successNotice}</span>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+              {/* Tactile Recessed Auth Form */}
+              <form
+                method="post"
+                action="#"
+                onSubmit={handleEmailSubmit}
+                noValidate
+                className={isSignup ? "mt-4 sm:mt-3 space-y-2.5" : "mt-6 sm:mt-4 space-y-3.5 sm:space-y-3"}
+              >
+                {isSignup && (
+                  <div className="relative group">
+                    <User
+                      className="w-[18px] h-[18px] text-[var(--auth-input-icon)] group-focus-within:text-[var(--auth-blue)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none transition-ui"
+                      aria-hidden="true"
+                    />
+                    <input
+                      ref={fullNameInputRef}
+                      id="login-fullname"
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      aria-label="Full Name"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Full Name"
+                      disabled={isLoading}
+                      className={inputBaseClass}
+                    />
                   </div>
+                )}
 
-                  <button
+                {isSignup && (
+                  <div className="relative group">
+                    <Smartphone
+                      className="w-[18px] h-[18px] text-[var(--auth-input-icon)] group-focus-within:text-[var(--auth-blue)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none transition-ui"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="login-mobile"
+                      name="tel"
+                      type="tel"
+                      required
+                      aria-required="true"
+                      aria-label="Mobile Number"
+                      inputMode="tel"
+                      autoComplete="tel-national"
+                      value={signupPhone}
+                      onChange={(e) => {
+                        userEditedRef.current = true;
+                        setSignupPhone(e.target.value);
+                      }}
+                      placeholder="Mobile Number"
+                      disabled={isLoading}
+                      className={`${inputBaseClass} tabular-nums`}
+                    />
+                  </div>
+                )}
+
+                {authMode !== "update-password" && (
+                  <div className="relative group">
+                    {authMode === "signin" && !email.includes("@") ? (
+                      <Smartphone
+                        className="w-[18px] h-[18px] text-[var(--auth-input-icon)] group-focus-within:text-[var(--auth-blue)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none transition-ui"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Mail
+                        className="w-[18px] h-[18px] text-[var(--auth-input-icon)] group-focus-within:text-[var(--auth-blue)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none transition-ui"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <input
+                      id="login-email"
+                      name="email"
+                      type="email"
+                      required={isSignup || authMode === "reset"}
+                      aria-required={isSignup || authMode === "reset" ? "true" : undefined}
+                      aria-label={
+                        authMode === "reset"
+                          ? "Email address"
+                          : isSignup
+                          ? "Email Address"
+                          : "Mobile Number or Email"
+                      }
+                      inputMode={authMode === "reset" || isSignup ? "email" : "text"}
+                      autoComplete={isSignup ? "email" : "username"}
+                      value={email}
+                      onChange={(e) => {
+                        userEditedRef.current = true;
+                        setEmail(e.target.value);
+                      }}
+                      placeholder={
+                        authMode === "reset" || isSignup
+                          ? "Email Address"
+                          : "Mobile Number"
+                      }
+                      disabled={isLoading}
+                      className={`${inputBaseClass} ${isTypingPhone ? "pr-16" : ""}`}
+                    />
+                    {isTypingPhone && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-[var(--auth-blob)] text-[12px] font-semibold text-[var(--auth-blue)] tabular-nums"
+                      >
+                        +91
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {authMode !== "reset" && (
+                  <div className="relative group">
+                    <Lock
+                      className="w-[18px] h-[18px] text-[var(--auth-input-icon)] group-focus-within:text-[var(--auth-blue)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none transition-ui"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id={authMode === "update-password" ? "login-new-password" : "login-password"}
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      aria-label={
+                        authMode === "update-password"
+                          ? "New Password"
+                          : isSignup
+                          ? "Create Password"
+                          : "Password"
+                      }
+                      autoComplete={authMode === "signin" ? "current-password" : "new-password"}
+                      minLength={6}
+                      value={password}
+                      onChange={(e) => {
+                        userEditedRef.current = true;
+                        setPassword(e.target.value);
+                      }}
+                      placeholder={
+                        authMode === "update-password"
+                          ? "New Password"
+                          : isSignup
+                          ? "Create Password"
+                          : "Password"
+                      }
+                      disabled={isLoading}
+                      className={`${inputBaseClass} pr-12`}
+                    />
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.9 }}
+                      disabled={isLoading}
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full flex items-center justify-center text-[var(--auth-input-icon)] hover:text-[var(--auth-navy)] hover:bg-[var(--auth-blob)]/65 transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-blue)]"
+                    >
+                      {showPassword ? <Eye className="w-[18px] h-[18px]" /> : <EyeOff className="w-[18px] h-[18px]" />}
+                    </motion.button>
+                  </div>
+                )}
+
+                {(isSignup || authMode === "update-password") && (
+                  <div className="relative group">
+                    <Lock
+                      className="w-[18px] h-[18px] text-[var(--auth-input-icon)] group-focus-within:text-[var(--auth-blue)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none transition-ui"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="login-confirm-password"
+                      name="confirm-password"
+                      type={showConfirmPassword ? "text" : "password"}
+                      autoComplete="new-password"
+                      aria-label={
+                        authMode === "update-password" ? "Confirm New Password" : "Confirm Password"
+                      }
+                      minLength={6}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder={
+                        authMode === "update-password" ? "Confirm New Password" : "Confirm Password"
+                      }
+                      disabled={isLoading}
+                      className={`${inputBaseClass} pr-12`}
+                    />
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.9 }}
+                      disabled={isLoading}
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full flex items-center justify-center text-[var(--auth-input-icon)] hover:text-[var(--auth-navy)] hover:bg-[var(--auth-blob)]/65 transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-blue)]"
+                    >
+                      {showConfirmPassword ? <Eye className="w-[18px] h-[18px]" /> : <EyeOff className="w-[18px] h-[18px]" />}
+                    </motion.button>
+                  </div>
+                )}
+
+                {/* Inline Status Notices (above submit button so visible above mobile keyboard) */}
+                <div aria-live="polite" className="space-y-2 empty:hidden">
+                  <AnimatePresence mode="popLayout">
+                    {configNotice && (
+                      <motion.div
+                        key="auth-error-notice"
+                        initial={{ opacity: 0, y: -4, scale: 0.99 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.18 }}
+                        role="alert"
+                        className="p-3 bg-rose-50 border border-rose-200 rounded-2xl text-xs font-medium text-rose-700 leading-relaxed text-center"
+                      >
+                        {configNotice}
+                      </motion.div>
+                    )}
+
+                    {successNotice && (
+                      <motion.div
+                        key="auth-success-notice"
+                        initial={{ opacity: 0, y: -4, scale: 0.99 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.18 }}
+                        role="status"
+                        className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs font-medium text-emerald-800 leading-relaxed text-center flex items-center justify-center gap-1.5"
+                      >
+                        <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>{successNotice}</span>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Primary Deep Navy Sheen CTA Pill */}
+                <div className={isSignup ? "pt-2" : "pt-1.5"}>
+                  <motion.button
                     type="submit"
+                    whileTap={{ scale: 0.985 }}
                     disabled={isLoading}
-                    className="w-full min-h-[52px] py-3 px-6 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-base shadow-card active:scale-[0.985] transition-ui cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-disha-purple dark:focus-visible:ring-offset-ink-800"
+                    className="group relative w-full min-h-[54px] py-3 px-6 rounded-full bg-gradient-to-b from-[var(--auth-navy-top)] to-[var(--auth-navy)] hover:brightness-110 text-white font-bold text-[16px] tracking-tight shadow-[var(--auth-cta-shadow)] hover:shadow-[var(--auth-cta-shadow-hover)] transition-ui cursor-pointer flex items-center justify-center disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--auth-blue)]"
                   >
                     {activeAction === "email" ? (
                       <InlineSpinner size="sm" />
                     ) : (
                       <>
                         <span>{submitLabel}</span>
-                        <ArrowRight className="w-5 h-5 text-white/90 shrink-0" aria-hidden="true" />
+                        <ArrowRight
+                          className="w-5 h-5 text-white/95 shrink-0 absolute right-5 transition-transform duration-200 group-hover:translate-x-1"
+                          aria-hidden="true"
+                        />
                       </>
                     )}
-                  </button>
-                </form>
-              </div>
-            </section>
+                  </motion.button>
+                </div>
+              </form>
 
-            {/* Guest link */}
+              {/* Right-aligned Forgot Password? link directly below Login button */}
+              {authMode === "signin" && (
+                <div className="mt-1 flex justify-end">
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => switchMode("reset")}
+                    className="min-h-[44px] inline-flex items-center px-1.5 text-[13.5px] font-semibold text-[var(--auth-blue)] hover:underline transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-blue)] rounded-md"
+                  >
+                    Forgot Password?
+                  </button>
+                </div>
+              )}
+
+              {/* Primary Mode Switch Link */}
+              {authMode === "signin" && (
+                <p className="mt-2.5 sm:mt-1 flex flex-wrap items-center justify-center gap-1 text-[14px] font-medium text-[var(--auth-muted)]">
+                  <span>Don&apos;t have an account?</span>
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => switchMode("signup")}
+                    className="min-h-[44px] inline-flex items-center gap-1 px-1 text-[14px] font-bold text-[var(--auth-blue)] hover:underline transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-blue)] rounded-md"
+                  >
+                    <span>Create Account</span>
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  </button>
+                </p>
+              )}
+
+              {isSignup && (
+                <p className="mt-2.5 sm:mt-1.5 flex flex-wrap items-center justify-center gap-1 text-[14px] font-medium text-[var(--auth-muted)]">
+                  <span>Already have an account?</span>
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => switchMode("signin")}
+                    className="min-h-[44px] inline-flex items-center gap-1 px-1 text-[14px] font-bold text-[var(--auth-blue)] hover:underline transition-ui cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-blue)] rounded-md"
+                  >
+                    <span>Login</span>
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  </button>
+                </p>
+              )}
+            </motion.div>
+
+            {/* Secondary Native Guest Mode Button (Option 1A) */}
             {allowGuestMode && authMode !== "update-password" && (
-              <div className="mt-5 flex items-center gap-3">
-                <span aria-hidden="true" className="h-px flex-1 bg-[var(--disha-border-subtle)]" />
-                <button
+              <div className={isSignup ? "mt-2 sm:mt-1.5" : "mt-3 sm:mt-1.5"}>
+                <div className="flex items-center gap-3 mb-2.5 sm:mb-2">
+                  <span aria-hidden="true" className="h-px flex-1 bg-[var(--auth-border)]" />
+                  <span className="text-[12px] font-semibold uppercase tracking-wider text-[var(--auth-placeholder)]">
+                    or
+                  </span>
+                  <span aria-hidden="true" className="h-px flex-1 bg-[var(--auth-border)]" />
+                </div>
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.985 }}
                   disabled={isLoading}
                   onClick={handleContinueAsGuest}
-                  className="inline-flex items-center gap-2 min-h-[44px] px-2 text-sm font-bold text-disha-purple dark:text-disha-purple-light hover:underline transition-ui cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-xl"
+                  className="group w-full min-h-[46px] px-5 rounded-full bg-[var(--auth-input-bg)] border border-[var(--auth-border)] hover:border-[var(--auth-border-hover)] hover:bg-[var(--auth-blob)]/55 text-[14px] font-semibold text-[var(--auth-navy)] shadow-[var(--auth-input-shadow)] flex items-center justify-center gap-2 transition-ui cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-blue)]"
                 >
-                  <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <UserCheck className="w-4 h-4 text-[var(--auth-blue)] shrink-0" aria-hidden="true" />
                   <span>Continue as Guest</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </button>
-                <span aria-hidden="true" className="h-px flex-1 bg-[var(--disha-border-subtle)]" />
+                  <ArrowRight
+                    className="w-4 h-4 text-[var(--auth-muted)] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </motion.button>
               </div>
             )}
 
-            {/* Trust caption */}
-            <div className="mt-3.5 flex items-center justify-center gap-1.5 text-center text-xs font-medium text-[var(--disha-text-muted)] dark:text-slate-400">
-              <ShieldCheck className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light shrink-0" aria-hidden="true" />
-              <span>Encrypted cloud sync</span>
-            </div>
-
-            <p className="mt-1 px-2 text-xs font-medium text-[var(--disha-text-muted)] dark:text-slate-400 text-center leading-relaxed">
-              By continuing, you agree to our{" "}
+            {/* Quiet Security & Legal Footer */}
+            <div className="mt-3.5 sm:mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0 text-[12px] font-medium text-[var(--auth-placeholder)] text-center">
+              <ShieldCheck
+                className="w-3.5 h-3.5 text-[var(--auth-blue)]/80 shrink-0"
+                aria-hidden="true"
+              />
               <a
                 href="/terms-of-service"
                 onClick={(e) => {
                   e.preventDefault();
                   window.location.href = "/terms-of-service";
                 }}
-                className="inline-flex items-center min-h-[40px] px-0.5 -my-2 text-disha-purple dark:text-disha-purple-light font-semibold underline underline-offset-2 decoration-disha-purple/35 hover:decoration-disha-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-sm"
+                className="inline-flex items-center min-h-[40px] px-1 hover:text-[var(--auth-blue)] underline underline-offset-2 decoration-[var(--auth-border)] hover:decoration-[var(--auth-blue)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-blue)] rounded-sm"
               >
                 Terms of Service
-              </a>{" "}
-              and{" "}
+              </a>
+              <span aria-hidden="true">·</span>
               <a
                 href="/privacy-policy"
                 onClick={(e) => {
                   e.preventDefault();
                   window.location.href = "/privacy-policy";
                 }}
-                className="inline-flex items-center min-h-[40px] px-0.5 -my-2 text-disha-purple dark:text-disha-purple-light font-semibold underline underline-offset-2 decoration-disha-purple/35 hover:decoration-disha-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-sm"
+                className="inline-flex items-center min-h-[40px] px-1 hover:text-[var(--auth-blue)] underline underline-offset-2 decoration-[var(--auth-border)] hover:decoration-[var(--auth-blue)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-blue)] rounded-sm"
               >
                 Privacy Policy
               </a>
-            </p>
+            </div>
           </div>
         </div>
-
-        {/* Bottom Spacer for vertical balance */}
-        <div className="h-2" aria-hidden="true" />
       </div>
-    </div>
     </MotionConfig>
   );
 }
