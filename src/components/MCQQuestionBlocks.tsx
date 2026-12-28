@@ -82,15 +82,15 @@ export const MatchFollowingBlock: React.FC<{
   };
 
   return (
-    <div className="my-4 sm:my-6 w-full border border-slate-200 dark:border-slate-800 rounded-xl sm:rounded-3xl overflow-hidden bg-white dark:bg-[#0D1425] shadow-sm">
+    <div className="my-4 sm:my-6 w-full border border-slate-200 dark:border-ink-600 rounded-xl sm:rounded-3xl overflow-hidden bg-white dark:bg-[#0D1425] shadow-sm">
       <div className="grid grid-cols-2 divide-x divide-slate-100 dark:divide-slate-800/60">
-        <div className="bg-slate-50/80 dark:bg-slate-900/40 px-[0.675rem] sm:px-[1.125rem] py-[0.675rem] sm:py-[0.9rem] border-b border-slate-200 dark:border-slate-800/60 min-w-0">
+        <div className="bg-slate-50/80 dark:bg-ink-900/40 px-[0.675rem] sm:px-[1.125rem] py-[0.675rem] sm:py-[0.9rem] border-b border-slate-200 dark:border-ink-600 min-w-0">
           <span className="text-[12px] sm:text-[12px] font-bold text-disha-purple dark:text-disha-purple-light flex items-center gap-1.5 sm:gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-disha-purple shrink-0" />
             <span className="whitespace-normal break-words [overflow-wrap:anywhere] leading-tight font-bold">{lTitle}</span>
           </span>
         </div>
-        <div className="bg-slate-50/80 dark:bg-slate-900/40 px-[0.675rem] sm:px-[1.125rem] py-[0.675rem] sm:py-[0.9rem] border-b border-slate-200 dark:border-slate-800/60 min-w-0">
+        <div className="bg-slate-50/80 dark:bg-ink-900/40 px-[0.675rem] sm:px-[1.125rem] py-[0.675rem] sm:py-[0.9rem] border-b border-slate-200 dark:border-ink-600 min-w-0">
           <span className="text-[12px] sm:text-[12px] font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 sm:gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
             <span className="whitespace-normal break-words [overflow-wrap:anywhere] leading-tight font-bold">{rTitle}</span>
@@ -102,7 +102,7 @@ export const MatchFollowingBlock: React.FC<{
           const rightParsed = splitBadgeAndText(row.right, String(idx + 1));
           return (
             <React.Fragment key={idx}>
-              <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start min-w-0 ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/40' : ''}`}>
+              <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start min-w-0 ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-ink-600' : ''}`}>
                 <span className="shrink-0 min-w-[1.25rem] h-[1.25rem] sm:min-w-[1.45rem] sm:h-[1.45rem] px-1 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center text-[12px] font-bold tabular-nums border border-disha-purple/20 dark:border-disha-purple-light/30 mt-0.5">
                   {leftParsed.badge}
                 </span>
@@ -110,7 +110,7 @@ export const MatchFollowingBlock: React.FC<{
                   <RichText text={leftParsed.body} enablePronunciation={true} />
                 </div>
               </div>
-              <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start min-w-0 ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/40' : ''}`}>
+              <div className={`px-[0.675rem] sm:px-[1.125rem] py-[0.7875rem] sm:py-[1.125rem] flex gap-2 sm:gap-3.5 items-start min-w-0 ${idx !== rows.length - 1 ? 'border-b border-slate-100 dark:border-ink-600' : ''}`}>
                 <span className="shrink-0 min-w-[1.25rem] h-[1.25rem] sm:min-w-[1.45rem] sm:h-[1.45rem] px-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[12px] font-bold tabular-nums border border-emerald-100/50 dark:border-emerald-800/50 mt-0.5">
                   {rightParsed.badge || getRoman(idx + 1)}
                 </span>
@@ -156,9 +156,9 @@ export const AssertionReasonBlock: React.FC<{ assertion: string; reason: string 
  */
 export const PassageBlock: React.FC<{ passage: string; title?: string }> = ({ passage, title = "Reading Passage" }) => {
   return (
-    <div className="my-4 sm:my-6 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-[28px] p-[0.9rem] sm:p-[1.575rem]">
+    <div className="my-4 sm:my-6 bg-slate-50 dark:bg-ink-900/50 border border-slate-200 dark:border-ink-600 rounded-2xl sm:rounded-[28px] p-[0.9rem] sm:p-[1.575rem]">
       <div className="flex items-center gap-2 mb-3 sm:mb-4">
-        <FileText className="w-4 h-4 text-slate-400" />
+        <FileText className="w-4 h-4 text-[var(--disha-text-muted)]" />
         <h3 className="text-[12px] sm:text-xs font-bold text-slate-500 ">{title}</h3>
       </div>
       <div className="text-[1.07rem] sm:text-lg text-slate-800 dark:text-slate-200 leading-[1.5] sm:leading-relaxed border-l-4 border-disha-purple dark:border-disha-purple-light pl-3.5 sm:pl-4 py-0.5 sm:py-1 font-bold">
@@ -212,8 +212,8 @@ export const SequenceBlock: React.FC<{ items: (string | { number?: number; text:
  */
 export const DataTableBlock: React.FC<{ headers: string[]; rows: { cells: string[] }[] }> = ({ headers, rows }) => {
   return (
-    <div className="my-4 sm:my-5 w-full overflow-hidden border border-slate-200/90 dark:border-slate-800 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-950">
-      <div className="bg-slate-50/80 dark:bg-slate-900/60 px-[0.7875rem] sm:px-[0.9rem] py-[0.45rem] border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[12px] font-bold text-slate-500 dark:text-slate-400">
+    <div className="my-4 sm:my-5 w-full overflow-hidden border border-[var(--disha-border-subtle)] dark:border-ink-600 rounded-2xl sm:rounded-3xl bg-white dark:bg-ink-900">
+      <div className="bg-slate-50/80 dark:bg-ink-900/60 px-[0.7875rem] sm:px-[0.9rem] py-[0.45rem] border-b border-[var(--disha-border-subtle)] dark:border-ink-600 flex items-center justify-between text-[12px] font-bold text-slate-500 dark:text-slate-400">
         <span className="flex items-center gap-1.5 tabular-nums">
           <TableIcon className="w-3.5 h-3.5 text-teal-500" />
           <span>Data Table</span>
@@ -222,9 +222,9 @@ export const DataTableBlock: React.FC<{ headers: string[]; rows: { cells: string
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[280px] sm:min-w-[360px]">
           <thead>
-            <tr className="bg-slate-100/60 dark:bg-slate-900/40">
+            <tr className="bg-slate-100/60 dark:bg-ink-900/40">
               {headers.map((h, i) => (
-                <th key={i} className="px-3.5 sm:px-4 py-2.5 sm:py-3 text-[12px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 border-b border-slate-200/80 dark:border-slate-800">
+                <th key={i} className="px-3.5 sm:px-4 py-2.5 sm:py-3 text-[12px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 border-b border-[var(--disha-border-subtle)] dark:border-ink-600">
                   <RichText text={h} inline />
                 </th>
               ))}
@@ -286,15 +286,15 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
 
   return (
     <div className="my-4 space-y-2 w-full">
-      <div className="relative rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 group transition-ui min-h-[120px] flex items-center justify-center">
+      <div className="relative rounded-2xl overflow-hidden bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 group transition-ui min-h-[120px] flex items-center justify-center">
         {isLoading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-slate-900 animate-pulse z-20">
+          <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-ink-900 animate-pulse z-20">
             <Loader2 className="w-8 h-8 text-disha-purple/40 animate-spin" />
           </div>
         )}
 
         {hasError ? (
-          <div className="flex flex-col items-center justify-center p-8 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/50 w-full h-full">
+          <div className="flex flex-col items-center justify-center p-8 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-ink-900/50 w-full h-full">
             <X className="w-8 h-8 mb-2 opacity-20" />
             <p className="text-xs font-bold text-center">Diagram Unavailable</p>
             <p className="text-xs mt-1 opacity-75 text-center">Failed to load visual resource.</p>
@@ -335,7 +335,7 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
                   e.stopPropagation();
                   setIsZoomed(true);
                 }}
-                className="absolute bottom-3 right-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/90 dark:bg-slate-950/90 text-slate-700 dark:text-slate-300 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-ui shadow-xs cursor-pointer z-10 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="absolute bottom-3 right-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/90 dark:bg-ink-900/90 text-slate-700 dark:text-slate-300 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-ui shadow-xs cursor-pointer z-10 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 title="View Full Size"
                 aria-label="View Full Size"
               >
@@ -370,7 +370,7 @@ export const ImageBlock: React.FC<{ url?: string; svgContent?: string; caption?:
             
             {sanitizedSvg ? (
               <div 
-                className="max-h-[85dvh] w-full bg-white dark:bg-slate-900 p-4 rounded-xl shadow-2xl flex items-center justify-center overflow-auto [&>svg]:max-w-full [&>svg]:h-auto [&>svg]:max-h-[80dvh]"
+                className="max-h-[85dvh] w-full bg-white dark:bg-ink-900 p-4 rounded-xl shadow-2xl flex items-center justify-center overflow-auto [&>svg]:max-w-full [&>svg]:h-auto [&>svg]:max-h-[80dvh]"
                 dangerouslySetInnerHTML={{ __html: sanitizedSvg }}
               />
             ) : (

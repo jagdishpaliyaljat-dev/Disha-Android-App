@@ -507,7 +507,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       {/* ─────────────────────────────────────────────────────────────
           1. CLEAN RESPONSIVE HEADER (Non-overlapping on mobile & web)
       ───────────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-30 bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 select-none w-full max-w-full transition-ui pt-[env(safe-area-inset-top,0px)]">
+      <header className="sticky top-0 z-30 bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-700/80 select-none w-full max-w-full transition-ui pt-[env(safe-area-inset-top,0px)]">
         <div className="min-h-14 px-2 sm:px-6 lg:px-8 py-1.5 max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
@@ -677,7 +677,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               </div>
             </button>
 
-            <div className="shrink-0 pl-2.5 border-l border-slate-200/80 dark:border-ink-600 text-right">
+            <div className="shrink-0 pl-2.5 border-l border-[var(--disha-border-subtle)] dark:border-ink-600 text-right">
               <div className="text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
                 Profile {profileCompletion.done}/{profileCompletion.total} complete
               </div>
@@ -709,7 +709,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           )}
 
           {/* Study Stats Summary Strip (Flat Divided Surface) */}
-          <div className="rounded-xl bg-slate-50 dark:bg-ink-900/70 grid grid-cols-2 divide-x divide-slate-200/80 dark:divide-ink-600 py-1.5">
+          <div className="rounded-xl bg-slate-50 dark:bg-ink-900/70 grid grid-cols-2 divide-x divide-[var(--disha-border-subtle)] dark:divide-ink-600 py-1.5">
             <div className="px-2.5 text-center">
               <div className="text-base font-bold text-slate-900 dark:text-slate-50 tabular-nums leading-tight">
                 {attemptedCount}
@@ -800,7 +800,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-300 px-1">
             Community & Sharing
           </h3>
-          <div className="bg-white dark:bg-ink-800 rounded-2xl border border-slate-200/70 dark:border-ink-700 overflow-hidden divide-y divide-slate-100 dark:divide-ink-700/70">
+          <div className="bg-white dark:bg-ink-800 rounded-2xl border border-[var(--disha-border-subtle)] dark:border-ink-700 overflow-hidden divide-y divide-slate-100 dark:divide-ink-700/70">
             <button
               type="button"
               onClick={handleShareInvite}
@@ -873,7 +873,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-300 px-1">
             Legal & Support
           </h3>
-          <div className="bg-white dark:bg-ink-800 rounded-2xl border border-slate-200/70 dark:border-ink-700 overflow-hidden transition-ui">
+          <div className="bg-white dark:bg-ink-800 rounded-2xl border border-[var(--disha-border-subtle)] dark:border-ink-700 overflow-hidden transition-ui">
             <button
               type="button"
               onClick={() => {
@@ -1003,7 +1003,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           </h3>
 
           {/* Safe Account Actions */}
-          <div className="bg-white dark:bg-ink-800 rounded-2xl border border-slate-200/70 dark:border-ink-700 overflow-hidden divide-y divide-slate-100 dark:divide-ink-700/70">
+          <div className="bg-white dark:bg-ink-800 rounded-2xl border border-[var(--disha-border-subtle)] dark:border-ink-700 overflow-hidden divide-y divide-slate-100 dark:divide-ink-700/70">
             <button
               type="button"
               onClick={() => {
@@ -1035,7 +1035,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 triggerHaptic("light");
                 onLogout?.();
               }}
-              className="m3-press w-full min-h-[52px] flex items-center justify-between p-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200/70 dark:border-ink-700 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
+              className="m3-press w-full min-h-[52px] flex items-center justify-between p-3 rounded-2xl bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-700 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-disha-purple/10 flex items-center justify-center shrink-0">
@@ -1178,7 +1178,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   key={item.label}
                   aria-label={`${item.label} (Coming soon)`}
                   title={`${item.label} (Coming soon)`}
-                  className="w-8 h-8 rounded-full bg-slate-100/80 dark:bg-ink-800/60 border border-slate-200/70 dark:border-ink-700 flex items-center justify-center text-slate-400 dark:text-slate-500"
+                  className="w-8 h-8 rounded-full bg-slate-100/80 dark:bg-ink-800/60 border border-[var(--disha-border-subtle)] dark:border-ink-700 flex items-center justify-center text-[var(--disha-text-muted)] dark:text-slate-500"
                 >
                   {item.icon}
                 </span>

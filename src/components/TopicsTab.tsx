@@ -355,7 +355,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
 
       return (
         <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="subtopics-explorer">
-          <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
+          <header className="bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
             <div className="px-2 sm:px-4 lg:px-8 py-1.5 min-h-14 flex items-center gap-1.5 sm:gap-2.5 max-w-6xl mx-auto w-full">
               <button
                 type="button"
@@ -451,7 +451,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui" />
+                    <ChevronRight className="w-4 h-4 text-[var(--disha-text-muted)] group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui" />
                   </div>
                 </motion.button>
               )}
@@ -486,7 +486,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   if (activeChapter) {
     return (
       <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="topics-explorer">
-        <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
+        <header className="bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
           <div className="px-2 sm:px-4 lg:px-8 py-1.5 min-h-14 flex items-center gap-1.5 sm:gap-2.5 max-w-6xl mx-auto w-full">
             <button
               type="button"
@@ -544,7 +544,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   if (activeSubject) {
     return (
       <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="subject-chapters">
-        <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
+        <header className="bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
           <div className="px-2 sm:px-4 lg:px-8 py-1.5 min-h-14 flex items-center gap-1.5 sm:gap-2.5 max-w-6xl mx-auto w-full">
             <button
               type="button"
@@ -626,7 +626,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                           : (<>{(chapter.topics || []).length} Topics · <AnimatedCount value={chQuestionCount} /> {chQuestionCount === 1 ? "Question" : "Questions"}</>)}
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-[var(--disha-text-muted)] group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui shrink-0" />
                   </motion.button>
                   {(idx + 1) % 6 === 0 && vipEnabled && (
                     <div className="col-span-full">
@@ -647,7 +647,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   // ─────────────────────────────────────────────────────────────
   return (
     <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="all-subjects">
-      <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 sticky top-0 z-30 select-none pt-[env(safe-area-inset-top,0px)]">
+      <header className="bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-700/80 sticky top-0 z-30 select-none pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-6xl mx-auto w-full px-2 sm:px-4 lg:px-8 py-1.5 space-y-2">
           <div className="min-h-14 flex items-center justify-between gap-1.5">
             <button
@@ -713,7 +713,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                   </p>
                 </div>
               </div>
-              <ChevronRight className="w-4.5 h-4.5 text-slate-400 group-hover:text-disha-purple group-hover:translate-x-0.5 transition-ui shrink-0" />
+              <ChevronRight className="w-4.5 h-4.5 text-[var(--disha-text-muted)] group-hover:text-disha-purple group-hover:translate-x-0.5 transition-ui shrink-0" />
             </motion.button>
           )}
           {(() => {
@@ -795,7 +795,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                           </p>
                         </div>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui shrink-0" />
+                      <ChevronRight className="w-5 h-5 text-[var(--disha-text-muted)] group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui shrink-0" />
                     </div>
                     {stats.progressPct > 0 && (
                       <div className="w-full h-1.5 rounded-full bg-[var(--disha-bg-subtle)] dark:bg-ink-700 overflow-hidden">
@@ -889,7 +889,7 @@ function TopicListItem({
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
-        <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple group-hover:translate-x-0.5 transition-ui" />
+        <ChevronRight className="w-4 h-4 text-[var(--disha-text-muted)] group-hover:text-disha-purple dark:group-hover:text-disha-purple group-hover:translate-x-0.5 transition-ui" />
       </div>
     </motion.button>
   );
@@ -975,7 +975,7 @@ function SubTopicListItem({
             Coming Soon
           </span>
         ) : (
-          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui" />
+          <ChevronRight className="w-4 h-4 text-[var(--disha-text-muted)] group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui" />
         )}
       </div>
     </motion.button>

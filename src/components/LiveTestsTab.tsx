@@ -363,7 +363,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
       className="flex flex-col w-full min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none antialiased pb-2"
       id="tests-hub-mobile-view"
     >
-      <header className="sticky top-0 z-30 bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-700/80 transition-ui pt-[env(safe-area-inset-top,0px)]">
+      <header className="sticky top-0 z-30 bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-700/80 transition-ui pt-[env(safe-area-inset-top,0px)]">
         <div className="px-2 sm:px-4 lg:px-8 py-1.5 min-h-14 flex items-center gap-1.5 sm:gap-2.5 max-w-6xl mx-auto w-full">
           {(onBack || onNavigateTab) && (
             <button
@@ -604,7 +604,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                           <button
                             type="button"
                             onClick={() => handleShareLiveTest(test)}
-                            className="flex h-11 w-11 -my-2 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-ui hover:bg-disha-purple/10 hover:text-disha-purple active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple dark:text-slate-400 dark:hover:text-disha-purple-light"
+                            className="flex h-11 w-11 -my-2 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--disha-text-muted)] transition-ui hover:bg-disha-purple/10 hover:text-disha-purple active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple dark:text-slate-400 dark:hover:text-disha-purple-light"
                             title="Share Test"
                             aria-label="Share test"
                           >
@@ -644,7 +644,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                               )}
                             </p>
                             {test.instructions && (
-                              <p className="mt-0.5 line-clamp-2 text-[12px] text-slate-400 dark:text-slate-500">
+                              <p className="mt-0.5 line-clamp-2 text-[12px] text-[var(--disha-text-muted)] dark:text-slate-500">
                                 {test.instructions}
                               </p>
                             )}

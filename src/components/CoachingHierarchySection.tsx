@@ -128,7 +128,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
   };
 
   const rowClassName =
-    "group w-full min-h-[64px] px-4 py-3.5 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200/90 dark:border-ink-600 text-left flex items-center gap-3.5 cursor-pointer active:scale-[0.99] transition-ui hover:border-disha-purple/50 hover:shadow-sm dark:hover:border-disha-purple-light/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
+    "group w-full min-h-[64px] px-4 py-3.5 rounded-2xl bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 text-left flex items-center gap-3.5 cursor-pointer active:scale-[0.99] transition-ui hover:border-disha-purple/50 hover:shadow-sm dark:hover:border-disha-purple-light/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
   const iconClassName =
     "w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0 transition-ui group-hover:bg-disha-purple/15 dark:group-hover:bg-disha-purple/25";
 
@@ -150,7 +150,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
       </button>
       <div className="flex-1 min-w-0">
         {opts.eyebrow && (
-          <span className="block truncate text-[12px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+          <span className="block truncate text-[12px] font-semibold uppercase tracking-wide text-[var(--disha-text-muted)] dark:text-slate-500">
             {opts.eyebrow}
           </span>
         )}
@@ -230,7 +230,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                 >
                   <div className="min-w-0 flex-1">
                     <h3 className="text-sm font-semibold leading-snug text-slate-900 dark:text-slate-50">
-                      <span className="mr-1.5  text-xs tabular-nums text-slate-400 dark:text-slate-500">{index + 1}.</span>
+                      <span className="mr-1.5  text-xs tabular-nums text-[var(--disha-text-muted)] dark:text-slate-500">{index + 1}.</span>
                       {test.title}
                     </h3>
                     <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
@@ -358,7 +358,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                       >
                         <div className="min-w-0 flex-1">
                           <h3 className="text-sm font-semibold leading-snug text-slate-900 dark:text-slate-50">
-                            <span className="mr-1.5 text-xs tabular-nums text-slate-400 dark:text-slate-500">{index + 1}.</span>
+                            <span className="mr-1.5 text-xs tabular-nums text-[var(--disha-text-muted)] dark:text-slate-500">{index + 1}.</span>
                             {test.title}
                           </h3>
                           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">

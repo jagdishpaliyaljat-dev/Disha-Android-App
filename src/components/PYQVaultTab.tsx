@@ -774,7 +774,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="bg-[#F8FAFC] dark:bg-ink-900 w-full max-w-lg h-[90dvh] sm:h-[80dvh] sm:rounded-[20px] rounded-t-[20px] flex flex-col overflow-hidden border border-slate-200 dark:border-ink-600 shadow-pop"
+              className="bg-disha-bg-light dark:bg-ink-900 w-full max-w-lg h-[90dvh] sm:h-[80dvh] sm:rounded-[20px] rounded-t-[20px] flex flex-col overflow-hidden border border-slate-200 dark:border-ink-600 shadow-pop"
             >
               {/* Modal Header */}
               <div className="px-5 py-4 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between bg-white dark:bg-ink-800 shrink-0">
