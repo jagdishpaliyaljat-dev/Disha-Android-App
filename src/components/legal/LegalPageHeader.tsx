@@ -71,7 +71,7 @@ export const LegalPageHeader: React.FC<LegalPageHeaderProps> = ({
               </div>
             </>
           ) : (
-            <AppLogo size="sm" variant="horizontal" showTagline={true} />
+            <AppLogo size="sm" variant="horizontal" showTagline={false} />
           )}
         </div>
       </div>

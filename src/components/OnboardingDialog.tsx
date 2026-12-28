@@ -153,7 +153,7 @@ function PyqCollectionIllustration() {
 function PracticeSmarterIllustration() {
   return (
     <div
-      className="relative w-full max-w-[292px] h-[220px] mx-auto flex items-center justify-center select-none"
+      className="relative w-full max-w-[328px] h-[220px] mx-auto flex items-center justify-center select-none"
       aria-hidden="true"
     >
       <div className="absolute w-[202px] h-[202px] rounded-full bg-[var(--disha-bg-subtle)] dark:bg-disha-purple/12" />
@@ -209,7 +209,7 @@ function PracticeSmarterIllustration() {
       </div>
 
       {/* Floating Practice Mode chip */}
-      <div className="absolute z-20 top-7 left-0 px-2.5 py-2 rounded-2xl bg-[var(--disha-bg-surface)] border border-disha-purple/25 dark:border-disha-purple-light/35 shadow-[0_10px_22px_-10px_rgba(76,29,149,0.22)] dark:shadow-[0_12px_24px_-10px_rgba(0,0,0,0.65)] flex items-center gap-1.5">
+      <div className="absolute z-20 -top-2 left-0 px-2.5 py-2 rounded-2xl bg-[var(--disha-bg-surface)] border border-disha-purple/25 dark:border-disha-purple-light/35 shadow-[0_10px_22px_-10px_rgba(76,29,149,0.22)] dark:shadow-[0_12px_24px_-10px_rgba(0,0,0,0.65)] flex items-center gap-1.5">
         <span className="w-6 h-6 rounded-lg bg-disha-purple/12 dark:bg-disha-purple/30 text-disha-purple dark:text-disha-purple-light flex items-center justify-center">
           <BookOpen className="w-3.5 h-3.5" />
         </span>
@@ -219,7 +219,7 @@ function PracticeSmarterIllustration() {
       </div>
 
       {/* Floating Test Mode chip */}
-      <div className="absolute z-20 bottom-9 right-0 px-2.5 py-2 rounded-2xl bg-disha-gold text-ink-900 shadow-[0_10px_22px_-8px_rgba(245,158,11,0.40)] flex items-center gap-1.5">
+      <div className="absolute z-20 -bottom-1 right-0 px-2.5 py-2 rounded-2xl bg-disha-gold text-ink-900 shadow-[0_10px_22px_-8px_rgba(245,158,11,0.40)] flex items-center gap-1.5">
         <ClipboardCheck className="w-3.5 h-3.5" />
         <span className="text-xs font-bold">Test Mode</span>
       </div>
