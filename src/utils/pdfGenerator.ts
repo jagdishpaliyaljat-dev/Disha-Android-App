@@ -851,7 +851,7 @@ export function generateDisha2020PDFHTML(
                 <svg viewBox="0 0 200 200" class="logo-svg">
                   <circle cx="100" cy="95" r="56" fill="${primarySoftBg}" stroke="${primaryAccent}" stroke-width="6" />
                   <rect x="44" y="76" width="112" height="44" rx="12" fill="${primaryAccent}" />
-                  <text x="100" y="106" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">PYQ</text>
+                  <text x="100" y="106" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">PYQ</text>
                 </svg>
               </div>
               <div>
@@ -1285,9 +1285,6 @@ export function generateDisha2020PDFHTML(
   <meta charset="UTF-8">
   <title>${escapeHTML(documentHeaderTitle)} - DishaPYQ PDF</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -1301,7 +1298,7 @@ export function generateDisha2020PDFHTML(
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      font-family: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', system-ui, -apple-system, sans-serif;
       font-size: ${meta.fontSize === "large" ? "11.2pt" : "10pt"};
       line-height: 1.4;
       color: ${textMain};
@@ -1352,7 +1349,7 @@ export function generateDisha2020PDFHTML(
       border: 1.5px solid ${primaryAccent};
       border-top: 3.5px solid ${primaryAccent};
       background: ${primarySoftBg};
-      border-radius: 6px;
+      border-radius: 12px;
       padding: 5px 10px;
       margin-bottom: 7px;
       display: flex;
@@ -1362,7 +1359,7 @@ export function generateDisha2020PDFHTML(
 
     .exam-strip-title {
       font-size: 10.5pt;
-      font-weight: 900;
+      font-weight: 700;
       color: ${primaryDeep};
       text-align: center;
       letter-spacing: -0.2px;
@@ -1387,7 +1384,7 @@ export function generateDisha2020PDFHTML(
       gap: 6px;
       background: ${primarySoftBg};
       border: 1px solid ${borderMain};
-      border-radius: 6px;
+      border-radius: 12px;
       padding: 3.5px 9px;
       margin: 4px 0 4px 0;
       break-after: avoid;
@@ -1404,7 +1401,7 @@ export function generateDisha2020PDFHTML(
 
     .section-divider-text {
       font-size: 8.2pt;
-      font-weight: 800;
+      font-weight: 700;
       color: ${primaryDeep};
       letter-spacing: 0.1px;
     }
@@ -1418,7 +1415,7 @@ export function generateDisha2020PDFHTML(
       flex: 1;
       border: 1.5px solid ${borderMain};
       border-top: 5px solid ${primaryAccent};
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 16px 18px 14px 18px;
       display: flex;
       flex-direction: column;
@@ -1453,7 +1450,7 @@ export function generateDisha2020PDFHTML(
 
     .cover-brand-name {
       font-size: 20pt;
-      font-weight: 900;
+      font-weight: 700;
       color: ${primaryDeep};
       letter-spacing: -0.5px;
       line-height: 1;
@@ -1476,7 +1473,7 @@ export function generateDisha2020PDFHTML(
 
     .cover-edition-pill {
       font-size: 7pt;
-      font-weight: 800;
+      font-weight: 700;
       color: ${primaryAccent};
       background: ${primarySoftBg};
       border: 1px solid ${borderMuted};
@@ -1504,7 +1501,7 @@ export function generateDisha2020PDFHTML(
     .cover-tag-badge {
       display: inline-block;
       font-size: 7.5pt;
-      font-weight: 900;
+      font-weight: 700;
       color: #FFFFFF;
       background: ${primaryAccent};
       padding: 4px 14px;
@@ -1515,7 +1512,7 @@ export function generateDisha2020PDFHTML(
 
     .cover-main-title {
       font-size: 23pt;
-      font-weight: 900;
+      font-weight: 700;
       color: ${primaryDeep};
       letter-spacing: -0.4px;
       line-height: 1.2;
@@ -1524,7 +1521,7 @@ export function generateDisha2020PDFHTML(
     .cover-subtitle-pill {
       display: inline-block;
       font-size: 10.5pt;
-      font-weight: 800;
+      font-weight: 700;
       color: ${primaryAccent};
       background: #FFFFFF;
       padding: 6px 16px;
@@ -1553,7 +1550,7 @@ export function generateDisha2020PDFHTML(
       overflow: hidden;
       background: #FFFFFF;
       border: 1px solid ${borderMain};
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 12px 8px 10px 8px;
       text-align: center;
     }
@@ -1576,7 +1573,7 @@ export function generateDisha2020PDFHTML(
 
     .stat-num {
       font-size: 21pt;
-      font-weight: 900;
+      font-weight: 700;
       color: ${primaryDeep};
       line-height: 1.1;
       margin-top: 3px;
@@ -1585,7 +1582,7 @@ export function generateDisha2020PDFHTML(
 
     .stat-lbl {
       font-size: 7.2pt;
-      font-weight: 800;
+      font-weight: 700;
       color: ${textMuted};
       letter-spacing: 0.6px;
       margin-top: 3px;
@@ -1596,7 +1593,7 @@ export function generateDisha2020PDFHTML(
       background: #F8FAFC;
       border: 1px solid ${borderMuted};
       border-left: 3.5px solid ${primaryAccent};
-      border-radius: 8px;
+      border-radius: 12px;
       padding: 11px 14px;
       margin: 6px 0;
     }
@@ -1606,7 +1603,7 @@ export function generateDisha2020PDFHTML(
       align-items: center;
       gap: 6px;
       font-size: 9.5pt;
-      font-weight: 900;
+      font-weight: 700;
       color: ${primaryDeep};
       margin-bottom: 6px;
     }
@@ -1627,7 +1624,7 @@ export function generateDisha2020PDFHTML(
       background: ${primarySoftBg};
       border: 1px solid ${primaryAccent};
       padding: 8px 14px;
-      border-radius: 8px;
+      border-radius: 12px;
       font-size: 8.5pt;
       color: ${primaryDeep};
       margin-top: 6px;
@@ -1640,7 +1637,7 @@ export function generateDisha2020PDFHTML(
       background: ${primaryDeep};
       color: #FFFFFF;
       padding: 9px 14px;
-      border-radius: 8px;
+      border-radius: 12px;
       font-size: 8.2pt;
       font-weight: 700;
       margin-top: 8px;
@@ -1651,7 +1648,7 @@ export function generateDisha2020PDFHTML(
       background: rgba(255, 255, 255, 0.18);
       padding: 2px 10px;
       border-radius: 999px;
-      font-weight: 800;
+      font-weight: 700;
     }
 
     /* QUESTION PAGE STYLES */
@@ -1677,7 +1674,7 @@ export function generateDisha2020PDFHTML(
 
     .header-brand-name {
       font-size: 12.5pt;
-      font-weight: 900;
+      font-weight: 700;
       color: ${primaryDeep};
       letter-spacing: -0.3px;
     }
@@ -1688,7 +1685,7 @@ export function generateDisha2020PDFHTML(
 
     .hdr-main-title {
       font-size: 9pt;
-      font-weight: 900;
+      font-weight: 700;
       color: ${primaryAccent};
       letter-spacing: 0.2px;
     }
@@ -1744,7 +1741,7 @@ export function generateDisha2020PDFHTML(
 
     .q-num-inline {
       display: inline-block;
-      font-weight: 900;
+      font-weight: 700;
       color: ${primaryAccent};
       background: ${primarySoftBg};
       border-radius: 4px;
@@ -1760,7 +1757,7 @@ export function generateDisha2020PDFHTML(
     .exam-tag {
       display: inline-block;
       font-size: 7.4pt;
-      font-weight: 800;
+      font-weight: 700;
       color: ${warmAccent};
       background: ${warmSoftBg};
       border: 0.5px solid ${borderMuted};
@@ -1792,7 +1789,7 @@ export function generateDisha2020PDFHTML(
     }
 
     .ar-tag {
-      font-weight: 900;
+      font-weight: 700;
       color: ${primaryAccent};
     }
 
@@ -1815,7 +1812,7 @@ export function generateDisha2020PDFHTML(
     }
 
     .stmt-tag {
-      font-weight: 800;
+      font-weight: 700;
       color: ${primaryAccent};
     }
 
@@ -1845,7 +1842,7 @@ export function generateDisha2020PDFHTML(
     .book-match-table th {
       background: ${primarySoftBg};
       color: ${primaryDeep};
-      font-weight: 800;
+      font-weight: 700;
       text-align: center;
       font-size: 8.6pt;
     }
@@ -1857,7 +1854,7 @@ export function generateDisha2020PDFHTML(
 
     .book-instruction {
       font-size: 9pt;
-      font-weight: 800;
+      font-weight: 700;
       color: ${primaryAccent};
       margin: 3px 0 2px 0;
     }
@@ -1908,7 +1905,7 @@ export function generateDisha2020PDFHTML(
     }
 
     .opt-lbl {
-      font-weight: 800;
+      font-weight: 700;
       color: ${primaryAccent};
       flex-shrink: 0;
       font-size: 0.94em;
@@ -1923,7 +1920,7 @@ export function generateDisha2020PDFHTML(
       background: ${correctSoftBg};
       border-radius: 4px;
       padding: 1px 4px;
-      font-weight: 800;
+      font-weight: 700;
     }
 
     .opt-item-correct .opt-lbl {
@@ -1949,7 +1946,7 @@ export function generateDisha2020PDFHTML(
 
     .exp-ans-tag {
       display: inline-block;
-      font-weight: 900;
+      font-weight: 700;
       color: ${correctText};
       background: ${correctSoftBg};
       padding: 0 4px;
@@ -1966,7 +1963,7 @@ export function generateDisha2020PDFHTML(
     }
 
     .fact-tag {
-      font-weight: 800;
+      font-weight: 700;
       color: ${warmAccent};
     }
 
@@ -1974,7 +1971,7 @@ export function generateDisha2020PDFHTML(
     .omr-fields-card {
       background: ${primarySoftBg};
       border: 1px solid ${borderMain};
-      border-radius: 8px;
+      border-radius: 12px;
       padding: 10px 14px;
       margin-bottom: 12px;
       font-size: 9pt;
@@ -2012,11 +2009,11 @@ export function generateDisha2020PDFHTML(
     .omr-table th {
       background: ${primaryDeep};
       color: #FFFFFF;
-      font-weight: 800;
+      font-weight: 700;
     }
 
     .omr-qnum {
-      font-weight: 800;
+      font-weight: 700;
       color: ${primaryDeep};
       background: ${primarySoftBg};
       width: 40px;
@@ -2031,7 +2028,7 @@ export function generateDisha2020PDFHTML(
       border-radius: 999px;
       border: 1px solid ${primaryAccent};
       font-size: 6.5pt;
-      font-weight: 800;
+      font-weight: 700;
       color: ${primaryAccent};
     }
 
@@ -2065,7 +2062,7 @@ export function generateDisha2020PDFHTML(
     .ans-col-table th {
       background: ${primaryDeep};
       color: #FFFFFF;
-      font-weight: 800;
+      font-weight: 700;
       font-size: 7.2pt;
     }
 
@@ -2077,7 +2074,7 @@ export function generateDisha2020PDFHTML(
     }
 
     .ans-col-table .ans-val {
-      font-weight: 900;
+      font-weight: 700;
       color: ${primaryAccent};
       width: 52%;
     }
@@ -2096,7 +2093,7 @@ export function generateDisha2020PDFHTML(
     }
 
     .footer-page-num {
-      font-weight: 900;
+      font-weight: 700;
       color: ${primaryDeep};
       background: ${primarySoftBg};
       border: 0.5px solid ${borderMuted};
