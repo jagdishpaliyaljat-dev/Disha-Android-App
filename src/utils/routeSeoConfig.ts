@@ -621,7 +621,7 @@ export function getSEOForRoute(tab: ActiveTab, context: RouteSEOContext = {}): S
     case "home":
     default:
       return {
-        title: "RPSC, REET, CET & SSC PYQ Practice App | DishaPYQ",
+        title: "RPSC, RAS, REET, CET & Patwar PYQ Practice | DishaPYQ",
         description:
           "Practice RPSC RAS, REET, CET, Patwar, Police SI & SSC Previous Year Questions (PYQs), 5th Option OMR mock tests & AI explanations on DishaPYQ.",
         canonicalUrl: `${domain}/`,

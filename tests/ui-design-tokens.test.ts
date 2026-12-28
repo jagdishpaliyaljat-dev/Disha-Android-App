@@ -161,14 +161,13 @@ describe("UI design tokens (Phase 2)", () => {
     }
   });
 
-  it("uses fixed dark ink on Onboarding gold tile for Dark/AMOLED contrast", () => {
-    const src = fs.readFileSync(
-      path.join(ROOT, "src/components/OnboardingDialog.tsx"),
-      "utf8"
-    );
-    expect(src).not.toMatch(
-      /label:\s*"PDF & Tests"[\s\S]{0,180}text-\[var\(--disha-text-primary\)\]/
-    );
+  it("keeps OnboardingDialog removed from the app shell", () => {
+    expect(
+      fs.existsSync(path.join(ROOT, "src/components/OnboardingDialog.tsx"))
+    ).toBe(false);
+    const appSrc = fs.readFileSync(path.join(ROOT, "src/App.tsx"), "utf8");
+    expect(appSrc).not.toContain("OnboardingDialog");
+    expect(appSrc).not.toContain("showPreLoginOnboarding");
   });
 
   it("keeps legacy #130E26 out of Android night styles and launcher backgrounds", () => {
