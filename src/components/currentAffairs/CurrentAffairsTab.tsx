@@ -175,7 +175,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
       : "Current Affairs";
 
   return (
-    <div className="min-h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50">
+    <div className="min-h-full bg-disha-bg-light dark:bg-ink-900 text-slate-900 dark:text-slate-50">
       {/* Header */}
       <header className="sticky top-0 z-30 bg-white dark:bg-ink-900 border-b border-slate-200 dark:border-ink-600 pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
@@ -258,7 +258,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                       )}
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-[var(--disha-text-muted)] group-hover:text-disha-purple shrink-0" />
                 </button>
               ))}
             </div>
@@ -266,7 +266,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
         ) : !selectedTopic ? (
           topics.length === 0 ? (
             <div className="p-8 text-center rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-2">
-              <FolderOpen className="w-9 h-9 text-slate-400 mx-auto" />
+              <FolderOpen className="w-9 h-9 text-[var(--disha-text-muted)] mx-auto" />
               <p className="text-sm font-bold">No topics in this chapter yet.</p>
             </div>
           ) : (
@@ -291,14 +291,14 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                       )}
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-[var(--disha-text-muted)] group-hover:text-disha-purple shrink-0" />
                 </button>
               ))}
             </div>
           )
         ) : subTopics.length === 0 ? (
           <div className="p-8 text-center rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-2">
-            <Sparkles className="w-9 h-9 text-slate-400 mx-auto" />
+            <Sparkles className="w-9 h-9 text-[var(--disha-text-muted)] mx-auto" />
             <p className="text-sm font-bold">No sub-topics in this topic yet.</p>
           </div>
         ) : (

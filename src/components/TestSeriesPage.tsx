@@ -324,7 +324,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
   };
 
   const rowClassName =
-    "group w-full min-h-[64px] px-4 py-3.5 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200/90 dark:border-ink-600 text-left flex items-center gap-3.5 cursor-pointer active:scale-[0.99] transition-ui hover:border-disha-purple/50 hover:shadow-sm dark:hover:border-disha-purple-light/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
+    "group w-full min-h-[64px] px-4 py-3.5 rounded-2xl bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 text-left flex items-center gap-3.5 cursor-pointer active:scale-[0.99] transition-ui hover:border-disha-purple/50 hover:shadow-sm dark:hover:border-disha-purple-light/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple";
   const iconClassName =
     "w-11 h-11 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0 transition-ui group-hover:bg-disha-purple/15 dark:group-hover:bg-disha-purple/25";
 
@@ -346,7 +346,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
       </button>
       <div className="flex-1 min-w-0">
         {opts.eyebrow && (
-          <span className="block truncate text-[12px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+          <span className="block truncate text-[12px] font-semibold uppercase tracking-wide text-[var(--disha-text-muted)] dark:text-slate-500">
             {opts.eyebrow}
           </span>
         )}
@@ -367,7 +367,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
       {[0, 1, 2].map((i) => (
         <div
           key={i}
-          className="h-[64px] w-full rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-3.5 flex items-center gap-3.5 animate-pulse dark:border-ink-600 dark:bg-ink-800/80"
+          className="h-[64px] w-full rounded-2xl border border-[var(--disha-border-subtle)] bg-white px-4 py-3.5 flex items-center gap-3.5 animate-pulse dark:border-ink-600 dark:bg-ink-800/80"
         >
           <div className="w-11 h-11 rounded-xl bg-slate-200 dark:bg-ink-700 shrink-0" />
           <div className="flex-1 space-y-2">
@@ -441,7 +441,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                   >
                     <div className="min-w-0 flex-1">
                       <h3 className="text-sm font-semibold leading-snug text-slate-900 dark:text-slate-50">
-                        <span className="mr-1.5  text-xs tabular-nums text-slate-400 dark:text-slate-500">{index + 1}.</span>
+                        <span className="mr-1.5  text-xs tabular-nums text-[var(--disha-text-muted)] dark:text-slate-500">{index + 1}.</span>
                         {test.title}
                       </h3>
                       <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
@@ -580,7 +580,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
                         >
                           <div className="min-w-0 flex-1">
                             <h3 className="text-sm font-semibold leading-snug text-slate-900 dark:text-slate-50">
-                              <span className="mr-1.5 text-xs tabular-nums text-slate-400 dark:text-slate-500">{index + 1}.</span>
+                              <span className="mr-1.5 text-xs tabular-nums text-[var(--disha-text-muted)] dark:text-slate-500">{index + 1}.</span>
                               {test.title}
                             </h3>
                             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">

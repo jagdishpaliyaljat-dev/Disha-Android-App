@@ -24,10 +24,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({
   );
 
   return (
-    <div className="min-h-dvh bg-slate-50 dark:bg-ink-900 pb-24">
+    <div className="min-h-dvh bg-disha-bg-light dark:bg-ink-900 pb-24">
       <LegalPageHeader title="Plans & Pricing" onNavigateHome={onNavigateHome} />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
           <a
             href="/"
@@ -234,7 +234,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({
             <a href="/test-series" onClick={(e) => navigateInApp("/test-series", e)} className="text-disha-purple dark:text-disha-purple-light font-semibold underline">full-length exam test series</a>.
           </p>
         </section>
-      </main>
+      </div>
     </div>
   );
 };

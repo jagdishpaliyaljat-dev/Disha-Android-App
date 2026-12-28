@@ -330,7 +330,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
   };
 
   return (
-    <div id="chapter-detail-screen" className="fixed inset-0 z-50 flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 overflow-y-auto pb-24 select-none">
+    <div id="chapter-detail-screen" className="fixed inset-0 z-50 flex flex-col h-full bg-disha-bg-light dark:bg-ink-900 text-slate-900 dark:text-slate-50 overflow-y-auto pb-24 select-none">
       {/* Header */}
       <div className="bg-white/95 dark:bg-ink-800/95 md:backdrop-blur-xs px-5 pt-4 pb-4 border-b border-slate-200 dark:border-ink-600 sticky top-0 z-10 shadow-xs">
         <div className="flex items-center justify-between max-w-5xl mx-auto w-full">
@@ -442,7 +442,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                 </div>
               </div>
 
-              <ChevronRight size={18} className="text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple group-hover:translate-x-0.5 transition-ui shrink-0" />
+              <ChevronRight size={18} className="text-[var(--disha-text-muted)] group-hover:text-disha-purple dark:group-hover:text-disha-purple group-hover:translate-x-0.5 transition-ui shrink-0" />
             </motion.div>
           );
         })}

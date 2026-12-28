@@ -415,7 +415,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
       )}
 
       {/* Minimalist Header (non-sticky inside App.tsx shell) */}
-      <header className="bg-white dark:bg-ink-900 border-b border-slate-200/80 dark:border-ink-600">
+      <header className="bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-600">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button

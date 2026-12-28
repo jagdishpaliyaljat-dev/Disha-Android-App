@@ -109,7 +109,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
   const access = canAccess("leaderboard", userProfile);
   if (!access.allowed) {
     return (
-      <div className={`bg-white dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 rounded-3xl p-6 text-center space-y-3 ${className}`}>
+      <div className={`bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 rounded-3xl p-6 text-center space-y-3 ${className}`}>
         <div className="w-11 h-11 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
           <Lock size={20} />
         </div>
@@ -135,7 +135,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
     <div className={`space-y-4 ${className}`}>
       {/* Minimal Meta Bar */}
       <div className="flex items-center justify-between px-1">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 text-[12px] font-semibold text-slate-600 dark:text-slate-300">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 text-[12px] font-semibold text-slate-600 dark:text-slate-300">
           <Calendar size={12} className="text-disha-purple dark:text-disha-purple-light" />
           <span>Week: {currentWeekId}</span>
         </div>
@@ -145,7 +145,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
             triggerHaptic("light");
             fetchLeaderboard();
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 text-[12px] font-semibold text-disha-purple dark:text-disha-purple-light hover:bg-slate-50 dark:hover:bg-ink-700 active:scale-95 transition-ui cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 text-[12px] font-semibold text-disha-purple dark:text-disha-purple-light hover:bg-slate-50 dark:hover:bg-ink-700 active:scale-95 transition-ui cursor-pointer"
         >
           <RefreshCw size={12} className={loading ? "animate-spin" : ""} />
           <span>Refresh</span>
@@ -181,8 +181,8 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
           size="sm"
         />
       ) : entries.length === 0 ? (
-        <div className="py-12 px-6 text-center bg-white dark:bg-ink-800 rounded-3xl border border-slate-200/80 dark:border-ink-600">
-          <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-ink-700 text-slate-400 dark:text-slate-500 flex items-center justify-center mx-auto mb-3">
+        <div className="py-12 px-6 text-center bg-white dark:bg-ink-800 rounded-3xl border border-[var(--disha-border-subtle)] dark:border-ink-600">
+          <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-ink-700 text-[var(--disha-text-muted)] dark:text-slate-500 flex items-center justify-center mx-auto mb-3">
             <Trophy size={22} />
           </div>
           <p className="text-sm font-bold text-slate-800 dark:text-slate-100">No rankings yet this week</p>
@@ -205,7 +205,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
                 className={`px-3.5 py-3 rounded-2xl border flex items-center justify-between gap-3 transition-colors ${
                   isUser
                     ? "bg-disha-purple/8 dark:bg-disha-purple/20 border-disha-purple/60"
-                    : "bg-white dark:bg-ink-800 border-slate-200/80 dark:border-ink-600"
+                    : "bg-white dark:bg-ink-800 border-[var(--disha-border-subtle)] dark:border-ink-600"
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -213,11 +213,11 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
                     {rank === 1 ? (
                       <Medal className="w-5 h-5 text-amber-500" aria-hidden="true" />
                     ) : rank === 2 ? (
-                      <Medal className="w-5 h-5 text-slate-400" aria-hidden="true" />
+                      <Medal className="w-5 h-5 text-[var(--disha-text-muted)]" aria-hidden="true" />
                     ) : rank === 3 ? (
                       <Medal className="w-5 h-5 text-amber-700" aria-hidden="true" />
                     ) : (
-                      <span className="text-xs font-bold text-slate-400 tabular-nums">#{rank}</span>
+                      <span className="text-xs font-bold text-[var(--disha-text-muted)] tabular-nums">#{rank}</span>
                     )}
                   </div>
 
@@ -248,7 +248,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
 
                 <div className="text-right shrink-0 tabular-nums">
                   <div className="text-xs font-semibold text-slate-900 dark:text-white">
-                    {entry.totalPoints} <span className="text-[12px] font-semibold text-slate-400">pts</span>
+                    {entry.totalPoints} <span className="text-[12px] font-semibold text-[var(--disha-text-muted)]">pts</span>
                   </div>
                   <div
                     className={`text-[12px] font-semibold ${
