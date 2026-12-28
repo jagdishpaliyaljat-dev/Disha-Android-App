@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   CheckCircle2,
   CirclePlus,
+  GraduationCap,
   LogIn,
   X,
 } from "lucide-react";
@@ -24,7 +25,6 @@ import {
   normalizeIndianMobile,
   parseLoginIdentifier,
 } from "../utils/authIdentifier";
-import { AppLogo } from "./AppLogo";
 import { InlineSpinner } from "./ui/LoadingScreen";
 import { productionMonitor } from "../utils/productionMonitoring";
 import {
@@ -609,15 +609,15 @@ export function LoginPage({
         />
       </div>
 
-      <div className="relative z-10 min-h-full flex flex-col px-4 sm:px-6 py-5 sm:py-8">
+      <div className="relative z-10 min-h-full flex flex-col px-4 sm:px-6 py-4 sm:py-6">
         {/* Top bar: close button (only when non-mandatory) */}
         {!isMandatory && onClose && (
-          <div className="w-full max-w-[440px] mx-auto flex justify-end mb-2">
+          <div className="w-full max-w-[420px] mx-auto flex justify-end mb-2">
             <button
               type="button"
               onClick={onClose}
               aria-label="Close sign in"
-              className="w-12 h-12 rounded-2xl bg-white dark:bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] text-[var(--disha-text-secondary)] dark:text-slate-300 hover:text-[var(--disha-text-primary)] dark:hover:text-white shadow-xs flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="w-11 h-11 rounded-2xl bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] text-[var(--disha-text-secondary)] dark:text-slate-300 hover:text-[var(--disha-text-primary)] dark:hover:text-white shadow-xs flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <X className="w-5 h-5" />
             </button>
@@ -625,51 +625,40 @@ export function LoginPage({
         )}
 
         {/* Focused single-column native app auth layout on all screen sizes */}
-        <div className="w-full max-w-[440px] mx-auto my-auto py-2 sm:py-4">
+        <div className="w-full max-w-[420px] mx-auto my-auto py-2">
           <div className="w-full">
-            {/* App Brand Header (instant-visible, never stuck at opacity 0) */}
+            {/* Cohesive Royal Purple brand lockup (no box-in-a-box or app-explain clutter) */}
             <div className="flex flex-col items-center text-center">
-              <div className="relative w-[76px] h-[76px] rounded-[20px] bg-white border border-[var(--disha-border-subtle)] shadow-[0_10px_24px_-10px_rgba(76,29,149,0.18)] ring-1 ring-disha-purple/20 flex items-center justify-center overflow-hidden p-1.5">
-                <AppLogo size="lg" variant="icon" showText={false} />
+              <div className="inline-flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-disha-purple text-white shadow-[0_8px_20px_-6px_rgba(109,40,217,0.45)] flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="flex items-center gap-1.5 leading-none">
+                  <span className="text-lg font-bold tracking-[0.14em] text-[var(--disha-text-primary)] dark:text-white">
+                    DISHA
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-disha-purple-deep text-white text-xs font-bold tracking-widest leading-none">
+                    PYQ
+                  </span>
+                </div>
               </div>
-              <div className="mt-3 flex items-center gap-2">
-                <span className="text-sm font-bold tracking-[0.2em] text-[var(--disha-text-primary)] dark:text-white">
-                  DISHA
-                </span>
-                <span className="px-2.5 py-0.5 rounded-lg bg-disha-purple-deep text-white text-xs font-bold tracking-widest leading-none shadow-2xs">
-                  PYQ
-                </span>
-              </div>
-              <h1 className="mt-3 text-2xl leading-tight font-bold tracking-tight text-[var(--disha-text-primary)] dark:text-white">
+              <h1 className="mt-4 text-2xl leading-tight font-bold tracking-tight text-[var(--disha-text-primary)] dark:text-white">
                 {headingText}
               </h1>
               <p className="text-sm text-[var(--disha-text-muted)] dark:text-slate-400 font-medium mt-1 leading-relaxed">
                 {subtitleText}
               </p>
-
-              {/* Slim feature cue strip */}
-              <div className="mt-3.5 flex flex-wrap items-center justify-center gap-1.5">
-                {["PYQs 2010–2026", "Practice & Test", "Mistake Bank"].map((label) => (
-                  <span
-                    key={label}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-surface)] border border-disha-purple/20 dark:border-[var(--disha-border-subtle)] text-xs font-semibold text-[var(--disha-text-primary)] dark:text-slate-200"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light" aria-hidden="true" />
-                    {label}
-                  </span>
-                ))}
-              </div>
             </div>
 
             {/* Elevated Form Card */}
-            <section className="mt-5 bg-[var(--disha-bg-surface)] rounded-[20px] border border-[var(--disha-border-subtle)] shadow-card overflow-hidden">
+            <section className="mt-4 bg-[var(--disha-bg-surface)] rounded-[20px] border border-[var(--disha-border-subtle)] shadow-card overflow-hidden">
               {/* Signature Royal Purple → Indigo hairline accent */}
               <div
                 aria-hidden="true"
                 className="h-1 w-full bg-gradient-to-r from-disha-purple-deep via-disha-purple to-disha-indigo"
               />
 
-              <div className="p-5 sm:p-7">
+              <div className="p-5 sm:p-6">
 
                 {/* Mode Switcher — silky sliding segmented control */}
                 {authMode === "signin" || authMode === "signup" ? (
@@ -984,15 +973,13 @@ export function LoginPage({
 
             {/* Guest mode permanently removed — login is mandatory. */}
 
-            {/* Trust pill */}
-            <div className="mt-3.5 w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] flex items-center justify-center gap-2 text-center">
-              <ShieldCheck className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0" aria-hidden="true" />
-              <span className="text-xs font-medium text-[var(--disha-text-secondary)] dark:text-slate-200">
-                Encrypted cloud sync for bookmarks &amp; mock history
-              </span>
+            {/* Trust caption */}
+            <div className="mt-3.5 flex items-center justify-center gap-1.5 text-center text-xs font-medium text-[var(--disha-text-muted)] dark:text-slate-400">
+              <ShieldCheck className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light shrink-0" aria-hidden="true" />
+              <span>Encrypted cloud sync</span>
             </div>
 
-            <p className="mt-3 px-2 text-xs font-medium text-[var(--disha-text-muted)] dark:text-slate-400 text-center leading-relaxed">
+            <p className="mt-1 px-2 text-xs font-medium text-[var(--disha-text-muted)] dark:text-slate-400 text-center leading-relaxed">
               By continuing, you agree to our{" "}
               <a
                 href="/terms-of-service"
@@ -1000,7 +987,7 @@ export function LoginPage({
                   e.preventDefault();
                   window.location.href = "/terms-of-service";
                 }}
-                className="inline-flex items-center min-h-[44px] px-0.5 -my-2 text-disha-purple dark:text-disha-purple-light font-semibold underline underline-offset-2 decoration-disha-purple/35 hover:decoration-disha-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-sm"
+                className="inline-flex items-center min-h-[40px] px-0.5 -my-2 text-disha-purple dark:text-disha-purple-light font-semibold underline underline-offset-2 decoration-disha-purple/35 hover:decoration-disha-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-sm"
               >
                 Terms of Service
               </a>{" "}
@@ -1011,7 +998,7 @@ export function LoginPage({
                   e.preventDefault();
                   window.location.href = "/privacy-policy";
                 }}
-                className="inline-flex items-center min-h-[44px] px-0.5 -my-2 text-disha-purple dark:text-disha-purple-light font-semibold underline underline-offset-2 decoration-disha-purple/35 hover:decoration-disha-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-sm"
+                className="inline-flex items-center min-h-[40px] px-0.5 -my-2 text-disha-purple dark:text-disha-purple-light font-semibold underline underline-offset-2 decoration-disha-purple/35 hover:decoration-disha-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-sm"
               >
                 Privacy Policy
               </a>

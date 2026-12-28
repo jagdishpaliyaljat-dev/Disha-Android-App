@@ -54,7 +54,6 @@ const PWAUpdateToast = safeLazy<typeof import('./components/PWAUpdateToast').PWA
 const QuestionLandingModal = React.lazy(() =>
   import('./components/QuestionLandingModal').then((m) => ({ default: m.QuestionLandingModal }))
 );
-const OnboardingDialog = safeLazy<typeof import('./components/OnboardingDialog').OnboardingDialog>(() => import('./components/OnboardingDialog').then((m) => ({ default: m.OnboardingDialog })), 'OnboardingDialog');
 import { AppLogo } from './components/AppLogo';
 import { UserAvatar } from './components/ui/UserAvatar';
 import { BootSplashScreen, ContentLoader, TabContentSkeleton } from './components/ui/LoadingScreen';
@@ -703,13 +702,6 @@ function AppContent({
     if (isLoginOpen) loginReturnTabRef.current = activeTab;
   }, [isLoginOpen, activeTab]);
   const [loginInitialMode, setLoginInitialMode] = React.useState<'signin' | 'signup' | 'reset' | 'update-password'>('signin');
-  const [showPreLoginOnboarding, setShowPreLoginOnboarding] = React.useState<boolean>(
-    () => !safeGetLocalStorageItem('disha_onboarding_done_v1')
-  );
-  const handleFinishPreLoginOnboarding = React.useCallback(() => {
-    setShowPreLoginOnboarding(false);
-    setLoginInitialMode('signup');
-  }, []);
   React.useEffect(() => {
     if (!isLoginOpen) {
       setLoginInitialMode('signin');
@@ -4256,7 +4248,7 @@ function AppContent({
   if (!isAuthReady && !isBootSplashExempt()) {
     return (
       <BootSplashScreen
-        message="आपका स्टडी स्पेस तैयार हो रहा है..."
+        message="Loading your study space..."
         onContinue={() => setIsAuthReady(true)}
         showContinueAfterMs={1000}
       />
@@ -4266,7 +4258,7 @@ function AppContent({
   // P1 splash exit overlay: rendered over whichever gate/shell appears next
   // while the splash fades out (320ms), replacing the previous hard cut.
   const bootSplashOverlay = bootSplashPhase === 'exiting' ? (
-    <BootSplashScreen key="boot-splash-exit" exiting message="आपका स्टडी स्पेस तैयार हो रहा है..." />
+    <BootSplashScreen key="boot-splash-exit" exiting message="Loading your study space..." />
   ) : null;
 
   // 2. Access & Authentication Gate (Mandatory Login):
@@ -4368,7 +4360,7 @@ function AppContent({
     );
   }
 
-  // Mandatory Login Gate: Splash -> 4-Screen Onboarding (first run) -> Create Account / Login.
+  // Mandatory Login Gate: Splash -> Sign In / Create Account.
   if (!hasAppAccess && !allowLegalRoute) {
     return (
       <>
@@ -4397,13 +4389,6 @@ function AppContent({
             }
           }}
         />
-        {showPreLoginOnboarding && (
-          <OnboardingDialog
-            allowAutoOnboarding={true}
-            onComplete={handleFinishPreLoginOnboarding}
-            onSkip={handleFinishPreLoginOnboarding}
-          />
-        )}
       </React.Suspense>
       </>
     );
@@ -4414,10 +4399,6 @@ function AppContent({
     <div className="min-h-dvh bg-[var(--disha-bg-canvas)] text-[var(--disha-text-primary)] flex flex-col font-sans selection:bg-disha-purple selection:text-white w-full max-w-full overflow-x-clip">
       {bootSplashOverlay}
       <OverlayErrorBoundary viewName="System Overlays" fallbackComponent={null}>
-        {/* Onboarding replay listener only (first-run runs before Create Account). */}
-        <React.Suspense fallback={null}>
-          <OnboardingDialog allowAutoOnboarding={false} />
-        </React.Suspense>
         <ToastNotificationContainer toasts={toasts} onDismiss={handleDismissToast} />
         <React.Suspense fallback={null}>
           <PWAUpdateToast />
