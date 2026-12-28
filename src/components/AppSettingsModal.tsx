@@ -147,10 +147,10 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
       className="fixed inset-0 z-[100] w-full h-full bg-disha-bg-light dark:bg-ink-900 flex flex-col overflow-hidden animate-in fade-in duration-150"
     >
       {/* Top Accent */}
-      <div className="h-1 w-full bg-gradient-to-r from-disha-purple via-[#8B5CF6] to-disha-purple-light shrink-0" />
+      <div className="h-1 w-full bg-disha-purple shrink-0" />
 
       {/* Header */}
-      <header className="px-4 sm:px-6 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 shrink-0">
+      <header className="px-4 sm:px-6 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-white dark:bg-ink-800 border-b border-[var(--disha-border-subtle)] dark:border-ink-600 shrink-0">
         <div className="max-w-2xl mx-auto w-full flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-disha-purple/10 flex items-center justify-center shrink-0">

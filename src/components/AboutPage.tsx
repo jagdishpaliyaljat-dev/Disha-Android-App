@@ -187,31 +187,31 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl bg-slate-50 dark:bg-ink-700/50">
-            <table className="w-full text-left border-collapse text-sm">
+          <div className="overflow-x-auto rounded-2xl bg-[var(--disha-bg-subtle)] dark:bg-ink-700/50">
+            <table className="w-full min-w-[500px] sm:min-w-0 text-left border-collapse text-sm">
               <caption className="sr-only">DishaPYQ Platform Features and 100% Free Access Overview</caption>
               <thead>
-                <tr className="border-b border-slate-200/80 dark:border-ink-600 text-slate-900 dark:text-slate-50">
-                  <th scope="col" className="py-3 px-4 font-semibold text-balance">Feature / Rule</th>
-                  <th scope="col" className="py-3 px-4 font-semibold text-balance whitespace-nowrap">Access &amp; Price</th>
-                  <th scope="col" className="py-3 px-4 font-semibold text-balance">Live Coverage</th>
+                <tr className="border-b border-[var(--disha-border-subtle)] dark:border-ink-600 text-slate-900 dark:text-slate-50">
+                  <th scope="col" className="py-3 px-3.5 sm:px-4 font-semibold text-balance">Feature / Rule</th>
+                  <th scope="col" className="py-3 px-3.5 sm:px-4 font-semibold text-balance whitespace-nowrap">Access &amp; Price</th>
+                  <th scope="col" className="py-3 px-3.5 sm:px-4 font-semibold text-balance">Live Coverage</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200/70 dark:divide-ink-600/70 text-slate-700 dark:text-slate-200">
+              <tbody className="divide-y divide-[var(--disha-border-subtle)] dark:divide-ink-600/70 text-slate-700 dark:text-slate-200">
                 <tr>
-                  <th scope="row" className="py-3 px-4 font-semibold text-slate-900 dark:text-slate-50">Topic-Wise Bilingual MCQs</th>
-                  <td className="py-3 px-4 tabular-nums whitespace-nowrap font-medium text-emerald-700 dark:text-emerald-300">100% Free (₹0)</td>
-                  <td className="py-3 px-4 leading-[1.55] tabular-nums">16,004 MCQs across 7 Rajasthan GK &amp; Science subjects</td>
+                  <th scope="row" className="py-3 px-3.5 sm:px-4 font-semibold text-slate-900 dark:text-slate-50">Topic-Wise Bilingual MCQs</th>
+                  <td className="py-3 px-3.5 sm:px-4 tabular-nums whitespace-nowrap font-medium text-emerald-700 dark:text-emerald-300">100% Free (₹0)</td>
+                  <td className="py-3 px-3.5 sm:px-4 leading-[1.55] tabular-nums">16,004 MCQs across 7 Rajasthan GK &amp; Science subjects</td>
                 </tr>
                 <tr>
-                  <th scope="row" className="py-3 px-4 font-semibold text-slate-900 dark:text-slate-50">Official PYQ Vault</th>
-                  <td className="py-3 px-4 tabular-nums whitespace-nowrap font-medium text-emerald-700 dark:text-emerald-300">100% Free (₹0)</td>
-                  <td className="py-3 px-4 leading-[1.55] tabular-nums">6 CET 12th Level official papers (719 questions) live; more being uploaded</td>
+                  <th scope="row" className="py-3 px-3.5 sm:px-4 font-semibold text-slate-900 dark:text-slate-50">Official PYQ Vault</th>
+                  <td className="py-3 px-3.5 sm:px-4 tabular-nums whitespace-nowrap font-medium text-emerald-700 dark:text-emerald-300">100% Free (₹0)</td>
+                  <td className="py-3 px-3.5 sm:px-4 leading-[1.55] tabular-nums">6 CET 12th Level official papers (719 questions) live; more being uploaded</td>
                 </tr>
                 <tr>
-                  <th scope="row" className="py-3 px-4 font-semibold text-slate-900 dark:text-slate-50">5th Option (E) OMR &amp; -1/3rd Marking</th>
-                  <td className="py-3 px-4 tabular-nums whitespace-nowrap font-medium text-emerald-700 dark:text-emerald-300">100% Free (₹0)</td>
-                  <td className="py-3 px-4 leading-[1.55]">Timed live mock tests, Mistake Bank &amp; AI Doubt Tutor</td>
+                  <th scope="row" className="py-3 px-3.5 sm:px-4 font-semibold text-slate-900 dark:text-slate-50">5th Option (E) OMR &amp; -1/3rd Marking</th>
+                  <td className="py-3 px-3.5 sm:px-4 tabular-nums whitespace-nowrap font-medium text-emerald-700 dark:text-emerald-300">100% Free (₹0)</td>
+                  <td className="py-3 px-3.5 sm:px-4 leading-[1.55]">Timed live mock tests, Mistake Bank &amp; AI Doubt Tutor</td>
                 </tr>
               </tbody>
             </table>

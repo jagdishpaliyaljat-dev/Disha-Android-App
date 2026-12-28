@@ -61,8 +61,8 @@ export function generateTaxInvoiceHtml(details: TaxInvoiceDetails): string {
   <meta charset="UTF-8">
   <title>Invoice #${safeInvoiceNumber} - Disha PYQ</title>
   <style>
-    body { font-family: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', system-ui, -apple-system, sans-serif; background: #f4f2fa; color: #110d24; padding: 30px; margin: 0; }
-    .invoice-card { max-width: 680px; margin: 0 auto; background: #ffffff; border-radius: 16px; border: 1px solid #ddd6ee; box-shadow: 0 4px 16px rgba(76, 29, 149, 0.08); padding: 40px; }
+    body { font-family: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', system-ui, -apple-system, sans-serif; background: #ece8f6; color: #110d24; padding: 30px; margin: 0; }
+    .invoice-card { max-width: 680px; margin: 0 auto; background: #ffffff; border-radius: 16px; border: 1px solid #cfc6e6; box-shadow: 0 4px 16px rgba(76, 29, 149, 0.08); padding: 40px; }
     .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #6D28D9; padding-bottom: 24px; margin-bottom: 30px; }
     .brand-title { font-size: 24px; font-weight: 700; color: #6D28D9; margin: 0; }
     .brand-subtitle { font-size: 14px; color: #5b547a; margin-top: 4px; }
@@ -72,14 +72,14 @@ export function generateTaxInvoiceHtml(details: TaxInvoiceDetails): string {
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; font-size: 14px; }
     .section-title { font-weight: 700; color: #3d365c; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
     table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
-    th { text-align: left; padding: 12px 14px; background: #ede9f7; color: #3d365c; font-size: 12px; font-weight: 600; }
-    td { padding: 14px; border-bottom: 1px solid #ede9f7; font-size: 14px; }
+    th { text-align: left; padding: 12px 14px; background: #e6e0f5; color: #3d365c; font-size: 12px; font-weight: 600; }
+    td { padding: 14px; border-bottom: 1px solid #e6e0f5; font-size: 14px; }
     .amount-col { text-align: right; }
     .totals { margin-left: auto; width: 280px; font-size: 14px; }
     .total-row { display: flex; justify-content: space-between; padding: 6px 0; color: #5b547a; }
-    .total-row.grand { font-size: 18px; font-weight: 700; color: #110d24; border-top: 2px solid #ddd6ee; margin-top: 8px; padding-top: 10px; }
+    .total-row.grand { font-size: 18px; font-weight: 700; color: #110d24; border-top: 2px solid #cfc6e6; margin-top: 8px; padding-top: 10px; }
     .badge-paid { display: inline-block; background: rgba(5, 150, 105, 0.12); color: #047857; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 9999px; }
-    .footer { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd6ee; font-size: 12px; color: #5b547a; }
+    .footer { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #cfc6e6; font-size: 12px; color: #5b547a; }
     @media print {
       body { background: #fff; padding: 0; }
       .invoice-card { border: none; box-shadow: none; padding: 0; max-width: 100%; }

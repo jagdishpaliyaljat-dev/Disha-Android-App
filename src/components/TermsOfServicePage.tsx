@@ -741,7 +741,7 @@ export const TermsOfServicePage: React.FC<TermsOfServicePageProps> = ({
         </section>
 
         {/* Bottom CTA Card */}
-        <section className="bg-gradient-to-br from-disha-purple to-disha-purple-deep text-white rounded-3xl p-6 sm:p-8 shadow-card space-y-4 text-center">
+        <section className="bg-disha-purple-deep text-white rounded-3xl p-6 sm:p-8 shadow-card space-y-4 text-center">
           <div className="space-y-2 max-w-md mx-auto">
             <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.015em] text-balance">
               Ready to Prepare for Your Exams?

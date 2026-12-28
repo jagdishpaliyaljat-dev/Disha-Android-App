@@ -30,19 +30,19 @@ export const LegalPageHeader: React.FC<LegalPageHeaderProps> = ({
   const stacked = variant === "stacked";
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 dark:bg-ink-900/95 md:backdrop-blur-xs border-b border-slate-200 dark:border-ink-600 px-4 py-2.5 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top,0px)]">
+    <header className="sticky top-0 z-40 bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-600 px-4 py-2.5 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top,0px)]">
       <div className="flex items-center gap-2.5 min-w-0">
         <button
           type="button"
           onClick={onNavigateHome}
           aria-label="Back to Homepage"
-          className="min-h-[44px] px-3 -ml-1 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ink-700 transition-ui active:scale-95 cursor-pointer flex items-center gap-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple dark:focus-visible:ring-disha-purple-light focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-ink-900"
+          className="min-h-[44px] px-3 -ml-1 rounded-xl text-[var(--disha-text-secondary)] dark:text-slate-300 hover:bg-[var(--disha-bg-subtle)] dark:hover:bg-ink-700 transition-ui active:scale-95 cursor-pointer flex items-center gap-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple dark:focus-visible:ring-disha-purple-light focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-ink-900"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span className="hidden sm:inline">Home</span>
         </button>
 
-        <div className="h-4 w-px bg-slate-200 dark:bg-ink-600" aria-hidden="true" />
+        <div className="h-4 w-px bg-[var(--disha-border-subtle)] dark:bg-ink-600" aria-hidden="true" />
 
         <div
           className="flex items-center gap-2 min-w-0 cursor-pointer rounded-xl px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple dark:focus-visible:ring-disha-purple-light focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-ink-900"
@@ -81,7 +81,7 @@ export const LegalPageHeader: React.FC<LegalPageHeaderProps> = ({
           type="button"
           onClick={onNavigateHome}
           aria-label="Close"
-          className="w-11 h-11 shrink-0 rounded-2xl bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-ink-600 border border-slate-200 dark:border-ink-600 transition-ui active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple dark:focus-visible:ring-disha-purple-light focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-ink-900"
+          className="w-11 h-11 shrink-0 rounded-2xl bg-[var(--disha-bg-subtle)] dark:bg-ink-700 text-[var(--disha-text-secondary)] dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-ink-600 border border-[var(--disha-border-subtle)] dark:border-ink-600 transition-ui active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple dark:focus-visible:ring-disha-purple-light focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-ink-900"
         >
           <ChevronRight className="w-5 h-5 rotate-90" aria-hidden="true" />
         </button>

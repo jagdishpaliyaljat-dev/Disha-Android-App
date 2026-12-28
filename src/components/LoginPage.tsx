@@ -660,10 +660,10 @@ export function LoginPage({
 
             {/* Elevated Form Card */}
             <section className="mt-4 bg-[var(--disha-bg-surface)] rounded-[20px] border border-[var(--disha-border-subtle)] shadow-card overflow-hidden">
-              {/* Signature Royal Purple → Indigo hairline accent */}
+              {/* Signature Royal Purple hairline accent */}
               <div
                 aria-hidden="true"
-                className="h-1 w-full bg-gradient-to-r from-disha-purple-deep via-disha-purple to-disha-indigo"
+                className="h-1 w-full bg-disha-purple"
               />
 
               <div className="p-5 sm:p-6">
