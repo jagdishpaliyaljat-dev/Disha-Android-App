@@ -3,7 +3,6 @@ import {
   Users,
   Copy,
   Check,
-  Share2,
   Crown,
   Bot,
   Play,
@@ -11,6 +10,7 @@ import {
   Clock,
   Search,
 } from "lucide-react";
+import { AppIcon } from "../ui/AppIcon";
 import { motion } from "motion/react";
 import { fadeUp, pressSpring } from "../../utils/motionPresets";
 import type {
@@ -220,7 +220,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
             onClick={handleWhatsAppShare}
             className="w-full min-h-[52px] mt-4 flex items-center justify-center gap-2 px-4 rounded-2xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           >
-            <Share2 className="w-4 h-4" />
+            <AppIcon name="whatsapp" size={20} />
             <span>Share Direct Join Link</span>
           </motion.button>
         </motion.section>

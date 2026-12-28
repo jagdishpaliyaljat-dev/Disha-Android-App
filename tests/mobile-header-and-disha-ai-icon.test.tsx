@@ -8,24 +8,15 @@ import fs from 'fs';
 import path from 'path';
 
 describe('DishaAIIcon & Mobile Header Polish', () => {
-  it('renders DishaAIIcon with next-gen SVG geometry and gradients', () => {
+  it('renders DishaAIIcon with real PNG asset, explicit dimensions, and glow styling', () => {
     const html = renderToString(<DishaAIIcon size={28} glow={true} className="test-icon" />);
-    expect(html).toContain('<svg');
+    expect(html).toContain('<img');
+    expect(html).toContain('src="/assets/icons/app/disha-ai.png"');
     expect(html).toContain('width="28"');
     expect(html).toContain('height="28"');
-    expect(html).toContain('viewBox="0 0 48 48"');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('drop-shadow-[0_0_6px_rgba(167,139,250,0.65)]');
     expect(html).toContain('test-icon');
-
-    // Unique gradients (useId) and paths — premium bot emblem
-    expect(html).toMatch(/id="dishaBotShell-[^"]+"/);
-    expect(html).toMatch(/id="dishaBotVisor-[^"]+"/);
-    expect(html).toMatch(/id="dishaBotGold-[^"]+"/);
-    expect(html).toMatch(/id="dishaBotEyeGlow-[^"]+"/);
-
-    // Primary paths
-    expect(html).toContain('<path');
-    expect(html).toMatch(/url\(#dishaBotShell-[^"]+\)/);
-    expect(html).toMatch(/url\(#dishaBotGold-[^"]+\)/);
   });
 
   it('renders FloatingAIAssistant with DishaAIIcon and proper accessibility attributes', () => {
@@ -35,9 +26,10 @@ describe('DishaAIIcon & Mobile Header Polish', () => {
     expect(html).toContain('title="Disha AI Companion');
     expect(html).toContain('Disha AI');
 
-    // Verify SVG icon exists inside
-    expect(html).toMatch(/id="dishaBotShell-[^"]+"/);
-    expect(html).toMatch(/url\(#dishaBotShell-[^"]+\)/);
+    // Verify real PNG Disha AI emblem exists inside
+    expect(html).toContain('src="/assets/icons/app/disha-ai.png"');
+    expect(html).toContain('width="20"');
+    expect(html).toContain('height="20"');
   });
 
   it('hides FloatingAIAssistant when isHidden is true', () => {

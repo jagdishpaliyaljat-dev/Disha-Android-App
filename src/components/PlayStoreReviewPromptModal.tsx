@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { triggerHaptic } from "../utils/audioFeedback";
 import { ratingReviewService } from "../utils/ratingReviewService";
+import { AppIcon } from "./ui/AppIcon";
 
 interface PlayStoreReviewPromptModalProps {
   isOpen: boolean;
@@ -327,28 +328,7 @@ export const PlayStoreReviewPromptModal: React.FC<PlayStoreReviewPromptModalProp
                     onClick={handleOpenPlayStore}
                     className="disha-btn-primary w-full min-h-[48px] text-sm tracking-[0.01em] rounded-[14px]"
                   >
-                    <svg
-                      className="h-4 w-4 shrink-0"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path
-                        fill="#34D399"
-                        d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92z"
-                      />
-                      <path
-                        fill="#FBBF24"
-                        d="M16.99 15.197l-3.198-3.197 3.198-3.197 3.606 2.054a1.3 1.3 0 0 1 0 2.286l-3.606 2.054z"
-                      />
-                      <path
-                        fill="#60A5FA"
-                        d="M3.609 1.814L16.99 8.803 13.792 12 3.609 1.814z"
-                      />
-                      <path
-                        fill="#FB7185"
-                        d="M13.792 12l3.198 3.197L3.61 22.186 13.792 12z"
-                      />
-                    </svg>
+                    <AppIcon name="play-store" size={18} />
                     <span>Rate on Google Play</span>
                     <ArrowUpRight size={16} className="shrink-0" />
                   </button>

@@ -14,6 +14,7 @@ import {
 import { isNativePlatform } from "../utils/mobileAuthService";
 import { useBackHandler } from "../hooks/useBackHandler";
 import { AppLogo } from "./AppLogo";
+import { AppIcon } from "./ui/AppIcon";
 
 export const PLAY_STORE_URL =
   "https://play.google.com/store/apps/details?id=com.rajexam.prep";
@@ -88,34 +89,6 @@ const TRUST_ITEMS = [
   { icon: ShieldCheck, label: "Verified App" },
   { icon: Cloud, label: "Instant Sync" },
 ] as const;
-
-const GooglePlayTriangle: React.FC<{ className?: string }> = ({
-  className = "w-7 h-7",
-}) => (
-  <svg
-    className={className}
-    viewBox="0 0 24 24"
-    fill="none"
-    aria-hidden="true"
-  >
-    <path
-      d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92z"
-      fill="#4285F4"
-    />
-    <path
-      d="M13.792 12L16.991 8.802 5.864 2.658A1.05 1.05 0 0 0 3.609 1.814L13.792 12z"
-      fill="#34A853"
-    />
-    <path
-      d="M16.991 8.802l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L13.792 12l3.199-3.198z"
-      fill="#FBBC04"
-    />
-    <path
-      d="M13.792 12L3.61 22.186a1.05 1.05 0 0 0 2.254-.844l11.126-7.558L13.792 12z"
-      fill="#EA4335"
-    />
-  </svg>
-);
 
 export const PlayStoreDownloadModal: React.FC<PlayStoreDownloadModalProps> = ({
   isOpen,
@@ -341,7 +314,7 @@ export const PlayStoreDownloadModal: React.FC<PlayStoreDownloadModalProps> = ({
                 className="w-full min-h-[56px] px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 border border-slate-800 dark:border-slate-200 shadow-lg flex items-center justify-between gap-3 transition-ui m3-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple focus-visible:ring-offset-2 dark:focus-visible:ring-offset-ink-800"
               >
                 <span className="flex items-center gap-3 min-w-0">
-                  <GooglePlayTriangle className="w-7 h-7 shrink-0" />
+                  <AppIcon name="play-store" size={28} />
                   <span className="flex flex-col items-start text-left leading-none">
                     <span className="text-xs font-medium uppercase tracking-wider opacity-80">
                       GET IT ON

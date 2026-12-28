@@ -6,10 +6,10 @@ import {
   RotateCcw,
   Home,
   ArrowLeft,
-  Share2,
   Flame,
   CheckCircle2,
 } from "lucide-react";
+import { AppIcon } from "../ui/AppIcon";
 import { motion } from "motion/react";
 import { fadeUp, popIn, pressSpring } from "../../utils/motionPresets";
 import type { BattlePlayer } from "./types";
@@ -306,7 +306,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
             onClick={handleShareResult}
             className="w-full min-h-[52px] flex items-center justify-center gap-2 px-6 rounded-2xl bg-white dark:bg-transparent border border-emerald-600/40 text-emerald-700 dark:text-emerald-400 font-bold text-sm hover:bg-emerald-50 dark:hover:bg-emerald-950/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 cursor-pointer"
           >
-            <Share2 className="w-4 h-4" />
+            <AppIcon name="whatsapp" size={20} />
             <span>Share Result on WhatsApp</span>
           </motion.button>
 

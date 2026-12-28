@@ -2,17 +2,9 @@ import React, { useEffect, useRef } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import {
   X,
-  ClipboardCheck,
-  Trophy,
-  BarChart3,
-  Newspaper,
-  ShieldCheck,
-  Flame,
-  Download,
   ArrowRight,
-  LogOut,
-  type LucideIcon,
 } from "lucide-react";
+import { AppIcon, type AppIconName } from "./ui/AppIcon";
 import { ActiveTab, AppSettings, UserProfile } from "../types";
 import { UserAvatar } from "./ui/UserAvatar";
 import { usePWAInstall } from "../hooks/usePWAInstall";
@@ -43,7 +35,7 @@ interface StudentNavigationDrawerProps {
 
 type DrawerItem = {
   label: string;
-  icon: LucideIcon;
+  iconName: AppIconName;
   iconClassName: string;
   tab?: ActiveTab;
   action?: () => void;
@@ -119,24 +111,24 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
       ? [
           {
             label: "Test Series",
-            icon: ClipboardCheck,
-            iconClassName: "bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light",
+            iconName: "test-series" as AppIconName,
+            iconClassName: "bg-disha-purple/10 dark:bg-disha-purple/20",
             tab: "test_series" as ActiveTab,
           },
         ]
       : []),
     {
       label: "Performance Reports",
-      icon: BarChart3,
-      iconClassName: "bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400",
+      iconName: "analytics",
+      iconClassName: "bg-emerald-500/12 dark:bg-emerald-500/20",
       tab: "analytics",
     },
     ...(isEnabled("leaderboard")
       ? [
           {
             label: "Weekly Leaderboard",
-            icon: Trophy,
-            iconClassName: "bg-amber-500/12 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400",
+            iconName: "leaderboard" as AppIconName,
+            iconClassName: "bg-amber-500/12 dark:bg-amber-500/20",
             action: onOpenLeaderboard,
           },
         ]
@@ -152,7 +144,6 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
 
   const renderItem = (item: DrawerItem) => {
     const isCurrent = !!item.tab && activeTab === item.tab;
-    const Icon = item.icon;
     return (
       <button
         key={item.label}
@@ -176,11 +167,11 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
         <span
           className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
             isCurrent
-              ? "bg-disha-purple text-white dark:bg-disha-purple-light dark:text-ink-950"
+              ? "bg-disha-purple/15 ring-1 ring-disha-purple/30 dark:bg-disha-purple-light/20"
               : item.iconClassName
           }`}
         >
-          <Icon className="w-[21px] h-[21px]" strokeWidth={isCurrent ? 2.1 : 1.85} />
+          <AppIcon name={item.iconName} size={23} />
         </span>
         <span
           className={`text-[16px] leading-snug truncate ${
@@ -267,7 +258,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                           <>
                             <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
                             <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium tabular-nums">
-                              <Flame className="w-4 h-4" strokeWidth={2} />
+                              <AppIcon name="streak-flame" size={16} />
                               {userProfile?.streakDays} day streak
                             </span>
                           </>
@@ -328,8 +319,8 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                   className="mb-3 w-full min-h-[52px] flex items-center gap-3.5 px-3 py-2.5 rounded-xl bg-emerald-500/[0.08] dark:bg-emerald-400/[0.12] border border-emerald-600/20 dark:border-emerald-400/25 text-left transition-colors hover:border-emerald-600/40 dark:hover:border-emerald-400/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   aria-label="Get Disha PYQ on Google Play"
                 >
-                  <span className="w-9 h-9 rounded-xl bg-emerald-500/15 dark:bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
-                    <Download className="w-[21px] h-[21px]" strokeWidth={1.85} />
+                  <span className="w-9 h-9 rounded-xl bg-white dark:bg-ink-800 border border-slate-200/70 dark:border-ink-600 flex items-center justify-center shrink-0">
+                    <AppIcon name="play-store" size={24} />
                   </span>
                   <span className="flex-1 min-w-0">
                     <span className="block text-[16px] font-semibold text-emerald-800 dark:text-emerald-300 leading-snug truncate">
@@ -353,8 +344,8 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     className="mb-3 w-full min-h-[52px] flex items-center gap-3.5 px-3 py-2.5 rounded-xl bg-disha-purple/[0.08] dark:bg-disha-purple-light/[0.12] border border-disha-purple/20 dark:border-disha-purple-light/25 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     aria-label="Install Disha PYQ Web App"
                   >
-                    <span className="w-9 h-9 rounded-xl bg-disha-purple/15 dark:bg-disha-purple-light/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                      <Download className="w-[21px] h-[21px]" strokeWidth={1.85} />
+                    <span className="w-9 h-9 rounded-xl bg-disha-purple/15 dark:bg-disha-purple-light/20 flex items-center justify-center shrink-0">
+                      <AppIcon name="install-app" size={24} />
                     </span>
                     <span className="flex-1 min-w-0">
                       <span className="block text-[16px] font-semibold text-disha-purple-deep dark:text-disha-purple-light leading-snug truncate">
@@ -384,8 +375,8 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                   <div className="space-y-1.5">
                     {renderItem({
                       label: "Admin Panel",
-                      icon: ShieldCheck,
-                      iconClassName: "bg-indigo-500/12 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-400",
+                      iconName: "admin-shield",
+                      iconClassName: "bg-indigo-500/12 dark:bg-indigo-500/20",
                       tab: "admin",
                     })}
                   </div>
@@ -401,8 +392,8 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                   onClick={() => navigateAndClose(onLogout)}
                   className="group w-full min-h-[48px] px-3 py-2 rounded-xl flex items-center gap-3.5 text-[16px] font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/30 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
-                  <span className="w-9 h-9 rounded-xl bg-rose-500/10 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-                    <LogOut className="w-[21px] h-[21px]" strokeWidth={1.85} />
+                  <span className="w-9 h-9 rounded-xl bg-rose-500/10 dark:bg-rose-500/15 flex items-center justify-center shrink-0">
+                    <AppIcon name="sign-out" size={23} />
                   </span>
                   <span>Sign Out</span>
                 </button>

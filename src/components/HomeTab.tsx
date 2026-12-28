@@ -24,50 +24,17 @@ import {
   ALL_QUESTIONS,
 } from "../data/questions";
 import {
-  Bell,
-  Settings,
-  FileText,
-  X,
   ChevronRight,
-  BookOpen,
-  FlaskConical,
-  History,
-  Globe,
-  Newspaper,
   Brain,
-  ShieldCheck,
-  FileX,
-  Flame,
-  Zap,
-  LogOut,
-  Key,
-  Home,
-  Trophy,
   BarChart2,
   LogIn,
-  Info,
-  Moon,
-  Sun,
-  Plus,
-  Compass,
-  Target,
-  Swords,
-  User,
-  HelpCircle,
-  LayoutDashboard,
-  RotateCcw,
-  BarChart3,
   Scan,
-  Crown,
-  Sparkles,
-  Play,
-  Youtube,
-  type LucideIcon,
 } from "lucide-react";
 import { BannerSlides } from "./BannerSlides";
 import { AppLogo } from "./AppLogo";
 import { UserAvatar } from "./ui/UserAvatar";
 import { PullToRefresh } from "./ui/PullToRefresh";
+import { AppIcon, type AppIconName } from "./ui/AppIcon";
 import type { ShareData } from "./ShareModal";
 import { subscribeToActiveBanners, getLocalBanners } from "../utils/bannerStorage";
 import { showAppToast } from "../utils/adminToast";
@@ -81,7 +48,7 @@ const ShareModal = React.lazy(() => import("./ShareModal"));
 
 type HomeActionCardProps = {
   variant: "grid" | "list";
-  icon: LucideIcon;
+  iconName: AppIconName;
   iconClassName: string;
   tag?: string;
   tagClassName?: string;
@@ -96,7 +63,7 @@ const HOME_CARD_BASE =
 
 const HomeActionCard: React.FC<HomeActionCardProps> = ({
   variant,
-  icon: Icon,
+  iconName,
   iconClassName,
   tag,
   tagClassName,
@@ -115,7 +82,7 @@ const HomeActionCard: React.FC<HomeActionCardProps> = ({
       >
         <div className="flex items-center justify-between w-full">
           <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconClassName}`}>
-            <Icon className="w-5 h-5" />
+            <AppIcon name={iconName} size={26} />
           </div>
           {tag && <span className={`text-xs font-semibold ${tagClassName ?? ""}`}>{tag}</span>}
         </div>
@@ -137,7 +104,7 @@ const HomeActionCard: React.FC<HomeActionCardProps> = ({
     >
       <div className="flex items-center sm:flex-col sm:items-start gap-2.5 min-w-0 flex-1">
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconClassName}`}>
-          <Icon className="w-5 h-5" />
+          <AppIcon name={iconName} size={26} />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
@@ -377,28 +344,28 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={onOpenNotifications || (() => onNavigateTab?.("notifications"))}
-              className="m3-press relative w-12 h-12 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="m3-press relative w-12 h-12 rounded-full flex items-center justify-center active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label={unreadNotificationsCount > 0 ? `Notifications, ${unreadNotificationsCount} unread` : "Notifications"}
             >
-              <Bell className="w-[22px] h-[22px]" strokeWidth={1.9} />
+              <AppIcon name="notifications" size={24} />
               {unreadNotificationsCount > 0 && (
-                <span aria-hidden="true" className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-disha-purple dark:bg-disha-purple-light ring-2 ring-white dark:ring-ink-900" />
+                <span aria-hidden="true" className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-ink-900" />
               )}
             </button>
 
             <button
               type="button"
               onClick={onToggleDarkMode}
-              className="m3-press w-12 h-12 rounded-full flex items-center justify-center text-slate-800 dark:text-disha-purple-light active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="m3-press w-12 h-12 rounded-full flex items-center justify-center active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label={!settings.darkMode ? "Switch to Charcoal Dark mode" : !settings.amoledBlack ? "Switch to AMOLED Black mode" : "Switch to Light mode"}
               title={!settings.darkMode ? "Switch to Charcoal Dark" : !settings.amoledBlack ? "Switch to AMOLED Black" : "Switch to Light"}
             >
               {!settings.darkMode ? (
-                <Moon className="w-[21px] h-[21px] text-disha-purple" strokeWidth={1.9} />
+                <AppIcon name="theme-moon" size={23} />
               ) : settings.amoledBlack ? (
-                <Sparkles className="w-[21px] h-[21px] text-amber-400" strokeWidth={1.9} />
+                <AppIcon name="theme-amoled" size={23} />
               ) : (
-                <Sun className="w-[21px] h-[21px] text-amber-400" strokeWidth={1.9} />
+                <AppIcon name="theme-sun" size={24} />
               )}
             </button>
 
@@ -603,8 +570,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             {isEnabled("pyq_vault") && (
             <HomeActionCard
               variant="grid"
-              icon={FileText}
-              iconClassName="bg-disha-purple/14 dark:bg-disha-purple/30 text-disha-purple dark:text-disha-purple-light border border-disha-purple/25 dark:border-disha-purple-light/30"
+              iconName="pyq-vault"
+              iconClassName="bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/20 dark:border-disha-purple-light/25"
               tag="2013–2025"
               tagClassName="px-2 py-0.5 rounded-full bg-disha-purple/12 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light"
               title="Official PYQ Vault"
@@ -617,8 +584,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             {isEnabled("news_articles") && (
             <HomeActionCard
               variant="grid"
-              icon={Newspaper}
-              iconClassName="bg-amber-500/16 dark:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30"
+              iconName="current-affairs"
+              iconClassName="bg-amber-500/12 dark:bg-amber-500/20 border border-amber-500/25"
               tag="Daily"
               tagClassName="px-2 py-0.5 rounded-full bg-amber-500/16 dark:bg-amber-500/25 text-amber-800 dark:text-amber-300"
               title="Current Affairs"
@@ -643,8 +610,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             {isEnabled("custom_test") && (
             <HomeActionCard
               variant="grid"
-              icon={Compass}
-              iconClassName="bg-indigo-500/14 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25"
+              iconName="custom-test"
+              iconClassName="bg-indigo-500/12 dark:bg-indigo-500/20 border border-indigo-500/20"
               tag={vipEnabled && !isAdmin && !canAccess("custom_test", currentUserProfile).allowed ? "VIP" : undefined}
               tagClassName={
                 vipEnabled && !isAdmin && !canAccess("custom_test", currentUserProfile).allowed
@@ -678,8 +645,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             {/* Weak Areas / Mistake Bank */}
             <HomeActionCard
               variant="grid"
-              icon={FileX}
-              iconClassName="bg-emerald-500/14 dark:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25"
+              iconName="mistake-bank"
+              iconClassName="bg-emerald-500/12 dark:bg-emerald-500/20 border border-emerald-500/20"
               tag="Revision"
               tagClassName="px-2 py-0.5 rounded-full bg-emerald-500/14 dark:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300"
               title="Mistake Bank"
@@ -706,8 +673,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             className="w-full text-left relative overflow-hidden rounded-[20px] px-3.5 py-3 sm:px-4 disha-vip-gradient border border-disha-purple/40 shadow-card flex items-center justify-between gap-2.5 active:scale-[0.99] transition-[border-color,box-shadow,transform] cursor-pointer group"
           >
             <div className="relative flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 text-amber-300 flex items-center justify-center shrink-0">
-                <Crown className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                <AppIcon name="vip-crown" size={26} />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
@@ -744,8 +711,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             {isEnabled("live_battle") && (
             <HomeActionCard
               variant="list"
-              icon={Swords}
-              iconClassName="border bg-indigo-500/14 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border-indigo-500/25"
+              iconName="live-battle"
+              iconClassName="border bg-indigo-500/12 dark:bg-indigo-500/20 border-indigo-500/20"
               title="1v1 Live Quiz Battle"
               titleBadge={
                 vipEnabled && !isAdmin && !canAccess("live_battle", currentUserProfile).allowed ? (
@@ -762,8 +729,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             {/* AI Weakness Radar */}
             <HomeActionCard
               variant="list"
-              icon={Target}
-              iconClassName="bg-rose-500/14 dark:bg-rose-500/25 text-rose-700 dark:text-rose-300 border border-rose-500/25"
+              iconName="ai-radar"
+              iconClassName="bg-rose-500/12 dark:bg-rose-500/20 border border-rose-500/20"
               title="AI Diagnosis Radar"
               description="Identify & strengthen weak topics"
               onClick={() => onNavigateTab?.("analytics")}
@@ -773,8 +740,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             {isEnabled("omr_scanner") && (
             <HomeActionCard
               variant="list"
-              icon={Scan}
-              iconClassName="border bg-amber-500/16 dark:bg-amber-500/25 text-amber-800 dark:text-amber-300 border-amber-500/30"
+              iconName="omr-scanner"
+              iconClassName="border bg-amber-500/12 dark:bg-amber-500/20 border-amber-500/25"
               title="Paper & OMR Scanner"
               titleBadge={
                 vipEnabled && !isAdmin && !canAccess("omr_scanner", currentUserProfile).allowed ? (
@@ -801,8 +768,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             {isEnabled("ai_video_notes") && (
             <HomeActionCard
               variant="list"
-              icon={Youtube}
-              iconClassName="border bg-rose-500/14 dark:bg-rose-500/25 text-rose-700 dark:text-rose-300 border-rose-500/25"
+              iconName="youtube"
+              iconClassName="border bg-rose-500/10 dark:bg-rose-500/20 border-rose-500/20"
               title="Video Notes AI"
               titleBadge={
                 <span className="rounded-full bg-emerald-500/16 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 border border-emerald-500/25">

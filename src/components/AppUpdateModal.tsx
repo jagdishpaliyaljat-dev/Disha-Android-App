@@ -5,13 +5,13 @@ import {
   ShieldAlert,
   ShieldCheck,
   ArrowRight,
-  Download,
   Sparkles,
   Check,
   X,
   ExternalLink,
 } from 'lucide-react';
 import { UpdateCheckResult } from '../utils/versionUtils';
+import { AppIcon } from './ui/AppIcon';
 
 interface AppUpdateModalProps {
   updateInfo: UpdateCheckResult;
@@ -197,7 +197,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                       : 'bg-disha-purple hover:bg-disha-purple-deep text-white'
                   }`}
                 >
-                  <Download className="w-4 h-4 stroke-[2.25]" />
+                  <AppIcon name="play-store" size={18} />
                   <span>Update Now</span>
                   <ExternalLink className="w-3.5 h-3.5 opacity-80" />
                 </motion.button>

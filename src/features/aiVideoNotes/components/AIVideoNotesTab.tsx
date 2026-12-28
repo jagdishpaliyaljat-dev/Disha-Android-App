@@ -21,9 +21,9 @@ import {
   Trophy,
   Video,
   X,
-  Youtube,
 } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AppIcon } from '../../../components/ui/AppIcon'
 import type { ActiveTab } from '../../../types'
 import { useBackHandler } from '../../../hooks/useBackHandler'
 import { loadUserProfile } from '../../../utils/userProfileStorage'
@@ -94,7 +94,7 @@ function NotesGenerationStage({
 }) {
   const reduceMotion = useReducedMotion()
   const tipIndex = Math.floor(elapsedSec / 6) % PROCESSING_TIPS.length
-  const stepIcons = [Youtube, Sparkles, BookOpen, Layers]
+  const stepIcons = [Sparkles, Sparkles, BookOpen, Layers]
   const ActiveIcon = stepIcons[step] ?? Sparkles
 
   return (
@@ -165,7 +165,7 @@ function NotesGenerationStage({
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 className="flex items-center justify-center"
               >
-                <ActiveIcon className="h-7 w-7" />
+                {step === 0 ? <AppIcon name="youtube" size={30} /> : <ActiveIcon className="h-7 w-7" />}
               </motion.span>
             </AnimatePresence>
           </div>
@@ -844,8 +844,8 @@ export function AIVideoNotesTab({
                 <ArrowLeft className="h-5 w-5" />
               </button>
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400">
-                  <Youtube className="h-5 w-5" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 border border-rose-500/20">
+                  <AppIcon name="youtube" size={22} />
                 </span>
                 <div className="min-w-0">
                   <h1 className="truncate font-hindi text-base sm:text-lg font-bold leading-tight tracking-tight text-slate-900 dark:text-white">
@@ -992,7 +992,7 @@ export function AIVideoNotesTab({
                     {parsedLink ? (
                       <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
                     ) : (
-                      <Youtube className="h-5 w-5 shrink-0 text-rose-500/85" />
+                      <AppIcon name="youtube" size={22} />
                     )}
                     <input
                       id="ai-videonotes-link"

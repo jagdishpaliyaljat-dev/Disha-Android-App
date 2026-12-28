@@ -3,13 +3,12 @@ import {
   AlertCircle,
   CheckCircle2,
   ChevronDown,
-  Globe,
   Loader2,
-  Mail,
   Send,
 } from "lucide-react";
 import { LegalPageHeader } from "./legal/LegalPageHeader";
 import { submitContactMessage } from "../utils/contactStorage";
+import { AppIcon } from "./ui/AppIcon";
 
 interface ContactUsPageProps {
   onNavigateHome: () => void;
@@ -455,7 +454,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
             className="flex items-center justify-between gap-3 px-4 min-h-[52px] hover:bg-slate-50 dark:hover:bg-ink-700/60 transition-colors"
           >
             <span className="flex items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-200">
-              <Mail className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0" aria-hidden="true" />
+              <AppIcon name="email" size={22} />
               Email
             </span>
             <span className="text-sm text-slate-900 dark:text-slate-50 font-medium truncate">
@@ -470,7 +469,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
             className="flex items-center justify-between gap-3 px-4 min-h-[52px] hover:bg-slate-50 dark:hover:bg-ink-700/60 transition-colors"
           >
             <span className="flex items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-200">
-              <Send className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
+              <AppIcon name="telegram" size={22} />
               Telegram
             </span>
             <span className="text-sm text-slate-900 dark:text-slate-50 font-medium truncate">
@@ -485,7 +484,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
             className="flex items-center justify-between gap-3 px-4 min-h-[52px] hover:bg-slate-50 dark:hover:bg-ink-700/60 transition-colors"
           >
             <span className="flex items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-200">
-              <Globe className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
+              <AppIcon name="website" size={22} />
               Website
             </span>
             <span className="text-sm text-slate-900 dark:text-slate-50 font-medium truncate">

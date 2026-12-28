@@ -43,6 +43,7 @@ import {
   Newspaper,
 } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
+import { AppIcon } from './components/ui/AppIcon';
 const StudentNavigationDrawer = safeLazy<typeof import('./components/StudentNavigationDrawer').StudentNavigationDrawer>(() => import('./components/StudentNavigationDrawer').then((m) => ({ default: m.StudentNavigationDrawer })), 'StudentNavigationDrawer');
 const FloatingAIAssistant = safeLazy<typeof import('./components/FloatingAIAssistant').FloatingAIAssistant>(() => import('./components/FloatingAIAssistant').then((m) => ({ default: m.FloatingAIAssistant })), 'FloatingAIAssistant');
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -4301,9 +4302,10 @@ function AppContent({
           href={updateInfo.downloadUrl || 'https://play.google.com/store/apps/details?id=com.rajexam.prep'}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex w-full min-h-[44px] items-center justify-center rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-sm px-5 py-3"
+          className="inline-flex w-full min-h-[44px] items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-sm px-5 py-3"
         >
-          Update Now
+          <AppIcon name="play-store" size={18} />
+          <span>Update Now</span>
         </a>
         {handleOpenAdminFromLock && (
           <button
