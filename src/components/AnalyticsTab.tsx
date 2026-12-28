@@ -184,7 +184,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
         tier: "Competitive",
         grade: "A",
         color: "text-disha-purple dark:text-disha-purple-light",
-        ringColor: "#7045D8",
+        ringColor: "#6D28D9",
         note: "Solid accuracy. Cut negative marks in weak topics to push higher.",
       };
     }

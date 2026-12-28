@@ -807,7 +807,7 @@ export function generateDisha2020PDFHTML(
   const primaryDeep = isBW ? "#000000" : "#1E1B4B";
   const primarySoftBg = isBW ? "#F1F5F9" : "#EEF2FF";
   const warmAccent = isBW ? "#1E293B" : "#B45309";
-  const warmSoftBg = isBW ? "#F8FAFC" : "#FFFBEB";
+  const warmSoftBg = isBW ? "#F4F2FA" : "#FFFBEB";
   const borderMain = isBW ? "#0F172A" : "#CBD5E1";
   const borderMuted = isBW ? "#94A3B8" : "#E2E8F0";
   const textMain = isBW ? "#000000" : "#0F172A";
@@ -851,7 +851,7 @@ export function generateDisha2020PDFHTML(
                 <svg viewBox="0 0 200 200" class="logo-svg">
                   <circle cx="100" cy="95" r="56" fill="${primarySoftBg}" stroke="${primaryAccent}" stroke-width="6" />
                   <rect x="44" y="76" width="112" height="44" rx="12" fill="${primaryAccent}" />
-                  <text x="100" y="106" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">PYQ</text>
+                  <text x="100" y="106" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="700" font-family="IBM Plex Sans, sans-serif">PYQ</text>
                 </svg>
               </div>
               <div>
@@ -938,7 +938,7 @@ export function generateDisha2020PDFHTML(
 
           <!-- Clean Editorial Cover Footer -->
           <div class="cover-footer-bar">
-            <div class="cover-foot-tag"><a href="https://dishapyq.online" style="color: #7045d8; font-weight: 700; text-decoration: none;">DishaPYQ</a> • ${escapeHTML(meta.instructionsText || "Precision Exam Preparation (dishapyq.online)")}</div>
+            <div class="cover-foot-tag"><a href="https://dishapyq.online" style="color: #6D28D9; font-weight: 700; text-decoration: none;">DishaPYQ</a> • ${escapeHTML(meta.instructionsText || "Precision Exam Preparation (dishapyq.online)")}</div>
             ${coverPageNumberStr ? `<div class="cover-foot-num">${coverPageNumberStr}</div>` : ""}
           </div>
         </div>
@@ -1062,7 +1062,7 @@ export function generateDisha2020PDFHTML(
               <svg viewBox="0 0 200 200" class="header-logo-svg">
                 <circle cx="100" cy="95" r="52" fill="${primarySoftBg}" stroke="${primaryAccent}" stroke-width="8" />
                 <rect x="48" y="80" width="104" height="42" rx="12" fill="${primaryAccent}" />
-                <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">PYQ</text>
+                <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="IBM Plex Sans, sans-serif">PYQ</text>
               </svg>
               <div class="header-brand-name">DISHA <span style="color:${primaryBright};">PYQ</span></div>
             </div>
@@ -1100,7 +1100,7 @@ export function generateDisha2020PDFHTML(
             meta.showHeaderFooter || pageNumberStr
               ? `
           <footer class="paper-footer">
-            <span>${meta.showHeaderFooter ? `Practiced on <a href="https://dishapyq.online" style="color: #7045d8; font-weight: 700; text-decoration: none;">DishaPYQ</a> • ${escapeHTML(meta.instructionsText || "Precision Exam Practice")}` : `<a href="https://dishapyq.online" style="color: #7045d8; font-weight: 700; text-decoration: none;">DishaPYQ</a>`}</span>
+            <span>${meta.showHeaderFooter ? `Practiced on <a href="https://dishapyq.online" style="color: #6D28D9; font-weight: 700; text-decoration: none;">DishaPYQ</a> • ${escapeHTML(meta.instructionsText || "Precision Exam Practice")}` : `<a href="https://dishapyq.online" style="color: #6D28D9; font-weight: 700; text-decoration: none;">DishaPYQ</a>`}</span>
             ${pageNumberStr ? `<span class="footer-page-num">${pageNumberStr}</span>` : ""}
           </footer>
           `
@@ -1154,7 +1154,7 @@ export function generateDisha2020PDFHTML(
             <svg viewBox="0 0 200 200" class="header-logo-svg">
               <circle cx="100" cy="95" r="52" fill="${primarySoftBg}" stroke="${primaryAccent}" stroke-width="6" />
               <rect x="48" y="80" width="104" height="42" rx="12" fill="${primaryAccent}" />
-              <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">PYQ</text>
+              <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="IBM Plex Sans, sans-serif">PYQ</text>
             </svg>
             <div class="header-brand-name">DISHA <span style="color:${primaryBright};">PYQ</span></div>
           </div>
@@ -1192,7 +1192,7 @@ export function generateDisha2020PDFHTML(
         </div>
 
         <footer class="paper-footer">
-          <span>Practiced on <a href="https://dishapyq.online" style="color: #7045d8; font-weight: 700; text-decoration: none;">DishaPYQ</a> • Official Response Sheet</span>
+          <span>Practiced on <a href="https://dishapyq.online" style="color: #6D28D9; font-weight: 700; text-decoration: none;">DishaPYQ</a> • Official Response Sheet</span>
           ${pageNumberStr ? `<span class="footer-page-num">${pageNumberStr}</span>` : ""}
         </footer>
       </section>
@@ -1254,7 +1254,7 @@ export function generateDisha2020PDFHTML(
               <svg viewBox="0 0 200 200" class="header-logo-svg">
                 <circle cx="100" cy="95" r="52" fill="${primarySoftBg}" stroke="${primaryAccent}" stroke-width="6" />
                 <rect x="48" y="80" width="104" height="42" rx="12" fill="${primaryAccent}" />
-                <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">PYQ</text>
+                <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="IBM Plex Sans, sans-serif">PYQ</text>
               </svg>
               <div class="header-brand-name">DISHA <span style="color:${primaryBright};">PYQ</span></div>
             </div>
@@ -1271,7 +1271,7 @@ export function generateDisha2020PDFHTML(
           </main>
 
           <footer class="paper-footer">
-            <span>Practiced on <a href="https://dishapyq.online" style="color: #7045d8; font-weight: 700; text-decoration: none;">DishaPYQ</a> • Verified Answer Key</span>
+            <span>Practiced on <a href="https://dishapyq.online" style="color: #6D28D9; font-weight: 700; text-decoration: none;">DishaPYQ</a> • Verified Answer Key</span>
             ${pageNumberStr ? `<span class="footer-page-num">${pageNumberStr}</span>` : ""}
           </footer>
         </section>
@@ -1590,7 +1590,7 @@ export function generateDisha2020PDFHTML(
 
     /* Instructions Box */
     .cover-instructions-box {
-      background: #F8FAFC;
+      background: #F4F2FA;
       border: 1px solid ${borderMuted};
       border-left: 3.5px solid ${primaryAccent};
       border-radius: 12px;
@@ -1770,7 +1770,7 @@ export function generateDisha2020PDFHTML(
 
     /* Assertion & Reason (कथन एवं कारण) */
     .book-ar-box {
-      background: #F8FAFC;
+      background: #F4F2FA;
       border: 0.5px solid ${borderMuted};
       border-left: 2.5px solid ${primaryAccent};
       border-radius: 4px;
@@ -1931,7 +1931,7 @@ export function generateDisha2020PDFHTML(
     .book-exp-box {
       margin-top: 5px;
       padding: 5px 8px;
-      background: #F8FAFC;
+      background: #F4F2FA;
       border: 0.5px solid ${borderMuted};
       border-left: 2.5px solid ${correctText};
       border-radius: 4px;
@@ -2003,7 +2003,7 @@ export function generateDisha2020PDFHTML(
     }
 
     .omr-table tbody tr:nth-child(even) {
-      background: #F8FAFC;
+      background: #F4F2FA;
     }
 
     .omr-table th {
@@ -2056,7 +2056,7 @@ export function generateDisha2020PDFHTML(
     }
 
     .ans-col-table tbody tr:nth-child(even) {
-      background: #F8FAFC;
+      background: #F4F2FA;
     }
 
     .ans-col-table th {

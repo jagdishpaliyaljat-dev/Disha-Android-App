@@ -38,7 +38,7 @@ export function generateExamAnalysisPDF(analysis: ExamPaperAnalysis): void {
   }
 
   // 1. Cover / Top Header
-  doc.setFillColor(112, 69, 216); // Disha PYQ Royal Purple (#7045D8)
+  doc.setFillColor(109, 40, 217); // Disha PYQ Royal Purple (#6D28D9)
   doc.rect(margin, y, contentWidth, 26, "F");
 
   doc.setFont("helvetica", "bold");

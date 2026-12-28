@@ -143,6 +143,7 @@ describe("UI design tokens (Phase 2)", () => {
       const source = fs.readFileSync(path.join(ROOT, rel), "utf8");
       expect(source, rel).not.toContain("fonts.googleapis.com");
       expect(source, rel).not.toContain("fonts.gstatic.com");
+      expect(source, rel).not.toContain("Plus Jakarta Sans");
       expect(source, rel).toContain("IBM Plex Sans");
     }
   });

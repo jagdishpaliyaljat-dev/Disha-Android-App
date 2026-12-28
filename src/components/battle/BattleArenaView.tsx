@@ -117,7 +117,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
     ? "#EF4444"
     : Number(timeRemainingSec) <= 6
       ? "#F59E0B"
-      : "#7045D8";
+      : "#6D28D9";
 
   return (
     <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] text-slate-900 dark:text-slate-50 select-none overflow-hidden relative">

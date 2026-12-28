@@ -617,7 +617,7 @@ export function LoginPage({
               type="button"
               onClick={onClose}
               aria-label="Close sign in"
-              className="w-12 h-12 rounded-2xl bg-white dark:bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] text-[var(--disha-text-secondary)] dark:text-slate-300 hover:text-[var(--disha-text-primary)] dark:hover:text-white shadow-xs flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="w-12 h-12 rounded-2xl bg-white dark:bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] text-[var(--disha-text-secondary)] dark:text-slate-300 hover:text-[var(--disha-text-primary)] dark:hover:text-white shadow-xs flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <X className="w-5 h-5" />
             </button>
@@ -676,7 +676,7 @@ export function LoginPage({
                   <div
                     role="tablist"
                     aria-label="Authentication mode"
-                    className="relative grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)]"
+                    className="relative grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)]"
                   >
                     <button
                       type="button"
@@ -694,7 +694,7 @@ export function LoginPage({
                         <motion.span
                           layoutId="auth-mode-active-pill"
                           transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                          className="absolute inset-0 -z-10 rounded-xl bg-white dark:bg-[var(--disha-bg-surface)] shadow-xs border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)]"
+                          className="absolute inset-0 -z-10 rounded-xl bg-white dark:bg-[var(--disha-bg-surface)] shadow-xs border border-[var(--disha-border-subtle)]"
                           aria-hidden="true"
                         />
                       )}
@@ -717,7 +717,7 @@ export function LoginPage({
                         <motion.span
                           layoutId="auth-mode-active-pill"
                           transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                          className="absolute inset-0 -z-10 rounded-xl bg-white dark:bg-[var(--disha-bg-surface)] shadow-xs border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)]"
+                          className="absolute inset-0 -z-10 rounded-xl bg-white dark:bg-[var(--disha-bg-surface)] shadow-xs border border-[var(--disha-border-subtle)]"
                           aria-hidden="true"
                         />
                       )}
@@ -766,7 +766,7 @@ export function LoginPage({
                           onChange={(e) => setFullName(e.target.value)}
                           placeholder="Enter your full name"
                           disabled={isLoading}
-                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
+                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
                         />
                       </div>
                     </div>
@@ -816,7 +816,7 @@ export function LoginPage({
                               : "10-digit mobile or email"
                           }
                           disabled={isLoading}
-                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
+                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
                         />
                       </div>
                     </div>
@@ -848,7 +848,7 @@ export function LoginPage({
                           }}
                           placeholder="10-digit mobile number"
                           disabled={isLoading}
-                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60 tabular-nums"
+                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60 tabular-nums"
                         />
                       </div>
                     </div>
@@ -890,7 +890,7 @@ export function LoginPage({
                           }}
                           placeholder="Minimum 6 characters"
                           disabled={isLoading}
-                          className="w-full min-h-[48px] pl-10 pr-12 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
+                          className="w-full min-h-[48px] pl-10 pr-12 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
                         />
                         <button
                           type="button"
@@ -924,7 +924,7 @@ export function LoginPage({
                           onChange={(e) => setConfirmPassword(e.target.value)}
                           placeholder="Re-enter your new password"
                           disabled={isLoading}
-                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
+                          className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] text-base text-[var(--disha-text-primary)] dark:text-slate-100 placeholder:text-[var(--disha-text-muted)] dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-[var(--disha-bg-surface)] focus:outline-none focus:border-disha-purple dark:focus:border-disha-purple-light focus:ring-4 focus:ring-disha-purple/20 transition-ui disabled:opacity-60"
                         />
                       </div>
                     </div>
@@ -985,7 +985,7 @@ export function LoginPage({
             {/* Guest mode permanently removed — login is mandatory. */}
 
             {/* Trust pill */}
-            <div className="mt-3.5 w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] flex items-center justify-center gap-2 text-center">
+            <div className="mt-3.5 w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-[var(--disha-bg-subtle)] dark:bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] flex items-center justify-center gap-2 text-center">
               <ShieldCheck className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0" aria-hidden="true" />
               <span className="text-xs font-medium text-[var(--disha-text-secondary)] dark:text-slate-200">
                 Encrypted cloud sync for bookmarks &amp; mock history

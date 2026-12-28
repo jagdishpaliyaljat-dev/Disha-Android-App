@@ -85,7 +85,7 @@ function PyqCollectionIllustration() {
       <div className="absolute w-[166px] h-[190px] rounded-2xl bg-[var(--disha-bg-subtle)] dark:bg-ink-700 border border-[var(--disha-border-subtle)] dark:border-disha-purple-light/25 -rotate-6 -translate-x-4 translate-y-1 shadow-xs" />
 
       {/* Main digital question paper */}
-      <div className="relative z-10 w-[176px] h-[192px] rounded-2xl bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] shadow-[0_14px_34px_-12px_rgba(76,29,149,0.18)] dark:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.65)] p-4 flex flex-col">
+      <div className="relative z-10 w-[176px] h-[192px] rounded-2xl bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] shadow-[0_14px_34px_-12px_rgba(76,29,149,0.18)] dark:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.65)] p-4 flex flex-col">
         {/* Paper header */}
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-1.5">
@@ -110,7 +110,7 @@ function PyqCollectionIllustration() {
 
         {/* Mini MCQ rows */}
         <div className="space-y-1.5 mt-auto">
-          <div className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-[var(--disha-bg-canvas)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)]">
+          <div className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)]">
             <span className="w-3.5 h-3.5 rounded-full border border-disha-purple/30 dark:border-slate-500 shrink-0" />
             <span className="h-1.5 flex-1 rounded-full bg-disha-purple-deep/20 dark:bg-slate-600" />
           </div>
@@ -120,7 +120,7 @@ function PyqCollectionIllustration() {
             </span>
             <span className="h-1.5 flex-1 rounded-full bg-disha-purple/60 dark:bg-disha-purple-light/80" />
           </div>
-          <div className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-[var(--disha-bg-canvas)] dark:bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)]">
+          <div className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-[var(--disha-bg-canvas)] border border-[var(--disha-border-subtle)]">
             <span className="w-3.5 h-3.5 rounded-full border border-disha-purple/30 dark:border-slate-500 shrink-0" />
             <span className="h-1.5 w-3/4 rounded-full bg-disha-purple-deep/15 dark:bg-slate-600" />
           </div>
@@ -185,7 +185,7 @@ function PracticeSmarterIllustration() {
 
           {/* MCQ Option Cards */}
           <div className="space-y-1.5 mt-auto">
-            <div className="h-7 rounded-xl bg-[var(--disha-bg-canvas)] dark:bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] px-2.5 flex items-center gap-2">
+            <div className="h-7 rounded-xl bg-[var(--disha-bg-canvas)] dark:bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] px-2.5 flex items-center gap-2">
               <span className="text-xs font-bold text-[var(--disha-text-muted)] dark:text-slate-400">
                 A
               </span>
@@ -198,7 +198,7 @@ function PracticeSmarterIllustration() {
               </div>
               <CheckCircle2 className="w-3.5 h-3.5 text-white/90" />
             </div>
-            <div className="h-7 rounded-xl bg-[var(--disha-bg-canvas)] dark:bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] px-2.5 flex items-center gap-2">
+            <div className="h-7 rounded-xl bg-[var(--disha-bg-canvas)] dark:bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] px-2.5 flex items-center gap-2">
               <span className="text-xs font-bold text-[var(--disha-text-muted)] dark:text-slate-400">
                 C
               </span>
@@ -264,7 +264,7 @@ function MistakeBankIllustration() {
         </div>
 
         {/* Progress Improvement Graph Card */}
-        <div className="rounded-2xl bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] shadow-[0_14px_30px_-14px_rgba(76,29,149,0.20)] dark:shadow-[0_16px_34px_-14px_rgba(0,0,0,0.65)] p-4">
+        <div className="rounded-2xl bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] shadow-[0_14px_30px_-14px_rgba(76,29,149,0.20)] dark:shadow-[0_16px_34px_-14px_rgba(0,0,0,0.65)] p-4">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-1.5">
               <span className="w-6 h-6 rounded-lg bg-disha-purple-deep dark:bg-disha-purple text-white flex items-center justify-center">
@@ -566,7 +566,7 @@ export const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
               {currentSlide.title}
             </h1>
 
-            {/* Description (Hindi & English crisp readability) */}
+            {/* Description (English & Hinglish crisp readability) */}
             <p className="mt-3 max-w-[360px] text-sm sm:text-base text-[var(--disha-text-secondary)] dark:text-slate-300 leading-relaxed font-medium">
               {currentSlide.description}
             </p>
@@ -626,7 +626,7 @@ export const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
                 type="button"
                 onClick={() => goToSlide(slideIndex - 1)}
                 aria-label="Previous screen"
-                className="w-[54px] h-[54px] rounded-2xl border border-[var(--disha-border-subtle)] dark:border-[var(--disha-border-subtle)] bg-[var(--disha-bg-surface)] hover:bg-[var(--disha-bg-canvas)] dark:hover:bg-ink-700 text-[var(--disha-text-primary)] dark:text-slate-100 flex items-center justify-center shrink-0 active:scale-[0.96] transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="w-[54px] h-[54px] rounded-2xl border border-[var(--disha-border-subtle)] bg-[var(--disha-bg-surface)] hover:bg-[var(--disha-bg-canvas)] dark:hover:bg-ink-700 text-[var(--disha-text-primary)] dark:text-slate-100 flex items-center justify-center shrink-0 active:scale-[0.96] transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 <ArrowLeft className="w-5 h-5" aria-hidden="true" />
               </button>

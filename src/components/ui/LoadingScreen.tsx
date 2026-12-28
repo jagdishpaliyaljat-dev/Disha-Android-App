@@ -101,7 +101,7 @@ export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 select-none bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 select-none bg-[var(--disha-bg-canvas)] text-[var(--disha-text-primary)]"
     >
       <div className="flex flex-col items-center text-center max-w-xs">
         <div className="relative mb-5 flex items-center justify-center w-16 h-16">

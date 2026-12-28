@@ -1500,8 +1500,8 @@ export function AIVideoNotesTab({
                 <svg width="140" height="140" viewBox="0 0 120 120" className="absolute inset-0 -rotate-90">
                   <defs>
                     <linearGradient id="aiNotesScoreGrad" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="var(--color-disha-purple, #7045D8)" />
-                      <stop offset="100%" stopColor="var(--color-disha-purple-deep, #5B32BF)" />
+                      <stop offset="0%" stopColor="var(--color-disha-purple, #6D28D9)" />
+                      <stop offset="100%" stopColor="var(--color-disha-purple-deep, #4C1D95)" />
                     </linearGradient>
                   </defs>
                   <circle cx="60" cy="60" r="52" fill="none" strokeWidth="10" className="stroke-slate-200 dark:stroke-ink-600" />

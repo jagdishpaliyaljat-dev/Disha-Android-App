@@ -93,8 +93,8 @@ export function generateTaxInvoiceHtml(details: TaxInvoiceDetails): string {
       <div>
         <h1 class="brand-title">DISHA PYQ</h1>
         <div class="brand-subtitle">Rajasthan & National Exam Prep Platform</div>
-        <div style="font-size: 12px; color: #64748b; margin-top: 6px;">Support: support@disha-pyq.app | Web: dishapyq.online</div>
-        <div style="font-size: 12px; color: #64748b;">SAC Code: 998439 (Online Education & Testing Service)</div>
+        <div style="font-size: 12px; color: #5b547a; margin-top: 6px;">Support: support@disha-pyq.app | Web: dishapyq.online</div>
+        <div style="font-size: 12px; color: #5b547a;">SAC Code: 998439 (Online Education & Testing Service)</div>
       </div>
       <div class="invoice-tag">
         <h2>TAX INVOICE</h2>

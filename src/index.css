@@ -416,9 +416,9 @@
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(112, 69, 216, 0.25) 20%,
-      rgba(112, 69, 216, 0.45) 50%,
-      rgba(112, 69, 216, 0.25) 80%,
+      rgba(109, 40, 217, 0.25) 20%,
+      rgba(109, 40, 217, 0.45) 50%,
+      rgba(109, 40, 217, 0.25) 80%,
       transparent 100%
     );
   }
@@ -585,13 +585,13 @@
     border-radius: 9999px;
     letter-spacing: 0.025em;
     user-select: none;
-    background-color: rgba(112, 69, 216, 0.15);
+    background-color: rgba(109, 40, 217, 0.15);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(167, 139, 250, 0.35);
-    color: #7045D8;
+    color: #6D28D9;
   }
   .dark .disha-category-pill {
-    color: #A78BFA;
+    color: #B497FF;
   }
 
   .disha-input-field {
@@ -607,7 +607,7 @@
   }
   .disha-input-field:focus {
     border-color: var(--disha-accent-primary);
-    box-shadow: 0 0 0 2px rgba(112, 69, 216, 0.2);
+    box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.2);
   }
   .dark .disha-input-field:focus {
     box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.25);

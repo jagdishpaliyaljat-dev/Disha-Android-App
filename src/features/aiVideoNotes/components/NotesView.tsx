@@ -336,7 +336,7 @@ function SectionBlock({
                   </span>
                   <span className="min-w-0 flex-1 break-words">{qa.question}</span>
                 </p>
-                <p className={`flex items-start gap-2 ${textFont} ${forPrint ? 'text-sm' : 'text-sm'} leading-[1.55] text-slate-800 dark:text-slate-200`}>
+                <p className={`flex items-start gap-2 ${textFont} text-sm leading-[1.55] text-slate-800 dark:text-slate-200`}>
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#15803D] font-sans tabular-nums text-xs font-bold text-[#15803D] dark:border-emerald-400 dark:text-emerald-400">
                     A
                   </span>
@@ -422,7 +422,7 @@ function SectionBlock({
             {section.yaadRakho.map((tip, i) => (
               <li
                 key={i}
-                className={`flex items-start gap-2 ${textFont} ${forPrint ? 'text-sm' : 'text-sm'} leading-[1.55] text-slate-900 dark:text-emerald-100`}
+                className={`flex items-start gap-2 ${textFont} text-sm leading-[1.55] text-slate-900 dark:text-emerald-100`}
               >
                 <span aria-hidden className="font-sans font-bold text-[#15803D] dark:text-emerald-400">→</span>
                 <span className="min-w-0 flex-1 break-words">{tip}</span>

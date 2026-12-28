@@ -1386,7 +1386,7 @@ ${stepsMarkdown}
                           <Icon className="w-5 h-5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm sm:text-sm font-semibold text-[var(--disha-text-primary)] leading-snug">
+                          <p className="text-sm font-semibold text-[var(--disha-text-primary)] leading-snug">
                             {card.title}
                           </p>
                           <p className="text-xs text-[var(--disha-text-muted)] mt-0.5 line-clamp-1 leading-snug">

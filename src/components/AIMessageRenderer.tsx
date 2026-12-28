@@ -119,7 +119,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
           ),
           blockquote: ({ node, children, ...props }) => (
             <blockquote
-              className="border-l-[3px] border-disha-purple dark:border-disha-purple-light pl-3.5 pr-3 py-2.5 my-3 bg-[var(--disha-bg-subtle)] rounded-r-xl text-[var(--disha-text-secondary)] text-sm sm:text-sm leading-[1.65]"
+              className="border-l-[3px] border-disha-purple dark:border-disha-purple-light pl-3.5 pr-3 py-2.5 my-3 bg-[var(--disha-bg-subtle)] rounded-r-xl text-[var(--disha-text-secondary)] text-sm leading-[1.65]"
               {...props}
             >
               {children}
@@ -149,7 +149,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
             <div className="my-3 overflow-hidden rounded-2xl border border-[var(--disha-border-subtle)] bg-[var(--disha-bg-surface)]">
               <div className="overflow-x-auto w-full no-scrollbar">
                 <table
-                  className="w-full text-left text-sm sm:text-sm border-collapse min-w-[300px] tabular-nums"
+                  className="w-full text-left text-sm border-collapse min-w-[300px] tabular-nums"
                   {...props}
                 >
                   {children}
@@ -188,7 +188,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
           ),
           td: ({ node, children, ...props }) => (
             <td
-              className="px-3 py-2.5 text-sm sm:text-sm text-[var(--disha-text-secondary)] leading-[1.55] align-top"
+              className="px-3 py-2.5 text-sm text-[var(--disha-text-secondary)] leading-[1.55] align-top"
               {...props}
             >
               {React.Children.map(children, renderContentWithMath)}
