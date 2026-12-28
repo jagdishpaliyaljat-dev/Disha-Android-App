@@ -93,13 +93,13 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
               {/* Score — typography-led, no illustration */}
               {hasScore && scoreSummary && (
                 <div className="flex flex-col items-center">
-                  <span className="text-[12px] font-bold text-slate-400 dark:text-slate-500">
+                  <span className="text-[12px] font-bold text-[var(--disha-text-muted)] dark:text-slate-500">
                     Your Score
                   </span>
                   <div className="flex items-center gap-2.5 mt-1.5">
                     <span className="text-3xl leading-none font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
                       {scoreSummary.correct}
-                      <span className="text-lg font-bold text-slate-400 dark:text-slate-500">
+                      <span className="text-lg font-bold text-[var(--disha-text-muted)] dark:text-slate-500">
                         /{scoreSummary.total}
                       </span>
                     </span>
@@ -110,7 +110,7 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
                     )}
                   </div>
                   {testTitle && (
-                    <p className="text-xs font-medium text-slate-400 dark:text-slate-500 mt-2 truncate max-w-full">
+                    <p className="text-xs font-medium text-[var(--disha-text-muted)] dark:text-slate-500 mt-2 truncate max-w-full">
                       {testTitle}
                     </p>
                   )}
@@ -141,7 +141,7 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
                       <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">
                         {benefit.title}
                       </h4>
-                      <p className="text-xs text-slate-400 dark:text-slate-500 leading-tight mt-0.5">
+                      <p className="text-xs text-[var(--disha-text-muted)] dark:text-slate-500 leading-tight mt-0.5">
                         {benefit.desc}
                       </p>
                     </div>
@@ -162,7 +162,7 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
               <button
                 type="button"
                 onClick={handleDismissClick}
-                className="w-full min-h-[44px] mt-1 rounded-xl text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="w-full min-h-[44px] mt-1 rounded-xl text-[var(--disha-text-muted)] dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 View Results
               </button>

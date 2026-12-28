@@ -121,7 +121,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
         </span>
       </div>
       <span className="text-xs font-bold truncate w-full text-center mt-2">{player.name}</span>
-      <span className="text-[12px] font-medium text-slate-400 tabular-nums">{player.score} pts</span>
+      <span className="text-[12px] font-medium text-[var(--disha-text-muted)] tabular-nums">{player.score} pts</span>
       <motion.div
         initial={{ scaleY: 0 }}
         animate={{ scaleY: 1 }}
@@ -137,7 +137,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
   return (
     <div className="flex flex-col h-full bg-white dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none overflow-y-auto">
       {/* Flat header with Back button */}
-      <header className="relative px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-5 text-center border-b border-slate-200/70 dark:border-ink-600">
+      <header className="relative px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-5 text-center border-b border-[var(--disha-border-subtle)] dark:border-ink-600">
         <button
           type="button"
           onClick={() => {
@@ -194,7 +194,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
           variants={fadeUp}
           initial="hidden"
           animate="show"
-          className="border-y border-slate-200/70 dark:border-ink-600 py-4"
+          className="border-y border-[var(--disha-border-subtle)] dark:border-ink-600 py-4"
           aria-label="Your performance"
         >
           <div className="flex items-center justify-between mb-3">
@@ -205,16 +205,16 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
               Rank #{myRank} / {rankedPlayers.length}
             </span>
           </div>
-          <div className="grid grid-cols-3 divide-x divide-slate-200/80 dark:divide-ink-600 text-center">
+          <div className="grid grid-cols-3 divide-x divide-[var(--disha-border-subtle)] dark:divide-ink-600 text-center">
             <div className="px-2">
               <p className="text-lg font-bold  tabular-nums">{myPlayer?.score || 0}</p>
-              <p className="text-[12px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">Total Score</p>
+              <p className="text-[12px] font-semibold text-[var(--disha-text-muted)] uppercase tracking-wide mt-0.5">Total Score</p>
             </div>
             <div className="px-2">
               <p className="text-lg font-bold  tabular-nums text-emerald-600 dark:text-emerald-400">
                 {myPlayer?.correctCount || 0}/{totalQuestions}
               </p>
-              <p className="text-[12px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">
+              <p className="text-[12px] font-semibold text-[var(--disha-text-muted)] uppercase tracking-wide mt-0.5">
                 Correct ({myAccuracy}%)
               </p>
             </div>
@@ -223,7 +223,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                 <Flame className="w-4 h-4 fill-current" aria-hidden="true" />
                 {myPlayer?.streak || 0}
               </p>
-              <p className="text-[12px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">Best Streak</p>
+              <p className="text-[12px] font-semibold text-[var(--disha-text-muted)] uppercase tracking-wide mt-0.5">Best Streak</p>
             </div>
           </div>
         </motion.section>
@@ -263,7 +263,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                         </span>
                       )}
                     </span>
-                    <span className="flex items-center gap-3 text-xs text-slate-400 mt-0.5">
+                    <span className="flex items-center gap-3 text-xs text-[var(--disha-text-muted)] mt-0.5">
                       <span className="flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         {player.correctCount || 0}/{totalQuestions} ({accuracy}%)
@@ -278,7 +278,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
                   </span>
                   <span className="text-right shrink-0">
                     <span className="text-base font-bold  tabular-nums">{player.score}</span>
-                    <span className="block text-[12px] font-semibold text-slate-400 uppercase">pts</span>
+                    <span className="block text-[12px] font-semibold text-[var(--disha-text-muted)] uppercase">pts</span>
                   </span>
                 </motion.li>
               );

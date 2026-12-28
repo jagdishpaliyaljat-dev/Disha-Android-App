@@ -199,7 +199,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
               )}
             </div>
             {relativeTime && (
-              <div className="mt-1.5 flex items-center gap-1 text-[12px] font-medium text-slate-400 dark:text-slate-500">
+              <div className="mt-1.5 flex items-center gap-1 text-[12px] font-medium text-[var(--disha-text-muted)] dark:text-slate-500">
                 <Clock3 className="h-3 w-3" />
                 <span>{relativeTime}</span>
               </div>
@@ -212,7 +212,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
               onDismiss();
             }}
             aria-label="बंद करें"
-            className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-ink-700 dark:hover:text-slate-200"
+            className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[var(--disha-text-muted)] transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-ink-700 dark:hover:text-slate-200"
           >
             <X className="h-5 w-5" />
           </button>
@@ -229,7 +229,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
           {message && (
             <p
               id="direct-notif-message"
-              className="mt-2.5 whitespace-pre-wrap break-words rounded-2xl border border-slate-200/70 bg-slate-50/90 p-4 text-[14px] font-medium leading-relaxed text-slate-700 dark:border-ink-600/80 dark:bg-ink-900/90 dark:text-slate-200"
+              className="mt-2.5 whitespace-pre-wrap break-words rounded-2xl border border-[var(--disha-border-subtle)] bg-slate-50/90 p-4 text-[14px] font-medium leading-relaxed text-slate-700 dark:border-ink-600/80 dark:bg-ink-900/90 dark:text-slate-200"
             >
               {message}
             </p>
@@ -273,7 +273,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
             <Clock3 className="h-4 w-4" />
             <span>बाद में देखूँगा</span>
           </button>
-          <p className="mt-1 text-center text-[12px] text-slate-400 dark:text-slate-500">
+          <p className="mt-1 text-center text-[12px] text-[var(--disha-text-muted)] dark:text-slate-500">
             कार्ड पर tap करने से यह Admin को पढ़ा हुआ दिखेगा
           </p>
         </div>

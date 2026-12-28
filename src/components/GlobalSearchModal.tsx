@@ -136,7 +136,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200 dark:border-ink-600 bg-[#F8FAFC] dark:bg-ink-700">
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200 dark:border-ink-600 bg-disha-bg-light dark:bg-ink-700">
           <Search className="w-5 h-5 text-disha-purple dark:text-disha-purple-light shrink-0" />
           <input
             ref={inputRef}
@@ -152,7 +152,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               type="button"
               onClick={() => setQuery("")}
               aria-label="Clear search query"
-              className="w-10 h-10 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple cursor-pointer"
+              className="w-10 h-10 rounded-lg text-[var(--disha-text-muted)] hover:text-slate-600 dark:hover:text-white flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -168,7 +168,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         </div>
 
         {/* Filter Pills & Metric Info */}
-        <div className="flex items-center justify-between px-4 py-2 border-b border-slate-200/70 dark:border-ink-600/70 bg-white/50 dark:bg-ink-800/50 text-xs">
+        <div className="flex items-center justify-between px-4 py-2 border-b border-[var(--disha-border-subtle)] dark:border-ink-600/70 bg-white/50 dark:bg-ink-800/50 text-xs">
           <div className="flex items-center gap-1.5 overflow-x-auto py-0.5">
             {[
               { id: "all", label: "All" },
@@ -204,7 +204,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         {/* Search Results List */}
         <div className="flex-1 overflow-y-auto p-2 sm:p-3 space-y-1.5 divide-y divide-slate-100 dark:divide-slate-800">
           {query.trim() && results.length === 0 ? (
-            <div className="text-center py-12 px-4 text-slate-400 dark:text-slate-500">
+            <div className="text-center py-12 px-4 text-[var(--disha-text-muted)] dark:text-slate-500">
               <Search className="w-8 h-8 mx-auto mb-2 opacity-40" />
               <p className="text-sm font-semibold">No Results Found</p>
               <p className="text-xs mt-1">Try searching with other keywords or check spelling</p>
@@ -215,7 +215,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
                 Ultra-Fast Search Engine (10,000+ MCQs & Topics)
               </p>
-              <p className="text-[12px] text-slate-400 mt-1 max-w-sm mx-auto">
+              <p className="text-[12px] text-[var(--disha-text-muted)] mt-1 max-w-sm mx-auto">
                 Instantly search questions, topics, exams, syllabus chapters, and previous year papers.
               </p>
             </div>
@@ -227,21 +227,21 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                 onMouseEnter={() => setSelectedIndex(idx)}
                 className={`p-3 rounded-[14px] cursor-pointer transition-[background-color,box-shadow] flex items-start gap-3 select-none ${
                   selectedIndex === idx
-                    ? "bg-[#F8FAFC] dark:bg-ink-700 border border-disha-purple/30 dark:border-disha-purple-light/30"
+                    ? "bg-disha-bg-light dark:bg-ink-700 border border-disha-purple/30 dark:border-disha-purple-light/30"
                     : "hover:bg-slate-50 dark:hover:bg-ink-700/60"
                 }`}
               >
-                <div className="p-2 rounded-xl bg-white dark:bg-ink-900 shadow-sm border border-slate-200/50 dark:border-ink-600 shrink-0 mt-0.5">
+                <div className="p-2 rounded-xl bg-white dark:bg-ink-900 shadow-sm border border-[var(--disha-border-subtle)] dark:border-ink-600 shrink-0 mt-0.5">
                   {getItemIcon(item.type)}
                 </div>
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
-                    <span className="text-[12px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <span className="text-[12px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-100 dark:bg-ink-800 text-slate-600 dark:text-slate-300">
                       {item.type}
                     </span>
                     {item.subtitle && (
-                      <span className="text-[12px] text-slate-400 dark:text-slate-500 truncate">
+                      <span className="text-[12px] text-[var(--disha-text-muted)] dark:text-slate-500 truncate">
                         {item.subtitle}
                       </span>
                     )}
@@ -265,7 +265,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         </div>
 
         {/* Footer shortcuts hint */}
-        <div className="px-4 py-2 border-t border-slate-200/70 dark:border-ink-600 bg-[#F8FAFC] dark:bg-ink-700 text-[12px] text-slate-400 flex items-center justify-between">
+        <div className="px-4 py-2 border-t border-[var(--disha-border-subtle)] dark:border-ink-600 bg-disha-bg-light dark:bg-ink-700 text-[12px] text-[var(--disha-text-muted)] flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span>↑↓ Navigate</span>
             <span>↵ Select</span>

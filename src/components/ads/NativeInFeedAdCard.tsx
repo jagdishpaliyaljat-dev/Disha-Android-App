@@ -90,7 +90,7 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
           <span className="px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider rounded-md bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30">
             दिशा VIP
           </span>
-          <span className="text-[12px] text-slate-400 font-medium">विशेष ऑफर</span>
+          <span className="text-[12px] text-[var(--disha-text-muted)] font-medium">विशेष ऑफर</span>
         </div>
         <Sparkles className="w-4 h-4 text-amber-500" />
       </div>

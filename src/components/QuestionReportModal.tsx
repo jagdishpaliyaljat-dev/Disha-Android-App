@@ -142,10 +142,10 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 12 }}
           transition={{ duration: 0.2 }}
-          className="bg-white dark:bg-ink-800 w-full max-w-lg rounded-3xl sm:rounded-[32px] overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 my-auto flex flex-col max-h-[92dvh]"
+          className="bg-white dark:bg-ink-800 w-full max-w-lg rounded-3xl sm:rounded-[32px] overflow-hidden shadow-2xl border border-slate-200 dark:border-ink-600 my-auto flex flex-col max-h-[92dvh]"
         >
           {/* Header */}
-          <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+          <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-slate-100 dark:border-ink-600 flex items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30">
                 <Flag className="w-5 h-5 fill-current" />
@@ -165,7 +165,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                 playClickSound();
                 onClose();
               }}
-              className="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-[var(--disha-text-muted)] hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer shrink-0"
               aria-label="Close dialog"
             >
               <X className="w-5 h-5" />
@@ -203,13 +203,13 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                 )}
 
                 {/* Question Preview Box */}
-                <div className="bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 rounded-[20px] p-3.5 space-y-2">
+                <div className="bg-slate-50 dark:bg-ink-900/50 border border-[var(--disha-border-subtle)] dark:border-ink-600 rounded-[20px] p-3.5 space-y-2">
                   <div className="flex items-center justify-between gap-2 flex-wrap text-[12px]">
                     <span className="px-2 py-0.5 rounded-md tabular-nums font-bold bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
                       QID: {question.id.slice(0, 8)}
                     </span>
                     {(question.exam || question.year) && (
-                      <span className="text-slate-400 font-bold">
+                      <span className="text-[var(--disha-text-muted)] font-bold">
                         {question.exam} {question.year}
                       </span>
                     )}
@@ -239,7 +239,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                           className={`w-full text-left p-3 rounded-[20px] border transition-[border-color,background-color,box-shadow] flex items-start gap-3 cursor-pointer ${
  isChosen
  ? "bg-amber-500/10 border-amber-500 text-amber-950 dark:text-amber-100 ring-2 ring-amber-500/20 shadow-xs"
- : "bg-white dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-amber-300 dark:hover:border-amber-700/60"
+ : "bg-white dark:bg-ink-900/40 border-slate-200 dark:border-ink-600 text-slate-700 dark:text-slate-300 hover:border-amber-300 dark:hover:border-amber-700/60"
  }`}
                         >
                           <div
@@ -276,9 +276,9 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                     placeholder="e.g. Option (B) should be correct according to Rajasthan Board / Hindi Granth Academy textbook..."
                     rows={3}
                     maxLength={1000}
-                    className="w-full p-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500 placeholder:text-slate-400 resize-none"
+                    className="w-full p-3 bg-slate-50 dark:bg-ink-900/60 border border-slate-200 dark:border-ink-600 rounded-2xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500 placeholder:text-slate-400 resize-none"
                   />
-                  <div className="text-right text-[12px] text-slate-400 mt-1">
+                  <div className="text-right text-[12px] text-[var(--disha-text-muted)] mt-1">
                     {comment.length}/1000 chars
                   </div>
                 </div>
@@ -292,7 +292,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                         value={studentName}
                         onChange={(e) => setStudentName(e.target.value)}
                         placeholder="Your Name (Optional)"
-                        className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500"
+                        className="w-full px-3 py-2 bg-slate-50 dark:bg-ink-900/40 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500"
                       />
                     </div>
                     <div>
@@ -301,7 +301,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                         value={studentEmail}
                         onChange={(e) => setStudentEmail(e.target.value)}
                         placeholder="Email (for resolution notice)"
-                        className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500"
+                        className="w-full px-3 py-2 bg-slate-50 dark:bg-ink-900/40 border border-slate-200 dark:border-ink-600 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500"
                       />
                     </div>
                   </div>
@@ -320,7 +320,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
 
           {/* Footer Actions */}
           {!submitted && (
-            <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 flex items-center justify-end gap-2.5 shrink-0">
+            <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-ink-600 bg-slate-50/50 dark:bg-ink-900/30 flex items-center justify-end gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => {
@@ -328,7 +328,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                   onClose();
                 }}
                 disabled={submitting}
-                className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 Cancel
               </button>

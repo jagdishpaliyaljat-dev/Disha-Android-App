@@ -520,7 +520,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
   ].filter((f) => enabledFormats.includes(f.id));
 
   return (
-    <div className="fixed inset-0 z-[100] w-full h-full bg-[#F8FAFC] dark:bg-ink-900 flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-[100] w-full h-full bg-disha-bg-light dark:bg-ink-900 flex flex-col overflow-hidden">
       {/* Full-Width Sticky Header (Mobile-First Clean Arrangement) */}
       <header className="bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 px-4 pt-[calc(12px+env(safe-area-inset-top,0px))] pb-3 shrink-0">
         <div className="max-w-3xl mx-auto w-full space-y-2.5">
@@ -606,7 +606,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
             <>
               {/* 1. Source Picker */}
               <section className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5 space-y-3">
-                <p className="text-[12px] font-semibold uppercase tracking-wider text-slate-400">
+                <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--disha-text-muted)]">
                   1. Content Source
                 </p>
                 <div className="grid grid-cols-5 gap-1.5">
@@ -720,7 +720,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
 
               {/* 2. Format */}
               <section className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5 space-y-2.5">
-                <p className="text-[12px] font-semibold uppercase tracking-wider text-slate-400">
+                <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--disha-text-muted)]">
                   2. PDF Format
                 </p>
                 <div className="grid grid-cols-2 gap-2">
@@ -751,7 +751,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
 
               {/* 3. Simple Layout & Limit */}
               <section className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-3.5 space-y-3">
-                <p className="text-[12px] font-semibold uppercase tracking-wider text-slate-400">
+                <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--disha-text-muted)]">
                   3. Layout &amp; Limit
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
@@ -809,7 +809,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
               className="bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-2 overflow-hidden min-h-[360px]"
             >
               {!generatedHTML ? (
-                <div className="py-16 text-center text-xs text-slate-400">
+                <div className="py-16 text-center text-xs text-[var(--disha-text-muted)]">
                   No questions match the selected filter.
                 </div>
               ) : (

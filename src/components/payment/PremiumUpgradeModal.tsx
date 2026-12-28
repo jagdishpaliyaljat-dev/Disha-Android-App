@@ -825,7 +825,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
 
           {/* ───────────────────────────────────────────────────────────── */}
           {/* 1. TOP APP BAR */}
-          <header className="relative flex items-center justify-between px-4 sm:px-6 pt-4 pb-3 border-b border-slate-200/80 dark:border-ink-600 z-20 shrink-0 bg-white dark:bg-ink-900">
+          <header className="relative flex items-center justify-between px-4 sm:px-6 pt-4 pb-3 border-b border-[var(--disha-border-subtle)] dark:border-ink-600 z-20 shrink-0 bg-white dark:bg-ink-900">
             <button
               onClick={handleDismiss}
               disabled={isBusy}
@@ -883,7 +883,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                 return (
                   <div
                     key={idx}
-                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600"
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600"
                   >
                     <div className="w-8 h-8 rounded-lg bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                       <Icon size={16} />
@@ -1005,7 +1005,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                       <div className="flex flex-col items-end shrink-0 pl-2">
                         <div className="flex items-baseline gap-1.5">
                           {strikePrice && (
-                            <span className="text-xs line-through text-slate-400 dark:text-slate-500 tabular-nums">
+                            <span className="text-xs line-through text-[var(--disha-text-muted)] dark:text-slate-500 tabular-nums">
                               {strikePrice}
                             </span>
                           )}
@@ -1157,7 +1157,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                           setMessage("");
                           setError("");
                         }}
-                        className="text-xs text-slate-400 hover:text-slate-600 dark:text-purple-300/60 transition-colors cursor-pointer"
+                        className="text-xs text-[var(--disha-text-muted)] hover:text-slate-600 dark:text-purple-300/60 transition-colors cursor-pointer"
                       >
                         Cancel or Try Another Plan
                       </button>
@@ -1212,7 +1212,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                           setMessage("");
                           setError("");
                         }}
-                        className="text-xs text-slate-400 hover:text-slate-600 dark:text-purple-300/60 transition-colors cursor-pointer"
+                        className="text-xs text-[var(--disha-text-muted)] hover:text-slate-600 dark:text-purple-300/60 transition-colors cursor-pointer"
                       >
                         Cancel or Try Again
                       </button>
@@ -1262,7 +1262,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                             <button
                               type="button"
                               onClick={handleRemoveCoupon}
-                              className="text-slate-400 hover:text-red-500 transition-colors p-1"
+                              className="text-[var(--disha-text-muted)] hover:text-red-500 transition-colors p-1"
                               title="Remove coupon"
                             >
                               <X className="w-4 h-4" />
@@ -1336,7 +1336,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
             </AnimatePresence>
 
             {/* UPI Alternative & Legal Links */}
-            <div className="flex items-center justify-between px-1 text-[12px] text-slate-400 dark:text-purple-300/50">
+            <div className="flex items-center justify-between px-1 text-[12px] text-[var(--disha-text-muted)] dark:text-purple-300/50">
               <div className="flex items-center gap-2">
                 <button
                   type="button"

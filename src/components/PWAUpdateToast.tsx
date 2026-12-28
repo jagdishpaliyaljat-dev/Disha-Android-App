@@ -27,7 +27,7 @@ const PWAUpdateToastInner: React.FC = () => {
   if (!needRefresh || !import.meta.env.PROD) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 left-3 right-3 sm:left-auto sm:right-6 z-50 sm:max-w-sm sm:w-full bg-slate-900 dark:bg-slate-800 text-white p-3.5 sm:p-4 rounded-3xl shadow-2xl border border-disha-purple/30 flex items-center gap-3 sm:gap-4 transition-ui">
+    <div className="fixed bottom-20 md:bottom-6 left-3 right-3 sm:left-auto sm:right-6 z-50 sm:max-w-sm sm:w-full bg-slate-900 dark:bg-ink-800 text-white p-3.5 sm:p-4 rounded-3xl shadow-2xl border border-disha-purple/30 flex items-center gap-3 sm:gap-4 transition-ui">
       <div className="w-10 h-10 rounded-2xl bg-disha-purple/20 text-disha-purple-light flex items-center justify-center shrink-0">
         <Sparkles className="w-5 h-5" />
       </div>
@@ -45,7 +45,7 @@ const PWAUpdateToastInner: React.FC = () => {
         </button>
         <button
           onClick={() => setNeedRefresh(false)}
-          className="p-2 text-slate-400 hover:text-white transition-colors"
+          className="p-2 text-slate-300 hover:text-white transition-colors"
           title="Dismiss"
         >
           <X className="w-4 h-4" />
