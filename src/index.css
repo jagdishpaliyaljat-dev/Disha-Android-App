@@ -46,7 +46,7 @@
 
   /* 60% Canvas & Surface */
   --color-disha-bg-dark: #0F0B1F;
-  --color-disha-bg-light: #F4F2FA;
+  --color-disha-bg-light: #ECE8F6;
   --color-disha-white: #FFFFFF;
 
   /* Vibrant Category & Semantic Accents */
@@ -54,8 +54,9 @@
   --color-disha-emerald: #059669;
   --color-disha-emerald-deep: #047857;
   --color-disha-gold: #F59E0B;
-  --color-disha-gold-deep: #D97706;
+  --color-disha-gold-deep: #B45309;
   --color-disha-crimson: #E11D48;
+  --color-disha-crimson-deep: #BE123C;
   --color-disha-sky: #0284C7;
 
   /* Layered soft shadows (student surfaces) */
@@ -68,13 +69,13 @@
   :root {
     color-scheme: light;
     /* 60% Crisp Pearl-Lavender Tinted Canvas & Elevated White Surfaces */
-    --disha-bg-canvas: #F4F2FA;
+    --disha-bg-canvas: #ECE8F6;
     --disha-bg-surface: #FFFFFF;
-    --disha-bg-subtle: #EDE9F7;
-    --disha-border-subtle: #DDD6EE;
+    --disha-bg-subtle: #E6E0F5;
+    --disha-border-subtle: #CFC6E6;
     --disha-text-primary: #110D24;
     --disha-text-secondary: #3D365C;
-    /* #5B547A on white = ~6.8:1 (WCAG AA+) */
+    /* #5B547A on white = ~7.0:1 (WCAG AA+) */
     --disha-text-muted: #5B547A;
 
     /* 30% Rich Institutional Royal Purple Identity */
@@ -83,21 +84,21 @@
 
     /* Vibrant Category & Semantic Accents */
     --disha-accent-indigo: #4F46E5;
-    --disha-accent-emerald: #059669;
-    --disha-accent-gold: #D97706;
-    --disha-accent-rose: #E11D48;
+    --disha-accent-emerald: #047857;
+    --disha-accent-gold: #B45309;
+    --disha-accent-rose: #BE123C;
     --disha-accent-sky: #0284C7;
 
     /* Premium surfaces (dropdowns/modals/popovers) */
     --disha-bg-elevated: #FFFFFF;
     --disha-scrim: rgb(17 13 36 / 0.48);
     --disha-focus-ring: rgb(109 40 217 / 0.4);
-    --disha-shadow-card: 0 1px 2px rgb(76 29 149 / 0.05), 0 8px 24px -12px rgb(76 29 149 / 0.14);
-    --disha-shadow-pop: 0 4px 14px -2px rgb(76 29 149 / 0.10), 0 18px 40px -12px rgb(76 29 149 / 0.22);
+    --disha-shadow-card: 0 1px 2px rgb(76 29 149 / 0.06), 0 6px 18px -10px rgb(76 29 149 / 0.14);
+    --disha-shadow-pop: 0 4px 14px -2px rgb(76 29 149 / 0.12), 0 18px 40px -12px rgb(76 29 149 / 0.24);
 
     /* Skeleton loading pair (base block + softer block) */
-    --disha-skeleton-base: #E2DCF0;
-    --disha-skeleton-soft: #EDE9F7;
+    --disha-skeleton-base: #DCD4EE;
+    --disha-skeleton-soft: #E6E0F5;
   }
 
   :root.dark {
