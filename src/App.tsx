@@ -4411,7 +4411,7 @@ function AppContent({
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-dvh bg-[#F8FAFC] dark:bg-ink-900 text-[#0F172A] dark:text-slate-50 flex flex-col font-sans selection:bg-disha-purple selection:text-white w-full max-w-full overflow-x-clip">
+    <div className="min-h-dvh bg-[var(--disha-bg-canvas)] text-[var(--disha-text-primary)] flex flex-col font-sans selection:bg-disha-purple selection:text-white w-full max-w-full overflow-x-clip">
       {bootSplashOverlay}
       <OverlayErrorBoundary viewName="System Overlays" fallbackComponent={null}>
         {/* Onboarding replay listener only (first-run runs before Create Account). */}

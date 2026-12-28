@@ -394,7 +394,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                 )}
               </div>
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                Exam alerts, mock reminders &amp; updates
+                Exam alerts &amp; mock updates
               </p>
             </div>
           </div>

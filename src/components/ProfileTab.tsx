@@ -773,7 +773,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     ? vipValidTill
                       ? `Valid until: ${vipValidTill}`
                       : "All premium features & ad-free experience active"
-                    : "Unlimited PYQs, AI Tutor & 100% ad-free"}
+                    : "PYQs, AI Tutor & Ad-Free"}
                 </p>
               </div>
             </div>
