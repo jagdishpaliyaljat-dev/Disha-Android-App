@@ -124,4 +124,40 @@ describe("UI design tokens (Phase 2)", () => {
     expect(header).toContain("min-h-[44px]");
     expect(header).toContain("focus-visible:ring-disha-purple");
   });
+
+  it("keeps legacy Navy/Blue/Gold palette out of user-facing UI", () => {
+    const LEGACY_NAVY =
+      /#(?:0B1F5B|155EEF|EEF3FF|E5ECFA|F4F7FC|1E2E5C|152246|FFB800)\b/i;
+    const offenders = files.filter(
+      (file) =>
+        isUserFacing(file) && LEGACY_NAVY.test(fs.readFileSync(file, "utf8"))
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("keeps Google Fonts out of PDF and invoice exports", () => {
+    for (const rel of [
+      "src/utils/pdfGenerator.ts",
+      "src/services/payment/invoiceService.ts",
+    ]) {
+      const source = fs.readFileSync(path.join(ROOT, rel), "utf8");
+      expect(source, rel).not.toContain("fonts.googleapis.com");
+      expect(source, rel).not.toContain("fonts.gstatic.com");
+      expect(source, rel).toContain("IBM Plex Sans");
+    }
+  });
+
+  it("caps font weights at 700 in PDF and invoice exports", () => {
+    const HEAVY_WEIGHT = /font-weight["']?\s*[:=]\s*["']?(?:800|900)\b/i;
+    for (const rel of [
+      "src/utils/pdfGenerator.ts",
+      "src/services/payment/invoiceService.ts",
+    ]) {
+      const source = fs.readFileSync(path.join(ROOT, rel), "utf8");
+      expect(HEAVY_WEIGHT.test(source), `${rel} contains 800/900 weight`).toBe(
+        false
+      );
+    }
+  });
 });
+
