@@ -16,12 +16,12 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@color/splashscreen_background</item>
         <item name="android:background">@null</item>
-        <item name="android:statusBarColor">#F8FAFC</item>
+        <item name="android:statusBarColor">#F4F2FA</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
 
 
-    <!-- Unified splash (P0): #130E26 background + @drawable/splash (pre-Android 12)
+    <!-- Unified splash (P0): #0F0B1F background + @drawable/splash (pre-Android 12)
          and the Android 12 Splash Screen API via Theme.SplashScreen. The
          @capacitor/splash-screen plugin keeps this visible until hide(). -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
@@ -32,7 +32,7 @@
         <item name="android:windowBackground">@drawable/splash</item>
         <item name="windowSplashScreenBackground">@color/splashscreen_background</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
-        <item name="android:statusBarColor">#130E26</item>
+        <item name="android:statusBarColor">#0F0B1F</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

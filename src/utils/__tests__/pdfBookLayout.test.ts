@@ -175,6 +175,6 @@ describe("PDF Book Layout & Question Bank Optimization", () => {
     expect(html).toContain("राणा कुम्भा");
     expect(html).toContain("महाराणा प्रताप");
     expect(html).toContain("omr-bubble");
-    expect(html).toContain("Plus Jakarta Sans");
+    expect(html).toContain("IBM Plex Sans");
   });
 });

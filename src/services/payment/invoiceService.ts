@@ -61,25 +61,25 @@ export function generateTaxInvoiceHtml(details: TaxInvoiceDetails): string {
   <meta charset="UTF-8">
   <title>Invoice #${safeInvoiceNumber} - Disha PYQ</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f8fafc; color: #1e293b; padding: 30px; margin: 0; }
-    .invoice-card { max-width: 680px; margin: 0 auto; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 16px rgba(0,0,0,0.06); padding: 40px; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #7045D8; padding-bottom: 24px; margin-bottom: 30px; }
-    .brand-title { font-size: 24px; font-weight: 800; color: #7045D8; margin: 0; }
-    .brand-subtitle { font-size: 13px; color: #64748b; margin-top: 4px; }
+    body { font-family: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', system-ui, -apple-system, sans-serif; background: #f4f2fa; color: #110d24; padding: 30px; margin: 0; }
+    .invoice-card { max-width: 680px; margin: 0 auto; background: #ffffff; border-radius: 16px; border: 1px solid #ddd6ee; box-shadow: 0 4px 16px rgba(76, 29, 149, 0.08); padding: 40px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #6D28D9; padding-bottom: 24px; margin-bottom: 30px; }
+    .brand-title { font-size: 24px; font-weight: 700; color: #6D28D9; margin: 0; }
+    .brand-subtitle { font-size: 14px; color: #5b547a; margin-top: 4px; }
     .invoice-tag { text-align: right; }
-    .invoice-tag h2 { margin: 0; font-size: 20px; color: #0f172a; }
-    .invoice-tag p { margin: 4px 0 0; font-size: 13px; color: #64748b; }
+    .invoice-tag h2 { margin: 0; font-size: 20px; color: #110d24; }
+    .invoice-tag p { margin: 4px 0 0; font-size: 14px; color: #5b547a; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; font-size: 14px; }
-    .section-title { font-weight: 700; color: #475569; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .section-title { font-weight: 700; color: #3d365c; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
     table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
-    th { text-align: left; padding: 12px 14px; background: #f1f5f9; color: #475569; font-size: 13px; font-weight: 600; border-radius: 6px; }
-    td { padding: 14px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    th { text-align: left; padding: 12px 14px; background: #ede9f7; color: #3d365c; font-size: 12px; font-weight: 600; }
+    td { padding: 14px; border-bottom: 1px solid #ede9f7; font-size: 14px; }
     .amount-col { text-align: right; }
     .totals { margin-left: auto; width: 280px; font-size: 14px; }
-    .total-row { display: flex; justify-content: space-between; padding: 6px 0; color: #64748b; }
-    .total-row.grand { font-size: 18px; font-weight: 800; color: #0f172a; border-top: 2px solid #e2e8f0; margin-top: 8px; padding-top: 10px; }
-    .badge-paid { display: inline-block; background: #dcfce7; color: #15803d; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 9999px; }
-    .footer { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #94a3b8; }
+    .total-row { display: flex; justify-content: space-between; padding: 6px 0; color: #5b547a; }
+    .total-row.grand { font-size: 18px; font-weight: 700; color: #110d24; border-top: 2px solid #ddd6ee; margin-top: 8px; padding-top: 10px; }
+    .badge-paid { display: inline-block; background: rgba(5, 150, 105, 0.12); color: #047857; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 9999px; }
+    .footer { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd6ee; font-size: 12px; color: #5b547a; }
     @media print {
       body { background: #fff; padding: 0; }
       .invoice-card { border: none; box-shadow: none; padding: 0; max-width: 100%; }
@@ -93,8 +93,8 @@ export function generateTaxInvoiceHtml(details: TaxInvoiceDetails): string {
       <div>
         <h1 class="brand-title">DISHA PYQ</h1>
         <div class="brand-subtitle">Rajasthan & National Exam Prep Platform</div>
-        <div style="font-size: 12px; color: #64748b; margin-top: 6px;">Support: support@disha-pyq.app | Web: dishapyq.online</div>
-        <div style="font-size: 12px; color: #64748b;">SAC Code: 998439 (Online Education & Testing Service)</div>
+        <div style="font-size: 12px; color: #5b547a; margin-top: 6px;">Support: support@disha-pyq.app | Web: dishapyq.online</div>
+        <div style="font-size: 12px; color: #5b547a;">SAC Code: 998439 (Online Education & Testing Service)</div>
       </div>
       <div class="invoice-tag">
         <h2>TAX INVOICE</h2>
@@ -107,9 +107,9 @@ export function generateTaxInvoiceHtml(details: TaxInvoiceDetails): string {
     <div class="grid">
       <div>
         <div class="section-title">Billed To</div>
-        <div style="font-weight: 600; font-size: 15px; color: #0f172a;">${safeCustomerName}</div>
-        <div style="color: #64748b;">${safeCustomerEmail}</div>
-        ${safeUserId ? `<div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">User ID: ${safeUserId}</div>` : ""}
+        <div style="font-weight: 600; font-size: 16px; color: #110d24;">${safeCustomerName}</div>
+        <div style="color: #5b547a;">${safeCustomerEmail}</div>
+        ${safeUserId ? `<div style="font-size: 12px; color: #5b547a; margin-top: 4px;">User ID: ${safeUserId}</div>` : ""}
       </div>
       <div>
         <div class="section-title">Payment Details</div>
@@ -131,7 +131,7 @@ export function generateTaxInvoiceHtml(details: TaxInvoiceDetails): string {
         <tr>
           <td>
             <strong>${safePlanName}</strong>
-            <div style="font-size: 12px; color: #64748b; margin-top: 2px;">
+            <div style="font-size: 12px; color: #5b547a; margin-top: 2px;">
               Full unlock of 20,000+ PYQs, AI Doubt Resolution, Mock Tests & State Merit Rankings. (SAC 998439)
             </div>
           </td>
@@ -147,7 +147,7 @@ export function generateTaxInvoiceHtml(details: TaxInvoiceDetails): string {
         <span>₹${gross.toFixed(2)}</span>
       </div>
       ${discount > 0 ? `
-      <div class="total-row" style="color: #16a34a;">
+      <div class="total-row" style="color: #047857;">
         <span>Discount Applied</span>
         <span>-₹${discount.toFixed(2)}</span>
       </div>` : ""}

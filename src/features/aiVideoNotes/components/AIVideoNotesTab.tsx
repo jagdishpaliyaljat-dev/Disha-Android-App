@@ -1166,7 +1166,7 @@ export function AIVideoNotesTab({
                   <button
                     type="button"
                     onClick={() => void handleGenerate()}
-                    className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl font-hindi text-[15px] font-bold text-white shadow-xs transition-ui active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-disha-purple ${
+                    className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl font-hindi text-base font-bold text-white shadow-xs transition-ui active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-disha-purple ${
                       cachedMatch
                         ? 'bg-emerald-600 hover:bg-emerald-700'
                         : 'bg-disha-purple hover:bg-disha-purple-deep'
@@ -1500,8 +1500,8 @@ export function AIVideoNotesTab({
                 <svg width="140" height="140" viewBox="0 0 120 120" className="absolute inset-0 -rotate-90">
                   <defs>
                     <linearGradient id="aiNotesScoreGrad" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="var(--color-disha-purple, #7045D8)" />
-                      <stop offset="100%" stopColor="var(--color-disha-purple-deep, #5B32BF)" />
+                      <stop offset="0%" stopColor="var(--color-disha-purple, #6D28D9)" />
+                      <stop offset="100%" stopColor="var(--color-disha-purple-deep, #4C1D95)" />
                     </linearGradient>
                   </defs>
                   <circle cx="60" cy="60" r="52" fill="none" strokeWidth="10" className="stroke-slate-200 dark:stroke-ink-600" />

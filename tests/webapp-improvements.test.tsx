@@ -193,11 +193,11 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
 
     it("guest overview, tap targets and labels stay accessible", () => {
       const home = read("src/components/HomeTab.tsx");
-      expect(home).toContain("साइन इन करके अपनी प्रगति सेव करें");
+      expect(home).toContain("Sign in karke apni progress save karo");
       expect(home).toContain("min-h-[44px]");
       expect(home).toContain("unread");
       expect(home).not.toMatch(/>\s*DAILY\s*</);
-      expect(home).toContain("दैनिक अभ्यास और सटीकता स्कोर");
+      expect(home).toContain("Daily Practice & Accuracy Score");
     });
 
     it("student drawer does not render Light/Dark/AMOLED mode switcher buttons", () => {
@@ -211,9 +211,9 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
 
     it("native status bar sync util targets the three theme surfaces", () => {
       const util = read("src/utils/statusBarSync.ts");
-      expect(util).toContain("#130E26");
+      expect(util).toContain("#0F0B1F");
       expect(util).toContain("#000000");
-      expect(util).toContain("#F8FAFC");
+      expect(util).toContain("#F4F2FA");
       expect(util).toContain("@capacitor/status-bar");
     });
 

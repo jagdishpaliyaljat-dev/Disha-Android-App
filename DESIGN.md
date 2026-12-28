@@ -3,7 +3,9 @@ name: DishaPYQ
 description: Calm, structured PYQ and mock-test workspace for Rajasthan and national competitive exams.
 colors:
   royal-purple: "#6d28d9"
+  royal-purple-hover: "#5b21b6"
   royal-purple-deep: "#4c1d95"
+  royal-purple-bright: "#7c3aed"
   lavender-tint: "#b497ff"
   canvas-light: "#f4f2fa"
   surface-light: "#ffffff"
@@ -16,15 +18,24 @@ colors:
   ink-surface: "#191233"
   ink-elevated: "#241b47"
   ink-border: "#3a2e6e"
+  text-muted-dark: "#a39bc7"
   amoled-canvas: "#000000"
   amoled-surface: "#0b0912"
   amoled-border: "#2a2242"
   indigo-accent: "#4f46e5"
+  indigo-deep: "#3730a3"
   emerald-reward: "#059669"
+  emerald-deep: "#047857"
+  teal-accent: "#0d9488"
   amber-vip: "#f59e0b"
   crimson-alert: "#e11d48"
   sky-info: "#0284c7"
 typography:
+  display:
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    lineHeight: 1.25
   headline:
     fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
     fontSize: "1.25rem"
@@ -35,6 +46,16 @@ typography:
     fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.25
+  question:
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 600
+    lineHeight: 1.625
+  body-lg:
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.5
   body:
     fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
     fontSize: "0.75rem"
@@ -171,12 +192,12 @@ The palette pairs calm, low-fatigue reading canvases with a disciplined Royal Pu
 - **Single `<main>` Landmark:** `App.tsx` owns the single `<main>` landmark and bottom navigation clearance (`pb-28 md:pb-10`); tab views render inside `<div>` containers without stacking extra bottom padding.
 
 ## Elevation & Depth
-Surfaces are **flat with hairline borders and subtle tonal layering** rather than shadow-driven. Cards sit directly on the canvas with `1px` borders (`#e2e8f0` light, `#31275e` dark, `#171720` AMOLED) and use soft tonal inset fills (`#f1f5f9` light, `#130e26` at 70% dark) without inner borders to avoid nested-card clutter.
+Surfaces are **flat with hairline borders and subtle tonal layering** rather than shadow-driven. Cards sit directly on the canvas with `1px` borders (`#ddd6ee` light, `#3a2e6e` dark, `#2a2242` AMOLED) and use soft tonal inset fills (`#ede9f7` light, `#241b47` dark) without inner borders to avoid nested-card clutter.
 
 - **Shadow Vocabulary:**
-  - `card`: `0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12)` (light); `0 1px 2px rgb(0 0 0 / 0.35), 0 10px 28px -12px rgb(0 0 0 / 0.55)` (dark).
+  - `card`: `0 1px 2px rgb(76 29 149 / 0.05), 0 8px 24px -12px rgb(76 29 149 / 0.14)` (light); `0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -12px rgb(0 0 0 / 0.6)` (dark).
   - `xs`: `0 1px 2px rgb(15 23 42 / 0.05), 0 4px 14px -6px rgb(15 23 42 / 0.08)` (headers, buttons, hero).
-  - `pop`: `0 4px 12px -2px rgb(15 23 42 / 0.08), 0 16px 40px -12px rgb(15 23 42 / 0.20)` (menus, modals).
+  - `pop`: `0 4px 14px -2px rgb(76 29 149 / 0.10), 0 18px 40px -12px rgb(76 29 149 / 0.22)` (menus, modals).
 
 **The Flat Inset Rule.** Group secondary stats or guidance inside a card using a borderless tonal inset surface (`12px` radius) rather than drawing a second bordered card inside a card.
 
@@ -187,9 +208,9 @@ Surfaces are **flat with hairline borders and subtle tonal layering** rather tha
 - **Full Pill (`rounded-full`):** `VIP` / `FREE` status pills, carousel progress dots, and broadcast category badges.
 
 ## Components
-- **Primary & Secondary Buttons:** `44px` minimum height, `12px` radius, `12px` semibold label, `active:scale-95`, and `2px` `#7045d8` `focus-visible` ring. Primary uses `#7045d8` (`#5b32bf` hover) with white text; secondary uses surface fill with `1px` border.
+- **Primary & Secondary Buttons:** `44px` minimum height, `12px` radius, `14px` semibold/bold label (`12px` compact chips), `active:scale-98`, and `2px` `#6d28d9` `focus-visible` ring. Primary uses `#6d28d9` (`#5b21b6` / `#4c1d95` hover) with white text; secondary uses surface fill with `1px` border.
 - **HomeActionCard (`grid` & `list` variants):** Unified `20px` card shell with `40×40px` (`12px` radius) tinted icon box (`20×20px` Lucide icon), title, optional `VIP`/`FREE` pill or right tag, and 1–2 line description. Never wraps nested interactive elements.
-- **BannerSlides (Hero Carousel):** Fixed `188px` (`200px` `sm+`) height for zero CLS, `pt-2.5 pb-7` inner clearance so 2-line titles/subtitles never clip above the `44×44px` indicator dot wrappers, dark scrim badge (`rgba(19,14,38,0.45)`), keyboard `role="link"` + `Enter`/`Space` activation, and automatic text fallback if `imageUrl` fails.
+- **BannerSlides (Hero Carousel):** Fixed `188px` (`200px` `sm+`) height for zero CLS, `pt-2.5 pb-7` inner clearance so 2-line titles/subtitles never clip above the `44×44px` indicator dot wrappers, dark scrim badge (`rgba(15,11,31,0.50)`), keyboard `role="link"` + `Enter`/`Space` activation, and automatic text fallback if `imageUrl` fails.
 - **HomeBroadcastBanner:** Neutral wrapper containing a full-width action `<button>` and a sibling `44×44px` dismiss `<button>` with `>= 11px` badge and `12px` body text.
 - **BottomNav (Mobile Navigation):** Fixed bottom bar (`md:hidden`) with `56px` minimum height per tab, `layoutId` spring active pill, `22×22px` icons, and `12px` truncated labels safe up to `200%` font scaling.
 - **Header Brand Lockup (`AppLogo`):** Horizontal `DISHA` + `PYQ` badge (`from-disha-purple-deep to-disha-purple` for WCAG AA contrast) paired with `44×44px` menu, notification, theme, and Sign In / Avatar controls.

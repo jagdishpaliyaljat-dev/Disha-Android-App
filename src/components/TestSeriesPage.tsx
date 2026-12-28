@@ -350,7 +350,7 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
             {opts.eyebrow}
           </span>
         )}
-        <h1 className="truncate text-[19px] font-semibold leading-tight text-slate-900 dark:text-slate-50">
+        <h1 className="truncate text-xl font-semibold leading-tight text-slate-900 dark:text-slate-50">
           {opts.title}
         </h1>
       </div>

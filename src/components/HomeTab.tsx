@@ -406,7 +406,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
       {/* Semantic H1 for screen readers and crawlers (visually hidden, hidden in native app) */}
       {!isNativePlatform() && (
         <h1 className="sr-only">
-          DishaPYQ — राजस्थान प्रतियोगी परीक्षाएं एवं PYQ अभ्यास
+          DishaPYQ — Rajasthan Exams & PYQ Practice
         </h1>
       )}
 
@@ -485,7 +485,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                       Preparation Overview
                     </h2>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
-                      दैनिक अभ्यास और सटीकता स्कोर
+                      Daily Practice & Accuracy Score
                     </p>
                   </div>
                 </div>
@@ -497,7 +497,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               {!isAuthenticated ? (
                 <div className="rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-ink-900/75 px-3 py-2.5">
                   <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                    साइन इन करके अपनी प्रगति सेव करें — हल किए गए प्रश्न, सटीकता और अभ्यास इतिहास हर डिवाइस पर मिलेगा।
+                    Sign in karke apni progress save karo — attempted questions, accuracy, aur practice history har device par sync milegi.
                   </p>
                   <div className="mt-2.5 flex flex-wrap items-center gap-2">
                     <button
@@ -506,28 +506,28 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                       className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl disha-btn-gradient text-white text-sm font-semibold shadow-card transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       <LogIn className="w-4 h-4 shrink-0" />
-                      साइन इन करें (मुफ़्त)
+                      Sign In (Free)
                     </button>
                     <button
                       type="button"
                       onClick={() => onNavigateTab?.("topics")}
                       className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 hover:border-disha-purple/50 text-sm font-semibold text-slate-900 dark:text-slate-50 transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
-                      पहले अभ्यास करें
+                      Start Practice First
                     </button>
                   </div>
                 </div>
               ) : attemptedCount === 0 ? (
                 <div className="rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-ink-900/75 px-3 py-2.5">
                   <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                    अभी तक कोई प्रश्न हल नहीं किया है। आज पहला अभ्यास शुरू करें — आपकी प्रगति यहाँ दिखेगी।
+                    Abhi tak koi question solve nahi hua. Aaj first practice start karo — progress yahin dikhegi.
                   </p>
                   <button
                     type="button"
                     onClick={() => onNavigateTab?.("topics")}
                     className="mt-2.5 inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl disha-btn-gradient text-white text-sm font-semibold shadow-card transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                   >
-                    पहला PYQ अभ्यास शुरू करें
+                    Start First PYQ Practice
                     <ChevronRight className="w-4 h-4 shrink-0" />
                   </button>
                 </div>
@@ -776,7 +776,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   FREE
                 </span>
               }
-              description="YouTube लिंक से टॉपर नोट्स, MCQ और PDF"
+              description="YouTube link se smart Notes, MCQs & PDF"
               onClick={() => onNavigateTab?.("ai_notes")}
             />
             )}

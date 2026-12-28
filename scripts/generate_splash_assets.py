@@ -2,7 +2,7 @@
 """Generate unified splash assets (single source of truth for splash screens).
 
 Design (P0, 2026-12-13): ONE splash look on every layer.
-  - Fixed dark background #130E26 everywhere (native / PWA / web / React)
+  - Fixed dark background #0F0B1F everywhere (native / PWA / web / React)
   - Brand wordmark logo shown ONCE, centered, on a white rounded card
     (the navy wordmark needs the white card to stay readable on dark)
   - No duplicated brand text under the logo
@@ -26,7 +26,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE_LOGO = ROOT / "public" / "pwa-512x512.png"
-SPLASH_BG = (19, 14, 38)  # #130E26
+SPLASH_BG = (15, 11, 31)  # #0F0B1F
 CARD_BG = (255, 255, 255)
 NEAR_WHITE_MIN = 240
 
@@ -104,10 +104,10 @@ HTML_SPLASH_CSS = """\
         justify-content: center;
         padding: 24px;
         text-align: center;
-        /* Unified splash (P0): fixed deep-navy launch screen on every layer
+        /* Unified splash (P0): fixed deep-ink launch screen on every layer
            (native / PWA / web / React) so there is no color jump at boot. */
-        background-color: #130E26;
-        color: #F8FAFC;
+        background-color: #0F0B1F;
+        color: #F8F7FC;
         font-family: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', 'Hind', system-ui, -apple-system, sans-serif;
         user-select: none;
       }
@@ -116,7 +116,6 @@ HTML_SPLASH_CSS = """\
         display: flex;
         flex-direction: column;
         align-items: center;
-        animation: disha-html-enter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
       #initial-app-splash .splash-card {
         position: relative;
@@ -140,7 +139,7 @@ HTML_SPLASH_CSS = """\
         width: 128px;
         height: 3px;
         border-radius: 9999px;
-        background: #241D48;
+        background: #191233;
         overflow: hidden;
         margin-bottom: 12px;
       }
@@ -148,18 +147,14 @@ HTML_SPLASH_CSS = """\
         width: 45%;
         height: 100%;
         border-radius: 9999px;
-        background: #A78BFA;
+        background: #B497FF;
         animation: disha-html-slide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       }
       #initial-app-splash .splash-sub {
         margin: 0;
         font-size: 12px;
         font-weight: 600;
-        color: #A39DBE;
-      }
-      @keyframes disha-html-enter {
-        from { opacity: 0; transform: scale(0.97); }
-        to { opacity: 1; transform: scale(1); }
+        color: #A39BC7;
       }
       @keyframes disha-html-slide {
         0% { transform: translateX(-100%); }
@@ -167,7 +162,6 @@ HTML_SPLASH_CSS = """\
         100% { transform: translateX(220%); }
       }
       @media (prefers-reduced-motion: reduce) {
-        #initial-app-splash .splash-stage { animation: none; transform: none; }
         #initial-app-splash .splash-bar { animation: none; width: 100%; transform: none; }
       }"""
 
@@ -186,7 +180,7 @@ REACT_SPLASH_CSS = """\
   }
   .disha-splash-bar {
     width: 45%;
-    background: #A78BFA;
+    background: #B497FF;
     animation: disha-splash-slide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     will-change: transform;
   }
@@ -295,7 +289,7 @@ def main() -> None:
 
 
 def render_splash_canvas(w, h, logo):
-    """Unified splash canvas: #130E26 bg + centered white card + wordmark."""
+    """Unified splash canvas: #0F0B1F bg + centered white card + wordmark."""
     from PIL import ImageDraw
 
     canvas = Image.new("RGBA", (w, h), SPLASH_BG + (255,))

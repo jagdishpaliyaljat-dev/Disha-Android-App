@@ -12,7 +12,7 @@ describe("Android startup performance, black screen & hang guards", () => {
     expect(java).toContain("onRenderProcessGone");
     expect(java).toContain("RENDER_RECOVERY_COOLDOWN_MS");
     expect(java).toContain("recreate()");
-    expect(java).toContain('Color.parseColor("#130E26")');
+    expect(java).toContain('Color.parseColor("#0F0B1F")');
     expect(java).toContain("webView.setBackgroundColor");
     expect(java.indexOf("super.onCreate(savedInstanceState);")).toBeLessThan(
       java.indexOf("EdgeToEdge.enable(this);")

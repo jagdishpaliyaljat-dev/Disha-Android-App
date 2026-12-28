@@ -57,28 +57,28 @@ const FEATURES = [
   {
     icon: Zap,
     title: "Faster Native UI",
-    subtitle: "बिना लैग स्मूथ क्विज़",
+    subtitle: "Lag-free smooth quiz",
     iconWrap:
       "bg-emerald-500/12 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300",
   },
   {
     icon: WifiOff,
     title: "Offline PYQs",
-    subtitle: "बिना नेटवर्क भी प्रैक्टिस",
+    subtitle: "Offline practice anytime",
     iconWrap:
       "bg-disha-purple/12 text-disha-purple dark:bg-disha-purple-light/15 dark:text-disha-purple-light",
   },
   {
     icon: BellRing,
     title: "Exam Alerts",
-    subtitle: "तुरंत नोटिफ़िकेशन अपडेट",
+    subtitle: "Instant exam updates",
     iconWrap:
       "bg-amber-500/12 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300",
   },
   {
     icon: CheckCircle2,
     title: "5th Option (E) OMR",
-    subtitle: "असली परीक्षा जैसा टेस्ट",
+    subtitle: "Real exam-like tests",
     iconWrap:
       "bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300",
   },
@@ -251,13 +251,13 @@ export const PlayStoreDownloadModal: React.FC<PlayStoreDownloadModalProps> = ({
                 id="play-store-download-modal-title"
                 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug font-hindi"
               >
-                तैयारी अब और तेज़, DishaPYQ App पर!
+                Preparation ab aur fast — DishaPYQ App par!
               </h3>
               <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-hindi">
                 <span className="font-semibold text-slate-800 dark:text-slate-100">
                   RPSC • RSSB • CET • REET
                 </span>{" "}
-                के सभी PYQs एक जगह — स्मूथ, ऑफ़लाइन और बिना लैग के।
+                ke saare PYQs ek jagah — smooth, offline aur lag-free.
               </p>
             </div>
 

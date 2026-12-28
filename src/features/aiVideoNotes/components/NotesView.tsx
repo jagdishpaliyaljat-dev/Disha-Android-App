@@ -117,7 +117,7 @@ function VisualDiagramCard({ visual, forPrint }: { visual: SectionVisual; forPri
       }`}
     >
       {visual.title && (
-        <p className={`mb-2.5 ${textFont} text-[13.5px] font-bold tracking-tight text-[#1E40AF] dark:text-blue-300`}>
+        <p className={`mb-2.5 ${textFont} text-sm font-bold tracking-tight text-[#1E40AF] dark:text-blue-300`}>
           {visual.title}
         </p>
       )}
@@ -127,7 +127,7 @@ function VisualDiagramCard({ visual, forPrint }: { visual: SectionVisual; forPri
           {visual.steps.map((step, i) => (
             <div
               key={i}
-              className={`flex items-start gap-2 rounded-lg border border-slate-200/90 bg-white px-3 py-2 ${textFont} text-[13.5px] leading-snug text-slate-800 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100`}
+              className={`flex items-start gap-2 rounded-lg border border-slate-200/90 bg-white px-3 py-2 ${textFont} text-sm leading-snug text-slate-800 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100`}
             >
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1D4ED8] dark:bg-blue-400" />
               <span className="min-w-0 break-words">{step}</span>
@@ -139,7 +139,7 @@ function VisualDiagramCard({ visual, forPrint }: { visual: SectionVisual; forPri
           {visual.steps.map((step, i) => (
             <li
               key={i}
-              className={`flex items-center gap-2.5 ${textFont} text-[13.5px] leading-snug text-slate-800 dark:text-slate-100`}
+              className={`flex items-center gap-2.5 ${textFont} text-sm leading-snug text-slate-800 dark:text-slate-100`}
             >
               <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-[#1D4ED8] font-sans tabular-nums text-xs font-bold text-white">
                 {i + 1}
@@ -179,12 +179,12 @@ function SectionBlock({
       <div className={`flex items-start justify-between gap-3 ${forPrint ? 'ai-print-keep-with-next border-b border-slate-200 pb-2' : 'flex-wrap'}`}>
         <div className="flex min-w-0 flex-1 items-start gap-2.5">
           <span
-            className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-sans tabular-nums text-[13px] font-bold ${ink.badge}`}
+            className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-sans tabular-nums text-sm font-bold ${ink.badge}`}
           >
             {index + 1}
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className={`${textFont} ${forPrint ? 'text-[16.5px] leading-snug' : 'text-[19px] leading-snug'} font-bold ${ink.text}`}>
+            <h3 className={`${textFont} ${forPrint ? 'text-[16.5px] leading-snug' : 'text-xl leading-snug'} font-bold ${ink.text}`}>
               {section.heading}
             </h3>
             {forPrint ? (
@@ -212,7 +212,7 @@ function SectionBlock({
             <li
               key={i}
               className={`flex items-start gap-2.5 ${textFont} ${
-                forPrint ? 'text-[13.5px] leading-[1.65] text-slate-800' : 'text-[15.5px] leading-[1.65] text-slate-900 dark:text-slate-100'
+                forPrint ? 'text-sm leading-[1.65] text-slate-800' : 'text-[15.5px] leading-[1.65] text-slate-900 dark:text-slate-100'
               }`}
             >
               <span
@@ -235,7 +235,7 @@ function SectionBlock({
           {section.subsections.map((sub, si) => (
             <div key={si} className={forPrint ? 'ai-print-avoid-break' : undefined}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className={`${textFont} ${forPrint ? 'text-[14.5px]' : 'text-[16px]'} font-bold ${ink.text}`}>
+                <h4 className={`${textFont} ${forPrint ? 'text-sm' : 'text-[16px]'} font-bold ${ink.text}`}>
                   {sub.heading}
                 </h4>
                 {typeof sub.startTime === 'number' && (
@@ -253,7 +253,7 @@ function SectionBlock({
                     <li
                       key={pi}
                       className={`flex items-start gap-2 ${textFont} ${
-                        forPrint ? 'text-[13px] leading-[1.6] text-slate-800' : 'text-[15px] leading-[1.6] text-slate-800 dark:text-slate-200'
+                        forPrint ? 'text-sm leading-[1.6] text-slate-800' : 'text-base leading-[1.6] text-slate-800 dark:text-slate-200'
                       }`}
                     >
                       <span
@@ -284,7 +284,7 @@ function SectionBlock({
             {section.definitions.map((def, i) => (
               <p
                 key={i}
-                className={`${textFont} ${forPrint ? 'text-[13px]' : 'text-[15px]'} leading-[1.6] text-slate-900 dark:text-slate-100`}
+                className={`${textFont} ${forPrint ? 'text-sm' : 'text-base'} leading-[1.6] text-slate-900 dark:text-slate-100`}
               >
                 <span className="font-bold text-[#6D28D9] dark:text-purple-300">{def.term}</span>
                 <span className="mx-1.5 font-sans font-bold text-[#6D28D9] dark:text-purple-300">→</span>
@@ -330,13 +330,13 @@ function SectionBlock({
           <div className="mt-2 space-y-2">
             {section.questions.map((qa, i) => (
               <div key={i} className="space-y-1.5">
-                <p className={`flex items-start gap-2 ${textFont} ${forPrint ? 'text-[13px]' : 'text-[15px]'} font-bold leading-[1.55] text-slate-900 dark:text-slate-100`}>
+                <p className={`flex items-start gap-2 ${textFont} ${forPrint ? 'text-sm' : 'text-base'} font-bold leading-[1.55] text-slate-900 dark:text-slate-100`}>
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#6D28D9] font-sans tabular-nums text-xs font-bold text-[#6D28D9] dark:border-purple-300 dark:text-purple-300">
                     Q
                   </span>
                   <span className="min-w-0 flex-1 break-words">{qa.question}</span>
                 </p>
-                <p className={`flex items-start gap-2 ${textFont} ${forPrint ? 'text-[13px]' : 'text-[14.5px]'} leading-[1.55] text-slate-800 dark:text-slate-200`}>
+                <p className={`flex items-start gap-2 ${textFont} text-sm leading-[1.55] text-slate-800 dark:text-slate-200`}>
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#15803D] font-sans tabular-nums text-xs font-bold text-[#15803D] dark:border-emerald-400 dark:text-emerald-400">
                     A
                   </span>
@@ -364,7 +364,7 @@ function SectionBlock({
                   <tr className="bg-[#FEF3C7] dark:bg-amber-900/40">
                     <th
                       colSpan={table.headers.length}
-                      className={`border-b border-amber-300 px-3.5 py-2 text-left ${textFont} text-[13px] font-bold text-[#92400E] dark:border-amber-700 dark:text-amber-200`}
+                      className={`border-b border-amber-300 px-3.5 py-2 text-left ${textFont} text-sm font-bold text-[#92400E] dark:border-amber-700 dark:text-amber-200`}
                     >
                       {table.title}
                     </th>
@@ -374,7 +374,7 @@ function SectionBlock({
                   {table.headers.map((h, hi) => (
                     <th
                       key={hi}
-                      className={`border-b border-r border-slate-300 px-3.5 py-2 ${textFont} text-[13px] font-bold text-[#92400E] last:border-r-0 dark:border-slate-600 dark:text-amber-200`}
+                      className={`border-b border-r border-slate-300 px-3.5 py-2 ${textFont} text-sm font-bold text-[#92400E] last:border-r-0 dark:border-slate-600 dark:text-amber-200`}
                     >
                       {h}
                     </th>
@@ -392,7 +392,7 @@ function SectionBlock({
                     {row.map((cell, ci) => (
                       <td
                         key={ci}
-                        className={`border-r border-slate-200 px-3.5 py-2 ${textFont} text-[13px] tabular-nums last:border-r-0 dark:border-slate-700 ${
+                        className={`border-r border-slate-200 px-3.5 py-2 ${textFont} text-sm tabular-nums last:border-r-0 dark:border-slate-700 ${
                           ci === 0
                             ? 'font-bold text-slate-900 dark:text-white'
                             : 'text-slate-800 dark:text-slate-200'
@@ -422,7 +422,7 @@ function SectionBlock({
             {section.yaadRakho.map((tip, i) => (
               <li
                 key={i}
-                className={`flex items-start gap-2 ${textFont} ${forPrint ? 'text-[13px]' : 'text-[14.5px]'} leading-[1.55] text-slate-900 dark:text-emerald-100`}
+                className={`flex items-start gap-2 ${textFont} text-sm leading-[1.55] text-slate-900 dark:text-emerald-100`}
               >
                 <span aria-hidden className="font-sans font-bold text-[#15803D] dark:text-emerald-400">→</span>
                 <span className="min-w-0 flex-1 break-words">{tip}</span>
@@ -436,7 +436,7 @@ function SectionBlock({
       {section.examTip && (
         <div className={`mt-3.5 flex items-start gap-2.5 rounded-xl border border-[#FECACA] bg-[#FEF2F2]/70 px-3.5 py-2.5 dark:border-red-900/50 dark:bg-red-950/20 ${forPrint ? 'ai-print-card break-inside-avoid' : ''}`}>
           <Star className="mt-0.5 h-4 w-4 shrink-0 fill-[#DC2626] text-[#DC2626]" />
-          <p className={`${textFont} ${forPrint ? 'text-[13px]' : 'text-[15px]'} leading-[1.6] text-slate-900 dark:text-slate-100`}>
+          <p className={`${textFont} ${forPrint ? 'text-sm' : 'text-base'} leading-[1.6] text-slate-900 dark:text-slate-100`}>
             <span className="mr-2 inline-block rounded-full border border-[#DC2626] bg-white px-2.5 py-0.5 text-xs font-bold text-[#DC2626] dark:border-red-400 dark:bg-transparent dark:text-red-300">
               एग्जाम टिप
             </span>
@@ -1006,8 +1006,8 @@ function DishaNotesDocument({
         <h1
           className={`${textFont} font-bold leading-snug ${
             forPrint
-              ? 'text-[22px] tracking-tight text-slate-950'
-              : 'text-[26px] text-[#B91C1C] sm:text-[32px] dark:text-red-400'
+              ? 'text-xl tracking-tight text-slate-950'
+              : 'text-2xl text-[#B91C1C] sm:text-3xl dark:text-red-400'
           }`}
         >
           {data.title}
@@ -1052,7 +1052,7 @@ function DishaNotesDocument({
             className={`${textFont} ${
               forPrint
                 ? 'border-b border-slate-200 pb-2 text-[12.5px] font-bold uppercase tracking-wider text-slate-700'
-                : 'text-[13.5px] font-semibold text-slate-500 dark:text-slate-400'
+                : 'text-sm font-semibold text-slate-500 dark:text-slate-400'
             }`}
           >
             विषय सूची
@@ -1064,7 +1064,7 @@ function DishaNotesDocument({
                   className={`flex shrink-0 items-center justify-center font-sans tabular-nums font-bold ${
                     forPrint
                       ? 'h-5 w-5 rounded-full bg-[#DC2626]/10 text-xs text-[#B91C1C]'
-                      : 'w-5 text-[14.5px] text-[#DC2626] dark:text-red-400'
+                      : 'w-5 text-sm text-[#DC2626] dark:text-red-400'
                   }`}
                 >
                   {forPrint ? idx + 1 : `${idx + 1}.`}
@@ -1073,19 +1073,19 @@ function DishaNotesDocument({
                   <button
                     type="button"
                     onClick={() => onSelectSection(idx)}
-                    className={`min-w-0 truncate text-left ${textFont} text-[15px] font-bold text-slate-900 hover:underline dark:text-slate-100`}
+                    className={`min-w-0 truncate text-left ${textFont} text-base font-bold text-slate-900 hover:underline dark:text-slate-100`}
                   >
                     {sec.heading}
                   </button>
                 ) : forPrint ? (
                   <a
                     href={`#note-print-sec-${idx}`}
-                    className={`min-w-0 truncate ${textFont} text-[13px] font-semibold text-slate-900`}
+                    className={`min-w-0 truncate ${textFont} text-sm font-semibold text-slate-900`}
                   >
                     {sec.heading}
                   </a>
                 ) : (
-                  <span className={`min-w-0 truncate ${textFont} text-[15px] font-bold text-slate-900 dark:text-slate-100`}>
+                  <span className={`min-w-0 truncate ${textFont} text-base font-bold text-slate-900 dark:text-slate-100`}>
                     {sec.heading}
                   </span>
                 )}
@@ -1124,14 +1124,14 @@ function DishaNotesDocument({
             forPrint ? 'ai-print-card break-inside-avoid' : ''
           }`}
         >
-          <p className={`${textFont} ${forPrint ? 'text-[14px]' : 'text-[15px]'} font-bold text-[#15803D] dark:text-emerald-300`}>
+          <p className={`${textFont} ${forPrint ? 'text-[14px]' : 'text-base'} font-bold text-[#15803D] dark:text-emerald-300`}>
             ★ त्वरित दोहराव (Quick Revision)
           </p>
           <ul className="mt-2 space-y-1.5">
             {data.summary.map((line, i) => (
               <li
                 key={i}
-                className={`flex items-start gap-2 ${textFont} ${forPrint ? 'text-[13px]' : 'text-[15px]'} leading-[1.6] text-slate-900 dark:text-emerald-100`}
+                className={`flex items-start gap-2 ${textFont} ${forPrint ? 'text-sm' : 'text-base'} leading-[1.6] text-slate-900 dark:text-emerald-100`}
               >
                 <span aria-hidden className="font-sans font-bold text-[#15803D] dark:text-emerald-400">→</span>
                 <span className="min-w-0 flex-1 break-words">{line}</span>
@@ -1160,7 +1160,7 @@ function DishaNotesDocument({
                   key={i}
                   className="ai-print-card break-inside-avoid rounded-xl border border-slate-200 bg-white px-4 py-3.5"
                 >
-                  <p className="font-hindi text-[13.5px] font-bold leading-snug text-slate-900">
+                  <p className="font-hindi text-sm font-bold leading-snug text-slate-900">
                     <span className="mr-1.5 text-[#1E40AF]">प्रश्न {i + 1}.</span>
                     {mcq.question}
                   </p>

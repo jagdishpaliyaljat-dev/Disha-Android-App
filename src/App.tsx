@@ -4411,7 +4411,7 @@ function AppContent({
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-dvh bg-[#F8FAFC] dark:bg-ink-900 text-[#0F172A] dark:text-slate-50 flex flex-col font-sans selection:bg-disha-purple selection:text-white w-full max-w-full overflow-x-clip">
+    <div className="min-h-dvh bg-[var(--disha-bg-canvas)] text-[var(--disha-text-primary)] flex flex-col font-sans selection:bg-disha-purple selection:text-white w-full max-w-full overflow-x-clip">
       {bootSplashOverlay}
       <OverlayErrorBoundary viewName="System Overlays" fallbackComponent={null}>
         {/* Onboarding replay listener only (first-run runs before Create Account). */}
@@ -5713,7 +5713,7 @@ function AppContent({
                   <Trophy size={18} />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-[15px] font-bold text-slate-900 dark:text-slate-50 truncate">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-50 truncate">
                     Weekly Rankings
                   </h3>
                   <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 truncate">

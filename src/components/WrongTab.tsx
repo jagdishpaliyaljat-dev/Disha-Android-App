@@ -526,7 +526,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
         </div>
 
         {/* Question Text */}
-        <p className="text-[15px] font-medium text-slate-900 dark:text-slate-50 leading-relaxed font-hindi whitespace-pre-line">
+        <p className="text-base font-medium text-slate-900 dark:text-slate-50 leading-relaxed font-hindi whitespace-pre-line">
           {qText}
         </p>
 
@@ -587,7 +587,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Explanation
             </p>
-            <p className="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-line">{q.explanation}</p>
+            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-line">{q.explanation}</p>
           </div>
         )}
 
@@ -803,7 +803,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 <div className="w-12 h-12 bg-slate-100 dark:bg-ink-700 rounded-full flex items-center justify-center mb-3 text-slate-400 dark:text-slate-500">
                   <Bookmark className="w-5 h-5" />
                 </div>
-                <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">
+                <p className="text-base font-semibold text-slate-900 dark:text-slate-50">
                   No bookmarked questions yet
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[280px] mt-1 leading-relaxed">
@@ -812,7 +812,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
               </div>
             ) : filteredBookmarkedQuestions.length === 0 ? (
               <div className="p-6 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/70 dark:border-ink-600">
-                <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">
+                <p className="text-base font-semibold text-slate-900 dark:text-slate-50">
                   Is tag me koi bookmark nahi hai
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
@@ -862,7 +862,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 <div className="w-12 h-12 bg-emerald-600/10 rounded-full flex items-center justify-center mb-3 text-emerald-700 dark:text-emerald-400">
                   <Sparkles className="w-5 h-5" />
                 </div>
-                <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">
+                <p className="text-base font-semibold text-slate-900 dark:text-slate-50">
                   Zero pending mistakes
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[280px] mt-1 leading-relaxed">
@@ -889,7 +889,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 <div className="w-12 h-12 bg-slate-100 dark:bg-ink-700 rounded-full flex items-center justify-center mb-3 text-slate-400 dark:text-slate-500">
                   <BookOpen className="w-5 h-5" />
                 </div>
-                <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">No chapters yet</p>
+                <p className="text-base font-semibold text-slate-900 dark:text-slate-50">No chapters yet</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[280px] mt-1 leading-relaxed">
                   Kisi chapter me galti ya bookmark hoga to woh yahan chapter-wise dikhega.
                 </p>
@@ -949,7 +949,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
               <div className="flex items-center justify-between pb-2 border-b border-slate-200/70 dark:border-ink-600">
                 <div className="flex items-center gap-2.5 text-slate-400 dark:text-slate-500">
                   <Calendar className="w-[18px] h-[18px]" />
-                  <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">Spaced Repetition</h3>
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50">Spaced Repetition</h3>
                 </div>
                 <button
                   type="button"

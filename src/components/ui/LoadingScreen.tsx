@@ -88,7 +88,7 @@ export interface FullScreenLoaderProps {
 /**
  * Premium Minimalist Full-Screen Loader for DishaPYQ
  * Colour system (UI plan 2026-12-13): quiet slate canvas, brand purple
- * (#7045D8 / #A78BFA) as the single accent for rings and indicators. 
+ * (#6D28D9 / #B497FF) as the single accent for rings and indicators. 
  */
 export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
   message = "Loading chapter content...",
@@ -101,7 +101,7 @@ export const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 select-none bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 select-none bg-[var(--disha-bg-canvas)] text-[var(--disha-text-primary)]"
     >
       <div className="flex flex-col items-center text-center max-w-xs">
         <div className="relative mb-5 flex items-center justify-center w-16 h-16">
@@ -239,7 +239,7 @@ export const InlineSpinner: React.FC<InlineSpinnerProps> = ({
         cx="12"
         cy="12"
         r="9.5"
-        stroke="#A78BFA"
+        stroke="#B497FF"
         strokeWidth="2.5"
         strokeOpacity="0.25"
       />
@@ -258,8 +258,8 @@ export const InlineSpinner: React.FC<InlineSpinnerProps> = ({
           y2="16.5"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stopColor="#7045D8" />
-          <stop offset="1" stopColor="#A78BFA" />
+          <stop stopColor="#6D28D9" />
+          <stop offset="1" stopColor="#B497FF" />
         </linearGradient>
       </defs>
     </svg>

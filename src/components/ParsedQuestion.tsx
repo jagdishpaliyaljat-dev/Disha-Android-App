@@ -199,7 +199,7 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = React.memo(({
                 <span
                   key={`${entry.examName}-${entry.year ?? ""}-${entry.shift ?? ""}-${idx}`}
                   data-testid="exam-provenance-chip"
-                  className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 max-w-full px-2.5 py-1 rounded-xl bg-gradient-to-r from-disha-purple/12 via-disha-purple-light/15 to-disha-purple/10 dark:from-ink-700 dark:via-[#2D235C] dark:to-ink-700 border border-disha-purple/30 dark:border-disha-purple-light/35 text-xs sm:text-[13px] font-semibold text-[#4C28A8] dark:text-[#E9D5FF] leading-relaxed shadow-2xs"
+                  className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 max-w-full px-2.5 py-1 rounded-xl bg-gradient-to-r from-disha-purple/12 via-disha-purple-light/15 to-disha-purple/10 dark:from-ink-700 dark:via-[#2D235C] dark:to-ink-700 border border-disha-purple/30 dark:border-disha-purple-light/35 text-xs sm:text-sm font-semibold text-[#4C28A8] dark:text-[#E9D5FF] leading-relaxed shadow-2xs"
                 >
                   <span className="min-w-0 break-words">{entry.examName}</span>
                   {entry.year && (
@@ -228,7 +228,7 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = React.memo(({
             <div className="mt-2.5">
               <span
                 data-testid="exam-provenance-fallback"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-gradient-to-r from-disha-purple/12 to-disha-purple-light/15 dark:from-ink-700 dark:to-[#2D235C] border border-disha-purple/30 dark:border-disha-purple-light/35 text-xs sm:text-[13px] font-semibold text-[#4C28A8] dark:text-[#E5B869] leading-relaxed"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-gradient-to-r from-disha-purple/12 to-disha-purple-light/15 dark:from-ink-700 dark:to-[#2D235C] border border-disha-purple/30 dark:border-disha-purple-light/35 text-xs sm:text-sm font-semibold text-[#4C28A8] dark:text-[#E5B869] leading-relaxed"
               >
                 Official PYQ
               </span>

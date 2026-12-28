@@ -124,4 +124,71 @@ describe("UI design tokens (Phase 2)", () => {
     expect(header).toContain("min-h-[44px]");
     expect(header).toContain("focus-visible:ring-disha-purple");
   });
+
+  it("keeps legacy Navy/Blue/Gold palette out of user-facing UI", () => {
+    const LEGACY_NAVY =
+      /#(?:0B1F5B|155EEF|EEF3FF|E5ECFA|F4F7FC|1E2E5C|152246|FFB800)\b/i;
+    const offenders = files.filter(
+      (file) =>
+        isUserFacing(file) && LEGACY_NAVY.test(fs.readFileSync(file, "utf8"))
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("keeps Google Fonts out of PDF and invoice exports", () => {
+    for (const rel of [
+      "src/utils/pdfGenerator.ts",
+      "src/services/payment/invoiceService.ts",
+    ]) {
+      const source = fs.readFileSync(path.join(ROOT, rel), "utf8");
+      expect(source, rel).not.toContain("fonts.googleapis.com");
+      expect(source, rel).not.toContain("fonts.gstatic.com");
+      expect(source, rel).not.toContain("Plus Jakarta Sans");
+      expect(source, rel).toContain("IBM Plex Sans");
+    }
+  });
+
+  it("caps font weights at 700 in PDF and invoice exports", () => {
+    const HEAVY_WEIGHT = /font-weight["']?\s*[:=]\s*["']?(?:800|900)\b/i;
+    for (const rel of [
+      "src/utils/pdfGenerator.ts",
+      "src/services/payment/invoiceService.ts",
+    ]) {
+      const source = fs.readFileSync(path.join(ROOT, rel), "utf8");
+      expect(HEAVY_WEIGHT.test(source), `${rel} contains 800/900 weight`).toBe(
+        false
+      );
+    }
+  });
+
+  it("uses fixed dark ink on Onboarding gold tile for Dark/AMOLED contrast", () => {
+    const src = fs.readFileSync(
+      path.join(ROOT, "src/components/OnboardingDialog.tsx"),
+      "utf8"
+    );
+    expect(src).not.toMatch(
+      /label:\s*"PDF & Tests"[\s\S]{0,180}text-\[var\(--disha-text-primary\)\]/
+    );
+  });
+
+  it("keeps legacy #130E26 out of Android night styles and launcher backgrounds", () => {
+    for (const rel of [
+      "android/app/src/main/res/values-night/styles.xml",
+      "android/app/src/main/res/drawable/ic_launcher_background.xml",
+      "android/app/src/main/res/values/ic_launcher_background.xml",
+    ]) {
+      const src = fs.readFileSync(path.join(ROOT, rel), "utf8");
+      expect(src, rel).not.toContain("#130E26");
+    }
+  });
+
+  it("uses AA-safe #047857 for invoice discount row text on white", () => {
+    const src = fs.readFileSync(
+      path.join(ROOT, "src/services/payment/invoiceService.ts"),
+      "utf8"
+    );
+    expect(src).not.toContain("color: #059669;");
+    expect(src).toContain("color: #047857;");
+  });
 });
+

@@ -28,7 +28,7 @@ export const CheckoutBridgeView: React.FC<CheckoutBridgeViewProps> = ({ onNaviga
 
     if (!sessionId || (isAutoPay && !subscriptionId)) {
       setStatus("error");
-      setErrorMessage("अमान्य पेमेंट सेशन। कृपया ऐप से दोबारा प्रयास करें।");
+      setErrorMessage("Invalid payment session. Please try again from the app.");
       return;
     }
 
@@ -62,12 +62,12 @@ export const CheckoutBridgeView: React.FC<CheckoutBridgeViewProps> = ({ onNaviga
           return;
         }
 
-        throw new Error("Cashfree SDK लोड नहीं हो सका।");
+        throw new Error("Cashfree SDK load nahi ho saka.");
       } catch (err: any) {
         if (!isCancelled) {
           console.warn("[CheckoutBridgeView] Launch error:", err);
           setStatus("error");
-          setErrorMessage(err?.message || "पेमेंट गेटवे खोलने में त्रुटि हुई।");
+          setErrorMessage(err?.message || "Payment gateway open karne mein error aayi.");
         }
       }
     };
@@ -89,7 +89,7 @@ export const CheckoutBridgeView: React.FC<CheckoutBridgeViewProps> = ({ onNaviga
         {/* Security badge */}
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/20 dark:border-disha-purple-light/25 text-disha-purple dark:text-disha-purple-light text-xs font-semibold mb-6">
           <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          <span>256-Bit बैंक एन्क्रिप्टेड पेमेंट</span>
+          <span>256-Bit Bank-Encrypted Payment</span>
         </div>
 
         {status === "error" ? (
@@ -97,7 +97,7 @@ export const CheckoutBridgeView: React.FC<CheckoutBridgeViewProps> = ({ onNaviga
             <div className="w-16 h-16 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-600 dark:text-rose-400 mb-4">
               <AlertCircle className="w-8 h-8" />
             </div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50 mb-2">पेमेंट शुरू नहीं हो सका</h2>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50 mb-2">Payment Start Nahi Ho Saka</h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">{errorMessage}</p>
             <div className="flex flex-col gap-3 w-full">
               <button
@@ -106,7 +106,7 @@ export const CheckoutBridgeView: React.FC<CheckoutBridgeViewProps> = ({ onNaviga
                 className="w-full min-h-[44px] py-3 px-6 rounded-full bg-disha-purple hover:bg-disha-purple-deep active:scale-95 text-white font-bold text-sm tracking-wide transition-ui flex items-center justify-center gap-2 cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" />
-                <span>पुनः प्रयास करें</span>
+                <span>Retry</span>
               </button>
               <button
                 type="button"
@@ -114,7 +114,7 @@ export const CheckoutBridgeView: React.FC<CheckoutBridgeViewProps> = ({ onNaviga
                 className="w-full min-h-[44px] py-3 px-6 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-ink-700 dark:hover:bg-ink-600 active:scale-95 text-slate-800 dark:text-slate-200 font-semibold text-sm transition-ui flex items-center justify-center gap-2 cursor-pointer border border-slate-200 dark:border-ink-600"
               >
                 <Home className="w-4 h-4" />
-                <span>होम पेज पर जाएं</span>
+                <span>Go to Home</span>
               </button>
             </div>
           </>
@@ -125,13 +125,13 @@ export const CheckoutBridgeView: React.FC<CheckoutBridgeViewProps> = ({ onNaviga
               <Loader2 className="w-6 h-6 text-purple-400 absolute animate-pulse" />
             </div>
             <h2 className="text-lg font-bold text-slate-100 mb-2">
-              आधिकारिक Cashfree गेटवे खोला जा रहा है...
+              Official Cashfree gateway open ho raha hai...
             </h2>
             <p className="text-xs text-slate-400 mb-6 leading-relaxed max-w-xs">
-              Google Pay, PhonePe, Paytm, कार्ड्स व नेटबैंकिंग लोड हो रहे हैं। कृपया प्रतीक्षा करें।
+              Google Pay, PhonePe, Paytm, cards & netbanking load ho rahe hain. Please wait.
             </p>
             <p className="text-[12px] text-slate-500">
-              पेज को रिफ्रेश या बंद न करें।
+              Page ko refresh ya close na karein.
             </p>
           </>
         )}

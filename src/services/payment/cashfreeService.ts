@@ -287,7 +287,7 @@ export async function openCashfreeCheckoutUrl(url: string): Promise<void> {
     // Always use Browser plugin (Chrome Custom Tabs) on Android — never window.location.href
     // which opens inside the WebView with https://localhost/ origin that Cashfree rejects.
     try {
-      await Browser.open({ url, toolbarColor: "#7045D8" });
+      await Browser.open({ url, toolbarColor: "#6D28D9" });
     } catch (err) {
       console.warn("[Cashfree] Browser.open failed, trying window.open _system:", err);
       if (typeof window !== "undefined") {
@@ -511,7 +511,7 @@ async function launchPlatformCheckout(params: {
 
   if (Capacitor.isNativePlatform()) {
     try {
-      await Browser.open({ url: bridgeUrl, toolbarColor: "#7045D8" });
+      await Browser.open({ url: bridgeUrl, toolbarColor: "#6D28D9" });
       return { success: true, orderId, subscriptionId, isAutoPay, checkoutUrl: bridgeUrl };
     } catch (openErr: any) {
       console.warn("[Cashfree] Browser.open failed, trying _system fallback:", openErr);
@@ -985,7 +985,7 @@ export function triggerSuccessCelebration() {
       particleCount: 80,
       spread: 70,
       origin: { y: 0.6 },
-      colors: ["#7045D8", "#A78BFA", "#F59E0B", "#10B981", "#FFFFFF"],
+      colors: ["#6D28D9", "#B497FF", "#F59E0B", "#10B981", "#FFFFFF"],
     });
   } catch {}
 }

@@ -115,7 +115,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                     alt={banner.title ? `${banner.title} — DishaPYQ Exam Banner` : "DishaPYQ Exam Practice Banner"}
                     width={800}
                     height={400}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover md:object-contain md:bg-white"
                     loading="eager"
                     decoding="async"
                     fetchPriority={index === 0 ? "high" : "auto"}
