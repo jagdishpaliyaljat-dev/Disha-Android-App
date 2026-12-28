@@ -133,7 +133,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 />
               </span>
               <span
-                className={`text-[12px] leading-tight tracking-[0.01em] transition-colors duration-200 truncate w-full text-center ${
+                className={`text-xs leading-tight tracking-[0.01em] transition-colors duration-200 truncate w-full text-center ${
                   isActive
                     ? "text-disha-purple-deep dark:text-disha-purple-light font-bold"
                     : "text-slate-500 dark:text-slate-400 font-medium"

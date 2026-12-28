@@ -47,7 +47,7 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/65 md:backdrop-blur-xs p-0 sm:p-4">
       <div className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-ink-800 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl p-5 sm:p-6 space-y-4">
-        <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1 text-[12px] font-bold text-slate-500 dark:text-slate-400">
+        <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1 text-xs font-bold text-slate-500 dark:text-slate-400">
           <a href="/" onClick={(e) => navigateInApp("/", e)} className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors">
             Home
           </a>
@@ -62,11 +62,11 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
         </nav>
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="px-2.5 py-1 rounded-full text-[12px] font-semibold uppercase tracking-wider bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
+            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
               Disha PYQ
             </span>
             {examBadge && (
-              <span className="px-2.5 py-1 rounded-full text-[12px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300">
+              <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300">
                 {examBadge}
               </span>
             )}
@@ -151,7 +151,7 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
         {isAnswered && (
           <div className="rounded-[20px] p-4 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 space-y-2">
             <p
-              className={`text-xs font-semibold uppercase tracking-wider ${
+              className={`text-xs font-semibold ${
                 isCorrect ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
               }`}
             >

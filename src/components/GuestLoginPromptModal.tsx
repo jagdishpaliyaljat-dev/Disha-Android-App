@@ -93,7 +93,7 @@ export const GuestLoginPromptModal: React.FC<GuestLoginPromptModalProps> = ({
               {/* Score — typography-led, no illustration */}
               {hasScore && scoreSummary && (
                 <div className="flex flex-col items-center">
-                  <span className="text-[12px] font-bold text-[var(--disha-text-muted)] dark:text-slate-500">
+                  <span className="text-xs font-bold text-[var(--disha-text-muted)] dark:text-slate-500">
                     Your Score
                   </span>
                   <div className="flex items-center gap-2.5 mt-1.5">

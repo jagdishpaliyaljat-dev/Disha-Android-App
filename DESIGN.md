@@ -31,47 +31,47 @@ colors:
   sky-info: "#0284c7"
 typography:
   display-lg:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "2rem"
     fontWeight: 700
     lineHeight: 1.2
   display:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 700
     lineHeight: 1.25
   headline:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 700
     lineHeight: 1.375
   title:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.25
   question:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 600
     lineHeight: 1.625
   body-lg:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.6
   body:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 600
     lineHeight: 1.25
   numeric:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 600
     lineHeight: 1.25
@@ -176,7 +176,7 @@ The palette pairs calm, low-fatigue reading canvases with a disciplined Royal Pu
 - **Label & Badge** (`600`, `0.75rem`, `1.25` line-height): Micro-tags (`Live`, `2013–2025`, `VIP`, `FREE`) and navigation labels.
 - **Numeric Metric** (`600`, `1rem–1.125rem`, IBM Plex with `tabular-nums`): Attempted counts, accuracy percentages, and pricing figures.
 
-**Phase 0 discipline (2026-12-17, enforced by `tests/ui-design-tokens.test.ts`):** User-facing surfaces keep a **12px floor** — `text-[8px]`–`text-[11px]` are banned outside owner-internal admin tools. The **800 faces are banned in user UI** (`font-black`/`font-extrabold` → `font-semibold`, or `font-bold` for display sizes ≥18px). Question text (the most-read text in the app) renders at **17px+ with `leading-relaxed` (1.625)** so Devanagari matras/conjuncts never clip — `ParsedQuestion` defaults to `font-semibold`, and every question surface (practice, full exam, PYQ vault, results) passes a relaxed-leading size class. Admin tools (`src/components/admin/**`, import/manage modals) are exempt until a later pass.
+**Phase 0 discipline (2026-12-17, enforced by `tests/ui-design-tokens.test.ts`):** User-facing surfaces keep a **12px floor** — `text-[8px]`–`text-[11px]` are banned outside owner-internal admin tools. Use standard Tailwind scale utilities (`text-xs`, `text-sm`, `text-base`, `text-lg`) and semantic `text-question` (`1.0625rem` / `1.625` in `@theme`) instead of raw `text-[12px]`–`text-[18px]` pixel literals. The **800 faces are banned in user UI** (`font-black`/`font-extrabold` → `font-semibold`, or `font-bold` for display sizes ≥18px). Avoid AI-slop `uppercase tracking-widest` eyebrows on form labels, buttons, and Devanagari text; avoid `tracking-tighter` and `leading-none` on multi-line/bilingual labels so Devanagari matras never clip. Question text (the most-read text in the app) renders at **17px+ with `leading-relaxed` (1.625)** — `ParsedQuestion` defaults to `font-semibold`, and every question surface (practice, full exam, PYQ vault, results) passes a relaxed-leading size class. Admin tools (`src/components/admin/**`, import/manage modals) are exempt until a later pass.
 
 **Phase 1 family swap (2026-12-17):** The global families are now the self-hosted IBM Plex superfamily above — no Google Fonts requests anywhere in the shell (works offline in the APK; only `plex-sans-devanagari-devanagari-600` and `plex-sans-latin-600` are preloaded). Loaded weights cap at 700, and `--font-weight-extrabold`/`--font-weight-black` map onto the real 700 face so browsers never synthesise a fake heavier weight; the `AppLogo` wordmark is `font-bold` like any other display text. `font-mono` is banned in user UI (Plex `tabular-nums` covers scores/timers); Kalam remains only for AI handwritten notes, downloaded on first use.
 

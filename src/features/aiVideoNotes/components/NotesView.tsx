@@ -184,7 +184,7 @@ function SectionBlock({
             {index + 1}
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className={`${textFont} ${forPrint ? 'text-[16.5px] leading-snug' : 'text-xl leading-snug'} font-bold ${ink.text}`}>
+            <h3 className={`${textFont} ${forPrint ? 'text-base leading-snug' : 'text-xl leading-snug'} font-bold ${ink.text}`}>
               {section.heading}
             </h3>
             {forPrint ? (
@@ -212,12 +212,12 @@ function SectionBlock({
             <li
               key={i}
               className={`flex items-start gap-2.5 ${textFont} ${
-                forPrint ? 'text-sm leading-[1.65] text-slate-800' : 'text-[15.5px] leading-[1.65] text-slate-900 dark:text-slate-100'
+                forPrint ? 'text-sm leading-[1.65] text-slate-800' : 'text-base leading-[1.65] text-slate-900 dark:text-slate-100'
               }`}
             >
               <span
                 aria-hidden
-                className={`mt-1 shrink-0 font-sans text-[12px] font-bold ${
+                className={`mt-1 shrink-0 font-sans text-xs font-bold ${
                   i % 2 === 0 ? 'text-[#DC2626] dark:text-red-400' : 'text-[#15803D] dark:text-emerald-400'
                 }`}
               >
@@ -235,7 +235,7 @@ function SectionBlock({
           {section.subsections.map((sub, si) => (
             <div key={si} className={forPrint ? 'ai-print-avoid-break' : undefined}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className={`${textFont} ${forPrint ? 'text-sm' : 'text-[16px]'} font-bold ${ink.text}`}>
+                <h4 className={`${textFont} ${forPrint ? 'text-sm' : 'text-base'} font-bold ${ink.text}`}>
                   {sub.heading}
                 </h4>
                 {typeof sub.startTime === 'number' && (
@@ -277,7 +277,7 @@ function SectionBlock({
       {/* परिभाषाएँ (Soft Lavender Box with Left Purple Border) */}
       {section.definitions && section.definitions.length > 0 && (
         <div className={`mt-4 rounded-xl border border-[#DDD6FE] border-l-4 border-l-[#6D28D9] bg-[#F5F3FF]/90 px-4 py-3 dark:border-purple-800/60 dark:border-l-purple-400 dark:bg-purple-950/30 ${forPrint ? 'ai-print-card' : ''}`}>
-          <p className={`${textFont} text-[12.5px] font-bold uppercase tracking-wide text-[#6D28D9] dark:text-purple-300`}>
+          <p className={`${textFont} text-xs font-bold uppercase tracking-wide text-[#6D28D9] dark:text-purple-300`}>
             परिभाषाएँ
           </p>
           <div className="mt-1.5 space-y-1.5">
@@ -303,12 +303,12 @@ function SectionBlock({
               key={i}
               className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 dark:border-slate-600 dark:bg-slate-800"
             >
-              <p className="font-sans tabular-nums text-[12.5px] font-bold text-slate-900 dark:text-slate-100">
+              <p className="font-sans tabular-nums text-xs font-bold text-slate-900 dark:text-slate-100">
                 {f.name ? <span className="text-[#1D4ED8] dark:text-blue-300">{f.name}: </span> : null}
                 {f.formula}
               </p>
               {f.note && (
-                <p className={`mt-0.5 ${textFont} text-[12.5px] text-slate-600 dark:text-slate-300`}>
+                <p className={`mt-0.5 ${textFont} text-xs text-slate-600 dark:text-slate-300`}>
                   {f.note}
                 </p>
               )}
@@ -324,7 +324,7 @@ function SectionBlock({
             forPrint ? 'ai-print-card break-inside-avoid' : ''
           }`}
         >
-          <p className={`${textFont} text-[12.5px] font-bold uppercase tracking-wide text-[#6D28D9] dark:text-purple-300`}>
+          <p className={`${textFont} text-xs font-bold uppercase tracking-wide text-[#6D28D9] dark:text-purple-300`}>
             वीडियो के प्रश्न
           </p>
           <div className="mt-2 space-y-2">
@@ -415,7 +415,7 @@ function SectionBlock({
             forPrint ? 'ai-print-card break-inside-avoid' : ''
           }`}
         >
-          <p className={`${textFont} text-[12.5px] font-bold uppercase tracking-wide text-[#15803D] dark:text-emerald-300`}>
+          <p className={`${textFont} text-xs font-bold uppercase tracking-wide text-[#15803D] dark:text-emerald-300`}>
             ★ याद रखो
           </p>
           <ul className="mt-1.5 space-y-1">
@@ -1022,7 +1022,7 @@ function DishaNotesDocument({
         />
         <div
           className={`mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 ${
-            forPrint ? 'justify-between text-[12px] text-slate-600' : 'justify-center text-[14px] text-slate-600 dark:text-slate-300'
+            forPrint ? 'justify-between text-xs text-slate-600' : 'justify-center text-sm text-slate-600 dark:text-slate-300'
           }`}
         >
           {metaLine && <p className={`${textFont} font-medium`}>{metaLine}</p>}
@@ -1051,7 +1051,7 @@ function DishaNotesDocument({
           <p
             className={`${textFont} ${
               forPrint
-                ? 'border-b border-slate-200 pb-2 text-[12.5px] font-bold uppercase tracking-wider text-slate-700'
+                ? 'border-b border-slate-200 pb-2 text-xs font-bold text-slate-700'
                 : 'text-sm font-semibold text-slate-500 dark:text-slate-400'
             }`}
           >
@@ -1124,7 +1124,7 @@ function DishaNotesDocument({
             forPrint ? 'ai-print-card break-inside-avoid' : ''
           }`}
         >
-          <p className={`${textFont} ${forPrint ? 'text-[14px]' : 'text-base'} font-bold text-[#15803D] dark:text-emerald-300`}>
+          <p className={`${textFont} ${forPrint ? 'text-sm' : 'text-base'} font-bold text-[#15803D] dark:text-emerald-300`}>
             ★ त्वरित दोहराव (Quick Revision)
           </p>
           <ul className="mt-2 space-y-1.5">
@@ -1145,7 +1145,7 @@ function DishaNotesDocument({
       {forPrint && data.mcqs.length > 0 && (
         <section className="mt-8 pt-2">
           <div className="ai-print-keep-with-next mb-4 flex items-center justify-between gap-3 border-b-2 border-[#1E40AF] pb-2">
-            <h2 className="font-hindi text-[17px] font-bold text-[#1E3A8A]">
+            <h2 className="font-hindi text-question font-bold text-[#1E3A8A]">
               अभ्यास प्रश्न (Practice MCQs)
             </h2>
             <span className="rounded-full bg-[#EFF6FF] px-3 py-0.5 font-sans tabular-nums text-xs font-bold text-[#1D4ED8]">
@@ -1168,7 +1168,7 @@ function DishaNotesDocument({
                     {mcq.options.map((opt, oi) => (
                       <li
                         key={oi}
-                        className="flex items-start gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-1.5 font-hindi text-[12.5px] text-slate-800"
+                        className="flex items-start gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-1.5 font-hindi text-xs text-slate-800"
                       >
                         <span className="font-sans font-bold text-[#15803D]">
                           {letters[oi] || oi + 1}.
@@ -1178,7 +1178,7 @@ function DishaNotesDocument({
                     ))}
                   </ul>
                   <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
-                    <p className="font-hindi text-[12.5px] font-bold text-[#15803D]">
+                    <p className="font-hindi text-xs font-bold text-[#15803D]">
                       उत्तर: {letters[mcq.correctIndex] || mcq.correctIndex + 1}.{' '}
                       {mcq.options[mcq.correctIndex]}
                     </p>
@@ -1189,7 +1189,7 @@ function DishaNotesDocument({
                     />
                   </div>
                   {mcq.explanation && (
-                    <p className="mt-1.5 rounded-lg bg-[#F0FDF4]/80 px-2.5 py-1.5 font-hindi text-[12px] leading-relaxed text-slate-700">
+                    <p className="mt-1.5 rounded-lg bg-[#F0FDF4]/80 px-2.5 py-1.5 font-hindi text-xs leading-relaxed text-slate-700">
                       <span className="font-bold text-[#15803D]">हल: </span>
                       {mcq.explanation}
                     </p>
@@ -1205,7 +1205,7 @@ function DishaNotesDocument({
       <footer
         className={`${
           forPrint ? 'ai-print-footer-inline' : ''
-        } mt-8 border-t border-slate-200 pt-3 text-center font-sans text-[12px] text-slate-500 dark:border-slate-700 dark:text-slate-400`}
+        } mt-8 border-t border-slate-200 pt-3 text-center font-sans text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400`}
       >
         DishaPYQ · dishapyq.online · AI Video Notes
       </footer>
@@ -1310,7 +1310,7 @@ export function NotesView({
         />
       </article>
 
-      <p className="px-1 text-center text-[12px] text-slate-400 dark:text-slate-500">
+      <p className="px-1 text-center text-xs text-slate-400 dark:text-slate-500">
         नोट्स आपके फोन में सहेजे गए हैं · समय पर दबाने से वीडियो यहीं ऐप में खुलेगा
       </p>
 

@@ -1617,7 +1617,7 @@ function TopicDetailView({
 
         {/* 2. Standalone Mode Selection Cards (No Nested Wrapper Box) */}
         <section aria-label="Start Studying" className="space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--disha-text-muted)] px-1">
+          <h2 className="text-xs font-semibold text-[var(--disha-text-muted)] px-1">
             Start Studying
           </h2>
 

@@ -1594,7 +1594,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
               {scheduledBattles.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between px-1">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-disha-purple dark:text-disha-purple-light flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Scheduled &amp; Live Battles</span>
                     </span>
@@ -2171,7 +2171,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
             </button>
 
             {/* Top Pill */}
-            <div className="mb-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-white/90 text-xs font-bold uppercase tracking-widest">
+            <div className="mb-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-white/90 text-xs font-bold">
               <Zap className="w-3.5 h-3.5 text-amber-300 fill-current" aria-hidden="true" />
               <span>Preparing Arena</span>
             </div>

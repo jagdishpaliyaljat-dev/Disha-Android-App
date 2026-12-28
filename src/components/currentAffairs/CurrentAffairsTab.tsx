@@ -246,7 +246,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
                       <div className="flex items-center gap-2">
                         <h2 className="text-sm font-semibold truncate">{chap.title}</h2>
                         {chap.month_tag && (
-                          <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[12px] font-bold shrink-0">
+                          <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold shrink-0">
                             {chap.month_tag}
                           </span>
                         )}

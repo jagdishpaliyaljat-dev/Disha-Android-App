@@ -1108,7 +1108,7 @@ ${stepsMarkdown}
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 min-w-0">
-                <h3 className="font-bold text-base sm:text-base tracking-tight text-[var(--disha-text-primary)] truncate leading-tight">
+                <h3 className="font-bold text-base tracking-tight text-[var(--disha-text-primary)] truncate leading-tight">
                   Disha AI Tutor
                 </h3>
                 {liveSummary.vipEnabled && (
@@ -1202,7 +1202,7 @@ ${stepsMarkdown}
                     <BookOpen className="w-3.5 h-3.5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <span className="text-xs font-semibold text-disha-purple-deep dark:text-disha-purple-light block leading-none mb-0.5">
+                    <span className="text-xs font-semibold text-disha-purple-deep dark:text-disha-purple-light block leading-snug mb-0.5">
                       Explaining Question
                     </span>
                     <p
@@ -1269,7 +1269,7 @@ ${stepsMarkdown}
                             <span className="truncate">{liveSummary.targetExam}</span>
                           </span>
                         </div>
-                        <h2 className="text-base sm:text-[18px] font-bold tracking-tight text-white leading-snug">
+                        <h2 className="text-base sm:text-lg font-bold tracking-tight text-white leading-snug">
                           Hello Aspirant! Welcome to Disha AI
                         </h2>
                         <p className="text-xs sm:text-sm text-white/85 leading-relaxed max-w-xl">
@@ -1471,7 +1471,7 @@ ${stepsMarkdown}
                 >
                   {isUser ? (
                     <div className="max-w-[88%] sm:max-w-[78%] rounded-[20px] rounded-br-md disha-btn-gradient text-white px-4 py-3 shadow-card border border-white/15">
-                      <p className="whitespace-pre-wrap text-[14px] sm:text-base leading-[1.6] font-medium break-words">
+                      <p className="whitespace-pre-wrap text-sm sm:text-base leading-[1.6] font-medium break-words">
                         {msg.content}
                       </p>
                       <span className="text-xs text-white/75 block text-right mt-1.5 tabular-nums">

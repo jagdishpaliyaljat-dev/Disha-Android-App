@@ -88,11 +88,14 @@ describe("UI design tokens (Phase 2)", () => {
     const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
     expect(indexHtml).not.toContain("fonts.googleapis.com");
     expect(indexHtml).not.toContain("fonts.gstatic.com");
+    expect(indexHtml).not.toContain("'Hind'");
     expect(indexHtml).toContain("/fonts/plex-sans-devanagari-devanagari-600.woff2");
     const indexCss = fs.readFileSync(path.join(ROOT, "src/index.css"), "utf8");
     expect(indexCss).toContain("'IBM Plex Sans'");
     expect(indexCss).toContain("'IBM Plex Sans Devanagari'");
+    expect(indexCss).toContain("--text-question: 1.0625rem;");
     expect(indexCss).toContain('@import "./styles/fonts.css";');
+    expect(indexCss).not.toContain("'Hind'");
     expect(indexCss).not.toContain("JetBrains Mono");
     expect(indexCss).not.toContain("Plus Jakarta Sans");
   });

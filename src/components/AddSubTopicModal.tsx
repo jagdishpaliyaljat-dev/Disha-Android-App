@@ -377,12 +377,12 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                   Add New Sub-Topic
                 </h2>
                 {sessionCreatedSubTopics.length > 0 && (
-                  <span className="text-[12px] tabular-nums font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50 px-2 py-0.5 rounded-full">
+                  <span className="text-xs tabular-nums font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50 px-2 py-0.5 rounded-full">
                     +{sessionCreatedSubTopics.length} Added
                   </span>
                 )}
               </div>
-              <p className="text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400">
+              <p className="text-xs font-semibold text-[var(--disha-text-muted)]">
                 Hierarchical Syllabus Workflow
               </p>
             </div>
@@ -391,7 +391,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
             type="button"
             id="btn-close-add-subtopic"
             onClick={onClose}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-ui cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-[var(--disha-text-muted)] hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-ui cursor-pointer"
             title="Close"
           >
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -400,20 +400,20 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
 
         {/* Visual Breadcrumb */}
         <div className="bg-slate-50 dark:bg-slate-900/60 px-5 sm:px-6 py-2.5 border-b border-slate-100 dark:border-slate-800/60 flex items-center gap-2 text-xs font-bold overflow-x-auto no-scrollbar shrink-0">
-          <span className="text-slate-400 text-[12px] uppercase tracking-wider shrink-0 font-semibold">Path:</span>
+          <span className="text-[var(--disha-text-muted)] text-xs shrink-0 font-semibold">Path:</span>
           <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 min-w-0">
             <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-blue-600 dark:text-blue-400 truncate max-w-[110px]">
               {currentSubject?.name || "Subject"}
             </span>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <ChevronRight className="w-3.5 h-3.5 text-[var(--disha-text-muted)] shrink-0"/>
             <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 truncate max-w-[120px]">
               {currentChapter ? `Ch ${currentChapter.number}: ${currentChapter.title || currentChapter.hindiTitle}` : "No Chapter"}
             </span>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <ChevronRight className="w-3.5 h-3.5 text-[var(--disha-text-muted)] shrink-0"/>
             <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-purple-600 dark:text-purple-400 truncate max-w-[120px]">
               {currentTopic ? currentTopic.title || currentTopic.hindiTitle : "No Topic"}
             </span>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <ChevronRight className="w-3.5 h-3.5 text-[var(--disha-text-muted)] shrink-0"/>
             <span className="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 font-semibold truncate max-w-[120px]">
               {title.trim() ? title.trim() : "New Sub-Topic"}
             </span>
@@ -437,7 +437,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                   <p className="text-xs sm:text-sm font-semibold text-emerald-900 dark:text-emerald-200 leading-tight">
                     Sub-Topic &ldquo;{successInfo.subTopicTitle}&rdquo; successfully added!
                   </p>
-                  <p className="text-[12px] text-emerald-700 dark:text-emerald-400 mt-0.5">
+                  <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">
                     Saved under <span className="font-bold">{successInfo.topicName}</span>. Enter another sub-topic name below or click <strong>Done</strong>.
                   </p>
                 </div>
@@ -465,24 +465,24 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="select-subtopic-subject"
-                  className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400"
+                  className="block text-xs font-semibold text-[var(--disha-text-muted)]"
                 >
                   Step 1: Select Subject <span className="text-rose-500">*</span>
                 </label>
-                <span className="text-[12px] font-bold text-slate-400">
+                <span className="text-xs font-bold text-[var(--disha-text-muted)]">
                   {normalizedSubjects.length} Available
                 </span>
               </div>
 
               {normalizedSubjects.length > 4 && (
                 <div className="relative mb-2">
-                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--disha-text-muted)]"/>
                   <input
                     type="text"
                     value={subjectSearch}
                     onChange={(e) => setSubjectSearch(e.target.value)}
                     placeholder="Search subjects..."
-                    className="w-full h-8 pl-8 pr-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200 placeholder:text-slate-400 border-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full h-8 pl-8 pr-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200 placeholder:text-[var(--disha-text-muted)] border-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
               )}
@@ -503,7 +503,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                     );
                   })}
                 </select>
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--disha-text-muted)]">
                   <LayoutGrid className="w-4 h-4" />
                 </div>
               </div>
@@ -514,11 +514,11 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="select-subtopic-chapter"
-                  className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400"
+                  className="block text-xs font-semibold text-[var(--disha-text-muted)]"
                 >
                   Step 2: Select Chapter <span className="text-rose-500">*</span>
                 </label>
-                <span className="text-[12px] font-bold text-slate-400">
+                <span className="text-xs font-bold text-[var(--disha-text-muted)]">
                   {availableChapters.length} in this Subject
                 </span>
               </div>
@@ -539,13 +539,13 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                 <>
                   {availableChapters.length > 6 && (
                     <div className="relative mb-2">
-                      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--disha-text-muted)]"/>
                       <input
                         type="text"
                         value={chapterSearch}
                         onChange={(e) => setChapterSearch(e.target.value)}
                         placeholder="Search chapters in this subject..."
-                        className="w-full h-8 pl-8 pr-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200 placeholder:text-slate-400 border-none focus:ring-1 focus:ring-indigo-500"
+                        className="w-full h-8 pl-8 pr-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200 placeholder:text-[var(--disha-text-muted)] border-none focus:ring-1 focus:ring-indigo-500"
                       />
                     </div>
                   )}
@@ -563,7 +563,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                         </option>
                       ))}
                     </select>
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--disha-text-muted)]">
                       <Layers className="w-4 h-4" />
                     </div>
                   </div>
@@ -576,11 +576,11 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="select-subtopic-topic"
-                  className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400"
+                  className="block text-xs font-semibold text-[var(--disha-text-muted)]"
                 >
                   Step 3: Select Topic <span className="text-rose-500">*</span>
                 </label>
-                <span className="text-[12px] font-bold text-slate-400">
+                <span className="text-xs font-bold text-[var(--disha-text-muted)]">
                   {availableTopics.length} in this Chapter
                 </span>
               </div>
@@ -601,13 +601,13 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                 <>
                   {availableTopics.length > 6 && (
                     <div className="relative mb-2">
-                      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--disha-text-muted)]"/>
                       <input
                         type="text"
                         value={topicSearch}
                         onChange={(e) => setTopicSearch(e.target.value)}
                         placeholder="Search topics in this chapter..."
-                        className="w-full h-8 pl-8 pr-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200 placeholder:text-slate-400 border-none focus:ring-1 focus:ring-purple-500"
+                        className="w-full h-8 pl-8 pr-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200 placeholder:text-[var(--disha-text-muted)] border-none focus:ring-1 focus:ring-purple-500"
                       />
                     </div>
                   )}
@@ -628,7 +628,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                         </option>
                       ))}
                     </select>
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--disha-text-muted)]">
                       <ListTree className="w-4 h-4" />
                     </div>
                   </div>
@@ -641,7 +641,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
               <div>
                 <label
                   htmlFor="input-subtopic-title-en"
-                  className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5"
+                  className="block text-xs font-semibold text-[var(--disha-text-muted)] mb-1.5"
                 >
                   Step 4: Sub-Topic Title (English) <span className="text-rose-500">*</span>
                 </label>
@@ -659,10 +659,10 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                       setTitle(e.target.value);
                       if (error) setError(null);
                     }}
-                    className="w-full h-12 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500/50 disabled:opacity-50"
+                    className="w-full h-12 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-[var(--disha-text-muted)] focus:outline-none focus:ring-2 focus:ring-purple-500/50 disabled:opacity-50"
                   />
                   {title.trim() && (
-                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-1 text-[12px] tabular-nums text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md pointer-events-none">
+                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-1 text-xs tabular-nums text-[var(--disha-text-muted)] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md pointer-events-none">
                       <CornerDownLeft className="w-3 h-3" />
                       <span>Enter to Save</span>
                     </div>
@@ -674,7 +674,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="input-subtopic-title-hi"
-                    className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5"
+                    className="block text-xs font-semibold text-[var(--disha-text-muted)] mb-1.5"
                   >
                     Hindi Title (Optional)
                   </label>
@@ -686,14 +686,14 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                     placeholder="e.g. आरपीएससी पीवाईक्यू"
                     value={hindiTitle}
                     onChange={(e) => setHindiTitle(e.target.value)}
-                    className="w-full h-12 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500/50 disabled:opacity-50"
+                    className="w-full h-12 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-[var(--disha-text-muted)] focus:outline-none focus:ring-2 focus:ring-purple-500/50 disabled:opacity-50"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="input-subtopic-order"
-                    className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5"
+                    className="block text-xs font-semibold text-[var(--disha-text-muted)] mb-1.5"
                   >
                     Order (Optional)
                   </label>
@@ -706,7 +706,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                     placeholder={String((currentTopic?.subTopics?.length || 0) + 1)}
                     value={orderInput}
                     onChange={(e) => setOrderInput(e.target.value)}
-                    className="w-full h-12 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500/50 disabled:opacity-50"
+                    className="w-full h-12 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-[var(--disha-text-muted)] focus:outline-none focus:ring-2 focus:ring-purple-500/50 disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -715,10 +715,10 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
             {sessionCreatedSubTopics.length > 0 && (
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[12px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                     Added this session ({sessionCreatedSubTopics.length}):
                   </span>
-                  <span className="text-[12px] text-emerald-600 dark:text-emerald-400 font-bold">
+                  <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold">
                     Saved to Cloud &amp; Store
                   </span>
                 </div>
@@ -746,7 +746,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                 type="button"
                 id="btn-done-add-subtopic"
                 onClick={onClose}
-                className="flex-1 py-3.5 sm:py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold uppercase tracking-widest text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
+                className="flex-1 py-3.5 sm:py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
               >
                 <Check className="w-4 h-4 text-emerald-500 stroke-[3]" />
                 <span>Done ({sessionCreatedSubTopics.length} Added)</span>
@@ -756,7 +756,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                 type="submit"
                 id="btn-submit-add-subtopic"
                 disabled={isSaving || availableTopics.length === 0 || !title.trim()}
-                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-semibold uppercase tracking-widest shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
+                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-semibold shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
               >
                 {isSaving ? (
                   <>
@@ -777,7 +777,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                 type="button"
                 id="btn-cancel-add-subtopic"
                 onClick={onClose}
-                className="flex-1 py-3.5 sm:py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95"
+                className="flex-1 py-3.5 sm:py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95"
               >
                 Cancel
               </button>
@@ -786,7 +786,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
                 type="submit"
                 id="btn-submit-add-subtopic"
                 disabled={isSaving || availableTopics.length === 0 || !title.trim()}
-                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-semibold uppercase tracking-widest shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
+                className="flex-1 py-3.5 sm:py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-semibold shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
               >
                 {isSaving ? (
                   <>

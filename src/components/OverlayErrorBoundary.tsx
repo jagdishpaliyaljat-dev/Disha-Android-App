@@ -98,15 +98,15 @@ export class OverlayErrorBoundary extends React.Component<
                 <button
                   type="button"
                   onClick={() => this.setState((prev) => ({ showDetails: !prev.showDetails }))}
-                  className="text-[12px] font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 underline cursor-pointer"
+                  className="text-xs font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 underline cursor-pointer"
                 >
                   {this.state.showDetails ? "Hide Error Details" : "Show Error Details"}
                 </button>
                 {this.state.showDetails && (
-                  <div className="mt-2 p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-[12px] tabular-nums text-rose-600 dark:text-rose-400 break-all select-text max-h-32 overflow-y-auto">
+                  <div className="mt-2 p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs tabular-nums text-rose-600 dark:text-rose-400 break-all select-text max-h-32 overflow-y-auto">
                     <p className="font-bold">{this.state.error.name}: {this.state.error.message}</p>
                     {this.state.error.stack && (
-                      <p className="mt-1 text-[12px] text-slate-400 opacity-80 whitespace-pre-wrap">{this.state.error.stack.slice(0, 300)}</p>
+                      <p className="mt-1 text-xs text-slate-400 opacity-80 whitespace-pre-wrap">{this.state.error.stack.slice(0, 300)}</p>
                     )}
                   </div>
                 )}

@@ -316,7 +316,7 @@ export const PlayStoreDownloadModal: React.FC<PlayStoreDownloadModalProps> = ({
                 <span className="flex items-center gap-3 min-w-0">
                   <AppIcon name="play-store" size={28} />
                   <span className="flex flex-col items-start text-left leading-none">
-                    <span className="text-xs font-medium uppercase tracking-wider opacity-80">
+                    <span className="text-xs font-medium opacity-80">
                       GET IT ON
                     </span>
                     <span className="mt-0.5 text-lg font-bold tracking-tight leading-tight">

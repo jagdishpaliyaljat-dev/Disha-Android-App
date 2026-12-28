@@ -668,7 +668,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 <Target size={13} />
               </span>
               <div className="min-w-0">
-                <div className="text-xs text-slate-500 dark:text-slate-400 leading-none">
+                <div className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
                   Target exam
                 </div>
                 <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">

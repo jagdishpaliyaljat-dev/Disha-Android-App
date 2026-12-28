@@ -65,7 +65,7 @@ export const LegalPageHeader: React.FC<LegalPageHeaderProps> = ({
                   DISHA{" "}
                   <span className="text-disha-purple dark:text-disha-purple-light">PYQ</span>
                 </span>
-                <span className="text-xs text-disha-purple dark:text-disha-purple-light font-semibold leading-none truncate">
+                <span className="text-xs text-disha-purple dark:text-disha-purple-light font-semibold leading-snug truncate">
                   {title}
                 </span>
               </div>

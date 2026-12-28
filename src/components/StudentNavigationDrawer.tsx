@@ -174,7 +174,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
           <AppIcon name={item.iconName} size={23} />
         </span>
         <span
-          className={`text-[16px] leading-snug truncate ${
+          className={`text-base leading-snug truncate ${
             isCurrent
               ? "font-semibold text-disha-purple-deep dark:text-disha-purple-light"
               : "font-medium text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white"
@@ -234,7 +234,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                 >
                   {avatar}
                   <span className="min-w-0">
-                    <span className="block text-[18.5px] font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50 truncate leading-tight">
+                    <span className="block text-lg font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50 truncate leading-tight">
                       Guest Aspirant
                     </span>
                     <span className="block text-sm text-[var(--disha-text-muted)] dark:text-slate-400 mt-1 leading-tight">
@@ -247,7 +247,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                   <div className="flex items-center gap-3 pr-11 py-0.5">
                     {avatar}
                     <div className="min-w-0">
-                      <h3 className="text-[18.5px] font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50 truncate leading-tight">
+                      <h3 className="text-lg font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50 truncate leading-tight">
                         {userName}
                       </h3>
                       <div className="flex items-center gap-1.5 text-sm text-[var(--disha-text-muted)] dark:text-slate-400 mt-1 leading-tight">
@@ -271,7 +271,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     <button
                       type="button"
                       onClick={() => navigateAndClose(() => onNavigateTab("topics"))}
-                      className="mt-3.5 w-full min-h-[46px] px-3.5 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-ink-800 hover:bg-disha-purple/12 dark:hover:bg-ink-700 flex items-center justify-between text-[15.5px] font-semibold text-disha-purple-deep dark:text-disha-purple-light transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      className="mt-3.5 w-full min-h-[46px] px-3.5 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-ink-800 hover:bg-disha-purple/12 dark:hover:bg-ink-700 flex items-center justify-between text-base font-semibold text-disha-purple-deep dark:text-disha-purple-light transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     >
                       <span>Pehla test shuru karo</span>
                       <ArrowRight className="w-[19px] h-[19px] shrink-0" strokeWidth={1.85} />
@@ -279,7 +279,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                   ) : (
                     <div className="mt-3.5 grid grid-cols-3 divide-x divide-[var(--disha-border-subtle)] dark:divide-ink-600 rounded-xl bg-[var(--disha-bg-subtle)] dark:bg-ink-800 py-2.5">
                       <div className="text-center px-2">
-                        <p className="text-[18px] font-semibold text-slate-900 dark:text-slate-50 tabular-nums leading-tight">
+                        <p className="text-lg font-semibold text-slate-900 dark:text-slate-50 tabular-nums leading-tight">
                           {attemptedCount}
                         </p>
                         <p className="text-xs font-medium text-[var(--disha-text-muted)] dark:text-slate-400 mt-1">
@@ -287,7 +287,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                         </p>
                       </div>
                       <div className="text-center px-2">
-                        <p className="text-[18px] font-semibold text-disha-purple-deep dark:text-disha-purple-light tabular-nums leading-tight">
+                        <p className="text-lg font-semibold text-disha-purple-deep dark:text-disha-purple-light tabular-nums leading-tight">
                           {accuracy}%
                         </p>
                         <p className="text-xs font-medium text-[var(--disha-text-muted)] dark:text-slate-400 mt-1">
@@ -295,7 +295,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                         </p>
                       </div>
                       <div className="text-center px-2">
-                        <p className="text-[18px] font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums leading-tight">
+                        <p className="text-lg font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums leading-tight">
                           {correctCount}
                         </p>
                         <p className="text-xs font-medium text-[var(--disha-text-muted)] dark:text-slate-400 mt-1">
@@ -323,7 +323,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     <AppIcon name="play-store" size={24} />
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className="block text-[16px] font-semibold text-emerald-800 dark:text-emerald-300 leading-snug truncate">
+                    <span className="block text-base font-semibold text-emerald-800 dark:text-emerald-300 leading-snug truncate">
                       Get it on Google Play
                     </span>
                     <span className="block text-sm text-slate-500 dark:text-slate-400 leading-snug truncate mt-0.5">
@@ -348,7 +348,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                       <AppIcon name="install-app" size={24} />
                     </span>
                     <span className="flex-1 min-w-0">
-                      <span className="block text-[16px] font-semibold text-disha-purple-deep dark:text-disha-purple-light leading-snug truncate">
+                      <span className="block text-base font-semibold text-disha-purple-deep dark:text-disha-purple-light leading-snug truncate">
                         Install Web App
                       </span>
                       <span className="block text-sm text-slate-500 dark:text-slate-400 leading-snug truncate mt-0.5">
@@ -360,7 +360,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
 
               {groups.map((group) => (
                 <div key={group.label} className="mt-4 first:mt-1">
-                  <h4 className="text-[14px] font-semibold text-slate-500 dark:text-slate-400 px-3 pb-2">
+                  <h4 className="text-sm font-semibold text-slate-500 dark:text-slate-400 px-3 pb-2">
                     {group.label}
                   </h4>
                   <div className="space-y-1.5">{group.items.map(renderItem)}</div>
@@ -369,7 +369,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
 
               {isAdmin && (
                 <div className="mt-5">
-                  <h4 className="text-[14px] font-semibold text-slate-500 dark:text-slate-400 px-3 pb-2">
+                  <h4 className="text-sm font-semibold text-slate-500 dark:text-slate-400 px-3 pb-2">
                     Admin
                   </h4>
                   <div className="space-y-1.5">
@@ -390,7 +390,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                 <button
                   type="button"
                   onClick={() => navigateAndClose(onLogout)}
-                  className="group w-full min-h-[48px] px-3 py-2 rounded-xl flex items-center gap-3.5 text-[16px] font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/30 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  className="group w-full min-h-[48px] px-3 py-2 rounded-xl flex items-center gap-3.5 text-base font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/30 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   <span className="w-9 h-9 rounded-xl bg-rose-500/10 dark:bg-rose-500/15 flex items-center justify-center shrink-0">
                     <AppIcon name="sign-out" size={23} />

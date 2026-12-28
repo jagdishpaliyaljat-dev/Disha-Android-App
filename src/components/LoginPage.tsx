@@ -645,7 +645,7 @@ export function LoginPage({
                   <span className="text-lg font-bold tracking-[0.14em] text-[var(--disha-text-primary)] dark:text-white">
                     DISHA
                   </span>
-                  <span className="px-2 py-0.5 rounded-md bg-disha-purple-deep text-white text-xs font-bold tracking-widest leading-none">
+                  <span className="px-2 py-0.5 rounded-md bg-disha-purple-deep text-white text-xs font-bold tracking-wide leading-snug">
                     PYQ
                   </span>
                 </div>

@@ -120,9 +120,9 @@ export function PracticeView({
 
       <section className="rounded-[24px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 shadow-card">
         <div className="flex items-start justify-between gap-2">
-          <p className="font-hindi text-[17px] font-semibold leading-relaxed text-slate-900 dark:text-white">{mcq.question}</p>
+          <p className="font-hindi text-question font-semibold leading-relaxed text-slate-900 dark:text-white">{mcq.question}</p>
           {mcq.difficulty && (
-            <span className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-bold ${
+            <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
               mcq.difficulty === 'easy'
                 ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
                 : mcq.difficulty === 'hard'

@@ -64,7 +64,7 @@ export const FeatureAccessDeniedCard: React.FC<FeatureAccessDeniedCardProps> = (
               <span className="tabular-nums font-bold text-rose-600 dark:text-rose-400">{activeRemaining}</span>
             </div>
             {resetIso && !isBookmarkCap && (
-              <div className="pt-1 border-t border-slate-200 dark:border-ink-600 text-[12px] text-slate-500 flex items-center justify-center gap-1">
+              <div className="pt-1 border-t border-slate-200 dark:border-ink-600 text-xs text-slate-500 flex items-center justify-center gap-1">
                 <Clock className="w-3 h-3" />
                 <span>Resets: {new Date(resetIso).toLocaleString()}</span>
               </div>

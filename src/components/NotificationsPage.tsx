@@ -597,7 +597,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   <div className="flex-1 min-w-0 pr-2">
                     {/* Category tag & relative timestamp */}
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <span className="px-2 py-0.5 text-xs font-bold uppercase tracking-wider rounded-md bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600">
+                      <span className="px-2 py-0.5 text-xs font-bold rounded-md bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600">
                         {meta.tag}
                       </span>
                       {item.id.startsWith("direct_") && (

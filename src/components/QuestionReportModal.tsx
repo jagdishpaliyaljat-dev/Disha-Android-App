@@ -154,7 +154,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight truncate">
                   Report Question &amp; Answer Key
                 </h3>
-                <p className="text-[12px] font-bold text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-xs font-bold text-slate-500 dark:text-slate-400 truncate">
                   Report Discrepancy, Typo or Objection
                 </p>
               </div>
@@ -204,7 +204,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
 
                 {/* Question Preview Box */}
                 <div className="bg-slate-50 dark:bg-ink-900/50 border border-[var(--disha-border-subtle)] dark:border-ink-600 rounded-[20px] p-3.5 space-y-2">
-                  <div className="flex items-center justify-between gap-2 flex-wrap text-[12px]">
+                  <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
                     <span className="px-2 py-0.5 rounded-md tabular-nums font-bold bg-disha-purple/10 text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
                       QID: {question.id.slice(0, 8)}
                     </span>
@@ -278,7 +278,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
                     maxLength={1000}
                     className="w-full p-3 bg-slate-50 dark:bg-ink-900/60 border border-slate-200 dark:border-ink-600 rounded-2xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500 placeholder:text-slate-400 resize-none"
                   />
-                  <div className="text-right text-[12px] text-[var(--disha-text-muted)] mt-1">
+                  <div className="text-right text-xs text-[var(--disha-text-muted)] mt-1">
                     {comment.length}/1000 chars
                   </div>
                 </div>

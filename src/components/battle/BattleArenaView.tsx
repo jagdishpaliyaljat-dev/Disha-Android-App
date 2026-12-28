@@ -190,7 +190,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
 
         {/* Compact live strip — top players at a glance, tap Rank for all */}
         <div className="flex items-center gap-2 overflow-x-auto px-4 py-2 scrollbar-none no-scrollbar">
-          <span className="flex items-center gap-1.5 shrink-0 text-xs font-bold tracking-wider text-slate-600 dark:text-slate-400 uppercase">
+          <span className="flex items-center gap-1.5 shrink-0 text-xs font-bold text-slate-600 dark:text-slate-400 uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             Live
           </span>

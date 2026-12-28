@@ -150,16 +150,16 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
       </button>
       <div className="flex-1 min-w-0">
         {opts.eyebrow && (
-          <span className="block truncate text-[12px] font-semibold uppercase tracking-wide text-[var(--disha-text-muted)] dark:text-slate-500">
+          <span className="block truncate text-xs font-semibold uppercase tracking-wide text-[var(--disha-text-muted)] dark:text-slate-500">
             {opts.eyebrow}
           </span>
         )}
-        <h2 className="truncate text-[17px] font-semibold leading-tight text-slate-900 dark:text-slate-50">
+        <h2 className="truncate text-question font-semibold leading-tight text-slate-900 dark:text-slate-50">
           {opts.title}
         </h2>
       </div>
       {opts.countLabel && (
-        <span className="shrink-0 rounded-full bg-disha-purple/10 px-2.5 py-1 text-[12px] font-bold tabular-nums text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
+        <span className="shrink-0 rounded-full bg-disha-purple/10 px-2.5 py-1 text-xs font-bold tabular-nums text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
           {opts.countLabel}
         </span>
       )}
@@ -236,7 +236,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                     <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
                       <span>{testMeta(test)}</span>
                       {sub && (
-                        <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[12px] font-bold text-emerald-700 dark:text-emerald-400">
+                        <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                           {sub.score}/{sub.totalMarks} · {sub.accuracy.toFixed(0)}%
                         </span>
                       )}
@@ -322,7 +322,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                               {series.seriesName}
                             </h3>
                             {series.badge && (
-                              <span className="shrink-0 rounded-full bg-disha-purple/10 px-2 py-0.5 text-[12px] font-semibold text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light">
+                              <span className="shrink-0 rounded-full bg-disha-purple/10 px-2 py-0.5 text-xs font-semibold text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light">
                                 {series.badge}
                               </span>
                             )}
@@ -364,7 +364,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
                             <span>{testMeta(test)}</span>
                             {sub && (
-                              <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[12px] font-bold text-emerald-700 dark:text-emerald-400">
+                              <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                                 {sub.score}/{sub.totalMarks} · {sub.accuracy.toFixed(0)}%
                               </span>
                             )}
@@ -428,7 +428,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
                       {exam.examName}
                     </h3>
                     {exam.badge && (
-                      <span className="shrink-0 rounded-full bg-disha-purple/10 px-2 py-0.5 text-[12px] font-semibold text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light">
+                      <span className="shrink-0 rounded-full bg-disha-purple/10 px-2 py-0.5 text-xs font-semibold text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light">
                         {exam.badge}
                       </span>
                     )}
@@ -455,7 +455,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
     <div className="mx-auto w-full max-w-3xl space-y-3">
       <div className="flex items-center gap-2.5 px-0.5 py-1">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[17px] font-semibold leading-tight text-slate-900 dark:text-slate-50">
+          <h2 className="text-question font-semibold leading-tight text-slate-900 dark:text-slate-50">
             Premium Test Series
           </h2>
           <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
@@ -463,7 +463,7 @@ export const CoachingHierarchySection: React.FC<CoachingHierarchySectionProps> =
           </p>
         </div>
         {orderedCoachings.length > 0 && (
-          <span className="shrink-0 rounded-full bg-disha-purple/10 px-2.5 py-1 text-[12px] font-bold tabular-nums text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
+          <span className="shrink-0 rounded-full bg-disha-purple/10 px-2.5 py-1 text-xs font-bold tabular-nums text-disha-purple dark:bg-disha-purple/15 dark:text-disha-purple-light">
             {orderedCoachings.length} Exams
           </span>
         )}

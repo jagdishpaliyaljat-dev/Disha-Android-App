@@ -100,7 +100,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
                   {children}
                 </table>
               </div>
-              <div className="px-3.5 py-1.5 bg-slate-50 dark:bg-ink-900 border-t border-slate-200 dark:border-ink-600 flex items-center justify-between text-[12px] text-slate-600 dark:text-slate-300">
+              <div className="px-3.5 py-1.5 bg-slate-50 dark:bg-ink-900 border-t border-slate-200 dark:border-ink-600 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
                 <span className="font-semibold text-disha-purple dark:text-disha-purple-light">Disha PYQ Exam Research Table</span>
                 <span className="hidden sm:inline">Swipe horizontally on mobile ↔</span>
               </div>
@@ -133,7 +133,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           th: ({ children, ...props }) => (
             <th
               scope="col"
-              className="p-3.5 sm:p-4 font-semibold uppercase tracking-wider text-[12px] sm:text-xs text-white font-hindi"
+              className="p-3.5 sm:p-4 font-semibold text-xs text-white font-hindi"
               {...props}
             >
               {children}
@@ -175,7 +175,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           ul: ({ children, ...props }) => (
             <ul
-              className="my-4 pl-6 space-y-2 list-disc marker:text-disha-purple dark:marker:text-disha-purple-light text-[16px] sm:text-[17px] leading-[1.8] text-slate-800 dark:text-slate-100/90 font-hindi"
+              className="my-4 pl-6 space-y-2 list-disc marker:text-disha-purple dark:marker:text-disha-purple-light text-base sm:text-question leading-[1.8] text-slate-800 dark:text-slate-100/90 font-hindi"
               {...props}
             >
               {children}
@@ -183,7 +183,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           ol: ({ children, ...props }) => (
             <ol
-              className="my-4 pl-6 space-y-2 list-decimal marker:font-bold marker:text-disha-purple dark:marker:text-disha-purple-light text-[16px] sm:text-[17px] leading-[1.8] text-slate-800 dark:text-slate-100/90 font-hindi"
+              className="my-4 pl-6 space-y-2 list-decimal marker:font-bold marker:text-disha-purple dark:marker:text-disha-purple-light text-base sm:text-question leading-[1.8] text-slate-800 dark:text-slate-100/90 font-hindi"
               {...props}
             >
               {children}
@@ -230,7 +230,7 @@ export const GfmMarkdown: React.FC<GfmMarkdownProps> = ({
           ),
           p: ({ children, ...props }) => (
             <p
-              className="text-[16.5px] sm:text-[17.5px] leading-[1.85] font-normal text-slate-800 dark:text-slate-100/90 font-hindi my-4 max-w-[740px] break-words"
+              className="text-base sm:text-lg leading-[1.85] font-normal text-slate-800 dark:text-slate-100/90 font-hindi my-4 max-w-[740px] break-words"
               {...props}
             >
               {children}

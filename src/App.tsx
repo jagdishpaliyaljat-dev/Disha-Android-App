@@ -5620,7 +5620,7 @@ function AppContent({
                 {appConfig.maintenance.message}
               </p>
               {appConfig.maintenance.estimatedEndTime && (
-                <p className="text-[12px] font-bold text-disha-purple dark:text-disha-purple-light">
+                <p className="text-xs font-bold text-disha-purple dark:text-disha-purple-light">
                   Estimated Resume: {appConfig.maintenance.estimatedEndTime}
                 </p>
               )}
@@ -5711,7 +5711,7 @@ function AppContent({
                   <h3 className="text-base font-bold text-slate-900 dark:text-slate-50 truncate">
                     Weekly Rankings
                   </h3>
-                  <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                     Disha PYQ Top Aspirants
                   </p>
                 </div>

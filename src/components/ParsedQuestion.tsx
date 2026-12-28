@@ -203,12 +203,12 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = React.memo(({
                 >
                   <span className="min-w-0 break-words">{entry.examName}</span>
                   {entry.year && (
-                    <span className="inline-flex items-center shrink-0 px-1.5 py-0.5 rounded-md bg-disha-purple dark:bg-[#E5B869] text-white dark:text-[#1A1417] text-[12px] font-semibold leading-none tracking-tight tabular-nums shadow-2xs">
+                    <span className="inline-flex items-center shrink-0 px-1.5 py-0.5 rounded-md bg-disha-purple dark:bg-[#E5B869] text-white dark:text-[#1A1417] text-xs font-semibold leading-snug tracking-tight tabular-nums shadow-2xs">
                       {entry.year}
                     </span>
                   )}
                   {entry.shift && (
-                    <span className="shrink-0 text-[12px] font-semibold text-disha-purple dark:text-[#C4B5FD]">
+                    <span className="shrink-0 text-xs font-semibold text-disha-purple dark:text-[#C4B5FD]">
                       ({entry.shift})
                     </span>
                   )}
@@ -218,7 +218,7 @@ export const ParsedQuestion: React.FC<ParsedQuestionProps> = React.memo(({
                 <button
                   type="button"
                   onClick={() => setIsExpandedExams(!isExpandedExams)}
-                  className="px-2.5 py-1 rounded-full bg-disha-purple/15 hover:bg-disha-purple/25 dark:bg-[#E5B869]/15 dark:hover:bg-[#E5B869]/25 text-[12px] font-semibold text-disha-purple dark:text-[#E5B869] cursor-pointer transition-colors"
+                  className="px-2.5 py-1 rounded-full bg-disha-purple/15 hover:bg-disha-purple/25 dark:bg-[#E5B869]/15 dark:hover:bg-[#E5B869]/25 text-xs font-semibold text-disha-purple dark:text-[#E5B869] cursor-pointer transition-colors"
                 >
                   {isExpandedExams ? "कम देखें" : `+${hiddenCount} more`}
                 </button>

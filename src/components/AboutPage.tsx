@@ -273,7 +273,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               <dt className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-snug">
                 Which exams are supported on DishaPYQ?
               </dt>
-              <dd className="text-[14px] sm:text-base text-slate-700 dark:text-slate-200 leading-[1.65] max-w-[65ch] text-pretty">
+              <dd className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-[1.65] max-w-[65ch] text-pretty">
                 DishaPYQ covers RPSC RAS, REET (Level 1 &amp; 2), Rajasthan CET, Patwar, Police Constable/SI, 1st/2nd Grade Teacher, High Court LDC, SSC, and UPSC Prelims.
               </dd>
             </div>
@@ -281,7 +281,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               <dt className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-snug">
                 Does DishaPYQ work offline and support bilingual Hindi &amp; English?
               </dt>
-              <dd className="text-[14px] sm:text-base text-slate-700 dark:text-slate-200 leading-[1.65] max-w-[65ch] text-pretty">
+              <dd className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-[1.65] max-w-[65ch] text-pretty">
                 Yes. Questions, options, and solutions support Hindi and English, and IndexedDB caching enables offline revision across mobile and web devices.
               </dd>
             </div>
@@ -289,7 +289,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               <dt className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-snug">
                 Is DishaPYQ 100% free to use?
               </dt>
-              <dd className="text-[14px] sm:text-base text-slate-700 dark:text-slate-200 leading-[1.65] max-w-[65ch] text-pretty">
+              <dd className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-[1.65] max-w-[65ch] text-pretty">
                 Yes. DishaPYQ is currently 100% Free (₹0) with no paid subscription required — all 16,004 topic-wise bilingual MCQs, Official PYQ Vault papers, 5th Option (E) OMR mock tests, Mistake Bank, and AI explanations are free.
               </dd>
             </div>
@@ -297,7 +297,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               <dt className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-snug">
                 Is DishaPYQ affiliated with Disha Publication or any government exam board?
               </dt>
-              <dd className="text-[14px] sm:text-base text-slate-700 dark:text-slate-200 leading-[1.65] max-w-[65ch] text-pretty">
+              <dd className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-[1.65] max-w-[65ch] text-pretty">
                 No. DishaPYQ (<code className="font-sans font-semibold text-xs bg-disha-bg-light dark:bg-ink-700 text-slate-900 dark:text-slate-100 px-1.5 py-0.5 rounded-md">dishapyq.online</code> and Android app{" "}
                 <a href="https://play.google.com/store/apps/details?id=com.rajexam.prep" target="_blank" rel="noopener noreferrer" className="text-disha-purple dark:text-disha-purple-light font-semibold underline underline-offset-2 decoration-disha-purple/40 hover:decoration-disha-purple">com.rajexam.prep</a>) is an independent digital practice platform, not affiliated with Disha Publication, RPSC, or RSSB. Official updates are shared via{" "}
                 <a href="https://t.me/disha2020_official" target="_blank" rel="noopener noreferrer" className="text-disha-purple dark:text-disha-purple-light font-semibold underline underline-offset-2 decoration-disha-purple/40 hover:decoration-disha-purple">t.me/disha2020_official</a>.
@@ -307,7 +307,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
 
           <ul className="space-y-2.5 pt-4 border-t border-slate-100 dark:border-ink-600/70">
             {whyChoosePoints.map((point) => (
-              <li key={point} className="flex items-start gap-2.5 text-[14px] sm:text-base text-slate-700 dark:text-slate-200 leading-[1.6]">
+              <li key={point} className="flex items-start gap-2.5 text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-[1.6]">
                 <span className="p-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 shrink-0 mt-1">
                   <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />
                 </span>

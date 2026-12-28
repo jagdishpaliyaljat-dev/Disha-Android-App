@@ -904,7 +904,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
             {/* Subscription Plans Section */}
             <div className="space-y-2.5 pt-1">
               <div className="flex items-center justify-between px-0.5">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
                   Choose Your Plan
                 </span>
                 <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
@@ -985,7 +985,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                             </span>
                             {badgeLabel && (
                               <span
-                                className={`px-2 py-0.5 rounded-md text-[12px] font-bold tracking-tight ${
+                                className={`px-2 py-0.5 rounded-md text-xs font-bold tracking-tight ${
                                   isBestValue
                                     ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
                                     : "bg-disha-purple/10 text-disha-purple dark:bg-disha-purple-light/15 dark:text-disha-purple-light"
@@ -1014,7 +1014,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                           </span>
                         </div>
                         {isYearly && (
-                          <span className="text-[12px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                             ₹12/month
                           </span>
                         )}
@@ -1048,7 +1048,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                         ? `आपका ${premium.planName || "VIP"} प्लान सक्रिय है!`
                         : `नवीनीकरण उपलब्ध (${premium.planName || "VIP"})`}
                     </span>
-                    <p className="text-[12px] opacity-90 mt-0.5">
+                    <p className="text-xs opacity-90 mt-0.5">
                       स्थिति: {premium.state || "ACTIVE"} • मान्य:{" "}
                       {premium.expiresAt
                         ? new Date(premium.expiresAt).toLocaleDateString("hi-IN", {
@@ -1063,11 +1063,11 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                 </div>
                 {Array.isArray(premium.orders) && premium.orders.length > 0 && (
                   <div className="pt-2 border-t border-current/15 space-y-1">
-                    <p className="text-[12px] font-bold uppercase tracking-wider opacity-75">
+                    <p className="text-xs font-bold opacity-75">
                       हाल के ऑर्डर व भुगतान (Payment History)
                     </p>
                     {premium.orders.slice(0, 3).map((ord) => (
-                      <div key={ord.order_id} className="flex items-center justify-between text-[12px] opacity-90">
+                      <div key={ord.order_id} className="flex items-center justify-between text-xs opacity-90">
                         <span className="tabular-nums truncate max-w-[150px]">{ord.order_id}</span>
                         <span>₹{ord.amount} • {ord.status}</span>
                       </div>
@@ -1245,14 +1245,14 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                               <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                               <div>
                                 <div className="flex items-center gap-1.5">
-                                  <span className="tabular-nums font-bold text-xs text-emerald-700 dark:text-emerald-300 tracking-wider">
+                                  <span className="tabular-nums font-bold text-xs text-emerald-700 dark:text-emerald-300">
                                     {appliedCoupon.code}
                                   </span>
-                                  <span className="text-[12px] bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-bold px-1.5 py-0.5 rounded-full">
+                                  <span className="text-xs bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-bold px-1.5 py-0.5 rounded-full">
                                     ₹{appliedCoupon.discount_amount} off applied
                                   </span>
                                 </div>
-                                <p className="text-[12px] text-emerald-600 dark:text-emerald-400">
+                                <p className="text-xs text-emerald-600 dark:text-emerald-400">
                                   {appliedCoupon.discount_type === "PERCENTAGE"
                                     ? `${appliedCoupon.discount_value}% discount`
                                     : `₹${appliedCoupon.discount_value} flat discount`}
@@ -1279,7 +1279,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                                   if (couponError) setCouponError("");
                                 }}
                                 placeholder="Enter promo code (e.g. DISHA20)"
-                                className="flex-1 min-h-[44px] px-3 py-2 text-[16px] sm:text-xs tabular-nums font-bold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-purple-950/60 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 uppercase"
+                                className="flex-1 min-h-[44px] px-3 py-2 text-base sm:text-xs tabular-nums font-bold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-purple-950/60 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 uppercase"
                               />
                               <button
                                 type="button"
@@ -1295,7 +1295,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                               </button>
                             </div>
                             {couponError && (
-                              <p className="text-[12px] text-red-500 dark:text-red-400 font-medium">
+                              <p className="text-xs text-red-500 dark:text-red-400 font-medium">
                                 {couponError}
                               </p>
                             )}
@@ -1336,7 +1336,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
             </AnimatePresence>
 
             {/* UPI Alternative & Legal Links */}
-            <div className="flex items-center justify-between px-1 text-[12px] text-[var(--disha-text-muted)] dark:text-purple-300/50">
+            <div className="flex items-center justify-between px-1 text-xs text-[var(--disha-text-muted)] dark:text-purple-300/50">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -1424,7 +1424,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                       )}
                     </button>
                   </div>
-                  <span className="text-[12px] text-slate-500 dark:text-purple-200/60">
+                  <span className="text-xs text-slate-500 dark:text-purple-200/60">
                     ₹{effectiveAmount} • {gateway?.upi?.payeeName}
                   </span>
                 </div>
@@ -1449,7 +1449,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                   Submit UTR
                 </button>
                 {upiOrderId && (
-                  <p className="text-[12px] text-emerald-600 dark:text-emerald-400 text-center font-medium">
+                  <p className="text-xs text-emerald-600 dark:text-emerald-400 text-center font-medium">
                     Order ID: {upiOrderId.slice(-8)} submitted for verification.
                   </p>
                 )}
@@ -1551,7 +1551,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                 <p className="text-slate-900 dark:text-white font-semibold text-sm tracking-wide">
                   सुरक्षित पेमेंट गेटवे खुल रहा है...
                 </p>
-                <p className="text-purple-700 dark:text-purple-200/70 text-[12px]">
+                <p className="text-purple-700 dark:text-purple-200/70 text-xs">
                   कृपया प्रतीक्षा करें
                 </p>
               </div>

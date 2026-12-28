@@ -184,7 +184,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
               {/* Left Column: Exam Paper Question */}
               <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-700 border border-[var(--disha-border-subtle)] space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase text-[var(--disha-text-muted)] tracking-wider">
+                  <span className="text-xs font-semibold text-[var(--disha-text-muted)]">
                     Exam Paper Question
                   </span>
                   <span className="text-xs font-bold tabular-nums text-[var(--disha-text-muted)]">
@@ -198,7 +198,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
 
                 {questionMatch.extractedOptions && questionMatch.extractedOptions.length > 0 && (
                   <div className="space-y-1 pt-1">
-                    <span className="text-xs font-bold text-[var(--disha-text-muted)] uppercase">Extracted Options:</span>
+                    <span className="text-xs font-bold text-[var(--disha-text-muted)]">Extracted Options:</span>
                     {questionMatch.extractedOptions.map((opt, i) => (
                       <div
                         key={i}
@@ -215,7 +215,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
               {/* Right Column: Question Bank Match */}
               <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-700 border-2 border-disha-purple/60 dark:border-disha-purple-light/40 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase text-disha-purple dark:text-disha-purple-light tracking-wider">
+                  <span className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
                     Disha PYQ Question Bank Match
                   </span>
                   {questionMatch.bestMatchQuestionId && (
@@ -233,7 +233,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
 
                     {questionMatch.bestMatchQuestion.options && (
                       <div className="space-y-1 pt-1">
-                        <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light uppercase">
+                        <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light">
                           Options & Correct Answer:
                         </span>
                         {questionMatch.bestMatchQuestion.options.map((opt, i) => {
@@ -293,7 +293,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
             {/* Alternative Candidate Matches */}
             {questionMatch.alternativeMatches && questionMatch.alternativeMatches.length > 0 && (
               <div className="space-y-1.5 pt-2">
-                <span className="text-xs font-semibold uppercase text-[var(--disha-text-muted)] tracking-wider">
+                <span className="text-xs font-semibold text-[var(--disha-text-muted)]">
                   Alternative Candidates Considered:
                 </span>
                 <div className="space-y-1.5">
@@ -330,7 +330,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
             {/* Manual Review / Reclassify Section */}
             {onUpdateCategory && (
               <div className="p-3.5 rounded-[20px] bg-white dark:bg-ink-700 border border-[var(--disha-border-subtle)] space-y-2">
-                <span className="text-xs font-semibold uppercase text-disha-purple dark:text-disha-purple-light tracking-wider flex items-center gap-1">
+                <span className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light flex items-center gap-1">
                   <Edit3 className="w-3 h-3" />
                   Manual Match Review & Override:
                 </span>

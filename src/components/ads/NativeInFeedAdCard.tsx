@@ -66,7 +66,7 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
     return (
       <div className="my-2 p-3 rounded-2xl bg-gradient-to-r from-amber-500/10 via-purple-500/10 to-indigo-500/10 border border-amber-500/30 dark:border-amber-500/20 shadow-xs flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="px-1.5 py-0.5 text-[12px] font-semibold uppercase tracking-wider rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+          <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30">
             दिशा VIP
           </span>
           <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
@@ -75,7 +75,7 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
         </div>
         <button
           onClick={handleClick}
-          className="px-2.5 py-1 text-[12px] font-semibold rounded-lg bg-disha-purple text-white hover:bg-[#5E35C5] transition-ui shrink-0 cursor-pointer flex items-center gap-1"
+          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-disha-purple text-white hover:bg-[#5E35C5] transition-ui shrink-0 cursor-pointer flex items-center gap-1"
         >
           देखें <ArrowRight className="w-3 h-3" />
         </button>
@@ -87,10 +87,10 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
     <div className="my-3 p-4 rounded-3xl bg-gradient-to-br from-amber-500/10 via-purple-500/5 to-indigo-500/10 border border-amber-500/30 dark:border-amber-500/20 shadow-sm space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider rounded-md bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+          <span className="px-2 py-0.5 text-xs font-semibold rounded-md bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30">
             दिशा VIP
           </span>
-          <span className="text-[12px] text-[var(--disha-text-muted)] font-medium">विशेष ऑफर</span>
+          <span className="text-xs text-[var(--disha-text-muted)] font-medium">विशेष ऑफर</span>
         </div>
         <Sparkles className="w-4 h-4 text-amber-500" />
       </div>
@@ -106,7 +106,7 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
       </div>
 
       <div className="pt-1 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 text-[12px] text-emerald-600 dark:text-emerald-400 font-bold">
+        <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-bold">
           <ShieldCheck className="w-3.5 h-3.5" />
           <span>आधिकारिक उत्तर कुंजी आधारित</span>
         </div>

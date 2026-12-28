@@ -25,7 +25,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
         <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-disha-bg-light dark:bg-ink-700 border border-[var(--disha-border-subtle)] dark:border-ink-600 flex items-center justify-center text-disha-purple dark:text-disha-purple-light">
           <Compass className="w-10 h-10 sm:w-12 sm:h-12 stroke-[1.8]" aria-hidden="true" />
         </div>
-        <span className="absolute -bottom-2 -right-2 px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-disha-purple-deep text-white dark:bg-disha-purple-light dark:text-ink-900">
+        <span className="absolute -bottom-2 -right-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-disha-purple-deep text-white dark:bg-disha-purple-light dark:text-ink-900">
           404
         </span>
       </div>
@@ -70,7 +70,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
 
       {/* Quick Navigation Directory */}
       <div className="mt-10 pt-8 border-t border-[var(--disha-border-subtle)] dark:border-ink-600 w-full">
-        <p className="text-xs font-semibold text-disha-purple-deep dark:text-disha-purple-light uppercase tracking-wider mb-4">
+        <p className="text-xs font-semibold text-disha-purple-deep dark:text-disha-purple-light mb-4">
           Quick Links
         </p>
 

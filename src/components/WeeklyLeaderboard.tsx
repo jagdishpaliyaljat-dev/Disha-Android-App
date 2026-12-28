@@ -135,7 +135,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
     <div className={`space-y-4 ${className}`}>
       {/* Minimal Meta Bar */}
       <div className="flex items-center justify-between px-1">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 text-[12px] font-semibold text-slate-600 dark:text-slate-300">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 text-xs font-semibold text-slate-600 dark:text-slate-300">
           <Calendar size={12} className="text-disha-purple dark:text-disha-purple-light" />
           <span>Week: {currentWeekId}</span>
         </div>
@@ -145,7 +145,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
             triggerHaptic("light");
             fetchLeaderboard();
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 text-[12px] font-semibold text-disha-purple dark:text-disha-purple-light hover:bg-slate-50 dark:hover:bg-ink-700 active:scale-95 transition-ui cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 text-xs font-semibold text-disha-purple dark:text-disha-purple-light hover:bg-slate-50 dark:hover:bg-ink-700 active:scale-95 transition-ui cursor-pointer"
         >
           <RefreshCw size={12} className={loading ? "animate-spin" : ""} />
           <span>Refresh</span>
@@ -157,17 +157,17 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
         <div className="p-4 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep text-white shadow-md shadow-disha-purple/15 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-white/15 flex flex-col items-center justify-center shrink-0">
-              <span className="text-xs font-semibold uppercase opacity-80 leading-none">Rank</span>
+              <span className="text-xs font-semibold opacity-90 leading-snug">Rank</span>
               <span className="text-xs font-semibold tabular-nums leading-tight">#{userRank}</span>
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold truncate">{userProfile?.name || "You"}</p>
-              <p className="text-[12px] text-purple-100/90 mt-0.5">Your weekly standing</p>
+              <p className="text-xs text-purple-100/90 mt-0.5">Your weekly standing</p>
             </div>
           </div>
           <div className="text-right tabular-nums shrink-0">
             <span className="text-sm font-semibold block leading-tight">{entries[userRankIndex].totalPoints} pts</span>
-            <span className="text-[12px] font-semibold text-emerald-300 block">{entries[userRankIndex].averageAccuracy}% acc</span>
+            <span className="text-xs font-semibold text-emerald-300 block">{entries[userRankIndex].averageAccuracy}% acc</span>
           </div>
         </div>
       )}
@@ -240,7 +240,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
                       </span>
                       {rank <= 3 && <Sparkles size={11} className="text-amber-500 fill-amber-500 shrink-0" />}
                     </div>
-                    <p className="text-[12px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       {entry.totalAttempted} Qs solved
                     </p>
                   </div>
@@ -248,10 +248,10 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
 
                 <div className="text-right shrink-0 tabular-nums">
                   <div className="text-xs font-semibold text-slate-900 dark:text-white">
-                    {entry.totalPoints} <span className="text-[12px] font-semibold text-[var(--disha-text-muted)]">pts</span>
+                    {entry.totalPoints} <span className="text-xs font-semibold text-[var(--disha-text-muted)]">pts</span>
                   </div>
                   <div
-                    className={`text-[12px] font-semibold ${
+                    className={`text-xs font-semibold ${
                       entry.averageAccuracy >= 80
                         ? "text-emerald-600 dark:text-emerald-400"
                         : entry.averageAccuracy >= 60

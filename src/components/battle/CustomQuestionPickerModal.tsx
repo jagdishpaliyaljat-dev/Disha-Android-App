@@ -263,16 +263,16 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
                         #{idx + 1}
                       </span>
                       {q.source === "custom" ? (
-                        <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60">
                           Custom Question
                         </span>
                       ) : (
-                        <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60">
                           Rajasthan GK
                         </span>
                       )}
                       {q.category && (
-                        <span className="text-[12px] font-semibold text-slate-500 dark:text-slate-400 capitalize">
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 capitalize">
                           {q.category}
                         </span>
                       )}
@@ -282,7 +282,7 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
                       {q.text}
                     </p>
 
-                    <div className="grid grid-cols-2 gap-1 mt-2 text-[12px] text-slate-600 dark:text-slate-300">
+                    <div className="grid grid-cols-2 gap-1 mt-2 text-xs text-slate-600 dark:text-slate-300">
                       {q.options.slice(0, 4).map((opt, oIdx) => (
                         <div
                           key={oIdx}

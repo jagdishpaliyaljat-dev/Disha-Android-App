@@ -493,7 +493,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
               </span>
             )}
             {bookmarkTagMeta && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 text-[12px] font-medium shrink-0">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 text-xs font-medium shrink-0">
                 {bookmarkTagMeta.shortLabel}
               </span>
             )}
@@ -584,7 +584,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
         {/* Explanation when Revealed */}
         {isRevealed && q.explanation && (
           <div className="border-l-2 border-disha-purple/30 dark:border-disha-purple-light/30 pl-3 space-y-1 font-hindi">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               Explanation
             </p>
             <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-line">{q.explanation}</p>
@@ -970,7 +970,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                   <p className="text-disha-purple dark:text-disha-purple-light font-bold text-xs tabular-nums">
                     DAY 3 → 7 → 21 → 45 → 75
                   </p>
-                  <p className="text-[12px] text-slate-500 dark:text-slate-400 font-bold mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-bold mt-0.5">
                     Scientific Mastery Intervals
                   </p>
                 </div>
