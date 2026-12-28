@@ -273,7 +273,16 @@ export async function askDishaAITutor(
     ? "Give a detailed explanation in English (around 160-240 words) using crisp bullet points, key exam facts, and 1 quick memory trick."
     : "कृपया इस प्रश्न का सटीक, परीक्षा-उन्मुख और तेज़ उत्तर हिंदी (देवनागरी) में 180-260 शब्दों के भीतर दें — स्पष्ट बुलेट पॉइंट्स, ज़रूरी तथ्य और 1 आसान ट्रिक/उदाहरण शामिल करें। छोटा उत्तर न दें।";
 
-  const studentContext = buildStudentLiveContext(liveData);
+  const studentContext = isPersonalQuery
+    ? buildStudentLiveContext(liveData)
+    : (() => {
+        try {
+          const exam = loadUserProfile()?.targetExam;
+          return exam ? `\n[लक्ष्य परीक्षा: ${exam}]` : "";
+        } catch {
+          return "";
+        }
+      })();
 
   // Format context with recent history (last 2 turns, each capped) — sending
   // 6 full turns inflated input to ~2400 tokens and delayed the first token.
@@ -294,7 +303,8 @@ export async function askDishaAITutor(
       systemPrompt: SYSTEM_PROMPT_STUDY_TUTOR,
       temperature: 0.3,
       queryType: "doubt",
-      timeoutMs: 60000,
+      timeoutMs: 30000,
+      maxOutputTokens: 1200,
       signal,
       onChunk,
       onMetadata: (m) => {
@@ -395,7 +405,8 @@ ${question.explanation ? `मौजूदा व्याख्या: ${questio
       systemPrompt: SYSTEM_PROMPT_STUDY_TUTOR,
       temperature: 0.2,
       queryType: "question_explain",
-      timeoutMs: 60000,
+      timeoutMs: 30000,
+      maxOutputTokens: 1800,
       signal,
       onChunk,
       onMetadata: (m) => {

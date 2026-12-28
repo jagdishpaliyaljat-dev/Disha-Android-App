@@ -1,17 +1,16 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
-import { motion } from "motion/react";
-import { 
-  Bot, 
-  Sparkles, 
-  Send, 
-  Mic, 
-  MicOff, 
-  Volume2, 
-  VolumeX, 
-  X, 
-  RotateCcw, 
-  ArrowRight, 
-  Loader2, 
+import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import {
+  Sparkles,
+  Send,
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
+  X,
+  RotateCcw,
+  ArrowRight,
+  ArrowDown,
   Crown,
   Video,
   TrendingUp,
@@ -21,13 +20,21 @@ import {
   Copy,
   Check,
   Square,
+  BarChart3,
+  Lightbulb,
+  BookOpen,
+  Compass,
+  Award,
+  AlertCircle,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { DishaAIIcon } from "./DishaAIIcon";
-import { Question, Chapter, Subject, ProgressStore, PerformanceStore, MCQSession } from "../types";
-import { 
-  ChatMessage, 
-  askDishaAITutor, 
-  explainQuestionWithAI, 
+import { Question, Chapter, Subject, ProgressStore, MCQSession } from "../types";
+import {
+  ChatMessage,
+  askDishaAITutor,
+  explainQuestionWithAI,
   formatFriendlyAIError,
   loadTutorChatHistory,
   saveTutorChatHistory,
@@ -40,13 +47,15 @@ import {
 } from "../services/aiWeaknessPrescriptionService";
 import { AIMessageRenderer } from "./AIMessageRenderer";
 import { triggerHaptic } from "../utils/audioFeedback";
-import { InlineSpinner } from "./ui/LoadingScreen";
-import { isFeatureVipLocked, isVipProgramEnabled } from "../services/payment/premiumConfigService";
-import { canAccess, trackFeatureUsage } from "../services/payment/featureAccessService";
+import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
+import { canAccess, trackFeatureUsage, isUserActivePremium } from "../services/payment/featureAccessService";
 import { loadUserProfile } from "../utils/userProfileStorage";
 import { loadProgressFromStorage } from "../utils/storage";
 import { loadSmartTestHistory, loadPerformanceStore } from "../utils/performanceStorage";
 import { showAppToast } from "../utils/adminToast";
+import { warmupAIGateway } from "../utils/aiProviderService";
+import { motionGate, motionTokens } from "../lib/motion-tokens";
+import { pressSpring, staggerItemCapped } from "../utils/motionPresets";
 
 interface DishaAITutorModalProps {
   isOpen: boolean;
@@ -63,10 +72,47 @@ interface DishaAITutorModalProps {
 }
 
 const QUICK_MODE_PILLS = [
-  { label: "My Performance", prompt: "मेरे अब तक के अभ्यास और टेस्ट डेटा के आधार पर मेरी परफॉर्मेंस का पूरा विश्लेषण बताएं और बताएं कि मैं कहाँ सुधार करूँ?" },
-  { label: "Weak Topics", prompt: "मेरे कमज़ोर टॉपिक्स कौन-कौन से हैं और उन्हें जल्दी कैसे सुधारूँ?" },
-  { label: "Last Test", prompt: "मेरे पिछले टेस्ट के स्कोर और गलतियों की समीक्षा करें और अगली रणनीति बताएं।" },
-  { label: "Study Tricks", prompt: "मेरे कमज़ोर टॉपिक्स को याद रखने के लिए 3 आसान ट्रिक्स बताएं।" },
+  {
+    label: "My Performance",
+    icon: BarChart3,
+    prompt: "मेरे अब तक के अभ्यास और टेस्ट डेटा के आधार पर मेरी परफॉर्मेंस का पूरा विश्लेषण बताएं और बताएं कि मैं कहाँ सुधार करूँ?",
+  },
+  {
+    label: "Weak Topics",
+    icon: Target,
+    prompt: "मेरे कमज़ोर टॉपिक्स कौन-कौन से हैं और उन्हें जल्दी कैसे सुधारूँ?",
+  },
+  {
+    label: "Last Test",
+    icon: ClipboardCheck,
+    prompt: "मेरे पिछले टेस्ट के स्कोर और गलतियों की समीक्षा करें और अगली रणनीति बताएं।" ,
+  },
+  {
+    label: "Study Tricks",
+    icon: Lightbulb,
+    prompt: "मेरे कमज़ोर टॉपिक्स को याद रखने के लिए 3 आसान ट्रिक्स बताएं।",
+  },
+];
+
+const STARTER_TOPIC_CHIPS = [
+  {
+    label: "Rajasthan GK Tricks",
+    prompt: "राजस्थान के प्रमुख किलों, झीलों और लोक देवताओं को याद रखने की 5 आसान ट्रिक्स हिंदी में बताइए।",
+  },
+  {
+    label: "Negative Marking Strategy",
+    prompt: "RPSC और RSMSSB परीक्षाओं में 1/3 नेगेटिव मार्किंग और Option E को कैसे स्मार्टली हैंडल करें?",
+  },
+  {
+    label: "PYQ Revision Method",
+    prompt: "Previous Year Questions (PYQs) को सबसे प्रभावी तरीके से रिवाइज़ करने की 30-60-90 रणनीति बताइए।",
+  },
+];
+
+const THINKING_PHRASES = [
+  "Analyzing exam facts & concepts...",
+  "Structuring clear Hindi explanation...",
+  "Preparing quick revision takeaways...",
 ];
 
 function buildAIErrorSuggestedAction(_isApiKeyIssue: boolean, isAuthIssue?: boolean): ChatMessage["suggestedAction"] {
@@ -75,6 +121,25 @@ function buildAIErrorSuggestedAction(_isApiKeyIssue: boolean, isAuthIssue?: bool
   }
   return undefined;
 }
+
+/** Tiny GPU-composited audio equalizer indicator shown while TTS is speaking. */
+const SpeakingBars: React.FC<{ animate: boolean }> = ({ animate }) => (
+  <span className="inline-flex items-end gap-[2px] h-3.5 w-3.5 justify-center" aria-hidden="true">
+    {[0, 1, 2].map((bar) => (
+      <motion.span
+        key={bar}
+        initial={{ scaleY: 0.4 }}
+        animate={animate ? { scaleY: [0.35, 1, 0.45, 0.9, 0.35] } : { scaleY: 0.7 }}
+        transition={
+          animate
+            ? { duration: 0.9, repeat: Infinity, delay: bar * 0.16, ease: "easeInOut" }
+            : undefined
+        }
+        className="w-[2.5px] h-full rounded-full bg-disha-purple dark:bg-disha-purple-light origin-bottom"
+      />
+    ))}
+  </span>
+);
 
 export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
   isOpen,
@@ -91,17 +156,62 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isStreamingActive, setIsStreamingActive] = useState(false);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isListening, setIsListening] = useState(false);
+  const [showScrollBottom, setShowScrollBottom] = useState(false);
+  const [contextExpanded, setContextExpanded] = useState(false);
+  const [thinkingPhraseIdx, setThinkingPhraseIdx] = useState(0);
+  const [quotaRefreshTick, setQuotaRefreshTick] = useState(0);
+
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<any>(null);
   const activeTypeTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const activeAbortRef = useRef<AbortController | null>(null);
   const streamErrNoteShownRef = useRef(false);
+  const isNearBottomRef = useRef(true);
+
+  const richMotion = motionGate.shouldAnimateRich();
+
+  // Keyboard Escape closes modal cleanly
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
+  // Cycle helpful status phrases while AI is preparing the first chunk
+  useEffect(() => {
+    if (!isLoading) {
+      setThinkingPhraseIdx(0);
+      return;
+    }
+    const id = setInterval(() => {
+      setThinkingPhraseIdx((prev) => (prev + 1) % THINKING_PHRASES.length);
+    }, 2400);
+    return () => clearInterval(id);
+  }, [isLoading]);
+
+  // Auto-resize composer textarea up to 4 comfortable lines
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
+  }, [inputText, isOpen]);
 
   useEffect(() => {
-    if (!isOpen) {
+    if (isOpen) {
+      warmupAIGateway();
+    } else {
       if (activeTypeTimerRef.current) {
         clearInterval(activeTypeTimerRef.current);
         activeTypeTimerRef.current = null;
@@ -112,6 +222,8 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
         } catch {}
         activeAbortRef.current = null;
       }
+      setIsStreamingActive(false);
+      setContextExpanded(false);
     }
   }, [isOpen]);
 
@@ -155,9 +267,10 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
   const liveSummary = useMemo(() => {
     const profile = loadUserProfile();
     const rawTargetExam = (profile?.targetExam || "RPSC / RSMSSB").trim();
-    const targetExam = rawTargetExam
-      .replace(/राजस्थान प्रतियोगी परीक्षाएं/g, "Rajasthan Competitive Exams")
-      .trim() || "RPSC / RSMSSB";
+    const targetExam =
+      rawTargetExam
+        .replace(/राजस्थान प्रतियोगी परीक्षाएं/g, "Rajasthan Competitive Exams")
+        .trim() || "RPSC / RSMSSB";
     const effectiveProgress = progressStore || loadProgressFromStorage() || {};
     const perfStore = loadPerformanceStore();
     const diagnosis = diagnoseStudentWeaknesses(questions, chapters, subjects, effectiveProgress, perfStore);
@@ -165,6 +278,13 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
     const lastTest = testHistory.length > 0 ? testHistory[testHistory.length - 1] : null;
     const weakTopics = [...diagnosis.criticalWeakTopics, ...diagnosis.borderlineTopics].slice(0, 3);
     const weakest = weakTopics[0] || null;
+
+    const vipEnabled = isVipProgramEnabled();
+    const isVip = isUserActivePremium(profile);
+    const access = canAccess("ai_tutor", profile);
+    const remainingToday =
+      typeof access.remainingToday === "number" ? Math.max(0, access.remainingToday) : null;
+
     return {
       targetExam,
       totalPracticed: diagnosis.totalPracticed,
@@ -173,8 +293,12 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
       lastTest,
       weakTopics,
       weakest,
+      vipEnabled,
+      isVip,
+      remainingToday,
+      isUnlimited: Boolean(access.isUnlimited || isVip || !vipEnabled),
     };
-  }, [isOpen, progressStore, questions, chapters, subjects]);
+  }, [isOpen, progressStore, questions, chapters, subjects, quotaRefreshTick]);
 
   // Cancel TTS when modal closes or unmounts
   useEffect(() => {
@@ -200,7 +324,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
         id: `user_${Date.now()}`,
         role: "user",
         content: `कृपया इस प्रश्न का विस्तृत विश्लेषण और व्याख्या हिंदी में समझाइए:\n\n"${qText}"`,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
 
       if (!access.allowed) {
@@ -213,7 +337,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
             content: isLimit
               ? `Daily free AI doubt limit reached (${access.usedToday}/${access.freeDailyLimit}). Unlock **Disha VIP Pass** for unlimited 24x7 AI doubt solving.`
               : `**Disha AI Tutor is a VIP Pass feature.** Unlock VIP Pass for unlimited AI doubt solving and personalized mentorship.`,
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
             suggestedAction: isVipProgramEnabled()
               ? {
                   label: "Unlock VIP Pass (from ₹10)",
@@ -228,6 +352,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
 
       setMessages([initialUserMsg]);
       setIsLoading(true);
+      setIsStreamingActive(false);
 
       const abortController = new AbortController();
       activeAbortRef.current = abortController;
@@ -241,14 +366,15 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           if (!isAppended) {
             isAppended = true;
             setIsLoading(false);
+            setIsStreamingActive(true);
             setMessages((prev) => [
               ...prev,
               {
                 id: aiMsgId,
                 role: "assistant",
                 content: accumulated,
-                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              }
+                timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+              },
             ]);
           } else {
             setMessages((prev) =>
@@ -267,12 +393,13 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
                 id: aiMsgId,
                 role: "assistant",
                 content: explanation,
-                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              }
+                timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+              },
             ]);
           }
           if (!profile?.isPremium) {
             trackFeatureUsage("ai_tutor", profile?.id || (profile as any)?.uid);
+            setQuotaRefreshTick((t) => t + 1);
           }
         })
         .catch((err) => {
@@ -282,7 +409,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
             id: `ai_err_${Date.now()}`,
             role: "assistant",
             content: message,
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
             suggestedAction: buildAIErrorSuggestedAction(isApiKeyIssue, isAuthIssue),
           };
           setMessages((prev) => [...prev, errorMsg]);
@@ -291,7 +418,10 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           if (activeAbortRef.current === abortController) {
             activeAbortRef.current = null;
           }
-          if (!isCancelled) setIsLoading(false);
+          if (!isCancelled) {
+            setIsLoading(false);
+            setIsStreamingActive(false);
+          }
         });
 
       return () => {
@@ -303,10 +433,31 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
     }
   }, [isOpen, contextQuestion]);
 
-  // Scroll to bottom on new messages
+  const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
+    messagesEndRef.current?.scrollIntoView({ behavior });
+    isNearBottomRef.current = true;
+    setShowScrollBottom(false);
+  }, []);
+
+  const handleChatScroll = useCallback(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    const nearBottom = distanceFromBottom < 140;
+    isNearBottomRef.current = nearBottom;
+    setShowScrollBottom(distanceFromBottom > 180 && messages.length > 0);
+  }, [messages.length]);
+
+  // Smart auto-scroll: instant pin during streaming (zero animation thrash), smooth otherwise
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isLoading]);
+    if (!isNearBottomRef.current) return;
+    const el = scrollContainerRef.current;
+    if (el && isStreamingActive) {
+      el.scrollTop = el.scrollHeight;
+    } else {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages, isLoading, isStreamingActive]);
 
   // Speech-to-Text Setup
   useEffect(() => {
@@ -368,7 +519,6 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
       window.speechSynthesis.resume();
     }
 
-    // Clean markdown symbols, bullets, brackets, urls for smooth uninterrupted speech
     const cleanText = text
       .replace(/https?:\/\/\S+/g, "")
       .replace(/[*#_`>~-]/g, " ")
@@ -379,15 +529,15 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
 
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.lang = "hi-IN";
-    // 1.18x speed: Crisp, snappy speech eliminating sluggish mobile TTS lag
     utterance.rate = 1.18;
     utterance.pitch = 1.0;
 
     try {
       const voices = window.speechSynthesis.getVoices();
-      const bestVoice = voices.find((v) => v.lang === "hi-IN" || v.lang === "hi_IN")
-        || voices.find((v) => v.lang.startsWith("hi"))
-        || voices.find((v) => v.lang === "en-IN" || v.lang.startsWith("en-IN"));
+      const bestVoice =
+        voices.find((v) => v.lang === "hi-IN" || v.lang === "hi_IN") ||
+        voices.find((v) => v.lang.startsWith("hi")) ||
+        voices.find((v) => v.lang === "en-IN" || v.lang.startsWith("en-IN"));
       if (bestVoice) {
         utterance.voice = bestVoice;
       }
@@ -422,20 +572,26 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           showAppToast("Rewarded video ads are currently disabled by admin.", "info", "AdMob");
           return;
         }
-        await triggerRewardedAd('ai_doubts', async (amount) => {
-          const { grantBonusDailyQuota } = await import("../services/payment/featureAccessService");
-          grantBonusDailyQuota("ai_tutor", amount);
-          showAppToast(` +${amount} Free AI Doubts credited!`, "success", "Reward Unlocked");
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: `ai_${Date.now()}`,
-              role: "assistant",
-              content: ` **Reward Unlocked!** You watched a video ad and earned **+${amount} Free AI Doubts**. Ask your questions now!`,
-              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            },
-          ]);
-        }, isPro, profile?.id || (profile as any)?.uid);
+        await triggerRewardedAd(
+          "ai_doubts",
+          async (amount) => {
+            const { grantBonusDailyQuota } = await import("../services/payment/featureAccessService");
+            grantBonusDailyQuota("ai_tutor", amount);
+            setQuotaRefreshTick((t) => t + 1);
+            showAppToast(`+${amount} Free AI Doubts credited!`, "success", "Reward Unlocked");
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: `ai_${Date.now()}`,
+                role: "assistant",
+                content: `**Reward Unlocked!** You watched a video ad and earned **+${amount} Free AI Doubts**. Ask your questions now!`,
+                timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+              },
+            ]);
+          },
+          isPro,
+          profile?.id || (profile as any)?.uid
+        );
       } catch (err) {
         console.warn("Rewarded ad trigger failed:", err);
       }
@@ -456,7 +612,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           content: isLimit
             ? `Daily free AI doubt limit reached (${access.usedToday}/${access.freeDailyLimit}). Unlock **Disha VIP Pass** for unlimited 24x7 AI doubt solving.`
             : `**Disha AI Tutor is a VIP Pass feature.** Unlock VIP Pass for unlimited AI doubt solving and personalized mentorship.`,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
           suggestedAction: isVipProgramEnabled()
             ? {
                 label: "Unlock VIP Pass (from ₹10)",
@@ -468,8 +624,14 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
       return;
     }
 
+    isNearBottomRef.current = true;
+
     // Check if triggering AI Weakness Postmortem Action
-    if (rawQuery === "ACTION_WEAKNESS_POSTMORTEM" || rawQuery.includes("पोस्टमॉर्टम") || rawQuery.includes("weakness postmortem")) {
+    if (
+      rawQuery === "ACTION_WEAKNESS_POSTMORTEM" ||
+      rawQuery.includes("पोस्टमॉर्टम") ||
+      rawQuery.includes("weakness postmortem")
+    ) {
       triggerHaptic("medium");
       setInputText("");
       if (speakingId) {
@@ -480,25 +642,19 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
       const userMsg: ChatMessage = {
         id: `user_${Date.now()}`,
         role: "user",
-        content: " मेरा AI कमजोरी पोस्टमॉर्टम करो और अध्ययन नुस्खा (Study Prescription) बताओ।",
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        content: "मेरा AI कमजोरी पोस्टमॉर्टम करो और अध्ययन नुस्खा (Study Prescription) बताओ।",
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
 
       setMessages((prev) => [...prev, userMsg]);
       setIsLoading(true);
+      setIsStreamingActive(false);
 
       const aiMsgId = `ai_${Date.now()}`;
 
       try {
         const perfStore = loadPerformanceStore();
-        const diag = diagnoseStudentWeaknesses(
-          questions,
-          chapters,
-          subjects,
-          progressStore || {},
-          perfStore
-        );
-
+        const diag = diagnoseStudentWeaknesses(questions, chapters, subjects, progressStore || {}, perfStore);
         const prescription = await generateAIWeaknessPrescription(diag);
 
         const stepsMarkdown = prescription.dailySteps
@@ -508,26 +664,25 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           )
           .join("\n\n");
 
-        const postmortemContent = `##  Disha AI कमजोरी पोस्टमॉर्टम व अध्ययन नुस्खा
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        const postmortemContent = `## Disha AI कमजोरी पोस्टमॉर्टम व अध्ययन नुस्खा
 
-###  प्राथमिक निदान (Primary Diagnosis)
+### प्राथमिक निदान (Primary Diagnosis)
 > **${prescription.diagnosisSummary}**
 
-###  विफलता का मूल कारण (Root Cause Analysis)
+### विफलता का मूल कारण (Root Cause Analysis)
 ${prescription.rootCauseAnalysis}
 
-###  नेगेटिव मार्किंग का प्रभाव (Negative Marking Bleed)
+### नेगेटिव मार्किंग का प्रभाव (Negative Marking Bleed)
 ${prescription.negativeMarksImpactAdvice}
 
 ---
 
-###  दैनिक 3-चरणीय उपचार (3-Step Daily Treatment)
+### दैनिक 3-चरणीय उपचार (3-Step Daily Treatment)
 ${stepsMarkdown}
 
 ---
 **अनुमानित मेरिट सुधार**: **${prescription.estimatedScoreGain}**
- **प्रामाणिक संदर्भ**: ${prescription.officialSourcesCitations.join(" • ")}
+**प्रामाणिक संदर्भ**: ${prescription.officialSourcesCitations.join(" • ")}
 `;
 
         const remedialSession = createRemedialTestSession(diag, 15);
@@ -536,14 +691,17 @@ ${stepsMarkdown}
           id: aiMsgId,
           role: "assistant",
           content: postmortemContent,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          suggestedAction: onStartSession && remedialSession.questionIds.length > 0 ? {
-            label: `Start 15-MCQ Remedial Test (${remedialSession.questionIds.length} Qs)`,
-            action: "start_remedial_session",
-          } : {
-            label: "View Detailed Report in Analytics",
-            tab: "analytics",
-          },
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          suggestedAction:
+            onStartSession && remedialSession.questionIds.length > 0
+              ? {
+                  label: `Start 15-MCQ Remedial Test (${remedialSession.questionIds.length} Qs)`,
+                  action: "start_remedial_session",
+                }
+              : {
+                  label: "View Detailed Report in Analytics",
+                  tab: "analytics",
+                },
         };
 
         setMessages((prev) => [...prev, aiMsg]);
@@ -555,12 +713,13 @@ ${stepsMarkdown}
             id: aiMsgId,
             role: "assistant",
             content: message,
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
             suggestedAction: buildAIErrorSuggestedAction(isApiKeyIssue, isAuthIssue),
           },
         ]);
       } finally {
         setIsLoading(false);
+        setIsStreamingActive(false);
       }
       return;
     }
@@ -578,11 +737,12 @@ ${stepsMarkdown}
       id: `user_${Date.now()}`,
       role: "user",
       content: query,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
 
     setMessages((prev) => [...prev, userMsg]);
     setIsLoading(true);
+    setIsStreamingActive(false);
 
     const aiMsgId = `ai_${Date.now()}`;
     streamErrNoteShownRef.current = false;
@@ -597,54 +757,73 @@ ${stepsMarkdown}
       activeTypeTimerRef.current = null;
     }
 
-    const ensureMessageAppended = (initialText: string) => {
-      if (!isAppended) {
-        isAppended = true;
-        setIsLoading(false);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: aiMsgId,
-            role: "assistant",
-            content: initialText,
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            ...(pendingSuggestedAction ? { suggestedAction: pendingSuggestedAction } : {}),
-          }
-        ]);
+    let rafId: number | null = null;
+    const flushStreamFrame = () => {
+      rafId = null;
+      if (displayedLen < targetText.length) {
+        const remaining = targetText.length - displayedLen;
+        // ChatGPT-speed instant streaming: flush full incoming chunk immediately on the next frame
+        const step = streamDone ? remaining : remaining;
+        displayedLen = Math.min(targetText.length, displayedLen + step);
+        const slice = targetText.slice(0, displayedLen);
+        if (!isAppended) {
+          isAppended = true;
+          setIsLoading(false);
+          setIsStreamingActive(!streamDone);
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: aiMsgId,
+              role: "assistant",
+              content: slice,
+              timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+              ...(pendingSuggestedAction ? { suggestedAction: pendingSuggestedAction } : {}),
+            },
+          ]);
+        } else {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === aiMsgId
+                ? {
+                    ...m,
+                    content: slice,
+                    ...(pendingSuggestedAction ? { suggestedAction: pendingSuggestedAction } : {}),
+                  }
+                : m
+            )
+          );
+          if (streamDone) setIsStreamingActive(false);
+        }
+      } else if (streamDone) {
+        if (pendingSuggestedAction && isAppended) {
+          setMessages((prev) =>
+            prev.map((m) => (m.id === aiMsgId ? { ...m, suggestedAction: pendingSuggestedAction } : m))
+          );
+        }
+        setIsStreamingActive(false);
+      }
+      if (typeTimer) {
+        clearInterval(typeTimer);
+        if (activeTypeTimerRef.current === typeTimer) activeTypeTimerRef.current = null;
+        typeTimer = null;
       }
     };
 
     const startSmoothWriter = () => {
-      if (typeTimer) return;
-      // Fast reveal: flush immediately on completion or step briskly in 3 frames (<50ms) instead of slow multi-second typing
-      typeTimer = setInterval(() => {
-        if (displayedLen < targetText.length) {
-          const remaining = targetText.length - displayedLen;
-          const step = streamDone ? remaining : Math.max(48, Math.ceil(remaining / 3));
-          displayedLen = Math.min(targetText.length, displayedLen + step);
-          const slice = targetText.slice(0, displayedLen);
-          ensureMessageAppended(slice);
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === aiMsgId
-                ? { ...m, content: slice, ...(pendingSuggestedAction ? { suggestedAction: pendingSuggestedAction } : {}) }
-                : m
-            )
-          );
-        } else if (streamDone) {
-          if (pendingSuggestedAction) {
-            setMessages((prev) =>
-              prev.map((m) => (m.id === aiMsgId ? { ...m, suggestedAction: pendingSuggestedAction } : m))
-            );
-          }
-          if (typeTimer) {
-            clearInterval(typeTimer);
-            if (activeTypeTimerRef.current === typeTimer) activeTypeTimerRef.current = null;
-            typeTimer = null;
-          }
+      if (streamDone) {
+        if (rafId !== null && typeof cancelAnimationFrame === "function") {
+          cancelAnimationFrame(rafId);
+          rafId = null;
         }
-      }, 16);
-      activeTypeTimerRef.current = typeTimer;
+        flushStreamFrame();
+        return;
+      }
+      if (rafId !== null) return;
+      if (typeof requestAnimationFrame === "function") {
+        rafId = requestAnimationFrame(flushStreamFrame);
+      } else {
+        flushStreamFrame();
+      }
     };
 
     const abortController = new AbortController();
@@ -670,8 +849,6 @@ ${stepsMarkdown}
       const canOfferRemedial = isDataQuery && liveSummary.totalWrong > 0 && Boolean(onStartSession);
 
       targetText = response || targetText;
-      // If the reply ends mid-sentence (stream cut / output limit), tell the
-      // student instead of silently leaving a half-finished answer.
       const trimmedTarget = targetText.trim();
       if (
         trimmedTarget.length > 120 &&
@@ -681,7 +858,7 @@ ${stepsMarkdown}
         streamErrNoteShownRef.current = true;
         targetText =
           trimmedTarget +
-          "\n\n—\n*(जवाब लंबा था और बीच में कट गया लग रहा है — \"continue\" लिखकर फिर पूछें, बाकी हिस्सा मिल जाएगा।)*";
+          '\n\n---\n*(जवाब लंबा था और बीच में कट गया लग रहा है — "continue" लिखकर फिर पूछें, बाकी हिस्सा मिल जाएगा।)*';
       }
       streamDone = true;
       if (canOfferRemedial) {
@@ -709,7 +886,7 @@ ${stepsMarkdown}
           id: aiMsgId,
           role: "assistant",
           content: response,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
           ...(canOfferRemedial
             ? {
                 suggestedAction: {
@@ -724,17 +901,20 @@ ${stepsMarkdown}
 
       if (!profile?.isPremium) {
         trackFeatureUsage("ai_tutor", profile?.id || (profile as any)?.uid);
+        setQuotaRefreshTick((t) => t + 1);
       }
     } catch (err: any) {
       streamDone = true;
+      setIsStreamingActive(false);
+      if (rafId !== null && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       if (typeTimer) {
         clearInterval(typeTimer);
         typeTimer = null;
       }
       if (abortController.signal.aborted) {
-        // User pressed Stop: end silently. Any partial streamed text stays
-        // on screen; appending a "generation was stopped" error bubble
-        // (audit P2) only adds noise. The finally block resets loading.
         return;
       }
       const { message, isApiKeyIssue, isAuthIssue } = formatFriendlyAIError(err);
@@ -742,7 +922,7 @@ ${stepsMarkdown}
         id: `ai_err_${Date.now()}`,
         role: "assistant",
         content: message,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         suggestedAction: buildAIErrorSuggestedAction(isApiKeyIssue, isAuthIssue),
       };
       setMessages((prev) => [...prev, errorMsg]);
@@ -768,6 +948,7 @@ ${stepsMarkdown}
       activeTypeTimerRef.current = null;
     }
     setIsLoading(false);
+    setIsStreamingActive(false);
   };
 
   const handleCopyMessage = async (msgId: string, text: string) => {
@@ -789,6 +970,10 @@ ${stepsMarkdown}
       } catch {}
       activeAbortRef.current = null;
     }
+    if (activeTypeTimerRef.current) {
+      clearInterval(activeTypeTimerRef.current);
+      activeTypeTimerRef.current = null;
+    }
     if (speakingId) {
       window.speechSynthesis.cancel();
       setSpeakingId(null);
@@ -797,471 +982,808 @@ ${stepsMarkdown}
     const uid = profile?.id || (profile as any)?.uid || "guest";
     clearTutorChatHistory(uid);
     setMessages([]);
+    setIsStreamingActive(false);
+    setIsLoading(false);
+    setShowScrollBottom(false);
     onClearContextQuestion?.();
+  };
+
+  const handleRewardedAdHeader = async () => {
+    triggerHaptic("light");
+    try {
+      const { triggerRewardedAd } = await import("../utils/admobService");
+      const { isAdFreeEntitled } = await import("../services/payment/featureAccessService");
+      const profile = loadUserProfile();
+      const isPro = isAdFreeEntitled(profile);
+      const adStarted = await triggerRewardedAd(
+        "ai_doubts",
+        async (amount) => {
+          const { grantBonusDailyQuota } = await import("../services/payment/featureAccessService");
+          grantBonusDailyQuota("ai_tutor", amount);
+          setQuotaRefreshTick((t) => t + 1);
+          showAppToast(`+${amount} Free AI Doubts credited!`, "success", "Reward Unlocked");
+        },
+        isPro,
+        profile?.id || (profile as any)?.uid
+      );
+      if (!adStarted) {
+        showAppToast("Rewarded video ads are currently disabled by admin.", "info", "AdMob");
+      }
+    } catch {}
   };
 
   if (!isOpen) return null;
 
+  const isBusy = isLoading || isStreamingActive;
+  const contextQuestionText = contextQuestion ? contextQuestion.text || contextQuestion.question || "" : "";
+
+  const smartActionCards = [
+    {
+      id: "weakness",
+      title: "AI Weakness Diagnosis",
+      subtitle: liveSummary.weakest
+        ? `Analyze ${liveSummary.weakest.name} & key gaps`
+        : "Full breakdown of your practice data",
+      icon: Target,
+      toneClass:
+        "bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light",
+      onClick: () => handleSendMessage("ACTION_WEAKNESS_POSTMORTEM"),
+    },
+    {
+      id: "last_test",
+      title: "Review Last Test",
+      subtitle: liveSummary.lastTest
+        ? `Score ${liveSummary.lastTest.score ?? 0} · ${Math.round(liveSummary.lastTest.accuracy || 0)}% accuracy`
+        : "Test score & accuracy improvement tips",
+      icon: ClipboardCheck,
+      toneClass:
+        "bg-emerald-500/12 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300",
+      onClick: () =>
+        handleSendMessage(
+          liveSummary.lastTest
+            ? `मेरे पिछले टेस्ट "${liveSummary.lastTest.title || liveSummary.lastTest.type}" (स्कोर: ${liveSummary.lastTest.score ?? 0}, सटीकता: ${Math.round(liveSummary.lastTest.accuracy || 0)}%) का विश्लेषण करें और बताएं कि मैं अगली बार स्कोर कैसे बढ़ाऊँ?`
+            : "मेरी अब तक की टेस्ट व अभ्यास परफॉर्मेंस का विश्लेषण करें और स्कोर बढ़ाने के लिए सटीक सुझाव दें।"
+        ),
+    },
+    {
+      id: "wrong_fix",
+      title: "Wrong Questions Fix Plan",
+      subtitle:
+        liveSummary.totalWrong > 0
+          ? `Strategy for ${liveSummary.totalWrong} wrong questions`
+          : "1/3 Negative Marking & Option E Strategy",
+      icon: TrendingUp,
+      toneClass:
+        "bg-amber-500/12 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300",
+      onClick: () =>
+        handleSendMessage(
+          `मेरे गलत हुए ${liveSummary.totalWrong} प्रश्नों और कमज़ोर टॉपिक्स को ध्यान में रखते हुए, नेगेटिव मार्किंग कम करने और सही उत्तर चुनने की मेरी व्यक्तिगत रणनीति बताएं।`
+        ),
+    },
+    {
+      id: "revision_plan",
+      title: "My 7-Day Revision Plan",
+      subtitle: `Daily study schedule for ${liveSummary.targetExam}`,
+      icon: Calendar,
+      toneClass:
+        "bg-indigo-500/12 dark:bg-indigo-400/15 text-indigo-700 dark:text-indigo-300",
+      onClick: () =>
+        handleSendMessage(
+          `मेरी लक्ष्य परीक्षा ${liveSummary.targetExam} है। मेरे अभी तक के अभ्यास डेटा और कमजोर टॉपिक्स के आधार पर अगले 7 दिन का स्मार्ट रिवीजन टाइम-टेबल बनाइए।`
+        ),
+    },
+  ];
+
+  const lastMessage = messages[messages.length - 1];
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14, scale: 0.99 }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Disha AI Tutor"
+      initial={richMotion ? { opacity: 0, y: 18, scale: 0.99 } : { opacity: 0 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-[250] bg-slate-50 dark:bg-ink-900 flex flex-col w-full h-full overflow-hidden"
+      transition={{ duration: motionTokens.duration.normal, ease: motionTokens.easing.smooth }}
+      className="fixed inset-0 z-[250] bg-[var(--disha-bg-canvas)] flex flex-col w-full h-full overflow-hidden"
     >
-      <div className="w-full max-w-4xl mx-auto h-full flex flex-col overflow-hidden bg-slate-50 dark:bg-ink-900 md:border-x md:border-slate-200/80 dark:md:border-ink-600">
+      <div className="relative w-full max-w-4xl mx-auto h-full flex flex-col overflow-hidden bg-[var(--disha-bg-canvas)] md:border-x md:border-[var(--disha-border-subtle)] md:shadow-pop">
+        {/* Institutional Brand Accent Bar */}
+        <div
+          className="h-[2.5px] w-full disha-hero-gradient shrink-0"
+          aria-hidden="true"
+        />
+
         {/* Header */}
-        <div className="px-4 pt-[calc(12px+env(safe-area-inset-top,0px))] pb-3 bg-white dark:bg-ink-800 flex items-center justify-between gap-2 shrink-0 border-b border-slate-200 dark:border-ink-600">
+        <header className="px-3.5 sm:px-5 pt-[calc(10px+env(safe-area-inset-top,0px))] pb-3 bg-[var(--disha-bg-surface)] flex items-center justify-between gap-2 shrink-0 border-b border-[var(--disha-border-subtle)]">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <div className="relative shrink-0">
-              <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/20 dark:border-disha-purple-light/25 flex items-center justify-center">
-                <DishaAIIcon size={22} />
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl disha-hero-gradient shadow-xs flex items-center justify-center ring-1 ring-white/25">
+                <DishaAIIcon size={24} glow />
               </div>
-              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-white dark:border-ink-800 rounded-full" aria-hidden="true" />
+              <span
+                className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-[var(--disha-bg-surface)] rounded-full"
+                aria-hidden="true"
+              />
             </div>
+
             <div className="min-w-0 flex-1">
-              <h3 className="font-semibold text-sm tracking-tight text-slate-900 dark:text-slate-50 truncate">
-                Disha AI Tutor
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <h3 className="font-bold text-[15px] sm:text-base tracking-tight text-[var(--disha-text-primary)] truncate leading-tight">
+                  Disha AI Tutor
+                </h3>
+                {liveSummary.vipEnabled && (
+                  <span
+                    className={`hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold shrink-0 tabular-nums ${
+                      liveSummary.isVip
+                        ? "bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30"
+                        : "bg-[var(--disha-bg-subtle)] text-[var(--disha-text-secondary)]"
+                    }`}
+                  >
+                    {liveSummary.isVip ? (
+                      <>
+                        <Crown className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                        <span>VIP</span>
+                      </>
+                    ) : liveSummary.remainingToday !== null ? (
+                      <span>{liveSummary.remainingToday} left</span>
+                    ) : (
+                      <span>Free</span>
+                    )}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-[var(--disha-text-muted)] font-medium truncate mt-0.5 leading-tight">
                 24×7 Rajasthan Exam AI Mentor
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.92 }}
+              transition={pressSpring}
               onClick={handleResetChat}
+              disabled={messages.length === 0 && !isBusy}
               title="Reset Chat"
               aria-label="Reset chat"
-              className="w-11 h-11 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="w-11 h-11 rounded-xl text-[var(--disha-text-secondary)] hover:text-disha-purple dark:hover:text-disha-purple-light hover:bg-[var(--disha-bg-subtle)] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <RotateCcw className="w-4 h-4" />
-            </button>
-            <button
-              onClick={async () => {
-                triggerHaptic("light");
-                try {
-                  const { triggerRewardedAd } = await import("../utils/admobService");
-                  const { isAdFreeEntitled } = await import("../services/payment/featureAccessService");
-                  const profile = loadUserProfile();
-                  const isPro = isAdFreeEntitled(profile);
-                  const adStarted = await triggerRewardedAd('ai_doubts', async (amount) => {
-                    const { grantBonusDailyQuota } = await import("../services/payment/featureAccessService");
-                    grantBonusDailyQuota("ai_tutor", amount);
-                    showAppToast(` +${amount} Free AI Doubts credited!`, "success", "Reward Unlocked");
-                  }, isPro, profile?.id || (profile as any)?.uid);
-                  if (!adStarted) {
-                    showAppToast("Rewarded video ads are currently disabled by admin.", "info", "AdMob");
-                  }
-                } catch {}
-              }}
+            </motion.button>
+
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.95 }}
+              transition={pressSpring}
+              onClick={handleRewardedAdHeader}
               title="Watch Video Ad for Free Doubts"
               aria-label="Watch video ad for free doubts"
-              className="min-h-[44px] px-3 rounded-xl text-amber-700 dark:text-amber-300 hover:bg-amber-500/10 transition-ui cursor-pointer flex items-center gap-1.5 text-xs font-semibold border border-amber-500/40 dark:border-amber-300/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              className="min-h-[44px] px-2.5 sm:px-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/18 text-amber-800 dark:text-amber-300 transition-ui cursor-pointer flex items-center gap-1.5 text-xs font-semibold border border-amber-500/35 dark:border-amber-400/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
-              <Video className="w-3.5 h-3.5" />
+              <Video className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">+Doubts</span>
-            </button>
-            <button
+            </motion.button>
+
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.92 }}
+              transition={pressSpring}
               onClick={() => {
                 triggerHaptic("light");
                 onClose();
               }}
               title="Close"
               aria-label="Close Disha AI Tutor"
-              className="w-11 h-11 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-ink-700 flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="w-11 h-11 rounded-xl text-[var(--disha-text-secondary)] hover:text-[var(--disha-text-primary)] hover:bg-[var(--disha-bg-subtle)] flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <X className="w-5 h-5" />
-            </button>
+            </motion.button>
           </div>
-        </div>
+        </header>
 
-        {/* Chat Message Area */}
-        <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-white/70 dark:bg-ink-900">
-          {messages.length === 0 ? (
-            <div className="py-3 space-y-4 animate-in fade-in duration-300">
-              {/* Live Personalized Student Data Dashboard Card */}
-              <div className="p-4 rounded-3xl bg-slate-50 dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-2xs space-y-3">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2 text-disha-purple dark:text-disha-purple-light font-semibold text-xs">
-                    <Sparkles className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0" />
-                    <span>Hello Aspirant! Welcome to Disha AI · {liveSummary.targetExam}</span>
-                  </div>
-                  <span className="px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light text-xs font-semibold">
-                    Personalized AI
+        {/* Active Context Question Pin Bar */}
+        <AnimatePresence initial={false}>
+          {contextQuestionText && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18 }}
+              className="px-3.5 sm:px-5 py-2 bg-[var(--disha-bg-subtle)] border-b border-[var(--disha-border-subtle)] shrink-0"
+            >
+              <button
+                type="button"
+                onClick={() => setContextExpanded((prev) => !prev)}
+                className="w-full min-h-[36px] flex items-center justify-between gap-2.5 text-left cursor-pointer"
+              >
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <span className="w-6 h-6 rounded-lg bg-disha-purple/15 dark:bg-disha-purple-light/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                    <BookOpen className="w-3.5 h-3.5" />
                   </span>
+                  <div className="min-w-0 flex-1">
+                    <span className="text-xs font-semibold text-disha-purple-deep dark:text-disha-purple-light block leading-none mb-0.5">
+                      Explaining Question
+                    </span>
+                    <p
+                      className={`text-xs text-[var(--disha-text-secondary)] leading-snug ${
+                        contextExpanded ? "" : "truncate"
+                      }`}
+                    >
+                      {contextQuestionText}
+                    </p>
+                  </div>
+                </div>
+                {contextExpanded ? (
+                  <ChevronUp className="w-4 h-4 text-[var(--disha-text-muted)] shrink-0" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-[var(--disha-text-muted)] shrink-0" />
+                )}
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Scrollable Chat & Welcome Workspace */}
+        <div
+          ref={scrollContainerRef}
+          onScroll={handleChatScroll}
+          className="relative flex-1 px-3.5 sm:px-5 py-4 overflow-y-auto space-y-4 bg-[var(--disha-bg-canvas)] no-scrollbar"
+        >
+          {messages.length === 0 ? (
+            <div className="space-y-4 pb-2">
+              {/* Institutional Welcome Hero + Live Snapshot Card */}
+              <motion.section
+                initial={richMotion ? { opacity: 0, y: 12 } : { opacity: 0 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: motionTokens.easing.smooth }}
+                className="rounded-[24px] bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] shadow-card overflow-hidden"
+              >
+                {/* Royal Purple Hero Band */}
+                <div className="relative disha-hero-gradient px-4 sm:px-5 py-4 sm:py-5 text-white overflow-hidden">
+                  {/* Subtle flat geometric rings — zero blur cost */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 240 160"
+                    className="pointer-events-none absolute -right-8 -top-10 w-52 h-40 opacity-[0.14]"
+                    fill="none"
+                  >
+                    <circle cx="150" cy="70" r="95" stroke="#FFFFFF" strokeWidth="1.5" />
+                    <circle cx="150" cy="70" r="64" stroke="#FFFFFF" strokeWidth="1.2" />
+                    <circle cx="150" cy="70" r="34" stroke="#FFFFFF" strokeWidth="1" />
+                  </svg>
+
+                  <div className="relative flex items-start justify-between gap-3 flex-wrap">
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                      <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                        <DishaAIIcon size={28} glow />
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0F0B1F]/45 border border-white/20 text-xs font-semibold text-white">
+                            <Sparkles className="w-3 h-3 text-amber-300 shrink-0" />
+                            <span>Personalized AI</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0F0B1F]/35 text-xs font-medium text-white/95 truncate max-w-[200px]">
+                            <Compass className="w-3 h-3 text-purple-200 shrink-0" />
+                            <span className="truncate">{liveSummary.targetExam}</span>
+                          </span>
+                        </div>
+                        <h2 className="text-base sm:text-[18px] font-bold tracking-tight text-white leading-snug">
+                          Hello Aspirant! Welcome to Disha AI
+                        </h2>
+                        <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed max-w-xl">
+                          Ask doubts in Hindi or Hinglish, analyze mock test mistakes, or get a focused revision plan tailored to your data.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <div className="p-2.5 rounded-2xl bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Practice</p>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
+                {/* Borderless Tonal Inset Performance Strip (Flat Inset Rule) */}
+                <div className="p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div className="rounded-2xl bg-[var(--disha-bg-subtle)] px-3 py-2.5 flex flex-col justify-between min-h-[70px]">
+                    <div className="flex items-center gap-1.5 text-[var(--disha-text-muted)]">
+                      <BookOpen className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                      <span className="text-xs font-medium truncate">Total Practice</span>
+                    </div>
+                    <p className="text-[15px] font-bold text-[var(--disha-text-primary)] tabular-nums mt-1 leading-tight">
                       {liveSummary.totalPracticed > 0 ? `${liveSummary.totalPracticed} Qs` : "New Session"}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-2xl bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Accuracy</p>
-                    <p className="text-sm font-semibold text-disha-purple dark:text-disha-purple-light mt-0.5">
-                      {liveSummary.totalPracticed > 0 ? `${liveSummary.overallAccuracy}%` : "--"}
-                    </p>
+
+                  <div className="rounded-2xl bg-[var(--disha-bg-subtle)] px-3 py-2.5 flex flex-col justify-between min-h-[70px]">
+                    <div className="flex items-center gap-1.5 text-[var(--disha-text-muted)]">
+                      <Award className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light shrink-0" />
+                      <span className="text-xs font-medium truncate">Accuracy</span>
+                    </div>
+                    <div className="mt-1 space-y-1">
+                      <p className="text-[15px] font-bold text-disha-purple-deep dark:text-disha-purple-light tabular-nums leading-tight">
+                        {liveSummary.totalPracticed > 0 ? `${liveSummary.overallAccuracy}%` : "--"}
+                      </p>
+                      <div className="h-1.5 w-full rounded-full bg-disha-purple/15 dark:bg-disha-purple-light/20 overflow-hidden">
+                        <motion.div
+                          initial={{ scaleX: 0 }}
+                          animate={{
+                            scaleX:
+                              liveSummary.totalPracticed > 0
+                                ? Math.min(Math.max(liveSummary.overallAccuracy, 4), 100) / 100
+                                : 0,
+                          }}
+                          transition={{ duration: 0.55, ease: motionTokens.easing.smooth }}
+                          className="h-full w-full rounded-full bg-disha-purple dark:bg-disha-purple-light origin-left"
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <div className="p-2.5 rounded-2xl bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Last Test</p>
-                    <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5 truncate">
+
+                  <div className="rounded-2xl bg-[var(--disha-bg-subtle)] px-3 py-2.5 flex flex-col justify-between min-h-[70px]">
+                    <div className="flex items-center gap-1.5 text-[var(--disha-text-muted)]">
+                      <ClipboardCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span className="text-xs font-medium truncate">Last Test</span>
+                    </div>
+                    <p className="text-[15px] font-bold text-emerald-700 dark:text-emerald-400 tabular-nums mt-1 truncate leading-tight">
                       {liveSummary.lastTest
                         ? `${Math.round(liveSummary.lastTest.accuracy || 0)}% (${liveSummary.lastTest.score ?? 0})`
                         : "No Tests Yet"}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-2xl bg-white dark:bg-ink-900 border border-slate-200/80 dark:border-ink-600">
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Weak Topic</p>
-                    <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 mt-0.5 truncate">
+
+                  <button
+                    type="button"
+                    disabled={!liveSummary.weakest}
+                    onClick={() => {
+                      if (!liveSummary.weakest) return;
+                      handleSendMessage(
+                        `मेरा "${liveSummary.weakest.name}" टॉपिक कमज़ोर है (सटीकता ${liveSummary.weakest.accuracy}%, ${liveSummary.weakest.wrong} प्रश्न गलत)। मुझे इसके सबसे महत्वपूर्ण परीक्षा तथ्य और याद करने की आसान ट्रिक हिंदी में समझाएं।`
+                      );
+                    }}
+                    className={`rounded-2xl bg-[var(--disha-bg-subtle)] px-3 py-2.5 flex flex-col justify-between min-h-[70px] text-left transition-ui ${
+                      liveSummary.weakest
+                        ? "cursor-pointer hover:bg-amber-500/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                        : "cursor-default"
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 text-[var(--disha-text-muted)]">
+                      <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                      <span className="text-xs font-medium truncate">Weak Topic</span>
+                    </div>
+                    <p className="text-xs sm:text-[13px] font-bold text-amber-800 dark:text-amber-300 mt-1 truncate leading-tight tabular-nums">
                       {liveSummary.weakest
                         ? `${liveSummary.weakest.name} (${liveSummary.weakest.accuracy}%)`
                         : "No Data Yet"}
                     </p>
-                  </div>
+                  </button>
                 </div>
-              </div>
+              </motion.section>
 
               {/* 2-Column Smart Personal Action Grid */}
-              <div className="space-y-2">
-                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 block px-1">
-                  Smart Suggestions Based on Your Data
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => handleSendMessage("ACTION_WEAKNESS_POSTMORTEM")}
-                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-card cursor-pointer"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-disha-purple/12 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-                      <Target className="w-4.5 h-4.5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50">
-                        AI Weakness Diagnosis
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-                        {liveSummary.weakest
-                          ? `Analyze ${liveSummary.weakest.name} & key gaps`
-                          : "Full breakdown of your practice data"}
-                      </p>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0 mt-0.5" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleSendMessage(
-                        liveSummary.lastTest
-                          ? `मेरे पिछले टेस्ट "${liveSummary.lastTest.title || liveSummary.lastTest.type}" (स्कोर: ${liveSummary.lastTest.score ?? 0}, सटीकता: ${Math.round(liveSummary.lastTest.accuracy || 0)}%) का विश्लेषण करें और बताएं कि मैं अगली बार स्कोर कैसे बढ़ाऊँ?`
-                          : "मेरी अब तक की टेस्ट व अभ्यास परफॉर्मेंस का विश्लेषण करें और स्कोर बढ़ाने के लिए सटीक सुझाव दें।"
-                      )
-                    }
-                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-card cursor-pointer"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-emerald-600/12 dark:bg-emerald-600/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                      <ClipboardCheck className="w-4.5 h-4.5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50">
-                        Review Last Test
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-                        {liveSummary.lastTest
-                          ? `Score ${liveSummary.lastTest.score ?? 0} · ${Math.round(liveSummary.lastTest.accuracy || 0)}% accuracy`
-                          : "Test score & accuracy improvement tips"}
-                      </p>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0 mt-0.5" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleSendMessage(
-                        `मेरे गलत हुए ${liveSummary.totalWrong} प्रश्नों और कमज़ोर टॉपिक्स को ध्यान में रखते हुए, नेगेटिव मार्किंग कम करने और सही उत्तर चुनने की मेरी व्यक्तिगत रणनीति बताएं।`
-                      )
-                    }
-                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-card cursor-pointer"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-amber-500/12 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
-                      <TrendingUp className="w-4.5 h-4.5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50">
-                        Wrong Questions Fix Plan
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-                        {liveSummary.totalWrong > 0
-                          ? `Strategy for ${liveSummary.totalWrong} wrong questions`
-                          : "1/3 Negative Marking & Option E Strategy"}
-                      </p>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0 mt-0.5" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleSendMessage(
-                        `मेरी लक्ष्य परीक्षा ${liveSummary.targetExam} है। मेरे अभी तक के अभ्यास डेटा और कमजोर टॉपिक्स के आधार पर अगले 7 दिन का स्मार्ट रिवीजन टाइम-टेबल बनाइए।`
-                      )
-                    }
-                    className="text-left p-3.5 bg-white dark:bg-ink-800 hover:bg-slate-50 dark:hover:bg-ink-700 border border-slate-200 dark:border-ink-600 rounded-[20px] hover:border-disha-purple dark:hover:border-disha-purple-light transition-[border-color,background-color,box-shadow] flex items-start gap-3 group shadow-card cursor-pointer"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-indigo-500/12 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
-                      <Calendar className="w-4.5 h-4.5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-50">
-                        My 7-Day Revision Plan
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-                        Daily study schedule for {liveSummary.targetExam}
-                      </p>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-disha-purple shrink-0 mt-0.5" />
-                  </button>
+              <section className="space-y-2.5">
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-xs font-semibold tracking-wide text-[var(--disha-text-secondary)]">
+                    Smart Suggestions Based on Your Data
+                  </span>
                 </div>
-              </div>
 
-              {/* Dynamic Weak Topic Chips */}
-              {liveSummary.weakTopics.length > 0 && (
-                <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 block px-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {smartActionCards.map((card, index) => {
+                    const Icon = card.icon;
+                    return (
+                      <motion.button
+                        key={card.id}
+                        type="button"
+                        custom={index}
+                        variants={staggerItemCapped}
+                        initial={richMotion ? "hidden" : false}
+                        animate="show"
+                        whileTap={{ scale: 0.985 }}
+                        onClick={card.onClick}
+                        className="group min-h-[68px] text-left p-3.5 bg-[var(--disha-bg-surface)] hover:bg-[var(--disha-bg-subtle)]/50 border border-[var(--disha-border-subtle)] hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 rounded-[20px] shadow-card transition-ui flex items-center gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      >
+                        <div
+                          className={`w-11 h-11 rounded-xl ${card.toneClass} flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105`}
+                        >
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[13.5px] sm:text-sm font-semibold text-[var(--disha-text-primary)] leading-snug">
+                            {card.title}
+                          </p>
+                          <p className="text-xs text-[var(--disha-text-muted)] mt-0.5 line-clamp-1 leading-snug">
+                            {card.subtitle}
+                          </p>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-[var(--disha-text-muted)] group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-[transform,color] shrink-0" />
+                      </motion.button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Dynamic Weak Topic Chips OR Starter Exam Chips */}
+              {liveSummary.weakTopics.length > 0 ? (
+                <section className="space-y-2">
+                  <span className="text-xs font-semibold text-[var(--disha-text-secondary)] block px-1">
                     Instant Help on Weak Topics
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {liveSummary.weakTopics.map((topic) => (
-                      <button
+                      <motion.button
                         key={topic.id}
                         type="button"
+                        whileTap={{ scale: 0.96 }}
+                        transition={pressSpring}
                         onClick={() =>
                           handleSendMessage(
                             `मेरा "${topic.name}" टॉपिक कमज़ोर है (सटीकता ${topic.accuracy}%, ${topic.wrong} प्रश्न गलत)। मुझे इसके सबसे महत्वपूर्ण परीक्षा तथ्य और याद करने की आसान ट्रिक हिंदी में समझाएं।`
                           )
                         }
-                        className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-full bg-disha-purple/10 hover:bg-disha-purple/20 dark:bg-ink-700 dark:hover:bg-ink-600 border border-disha-purple/25 dark:border-disha-purple-light/30 text-xs font-medium text-disha-purple-deep dark:text-disha-purple-light cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                        className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-full bg-[var(--disha-bg-surface)] hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/15 border border-[var(--disha-border-subtle)] hover:border-disha-purple/45 text-xs font-semibold text-[var(--disha-text-primary)] cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                       >
-                         {topic.name} ({topic.accuracy}%)
-                      </button>
+                        <span
+                          className="w-2 h-2 rounded-full bg-rose-500 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{topic.name}</span>
+                        <span className="px-1.5 py-0.5 rounded-full bg-[var(--disha-bg-subtle)] text-disha-purple-deep dark:text-disha-purple-light tabular-nums font-semibold">
+                          {topic.accuracy}%
+                        </span>
+                      </motion.button>
                     ))}
                   </div>
-                </div>
+                </section>
+              ) : (
+                <section className="space-y-2">
+                  <span className="text-xs font-semibold text-[var(--disha-text-secondary)] block px-1">
+                    Popular Study Prompts
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {STARTER_TOPIC_CHIPS.map((chip) => (
+                      <motion.button
+                        key={chip.label}
+                        type="button"
+                        whileTap={{ scale: 0.96 }}
+                        transition={pressSpring}
+                        onClick={() => handleSendMessage(chip.prompt)}
+                        className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full bg-[var(--disha-bg-surface)] hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/15 border border-[var(--disha-border-subtle)] hover:border-disha-purple/45 text-xs font-semibold text-[var(--disha-text-secondary)] hover:text-disha-purple-deep dark:hover:text-disha-purple-light cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                      >
+                        <Sparkles className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light shrink-0" />
+                        <span>{chip.label}</span>
+                      </motion.button>
+                    ))}
+                  </div>
+                </section>
               )}
             </div>
           ) : (
-            messages.map((msg) => (
-              <motion.div
-                key={msg.id}
-                initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
-              >
-                <div
-                  className={`max-w-[88%] rounded-[20px] p-4 text-[13.5px] sm:text-[15.5px] leading-relaxed ${
- msg.role === "user"
- ? "bg-disha-purple text-white rounded-br-md shadow-card"
- : "bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50 rounded-bl-md shadow-card"
- }`}
+            messages.map((msg, idx) => {
+              const isUser = msg.role === "user";
+              const isThisStreaming =
+                !isUser && isStreamingActive && idx === messages.length - 1;
+
+              return (
+                <motion.div
+                  key={msg.id}
+                  initial={richMotion ? { opacity: 0, y: 10, scale: 0.988 } : { opacity: 0 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.2, ease: motionTokens.easing.smooth }}
+                  className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
                 >
-                  {msg.role === "assistant" ? (
-                    <div className="space-y-2.5">
-                      <AIMessageRenderer content={msg.content} />
-
-                      {/* Action Button inside Assistant Bubble if needed */}
-                      {msg.suggestedAction && (
-                        <div className="pt-2 border-t border-slate-200 dark:border-ink-600 mt-2">
-                          <button
-                            onClick={() => {
-                              triggerHaptic("light");
-                              if (msg.suggestedAction?.action === "start_remedial_session" && onStartSession) {
-                                const diag = diagnoseStudentWeaknesses(questions, chapters, subjects, progressStore || {});
-                                const session = createRemedialTestSession(diag, 15);
-                                if (session.questionIds.length > 0) {
-                                  onStartSession(session);
-                                  onClose();
-                                }
-                              } else if (msg.suggestedAction?.action === "open_premium_modal") {
-                                window.dispatchEvent(
-                                  new CustomEvent("open_premium_modal", { detail: { trigger: "ai_tutor" } })
-                                );
-                                onClose();
-                              } else if (msg.suggestedAction?.tab && onNavigateTab) {
-                                onNavigateTab(msg.suggestedAction.tab);
-                                onClose();
-                              }
-                            }}
-                            className="min-h-[44px] px-3.5 py-2 bg-disha-purple hover:bg-disha-purple-deep text-white font-semibold rounded-xl text-sm flex items-center gap-1.5 transition-ui cursor-pointer shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                          >
-                            <span>{msg.suggestedAction.label}</span>
-                            <ArrowRight className="w-4 h-4 text-white/70 shrink-0" />
-                          </button>
-                        </div>
-                      )}
-
-                      {/* Audio Read-Aloud & Copy Buttons */}
-                      <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/60 dark:border-ink-600/60 text-xs text-slate-400">
-                        <span>{msg.timestamp}</span>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => handleCopyMessage(msg.id, msg.content)}
-                            className="flex items-center gap-1 min-h-[44px] px-2.5 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-ink-700 text-slate-500 dark:text-slate-200 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                            title="Copy answer"
-                          >
-                            {copiedId === msg.id ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 text-emerald-700" />
-                                <span className="text-emerald-700 dark:text-emerald-400 font-medium">Copied</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3.5 h-3.5" />
-                                <span>Copy</span>
-                              </>
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleToggleSpeak(msg.id, msg.content)}
-                            className={`flex items-center gap-1 min-h-[40px] px-2.5 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-ink-700 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
- speakingId === msg.id ? "text-disha-purple dark:text-disha-purple-light font-semibold" : "text-slate-500 dark:text-slate-200"
- }`}
-                          >
-                            {speakingId === msg.id ? (
-                              <>
-                                <VolumeX className="w-3.5 h-3.5" />
-                                <span>Stop</span>
-                              </>
-                            ) : (
-                              <>
-                                <Volume2 className="w-3.5 h-3.5" />
-                                <span>Listen</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div>
-                      <p className="whitespace-pre-wrap text-[13.5px] sm:text-[15.5px] leading-relaxed font-medium">{msg.content}</p>
-                      <span className="text-xs text-slate-200 block text-right mt-1.5">
+                  {isUser ? (
+                    <div className="max-w-[88%] sm:max-w-[78%] rounded-[20px] rounded-br-md disha-btn-gradient text-white px-4 py-3 shadow-card border border-white/15">
+                      <p className="whitespace-pre-wrap text-[14px] sm:text-[15px] leading-[1.6] font-medium break-words">
+                        {msg.content}
+                      </p>
+                      <span className="text-xs text-white/75 block text-right mt-1.5 tabular-nums">
                         {msg.timestamp}
                       </span>
                     </div>
+                  ) : (
+                    <article className="w-full max-w-[96%] sm:max-w-[88%] rounded-[20px] rounded-tl-md bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] shadow-card overflow-hidden">
+                      {/* Compact Assistant Meta Header */}
+                      <div className="px-4 pt-3 pb-2 flex items-center justify-between gap-2 border-b border-[var(--disha-border-subtle)]/60">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="w-6 h-6 rounded-lg disha-hero-gradient flex items-center justify-center shrink-0">
+                            <DishaAIIcon size={15} />
+                          </span>
+                          <span className="text-xs font-bold text-[var(--disha-text-primary)] tracking-tight">
+                            Disha AI
+                          </span>
+                          {isThisStreaming && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple-deep dark:text-disha-purple-light text-xs font-semibold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light animate-pulse" />
+                              Writing...
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-xs text-[var(--disha-text-muted)] tabular-nums shrink-0">
+                          {msg.timestamp}
+                        </span>
+                      </div>
+
+                      {/* Rendered Markdown / Math Content */}
+                      <div className="px-4 py-3.5 space-y-3">
+                        <AIMessageRenderer content={msg.content} />
+
+                        {isThisStreaming && (
+                          <span
+                            aria-hidden="true"
+                            className="inline-block w-2 h-4 rounded-xs bg-disha-purple dark:bg-disha-purple-light align-middle animate-pulse"
+                          />
+                        )}
+
+                        {/* Action Button inside Assistant Card if needed */}
+                        {msg.suggestedAction && (
+                          <div className="pt-2">
+                            <motion.button
+                              type="button"
+                              whileTap={{ scale: 0.97 }}
+                              transition={pressSpring}
+                              onClick={() => {
+                                triggerHaptic("light");
+                                if (msg.suggestedAction?.action === "start_remedial_session" && onStartSession) {
+                                  const diag = diagnoseStudentWeaknesses(
+                                    questions,
+                                    chapters,
+                                    subjects,
+                                    progressStore || {}
+                                  );
+                                  const session = createRemedialTestSession(diag, 15);
+                                  if (session.questionIds.length > 0) {
+                                    onStartSession(session);
+                                    onClose();
+                                  }
+                                } else if (msg.suggestedAction?.action === "open_premium_modal") {
+                                  window.dispatchEvent(
+                                    new CustomEvent("open_premium_modal", { detail: { trigger: "ai_tutor" } })
+                                  );
+                                  onClose();
+                                } else if (msg.suggestedAction?.tab && onNavigateTab) {
+                                  onNavigateTab(msg.suggestedAction.tab);
+                                  onClose();
+                                }
+                              }}
+                              className="min-h-[44px] px-4 py-2 disha-btn-gradient text-white font-semibold rounded-xl text-xs sm:text-sm inline-flex items-center gap-2 transition-ui cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                            >
+                              <span>{msg.suggestedAction.label}</span>
+                              <ArrowRight className="w-4 h-4 text-white/80 shrink-0" />
+                            </motion.button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Audio Read-Aloud & Copy Footer */}
+                      <div className="px-3 py-1.5 bg-[var(--disha-bg-subtle)]/45 border-t border-[var(--disha-border-subtle)]/60 flex items-center justify-end gap-1">
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.94 }}
+                          onClick={() => handleCopyMessage(msg.id, msg.content)}
+                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl hover:bg-[var(--disha-bg-surface)] text-xs font-semibold text-[var(--disha-text-secondary)] transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                          title="Copy answer"
+                        >
+                          {copiedId === msg.id ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                              <span className="text-emerald-700 dark:text-emerald-400">Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5" />
+                              <span>Copy</span>
+                            </>
+                          )}
+                        </motion.button>
+
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.94 }}
+                          onClick={() => handleToggleSpeak(msg.id, msg.content)}
+                          className={`inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl hover:bg-[var(--disha-bg-surface)] text-xs font-semibold transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                            speakingId === msg.id
+                              ? "text-disha-purple dark:text-disha-purple-light bg-[var(--disha-bg-surface)] shadow-xs"
+                              : "text-[var(--disha-text-secondary)]"
+                          }`}
+                        >
+                          {speakingId === msg.id ? (
+                            <>
+                              <SpeakingBars animate={richMotion} />
+                              <span>Stop</span>
+                              <VolumeX className="w-3.5 h-3.5 opacity-75" />
+                            </>
+                          ) : (
+                            <>
+                              <Volume2 className="w-3.5 h-3.5" />
+                              <span>Listen</span>
+                            </>
+                          )}
+                        </motion.button>
+                      </div>
+                    </article>
                   )}
+                </motion.div>
+              );
+            })
+          )}
+
+          {/* Branded Thinking Card */}
+          <AnimatePresence>
+            {isLoading && lastMessage?.role !== "assistant" && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+                className="flex items-start"
+              >
+                <div className="max-w-[90%] sm:max-w-sm px-4 py-3.5 bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] rounded-[20px] rounded-tl-md shadow-card flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-xl disha-hero-gradient flex items-center justify-center shrink-0">
+                    <DishaAIIcon size={20} glow />
+                  </div>
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2 text-[13.5px] font-semibold text-disha-purple-deep dark:text-disha-purple-light">
+                      <span className="inline-flex items-center gap-1" aria-hidden="true">
+                        {[0, 1, 2].map((dot) => (
+                          <motion.span
+                            key={dot}
+                            animate={richMotion ? { y: [0, -4, 0], opacity: [0.55, 1, 0.55] } : undefined}
+                            transition={
+                              richMotion
+                                ? {
+                                    duration: 0.72,
+                                    repeat: Infinity,
+                                    delay: dot * 0.14,
+                                    ease: "easeInOut",
+                                  }
+                                : undefined
+                            }
+                            className="w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light"
+                          />
+                        ))}
+                      </span>
+                      <span>Disha AI is preparing your answer...</span>
+                    </div>
+                    <p className="text-xs text-[var(--disha-text-muted)] transition-opacity duration-200">
+                      {THINKING_PHRASES[thinkingPhraseIdx]}
+                    </p>
+                  </div>
                 </div>
               </motion.div>
-            ))
-          )}
+            )}
+          </AnimatePresence>
 
-          {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.18 }}
-              className="flex items-start gap-2.5"
-            >
-              <div className="w-8 h-8 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 border border-disha-purple/20 dark:border-disha-purple-light/25 flex items-center justify-center shrink-0">
-                <Bot className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
-              </div>
-              <div className="p-3.5 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-2xl rounded-bl-md shadow-card space-y-1.5">
-                <div className="flex items-center gap-2 text-[13.5px] font-semibold text-disha-purple dark:text-disha-purple-light">
-                  <span className="inline-flex items-center gap-1" aria-hidden="true">
-                    {[0, 1, 2].map((dot) => (
-                      <motion.span
-                        key={dot}
-                        animate={{ y: [0, -4, 0] }}
-                        transition={{ duration: 0.65, repeat: Infinity, delay: dot * 0.14, ease: "easeInOut" }}
-                        className="w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light"
-                      />
-                    ))}
-                  </span>
-                  <span>Disha AI is preparing your answer...</span>
-                </div>
-                <p className="text-[12px] text-slate-500 dark:text-slate-400">
-                  Analyzing exam facts &amp; concepts...
-                </p>
-              </div>
-            </motion.div>
-          )}
-
-          <div ref={messagesEndRef} />
+          <div ref={messagesEndRef} className="h-1" />
         </div>
 
-        {/* Bottom Input Box with Quick Mode Pills */}
-        <div className="px-3 pt-2 pb-[calc(12px+env(safe-area-inset-bottom,0px))] bg-white dark:bg-ink-800 border-t border-slate-200 dark:border-ink-600 shrink-0 space-y-2">
+        {/* Floating Scroll-to-Bottom Pill */}
+        <AnimatePresence>
+          {showScrollBottom && (
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, scale: 0.85, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.85, y: 8 }}
+              whileTap={{ scale: 0.92 }}
+              transition={pressSpring}
+              onClick={() => scrollToBottom("smooth")}
+              aria-label="Scroll to latest message"
+              className="absolute right-4 bottom-[148px] z-20 w-10 h-10 rounded-full bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] text-disha-purple dark:text-disha-purple-light shadow-pop flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+            >
+              <ArrowDown className="w-4 h-4" />
+            </motion.button>
+          )}
+        </AnimatePresence>
+
+        {/* Bottom Composer Dock */}
+        <div className="px-3 sm:px-4 pt-2.5 pb-[calc(12px+env(safe-area-inset-bottom,0px))] bg-[var(--disha-bg-surface)] border-t border-[var(--disha-border-subtle)] shrink-0 space-y-2.5">
+          {/* Quick Mode Pills Strip */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            {QUICK_MODE_PILLS.map((pill, idx) => (
-              <button
-                key={idx}
-                type="button"
-                disabled={isLoading}
-                onClick={() => handleSendMessage(pill.prompt)}
-                className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-full bg-slate-100 hover:bg-disha-purple/10 dark:bg-ink-700 dark:hover:bg-ink-600 border border-slate-200 dark:border-ink-600 text-xs font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer transition-ui disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-              >
-                {pill.label}
-              </button>
-            ))}
+            {QUICK_MODE_PILLS.map((pill) => {
+              const Icon = pill.icon;
+              return (
+                <motion.button
+                  key={pill.label}
+                  type="button"
+                  whileTap={{ scale: 0.95 }}
+                  disabled={isBusy}
+                  onClick={() => handleSendMessage(pill.prompt)}
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-full bg-[var(--disha-bg-subtle)] hover:bg-disha-purple/12 dark:hover:bg-disha-purple-light/18 border border-transparent hover:border-disha-purple/30 text-xs font-semibold text-[var(--disha-text-secondary)] hover:text-disha-purple-deep dark:hover:text-disha-purple-light whitespace-nowrap shrink-0 cursor-pointer transition-ui disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                >
+                  <Icon className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light shrink-0" />
+                  <span>{pill.label}</span>
+                </motion.button>
+              );
+            })}
           </div>
+
+          {/* Voice Recording Status Banner */}
+          <AnimatePresence>
+            {isListening && (
+              <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 6 }}
+                transition={{ duration: 0.16 }}
+                className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-rose-600 animate-pulse shrink-0" />
+                  <span>Listening in Hindi / Hinglish... speak now</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleSpeechRecognition}
+                  className="underline font-bold cursor-pointer"
+                >
+                  Done
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Unified Composer Capsule */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleSendMessage();
             }}
-            className="flex items-center gap-2"
+            className="flex items-end gap-2 p-1.5 rounded-2xl bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] focus-within:bg-[var(--disha-bg-surface)] focus-within:border-disha-purple dark:focus-within:border-disha-purple-light focus-within:ring-2 focus-within:ring-disha-purple/18 transition-ui"
           >
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.92 }}
+              transition={pressSpring}
               onClick={toggleSpeechRecognition}
               aria-label={isListening ? "Stop Microphone" : "Voice Input"}
               title={isListening ? "Stop Microphone" : "Voice Input"}
-              className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
- isListening
- ? "bg-rose-600 text-white border-rose-700"
- : "bg-slate-100 dark:bg-ink-700 text-slate-700 dark:text-slate-100 border-slate-200 dark:border-ink-600 hover:bg-slate-200 dark:hover:bg-ink-700"
- }`}
+              className={`w-11 h-11 rounded-xl flex items-center justify-center transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                isListening
+                  ? "bg-rose-600 text-white shadow-xs"
+                  : "text-[var(--disha-text-secondary)] hover:bg-[var(--disha-bg-surface)] hover:text-disha-purple dark:hover:text-disha-purple-light"
+              }`}
             >
               {isListening ? <MicOff className="w-4.5 h-4.5" /> : <Mic className="w-4.5 h-4.5" />}
-            </button>
+            </motion.button>
 
-            <input
-              type="text"
+            <textarea
+              ref={textareaRef}
+              rows={1}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSendMessage();
+                }
+              }}
               placeholder={isListening ? "Listening... speak now" : "Ask your exam doubt or question..."}
               disabled={isLoading}
-              className="flex-1 min-w-0 min-h-[48px] px-4 py-2.5 bg-slate-100 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl text-base sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-disha-purple dark:focus:ring-disha-purple-light transition-ui"
+              aria-label="Ask your exam doubt or question"
+              className="flex-1 min-w-0 min-h-[44px] max-h-[112px] py-2.5 px-1.5 bg-transparent text-[15px] sm:text-sm font-medium leading-[1.5] text-[var(--disha-text-primary)] placeholder:text-[var(--disha-text-muted)] focus:outline-none resize-none no-scrollbar"
             />
 
-            {isLoading ? (
-              <button
+            {isBusy ? (
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.92 }}
+                transition={pressSpring}
                 onClick={handleStopGenerating}
                 aria-label="Stop generating"
                 title="Stop generating"
-                className="w-11 h-11 bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-xs flex items-center justify-center transition-ui active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                className="w-11 h-11 bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-xs flex items-center justify-center transition-ui shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
               >
                 <Square className="w-4 h-4 fill-current" />
-              </button>
+              </motion.button>
             ) : (
-              <button
+              <motion.button
                 type="submit"
+                whileTap={{ scale: 0.92 }}
+                transition={pressSpring}
                 disabled={!inputText.trim() || isLoading}
                 aria-label="Send message"
-                className="w-11 h-11 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl shadow-xs disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-ui active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                className="w-11 h-11 disha-btn-gradient text-white rounded-xl shadow-xs disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center transition-ui shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 <Send className="w-4.5 h-4.5" />
-              </button>
+              </motion.button>
             )}
           </form>
         </div>

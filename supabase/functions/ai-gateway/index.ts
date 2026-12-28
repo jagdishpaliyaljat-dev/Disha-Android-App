@@ -56,14 +56,17 @@ const CHAT_MAX_REQ = 30;
 const GUEST_CHAT_MAX_REQ = 12;
 const chatHits = new Map<string, { start: number; count: number }>();
 
-// Per-isolate short-TTL cache for active AI key pool & rotation policy so DB pool pressure never stalls chat
-const KEY_POOL_CACHE_TTL_MS = 30_000;
+// Per-isolate cache for active AI key pool & rotation policy so DB pool pressure never stalls chat.
+// Failures update the cache immediately and admin edits invalidate it, so 5m TTL + stale-while-revalidate
+// eliminates repeated multi-second DB reads before the LLM can start streaming.
+const KEY_POOL_CACHE_TTL_MS = 300_000;
 let cachedKeyPool: {
   keys: any[];
   policy: string;
   rrIndex: number;
   fetchedAt: number;
 } | null = null;
+let keyPoolRefreshInFlight: Promise<any> | null = null;
 let localRrOffset = 0;
 
 function invalidateKeyPoolCache() {
@@ -653,9 +656,14 @@ export async function callProviderChatStream(params: {
   systemPrompt?: string;
   temperature?: number;
   connectMs?: number;
+  maxOutputTokens?: number;
   onDelta: (delta: string) => void;
 }): Promise<{ text: string; model: string; usage?: Partial<UsageStats> }> {
-  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, connectMs, onDelta } = params;
+  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, connectMs, maxOutputTokens, onDelta } = params;
+  const resolvedMaxOutputTokens =
+    typeof maxOutputTokens === "number" && Number.isFinite(maxOutputTokens)
+      ? Math.min(8192, Math.max(256, Math.round(maxOutputTokens)))
+      : 8192;
 
   if (provider === "cliproxy") {
     const err: any = new Error("Local proxy cannot be invoked from cloud Edge Function");
@@ -677,7 +685,7 @@ export async function callProviderChatStream(params: {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
         temperature,
-        maxOutputTokens: 8192,
+        maxOutputTokens: resolvedMaxOutputTokens,
         ...(includeZeroThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
       },
       ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
@@ -799,7 +807,7 @@ export async function callProviderChatStream(params: {
       },
       body: JSON.stringify({
         model: activeModel,
-        max_tokens: 8192,
+        max_tokens: resolvedMaxOutputTokens,
         temperature,
         stream: true,
         ...(systemPrompt ? { system: systemPrompt } : {}),
@@ -885,7 +893,7 @@ export async function callProviderChatStream(params: {
       model: activeModel,
       messages,
       temperature,
-      max_tokens: 8192,
+      max_tokens: resolvedMaxOutputTokens,
       stream: true,
       ...(provider === "openai" || provider === "groq" ? { stream_options: { include_usage: true } } : {}),
     }),
@@ -1098,6 +1106,154 @@ Deno.serve(async (req: Request) => {
 
   const action = String(body?.action || "chat").trim();
 
+  // Shared fast key-pool loader with parallel PostgREST reads + stale-while-revalidate caching
+  const fetchKeyPoolFresh = async () => {
+    const startedAt = Date.now();
+    return await withSoftTimeout(
+      (async () => {
+        const dbUrl = Deno.env.get("SUPABASE_DB_URL") || "";
+        if (dbUrl) {
+          try {
+            const pgMod: any = await import("jsr:@db/postgres");
+            const client: any = new pgMod.Client(dbUrl);
+            try {
+              await client.connect();
+              const [keysRes, rotRes] = await Promise.all([
+                client.queryObject("select * from public.admin_ai_keys where enabled = true order by priority asc"),
+                client
+                  .queryObject("select policy, rr_index from public.admin_ai_rotation_settings where id = 'default' limit 1")
+                  .catch((e: any) => {
+                    console.log("[ai-gateway] rotation settings pg error", String(e?.message || e));
+                    return { rows: [] };
+                  }),
+              ]);
+              const keysData = keysRes.rows || [];
+              const rot = rotRes?.rows?.[0] || null;
+              console.log("[ai-gateway] key pool", `pg fetched ${keysData.length} ms ${Date.now() - startedAt}`);
+              return { keys: keysData, rot };
+            } finally {
+              try { await client.end(); } catch {}
+            }
+          } catch (e: any) {
+            console.log("[ai-gateway] key pool", `pg failed ${String(e?.name || "")} ${String(e?.message || e)} - falling back to PostgREST`);
+          }
+        }
+        try {
+          const base = supabaseUrl.replace(/\/$/, "");
+          const headers: Record<string, string> = {
+            apikey: serviceKey,
+            Accept: "application/json",
+            "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36",
+          };
+          if (serviceKey.startsWith("eyJ")) headers.Authorization = `Bearer ${serviceKey}`;
+          const keysUrl = `${base}/rest/v1/admin_ai_keys?select=*&enabled=eq.true&order=priority.asc`;
+          const rotUrl = `${base}/rest/v1/admin_ai_rotation_settings?select=policy,rr_index&id=eq.default`;
+
+          // Fetch keys AND rotation policy in parallel instead of serially
+          const [keysRes, rotRes] = await Promise.all([
+            fetch(keysUrl, { headers, signal: AbortSignal.timeout(4_500) }).catch(() => null),
+            fetch(rotUrl, { headers, signal: AbortSignal.timeout(2_500) }).catch(() => null),
+          ]);
+
+          let keysData: any = null;
+          if (keysRes && keysRes.ok) {
+            keysData = await keysRes.json().catch(() => null);
+          } else {
+            try {
+              const r2 = await fetch(keysUrl, {
+                headers: { ...headers, Authorization: `Bearer ${serviceKey}` },
+                signal: AbortSignal.timeout(4_500),
+              });
+              if (r2.ok) keysData = await r2.json().catch(() => null);
+            } catch {}
+          }
+          if (!Array.isArray(keysData)) return null;
+
+          let rot: any = null;
+          if (rotRes && rotRes.ok) {
+            const rotData = await rotRes.json().catch(() => null);
+            rot = Array.isArray(rotData) ? rotData[0] || null : null;
+          }
+          console.log("[ai-gateway] key pool", `rest fetched ${keysData.length} ms ${Date.now() - startedAt}`);
+          return { keys: keysData, rot };
+        } catch (e: any) {
+          console.log("[ai-gateway] key pool", `error ${String(e?.name || "")} ${String(e?.message || e)} ms ${Date.now() - startedAt}`);
+          return null;
+        }
+      })(),
+      6_500,
+      null
+    );
+  };
+
+  const getKeyPoolFast = async (nowMs: number) => {
+    if (cachedKeyPool) {
+      const age = nowMs - cachedKeyPool.fetchedAt;
+      if (age < KEY_POOL_CACHE_TTL_MS) {
+        return cachedKeyPool;
+      }
+      // Stale-while-revalidate: serve cached pool instantly (0ms) and refresh silently in background
+      if (!keyPoolRefreshInFlight) {
+        keyPoolRefreshInFlight = fetchKeyPoolFresh()
+          .then((res) => {
+            if (res && Array.isArray(res.keys) && res.keys.length > 0) {
+              cachedKeyPool = {
+                keys: res.keys,
+                policy: String(res.rot?.policy || "priority_failover"),
+                rrIndex: Number(res.rot?.rr_index || 0) || 0,
+                fetchedAt: Date.now(),
+              };
+            }
+          })
+          .finally(() => {
+            keyPoolRefreshInFlight = null;
+          });
+      }
+      return cachedKeyPool;
+    }
+
+    if (!keyPoolRefreshInFlight) {
+      keyPoolRefreshInFlight = fetchKeyPoolFresh()
+        .then((res) => {
+          if (res && Array.isArray(res.keys) && res.keys.length > 0) {
+            cachedKeyPool = {
+              keys: res.keys,
+              policy: String(res.rot?.policy || "priority_failover"),
+              rrIndex: Number(res.rot?.rr_index || 0) || 0,
+              fetchedAt: Date.now(),
+            };
+            return cachedKeyPool;
+          }
+          return null;
+        })
+        .finally(() => {
+          keyPoolRefreshInFlight = null;
+        });
+    }
+    const loaded = await keyPoolRefreshInFlight;
+    if (loaded) return loaded;
+    const retry = await fetchKeyPoolFresh();
+    if (retry && Array.isArray(retry.keys) && retry.keys.length > 0) {
+      cachedKeyPool = {
+        keys: retry.keys,
+        policy: String(retry.rot?.policy || "priority_failover"),
+        rrIndex: Number(retry.rot?.rr_index || 0) || 0,
+        fetchedAt: Date.now(),
+      };
+      return cachedKeyPool;
+    }
+    return cachedKeyPool;
+  };
+
+  // ---- Zero-cost warmup endpoint invoked when student opens Disha AI ----
+  if (action === "ping") {
+    const isWarm = Boolean(cachedKeyPool && Date.now() - cachedKeyPool.fetchedAt < KEY_POOL_CACHE_TTL_MS);
+    if (!isWarm) {
+      void getKeyPoolFast(Date.now()).catch(() => {});
+    }
+    return json({ ok: true, warm: isWarm }, 200);
+  }
+
   // ---- Student (Signed-in or Guest) / Admin AI Chat Proxy (never exposes keys) ----
   if (action === "chat") {
     const authHeader = req.headers.get("authorization") || req.headers.get("Authorization") || "";
@@ -1106,6 +1262,10 @@ Deno.serve(async (req: Request) => {
     if (!token && !apiKeyHeader) {
       return json({ error: "Authentication required for AI chat" }, 401);
     }
+
+    const nowMs = Date.now();
+    // Kick off AI key-pool lookup immediately so it runs in parallel with auth, rate-limit, and quota checks!
+    const keyPoolPromise = getKeyPoolFast(nowMs);
 
     let rateLimitKey = "";
     let rateLimitMax = GUEST_CHAT_MAX_REQ;
@@ -1117,7 +1277,7 @@ Deno.serve(async (req: Request) => {
       try {
         const { data: chatAuthData, error: chatAuthErr } = await withSoftTimeout(
           adminClient.auth.getUser(token),
-          3_500,
+          3_000,
           { data: { user: null }, error: new Error("Auth check timed out") } as any
         );
         const userObj = chatAuthData?.user;
@@ -1144,16 +1304,6 @@ Deno.serve(async (req: Request) => {
       rateLimitMax = GUEST_CHAT_MAX_REQ;
     }
 
-    const chatLimit = await checkDistributedRateLimit(adminClient, {
-      key: `fn:ai-gateway:${rateLimitKey}`,
-      limit: rateLimitMax,
-      windowMs: CHAT_WINDOW_MS,
-      fallbackMap: chatHits,
-    });
-    if (!chatLimit.allowed) {
-      return json({ error: "Too many AI requests. Please wait a minute and retry." }, 429);
-    }
-
     const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
     const systemPrompt = typeof body.systemPrompt === "string" ? body.systemPrompt.trim() : "";
     const temperature = typeof body.temperature === "number" && Number.isFinite(body.temperature)
@@ -1163,6 +1313,12 @@ Deno.serve(async (req: Request) => {
     const wantsStream = Boolean(body.stream) && !jsonMode;
     const queryType = typeof body.queryType === "string" && body.queryType.trim() ? body.queryType.trim().slice(0, 40) : "doubt";
     const purpose = typeof body.purpose === "string" ? body.purpose.trim() : "";
+    const requestedMaxTokens =
+      typeof body.maxOutputTokens === "number" && Number.isFinite(body.maxOutputTokens)
+        ? Math.min(8192, Math.max(256, Math.round(body.maxOutputTokens)))
+        : wantsStream
+          ? 2048
+          : undefined;
 
     if (!prompt || prompt.length > 16000) {
       return json({ error: "Prompt must be between 1 and 16000 characters" }, 400);
@@ -1171,7 +1327,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "System prompt exceeds allowed length" }, 400);
     }
 
-    // Server-side quota / VIP entitlement enforcement for signed-in students (skip only for verified admins running admin_ping)
+    // Run rate limit check AND signed-in quota check in parallel (saving a full DB round-trip before streaming)
     let isVerifiedAdminPing = false;
     if (chatUser && purpose === "admin_ping") {
       try {
@@ -1181,158 +1337,66 @@ Deno.serve(async (req: Request) => {
         isVerifiedAdminPing = false;
       }
     }
-    if (chatUser && !isVerifiedAdminPing) {
+
+    const rateLimitPromise = checkDistributedRateLimit(adminClient, {
+      key: `fn:ai-gateway:${rateLimitKey}`,
+      limit: rateLimitMax,
+      windowMs: CHAT_WINDOW_MS,
+      fallbackMap: chatHits,
+    });
+
+    const quotaPromise = (async () => {
+      if (!chatUser || isVerifiedAdminPing) return null;
       try {
         const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || apiKeyHeader;
-        if (anonKey) {
-          const userClient = createClient(supabaseUrl, anonKey, {
-            auth: { persistSession: false, autoRefreshToken: false },
-            global: { headers: { Authorization: `Bearer ${token}` } },
-          });
-          const idemKey = typeof body.idempotencyKey === "string" ? body.idempotencyKey.trim() : null;
-          const { data: quotaData, error: quotaErr } = await withSoftTimeout(
-            userClient.rpc("consume_feature_quota", {
-              p_feature_key: "ai_tutor",
-              p_amount: 1,
-              p_idempotency_key: idemKey || null,
-            }),
-            3_500,
-            { data: null, error: new Error("Quota check timed out") } as any
-          );
-          if (!quotaErr && quotaData && quotaData.allowed === false) {
-            const reason = String(quotaData.reason || "quota_exceeded");
-            const status = reason.includes("limit_exceeded") ? 429 : 403;
-            return json(
-              {
-                code: reason,
-                error: quotaData.message || "Disha AI Tutor quota limit reached.",
-              },
-              status
-            );
-          }
+        if (!anonKey) return null;
+        const userClient = createClient(supabaseUrl, anonKey, {
+          auth: { persistSession: false, autoRefreshToken: false },
+          global: { headers: { Authorization: `Bearer ${token}` } },
+        });
+        const idemKey = typeof body.idempotencyKey === "string" ? body.idempotencyKey.trim() : null;
+        const { data: quotaData, error: quotaErr } = await withSoftTimeout(
+          userClient.rpc("consume_feature_quota", {
+            p_feature_key: "ai_tutor",
+            p_amount: 1,
+            p_idempotency_key: idemKey || null,
+          }),
+          2_500,
+          { data: null, error: new Error("Quota check timed out") } as any
+        );
+        if (!quotaErr && quotaData && quotaData.allowed === false) {
+          return quotaData;
         }
       } catch {
         // Non-fatal fallback if RPC is temporarily unreachable
       }
+      return null;
+    })();
+
+    const [chatLimit, deniedQuota, poolObj] = await Promise.all([
+      rateLimitPromise,
+      quotaPromise,
+      keyPoolPromise,
+    ]);
+
+    if (!chatLimit.allowed) {
+      return json({ error: "Too many AI requests. Please wait a minute and retry." }, 429);
+    }
+    if (deniedQuota) {
+      const reason = String(deniedQuota.reason || "quota_exceeded");
+      const status = reason.includes("limit_exceeded") ? 429 : 403;
+      return json(
+        {
+          code: reason,
+          error: deniedQuota.message || "Disha AI Tutor quota limit reached.",
+        },
+        status
+      );
     }
 
-    const nowMs = Date.now();
-    let keys: any[] | null = null;
-    let rotPolicy = "priority_failover";
-    let rotRrIndex = 0;
-
-    let poolDiag = "not-run";
-    if (cachedKeyPool && nowMs - cachedKeyPool.fetchedAt < KEY_POOL_CACHE_TTL_MS) {
-      keys = cachedKeyPool.keys;
-      rotPolicy = cachedKeyPool.policy;
-      rotRrIndex = cachedKeyPool.rrIndex;
-    } else {
-      const fetchKeyPoolOnce = async () => {
-        const startedAt = Date.now();
-        return await withSoftTimeout(
-          (async () => {
-            const dbUrl = Deno.env.get("SUPABASE_DB_URL") || "";
-            if (dbUrl) {
-              try {
-                const pgMod: any = await import("jsr:@db/postgres");
-                const client: any = new pgMod.Client(dbUrl);
-                try {
-                  await client.connect();
-                  const keysRes = await client.queryObject("select * from public.admin_ai_keys where enabled = true order by priority asc");
-                  let rot: any = null;
-                  try {
-                    const rotRes = await client.queryObject("select policy, rr_index from public.admin_ai_rotation_settings where id = 'default' limit 1");
-                    rot = rotRes.rows?.[0] || null;
-                  } catch (e: any) {
-                    console.log("[ai-gateway] rotation settings pg error", String(e?.message || e));
-                  }
-                  const keysData = keysRes.rows || [];
-                  poolDiag = "pg fetched " + keysData.length + " ms " + (Date.now() - startedAt);
-                  console.log("[ai-gateway] key pool", poolDiag);
-                  return { keys: keysData, rot };
-                } finally {
-                  try { await client.end(); } catch {}
-                }
-              } catch (e: any) {
-                poolDiag = "pg failed " + String(e?.name || "") + " " + String(e?.message || e) + " - falling back to PostgREST";
-                console.log("[ai-gateway] key pool", poolDiag);
-              }
-            }
-            try {
-              const base = supabaseUrl.replace(/\/$/, "");
-              const headers: Record<string, string> = {
-                apikey: serviceKey,
-                Accept: "application/json",
-                "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36",
-              };
-              if (serviceKey.startsWith("eyJ")) headers.Authorization = `Bearer ${serviceKey}`;
-              const keysUrl = `${base}/rest/v1/admin_ai_keys?select=*&enabled=eq.true&order=priority.asc`;
-              let keysData: any = null;
-              let firstStatus = 0;
-              try {
-                const r1 = await fetch(keysUrl, { headers, signal: AbortSignal.timeout(8_000) });
-                firstStatus = r1.status;
-                if (r1.ok) keysData = await r1.json().catch(() => null);
-              } catch { firstStatus = -1; }
-              if (!Array.isArray(keysData)) {
-                try {
-                  const r2 = await fetch(keysUrl, {
-                    headers: { ...headers, Authorization: `Bearer ${serviceKey}` },
-                    signal: AbortSignal.timeout(8_000),
-                  });
-                  if (r2.ok) keysData = await r2.json().catch(() => null);
-                  poolDiag = "rest try1=" + firstStatus + " try2=" + r2.status + " ms " + (Date.now() - startedAt);
-                } catch (e: any) {
-                  poolDiag = "rest try1=" + firstStatus + " try2err=" + String(e?.name || e?.message || e);
-                }
-                console.log("[ai-gateway] key pool", poolDiag);
-                if (!Array.isArray(keysData)) return null;
-              }
-              let rot: any = null;
-              try {
-                const rotRes = await fetch(`${base}/rest/v1/admin_ai_rotation_settings?select=policy,rr_index&id=eq.default`, {
-                  headers,
-                  signal: AbortSignal.timeout(3_000),
-                });
-                if (rotRes.ok) {
-                  const rotData = await rotRes.json().catch(() => null);
-                  rot = Array.isArray(rotData) ? rotData[0] || null : null;
-                }
-              } catch {}
-              poolDiag = "rest fetched " + (Array.isArray(keysData) ? keysData.length : -1) + " ms " + (Date.now() - startedAt);
-              console.log("[ai-gateway] key pool", poolDiag);
-              return { keys: Array.isArray(keysData) ? keysData : null, rot };
-            } catch (e: any) {
-              poolDiag = "error " + String(e?.name || "") + " " + String(e?.message || e) + " ms " + (Date.now() - startedAt);
-              console.log("[ai-gateway] key pool", poolDiag);
-              return null;
-            }
-          })(),
-          10_000,
-          null
-        );
-      };
-      let dbPoolResult = await fetchKeyPoolOnce();
-      if (!dbPoolResult || !Array.isArray(dbPoolResult.keys) || dbPoolResult.keys.length === 0) {
-        dbPoolResult = await fetchKeyPoolOnce();
-      }
-
-      if (dbPoolResult && Array.isArray(dbPoolResult.keys) && dbPoolResult.keys.length > 0) {
-        keys = dbPoolResult.keys;
-        rotPolicy = String(dbPoolResult.rot?.policy || "priority_failover");
-        rotRrIndex = Number(dbPoolResult.rot?.rr_index || 0) || 0;
-        cachedKeyPool = {
-          keys,
-          policy: rotPolicy,
-          rrIndex: rotRrIndex,
-          fetchedAt: nowMs,
-        };
-      } else if (cachedKeyPool) {
-        keys = cachedKeyPool.keys;
-        rotPolicy = cachedKeyPool.policy;
-        rotRrIndex = cachedKeyPool.rrIndex;
-      }
-    }
+    const keys: any[] | null = poolObj?.keys || null;
+    const rotPolicy = String(poolObj?.policy || "priority_failover");
+    const rotRrIndex = Number(poolObj?.rrIndex || 0) || 0;
 
     const nonAuthFailedKeys = (keys || []).filter((k: any) => k.api_key && k.status !== "auth_failed");
     const activePool = nonAuthFailedKeys.filter(
@@ -1488,6 +1552,32 @@ Deno.serve(async (req: Request) => {
           let committedIdx = -1;
           let firstTokenMs: number | null = null;
           let launchedCount = 0;
+          let wakeResolve: (() => void) | null = null;
+          const wakeLoop = () => {
+            if (wakeResolve) {
+              const fn = wakeResolve;
+              wakeResolve = null;
+              fn();
+            }
+          };
+          const waitForEventOrDelay = (ms: number) =>
+            new Promise<void>((resolve) => {
+              let done = false;
+              const timer = setTimeout(() => {
+                if (done) return;
+                done = true;
+                if (wakeResolve === finish) wakeResolve = null;
+                resolve();
+              }, Math.max(10, ms));
+              const finish = () => {
+                if (done) return;
+                done = true;
+                clearTimeout(timer);
+                resolve();
+              };
+              wakeResolve = finish;
+            });
+
           const runState = activePool.map(() => ({
             settled: false,
             emitted: false,
@@ -1513,11 +1603,13 @@ Deno.serve(async (req: Request) => {
                   systemPrompt,
                   temperature,
                   connectMs: candidateConnectMs,
+                  maxOutputTokens: requestedMaxTokens,
                   onDelta: (delta) => {
                     if (committedIdx === -1) {
                       committedIdx = idx;
                       firstTokenMs = Date.now() - t0;
                       stopKeepalive();
+                      wakeLoop();
                     }
                     if (committedIdx !== idx) return;
                     runState[idx].emitted = true;
@@ -1541,6 +1633,7 @@ Deno.serve(async (req: Request) => {
                 }
               } finally {
                 runState[idx].settled = true;
+                wakeLoop();
               }
             })();
             runPromises.set(idx, run);
@@ -1563,20 +1656,24 @@ Deno.serve(async (req: Request) => {
                 markCandidateSuccess(winner);
                 const latencyMs = Date.now() - t0;
                 const usage = normalizeUsage(result.usage, prompt, systemPrompt, result.text);
-                const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
-                  userId: telemetryUserId,
-                  userName: telemetryUserName,
-                  provider: winner.provider,
-                  model: result.model,
-                  queryType,
-                  prompt,
-                  responseText: result.text,
-                  usage,
-                  latencyMs,
-                  status: "success",
-                  firstTokenMs,
-                  attempts: launchedCount,
-                });
+                const serverTelemetryLogged = await withSoftTimeout(
+                  recordServerTelemetry(adminClient, {
+                    userId: telemetryUserId,
+                    userName: telemetryUserName,
+                    provider: winner.provider,
+                    model: result.model,
+                    queryType,
+                    prompt,
+                    responseText: result.text,
+                    usage,
+                    latencyMs,
+                    status: "success",
+                    firstTokenMs,
+                    attempts: launchedCount,
+                  }),
+                  1_200,
+                  false
+                );
                 sendEvent({
                   type: "done",
                   text: result.text,
@@ -1601,15 +1698,16 @@ Deno.serve(async (req: Request) => {
                 break;
               }
               if (nextToLaunch < activePool.length) {
-                const hedgeDue =
-                  Date.now() - (launchTimes[nextToLaunch - 1] || t0) >= HEDGE_DELAY_MS;
-                if (allLaunchedSettled || hedgeDue) {
+                const elapsedSinceLast = Date.now() - (launchTimes[nextToLaunch - 1] || t0);
+                if (allLaunchedSettled || elapsedSinceLast >= HEDGE_DELAY_MS) {
                   launchCandidate(nextToLaunch);
                   nextToLaunch++;
                   continue;
                 }
+                await waitForEventOrDelay(HEDGE_DELAY_MS - elapsedSinceLast);
+                continue;
               }
-              await new Promise((resolve) => setTimeout(resolve, 50));
+              await waitForEventOrDelay(250);
             }
 
             // Fast non-streaming fallback inside the same request if streaming stalled before first token.
@@ -1628,6 +1726,7 @@ Deno.serve(async (req: Request) => {
                     systemPrompt,
                     temperature,
                     jsonMode: false,
+                    maxOutputTokens: requestedMaxTokens,
                     timeoutMs: Math.min(8_000, fallbackRemainingMs),
                   });
                   if (String(result?.text || "").trim()) {
@@ -1718,6 +1817,7 @@ Deno.serve(async (req: Request) => {
         systemPrompt,
         temperature,
         jsonMode,
+        ...(requestedMaxTokens ? { maxOutputTokens: requestedMaxTokens } : {}),
         timeoutMs: timeoutOverride,
       });
 

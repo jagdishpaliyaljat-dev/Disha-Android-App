@@ -56,15 +56,24 @@ export const DishaAIIcon: React.FC<DishaAIIconProps> = ({
 
         {/* Soft cyan halo behind the eyes */}
         <radialGradient id={eyeGlowId} cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(24 26) scale(9)">
-          <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.55" />
+          <stop offset="0%" stopColor="#38BDF8" stopOpacity={glow ? "0.78" : "0.52"} />
+          <stop offset="65%" stopColor="#6366F1" stopOpacity={glow ? "0.24" : "0.10"} />
           <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
         </radialGradient>
       </defs>
 
+      {/* Subtle ambient ring when glow is enabled (pure SVG, zero filter cost) */}
+      {glow && (
+        <circle cx="24" cy="24" r="22" fill="none" stroke="#B497FF" strokeOpacity="0.32" strokeWidth="1.2" />
+      )}
+
       {/* Antenna stem + glowing gold orb */}
       <rect x="22.8" y="8.6" width="2.4" height="5.2" rx="1.2" fill="#C4B5FD" />
+      {glow && (
+        <circle cx="24" cy="6" r="5.2" fill="#FDE68A" opacity="0.28" />
+      )}
       <circle cx="24" cy="6" r="3.1" fill={`url(#${goldGradId})`} />
-      <circle cx="22.9" cy="4.9" r="1" fill="#FFFFFF" opacity="0.9" />
+      <circle cx="22.9" cy="4.9" r="1" fill="#FFFFFF" opacity="0.92" />
 
       {/* Ear pods */}
       <rect x="5.2" y="24" width="5.4" height="10.5" rx="2.7" fill={`url(#${goldGradId})`} />
@@ -76,19 +85,23 @@ export const DishaAIIcon: React.FC<DishaAIIconProps> = ({
       <path
         d="M16.5 17.5C19 15.4 23 14.6 27 15.2"
         stroke="#FFFFFF"
-        strokeOpacity="0.85"
+        strokeOpacity="0.88"
         strokeWidth="2"
         strokeLinecap="round"
       />
 
       {/* Face visor */}
       <rect x="14.5" y="19.5" width="19" height="13.5" rx="6.7" fill={`url(#${visorGradId})`} />
-      <ellipse cx="19.5" cy="22.3" rx="4" ry="1.7" fill="#FFFFFF" opacity="0.16" transform="rotate(-18 19.5 22.3)" />
+      <ellipse cx="19.5" cy="22.3" rx="4" ry="1.7" fill="#FFFFFF" opacity={glow ? "0.24" : "0.16"} transform="rotate(-18 19.5 22.3)" />
 
       {/* Eye glow + expressive glowing eyes */}
       <circle cx="24" cy="26" r="9" fill={`url(#${eyeGlowId})`} />
-      <rect x="18.6" y="23.8" width="3.2" height="4.8" rx="1.6" fill="#38BDF8" />
-      <rect x="26.2" y="23.8" width="3.2" height="4.8" rx="1.6" fill="#38BDF8" />
+      <rect x="18.6" y="23.8" width="3.2" height="4.8" rx="1.6" fill={glow ? "#7DD3FC" : "#38BDF8"} />
+      <rect x="26.2" y="23.8" width="3.2" height="4.8" rx="1.6" fill={glow ? "#7DD3FC" : "#38BDF8"} />
+
+      {/* Tiny eye catchlights */}
+      <circle cx="19.6" cy="25.0" r="0.7" fill="#FFFFFF" opacity="0.85" />
+      <circle cx="27.2" cy="25.0" r="0.7" fill="#FFFFFF" opacity="0.85" />
 
       {/* Friendly smile */}
       <path

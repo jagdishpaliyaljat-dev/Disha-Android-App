@@ -276,6 +276,7 @@ export interface ExecuteAICallParams {
   onChunk?: (chunkText: string, accumulatedText: string) => void;
   onMetadata?: (meta: AICompletionMetadata) => void;
   timeoutMs?: number;
+  maxOutputTokens?: number;
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number, errorMsg: string): Promise<T> {
@@ -813,6 +814,32 @@ export async function testAIKeyConnection({
   }
 }
 
+let lastWarmupAt = 0;
+const WARMUP_COOLDOWN_MS = 60_000;
+
+/**
+ * Silently pre-warms DNS, TLS, Supabase Edge Function isolate, and key-pool
+ * cache when the user opens Disha AI so the first message streams faster.
+ */
+export function warmupAIGateway(): void {
+  try {
+    if (typeof fetch !== "function" || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    const now = Date.now();
+    if (now - lastWarmupAt < WARMUP_COOLDOWN_MS) return;
+    lastWarmupAt = now;
+    void fetch(`${SUPABASE_URL}/functions/v1/ai-gateway`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      },
+      body: JSON.stringify({ action: "ping" }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {}
+}
+
 /**
  * Universal text/completion generation across Gemini, OpenAI, Claude, and Groq
  */
@@ -832,8 +859,9 @@ export async function executeAICompletion({
   onChunk,
   onMetadata,
   timeoutMs,
+  maxOutputTokens,
 }: ExecuteAICallParams): Promise<string> {
-    let currentKey = apiKey.trim();
+  let currentKey = apiKey.trim();
   let currentModel = model?.trim() || PROVIDER_RECOMMENDED_MODELS[provider]?.[0]?.id || "default";
   
   const DEFAULT_TIMEOUT = 18000;
@@ -957,6 +985,7 @@ export async function executeAICompletion({
                     temperature,
                     jsonMode,
                     stream: useStream,
+                    ...(typeof maxOutputTokens === "number" && maxOutputTokens > 0 ? { maxOutputTokens } : {}),
                     ...(queryType ? { queryType } : {}),
                     ...(purpose ? { purpose } : {}),
                     idempotencyKey: effectiveIdempotencyKey,
