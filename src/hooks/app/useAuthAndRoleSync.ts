@@ -773,9 +773,24 @@ export function useAuthAndRoleSync(params: UseAuthAndRoleSyncParams) {
     }
   }, [activeTab, isAdmin, isAuthenticated]);
 
-  // Sync profile to Supabase ONLY for authenticated users with a valid profile
+  // Sync profile to Supabase ONLY when meaningful profile fields change (not every new object reference)
+  const lastProfileSyncSigRef = React.useRef<string>("");
   React.useEffect(() => {
     if (isAuthenticated && userProfile && userProfile.id && isProfileAuthenticated(userProfile)) {
+      const sig = JSON.stringify({
+        id: userProfile.id,
+        name: userProfile.name,
+        email: userProfile.email,
+        phone: userProfile.phone,
+        photoURL: userProfile.photoURL,
+        targetExam: userProfile.targetExam,
+        streakDays: userProfile.streakDays ?? userProfile.streak,
+        isPremium: Boolean(userProfile.isPremium),
+        premiumPlan: userProfile.premiumPlan,
+        premiumUntil: userProfile.premiumUntil,
+      });
+      if (lastProfileSyncSigRef.current === sig) return;
+      lastProfileSyncSigRef.current = sig;
       Promise.all([
         import('../../utils/supabaseSyncService'),
         import('../../utils/userManagementStorage'),

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 
 export type FeatureKey =
@@ -415,29 +415,122 @@ export function subscribeToAppFeatureUpdates(
 }
 
 /**
+ * Shared module-level store so multiple useAppFeatures() callers (App, BottomNav,
+ * HomeTab, StudentNavigationDrawer) share a single cloud fetch, event listener
+ * set, and polling timer instead of duplicating them 4x on every mount.
+ */
+interface AppFeaturesStoreState {
+  features: Record<FeatureKey, AppFeatureItem>;
+  isLoading: boolean;
+}
+
+const appFeaturesListeners = new Set<() => void>();
+let appFeaturesSnapshot: AppFeaturesStoreState | null = null;
+let appFeaturesUnsubscribe: (() => void) | null = null;
+let appFeaturesInitialFetchStarted = false;
+let appFeaturesInFlightFetch: Promise<Record<FeatureKey, AppFeatureItem>> | null = null;
+
+function areAppFeatureMapsEqual(
+  a: Record<FeatureKey, AppFeatureItem>,
+  b: Record<FeatureKey, AppFeatureItem>
+): boolean {
+  const keysA = Object.keys(a) as FeatureKey[];
+  const keysB = Object.keys(b) as FeatureKey[];
+  if (keysA.length !== keysB.length) return false;
+  for (const k of keysA) {
+    const itemA = a[k];
+    const itemB = b[k];
+    if (!itemA || !itemB) return false;
+    if (
+      itemA.enabled !== itemB.enabled ||
+      itemA.maintenanceMessage !== itemB.maintenanceMessage ||
+      itemA.name !== itemB.name ||
+      itemA.hindiName !== itemB.hindiName ||
+      itemA.description !== itemB.description ||
+      itemA.category !== itemB.category
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function getAppFeaturesSnapshot(): AppFeaturesStoreState {
+  if (!appFeaturesSnapshot) {
+    appFeaturesSnapshot = {
+      features: getLocalAppFeatures(),
+      isLoading: false,
+    };
+  }
+  return appFeaturesSnapshot;
+}
+
+function emitAppFeaturesSnapshot(next: AppFeaturesStoreState) {
+  const prev = appFeaturesSnapshot;
+  if (
+    prev &&
+    prev.isLoading === next.isLoading &&
+    areAppFeatureMapsEqual(prev.features, next.features)
+  ) {
+    return;
+  }
+  appFeaturesSnapshot = next;
+  appFeaturesListeners.forEach((listener) => listener());
+}
+
+function refreshSharedAppFeatures(force = false): Promise<Record<FeatureKey, AppFeatureItem>> {
+  if (appFeaturesInFlightFetch && !force) return appFeaturesInFlightFetch;
+  const promise = fetchAppFeaturesFromCloud(force)
+    .then((cloud) => {
+      emitAppFeaturesSnapshot({ features: cloud, isLoading: false });
+      return cloud;
+    })
+    .finally(() => {
+      if (appFeaturesInFlightFetch === promise) {
+        appFeaturesInFlightFetch = null;
+      }
+    });
+  appFeaturesInFlightFetch = promise;
+  return promise;
+}
+
+function subscribeAppFeaturesStore(listener: () => void): () => void {
+  appFeaturesListeners.add(listener);
+
+  if (!appFeaturesUnsubscribe) {
+    appFeaturesUnsubscribe = subscribeToAppFeatureUpdates((updated) => {
+      const current = getAppFeaturesSnapshot();
+      emitAppFeaturesSnapshot({ features: updated, isLoading: current.isLoading });
+    });
+  }
+
+  if (!appFeaturesInitialFetchStarted) {
+    appFeaturesInitialFetchStarted = true;
+    void refreshSharedAppFeatures(false);
+  }
+
+  return () => {
+    appFeaturesListeners.delete(listener);
+    if (appFeaturesListeners.size === 0 && appFeaturesUnsubscribe) {
+      appFeaturesUnsubscribe();
+      appFeaturesUnsubscribe = null;
+      appFeaturesInitialFetchStarted = false;
+    }
+  };
+}
+
+/**
  * React Hook for User App & Admin to consume and control features dynamically
  */
 export function useAppFeatures() {
-  const [features, setFeatures] = useState<Record<FeatureKey, AppFeatureItem>>(() => getLocalAppFeatures());
-  const [isLoading, setIsLoading] = useState(false);
+  const snapshot = useSyncExternalStore(
+    subscribeAppFeaturesStore,
+    getAppFeaturesSnapshot,
+    getAppFeaturesSnapshot
+  );
 
-  useEffect(() => {
-    // Initial fetch from cloud
-    setIsLoading(true);
-    fetchAppFeaturesFromCloud().then((cloud) => {
-      setFeatures(cloud);
-      setIsLoading(false);
-    });
-
-    // Local + foreground + 2m heartbeat listener
-    const unsubscribe = subscribeToAppFeatureUpdates((updated) => {
-      setFeatures(updated);
-    });
-
-    return () => {
-      unsubscribe();
-    };
-  }, []);
+  const features = snapshot.features;
+  const isLoading = snapshot.isLoading;
 
   const isEnabled = useCallback(
     (key: FeatureKey | (string & {})): boolean => {
@@ -449,15 +542,17 @@ export function useAppFeatures() {
 
   const toggle = useCallback(
     async (key: FeatureKey, enabled: boolean, adminEmail?: string, message?: string) => {
-      // Optimistic local update
-      setFeatures((prev) => ({
-        ...prev,
+      // Optimistic local update shared across all mounted consumers
+      const current = getAppFeaturesSnapshot();
+      const nextFeatures: Record<FeatureKey, AppFeatureItem> = {
+        ...current.features,
         [key]: {
-          ...prev[key],
+          ...current.features[key],
           enabled,
           ...(message !== undefined ? { maintenanceMessage: message } : {}),
         },
-      }));
+      };
+      emitAppFeaturesSnapshot({ features: nextFeatures, isLoading: current.isLoading });
 
       return await toggleSingleFeature(key, enabled, adminEmail, message);
     },
@@ -469,7 +564,7 @@ export function useAppFeatures() {
     isEnabled,
     toggle,
     isLoading,
-    refresh: fetchAppFeaturesFromCloud,
+    refresh: refreshSharedAppFeatures,
   };
 }
 

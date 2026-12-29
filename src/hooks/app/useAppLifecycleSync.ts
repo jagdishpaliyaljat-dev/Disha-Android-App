@@ -237,7 +237,7 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
       window.removeEventListener("focus", handleForeground);
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- setters/refs passed from App.tsx are stable
-  }, [syncAllNotifications, premium.isPremium, isAuthReady, userProfile, isLoginOpen]);
+  }, [syncAllNotifications, premium.isPremium, isAuthReady, userProfile?.id, userProfile?.isPremium, isLoginOpen]);
 
   // Google AdMob App Open Ad on Cold Start (only after cloud AdMob config + login/guest access are ready, once per launch)
   React.useEffect(() => {
@@ -268,7 +268,7 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
     }, 3000);
     return () => clearTimeout(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- setters/refs passed from App.tsx are stable
-  }, [premium.isPremium, isAuthReady, isAdMobConfigReady, userProfile, isLoginOpen]);
+  }, [premium.isPremium, isAuthReady, isAdMobConfigReady, userProfile?.id, userProfile?.isPremium, isLoginOpen]);
 
   // Real-Time Online Presence Tracking via Supabase + Last App Open timestamp
   React.useEffect(() => {

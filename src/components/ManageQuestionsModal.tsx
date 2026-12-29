@@ -453,11 +453,17 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
     }
   };
 
-  const isAllAppSelected = allAppQuestions.length > 0 && allAppQuestions.every(q => selectedQuestionIds.has(q.id));
+  const isAllAppSelected = useMemo(
+    () => allAppQuestions.length > 0 && allAppQuestions.every((q) => selectedQuestionIds.has(q.id)),
+    [allAppQuestions, selectedQuestionIds]
+  );
 
-  const isAllVisibleSelected =
-    activeQuestionsList.length > 0 &&
-    activeQuestionsList.every((q) => selectedQuestionIds.has(q.id));
+  const isAllVisibleSelected = useMemo(
+    () =>
+      activeQuestionsList.length > 0 &&
+      activeQuestionsList.every((q) => selectedQuestionIds.has(q.id)),
+    [activeQuestionsList, selectedQuestionIds]
+  );
 
   const handleToggleSelectAll = () => {
     if (selectedTopic || searchQuery.trim()) {
@@ -532,8 +538,48 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
     return list;
   }, [allAppQuestionsMap, selectedQuestionIds]);
 
-  const customSelectedCount = selectedQuestionsObjects.filter((q) => q.isUserAdded).length;
+  const customSelectedCount = useMemo(
+    () => selectedQuestionsObjects.filter((q) => q.isUserAdded).length,
+    [selectedQuestionsObjects]
+  );
   const baseSelectedCount = selectedQuestionsObjects.length - customSelectedCount;
+
+  const totalChaptersMcqsCount = useMemo(
+    () =>
+      chapters.reduce(
+        (s, c) => s + (c.topics || []).reduce((ts, t) => ts + (t.questions?.length || 0), 0),
+        0
+      ),
+    [chapters]
+  );
+
+  const chapterStatsMap = useMemo(() => {
+    const map = new Map<string, { total: number; custom: number; questions: Question[] }>();
+    for (const chapter of chapters) {
+      const questions: Question[] = [];
+      let custom = 0;
+      for (const t of chapter.topics || []) {
+        const qs = t.questions || [];
+        for (let i = 0; i < qs.length; i++) {
+          const q = qs[i];
+          questions.push(q);
+          if (q.isUserAdded) custom++;
+        }
+      }
+      map.set(chapter.id, { total: questions.length, custom, questions });
+    }
+    return map;
+  }, [chapters]);
+
+  const allAppCustomCount = useMemo(
+    () => allAppQuestions.reduce((acc, q) => acc + (q.isUserAdded ? 1 : 0), 0),
+    [allAppQuestions]
+  );
+
+  const topicCustomCount = useMemo(
+    () => baseTopicQuestions.reduce((acc, q) => acc + (q.isUserAdded ? 1 : 0), 0),
+    [baseTopicQuestions]
+  );
 
   // Execute Bulk Delete
   const handleConfirmBulkDelete = () => {
@@ -809,26 +855,17 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                   <span>Select All Chapters</span>
                 </button>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono font-bold">
-                  {chapters.reduce(
-                    (s, c) => s + (c.topics || []).reduce((ts, t) => ts + (t.questions?.length || 0), 0),
-                    0
-                  )}{" "}
+                  {totalChaptersMcqsCount}{" "}
                   Total MCQs
                 </span>
               </div>
 
               <div className="space-y-3">
                 {chapters.map((chapter, idx) => {
-                  const totalChapterQ = (chapter.topics || []).reduce(
-                    (sum, t) => sum + (t.questions?.length || 0),
-                    0
-                  );
-                  const customInChapter = (chapter.topics || []).reduce(
-                    (sum, t) => sum + (t.questions || []).filter((q) => q.isUserAdded).length,
-                    0
-                  );
-
-                  const chapterQs = (chapter.topics || []).flatMap(t => t.questions || []);
+                  const stats = chapterStatsMap.get(chapter.id);
+                  const totalChapterQ = stats?.total || 0;
+                  const customInChapter = stats?.custom || 0;
+                  const chapterQs = stats?.questions || [];
 
                   return (
                     <div
@@ -984,9 +1021,7 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                     }`}
                   >
                     Custom Added (
-                    {selectedTopic 
-                      ? baseTopicQuestions.filter(q => q.isUserAdded).length 
-                      : allAppQuestions.filter(q => q.isUserAdded).length}
+                    {selectedTopic ? topicCustomCount : allAppCustomCount}
                     )
                   </button>
                   <button
@@ -998,9 +1033,9 @@ export const ManageQuestionsModal: React.FC<ManageQuestionsModalProps> = ({
                     }`}
                   >
                     Default (
-                    {selectedTopic 
-                      ? baseTopicQuestions.filter(q => !q.isUserAdded).length 
-                      : allAppQuestions.filter(q => !q.isUserAdded).length}
+                    {selectedTopic
+                      ? baseTopicQuestions.length - topicCustomCount
+                      : allAppQuestions.length - allAppCustomCount}
                     )
                   </button>
                 </div>

@@ -911,13 +911,37 @@ export function loadUserQuestionsStore(options?: { skipBackgroundHydration?: boo
   }
 }
 
+const combinedSubjectsCache = new WeakMap<
+  UserQuestionsStore,
+  {
+    customLen: number;
+    deletedLen: number;
+    editedRef: unknown;
+    result: Subject[];
+  }
+>();
+
 // Get combined subjects list
 export function getCombinedSubjects(store: UserQuestionsStore = loadUserQuestionsStore()): Subject[] {
   try {
     const safeStore: Partial<UserQuestionsStore> = store || {};
-    const deletedSet = new Set(safeStore.deletedSubjectIds || []);
+    const deletedList = safeStore.deletedSubjectIds || [];
     const editedMap = safeStore.editedSubjects || {};
     const customList = Array.isArray(safeStore.customSubjects) ? safeStore.customSubjects : [];
+
+    if (store && typeof store === "object") {
+      const cached = combinedSubjectsCache.get(store);
+      if (
+        cached &&
+        cached.customLen === customList.length &&
+        cached.deletedLen === deletedList.length &&
+        cached.editedRef === editedMap
+      ) {
+        return cached.result;
+      }
+    }
+
+    const deletedSet = new Set(deletedList);
 
     const baseUpdated = (DEFAULT_SUBJECTS || [])
       .filter((s) => s && s.id && !deletedSet.has(s.id))
@@ -948,6 +972,15 @@ export function getCombinedSubjects(store: UserQuestionsStore = loadUserQuestion
       const orderB = typeof b.order === "number" && Number.isFinite(b.order) ? b.order : Number.MAX_SAFE_INTEGER;
       return orderA - orderB;
     });
+
+    if (store && typeof store === "object") {
+      combinedSubjectsCache.set(store, {
+        customLen: customList.length,
+        deletedLen: deletedList.length,
+        editedRef: editedMap,
+        result: combined,
+      });
+    }
 
     return combined;
   } catch (err) {
@@ -1221,25 +1254,80 @@ export function mergeQuestionsIntoStore(questionsToAdd: Question[]): UserQuestio
 
 let lastLoggedCombinedState = "";
 
+const combinedChaptersCache = new WeakMap<
+  UserQuestionsStore,
+  {
+    customQLen: number;
+    cloudQLen: number;
+    deletedQLen: number;
+    customSubjLen: number;
+    customChapLen: number;
+    customTopLen: number;
+    customSubTopLen: number;
+    deletedChapLen: number;
+    deletedTopLen: number;
+    deletedSubTopLen: number;
+    editedQRef: unknown;
+    editedChapRef: unknown;
+    editedTopRef: unknown;
+    editedSubTopRef: unknown;
+    result: Chapter[];
+  }
+>();
+
 // Merge base CHAPTERS_DATA with user custom additions, edits, categorization moves, and deletions
 export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestionsStore()): Chapter[] {
   try {
     const safeStore: Partial<UserQuestionsStore> = store || {};
-    const deletedSet = new Set(safeStore.deletedQuestionIds || []);
+    const customListRaw = Array.isArray(safeStore.customQuestions) ? safeStore.customQuestions : [];
+    const cloudCacheRaw = Array.isArray(safeStore.cloudCacheQuestions) ? safeStore.cloudCacheQuestions : [];
+    const deletedQList = safeStore.deletedQuestionIds || [];
     const editedMap = safeStore.editedQuestions || {};
-    const customList = Array.isArray(safeStore.customQuestions) ? safeStore.customQuestions : [];
-    
-    const deletedChapterSet = new Set(safeStore.deletedChapterIds || []);
-    const deletedTopicSet = new Set(safeStore.deletedTopicIds || []);
-    const deletedSubTopicSet = new Set(safeStore.deletedSubTopicIds || []);
+    const customSubjectsRaw = Array.isArray(safeStore.customSubjects) ? safeStore.customSubjects : [];
+    const customChaptersRaw = Array.isArray(safeStore.customChapters) ? safeStore.customChapters : [];
+    const customTopicsRaw = Array.isArray(safeStore.customTopics) ? safeStore.customTopics : [];
+    const customSubTopicsRaw = Array.isArray(safeStore.customSubTopics) ? safeStore.customSubTopics : [];
+    const deletedChapList = safeStore.deletedChapterIds || [];
+    const deletedTopList = safeStore.deletedTopicIds || [];
+    const deletedSubTopList = safeStore.deletedSubTopicIds || [];
     const editedChapterMap = safeStore.editedChapters || {};
     const editedTopicMap = safeStore.editedTopics || {};
     const editedSubTopicMap = safeStore.editedSubTopics || {};
-    const customChaptersList = (Array.isArray(safeStore.customChapters) ? safeStore.customChapters : [])
+
+    if (store && typeof store === "object") {
+      const cached = combinedChaptersCache.get(store);
+      if (
+        cached &&
+        cached.customQLen === customListRaw.length &&
+        cached.cloudQLen === cloudCacheRaw.length &&
+        cached.deletedQLen === deletedQList.length &&
+        cached.customSubjLen === customSubjectsRaw.length &&
+        cached.customChapLen === customChaptersRaw.length &&
+        cached.customTopLen === customTopicsRaw.length &&
+        cached.customSubTopLen === customSubTopicsRaw.length &&
+        cached.deletedChapLen === deletedChapList.length &&
+        cached.deletedTopLen === deletedTopList.length &&
+        cached.deletedSubTopLen === deletedSubTopList.length &&
+        cached.editedQRef === editedMap &&
+        cached.editedChapRef === editedChapterMap &&
+        cached.editedTopRef === editedTopicMap &&
+        cached.editedSubTopRef === editedSubTopicMap
+      ) {
+        return cached.result;
+      }
+    }
+
+    const deletedSet = new Set(deletedQList);
+    const customList = customListRaw;
+    
+    const deletedChapterSet = new Set(deletedChapList);
+    const deletedTopicSet = new Set(deletedTopList);
+    const deletedSubTopicSet = new Set(deletedSubTopList);
+    const customChaptersList = customChaptersRaw
       .filter(ch => ch && !deletedChapterSet.has(ch.id) && !isTestOrMockChapter(ch));
-    const customTopicsList = (Array.isArray(safeStore.customTopics) ? safeStore.customTopics : [])
+    const customTopicsList = customTopicsRaw
       .filter(t => t && !deletedTopicSet.has(t.id) && !isTestOrMockTopic(t));
-    const customSubTopicsList = (Array.isArray(safeStore.customSubTopics) ? safeStore.customSubTopics : [])
+    const customSubTopicsList = customSubTopicsRaw
       .filter(st => st && st.id && !deletedSubTopicSet.has(st.id) && !isTestOrMockId(st.id));
 
     // All base questions
@@ -1919,6 +2007,26 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
       });
     });
   });
+
+  if (store && typeof store === "object") {
+    combinedChaptersCache.set(store, {
+      customQLen: customListRaw.length,
+      cloudQLen: cloudCacheRaw.length,
+      deletedQLen: deletedQList.length,
+      customSubjLen: customSubjectsRaw.length,
+      customChapLen: customChaptersRaw.length,
+      customTopLen: customTopicsRaw.length,
+      customSubTopLen: customSubTopicsRaw.length,
+      deletedChapLen: deletedChapList.length,
+      deletedTopLen: deletedTopList.length,
+      deletedSubTopLen: deletedSubTopList.length,
+      editedQRef: editedMap,
+      editedChapRef: editedChapterMap,
+      editedTopRef: editedTopicMap,
+      editedSubTopRef: editedSubTopicMap,
+      result: resultChapters,
+    });
+  }
 
   return resultChapters;
   } catch (err) {

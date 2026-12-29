@@ -135,12 +135,30 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
     });
   }, []);
 
+  const saveDraftTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (saveDraftTimerRef.current) {
+        clearTimeout(saveDraftTimerRef.current);
+      }
+    };
+  }, []);
+
   const updateConfig = (updated: AdMobConfig) => {
     setConfig(updated);
-    saveAdMobConfig(updated);
+    if (saveDraftTimerRef.current) clearTimeout(saveDraftTimerRef.current);
+    saveDraftTimerRef.current = setTimeout(() => {
+      saveDraftTimerRef.current = null;
+      saveAdMobConfig(updated);
+    }, 300);
   };
 
   const handleSave = async () => {
+    if (saveDraftTimerRef.current) {
+      clearTimeout(saveDraftTimerRef.current);
+      saveDraftTimerRef.current = null;
+    }
     setSaving(true);
     triggerHaptic('medium');
     try {

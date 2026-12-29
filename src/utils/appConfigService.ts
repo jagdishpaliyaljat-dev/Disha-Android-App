@@ -161,6 +161,9 @@ class AppConfigService {
     return { ...this.config };
   }
 
+  private lastRawCenterKillSwitches: string | null = null;
+  private cachedCenterKillSwitches: Record<string, boolean> | null = null;
+
   public isFeatureKillSwitched(key: string): boolean {
     if (this.config.killSwitches && typeof this.config.killSwitches[key] === 'boolean') {
       return Boolean(this.config.killSwitches[key]);
@@ -168,10 +171,20 @@ class AppConfigService {
     if (typeof localStorage !== 'undefined') {
       try {
         const rawCenter = localStorage.getItem('disha_app_config_center_live_v1');
-        if (rawCenter) {
-          const parsed = JSON.parse(rawCenter);
-          if (parsed?.killSwitches?.[key]) return true;
+        if (!rawCenter) {
+          this.lastRawCenterKillSwitches = null;
+          this.cachedCenterKillSwitches = null;
+          return false;
         }
+        if (rawCenter !== this.lastRawCenterKillSwitches) {
+          this.lastRawCenterKillSwitches = rawCenter;
+          const parsed = JSON.parse(rawCenter);
+          this.cachedCenterKillSwitches =
+            parsed && typeof parsed.killSwitches === 'object' && parsed.killSwitches
+              ? parsed.killSwitches
+              : null;
+        }
+        if (this.cachedCenterKillSwitches?.[key]) return true;
       } catch {}
     }
     return false;

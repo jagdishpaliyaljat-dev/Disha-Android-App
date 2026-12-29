@@ -60,31 +60,27 @@ function loadAndInitSentry(): Promise<SentryModule | null> {
       const isLowEnd =
         typeof document !== "undefined" &&
         document.documentElement.classList.contains("disha-low-end");
+      const isNativeAndroid =
+        typeof document !== "undefined" &&
+        document.documentElement.classList.contains("native-android");
+      const disableReplay = isLowEnd || isNativeAndroid;
 
       Sentry.init({
         dsn: SENTRY_DSN,
         release: `disha-2020@${APP_VERSION}`,
         environment: "production",
 
-        // Send 10% of performance traces (keeps quota low)
-        tracesSampleRate: 0.1,
+        // Keep trace sampling lightweight on mobile WebViews
+        tracesSampleRate: disableReplay ? 0.02 : 0.1,
 
-        // Record Session Replay only when an error occurs on capable devices (zero PII)
+        // Avoid running a second rrweb DOM recorder alongside PostHog / inside Android WebView
         replaysSessionSampleRate: 0,
-        replaysOnErrorSampleRate: isLowEnd ? 0 : 1.0,
+        replaysOnErrorSampleRate: 0,
 
         // Integrations
         integrations: [
           Sentry.browserTracingIntegration(),
           Sentry.extraErrorDataIntegration({ depth: 3 }),
-          ...(isLowEnd
-            ? []
-            : [
-                Sentry.replayIntegration({
-                  maskAllText: true,
-                  blockAllMedia: true,
-                }),
-              ]),
         ],
 
         // Strip PII before sending
