@@ -45,7 +45,7 @@ const PROVIDER_INFO: Record<AIProvider, {
   },
   gemini: {
     title: "Google Gemini",
-    subtitle: "Native @google/genai SDK • Multimodal & High Speed Bilingual Reasoning",
+    subtitle: "Direct Gemini REST API • Multimodal & High Speed Bilingual Reasoning",
     keyPlaceholder: "AIzaSy...",
     defaultName: "Google Gemini Key",
     docsUrl: "https://aistudio.google.com/app/apikey",

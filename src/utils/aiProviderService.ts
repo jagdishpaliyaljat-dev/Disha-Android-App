@@ -1,4 +1,3 @@
-import { GoogleGenAI } from "@google/genai";
 import { AIProvider } from "../types";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, supabase } from "../lib/supabase";
 
@@ -9,6 +8,200 @@ export interface AIModelDefinition {
   provider: AIProvider;
   description: string;
   recommended?: boolean;
+}
+
+export interface GeminiDirectRestOptions {
+  apiKey: string;
+  model: string;
+  prompt: string;
+  systemPrompt?: string;
+  temperature?: number;
+  maxOutputTokens?: number;
+  jsonMode?: boolean;
+  timeoutMs?: number;
+  signal?: AbortSignal;
+  onChunk?: (chunkText: string, accumulated: string) => void;
+}
+
+interface GeminiCandidatePayload {
+  candidates?: Array<{
+    content?: {
+      parts?: Array<{
+        text?: unknown;
+      }>;
+    };
+  }>;
+}
+
+interface GeminiErrorPayload {
+  error?: {
+    status?: string;
+    message?: string;
+    details?: Array<{
+      reason?: string;
+    }>;
+  };
+}
+
+function extractGeminiCandidateText(payload: unknown): string {
+  const parts = (payload as GeminiCandidatePayload | null | undefined)?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return "";
+  return parts
+    .map((p) => (typeof p?.text === "string" ? p.text : ""))
+    .join("");
+}
+
+/**
+ * Calls the Gemini REST API directly (BYOK fallback path) using native fetch
+ * and the `x-goog-api-key` header so the key never appears in the request URL.
+ */
+export async function callGeminiDirectRest(options: GeminiDirectRestOptions): Promise<string> {
+  const {
+    apiKey,
+    model,
+    prompt,
+    systemPrompt,
+    temperature = 0.7,
+    maxOutputTokens = 4096,
+    jsonMode = false,
+    timeoutMs = 5500,
+    signal,
+    onChunk,
+  } = options;
+
+  const useStream = Boolean(onChunk) && !jsonMode;
+  const endpointAction = useStream ? "streamGenerateContent?alt=sse" : "generateContent";
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:${endpointAction}`;
+
+  const generationConfig: Record<string, unknown> = {
+    temperature,
+    maxOutputTokens,
+  };
+  if (jsonMode) {
+    generationConfig.responseMimeType = "application/json";
+  } else {
+    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  }
+
+  const body: Record<string, unknown> = {
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    generationConfig,
+  };
+  if (systemPrompt) {
+    body.systemInstruction = { parts: [{ text: systemPrompt }] };
+  }
+
+  const controller = new AbortController();
+  let timedOut = false;
+  const onExternalAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) {
+      controller.abort();
+    } else {
+      signal.addEventListener("abort", onExternalAbort, { once: true });
+    }
+  }
+
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+  } catch (err: unknown) {
+    if (timedOut) {
+      throw new Error(`Gemini timed out with model ${model}`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    if (signal) {
+      signal.removeEventListener("abort", onExternalAbort);
+    }
+  }
+
+  if (!response.ok) {
+    const errData = (await response.json().catch(() => ({}))) as GeminiErrorPayload;
+    const apiErr = errData?.error;
+    const detailReasons = Array.isArray(apiErr?.details)
+      ? apiErr.details.map((d) => d?.reason).filter(Boolean).join(" ")
+      : "";
+    const statusLabel = apiErr?.status ? `${apiErr.status}: ` : "";
+    const msg = apiErr?.message || `HTTP ${response.status} ${response.statusText}`;
+    const err = new Error(`Gemini ${statusLabel}${msg}${detailReasons ? ` (${detailReasons})` : ""}`) as Error & { status?: number };
+    err.status = response.status;
+    throw err;
+  }
+
+  if (!useStream) {
+    const data = await response.json();
+    return extractGeminiCandidateText(data);
+  }
+
+  let accumulated = "";
+  const processSseLine = (rawLine: string) => {
+    const line = rawLine.trim();
+    if (!line.startsWith("data:")) return;
+    const payload = line.slice(5).trim();
+    if (!payload || payload === "[DONE]") return;
+    try {
+      const parsed = JSON.parse(payload);
+      const chunkText = extractGeminiCandidateText(parsed);
+      if (chunkText) {
+        accumulated += chunkText;
+        onChunk?.(chunkText, accumulated);
+      }
+    } catch {
+      // Skip malformed/keepalive SSE frames
+    }
+  };
+
+  if (response.body && typeof response.body.getReader === "function") {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buffer = "";
+    try {
+      while (true) {
+        if (signal?.aborted) {
+          await reader.cancel().catch(() => {});
+          break;
+        }
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          processSseLine(line);
+        }
+      }
+      buffer += decoder.decode();
+      if (buffer.trim()) {
+        for (const line of buffer.split(/\r?\n/)) {
+          processSseLine(line);
+        }
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  } else {
+    const rawText = await response.text();
+    for (const line of rawText.split(/\r?\n/)) {
+      processSseLine(line);
+    }
+  }
+
+  return accumulated;
 }
 
 export async function fetchAvailableGeminiModels(apiKey: string): Promise<string[]> {
@@ -1190,25 +1383,6 @@ export async function executeAICompletion({
             }
           }
 
-          const client = new GoogleGenAI({
-            apiKey: currentKey,
-            httpOptions: {
-              headers: {
-                "User-Agent": "aistudio-build",
-              },
-            },
-          });
-
-          const config: any = {
-            temperature,
-            maxOutputTokens: 4096,
-          };
-          if (!jsonMode) {
-            config.thinkingConfig = { thinkingBudget: 0 };
-          }
-          if (systemPrompt) config.systemInstruction = systemPrompt;
-          if (jsonMode) config.responseMimeType = "application/json";
-
           const rawTarget = (!currentModel || currentModel === "default" || currentModel.includes("2.0") || currentModel.includes("1.5") || currentModel.includes("2.5") || currentModel === "gemini-flash-latest")
             ? "gemini-flash-lite-latest"
             : currentModel;
@@ -1225,39 +1399,20 @@ export async function executeAICompletion({
           for (let i = 0; i < modelsToTry.length; i++) {
             const mName = modelsToTry[i];
             try {
-              if (onChunk && !jsonMode) {
-                const streamPromise = client.models.generateContentStream({
-                  model: mName,
-                  contents: prompt,
-                  config,
-                });
-                const responseStream = await withTimeout(
-                  streamPromise,
-                  perModelTimeout,
-                  `Gemini timed out with model ${mName}`
-                );
-                let accumulated = "";
-                for await (const chunk of responseStream) {
-                  const chunkText = chunk.text || "";
-                  accumulated += chunkText;
-                  onChunk(chunkText, accumulated);
-                }
-                if (accumulated.trim()) {
-                  return accumulated;
-                }
-              } else {
-                const result = await withTimeout(
-                  client.models.generateContent({
-                    model: mName,
-                    contents: prompt,
-                    config,
-                  }),
-                  perModelTimeout,
-                  `Gemini timed out with model ${mName}`
-                );
-                if (result && result.text) {
-                  return result.text;
-                }
+              const text = await callGeminiDirectRest({
+                apiKey: currentKey,
+                model: mName,
+                prompt,
+                systemPrompt,
+                temperature,
+                maxOutputTokens: 4096,
+                jsonMode,
+                timeoutMs: perModelTimeout,
+                signal,
+                onChunk: onChunk && !jsonMode ? onChunk : undefined,
+              });
+              if (text.trim()) {
+                return text;
               }
             } catch (modelErr: any) {
               lastErr = modelErr;
@@ -1290,17 +1445,19 @@ export async function executeAICompletion({
               const liveModels = await fetchAvailableGeminiModels(currentKey);
               const flashCandidate = liveModels.find(m => m.includes("lite") && m.includes("flash")) || liveModels.find(m => m.includes("flash")) || liveModels[0];
               if (flashCandidate && !modelsToTry.includes(flashCandidate)) {
-                const result = await withTimeout(
-                  client.models.generateContent({
-                    model: flashCandidate,
-                    contents: prompt,
-                    config,
-                  }),
-                  perModelTimeout,
-                  `Gemini timed out with dynamic model ${flashCandidate}`
-                );
-                if (result && result.text) {
-                  return result.text;
+                const text = await callGeminiDirectRest({
+                  apiKey: currentKey,
+                  model: flashCandidate,
+                  prompt,
+                  systemPrompt,
+                  temperature,
+                  maxOutputTokens: 4096,
+                  jsonMode,
+                  timeoutMs: perModelTimeout,
+                  signal,
+                });
+                if (text.trim()) {
+                  return text;
                 }
               }
             } catch {}
