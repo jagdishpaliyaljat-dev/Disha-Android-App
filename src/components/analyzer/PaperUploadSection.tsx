@@ -1,4 +1,5 @@
 import React, { useState, useRef } from "react";
+import { AppIcon } from "../ui/AppIcon";
 import { Subject } from "../../types";
 import {
   Camera,
@@ -9,7 +10,6 @@ import {
   RotateCw,
   Plus,
   AlertCircle,
-  Sparkles,
   Layers,
   ClipboardPaste,
   ArrowUp,
@@ -322,7 +322,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
       <div className="bg-[var(--disha-bg-surface)] rounded-3xl border border-[var(--disha-border-subtle)] p-4 sm:p-5 shadow-xs">
         <div className="flex items-start gap-3">
           <div className="w-11 h-11 rounded-2xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-            <Sparkles className="w-5 h-5" />
+            <AppIcon name="paper-scan" size={20} />
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-bold text-[var(--disha-text-primary)] tracking-tight">
@@ -641,7 +641,7 @@ export const PaperUploadSection: React.FC<PaperUploadSectionProps> = ({
           </>
         ) : (
           <>
-            <Sparkles className="w-5 h-5" />
+            <AppIcon name="paper-scan" size={20} />
             <span>Scan & Match karein</span>
           </>
         )}

@@ -13,6 +13,7 @@ import { fadeUp, pressSpring } from "../../utils/motionPresets";
 import type { BattlePlayer, BattleQuestion } from "./types";
 import { triggerHaptic, playClickSound } from "../../utils/audioFeedback";
 import { BattleAvatar } from "./BattleAvatar";
+import { AppIcon } from "../ui/AppIcon";
 import { getCombinedSubjects } from "../../utils/questionsStorage";
 import { formatStructuredQuestion } from "../../utils/questionFormatter";
 import { RichText } from "../RichText";
@@ -122,7 +123,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
   return (
     <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] text-slate-900 dark:text-slate-50 select-none overflow-hidden relative">
       {/* 1. FLAT HEADER — back · question/meta · timer + rank */}
-      <header className="shrink-0 border-b border-slate-200/70 dark:border-ink-600">
+      <header className="shrink-0 border-b border-[var(--disha-border-subtle)] dark:border-ink-600">
         <div className="flex items-center gap-1 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:px-4">
           {onLeaveRoom && (
             <button
@@ -190,7 +191,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
 
         {/* Compact live strip — top players at a glance, tap Rank for all */}
         <div className="flex items-center gap-2 overflow-x-auto px-4 py-2 scrollbar-none no-scrollbar">
-          <span className="flex items-center gap-1.5 shrink-0 text-xs font-bold tracking-wider text-slate-600 dark:text-slate-400 uppercase">
+          <span className="flex items-center gap-1.5 shrink-0 text-xs font-bold text-slate-600 dark:text-slate-400 uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             Live
           </span>
@@ -206,7 +207,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                 className={`flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full text-xs whitespace-nowrap border shrink-0 ${
                   isMe
                     ? "bg-disha-purple text-white border-transparent font-bold"
-                    : "bg-slate-50 dark:bg-ink-800 border-slate-200/70 dark:border-ink-600 text-slate-600 dark:text-slate-300"
+                    : "bg-slate-50 dark:bg-ink-800 border-[var(--disha-border-subtle)] dark:border-ink-600 text-slate-600 dark:text-slate-300"
                 }`}
               >
                 <span className={`text-xs  tabular-nums ${isMe ? "text-white/80" : "text-slate-600 dark:text-slate-400"}`}>
@@ -321,7 +322,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
               .replace(/^(?:[A-Da-d1-4][\.\)\:\-]\s*|\([A-Da-d1-4]\)\s*|[क-घ][\.\)\:\-]\s*)/, "")
               .trim() || String(option || "");
 
-            let cardStyles = "bg-white dark:bg-ink-800 border-slate-200/80 dark:border-ink-600 text-slate-900 dark:text-slate-100 shadow-none hover:border-disha-purple/40";
+            let cardStyles = "bg-white dark:bg-ink-800 border-[var(--disha-border-subtle)] dark:border-ink-600 text-slate-900 dark:text-slate-100 shadow-none hover:border-disha-purple/40";
             let badgeStyles = "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300";
 
             if (isRevealing) {
@@ -332,8 +333,8 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                 cardStyles = "bg-rose-50 dark:bg-rose-950/30 border-rose-400 text-rose-950 dark:text-rose-100 shadow-none opacity-90";
                 badgeStyles = "bg-rose-600 text-white";
               } else {
-                cardStyles = "bg-white dark:bg-ink-800 border-slate-200/60 dark:border-ink-600 text-slate-400 dark:text-slate-500 shadow-none opacity-50";
-                badgeStyles = "bg-slate-100 dark:bg-ink-700 text-slate-400 dark:text-slate-500";
+                cardStyles = "bg-white dark:bg-ink-800 border-[var(--disha-border-subtle)] dark:border-ink-600 text-[var(--disha-text-muted)] dark:text-slate-500 shadow-none opacity-50";
+                badgeStyles = "bg-slate-100 dark:bg-ink-700 text-[var(--disha-text-muted)] dark:text-slate-500";
               }
             } else if (isSelected) {
               cardStyles = "bg-disha-purple border-disha-purple text-white font-bold shadow-none";
@@ -401,8 +402,8 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                       <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                     ) : null
                   ) : isSelected ? (
-                    <span className="text-xs font-bold bg-white/20 text-white px-2.5 py-1 rounded-full whitespace-nowrap">
-                      Locked ✓
+                    <span className="inline-flex items-center gap-1 text-xs font-bold bg-white/20 text-white px-2.5 py-1 rounded-full whitespace-nowrap">
+                      <AppIcon name="check-circle" size={14} /> Locked
                     </span>
                   ) : null}
                 </div>
@@ -436,7 +437,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
           initial={{ y: 24, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ type: "spring", stiffness: 320, damping: 30 }}
-          className="shrink-0 bg-white dark:bg-ink-800 border-t border-slate-200/70 dark:border-ink-600 px-4 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] max-w-3xl mx-auto w-full"
+          className="shrink-0 bg-white dark:bg-ink-800 border-t border-[var(--disha-border-subtle)] dark:border-ink-600 px-4 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] max-w-3xl mx-auto w-full"
         >
           <div className="flex items-center justify-between gap-2">
             {selectedOption !== null && Number(selectedOption) === Number(question.correctIndex) ? (
@@ -479,12 +480,12 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
             animate={{ y: 0, opacity: 1 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-[var(--disha-bg-surface)] rounded-t-[20px] max-h-[82%] flex flex-col overflow-hidden border-t border-slate-200/70 dark:border-ink-600 max-w-2xl mx-auto w-full"
+            className="bg-[var(--disha-bg-surface)] rounded-t-[20px] max-h-[82%] flex flex-col overflow-hidden border-t border-[var(--disha-border-subtle)] dark:border-ink-600 max-w-2xl mx-auto w-full"
             role="dialog"
             aria-modal="true"
             aria-label="Live leaderboard"
           >
-            <div className="px-5 py-4 flex items-center justify-between border-b border-slate-200/70 dark:border-ink-600 shrink-0">
+            <div className="px-5 py-4 flex items-center justify-between border-b border-[var(--disha-border-subtle)] dark:border-ink-600 shrink-0">
               <div>
                 <h3 className="text-sm font-bold">Live Leaderboard</h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400">

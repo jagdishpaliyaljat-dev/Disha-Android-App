@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
+import { AppIcon } from "./ui/AppIcon";
 import { motion, AnimatePresence } from "motion/react";
 import { Award, CheckCircle2, Sparkles, X, RotateCcw, ArrowRight, Zap, Target, Star } from "lucide-react";
 import { fireSafeConfetti } from "../utils/safeConfetti";
@@ -420,7 +421,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
                 className="absolute z-20 text-amber-400"
                 style={{ ...pos }}
               >
-                <Sparkles className="w-5 h-5 fill-amber-400 text-amber-500 drop-shadow" />
+                <AppIcon name="star-badge" size={20} />
               </motion.div>
             ))}
           </div>
@@ -431,7 +432,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.35 }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 tabular-nums shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 tabular-nums shadow-sm"
             >
               <Zap className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
               <span>100% ACCURACY • FLAWLESS SCORE</span>
@@ -464,7 +465,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
             className="mt-5 p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-violet-500/10 border border-amber-200 dark:border-amber-900/50 flex items-center justify-around gap-2"
           >
             <div className="text-center">
-              <span className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-xs font-bold text-[var(--disha-text-muted)] block">
                 Accuracy
               </span>
               <span className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
@@ -475,7 +476,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
             <div className="w-px h-8 bg-slate-200 dark:bg-slate-700" />
 
             <div className="text-center">
-              <span className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-xs font-bold text-[var(--disha-text-muted)] block">
                 Correct
               </span>
               <span className="text-xl sm:text-2xl font-bold text-disha-purple dark:text-disha-purple-light tabular-nums">
@@ -486,10 +487,10 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
             <div className="w-px h-8 bg-slate-200 dark:bg-slate-700" />
 
             <div className="text-center">
-              <span className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-xs font-bold text-[var(--disha-text-muted)] block">
                 Wrong
               </span>
-              <span className="text-xl sm:text-2xl font-bold text-slate-400 tabular-nums">
+              <span className="text-xl sm:text-2xl font-bold text-[var(--disha-text-muted)] tabular-nums">
                 0
               </span>
             </div>

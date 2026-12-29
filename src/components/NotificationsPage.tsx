@@ -346,7 +346,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
   return (
     <div
       id="notifications-page"
-      className="min-h-[100dvh] bg-[#F8FAFC] dark:bg-ink-900 flex flex-col transition-colors selection:bg-disha-purple selection:text-white"
+      className="min-h-[100dvh] bg-disha-bg-light dark:bg-ink-900 flex flex-col transition-colors selection:bg-disha-purple selection:text-white"
     >
       {/* Toast Notification Popup */}
       {toastMessage && (
@@ -358,7 +358,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
           <button
             type="button"
             onClick={() => setToastMessage(null)}
-            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -my-2 rounded-xl text-slate-400 hover:text-white transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -my-2 rounded-xl text-slate-300 hover:text-white transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             aria-label="Dismiss toast"
           >
             <X className="w-3.5 h-3.5" />
@@ -484,7 +484,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600"
               }`}
             >
-              <Brain className="w-3.5 h-3.5 shrink-0" />
+              <AppIcon name="ai-radar" size={14} className="shrink-0" />
               <span>Study</span>
             </button>
 
@@ -577,7 +577,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                 className={`${idx >= 8 ? "cv-auto " : ""}relative rounded-[20px] p-3.5 sm:p-4 transition-colors border select-none ${
                   !item.read
                     ? "bg-white dark:bg-ink-800 border-disha-purple/35 dark:border-disha-purple-light/40 shadow-xs ring-1 ring-disha-purple/15"
-                    : "bg-white/85 dark:bg-ink-800/75 border-slate-200 dark:border-ink-600 hover:bg-white dark:hover:bg-ink-800"
+                    : "bg-white dark:bg-ink-800/75 border-slate-200 dark:border-ink-600 hover:bg-white dark:hover:bg-ink-800"
                 }`}
               >
                 {/* Mobile Unread Indicator */}
@@ -597,7 +597,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   <div className="flex-1 min-w-0 pr-2">
                     {/* Category tag & relative timestamp */}
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <span className="px-2 py-0.5 text-xs font-bold uppercase tracking-wider rounded-md bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600">
+                      <span className="px-2 py-0.5 text-xs font-bold rounded-md bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600">
                         {meta.tag}
                       </span>
                       {item.id.startsWith("direct_") && (
@@ -662,7 +662,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     onClick={(e) => handleDeleteNotification(item.id, e)}
                     title="Delete Notification"
                     aria-label="Delete Notification"
-                    className="w-11 h-11 rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-500 active:bg-rose-50 dark:active:bg-rose-950/40 active:text-rose-600 transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                    className="w-11 h-11 rounded-xl flex items-center justify-center text-[var(--disha-text-muted)] hover:text-rose-500 active:bg-rose-50 dark:active:bg-rose-950/40 active:text-rose-600 transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -679,7 +679,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
         <div className="fixed inset-0 z-50 bg-slate-950/60 dark:bg-black/80 md:backdrop-blur-xs flex items-end sm:items-center justify-center">
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#F8FAFC] dark:bg-ink-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-ink-600 w-full sm:max-w-md max-h-[90dvh] overflow-y-auto p-5 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] sm:pb-5 shadow-2xl animate-in slide-in-from-bottom sm:slide-in-from-bottom-0 sm:zoom-95"
+            className="bg-disha-bg-light dark:bg-ink-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-ink-600 w-full sm:max-w-md max-h-[90dvh] overflow-y-auto p-5 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] sm:pb-5 shadow-2xl animate-in slide-in-from-bottom sm:slide-in-from-bottom-0 sm:zoom-95"
           >
             {/* Mobile Sheet Drag Indicator Pill */}
             <div className="sm:hidden w-12 h-1.5 bg-slate-300 dark:bg-ink-600 rounded-full mx-auto mb-3" />

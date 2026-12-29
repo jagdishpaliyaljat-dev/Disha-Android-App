@@ -509,7 +509,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
       </header>
 
       {/* Content */}
-      <main className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto">
         <div className="max-w-3xl mx-auto px-4 py-4 pb-8 sm:pb-10 space-y-3">
           {isExtracting && extractionProgress && (
             <div className="p-4 rounded-2xl bg-[var(--disha-bg-surface)] border border-disha-purple/20 shadow-xs flex items-center gap-3">
@@ -584,7 +584,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
             />
           )}
         </div>
-      </main>
+      </div>
 
       {selectedMatchForComparison && (
         <QuestionComparisonModal

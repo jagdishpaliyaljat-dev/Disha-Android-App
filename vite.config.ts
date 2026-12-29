@@ -169,9 +169,14 @@ export default defineConfig(({ command }) => {
             '**/fonts/kalam-*.woff2',
           ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          // Only skip Workbox revisions on content-hashed Vite bundles; unhashed
+          // public/assets/icons/*.png MUST keep revision hashes so icon updates
+          // invalidate returning users' Service Worker precache.
+          dontCacheBustURLsMatching: /-[A-Za-z0-9_-]{8}\.(?:js|css)$/,
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [
             /^\/api\//,
+            /^\/assets\//,
             /^\/src\//,
             /^\/@vite\//,
             /^\/node_modules\//,

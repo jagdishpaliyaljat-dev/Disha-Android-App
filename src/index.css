@@ -4,10 +4,14 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', 'Hind', system-ui, -apple-system, sans-serif;
-  --font-hindi: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', 'Hind', system-ui, sans-serif;
-  --font-handwriting: 'Kalam', 'IBM Plex Sans Devanagari', 'Hind', cursive, sans-serif;
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-hindi: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-handwriting: 'Kalam', 'IBM Plex Sans Devanagari', cursive, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Semantic exam question stem token (17px / 1.625 for Devanagari matra clearance) */
+  --text-question: 1.0625rem;
+  --text-question--line-height: 1.625;
 
   /* Plex loads up to 700 only: map font-extrabold/font-black onto the real
      700 face instead of letting browsers synthesize a fake heavier weight. */
@@ -46,7 +50,7 @@
 
   /* 60% Canvas & Surface */
   --color-disha-bg-dark: #0F0B1F;
-  --color-disha-bg-light: #F4F2FA;
+  --color-disha-bg-light: #ECE8F6;
   --color-disha-white: #FFFFFF;
 
   /* Vibrant Category & Semantic Accents */
@@ -54,8 +58,9 @@
   --color-disha-emerald: #059669;
   --color-disha-emerald-deep: #047857;
   --color-disha-gold: #F59E0B;
-  --color-disha-gold-deep: #D97706;
+  --color-disha-gold-deep: #B45309;
   --color-disha-crimson: #E11D48;
+  --color-disha-crimson-deep: #BE123C;
   --color-disha-sky: #0284C7;
 
   /* Layered soft shadows (student surfaces) */
@@ -68,13 +73,13 @@
   :root {
     color-scheme: light;
     /* 60% Crisp Pearl-Lavender Tinted Canvas & Elevated White Surfaces */
-    --disha-bg-canvas: #F4F2FA;
+    --disha-bg-canvas: #ECE8F6;
     --disha-bg-surface: #FFFFFF;
-    --disha-bg-subtle: #EDE9F7;
-    --disha-border-subtle: #DDD6EE;
+    --disha-bg-subtle: #E6E0F5;
+    --disha-border-subtle: #CFC6E6;
     --disha-text-primary: #110D24;
     --disha-text-secondary: #3D365C;
-    /* #5B547A on white = ~6.8:1 (WCAG AA+) */
+    /* #5B547A on white = ~7.0:1 (WCAG AA+) */
     --disha-text-muted: #5B547A;
 
     /* 30% Rich Institutional Royal Purple Identity */
@@ -83,21 +88,21 @@
 
     /* Vibrant Category & Semantic Accents */
     --disha-accent-indigo: #4F46E5;
-    --disha-accent-emerald: #059669;
-    --disha-accent-gold: #D97706;
-    --disha-accent-rose: #E11D48;
+    --disha-accent-emerald: #047857;
+    --disha-accent-gold: #B45309;
+    --disha-accent-rose: #BE123C;
     --disha-accent-sky: #0284C7;
 
     /* Premium surfaces (dropdowns/modals/popovers) */
     --disha-bg-elevated: #FFFFFF;
     --disha-scrim: rgb(17 13 36 / 0.48);
     --disha-focus-ring: rgb(109 40 217 / 0.4);
-    --disha-shadow-card: 0 1px 2px rgb(76 29 149 / 0.05), 0 8px 24px -12px rgb(76 29 149 / 0.14);
-    --disha-shadow-pop: 0 4px 14px -2px rgb(76 29 149 / 0.10), 0 18px 40px -12px rgb(76 29 149 / 0.22);
+    --disha-shadow-card: 0 1px 2px rgb(76 29 149 / 0.06), 0 6px 18px -10px rgb(76 29 149 / 0.14);
+    --disha-shadow-pop: 0 4px 14px -2px rgb(76 29 149 / 0.12), 0 18px 40px -12px rgb(76 29 149 / 0.24);
 
     /* Skeleton loading pair (base block + softer block) */
-    --disha-skeleton-base: #E2DCF0;
-    --disha-skeleton-soft: #EDE9F7;
+    --disha-skeleton-base: #DCD4EE;
+    --disha-skeleton-soft: #E6E0F5;
 
     /* Auth screen (always light native palette, Choice 4B) */
     --auth-canvas: #FFFFFF;
@@ -154,19 +159,6 @@
     --disha-skeleton-soft: #191233;
   }
 
-  :root.dark.amoled-black {
-    /* 100% Pure Pitch Black Canvas with Luminous Indigo-Tinted Surfaces */
-    --disha-bg-canvas: #000000;
-    --disha-bg-surface: #0B0912;
-    --disha-bg-subtle: #151122;
-    --disha-border-subtle: #2A2242;
-    --disha-bg-elevated: #151122;
-    --disha-skeleton-base: #1D1730;
-    --disha-skeleton-soft: #100C1C;
-    --disha-shadow-card: 0 1px 2px rgb(0 0 0 / 0.65), 0 10px 28px -12px rgb(109 40 217 / 0.18);
-    --disha-shadow-pop: 0 6px 18px -4px rgb(0 0 0 / 0.75), 0 20px 44px -12px rgb(109 40 217 / 0.25);
-  }
-
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -187,6 +179,8 @@
     background-color: var(--disha-bg-canvas);
     color: var(--disha-text-primary);
     font-family: var(--font-sans);
+    font-feature-settings: "kern" 1, "liga" 1;
+    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
@@ -215,7 +209,7 @@
   }
 
   ::selection {
-    background-color: rgb(112 69 216 / 0.18);
+    background-color: rgb(109 40 217 / 0.18);
   }
 
   img,
@@ -261,69 +255,6 @@
   html.dark body {
     background-color: var(--disha-bg-canvas);
     color: var(--disha-text-primary);
-  }
-
-  html.dark.amoled-black,
-  html.dark.amoled-black body {
-    background-color: #000000 !important;
-  }
-
-  /* Deep Black Surface Adaptations for AMOLED */
-  html.dark.amoled-black .dark\:bg-\[\#130E26\],
-  html.dark.amoled-black .dark\:bg-\[\#17122C\],
-  html.dark.amoled-black .dark\:bg-\[\#17122C\]\/97,
-  html.dark.amoled-black .dark\:bg-\[\#171923\],
-  html.dark.amoled-black .dark\:bg-\[\#1A1417\],
-  html.dark.amoled-black .dark\:bg-\[\#111A2E\],
-  html.dark.amoled-black .dark\:bg-\[\#0B1220\],
-  html.dark.amoled-black .dark\:bg-\[\#111622\],
-  html.dark.amoled-black .dark\:bg-\[\#0D111A\],
-  html.dark.amoled-black .dark\:bg-slate-950 {
-    background-color: #000000 !important;
-  }
-
-  html.dark.amoled-black .dark\:bg-\[\#1B1536\],
-  html.dark.amoled-black .dark\:bg-\[\#171329\],
-  html.dark.amoled-black .dark\:bg-\[\#241D48\],
-  html.dark.amoled-black .dark\:bg-\[\#1F2330\],
-  html.dark.amoled-black .dark\:bg-\[\#252A3A\],
-  html.dark.amoled-black .dark\:bg-\[\#1C1518\],
-  html.dark.amoled-black .dark\:bg-\[\#1E1938\],
-  html.dark.amoled-black .dark\:bg-\[\#201B38\],
-  html.dark.amoled-black .dark\:bg-\[\#1E2230\],
-  html.dark.amoled-black .dark\:bg-\[\#262B3D\],
-  html.dark.amoled-black .dark\:bg-\[\#1E173D\],
-  html.dark.amoled-black .dark\:bg-\[\#1B1536\]\/95,
-  html.dark.amoled-black .dark\:bg-\[\#241D48\]\/70,
-  html.dark.amoled-black .dark\:bg-\[\#252048\],
-  html.dark.amoled-black .dark\:bg-slate-900,
-  html.dark.amoled-black .dark\:bg-slate-800 {
-    background-color: #070709 !important;
-  }
-
-  /* Token classes carry the same deep-black mapping for migrated surfaces. */
-  html.dark.amoled-black [class*="dark:bg-ink-900"] {
-    background-color: #000000 !important;
-  }
-
-  html.dark.amoled-black [class*="dark:bg-ink-800"],
-  html.dark.amoled-black [class*="dark:bg-ink-700"] {
-    background-color: #0B0912 !important;
-  }
-
-  html.dark.amoled-black [class*="dark:border-ink-600"] {
-    border-color: #2A2242 !important;
-  }
-
-  html.dark.amoled-black .dark\:border-\[\#2D264E\],
-  html.dark.amoled-black .dark\:border-\[\#31374A\],
-  html.dark.amoled-black .dark\:border-\[\#31275E\],
-  html.dark.amoled-black .dark\:border-\[\#2F2227\],
-  html.dark.amoled-black .dark\:border-\[\#2D2226\],
-  html.dark.amoled-black .dark\:border-\[\#263045\],
-  html.dark.amoled-black .dark\:border-\[\#2D2552\],
-  html.dark.amoled-black .dark\:border-\[\#362E5B\] {
-    border-color: #171720 !important;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -486,7 +417,6 @@
     justify-content: center;
     gap: 0.5rem;
     background-color: #6D28D9;
-    background-image: linear-gradient(135deg, #6D28D9 0%, #5B21B6 100%);
     color: #ffffff !important;
     font-weight: 700;
     font-size: 0.875rem;
@@ -494,7 +424,7 @@
     padding: 0.625rem 1.25rem;
     min-height: 44px;
     border-radius: 0.75rem; /* 12px */
-    border: 1px solid rgba(196, 181, 253, 0.35);
+    border: 1px solid transparent;
     box-shadow: var(--disha-shadow-card);
     transition: transform 180ms cubic-bezier(0.4, 0, 0.2, 1), background-color 180ms cubic-bezier(0.4, 0, 0.2, 1), border-color 180ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 180ms cubic-bezier(0.4, 0, 0.2, 1);
     cursor: pointer;
@@ -505,8 +435,6 @@
   .disha-btn-primary:hover,
   .disha-cta-primary:hover {
     background-color: #5B21B6;
-    background-image: linear-gradient(135deg, #5B21B6 0%, #4C1D95 100%);
-    border-color: rgba(196, 181, 253, 0.6);
     box-shadow: var(--disha-shadow-pop);
   }
   .disha-btn-primary:active,
@@ -523,14 +451,12 @@
   .dark .disha-btn-primary,
   .dark .disha-cta-primary {
     background-color: #6D28D9;
-    background-image: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%);
     border-color: rgba(196, 181, 253, 0.42);
     box-shadow: 0 2px 12px -1px rgba(0, 0, 0, 0.55);
   }
   .dark .disha-btn-primary:hover,
   .dark .disha-cta-primary:hover {
     background-color: #5B21B6;
-    background-image: linear-gradient(135deg, #6D28D9 0%, #4C1D95 100%);
     border-color: rgba(196, 181, 253, 0.72);
   }
   .disha-btn-primary:disabled,

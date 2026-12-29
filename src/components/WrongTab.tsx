@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
+import { AppIcon } from "./ui/AppIcon";
 import { motion, AnimatePresence } from "motion/react";
 import { ProgressStore, MCQSession, Chapter, Question, BookmarkReasonTag } from "../types";
 import { CHAPTERS_DATA, ALL_QUESTIONS } from "../data/questions";
@@ -22,7 +23,6 @@ import {
   Bookmark,
   Calendar,
   X,
-  Sparkles,
   XCircle,
   Eye,
   EyeOff,
@@ -476,7 +476,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
     return (
       <div
         key={`${badgeType}_${q.id}`}
-        className={`${index >= 6 ? "cv-auto " : ""}relative bg-white dark:bg-ink-800 border border-slate-200/70 dark:border-ink-600 rounded-[20px] p-4 shadow-none space-y-3`}
+        className={`${index >= 6 ? "cv-auto " : ""}relative bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 rounded-[20px] p-4 shadow-none space-y-3`}
       >
         {isWrong && (
           <span aria-hidden="true" className="absolute inset-y-3 left-0 w-[3px] rounded-full bg-rose-400 dark:bg-rose-500" />
@@ -484,7 +484,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
         {/* Meta row: question number, chapter, reason tag + icon actions */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0 pt-2.5">
-            <span className="text-xs font-semibold tabular-nums text-slate-400 dark:text-slate-500 shrink-0">
+            <span className="text-xs font-semibold tabular-nums text-[var(--disha-text-muted)] dark:text-slate-500 shrink-0">
               Q.{index + 1}
             </span>
             {ch && (
@@ -493,7 +493,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
               </span>
             )}
             {bookmarkTagMeta && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 text-[12px] font-medium shrink-0">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 text-xs font-medium shrink-0">
                 {bookmarkTagMeta.shortLabel}
               </span>
             )}
@@ -509,7 +509,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 setShowReportModal(true);
               }}
               title="Report Question / Raise Objection"
-              className="w-11 h-11 rounded-full flex items-center justify-center transition-ui cursor-pointer active:scale-90 text-slate-400 dark:text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="w-11 h-11 rounded-full flex items-center justify-center transition-ui cursor-pointer active:scale-90 text-[var(--disha-text-muted)] dark:text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Report Question"
             >
               <Flag className="w-[18px] h-[18px]" />
@@ -538,12 +538,12 @@ export const WrongTab: React.FC<WrongTabProps> = ({
               const userLastSelected = progressStore[q.id]?.lastSelectedOption === optIdx;
               const optionLetter = String.fromCharCode(65 + optIdx);
               const optState = !isRevealed
-                ? "border-slate-200/80 dark:border-ink-600/70 bg-transparent text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-ink-600 cursor-pointer"
+                ? "border-[var(--disha-border-subtle)] dark:border-ink-600/70 bg-transparent text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-ink-600 cursor-pointer"
                 : isCorrectOpt
                 ? "border-emerald-300 dark:border-emerald-700/70 bg-emerald-50/60 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-200"
                 : userLastSelected
                 ? "border-rose-300 dark:border-rose-800/70 bg-rose-50/60 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300"
-                : "border-slate-200/60 dark:border-ink-600/50 text-slate-400 dark:text-slate-500";
+                : "border-[var(--disha-border-subtle)] dark:border-ink-600/50 text-[var(--disha-text-muted)] dark:text-slate-500";
 
               return (
                 <button
@@ -563,7 +563,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                         ? "text-emerald-600 dark:text-emerald-400"
                         : isRevealed && userLastSelected
                         ? "text-rose-500 dark:text-rose-400"
-                        : "text-slate-400 dark:text-slate-500"
+                        : "text-[var(--disha-text-muted)] dark:text-slate-500"
                     }`}
                   >
                     {optionLetter}
@@ -584,7 +584,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
         {/* Explanation when Revealed */}
         {isRevealed && q.explanation && (
           <div className="border-l-2 border-disha-purple/30 dark:border-disha-purple-light/30 pl-3 space-y-1 font-hindi">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               Explanation
             </p>
             <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-line">{q.explanation}</p>
@@ -629,9 +629,9 @@ export const WrongTab: React.FC<WrongTabProps> = ({
   };
 
   return (
-    <div id="wrong-tab-view" className="flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900 overflow-y-auto select-none">
+    <div id="wrong-tab-view" className="flex flex-col h-full bg-disha-bg-light dark:bg-ink-900 overflow-y-auto select-none">
       {/* Header */}
-      <header className="bg-white dark:bg-ink-900 border-b border-slate-200/70 dark:border-ink-600 sticky top-0 z-30 select-none pt-[env(safe-area-inset-top,0px)]">
+      <header className="bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-600 sticky top-0 z-30 select-none pt-[env(safe-area-inset-top,0px)]">
         <div className="px-4 lg:px-8 py-3 min-h-[60px] flex items-center justify-between gap-2.5 max-w-6xl mx-auto w-full">
           <div className="flex items-center gap-2.5 min-w-0">
             {onBack && (
@@ -682,8 +682,8 @@ export const WrongTab: React.FC<WrongTabProps> = ({
 
       <div className="p-4 lg:px-8 space-y-4 max-w-6xl mx-auto w-full">
         {/* Segmented Filter Tabs */}
-        <div className="sticky top-16 md:top-[7.25rem] z-20 -mx-4 px-4 lg:-mx-8 lg:px-8 py-2 bg-[#F8FAFC] dark:bg-ink-900">
-          <div role="tablist" aria-label="Mistake Bank views" className="grid grid-cols-3 gap-1 p-1 rounded-full bg-slate-200/60 dark:bg-ink-700 border border-slate-200/70 dark:border-ink-600 max-w-xl">
+        <div className="sticky top-16 md:top-[7.25rem] z-20 -mx-4 px-4 lg:-mx-8 lg:px-8 py-2 bg-disha-bg-light dark:bg-ink-900">
+          <div role="tablist" aria-label="Mistake Bank views" className="grid grid-cols-3 gap-1 p-1 rounded-full bg-slate-200/60 dark:bg-ink-700 border border-[var(--disha-border-subtle)] dark:border-ink-600 max-w-xl">
           {[
             { id: "bookmarked", label: `Bookmarks (${totalBookmarkedCount})` },
             { id: "mistakes", label: `Mistakes (${totalWrongCount})` },
@@ -799,8 +799,8 @@ export const WrongTab: React.FC<WrongTabProps> = ({
             )}
 
             {bookmarkedQuestions.length === 0 ? (
-              <div className="p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/70 dark:border-ink-600 flex flex-col items-center">
-                <div className="w-12 h-12 bg-slate-100 dark:bg-ink-700 rounded-full flex items-center justify-center mb-3 text-slate-400 dark:text-slate-500">
+              <div className="p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600 flex flex-col items-center">
+                <div className="w-12 h-12 bg-slate-100 dark:bg-ink-700 rounded-full flex items-center justify-center mb-3 text-[var(--disha-text-muted)] dark:text-slate-500">
                   <Bookmark className="w-5 h-5" />
                 </div>
                 <p className="text-base font-semibold text-slate-900 dark:text-slate-50">
@@ -811,7 +811,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 </p>
               </div>
             ) : filteredBookmarkedQuestions.length === 0 ? (
-              <div className="p-6 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/70 dark:border-ink-600">
+              <div className="p-6 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600">
                 <p className="text-base font-semibold text-slate-900 dark:text-slate-50">
                   Is tag me koi bookmark nahi hai
                 </p>
@@ -858,9 +858,9 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 featureKey="mistake_bank"
               />
             ) : wrongQuestions.length === 0 ? (
-              <div className="p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/70 dark:border-ink-600 flex flex-col items-center">
+              <div className="p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600 flex flex-col items-center">
                 <div className="w-12 h-12 bg-emerald-600/10 rounded-full flex items-center justify-center mb-3 text-emerald-700 dark:text-emerald-400">
-                  <Sparkles className="w-5 h-5" />
+                  <AppIcon name="mistake-bank" size={20} />
                 </div>
                 <p className="text-base font-semibold text-slate-900 dark:text-slate-50">
                   Zero pending mistakes
@@ -885,8 +885,8 @@ export const WrongTab: React.FC<WrongTabProps> = ({
             </h2>
 
             {chaptersBreakdown.length === 0 ? (
-              <div className="p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-slate-200/70 dark:border-ink-600 flex flex-col items-center">
-                <div className="w-12 h-12 bg-slate-100 dark:bg-ink-700 rounded-full flex items-center justify-center mb-3 text-slate-400 dark:text-slate-500">
+              <div className="p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600 flex flex-col items-center">
+                <div className="w-12 h-12 bg-slate-100 dark:bg-ink-700 rounded-full flex items-center justify-center mb-3 text-[var(--disha-text-muted)] dark:text-slate-500">
                   <BookOpen className="w-5 h-5" />
                 </div>
                 <p className="text-base font-semibold text-slate-900 dark:text-slate-50">No chapters yet</p>
@@ -895,7 +895,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 </p>
               </div>
             ) : (
-              <div className="bg-white dark:bg-ink-800 border border-slate-200/70 dark:border-ink-600 rounded-[20px] overflow-hidden divide-y divide-slate-100 dark:divide-ink-600/60">
+              <div className="bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 rounded-[20px] overflow-hidden divide-y divide-slate-100 dark:divide-ink-600/60">
                 {chaptersBreakdown.map(({ chapter, wrongQs, bookmarkedQs, wrongCount, bookmarkedCount }) => (
                   <div key={chapter.id} className="flex items-center gap-1 px-3 py-1.5">
                     <h4 className="flex-1 min-w-0 text-sm font-medium text-slate-800 dark:text-slate-100 truncate font-hindi">
@@ -946,8 +946,8 @@ export const WrongTab: React.FC<WrongTabProps> = ({
               exit={{ scale: 0.95, opacity: 0 }}
               className="w-full max-w-sm bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-[20px] p-5 shadow-2xl space-y-4"
             >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200/70 dark:border-ink-600">
-                <div className="flex items-center gap-2.5 text-slate-400 dark:text-slate-500">
+              <div className="flex items-center justify-between pb-2 border-b border-[var(--disha-border-subtle)] dark:border-ink-600">
+                <div className="flex items-center gap-2.5 text-[var(--disha-text-muted)] dark:text-slate-500">
                   <Calendar className="w-[18px] h-[18px]" />
                   <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50">Spaced Repetition</h3>
                 </div>
@@ -966,11 +966,11 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                   Every incorrect question is automatically logged and scheduled for review using an algorithmic spaced repetition schedule:
                 </p>
 
-                <div className="bg-slate-50 dark:bg-ink-900 px-3 py-2.5 rounded-xl border border-slate-200/70 dark:border-ink-600 text-center">
+                <div className="bg-slate-50 dark:bg-ink-900 px-3 py-2.5 rounded-xl border border-[var(--disha-border-subtle)] dark:border-ink-600 text-center">
                   <p className="text-disha-purple dark:text-disha-purple-light font-bold text-xs tabular-nums">
                     DAY 3 → 7 → 21 → 45 → 75
                   </p>
-                  <p className="text-[12px] text-slate-500 dark:text-slate-400 font-bold mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-bold mt-0.5">
                     Scientific Mastery Intervals
                   </p>
                 </div>

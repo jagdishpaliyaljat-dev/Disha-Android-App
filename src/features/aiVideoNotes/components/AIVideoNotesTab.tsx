@@ -104,7 +104,7 @@ function NotesGenerationStage({
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto mt-3 sm:mt-8 max-w-xl"
     >
-      <section className="relative overflow-hidden rounded-[26px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-800 p-5 sm:p-7 text-center shadow-card space-y-5">
+      <section className="relative overflow-hidden rounded-[26px] border border-[var(--disha-border-subtle)] dark:border-ink-600 bg-white dark:bg-ink-800 p-5 sm:p-7 text-center shadow-card space-y-5">
         {/* Subtle top animated hairline sheen (transform only, zero blur) */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] overflow-hidden bg-slate-100 dark:bg-ink-700/80">
           {!reduceMotion ? (
@@ -207,7 +207,7 @@ function NotesGenerationStage({
 
         {/* Anchored Target Video Card with AI Scan Sweep */}
         {processingTarget?.videoId && (
-          <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 dark:border-ink-600 bg-slate-50/90 dark:bg-ink-900 p-2.5 text-left">
+          <div className="flex items-center gap-3 rounded-2xl border border-[var(--disha-border-subtle)] dark:border-ink-600 bg-slate-50/90 dark:bg-ink-900 p-2.5 text-left">
             <div className="relative aspect-video w-24 sm:w-28 shrink-0 overflow-hidden rounded-xl bg-slate-200 dark:bg-ink-700">
               <img
                 src={youtubeThumb(processingTarget.videoId, 'mq')}
@@ -224,7 +224,7 @@ function NotesGenerationStage({
                 />
               )}
               <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white">
-                <Sparkles className="h-3 w-3 text-amber-300" /> AI स्कैन
+                <AppIcon name="paper-scan" size={14} /> AI स्कैन
               </span>
             </div>
             <div className="min-w-0 flex-1">
@@ -319,7 +319,7 @@ function NotesGenerationStage({
                         ? 'bg-emerald-500 text-white'
                         : current
                           ? 'bg-disha-purple text-white'
-                          : 'border border-slate-300 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-400 dark:text-slate-500'
+                          : 'border border-slate-300 dark:border-ink-600 bg-white dark:bg-ink-800 text-[var(--disha-text-muted)] dark:text-slate-500'
                     }`}
                   >
                     {done ? (
@@ -371,7 +371,7 @@ function NotesGenerationStage({
         {/* Calm Rotating Study Tip */}
         <div className="mx-auto max-w-sm rounded-2xl border border-disha-purple/15 bg-disha-purple/6 dark:bg-disha-purple/12 px-3.5 py-2.5 text-left">
           <div className="flex items-start gap-2">
-            <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-disha-purple dark:text-disha-purple-light" />
+            <AppIcon name="video-notes" size={16} className="mt-0.5 shrink-0" />
             <div className="min-h-[34px] flex-1 overflow-hidden">
               <AnimatePresence mode="wait">
                 <motion.p
@@ -417,7 +417,7 @@ function Segmented<T extends string>({
   return (
     <div role="group" aria-label={label}>
       <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">{label}</p>
-      <div className="mt-1.5 flex gap-1.5 rounded-2xl bg-slate-100 dark:bg-ink-900 p-1 border border-slate-200/70 dark:border-ink-700/80">
+      <div className="mt-1.5 flex gap-1.5 rounded-2xl bg-slate-100 dark:bg-ink-900 p-1 border border-[var(--disha-border-subtle)] dark:border-ink-700/80">
         {options.map((opt) => {
           const selected = value === opt.value
           return (
@@ -436,7 +436,7 @@ function Segmented<T extends string>({
                 {opt.label}
               </span>
               {opt.hint && !compact && (
-                <span className={`mt-0.5 block text-xs truncate ${selected ? 'text-slate-500 dark:text-slate-300' : 'text-slate-400 dark:text-slate-500'}`}>
+                <span className={`mt-0.5 block text-xs truncate ${selected ? 'text-slate-500 dark:text-slate-300' : 'text-[var(--disha-text-muted)] dark:text-slate-500'}`}>
                   {opt.hint}
                 </span>
               )}
@@ -832,7 +832,7 @@ export function AIVideoNotesTab({
     <div className="min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900 text-slate-900 dark:text-slate-50">
       {/* Sticky App Header — Home view only (sub-views carry their own headers) */}
       {view === 'home' && (
-        <header className="sticky top-0 z-30 bg-white dark:bg-ink-900 border-b border-slate-200/80 dark:border-ink-700/80 pt-[env(safe-area-inset-top,0px)]">
+        <header className="sticky top-0 z-30 bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-700/80 pt-[env(safe-area-inset-top,0px)]">
           <div className="mx-auto flex min-h-14 w-full max-w-5xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8 py-1.5">
             <div className="flex items-center gap-2 min-w-0">
               <button
@@ -873,7 +873,7 @@ export function AIVideoNotesTab({
                 </button>
               ) : (
                 <span className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/25 px-3 text-xs font-bold text-disha-purple dark:text-disha-purple-light">
-                  <Sparkles className="h-3.5 w-3.5" /> PRO
+                  <AppIcon name="vip-crown" size={16} /> PRO
                 </span>
               )}
               <button
@@ -954,11 +954,11 @@ export function AIVideoNotesTab({
             {/* Hero Intro + Responsive 2-col Generator Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
               {/* LEFT: Primary Generator Workspace */}
-              <section className="lg:col-span-7 rounded-[24px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-6 shadow-card space-y-4">
+              <section className="lg:col-span-7 rounded-[24px] border border-[var(--disha-border-subtle)] dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-6 shadow-card space-y-4">
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="inline-flex items-center gap-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 px-2.5 py-0.5 text-xs font-semibold text-disha-purple-deep dark:text-disha-purple-light">
-                      <Sparkles className="h-3 w-3" /> AI स्टडी नोट्स
+                      <AppIcon name="video-notes" size={14} /> AI स्टडी नोट्स
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-ink-700 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
                       <FileText className="h-3 w-3" /> A4 PDF
@@ -1178,7 +1178,7 @@ export function AIVideoNotesTab({
                       </>
                     ) : (
                       <>
-                        <Sparkles className="h-5 w-5" /> नोट्स और MCQ बनाएँ
+                        <AppIcon name="video-notes" size={20} /> नोट्स और MCQ बनाएँ
                       </>
                     )}
                   </button>
@@ -1190,7 +1190,7 @@ export function AIVideoNotesTab({
                       </span>
                     ) : isPro ? (
                       <span className="inline-flex items-center gap-1 font-medium text-disha-purple dark:text-disha-purple-light">
-                        <Sparkles className="h-3.5 w-3.5" /> PRO प्लान — 0 कॉइन
+                        <AppIcon name="vip-crown" size={16} /> PRO प्लान — 0 कॉइन
                       </span>
                     ) : (
                       <span>
@@ -1233,7 +1233,7 @@ export function AIVideoNotesTab({
                   </div>
                 )}
 
-                <div className="rounded-[24px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 space-y-3.5">
+                <div className="rounded-[24px] border border-[var(--disha-border-subtle)] dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 space-y-3.5">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">कैसे काम करता है?</h3>
                   <ol className="space-y-3">
                     {[
@@ -1288,7 +1288,7 @@ export function AIVideoNotesTab({
 
               {records.length > 0 && (
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--disha-text-muted)]" />
                   <input
                     type="search"
                     value={search}
@@ -1302,7 +1302,7 @@ export function AIVideoNotesTab({
                       type="button"
                       onClick={() => setSearch('')}
                       aria-label="खोज साफ़ करें"
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-xl text-[var(--disha-text-muted)] hover:text-slate-700 dark:hover:text-white cursor-pointer"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -1331,7 +1331,7 @@ export function AIVideoNotesTab({
                       onClick={() => void handleDemo()}
                       className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-disha-purple/10 hover:bg-disha-purple/15 dark:bg-disha-purple/20 px-4 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light transition-ui cursor-pointer"
                     >
-                      <Sparkles className="h-4 w-4" /> डेमो नोट्स आज़माएँ
+                      <AppIcon name="video-notes" size={18} /> डेमो नोट्स आज़माएँ
                     </button>
                   ) : (
                     <button
@@ -1354,7 +1354,7 @@ export function AIVideoNotesTab({
                     return (
                       <article
                         key={record.id}
-                        className={`${idx >= 6 ? 'cv-auto ' : ''}flex items-stretch gap-3 rounded-[20px] border border-slate-200/90 dark:border-ink-600 bg-white dark:bg-ink-800 p-3 shadow-card transition-ui hover:border-disha-purple/40 dark:hover:border-disha-purple-light/40`}
+                        className={`${idx >= 6 ? 'cv-auto ' : ''}flex items-stretch gap-3 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600 bg-white dark:bg-ink-800 p-3 shadow-card transition-ui hover:border-disha-purple/40 dark:hover:border-disha-purple-light/40`}
                       >
                         <button
                           type="button"
@@ -1404,7 +1404,7 @@ export function AIVideoNotesTab({
                               <span>·</span>
                               <span className="tabular-nums">{record.data.mcqs.length} MCQ</span>
                             </p>
-                            <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
+                            <p className="mt-0.5 text-xs text-[var(--disha-text-muted)] dark:text-slate-500">
                               {relativeDate(record.createdAt, 'hi')}
                             </p>
                           </div>
@@ -1521,7 +1521,7 @@ export function AIVideoNotesTab({
                   <Trophy className="h-5 w-5 text-amber-500" />
                   <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
                     {resultCorrect}
-                    <span className="text-base text-slate-400">/{resultTotal}</span>
+                    <span className="text-base text-[var(--disha-text-muted)]">/{resultTotal}</span>
                   </p>
                   <p className="text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light tabular-nums">
                     {resultPct}% सटीकता

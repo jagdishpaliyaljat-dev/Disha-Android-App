@@ -1,4 +1,5 @@
 import React from "react";
+import { AppIcon } from "./ui/AppIcon";
 import { Capacitor } from "@capacitor/core";
 import { motion, AnimatePresence } from "motion/react";
 import { staggerItemCapped } from "../utils/motionPresets";
@@ -25,7 +26,6 @@ import {
   BookOpen,
   Play,
   X,
-  Sparkles,
   HelpCircle,
   RefreshCw,
   ArrowLeft,
@@ -774,7 +774,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="bg-[#F8FAFC] dark:bg-ink-900 w-full max-w-lg h-[90dvh] sm:h-[80dvh] sm:rounded-[20px] rounded-t-[20px] flex flex-col overflow-hidden border border-slate-200 dark:border-ink-600 shadow-pop"
+              className="bg-disha-bg-light dark:bg-ink-900 w-full max-w-lg h-[90dvh] sm:h-[80dvh] sm:rounded-[20px] rounded-t-[20px] flex flex-col overflow-hidden border border-slate-200 dark:border-ink-600 shadow-pop"
             >
               {/* Modal Header */}
               <div className="px-5 py-4 border-b border-slate-200 dark:border-ink-600 flex items-center justify-between bg-white dark:bg-ink-800 shrink-0">
@@ -889,7 +889,7 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
                       {q.explanation && (
                         <div className="p-4 bg-slate-100/80 dark:bg-ink-800 rounded-xl space-y-1.5">
                           <div className="flex items-center gap-2 text-disha-purple dark:text-disha-purple-light">
-                            <Sparkles size={16} />
+                            <AppIcon name="pyq-vault" size={16} />
                             <span className="text-xs font-bold">Solution Explanation</span>
                           </div>
                           <div className="text-xs sm:text-sm text-slate-900 dark:text-slate-200 leading-relaxed font-medium">

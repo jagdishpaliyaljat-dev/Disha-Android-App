@@ -210,7 +210,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
   };
 
   return (
-    <div className="min-h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 flex flex-col pb-24 select-text">
+    <div className="min-h-full bg-disha-bg-light dark:bg-ink-900 text-slate-900 dark:text-slate-50 flex flex-col pb-24 select-text">
       <LegalPageHeader
         title="Contact Us"
         onNavigateHome={onNavigateHome}
@@ -223,7 +223,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
         {announcement}
       </div>
 
-      <main className="max-w-lg w-full mx-auto px-4 py-6 sm:py-10 space-y-6 flex-1">
+      <div className="max-w-lg w-full mx-auto px-4 py-6 sm:py-10 space-y-6 flex-1">
         {/* Minimal Title */}
         <div className="space-y-1.5">
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
@@ -454,7 +454,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
             className="flex items-center justify-between gap-3 px-4 min-h-[52px] hover:bg-slate-50 dark:hover:bg-ink-700/60 transition-colors"
           >
             <span className="flex items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-200">
-              <AppIcon name="email" size={18} className="text-disha-purple dark:text-disha-purple-light" />
+              <AppIcon name="email" size={22} />
               Email
             </span>
             <span className="text-sm text-slate-900 dark:text-slate-50 font-medium truncate">
@@ -469,7 +469,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
             className="flex items-center justify-between gap-3 px-4 min-h-[52px] hover:bg-slate-50 dark:hover:bg-ink-700/60 transition-colors"
           >
             <span className="flex items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-200">
-              <AppIcon name="telegram" size={20} />
+              <AppIcon name="telegram" size={22} />
               Telegram
             </span>
             <span className="text-sm text-slate-900 dark:text-slate-50 font-medium truncate">
@@ -484,7 +484,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
             className="flex items-center justify-between gap-3 px-4 min-h-[52px] hover:bg-slate-50 dark:hover:bg-ink-700/60 transition-colors"
           >
             <span className="flex items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-200">
-              <AppIcon name="website" size={18} className="text-slate-500 dark:text-slate-400" />
+              <AppIcon name="website" size={22} />
               Website
             </span>
             <span className="text-sm text-slate-900 dark:text-slate-50 font-medium truncate">
@@ -528,9 +528,9 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
               Disclaimer
             </button>
           </div>
-          <p className="text-xs text-slate-400 dark:text-slate-500">© 2026 DishaPYQ</p>
+          <p className="text-xs text-[var(--disha-text-muted)] dark:text-slate-500">© 2026 DishaPYQ</p>
         </footer>
-      </main>
+      </div>
     </div>
   );
 };

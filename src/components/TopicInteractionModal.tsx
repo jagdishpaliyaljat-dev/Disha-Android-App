@@ -1,8 +1,17 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { AppIcon } from "./ui/AppIcon";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  X, Sparkles, BookOpen, Play, Award,
-  Layers, HelpCircle, ArrowRight, Timer, Lock, Check
+import {
+  X,
+  BookOpen,
+  Play,
+  Award,
+  Layers,
+  HelpCircle,
+  ArrowRight,
+  Timer,
+  Lock,
+  Check,
 } from "lucide-react";
 import { Topic, Chapter, SubTopic } from "../types";
 import { getLocalMCQsByTopic, getLocalMCQsBySubTopic } from "../utils/localDatabaseEngine";
@@ -250,7 +259,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
           {/* Header */}
           <div className="relative p-6 sm:p-7 bg-disha-purple text-white">
             <div className="flex items-center justify-between mb-3.5 relative z-10">
-              <span className="text-[12px] font-semibold uppercase tracking-wider text-amber-500">
+              <span className="text-xs font-semibold text-amber-500">
                 {activeChapter?.title || "Topic Interaction"}
               </span>
               <button
@@ -282,7 +291,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                   <HelpCircle className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-[12px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Available</p>
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Available</p>
                   <p className="text-base font-semibold text-slate-900 dark:text-slate-50 tabular-nums">{questionCount} MCQs</p>
                 </div>
               </div>
@@ -292,7 +301,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                   <Award className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-[12px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Weightage</p>
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Weightage</p>
                   <p className="text-base font-semibold text-slate-900 dark:text-slate-50">High Yield</p>
                 </div>
               </div>
@@ -302,11 +311,11 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
             {hasSubTopics && (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[12px] font-semibold uppercase tracking-wider text-disha-purple dark:text-disha-purple-light">
+                  <span className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
                     Select Sub-Topic ({sortedSubTopics.length})
                   </span>
                   {isParentLocked && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[12px] font-semibold uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-semibold">
                       <Lock className="w-3 h-3" />
                       Premium Topic
                     </span>
@@ -353,12 +362,12 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                               {getSubTopicDisplayName(st)}
                             </span>
                             {isSubLocked && (
-                              <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[12px] font-semibold uppercase tracking-wider shrink-0">
+                              <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-semibold shrink-0">
                                 Premium
                               </span>
                             )}
                           </div>
-                          <span className="text-[12px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                             {stCount} {stCount === 1 ? "Question" : "Questions"}
                           </span>
                         </div>
@@ -397,7 +406,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                             General / Unassigned MCQs
                           </span>
                         </div>
-                        <span className="text-[12px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                           {unassignedCount} {unassignedCount === 1 ? "Question" : "Questions"}
                         </span>
                       </div>
@@ -414,8 +423,8 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
 
             {/* Quick Notes / Summary Section */}
             <div className="p-5 rounded-[20px] bg-slate-100/70 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-disha-purple dark:text-disha-purple-light">
-                <Sparkles className="w-4 h-4 text-disha-purple" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
+                <AppIcon name="subjects" size={16} />
                 <span>Topic Overview & Key Objectives</span>
               </div>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-hindi">
@@ -441,12 +450,12 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                       <span className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white block leading-tight truncate">
                         Practice Mode
                       </span>
-                      <span className="text-[12px] text-slate-600 dark:text-slate-300 font-medium block truncate">
+                      <span className="text-xs text-slate-600 dark:text-slate-300 font-medium block truncate">
                         No Negative · Instant Explanation
                       </span>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 group-hover:bg-emerald-700 text-white text-[12px] font-bold shrink-0 transition-colors">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 group-hover:bg-emerald-700 text-white text-xs font-bold shrink-0 transition-colors">
                     <Play className="w-2.5 h-2.5 fill-current" />
                     <span>Start</span>
                   </span>
@@ -467,12 +476,12 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
                       <span className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white block leading-tight truncate">
                         Live Test Mode
                       </span>
-                      <span className="text-[12px] text-slate-600 dark:text-slate-300 font-medium block truncate">
+                      <span className="text-xs text-slate-600 dark:text-slate-300 font-medium block truncate">
                         Timer + 1/3 Negative Marking
                       </span>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-disha-purple group-hover:bg-disha-purple-deep text-white text-[12px] font-bold shrink-0 transition-colors">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-disha-purple group-hover:bg-disha-purple-deep text-white text-xs font-bold shrink-0 transition-colors">
                     <span>Take Test</span>
                     <ArrowRight className="w-3 h-3" />
                   </span>

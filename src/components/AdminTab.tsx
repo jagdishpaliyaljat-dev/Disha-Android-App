@@ -206,7 +206,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [subTabAI, setSubTabAI] = React.useState<"tokens" | "keys">("tokens");
 
   // Layout & Theme State
-  // App settings are the single source of truth (darkMode + amoledBlack).
+  // App settings are the single source of truth (darkMode).
   // The local fallback below only applies when AdminTab is mounted without
   // theme props (tests / standalone), never overriding App state.
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
@@ -246,10 +246,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     const html = document.documentElement;
     const body = document.body;
     const hadDark = html.classList.contains("dark");
-    const hadAmoled = html.classList.contains("amoled-black");
     const prevAdminStudio = body.getAttribute("data-admin-studio");
 
-    html.classList.remove("dark", "amoled-black");
+    html.classList.remove("dark");
     body.setAttribute("data-admin-studio", "true");
 
     // Sync native Android Status Bar & Navigation Bar to #FAF9F7 with dark icons
@@ -278,11 +277,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     return () => {
       cancelled = true;
       if (hadDark) html.classList.add("dark");
-      if (hadAmoled) html.classList.add("amoled-black");
       if (prevAdminStudio === null) body.removeAttribute("data-admin-studio");
       else body.setAttribute("data-admin-studio", prevAdminStudio);
       void import("../utils/statusBarSync").then(({ syncNativeStatusBar }) =>
-        syncNativeStatusBar(hadDark, hadAmoled)
+        syncNativeStatusBar(hadDark)
       );
     };
   }, []);

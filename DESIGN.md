@@ -7,10 +7,10 @@ colors:
   royal-purple-deep: "#4c1d95"
   royal-purple-bright: "#7c3aed"
   lavender-tint: "#b497ff"
-  canvas-light: "#f4f2fa"
+  canvas-light: "#ece8f6"
   surface-light: "#ffffff"
-  subtle-light: "#ede9f7"
-  border-light: "#ddd6ee"
+  subtle-light: "#e6e0f5"
+  border-light: "#cfc6e6"
   text-primary-light: "#110d24"
   text-secondary-light: "#3d365c"
   text-muted-light: "#5b547a"
@@ -19,55 +19,59 @@ colors:
   ink-elevated: "#241b47"
   ink-border: "#3a2e6e"
   text-muted-dark: "#a39bc7"
-  amoled-canvas: "#000000"
-  amoled-surface: "#0b0912"
-  amoled-border: "#2a2242"
   indigo-accent: "#4f46e5"
   indigo-deep: "#3730a3"
   emerald-reward: "#059669"
   emerald-deep: "#047857"
   teal-accent: "#0d9488"
   amber-vip: "#f59e0b"
+  amber-deep: "#b45309"
   crimson-alert: "#e11d48"
+  crimson-deep: "#be123c"
   sky-info: "#0284c7"
 typography:
+  display-lg:
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 700
+    lineHeight: 1.2
   display:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 700
     lineHeight: 1.25
   headline:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 700
     lineHeight: 1.375
   title:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.25
   question:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 600
     lineHeight: 1.625
   body-lg:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.6
   body:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 600
     lineHeight: 1.25
   numeric:
-    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, Hind, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Devanagari, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 600
     lineHeight: 1.25
@@ -130,7 +134,7 @@ components:
 
 DishaPYQ is a high-trust, mobile-first preparation workspace built for aspirants taking Rajasthan and national competitive exams. Every screen should feel like a well-organized study desk: quiet, legible under long reading sessions, and free of decorative noise. Surfaces stay flat with crisp hairline borders and gentle tonal layering so question text, official PYQ entry points, and accuracy metrics always command attention first.
 
-The system adapts cleanly across three calibrated lighting modes—Daylight Slate, Charcoal Ink, and pure AMOLED Black—while keeping interactive rhythm fast and predictable on budget Android devices. Decorative glows, unrequested gradients, and nested bordered boxes are explicitly rejected in favor of clear hierarchy, tabular numerals, and generous thumb targets.
+The system adapts cleanly across two calibrated lighting modes—Crisp Light and Charcoal Ink Dark—while keeping interactive rhythm fast and predictable on budget Android devices. Decorative glows, unrequested gradients, and nested bordered boxes are explicitly rejected in favor of clear hierarchy, tabular numerals, and generous thumb targets.
 
 **Key Characteristics:**
 - **60/30/10 Visual Budget:** 60% calm neutral canvas and card surfaces, 30% Royal Purple institutional brand actions, and 10% Emerald/Amber semantic rewards and status.
@@ -144,7 +148,7 @@ The palette pairs calm, low-fatigue reading canvases with a disciplined Royal Pu
 ### Primary
 - **Royal Purple** (`#6d28d9`): Primary CTAs, active navigation highlights, and featured hero banner surfaces (6.9:1 contrast with white text).
 - **Royal Purple Deep** (`#4c1d95`): Hover states for primary buttons, high-contrast badge fills (`PYQ`), and active text on light tints (10.6:1 contrast with white text).
-- **Lavender Tint** (`#b497ff`): Dark-mode active icons, links, and secondary highlights on Charcoal Ink or AMOLED surfaces.
+- **Lavender Tint** (`#b497ff`): Dark-mode active icons, links, and secondary highlights on Charcoal Ink surfaces.
 
 ### Secondary & Category Accents
 - **Indigo** (`#4f46e5`): Custom Test, test series highlights, and paired hero gradient end-stop.
@@ -154,9 +158,8 @@ The palette pairs calm, low-fatigue reading canvases with a disciplined Royal Pu
 - **Sky Info** (`#0284c7`): Secondary subject/topic accents and informational indicators.
 
 ### Neutral (Tinted for Crisp Separation)
-- **Canvas & Surface (Light):** Soft Pearl-Lavender Canvas (`#f4f2fa`), Pure Surface (`#ffffff`), Subtle Tinted Inset (`#ede9f7`), Crisp Hairline Border (`#ddd6ee`), Primary Ink (`#110d24`), Secondary Ink (`#3d365c`), Muted Ink (`#5b547a`).
+- **Canvas & Surface (Light):** Crisp Pearl-Lavender Canvas (`#ece8f6`), Pure Surface (`#ffffff`), Subtle Tinted Inset (`#e6e0f5`), Crisp Hairline Border (`#cfc6e6`), Primary Ink (`#110d24`), Secondary Ink (`#3d365c`), Muted Ink (`#5b547a`).
 - **Canvas & Surface (Charcoal Dark):** Deep Ink Canvas (`#0f0b1f`), Ink Surface (`#191233`), Elevated Ink (`#241b47`), Crisp Ink Border (`#3a2e6e`).
-- **Canvas & Surface (AMOLED Black):** Pure Pitch Black (`#000000`), Obsidian-Violet Surface (`#0b0912`), Defined Hairline Border (`#2a2242`).
 
 **The 60/30/10 Authority Rule.** Keep 60% of every screen on crisp tinted neutral canvas/surface tokens, 30% on rich Royal Purple brand anchors and tasteful hero/CTA gradients, and reserve Indigo, Emerald, Amber, Rose, and Sky for category icon containers, status pills, mastery feedback, and VIP gating.
 
@@ -169,11 +172,11 @@ The palette pairs calm, low-fatigue reading canvases with a disciplined Royal Pu
 - **Headline (`h1`)** (`700`, `1rem` mobile / `1.5rem` desktop, `1.375` line-height, balanced wrap): Primary page title above the hero band.
 - **Section Title (`h2`)** (`600`, `1rem–1.125rem`, `1.25` line-height): Card headers and section headings (`Preparation Overview`, `Smart Practice & Exam Tools`).
 - **Card Title (`h3`)** (`600`, `1rem`, `1.25` line-height): Action card titles inside `HomeActionCard`.
-- **Body & Description (`p`)** (`400–500`, `0.75rem–0.875rem`, `1.375–1.5` line-height, `pretty` wrap): Card descriptions, guest guidance, and SEO summaries; body copy never drops below `12px`.
-- **Label & Badge** (`600`, `0.6875rem–0.75rem`, `1.25` line-height): Micro-tags (`Live`, `2013–2025`, `VIP`, `FREE`) and navigation labels.
+- **Body & Description (`p`)** (`400–500`, `0.75rem–0.875rem`, `1.375–1.6` line-height, `pretty` wrap): Card descriptions, guest guidance, and legal/help copy; body copy never drops below `12px`.
+- **Label & Badge** (`600`, `0.75rem`, `1.25` line-height): Micro-tags (`Live`, `2013–2025`, `VIP`, `FREE`) and navigation labels.
 - **Numeric Metric** (`600`, `1rem–1.125rem`, IBM Plex with `tabular-nums`): Attempted counts, accuracy percentages, and pricing figures.
 
-**Phase 0 discipline (2026-12-17, enforced by `tests/ui-design-tokens.test.ts`):** User-facing surfaces keep a **12px floor** — `text-[8px]`–`text-[11px]` are banned outside owner-internal admin tools. The **800 faces are banned in user UI** (`font-black`/`font-extrabold` → `font-semibold`, or `font-bold` for display sizes ≥18px). Question text (the most-read text in the app) renders at **17px+ with `leading-relaxed` (1.625)** so Devanagari matras/conjuncts never clip — `ParsedQuestion` defaults to `font-semibold`, and every question surface (practice, full exam, PYQ vault, results) passes a relaxed-leading size class. Admin tools (`src/components/admin/**`, import/manage modals) are exempt until a later pass.
+**Phase 0 discipline (2026-12-17, enforced by `tests/ui-design-tokens.test.ts`):** User-facing surfaces keep a **12px floor** — `text-[8px]`–`text-[11px]` are banned outside owner-internal admin tools. Use standard Tailwind scale utilities (`text-xs`, `text-sm`, `text-base`, `text-lg`) and semantic `text-question` (`1.0625rem` / `1.625` in `@theme`) instead of raw `text-[12px]`–`text-[18px]` pixel literals. The **800 faces are banned in user UI** (`font-black`/`font-extrabold` → `font-semibold`, or `font-bold` for display sizes ≥18px). Avoid AI-slop `uppercase tracking-widest` eyebrows on form labels, buttons, and Devanagari text; avoid `tracking-tighter` and `leading-none` on multi-line/bilingual labels so Devanagari matras never clip. Question text (the most-read text in the app) renders at **17px+ with `leading-relaxed` (1.625)** — `ParsedQuestion` defaults to `font-semibold`, and every question surface (practice, full exam, PYQ vault, results) passes a relaxed-leading size class. Admin tools (`src/components/admin/**`, import/manage modals) are exempt until a later pass.
 
 **Phase 1 family swap (2026-12-17):** The global families are now the self-hosted IBM Plex superfamily above — no Google Fonts requests anywhere in the shell (works offline in the APK; only `plex-sans-devanagari-devanagari-600` and `plex-sans-latin-600` are preloaded). Loaded weights cap at 700, and `--font-weight-extrabold`/`--font-weight-black` map onto the real 700 face so browsers never synthesise a fake heavier weight; the `AppLogo` wordmark is `font-bold` like any other display text. `font-mono` is banned in user UI (Plex `tabular-nums` covers scores/timers); Kalam remains only for AI handwritten notes, downloaded on first use.
 
@@ -192,7 +195,7 @@ The palette pairs calm, low-fatigue reading canvases with a disciplined Royal Pu
 - **Single `<main>` Landmark:** `App.tsx` owns the single `<main>` landmark and bottom navigation clearance (`pb-28 md:pb-10`); tab views render inside `<div>` containers without stacking extra bottom padding.
 
 ## Elevation & Depth
-Surfaces are **flat with hairline borders and subtle tonal layering** rather than shadow-driven. Cards sit directly on the canvas with `1px` borders (`#ddd6ee` light, `#3a2e6e` dark, `#2a2242` AMOLED) and use soft tonal inset fills (`#ede9f7` light, `#241b47` dark) without inner borders to avoid nested-card clutter.
+Surfaces are **flat with hairline borders and subtle tonal layering** rather than shadow-driven. Cards sit directly on the canvas with `1px` borders (`#cfc6e6` light, `#3a2e6e` dark) and use soft tonal inset fills (`#e6e0f5` light, `#241b47` dark) without inner borders to avoid nested-card clutter.
 
 - **Shadow Vocabulary:**
   - `card`: `0 1px 2px rgb(76 29 149 / 0.05), 0 8px 24px -12px rgb(76 29 149 / 0.14)` (light); `0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -12px rgb(0 0 0 / 0.6)` (dark).
@@ -229,3 +232,4 @@ Surfaces are **flat with hairline borders and subtle tonal layering** rather tha
 - **Don't** nest bordered cards inside cards or nest `<button>` elements inside clickable `<div>` containers.
 - **Don't** nest `<main>` landmarks or duplicate bottom-nav clearance padding inside tab views.
 - **Don't** use `<= 11px` body/footer text or light-purple gradient badges behind white text (`< 4.5:1` contrast).
+- **Do** use real `128×128` transparent PNG icons via `<AppIcon name="..." />` for all feature, nav, header, AI, badge, and empty-state icons (reserving monochrome `lucide-react` strokes strictly for small structural/button glyphs like arrows, chevrons, close, copy, eye, and menu). **Don't** use `<Sparkles>`, `<Bot>`, `<Brain>`, `<Rocket>`, `<Wand2>`, neon icon glows, or Unicode check/star/lightning symbols as UI icons in student-facing screens.

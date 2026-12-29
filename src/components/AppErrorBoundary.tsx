@@ -7,6 +7,7 @@ import {
   safeSetSessionStorageItem,
   safeRemoveLocalStorageItem,
 } from "../utils/safeStorage";
+import { AppIcon } from "./ui/AppIcon";
 
 interface AppErrorBoundaryProps {
   children: React.ReactNode;
@@ -185,12 +186,10 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
       const isChunk = this.state.isChunkError;
 
       return (
-        <div className="min-h-dvh bg-[#F8FAFC] dark:bg-ink-800 flex flex-col items-center justify-center p-4 sm:p-6 text-center select-none font-sans">
-          <div className="max-w-md w-full bg-white dark:bg-[#17223B] rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-[#25324D] space-y-5 sm:space-y-6">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shadow-inner">
-              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
+        <div className="min-h-dvh bg-disha-bg-light dark:bg-ink-900 flex flex-col items-center justify-center p-4 sm:p-6 text-center select-none font-sans">
+          <div className="max-w-md w-full bg-white dark:bg-ink-800 rounded-3xl p-6 sm:p-8 shadow-pop border border-[var(--disha-border-subtle)] dark:border-ink-600 space-y-5 sm:space-y-6">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 flex items-center justify-center">
+              <AppIcon name="disclaimer-alert" size={36} />
             </div>
 
             <div className="space-y-2">
@@ -206,7 +205,7 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
               </p>
               {this.state.errorEventId && (
                 <div className="pt-1">
-                  <span className="text-[12px] tabular-nums font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
+                  <span className="text-xs tabular-nums font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
                     Reference: {this.state.errorEventId}
                   </span>
                 </div>
@@ -247,7 +246,7 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
                   <button
                     type="button"
                     onClick={() => this.setState((prev) => ({ showDetails: !prev.showDetails }))}
-                    className="text-[12px] font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 underline cursor-pointer"
+                    className="text-xs font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 underline cursor-pointer"
                   >
                     {this.state.showDetails ? "Hide Error Details" : "Show Error Details"}
                   </button>
@@ -255,17 +254,17 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
                     <button
                       type="button"
                       onClick={this.handleCopyDiagnostics}
-                      className="text-[12px] font-bold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer"
+                      className="text-xs font-bold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer"
                     >
                       {this.state.copiedReport ? "Copied!" : "Copy Report"}
                     </button>
                   )}
                 </div>
                 {this.state.showDetails && (
-                  <div className="mt-2 p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-[12px] tabular-nums text-rose-600 dark:text-rose-400 break-all select-text max-h-36 overflow-y-auto">
+                  <div className="mt-2 p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs tabular-nums text-rose-600 dark:text-rose-400 break-all select-text max-h-36 overflow-y-auto">
                     <p className="font-bold">{this.state.error.name}: {this.state.error.message}</p>
                     {this.state.error.stack && (
-                      <p className="mt-1 text-[12px] text-slate-400 opacity-80 whitespace-pre-wrap">{this.state.error.stack.slice(0, 500)}</p>
+                      <p className="mt-1 text-xs text-slate-400 opacity-80 whitespace-pre-wrap">{this.state.error.stack.slice(0, 500)}</p>
                     )}
                   </div>
                 )}

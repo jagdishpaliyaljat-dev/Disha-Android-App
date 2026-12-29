@@ -375,7 +375,7 @@ export const AnalysisReportView: React.FC<AnalysisReportViewProps> = ({
           {/* Chapter / Subject Breakdown Table */}
           {analysis.chapterBreakdown && Object.keys(analysis.chapterBreakdown).length > 0 ? (
             <div className="bg-[var(--disha-bg-surface)] rounded-[20px] p-4 border border-[var(--disha-border-subtle)] shadow-xs space-y-3">
-              <h3 className="text-xs font-semibold uppercase text-disha-purple dark:text-disha-purple-light tracking-wider">
+              <h3 className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
                 Chapter-Wise Coverage Breakdown
               </h3>
 

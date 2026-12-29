@@ -12,10 +12,10 @@ let lastSyncedKey = "";
 // Keeps the native Android window backdrop, status bar, and navigation bar
 // icons in sync with the active in-app theme (including Android 15/16 targetSdk 36
 // edge-to-edge where StatusBar.setBackgroundColor() is a no-op).
-export async function syncNativeStatusBar(darkMode: boolean, amoledBlack: boolean): Promise<void> {
+export async function syncNativeStatusBar(darkMode: boolean): Promise<void> {
   if (!isNativePlatform()) return;
-  const color = amoledBlack ? "#000000" : darkMode ? "#0F0B1F" : "#F4F2FA";
-  const darkIcons = !darkMode && !amoledBlack;
+  const color = darkMode ? "#0F0B1F" : "#ECE8F6";
+  const darkIcons = !darkMode;
   const syncKey = `${color}:${darkIcons ? 1 : 0}`;
   if (syncKey === lastSyncedKey) return;
 

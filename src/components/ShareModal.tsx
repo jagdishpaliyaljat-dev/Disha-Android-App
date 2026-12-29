@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { X, Check, Copy, Share2, Sparkles } from "lucide-react";
+import { X, Check, Copy, Share2 } from "lucide-react";
 import { triggerHaptic } from "../utils/audioFeedback";
 import { trackShareClick } from "../utils/analytics";
 import { showAppToast } from "../utils/adminToast";
@@ -151,8 +151,8 @@ const ShareModal: React.FC<ShareModalProps> = ({
           <div className="p-5 overflow-y-auto space-y-4">
             {/* Content Preview Box */}
             <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-disha-purple dark:text-disha-purple-light mb-1">
-                <Sparkles className="w-3 h-3" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-disha-purple dark:text-disha-purple-light mb-1">
+                <AppIcon name="invite-friends" size={14} />
                 <span>{data.category || "Disha PYQ Practice"}</span>
               </div>
               <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 leading-snug line-clamp-2 font-hindi">
@@ -167,7 +167,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
 
             {/* 1-Tap Social Icons Grid */}
             <div>
-              <p className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-2.5 px-0.5">
+              <p className="text-xs font-bold text-slate-600 dark:text-slate-300 mb-2.5 px-0.5">
                 Choose Platform:
               </p>
               <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5">
@@ -245,7 +245,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
 
             {/* Quick Copy Link Box */}
             <div className="space-y-1.5 pt-1">
-              <label className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider block px-0.5">
+              <label className="text-xs font-bold text-slate-600 dark:text-slate-300 block px-0.5">
                 Direct Link:
               </label>
               <div className="flex items-center gap-2 p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700/80">

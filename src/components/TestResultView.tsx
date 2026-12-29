@@ -163,7 +163,7 @@ const ResultQuestionRow: React.FC<{
                 {meta.label}
               </span>
               {item.timeSeconds !== undefined && item.status !== "skipped" && (
-                <span className="text-[12px]  tabular-nums text-[var(--disha-text-muted)] inline-flex items-center gap-1">
+                <span className="text-xs  tabular-nums text-[var(--disha-text-muted)] inline-flex items-center gap-1">
                   <Clock size={11} aria-hidden="true" />
                   {item.timeSeconds}s
                 </span>
@@ -518,7 +518,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                     <span className="block text-base sm:text-lg font-bold  tabular-nums text-emerald-700 dark:text-emerald-400 leading-tight">
                       {correct}
                     </span>
-                    <span className="block text-[12px] font-semibold text-[var(--disha-text-muted)]">
+                    <span className="block text-xs font-semibold text-[var(--disha-text-muted)]">
                       Correct
                     </span>
                   </div>
@@ -526,7 +526,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                     <span className="block text-base sm:text-lg font-bold  tabular-nums text-rose-600 dark:text-rose-400 leading-tight">
                       {wrong}
                     </span>
-                    <span className="block text-[12px] font-semibold text-[var(--disha-text-muted)]">
+                    <span className="block text-xs font-semibold text-[var(--disha-text-muted)]">
                       Wrong
                     </span>
                   </div>
@@ -534,7 +534,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                     <span className="block text-base sm:text-lg font-bold  tabular-nums text-[var(--disha-text-primary)] leading-tight">
                       {skipped}
                     </span>
-                    <span className="block text-[12px] font-semibold text-[var(--disha-text-muted)]">
+                    <span className="block text-xs font-semibold text-[var(--disha-text-muted)]">
                       Skipped
                     </span>
                   </div>
@@ -616,7 +616,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                         <span className="block text-xs sm:text-sm font-semibold text-[var(--disha-text-primary)] truncate">
                           {row.name}
                         </span>
-                        <span className="block text-[12px] text-[var(--disha-text-muted)]">
+                        <span className="block text-xs text-[var(--disha-text-muted)]">
                           {row.detail}
                         </span>
                       </div>
@@ -690,7 +690,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                     }`}
                   >
                     <span className="truncate">{tab.label}</span>
-                    <span className="tabular-nums text-[12px] opacity-75">{counts[tab.id]}</span>
+                    <span className="tabular-nums text-xs opacity-75">{counts[tab.id]}</span>
                   </button>
                 );
               })}

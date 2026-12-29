@@ -62,7 +62,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     <nav
       id="bottom-navigation-bar"
       aria-label="Primary Navigation"
-      className="fixed inset-x-0 bottom-0 z-50 w-full bg-white dark:bg-ink-900 border-t border-slate-200/80 dark:border-ink-700/90 shadow-[0_-4px_20px_-8px_rgba(15,11,31,0.12)]"
+      className="fixed inset-x-0 bottom-0 z-50 w-full bg-white dark:bg-ink-900 border-t border-[var(--disha-border-subtle)] dark:border-ink-600 shadow-[0_-2px_12px_-6px_rgba(15,11,31,0.10)]"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
       <div className="relative mx-auto w-full max-w-lg md:max-w-xl lg:max-w-2xl flex items-center justify-around gap-1 px-1.5 md:gap-3 lg:gap-4 sm:px-4 h-[68px]">
@@ -81,13 +81,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 className="flex-1 min-w-0 h-full flex flex-col items-center justify-end pb-1.5 gap-1 px-0.5 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-xl"
               >
                 <span
-                  className={`-mt-6 flex items-center justify-center w-[48px] h-[48px] rounded-2xl text-white ring-4 ring-white dark:ring-ink-900 transition-ui duration-200 ${
+                  className={`-mt-6 flex items-center justify-center w-[48px] h-[48px] rounded-2xl ring-4 ring-white dark:ring-ink-900 transition-ui duration-200 shadow-card ${
                     isDishaAIOpen
-                      ? "scale-105 bg-gradient-to-tr from-disha-purple via-disha-indigo to-disha-purple-light shadow-[0_8px_20px_-4px_rgba(109,40,217,0.68)]"
-                      : "bg-gradient-to-tr from-disha-purple-deep via-disha-purple to-disha-indigo shadow-[0_6px_16px_-4px_rgba(109,40,217,0.48)]"
+                      ? "scale-105 bg-disha-purple-deep"
+                      : "bg-disha-purple hover:bg-disha-purple-deep"
                   }`}
                 >
-                  <DishaAIIcon size={24} />
+                  <DishaAIIcon size={34} />
                 </span>
                 <span
                   className={`text-xs leading-tight tracking-[0.01em] truncate w-full text-center transition-colors duration-200 ${
@@ -124,17 +124,16 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 />
                 <AppIcon
                   name={item.iconName}
-                  size={22}
-                  strokeWidth={isActive ? 2.3 : 1.9}
-                  className={`relative z-10 transition-colors duration-200 ${
+                  size={24}
+                  className={`relative z-10 transition-[opacity,transform,filter] duration-200 ${
                     isActive
-                      ? "text-disha-purple dark:text-disha-purple-light"
-                      : "text-slate-500 dark:text-slate-400"
+                      ? "opacity-100 scale-105 saturate-100 drop-shadow-xs"
+                      : "opacity-75 scale-100 saturate-75"
                   }`}
                 />
               </span>
               <span
-                className={`text-[12px] leading-tight tracking-[0.01em] transition-colors duration-200 truncate w-full text-center ${
+                className={`text-xs leading-tight tracking-[0.01em] transition-colors duration-200 truncate w-full text-center ${
                   isActive
                     ? "text-disha-purple-deep dark:text-disha-purple-light font-bold"
                     : "text-slate-500 dark:text-slate-400 font-medium"

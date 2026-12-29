@@ -1484,7 +1484,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Live Quiz Battle"
-        className="relative w-full max-w-lg h-full sm:h-[90dvh] sm:max-h-[760px] bg-[var(--disha-bg-surface)] sm:rounded-[20px] shadow-pop flex flex-col overflow-hidden border border-slate-200/70 dark:border-ink-600"
+        className="relative w-full max-w-lg h-full sm:h-[90dvh] sm:max-h-[760px] bg-[var(--disha-bg-surface)] sm:rounded-[20px] shadow-pop flex flex-col overflow-hidden border border-[var(--disha-border-subtle)] dark:border-ink-600"
       >
         {/* Phase: Initial Screen (Create or Join) */}
         {phase === "initial" && (
@@ -1516,7 +1516,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
             {/* Compact Player Profile Row */}
             <div className="px-4 pt-3.5 pb-1">
-              <div className="p-3 rounded-[16px] bg-slate-50 dark:bg-ink-800 border border-slate-200/80 dark:border-ink-600 space-y-2.5">
+              <div className="p-3 rounded-[16px] bg-slate-50 dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 space-y-2.5">
                 <div className="flex items-center gap-2.5">
                   <BattleAvatar
                     avatar={selectedAvatar}
@@ -1553,7 +1553,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
                 {/* Collapsible Avatar Selector */}
                 {showAvatarPicker && (
-                  <div className="pt-1 border-t border-slate-200/70 dark:border-ink-600">
+                  <div className="pt-1 border-t border-[var(--disha-border-subtle)] dark:border-ink-600">
                     <div className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none">
                       {ANIME_CHARACTERS.map((char) => {
                         const isSelected = selectedAvatar === char.avatarUrl;
@@ -1594,7 +1594,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
               {scheduledBattles.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between px-1">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-disha-purple dark:text-disha-purple-light flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Scheduled &amp; Live Battles</span>
                     </span>
@@ -1663,7 +1663,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                 </div>
               )}
 
-              <div className="flex bg-slate-100 dark:bg-ink-800 p-1 rounded-2xl border border-slate-200/80 dark:border-ink-600" role="tablist" aria-label="Battle mode">
+              <div className="flex bg-slate-100 dark:bg-ink-800 p-1 rounded-2xl border border-[var(--disha-border-subtle)] dark:border-ink-600" role="tablist" aria-label="Battle mode">
                 <button
                   type="button"
                   role="tab"
@@ -2171,7 +2171,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
             </button>
 
             {/* Top Pill */}
-            <div className="mb-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-white/90 text-xs font-bold uppercase tracking-widest">
+            <div className="mb-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-white/90 text-xs font-bold">
               <Zap className="w-3.5 h-3.5 text-amber-300 fill-current" aria-hidden="true" />
               <span>Preparing Arena</span>
             </div>

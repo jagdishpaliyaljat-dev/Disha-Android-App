@@ -1,11 +1,9 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Rocket,
   ShieldAlert,
   ShieldCheck,
   ArrowRight,
-  Sparkles,
   Check,
   X,
   ExternalLink,
@@ -136,7 +134,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                 {isHardLock ? (
                   <ShieldAlert className="w-7 h-7" />
                 ) : (
-                  <Rocket className="w-7 h-7" />
+                  <AppIcon name="update-rocket" size={32} />
                 )}
               </div>
 
@@ -166,7 +164,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
               {updateInfo.releaseNotes && updateInfo.releaseNotes.length > 0 && (
                 <div className="mb-5 p-4 rounded-xl bg-slate-50 dark:bg-ink-900/70 text-left">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2.5">
-                    <Sparkles className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
+                    <AppIcon name="star-badge" size={16} />
                     <span>What&apos;s new</span>
                   </div>
                   <ul className="space-y-2 max-h-36 overflow-y-auto pr-1">

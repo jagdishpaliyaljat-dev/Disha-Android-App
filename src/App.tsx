@@ -36,7 +36,6 @@ import {
   Video,
   AlertCircle,
   Crown,
-  Sparkles,
   FileText,
   RotateCcw,
   Layers,
@@ -2569,35 +2568,17 @@ function AppContent({
     } else {
       document.documentElement.classList.remove('dark');
     }
-
-    if (settings.darkMode && settings.amoledBlack) {
-      document.documentElement.classList.add('amoled-black');
-    } else {
-      document.documentElement.classList.remove('amoled-black');
-    }
-    void syncNativeStatusBar(Boolean(settings.darkMode), Boolean(settings.amoledBlack));
-  }, [settings.darkMode, settings.amoledBlack]);
+    void syncNativeStatusBar(Boolean(settings.darkMode));
+  }, [settings.darkMode]);
 
   const handleCycleTheme = React.useCallback(() => {
     triggerHaptic('light');
-    setSettings((prev) => {
-      if (!prev.darkMode) {
-        return { ...prev, darkMode: true, amoledBlack: false };
-      } else if (!prev.amoledBlack) {
-        return { ...prev, darkMode: true, amoledBlack: true };
-      } else {
-        return { ...prev, darkMode: false, amoledBlack: false };
-      }
-    });
+    setSettings((prev) => ({ ...prev, darkMode: !prev.darkMode }));
   }, []);
 
-  const handleSetThemeMode = React.useCallback((mode: "light" | "dark" | "amoled") => {
+  const handleSetThemeMode = React.useCallback((mode: "light" | "dark") => {
     triggerHaptic('light');
-    setSettings((prev) => {
-      if (mode === "light") return { ...prev, darkMode: false, amoledBlack: false };
-      if (mode === "dark") return { ...prev, darkMode: true, amoledBlack: false };
-      return { ...prev, darkMode: true, amoledBlack: true };
-    });
+    setSettings((prev) => ({ ...prev, darkMode: mode === "dark" }));
   }, []);
 
   React.useEffect(() => {
@@ -4555,7 +4536,7 @@ function AppContent({
                 aria-label="Search"
                 title="Global Search (Ctrl+K)"
               >
-                <Search className="w-4 h-4" />
+                <AppIcon name="search" size={22} />
               </button>
 
               <button
@@ -4565,7 +4546,7 @@ function AppContent({
                 aria-label="Notifications"
                 title="Notifications"
               >
-                <Bell className="w-4 h-4" />
+                <AppIcon name="notifications" size={22} />
                 {unreadNotificationsCount > 0 && (
                   <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-disha-purple dark:bg-disha-purple-light ring-2 ring-white dark:ring-ink-900" />
                 )}
@@ -4575,15 +4556,13 @@ function AppContent({
                 type="button"
                 onClick={handleCycleTheme}
                 className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border border-slate-200 dark:border-ink-600 flex items-center justify-center text-slate-800 dark:text-disha-purple-light active:scale-95 transition-[background-color,border-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                aria-label={!settings.darkMode ? 'Switch to Charcoal Dark mode' : !settings.amoledBlack ? 'Switch to AMOLED Black mode' : 'Switch to Light mode'}
-                title={!settings.darkMode ? 'Switch to Charcoal Dark' : !settings.amoledBlack ? 'Switch to AMOLED Black' : 'Switch to Light'}
+                aria-label={!settings.darkMode ? 'Switch to Dark mode' : 'Switch to Light mode'}
+                title={!settings.darkMode ? 'Switch to Dark mode' : 'Switch to Light mode'}
               >
                 {!settings.darkMode ? (
-                  <Moon className="w-4 h-4 text-disha-purple" />
-                ) : settings.amoledBlack ? (
-                  <Sparkles className="w-4 h-4 text-amber-400" />
+                  <AppIcon name="theme-moon" size={22} />
                 ) : (
-                  <Sun className="w-4 h-4 text-amber-400" />
+                  <AppIcon name="theme-sun" size={22} />
                 )}
               </button>
 
@@ -4893,7 +4872,7 @@ function AppContent({
         {activeTab === 'admin' && isAdmin && serverVerifiedAdmin && (
           <AdminErrorBoundary>
             <AdminTab
-              themeMode={settings.darkMode ? (settings.amoledBlack ? "amoled" : "dark") : "light"}
+              themeMode={settings.darkMode ? "dark" : "light"}
               onCycleTheme={handleCycleTheme}
               onSetThemeMode={handleSetThemeMode}
               userProfile={userProfile}
@@ -5641,7 +5620,7 @@ function AppContent({
                 {appConfig.maintenance.message}
               </p>
               {appConfig.maintenance.estimatedEndTime && (
-                <p className="text-[12px] font-bold text-disha-purple dark:text-disha-purple-light">
+                <p className="text-xs font-bold text-disha-purple dark:text-disha-purple-light">
                   Estimated Resume: {appConfig.maintenance.estimatedEndTime}
                 </p>
               )}
@@ -5732,7 +5711,7 @@ function AppContent({
                   <h3 className="text-base font-bold text-slate-900 dark:text-slate-50 truncate">
                     Weekly Rankings
                   </h3>
-                  <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                     Disha PYQ Top Aspirants
                   </p>
                 </div>

@@ -42,7 +42,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
 
   return (
     <div
-      className={`ai-message-markdown text-[14px] sm:text-base leading-[1.65] text-[var(--disha-text-primary)] break-words ${className}`}
+      className={`ai-message-markdown text-sm sm:text-base leading-[1.65] text-[var(--disha-text-primary)] break-words ${className}`}
     >
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
@@ -70,7 +70,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
           ),
           h1: ({ node, children, ...props }) => (
             <h1
-              className="font-bold text-[16px] sm:text-[17.5px] leading-[1.38] tracking-tight text-[var(--disha-text-primary)] mt-3.5 first:mt-0 mb-2 pb-1.5 border-b border-[var(--disha-border-subtle)] flex items-center gap-2"
+              className="font-bold text-base sm:text-lg leading-[1.38] tracking-tight text-[var(--disha-text-primary)] mt-3.5 first:mt-0 mb-2 pb-1.5 border-b border-[var(--disha-border-subtle)] flex items-center gap-2"
               {...props}
             >
               <span
@@ -82,7 +82,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
           ),
           h2: ({ node, children, ...props }) => (
             <h2
-              className="font-bold text-base sm:text-[16px] leading-[1.4] tracking-tight text-disha-purple-deep dark:text-disha-purple-light mt-3.5 first:mt-0 mb-1.5 pb-1 border-b border-[var(--disha-border-subtle)]/80"
+              className="font-bold text-base leading-[1.4] tracking-tight text-disha-purple-deep dark:text-disha-purple-light mt-3.5 first:mt-0 mb-1.5 pb-1 border-b border-[var(--disha-border-subtle)]/80"
               {...props}
             >
               {children}
@@ -90,7 +90,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
           ),
           h3: ({ node, children, ...props }) => (
             <h3
-              className="font-semibold text-[14px] sm:text-base leading-[1.45] text-[var(--disha-text-primary)] mt-2.5 first:mt-0 mb-1"
+              className="font-semibold text-sm sm:text-base leading-[1.45] text-[var(--disha-text-primary)] mt-2.5 first:mt-0 mb-1"
               {...props}
             >
               {children}
@@ -130,7 +130,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
             if (!isBlock) {
               return (
                 <code
-                  className="px-1.5 py-0.5 rounded-md bg-[var(--disha-bg-subtle)] text-disha-purple-deep dark:text-disha-purple-light tabular-nums text-[12.5px] sm:text-sm font-semibold border border-[var(--disha-border-subtle)]"
+                  className="px-1.5 py-0.5 rounded-md bg-[var(--disha-bg-subtle)] text-disha-purple-deep dark:text-disha-purple-light tabular-nums text-xs sm:text-sm font-semibold border border-[var(--disha-border-subtle)]"
                   {...props}
                 >
                   {children}
@@ -138,7 +138,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               );
             }
             return (
-              <pre className="p-3.5 my-3 rounded-2xl bg-ink-900 dark:bg-[#06040D] text-[#F8F7FC] tabular-nums text-[12.5px] sm:text-sm leading-relaxed overflow-x-auto border border-ink-600/80 shadow-xs">
+              <pre className="p-3.5 my-3 rounded-2xl bg-ink-900 dark:bg-[#06040D] text-[#F8F7FC] tabular-nums text-xs sm:text-sm leading-relaxed overflow-x-auto border border-ink-600/80 shadow-xs">
                 <code className={codeClass} {...props}>
                   {children}
                 </code>
@@ -180,7 +180,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
           ),
           th: ({ node, children, ...props }) => (
             <th
-              className="px-3 py-2.5 font-semibold text-xs uppercase tracking-wider whitespace-nowrap"
+              className="px-3 py-2.5 font-semibold text-xs whitespace-nowrap"
               {...props}
             >
               {React.Children.map(children, renderContentWithMath)}

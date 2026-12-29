@@ -166,7 +166,7 @@ export const SmartBookmarkButton: React.FC<SmartBookmarkButtonProps> = ({
           }`}
         >
           <div className="flex items-center justify-between px-1">
-            <span className="text-[12px] font-semibold text-disha-purple dark:text-disha-purple-light">
+            <span className="text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
               Bookmark Reason Tag
             </span>
             <button
@@ -196,7 +196,7 @@ export const SmartBookmarkButton: React.FC<SmartBookmarkButtonProps> = ({
                   <div className="min-w-0">
                     <div className="font-semibold leading-tight truncate">{tag.shortLabel}</div>
                     <div
-                      className={`text-[12px] truncate mt-0.5 ${
+                      className={`text-xs truncate mt-0.5 ${
                         isSelected ? "text-white/85" : "text-slate-500 dark:text-slate-400"
                       }`}
                     >

@@ -107,12 +107,13 @@ describe("Android startup performance, black screen & hang guards", () => {
     const css = read("src/index.css");
 
     expect(html).not.toMatch(/\.splash-stage\s*\{[^}]*disha-html-enter/);
-    expect(prepaint).toContain("amoled-black");
+    expect(prepaint).not.toContain("amoled-black");
+    expect(prepaint).toContain("darkMode");
     expect(ptr).not.toContain("setPullDistance");
     expect(bottomNav).not.toContain("layoutId=");
     expect(app).toContain("overflow-x-clip");
     expect(app).not.toContain("scale: 0.992");
-    expect(app).toContain("}, [settings.darkMode, settings.amoledBlack]);");
+    expect(app).toContain("}, [settings.darkMode]);");
     expect(app).not.toContain('window.addEventListener("disha2020_store_updated"');
     expect(css).toMatch(/@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)\s*\{\s*html\s*\{\s*scrollbar-gutter:\s*stable;/);
   });

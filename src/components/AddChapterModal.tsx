@@ -111,7 +111,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
               <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
                 Add New Chapter
               </h2>
-              <p className="text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400">
+              <p className="text-xs font-semibold text-[var(--disha-text-muted)]">
                 Chapter Creation
               </p>
             </div>
@@ -119,7 +119,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
           <button
             id="btn-close-add-chapter"
             onClick={onClose}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-ui cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-[var(--disha-text-muted)] hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-ui cursor-pointer"
           >
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
@@ -137,7 +137,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
             {/* Subject Selector */}
             {subjects.length > 0 && (
               <div>
-                <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5 sm:mb-2">
+                <label className="block text-xs font-semibold text-[var(--disha-text-muted)] mb-1.5 sm:mb-2">
                   Target Subject <span className="text-rose-500">*</span>
                 </label>
                 <select
@@ -157,7 +157,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
             {/* Chapter Number & Title */}
             <div className="grid grid-cols-4 gap-3 sm:gap-4">
               <div className="col-span-1">
-                <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5 sm:mb-2">
+                <label className="block text-xs font-semibold text-[var(--disha-text-muted)] mb-1.5 sm:mb-2">
                   No.
                 </label>
                 <input
@@ -173,7 +173,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
                 />
               </div>
               <div className="col-span-3">
-                <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5 sm:mb-2">
+                <label className="block text-xs font-semibold text-[var(--disha-text-muted)] mb-1.5 sm:mb-2">
                   Title (English) <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -187,14 +187,14 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
                     setTitle(e.target.value);
                     if (error) setError(null);
                   }}
-                  className="w-full h-12 sm:h-14 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full h-12 sm:h-14 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-[var(--disha-text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 />
               </div>
             </div>
 
             {/* Hindi Title */}
             <div>
-              <label className="block text-[12px] sm:text-[12px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5 sm:mb-2">
+              <label className="block text-xs font-semibold text-[var(--disha-text-muted)] mb-1.5 sm:mb-2">
                 Alternative Title (Optional)
               </label>
               <input
@@ -204,7 +204,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
                 placeholder="e.g. Secondary Title"
                 value={hindiTitle}
                 onChange={(e) => setHindiTitle(e.target.value)}
-                className="w-full h-12 sm:h-14 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="w-full h-12 sm:h-14 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-900 dark:text-white placeholder:text-[var(--disha-text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-500/50"
               />
             </div>
 
@@ -217,7 +217,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
             type="button"
             id="btn-cancel-add-chapter"
             onClick={onClose}
-            className="flex-1 py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95"
+            className="flex-1 py-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-ui cursor-pointer active:scale-95"
           >
             Cancel
           </button>
@@ -225,7 +225,7 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
             form="add-chapter-form"
             type="submit"
             id="btn-submit-add-chapter"
-            className="flex-1 py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold uppercase tracking-widest shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
+            className="flex-1 py-4 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold shadow-xl shadow-disha-purple/20 flex items-center justify-center gap-2 transition-ui cursor-pointer active:scale-95"
           >
             <Plus className="w-5 h-5 stroke-[3]" />
             <span>Save</span>

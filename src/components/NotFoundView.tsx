@@ -22,10 +22,10 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
     >
       {/* 404 Visual Icon Badge */}
       <div className="relative mb-6">
-        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/30 flex items-center justify-center text-disha-purple dark:text-disha-purple-light shadow-xl shadow-disha-purple/5">
-          <Compass className="w-10 h-10 sm:w-12 sm:h-12 stroke-[1.8]" />
+        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-disha-bg-light dark:bg-ink-700 border border-[var(--disha-border-subtle)] dark:border-ink-600 flex items-center justify-center text-disha-purple dark:text-disha-purple-light">
+          <Compass className="w-10 h-10 sm:w-12 sm:h-12 stroke-[1.8]" aria-hidden="true" />
         </div>
-        <span className="absolute -bottom-2 -right-2 px-2.5 py-0.5 rounded-full text-[12px] font-semibold tracking-wider uppercase bg-disha-purple text-white dark:bg-disha-purple shadow-md">
+        <span className="absolute -bottom-2 -right-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-disha-purple-deep text-white dark:bg-disha-purple-light dark:text-ink-900">
           404
         </span>
       </div>
@@ -36,10 +36,10 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
       </h1>
 
       {/* Description */}
-      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3 max-w-md leading-relaxed">
-        The link you followed may be broken, or the page may have been moved. 
+      <p className="text-sm text-[var(--disha-text-secondary)] dark:text-slate-300 mt-3 max-w-md leading-relaxed">
+        The link you followed may be broken, or the page may have been moved.
         {currentPath && (
-          <span className="block mt-1 tabular-nums text-[12px] text-slate-400 dark:text-slate-500 break-all">
+          <span className="block mt-1.5 tabular-nums text-xs text-[var(--disha-text-muted)] dark:text-slate-400 break-all">
             Requested: {currentPath}
           </span>
         )}
@@ -50,9 +50,9 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTab("home")}
-          className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep dark:bg-disha-purple dark:hover:bg-disha-purple-deep text-white font-bold text-sm tracking-wide shadow-lg shadow-disha-purple/20 active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2"
+          className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white font-semibold text-sm active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple focus-visible:ring-offset-2"
         >
-          <Home className="w-4 h-4" />
+          <Home className="w-4 h-4" aria-hidden="true" />
           <span>Go to Home</span>
         </button>
 
@@ -60,17 +60,17 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
           <button
             type="button"
             onClick={() => window.history.back()}
-            className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 border border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50 font-bold text-sm active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2"
+            className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-white dark:bg-ink-800 hover:bg-disha-bg-light dark:hover:bg-ink-700 border border-[var(--disha-border-subtle)] dark:border-ink-600 text-slate-900 dark:text-slate-50 font-semibold text-sm active:scale-95 transition-ui cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple focus-visible:ring-offset-2"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Go Back</span>
           </button>
         )}
       </div>
 
       {/* Quick Navigation Directory */}
-      <div className="mt-10 pt-8 border-t border-slate-200 dark:border-ink-600 w-full">
-        <p className="text-[12px] font-bold text-disha-purple dark:text-disha-purple-light uppercase tracking-wider mb-4">
+      <div className="mt-10 pt-8 border-t border-[var(--disha-border-subtle)] dark:border-ink-600 w-full">
+        <p className="text-xs font-semibold text-disha-purple-deep dark:text-disha-purple-light mb-4">
           Quick Links
         </p>
 
@@ -78,41 +78,41 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab("topics")}
-            className="p-3 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light text-left transition-ui active:scale-95 cursor-pointer group"
+            className="min-h-[84px] p-3.5 rounded-xl bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light text-left transition-ui active:scale-95 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
           >
-            <BookOpen className="w-4 h-4 text-disha-purple dark:text-disha-purple-light mb-1.5 group-hover:scale-110 transition-transform" />
-            <div className="text-xs font-bold text-slate-900 dark:text-slate-50">Subjects</div>
-            <div className="text-[12px] text-slate-600 dark:text-slate-400">Course Index</div>
+            <BookOpen className="w-4 h-4 text-disha-purple dark:text-disha-purple-light mb-1.5" aria-hidden="true" />
+            <div className="text-xs font-semibold text-slate-900 dark:text-slate-50">Subjects</div>
+            <div className="text-xs text-[var(--disha-text-muted)] dark:text-slate-400">Course Index</div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigateTab("live_tests")}
-            className="p-3 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light text-left transition-ui active:scale-95 cursor-pointer group"
+            className="min-h-[84px] p-3.5 rounded-xl bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light text-left transition-ui active:scale-95 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
           >
-            <Trophy className="w-4 h-4 text-disha-purple dark:text-disha-purple-light mb-1.5 group-hover:scale-110 transition-transform" />
-            <div className="text-xs font-bold text-slate-900 dark:text-slate-50">Live Tests</div>
-            <div className="text-[12px] text-slate-600 dark:text-slate-400">Mock Exams</div>
+            <Trophy className="w-4 h-4 text-disha-purple dark:text-disha-purple-light mb-1.5" aria-hidden="true" />
+            <div className="text-xs font-semibold text-slate-900 dark:text-slate-50">Live Tests</div>
+            <div className="text-xs text-[var(--disha-text-muted)] dark:text-slate-400">Mock Exams</div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigateTab("pyq_vault")}
-            className="p-3 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light text-left transition-ui active:scale-95 cursor-pointer group"
+            className="min-h-[84px] p-3.5 rounded-xl bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light text-left transition-ui active:scale-95 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
           >
-            <Archive className="w-4 h-4 text-disha-purple dark:text-disha-purple-light mb-1.5 group-hover:scale-110 transition-transform" />
-            <div className="text-xs font-bold text-slate-900 dark:text-slate-50">PYQ Vault</div>
-            <div className="text-[12px] text-slate-600 dark:text-slate-400">Past Papers</div>
+            <Archive className="w-4 h-4 text-disha-purple dark:text-disha-purple-light mb-1.5" aria-hidden="true" />
+            <div className="text-xs font-semibold text-slate-900 dark:text-slate-50">PYQ Vault</div>
+            <div className="text-xs text-[var(--disha-text-muted)] dark:text-slate-400">Past Papers</div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigateTab("profile")}
-            className="p-3 rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light text-left transition-ui active:scale-95 cursor-pointer group"
+            className="min-h-[84px] p-3.5 rounded-xl bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 hover:border-disha-purple dark:hover:border-disha-purple-light text-left transition-ui active:scale-95 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
           >
-            <User className="w-4 h-4 text-disha-purple dark:text-disha-purple-light mb-1.5 group-hover:scale-110 transition-transform" />
-            <div className="text-xs font-bold text-slate-900 dark:text-slate-50">Profile</div>
-            <div className="text-[12px] text-slate-600 dark:text-slate-400">Student Profile</div>
+            <User className="w-4 h-4 text-disha-purple dark:text-disha-purple-light mb-1.5" aria-hidden="true" />
+            <div className="text-xs font-semibold text-slate-900 dark:text-slate-50">Profile</div>
+            <div className="text-xs text-[var(--disha-text-muted)] dark:text-slate-400">Student Profile</div>
           </button>
         </div>
       </div>

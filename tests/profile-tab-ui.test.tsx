@@ -16,7 +16,6 @@ vi.mock("../src/utils/audioFeedback", () => ({
 
 const baseSettings: AppSettings = {
   darkMode: false,
-  amoledBlack: false,
   eyeComfort: false,
   fontSize: "medium",
   language: "hi",

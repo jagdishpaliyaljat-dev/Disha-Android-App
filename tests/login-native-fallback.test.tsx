@@ -740,7 +740,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     }
   });
 
-  test('enforces 44px+ touch targets on secondary controls and solid AMOLED-compatible dark classes', async () => {
+  test('enforces 44px+ touch targets on secondary controls and solid dark classes', async () => {
     await act(async () => {
       root.render(<LoginPage onLoginSuccess={vi.fn()} onClose={vi.fn()} isMandatory={false} />);
     });

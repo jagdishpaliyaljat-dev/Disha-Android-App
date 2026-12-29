@@ -4,8 +4,8 @@ import { Inbox } from "lucide-react";
 
 /**
  * Premium skeleton system for the admin panel.
- * - Colors come from theme tokens (--disha-skeleton-base/soft) so Light,
- *   Charcoal Dark and AMOLED all match their surfaces exactly.
+ * - Colors come from theme tokens (--disha-skeleton-base/soft) so Light and
+ *   Dark modes match their surfaces exactly.
  * - Every block carries `.disha-shimmer` (GPU transform sweep, disabled
  *   automatically under prefers-reduced-motion via index.css).
  * - Shapes mirror real content heights to avoid layout jump (CLS).

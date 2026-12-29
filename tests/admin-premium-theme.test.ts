@@ -5,7 +5,7 @@ import * as crypto from "crypto";
 
 /**
  * Guard rails for the admin premium redesign:
- * - 3-mode theme tokens exist (light / charcoal dark / AMOLED)
+ * - 2-mode theme tokens exist (light / charcoal dark)
  * - legacy maroon/cream palette and indigo/blue utilities stay out of admin
  * - shared premium primitives are wired (segmented control, theme toggle, skeleton)
  */
@@ -38,7 +38,7 @@ function walkTsx(dir: string): string[] {
 }
 
 describe("Admin premium theme system", () => {
-  it("defines elevated/skeleton/shadow tokens for all three modes", () => {
+  it("defines elevated/skeleton/shadow tokens for Light and Dark modes", () => {
     const css = read("src/index.css");
     for (const token of [
       "--disha-bg-elevated",
@@ -50,12 +50,7 @@ describe("Admin premium theme system", () => {
     ]) {
       expect(css, `missing token ${token}`).toContain(token);
     }
-    // AMOLED overrides the premium tokens too
-    const amoledIdx = css.indexOf(":root.dark.amoled-black");
-    expect(amoledIdx).toBeGreaterThan(-1);
-    const amoledBlock = css.slice(amoledIdx, amoledIdx + 1200);
-    expect(amoledBlock).toContain("--disha-bg-elevated");
-    expect(amoledBlock).toContain("--disha-skeleton-base");
+    expect(css).not.toContain("amoled-black");
   });
 
   it("exposes semantic admin utilities (surface/elevated/skeleton/lift)", () => {
@@ -98,16 +93,16 @@ describe("Admin premium theme system", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("wires the 3-state theme from App settings into AdminTab (single source of truth)", () => {
+  it("wires the 2-state theme from App settings into AdminTab (single source of truth)", () => {
     const app = read("src/App.tsx");
     expect(app).toContain("handleSetThemeMode");
-    expect(app).toContain('settings.amoledBlack ? "amoled" : "dark"');
+    expect(app).toContain('settings.darkMode ? "dark" : "light"');
     expect(app).toContain("onSetThemeMode={handleSetThemeMode}");
 
     const adminTab = read("src/components/AdminTab.tsx");
     expect(adminTab).toContain("effectiveThemeMode");
     expect(adminTab).toContain("props.onCycleTheme");
-    // Header uses the animated 3-state toggle, not a binary Sun/Moon swap:
+    // Header uses the theme toggle component, not a binary Sun/Moon swap:
     expect(adminTab).toContain('<AdminThemeToggle mode={effectiveThemeMode} onCycle={toggleTheme} variant="icon" />');
   });
 

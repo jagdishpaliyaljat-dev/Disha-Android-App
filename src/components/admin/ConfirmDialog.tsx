@@ -17,7 +17,7 @@ interface ConfirmDialogProps {
 
 /**
  * Shared admin confirm dialog on the premium AdminModalShell —
- * token colors for Light/Dark/AMOLED, spring enter/exit, Escape handling.
+ * token colors for Light/Dark, spring enter/exit, Escape handling.
  * Kept API-identical for all existing callers.
  */
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({

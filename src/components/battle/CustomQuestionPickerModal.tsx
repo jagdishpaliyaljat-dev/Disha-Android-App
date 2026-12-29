@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from "react";
+import { AppIcon } from "../ui/AppIcon";
 import {
   X,
   Search,
   CheckSquare,
   Square,
-  Sparkles,
   Shuffle,
   Check,
   BookOpen,
@@ -230,7 +230,7 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
         <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5">
           {filteredQuestions.length === 0 ? (
             <div className="text-center py-16 text-slate-500 dark:text-slate-400">
-              <Sparkles className="w-10 h-10 text-amber-500 mx-auto mb-2 opacity-50" />
+              <AppIcon name="custom-test" size={40} className="mx-auto mb-2 opacity-50" />
               <p className="text-sm font-bold">No questions found.</p>
               <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
                 Please try a different search keyword or select another tab.
@@ -263,16 +263,16 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
                         #{idx + 1}
                       </span>
                       {q.source === "custom" ? (
-                        <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60">
                           Custom Question
                         </span>
                       ) : (
-                        <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60">
                           Rajasthan GK
                         </span>
                       )}
                       {q.category && (
-                        <span className="text-[12px] font-semibold text-slate-500 dark:text-slate-400 capitalize">
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 capitalize">
                           {q.category}
                         </span>
                       )}
@@ -282,7 +282,7 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
                       {q.text}
                     </p>
 
-                    <div className="grid grid-cols-2 gap-1 mt-2 text-[12px] text-slate-600 dark:text-slate-300">
+                    <div className="grid grid-cols-2 gap-1 mt-2 text-xs text-slate-600 dark:text-slate-300">
                       {q.options.slice(0, 4).map((opt, oIdx) => (
                         <div
                           key={oIdx}

@@ -144,23 +144,23 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="App Settings"
-      className="fixed inset-0 z-[100] w-full h-full bg-[#F8FAFC] dark:bg-ink-900 flex flex-col overflow-hidden animate-in fade-in duration-150"
+      className="fixed inset-0 z-[100] w-full h-full bg-disha-bg-light dark:bg-ink-900 flex flex-col overflow-hidden animate-in fade-in duration-150"
     >
       {/* Top Accent */}
-      <div className="h-1 w-full bg-gradient-to-r from-disha-purple via-[#8B5CF6] to-disha-purple-light shrink-0" />
+      <div className="h-1 w-full bg-disha-purple shrink-0" />
 
       {/* Header */}
-      <header className="px-4 sm:px-6 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 shrink-0">
+      <header className="px-4 sm:px-6 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-white dark:bg-ink-800 border-b border-[var(--disha-border-subtle)] dark:border-ink-600 shrink-0">
         <div className="max-w-2xl mx-auto w-full flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
-              <AppIcon name="settings" size={20} />
+            <div className="w-10 h-10 rounded-xl bg-disha-purple/10 flex items-center justify-center shrink-0">
+              <AppIcon name="settings" size={26} />
             </div>
             <div className="min-w-0">
               <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 tracking-tight truncate">
                 App Settings
               </h3>
-              <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                 Practice preferences &amp; local backup
               </p>
             </div>
@@ -178,7 +178,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
 
       {/* Segmented Filter Bar */}
       <div className="px-4 sm:px-6 py-2.5 bg-white/70 dark:bg-[#171329] border-b border-slate-200 dark:border-ink-600 shrink-0">
-        <div className="max-w-2xl mx-auto w-full grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-ink-900 border border-slate-200/70 dark:border-ink-600">
+        <div className="max-w-2xl mx-auto w-full grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-ink-900 border border-[var(--disha-border-subtle)] dark:border-ink-600">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -208,7 +208,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
           {/* SECTION 1: PRACTICE & READING */}
           {activeTab === "practice" && (
             <section className="space-y-2.5">
-              <h4 className="text-[12px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-1">
+              <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">
                 Practice &amp; Reading
               </h4>
 
@@ -223,7 +223,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                       <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block">
                         Question Font Size
                       </span>
-                      <span className="text-[12px] text-slate-500 dark:text-slate-400 block">
+                      <span className="text-xs text-slate-500 dark:text-slate-400 block">
                         Adjust text size for questions and options
                       </span>
                     </div>
@@ -301,7 +301,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
           {/* SECTION 2: DATA BACKUP & RESTORE */}
           {activeTab === "backup" && (
             <section className="space-y-2.5">
-              <h4 className="text-[12px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-1">
+              <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">
                 Data Backup &amp; Restore
               </h4>
 
@@ -314,7 +314,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                     <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block">
                       Offline JSON Backup
                     </span>
-                    <span className="text-[12px] text-slate-500 dark:text-slate-400 block">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 block">
                       Export or restore your bookmarks, notes, and test history
                     </span>
                   </div>
@@ -391,7 +391,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-3 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm cursor-pointer active:scale-98 transition-ui"
+            className="w-full py-3 bg-disha-purple hover:bg-disha-purple-deep text-white rounded-xl text-xs font-semibold shadow-sm cursor-pointer active:scale-98 transition-ui"
           >
             Done
           </button>

@@ -217,12 +217,10 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Even when global <html class="dark"> or .amoled-black is active in the student app,
+/* Even when global <html class="dark"> is active in the student app,
    keep the Admin Panel strictly locked to Alabaster Studio light mode. */
 html.dark .admin-studio,
-html.dark.amoled-black .admin-studio,
-.dark .admin-studio,
-.dark.amoled-black .admin-studio {
+.dark .admin-studio {
   color-scheme: only light !important;
   background-color: #FAF9F7 !important;
   color: #111110 !important;

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { AppIcon } from "./ui/AppIcon";
 import { motion } from "motion/react";
 import { staggerContainer, staggerItem } from "../utils/motionPresets";
 import { AnimatedCount } from "./motion/AnimatedCount";
@@ -10,7 +11,6 @@ import { isDueToday, getTodayDateString } from "../utils/revision";
 import {
   ArrowLeft,
   Bookmark,
-  Sparkles,
   ChevronRight,
   TrendingUp,
   AlertCircle,
@@ -330,7 +330,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
   };
 
   return (
-    <div id="chapter-detail-screen" className="fixed inset-0 z-50 flex flex-col h-full bg-[#F8FAFC] dark:bg-ink-900 text-slate-900 dark:text-slate-50 overflow-y-auto pb-24 select-none">
+    <div id="chapter-detail-screen" className="fixed inset-0 z-50 flex flex-col h-full bg-disha-bg-light dark:bg-ink-900 text-slate-900 dark:text-slate-50 overflow-y-auto pb-24 select-none">
       {/* Header */}
       <div className="bg-white/95 dark:bg-ink-800/95 md:backdrop-blur-xs px-5 pt-4 pb-4 border-b border-slate-200 dark:border-ink-600 sticky top-0 z-10 shadow-xs">
         <div className="flex items-center justify-between max-w-5xl mx-auto w-full">
@@ -355,7 +355,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
             <h1 className="text-sm font-bold text-slate-900 dark:text-slate-50 truncate max-w-[200px] sm:max-w-md font-hindi">
               {getChapterDisplayName(chapter)}
             </h1>
-            <p className="text-[12px] font-bold text-disha-purple dark:text-disha-purple-light uppercase tracking-widest mt-0.5 tabular-nums">
+            <p className="text-xs font-bold text-disha-purple dark:text-disha-purple-light mt-0.5 tabular-nums">
               Chapter {chapter.number}
             </p>
           </div>
@@ -376,7 +376,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
         {(chapter.topics || []).length === 0 && (
           <div className="col-span-full rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/20 p-6 shadow-xs flex flex-col items-center text-center gap-2">
             <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-300/50 dark:border-amber-700/50 flex items-center justify-center text-amber-600 dark:text-amber-400">
-              <Sparkles className="w-6 h-6" />
+              <AppIcon name="subjects" size={24} />
             </div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white font-hindi">
               इस चैप्टर के टॉपिक्स जल्द आ रहे हैं
@@ -384,7 +384,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-xs">
               हम इस चैप्टर के टॉपिक्स और सवाल जोड़ रहे हैं। तब तक बाकी चैप्टर्स से अभ्यास जारी रखें।
             </p>
-            <span className="shrink-0 px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[12px] font-semibold uppercase tracking-wider">
+            <span className="shrink-0 px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-semibold">
               Coming Soon
             </span>
           </div>
@@ -430,7 +430,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                     {topic.isPremium && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
                     <span className="truncate">{getTopicDisplayName(topic)}</span>
                   </h4>
-                  <p className={`text-[12px] font-bold uppercase tracking-wider mt-0.5 tabular-nums ${qCount === 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-600 dark:text-slate-300"}`}>
+                  <p className={`text-xs font-bold mt-0.5 tabular-nums ${qCount === 0 ?"text-amber-600 dark:text-amber-400":"text-slate-600 dark:text-slate-300"}`}>
                     {qCount === 0
                       ? subTopicsCount > 0
                         ? `${subTopicsCount} ${subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · Coming Soon`
@@ -442,7 +442,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                 </div>
               </div>
 
-              <ChevronRight size={18} className="text-slate-400 group-hover:text-disha-purple dark:group-hover:text-disha-purple group-hover:translate-x-0.5 transition-ui shrink-0" />
+              <ChevronRight size={18} className="text-[var(--disha-text-muted)] group-hover:text-disha-purple dark:group-hover:text-disha-purple group-hover:translate-x-0.5 transition-ui shrink-0" />
             </motion.div>
           );
         })}

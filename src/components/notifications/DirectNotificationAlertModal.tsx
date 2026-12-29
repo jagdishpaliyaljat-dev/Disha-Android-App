@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { CheckCheck, X, Sparkles, AlertCircle, Award, ExternalLink, BadgeCheck, Clock3, ArrowRight } from 'lucide-react';
+import { AppIcon } from "../ui/AppIcon";
+import { CheckCheck, X, AlertCircle, Award, ExternalLink, BadgeCheck, Clock3, ArrowRight } from 'lucide-react';
 import { AppNotification, ActiveTab } from '../../types';
 import { markDirectNotificationAsRead } from '../../utils/directNotificationService';
 import { openExternalNotificationLink } from '../../utils/notificationsStorage';
@@ -122,7 +123,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
     if (isHigh) {
       return <Award className="w-6 h-6 text-amber-500 dark:text-amber-400" />;
     }
-    return <Sparkles className="w-6 h-6 text-disha-purple dark:text-disha-purple-light" />;
+    return <AppIcon name="notifications" size={24} />;
   };
 
   const priorityPill = isUrgent
@@ -182,13 +183,13 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
           </div>
           <div className="min-w-0 flex-1 pt-0.5">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-full border border-disha-purple/20 bg-disha-purple/10 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-disha-purple dark:border-disha-purple-light/25 dark:bg-disha-purple/25 dark:text-disha-purple-light">
+              <span className="inline-flex items-center gap-1 rounded-full border border-disha-purple/20 bg-disha-purple/10 px-2 py-0.5 text-xs font-semibold text-disha-purple dark:border-disha-purple-light/25 dark:bg-disha-purple/25 dark:text-disha-purple-light">
                 <BadgeCheck className="h-3 w-3" />
                 Disha Admin
               </span>
               {priorityPill && (
                 <span
-                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider ${
+                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${
                     isUrgent
                       ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400'
                       : 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
@@ -199,7 +200,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
               )}
             </div>
             {relativeTime && (
-              <div className="mt-1.5 flex items-center gap-1 text-[12px] font-medium text-slate-400 dark:text-slate-500">
+              <div className="mt-1.5 flex items-center gap-1 text-xs font-medium text-[var(--disha-text-muted)] dark:text-slate-500">
                 <Clock3 className="h-3 w-3" />
                 <span>{relativeTime}</span>
               </div>
@@ -212,7 +213,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
               onDismiss();
             }}
             aria-label="बंद करें"
-            className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-ink-700 dark:hover:text-slate-200"
+            className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[var(--disha-text-muted)] transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-ink-700 dark:hover:text-slate-200"
           >
             <X className="h-5 w-5" />
           </button>
@@ -222,20 +223,20 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
         <div className="relative overflow-y-auto px-5 pb-2 pt-3 sm:px-6">
           <h3
             id="direct-notif-title"
-            className="text-[17px] font-semibold leading-snug tracking-tight text-slate-900 dark:text-white"
+            className="text-question font-semibold leading-snug tracking-tight text-slate-900 dark:text-white"
           >
             {title}
           </h3>
           {message && (
             <p
               id="direct-notif-message"
-              className="mt-2.5 whitespace-pre-wrap break-words rounded-2xl border border-slate-200/70 bg-slate-50/90 p-4 text-[14px] font-medium leading-relaxed text-slate-700 dark:border-ink-600/80 dark:bg-ink-900/90 dark:text-slate-200"
+              className="mt-2.5 whitespace-pre-wrap break-words rounded-2xl border border-[var(--disha-border-subtle)] bg-slate-50/90 p-4 text-sm font-medium leading-relaxed text-slate-700 dark:border-ink-600/80 dark:bg-ink-900/90 dark:text-slate-200"
             >
               {message}
             </p>
           )}
           {canNavigateDestination && destinationKey && (
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-disha-purple/10 px-2.5 py-1 text-[12px] font-semibold text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light">
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-disha-purple/10 px-2.5 py-1 text-xs font-semibold text-disha-purple dark:bg-disha-purple/20 dark:text-disha-purple-light">
               <ArrowRight className="h-3.5 w-3.5" />
               <span>{getNotificationDestinationLabel(destinationKey)}</span>
             </p>
@@ -273,7 +274,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
             <Clock3 className="h-4 w-4" />
             <span>बाद में देखूँगा</span>
           </button>
-          <p className="mt-1 text-center text-[12px] text-slate-400 dark:text-slate-500">
+          <p className="mt-1 text-center text-xs text-[var(--disha-text-muted)] dark:text-slate-500">
             कार्ड पर tap करने से यह Admin को पढ़ा हुआ दिखेगा
           </p>
         </div>

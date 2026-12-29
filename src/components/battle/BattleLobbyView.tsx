@@ -60,12 +60,12 @@ const SOURCE_OPTIONS: Array<{
 ];
 
 const selectClass =
-  "w-full min-h-12 text-sm font-medium bg-slate-50 dark:bg-ink-700 border border-slate-200/80 dark:border-ink-600 rounded-2xl px-3.5 text-slate-800 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-disha-purple/60";
+  "w-full min-h-12 text-sm font-medium bg-slate-50 dark:bg-ink-700 border border-[var(--disha-border-subtle)] dark:border-ink-600 rounded-2xl px-3.5 text-slate-800 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-disha-purple/60";
 
 function SectionLabel({ children, trailing }: { children: React.ReactNode; trailing?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-2 mb-2">
-      <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{children}</span>
+      <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{children}</span>
       {trailing}
     </div>
   );
@@ -160,7 +160,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
   return (
     <div className="flex flex-col h-full bg-white dark:bg-ink-900 text-slate-900 dark:text-slate-50 select-none overflow-hidden">
       {/* Flat header */}
-      <header className="shrink-0 flex items-center gap-1 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 border-b border-slate-200/70 dark:border-ink-600">
+      <header className="shrink-0 flex items-center gap-1 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 border-b border-[var(--disha-border-subtle)] dark:border-ink-600">
         <motion.button
           type="button"
           whileTap={{ scale: 0.97 }}
@@ -190,7 +190,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
           className="px-5 pt-6 pb-5 text-center border-b border-slate-100 dark:border-ink-600/60"
           aria-label="Room code and invite"
         >
-          <p className="text-[12px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+          <p className="text-xs font-bold text-[var(--disha-text-muted)] dark:text-slate-500">
             Room Code
           </p>
           <div className="flex items-center justify-center gap-2 mt-1.5">
@@ -209,7 +209,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
               {copied ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
             </motion.button>
           </div>
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-1.5" role="status">
+          <p className="text-xs text-[var(--disha-text-muted)] dark:text-slate-500 mt-1.5" role="status">
             {copied ? "Room code copied to clipboard!" : "Share this code — anyone with the link can join directly."}
           </p>
 
@@ -230,7 +230,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
           <SectionLabel
             trailing={
               !isHost ? (
-                <span className="text-[12px] font-semibold text-slate-400 normal-case tracking-normal">Host configured</span>
+                <span className="text-xs font-semibold text-[var(--disha-text-muted)] normal-case tracking-normal">Host configured</span>
               ) : undefined
             }
           >
@@ -239,7 +239,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
 
           {/* Question source */}
           <div>
-            <SectionLabel trailing={<span className="text-[12px] font-medium text-slate-400 normal-case tracking-normal">{sourceCurrentLabel}</span>}>
+            <SectionLabel trailing={<span className="text-xs font-medium text-[var(--disha-text-muted)] normal-case tracking-normal">{sourceCurrentLabel}</span>}>
               Question Source
             </SectionLabel>
             {isHost ? (
@@ -266,11 +266,11 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                       className={`min-h-11 p-2.5 rounded-2xl text-left border transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50 ${
                         active
                           ? "border-disha-purple bg-disha-purple/5 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light font-bold"
-                          : "border-slate-200/80 dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-ink-600"
+                          : "border-[var(--disha-border-subtle)] dark:border-ink-600 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-ink-600"
                       }`}
                     >
                       <span className="block text-xs font-bold">{opt.label}</span>
-                      <span className="text-[12px] text-slate-400 block truncate">{hint}</span>
+                      <span className="text-xs text-[var(--disha-text-muted)] block truncate">{hint}</span>
                     </button>
                   );
                 })}
@@ -393,7 +393,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
             <div className="mt-4 flex items-center justify-between gap-3">
               <p className="text-sm">
                 <span className="font-bold">{roomConfig.selectedQuestionIds?.length || 0} questions selected</span>
-                <span className="block text-xs text-slate-400">Hand-picked by host</span>
+                <span className="block text-xs text-[var(--disha-text-muted)]">Hand-picked by host</span>
               </p>
               <button
                 type="button"
@@ -409,7 +409,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
           <div className="mt-5">
             <SectionLabel
               trailing={
-                <span className="flex items-center gap-1 text-[12px] font-medium text-slate-400 normal-case tracking-normal">
+                <span className="flex items-center gap-1 text-xs font-medium text-[var(--disha-text-muted)] normal-case tracking-normal">
                   <Clock className="w-3.5 h-3.5" />
                   {roomConfig.timePerQuestionSec || 10} seconds
                 </span>
@@ -431,7 +431,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                         : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100"
                     }`}
                   >
-                    {sec}s {sec === 10 && "⚡"}
+                    {sec}s
                   </button>
                 ))}
               </div>
@@ -445,7 +445,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
           {/* Total questions — segmented track */}
           <div className="mt-5">
             <SectionLabel
-              trailing={<span className="text-[12px] font-medium text-slate-400 normal-case tracking-normal">{roomConfig.questionCount} Questions</span>}
+              trailing={<span className="text-xs font-medium text-[var(--disha-text-muted)] normal-case tracking-normal">{roomConfig.questionCount} Questions</span>}
             >
               Total Questions
             </SectionLabel>
@@ -501,9 +501,9 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                       }}
                       placeholder="e.g. 40"
                       aria-label="Custom question count"
-                      className="flex-1 min-h-11 px-3.5 text-sm font-medium bg-slate-50 dark:bg-ink-700 border border-slate-200/80 dark:border-ink-600 rounded-2xl text-slate-800 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-disha-purple/60"
+                      className="flex-1 min-h-11 px-3.5 text-sm font-medium bg-slate-50 dark:bg-ink-700 border border-[var(--disha-border-subtle)] dark:border-ink-600 rounded-2xl text-slate-800 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-disha-purple/60"
                     />
-                    <span className="text-xs text-slate-400">questions</span>
+                    <span className="text-xs text-[var(--disha-text-muted)]">questions</span>
                   </div>
                 )}
               </div>
@@ -525,11 +525,11 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                   onClick={onAddBot}
                   className="flex items-center gap-1.5 min-h-11 px-3.5 rounded-full border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 active:scale-95 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50"
                 >
-                  <Bot className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
+                  <AppIcon name="disha-ai" size={16} />
                   <span>+ Add Bot</span>
                 </button>
               ) : (
-                <span className="text-[12px] font-medium text-slate-400 normal-case tracking-normal">
+                <span className="text-xs font-medium text-[var(--disha-text-muted)] normal-case tracking-normal">
                   {players.length} Active
                 </span>
               )
@@ -543,14 +543,14 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
 
           {players.length > 5 && (
             <div className="relative mb-2">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--disha-text-muted)]" />
               <input
                 type="text"
                 value={playerSearch}
                 onChange={(e) => setPlayerSearch(e.target.value)}
                 placeholder="Search players..."
                 aria-label="Search players"
-                className="w-full min-h-11 pl-10 pr-3.5 text-sm bg-slate-50 dark:bg-ink-700 border border-slate-200/80 dark:border-ink-600 rounded-full text-slate-800 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-disha-purple/60"
+                className="w-full min-h-11 pl-10 pr-3.5 text-sm bg-slate-50 dark:bg-ink-700 border border-[var(--disha-border-subtle)] dark:border-ink-600 rounded-full text-slate-800 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-disha-purple/60"
               />
             </div>
           )}
@@ -579,27 +579,27 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                   <span className="flex-1 min-w-0 flex items-center gap-1.5">
                     <span className="text-sm font-semibold truncate">{player.name}</span>
                     {isMe && (
-                      <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light shrink-0">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light shrink-0">
                         You
                       </span>
                     )}
                     {player.isBot && (
-                      <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-300 shrink-0">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-300 shrink-0">
                         AI
                       </span>
                     )}
                   </span>
                   {player.isHost ? (
-                    <span className="text-[12px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50 px-2.5 py-1 rounded-full shrink-0">
+                    <span className="text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50 px-2.5 py-1 rounded-full shrink-0">
                       Host
                     </span>
                   ) : player.isReady || player.isBot ? (
-                    <span className="flex items-center gap-1 text-[12px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full shrink-0">
+                    <span className="flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full shrink-0">
                       <Check className="w-3 h-3" />
                       <span>Ready</span>
                     </span>
                   ) : (
-                    <span className="text-[12px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-ink-700 px-2.5 py-1 rounded-full shrink-0">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-ink-700 px-2.5 py-1 rounded-full shrink-0">
                       Waiting
                     </span>
                   )}
@@ -609,14 +609,14 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
           </ul>
 
           {players.length === 1 && (
-            <p className="mt-2 text-xs text-slate-400 dark:text-slate-500 leading-relaxed">
+            <p className="mt-2 text-xs text-[var(--disha-text-muted)] dark:text-slate-500 leading-relaxed">
               Direct link is active. Friends can join with 1 click, or tap <span className="font-semibold text-slate-600 dark:text-slate-300">+ Add Bot</span> to start practicing immediately.
             </p>
           )}
 
           {/* Quick reactions — borderless */}
           <div className="flex items-center justify-between pt-4">
-            <span className="text-xs font-semibold text-slate-400">Reactions</span>
+            <span className="text-xs font-semibold text-[var(--disha-text-muted)]">Reactions</span>
             <div className="flex items-center gap-1">
               {QUICK_EMOJIS.map((emoji) => (
                 <button
@@ -638,7 +638,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
       </div>
 
       {/* Sticky flat action footer */}
-      <footer className="shrink-0 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white dark:bg-ink-800 border-t border-slate-200/70 dark:border-ink-600">
+      <footer className="shrink-0 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white dark:bg-ink-800 border-t border-[var(--disha-border-subtle)] dark:border-ink-600">
         {isHost ? (
           <div>
             <motion.button
@@ -651,7 +651,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
               className={`w-full min-h-[56px] flex items-center justify-center gap-2 px-6 rounded-2xl font-bold text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/60 ${
                 canStart
                   ? "bg-disha-purple hover:bg-disha-purple-deep text-white cursor-pointer"
-                  : "bg-slate-100 dark:bg-ink-700 text-slate-400 dark:text-slate-500 cursor-not-allowed"
+                  : "bg-slate-100 dark:bg-ink-700 text-[var(--disha-text-muted)] dark:text-slate-500 cursor-not-allowed"
               }`}
             >
               <Play className="w-4 h-4 fill-current" />
@@ -659,7 +659,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
             </motion.button>
             {!canStart ? (
               <div className="mt-2.5 flex flex-col items-center gap-2">
-                <p className="text-center text-xs text-slate-400 dark:text-slate-500">
+                <p className="text-center text-xs text-[var(--disha-text-muted)] dark:text-slate-500">
                   Waiting for a friend to join, or add an AI opponent to test immediately:
                 </p>
                 <button
@@ -667,12 +667,12 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                   onClick={onAddBot}
                   className="min-h-11 px-4 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-1.5 active:scale-95 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60"
                 >
-                  <Bot className="w-4 h-4" />
+                  <AppIcon name="disha-ai" size={16} />
                   <span>+ Add AI Opponent &amp; Play Now</span>
                 </button>
               </div>
             ) : (
-              <p className="text-center text-[12px] text-slate-400 dark:text-slate-500 mt-2 tabular-nums">
+              <p className="text-center text-xs text-[var(--disha-text-muted)] dark:text-slate-500 mt-2 tabular-nums">
                 {roomConfig.timePerQuestionSec || 10}s per question • {roomConfig.questionCount} questions • {readyCount}/{players.length} ready
               </p>
             )}

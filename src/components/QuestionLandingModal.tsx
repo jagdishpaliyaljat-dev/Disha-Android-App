@@ -1,5 +1,6 @@
 import * as React from "react";
-import { CheckCircle2, XCircle, Sparkles, BookOpen, X, ArrowRight, Share2, ChevronRight } from "lucide-react";
+import { AppIcon } from "./ui/AppIcon";
+import { CheckCircle2, XCircle, BookOpen, X, ArrowRight, Share2, ChevronRight } from "lucide-react";
 import { Question } from "../types";
 import { navigateInApp } from "../utils/routeNavigation";
 import { getPublicShareOrigin } from "../config/siteConfig";
@@ -47,7 +48,7 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/65 md:backdrop-blur-xs p-0 sm:p-4">
       <div className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-ink-800 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-ink-600 shadow-2xl p-5 sm:p-6 space-y-4">
-        <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1 text-[12px] font-bold text-slate-500 dark:text-slate-400">
+        <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1 text-xs font-bold text-slate-500 dark:text-slate-400">
           <a href="/" onClick={(e) => navigateInApp("/", e)} className="hover:text-disha-purple dark:hover:text-disha-purple-light transition-colors">
             Home
           </a>
@@ -62,11 +63,11 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
         </nav>
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="px-2.5 py-1 rounded-full text-[12px] font-semibold uppercase tracking-wider bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
+            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light">
               Disha PYQ
             </span>
             {examBadge && (
-              <span className="px-2.5 py-1 rounded-full text-[12px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300">
+              <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300">
                 {examBadge}
               </span>
             )}
@@ -151,7 +152,7 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
         {isAnswered && (
           <div className="rounded-[20px] p-4 bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 space-y-2">
             <p
-              className={`text-xs font-semibold uppercase tracking-wider ${
+              className={`text-xs font-semibold ${
                 isCorrect ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
               }`}
             >
@@ -194,7 +195,7 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
               onClick={() => onExplainWithAI(question)}
               className="flex-1 min-w-[160px] px-4 py-2.5 rounded-xl bg-white dark:bg-transparent border border-disha-purple/40 dark:border-disha-purple-light/40 text-disha-purple dark:text-disha-purple-light text-xs font-bold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
-              <Sparkles className="w-4 h-4" />
+              <AppIcon name="pyq-vault" size={16} />
               <span>Explain with Disha AI</span>
             </button>
           )}
