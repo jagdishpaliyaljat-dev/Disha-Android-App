@@ -192,15 +192,22 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect(container.textContent).toContain('Sign-In failed: access_denied');
   });
 
-  test('renders institutional minimal UI with Sign In, Create Account, and Continue as Guest without Google login', async () => {
+  test('renders DISHA PYQ mockup UI with Welcome Back, Login, Create Account, Forgot Password?, and Continue as Guest', async () => {
     await act(async () => {
       root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
     });
 
-    expect(container.textContent).toContain('Sign In');
+    expect(container.textContent).toContain('Welcome Back');
+    expect(container.textContent).toContain('Login to continue');
+    expect(container.textContent).toContain('Login');
+    expect(container.textContent).toContain('Forgot Password?');
     expect(container.textContent).toContain('Create Account');
-    expect(container.textContent).not.toContain('Continue with Google');
     expect(container.textContent).toContain('Continue as Guest');
+    expect(container.textContent).toContain('Prepare');
+    expect(container.textContent).toContain('Practice');
+    expect(container.textContent).toContain('Excel');
+    expect(container.querySelector('img[src="/brand-logo-transparent.png"]')).toBeTruthy();
+    expect(container.textContent).not.toContain('Continue with Google');
     expect(container.textContent).not.toContain('Smart Analytics');
     expect(container.textContent).not.toContain('बिना लॉगिन जारी रखें');
   });
@@ -293,17 +300,20 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     const nameInput = container.querySelector('input[autocomplete="name"]') as HTMLInputElement;
     const emailInput = container.querySelector('input[type="email"]') as HTMLInputElement;
     const mobileInput = container.querySelector('#login-mobile') as HTMLInputElement;
-    const passwordInput = container.querySelector('input[type="password"]') as HTMLInputElement;
+    const passwordInput = container.querySelector('#login-password') as HTMLInputElement;
+    const confirmInput = container.querySelector('#login-confirm-password') as HTMLInputElement;
     const form = container.querySelector('form') as HTMLFormElement;
 
     expect(nameInput).toBeTruthy();
     expect(mobileInput).toBeTruthy();
+    expect(confirmInput).toBeTruthy();
 
     await act(async () => {
       setInputValue(nameInput, 'Priya Verma');
       setInputValue(emailInput, 'newstudent@disha.test');
       setInputValue(mobileInput, '9876543211');
       setInputValue(passwordInput, 'SecurePass99');
+      setInputValue(confirmInput, 'SecurePass99');
     });
 
     await act(async () => {
@@ -358,13 +368,15 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
 
     const emailInput = container.querySelector('input[type="email"]') as HTMLInputElement;
     const mobileInput = container.querySelector('#login-mobile') as HTMLInputElement;
-    const passwordInput = container.querySelector('input[type="password"]') as HTMLInputElement;
+    const passwordInput = container.querySelector('#login-password') as HTMLInputElement;
+    const confirmInput = container.querySelector('#login-confirm-password') as HTMLInputElement;
     const form = container.querySelector('form') as HTMLFormElement;
 
     await act(async () => {
       setInputValue(emailInput, 'instant@disha.test');
       setInputValue(mobileInput, '9876543212');
       setInputValue(passwordInput, 'SecurePass99');
+      setInputValue(confirmInput, 'SecurePass99');
     });
 
     await act(async () => {
@@ -382,12 +394,12 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     );
   });
 
-  test('sends password reset link via Forgot password flow', async () => {
+  test('sends password reset link via Forgot Password flow', async () => {
     await act(async () => {
       root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
     });
 
-    const forgotBtn = findButton(container, 'Forgot password?');
+    const forgotBtn = findButton(container, 'Forgot Password?');
     expect(forgotBtn).toBeTruthy();
 
     await act(async () => {
@@ -454,9 +466,11 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     });
     expect(container.textContent).not.toContain('valid email');
 
-    // Toggle showPassword on in Sign In, then enter Forgot password? -> showPassword resets when returning
+    // Back chevron returns from Create Account to Login
     await act(async () => {
-      findButton(container, 'Sign In')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      (container.querySelector('button[aria-label="Back to Login"]') as HTMLButtonElement).dispatchEvent(
+        new MouseEvent('click', { bubbles: true })
+      );
     });
     const showBtn = container.querySelector('button[aria-label="Show password"]') as HTMLButtonElement;
     expect(showBtn).toBeTruthy();
@@ -466,7 +480,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect((container.querySelector('#login-password') as HTMLInputElement).type).toBe('text');
 
     await act(async () => {
-      findButton(container, 'Forgot password?')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      findButton(container, 'Forgot Password?')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     const emailInput = container.querySelector('input[type="email"]') as HTMLInputElement;
     await act(async () => {
@@ -479,7 +493,9 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect(container.textContent?.toLowerCase()).toContain('reset link');
 
     await act(async () => {
-      findButton(container, 'Back to Sign In')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      (container.querySelector('button[aria-label="Back to Login"]') as HTMLButtonElement).dispatchEvent(
+        new MouseEvent('click', { bubbles: true })
+      );
     });
     expect(container.textContent?.toLowerCase()).not.toContain('reset link');
     expect((container.querySelector('#login-password') as HTMLInputElement).type).toBe('password');
@@ -515,10 +531,10 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
 
     expect(mockSignInWithPassword).toHaveBeenCalledTimes(1);
 
-    // Controls including mode tabs, Forgot password?, and Guest must be disabled in flight
+    // Controls including mode switch, Forgot Password?, and Guest must be disabled in flight
     expect(findButton(container, 'Create Account')!.disabled).toBe(true);
-    expect(findButton(container, 'Sign In')!.disabled).toBe(true);
-    expect(findButton(container, 'Forgot password?')!.disabled).toBe(true);
+    expect((container.querySelector('button[type="submit"]') as HTMLButtonElement).disabled).toBe(true);
+    expect(findButton(container, 'Forgot Password?')!.disabled).toBe(true);
     expect(findButton(container, 'Continue as Guest')!.disabled).toBe(true);
 
     // Attempting to click Create Account while email is in flight does nothing
@@ -556,12 +572,14 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
 
     const emailInput = container.querySelector('input[type="email"]') as HTMLInputElement;
     const mobileInput = container.querySelector('#login-mobile') as HTMLInputElement;
-    const passwordInput = container.querySelector('input[type="password"]') as HTMLInputElement;
+    const passwordInput = container.querySelector('#login-password') as HTMLInputElement;
+    const confirmInput = container.querySelector('#login-confirm-password') as HTMLInputElement;
 
     await act(async () => {
       setInputValue(emailInput, 'ghost@disha.test');
       setInputValue(mobileInput, '9876543213');
       setInputValue(passwordInput, 'SecurePass99');
+      setInputValue(confirmInput, 'SecurePass99');
     });
 
     await act(async () => {
@@ -574,7 +592,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
 
     // Sign in non-credential error response surfaces directly
     await act(async () => {
-      findButton(container, 'Sign In')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      findButton(container, 'Login')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     mockSignInWithPassword.mockResolvedValueOnce({
       data: { user: null, session: null },
@@ -603,6 +621,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       setInputValue(container.querySelector('input[type="email"]') as HTMLInputElement, 'a@b.co');
       setInputValue(container.querySelector('#login-mobile') as HTMLInputElement, '9876543214');
       setInputValue(container.querySelector('#login-password') as HTMLInputElement, 'Password123');
+      setInputValue(container.querySelector('#login-confirm-password') as HTMLInputElement, 'Password123');
     });
     await act(async () => {
       container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
@@ -612,10 +631,10 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
 
     // Reset unconfigured
     await act(async () => {
-      findButton(container, 'Sign In')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      findButton(container, 'Login')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     await act(async () => {
-      findButton(container, 'Forgot password?')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      findButton(container, 'Forgot Password?')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     await act(async () => {
       container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
@@ -658,7 +677,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       );
     });
 
-    expect(container.textContent).toContain('Set a new password');
+    expect(container.textContent).toContain('Set New Password');
     const newPassInput = container.querySelector('#login-new-password') as HTMLInputElement;
     const confirmPassInput = container.querySelector('#login-confirm-password') as HTMLInputElement;
     expect(newPassInput).toBeTruthy();
@@ -726,9 +745,9 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       root.render(<LoginPage onLoginSuccess={vi.fn()} onClose={vi.fn()} isMandatory={false} />);
     });
 
-    expect(findButton(container, 'Sign In')!.className).toContain('min-h-[44px]');
+    expect((container.querySelector('button[type="submit"]') as HTMLButtonElement).className).toMatch(/min-h-\[(44|48|52|54)px\]/);
     expect(findButton(container, 'Create Account')!.className).toContain('min-h-[44px]');
-    expect(findButton(container, 'Forgot password?')!.className).toMatch(/min-h-\[(44|48)px\]/);
+    expect(findButton(container, 'Forgot Password?')!.className).toMatch(/min-h-\[(44|48)px\]/);
     const eyeBtn = container.querySelector('button[aria-label="Show password"]') as HTMLButtonElement;
     expect(eyeBtn.className).toMatch(/\bw-1[12]\b/);
     expect(eyeBtn.className).toMatch(/\bh-1[12]\b/);
@@ -804,6 +823,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     await act(async () => {
       setInputValue(fullNameInput, 'Kiran Rathore');
       setInputValue(mobileInput, '9876543215');
+      setInputValue(container.querySelector('#login-confirm-password') as HTMLInputElement, 'MyPass123');
     });
 
     await act(async () => {
@@ -864,6 +884,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     await act(async () => {
       setInputValue(container.querySelector('#login-fullname') as HTMLInputElement, 'Test User');
       setInputValue(container.querySelector('#login-mobile') as HTMLInputElement, '9876543216');
+      setInputValue(container.querySelector('#login-confirm-password') as HTMLInputElement, 'WrongPass123');
     });
 
     await act(async () => {
@@ -1015,6 +1036,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
 
     await act(async () => {
       setInputValue(emailInput, 'rahul@disha.test');
+      setInputValue(container.querySelector('#login-confirm-password') as HTMLInputElement, 'MobilePass123');
     });
 
     await act(async () => {
@@ -1048,7 +1070,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     });
 
     await act(async () => {
-      findButton(container, 'Forgot password?')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      findButton(container, 'Forgot Password?')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
 
     await act(async () => {
@@ -1103,6 +1125,7 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
       setInputValue(container.querySelector('#login-email') as HTMLInputElement, 'anita@disha.test');
       setInputValue(mobileInput, '9829012345');
       setInputValue(container.querySelector('#login-password') as HTMLInputElement, 'Unified123');
+      setInputValue(container.querySelector('#login-confirm-password') as HTMLInputElement, 'Unified123');
     });
 
     await act(async () => {
@@ -1209,5 +1232,54 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     } finally {
       (globalThis as any).fetch = originalFetch;
     }
+  });
+
+  test('enforces Create Account mockup field order, Confirm Password match validation, independent eye toggle, and light-locked canvas', async () => {
+    await act(async () => {
+      root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
+    });
+
+    const lightRoot = container.firstElementChild as HTMLElement;
+    expect(lightRoot.style.colorScheme).toBe('light');
+
+    await act(async () => {
+      findButton(container, 'Create Account')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+
+    expect(container.textContent).toContain('Create Account');
+    expect(container.textContent).toContain('Start your preparation journey');
+    expect(container.textContent).toContain('Register');
+    expect(container.textContent).toContain('Already have an account?');
+
+    const inputs = Array.from(container.querySelectorAll('form input')) as HTMLInputElement[];
+    expect(inputs.map((el) => el.placeholder)).toEqual([
+      'Full Name',
+      'Mobile Number',
+      'Email Address',
+      'Create Password',
+      'Confirm Password',
+    ]);
+
+    const toggleConfirm = container.querySelector('button[aria-label="Show confirm password"]') as HTMLButtonElement;
+    expect(toggleConfirm).toBeTruthy();
+    await act(async () => {
+      toggleConfirm.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect((container.querySelector('#login-confirm-password') as HTMLInputElement).type).toBe('text');
+    expect((container.querySelector('#login-password') as HTMLInputElement).type).toBe('password');
+
+    await act(async () => {
+      setInputValue(container.querySelector('#login-fullname') as HTMLInputElement, 'Devika Joshi');
+      setInputValue(container.querySelector('#login-mobile') as HTMLInputElement, '9829099887');
+      setInputValue(container.querySelector('#login-email') as HTMLInputElement, 'devika@disha.test');
+      setInputValue(container.querySelector('#login-password') as HTMLInputElement, 'StrongPass1');
+      setInputValue(container.querySelector('#login-confirm-password') as HTMLInputElement, 'WrongMatch2');
+    });
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+
+    expect(mockSignUp).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('Passwords do not match.');
   });
 });
