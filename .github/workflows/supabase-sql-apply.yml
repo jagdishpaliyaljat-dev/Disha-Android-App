@@ -16,6 +16,7 @@ on:
           - supabase/migrations/20261223_crm360_include_role.sql
           - supabase/migrations/20261223_deactivate_old_broadcasts.sql
           - supabase/migrations/20261229_disha_ai_quota_and_feedback_fixes.sql
+          - supabase/migrations/20261229_ai_key_request_count_atomic.sql
           - supabase/sql/audit_secdef_search_path.sql
           - supabase/sql/repair_248_match_questions.sql
           - supabase/sql/repair_3_match_questions.sql
@@ -51,6 +52,7 @@ jobs:
             supabase/migrations/20261223_crm360_include_role.sql|\
             supabase/migrations/20261223_deactivate_old_broadcasts.sql|\
             supabase/migrations/20261229_disha_ai_quota_and_feedback_fixes.sql|\
+            supabase/migrations/20261229_ai_key_request_count_atomic.sql|\
             supabase/sql/audit_secdef_search_path.sql|\
             supabase/sql/repair_248_match_questions.sql|\
             supabase/sql/repair_3_match_questions.sql|\

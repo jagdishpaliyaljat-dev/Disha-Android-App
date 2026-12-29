@@ -270,6 +270,7 @@ export const AIApiManagementSection: React.FC = () => {
           success: false,
           message: msg,
         });
+        fetchConfigs();
       }
     } catch (err: any) {
       let msg = err?.message || "Network test failed.";

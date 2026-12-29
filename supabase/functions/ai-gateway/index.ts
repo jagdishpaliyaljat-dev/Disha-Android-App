@@ -54,7 +54,10 @@ function maskKey(key: string): string {
 const CHAT_WINDOW_MS = 60_000;
 const CHAT_MAX_REQ = 30;
 const GUEST_CHAT_MAX_REQ = 12;
+const GUEST_CHAT_DAILY_WINDOW_MS = 86_400_000;
+const GUEST_CHAT_DAILY_MAX_REQ = 20;
 const chatHits = new Map<string, { start: number; count: number }>();
+const guestDailyHits = new Map<string, { start: number; count: number }>();
 
 // Per-isolate cache for active AI key pool & rotation policy so DB pool pressure never stalls chat.
 // Failures update the cache immediately and admin edits invalidate it, so 5m TTL + stale-while-revalidate
@@ -1492,6 +1495,15 @@ Deno.serve(async (req: Request) => {
       fallbackMap: chatHits,
     });
 
+    const guestDailyLimitPromise = !chatUser
+      ? checkDistributedRateLimit(adminClient, {
+          key: `fn:ai-gateway:guest-daily:${rateLimitKey}:${new Date().toISOString().slice(0, 10)}`,
+          limit: GUEST_CHAT_DAILY_MAX_REQ,
+          windowMs: GUEST_CHAT_DAILY_WINDOW_MS,
+          fallbackMap: guestDailyHits,
+        })
+      : Promise.resolve({ allowed: true });
+
     const idemKey = typeof body.idempotencyKey === "string" ? body.idempotencyKey.trim() : "";
     let quotaConsumed = false;
     const refundConsumedQuota = () => {
@@ -1539,8 +1551,9 @@ Deno.serve(async (req: Request) => {
       return null;
     })();
 
-    const [chatLimit, deniedQuota, poolObj] = await Promise.all([
+    const [chatLimit, guestDailyLimit, deniedQuota, poolObj] = await Promise.all([
       rateLimitPromise,
+      guestDailyLimitPromise,
       quotaPromise,
       keyPoolPromise,
     ]);
@@ -1548,6 +1561,15 @@ Deno.serve(async (req: Request) => {
     if (!chatLimit.allowed) {
       refundConsumedQuota();
       return json({ error: "Too many AI requests. Please wait a minute and retry." }, 429);
+    }
+    if (!guestDailyLimit.allowed) {
+      return json(
+        {
+          code: "GUEST_DAILY_LIMIT_EXCEEDED",
+          error: "Aaj ki guest AI chat limit poori ho gayi hai. Free daily quota ke liye login karein.",
+        },
+        429
+      );
     }
     if (deniedQuota) {
       const reason = String(deniedQuota.reason || "quota_exceeded");
@@ -1565,11 +1587,13 @@ Deno.serve(async (req: Request) => {
     const rotPolicy = String(poolObj?.policy || "priority_failover");
     const rotRrIndex = Number(poolObj?.rrIndex || 0) || 0;
 
+    // Exclude local-only cliproxy entries (cloud Edge Function cannot reach localhost).
     // Allow auth_failed keys to recover once their cooldown_until window expires
     // (a transient 403 should not permanently disable a valid key until manual reset).
     const nonAuthFailedKeys = (keys || []).filter(
       (k: any) =>
         k.api_key &&
+        k.provider !== "cliproxy" &&
         (k.status !== "auth_failed" ||
           (k.cooldown_until && new Date(k.cooldown_until).getTime() <= nowMs))
     );
@@ -1640,18 +1664,28 @@ Deno.serve(async (req: Request) => {
           cachedCandidate.status = "available";
           cachedCandidate.cooldown_until = null;
           cachedCandidate.last_error = null;
+          cachedCandidate.request_count = (Number(cachedCandidate.request_count) || 0) + 1;
         }
         void adminClient
-          .from("admin_ai_keys")
-          .update({
-            status: "available",
-            cooldown_until: null,
-            last_error: null,
-            request_count: (candidate.request_count || 0) + 1,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", candidate.id)
-          .then(() => {}, () => {});
+          .rpc("increment_ai_key_request_count", { p_key_id: candidate.id })
+          .then(
+            (res: any) => {
+              if (res?.error) {
+                return adminClient
+                  .from("admin_ai_keys")
+                  .update({
+                    status: "available",
+                    cooldown_until: null,
+                    last_error: null,
+                    request_count: (Number(cachedCandidate?.request_count ?? candidate.request_count) || 0) + (cachedCandidate ? 0 : 1),
+                    updated_at: new Date().toISOString(),
+                  })
+                  .eq("id", candidate.id);
+              }
+              return undefined;
+            },
+            () => {}
+          );
       }
     };
 
@@ -2323,10 +2357,30 @@ Deno.serve(async (req: Request) => {
 
     const markVnSuccess = (candidate: any) => {
       if (candidate._ephemeral) return;
-      void adminClient.from("admin_ai_keys").update({
-        status: "available", cooldown_until: null, last_error: null,
-        request_count: (candidate.request_count || 0) + 1, updated_at: new Date().toISOString(),
-      }).eq("id", candidate.id).then(() => {}, () => {});
+      const cachedCandidate = cachedKeyPool?.keys?.find((k: any) => k.id === candidate.id);
+      if (cachedCandidate) {
+        cachedCandidate.status = "available";
+        cachedCandidate.cooldown_until = null;
+        cachedCandidate.last_error = null;
+        cachedCandidate.request_count = (Number(cachedCandidate.request_count) || 0) + 1;
+      }
+      void adminClient
+        .rpc("increment_ai_key_request_count", { p_key_id: candidate.id })
+        .then(
+          (res: any) => {
+            if (res?.error) {
+              return adminClient.from("admin_ai_keys").update({
+                status: "available",
+                cooldown_until: null,
+                last_error: null,
+                request_count: (Number(cachedCandidate?.request_count ?? candidate.request_count) || 0) + (cachedCandidate ? 0 : 1),
+                updated_at: new Date().toISOString(),
+              }).eq("id", candidate.id);
+            }
+            return undefined;
+          },
+          () => {}
+        );
     };
     const markVnFailure = (candidate: any, statusCode: number, message: string) => {
       if (candidate._ephemeral) return;
@@ -2988,10 +3042,28 @@ Deno.serve(async (req: Request) => {
         message: `Verified (${res.model}) in ${latencyMs}ms.`,
       }, 200);
     } catch (err: any) {
+      const errorMsg = String(err?.message || "Verification failed").slice(0, 240);
+      if (body.configId) {
+        const statusCode = Number(err?.status || 500);
+        const isAuth = statusCode === 401 || statusCode === 403;
+        const isRate = statusCode === 429;
+        const nextStatus = isAuth ? "auth_failed" : isRate ? "rate_limited" : "temporarily_unavailable";
+        const cooldownMs = isAuth ? 3_600_000 : 120_000;
+        await adminClient
+          .from("admin_ai_keys")
+          .update({
+            status: nextStatus,
+            cooldown_until: new Date(Date.now() + cooldownMs).toISOString(),
+            last_error: errorMsg,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", String(body.configId));
+        invalidateKeyPoolCache();
+      }
       return json({
         success: false,
         latencyMs: Date.now() - t0,
-        error: String(err?.message || "Verification failed").slice(0, 200),
+        error: errorMsg.slice(0, 200),
       }, 200);
     }
   }

@@ -66,6 +66,13 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  if (String(process.env.DISABLE_LEGACY_AI_PROXY || '').trim().toLowerCase() === 'true') {
+    return res.status(410).json({
+      code: 'LEGACY_AI_PROXY_DISABLED',
+      error: 'Legacy AI proxy is disabled. Use Supabase ai-gateway instead.',
+    });
+  }
+
   const authHeader = String(req.headers?.authorization || '').trim();
   const bearerToken = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
   const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '');
