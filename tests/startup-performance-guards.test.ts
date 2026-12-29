@@ -51,7 +51,12 @@ describe("Android startup performance, black screen & hang guards", () => {
   });
 
   it("App.tsx lazy-loads non-critical overlays and defers heavy 16k-question derivations", () => {
-    const app = read("src/App.tsx");
+    const app = [
+      read("src/components/app/lazyViews.ts"),
+      read("src/hooks/app/useCurriculumCloudSync.ts"),
+      read("src/hooks/app/useAppKeyboardAndUrls.ts"),
+      read("src/components/app/AppModalsLayer.tsx"),
+    ].join("\n");
     for (const comp of [
       "StudentNavigationDrawer",
       "FloatingAIAssistant",
@@ -103,7 +108,10 @@ describe("Android startup performance, black screen & hang guards", () => {
     const prepaint = read("public/boot/theme-prepaint.js");
     const ptr = read("src/components/ui/PullToRefresh.tsx");
     const bottomNav = read("src/components/BottomNav.tsx");
-    const app = read("src/App.tsx");
+    const app = [
+      read("src/App.tsx"),
+      read("src/hooks/app/useAppLifecycleSync.ts"),
+    ].join("\n");
     const css = read("src/index.css");
 
     expect(html).not.toMatch(/\.splash-stage\s*\{[^}]*disha-html-enter/);

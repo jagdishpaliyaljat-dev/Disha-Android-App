@@ -198,7 +198,7 @@ describe('AdMob Admin Pause & Cloud Sync Regression Suite', () => {
   });
 
   it('verifies App.tsx syncs AdMob for guests, zero-realtime R2/startup, heartbeat, foreground, and waits for isAdMobConfigReady on cold start', () => {
-    const appSource = fs.readFileSync(path.resolve(__dirname, '../src/App.tsx'), 'utf-8');
+    const appSource = fs.readFileSync(path.resolve(__dirname, '../src/hooks/app/useAppLifecycleSync.ts'), 'utf-8');
 
     // 1. Global sync runs in dedicated effect (not blocked by guest return)
     const guestGuardBlock = appSource.slice(

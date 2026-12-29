@@ -134,7 +134,7 @@ describe('PHASE 2: Critical & High Severity Bugs Verification Suite (SUPA-01 to 
   // --------------------------------------------------------------------------
   describe('SUPA-06: Student Logout Privacy & Isolation', () => {
     it('App.tsx handleLogout clears progress, bookmarks, and user storage keys', () => {
-      const appFile = path.resolve(__dirname, '../src/App.tsx');
+      const appFile = path.resolve(__dirname, '../src/hooks/app/useAuthAndRoleSync.ts');
       const content = fs.readFileSync(appFile, 'utf8');
 
       // Verifies all student cache stores are scrubbed on logout

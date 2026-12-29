@@ -115,7 +115,7 @@ describe("Admin Panel User Action Enforcement E2E", () => {
 
   it("verifies Supabase sync & App.tsx wiring for enforcement fields and modal closure", () => {
     const syncSrc = fs.readFileSync(
-      path.resolve(process.cwd(), "src/utils/supabaseSyncService.ts"),
+      path.resolve(process.cwd(), "src/utils/supabaseSync/studentSync.ts"),
       "utf8"
     );
     expect(syncSrc).toContain("account_restricted_until");
@@ -124,7 +124,7 @@ describe("Admin Panel User Action Enforcement E2E", () => {
     expect(syncSrc).toContain("recordUserLastActive");
     expect(syncSrc).not.toContain('status: profile.status || "active"');
 
-    const appSrc = fs.readFileSync(path.resolve(process.cwd(), "src/App.tsx"), "utf8");
+    const appSrc = fs.readFileSync(path.resolve(process.cwd(), "src/hooks/app/useAuthAndRoleSync.ts"), "utf8");
     expect(appSrc).toContain("isAccountCurrentlyRestricted(userProfile)");
     expect(appSrc).toContain("isSessionRevoked(remote.sessionRevokedAt");
     expect(appSrc).toContain("mergeRemoteEnforcementIntoProfile");

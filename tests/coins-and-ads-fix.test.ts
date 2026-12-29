@@ -177,7 +177,7 @@ describe("Coins System & Ads Fix", () => {
     expect(sql).toContain("on_auth_user_created_coin_wallet");
     expect(sql).toContain("FROM auth.users u");
 
-    const appSrc = fs.readFileSync(path.join(ROOT, "src/App.tsx"), "utf8");
+    const appSrc = fs.readFileSync(path.join(ROOT, "src/hooks/app/useAppLifecycleSync.ts"), "utf8");
     expect(appSrc).toContain("syncCoinWalletFromCloud");
     expect(appSrc).toContain("disha_starter_coins_credited");
   });

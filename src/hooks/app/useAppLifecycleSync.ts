@@ -1,0 +1,570 @@
+import * as React from "react";
+import { ActiveTab, AppSettings, MCQSession, Question, QuestionProgress, UserProfile, UserQuestionsStore } from "../../types";
+import { FeatureKey } from "../../utils/featureControlService";
+import { isProfileAuthenticated, isUserAdmin } from "../../utils/userProfileStorage";
+import { syncNativeStatusBar } from "../../utils/statusBarSync";
+import { prefetchCoreRoutes } from "../../utils/routePrefetcher";
+import { loadProgressFromStorage, saveProgressToStorage, saveSettingsToStorage, mergeRealtimeProgressDelta } from "../../utils/storage";
+import { detectAndCacheDistrict } from "../../utils/analytics";
+import type { GlobalAppConfig } from "../../utils/appConfigService";
+import { UpdateCheckResult } from "../../utils/versionUtils";
+import { fetchPremiumConfigFromCloud, fetchMonetizationConfigFromCloud } from "../../services/payment/premiumConfigService";
+import {
+  fetchFeatureRulesFromCloud,
+  syncEntitlementSnapshotFromServer,
+  isAdFreeEntitled,
+} from "../../services/payment/featureAccessService";
+import { fetchSubscriptionPlans } from "../../services/payment/planManagementService";
+import { flushStudentWriteBuffer, hasPendingStudentWrites, rehydrateStudentWriteBuffer } from "../../utils/studentWriteBuffer";
+import { saveUserQuestionsStore } from "../../utils/questionsStorage";
+import { safeGetLocalStorageItem } from "../../utils/safeStorage";
+import { usePremium } from "../usePremium";
+
+export interface UseAppLifecycleSyncParams {
+  activeTab: ActiveTab;
+  activeSession: MCQSession | null;
+  userProfile: UserProfile | null;
+  isAuthenticated: boolean;
+  isAuthReady: boolean;
+  isLoginOpen: boolean;
+  isAdMobConfigReady: boolean;
+  setIsAdMobConfigReady: React.Dispatch<React.SetStateAction<boolean>>;
+  setAdMobConfigTick: React.Dispatch<React.SetStateAction<number>>;
+  setConfigSyncTick: React.Dispatch<React.SetStateAction<number>>;
+  setVipProgramOn: React.Dispatch<React.SetStateAction<boolean>>;
+  appConfig: GlobalAppConfig;
+  setAppConfig: React.Dispatch<React.SetStateAction<GlobalAppConfig>>;
+  isUpdateModalOpen: boolean;
+  updateInfo: UpdateCheckResult;
+  isFeatureEnabled: (featureKey: FeatureKey) => boolean;
+  premium: ReturnType<typeof usePremium>;
+  settings: AppSettings;
+  progressStore: Record<string, QuestionProgress>;
+  updateProgress: (fn: (prev: Record<string, QuestionProgress>) => Record<string, QuestionProgress>) => void;
+  questionsStore: UserQuestionsStore;
+  setQuestionsStore: React.Dispatch<React.SetStateAction<UserQuestionsStore>>;
+  appOpenBlockedRef: React.MutableRefObject<boolean>;
+  isFullExamOpen: boolean;
+  isCustomTestOpen: boolean;
+  isLiveBattleOpen: boolean;
+  isExamAnalyzerOpen: boolean;
+  isAITutorOpen: boolean;
+  syncAllNotifications: (options?: { force?: boolean }) => Promise<void>;
+  addToast: (type: "success" | "error" | "info", title: string, message: string) => void;
+}
+
+export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
+  const {
+    activeTab,
+    userProfile,
+    isAuthenticated,
+    isAuthReady,
+    isLoginOpen,
+    isAdMobConfigReady,
+    setIsAdMobConfigReady,
+    premium,
+    settings,
+    progressStore,
+    updateProgress,
+    setQuestionsStore,
+    appOpenBlockedRef,
+    syncAllNotifications,
+    addToast,
+  } = params;
+
+  // Global Cloud Config Sync (AdMob + Free/Premium Plans + Feature Rules) & Live Realtime Listener
+  // Runs for BOTH authenticated students and Guest mode so admin AdMob Pause & config changes apply everywhere
+  React.useEffect(() => {
+    let isCancelled = false;
+    let removeListener: (() => void) | null = null;
+
+    // Defer heavy AdMob native SDK init + cloud sync briefly past initial render & Guest transition to prevent cold-start ANR on low-end / TalkBack devices
+    const startupSyncTimer = setTimeout(() => {
+      if (isCancelled) return;
+
+      (async () => {
+        // Google AdMob cloud config sync FIRST, then SDK initialization (prevents paused ads flashing at boot)
+        try {
+          const { initializeAdMob, fetchAdMobConfigFromCloud } = await import('../../utils/admobService');
+          await fetchAdMobConfigFromCloud();
+          const isPro = isAdFreeEntitled(userProfile);
+          await initializeAdMob(isPro);
+        } catch (err) {
+          console.warn("[App] AdMob background init error:", err);
+        } finally {
+          if (!isCancelled) {
+            setIsAdMobConfigReady(true);
+          }
+        }
+
+        // Sync Admin-controlled Free Plan, Premium Plans & Feature Access Rules from Supabase Cloud
+        // Note: syncEntitlementSnapshotFromServer already returns free_plan_config so we avoid double-fetching it at boot.
+        try {
+          await Promise.all([
+            syncEntitlementSnapshotFromServer().catch(() => {}),
+            fetchSubscriptionPlans().catch(() => {}),
+            fetchFeatureRulesFromCloud().catch(() => {}),
+            fetchPremiumConfigFromCloud().catch(() => {}),
+            fetchMonetizationConfigFromCloud().catch(() => {}),
+          ]);
+        } catch (err) {
+          console.warn("[App] Cloud feature rules sync note:", err);
+        }
+      })();
+
+      // Zero-Realtime design (50k MAU): public config updates propagate via R2 config.json
+      // (s-maxage=300) + client TTL caches instead of holding 1 persistent WebSocket per student
+      // against Supabase Free's 200 concurrent Realtime connection cap.
+      removeListener = () => {};
+    }, 900);
+
+    return () => {
+      isCancelled = true;
+      clearTimeout(startupSyncTimer);
+      if (removeListener) removeListener();
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- setters/refs passed from App.tsx are stable
+  }, [userProfile?.id, userProfile?.isPremium]);
+
+
+  // Periodic background heartbeat (2m fallback when Realtime is unavailable; skips when hidden)
+  React.useEffect(() => {
+    const timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      syncAllNotifications();
+      if (typeof navigator === "undefined" || navigator.onLine !== false) {
+        import('../../utils/admobService')
+          .then(({ fetchAdMobConfigFromCloud }) => fetchAdMobConfigFromCloud().catch(() => {}))
+          .catch(() => {});
+        import('../../services/payment/entitlementEngine')
+          .then(({ refreshUserEntitlements }) => refreshUserEntitlements().catch(() => {}))
+          .catch(() => {});
+      }
+    }, 10 * 60_000);
+    return () => clearInterval(timer);
+  }, [syncAllNotifications]);
+
+  // Re-sync on app foreground / focus resume (15s cooldown to prevent focus+visibilitychange double-fire lag).
+  // App Open Ad only fires on true background->foreground visibility resume, never on native dialog window.focus returns.
+  const lastForegroundSyncRef = React.useRef<number>(0);
+  const wasBackgroundedRef = React.useRef<boolean>(false);
+  const coldStartAppOpenAttemptedRef = React.useRef<boolean>(false);
+  React.useEffect(() => {
+    const handleForeground = async (event?: Event) => {
+      if (document.visibilityState === "hidden") {
+        wasBackgroundedRef.current = true;
+        return;
+      }
+      if (document.visibilityState === "visible") {
+        const isResumeFromBackground =
+          event?.type === "visibilitychange" && wasBackgroundedRef.current;
+        if (event?.type === "visibilitychange") {
+          wasBackgroundedRef.current = false;
+        }
+        const now = Date.now();
+        if (now - lastForegroundSyncRef.current < 5 * 60_000) return;
+        lastForegroundSyncRef.current = now;
+        syncAllNotifications();
+        import('../../services/payment/entitlementEngine')
+          .then(({ refreshUserEntitlements }) => refreshUserEntitlements().catch(() => {}))
+          .catch(() => {});
+        const isPro = Boolean(premium.isPremium);
+        const hasSessionAccess =
+          Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
+          userProfile?.id === "guest" ||
+          safeGetLocalStorageItem("disha_guest_mode_active") === "true";
+        if (isResumeFromBackground && isAuthReady && hasSessionAccess && !appOpenBlockedRef.current) {
+          try {
+            const { fetchAdMobConfigFromCloud, showAppOpenAd } = await import('../../utils/admobService');
+            await fetchAdMobConfigFromCloud().catch(() => {});
+            setIsAdMobConfigReady(true);
+            await showAppOpenAd(isPro, { trigger: "resume", isBlockedContext: appOpenBlockedRef.current }).catch(() => {});
+          } catch {}
+        }
+      }
+    };
+    document.addEventListener("visibilitychange", handleForeground);
+    window.addEventListener("focus", handleForeground);
+    return () => {
+      document.removeEventListener("visibilitychange", handleForeground);
+      window.removeEventListener("focus", handleForeground);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- setters/refs passed from App.tsx are stable
+  }, [syncAllNotifications, premium.isPremium, isAuthReady, userProfile, isLoginOpen]);
+
+  // Google AdMob App Open Ad on Cold Start (only after cloud AdMob config + login/guest access are ready, once per launch)
+  React.useEffect(() => {
+    const hasSessionAccess =
+      Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
+      userProfile?.id === "guest" ||
+      safeGetLocalStorageItem("disha_guest_mode_active") === "true";
+    if (
+      coldStartAppOpenAttemptedRef.current ||
+      !isAuthReady ||
+      !isAdMobConfigReady ||
+      !hasSessionAccess ||
+      isLoginOpen
+    ) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      if (coldStartAppOpenAttemptedRef.current) return;
+      coldStartAppOpenAttemptedRef.current = true;
+      if (appOpenBlockedRef.current) return;
+      const isPro = Boolean(premium.isPremium);
+      import('../../utils/admobService').then(async ({ recordAppLaunch, fetchAdMobConfigFromCloud, showAppOpenAd }) => {
+        recordAppLaunch();
+        await fetchAdMobConfigFromCloud().catch(() => {});
+        await showAppOpenAd(isPro, { trigger: "cold_start", isBlockedContext: appOpenBlockedRef.current }).catch(() => {});
+      });
+    }, 3000);
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- setters/refs passed from App.tsx are stable
+  }, [premium.isPremium, isAuthReady, isAdMobConfigReady, userProfile, isLoginOpen]);
+
+  // Real-Time Online Presence Tracking via Supabase + Last App Open timestamp
+  React.useEffect(() => {
+    let cleanup: (() => void) | undefined;
+    const pingLastActive = () => {
+      if (!isAuthenticated || !userProfile?.id) return;
+      import('../../utils/supabaseSyncService')
+        .then(({ recordUserLastActive }) => recordUserLastActive(userProfile.id))
+        .catch(() => {});
+    };
+
+    pingLastActive();
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        pingLastActive();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    (async () => {
+      try {
+        const { initStudentPresence } = await import('../../utils/presenceService');
+        cleanup = initStudentPresence({
+          page: activeTab,
+          isLoggedIn: isAuthenticated,
+          targetExam: userProfile?.targetExam,
+          userName: userProfile?.name,
+        });
+      } catch (err) {
+        console.warn("[App] Presence init note:", err);
+      }
+    })();
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+      if (cleanup) cleanup();
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- setters/refs passed from App.tsx are stable
+  }, [isAuthenticated, userProfile?.id, userProfile?.targetExam, userProfile?.name]);
+
+  // Update presence active page on tab change
+  React.useEffect(() => {
+    import('../../utils/presenceService')
+      .then(({ updateStudentPresencePage }) => {
+        updateStudentPresencePage(activeTab);
+      })
+      .catch(() => {});
+  }, [activeTab]);
+
+  // Background district detection for regional Rajasthan analytics (deferred past cold start)
+  React.useEffect(() => {
+    const idleWin = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    const run = () => {
+      try {
+        detectAndCacheDistrict();
+      } catch {}
+    };
+    if (typeof idleWin.requestIdleCallback === "function") {
+      idleId = idleWin.requestIdleCallback(run, { timeout: 3000 });
+    } else {
+      timerId = setTimeout(run, 2000);
+    }
+    return () => {
+      if (idleId !== null && typeof idleWin.cancelIdleCallback === "function") {
+        idleWin.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) clearTimeout(timerId);
+    };
+  }, []);
+
+
+  // Pre-warm primary student tab & MCQ session chunks during idle time for instant tab switching
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let cancelled = false;
+    const warmChunks = () => {
+      if (cancelled) return;
+      void import('../../components/TopicsTab').catch(() => {});
+      void import('../../components/PYQVaultTab').catch(() => {});
+      void import('../../components/LiveTestsTab').catch(() => {});
+      void import('../../components/WrongTab').catch(() => {});
+      void import('../../components/AnalyticsTab').catch(() => {});
+      void import('../../components/ProfileTab').catch(() => {});
+      void import('../../components/MCQSessionModal').catch(() => {});
+    };
+    const ric = (window as any).requestIdleCallback;
+    if (typeof ric === 'function') {
+      const handle = ric(warmChunks, { timeout: 6000 });
+      return () => {
+        cancelled = true;
+        (window as any).cancelIdleCallback?.(handle);
+      };
+    }
+    const timer = window.setTimeout(warmChunks, 3500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  // Initialize DishaPYQ Local-First Engine (Migration + Strict 24h Sync Coordinator)
+  React.useEffect(() => {
+    Promise.all([
+      import('../../utils/localDatabaseEngine').then(({ migrateLegacyLocalStorageToIndexedDB }) => {
+        migrateLegacyLocalStorageToIndexedDB(userProfile?.id || "guest").catch(() => {});
+      }),
+      import('../../utils/syncCoordinator').then(({ syncCoordinator }) => {
+        syncCoordinator.initializeSync().catch(() => {});
+      }),
+      import('../../utils/questionBankCache').then(({ warmQuestionBankCache }) => {
+        warmQuestionBankCache().catch(() => {});
+      }),
+    ]).catch(() => {});
+  }, [userProfile?.id]);
+
+  // Mobile/Android background-to-foreground lifecycle persistence guard + crash-recovery flush
+  const latestLifecycleStateRef = React.useRef({
+    progressStore,
+    settings,
+    updateProgress,
+    userProfile,
+  });
+  latestLifecycleStateRef.current = { progressStore, settings, updateProgress, userProfile };
+
+  React.useEffect(() => {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+
+    const flushStateOnBackground = () => {
+      try {
+        const s = latestLifecycleStateRef.current;
+        saveProgressToStorage(s.progressStore);
+        saveSettingsToStorage(s.settings);
+        if (hasPendingStudentWrites()) {
+          flushStudentWriteBuffer({ trigger: 'background_hide', userProfile: s.userProfile }).catch(() => {});
+        }
+      } catch {}
+    };
+
+    const handleVisibilityChange = () => {
+      const s = latestLifecycleStateRef.current;
+      if (document.visibilityState === 'hidden') {
+        flushStateOnBackground();
+      } else if (document.visibilityState === 'visible') {
+        try {
+          const diskProgress = loadProgressFromStorage();
+          s.updateProgress((prev) => {
+            const { merged, changedCount } = mergeRealtimeProgressDelta(prev, diskProgress);
+            return changedCount > 0 ? merged : prev;
+          });
+          rehydrateStudentWriteBuffer()
+            .then(async () => {
+              if (hasPendingStudentWrites()) {
+                await flushStudentWriteBuffer({ trigger: 'app_resume', userProfile: latestLifecycleStateRef.current.userProfile });
+              }
+            })
+            .catch(() => {});
+        } catch {}
+      }
+    };
+
+    // Attempt recovery flush once on mount if previous session left pending buffered data
+    rehydrateStudentWriteBuffer()
+      .then(async () => {
+        if (hasPendingStudentWrites()) {
+          flushStudentWriteBuffer({ trigger: 'app_resume', userProfile: latestLifecycleStateRef.current.userProfile }).catch(() => {});
+        }
+      })
+      .catch(() => {});
+
+    const pushPendingAdminData = () => {
+      if (!isUserAdmin(latestLifecycleStateRef.current.userProfile)) return;
+      import('../../utils/supabaseSyncService')
+        .then(async ({ getPendingCloudSyncCount, executeSupabaseBulkSync }) => {
+          const pending = await getPendingCloudSyncCount();
+          if (pending > 0) {
+            const res = await executeSupabaseBulkSync();
+            if (res?.updatedStore) {
+              setQuestionsStore(res.updatedStore);
+            }
+          }
+        })
+        .catch(() => {});
+    };
+
+    const handleOnline = () => {
+      rehydrateStudentWriteBuffer()
+        .then(async () => {
+          if (hasPendingStudentWrites()) {
+            await flushStudentWriteBuffer({ trigger: 'online_resume', userProfile: latestLifecycleStateRef.current.userProfile });
+          }
+          pushPendingAdminData();
+        })
+        .catch(() => {});
+    };
+
+    const handleCloudSyncCompleted = (ev: Event) => {
+      const updatedStore = (ev as CustomEvent)?.detail?.updatedStore;
+      if (updatedStore) {
+        setQuestionsStore(updatedStore);
+      }
+    };
+
+    const handleImportCloudSynced = (ev: Event) => {
+      const detail = (ev as CustomEvent)?.detail;
+      const syncedIds = new Set<string>(Array.isArray(detail?.questionIds) ? detail.questionIds : []);
+      if (syncedIds.size === 0) return;
+      setQuestionsStore((prev) => {
+        const cacheMap = new Map<string, Question>();
+        (prev.cloudCacheQuestions || []).forEach((q) => q?.id && cacheMap.set(q.id, q));
+        (prev.customQuestions || []).forEach((q) => {
+          if (q?.id && syncedIds.has(q.id)) {
+            cacheMap.set(q.id, { ...q, syncStatus: "synced" });
+          }
+        });
+        const existing = cacheMap;
+        syncedIds.forEach((id) => {
+          const cur = existing.get(id);
+          if (cur) existing.set(id, { ...cur, syncStatus: "synced" });
+        });
+        const nextStore: UserQuestionsStore = {
+          ...prev,
+          cloudCacheQuestions: Array.from(cacheMap.values()),
+          customQuestions: (prev.customQuestions || []).filter((q) => !syncedIds.has(q.id)),
+        };
+        saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
+        return nextStore;
+      });
+      addToast('success', 'Cloud Sync Complete', `${detail?.count || syncedIds.size} question(s) synced to Supabase!`);
+    };
+
+    const handleImportCloudFailed = (ev: Event) => {
+      const detail = (ev as CustomEvent)?.detail;
+      const errMsg = detail?.error || 'Saved locally; check admin login / internet and run Cloud Sync.';
+      addToast('error', 'Cloud Sync Pending', errMsg);
+    };
+
+    const handleVideoNotesJobEvent = (ev: Event) => {
+      const detail = (ev as CustomEvent)?.detail;
+      if (!detail?.title) return;
+      addToast(
+        detail.type === 'error' ? 'error' : 'success',
+        String(detail.title),
+        String(detail.message || '')
+      );
+    };
+
+    const startupSyncTimer =
+      typeof navigator !== 'undefined' && navigator.onLine
+        ? setTimeout(pushPendingAdminData, 4000)
+        : null;
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', flushStateOnBackground);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('disha_cloud_sync_completed', handleCloudSyncCompleted);
+    window.addEventListener('disha2020_import_cloud_synced', handleImportCloudSynced);
+    window.addEventListener('disha2020_import_cloud_failed', handleImportCloudFailed);
+    window.addEventListener('disha_video_notes_job_event', handleVideoNotesJobEvent);
+    return () => {
+      if (startupSyncTimer) clearTimeout(startupSyncTimer);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', flushStateOnBackground);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('disha_cloud_sync_completed', handleCloudSyncCompleted);
+      window.removeEventListener('disha2020_import_cloud_synced', handleImportCloudSynced);
+      window.removeEventListener('disha2020_import_cloud_failed', handleImportCloudFailed);
+      window.removeEventListener('disha_video_notes_job_event', handleVideoNotesJobEvent);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- setters/refs passed from App.tsx are stable
+  }, []);
+
+  React.useEffect(() => {
+    saveSettingsToStorage(settings);
+  }, [settings]);
+
+  React.useEffect(() => {
+    if (settings.darkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    void syncNativeStatusBar(Boolean(settings.darkMode));
+  }, [settings.darkMode]);
+
+
+  // Idle background prefetcher for core application routes and heavy components
+  React.useEffect(() => {
+    const idleWin = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    const run = () => prefetchCoreRoutes();
+    if (typeof idleWin.requestIdleCallback === "function") {
+      idleId = idleWin.requestIdleCallback(run, { timeout: 3500 });
+    } else {
+      timerId = setTimeout(run, 2500);
+    }
+    return () => {
+      if (idleId !== null && typeof idleWin.cancelIdleCallback === "function") {
+        idleWin.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) clearTimeout(timerId);
+    };
+  }, []);
+
+
+  // Ensure every logged-in user immediately gets & syncs their 10-coin starter wallet
+  // (works regardless of which tab they land on after login/signup/OAuth).
+  React.useEffect(() => {
+    const uid = userProfile?.id;
+    if (!isAuthenticated || !uid) return;
+    let cancelled = false;
+    const toastKey = `disha_starter_coins_toast_${uid}`;
+    const onStarterCredited = (e: Event) => {
+      if (cancelled) return;
+      const detail = (e as CustomEvent<{ userId?: string; amount?: number }>).detail;
+      if (detail?.userId && detail.userId !== uid) return;
+      try {
+        if (localStorage.getItem(toastKey)) return;
+        localStorage.setItem(toastKey, '1');
+      } catch {}
+      const creditedAmt = detail?.amount ?? 10;
+      addToast(
+        'success',
+        `${creditedAmt} Coins Added`,
+        `Welcome! Aapke wallet me ${creditedAmt} free coins credit ho gaye hain.`
+      );
+    };
+    window.addEventListener('disha_starter_coins_credited', onStarterCredited);
+    void import('../../features/aiVideoNotes/lib/coins')
+      .then(({ syncCoinWalletFromCloud }) => syncCoinWalletFromCloud(uid))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      window.removeEventListener('disha_starter_coins_credited', onStarterCredited);
+    };
+  }, [addToast, isAuthenticated, userProfile?.id]);
+
+}

@@ -16,7 +16,7 @@ describe("Hybrid Local-First: slim attempts + local progress backup", () => {
   });
 
   it("recordStudentAttempt sends mode column, clamps integers >= 0, and answers: null", () => {
-    const src = fs.readFileSync(path.join(ROOT, "src/utils/supabaseSyncService.ts"), "utf8");
+    const src = fs.readFileSync(path.join(ROOT, "src/utils/supabaseSync/studentSync.ts"), "utf8");
     const start = src.indexOf("export async function recordStudentAttempt(");
     const block = src.slice(start, start + 2400);
     expect(block).toContain("mode: normalizedMode");

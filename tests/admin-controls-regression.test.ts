@@ -160,7 +160,7 @@ describe("Admin Controls End-to-End Regression Suite", () => {
   });
 
   it("Force Update: App.tsx places hard-lock gate BEFORE unauthenticated /admin login gate", () => {
-    const appSource = fs.readFileSync(path.resolve(__dirname, "../src/App.tsx"), "utf-8");
+    const appSource = fs.readFileSync(path.resolve(__dirname, "../src/components/app/AppGates.tsx"), "utf-8");
     const hardLockIdx = appSource.indexOf("if (isUpdateModalOpen && updateInfo.isHardLock)");
     const adminLoginIdx = appSource.indexOf("if (activeTab === 'admin' && !isProfileAuth)");
     expect(hardLockIdx).toBeGreaterThan(-1);
@@ -285,7 +285,7 @@ describe("Admin Controls End-to-End Regression Suite", () => {
     );
     expect(modalSrc).toContain("isHardLock && onOpenAdmin");
 
-    const appSrc = fs.readFileSync(path.resolve(__dirname, "../src/App.tsx"), "utf-8");
+    const appSrc = fs.readFileSync(path.resolve(__dirname, "../src/components/app/AppGates.tsx"), "utf-8");
     expect(appSrc).toContain(
       "isProfileAuth && userProfile && isUserAdmin(userProfile) && serverVerifiedAdmin"
     );

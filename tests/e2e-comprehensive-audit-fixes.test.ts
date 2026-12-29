@@ -162,7 +162,7 @@ describe("E2E Comprehensive App Bug & Pattern Regression Suite", () => {
 
     it("FullExamModal uses fresh handleTimeExpiredRef & responds to hardware back event from App", () => {
       const examSrc = readProjectFile("src/components/FullExamModal.tsx");
-      const appSrc = readProjectFile("src/App.tsx");
+      const appSrc = readProjectFile("src/hooks/app/useAppBackNavigation.ts");
       expect(examSrc).toContain("handleTimeExpiredRef.current = () => handleTimeExpired()");
       expect(examSrc).toContain("disha:sessionHardwareBack");
       expect(appSrc).toContain("new CustomEvent('disha:sessionHardwareBack')");

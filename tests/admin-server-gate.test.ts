@@ -6,7 +6,10 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const src = readFileSync(join(process.cwd(), "src/App.tsx"), "utf8");
+const src = [
+  readFileSync(join(process.cwd(), "src/hooks/app/useAuthAndRoleSync.ts"), "utf8"),
+  readFileSync(join(process.cwd(), "src/components/app/AppTabContent.tsx"), "utf8"),
+].join("\n");
 
 describe("admin server-verification gate (P1-5 regression)", () => {
   it("tracks serverVerifiedAdmin state derived from a live session check", () => {

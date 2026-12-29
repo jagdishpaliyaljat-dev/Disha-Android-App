@@ -67,7 +67,7 @@ describe('Android 10 WebView, 200% Font Scaling & AdMob App-Open Guards', () => 
   });
 
   it('prevents window.focus dialog returns from triggering App Open Ads and throttles cold-start via single-attempt ref', () => {
-    const appSrc = fs.readFileSync(path.join(ROOT, 'src/App.tsx'), 'utf8');
+    const appSrc = fs.readFileSync(path.join(ROOT, 'src/hooks/app/useAppLifecycleSync.ts'), 'utf8');
     expect(appSrc).toContain('wasBackgroundedRef');
     expect(appSrc).toContain('isResumeFromBackground');
     expect(appSrc).toContain('coldStartAppOpenAttemptedRef');
@@ -157,7 +157,10 @@ describe('AdMob Single-Flight App Open Guard & Banner Nav Clearance', () => {
     const homeTabSrc = fs.readFileSync(path.resolve(__dirname, '../src/components/HomeTab.tsx'), 'utf-8');
     const bannerSrc = fs.readFileSync(path.resolve(__dirname, '../src/components/BannerSlides.tsx'), 'utf-8');
     const aiModalSrc = fs.readFileSync(path.resolve(__dirname, '../src/components/DishaAITutorModal.tsx'), 'utf-8');
-    const appSrc = fs.readFileSync(path.resolve(__dirname, '../src/App.tsx'), 'utf-8');
+    const appSrc = [
+      fs.readFileSync(path.resolve(__dirname, '../src/hooks/app/useAppNotifications.ts'), 'utf-8'),
+      fs.readFileSync(path.resolve(__dirname, '../src/hooks/app/useAppLifecycleSync.ts'), 'utf-8'),
+    ].join('\n');
 
     // Home header + horizontal logo allow shrinking inside flex-1 min-w-0 so Sign In & actions never overlap brand
     expect(appLogoSrc).toContain('min-w-0 max-w-full shrink whitespace-nowrap');
