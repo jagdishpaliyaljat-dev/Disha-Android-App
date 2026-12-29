@@ -27,7 +27,7 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
   isLoading,
   onRefresh,
   showToast,
-  adminEmail,
+  adminEmail: _adminEmail,
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [editingCoupon, setEditingCoupon] = useState<CouponRecord | null>(null);

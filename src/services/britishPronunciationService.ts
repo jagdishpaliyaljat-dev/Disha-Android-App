@@ -26,7 +26,7 @@ function notifyPlaying(word: string | null) {
   listeners.forEach((listener) => {
     try {
       listener(word);
-    } catch (_) {}
+    } catch {}
   });
 }
 
@@ -51,18 +51,18 @@ export function stopPronunciation(): void {
     if (window.speechSynthesis) {
       try {
         window.speechSynthesis.cancel();
-      } catch (_) {}
+      } catch {}
     }
     if (currentAudioElement) {
       try {
         currentAudioElement.pause();
         currentAudioElement.currentTime = 0;
-      } catch (_) {}
+      } catch {}
       currentAudioElement = null;
     }
     try {
       (window as any).__dishaSpeechUtterance = null;
-    } catch (_) {}
+    } catch {}
   }
   currentUtterance = null;
   notifyPlaying(null);
@@ -83,7 +83,7 @@ export function getAvailableVoices(): SpeechSynthesisVoice[] {
       cachedVoices = list;
       return cachedVoices;
     }
-  } catch (_) {}
+  } catch {}
   return cachedVoices;
 }
 
@@ -97,9 +97,9 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         if (v && v.length > 0) {
           cachedVoices = v;
         }
-      } catch (_) {}
+      } catch {}
     };
-  } catch (_) {}
+  } catch {}
 }
 
 export interface VoiceMatchResult {
@@ -274,7 +274,7 @@ async function fetchDictionaryAudioUrl(word: string): Promise<string | null> {
 
     audioUrlCache.set(cacheKey, finalUrl);
     return finalUrl;
-  } catch (_) {
+  } catch {
     return null;
   }
 }
@@ -314,7 +314,7 @@ function playBritishAudioFallback(cleanWord: string): void {
       audio.play().catch(() => {
         notifyPlaying(null);
       });
-    } catch (_) {
+    } catch {
       notifyPlaying(null);
     }
   }).catch(() => {
@@ -367,14 +367,14 @@ export function playBritishPronunciation(rawWord: string): void {
         currentUtterance = null;
         try {
           (window as any).__dishaSpeechUtterance = null;
-        } catch (_) {}
+        } catch {}
       };
 
       utterance.onerror = (e) => {
         currentUtterance = null;
         try {
           (window as any).__dishaSpeechUtterance = null;
-        } catch (_) {}
+        } catch {}
         if (e.error !== 'canceled' && e.error !== 'interrupted') {
           // If native speech fails with a real error, try dictionary audio fallback
           playBritishAudioFallback(cleanWord);
@@ -390,7 +390,7 @@ export function playBritishPronunciation(rawWord: string): void {
         window.speechSynthesis.resume();
       }
       return;
-    } catch (_) {
+    } catch {
       // Fall through to audio fallback
     }
   }
@@ -453,7 +453,7 @@ export function speakEnglishText(rawText: string): void {
         currentUtterance = null;
         try {
           (window as any).__dishaSpeechUtterance = null;
-        } catch (_) {}
+        } catch {}
       };
 
       utterance.onerror = () => {
@@ -463,14 +463,14 @@ export function speakEnglishText(rawText: string): void {
         currentUtterance = null;
         try {
           (window as any).__dishaSpeechUtterance = null;
-        } catch (_) {}
+        } catch {}
       };
 
       window.speechSynthesis.speak(utterance);
       if (window.speechSynthesis.paused) {
         window.speechSynthesis.resume();
       }
-    } catch (_) {
+    } catch {
       notifyPlaying(null);
     }
   }

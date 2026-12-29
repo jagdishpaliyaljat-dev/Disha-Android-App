@@ -164,14 +164,14 @@ export const HomeTab: React.FC<HomeTabProps> = ({
   onOpenPremium,
   onStartSession,
   onSelectSubject,
-  onShowAddSubject,
+  onShowAddSubject: _onShowAddSubject,
   onNavigateTab,
   onOpenExamAnalyzer,
-  onOpenApiSettings,
+  onOpenApiSettings: _onOpenApiSettings,
   onOpenLiveBattle,
   onOpenScheduledBattle,
   onToggleDarkMode,
-  onLogout,
+  onLogout: _onLogout,
   onOpenMenu,
 }) => {
   const [showCreateTestModal, setShowCreateTestModal] = useState(false);

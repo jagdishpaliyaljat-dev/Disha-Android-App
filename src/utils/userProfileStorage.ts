@@ -96,7 +96,7 @@ export function generatePersistentGuestUUID(): string {
         return existing;
       }
     }
-  } catch (_) {}
+  } catch {}
 
   const uuid = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
@@ -110,7 +110,7 @@ export function generatePersistentGuestUUID(): string {
     if (typeof localStorage !== "undefined") {
       localStorage.setItem(GUEST_UUID_KEY, uuid);
     }
-  } catch (_) {}
+  } catch {}
 
   return uuid;
 }
@@ -152,7 +152,7 @@ export function loadUserProfile(): UserProfile | null {
         profile.name = "Guest Aspirant";
         try {
           safeSetLocalStorageItem(USER_PROFILE_KEY, JSON.stringify(profile));
-        } catch (_) {}
+        } catch {}
       }
     }
 
@@ -161,7 +161,7 @@ export function loadUserProfile(): UserProfile | null {
       profile.id = generatePersistentGuestUUID();
       try {
         safeSetLocalStorageItem(USER_PROFILE_KEY, JSON.stringify(profile));
-      } catch (_) {}
+      } catch {}
     }
     
     // Check super admins or staff roles

@@ -100,7 +100,7 @@ export const AddSubjectModal: React.FC<AddSubjectModalProps> = ({
     try {
       await onAddSubject(newSubject);
       onClose();
-    } catch (err) {
+    } catch {
       setError("Failed to create subject. Please try again.");
       setIsLoading(false);
     }

@@ -80,14 +80,14 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
   onClose,
   allQuestions,
   chapters,
-  subjects,
+  subjects: _subjects,
   progressStore,
   settings,
   userProfile,
   onOpenLogin,
   onUpdateProgress,
   onToggleBookmark,
-  onOpenPDFExport,
+  onOpenPDFExport: _onOpenPDFExport,
 }) => {
   // Screen state
   const [screen, setScreen] = useState<ExamScreen>("config");

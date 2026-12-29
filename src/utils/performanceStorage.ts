@@ -16,7 +16,7 @@ const PENDING_OFFLINE_ATTEMPTS_KEY = "economic_survey_pending_attempts_v1";
 /**
  * Generates an empty initial performance store (clean slate)
  */
-export function generateInitialPerformanceSeed(progressStore?: ProgressStore): PerformanceStore {
+export function generateInitialPerformanceSeed(_progressStore?: ProgressStore): PerformanceStore {
   return {};
 }
 
@@ -141,7 +141,7 @@ export function recordQuestionAttempt(
     logs.unshift(attemptRecord);
     if (logs.length > 500) logs.length = 500;
     localStorage.setItem(ATTEMPTS_STORAGE_KEY, JSON.stringify(logs));
-  } catch (e) {
+  } catch {
     // safe fail
   }
 
@@ -158,7 +158,7 @@ export function loadSmartTestHistory(): SmartTestRecord[] {
   try {
     const raw = localStorage.getItem(SMART_TEST_HISTORY_KEY);
     return raw ? JSON.parse(raw) : [];
-  } catch (e) {
+  } catch {
     return [];
   }
 }

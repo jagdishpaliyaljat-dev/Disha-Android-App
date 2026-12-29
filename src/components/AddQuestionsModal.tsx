@@ -1524,7 +1524,7 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
         (availableSubjects.length > 0 ? availableSubjects[0]?.id : "economics");
 
 
-      const finalQuestions: Question[] = toImport.map((d, idx) => {
+      const finalQuestions: Question[] = toImport.map((d, _idx) => {
         const chId =
           (selectedChapterId && chapters.some((c) => c.id === selectedChapterId) ? selectedChapterId : null) ||
           (d.chapterId && chapters.some((c) => c.id === d.chapterId) ? d.chapterId : null) ||

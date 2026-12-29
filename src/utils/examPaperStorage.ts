@@ -77,7 +77,7 @@ const memoryDriver: LocalForageDriver = {
 // Register memory driver synchronously
 try {
   localforage.defineDriver(memoryDriver);
-} catch (_) {}
+} catch {}
 
 // Dedicated LocalForage instance for persistent IndexedDB storage
 // Order of priority: IndexedDB -> LocalStorage -> memoryDriver

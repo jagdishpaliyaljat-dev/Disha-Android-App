@@ -1354,7 +1354,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             if (response.ok) {
               data = await response.json().catch(() => null);
             }
-          } catch (_) {}
+          } catch {}
 
           if (!data || !data.success) {
             const { gradeAndSubmitLiveTestDirectly } = await import("../utils/liveTestStorage");
@@ -3361,20 +3361,20 @@ function RedesignedLiveAndPYQTestView({
   setVisitedStates,
   sessionStartTimeRef,
   onUpdateProgress,
-  onToggleBookmark,
-  isBookmarked,
+  onToggleBookmark: _onToggleBookmark,
+  isBookmarked: _isBookmarked,
   onClose,
   showSubmitConfirm,
   setShowSubmitConfirm,
   showExitConfirm,
   setShowExitConfirm,
   onConfirmSubmit,
-  settings,
+  settings: _settings,
   displayedOptions,
   optionLabels,
   calculateQuestionElapsedSeconds,
   setQuestionTimes,
-  onUpdateSettings,
+  onUpdateSettings: _onUpdateSettings,
   onMarkAnswerRecorded,
   onOpenReport,
 }: RedesignedLiveAndPYQTestViewProps) {

@@ -73,7 +73,7 @@ export async function registerUserToDirectory(
             localStorage.setItem(cacheKey, existingSignupPlatform);
           }
         }
-      } catch (_) {}
+      } catch {}
     } else if (finalRole !== "admin") {
       try {
         const roleKey = registerRoleCacheKey(profile.id);
@@ -114,7 +114,7 @@ export async function registerUserToDirectory(
         if (existing?.role === "admin" || (Array.isArray(existing) && existing[0]?.role === "admin")) {
           finalRole = "admin";
         }
-      } catch (_) {}
+      } catch {}
     }
 
     const { normalizeIndianMobile } = await import("./authIdentifier");

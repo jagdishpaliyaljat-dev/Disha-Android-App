@@ -66,7 +66,7 @@ const memoryDriver: LocalForageDriver = {
 // Register memory driver synchronously
 try {
   localforage.defineDriver(memoryDriver);
-} catch (_) {}
+} catch {}
 
 // Dedicated localforage instances for DISHA 20-20 Question Bank
 // Hierarchy: IndexedDB (fastest persistent DB) -> LocalStorage (fallback) -> memoryDriver (resilient)
@@ -563,7 +563,7 @@ export async function fetchQuestionsCacheFirst(
         saveQuestionsToCache(valid, { topicId, source: "initial" }).catch(() => {});
         return valid;
       }
-    } catch (_) {}
+    } catch {}
 
     // Step 5: Final fallback to cached questions from any topic if allowed
     if (options?.fallbackToAll) {
@@ -616,7 +616,7 @@ export async function warmQuestionBankCache(): Promise<{ totalQuestions: number;
           });
         });
       });
-    } catch (_) {}
+    } catch {}
 
     // 2. Gather from in-memory userQuestionsStore
     try {
@@ -628,7 +628,7 @@ export async function warmQuestionBankCache(): Promise<{ totalQuestions: number;
       if (Array.isArray(store.cloudCacheQuestions)) {
         collected.push(...store.cloudCacheQuestions.filter(isValidQuestion));
       }
-    } catch (_) {}
+    } catch {}
 
     // 3. Gather from legacy IndexedDB cache if available
     try {
@@ -638,7 +638,7 @@ export async function warmQuestionBankCache(): Promise<{ totalQuestions: number;
         if (Array.isArray(cur.questions)) collected.push(...cur.questions.filter(isValidQuestion));
         if (Array.isArray(cur.customQuestions)) collected.push(...cur.customQuestions.filter(isValidQuestion));
       }
-    } catch (_) {}
+    } catch {}
 
     if (collected.length > 0) {
       const deduped = deduplicateQuestionsList(collected);
@@ -698,7 +698,7 @@ export function clearHotMemoryCache(): void {
 /**
  * Removes deleted questions from hotMemoryTopicCache and IndexedDB localforage store
  */
-export async function removeQuestionsFromCache(questionIds: string[], topicIds?: string[]): Promise<void> {
+export async function removeQuestionsFromCache(questionIds: string[], _topicIds?: string[]): Promise<void> {
   if (!questionIds || questionIds.length === 0) return;
   const deleteSet = new Set(questionIds);
 

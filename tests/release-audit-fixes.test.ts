@@ -23,7 +23,7 @@ describe("release audit 2026-12-15 fixes", () => {
   });
 
   it("subscription hooks never query with the guest sentinel id", () => {
-    const ctx = read("src/contexts/SubscriptionContext.tsx");
+    const ctx = read("src/context/SubscriptionContext.tsx");
     const hook = read("src/hooks/usePremium.ts");
     expect(ctx).toContain("isRealUserId");
     expect(hook).toContain("isRealUserId");

@@ -171,7 +171,7 @@ export function loadSettingsFromStorage(): AppSettings {
       if (modified) {
         try {
           localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(parsed));
-        } catch (_) {}
+        } catch {}
       }
     }
     return { ...DEFAULT_SETTINGS, ...parsed };

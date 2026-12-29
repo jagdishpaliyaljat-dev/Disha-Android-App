@@ -42,12 +42,12 @@ export function safeGetLocalStorageItem(key: string, legacyKey?: string): string
         if (legacyVal !== null) {
           try {
             ls.setItem(key, legacyVal);
-          } catch (_) {}
+          } catch {}
           return legacyVal;
         }
       }
     }
-  } catch (_) {
+  } catch {
     // Restricted or sandboxed environment
   }
   return inMemoryLocalMap.get(key) ?? (legacyKey ? inMemoryLocalMap.get(legacyKey) ?? null : null);
@@ -74,7 +74,7 @@ export function pruneTransientLocalStorage(): number {
       try {
         ls.removeItem(k);
         freedCount++;
-      } catch (_) {}
+      } catch {}
     });
     if (freedCount > 0) {
       console.info(`[SafeStorage] Pruned ${freedCount} transient cache entries to free localStorage quota.`);
@@ -125,7 +125,7 @@ export function safeSetLocalStorageItem(
         ls.setItem(key, value);
         return true;
       }
-    } catch (_) {}
+    } catch {}
 
     // Attempt 2: If a lightweight fallback generator was provided, try saving that
     if (getLightweightFallback) {
@@ -137,7 +137,7 @@ export function safeSetLocalStorageItem(
           console.info(`[SafeStorage] Saved lightweight fallback for "${key}" under storage constraints.`);
           return true;
         }
-      } catch (_) {}
+      } catch {}
     }
 
     return true;
@@ -156,7 +156,7 @@ export function safeRemoveLocalStorageItem(key: string): boolean {
       ls.removeItem(key);
       return true;
     }
-  } catch (_) {}
+  } catch {}
   return true;
 }
 
@@ -174,7 +174,7 @@ export function safeGetSessionStorageItem(key: string): string | null {
       const val = window.sessionStorage.getItem(key);
       if (val !== null) return val;
     }
-  } catch (_) {
+  } catch {
     // Restricted or sandboxed environment
   }
   return inMemorySessionMap.get(key) ?? null;
@@ -193,7 +193,7 @@ export function safeSetSessionStorageItem(key: string, value: string): boolean {
       window.sessionStorage.setItem(key, value);
       return true;
     }
-  } catch (_) {
+  } catch {
     // Stored in memory fallback
   }
   return true;
@@ -210,7 +210,7 @@ export function safeRemoveSessionStorageItem(key: string): boolean {
       window.sessionStorage.removeItem(key);
       return true;
     }
-  } catch (_) {}
+  } catch {}
   return true;
 }
 
@@ -224,7 +224,7 @@ export function safeClearSessionStorage(): void {
     if (window.sessionStorage) {
       window.sessionStorage.clear();
     }
-  } catch (_) {}
+  } catch {}
 }
 
 /**
@@ -237,6 +237,6 @@ export function safeClearLocalStorage(): void {
     if (window.localStorage) {
       window.localStorage.clear();
     }
-  } catch (_) {}
+  } catch {}
 }
 

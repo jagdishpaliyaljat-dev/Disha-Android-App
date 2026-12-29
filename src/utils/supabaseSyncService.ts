@@ -1871,7 +1871,7 @@ export async function saveTopicToSupabase(topic: Topic): Promise<{ success: bool
       if (localChap?.subjectId) {
         resolvedSubjectId = localChap.subjectId;
       }
-    } catch (err) {}
+    } catch {}
     if (!resolvedSubjectId) {
       try {
         const { loadUserQuestionsStore, getCombinedChapters } = await import('./questionsStorage');
@@ -1881,7 +1881,7 @@ export async function saveTopicToSupabase(topic: Topic): Promise<{ success: bool
         if (storeChap?.subjectId) {
           resolvedSubjectId = storeChap.subjectId;
         }
-      } catch (err) {}
+      } catch {}
     }
     if (!resolvedSubjectId && isSupabaseConfigured()) {
       try {
@@ -1893,7 +1893,7 @@ export async function saveTopicToSupabase(topic: Topic): Promise<{ success: bool
         if (dbChap?.subject_id) {
           resolvedSubjectId = dbChap.subject_id;
         }
-      } catch (err) {}
+      } catch {}
     }
   }
 
@@ -1907,7 +1907,7 @@ export async function saveTopicToSupabase(topic: Topic): Promise<{ success: bool
       if (matched?.id) {
         resolvedSubjectId = matched.id;
       }
-    } catch (err) {}
+    } catch {}
   }
 
   const enrichedTopic: Topic = {
@@ -2299,7 +2299,7 @@ export async function upsertQuestionsToSupabase(
     if (affectedTopics.size > 0) {
       await Promise.all(Array.from(affectedTopics).map((tid) => invalidateTopicCache(tid).catch(() => {})));
     }
-  } catch (_) {}
+  } catch {}
 
   const normalizeFkId = (val?: string | null): string | null => {
     const trimmed = typeof val === 'string' ? val.trim() : '';
@@ -2597,7 +2597,7 @@ export async function deleteQuestionFromSupabase(questionId: string): Promise<{ 
       await idbDelete(STORES.MCQS, questionId);
       const { removeQuestionsFromCache } = await import('./questionBankCache');
       await removeQuestionsFromCache([questionId]);
-    } catch (_) {}
+    } catch {}
   }
 
   let cloudSynced = false;
@@ -2626,7 +2626,7 @@ export async function deleteQuestionFromSupabase(questionId: string): Promise<{ 
       await idbDelete(STORES.MCQS, questionId);
       const { removeQuestionsFromCache } = await import('./questionBankCache');
       await removeQuestionsFromCache([questionId]);
-    } catch (_) {}
+    } catch {}
     return {
       success: true,
       cloudSynced: true,
@@ -2639,7 +2639,7 @@ export async function deleteQuestionFromSupabase(questionId: string): Promise<{ 
       await idbDelete(STORES.MCQS, questionId);
       const { removeQuestionsFromCache } = await import('./questionBankCache');
       await removeQuestionsFromCache([questionId]);
-    } catch (_) {}
+    } catch {}
     return {
       success: true,
       cloudSynced: false,
@@ -2696,7 +2696,7 @@ export async function deleteQuestionsBulkFromSupabase(questionIds: string[]): Pr
       await idbDeleteBatch(STORES.MCQS, questionIds);
       const { removeQuestionsFromCache } = await import('./questionBankCache');
       await removeQuestionsFromCache(questionIds);
-    } catch (_) {}
+    } catch {}
 
     return {
       success: true,
@@ -2874,7 +2874,7 @@ export async function permanentDeleteQuestionFromSupabase(questionId: string): P
     await idbDelete(STORES.MCQS, questionId);
     const { removeQuestionsFromCache } = await import('./questionBankCache');
     await removeQuestionsFromCache([questionId]);
-  } catch (_) {}
+  } catch {}
 
   let cloudSynced = false;
   let cloudErrorMsg = '';
@@ -2917,7 +2917,7 @@ export async function permanentDeleteQuestionsBulkFromSupabase(questionIds: stri
     await idbDeleteBatch(STORES.MCQS, questionIds);
     const { removeQuestionsFromCache } = await import('./questionBankCache');
     await removeQuestionsFromCache(questionIds);
-  } catch (_) {}
+  } catch {}
 
   let cloudSynced = false;
   let cloudErrorMsg = '';

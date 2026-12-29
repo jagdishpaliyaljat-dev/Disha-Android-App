@@ -21,7 +21,7 @@ import {
   getLocalFeatureMatrix,
 } from "./planManagementService";
 import { verifyCashfreeOrder, verifyCashfreeSubscription } from "./cashfreeService";
-import type { SubscriptionLifecycleState } from "../../contexts/SubscriptionContext";
+import type { SubscriptionLifecycleState } from "../../context/SubscriptionContext";
 
 export interface UserSubscriptionInfo {
   state: SubscriptionLifecycleState;

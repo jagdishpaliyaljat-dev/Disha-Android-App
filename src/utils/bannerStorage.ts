@@ -84,7 +84,7 @@ export function getLocalBanners(): AppBanner[] {
     if (!raw) return inMemoryBanners;
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.map(normalizeBanner) : inMemoryBanners;
-  } catch (err) {
+  } catch {
     return inMemoryBanners;
   }
 }

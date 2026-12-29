@@ -258,7 +258,7 @@ export const registerMobileDeepLinkListener = (
         if (isPaymentCallback) {
           try {
             await Browser.close();
-          } catch (_) {}
+          } catch {}
           const orderMatch = incomingUrl.match(/order_id=([^&]+)/);
           const subMatch = incomingUrl.match(/subscription_id=([^&]+)/);
           const orderId = orderMatch ? safeDecodeURIComponent(orderMatch[1]) : null;

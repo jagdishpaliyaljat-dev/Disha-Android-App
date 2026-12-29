@@ -632,7 +632,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
       if (bestVoice) {
         utterance.voice = bestVoice;
       }
-    } catch (_) {}
+    } catch {}
 
     utterance.onend = () => setSpeakingId(null);
     utterance.onerror = () => setSpeakingId(null);

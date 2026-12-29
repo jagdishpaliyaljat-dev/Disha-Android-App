@@ -121,7 +121,7 @@ export async function getDisha2020DB(): Promise<IDBDatabase | null> {
                       const wTx = activeDb.transaction(s, "readwrite");
                       for (const it of items) wTx.objectStore(s).put(it);
                     }
-                  } catch (_) {}
+                  } catch {}
                 }
                 legDb.close();
                 try {
@@ -133,7 +133,7 @@ export async function getDisha2020DB(): Promise<IDBDatabase | null> {
                   localStorage.setItem("disha2020_cache_migrated_v1", "skipped");
                 } catch {}
               };
-            } catch (_) {
+            } catch {
               try {
                 localStorage.setItem("disha2020_cache_migrated_v1", "failed");
               } catch {}

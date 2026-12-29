@@ -21,7 +21,7 @@ interface ExtractionReviewSectionProps {
 
 export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = ({
   questions: initialQuestions,
-  totalPages,
+  totalPages: _totalPages,
   onProceedToMatch,
   onBackToUpload,
   isMatching,

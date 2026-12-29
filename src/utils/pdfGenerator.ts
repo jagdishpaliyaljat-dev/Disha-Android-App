@@ -2389,7 +2389,7 @@ export async function generateAndDownloadPDF(
       if (iframe.parentNode) {
         iframe.parentNode.removeChild(iframe);
       }
-    } catch (e) {}
+    } catch {}
   }
 }
 
@@ -2442,7 +2442,7 @@ export function printQuestionBankHTML(htmlContent: string): void {
     setTimeout(() => {
       try {
         document.body.removeChild(iframe);
-      } catch (e) {}
+      } catch {}
     }, 4000);
   }, 400);
 }

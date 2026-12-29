@@ -39,7 +39,7 @@ class CrossTabSyncManager {
             if (data && typeof data.type === "string") {
               this.notifyListeners(data as CrossTabSyncEvent);
             }
-          } catch (_) {}
+          } catch {}
         }
       });
     }
@@ -59,7 +59,7 @@ class CrossTabSyncManager {
           this.storageKey,
           JSON.stringify({ ...event, _ts: Date.now() })
         );
-      } catch (_) {}
+      } catch {}
     }
   }
 

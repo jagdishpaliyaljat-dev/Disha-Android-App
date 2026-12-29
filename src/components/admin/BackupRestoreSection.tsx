@@ -37,7 +37,7 @@ interface BackupRestoreSectionProps {
   className?: string;
 }
 
-export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ userProfile, className = "" }) => {
+export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ userProfile: _userProfile, className = "" }) => {
   const [activeTab, setActiveTab] = React.useState<"dashboard" | "export" | "selective" | "import" | "history">("dashboard");
   const [storedBackups, setStoredBackups] = React.useState<StoredBackup[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = React.useState<boolean>(false);

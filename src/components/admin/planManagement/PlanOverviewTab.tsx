@@ -33,7 +33,7 @@ interface PlanOverviewTabProps {
 
 export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
   plans,
-  onOpenCreate,
+  onOpenCreate: _onOpenCreate,
   onOpenEdit,
   onDuplicate,
   onToggleActive,

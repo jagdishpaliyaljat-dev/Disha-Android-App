@@ -127,7 +127,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   isAdmin = false,
   isPremiumUser = false,
   onOpenPremium,
-  onEditTopic,
+  onEditTopic: _onEditTopic,
   onOpenPYQVault,
 }) => {
   const [shareData, setShareData] = React.useState<ShareData | null>(null);

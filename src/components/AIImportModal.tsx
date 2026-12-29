@@ -93,7 +93,7 @@ export const AIImportModal: React.FC<AIImportModalProps> = (props) => {
 };
 
 const AIImportModalInner: React.FC<AIImportModalProps> = ({
-  isOpen,
+  isOpen: _isOpen,
   onClose,
   questionsStore,
   subjects = [],
@@ -615,7 +615,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
             if (t && t.id && !topicMap.has(String(t.id))) topicMap.set(String(t.id), t);
           });
       }
-    } catch (_) {}
+    } catch {}
 
     return Array.from(topicMap.values());
   }, [selectedChapter, selectedChapterId, chapters, questionsStore]);
@@ -2103,7 +2103,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
               await promiseWithTimeout(savePYQPaper(updatedPaper), 30000, "Save PYQ Paper");
             }
           }
-        } catch (_) {}
+        } catch {}
       }
 
       if (saveToLiveTest && selectedLiveTestId && finalQuestions.length > 0) {
@@ -2119,7 +2119,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
             };
             await promiseWithTimeout(saveLiveTest(updatedTest), 30000, "Save Target Live Test");
           }
-        } catch (_) {}
+        } catch {}
       }
 
       const dedupedFinalQuestions = deduplicateQuestions(finalQuestions);

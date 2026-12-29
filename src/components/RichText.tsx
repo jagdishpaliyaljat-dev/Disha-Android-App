@@ -433,24 +433,7 @@ export const RichText: React.FC<RichTextProps> = React.memo(({
           return (
             <div key={idx} className="my-3 sm:my-4 whitespace-normal">
               {isUrl ? (
-                <div className="relative group rounded-2xl overflow-hidden bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 max-w-md mx-auto shadow-xs min-h-[140px] flex items-center justify-center">
-                  <img
-                    src={segment.content}
-                    alt="Question Diagram"
-                    width={448}
-                    height={260}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-auto max-h-[320px] object-contain mx-auto transition-transform group-hover:scale-[1.02]"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLElement).style.display = 'none';
-                      const parent = e.currentTarget.parentElement;
-                      if (parent) {
-                        parent.innerHTML = `<div class="p-3 text-center text-xs text-rose-500 font-bold">Diagram image failed to load</div>`;
-                      }
-                    }}
-                  />
-                </div>
+                <DiagramImage src={segment.content} />
               ) : (
                 <div className="p-3 sm:p-4 border border-disha-purple/20 dark:border-disha-purple-light/30 rounded-2xl bg-disha-purple/5 dark:bg-disha-purple/10 flex flex-col gap-1.5 shadow-2xs">
                   <div className="flex items-center gap-2">
@@ -471,6 +454,35 @@ export const RichText: React.FC<RichTextProps> = React.memo(({
     </WrapperTag>
   );
 });
+
+const DiagramImage: React.FC<{ src: string }> = ({ src }) => {
+  const [imgFailed, setImgFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    setImgFailed(false);
+  }, [src]);
+
+  return (
+    <div className="relative group rounded-2xl overflow-hidden bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 max-w-md mx-auto shadow-xs min-h-[140px] flex items-center justify-center">
+      {imgFailed ? (
+        <div className="p-3 text-center text-xs text-rose-500 font-bold">
+          Diagram image failed to load
+        </div>
+      ) : (
+        <img
+          src={src}
+          alt="Question Diagram"
+          width={448}
+          height={260}
+          loading="lazy"
+          decoding="async"
+          className="w-full h-auto max-h-[320px] object-contain mx-auto transition-transform group-hover:scale-[1.02]"
+          onError={() => setImgFailed(true)}
+        />
+      )}
+    </div>
+  );
+};
 
 export default RichText;
 

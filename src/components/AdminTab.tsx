@@ -1118,7 +1118,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       case "academic":
         return `academic:${subTabAcademic}`;
       case "tests":
-        return "tests:main";
+        return subTabTests === "battles" ? "tests:battles" : "tests:main";
       case "students":
         return "students:main";
       case "comms":
@@ -1136,6 +1136,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     activePillar,
     subTabDashboard,
     subTabAcademic,
+    subTabTests,
     subTabComms,
     subTabRevenue,
     subTabAppControl,

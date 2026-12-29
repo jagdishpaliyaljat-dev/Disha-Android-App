@@ -7,7 +7,7 @@ import {
   SubscriptionContext,
   SubscriptionLifecycleState,
   SubscriptionOrderSummary,
-} from "../contexts/SubscriptionContext";
+} from "../context/SubscriptionContext";
 
 export interface PremiumState {
   state?: SubscriptionLifecycleState;

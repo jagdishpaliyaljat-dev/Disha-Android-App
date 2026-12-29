@@ -23,7 +23,7 @@ if (typeof window !== "undefined") {
     if (isAppHandoverLanding) {
       sessionStorage.setItem("disha_oauth_redirect_pending", "true");
     }
-  } catch (_) {}
+  } catch {}
 }
 
 // Deep cache purge and URL cleanup when booting in recovery mode (?recovery=1 / ?repaired=1)
@@ -45,7 +45,7 @@ if (typeof window !== "undefined") {
       const cleanUrl = window.location.pathname + (cleanQs ? `?${cleanQs}` : "") + window.location.hash;
       window.history.replaceState({}, "", cleanUrl);
     }
-  } catch (_) {}
+  } catch {}
 
   // Seamless recovery if a stale Service Worker or old tab tries to import a chunk hash replaced by a newer deploy
   try {
@@ -72,7 +72,7 @@ if (typeof window !== "undefined") {
         globalThis.location.reload();
       }
     });
-  } catch (_) {}
+  } catch {}
 
   // Self-heal returning clients whose older SW cached opaque/failed YouTube thumbnails
   try {
@@ -90,7 +90,7 @@ if (typeof window !== "undefined") {
         })
         .catch(() => {});
     }
-  } catch (_) {}
+  } catch {}
 }
 
 // Detect low-RAM / low-core / reduced-motion devices before first paint so CSS can
@@ -172,7 +172,7 @@ if (typeof window !== "undefined") {
   const runCleanSlate = () => {
     try {
       ensureCleanSlateOnStartup();
-    } catch (_) {}
+    } catch {}
   };
   if (typeof (window as any).requestIdleCallback === "function") {
     (window as any).requestIdleCallback(runCleanSlate, { timeout: 1500 });

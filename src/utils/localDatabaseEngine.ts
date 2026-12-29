@@ -415,13 +415,13 @@ async function migrateFromLegacyQuizProDB(targetDb: IDBDatabase): Promise<void> 
               writeTx.onabort = () => rej(writeTx.error);
             });
           }
-        } catch (_) {}
+        } catch {}
       }
       legacyDb.close();
       localStorage.setItem("disha2020_idb_migrated_v4", "true");
       console.info(`[LocalDB] Legacy migration from ${LEGACY_DB_NAME} completed successfully.`);
     };
-  } catch (_) {
+  } catch {
     localStorage.setItem("disha2020_idb_migrated_v4", "failed");
   }
 }
@@ -1186,7 +1186,7 @@ export async function markLocalEntitiesSynced(events: SyncQueueEvent[]): Promise
           break;
         }
       }
-    } catch (_) {}
+    } catch {}
   }
 }
 

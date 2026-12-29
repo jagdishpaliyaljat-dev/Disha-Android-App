@@ -105,11 +105,6 @@ function calculateCostUsd(model: string, inputTokens: number, outputTokens: numb
   return Number(cost.toFixed(6));
 }
 
-// Clean-slate production policy: Zero hardcoded mock AI records
-function generateSeedRecords(): AIUsageRecord[] {
-  return [];
-}
-
 /**
  * Record a single AI interaction into telemetry
  */

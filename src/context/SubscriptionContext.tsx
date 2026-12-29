@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { supabase, isSupabaseConfigured, isRealUserId } from "../lib/supabase";
 import { hasSupabaseSession, sameTimestamp } from "../lib/supabaseGuards";
 import { UserProfile } from "../types";
@@ -431,8 +431,13 @@ export const SubscriptionProvider: React.FC<{
     };
   }, [profileId, fetchSubscription]);
 
+  const providerValue = useMemo<SubscriptionSnapshot>(
+    () => ({ ...state, refresh: fetchSubscription }),
+    [state, fetchSubscription]
+  );
+
   return (
-    <SubscriptionContext.Provider value={{ ...state, refresh: fetchSubscription }}>
+    <SubscriptionContext.Provider value={providerValue}>
       {children}
     </SubscriptionContext.Provider>
   );

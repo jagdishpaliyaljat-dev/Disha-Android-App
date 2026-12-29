@@ -377,7 +377,7 @@ export async function testAIKeyConnection({
             },
             CONNECTIVITY_TIMEOUT
           );
-        } catch (_) {
+        } catch {
           response = null;
         }
 
@@ -454,7 +454,7 @@ export async function testAIKeyConnection({
                 }
               }
             }
-          } catch (_) {
+          } catch {
             response = null;
           }
         }
@@ -513,12 +513,12 @@ export async function testAIKeyConnection({
         let response: Response | null = null;
         try {
           response = await runOpenAIFetch(activeModel);
-        } catch (_) {
+        } catch {
           if (activeModel !== "gpt-4o-mini") {
             activeModel = "gpt-4o-mini";
             try {
               response = await runOpenAIFetch(activeModel);
-            } catch (_) {
+            } catch {
               response = null;
             }
           }
@@ -529,7 +529,7 @@ export async function testAIKeyConnection({
             activeModel = "gpt-4o-mini";
             try {
               response = await runOpenAIFetch(activeModel);
-            } catch (_) {
+            } catch {
               response = null;
             }
           }
@@ -589,12 +589,12 @@ export async function testAIKeyConnection({
         let response: Response | null = null;
         try {
           response = await runClaudeFetch(activeModel);
-        } catch (_) {
+        } catch {
           if (activeModel !== "claude-3-5-haiku-20241022") {
             activeModel = "claude-3-5-haiku-20241022";
             try {
               response = await runClaudeFetch(activeModel);
-            } catch (_) {
+            } catch {
               response = null;
             }
           }
@@ -657,12 +657,12 @@ export async function testAIKeyConnection({
         let response: Response | null = null;
         try {
           response = await runGroqFetch(activeModel);
-        } catch (_) {
+        } catch {
           if (activeModel !== "llama-3.1-8b-instant") {
             activeModel = "llama-3.1-8b-instant";
             try {
               response = await runGroqFetch(activeModel);
-            } catch (_) {
+            } catch {
               response = null;
             }
           }
@@ -676,7 +676,7 @@ export async function testAIKeyConnection({
               activeModel = "llama-3.1-8b-instant";
               try {
                 response = await runGroqFetch(activeModel);
-              } catch (_) {
+              } catch {
                 response = null;
               }
             }
@@ -742,7 +742,7 @@ export async function testAIKeyConnection({
         let response: Response | null = null;
         try {
           response = await runOpenRouterFetch(activeModel);
-        } catch (_) {
+        } catch {
           response = null;
         }
 
@@ -1303,7 +1303,7 @@ export async function executeAICompletion({
                   return result.text;
                 }
               }
-            } catch (_) {}
+            } catch {}
           }
 
           throw lastErr || new Error("Gemini AI execution failed across all fallbacks.");

@@ -33,8 +33,8 @@ interface RevenueDashboardTabProps {
 
 export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({
   orders,
-  isLoading,
-  onRefresh,
+  isLoading: _isLoading,
+  onRefresh: _onRefresh,
   onNavigateTab,
 }) => {
   const [timeframe, setTimeframe] = useState<TimeframePreset>("30d");

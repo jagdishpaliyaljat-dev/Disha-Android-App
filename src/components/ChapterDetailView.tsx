@@ -52,9 +52,9 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
   onBack,
   onStartSession,
   onAddTopic,
-  onEditTopic,
-  onRemoveTopic,
-  onAddQuestions,
+  onEditTopic: _onEditTopic,
+  onRemoveTopic: _onRemoveTopic,
+  onAddQuestions: _onAddQuestions,
   isAdmin = false,
 }) => {
   const { progressStore } = useProgress();

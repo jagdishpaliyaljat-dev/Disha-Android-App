@@ -251,7 +251,7 @@ class SyncCoordinatorClass {
   /**
    * Phase B: Upload pending events in strict order to Supabase PostgreSQL.
    */
-  private async uploadPendingEvents(userId: string, sessionBatchId: string): Promise<number> {
+  private async uploadPendingEvents(userId: string, _sessionBatchId: string): Promise<number> {
     const pendingEvents = await getPendingSyncEvents(400);
     if (pendingEvents.length === 0) return 0;
 

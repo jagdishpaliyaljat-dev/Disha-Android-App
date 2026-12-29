@@ -27,7 +27,7 @@ export async function apiFetch(url: string, options: RequestInit = {}): Promise<
       if (token) {
         headers["Authorization"] = `Bearer ${token}`;
       }
-    } catch (_) {
+    } catch {
       // Proceed without Authorization header if session lookup fails or times out
     } finally {
       if (sessionTimer !== null) clearTimeout(sessionTimer);

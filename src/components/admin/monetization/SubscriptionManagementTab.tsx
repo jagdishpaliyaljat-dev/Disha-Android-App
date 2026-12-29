@@ -31,7 +31,7 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
   isLoading,
   onRefresh,
   showToast,
-  adminEmail,
+  adminEmail: _adminEmail,
 }) => {
   const [filter, setFilter] = useState<"all" | "active" | "expired" | "cancelled">("all");
   const [search, setSearch] = useState("");

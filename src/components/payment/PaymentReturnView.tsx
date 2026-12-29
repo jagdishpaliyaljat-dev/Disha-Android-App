@@ -55,7 +55,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
             setTimeout(() => {
               try {
                 window.location.replace(customSchemeUrl);
-              } catch (_) {}
+              } catch {}
             }, 800);
           }
         } else {

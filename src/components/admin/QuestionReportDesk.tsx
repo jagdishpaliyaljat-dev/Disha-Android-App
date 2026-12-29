@@ -231,7 +231,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
         resolveMatchTable(targetQ) ||
           (report.matchTableSnapshot ? resolveMatchTable({ matchTable: report.matchTableSnapshot }) : null)
       );
-    } catch (err: any) {
+    } catch {
       triggerAdminToast("प्रश्न लोड करने में त्रुटि", "error");
     } finally {
       setIsLoadingQuestion(false);

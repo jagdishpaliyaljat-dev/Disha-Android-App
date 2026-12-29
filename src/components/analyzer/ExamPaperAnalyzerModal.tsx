@@ -61,10 +61,10 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
   isOpen,
   onClose,
   subjects,
-  chapters,
+  chapters: _chapters,
   questions,
   onStartSession,
-  onNavigateToChapter,
+  onNavigateToChapter: _onNavigateToChapter,
 }) => {
   const [currentStep, setCurrentStep] = useState<"upload" | "review_extracted" | "report">("upload");
   const [extractedQuestions, setExtractedQuestions] = useState<ExtractedQuestionDraft[]>([]);

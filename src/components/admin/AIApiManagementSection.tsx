@@ -128,7 +128,7 @@ export const AIApiManagementSection: React.FC = () => {
           setRotationPolicy(data.policy);
         }
       }
-    } catch (_) {}
+    } catch {}
   };
 
   const fetchConfigs = async () => {

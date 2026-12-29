@@ -103,7 +103,7 @@ describe("E2E Comprehensive App Bug & Pattern Regression Suite", () => {
       window.addEventListener("disha_subscription_updated", listener);
 
       const { SubscriptionProvider, useSubscriptionContext } = await import(
-        "../src/contexts/SubscriptionContext"
+        "../src/context/SubscriptionContext"
       );
 
       let latestSnap: any = null;

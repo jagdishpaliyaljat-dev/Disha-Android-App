@@ -106,7 +106,7 @@ export async function hydrateLiveTestForAdmin(test: LiveTest): Promise<LiveTest>
         if (data && Array.isArray(data.questions) && data.questions.length > 0) {
           return { ...test, questions: data.questions };
         }
-      } catch (_) {}
+      } catch {}
     }
     return test;
   }
@@ -538,7 +538,7 @@ export function subscribeToLiveTests(
     if (channel) {
       try {
         supabase.removeChannel(channel);
-      } catch (_) {}
+      } catch {}
     }
   };
 }
@@ -615,7 +615,7 @@ export async function fetchMCQsByLiveTest(testId: string): Promise<any[]> {
       if (data && Array.isArray(data.questions) && data.questions.length > 0) {
         return admin ? data.questions : data.questions.map(stripAnswerFieldsFromQuestion);
       }
-    } catch (_) {}
+    } catch {}
   }
 
   return [];

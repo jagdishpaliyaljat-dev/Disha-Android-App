@@ -121,12 +121,12 @@ export function parseJSONWithLocation(rawText: string): { data: any; error?: str
       try {
         const data = JSON.parse(fenceContent);
         return { data };
-      } catch (_) {
+      } catch {
         try {
           const cleaned = cleanTrailingCommas(escapeControlCharsInStrings(fenceContent));
           const data = JSON.parse(cleaned);
           return { data };
-        } catch (_) {}
+        } catch {}
       }
     }
 
@@ -136,7 +136,7 @@ export function parseJSONWithLocation(rawText: string): { data: any; error?: str
       const cleaned = cleanTrailingCommas(escaped);
       const data = JSON.parse(cleaned);
       return { data };
-    } catch (_) {}
+    } catch {}
 
     // 4. Attempt multi-block JSON extraction (handles multiple JSON objects or arrays pasted sequentially)
     const blocks = extractTopLevelJSONBlocks(text);
@@ -167,12 +167,12 @@ export function parseJSONWithLocation(rawText: string): { data: any; error?: str
         try {
           const data = JSON.parse(extracted);
           return { data };
-        } catch (_) {
+        } catch {
           try {
             const cleaned = cleanTrailingCommas(escapeControlCharsInStrings(extracted));
             const data = JSON.parse(cleaned);
             return { data };
-          } catch (_) {}
+          } catch {}
         }
       }
     }
@@ -243,7 +243,7 @@ export function extractTopLevelJSONBlocks(rawText: string): any[] {
             try {
               const parsed = JSON.parse(blockStr);
               blocks.push(parsed);
-            } catch (_) {}
+            } catch {}
             startChar = null;
             blockStart = -1;
           }

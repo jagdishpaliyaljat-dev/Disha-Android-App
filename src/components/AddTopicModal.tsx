@@ -604,7 +604,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scrollbar">
-                  {sessionCreatedTopics.map((item, idx) => (
+                  {sessionCreatedTopics.map((item, _idx) => (
                     <span
                       key={item.id}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-2xs"

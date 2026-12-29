@@ -63,7 +63,7 @@ import {
   fetchMonetizationConfigFromCloud,
 } from './services/payment/premiumConfigService';
 import { usePremium } from './hooks/usePremium';
-import { SubscriptionProvider } from './contexts/SubscriptionContext';
+import { SubscriptionProvider } from './context/SubscriptionContext';
 import {
   canAccess,
   fetchFeatureRulesFromCloud,
@@ -1816,7 +1816,7 @@ function AppContent({
               setTimeout(() => {
                 try {
                   window.location.href = `disha2020://payment-callback?${deepLinkParams.join("&")}`;
-                } catch (_) {}
+                } catch {}
               }, 1200);
             } else {
               // Clean payment params from browser URL without reloading
@@ -2220,7 +2220,7 @@ function AppContent({
         modalHistoryPushedRef.current = true;
         try {
           window.history.pushState({ dishaModalOpen: true }, '', window.location.href);
-        } catch (_) {}
+        } catch {}
       }
     } else {
       if (modalHistoryPushedRef.current) {
@@ -2229,7 +2229,7 @@ function AppContent({
           try {
             markIgnoreNextSentinelPop();
             window.history.back();
-          } catch (_) {}
+          } catch {}
         }
       }
     }

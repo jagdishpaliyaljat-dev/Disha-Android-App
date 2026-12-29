@@ -52,7 +52,7 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
     try {
       const entry = productionMonitor.captureReactError(error, errorInfo, "RootAppBoundary");
       entryId = entry.id;
-    } catch (_) {}
+    } catch {}
     this.setState({ errorEventId: entryId });
     console.error("[DishaPYQ Root Error Boundary]", error, errorInfo);
 
@@ -61,7 +61,7 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
         componentStack: errorInfo?.componentStack,
         errorEventId: entryId,
       });
-    } catch (_) {}
+    } catch {}
 
     try {
       reportCrashToSupabase({
@@ -74,7 +74,7 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
           componentStack: errorInfo?.componentStack?.slice(0, 1000),
         },
       }).catch(() => {});
-    } catch (_) {}
+    } catch {}
 
     // Auto-healing recovery: only once per session for actual chunk errors while online
     if (typeof window !== "undefined") {

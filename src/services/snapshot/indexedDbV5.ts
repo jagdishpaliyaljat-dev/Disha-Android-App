@@ -57,7 +57,7 @@ export function openSnapshotDb(): Promise<IDBDatabase> {
   dbPromise = new Promise((resolve, reject) => {
     const request = idb.open(SNAPSHOT_DB_NAME, SNAPSHOT_DB_VERSION);
 
-    request.onupgradeneeded = (event) => {
+    request.onupgradeneeded = (_event) => {
       const db = request.result;
 
       // 1. subjects

@@ -1147,8 +1147,8 @@ export function normalizeCorrectAnswer(
 
 export function cleanExplanationText(
   rawExp: string,
-  correctLabel?: string,
-  correctOptText?: string
+  _correctLabel?: string,
+  _correctOptText?: string
 ): string {
   if (!rawExp) return "";
   let exp = rawExp.trim();
@@ -2497,7 +2497,7 @@ export function parseJSONQuestions(
         exam: item.exam ? String(item.exam) : undefined,
       };
     });
-  } catch (e) {
+  } catch {
     throw new Error("Invalid JSON format. Please check your syntax.");
   }
 }

@@ -47,12 +47,12 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          p: ({ node, children, className: pClass, ...props }) => (
+          p: ({ node: _node, children, className: pClass, ...props }) => (
             <p className={`mb-2.5 last:mb-0 leading-[1.68] ${pClass || ""}`} {...props}>
               {React.Children.map(children, renderContentWithMath)}
             </p>
           ),
-          strong: ({ node, children, ...props }) => (
+          strong: ({ node: _node, children, ...props }) => (
             <strong
               className="font-semibold text-[var(--disha-text-primary)]"
               {...props}
@@ -60,7 +60,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               {React.Children.map(children, renderContentWithMath)}
             </strong>
           ),
-          em: ({ node, children, ...props }) => (
+          em: ({ node: _node, children, ...props }) => (
             <em
               className="italic text-[var(--disha-text-secondary)] font-medium"
               {...props}
@@ -68,7 +68,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               {React.Children.map(children, renderContentWithMath)}
             </em>
           ),
-          h1: ({ node, children, ...props }) => (
+          h1: ({ node: _node, children, ...props }) => (
             <h1
               className="font-bold text-base sm:text-lg leading-[1.38] tracking-tight text-[var(--disha-text-primary)] mt-3.5 first:mt-0 mb-2 pb-1.5 border-b border-[var(--disha-border-subtle)] flex items-center gap-2"
               {...props}
@@ -80,7 +80,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               <span>{children}</span>
             </h1>
           ),
-          h2: ({ node, children, ...props }) => (
+          h2: ({ node: _node, children, ...props }) => (
             <h2
               className="font-bold text-base leading-[1.4] tracking-tight text-disha-purple-deep dark:text-disha-purple-light mt-3.5 first:mt-0 mb-1.5 pb-1 border-b border-[var(--disha-border-subtle)]/80"
               {...props}
@@ -88,7 +88,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               {children}
             </h2>
           ),
-          h3: ({ node, children, ...props }) => (
+          h3: ({ node: _node, children, ...props }) => (
             <h3
               className="font-semibold text-sm sm:text-base leading-[1.45] text-[var(--disha-text-primary)] mt-2.5 first:mt-0 mb-1"
               {...props}
@@ -96,7 +96,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               {children}
             </h3>
           ),
-          ul: ({ node, children, ...props }) => (
+          ul: ({ node: _node, children, ...props }) => (
             <ul
               className="list-disc pl-5 space-y-1.5 my-2.5 text-[var(--disha-text-secondary)] marker:text-disha-purple dark:marker:text-disha-purple-light"
               {...props}
@@ -104,7 +104,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               {children}
             </ul>
           ),
-          ol: ({ node, children, ...props }) => (
+          ol: ({ node: _node, children, ...props }) => (
             <ol
               className="list-decimal pl-5 space-y-1.5 my-2.5 text-[var(--disha-text-secondary)] marker:text-disha-purple dark:marker:text-disha-purple-light marker:font-semibold"
               {...props}
@@ -112,12 +112,12 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               {children}
             </ol>
           ),
-          li: ({ node, children, ...props }) => (
+          li: ({ node: _node, children, ...props }) => (
             <li className="leading-[1.65] pl-0.5" {...props}>
               {React.Children.map(children, renderContentWithMath)}
             </li>
           ),
-          blockquote: ({ node, children, ...props }) => (
+          blockquote: ({ node: _node, children, ...props }) => (
             <blockquote
               className="border-l-[3px] border-disha-purple dark:border-disha-purple-light pl-3.5 pr-3 py-2.5 my-3 bg-[var(--disha-bg-subtle)] rounded-r-xl text-[var(--disha-text-secondary)] text-sm leading-[1.65]"
               {...props}
@@ -125,7 +125,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               {children}
             </blockquote>
           ),
-          pre: ({ node, children, ...props }) => (
+          pre: ({ node: _node, children, ...props }) => (
             <pre
               className="p-3.5 my-3 rounded-2xl bg-ink-900 dark:bg-[#06040D] text-[#F8F7FC] tabular-nums text-xs sm:text-sm leading-relaxed overflow-x-auto border border-ink-600/80 shadow-xs"
               {...props}
@@ -133,7 +133,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               {children}
             </pre>
           ),
-          code: ({ node, className: codeClass, children, ...props }: any) => {
+          code: ({ node: _node, className: codeClass, children, ...props }: any) => {
             const isBlock = Boolean(codeClass) || (typeof children === "string" && children.includes("\n"));
             if (!isBlock) {
               return (
@@ -151,7 +151,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               </code>
             );
           },
-          table: ({ node, children, ...props }) => (
+          table: ({ node: _node, children, ...props }) => (
             <div className="my-3 overflow-hidden rounded-2xl border border-[var(--disha-border-subtle)] bg-[var(--disha-bg-surface)]">
               <div className="overflow-x-auto w-full no-scrollbar">
                 <table
@@ -163,7 +163,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               </div>
             </div>
           ),
-          thead: ({ node, children, ...props }) => (
+          thead: ({ node: _node, children, ...props }) => (
             <thead
               className="bg-[var(--disha-bg-subtle)] text-disha-purple-deep dark:text-disha-purple-light border-b border-[var(--disha-border-subtle)]"
               {...props}
@@ -171,12 +171,12 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               {children}
             </thead>
           ),
-          tbody: ({ node, children, ...props }) => (
+          tbody: ({ node: _node, children, ...props }) => (
             <tbody className="divide-y divide-[var(--disha-border-subtle)]/70" {...props}>
               {children}
             </tbody>
           ),
-          tr: ({ node, children, ...props }) => (
+          tr: ({ node: _node, children, ...props }) => (
             <tr
               className="even:bg-[var(--disha-bg-subtle)]/40 transition-colors"
               {...props}
@@ -184,7 +184,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               {children}
             </tr>
           ),
-          th: ({ node, children, ...props }) => (
+          th: ({ node: _node, children, ...props }) => (
             <th
               className="px-3 py-2.5 font-semibold text-xs whitespace-nowrap"
               {...props}
@@ -192,7 +192,7 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               {React.Children.map(children, renderContentWithMath)}
             </th>
           ),
-          td: ({ node, children, ...props }) => (
+          td: ({ node: _node, children, ...props }) => (
             <td
               className="px-3 py-2.5 text-sm text-[var(--disha-text-secondary)] leading-[1.55] align-top"
               {...props}
@@ -200,10 +200,10 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               {React.Children.map(children, renderContentWithMath)}
             </td>
           ),
-          hr: ({ node, ...props }) => (
+          hr: ({ node: _node, ...props }) => (
             <hr className="disha-arch-divider my-3.5 border-0" {...props} />
           ),
-          a: ({ node, href, children, ...props }) => (
+          a: ({ node: _node, href, children, ...props }) => (
             <a
               href={href}
               target="_blank"

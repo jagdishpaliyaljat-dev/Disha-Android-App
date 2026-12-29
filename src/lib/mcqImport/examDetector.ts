@@ -329,7 +329,7 @@ export function extractExamsFromText(text: string): {
  */
 export function detectQuestionExams(
   raw: any,
-  sectionMeta?: { exam?: string; year?: string | number }
+  _sectionMeta?: { exam?: string; year?: string | number }
 ): ExamDetectionResult {
   const combinedEntries: ExamHistoryEntry[] = [];
 

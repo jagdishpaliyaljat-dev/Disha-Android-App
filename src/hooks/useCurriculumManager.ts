@@ -290,7 +290,7 @@ export const useCurriculumManager = (
     });
   }, [questionsStore, setQuestionsStore, saveUserQuestionsStore, addToast]);
 
-  const handleDeleteTopic = useCallback(async (topicId: string, chapterId?: string) => {
+  const handleDeleteTopic = useCallback(async (topicId: string, _chapterId?: string) => {
     addToast('info', 'Deleting...', 'Deleting topic from Supabase...');
     const res = await deleteTopicFromSupabase(topicId);
     if (res.success) {
