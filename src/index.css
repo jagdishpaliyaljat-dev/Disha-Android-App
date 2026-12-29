@@ -851,6 +851,32 @@
 .dark .ai-notebook-paper {
   background-color: #111622;
 }
+/* Crisp, book-grade Devanagari typography for on-screen Digital Notes */
+.ai-digital-notes {
+  font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  letter-spacing: 0;
+  font-synthesis: none;
+  font-variant-ligatures: normal;
+  font-feature-settings: "kern" 1, "liga" 1;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.ai-digital-notes h1,
+.ai-digital-notes h2,
+.ai-digital-notes h3,
+.ai-digital-notes h4,
+.ai-digital-notes p,
+.ai-digital-notes li,
+.ai-digital-notes td,
+.ai-digital-notes th,
+.ai-digital-notes button,
+.ai-digital-notes span {
+  letter-spacing: 0;
+}
+.ai-digital-notes .ai-notes-eyebrow {
+  letter-spacing: 0.08em;
+}
 .ai-notes-print-sheet {
   --pdf-primary: #000000;
   --pdf-secondary: #111827;

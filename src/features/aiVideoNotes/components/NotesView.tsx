@@ -1,100 +1,149 @@
 import * as React from 'react'
-import { ArrowLeft, FileDown, Play, Star, ThumbsDown, ThumbsUp } from 'lucide-react'
+import {
+  ArrowLeft,
+  Bookmark,
+  Check,
+  CheckCircle2,
+  Clock,
+  Eye,
+  EyeOff,
+  FileDown,
+  Lightbulb,
+  Play,
+  Sparkles,
+  ThumbsDown,
+  ThumbsUp,
+} from 'lucide-react'
 import { formatDate, formatDuration, formatTime } from '../lib/format'
 import type { NoteRecord, NotesData, Section, SectionVisual } from '../lib/types'
 import { InAppVideoModal, isRealYouTubeId } from './InAppVideoModal'
-import { AppIcon } from '../../../components/ui/AppIcon'
 import { getAIFeedback, setAIFeedback, type AIFeedbackRating } from '../../../utils/aiFeedbackStorage'
 import { showAppToast } from '../../../utils/adminToast'
 import { triggerHaptic } from '../../../utils/audioFeedback'
 
-const SECTION_INKS = [
+type ReadingScale = 'sm' | 'md' | 'lg'
+
+const READING_SCALE_STORAGE_KEY = 'disha_digital_notes_scale_v1'
+
+const READING_SCALE_CONFIG: Record<
+  ReadingScale,
   {
-    text: 'text-[#B91C1C] dark:text-red-400',
-    wave: 'text-[#F87171] dark:text-red-400',
-    badge: 'border-[#DC2626]/30 bg-[#FEF2F2] text-[#B91C1C] dark:border-red-500/40 dark:bg-red-950/40 dark:text-red-300',
-    rule: 'bg-[#DC2626]',
+    label: string
+    body: string
+    sub: string
+    subHeading: string
+    heading: string
+    h1: string
+  }
+> = {
+  sm: {
+    label: 'A-',
+    body: 'text-[15px] leading-[1.76]',
+    sub: 'text-[13.5px] leading-[1.68]',
+    subHeading: 'text-[15px] sm:text-[16px] leading-[1.52]',
+    heading: 'text-[18px] sm:text-[19px] leading-[1.48]',
+    h1: 'text-[22px] sm:text-[26px] leading-[1.38]',
   },
-  {
-    text: 'text-[#1D4ED8] dark:text-blue-400',
-    wave: 'text-[#60A5FA] dark:text-blue-400',
-    badge: 'border-[#1D4ED8]/30 bg-[#EFF6FF] text-[#1D4ED8] dark:border-blue-500/40 dark:bg-blue-950/40 dark:text-blue-300',
-    rule: 'bg-[#1D4ED8]',
+  md: {
+    label: 'A',
+    body: 'text-[16px] leading-[1.8]',
+    sub: 'text-[14.5px] leading-[1.72]',
+    subHeading: 'text-[16px] sm:text-[17px] leading-[1.52]',
+    heading: 'text-[19px] sm:text-[21px] leading-[1.46]',
+    h1: 'text-[24px] sm:text-[29px] leading-[1.38]',
   },
-  {
-    text: 'text-[#15803D] dark:text-emerald-400',
-    wave: 'text-[#4ADE80] dark:text-emerald-400',
-    badge: 'border-[#15803D]/30 bg-[#F0FDF4] text-[#15803D] dark:border-emerald-500/40 dark:bg-emerald-950/40 dark:text-emerald-300',
-    rule: 'bg-[#15803D]',
+  lg: {
+    label: 'A+',
+    body: 'text-[18px] leading-[1.84]',
+    sub: 'text-[15.5px] leading-[1.75]',
+    subHeading: 'text-[17.5px] sm:text-[18.5px] leading-[1.5]',
+    heading: 'text-[21px] sm:text-[23px] leading-[1.46]',
+    h1: 'text-[26px] sm:text-[31px] leading-[1.38]',
   },
-  {
-    text: 'text-[#6D28D9] dark:text-violet-400',
-    wave: 'text-disha-purple-light dark:text-violet-400',
-    badge: 'border-[#6D28D9]/30 bg-[#F5F3FF] text-[#6D28D9] dark:border-violet-500/40 dark:bg-violet-950/40 dark:text-violet-300',
-    rule: 'bg-[#6D28D9]',
-  },
-] as const
+}
+
+const SCALE_ORDER: readonly ReadingScale[] = ['sm', 'md', 'lg']
+
+function loadReadingScale(): ReadingScale {
+  if (typeof localStorage === 'undefined') return 'md'
+  try {
+    const val = localStorage.getItem(READING_SCALE_STORAGE_KEY)
+    if (val === 'sm' || val === 'md' || val === 'lg') return val
+    return 'md'
+  } catch {
+    return 'md'
+  }
+}
+
+function saveReadingScale(scale: ReadingScale): void {
+  if (typeof localStorage === 'undefined') return
+  try {
+    localStorage.setItem(READING_SCALE_STORAGE_KEY, scale)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function estimateReadMinutes(data: NotesData): number {
+  let words = 0
+  const count = (s?: string) => {
+    if (!s) return
+    words += s.trim().split(/\s+/).filter(Boolean).length
+  }
+  count(data.title)
+  count(data.overview)
+  for (const sec of data.sections) {
+    count(sec.heading)
+    sec.points.forEach(count)
+    sec.subsections?.forEach((sub) => {
+      count(sub.heading)
+      sub.points.forEach(count)
+    })
+    sec.definitions?.forEach((d) => {
+      count(d.term)
+      count(d.meaning)
+    })
+    sec.questions?.forEach((q) => {
+      count(q.question)
+      count(q.answer)
+    })
+    sec.yaadRakho?.forEach(count)
+    count(sec.examTip)
+  }
+  for (const mcq of data.mcqs) {
+    count(mcq.question)
+    mcq.options.forEach(count)
+    count(mcq.explanation)
+  }
+  data.summary.forEach(count)
+  return Math.max(1, Math.round(words / 160))
+}
 
 function youtubeTimestampUrl(videoId: string, sec: number): string {
   const safeSec = Math.max(0, Math.floor(sec))
   return `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}${safeSec > 0 ? `&t=${safeSec}s` : ''}`
 }
 
-function WavyUnderline({ className }: { className: string }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 180 8"
-      preserveAspectRatio="none"
-      className={`mt-0.5 h-[6px] w-44 max-w-full ${className}`}
-      fill="none"
-    >
-      <path
-        d="M1 4 Q 5 1, 9 4 T 17 4 T 25 4 T 33 4 T 41 4 T 49 4 T 57 4 T 65 4 T 73 4 T 81 4 T 89 4 T 97 4 T 105 4 T 113 4 T 121 4 T 129 4 T 137 4 T 145 4 T 153 4 T 161 4 T 169 4 T 177 4"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
-}
-
-function RedPlayPill({
+function TimestampPill({
   videoId,
   sec,
-  interactive,
   onOpenVideo,
 }: {
   videoId: string
   sec: number
-  interactive: boolean
   onOpenVideo?: (sec: number) => void
 }) {
   if (videoId.startsWith('disha_') && sec === 0) return null
   const label = formatTime(sec)
   const cls =
-    'ai-print-pill inline-flex shrink-0 items-center gap-1 rounded-full bg-[#DC2626] px-2.5 py-1 tabular-nums font-sans text-xs font-bold leading-none text-white shadow-2xs'
+    'ai-print-pill inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200/90 bg-slate-50 px-2.5 py-1 font-sans tabular-nums text-[11.5px] font-semibold leading-none text-slate-600 transition-colors dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300'
 
   if (!isRealYouTubeId(videoId)) {
     return (
       <span className={cls}>
-        <span aria-hidden className="text-xs">▶</span>
+        <Play className="h-2.5 w-2.5 fill-current text-rose-500" aria-hidden />
         {label}
       </span>
-    )
-  }
-
-  if (!interactive) {
-    return (
-      <a
-        href={youtubeTimestampUrl(videoId, sec)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cls}
-      >
-        <span aria-hidden className="text-xs">▶</span>
-        {label}
-      </a>
     )
   }
 
@@ -102,172 +151,165 @@ function RedPlayPill({
     <button
       type="button"
       onClick={() => onOpenVideo?.(sec)}
-      className={`${cls} transition-opacity hover:opacity-90 active:scale-95`}
+      title={`वीडियो ${label} से देखें`}
+      className={`${cls} cursor-pointer hover:border-disha-purple/35 hover:bg-disha-purple/[0.06] hover:text-disha-purple-deep active:scale-95 dark:hover:border-disha-purple-light/40 dark:hover:bg-disha-purple-light/10 dark:hover:text-disha-purple-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple`}
     >
-      <span aria-hidden className="text-xs">▶</span>
-      {label}
+      <Play className="h-2.5 w-2.5 fill-current text-rose-500 dark:text-rose-400" aria-hidden />
+      <span>{label}</span>
     </button>
   )
 }
 
-function VisualDiagramCard({ visual, forPrint }: { visual: SectionVisual; forPrint: boolean }) {
-  const isTwoCol = visual.kind === 'compare' || visual.kind === 'points'
-  const textFont = forPrint ? 'font-hindi' : 'font-handwriting'
+function MinimalVisualCard({
+  visual,
+  scale,
+}: {
+  visual: SectionVisual
+  scale: (typeof READING_SCALE_CONFIG)[ReadingScale]
+}) {
+  const isFlow = visual.kind === 'flow' || visual.kind === 'cycle'
 
   return (
-    <div
-      className={`mt-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-900/50 ${
-        forPrint ? 'ai-print-card break-inside-avoid' : ''
-      }`}
-    >
+    <div className="mt-5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5 dark:border-white/[0.08] dark:bg-white/[0.03]">
       {visual.title && (
-        <p className={`mb-2.5 ${textFont} text-sm font-bold tracking-tight text-[#1E40AF] dark:text-blue-300`}>
+        <p className="mb-3.5 text-[13px] font-semibold text-slate-500 dark:text-slate-400">
           {visual.title}
         </p>
       )}
 
-      {isTwoCol ? (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      {isFlow ? (
+        <ol className="relative space-y-2.5 pl-0">
           {visual.steps.map((step, i) => (
-            <div
-              key={i}
-              className={`flex items-start gap-2 rounded-lg border border-slate-200/90 bg-white px-3 py-2 ${textFont} text-sm leading-snug text-slate-800 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100`}
-            >
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1D4ED8] dark:bg-blue-400" />
-              <span className="min-w-0 break-words">{step}</span>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <ol className="space-y-2">
-          {visual.steps.map((step, i) => (
-            <li
-              key={i}
-              className={`flex items-center gap-2.5 ${textFont} text-sm leading-snug text-slate-800 dark:text-slate-100`}
-            >
-              <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-[#1D4ED8] font-sans tabular-nums text-xs font-bold text-white">
-                {i + 1}
-              </span>
-              <span className="min-w-0 break-words">{step}</span>
+            <li key={i} className="relative flex items-stretch gap-3">
+              <div className="flex flex-col items-center shrink-0 pt-2">
+                <span className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-disha-purple/10 font-sans tabular-nums text-[11.5px] font-bold text-disha-purple dark:bg-disha-purple-light/15 dark:text-disha-purple-light">
+                  {i + 1}
+                </span>
+                {i < visual.steps.length - 1 && (
+                  <span
+                    aria-hidden
+                    className="mt-1 flex-1 min-h-[12px] -mb-4 w-[1.5px] rounded-full bg-slate-200 dark:bg-white/15"
+                  />
+                )}
+              </div>
+              <div className="min-w-0 flex-1 rounded-xl border border-slate-200/70 bg-white px-3.5 py-2.5 dark:border-white/[0.07] dark:bg-ink-900/70">
+                <p className={`min-w-0 break-words font-medium text-slate-800 dark:text-slate-100 ${scale.sub}`}>
+                  {step}
+                </p>
+              </div>
             </li>
           ))}
         </ol>
+      ) : (
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {visual.steps.map((step, i) => (
+            <div
+              key={i}
+              className="flex items-start gap-2.5 rounded-xl border border-slate-200/70 bg-white px-3.5 py-2.5 dark:border-white/[0.07] dark:bg-ink-900/70"
+            >
+              <span
+                aria-hidden
+                className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-disha-purple/75 dark:bg-disha-purple-light/80"
+              />
+              <span className={`min-w-0 flex-1 break-words font-medium text-slate-800 dark:text-slate-100 ${scale.sub}`}>
+                {step}
+              </span>
+            </div>
+          ))}
+        </div>
       )}
     </div>
   )
 }
 
-function SectionBlock({
+function DigitalSectionBlock({
   section,
   videoId,
   index,
-  forPrint,
+  scale,
   onOpenVideo,
 }: {
   section: Section
   videoId: string
   index: number
-  forPrint: boolean
+  scale: (typeof READING_SCALE_CONFIG)[ReadingScale]
   onOpenVideo?: (sec: number) => void
 }) {
-  const ink = SECTION_INKS[index % SECTION_INKS.length]
   const visual = section.visual && section.visual.steps.length > 1 ? section.visual : null
-  const textFont = forPrint ? 'font-hindi' : 'font-handwriting'
+  const numLabel = String(index + 1).padStart(2, '0')
 
   return (
     <section
-      id={forPrint ? `note-print-sec-${index}` : `note-sec-${index}`}
-      className={forPrint ? 'mt-7' : 'mt-6 scroll-mt-4'}
+      id={`note-sec-${index}`}
+      className="scroll-mt-24 pt-9 first:pt-2 border-t border-slate-200/70 first:border-t-0 dark:border-white/[0.08]"
     >
-      {/* Circled Number + Colored Heading + Clean Accent Rule + Red Timestamp */}
-      <div className={`flex items-start justify-between gap-3 ${forPrint ? 'ai-print-keep-with-next border-b border-slate-200 pb-2' : 'flex-wrap'}`}>
-        <div className="flex min-w-0 flex-1 items-start gap-2.5">
-          <span
-            className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-sans tabular-nums text-sm font-bold ${ink.badge}`}
-          >
-            {index + 1}
-          </span>
-          <div className="min-w-0 flex-1">
-            <h3 className={`${textFont} ${forPrint ? 'text-base leading-snug' : 'text-xl leading-snug'} font-bold ${ink.text}`}>
-              {section.heading}
-            </h3>
-            {forPrint ? (
-              <div aria-hidden className={`mt-1 h-[2px] w-16 rounded-full ${ink.rule}`} />
-            ) : (
-              <WavyUnderline className={ink.wave} />
-            )}
+      {/* Calm Editorial Section Header */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="inline-flex items-center rounded-md bg-disha-purple/[0.08] px-2 py-0.5 font-sans tabular-nums text-[11.5px] font-bold text-disha-purple dark:bg-disha-purple-light/15 dark:text-disha-purple-light">
+              {numLabel}
+            </span>
           </div>
+          <h3 className={`font-bold text-slate-950 dark:text-white ${scale.heading}`}>
+            {section.heading}
+          </h3>
         </div>
-        <RedPlayPill
-          videoId={videoId}
-          sec={section.startTime}
-          interactive={!forPrint}
-          onOpenVideo={onOpenVideo}
-        />
+        <div className="pt-1 shrink-0">
+          <TimestampPill
+            videoId={videoId}
+            sec={section.startTime}
+            onOpenVideo={onOpenVideo}
+          />
+        </div>
       </div>
 
-      {/* Visual Card (1, 2, 3... Blue Circles or 2-Col Grid) */}
-      {visual && <VisualDiagramCard visual={visual} forPrint={forPrint} />}
-
-      {/* Alternating Red & Green Arrow Bullets */}
+      {/* Primary Key Points */}
       {section.points.length > 0 && (
-        <ul className={`mt-3 space-y-2 ${forPrint ? 'pl-1 pr-1' : 'pl-1'}`}>
+        <ul className="mt-4 space-y-3">
           {section.points.map((point, i) => (
             <li
               key={i}
-              className={`flex items-start gap-2.5 ${textFont} ${
-                forPrint ? 'text-sm leading-[1.65] text-slate-800' : 'text-base leading-[1.65] text-slate-900 dark:text-slate-100'
-              }`}
+              className={`flex items-start gap-3 text-slate-700 dark:text-slate-200 ${scale.body}`}
             >
               <span
                 aria-hidden
-                className={`mt-1 shrink-0 font-sans text-xs font-bold ${
-                  i % 2 === 0 ? 'text-[#DC2626] dark:text-red-400' : 'text-[#15803D] dark:text-emerald-400'
-                }`}
-              >
-                ▸
-              </span>
+                className="mt-[11px] h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400 dark:bg-slate-500"
+              />
               <span className="min-w-0 flex-1 break-words">{point}</span>
             </li>
           ))}
         </ul>
       )}
 
-      {/* Subsections */}
+      {/* Visual Diagram / Flow */}
+      {visual && <MinimalVisualCard visual={visual} scale={scale} />}
+
+      {/* Subsections with subtle hairline guide */}
       {section.subsections && section.subsections.length > 0 && (
-        <div className="mt-3.5 space-y-3 pl-4">
+        <div className="mt-6 space-y-6 border-l-2 border-slate-200/80 pl-4 sm:pl-5 dark:border-white/[0.1]">
           {section.subsections.map((sub, si) => (
-            <div key={si} className={forPrint ? 'ai-print-avoid-break' : undefined}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className={`${textFont} ${forPrint ? 'text-sm' : 'text-base'} font-bold ${ink.text}`}>
+            <div key={si}>
+              <div className="flex items-start justify-between gap-2.5">
+                <h4 className={`min-w-0 flex-1 font-semibold text-slate-900 dark:text-slate-50 ${scale.subHeading}`}>
                   {sub.heading}
                 </h4>
                 {typeof sub.startTime === 'number' && (
-                  <RedPlayPill
+                  <TimestampPill
                     videoId={videoId}
                     sec={sub.startTime}
-                    interactive={!forPrint}
                     onOpenVideo={onOpenVideo}
                   />
                 )}
               </div>
               {sub.points.length > 0 && (
-                <ul className="mt-1.5 space-y-1.5">
+                <ul className="mt-2.5 space-y-2.5">
                   {sub.points.map((pt, pi) => (
                     <li
                       key={pi}
-                      className={`flex items-start gap-2 ${textFont} ${
-                        forPrint ? 'text-sm leading-[1.6] text-slate-800' : 'text-base leading-[1.6] text-slate-800 dark:text-slate-200'
-                      }`}
+                      className={`flex items-start gap-2.5 text-slate-700 dark:text-slate-200 ${scale.sub}`}
                     >
-                      <span
-                        aria-hidden
-                        className={`mt-1 shrink-0 font-sans text-xs font-bold ${
-                          pi % 2 === 0 ? 'text-[#DC2626]' : 'text-[#15803D]'
-                        }`}
-                      >
-                        ▸
-                      </span>
+                      <span aria-hidden className="mt-[10px] h-1 w-2.5 shrink-0 rounded-full bg-slate-300 dark:bg-slate-600" />
                       <span className="min-w-0 flex-1 break-words">{pt}</span>
                     </li>
                   ))}
@@ -278,70 +320,131 @@ function SectionBlock({
         </div>
       )}
 
-      {/* परिभाषाएँ (Soft Lavender Box with Left Purple Border) */}
+      {/* Definitions — calm inset card */}
       {section.definitions && section.definitions.length > 0 && (
-        <div className={`mt-4 rounded-xl border border-[#DDD6FE] border-l-4 border-l-[#6D28D9] bg-[#F5F3FF]/90 px-4 py-3 dark:border-purple-800/60 dark:border-l-purple-400 dark:bg-purple-950/30 ${forPrint ? 'ai-print-card' : ''}`}>
-          <p className={`${textFont} text-xs font-bold uppercase tracking-wide text-[#6D28D9] dark:text-purple-300`}>
+        <div className="mt-6 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5 dark:border-white/[0.08] dark:bg-white/[0.03]">
+          <p className="mb-3 inline-flex items-center gap-1.5 text-[12px] font-semibold text-disha-purple dark:text-disha-purple-light">
+            <Bookmark className="h-3.5 w-3.5" aria-hidden />
             परिभाषाएँ
           </p>
-          <div className="mt-1.5 space-y-1.5">
+          <dl className="divide-y divide-slate-200/60 dark:divide-white/[0.07]">
             {section.definitions.map((def, i) => (
-              <p
+              <div key={i} className="py-2.5 first:pt-0 last:pb-0">
+                <dt className={`font-semibold text-slate-900 dark:text-white ${scale.sub}`}>
+                  {def.term}
+                </dt>
+                <dd className={`mt-0.5 text-slate-600 dark:text-slate-300 ${scale.sub}`}>
+                  {def.meaning}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+
+      {/* Formulas — crisp tabular equation tiles */}
+      {section.formulas && section.formulas.length > 0 && (
+        <div className="mt-5 space-y-2.5">
+          <p className="text-[12px] font-semibold text-slate-500 dark:text-slate-400">
+            प्रमुख सूत्र
+          </p>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {section.formulas.map((f, i) => (
+              <div
                 key={i}
-                className={`${textFont} ${forPrint ? 'text-sm' : 'text-base'} leading-[1.6] text-slate-900 dark:text-slate-100`}
+                className="rounded-2xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.03]"
               >
-                <span className="font-bold text-[#6D28D9] dark:text-purple-300">{def.term}</span>
-                <span className="mx-1.5 font-sans font-bold text-[#6D28D9] dark:text-purple-300">→</span>
-                <span>{def.meaning}</span>
-              </p>
+                {f.name && (
+                  <p className="text-[12px] font-semibold text-disha-purple dark:text-disha-purple-light">
+                    {f.name}
+                  </p>
+                )}
+                <p className="mt-1 font-sans tabular-nums text-[14.5px] font-semibold leading-[1.6] text-slate-900 dark:text-slate-50 break-words">
+                  {f.formula}
+                </p>
+                {f.note && (
+                  <p className="mt-1 text-[13px] leading-[1.6] text-slate-500 dark:text-slate-400">
+                    {f.note}
+                  </p>
+                )}
+              </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* Formulas */}
-      {section.formulas && section.formulas.length > 0 && (
-        <div className={`mt-3.5 flex flex-wrap gap-2 pl-1 ${forPrint ? 'ai-print-avoid-break' : ''}`}>
-          {section.formulas.map((f, i) => (
-            <div
-              key={i}
-              className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 dark:border-slate-600 dark:bg-slate-800"
-            >
-              <p className="font-sans tabular-nums text-xs font-bold text-slate-900 dark:text-slate-100">
-                {f.name ? <span className="text-[#1D4ED8] dark:text-blue-300">{f.name}: </span> : null}
-                {f.formula}
-              </p>
-              {f.note && (
-                <p className={`mt-0.5 ${textFont} text-xs text-slate-600 dark:text-slate-300`}>
-                  {f.note}
+      {/* Tables — minimal editorial horizontal-rule design */}
+      {section.tables &&
+        section.tables.length > 0 &&
+        section.tables.map((table, ti) => (
+          <div
+            key={ti}
+            className="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-white/[0.09] dark:bg-ink-900/50"
+          >
+            {table.title && (
+              <div className="border-b border-slate-200/70 bg-slate-50/80 px-4 py-2.5 dark:border-white/[0.07] dark:bg-white/[0.03]">
+                <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">
+                  {table.title}
                 </p>
-              )}
+              </div>
+            )}
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-slate-200/80 bg-slate-50/40 dark:border-white/[0.08] dark:bg-white/[0.02]">
+                    {table.headers.map((h, hi) => (
+                      <th
+                        key={hi}
+                        className="px-4 py-2.5 text-[12.5px] font-semibold text-slate-500 whitespace-nowrap dark:text-slate-400"
+                      >
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06]">
+                  {table.rows.map((row, ri) => (
+                    <tr
+                      key={ri}
+                      className="transition-colors hover:bg-slate-50/60 dark:hover:bg-white/[0.02]"
+                    >
+                      {row.map((cell, ci) => (
+                        <td
+                          key={ci}
+                          className={`px-4 py-3 tabular-nums align-top ${scale.sub} ${
+                            ci === 0
+                              ? 'font-semibold text-slate-900 dark:text-white'
+                              : 'text-slate-700 dark:text-slate-200'
+                          }`}
+                        >
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ))}
-        </div>
-      )}
+          </div>
+        ))}
 
-      {/* वीडियो के प्रश्न (Soft Lavender Box with Circled Q / A) */}
+      {/* Video Q&A — clean minimal pairs */}
       {section.questions && section.questions.length > 0 && (
-        <div
-          className={`mt-4 rounded-xl border border-[#DDD6FE] border-l-4 border-l-[#6D28D9] bg-[#F5F3FF]/90 px-4 py-3 dark:border-purple-800/60 dark:border-l-purple-400 dark:bg-purple-950/30 ${
-            forPrint ? 'ai-print-card break-inside-avoid' : ''
-          }`}
-        >
-          <p className={`${textFont} text-xs font-bold uppercase tracking-wide text-[#6D28D9] dark:text-purple-300`}>
-            वीडियो के प्रश्न
+        <div className="mt-6 space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4 sm:p-5 dark:border-white/[0.08] dark:bg-white/[0.03]">
+          <p className="text-[12px] font-semibold text-slate-500 dark:text-slate-400">
+            वीडियो के महत्वपूर्ण प्रश्न
           </p>
-          <div className="mt-2 space-y-2">
+          <div className="divide-y divide-slate-200/60 dark:divide-white/[0.07]">
             {section.questions.map((qa, i) => (
-              <div key={i} className="space-y-1.5">
-                <p className={`flex items-start gap-2 ${textFont} ${forPrint ? 'text-sm' : 'text-base'} font-bold leading-[1.55] text-slate-900 dark:text-slate-100`}>
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#6D28D9] font-sans tabular-nums text-xs font-bold text-[#6D28D9] dark:border-purple-300 dark:text-purple-300">
+              <div key={i} className="py-3 first:pt-0 last:pb-0 space-y-1.5">
+                <p className={`flex items-start gap-2.5 font-semibold text-slate-900 dark:text-white ${scale.sub}`}>
+                  <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-disha-purple/10 font-sans text-[11px] font-bold text-disha-purple dark:bg-disha-purple-light/15 dark:text-disha-purple-light">
                     Q
                   </span>
                   <span className="min-w-0 flex-1 break-words">{qa.question}</span>
                 </p>
-                <p className={`flex items-start gap-2 ${textFont} text-sm leading-[1.55] text-slate-800 dark:text-slate-200`}>
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#15803D] font-sans tabular-nums text-xs font-bold text-[#15803D] dark:border-emerald-400 dark:text-emerald-400">
+                <p className={`flex items-start gap-2.5 text-slate-600 dark:text-slate-300 ${scale.sub}`}>
+                  <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-emerald-500/12 font-sans text-[11px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
                     A
                   </span>
                   <span className="min-w-0 flex-1 break-words">{qa.answer}</span>
@@ -352,83 +455,20 @@ function SectionBlock({
         </div>
       )}
 
-      {/* Premium Table */}
-      {section.tables &&
-        section.tables.length > 0 &&
-        section.tables.map((table, ti) => (
-          <div
-            key={ti}
-            className={`mt-4 overflow-hidden rounded-xl border border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900 ${
-              forPrint ? 'ai-print-card break-inside-avoid' : 'overflow-x-auto'
-            }`}
-          >
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                {table.title && (
-                  <tr className="bg-[#FEF3C7] dark:bg-amber-900/40">
-                    <th
-                      colSpan={table.headers.length}
-                      className={`border-b border-amber-300 px-3.5 py-2 text-left ${textFont} text-sm font-bold text-[#92400E] dark:border-amber-700 dark:text-amber-200`}
-                    >
-                      {table.title}
-                    </th>
-                  </tr>
-                )}
-                <tr className="bg-[#FEF9C3] text-left dark:bg-amber-900/30">
-                  {table.headers.map((h, hi) => (
-                    <th
-                      key={hi}
-                      className={`border-b border-r border-slate-300 px-3.5 py-2 ${textFont} text-sm font-bold text-[#92400E] last:border-r-0 dark:border-slate-600 dark:text-amber-200`}
-                    >
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {table.rows.map((row, ri) => (
-                  <tr
-                    key={ri}
-                    className={`border-t border-slate-200 dark:border-slate-700 ${
-                      ri % 2 === 1 ? 'bg-slate-50/70 dark:bg-slate-800/40' : ''
-                    }`}
-                  >
-                    {row.map((cell, ci) => (
-                      <td
-                        key={ci}
-                        className={`border-r border-slate-200 px-3.5 py-2 ${textFont} text-sm tabular-nums last:border-r-0 dark:border-slate-700 ${
-                          ci === 0
-                            ? 'font-bold text-slate-900 dark:text-white'
-                            : 'text-slate-800 dark:text-slate-200'
-                        }`}
-                      >
-                        {cell}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ))}
-
-      {/* ★ याद रखो (Soft Mint-Green Box with Left Green Border) */}
+      {/* याद रखो — subtle calm emerald note */}
       {section.yaadRakho && section.yaadRakho.length > 0 && (
-        <div
-          className={`mt-4 rounded-xl border border-[#BBF7D0] border-l-4 border-l-[#15803D] bg-[#F0FDF4] px-4 py-3 dark:border-emerald-800/60 dark:border-l-emerald-400 dark:bg-emerald-950/30 ${
-            forPrint ? 'ai-print-card break-inside-avoid' : ''
-          }`}
-        >
-          <p className={`${textFont} inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#15803D] dark:text-emerald-300`}>
-            <AppIcon name="star-badge" size={14} /> याद रखो
+        <div className="mt-5 rounded-2xl border border-emerald-200/80 bg-emerald-50/55 px-4 py-3.5 sm:px-5 dark:border-emerald-500/25 dark:bg-emerald-500/[0.07]">
+          <p className="mb-2 inline-flex items-center gap-1.5 text-[12px] font-semibold text-emerald-800 dark:text-emerald-300">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden />
+            याद रखो
           </p>
-          <ul className="mt-1.5 space-y-1">
+          <ul className="space-y-2">
             {section.yaadRakho.map((tip, i) => (
               <li
                 key={i}
-                className={`flex items-start gap-2 ${textFont} text-sm leading-[1.55] text-slate-900 dark:text-emerald-100`}
+                className={`flex items-start gap-2.5 text-emerald-950 dark:text-emerald-100 ${scale.sub}`}
               >
-                <span aria-hidden className="font-sans font-bold text-[#15803D] dark:text-emerald-400">→</span>
+                <Check className="mt-[5px] h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
                 <span className="min-w-0 flex-1 break-words">{tip}</span>
               </li>
             ))}
@@ -436,13 +476,13 @@ function SectionBlock({
         </div>
       )}
 
-      {/* ★ एग्जाम टिप (Red Star + Red Oval Pill + Text) */}
+      {/* एग्जाम टिप — subtle warm amber callout */}
       {section.examTip && (
-        <div className={`mt-3.5 flex items-start gap-2.5 rounded-xl border border-[#FECACA] bg-[#FEF2F2]/70 px-3.5 py-2.5 dark:border-red-900/50 dark:bg-red-950/20 ${forPrint ? 'ai-print-card break-inside-avoid' : ''}`}>
-          <Star className="mt-0.5 h-4 w-4 shrink-0 fill-[#DC2626] text-[#DC2626]" />
-          <p className={`${textFont} ${forPrint ? 'text-sm' : 'text-base'} leading-[1.6] text-slate-900 dark:text-slate-100`}>
-            <span className="mr-2 inline-block rounded-full border border-[#DC2626] bg-white px-2.5 py-0.5 text-xs font-bold text-[#DC2626] dark:border-red-400 dark:bg-transparent dark:text-red-300">
-              एग्जाम टिप
+        <div className="mt-4 flex items-start gap-3 rounded-2xl border border-amber-200/80 bg-amber-50/60 px-4 py-3.5 sm:px-5 dark:border-amber-500/25 dark:bg-amber-500/[0.07]">
+          <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
+          <p className={`min-w-0 flex-1 break-words text-amber-950 dark:text-amber-100 ${scale.sub}`}>
+            <span className="mr-1.5 font-semibold text-amber-800 dark:text-amber-300">
+              एग्जाम टिप:
             </span>
             {section.examTip}
           </p>
@@ -743,7 +783,6 @@ function PrintSectionBlock({
           <HandDrawnRule className="mt-[3.5pt]" />
         </div>
 
-        {/* मुख्य बिंदु */}
         {(section.points.length > 0 || visual) && (
           <div className="mt-[10pt]">
             <h4 className="ai-print-keep-with-next ai-print-hand mb-[4.5pt] text-[12pt] font-bold leading-[1.35] text-[#000000]">
@@ -763,7 +802,6 @@ function PrintSectionBlock({
           </div>
         )}
 
-        {/* Subsections */}
         {section.subsections && section.subsections.length > 0 && (
           <div className="mt-[11pt] space-y-[9pt]">
             {section.subsections.map((sub, si) => (
@@ -788,7 +826,6 @@ function PrintSectionBlock({
           </div>
         )}
 
-        {/* परिभाषाएँ */}
         {section.definitions && section.definitions.length > 0 && (
           <div className="ai-print-box-secondary ai-print-card mt-[11pt]">
             <h4 className="ai-print-keep-with-next ai-print-hand mb-[4.5pt] text-[11.75pt] font-bold leading-[1.35] text-[#000000]">
@@ -805,7 +842,6 @@ function PrintSectionBlock({
           </div>
         )}
 
-        {/* Formulas (always crisp sans + tabular numerals for accuracy) */}
         {section.formulas && section.formulas.length > 0 && (
           <div className="ai-print-avoid-break mt-[11pt] space-y-[5pt]">
             <h4 className="ai-print-keep-with-next ai-print-hand text-[11.75pt] font-bold leading-[1.35] text-[#000000]">
@@ -905,7 +941,6 @@ function PrintSectionBlock({
           </div>
         )}
 
-        {/* एग्जाम टिप */}
         {section.examTip && (
           <div className="ai-print-box-secondary ai-print-card mt-[10pt] text-[10.5pt] leading-[1.52] text-[#111827]">
             <span className="ai-print-hand mr-[6pt] inline-flex items-center gap-[4pt] font-bold text-[#000000]">
@@ -1103,297 +1138,258 @@ function PrintNotesDocument({
   )
 }
 
-function DishaNotesDocument({
+function DigitalNotesDocument({
   data,
-  forPrint,
-  createdAt,
-  printOptions,
+  scaleKey,
   onSelectSection,
   onOpenVideo,
 }: {
   data: NotesData
-  forPrint: boolean
-  createdAt?: string
-  printOptions?: NotesPrintOptions
-  onSelectSection?: (index: number) => void
+  scaleKey: ReadingScale
+  onSelectSection: (targetId: string) => void
   onOpenVideo?: (sec: number) => void
 }) {
-  if (forPrint) {
-    return (
-      <PrintNotesDocument
-        data={data}
-        createdAt={createdAt}
-        options={printOptions || DEFAULT_PRINT_OPTIONS}
-      />
-    )
+  const scale = READING_SCALE_CONFIG[scaleKey]
+  const [hideAnswers, setHideAnswers] = React.useState(false)
+  const [revealedSet, setRevealedSet] = React.useState<Record<number, boolean>>({})
+
+  const toggleReveal = (idx: number) => {
+    triggerHaptic('light')
+    setRevealedSet((prev) => ({ ...prev, [idx]: !prev[idx] }))
   }
 
-  const textFont = 'font-handwriting'
-  const metaLine = [
-    data.channel,
-    data.durationSec ? formatDuration(data.durationSec, 'hi') : '',
-    data.language === 'hi' ? 'हिंदी' : data.language === 'en' ? 'English' : 'Hinglish',
-    data.style === 'short' ? 'संक्षिप्त' : 'विस्तृत',
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const toggleHideAll = () => {
+    triggerHaptic('light')
+    setHideAnswers((prev) => {
+      setRevealedSet({})
+      return !prev
+    })
+  }
 
-  return (
-    <div
-      className={
-        forPrint
-          ? 'bg-white px-2 py-2 font-hindi text-slate-900'
-          : 'bg-white px-4 py-6 text-slate-900 sm:px-8 sm:py-8 dark:bg-slate-950 dark:text-slate-100'
-      }
-    >
-      {/* Premium Cover Header (explicitly protected from print `header { display:none }`) */}
-      <header
-        className={`ai-notes-print-header ${
-          forPrint
-            ? 'rounded-2xl border border-slate-200 bg-gradient-to-br from-[#F8FAFC] via-white to-[#FEF2F2]/60 px-6 py-5 text-left'
-            : 'text-center'
-        }`}
+  const mcqFirst = isMcqHeavyNotes(data)
+  const letters = ['A', 'B', 'C', 'D']
+
+  const mcqSection =
+    data.mcqs.length > 0 ? (
+      <section
+        id="note-sec-mcqs"
+        className="scroll-mt-24 pt-9 border-t border-slate-200/70 dark:border-white/[0.08]"
       >
-        {forPrint && (
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1E3A8A] px-3 py-1 font-sans text-xs font-bold uppercase tracking-[0.12em] text-white">
-              DishaPYQ · AI Video Notes
-            </span>
-            <span className="font-sans tabular-nums text-xs font-semibold text-slate-500">
-              {data.sections.length} विषय{data.mcqs.length > 0 ? ` · ${data.mcqs.length} अभ्यास प्रश्न` : ''}
-            </span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="ai-notes-eyebrow font-sans text-[11px] font-bold uppercase text-disha-purple dark:text-disha-purple-light">
+              {mcqFirst ? 'Complete MCQ Bank' : 'Practice Check'}
+            </p>
+            <h2 className={`mt-1 font-bold text-slate-950 dark:text-white ${scale.heading}`}>
+              {mcqFirst ? 'सभी प्रश्न व हल' : 'अभ्यास प्रश्न'}
+            </h2>
           </div>
-        )}
-        <h1
-          className={`${textFont} font-bold leading-snug ${
-            forPrint
-              ? 'text-xl tracking-tight text-slate-950'
-              : 'text-2xl text-[#B91C1C] sm:text-3xl dark:text-red-400'
-          }`}
-        >
-          {data.title}
-        </h1>
-        <div
-          aria-hidden
-          className={
-            forPrint
-              ? 'mt-3 h-[3px] w-full rounded-full bg-gradient-to-r from-[#B91C1C] via-[#1E40AF] to-[#6D28D9]'
-              : 'mx-auto mt-2.5 w-full border-b-[3px] border-double border-[#1E40AF] dark:border-blue-400'
-          }
-        />
-        <div
-          className={`mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 ${
-            forPrint ? 'justify-between text-xs text-slate-600' : 'justify-center text-sm text-slate-600 dark:text-slate-300'
-          }`}
-        >
-          {metaLine && <p className={`${textFont} font-medium`}>{metaLine}</p>}
-          {forPrint && isRealYouTubeId(data.videoId) && (
-            <a
-              href={youtubeTimestampUrl(data.videoId, 0)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-sans text-xs font-semibold text-[#1D4ED8]"
-            >
-              ▶ YouTube वीडियो देखें
-            </a>
-          )}
-        </div>
-      </header>
 
-      {/* विषय सूची (Clean Card + Dotted Leader + Clickable Anchors & YouTube Links) */}
-      {data.sections.length > 0 && (
-        <section
-          className={
-            forPrint
-              ? 'ai-print-card mt-5 rounded-xl border border-slate-200 bg-slate-50/90 px-5 py-4'
-              : 'mt-5'
-          }
-        >
-          <p
-            className={`${textFont} ${
-              forPrint
-                ? 'border-b border-slate-200 pb-2 text-xs font-bold text-slate-700'
-                : 'text-sm font-semibold text-slate-500 dark:text-slate-400'
-            }`}
-          >
-            विषय सूची
-          </p>
-          <ol className={`mt-3 ${forPrint ? 'space-y-2' : 'space-y-1.5'}`}>
-            {data.sections.map((sec, idx) => (
-              <li key={idx} className="flex items-center gap-2.5">
-                <span
-                  className={`flex shrink-0 items-center justify-center font-sans tabular-nums font-bold ${
-                    forPrint
-                      ? 'h-5 w-5 rounded-full bg-[#DC2626]/10 text-xs text-[#B91C1C]'
-                      : 'w-5 text-sm text-[#DC2626] dark:text-red-400'
-                  }`}
-                >
-                  {forPrint ? idx + 1 : `${idx + 1}.`}
-                </span>
-                {onSelectSection ? (
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 font-sans tabular-nums text-[12px] font-semibold text-slate-600 dark:bg-white/[0.07] dark:text-slate-300">
+              {data.mcqs.length} प्रश्न
+            </span>
+            <button
+              type="button"
+              onClick={toggleHideAll}
+              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold transition-colors cursor-pointer ${
+                hideAnswers
+                  ? 'border-disha-purple/40 bg-disha-purple/10 text-disha-purple-deep dark:border-disha-purple-light/40 dark:bg-disha-purple-light/15 dark:text-disha-purple-light'
+                  : 'border-slate-200/90 bg-white text-slate-600 hover:border-slate-300 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300'
+              }`}
+            >
+              {hideAnswers ? (
+                <>
+                  <Eye className="h-3.5 w-3.5" aria-hidden />
+                  <span>उत्तर दिखाएँ</span>
+                </>
+              ) : (
+                <>
+                  <EyeOff className="h-3.5 w-3.5" aria-hidden />
+                  <span>Self-Test</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-5 space-y-4">
+          {data.mcqs.map((mcq, i) => {
+            const isAnswerVisible = !hideAnswers || Boolean(revealedSet[i])
+            return (
+              <div
+                key={i}
+                className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 transition-colors dark:border-white/[0.08] dark:bg-white/[0.02]"
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  <p className={`min-w-0 flex-1 font-semibold text-slate-900 dark:text-white ${scale.sub} !leading-[1.68]`}>
+                    <span className="mr-1.5 font-sans tabular-nums text-disha-purple dark:text-disha-purple-light">
+                      {i + 1}.
+                    </span>
+                    {mcq.question}
+                  </p>
+                  <TimestampPill
+                    videoId={data.videoId}
+                    sec={mcq.timestamp}
+                    onOpenVideo={onOpenVideo}
+                  />
+                </div>
+
+                <ul className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {mcq.options.map((opt, oi) => {
+                    const isCorrect = isAnswerVisible && oi === mcq.correctIndex
+                    return (
+                      <li
+                        key={oi}
+                        className={`flex items-start gap-2.5 rounded-xl border px-3 py-2.5 transition-colors ${scale.sub} ${
+                          isCorrect
+                            ? 'border-emerald-300/90 bg-emerald-50/75 font-semibold text-emerald-950 dark:border-emerald-500/35 dark:bg-emerald-500/[0.12] dark:text-emerald-100'
+                            : 'border-slate-100 bg-slate-50/60 text-slate-700 dark:border-white/[0.06] dark:bg-white/[0.03] dark:text-slate-200'
+                        }`}
+                      >
+                        <span
+                          className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-sans text-[11px] font-bold ${
+                            isCorrect
+                              ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950'
+                              : 'bg-white text-slate-500 border border-slate-200 dark:bg-ink-900 dark:text-slate-400 dark:border-white/10'
+                          }`}
+                        >
+                          {letters[oi] || oi + 1}
+                        </span>
+                        <span className="min-w-0 flex-1 break-words">{opt}</span>
+                      </li>
+                    )
+                  })}
+                </ul>
+
+                {isAnswerVisible ? (
+                  <div className="mt-3.5 rounded-xl border border-emerald-200/70 bg-emerald-50/50 px-3.5 py-2.5 dark:border-emerald-500/20 dark:bg-emerald-500/[0.06]">
+                    <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-emerald-800 dark:text-emerald-300">
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                      <span>
+                        सही उत्तर: {letters[mcq.correctIndex] || mcq.correctIndex + 1}. {mcq.options[mcq.correctIndex]}
+                      </span>
+                    </p>
+                    {mcq.explanation && (
+                      <p className="mt-1.5 text-[13.5px] leading-[1.7] text-slate-700 dark:text-slate-200">
+                        {mcq.explanation}
+                      </p>
+                    )}
+                  </div>
+                ) : (
                   <button
                     type="button"
-                    onClick={() => onSelectSection(idx)}
-                    className={`min-w-0 truncate text-left ${textFont} text-base font-bold text-slate-900 hover:underline dark:text-slate-100`}
+                    onClick={() => toggleReveal(i)}
+                    className="mt-3.5 inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200/90 bg-slate-50 px-3.5 text-[12.5px] font-semibold text-slate-700 transition-colors hover:border-disha-purple/40 hover:text-disha-purple cursor-pointer dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:text-disha-purple-light"
                   >
-                    {sec.heading}
+                    <Eye className="h-3.5 w-3.5" aria-hidden />
+                    <span>उत्तर देखें</span>
                   </button>
-                ) : forPrint ? (
-                  <a
-                    href={`#note-print-sec-${idx}`}
-                    className={`min-w-0 truncate ${textFont} text-sm font-semibold text-slate-900`}
-                  >
-                    {sec.heading}
-                  </a>
-                ) : (
-                  <span className={`min-w-0 truncate ${textFont} text-base font-bold text-slate-900 dark:text-slate-100`}>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </section>
+    ) : null
+
+  const topicSections = data.sections.map((section, i) => (
+    <DigitalSectionBlock
+      key={i}
+      section={section}
+      videoId={data.videoId}
+      index={i}
+      scale={scale}
+      onOpenVideo={onOpenVideo}
+    />
+  ))
+
+  const summarySection =
+    data.summary.length > 0 ? (
+      <section
+        id="note-sec-summary"
+        className="scroll-mt-24 mt-9 rounded-2xl border border-emerald-200/80 bg-emerald-50/45 p-5 sm:p-6 dark:border-emerald-500/25 dark:bg-emerald-500/[0.06]"
+      >
+        <div className="mb-3.5 flex items-center justify-between gap-2">
+          <div>
+            <p className="ai-notes-eyebrow font-sans text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-400">
+              Quick Revision
+            </p>
+            <h2 className={`mt-0.5 font-bold text-emerald-950 dark:text-emerald-100 ${scale.heading}`}>
+              त्वरित दोहराव
+            </h2>
+          </div>
+          <span className="rounded-full bg-white/80 px-2.5 py-1 font-sans tabular-nums text-[12px] font-semibold text-emerald-800 border border-emerald-200/70 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-500/30">
+            {data.summary.length} बिंदु
+          </span>
+        </div>
+        <ul className="space-y-2.5">
+          {data.summary.map((line, i) => (
+            <li
+              key={i}
+              className={`flex items-start gap-3 text-emerald-950 dark:text-emerald-100 ${scale.sub}`}
+            >
+              <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600/15 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300">
+                <Check className="h-3 w-3 stroke-[2.5]" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1 break-words">{line}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ) : null
+
+  return (
+    <div className="px-4 py-6 sm:px-8 sm:py-8">
+      {/* Minimal Structured Index ("विषय सूची") */}
+      {data.sections.length > 0 && (
+        <nav
+          aria-label="विषय सूची"
+          className="mb-6 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-5 dark:border-white/[0.08] dark:bg-white/[0.025]"
+        >
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <p className="text-[12.5px] font-semibold text-slate-600 dark:text-slate-300">
+              विषय सूची
+            </p>
+            <span className="font-sans tabular-nums text-[11.5px] font-medium text-slate-400 dark:text-slate-500">
+              {data.sections.length} विषय
+            </span>
+          </div>
+          <ol className="divide-y divide-slate-200/60 dark:divide-white/[0.06]">
+            {data.sections.map((sec, idx) => (
+              <li key={idx} className="flex items-center justify-between gap-3 py-2.5 first:pt-0.5 last:pb-0.5">
+                <button
+                  type="button"
+                  onClick={() => onSelectSection(`note-sec-${idx}`)}
+                  className="group flex min-w-0 flex-1 items-baseline gap-3 text-left cursor-pointer"
+                >
+                  <span className="w-6 shrink-0 font-sans tabular-nums text-[12px] font-bold text-slate-400 group-hover:text-disha-purple dark:text-slate-500 dark:group-hover:text-disha-purple-light">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-[14.5px] font-medium text-slate-800 group-hover:text-disha-purple-deep dark:text-slate-100 dark:group-hover:text-disha-purple-light">
                     {sec.heading}
                   </span>
-                )}
-                <span
-                  aria-hidden
-                  className="min-w-[16px] flex-1 border-b border-dotted border-slate-300"
-                />
-                <RedPlayPill
+                </button>
+                <TimestampPill
                   videoId={data.videoId}
                   sec={sec.startTime}
-                  interactive={!forPrint}
                   onOpenVideo={onOpenVideo}
                 />
               </li>
             ))}
           </ol>
-        </section>
+        </nav>
       )}
 
-      {/* All MCQs + Summary block: for pure MCQ videos, MCQs come first; Summary Notes always at the end */}
-      {(() => {
-        const mcqFirst = isMcqHeavyNotes(data)
-        const mcqSection = data.mcqs.length > 0 ? (
-          <section id="note-sec-mcqs" className="mt-8 pt-2">
-            <div className="ai-print-keep-with-next mb-4 flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#1E40AF] pb-2">
-              <div>
-                <h2 className="font-hindi text-question font-bold text-[#1E3A8A] dark:text-blue-300">
-                  {mcqFirst ? 'सभी प्रश्न व हल (Complete MCQ Bank)' : 'अभ्यास प्रश्न (Practice MCQs)'}
-                </h2>
-                {mcqFirst && (
-                  <p className="mt-0.5 font-hindi text-xs text-slate-500 dark:text-slate-400">
-                    MCQ वीडियो — सभी प्रश्न उत्तर व व्याख्या सहित; अंत में Summary Notes।
-                  </p>
-                )}
-              </div>
-              <span className="rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-3 py-0.5 font-sans tabular-nums text-xs font-bold text-[#1D4ED8] dark:text-blue-300">
-                {data.mcqs.length} प्रश्न
-              </span>
-            </div>
-            <div className="space-y-4">
-              {data.mcqs.map((mcq, i) => {
-                const letters = ['A', 'B', 'C', 'D']
-                return (
-                  <div
-                    key={i}
-                    className="ai-print-card break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 px-4 py-3.5"
-                  >
-                    <p className="font-hindi text-sm font-bold leading-snug text-slate-900 dark:text-slate-100">
-                      <span className="mr-1.5 text-[#1E40AF] dark:text-blue-400 tabular-nums">प्रश्न {i + 1}.</span>
-                      {mcq.question}
-                    </p>
-                    <ul className="mt-2.5 grid grid-cols-1 gap-1.5 pl-1 sm:grid-cols-2">
-                      {mcq.options.map((opt, oi) => {
-                        const isCorrect = oi === mcq.correctIndex
-                        return (
-                          <li
-                            key={oi}
-                            className={`flex items-start gap-2 rounded-lg border px-2.5 py-1.5 font-hindi text-xs ${
-                              isCorrect
-                                ? 'border-emerald-300 bg-emerald-50/90 text-emerald-950 font-semibold dark:border-emerald-700/70 dark:bg-emerald-950/40 dark:text-emerald-200'
-                                : 'border-slate-100 bg-slate-50/70 text-slate-800 dark:border-slate-700/70 dark:bg-slate-800/60 dark:text-slate-200'
-                            }`}
-                          >
-                            <span className={`font-sans font-bold ${isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#15803D] dark:text-emerald-400'}`}>
-                              {letters[oi] || oi + 1}.
-                            </span>
-                            <span className="min-w-0 flex-1 break-words">{opt}</span>
-                          </li>
-                        )
-                      })}
-                    </ul>
-                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-700/70 pt-2">
-                      <p className="font-hindi text-xs font-bold text-[#15803D] dark:text-emerald-400">
-                        सही उत्तर: {letters[mcq.correctIndex] || mcq.correctIndex + 1}.{' '}
-                        {mcq.options[mcq.correctIndex]}
-                      </p>
-                      <RedPlayPill
-                        videoId={data.videoId}
-                        sec={mcq.timestamp}
-                        interactive={!forPrint}
-                        onOpenVideo={onOpenVideo}
-                      />
-                    </div>
-                    {mcq.explanation && (
-                      <p className="mt-1.5 rounded-lg bg-[#F0FDF4]/90 dark:bg-emerald-950/30 px-2.5 py-1.5 font-hindi text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-                        <span className="font-bold text-[#15803D] dark:text-emerald-400">व्याख्या: </span>
-                        {mcq.explanation}
-                      </p>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          </section>
-        ) : null
+      {/* Reading Body */}
+      <div className="space-y-9">
+        {mcqFirst ? mcqSection : topicSections}
+        {mcqFirst ? topicSections : mcqSection}
+        {summarySection}
+      </div>
 
-        const topicSections = data.sections.map((section, i) => (
-          <SectionBlock
-            key={i}
-            section={section}
-            videoId={data.videoId}
-            index={i}
-            forPrint={forPrint}
-            onOpenVideo={onOpenVideo}
-          />
-        ))
-
-        const summarySection = data.summary.length > 0 ? (
-          <section
-            id="note-sec-summary"
-            className={`mt-7 rounded-xl border border-[#BBF7D0] border-l-4 border-l-[#15803D] bg-[#F0FDF4] px-5 py-4 dark:border-emerald-800/60 dark:border-l-emerald-400 dark:bg-emerald-950/30 ${
-              forPrint ? 'ai-print-card break-inside-avoid' : ''
-            }`}
-          >
-            <p className={`${textFont} inline-flex items-center gap-1.5 ${forPrint ? 'text-sm' : 'text-base'} font-bold text-[#15803D] dark:text-emerald-300`}>
-              <AppIcon name="star-badge" size={16} /> त्वरित दोहराव / Summary Notes
-            </p>
-            <ul className="mt-2 space-y-1.5">
-              {data.summary.map((line, i) => (
-                <li
-                  key={i}
-                  className={`flex items-start gap-2 ${textFont} ${forPrint ? 'text-sm' : 'text-base'} leading-[1.6] text-slate-900 dark:text-emerald-100`}
-                >
-                  <span aria-hidden className="font-sans font-bold text-[#15803D] dark:text-emerald-400">→</span>
-                  <span className="min-w-0 flex-1 break-words">{line}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null
-
-        return (
-          <>
-            {mcqFirst ? mcqSection : topicSections}
-            {mcqFirst ? topicSections : mcqSection}
-            {summarySection}
-          </>
-        )
-      })()}
-
-      {/* Footer (shown on screen; in print, CSS @page running footer handles every page + page numbers) */}
-      <footer
-        className={`${
-          forPrint ? 'ai-print-footer-inline' : ''
-        } mt-8 border-t border-slate-200 pt-3 text-center font-sans text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400`}
-      >
-        DishaPYQ · dishapyq.online · AI Video Notes
+      <footer className="mt-10 border-t border-slate-200/70 pt-4 text-center font-sans text-[12px] text-slate-400 dark:border-white/[0.08] dark:text-slate-500">
+        DishaPYQ · AI Digital Notes
       </footer>
     </div>
   )
@@ -1434,6 +1430,18 @@ export async function waitForPrintFonts(timeoutMs = 2500): Promise<void> {
   } catch {
     // Proceed even if fonts API throws
   }
+}
+
+async function ensureDigitalHindiFonts(): Promise<void> {
+  if (typeof document === 'undefined' || !('fonts' in document) || !document.fonts) return
+  if (typeof document.fonts.load !== 'function') return
+  const specs: ReadonlyArray<readonly [string, string]> = [
+    ['400 16px "IBM Plex Sans Devanagari"', 'कखगघङचछजझञतथदधनपफबभमयरलवशषसहअआइईउऊएऐओऔ'],
+    ['500 16px "IBM Plex Sans Devanagari"', 'राजस्थान एकीकरण अभ्यास'],
+    ['600 16px "IBM Plex Sans Devanagari"', 'विषय सूची परिभाषाएँ'],
+    ['700 20px "IBM Plex Sans Devanagari"', 'महत्वपूर्ण परीक्षा नोट्स'],
+  ]
+  await Promise.all(specs.map(([font, sample]) => document.fonts.load(font, sample).catch(() => undefined)))
 }
 
 export async function printNotes(record: NoteRecord): Promise<boolean> {
@@ -1485,6 +1493,11 @@ export function NotesView({
 }) {
   const data: NotesData = record.data
   const [videoAt, setVideoAt] = React.useState<number | null>(null)
+  const [scaleKey, setScaleKey] = React.useState<ReadingScale>(() => loadReadingScale())
+  const [readProgress, setReadProgress] = React.useState(0)
+  const [activeNavId, setActiveNavId] = React.useState<string>(() =>
+    data.sections.length > 0 ? 'note-sec-0' : data.mcqs.length > 0 ? 'note-sec-mcqs' : 'note-sec-summary'
+  )
   const [feedback, setFeedback] = React.useState<AIFeedbackRating | null>(() =>
     getAIFeedback('video_notes', record.id)
   )
@@ -1492,6 +1505,31 @@ export function NotesView({
   React.useEffect(() => {
     setFeedback(getAIFeedback('video_notes', record.id))
   }, [record.id])
+
+  React.useEffect(() => {
+    void ensureDigitalHindiFonts()
+  }, [])
+
+  React.useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement
+      const scrollable = Math.max(1, doc.scrollHeight - window.innerHeight)
+      const pct = Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100))
+      setReadProgress(pct)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const cycleScale = (dir: -1 | 1) => {
+    triggerHaptic('light')
+    setScaleKey((prev) => {
+      const idx = SCALE_ORDER.indexOf(prev)
+      const next = SCALE_ORDER[Math.min(SCALE_ORDER.length - 1, Math.max(0, idx + dir))]
+      saveReadingScale(next)
+      return next
+    })
+  }
 
   const handleFeedback = (rating: AIFeedbackRating) => {
     triggerHaptic('light')
@@ -1505,69 +1543,203 @@ export function NotesView({
     }
   }
 
-  const scrollToSection = (idx: number) => {
-    const el = document.getElementById(`note-sec-${idx}`)
+  const scrollToTarget = (targetId: string) => {
+    triggerHaptic('light')
+    setActiveNavId(targetId)
+    const el = document.getElementById(targetId)
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
+  const scale = READING_SCALE_CONFIG[scaleKey]
+  const readMins = React.useMemo(() => estimateReadMinutes(data), [data])
+  const examLabel = React.useMemo(() => inferExamLabel(data.title), [data.title])
+  const langLabel = data.language === 'hi' ? 'हिंदी' : data.language === 'en' ? 'English' : 'Hinglish'
+  const metaParts = [
+    data.channel,
+    data.durationSec ? formatDuration(data.durationSec, 'hi') : '',
+    `${readMins} min read`,
+  ].filter(Boolean)
+
+  const jumpChips: Array<{ id: string; label: string }> = [
+    ...data.sections.map((sec, idx) => ({
+      id: `note-sec-${idx}`,
+      label: `${String(idx + 1).padStart(2, '0')} · ${sec.heading}`,
+    })),
+    ...(data.mcqs.length > 0 ? [{ id: 'note-sec-mcqs', label: `MCQs (${data.mcqs.length})` }] : []),
+    ...(data.summary.length > 0 ? [{ id: 'note-sec-summary', label: 'दोहराव' }] : []),
+  ]
+
   return (
-    <div className="space-y-3.5">
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Back"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 dark:border-ink-600 dark:bg-ink-800 dark:text-slate-200 cursor-pointer"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </button>
-        <div className="min-w-0 flex-1">
-          <h2 className="line-clamp-2 font-handwriting text-lg font-bold leading-snug text-slate-900 dark:text-white">
-            {data.title}
-          </h2>
+    <div className="ai-digital-notes mx-auto w-full max-w-3xl space-y-4 pb-8">
+      {/* Minimal Sticky Reading Bar */}
+      <div className="sticky top-0 z-20 -mx-3.5 sm:mx-0 border-b border-slate-200/75 bg-white/95 backdrop-blur-md dark:border-white/[0.08] dark:bg-ink-900/95">
+        <div className="flex min-h-[54px] items-center justify-between gap-2 px-3.5 sm:px-1 py-1.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Back"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 active:scale-95 cursor-pointer dark:text-slate-200 dark:hover:bg-white/[0.08]"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13.5px] font-semibold text-slate-900 dark:text-slate-100">
+                {data.title}
+              </p>
+              <p className="truncate text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                Digital Notes · {langLabel}
+              </p>
+            </div>
+          </div>
+
+          {/* Minimal Font Size Stepper */}
+          <div
+            role="group"
+            aria-label="Reading font size"
+            className="flex shrink-0 items-center rounded-full border border-slate-200/90 bg-slate-50 p-0.5 dark:border-white/10 dark:bg-white/[0.05]"
+          >
+            <button
+              type="button"
+              onClick={() => cycleScale(-1)}
+              disabled={scaleKey === 'sm'}
+              aria-label="Decrease font size"
+              className="flex h-7 w-7 items-center justify-center rounded-full font-sans text-[12px] font-bold text-slate-700 transition-colors hover:bg-white disabled:opacity-35 cursor-pointer dark:text-slate-200 dark:hover:bg-white/10"
+            >
+              A−
+            </button>
+            <span className="min-w-[20px] text-center font-sans text-[11px] font-bold text-disha-purple dark:text-disha-purple-light">
+              {scale.label}
+            </span>
+            <button
+              type="button"
+              onClick={() => cycleScale(1)}
+              disabled={scaleKey === 'lg'}
+              aria-label="Increase font size"
+              className="flex h-7 w-7 items-center justify-center rounded-full font-sans text-[12px] font-bold text-slate-700 transition-colors hover:bg-white disabled:opacity-35 cursor-pointer dark:text-slate-200 dark:hover:bg-white/10"
+            >
+              A+
+            </button>
+          </div>
+        </div>
+        {/* Subtle reading progress hairline */}
+        <div aria-hidden className="h-[2px] w-full bg-transparent">
+          <div
+            className="h-full bg-gradient-to-r from-disha-purple to-disha-purple-light transition-[width] duration-150 ease-out"
+            style={{ width: `${readProgress}%` }}
+          />
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
-        <button
-          type="button"
-          onClick={onPractice}
-          className="flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep px-3 font-hindi text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(112,69,216,0.7)] transition-ui active:scale-[0.98] cursor-pointer"
-        >
-          <Play className="h-4.5 w-4.5" /> MCQ Practice
-        </button>
-        <button
-          type="button"
-          onClick={onPrint}
-          className="flex min-h-[50px] items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 font-hindi text-sm font-bold text-slate-800 shadow-card transition-ui active:scale-[0.98] dark:border-ink-600 dark:bg-ink-800 dark:text-slate-100 cursor-pointer"
-        >
-          <FileDown className="h-4.5 w-4.5" /> PDF / Print
-        </button>
-      </div>
+      {/* Editorial Hero Cover Card */}
+      <header className="rounded-[24px] border border-slate-200/80 bg-white p-5 sm:p-8 dark:border-white/[0.09] dark:bg-[#141026]">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="ai-notes-eyebrow inline-flex items-center rounded-full bg-disha-purple/[0.08] px-2.5 py-1 font-sans text-[11px] font-bold uppercase text-disha-purple dark:bg-disha-purple-light/15 dark:text-disha-purple-light">
+            {examLabel}
+          </span>
+          <span className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-[11.5px] font-medium text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+            {langLabel} · {data.style === 'short' ? 'संक्षिप्त' : 'विस्तृत'}
+          </span>
+        </div>
 
-      <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card dark:border-slate-700 dark:bg-slate-950">
-        <DishaNotesDocument
+        <h1 className={`mt-4 font-bold text-slate-950 dark:text-white ${scale.h1}`}>
+          {data.title}
+        </h1>
+
+        {data.overview && (
+          <p className={`mt-3.5 border-l-2 border-disha-purple/50 pl-3.5 text-slate-600 dark:text-slate-300 ${scale.sub}`}>
+            {data.overview}
+          </p>
+        )}
+
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] font-medium text-slate-500 dark:text-slate-400">
+          {metaParts.map((part, idx) => (
+            <React.Fragment key={part}>
+              {idx > 0 && <span aria-hidden className="text-slate-300 dark:text-slate-600">·</span>}
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                {idx === metaParts.length - 1 && <Clock className="h-3.5 w-3.5 opacity-70" aria-hidden />}
+                {part}
+              </span>
+            </React.Fragment>
+          ))}
+        </div>
+
+        {/* Clean Action Pair */}
+        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:max-w-md">
+          <button
+            type="button"
+            onClick={onPractice}
+            className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-disha-purple px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-disha-purple-deep active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#141026]"
+          >
+            <Play className="h-4 w-4 fill-current" aria-hidden />
+            <span>MCQ Practice</span>
+            {data.mcqs.length > 0 && (
+              <span className="rounded-md bg-white/20 px-1.5 py-0.5 font-sans tabular-nums text-[11px] font-bold">
+                {data.mcqs.length}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={onPrint}
+            className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-slate-200/90 bg-white px-4 text-[13.5px] font-semibold text-slate-800 transition-colors hover:bg-slate-50 active:scale-[0.98] cursor-pointer dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-100 dark:hover:bg-white/[0.08]"
+          >
+            <FileDown className="h-4 w-4" aria-hidden />
+            <span>PDF / Print</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Smooth Horizontal Quick-Jump Chips */}
+      {jumpChips.length > 1 && (
+        <div className="-mx-3.5 sm:mx-0 overflow-x-auto no-scrollbar px-3.5 sm:px-0 py-0.5">
+          <div className="flex items-center gap-2 w-max">
+            {jumpChips.map((chip) => {
+              const isActive = activeNavId === chip.id
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => scrollToTarget(chip.id)}
+                  className={`max-w-[200px] truncate rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer ${
+                    isActive
+                      ? 'border-disha-purple bg-disha-purple text-white dark:border-disha-purple-light dark:bg-disha-purple-light dark:text-slate-950'
+                      : 'border-slate-200/80 bg-white text-slate-600 hover:border-slate-300 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:bg-white/[0.07]'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Main Calm Reading Canvas */}
+      <article className="overflow-hidden rounded-[24px] border border-slate-200/80 bg-white dark:border-white/[0.09] dark:bg-[#141026]">
+        <DigitalNotesDocument
           data={data}
-          forPrint={false}
-          onSelectSection={scrollToSection}
+          scaleKey={scaleKey}
+          onSelectSection={scrollToTarget}
           onOpenVideo={(sec) => setVideoAt(sec)}
         />
       </article>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--disha-border-subtle)] dark:border-ink-600 bg-white dark:bg-ink-800 px-3.5 py-2">
-        <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-          Kya yeh notes helpful rahe?
+      {/* Subtle Minimal Feedback Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 dark:border-white/[0.08] dark:bg-[#141026]">
+        <span className="text-[13px] font-medium text-slate-600 dark:text-slate-300">
+          क्या ये नोट्स आपके लिए उपयोगी रहे?
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => handleFeedback('up')}
             aria-label="Helpful notes"
             aria-pressed={feedback === 'up'}
-            className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+            className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full border px-3.5 text-[12.5px] font-semibold transition-colors cursor-pointer ${
               feedback === 'up'
-                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-                : 'bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400'
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300'
+                : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-emerald-300 hover:text-emerald-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300'
             }`}
           >
             <ThumbsUp className={`h-3.5 w-3.5 ${feedback === 'up' ? 'fill-current' : ''}`} />
@@ -1578,10 +1750,10 @@ export function NotesView({
             onClick={() => handleFeedback('down')}
             aria-label="Notes need improvement"
             aria-pressed={feedback === 'down'}
-            className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+            className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full border px-3.5 text-[12.5px] font-semibold transition-colors cursor-pointer ${
               feedback === 'down'
-                ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
-                : 'bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-400'
+                ? 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300'
+                : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-rose-300 hover:text-rose-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300'
             }`}
           >
             <ThumbsDown className={`h-3.5 w-3.5 ${feedback === 'down' ? 'fill-current' : ''}`} />
@@ -1590,7 +1762,7 @@ export function NotesView({
         </div>
       </div>
 
-      <p className="px-1 text-center text-xs text-slate-400 dark:text-slate-500">
+      <p className="px-1 text-center text-[12px] text-slate-400 dark:text-slate-500">
         Saved offline on your device · tap timestamp to open video here
       </p>
 
@@ -1626,11 +1798,10 @@ export function NotesPrintSheet({
       data-pdf-layout={merged.layout}
       className="ai-notes-print-sheet mx-auto w-full max-w-[840px] overflow-hidden print:overflow-visible rounded-lg border border-[#D1D5DB] bg-white text-[#111827] shadow-card"
     >
-      <DishaNotesDocument
+      <PrintNotesDocument
         data={record.data}
-        forPrint={true}
         createdAt={record.createdAt}
-        printOptions={merged}
+        options={merged}
       />
     </div>
   )
