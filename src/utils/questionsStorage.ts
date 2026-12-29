@@ -744,9 +744,9 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
             const deletedQSet = new Set(inMemoryQuestionsStore.deletedQuestionIds || []);
             const deletedSubTopSet = new Set(inMemoryQuestionsStore.deletedSubTopicIds || []);
 
-            const userSubs = currentSubs.filter(s => (s.isUserAdded || s.syncStatus === "pending") && !sbSubjects.some(sb => sb.id === s.id));
-            const userChaps = currentChaps.filter(c => (c.isUserAdded || c.syncStatus === "pending") && !sbChapters.some(cb => cb.id === c.id));
-            const userTops = currentTops.filter(t => (t.isUserAdded || t.syncStatus === "pending") && !sbTopics.some(tb => tb.id === t.id));
+            const userSubs = currentSubs.filter(s => (s.isUserAdded || s.syncStatus === "pending") && !sbSubjects.some((sb: { id?: string }) => sb.id === s.id));
+            const userChaps = currentChaps.filter(c => (c.isUserAdded || c.syncStatus === "pending") && !sbChapters.some((cb: { id?: string }) => cb.id === c.id));
+            const userTops = currentTops.filter(t => (t.isUserAdded || t.syncStatus === "pending") && !sbTopics.some((tb: { id?: string }) => tb.id === t.id));
             const userSubTops = currentSubTops.filter(
               (st) =>
                 st &&

@@ -99,7 +99,7 @@ export async function fetchContactMessages(): Promise<ContactMessage[]> {
         NETWORK_TIMEOUT_MS
       );
       if (result && !result.error && Array.isArray(result.data)) {
-        const msgs = result.data.map(rowToMessage);
+        const msgs: ContactMessage[] = result.data.map(rowToMessage);
         const serverIds = new Set(msgs.map((m) => m.id));
         const unsyncedLocal = loadContactMessages().filter(
           (m) => !serverIds.has(m.id) && m.id.startsWith("local_")

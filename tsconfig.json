@@ -21,6 +21,7 @@
       ]
     },
     "allowImportingTsExtensions": true,
+    "strict": true,
     "strictNullChecks": true,
     "noEmit": true
   },

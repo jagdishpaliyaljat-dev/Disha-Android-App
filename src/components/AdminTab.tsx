@@ -1570,16 +1570,16 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       onShowAddQuestions={props.onShowAddQuestions}
                       onShowManageSyllabus={props.onShowManageSyllabus}
                       onShowManageExamCategories={props.onShowManageExamCategories}
-                      promptDeleteSubject={(subjectId, subjectTitle) => {
+                      promptDeleteSubject={(subjectId: string, subjectTitle: string) => {
                         setDeleteConfirmTarget({ type: "subject", id: subjectId, title: subjectTitle });
                       }}
-                      promptDeleteChapter={(chapterId, chapterTitle) => {
+                      promptDeleteChapter={(chapterId: string, chapterTitle: string) => {
                         setDeleteConfirmTarget({ type: "chapter", id: chapterId, title: chapterTitle });
                       }}
-                      promptDeleteTopic={(topicId, topicTitle, chapterId) => {
+                      promptDeleteTopic={(topicId: string, topicTitle: string, chapterId: string) => {
                         setDeleteConfirmTarget({ type: "topic", id: topicId, title: topicTitle, chapterId });
                       }}
-                      promptDeleteSubTopic={(subTopicId, subTopicTitle, topicId) => {
+                      promptDeleteSubTopic={(subTopicId: string, subTopicTitle: string, topicId: string) => {
                         setDeleteConfirmTarget({ type: "subtopic", id: subTopicId, title: subTopicTitle, topicId });
                       }}
                       onEditSubject={handleEditSubject}
@@ -1752,7 +1752,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       questions={getCombinedQuestions(combinedChaptersList, props.questionsStore)}
                       subjects={combinedSubjectsList}
                       chapters={combinedChaptersList}
-                      onUpdateQuestion={(updatedQ) => {
+                      onUpdateQuestion={(updatedQ: Question) => {
                         if (props.questionsStore) {
                           const updatedStore = editQuestionInStore(props.questionsStore, updatedQ);
                           saveUserQuestionsStore(updatedStore);
@@ -1863,7 +1863,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                     <MonetizationHub
                       adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
                       activeTab={subTabRevenue}
-                      onTabChange={(tab) => setSubTabRevenue(tab)}
+                      onTabChange={(tab: RevenueTabId) => setSubTabRevenue(tab)}
                       hideTabBar
                      />
                   </React.Suspense>

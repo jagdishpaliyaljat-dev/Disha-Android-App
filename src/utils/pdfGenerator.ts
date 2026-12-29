@@ -650,8 +650,8 @@ function estimateQuestionHeight(
   const linePx = Math.round(15 * fontMultiplier);
 
   // 1. Question Text
-  const text = q.text || (q as any).question || "";
-  const linesCount = text.split("\n").reduce((acc, line) => {
+  const text: string = q.text || (q as any).question || "";
+  const linesCount = text.split("\n").reduce((acc: number, line: string) => {
     return acc + Math.max(1, Math.ceil(line.length / charsPerLine));
   }, 0);
   let totalHeight = linesCount * linePx;
