@@ -630,10 +630,27 @@ export async function fetchSubscriptionPlans(options?: { force?: boolean }): Pro
 
   const req = (async (): Promise<SubscriptionPlan[]> => {
     try {
-      const { data, error } = await supabase
-        .from("subscription_plans")
-        .select("id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by")
-        .order("display_order", { ascending: true });
+      let data: any[] | null = null;
+      let error: any = null;
+
+      if (!force) {
+        try {
+          const { getR2PublicConfig } = await import("../../utils/r2PublicConfig");
+          const bundle = await getR2PublicConfig();
+          if (bundle && Array.isArray(bundle.subscriptionPlans) && bundle.subscriptionPlans.length > 0) {
+            data = bundle.subscriptionPlans;
+          }
+        } catch {}
+      }
+
+      if (!data) {
+        const res = await supabase
+          .from("subscription_plans")
+          .select("id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by")
+          .order("display_order", { ascending: true });
+        data = res.data as any[] | null;
+        error = res.error;
+      }
 
       if (!error && Array.isArray(data) && data.length > 0) {
         const formatted: SubscriptionPlan[] = data.map((row) => ({

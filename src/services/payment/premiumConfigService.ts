@@ -503,16 +503,40 @@ export async function fetchPremiumConfigFromCloud(options?: {
 
   premiumConfigInFlight = (async () => {
     try {
-      const [{ data, error }, { data: subPlanRows }] = await Promise.all([
-        supabase
-          .from("app_settings")
-          .select("key, value")
-          .in("key", ["premium_plans_config", "paywall_rules", "monetization_config"]),
-        supabase
-          .from("subscription_plans")
-          .select("id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by")
-          .order("display_order", { ascending: true }),
-      ]);
+      let data: any[] | null = null;
+      let subPlanRows: any[] | null = null;
+      let error: any = null;
+
+      if (!force) {
+        try {
+          const { getR2PublicConfig } = await import("../../utils/r2PublicConfig");
+          const bundle = await getR2PublicConfig();
+          const s = bundle?.appSettings;
+          if (s && (s.premium_plans_config || s.paywall_rules || s.monetization_config || Array.isArray(bundle?.subscriptionPlans))) {
+            data = [];
+            for (const k of ["premium_plans_config", "paywall_rules", "monetization_config"] as const) {
+              if (s[k]) data.push({ key: k, value: s[k].value });
+            }
+            subPlanRows = Array.isArray(bundle?.subscriptionPlans) ? bundle.subscriptionPlans : null;
+          }
+        } catch {}
+      }
+
+      if (!data && !subPlanRows) {
+        const [settingsRes, plansRes] = await Promise.all([
+          supabase
+            .from("app_settings")
+            .select("key, value")
+            .in("key", ["premium_plans_config", "paywall_rules", "monetization_config"]),
+          supabase
+            .from("subscription_plans")
+            .select("id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by")
+            .order("display_order", { ascending: true }),
+        ]);
+        data = settingsRes.data as any[] | null;
+        error = settingsRes.error;
+        subPlanRows = plansRes.data as any[] | null;
+      }
 
       if (error && !Array.isArray(subPlanRows)) {
         console.warn("[premiumConfig] Failed to fetch settings:", error.message);

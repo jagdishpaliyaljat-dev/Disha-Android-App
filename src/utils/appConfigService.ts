@@ -292,17 +292,57 @@ class AppConfigService {
     return this.config;
   }
 
-  public async fetchFromCloud(): Promise<GlobalAppConfig> {
-    try {
-      if (!supabase) return this.config;
-      const { data: rows, error } = await supabase
-        .from('app_settings')
-        .select('key, value, updated_at, updated_by')
-        .in('key', ['app_global_configuration_live', 'users_app_control_v2']);
+  private lastCloudFetchTs = 0;
+  private cloudFetchInFlight: Promise<GlobalAppConfig> | null = null;
 
-      if (!error && Array.isArray(rows) && rows.length > 0) {
-        const liveRow = rows.find((r: any) => r.key === 'app_global_configuration_live');
-        const controlRow = rows.find((r: any) => r.key === 'users_app_control_v2');
+  public async fetchFromCloud(options?: { force?: boolean }): Promise<GlobalAppConfig> {
+    const force = Boolean(options?.force);
+    const now = Date.now();
+    if (!force && this.lastCloudFetchTs > 0 && now - this.lastCloudFetchTs < 15 * 60_000) {
+      return this.config;
+    }
+    if (!force && this.cloudFetchInFlight) {
+      return this.cloudFetchInFlight;
+    }
+
+    this.cloudFetchInFlight = (async (): Promise<GlobalAppConfig> => {
+      try {
+        let rows: any[] | null = null;
+        let error: any = null;
+
+        // 1. Try zero-egress Cloudflare R2 config.json first for non-forced reads
+        if (!force) {
+          try {
+            const { getR2PublicConfig } = await import('./r2PublicConfig');
+            const bundle = await getR2PublicConfig();
+            const r2Settings = bundle?.appSettings;
+            if (r2Settings && (r2Settings.app_global_configuration_live || r2Settings.users_app_control_v2)) {
+              rows = [];
+              if (r2Settings.app_global_configuration_live) {
+                rows.push({ key: 'app_global_configuration_live', ...r2Settings.app_global_configuration_live });
+              }
+              if (r2Settings.users_app_control_v2) {
+                rows.push({ key: 'users_app_control_v2', ...r2Settings.users_app_control_v2 });
+              }
+            }
+          } catch {}
+        }
+
+        // 2. Fallback to Supabase if R2 didn't carry these keys or force=true
+        if (!rows) {
+          if (!supabase) return this.config;
+          const res = await supabase
+            .from('app_settings')
+            .select('key, value, updated_at, updated_by')
+            .in('key', ['app_global_configuration_live', 'users_app_control_v2']);
+          rows = res.data as any[] | null;
+          error = res.error;
+        }
+
+        if (!error && Array.isArray(rows) && rows.length > 0) {
+          this.lastCloudFetchTs = Date.now();
+          const liveRow = rows.find((r: any) => r.key === 'app_global_configuration_live');
+          const controlRow = rows.find((r: any) => r.key === 'users_app_control_v2');
 
         const liveTs = liveRow?.updated_at ? Date.parse(liveRow.updated_at) : 0;
         const controlTs = controlRow?.updated_at ? Date.parse(controlRow.updated_at) : 0;
@@ -412,10 +452,14 @@ class AppConfigService {
           }
         }
       }
-    } catch {
-      // Fallback to local
-    }
-    return this.config;
+      } catch {
+        // Fallback to local
+      }
+      return this.config;
+    })().finally(() => {
+      this.cloudFetchInFlight = null;
+    });
+    return this.cloudFetchInFlight;
   }
 
   private async syncToCloud(cfg: GlobalAppConfig): Promise<{ ok: boolean; error?: string }> {

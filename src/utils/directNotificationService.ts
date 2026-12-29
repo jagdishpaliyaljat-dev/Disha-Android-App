@@ -126,9 +126,10 @@ export async function fetchUserDirectNotifications(userId?: string): Promise<App
  */
 export function subscribeToUserDirectNotifications(
   userId: string,
-  onReceived: (notif: AppNotification) => void
+  onReceived: (notif: AppNotification) => void,
+  options?: { enableRealtime?: boolean }
 ): () => void {
-  if (!isSupabaseConfigured() || !userId) {
+  if (!isSupabaseConfigured() || !userId || !options?.enableRealtime) {
     return () => {};
   }
 

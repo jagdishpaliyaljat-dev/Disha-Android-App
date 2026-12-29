@@ -240,7 +240,7 @@ describe("Supabase egress & log-ingestion fixes", () => {
     expect(fromMock).toHaveBeenCalledTimes(2);
   });
 
-  it("recordUserLastActive persists its 15m cooldown in localStorage", async () => {
+  it("recordUserLastActive persists its 6h cooldown in localStorage", async () => {
     const { recordUserLastActive } = await import("../src/utils/supabaseSyncService");
     const uid = "11111111-1111-4111-8111-111111111111";
 
@@ -248,14 +248,14 @@ describe("Supabase egress & log-ingestion fixes", () => {
     expect(ok1).toBe(true);
     expect(updateMock).toHaveBeenCalledTimes(1);
 
-    // 5 minutes later -> still throttled
-    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    // 2 hours later -> still throttled
+    await vi.advanceTimersByTimeAsync(2 * 60 * 60_000);
     const ok2 = await recordUserLastActive(uid);
     expect(ok2).toBe(false);
     expect(updateMock).toHaveBeenCalledTimes(1);
 
-    // After 16 minutes -> updates again
-    await vi.advanceTimersByTimeAsync(11 * 60_000);
+    // After 6+ hours -> updates again
+    await vi.advanceTimersByTimeAsync(4.5 * 60 * 60_000);
     const ok3 = await recordUserLastActive(uid);
     expect(ok3).toBe(true);
     expect(updateMock).toHaveBeenCalledTimes(2);

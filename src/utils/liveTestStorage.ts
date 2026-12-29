@@ -154,20 +154,35 @@ export async function fetchLiveTests(options?: { force?: boolean }): Promise<Liv
 
   inFlightLiveTestsFetch = (async () => {
     try {
-      const primaryRes = await supabase
-        .from("live_tests")
-        .select(LIVE_TEST_METADATA_COLUMNS)
-        .order("created_at", { ascending: false });
-      let data: any[] | null = primaryRes.data as any[] | null;
-      let error: any = primaryRes.error;
+      let data: any[] | null = null;
+      let error: any = null;
 
-      if (error && /coach(ing_id)|exam_id|series_id/i.test(error.message || "")) {
-        const legacyRes = await supabase
+      if (!force && !admin) {
+        try {
+          const { getR2PublicConfig } = await import("./r2PublicConfig");
+          const bundle = await getR2PublicConfig();
+          if (bundle && Array.isArray(bundle.liveTestsMeta)) {
+            data = bundle.liveTestsMeta;
+          }
+        } catch {}
+      }
+
+      if (!data) {
+        const primaryRes = await supabase
           .from("live_tests")
-          .select(LIVE_TEST_METADATA_COLUMNS_LEGACY)
+          .select(LIVE_TEST_METADATA_COLUMNS)
           .order("created_at", { ascending: false });
-        data = legacyRes.data as any[] | null;
-        error = legacyRes.error;
+        data = primaryRes.data as any[] | null;
+        error = primaryRes.error;
+
+        if (error && /coach(ing_id)|exam_id|series_id/i.test(error.message || "")) {
+          const legacyRes = await supabase
+            .from("live_tests")
+            .select(LIVE_TEST_METADATA_COLUMNS_LEGACY)
+            .order("created_at", { ascending: false });
+          data = legacyRes.data as any[] | null;
+          error = legacyRes.error;
+        }
       }
 
       if (!error && Array.isArray(data)) {

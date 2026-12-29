@@ -194,6 +194,13 @@ export function initStudentPresence(info?: {
   const device = getDeviceCategory();
   const platform: "app" | "web" = isNativeAppRuntime() ? "app" : "web";
   const currentProfile = loadUserProfile();
+  const isAdminUser = isUserAdmin(currentProfile);
+  // Zero-Realtime design for 10k MAU on Supabase Free (200 concurrent socket cap):
+  // Normal students do not hold persistent presence WebSockets.
+  if (!isAdminUser) {
+    return () => {};
+  }
+
   const profileId =
     currentProfile?.id &&
     currentProfile.id !== "student_default" &&
@@ -209,7 +216,7 @@ export function initStudentPresence(info?: {
     page: info?.page || window.location.pathname || "Home",
     onlineAt: new Date().toISOString(),
     isLoggedIn: Boolean(info?.isLoggedIn),
-    isAdmin: isUserAdmin(currentProfile),
+    isAdmin: isAdminUser,
     targetExam: info?.targetExam || "General",
     userName: info?.userName,
   };

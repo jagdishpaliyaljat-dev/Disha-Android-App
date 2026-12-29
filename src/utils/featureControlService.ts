@@ -201,12 +201,30 @@ export async function fetchAppFeaturesFromCloud(force = false): Promise<Record<F
 
   inFlightCloudFetch = (async () => {
     try {
-      const { data, error } = await supabase
-        .from("app_settings")
-        .select("value")
-        .eq("key", "feature_flags")
-        .maybeSingle();
+      let cloudData: { value: any } | null = null;
+      let error: any = null;
 
+      if (!force) {
+        try {
+          const { getR2PublicSetting } = await import("./r2PublicConfig");
+          const r2Val = await getR2PublicSetting<Record<string, Partial<AppFeatureItem>>>("feature_flags");
+          if (r2Val && typeof r2Val === "object") {
+            cloudData = { value: r2Val };
+          }
+        } catch {}
+      }
+
+      if (!cloudData) {
+        const res = await supabase
+          .from("app_settings")
+          .select("value")
+          .eq("key", "feature_flags")
+          .maybeSingle();
+        cloudData = res.data as any;
+        error = res.error;
+      }
+
+      const data = cloudData;
       if (error) {
         console.warn("[featureControl] Cloud fetch warning:", error.message);
         return getLocalAppFeatures();

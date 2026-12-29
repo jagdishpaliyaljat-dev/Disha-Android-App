@@ -370,19 +370,34 @@ async function main() {
     'premium_plans_config',
     'subscription_renewal_window_days',
     'payment_gateway_public_config',
+    'users_app_control_v2',
   ];
   const settingsFilter = `key=in.(${PUBLIC_SETTINGS_KEYS.join(',')})`;
+  const broadcastSinceIso = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   console.log('[R2 Sync] Fetching public config bundle & PYQ papers...');
-  const [publicSettingsRows, subscriptionPlansRows, featureAccessRows, activeBannersRows, pyqPaperRows] =
-    await Promise.all([
-      fetchSupabaseRest(`app_settings?select=key,value,updated_at,updated_by&${settingsFilter}`).catch(() => []),
-      fetchSupabaseRest('subscription_plans?select=*&order=display_order.asc').catch(() => []),
-      fetchSupabaseRest('feature_access?select=*&order=sort_order.asc').catch(() => []),
-      fetchSupabaseRest(
-        'banners?select=id,title,subtitle,badge,color,icon_name,action_label,action_tab,image_url,is_active,display_order,created_at,updated_at&is_active=eq.true&order=display_order.asc'
-      ).catch(() => []),
-      fetchSupabaseRest('pyq_papers?select=*&is_published=eq.true&order=paper_year.desc').catch(() => []),
-    ]);
+  const [
+    publicSettingsRows,
+    subscriptionPlansRows,
+    featureAccessRows,
+    activeBannersRows,
+    broadcastRows,
+    liveTestsMetaRows,
+    pyqPaperRows,
+  ] = await Promise.all([
+    fetchSupabaseRest(`app_settings?select=key,value,updated_at,updated_by&${settingsFilter}`).catch(() => []),
+    fetchSupabaseRest('subscription_plans?select=id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by&order=display_order.asc').catch(() => []),
+    fetchSupabaseRest('feature_access?select=feature_key,category,title_hi,title_en,access_level,daily_limit,free_daily_limit,monthly_limit,upgrade_required,custom_lock_message,is_enabled,sort_order&order=sort_order.asc').catch(() => []),
+    fetchSupabaseRest(
+      'banners?select=id,title,subtitle,badge,color,icon_name,action_label,action_tab,image_url,is_active,display_order,created_at,updated_at&is_active=eq.true&order=display_order.asc'
+    ).catch(() => []),
+    fetchSupabaseRest(
+      `broadcast_notifications?select=id,title,hindi_title,message,hindi_message,category,priority,target_exam,action_type,action_url,action_payload,sent_by,created_at,expires_at,is_active&is_active=eq.true&created_at=gte.${encodeURIComponent(broadcastSinceIso)}&order=created_at.desc&limit=50`
+    ).catch(() => []),
+    fetchSupabaseRest(
+      'live_tests?select=id,title,hindi_title,exam_category,status,duration_minutes,total_marks,marks_per_question,negative_marking,question_count,instructions,participant_count,start_time,end_time,is_premium,created_at,updated_at&order=created_at.desc&limit=100'
+    ).catch(() => []),
+    fetchSupabaseRest('pyq_papers?select=*&is_published=eq.true&order=paper_year.desc').catch(() => []),
+  ]);
 
   const publicSettings = {};
   for (const row of Array.isArray(publicSettingsRows) ? publicSettingsRows : []) {
@@ -483,6 +498,8 @@ async function main() {
     subscriptionPlans: Array.isArray(subscriptionPlansRows) ? subscriptionPlansRows : [],
     featureAccess: Array.isArray(featureAccessRows) ? featureAccessRows : [],
     banners: Array.isArray(activeBannersRows) ? activeBannersRows : [],
+    broadcastNotifications: Array.isArray(broadcastRows) ? broadcastRows : [],
+    liveTestsMeta: Array.isArray(liveTestsMetaRows) ? liveTestsMetaRows : [],
   });
   await uploadToR2('config.json', configPayload, 'public, max-age=300, s-maxage=300');
 
