@@ -48,30 +48,41 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
     };
   }, []);
 
-  // Hide VIP promo card whenever VIP & Payments are paused from Admin, or user is exempt from ads
-  if (!vipEnabled || isUserExemptFromAds(isPro, config) || !canShowAdOnScreen(screenId, 'native', isPro)) {
+  // Hide whenever user is exempt from ads or admin disabled native ads for this screen.
+  if (isUserExemptFromAds(isPro, config) || !canShowAdOnScreen(screenId, 'native', isPro)) {
     return null;
   }
 
   const handleClick = () => {
     triggerHaptic('light');
-    if (onOpenUpgrade) {
-      onOpenUpgrade();
-    } else {
-      const upgradeBtn = document.getElementById('btn-disha-vip-upgrade');
-      if (upgradeBtn) upgradeBtn.click();
+    if (vipEnabled) {
+      if (onOpenUpgrade) {
+        onOpenUpgrade();
+      } else {
+        window.dispatchEvent(new CustomEvent('open_premium_modal', { detail: { trigger: 'native_ad_card' } }));
+      }
+      return;
     }
+    window.dispatchEvent(new CustomEvent('open_ai_notes_tab'));
   };
+
+  const badgeText = vipEnabled ? 'Disha VIP' : 'Study Tool';
+  const compactTitle = vipEnabled ? 'Ad-free study & full mock series' : 'YouTube link se smart notes banao';
+  const standardTitle = vipEnabled ? 'Go Ad-Free with Disha VIP' : 'Try Video Notes AI';
+  const standardDesc = vipEnabled
+    ? 'Full PYQs with explanations, live mock rankings, PDF downloads & zero ads across the app.'
+    : 'Kisi bhi YouTube class ke link se structured notes, key points & MCQ practice PDF banao.';
+  const ctaText = vipEnabled ? 'Explore VIP' : 'Open';
 
   if (variant === 'compact') {
     return (
       <div className="my-2 p-3 rounded-2xl bg-[var(--disha-bg-surface)] border border-disha-purple/25 dark:border-disha-purple-light/25 shadow-xs flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <span className="px-2 py-0.5 text-xs font-semibold rounded-md bg-disha-purple/12 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light shrink-0">
-            Disha VIP
+            {badgeText}
           </span>
           <p className="text-xs font-semibold text-[var(--disha-text-primary)] truncate">
-            Ad-free study &amp; full mock series
+            {compactTitle}
           </p>
         </div>
         <button
@@ -89,7 +100,7 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="px-2 py-0.5 text-xs font-semibold rounded-md bg-disha-purple/12 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light">
-            Disha VIP
+            {badgeText}
           </span>
           <span className="text-xs text-[var(--disha-text-muted)] font-medium">Recommended</span>
         </div>
@@ -99,10 +110,10 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
       <div className="space-y-1">
         <h4 className="text-sm font-semibold text-[var(--disha-text-primary)] flex items-center gap-1.5">
           <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
-          <span>Go Ad-Free with Disha VIP</span>
+          <span>{standardTitle}</span>
         </h4>
         <p className="text-xs text-[var(--disha-text-secondary)] leading-relaxed font-medium">
-          Full PYQs with explanations, live mock rankings, PDF downloads &amp; zero ads across the app.
+          {standardDesc}
         </p>
       </div>
 
@@ -116,7 +127,7 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
           onClick={handleClick}
           className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-disha-purple hover:bg-disha-purple-deep text-white transition-ui flex items-center gap-1.5 cursor-pointer shrink-0"
         >
-          <span>Explore VIP</span>
+          <span>{ctaText}</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>

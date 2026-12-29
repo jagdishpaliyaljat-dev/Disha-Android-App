@@ -1234,10 +1234,30 @@ export function getEffectiveBookmarkCap(userProfile?: UserProfile | null, freePl
   return access.dailyLimit;
 }
 
-/** Authoritative Ad-Free entitlement check obeying Admin Free Plan + Feature Matrix + per-plan overrides */
-export function isAdFreeEntitled(userProfile?: UserProfile | null, freePlanOverride?: FreePlanConfig | null): boolean {
+export type AdExemptionReason = "vip_active" | "free_plan_ad_free" | "free_user";
+
+/** Explains why a user is exempt from ads (or "free_user" if eligible for ads & Video Notes coins). */
+export function getAdExemptionReason(
+  userProfile?: UserProfile | null,
+  freePlanOverride?: FreePlanConfig | null
+): AdExemptionReason {
   const profile = userProfile !== undefined ? userProfile : loadUserProfile();
-  return canAccess("ad_free", profile, { freePlanOverride }).allowed;
+  if (isUserActivePremium(profile)) {
+    const res = canAccess("ad_free", profile, { freePlanOverride });
+    if (res.allowed) return "vip_active";
+  }
+  // Pausing paid VIP subscriptions must NOT turn every free/expired user into an ad-free PRO user.
+  if (!getLocalMonetizationConfig().vip_enabled) {
+    return "free_user";
+  }
+  const res = canAccess("ad_free", profile, { freePlanOverride });
+  if (res.allowed) return "free_plan_ad_free";
+  return "free_user";
+}
+
+/** Authoritative Ad-Free entitlement check obeying active VIP + Free Plan (decoupled from vip_enabled=false). */
+export function isAdFreeEntitled(userProfile?: UserProfile | null, freePlanOverride?: FreePlanConfig | null): boolean {
+  return getAdExemptionReason(userProfile, freePlanOverride) !== "free_user";
 }
 
 // ----------------------------------------------------------------------------

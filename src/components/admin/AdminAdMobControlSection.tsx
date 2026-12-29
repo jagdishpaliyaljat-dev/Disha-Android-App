@@ -23,6 +23,7 @@ import {
   fetchAdMobConfigFromCloud,
   syncAdMobConfigToCloud,
   setEmergencyKillSwitch,
+  getAdMobDiagnosticSnapshot,
   GOOGLE_TEST_AD_UNITS,
 } from '../../utils/admobService';
 import { saveVersionedAdMobConfig } from '../../services/payment/adOptimizationService';
@@ -429,6 +430,71 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
               })}
             </div>
           </div>
+
+          {/* Live Ad & Coin Health Check */}
+          {(() => {
+            const diag = getAdMobDiagnosticSnapshot('home', false);
+            return (
+              <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-[#0E5A46]" />
+                    <h3 className="text-xs font-black uppercase tracking-wider text-[#111110]">
+                      Live Ad &amp; Coin Health Check
+                    </h3>
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                      diag.enabled && !diag.emergencyKillSwitch && !diag.disableAllAdsKillSwitch
+                        ? 'bg-[#E6F4EF] text-[#0E5A46]'
+                        : 'bg-[#FBEAE7] text-[#B8422B]'
+                    }`}
+                  >
+                    {diag.emergencyKillSwitch || diag.disableAllAdsKillSwitch
+                      ? 'Kill Switch ON'
+                      : !diag.enabled
+                        ? 'Master OFF'
+                        : diag.testMode
+                          ? 'Active (Test Mode)'
+                          : 'Active (Live)'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                  <div className="p-2.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70">
+                    <p className="text-[11px] text-[#7D7C76]">Platform</p>
+                    <p className="font-bold text-[#111110] mt-0.5">
+                      {diag.platform === 'native' ? 'Native Android/iOS' : 'Web / PWA'}
+                    </p>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70">
+                    <p className="text-[11px] text-[#7D7C76]">Ads Today</p>
+                    <p className="font-bold text-[#111110] mt-0.5 tabular-nums">
+                      {diag.dailyTotalUsed} / {diag.maxTotalPerDay || '∞'}
+                    </p>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70">
+                    <p className="text-[11px] text-[#7D7C76]">Coins Mode</p>
+                    <p className="font-bold text-[#111110] mt-0.5">
+                      {diag.videoNotesCoins.requireCoins
+                        ? `${diag.videoNotesCoins.newUserCoins} start · +${diag.videoNotesCoins.coinsPerRewardedAd}/ad`
+                        : 'Free (0 Coin)'}
+                    </p>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70">
+                    <p className="text-[11px] text-[#7D7C76]">VN Daily Cap</p>
+                    <p className="font-bold text-[#111110] mt-0.5 tabular-nums">
+                      {diag.videoNotesCoins.dailyRewardedLimit} ads/day
+                    </p>
+                  </div>
+                </div>
+                {diag.blockedReason && (
+                  <p className="text-[11px] font-medium text-[#8A5A00] bg-[#FDF6E7] border border-[#EED9A5] rounded-xl px-3 py-2">
+                    Note: {diag.blockedReason}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Quick Toggles */}
           <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] divide-y divide-[#F1EFEA]">

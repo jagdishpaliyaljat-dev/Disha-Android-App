@@ -857,11 +857,15 @@ function mergeAdMobConfig(raw: Partial<AdMobConfig> & Record<string, any>): AdMo
       requireCoins: true,
       rewardedEnabled: true,
       interstitialOnGenerate: false,
-      dailyRewardedLimit: raw.rewardedConfig?.rewards?.video_notes_coins?.dailyLimit ?? 8,
       rewardedAdUnitId: '',
       interstitialAdUnitId: '',
       ...(DEFAULT_ADMOB_CONFIG.videoNotesCoins || {}),
       ...(raw.videoNotesCoins || {}),
+      dailyRewardedLimit:
+        raw.videoNotesCoins?.dailyRewardedLimit ??
+        raw.rewardedConfig?.rewards?.video_notes_coins?.dailyLimit ??
+        DEFAULT_ADMOB_CONFIG.videoNotesCoins?.dailyRewardedLimit ??
+        8,
     },
     privacyCompliance: { ...DEFAULT_ADMOB_CONFIG.privacyCompliance, ...(raw.privacyCompliance || {}) },
     banner: { ...DEFAULT_ADMOB_CONFIG.banner, ...(raw.banner || {}) },
@@ -1307,9 +1311,10 @@ export async function showBannerAd(
   }
 
   if (!Capacitor.isNativePlatform()) {
+    // AdMob native banners only render inside Capacitor Android/iOS builds.
+    // Do NOT burn the user's real daily ad cap on Web where no native banner is shown.
     isBannerActive = true;
     currentBannerScreen = screenId;
-    incrementDailyAdCount('banner');
     return true;
   }
 
@@ -1543,20 +1548,142 @@ export async function claimRewardedAd(
   }
 }
 
+export type RewardedAdFailureReason =
+  | 'shown'
+  | 'disabled'
+  | 'global_daily_limit'
+  | 'daily_limit'
+  | 'sdk_init_failed'
+  | 'load_failed'
+  | 'show_failed'
+  | 'web_cancelled';
+
+export interface RewardedAdOutcome {
+  shown: boolean;
+  reason: RewardedAdFailureReason;
+  amount: number;
+  message?: string;
+}
+
+export type WebRewardedHandler = (req: {
+  rewardType: RewardType;
+  rewardAmount: number;
+  label: string;
+}) => Promise<boolean>;
+
+let registeredWebRewardedHandler: WebRewardedHandler | null = null;
+
 /**
- * Presents a Rewarded Video Ad and fires callback upon successful completion.
+ * Registers the browser/PWA rewarded countdown modal handler so Web users
+ * cannot bypass rewarded ads for instant free coins/doubts.
  */
-export async function triggerRewardedAd(
-  rewardTypeOrCb: RewardType | ((amount: number) => void),
-  onRewardEarned?: (amount: number) => void,
+export function registerWebRewardedHandler(handler: WebRewardedHandler | null): void {
+  registeredWebRewardedHandler = handler;
+}
+
+const VALID_ADMOB_UNIT_RE = /^ca-app-pub-\d+\/\d+$/;
+
+export interface AdMobDiagnosticSnapshot {
+  platform: 'native' | 'web';
+  enabled: boolean;
+  emergencyKillSwitch: boolean;
+  disableAllAdsKillSwitch: boolean;
+  testMode: boolean;
+  vipExempt: boolean;
+  gracePeriod: boolean;
+  formatEnabled: {
+    banner: boolean;
+    interstitial: boolean;
+    rewarded: boolean;
+    appOpen: boolean;
+    native: boolean;
+  };
+  screenEnabled: boolean;
+  dailyTotalUsed: number;
+  maxTotalPerDay: number;
+  dailyRewardedUsed: number;
+  maxRewardedPerDay: number;
+  videoNotesCoins: {
+    requireCoins: boolean;
+    newUserCoins: number;
+    coinsPerRewardedAd: number;
+    minutesPerCoin: number;
+    dailyRewardedLimit: number;
+    rewardedEnabled: boolean;
+  };
+  blockedReason: string | null;
+}
+
+/**
+ * Returns a concise live diagnostic snapshot for Admin & debugging.
+ */
+export function getAdMobDiagnosticSnapshot(
+  screenId: ScreenId = 'home',
+  isProUser: boolean = false
+): AdMobDiagnosticSnapshot {
+  const cfg = loadAdMobConfig();
+  const disableAllAds = Boolean(appConfigService.isFeatureKillSwitched?.('disableAllAds'));
+  const vipExempt = isUserExemptFromAds(isProUser, cfg);
+  const gracePeriod = isInNewUserGracePeriod(cfg);
+  const screenEnabled = Boolean(cfg.screenPlacements?.[screenId]?.enabled);
+  const dailyTotalUsed = getDailyAdCount();
+  const maxTotalPerDay = Number(cfg.frequencyControl?.maxTotalAdsPerDay ?? 0);
+  const dailyRewardedUsed = getDailyAdCount('rewarded');
+  const maxRewardedPerDay = Number(cfg.frequencyControl?.maxRewardedAdsPerDay ?? 0);
+
+  let blockedReason: string | null = null;
+  if (cfg.emergencyKillSwitch) blockedReason = 'Emergency kill switch is ON';
+  else if (!cfg.enabled) blockedReason = 'AdMob master toggle is OFF';
+  else if (disableAllAds) blockedReason = 'App config disableAllAds kill switch is ON';
+  else if (vipExempt && isProUser) blockedReason = 'User has active Ad-Free / VIP entitlement';
+  else if (!screenEnabled) blockedReason = `Screen "${screenId}" is disabled`;
+  else if (maxTotalPerDay > 0 && dailyTotalUsed >= maxTotalPerDay) {
+    blockedReason = `Daily ad cap reached (${dailyTotalUsed}/${maxTotalPerDay})`;
+  } else if (!Capacitor.isNativePlatform()) {
+    blockedReason = 'Running on Web/PWA — native AdMob SDK only renders in Android/iOS APK';
+  }
+
+  return {
+    platform: Capacitor.isNativePlatform() ? 'native' : 'web',
+    enabled: Boolean(cfg.enabled),
+    emergencyKillSwitch: Boolean(cfg.emergencyKillSwitch),
+    disableAllAdsKillSwitch: disableAllAds,
+    testMode: Boolean(cfg.testMode),
+    vipExempt,
+    gracePeriod,
+    formatEnabled: {
+      banner: Boolean(cfg.formats?.banner?.enabled),
+      interstitial: Boolean(cfg.formats?.interstitial?.enabled),
+      rewarded: Boolean(cfg.formats?.rewarded?.enabled),
+      appOpen: Boolean(cfg.formats?.appOpen?.enabled),
+      native: Boolean(cfg.formats?.native?.enabled),
+    },
+    screenEnabled,
+    dailyTotalUsed,
+    maxTotalPerDay,
+    dailyRewardedUsed,
+    maxRewardedPerDay,
+    videoNotesCoins: {
+      requireCoins: cfg.videoNotesCoins?.requireCoins !== false,
+      newUserCoins: Number(cfg.videoNotesCoins?.newUserCoins ?? 10),
+      coinsPerRewardedAd: Number(cfg.videoNotesCoins?.coinsPerRewardedAd ?? 5),
+      minutesPerCoin: Number(cfg.videoNotesCoins?.minutesPerCoin ?? 10),
+      dailyRewardedLimit: Number(cfg.videoNotesCoins?.dailyRewardedLimit ?? 8),
+      rewardedEnabled: cfg.videoNotesCoins?.rewardedEnabled !== false,
+    },
+    blockedReason,
+  };
+}
+
+/**
+ * Presents a Rewarded Video Ad with detailed outcome status.
+ */
+export async function triggerRewardedAdDetailed(
+  rewardType: RewardType,
+  onRewardEarned: (amount: number) => void,
   isProUser: boolean = false,
   userId?: string
-): Promise<boolean> {
-  const rewardType: RewardType =
-    typeof rewardTypeOrCb === 'string' ? rewardTypeOrCb : 'ai_doubts';
-  const callback =
-    typeof rewardTypeOrCb === 'function' ? rewardTypeOrCb : onRewardEarned || (() => {});
-
+): Promise<RewardedAdOutcome> {
   await ensureAdMobConfigSynced();
 
   const formatRewardedEnabled = currentConfig.formats?.rewarded?.enabled ?? true;
@@ -1573,14 +1700,19 @@ export async function triggerRewardedAd(
     (isVideoNotesReward && (!videoNotesMasterEnabled || !videoNotesRewardedEnabled))
   ) {
     console.warn('[AdMob] Rewarded ads are currently disabled.');
-    return false;
+    return { shown: false, reason: 'disabled', amount: 0, message: 'Rewarded ads are currently disabled by admin.' };
   }
 
   const rewardConfig = currentConfig.rewardedConfig?.rewards?.[rewardType];
   const globalRewardedCap = currentConfig.frequencyControl?.maxRewardedAdsPerDay;
   if (globalRewardedCap && globalRewardedCap > 0 && getDailyAdCount('rewarded') >= globalRewardedCap) {
     console.warn('[AdMob] Global daily rewarded ad limit reached.');
-    return false;
+    return {
+      shown: false,
+      reason: 'global_daily_limit',
+      amount: 0,
+      message: `Aaj ki global rewarded ad limit (${globalRewardedCap}/${globalRewardedCap}) puri ho gayi.`,
+    };
   }
 
   const rawRewardLimit = isVideoNotesReward
@@ -1590,7 +1722,12 @@ export async function triggerRewardedAd(
     const perkDailyLimit = Math.max(0, Number(rawRewardLimit));
     if (perkDailyLimit === 0 || getRewardDailyCount(rewardType) >= perkDailyLimit) {
       console.warn(`[AdMob] Daily rewarded ad limit reached for ${rewardType}.`);
-      return false;
+      return {
+        shown: false,
+        reason: 'daily_limit',
+        amount: 0,
+        message: `Aaj ki ad limit (${perkDailyLimit}/${perkDailyLimit}) puri ho gayi. Kal dobara try karo.`,
+      };
     }
   }
 
@@ -1600,36 +1737,69 @@ export async function triggerRewardedAd(
       : rewardConfig?.amount || currentConfig.rewarded?.rewardDoubtsCount || 5;
 
   if (!Capacitor.isNativePlatform()) {
+    if (registeredWebRewardedHandler) {
+      const label =
+        rewardType === 'video_notes_coins'
+          ? `+${rewardAmount} Video Notes Coins`
+          : rewardType === 'ai_doubts'
+            ? `+${rewardAmount} AI Tutor Doubts`
+            : rewardConfig?.labelHi || `+${rewardAmount} Reward`;
+      const completed = await registeredWebRewardedHandler({
+        rewardType,
+        rewardAmount,
+        label,
+      });
+      if (!completed) {
+        return {
+          shown: false,
+          reason: 'web_cancelled',
+          amount: 0,
+          message: 'Reward pane ke liye countdown pura dekhein.',
+        };
+      }
+    }
     incrementDailyAdCount('rewarded');
     incrementRewardDailyCount(rewardType);
-    callback(rewardAmount);
+    onRewardEarned(rewardAmount);
     if (userId) {
       claimRewardedAd(userId, rewardType, rewardAmount).catch(() => {});
     }
-    return true;
+    return { shown: true, reason: 'shown', amount: rewardAmount };
   }
 
   let rewardListener: { remove: () => Promise<void> } | null = null;
   let dismissListener: { remove: () => Promise<void> } | null = null;
-  let failedListener: { remove: () => Promise<void> } | null = null;
+  let failedLoadListener: { remove: () => Promise<void> } | null = null;
+  let failedShowListener: { remove: () => Promise<void> } | null = null;
   const cleanupListeners = () => {
     rewardListener?.remove().catch(() => {});
     dismissListener?.remove().catch(() => {});
-    failedListener?.remove().catch(() => {});
+    failedLoadListener?.remove().catch(() => {});
+    failedShowListener?.remove().catch(() => {});
     rewardListener = null;
     dismissListener = null;
-    failedListener = null;
+    failedLoadListener = null;
+    failedShowListener = null;
   };
 
   try {
     if (!isInitialized) {
-      await initializeAdMob(isProUser);
+      const initOk = await initializeAdMob(isProUser);
+      if (!initOk) {
+        return {
+          shown: false,
+          reason: 'sdk_init_failed',
+          amount: 0,
+          message: 'AdMob initialize nahi ho saka. Thodi der baad try karo.',
+        };
+      }
     }
 
-    const overrideUnit =
+    const rawOverrideUnit =
       isVideoNotesReward && !currentConfig.testMode
-        ? currentConfig.videoNotesCoins?.rewardedAdUnitId?.trim()
+        ? (currentConfig.videoNotesCoins?.rewardedAdUnitId || '').trim()
         : '';
+    const overrideUnit = VALID_ADMOB_UNIT_RE.test(rawOverrideUnit) ? rawOverrideUnit : '';
     const adUnitId = overrideUnit || getEffectiveAdUnitId('rewarded', currentConfig);
 
     rewardListener = await AdMob.addListener(
@@ -1638,25 +1808,22 @@ export async function triggerRewardedAd(
         const finalAmount = reward.amount || rewardAmount;
         incrementDailyAdCount('rewarded');
         incrementRewardDailyCount(rewardType);
-        callback(finalAmount);
+        onRewardEarned(finalAmount);
         if (userId) {
           claimRewardedAd(userId, rewardType, finalAmount).catch(() => {});
         }
         cleanupListeners();
       }
     );
-    dismissListener = await AdMob.addListener(
-      RewardAdPluginEvents.Dismissed,
-      () => {
-        cleanupListeners();
-      }
-    );
-    failedListener = await AdMob.addListener(
-      RewardAdPluginEvents.FailedToLoad,
-      () => {
-        cleanupListeners();
-      }
-    );
+    dismissListener = await AdMob.addListener(RewardAdPluginEvents.Dismissed, () => {
+      cleanupListeners();
+    });
+    failedLoadListener = await AdMob.addListener(RewardAdPluginEvents.FailedToLoad, () => {
+      cleanupListeners();
+    });
+    failedShowListener = await AdMob.addListener(RewardAdPluginEvents.FailedToShow, () => {
+      cleanupListeners();
+    });
 
     await AdMob.prepareRewardVideoAd({
       adId: adUnitId,
@@ -1664,12 +1831,34 @@ export async function triggerRewardedAd(
     });
 
     await AdMob.showRewardVideoAd();
-    return true;
-  } catch (err) {
+    return { shown: true, reason: 'shown', amount: rewardAmount };
+  } catch (err: any) {
     cleanupListeners();
     console.warn('[AdMob] Failed to show rewarded video ad:', err);
-    return false;
+    return {
+      shown: false,
+      reason: 'load_failed',
+      amount: 0,
+      message: 'Abhi video ad fill available nahi hai. Thodi der baad try karo.',
+    };
   }
+}
+
+/**
+ * Presents a Rewarded Video Ad and fires callback upon successful completion.
+ */
+export async function triggerRewardedAd(
+  rewardTypeOrCb: RewardType | ((amount: number) => void),
+  onRewardEarned?: (amount: number) => void,
+  isProUser: boolean = false,
+  userId?: string
+): Promise<boolean> {
+  const rewardType: RewardType =
+    typeof rewardTypeOrCb === 'string' ? rewardTypeOrCb : 'ai_doubts';
+  const callback =
+    typeof rewardTypeOrCb === 'function' ? rewardTypeOrCb : onRewardEarned || (() => {});
+  const outcome = await triggerRewardedAdDetailed(rewardType, callback, isProUser, userId);
+  return outcome.shown;
 }
 
 export interface AppOpenAdContext {

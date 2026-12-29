@@ -73,6 +73,24 @@ if (typeof window !== "undefined") {
       }
     });
   } catch (_) {}
+
+  // Self-heal returning clients whose older SW cached opaque/failed YouTube thumbnails
+  try {
+    const win = window;
+    if ("caches" in win) {
+      win.caches
+        .open("static-quiz-media-cache")
+        .then(async (cache) => {
+          const reqs = await cache.keys();
+          await Promise.all(
+            reqs
+              .filter((r) => /ytimg\.com|img\.youtube\.com/i.test(r.url))
+              .map((r) => cache.delete(r))
+          );
+        })
+        .catch(() => {});
+    }
+  } catch (_) {}
 }
 
 // Detect low-RAM / low-core / reduced-motion devices before first paint so CSS can
