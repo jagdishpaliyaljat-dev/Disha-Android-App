@@ -76,4 +76,31 @@ describe("CI Hardening guards", () => {
     expect(ws).toContain("cross-spawn: '>=7.1.2 <8'");
     expect(ws).toContain("terser: '>=5.51.4 <6'");
   });
+
+  it("keeps @google/genai client SDK removed from dependencies and src/", () => {
+    const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../package.json"), "utf8"));
+    expect(pkg.dependencies?.["@google/genai"]).toBeUndefined();
+    expect(pkg.devDependencies?.["@google/genai"]).toBeUndefined();
+    const ws = fs.readFileSync(path.resolve(__dirname, "../pnpm-workspace.yaml"), "utf8");
+    expect(ws).not.toContain("@google/genai");
+
+    const srcDir = path.resolve(__dirname, "../src");
+    const stack = [srcDir];
+    const offenders: string[] = [];
+    while (stack.length > 0) {
+      const current = stack.pop()!;
+      for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+        const full = path.join(current, entry.name);
+        if (entry.isDirectory()) {
+          stack.push(full);
+        } else if (/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(entry.name)) {
+          const text = fs.readFileSync(full, "utf8");
+          if (text.includes("@google/genai") || text.includes("GoogleGenAI")) {
+            offenders.push(path.relative(srcDir, full));
+          }
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
 });

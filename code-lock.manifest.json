@@ -14,19 +14,19 @@
     ".agents/environment.json": "fffb2a5ff7934095d5bc967fc19292b5fd57cb1d9d7956d7a01906ee22b2351b",
     ".env.example": "0bb8ad9f3ce692d5c231dab66e044546def86f7afdd14a9ee902ef6e909640cf",
     ".github/dependabot.yml": "fc574de7f34a3204f67e0f60da55462527ed5669162e028b3216de7e9ed28a8c",
-    ".github/workflows/build-aab.yml": "65e8b195af1e105be2011b9ac36fb63921c1356127463452edaa187e82ec446c",
-    ".github/workflows/build-apk.yml": "5daa29c619e616915584e1274b3e4e2abc6a2cc0f77cb19a6dcd44863fd232fb",
-    ".github/workflows/build-check.yml": "b3661aa1a1de5ef917099981ec903a422a38feec437a9dfcf643d78d5b5c6f6d",
+    ".github/workflows/build-aab.yml": "a1cbb041b400804f6d7ab5b035aa4b42522fbc4740a43a8ea42869f8320cbaec",
+    ".github/workflows/build-apk.yml": "68f54a7a36c0117863052cb5f0c2e48084e8b8e377a6dc70ed1597f9dd5ce87a",
+    ".github/workflows/build-check.yml": "8c895d453f2eaa212368503c5ddc37d1f04178843dc8e0f776ced5b218646933",
     ".github/workflows/cashfree-reconcile.yml": "6e501ce8c907133a9b10ac68b24c36d37da643ac4ebb48b445e4beae92ef9980",
-    ".github/workflows/cleanup-science-orphans.yml": "a80b9c9ac5f480b9c99a5c4d8d73aa4d7e10ec38e1e98c573be332f0f33865ac",
-    ".github/workflows/cloudflare-pages-test.yml": "28e353208ea0ade912abaa59f9c6d635b96e47c18df847a469dde839eb858013",
-    ".github/workflows/e2e-maestro.yml": "bac385c579802dfca9a6ae7c5e05e41655bfdc8c45eb76049c1a25858fe9cc13",
-    ".github/workflows/e2e-playwright.yml": "285fb921fef80f5f22c179ce34639e65c9f75eae03b89ed1899e14e0ca2184fe",
-    ".github/workflows/lighthouse.yml": "529246309fdb57b58a10ce370bd25f0b9fd0914b96fc647e47e9f19c2a48f4ff",
+    ".github/workflows/cleanup-science-orphans.yml": "e7ce1ba54683b72ad7c4d3cac94b8ebd1c800ecc44fb3552972a47c8b86fd726",
+    ".github/workflows/cloudflare-pages-test.yml": "4222a826b9f2603e25a504a6fda9429d483debff80f853ff4e5078222d38c2dd",
+    ".github/workflows/e2e-maestro.yml": "0306f1c92c89c01f63dbb1d3559a1ff3c558d9a23d0cab71cd89aec4605ebb5d",
+    ".github/workflows/e2e-playwright.yml": "337f45e78c58e4b8ec659dc0af3bf3602bd1b6634d51bc6ea4a93b4c5aa5cc61",
+    ".github/workflows/lighthouse.yml": "062348097c8a7f1f7fb517a431f489e21a42b5b40e9e57c66844be7377fbd421",
     ".github/workflows/notification-scheduled-dispatch.yml": "bb17f6f969c5982c85d0e63fb2d3a84ce2e844079f4950458020b0e72c753fe8",
-    ".github/workflows/supabase-deploy.yml": "51c80ab1d19aafbdb1444261883ab7685d15941f98e0451109ef8f814508c514",
-    ".github/workflows/supabase-sql-apply.yml": "d9c17d7492611497b07211529e8fd999345e2fa811a38c8593d94872796f14ab",
-    ".github/workflows/sync-r2.yml": "90ac01d728e1bb6899b57a4e09e773fb28c9a121829de48b9707e6c8d200a5ff",
+    ".github/workflows/supabase-deploy.yml": "66b247cf03cb70e0ec343762713818319ae13c61ec7daa6cfa9fa549fb80a6e0",
+    ".github/workflows/supabase-sql-apply.yml": "9ca9e4193a447fa1216b877a65132c0ef0aab86add4cc87caefef1738fdc871a",
+    ".github/workflows/sync-r2.yml": "3f13eb3bddf96bcade79d123ff129c529135149f5881be0bc874a1da2f1f4244",
     ".github/workflows/weekly-supabase-backup.yml": "c09fc0ccb2bfee0a273c166001f93777020d2d443b25ac659e70e236290ebe91",
     ".gitignore": "a92fc3378cc1e8d150309b283d2f0d37a130485e907d000162212fc166e4e1ce",
     ".impeccable/config.json": "680e7b7eabddece96d86c79d0fee57c567229e948b26270a4a93f360583d6248",
@@ -198,9 +198,9 @@
     "functions/sb/[[path]].js": "fc66988d18eb51da7bf0d1d08b0ba6aa56bb7bf28eefc8d29736a904b29bfcf5",
     "index.html": "1c68a16b5c586ad502af1f133328d8d15be9bc14f3f175aacddabf24d2c4731f",
     "metadata.json": "b79383075200a19b7232c6684c488725673eefd4b1a98360e6665e434e980684",
-    "package.json": "421e04cdf18dbcd90fac94fa0a04287c449623ba1cbe4b11d6c065bad2947fd9",
-    "pnpm-lock.yaml": "ca3f89b3fdd52da5599ffc959a5163a43e7c9c8c08df600ca06f93b96bcd572c",
-    "pnpm-workspace.yaml": "82a9c79252fd2bc11489d443a9e96debd27014a392b76a83f9e31e3ed07c15b6",
+    "package.json": "49ca36f20e6c3efb1389ff188fa6e9088b1b68a532b9a5ca71ed90d016f1ced5",
+    "pnpm-lock.yaml": "c52a17ad6b018b08a1db3900f68fb8ac6a2c8d19ded8e29b3be9db64436bff1e",
+    "pnpm-workspace.yaml": "533707cd8bac50ebf4c53c832a8abd7d81f9034713512b62529326a37a89afb1",
     "public/.well-known/ard.json": "83264210c08df7686515acd3e10de53ce4cedf45a7bf2e781128702fd9ab982f",
     "public/.well-known/assetlinks.json": "4db1352da7acb0f7fe75c69cdbaff3d6724339a520430aeae76e1799bd8d1661",
     "public/404.html": "4acc563a9af02f6e6df56da079982f03183de2ffb5fb934f6046083db78ac945",
@@ -493,7 +493,7 @@
     "src/components/admin/AdminSyllabusSection.tsx": "df5f98d999cff9101479ac7b1432aa8f6e6d1929f07355a4dcc436b52c9a96a3",
     "src/components/admin/AdminThemeToggle.tsx": "dc59168e5ffacba1cc84779fb85ed2b93fe99263974f4a1799875eb77f4f9e77",
     "src/components/admin/AdminUserActivitySection.tsx": "ceaf4bb18806c18038ccdaf9f3791675cab18624be6904e3f05eced18d66f3ed",
-    "src/components/admin/ApiSettingsModal.tsx": "9aa376525724a6cd46805ee5685da2b662403a99d1291277cbaf2912567d2c41",
+    "src/components/admin/ApiSettingsModal.tsx": "3a6f0557f77e656661a4e640f52ba1cce55e911dd394d4cc589fbccdc6d7cbcf",
     "src/components/admin/BackupRestoreSection.tsx": "9b1a70e7fdc4e543021b5aa2cde9d99d12c909f7e47aa74d0661b4667f7db4ac",
     "src/components/admin/BulkQuestionDeleteModal.tsx": "2087bce805cdfa64b9896e0128f9a91abcb6fa29588b412e8ed58c7b40da6bc4",
     "src/components/admin/ConcentricAura.tsx": "cb20e1977828783c0450ee7da38c5cbc9c4a368d8cbd97823cfade462d263b2d",
@@ -691,7 +691,7 @@
     "src/utils/aiFeedbackStorage.ts": "fa8ab34b7f007fd629d6f343d584ba629c9d4e6be09a190290ed35b9abf84157",
     "src/utils/aiFormatter.ts": "0e09c6932e18d0a23fdbbbe846f11f17edb779051c44aef4bce5745830714f8f",
     "src/utils/aiMultiProviderService.ts": "7edda1ccf6565a679f9407d67b8e6bf03ba056c50fede9892e3192b11e34fd60",
-    "src/utils/aiProviderService.ts": "41af960827f6609c2ab61d4c4c07cfb8a8e352b39d23fb798288dfa626a7cb64",
+    "src/utils/aiProviderService.ts": "51b3f8b4113e3833fa49a8f29b30bcf116e861183c0b39173680dd5aeaa4f923",
     "src/utils/aiTutorService.ts": "87674c8a9b32bd7353ea8a2c0bc343588e56a0b5688d9840a7ffa603ff42f16c",
     "src/utils/aiUsageTracker.ts": "871442c8cb0267faa4eba253368772d09112c33942dc70f80b2caccc8b36f178",
     "src/utils/analytics.ts": "1e499ae99a5cff6e8e1ed8e30d4e6be8259c0cf9584027f7dccccd5408d1454c",
@@ -1008,7 +1008,7 @@
     "tests/bulk-import-offline-resilience.test.ts": "437507d9f601b244c15d38000d8a1f2bd9ce13f81cbec9ae3536ba2133b45ec0",
     "tests/cashfree-in-app-checkout.test.ts": "fef48b51e3d187f66765f09039ac6547b6501c6c272830e555b3e9ce9aee5b9e",
     "tests/chapter-detail-hooks-order.test.tsx": "a2e64b82a3911f898a0eefa4e394a99ab82586b3b1d189879b9f3bbfd520904b",
-    "tests/ci-hardening.test.ts": "7044e88de16128ba5e3ea08d796874ca577ed1af4ee9429e5779549d1fe62e82",
+    "tests/ci-hardening.test.ts": "af3ab6e5a894b268dd91f2c044bfe4abd7ac12e182f8d35521dc49be6302f76b",
     "tests/cloud-bulk-sync.test.ts": "4fb61fd7e419caee1f28dd30c7d60eba61602094be387cb66fa288a302146c81",
     "tests/cloud-sync-recovery.test.ts": "7d3055e2ece90c623236b8a99079b9093ea390c68532009fc5fdba551a1e826f",
     "tests/coaching-folder-hierarchy.test.tsx": "a843c54e8baf36dd66053166236ed9c51358146d859eeeba7767a40ed1593007",
@@ -1060,6 +1060,7 @@
     "tests/free-plan-enforcement.test.ts": "10a3367575532ce98e1eeddda9ef90052284b8f6088798b5758dcf70c8ce9ab8",
     "tests/full-data-integrity-audit.test.ts": "25c3c121f6dd4e7eee27dbac2b8693cd96ccfc571631d50681a0f922be6f4fa2",
     "tests/full-exam-question-time.test.tsx": "ce894fba7cf534ca271380ea63559c08d576008eb9893a03dd7d2d9b800b77ae",
+    "tests/gemini-direct-rest.test.ts": "32a98950fc7c4d577132832be4c3fdddc2939073622d583d818845a764a06006",
     "tests/geo-visibility-fixes.test.ts": "df479f9a479d48a27df463f3ca018367acac1a8b07dbc770b36491a58c86614b",
     "tests/guest-migration.test.ts": "23a4b68a1ba215ec1974e9df65e51cb32aec339b91a0d5c977ad2e43761344d7",
     "tests/helpers/liveBaseline.ts": "0ac08bc06c8a9ac48832d935b21df7dd86f75edccd14265b893eae9763f8fa4c",
@@ -1196,7 +1197,7 @@
     "vite.config.ts": "c5244229994b961d56662509c5424f59c3ec575fb687cf1ea97991d95ad175dc",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-29T20:14:02.176Z",
+  "lastSealedAt": "2026-12-29T20:21:05.657Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
@@ -1253,7 +1254,7 @@
     "adminPanelSystem": {
       "policy": "COMPLETELY FROZEN (adminPanelSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-adminPanelSystem-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.213Z",
+      "lockedAt": "2026-12-29T20:21:05.697Z",
       "files": [
         "src/components/AdminTab.tsx",
         "src/components/admin/AdminAdMobControlSection.tsx",
@@ -1347,7 +1348,7 @@
     "adsAndMonetization": {
       "policy": "COMPLETELY FROZEN (adsAndMonetization): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-adsAndMonetization-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.217Z",
+      "lockedAt": "2026-12-29T20:21:05.703Z",
       "files": [
         "src/components/ads/NativeInFeedAdCard.tsx",
         "src/components/ads/WebRewardedAdModal.tsx",
@@ -1366,7 +1367,7 @@
     "aiVideoNotesSystem": {
       "policy": "COMPLETELY FROZEN (aiVideoNotesSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-aiVideoNotesSystem-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.224Z",
+      "lockedAt": "2026-12-29T20:21:05.708Z",
       "files": [
         "src/features/aiVideoNotes/components/AIVideoNotesTab.tsx",
         "src/features/aiVideoNotes/components/HandmadeNotesCore.tsx",
@@ -1396,7 +1397,7 @@
     "analyzerSystem": {
       "policy": "COMPLETELY FROZEN (analyzerSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-analyzerSystem-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.227Z",
+      "lockedAt": "2026-12-29T20:21:05.711Z",
       "files": [
         "src/components/analyzer/AnalysesHistoryModal.tsx",
         "src/components/analyzer/AnalysisReportView.tsx",
@@ -1411,7 +1412,7 @@
     "androidNative": {
       "policy": "COMPLETELY FROZEN (androidNative): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-androidNative-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.238Z",
+      "lockedAt": "2026-12-29T20:21:05.724Z",
       "files": [
         "android/.gitignore",
         "android/.kotlin/sessions/kotlin-compiler-156929595857392226.salive",
@@ -1476,7 +1477,7 @@
     "battleSystem": {
       "policy": "COMPLETELY FROZEN (battleSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-battleSystem-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.244Z",
+      "lockedAt": "2026-12-29T20:21:05.729Z",
       "files": [
         "src/components/admin/tests/AdminScheduledBattlesPanel.tsx",
         "src/components/admin/tests/ScheduledBattleEditorModal.tsx",
@@ -1501,7 +1502,7 @@
     "buildAndCi": {
       "policy": "COMPLETELY FROZEN (buildAndCi): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-buildAndCi-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.251Z",
+      "lockedAt": "2026-12-29T20:21:05.735Z",
       "files": [
         ".env.example",
         ".github/dependabot.yml",
@@ -1537,7 +1538,7 @@
     "cloudflareBackend": {
       "policy": "COMPLETELY FROZEN (cloudflareBackend): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-cloudflareBackend-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.255Z",
+      "lockedAt": "2026-12-29T20:21:05.740Z",
       "files": [
         "api/curriculum-sync.js",
         "api/indexnow.js",
@@ -1564,7 +1565,7 @@
     "coreAppAndQuiz": {
       "policy": "COMPLETELY FROZEN (coreAppAndQuiz): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-coreAppAndQuiz-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.287Z",
+      "lockedAt": "2026-12-29T20:21:05.770Z",
       "files": [
         "src/App.tsx",
         "src/components/AIImportModal.tsx",
@@ -1805,7 +1806,7 @@
     "currentAffairsSystem": {
       "policy": "COMPLETELY FROZEN (currentAffairsSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-currentAffairsSystem-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.290Z",
+      "lockedAt": "2026-12-29T20:21:05.774Z",
       "files": [
         "src/components/currentAffairs/CurrentAffairsTab.tsx",
         "src/components/currentAffairs/DrivePdfViewerModal.tsx",
@@ -1818,7 +1819,7 @@
     "newsArticles": {
       "policy": "COMPLETELY FROZEN (newsArticles): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-newsArticles-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.293Z",
+      "lockedAt": "2026-12-29T20:21:05.777Z",
       "files": [
         "scripts/seo_generate_article_payloads.mjs",
         "scripts/seo_generate_covers.py"
@@ -1827,7 +1828,7 @@
     "notificationsSystem": {
       "policy": "COMPLETELY FROZEN (notificationsSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-notificationsSystem-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.299Z",
+      "lockedAt": "2026-12-29T20:21:05.782Z",
       "files": [
         "public/sw-push-handler.js",
         "src/components/NotificationsPage.tsx",
@@ -1858,7 +1859,7 @@
     "paymentSystem": {
       "policy": "COMPLETELY FROZEN (paymentSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-paymentSystem-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.307Z",
+      "lockedAt": "2026-12-29T20:21:05.789Z",
       "files": [
         "src/components/admin/monetization/CashfreeIntelligenceTab.tsx",
         "src/components/admin/monetization/CouponManagementTab.tsx",
@@ -1897,7 +1898,7 @@
     "scriptsAndAssets": {
       "policy": "COMPLETELY FROZEN (scriptsAndAssets): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-scriptsAndAssets-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.358Z",
+      "lockedAt": "2026-12-29T20:21:05.841Z",
       "files": [
         ".agent/skills/strict-minimal-scope/SKILL.md",
         ".agents/environment.json",
@@ -2223,6 +2224,7 @@
         "tests/free-plan-enforcement.test.ts",
         "tests/full-data-integrity-audit.test.ts",
         "tests/full-exam-question-time.test.tsx",
+        "tests/gemini-direct-rest.test.ts",
         "tests/guest-migration.test.ts",
         "tests/helpers/liveBaseline.ts",
         "tests/helpers/mockSupabase.ts",
@@ -2334,7 +2336,7 @@
     "supabaseBackend": {
       "policy": "COMPLETELY FROZEN (supabaseBackend): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-supabaseBackend-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.374Z",
+      "lockedAt": "2026-12-29T20:21:05.858Z",
       "files": [
         "supabase/cleanup_science_orphan_questions_2026-12-12.sql",
         "supabase/functions/_shared/rateLimit.ts",
@@ -2480,7 +2482,7 @@
     "websiteSeo": {
       "policy": "COMPLETELY FROZEN (websiteSeo): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
       "tag": "locked-websiteSeo-v1.0.180",
-      "lockedAt": "2026-12-29T20:14:02.382Z",
+      "lockedAt": "2026-12-29T20:21:05.864Z",
       "files": [
         "public/og/1st-grade.jpg",
         "public/og/2nd-grade.jpg",
