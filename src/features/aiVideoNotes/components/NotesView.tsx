@@ -221,7 +221,7 @@ function DigitalTimestampPill({
   if (videoId.startsWith('disha_') && sec === 0) return null
   const label = formatTime(sec)
   const cls =
-    'hm-timestamp-pill inline-flex shrink-0 items-center gap-1 rounded-full border border-[#FCA5A5] bg-[#FEF2F2] px-2 py-0.5 font-sans tabular-nums text-[11px] font-bold leading-none text-[#B91C1C] transition-colors'
+    'hm-timestamp-pill inline-flex shrink-0 items-center gap-1 rounded-full border border-[#FCA5A5] bg-[#FEF2F2] px-2 py-0.5 font-sans tabular-nums text-xs font-bold leading-none text-[#B91C1C] transition-colors'
 
   if (!isRealYouTubeId(videoId)) {
     return (
@@ -476,7 +476,7 @@ function HandmadeSectionBlock({
 
         {/* Q&A Pairs — purple Q / green A hand badges */}
         {section.questions && section.questions.length > 0 && (
-          <div className="hm-card mt-5 rounded-lg border-[1.4px] border-dashed border-[#A78BFA] bg-[#FAF5FF] px-4 py-3">
+          <div className="hm-card mt-5 rounded-lg border-[1.4px] border-dashed border-disha-purple-light bg-[#FAF5FF] px-4 py-3">
             <p className="hm-hand hm-keep-with-next mb-2.5 text-[13.5px] font-bold text-[#6D28D9]">
               {isPrint ? 'महत्वपूर्ण प्रश्नोत्तर' : 'वीडियो के महत्वपूर्ण प्रश्नोत्तर'}
             </p>
@@ -484,13 +484,13 @@ function HandmadeSectionBlock({
               {section.questions.map((qa, i) => (
                 <div key={i} className="space-y-1 pt-2.5 first:pt-0">
                   <p className={`hm-body flex items-start gap-2 font-bold text-[#0F172A] ${scale.sub}`}>
-                    <span className="hm-hand mt-[2px] inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[11px] font-bold text-[#6D28D9]">
+                    <span className="hm-hand mt-[2px] inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-xs font-bold text-[#6D28D9]">
                       Q
                     </span>
                     <span className="min-w-0 flex-1 break-words">{clean(qa.question)}</span>
                   </p>
                   <p className={`hm-body flex items-start gap-2 text-[#1E3A8A] ${scale.sub}`}>
-                    <span className="hm-hand mt-[2px] inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-[11px] font-bold text-[#15803D]">
+                    <span className="hm-hand mt-[2px] inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-xs font-bold text-[#15803D]">
                       A
                     </span>
                     <span className="min-w-0 flex-1 break-words">
@@ -873,7 +873,7 @@ function HandmadeNotebookDocument({
             <h2 className="hm-hand text-[15px] font-bold text-[#1D4ED8]">
               एक नज़र में (विषय सूची)
             </h2>
-            <span className="hm-eyebrow hm-hand text-[11px] font-bold uppercase text-[#DC2626]">
+            <span className="hm-eyebrow hm-hand text-xs font-bold uppercase text-[#DC2626]">
               INDEX
             </span>
           </div>
@@ -1205,7 +1205,7 @@ export function NotesView({
               <p className="truncate text-[13.5px] font-bold text-slate-900 dark:text-white">
                 {data.title}
               </p>
-              <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <p className="truncate text-xs font-medium text-slate-500 dark:text-slate-400">
                 Handmade Digital Notes{metaLine ? ` · ${metaLine}` : ''}
               </p>
             </div>
@@ -1225,7 +1225,7 @@ export function NotesView({
             >
               A−
             </button>
-            <span className="min-w-[18px] text-center text-[11px] font-bold text-blue-700 dark:text-sky-300">
+            <span className="min-w-[18px] text-center text-xs font-bold text-blue-700 dark:text-sky-300">
               {READING_SCALE_CONFIG[scaleKey].label}
             </span>
             <button
@@ -1258,7 +1258,7 @@ export function NotesView({
             <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
             <span>MCQ Practice</span>
             {data.mcqs.length > 0 && (
-              <span className="rounded bg-white/20 px-1.5 py-0.5 text-[11px] tabular-nums">
+              <span className="rounded bg-white/20 px-1.5 py-0.5 text-xs tabular-nums">
                 {data.mcqs.length}
               </span>
             )}

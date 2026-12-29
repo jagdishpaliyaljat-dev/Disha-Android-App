@@ -85,24 +85,24 @@ export const ScheduledBattleBanner: React.FC<ScheduledBattleBannerProps> = ({
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center gap-1.5 flex-wrap">
             {isLive ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-bold uppercase">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-700 text-white text-xs font-bold uppercase">
                 <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
                 LIVE • Q{pos.currentQuestionIndex + 1}/{featured.questionCount}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200 text-[10px] font-bold tabular-nums">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200 text-xs font-bold tabular-nums">
                 <Clock className="w-3 h-3" aria-hidden="true" />
                 Starts in {formatCountdown(pos.startsInSec)}
               </span>
             )}
-            <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-300 inline-flex items-center gap-1">
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 inline-flex items-center gap-1">
               <Users className="w-3 h-3" aria-hidden="true" />
               {(featured.participantCount || 0) > 0
                 ? `${(featured.participantCount || 0).toLocaleString()} joined`
                 : "Unlimited ∞"}
             </span>
             {hasCoins && (
-              <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 inline-flex items-center gap-0.5">
+              <span className="text-xs font-bold text-amber-700 dark:text-amber-300 inline-flex items-center gap-0.5">
                 <Coins className="w-3 h-3" aria-hidden="true" />
                 Win {featured.rewardCoinsTop1 || featured.rewardCoinsParticipation}+ Coins
               </span>

@@ -192,7 +192,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
           </motion.button>
         </div>
         {isLateJoin && (
-          <div className="px-4 pb-1.5 flex items-center justify-between text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/20">
+          <div className="px-4 pb-1.5 flex items-center justify-between text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/20">
             <span>Late Join • Missed questions counted as 0 pts</span>
           </div>
         )}
@@ -540,7 +540,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                     <span className="flex-1 min-w-0 flex items-center gap-1.5">
                       <span className="text-sm font-semibold truncate">{p.name}</span>
                       {p.isGuest && (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 shrink-0">
+                        <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 shrink-0">
                           Guest
                         </span>
                       )}
