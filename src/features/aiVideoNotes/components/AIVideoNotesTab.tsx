@@ -29,11 +29,16 @@ import { useBackHandler } from '../../../hooks/useBackHandler'
 import { loadUserProfile } from '../../../utils/userProfileStorage'
 import { isAdFreeEntitled } from '../../../services/payment/featureAccessService'
 import { isVipProgramEnabled } from '../../../services/payment/premiumConfigService'
-import { maybeShowVideoNotesInterstitial, triggerRewardedAd } from '../../../utils/admobService'
 import {
-  addVideoNotesCoins,
+  fetchAdMobConfigFromCloud,
+  maybeShowVideoNotesInterstitial,
+  triggerRewardedAdDetailed,
+} from '../../../utils/admobService'
+import {
+  addVideoNotesCoinsAsync,
   getVideoNotesCoinRules,
   getVideoNotesCoins,
+  syncCoinWalletFromCloud,
 } from '../lib/coins'
 import {
   cancelBackgroundVideoNotesJob,
@@ -45,7 +50,7 @@ import {
   type PersistedVideoNotesJob,
 } from '../lib/backgroundJob'
 import { deleteNote, findCachedNote, listNotes, saveAttempt } from '../lib/engine'
-import { formatDuration, relativeDate, youtubeThumb } from '../lib/format'
+import { formatDuration, relativeDate, youtubeThumbCandidates } from '../lib/format'
 import { parseYouTubePlaylistUrl, parseYouTubeUrl } from '../lib/youtube'
 import type { GenerateOptions, McqCountPref, NoteRecord, NotesLang, NotesStyle } from '../lib/types'
 import {
@@ -83,6 +88,49 @@ function formatElapsed(sec: number): string {
   const m = Math.floor(sec / 60)
   const s = sec % 60
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
+function YouTubeThumbnailImg({
+  videoId,
+  alt = '',
+  eager = false,
+  className = 'h-full w-full object-cover',
+}: {
+  videoId: string
+  alt?: string
+  eager?: boolean
+  className?: string
+}) {
+  const candidates = React.useMemo(() => youtubeThumbCandidates(videoId), [videoId])
+  const [idx, setIdx] = React.useState(0)
+
+  React.useEffect(() => {
+    setIdx(0)
+  }, [videoId])
+
+  const src = candidates[idx]
+  if (!src) {
+    return (
+      <div
+        aria-hidden="true"
+        className="flex h-full w-full items-center justify-center bg-disha-purple/15 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light"
+      >
+        <AppIcon name="youtube" size={26} />
+      </div>
+    )
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => setIdx((prev) => prev + 1)}
+      className={className}
+    />
+  )
 }
 
 function NotesGenerationStage({
@@ -217,9 +265,10 @@ function NotesGenerationStage({
         {processingTarget?.videoId && (
           <div className="flex items-center gap-3 rounded-2xl border border-[var(--disha-border-subtle)] dark:border-ink-600 bg-slate-50/90 dark:bg-ink-900 p-2.5 text-left">
             <div className="relative aspect-video w-24 sm:w-28 shrink-0 overflow-hidden rounded-xl bg-slate-200 dark:bg-ink-700">
-              <img
-                src={youtubeThumb(processingTarget.videoId, 'mq')}
+              <YouTubeThumbnailImg
+                videoId={processingTarget.videoId}
                 alt=""
+                eager
                 className="h-full w-full object-cover"
               />
               {!reduceMotion && (
@@ -486,9 +535,9 @@ export function AIVideoNotesTab({
   const [cachedMatch, setCachedMatch] = React.useState<NoteRecord | null>(null)
   const [processingTarget, setProcessingTarget] = React.useState<{ videoId?: string; title?: string } | null>(null)
   const [interruptedJob, setInterruptedJob] = React.useState<PersistedVideoNotesJob | null>(null)
-  const userProfile = React.useMemo(() => loadUserProfile(), [])
+  const [userProfile, setUserProfile] = React.useState(() => loadUserProfile())
   const userId = userProfile?.id || (userProfile as { uid?: string } | null)?.uid || 'guest'
-  const isPro = isAdFreeEntitled(userProfile)
+  const [isPro, setIsPro] = React.useState<boolean>(() => isAdFreeEntitled(loadUserProfile()))
   const [coins, setCoins] = React.useState<number>(() => getVideoNotesCoins(userId))
   const [coinRules, setCoinRules] = React.useState(() => getVideoNotesCoinRules())
   const [isWatchingAd, setIsWatchingAd] = React.useState(false)
@@ -507,13 +556,42 @@ export function AIVideoNotesTab({
   }
 
   React.useEffect(() => {
-    setCoins(getVideoNotesCoins(userId))
-    const syncRules = () => {
+    const syncAll = () => {
+      const latestProfile = loadUserProfile()
+      const latestId = latestProfile?.id || (latestProfile as { uid?: string } | null)?.uid || 'guest'
+      setUserProfile(latestProfile)
+      setIsPro(isAdFreeEntitled(latestProfile))
       setCoinRules(getVideoNotesCoinRules())
-      setCoins(getVideoNotesCoins(userId))
+      setCoins(getVideoNotesCoins(latestId))
     }
-    window.addEventListener('disha_admob_config_changed', syncRules)
-    return () => window.removeEventListener('disha_admob_config_changed', syncRules)
+    const handleCoinsUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<{ userId?: string; balance?: number }>).detail
+      if (!detail || detail.userId === userId) {
+        setCoins(getVideoNotesCoins(userId))
+      }
+    }
+    syncAll()
+    void fetchAdMobConfigFromCloud().then(() => {
+      setCoinRules(getVideoNotesCoinRules())
+    }).catch(() => {})
+    void syncCoinWalletFromCloud(userId).then((bal) => {
+      setCoins(bal)
+    }).catch(() => {})
+
+    window.addEventListener('disha_admob_config_changed', syncAll)
+    window.addEventListener('disha_subscription_updated', syncAll)
+    window.addEventListener('disha_features_updated', syncAll)
+    window.addEventListener('disha_vip_program_updated', syncAll)
+    window.addEventListener('disha_profile_updated', syncAll)
+    window.addEventListener('disha_coins_updated', handleCoinsUpdated)
+    return () => {
+      window.removeEventListener('disha_admob_config_changed', syncAll)
+      window.removeEventListener('disha_subscription_updated', syncAll)
+      window.removeEventListener('disha_features_updated', syncAll)
+      window.removeEventListener('disha_vip_program_updated', syncAll)
+      window.removeEventListener('disha_profile_updated', syncAll)
+      window.removeEventListener('disha_coins_updated', handleCoinsUpdated)
+    }
   }, [userId])
 
   const refresh = React.useCallback(async () => {
@@ -764,39 +842,41 @@ export function AIVideoNotesTab({
     const latestRules = getVideoNotesCoinRules()
     setCoinRules(latestRules)
     if (!latestRules.rewardedEnabled) {
-      setNotice('अभी वीडियो Ad एडमिन द्वारा बंद है।')
+      setNotice('Rewarded ads abhi admin dwara paused hain.')
       return
     }
     if (latestRules.dailyRewardedUsed >= latestRules.dailyRewardedLimit) {
-      setNotice(`आज की Ad लिमिट (${latestRules.dailyRewardedLimit}/${latestRules.dailyRewardedLimit}) पूरी हो गई। कल दोबारा कोशिश करें।`)
+      setNotice(`Aaj ki ad limit (${latestRules.dailyRewardedLimit}/${latestRules.dailyRewardedLimit}) puri ho gayi. Kal dobara try karo.`)
       return
     }
     setIsWatchingAd(true)
     try {
-      const adStarted = await triggerRewardedAd(
+      const outcome = await triggerRewardedAdDetailed(
         'video_notes_coins',
         (amount) => {
           const earned = amount || latestRules.coinsPerRewardedAd
-          const next = addVideoNotesCoins(earned, userId)
-          setCoins(next)
-          setCoinRules(getVideoNotesCoinRules())
-          setError(null)
-          setNotice(`पूरा Ad देखने के लिए धन्यवाद! +${earned} कॉइन्स मिले • कुल बैलेंस: ${next} कॉइन्स`)
+          void addVideoNotesCoinsAsync(earned, userId).then((next) => {
+            setCoins(next)
+            setCoinRules(getVideoNotesCoinRules())
+            setError(null)
+            setNotice(`Reward Unlocked! +${earned} coins mile • Balance: ${next} coins`)
+          })
         },
         isPro,
         userId
       )
-      if (!adStarted) {
+      if (!outcome.shown) {
         const refreshedRules = getVideoNotesCoinRules()
         setCoinRules(refreshedRules)
         setNotice(
-          refreshedRules.dailyRewardedUsed >= refreshedRules.dailyRewardedLimit
-            ? `आज की Ad लिमिट (${refreshedRules.dailyRewardedLimit}/${refreshedRules.dailyRewardedLimit}) पूरी हो गई।`
-            : 'अभी वीडियो Ad उपलब्ध नहीं है या एडमिन द्वारा बंद है।'
+          outcome.message ||
+            (refreshedRules.dailyRewardedUsed >= refreshedRules.dailyRewardedLimit
+              ? `Aaj ki ad limit (${refreshedRules.dailyRewardedLimit}/${refreshedRules.dailyRewardedLimit}) puri ho gayi.`
+              : 'Abhi video ad available nahi hai. Thodi der baad try karo.')
         )
       }
     } catch {
-      setNotice('वीडियो Ad लोड नहीं हो सका। थोड़ी देर बाद दोबारा कोशिश करें।')
+      setNotice('Video ad load nahi ho saka. Thodi der baad dobara try karo.')
     } finally {
       setIsWatchingAd(false)
     }
@@ -1113,11 +1193,10 @@ export function AIVideoNotesTab({
                 {parsedLink && (
                   <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20 p-2.5">
                     <div className="relative aspect-video w-28 sm:w-32 shrink-0 overflow-hidden rounded-xl bg-slate-200 dark:bg-ink-700">
-                      <img
-                        src={youtubeThumb(parsedLink.videoId, 'mq')}
+                      <YouTubeThumbnailImg
+                        videoId={parsedLink.videoId}
                         alt={previewMeta?.title || 'YouTube video thumbnail'}
-                        loading="lazy"
-                        decoding="async"
+                        eager
                         className="h-full w-full object-cover"
                       />
                       <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-white">
@@ -1466,11 +1545,9 @@ export function AIVideoNotesTab({
                           className="relative aspect-video w-[116px] sm:w-[132px] shrink-0 self-center overflow-hidden rounded-xl bg-slate-100 dark:bg-ink-700 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                         >
                           {validThumb ? (
-                            <img
-                              src={youtubeThumb(record.videoId, 'mq')}
+                            <YouTubeThumbnailImg
+                              videoId={record.videoId}
                               alt=""
-                              loading="lazy"
-                              decoding="async"
                               className="h-full w-full object-cover"
                             />
                           ) : (

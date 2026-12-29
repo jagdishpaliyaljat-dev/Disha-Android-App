@@ -7,8 +7,7 @@
  * browser, or locking the screen never cancels or loses progress.
  */
 
-import { isAdFreeEntitled } from '../../../services/payment/featureAccessService'
-import { calculateVideoCoinCost, getVideoNotesCoinRules, spendVideoNotesCoins } from './coins'
+import { calculateVideoCoinCost, getVideoNotesCoinRules, spendVideoNotesCoinsAsync } from './coins'
 import { buildDemoNotes, generateNotesViaGateway, saveNote } from './engine'
 import { sleep } from './format'
 import type { GenerateOptions, NoteRecord } from './types'
@@ -389,12 +388,12 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
 
         if (controller.signal.aborted || state.jobId !== jobId) return
         saved = await saveNote(notes)
-        if (!params.isPro && !params.personalKey?.trim() && !isAdFreeEntitled(null) && getVideoNotesCoinRules().requireCoins) {
+        if (!params.isPro && !params.personalKey?.trim() && getVideoNotesCoinRules().requireCoins) {
           const cost = calculateVideoCoinCost(saved.data.durationSec)
-          const { spent, remaining } = spendVideoNotesCoins(cost, params.userId)
-          notice = `नोट्स तैयार! ${spent} कॉइन उपयोग हुए • शेष बैलेंस: ${remaining} कॉइन्स`
+          const { spent, remaining } = await spendVideoNotesCoinsAsync(cost, params.userId, saved.videoId)
+          notice = `Notes ready! ${spent} coin used • Balance: ${remaining} coins`
         } else {
-          notice = 'नोट्स तैयार हैं — आपके डिवाइस पर सेव हो गए।'
+          notice = 'Notes ready — saved offline on your device.'
         }
       }
 

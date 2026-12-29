@@ -44,6 +44,7 @@ import {
 import { BottomNav } from './components/BottomNav';
 import { AppIcon } from './components/ui/AppIcon';
 import { classifyExternalUrl, openExternalUrl } from './utils/externalLink';
+import { WebRewardedAdModal } from './components/ads/WebRewardedAdModal';
 const StudentNavigationDrawer = safeLazy<typeof import('./components/StudentNavigationDrawer').StudentNavigationDrawer>(() => import('./components/StudentNavigationDrawer').then((m) => ({ default: m.StudentNavigationDrawer })), 'StudentNavigationDrawer');
 const FloatingAIAssistant = safeLazy<typeof import('./components/FloatingAIAssistant').FloatingAIAssistant>(() => import('./components/FloatingAIAssistant').then((m) => ({ default: m.FloatingAIAssistant })), 'FloatingAIAssistant');
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -1770,10 +1771,15 @@ function AppContent({
       }
     };
 
+    const handleOpenAiNotes = () => {
+      React.startTransition(() => setActiveTab('ai_notes'));
+    };
+
     window.addEventListener('disha2020-user-tier-updated', handleTierUpdated);
     window.addEventListener('quizpro-user-tier-updated', handleTierUpdated);
     window.addEventListener('disha_open_premium_modal', handleOpenPremium);
     window.addEventListener('open_premium_modal', handleOpenPremium);
+    window.addEventListener('open_ai_notes_tab', handleOpenAiNotes);
     window.addEventListener('disha_subscription_updated', handleSubscriptionUpdated);
     window.addEventListener('disha_monetization_updated', handleMonetizationSync);
 
@@ -1784,6 +1790,7 @@ function AppContent({
       window.removeEventListener('quizpro-user-tier-updated', handleTierUpdated);
       window.removeEventListener('disha_open_premium_modal', handleOpenPremium);
       window.removeEventListener('open_premium_modal', handleOpenPremium);
+      window.removeEventListener('open_ai_notes_tab', handleOpenAiNotes);
       window.removeEventListener('disha_subscription_updated', handleSubscriptionUpdated);
       window.removeEventListener('disha_monetization_updated', handleMonetizationSync);
       if (typeof cleanupRealtime === 'function') cleanupRealtime();
@@ -5827,6 +5834,8 @@ function AppContent({
           />
         </OverlayErrorBoundary>
       )}
+
+      <WebRewardedAdModal />
 
       </React.Suspense>
     </div>

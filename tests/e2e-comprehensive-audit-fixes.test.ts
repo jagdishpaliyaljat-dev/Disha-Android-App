@@ -73,7 +73,7 @@ describe("E2E Comprehensive App Bug & Pattern Regression Suite", () => {
       expect(isAdFreeEntitled(activeUser)).toBe(true);
     });
 
-    it("premium plans OFF: every feature incl. Disha AI is completely free for all", () => {
+    it("premium plans OFF: features stay free while expired VIP remains eligible for ads & Video Notes coins", () => {
       localStorage.setItem("disha_monetization_config_v1", JSON.stringify({ vip_enabled: false }));
       const guest = { ...DEFAULT_USER_PROFILE, isPremium: false };
       expect(canAccess("ai_tutor", guest).allowed).toBe(true);
@@ -83,7 +83,7 @@ describe("E2E Comprehensive App Bug & Pattern Regression Suite", () => {
           isPremium: true,
           premiumUntil: new Date(Date.now() - 60_000).toISOString(),
         })
-      ).toBe(true);
+      ).toBe(false);
     });
 
     it("SubscriptionProvider and usePremium do not loop on expired local premium downgrade", async () => {

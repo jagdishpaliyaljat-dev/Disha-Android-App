@@ -308,6 +308,9 @@ export default defineConfig(({ command }) => {
             },
             {
               urlPattern: ({ url }) => {
+                if (url.origin !== self.location.origin) {
+                  return false;
+                }
                 if (url.pathname.startsWith('/src/') || url.pathname.startsWith('/@vite/') || url.pathname.startsWith('/node_modules/')) {
                   return false;
                 }

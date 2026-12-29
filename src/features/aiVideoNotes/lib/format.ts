@@ -94,6 +94,16 @@ export function youtubeThumb(videoId: string, quality: 'hq' | 'mq' | 'sd' | 'max
   return `https://i.ytimg.com/vi/${videoId}/${name}.jpg`
 }
 
+export function youtubeThumbCandidates(videoId: string): string[] {
+  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return []
+  return [
+    `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,
+    `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+    `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
+    `https://img.youtube.com/vi/${videoId}/default.jpg`,
+  ]
+}
+
 export function clamp(n: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, n))
 }
