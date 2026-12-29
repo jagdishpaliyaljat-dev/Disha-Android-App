@@ -101,7 +101,7 @@ CREATE OR REPLACE FUNCTION public.credit_coin_wallet_reward(
   p_amount INTEGER DEFAULT 5,
   p_token TEXT DEFAULT NULL,
   p_ad_unit TEXT DEFAULT NULL,
-  p_daily_limit INTEGER DEFAULT 8
+  p_daily_limit INTEGER DEFAULT 0
 )
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -111,7 +111,7 @@ AS $$
 DECLARE
   v_uid UUID := auth.uid();
   v_amount INTEGER := GREATEST(1, LEAST(COALESCE(p_amount, 5), 50));
-  v_daily_limit INTEGER := GREATEST(1, LEAST(COALESCE(p_daily_limit, 8), 50));
+  v_daily_limit INTEGER := GREATEST(0, LEAST(COALESCE(p_daily_limit, 0), 10000));
   v_token TEXT := COALESCE(NULLIF(BTRIM(p_token), ''), encode(gen_random_bytes(16), 'hex'));
   v_today_start TIMESTAMPTZ := (date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') AT TIME ZONE 'Asia/Kolkata');
   v_today_count INTEGER;
@@ -138,7 +138,8 @@ BEGIN
     AND tx_type = 'reward_ad'
     AND created_at >= v_today_start;
 
-  IF v_today_count >= v_daily_limit THEN
+  -- v_daily_limit = 0 means UNLIMITED rewarded ads per day
+  IF v_daily_limit > 0 AND v_today_count >= v_daily_limit THEN
     RETURN jsonb_build_object(
       'success', false,
       'limit_reached', true,

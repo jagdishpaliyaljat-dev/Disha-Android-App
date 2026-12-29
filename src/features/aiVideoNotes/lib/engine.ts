@@ -49,8 +49,11 @@ function extractJson(text: string): string {
   const cleaned = text.replace(/```(?:json)?/gi, '').trim()
   const start = cleaned.indexOf('{')
   const end = cleaned.lastIndexOf('}')
-  if (start >= 0 && end > start) return cleaned.slice(start, end + 1)
-  return cleaned
+  const sliced = start >= 0 && end > start ? cleaned.slice(start, end + 1) : cleaned
+  // Strip trailing commas before closing braces/brackets and illegal control chars
+  return sliced
+    .replace(/,\s*([}\]])/g, '$1')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ' ')
 }
 
 export interface GenerateInput {
@@ -75,6 +78,7 @@ interface GatewayPayload {
   hasCaptions?: boolean
   geminiAvailable?: boolean
   chunkCount?: number
+  unlimitedByCoins?: boolean
   endReached?: boolean
   provider?: string
   model?: string
@@ -86,7 +90,7 @@ async function gatewayPost(body: Record<string, unknown>, signal?: AbortSignal):
     const { data } = await supabase.auth.getSession()
     if (data?.session?.access_token) authToken = data.session.access_token
   } catch {
-    /* guest mode: anon key is enough for the gateway */
+    /* guest mode fallback — server enforces LOGIN_REQUIRED */
   }
   let res: Response
   try {
@@ -107,6 +111,15 @@ async function gatewayPost(body: Record<string, unknown>, signal?: AbortSignal):
   const payload = (await res.json().catch(() => null)) as GatewayPayload | null
   if (!res.ok) {
     const msg = payload?.error || `Notes service error (HTTP ${res.status})`
+    if (payload?.code === 'LOGIN_REQUIRED' || res.status === 401) {
+      throw new AppError('API_KEY_INVALID', payload?.error || 'Video Notes banane ke liye pehle login karo.')
+    }
+    if (payload?.code === 'INSUFFICIENT_COINS' || res.status === 402) {
+      throw new AppError('RATE_LIMITED', payload?.error || 'Coins khatam ho gaye hain. Short Ad dekhkar free coins paao.')
+    }
+    if (payload?.code === 'OUTPUT_TRUNCATED') {
+      throw new AppError('AI_FAILED', payload?.error || 'Notes bahut lambe hone ke karan beech me cut gaye — Short style ya kam MCQs try karo.')
+    }
     if (res.status === 546 || res.status === 504 || res.status === 408) {
       throw new AppError(
         'AI_FAILED',
@@ -126,14 +139,14 @@ function parseGatewayJson(text: string | undefined): Record<string, unknown> {
   try {
     return JSON.parse(extractJson(text)) as Record<string, unknown>
   } catch {
-    throw new AppError('AI_FAILED', 'AI ne sahi notes nahi diye. Dobara try karo.')
+    throw new AppError('AI_FAILED', 'AI ka jawab sahi format me nahi aaya. Dobara try karo.')
   }
 }
 
 /**
  * Direct browser -> Gemini call with the student's OWN key (NoteTube design).
- * Disables unnecessary thinking tokens (`thinkingBudget: 0`) for much faster
- * structured JSON output, with an automatic fallback retry if a model rejects
+ * Uses `thinkingLevel: "MINIMAL"` for Gemini 3.x and `thinkingBudget: 0` for
+ * older 2.5 models, with an automatic fallback retry if a model rejects
  * `thinkingConfig`. AQ/OAuth keys get one Bearer retry (NoteTube pattern).
  */
 async function generateDirectWithUserKey(
@@ -144,7 +157,11 @@ async function generateDirectWithUserKey(
   const apiKey = (input.personalKey || '').trim()
   const { language, style, mcqCount } = input.options
   const maxOutputTokens = mcqCount === 'auto' || (typeof mcqCount === 'number' && mcqCount > 30) ? 65536 : 32768
-  const makeBody = (disableThinking: boolean) => JSON.stringify({
+  const thinkingForModel = (model: string) =>
+    /^gemini-3\./i.test(model) || model === 'gemini-flash-lite-latest'
+      ? { thinkingConfig: { thinkingLevel: 'MINIMAL' } }
+      : { thinkingConfig: { thinkingBudget: 0 } }
+  const makeBody = (model: string, fastThinking: boolean) => JSON.stringify({
     systemInstruction: { parts: [{ text: NOTES_SYSTEM }] },
     contents: [
       { role: 'user', parts: [{ file_data: { file_uri: input.url } }, { text: prompt }] }
@@ -155,7 +172,7 @@ async function generateDirectWithUserKey(
       maxOutputTokens,
       responseMimeType: 'application/json',
       responseSchema: NOTES_RESPONSE_SCHEMA,
-      ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+      ...(fastThinking ? thinkingForModel(model) : {})
     }
   })
   const controller = new AbortController()
@@ -171,7 +188,7 @@ async function generateDirectWithUserKey(
   try {
     for (const model of models) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
-      let body = makeBody(true)
+      let body = makeBody(model, true)
       let res: Response
       try {
         res = await fetch(url, {
@@ -186,7 +203,7 @@ async function generateDirectWithUserKey(
           const isKey400 = /api key not valid|api_key_invalid|api key expired|api_key_service_blocked/i.test(peekMsg)
           const isToken400 = /exceeds the maximum number of tokens|input token count|context length/i.test(peekMsg)
           if (!isKey400 && !isToken400) {
-            body = makeBody(false)
+            body = makeBody(model, false)
             res = await fetch(url, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
@@ -304,7 +321,8 @@ const CHUNK_CONCURRENCY = 3
  */
 export async function generateNotesViaGateway(
   input: GenerateInput,
-  onProgress?: (doneChunks: number, totalChunks: number) => void
+  onProgress?: (doneChunks: number, totalChunks: number) => void,
+  onNotice?: (message: string) => void
 ): Promise<NotesData> {
   const { language, style, mcqCount } = input.options
   const hasInitialMeta = Boolean(input.initialMeta?.title?.trim())
@@ -334,7 +352,13 @@ export async function generateNotesViaGateway(
     return notes
   }
 
-  const maxOutputTokens = mcqCount === 'auto' || (typeof mcqCount === 'number' && mcqCount > 30) ? 65536 : 32768
+  // Keep output budget balanced inside Supabase Edge Function wall-clock limits.
+  const maxOutputTokens =
+    mcqCount === 'auto'
+      ? 32_768
+      : style === 'short' && typeof mcqCount === 'number' && mcqCount <= 20
+        ? 16_384
+        : 24_576
   const makeBaseBody = (promptText: string): Record<string, unknown> => ({
     action: 'video_notes',
     videoUrl: input.url,
@@ -355,7 +379,7 @@ export async function generateNotesViaGateway(
     durationSec: 0
   })
   const planPromise = gatewayPost({ ...makeBaseBody(placeholderPrompt), mode: 'plan' }, input.signal).catch((err) => {
-    if (err instanceof AppError && err.code === 'RATE_LIMITED') throw err
+    if (err instanceof AppError && (err.code === 'RATE_LIMITED' || err.code === 'API_KEY_INVALID')) throw err
     return null
   })
 
@@ -383,10 +407,32 @@ export async function generateNotesViaGateway(
   if (plan?.hasCaptions && typeof plan.chunkCount === 'number' && plan.chunkCount > 0) {
     const total = plan.chunkCount
     onProgress?.(0, total)
-    const raws: Record<string, unknown>[] = new Array(total)
+    const raws: (Record<string, unknown> | null)[] = new Array(total).fill(null)
+    const chunkErrors: unknown[] = []
     let nextIndex = 0
     let doneCount = 0
     const workerCount = Math.min(CHUNK_CONCURRENCY, total)
+
+    const runChunkWithRetry = async (idx: number, chunkPrompt: string): Promise<Record<string, unknown>> => {
+      let lastErr: unknown
+      for (let attempt = 0; attempt < 2; attempt++) {
+        if (input.signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
+        try {
+          const chunkPayload = await gatewayPost(
+            { ...makeBaseBody(chunkPrompt), mode: 'chunk', chunkIndex: idx, chunkCount: total },
+            input.signal
+          )
+          return parseGatewayJson(chunkPayload.text)
+        } catch (err) {
+          lastErr = err
+          const nonRetryable =
+            err instanceof AppError && (err.code === 'API_KEY_INVALID' || err.code === 'UNAVAILABLE')
+          if (nonRetryable || attempt === 1) throw err
+          await new Promise((r) => setTimeout(r, 800))
+        }
+      }
+      throw lastErr
+    }
 
     const worker = async () => {
       while (true) {
@@ -402,19 +448,31 @@ export async function generateNotesViaGateway(
           durationSec: 0,
           chunkContext: { index: idx, total }
         })
-        const chunkPayload = await gatewayPost(
-          { ...makeBaseBody(chunkPrompt), mode: 'chunk', chunkIndex: idx, chunkCount: total },
-          input.signal
-        )
-        raws[idx] = parseGatewayJson(chunkPayload.text)
+        try {
+          raws[idx] = await runChunkWithRetry(idx, chunkPrompt)
+        } catch (err) {
+          if (input.signal?.aborted || (err instanceof AppError && err.code === 'API_KEY_INVALID')) {
+            throw err
+          }
+          chunkErrors.push(err)
+        }
         doneCount++
         onProgress?.(doneCount, total)
       }
     }
 
     await Promise.all(Array.from({ length: workerCount }, () => worker()))
+    const goodRaws = raws.filter((r): r is Record<string, unknown> => r !== null)
+    const minRequired = total >= 3 ? Math.ceil(total * 0.7) : total
+    if (goodRaws.length < minRequired) {
+      throw chunkErrors[0] || new AppError('AI_FAILED', 'Notes generate nahi ho sake. Dobara try karo.')
+    }
+    if (goodRaws.length < total) {
+      const skipped = total - goodRaws.length
+      onNotice?.(`${skipped} chhota hissa skip hua (timeout), baaki poore notes & MCQs taiyaar hain!`)
+    }
     const notes = normalizeGeneratedNotes(
-      mergeChunkRaws(raws, typeof mcqCount === 'number' ? mcqCount : undefined),
+      mergeChunkRaws(goodRaws, typeof mcqCount === 'number' ? mcqCount : undefined),
       normalizeOpts
     )
     assertNotes(notes)

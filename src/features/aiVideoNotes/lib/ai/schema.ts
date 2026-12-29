@@ -238,7 +238,7 @@ export function normalizeOverviewSummary(
 }
 
 export function normalizeMcqs(raw: unknown, opts: { count: McqCountPref; durationSec: number }): Mcq[] {
-  const maxCount = opts.count === 'auto' ? 200 : Math.max(1, Math.min(200, Math.round(opts.count)))
+  const maxCount = opts.count === 'auto' ? 500 : Math.max(1, Math.min(500, Math.round(opts.count)))
   const obj = (raw ?? {}) as Json
   const list = Array.isArray(raw) ? raw : Array.isArray(obj.mcqs) ? obj.mcqs : []
   const out: Mcq[] = []
@@ -285,10 +285,15 @@ export function normalizeMcqs(raw: unknown, opts: { count: McqCountPref; duratio
 
 /** Validate the finished record before it is written to the device store. */
 export function assertNotes(notes: NotesData): void {
-  if (!notes.sections.length) throw new AppError('AI_FAILED', 'AI produced no usable notes')
-  if (!notes.summary.length) throw new AppError('AI_FAILED', 'AI produced no revision summary')
-  if (!notes.mcqs.length) throw new AppError('AI_FAILED', 'AI produced no usable MCQs')
-  if (!notes.overview || notes.overview.length < 20) throw new AppError('AI_FAILED', 'AI overview is missing')
+  if (!notes.sections.length && !notes.mcqs.length) {
+    throw new AppError('AI_FAILED', 'AI produced no usable notes or MCQs')
+  }
+  if (!notes.summary.length && !notes.mcqs.length) {
+    throw new AppError('AI_FAILED', 'AI produced no revision summary')
+  }
+  if (!notes.overview || notes.overview.length < 12) {
+    throw new AppError('AI_FAILED', 'AI overview is missing')
+  }
 }
 
 export function buildNotes(input: {

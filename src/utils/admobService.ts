@@ -183,7 +183,7 @@ export const DEFAULT_ADMOB_CONFIG: AdMobConfig = {
       mock_test_pass: { labelHi: '1 मॉक टेस्ट पास', amount: 1, dailyLimit: 2 },
       pdf_download: { labelHi: '1 PDF डाउनलोड अनलॉक', amount: 1, dailyLimit: 5 },
       ad_free_hour: { labelHi: '1 घंटा Ad-Free अनुभव', amount: 1, dailyLimit: 1 },
-      video_notes_coins: { labelHi: '5 वीडियो नोट्स कॉइन्स', amount: 5, dailyLimit: 8 },
+      video_notes_coins: { labelHi: '5 वीडियो नोट्स कॉइन्स', amount: 5, dailyLimit: 0 },
     },
   },
   videoNotesCoins: {
@@ -193,7 +193,7 @@ export const DEFAULT_ADMOB_CONFIG: AdMobConfig = {
     requireCoins: true,
     rewardedEnabled: true,
     interstitialOnGenerate: false,
-    dailyRewardedLimit: 8,
+    dailyRewardedLimit: 0,
     rewardedAdUnitId: '',
     interstitialAdUnitId: '',
   },
@@ -865,7 +865,7 @@ function mergeAdMobConfig(raw: Partial<AdMobConfig> & Record<string, any>): AdMo
         raw.videoNotesCoins?.dailyRewardedLimit ??
         raw.rewardedConfig?.rewards?.video_notes_coins?.dailyLimit ??
         DEFAULT_ADMOB_CONFIG.videoNotesCoins?.dailyRewardedLimit ??
-        8,
+        0,
     },
     privacyCompliance: { ...DEFAULT_ADMOB_CONFIG.privacyCompliance, ...(raw.privacyCompliance || {}) },
     banner: { ...DEFAULT_ADMOB_CONFIG.banner, ...(raw.banner || {}) },
@@ -1668,7 +1668,7 @@ export function getAdMobDiagnosticSnapshot(
       newUserCoins: Number(cfg.videoNotesCoins?.newUserCoins ?? 10),
       coinsPerRewardedAd: Number(cfg.videoNotesCoins?.coinsPerRewardedAd ?? 5),
       minutesPerCoin: Number(cfg.videoNotesCoins?.minutesPerCoin ?? 10),
-      dailyRewardedLimit: Number(cfg.videoNotesCoins?.dailyRewardedLimit ?? 8),
+      dailyRewardedLimit: Number(cfg.videoNotesCoins?.dailyRewardedLimit ?? 0),
       rewardedEnabled: cfg.videoNotesCoins?.rewardedEnabled !== false,
     },
     blockedReason,
@@ -1704,8 +1704,22 @@ export async function triggerRewardedAdDetailed(
   }
 
   const rewardConfig = currentConfig.rewardedConfig?.rewards?.[rewardType];
+  const rawRewardLimit = isVideoNotesReward
+    ? currentConfig.videoNotesCoins?.dailyRewardedLimit ?? rewardConfig?.dailyLimit ?? 0
+    : rewardConfig?.dailyLimit;
+  const perkDailyLimit =
+    rawRewardLimit !== undefined && rawRewardLimit !== null
+      ? Math.max(0, Number(rawRewardLimit))
+      : 0;
+  const isUnlimitedVideoNotesReward = isVideoNotesReward && perkDailyLimit === 0;
+
   const globalRewardedCap = currentConfig.frequencyControl?.maxRewardedAdsPerDay;
-  if (globalRewardedCap && globalRewardedCap > 0 && getDailyAdCount('rewarded') >= globalRewardedCap) {
+  if (
+    !isUnlimitedVideoNotesReward &&
+    globalRewardedCap &&
+    globalRewardedCap > 0 &&
+    getDailyAdCount('rewarded') >= globalRewardedCap
+  ) {
     console.warn('[AdMob] Global daily rewarded ad limit reached.');
     return {
       shown: false,
@@ -1715,12 +1729,8 @@ export async function triggerRewardedAdDetailed(
     };
   }
 
-  const rawRewardLimit = isVideoNotesReward
-    ? currentConfig.videoNotesCoins?.dailyRewardedLimit ?? rewardConfig?.dailyLimit ?? 8
-    : rewardConfig?.dailyLimit;
-  if (rawRewardLimit !== undefined && rawRewardLimit !== null) {
-    const perkDailyLimit = Math.max(0, Number(rawRewardLimit));
-    if (perkDailyLimit === 0 || getRewardDailyCount(rewardType) >= perkDailyLimit) {
+  if (rawRewardLimit !== undefined && rawRewardLimit !== null && !isUnlimitedVideoNotesReward) {
+    if ((!isVideoNotesReward && perkDailyLimit === 0) || getRewardDailyCount(rewardType) >= perkDailyLimit) {
       console.warn(`[AdMob] Daily rewarded ad limit reached for ${rewardType}.`);
       return {
         shown: false,
