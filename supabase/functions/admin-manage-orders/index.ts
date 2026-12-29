@@ -508,6 +508,11 @@ Deno.serve(async (req: Request) => {
       if (orderErr || !order) return json({ error: "Order not found" }, 404);
       if (order.status !== "PAID") return json({ error: "Only PAID orders can be refunded" }, 400);
 
+      const remainingRefundable = Math.max(0, Number(order.amount || 0) - Number(order.refunded_amount || 0));
+      if (amount > remainingRefundable + 0.001) {
+        return json({ error: `Refund amount exceeds remaining refundable balance (₹${remainingRefundable.toFixed(2)})` }, 400);
+      }
+
       let cfRefundId: string | null = null;
       let cfRefundRef: string | null = null;
 
@@ -518,6 +523,7 @@ Deno.serve(async (req: Request) => {
         }
         try {
           cfRefundRef = `RFD_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
+          const idemKey = String(body?.idempotencyKey || `${orderId}_${Math.round(amount * 100)}_${cfRefundRef}`).slice(0, 80);
           const cfRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(orderId)}/refunds`, {
             method: "POST",
             headers: {
@@ -525,6 +531,7 @@ Deno.serve(async (req: Request) => {
               "x-api-version": "2025-01-01",
               "x-client-id": cashfreeAppId,
               "x-client-secret": cashfreeSecret,
+              "x-idempotency-key": idemKey,
             },
             body: JSON.stringify({
               refund_amount: amount,
@@ -532,6 +539,7 @@ Deno.serve(async (req: Request) => {
               refund_note: reason,
               refund_speed: "STANDARD",
             }),
+            signal: AbortSignal.timeout(15000),
           });
           const cfData = await cfRes.json().catch(() => ({}));
           if (!cfRes.ok || !cfData.cf_refund_id) {
@@ -1152,10 +1160,11 @@ Deno.serve(async (req: Request) => {
 
       let targetId = userId;
       if (!targetId && email) {
+        const escapedEmail = email.replace(/[\\%_]/g, "\\$&");
         const { data: profile } = await supabaseAdmin
           .from("profiles")
           .select("id")
-          .ilike("email", email)
+          .ilike("email", escapedEmail)
           .maybeSingle();
         targetId = profile?.id || "";
       }

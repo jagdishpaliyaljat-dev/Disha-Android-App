@@ -22,7 +22,7 @@ function corsHeaders(origin: string | null): Record<string, string> {
         const host = u.hostname.toLowerCase();
         if (
           ((u.protocol === "http:" || u.protocol === "https:") && (host === "localhost" || host === "127.0.0.1")) ||
-          (u.protocol === "https:" && (/^disha[a-z0-9-]*\.vercel\.app$/i.test(host) || host === "dishapyq.online" || host.endsWith(".dishapyq.online")))
+          (u.protocol === "https:" && (/^disha-pyq(-[a-z0-9-]+)?-zdpaliyal-9598s-projects\.vercel\.app$/i.test(host) || host === "dishapyq.online" || host.endsWith(".dishapyq.online")))
         ) {
           allow = origin;
         }
@@ -195,14 +195,36 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}));
     const mode = String(body?.mode || "direct"); // "direct" | "broadcast"
+    const actorEffectiveRole = String(actor?.staff_role || actor?.role || "").toLowerCase();
+    const canBroadcast =
+      FALLBACK_ADMIN_EMAILS.has(userEmailLower) ||
+      user.app_metadata?.role === "super_admin" ||
+      user.app_metadata?.role === "admin" ||
+      ["super_admin", "admin", "content_manager"].includes(actorEffectiveRole);
+    if (mode === "broadcast" && !canBroadcast) {
+      return json({ success: false, error: "Broadcast permission denied" }, 403);
+    }
     const targetUserId = body?.targetUserId ? String(body.targetUserId).trim() : null;
     const title = String(body?.title || "Disha PYQ").trim().slice(0, 160);
     const message = String(body?.message || "").trim().slice(0, 1000);
-    const actionUrl =
-      typeof body?.actionUrl === "string" &&
-      (/^https?:\/\//i.test(body.actionUrl.trim()) || /^disha:\/\/tab\/[a-z0-9_-]+$/i.test(body.actionUrl.trim()))
-        ? body.actionUrl.trim().slice(0, 500)
-        : "";
+    let actionUrl = "";
+    if (typeof body?.actionUrl === "string") {
+      const candidate = body.actionUrl.trim();
+      if (/^disha:\/\/tab\/[a-z0-9_-]+$/i.test(candidate)) {
+        actionUrl = candidate.slice(0, 500);
+      } else {
+        try {
+          const parsed = new URL(candidate);
+          const host = parsed.hostname.toLowerCase();
+          if (
+            parsed.protocol === "https:" &&
+            (host === "dishapyq.online" || host.endsWith(".dishapyq.online"))
+          ) {
+            actionUrl = candidate.slice(0, 500);
+          }
+        } catch {}
+      }
+    }
     // Direct notifications carry their row id so a tray tap can mark that
     // exact notification read on the device (Admin sees ✓✓ Seen).
     const notificationId = typeof body?.notificationId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.notificationId.trim())

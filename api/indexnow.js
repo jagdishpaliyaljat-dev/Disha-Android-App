@@ -77,7 +77,7 @@ export default async function handler(req, res) {
             // Server-side staff-role check against the caller's own profile
             // row (RLS allows reading your own profile with your JWT).
             const profRes = await fetch(
-              `${supabaseUrl}/rest/v1/profiles?select=role,staff_role&id=eq.${encodeURIComponent(authUser.id)}`,
+              `${supabaseUrl}/rest/v1/profiles?select=role,staff_role,staff_status&id=eq.${encodeURIComponent(authUser.id)}`,
               {
                 headers: {
                   Authorization: `Bearer ${bearerToken}`,
@@ -91,7 +91,10 @@ export default async function handler(req, res) {
               const row = Array.isArray(rows) ? rows[0] : null;
               const role = String(row?.role || "").toLowerCase();
               const staffRole = String(row?.staff_role || "").toLowerCase();
-              authorized = STAFF_ROLES.has(role) || STAFF_ROLES.has(staffRole);
+              const staffStatus = String(row?.staff_status || "active").toLowerCase();
+              authorized =
+                staffStatus !== "suspended" &&
+                (STAFF_ROLES.has(role) || STAFF_ROLES.has(staffRole));
             }
           }
         }
@@ -135,6 +138,7 @@ export default async function handler(req, res) {
         keyLocation: KEY_LOCATION,
         urlList,
       }),
+      signal: AbortSignal.timeout(8000),
     });
 
     return res.status(200).json({

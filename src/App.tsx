@@ -3090,10 +3090,11 @@ function AppContent({
         if (localStorage.getItem(toastKey)) return;
         localStorage.setItem(toastKey, '1');
       } catch {}
+      const creditedAmt = detail?.amount ?? 10;
       addToast(
         'success',
-        '10 Coins Added',
-        `Welcome! Aapke wallet me ${detail?.amount ?? 10} free coins credit ho gaye hain.`
+        `${creditedAmt} Coins Added`,
+        `Welcome! Aapke wallet me ${creditedAmt} free coins credit ho gaye hain.`
       );
     };
     window.addEventListener('disha_starter_coins_credited', onStarterCredited);

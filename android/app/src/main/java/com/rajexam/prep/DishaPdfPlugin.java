@@ -199,8 +199,12 @@ public class DishaPdfPlugin extends Plugin {
                                 viewIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                                 Intent chooser = Intent.createChooser(viewIntent, "Open PDF");
                                 chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                getActivity().startActivity(chooser);
-                                openResult[0] = true;
+                                if (!getActivity().isFinishing() && !getActivity().isDestroyed()) {
+                                    getActivity().startActivity(chooser);
+                                    openResult[0] = true;
+                                } else {
+                                    openResult[0] = false;
+                                }
                             } catch (ActivityNotFoundException ignored) {
                                 openResult[0] = false;
                             } catch (Exception ignored) {

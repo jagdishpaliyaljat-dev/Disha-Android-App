@@ -1526,7 +1526,7 @@ export async function claimRewardedAd(
   try {
     const { hasSupabaseSession } = await import('../lib/supabaseGuards');
     if (!(await hasSupabaseSession())) {
-      return { success: true, claimId: transactionToken };
+      return { success: false, claimId: transactionToken, error: 'Authentication required' };
     }
     const { data, error } = await supabase.rpc('record_admob_reward_claim', {
       p_user_id: userId,

@@ -103,6 +103,7 @@ public class DishaPrintPlugin extends Plugin {
 
         getActivity().runOnUiThread(() -> {
             try {
+                mainHandler.removeCallbacksAndMessages(null);
                 destroyPrintWebView();
                 final WebView printView = new WebView(getActivity());
                 WebSettings settings = printView.getSettings();
@@ -114,7 +115,7 @@ public class DishaPrintPlugin extends Plugin {
 
                 final AtomicBoolean printStarted = new AtomicBoolean(false);
                 final Runnable triggerPrint = () -> {
-                    if (printStarted.compareAndSet(false, true)) {
+                    if (printView == activePrintWebView && printStarted.compareAndSet(false, true)) {
                         startPrintJob(printView, jobName, call);
                     }
                 };

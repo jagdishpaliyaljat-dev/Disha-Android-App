@@ -115,7 +115,7 @@ function corsHeaders(origin: string | null): Record<string, string> {
       const host = parsed.hostname.toLowerCase();
       if (
         ((parsed.protocol === "http:" || parsed.protocol === "https:") && (host === "localhost" || host === "127.0.0.1")) ||
-        (parsed.protocol === "https:" && (/^disha[a-z0-9-]*\.vercel\.app$/i.test(host) || host === "dishapyq.online" || host.endsWith(".dishapyq.online")))
+        (parsed.protocol === "https:" && (/^disha-pyq(-[a-z0-9-]+)?-zdpaliyal-9598s-projects\.vercel\.app$/i.test(host) || host === "dishapyq.online" || host.endsWith(".dishapyq.online")))
       ) {
         isAllowed = true;
       }
@@ -812,6 +812,14 @@ Deno.serve(async (req: Request) => {
           .update({ status: "blocked", blocked: true, restriction_reason: reason, updated_at: nowIso })
           .eq("id", targetUserId);
         updateErr = error;
+        if (!error) {
+          await supabaseAdmin.auth.admin
+            .updateUserById(targetUserId, { ban_duration: "876000h" })
+            .catch(() => {});
+          await supabaseAdmin.auth.admin
+            .signOut(targetUserId, "global")
+            .catch(() => {});
+        }
       } else if (operation === "restrict_temp") {
         const rawHours = body?.hours !== undefined && body?.hours !== null ? Number(body.hours) : 24;
         if (!Number.isFinite(rawHours) || rawHours < 1 || rawHours > 24 * 365) {
@@ -976,7 +984,7 @@ Deno.serve(async (req: Request) => {
 
       const { data: targetProfile } = await supabaseAdmin
         .from("profiles")
-        .select("id, email, role")
+        .select("id, email, role, staff_role")
         .eq("id", targetUserId)
         .maybeSingle();
 
@@ -987,6 +995,12 @@ Deno.serve(async (req: Request) => {
       const targetEmailLower = String(targetProfile.email || "").toLowerCase();
       if (FALLBACK_SUPER_ADMINS.has(targetEmailLower) && targetRole !== "admin" && targetRole !== "super_admin") {
         return json({ success: false, error: "Primary Super Admin cannot be demoted" }, 403);
+      }
+      if (
+        String(targetProfile.staff_role || "").toLowerCase() === "super_admin" &&
+        callerRole !== "super_admin"
+      ) {
+        return json({ success: false, error: "Only Super Admin can modify another Super Admin account" }, 403);
       }
 
       const profileRole = targetRole === "admin" || targetRole === "super_admin" ? "admin" : "student";

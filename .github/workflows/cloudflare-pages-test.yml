@@ -26,7 +26,10 @@ on:
         description: "Pages deployment branch — test-migration = preview, main = production"
         required: true
         default: "test-migration"
-        type: string
+        type: choice
+        options:
+          - test-migration
+          - main
 
 permissions:
   contents: read
@@ -67,7 +70,7 @@ jobs:
           cache: 'pnpm'
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Resolve app version
         run: echo "APP_VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
@@ -144,13 +147,28 @@ jobs:
           pnpm exec wrangler pages project create dishapyq --production-branch=main \
             || echo "Pages project 'dishapyq' already exists — continuing"
 
+      - name: Validate deployment branch
+        env:
+          DEPLOY_BRANCH: ${{ inputs.branch }}
+        run: |
+          set -euo pipefail
+          case "$DEPLOY_BRANCH" in
+            test-migration|main)
+              echo "DEPLOY_BRANCH=$DEPLOY_BRANCH" >> "$GITHUB_ENV"
+              ;;
+            *)
+              echo "::error::Invalid deployment branch: $DEPLOY_BRANCH"
+              exit 1
+              ;;
+          esac
+
       - name: Deploy preview to Cloudflare Pages
         id: deploy
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=dishapyq --branch=${{ inputs.branch }} --commit-dirty=true
+          command: pages deploy dist --project-name=dishapyq --branch=${{ env.DEPLOY_BRANCH }} --commit-dirty=true
 
       - name: Smoke test preview URL
         env:

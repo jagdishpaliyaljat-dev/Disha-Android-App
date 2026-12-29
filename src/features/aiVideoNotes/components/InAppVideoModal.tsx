@@ -43,7 +43,7 @@ function sendYTCommand(iframe: HTMLIFrameElement | null, func: string, args: unk
   try {
     iframe.contentWindow.postMessage(
       JSON.stringify({ event: 'command', func, args }),
-      '*',
+      'https://www.youtube-nocookie.com',
     )
   } catch {
     /* ignore cross-origin postMessage errors before iframe ready */

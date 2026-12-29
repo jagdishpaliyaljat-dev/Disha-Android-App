@@ -1114,14 +1114,22 @@ export function NotesView({
   }, [])
 
   React.useEffect(() => {
+    let rafId: number | null = null
     const onScroll = () => {
-      const doc = document.documentElement
-      const scrollable = Math.max(1, doc.scrollHeight - window.innerHeight)
-      const pct = Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100))
-      setReadProgress(pct)
+      if (rafId !== null) return
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null
+        const doc = document.documentElement
+        const scrollable = Math.max(1, doc.scrollHeight - window.innerHeight)
+        const pct = Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100))
+        setReadProgress(pct)
+      })
     }
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+    }
   }, [])
 
   const cycleScale = (dir: -1 | 1) => {

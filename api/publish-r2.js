@@ -117,7 +117,7 @@ export default async function handler(req, res) {
             authorized = true;
           } else if (authUser?.id) {
             const profRes = await fetch(
-              `${supabaseUrl}/rest/v1/profiles?select=role,staff_role&id=eq.${encodeURIComponent(
+              `${supabaseUrl}/rest/v1/profiles?select=role,staff_role,staff_status&id=eq.${encodeURIComponent(
                 authUser.id
               )}`,
               {
@@ -133,7 +133,10 @@ export default async function handler(req, res) {
               const row = Array.isArray(rows) ? rows[0] : null;
               const role = String(row?.role || "").toLowerCase();
               const staffRole = String(row?.staff_role || "").toLowerCase();
-              authorized = STAFF_ROLES.has(role) || STAFF_ROLES.has(staffRole);
+              const staffStatus = String(row?.staff_status || "active").toLowerCase();
+              authorized =
+                staffStatus !== "suspended" &&
+                (STAFF_ROLES.has(role) || STAFF_ROLES.has(staffRole));
             }
           }
         }
@@ -205,16 +208,14 @@ export default async function handler(req, res) {
       });
     }
 
-    const errText = await ghRes.text().catch(() => "");
     return res.status(502).json({
       ok: false,
       error: `GitHub dispatch failed (HTTP ${ghRes.status})`,
-      detail: errText.slice(0, 200),
     });
-  } catch (err) {
+  } catch {
     return res.status(500).json({
       ok: false,
-      error: err?.message || "Failed to dispatch R2 publish workflow",
+      error: "Failed to dispatch R2 publish workflow",
     });
   }
 }

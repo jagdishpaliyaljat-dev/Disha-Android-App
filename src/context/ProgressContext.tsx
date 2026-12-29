@@ -110,8 +110,13 @@ export const ProgressProvider: React.FC<{ children: ReactNode }> = ({ children }
     }).catch(() => {});
   }, [updateProgress]);
 
+  const contextValue = React.useMemo(
+    () => ({ progressStore, updateProgress, toggleBookmark }),
+    [progressStore, updateProgress, toggleBookmark]
+  );
+
   return (
-    <ProgressContext.Provider value={{ progressStore, updateProgress, toggleBookmark }}>
+    <ProgressContext.Provider value={contextValue}>
       {children}
     </ProgressContext.Provider>
   );

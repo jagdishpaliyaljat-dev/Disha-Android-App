@@ -67,6 +67,12 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: cors });
   }
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
+  }
   if (await isRateLimitedIp(req, 30)) {
     return new Response(JSON.stringify({ error: "Too many requests. Please try again shortly." }), {
       status: 429,

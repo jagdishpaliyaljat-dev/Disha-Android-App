@@ -415,8 +415,17 @@ export const PYQVaultTab: React.FC<PYQVaultTabProps> = ({
     playClickSound();
 
     if (paper.pdfUrl) {
-      trackFeatureUsage("pdf_export", userProfile?.id).catch(() => {});
-      window.open(paper.pdfUrl, "_blank", "noopener,noreferrer");
+      try {
+        const parsedPdf = new URL(paper.pdfUrl, window.location.origin);
+        if (parsedPdf.protocol !== "https:" && parsedPdf.protocol !== "http:") {
+          showAppToast("Invalid PDF URL.", "error", "PDF Export");
+          return;
+        }
+        trackFeatureUsage("pdf_export", userProfile?.id).catch(() => {});
+        window.open(parsedPdf.href, "_blank", "noopener,noreferrer");
+      } catch {
+        showAppToast("Invalid PDF URL.", "error", "PDF Export");
+      }
       return;
     }
 

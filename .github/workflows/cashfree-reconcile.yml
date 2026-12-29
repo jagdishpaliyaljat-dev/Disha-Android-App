@@ -5,6 +5,13 @@ on:
     - cron: "0 */4 * * *"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: cashfree-reconcile
+  cancel-in-progress: false
+
 jobs:
   reconcile:
     runs-on: ubuntu-latest
@@ -18,15 +25,14 @@ jobs:
             exit 1
           fi
 
-          response=$(curl -sS -w "\n%{http_code}" -X POST \
+          response=$(curl -sS --max-time 30 -w "\n%{http_code}" -X POST \
             "https://eaidivceejkdqsshlraj.supabase.co/functions/v1/cashfree-reconcile" \
             -H "Content-Type: application/json" \
             -H "x-reconcile-secret: $RECONCILE_SECRET" \
             -d '{}')
 
           http_code=$(echo "$response" | tail -n1)
-          body=$(echo "$response" | sed '$d')
-          echo "HTTP $http_code: $body"
+          echo "HTTP $http_code"
 
           if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
             echo "::error::cashfree-reconcile failed with HTTP $http_code"

@@ -54,21 +54,35 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
 
   const handleUpdateClick = async () => {
     if (typeof window === 'undefined') return;
-    const url =
-      updateInfo.downloadUrl ||
-      'https://play.google.com/store/apps/details?id=com.rajexam.prep';
+    const fallbackUrl = 'https://play.google.com/store/apps/details?id=com.rajexam.prep';
+    const rawUrl = updateInfo.downloadUrl || fallbackUrl;
+    let safeUrl = fallbackUrl;
+    let isSelfHost = false;
+    try {
+      const parsed = new URL(rawUrl, window.location.origin);
+      if (parsed.protocol === 'https:' || parsed.origin === window.location.origin) {
+        safeUrl = parsed.href;
+        const host = parsed.hostname.toLowerCase();
+        isSelfHost =
+          parsed.origin === window.location.origin ||
+          host === 'dishapyq.online' ||
+          host.endsWith('.dishapyq.online');
+      }
+    } catch {
+      safeUrl = fallbackUrl;
+    }
     try {
       if ((window as any).Capacitor?.isNativePlatform?.()) {
         const { Browser } = await import('@capacitor/browser');
-        await Browser.open({ url });
+        await Browser.open({ url: safeUrl });
         return;
       }
-      if (url.startsWith(window.location.origin) || url.includes('dishapyq.online')) {
+      if (isSelfHost) {
         window.location.reload();
         return;
       }
     } catch {}
-    window.open(url, '_blank', 'noopener,noreferrer');
+    window.open(safeUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (

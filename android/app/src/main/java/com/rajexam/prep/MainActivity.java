@@ -84,15 +84,20 @@ public class MainActivity extends BridgeActivity {
         }
 
         // Defer Meta (Facebook) SDK init off cold-start main thread until after first frame (F2).
-        decorView.post(() -> Executors.newSingleThreadExecutor().execute(() -> {
-            try {
-                if (!FacebookSdk.isInitialized()) {
-                    FacebookSdk.sdkInitialize(getApplicationContext());
+        decorView.post(() -> {
+            final java.util.concurrent.ExecutorService metaExec = Executors.newSingleThreadExecutor();
+            metaExec.execute(() -> {
+                try {
+                    if (!FacebookSdk.isInitialized()) {
+                        FacebookSdk.sdkInitialize(getApplicationContext());
+                    }
+                    AppEventsLogger.activateApp(getApplication());
+                } catch (Exception e) {
+                    Log.w(TAG, "Deferred Meta SDK init skipped: " + e.getMessage());
+                } finally {
+                    metaExec.shutdown();
                 }
-                AppEventsLogger.activateApp(getApplication());
-            } catch (Exception e) {
-                Log.w(TAG, "Deferred Meta SDK init skipped: " + e.getMessage());
-            }
-        }));
+            });
+        });
     }
 }

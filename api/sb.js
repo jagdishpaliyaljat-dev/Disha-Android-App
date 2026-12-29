@@ -34,14 +34,31 @@ const ALLOWED_PROXY_PREFIXES = ['rest/v1/', 'auth/v1/', 'storage/v1/', 'realtime
 const ALLOWED_FUNCTION_NAMES = new Set([
   'admin-crm-config', 'admin-manage-orders', 'admob-reporting-sync', 'ai-gateway',
   'cashfree-activate-premium', 'cashfree-reconcile', 'cashfree-subscription',
-  'cashfree-webhook', 'create-cashfree-order', 'delete-account', 'entitlement-guard',
+  'cashfree-webhook', 'claim-rewarded-ad', 'create-cashfree-order', 'delete-account', 'entitlement-guard',
   'phone-email-login', 'send-fcm-push', 'smart-notification-dispatcher', 'verify-cashfree-order',
 ]);
 
 function isAllowedProxyPath(subPath) {
   if (ALLOWED_PROXY_PREFIXES.some((p) => subPath.startsWith(p))) return true;
-  const fnMatch = /^functions\/v1\/([a-z0-9-]+)/i.exec(subPath);
+  const fnMatch = /^functions\/v1\/([a-z0-9-]+)(?:\/|$)/i.exec(subPath);
   return Boolean(fnMatch && ALLOWED_FUNCTION_NAMES.has(fnMatch[1].toLowerCase()));
+}
+
+function hasUnsafePathSequence(raw) {
+  if (!raw || raw.includes('\0') || raw.includes('\\')) return true;
+  let current = raw;
+  for (let i = 0; i < 3; i++) {
+    if (current.includes('..') || current.includes('\\') || current.includes('\0')) return true;
+    let decoded;
+    try {
+      decoded = decodeURIComponent(current);
+    } catch {
+      return true;
+    }
+    if (decoded === current) break;
+    current = decoded;
+  }
+  return current.includes('..') || current.includes('\\') || current.includes('\0');
 }
 
 const RATE_WINDOW_MS = 60_000;
@@ -96,7 +113,7 @@ export default async function handler(req, res) {
   try {
     const rawPath = req.query?.__sbpath;
     const subPath = Array.isArray(rawPath) ? rawPath.join('/') : String(rawPath || '').replace(/^\/+/, '');
-    if (!subPath || subPath.includes('..')) {
+    if (!subPath || hasUnsafePathSequence(subPath)) {
       return res.status(400).json({ error: 'Invalid Supabase proxy path' });
     }
     if (!isAllowedProxyPath(subPath)) {
@@ -213,10 +230,9 @@ export default async function handler(req, res) {
 
     const buf = Buffer.from(await upstream.arrayBuffer());
     return res.send(buf);
-  } catch (err) {
+  } catch {
     return res.status(502).json({
       error: 'Supabase proxy failed to reach upstream',
-      detail: err?.message || 'Unknown error',
     });
   }
 }

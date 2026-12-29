@@ -37,7 +37,7 @@ jobs:
           cache: 'gradle'
 
       - name: Install Dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Resolve app version
         run: echo "APP_VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
@@ -133,3 +133,7 @@ jobs:
           draft: false
           prerelease: false
           generate_release_notes: true
+
+      - name: Cleanup release keystore
+        if: always()
+        run: rm -f android/app/release.keystore

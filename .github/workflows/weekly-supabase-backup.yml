@@ -6,13 +6,19 @@ on:
     - cron: '0 2 * * 0'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-supabase-backup
+  cancel-in-progress: false
+
 jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Check required secrets
-        id: check
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           R2_BACKUP_ENDPOINT: ${{ secrets.R2_BACKUP_ENDPOINT }}
@@ -21,20 +27,21 @@ jobs:
           R2_BACKUP_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
         run: |
           if [ -z "$SUPABASE_DB_URL" ] || [ -z "$R2_BACKUP_BUCKET" ] || [ -z "$R2_BACKUP_ACCESS_KEY_ID" ] || [ -z "$R2_BACKUP_SECRET_ACCESS_KEY" ] || [ -z "$R2_BACKUP_ENDPOINT" ]; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Skipping backup — configure SUPABASE_DB_URL and R2_BACKUP_* secrets (private bucket) to enable free weekly backups."
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "::error::Missing required backup secret(s): SUPABASE_DB_URL and/or R2_BACKUP_*."
+            exit 1
           fi
 
       - name: Install PostgreSQL 17 client
-        if: steps.check.outputs.ready == 'true'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-client awscli
+          sudo apt-get install -y -qq curl ca-certificates gnupg awscli
+          sudo install -d /usr/share/postgresql-common/pgdg
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
 
       - name: Create compressed pg_dump & upload to private R2
-        if: steps.check.outputs.ready == 'true'
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
@@ -46,7 +53,7 @@ jobs:
           set -euo pipefail
           STAMP="$(date -u +%Y%m%d_%H%M%S)"
           FILE="disha_backup_${STAMP}.dump.gz"
-          pg_dump --format=custom --no-owner --no-acl "$SUPABASE_DB_URL" | gzip -9 > "$FILE"
+          /usr/lib/postgresql/17/bin/pg_dump --format=custom --no-owner --no-acl "$SUPABASE_DB_URL" | gzip -9 > "$FILE"
           ls -lh "$FILE"
           aws --endpoint-url "$R2_BACKUP_ENDPOINT" s3 cp "$FILE" "s3://${R2_BACKUP_BUCKET}/weekly/${FILE}"
           rm -f "$FILE"

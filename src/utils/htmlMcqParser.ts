@@ -1083,12 +1083,16 @@ function parseHtmlFragmentText(
 } {
   if (!fragmentHtml || !fragmentHtml.trim()) return { text: "" };
 
-  const sanitized = fragmentHtml
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
-    .replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi, "")
-    .replace(/<object\b[^>]*>[\s\S]*?<\/object>/gi, "")
-    .replace(/<embed\b[^>]*>[\s\S]*?<\/embed>/gi, "")
-    .replace(/<applet\b[^>]*>[\s\S]*?<\/applet>/gi, "");
+  let sanitized = fragmentHtml;
+  for (let pass = 0; pass < 4; pass++) {
+    const next = sanitized
+      .replace(/<(script|iframe|object|embed|applet|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
+      .replace(/<(script|iframe|object|embed|applet|style)\b[^>]*\/?>/gi, "")
+      .replace(/[\s/]+on[a-z0-9_-]*\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/[\s/]+(href|src|xlink:href|formaction|action)\s*=\s*(?:"\s*(?:javascript|vbscript):[^"]*"|'\s*(?:javascript|vbscript):[^']*'|\s*(?:javascript|vbscript):[^\s>]+)/gi, "");
+    if (next === sanitized) break;
+    sanitized = next;
+  }
 
   const container = hostDoc.createElement("div");
   container.innerHTML = sanitized;

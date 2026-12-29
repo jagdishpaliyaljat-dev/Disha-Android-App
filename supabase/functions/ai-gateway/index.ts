@@ -1009,6 +1009,17 @@ function decodeXmlText(text: string): string {
     });
 }
 
+function isSafeYoutubeCaptionUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    return host === "youtube.com" || host.endsWith(".youtube.com");
+  } catch {
+    return false;
+  }
+}
+
 function pickCaptionTrack(xml: string): { baseUrl: string; lang: string } | null {
   const tagRe = /<captionTrack[^>]*>/g;
   const tracks: { baseUrl: string; lang: string; isAsr: boolean }[] = [];
@@ -1017,8 +1028,10 @@ function pickCaptionTrack(xml: string): { baseUrl: string; lang: string } | null
     const tag = match[0];
     const baseUrlRaw = /baseUrl="([^"]*)"/.exec(tag)?.[1] || "";
     if (!baseUrlRaw) continue;
+    const decodedUrl = decodeXmlText(baseUrlRaw);
+    if (!isSafeYoutubeCaptionUrl(decodedUrl)) continue;
     const lang = /languageCode="([^"]*)"/.exec(tag)?.[1] || "";
-    tracks.push({ baseUrl: decodeXmlText(baseUrlRaw), lang, isAsr: /kind="asr"/.test(tag) });
+    tracks.push({ baseUrl: decodedUrl, lang, isAsr: /kind="asr"/.test(tag) });
   }
   if (!tracks.length) return null;
   const rank = (t: { lang: string; isAsr: boolean }): number => {
@@ -1060,7 +1073,7 @@ function pickCaptionTrackFromList(
   tracks: Array<{ baseUrl?: string; languageCode?: string; kind?: string }>
 ): { baseUrl: string; lang: string } | null {
   const usable = tracks
-    .filter((t) => typeof t?.baseUrl === "string" && t.baseUrl.startsWith("http"))
+    .filter((t) => typeof t?.baseUrl === "string" && isSafeYoutubeCaptionUrl(t.baseUrl))
     .map((t) => ({
       baseUrl: String(t.baseUrl),
       lang: String(t.languageCode || ""),
@@ -1463,17 +1476,20 @@ Deno.serve(async (req: Request) => {
     const wantsStream = Boolean(body.stream) && !jsonMode;
     const queryType = typeof body.queryType === "string" && body.queryType.trim() ? body.queryType.trim().slice(0, 40) : "doubt";
     const purpose = typeof body.purpose === "string" ? body.purpose.trim() : "";
+    const maxAllowedTokens = chatUser ? 8192 : 1024;
     const requestedMaxTokens =
       typeof body.maxOutputTokens === "number" && Number.isFinite(body.maxOutputTokens)
-        ? Math.min(8192, Math.max(256, Math.round(body.maxOutputTokens)))
+        ? Math.min(maxAllowedTokens, Math.max(256, Math.round(body.maxOutputTokens)))
         : wantsStream
-          ? 2048
-          : undefined;
+          ? Math.min(2048, maxAllowedTokens)
+          : chatUser
+            ? undefined
+            : 1024;
 
-    if (!prompt || prompt.length > 16000) {
-      return json({ error: "Prompt must be between 1 and 16000 characters" }, 400);
+    if (!prompt || prompt.length > (chatUser ? 16000 : 4000)) {
+      return json({ error: `Prompt must be between 1 and ${chatUser ? 16000 : 4000} characters` }, 400);
     }
-    if (systemPrompt.length > 8000) {
+    if (systemPrompt.length > (chatUser ? 8000 : 2000)) {
       return json({ error: "System prompt exceeds allowed length" }, 400);
     }
 
@@ -3086,7 +3102,7 @@ Deno.serve(async (req: Request) => {
 
   if (action === "test_key") {
     let apiKey = typeof body.apiKey === "string" && !body.apiKey.includes("••••") ? body.apiKey.trim() : "";
-    let provider = String(body.provider || "gemini").trim().toLowerCase();
+    let provider = String(body.provider || "").trim().toLowerCase();
     let model = String(body.model || "").trim();
 
     if (!apiKey && body.configId) {
@@ -3097,10 +3113,11 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
       if (!cfg) return json({ success: false, error: "Saved configuration not found" }, 404);
       apiKey = cfg.api_key;
-      provider = provider || cfg.provider;
+      provider = provider || String(cfg.provider || "").trim().toLowerCase();
       model = model || cfg.model;
     }
 
+    provider = provider || "gemini";
     if (!apiKey) return json({ success: false, error: "API key required for testing" }, 400);
     if (!ALLOWED_PROVIDERS.has(provider)) return json({ success: false, error: "Unsupported provider" }, 400);
 

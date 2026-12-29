@@ -35,7 +35,7 @@ jobs:
           cache: 'gradle'
 
       - name: Install Dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Resolve app version
         run: echo "APP_VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
@@ -70,22 +70,7 @@ jobs:
       - name: Make Gradlew Executable
         run: chmod +x android/gradlew
 
-      - name: Setup Signing Keystore from Secrets
-        env:
-          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
-        run: |
-          if [ -z "$KEYSTORE_B64" ]; then
-            echo "::error::SIGNING_KEYSTORE_BASE64 repository secret is missing."
-            exit 1
-          fi
-          echo "$KEYSTORE_B64" | base64 -d > android/app/release.keystore
-          chmod 600 android/app/release.keystore
-
       - name: Build Android Debug APK
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
         run: |
           cd android
           ./gradlew assembleDebug --no-daemon

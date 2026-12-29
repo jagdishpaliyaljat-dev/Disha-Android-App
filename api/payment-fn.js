@@ -6,6 +6,7 @@ const ALLOWED_FUNCTIONS = new Set([
 ]);
 
 const ALLOWED_ORIGINS = new Set([
+  'https://app.dishapyq.online',
   'https://dishapyq.online',
   'https://www.dishapyq.online',
   'https://localhost',
@@ -32,7 +33,7 @@ function isRateLimited(ip) {
 
 export default async function handler(req, res) {
   const origin = String(req.headers?.origin || '').trim();
-  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : 'https://dishapyq.online';
+  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : 'https://app.dishapyq.online';
   res.setHeader('Access-Control-Allow-Origin', allowOrigin);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -68,6 +69,7 @@ export default async function handler(req, res) {
       method: 'POST',
       headers,
       body: typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {}),
+      signal: AbortSignal.timeout(15000),
     });
 
     const text = await upstream.text();
@@ -75,6 +77,7 @@ export default async function handler(req, res) {
     try {
       return res.json(JSON.parse(text));
     } catch {
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
       return res.send(text);
     }
   } catch {

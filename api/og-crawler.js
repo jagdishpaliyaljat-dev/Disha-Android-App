@@ -242,7 +242,9 @@ async function resolveExamFallbackSeo(cleanRoute, supabaseUrl, supabaseKey) {
     (slug.split("-").length <= 2 ? formatSlugLabel(slug).split(" ")[0] : formatSlugLabel(slug));
   if (!term) return null;
   try {
-    const enc = encodeURIComponent(term);
+    const safeTerm = String(term).replace(/[,()*"]/g, " ").trim();
+    if (!safeTerm) return null;
+    const enc = encodeURIComponent(safeTerm);
     const resp = await fetch(
       `${supabaseUrl}/rest/v1/pyq_papers?select=id&is_published=eq.true&or=(title.ilike.*${enc}*,category.ilike.*${enc}*,exam_board.ilike.*${enc}*)&limit=1`,
       {
@@ -930,7 +932,9 @@ async function fetchExamYearsHtml(cleanRoute, supabaseUrl, supabaseKey) {
   };
   const term = termMap[slug] || formatSlugLabel(slug).split(" ")[0];
   if (!term) return { html: "", hasPapers: false, dbChecked: false };
-  const enc = encodeURIComponent(term);
+  const safeTerm = String(term).replace(/[,()*"]/g, " ").trim();
+  if (!safeTerm) return { html: "", hasPapers: false, dbChecked: false };
+  const enc = encodeURIComponent(safeTerm);
   const yearMatch = cleanRoute.match(/\/(\d{4})$/);
   const yearFilter = yearMatch ? `&paper_year=eq.${yearMatch[1]}` : "";
   try {
@@ -1519,6 +1523,18 @@ export default async function handler(req, res) {
     return res.status(foundCheck ? 200 : 404).end();
   }
 
+  const isSafeHref = (val) => {
+    const raw = String(val || "").trim();
+    if (!raw) return false;
+    if (/^\/(?!\/)/.test(raw)) return true;
+    try {
+      const parsed = new URL(raw);
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
+    } catch {
+      return false;
+    }
+  };
+
   const sanitizeArticleHtml = (rawHtml) => {
     if (typeof rawHtml !== "string" || !rawHtml.trim()) return "";
     const safeCodePoint = (num) => {
@@ -1531,21 +1547,30 @@ export default async function handler(req, res) {
     };
     const decodeEntities = (str) =>
       str
+        .replace(/&colon;/gi, ":")
+        .replace(/&tab;/gi, " ")
+        .replace(/&newline;/gi, " ")
         .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => safeCodePoint(parseInt(hex, 16)))
         .replace(/&#([0-9]+);?/g, (_, dec) => safeCodePoint(parseInt(dec, 10)));
-    return rawHtml
-      .replace(/<\s*(script|style|iframe|object|embed|form|input|button|svg|math|meta|base|link)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
-      .replace(/<\s*(script|style|iframe|object|embed|form|input|button|svg|math|meta|base|link)[^>]*\/?\s*>/gi, "")
-      .replace(/[\s/]+on[a-z0-9_-]*\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-      .replace(/[\s/]+(href|src|srcdoc|poster|action|xlink:href|formaction)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (match, attr, dq, sq, uq) => {
-        if (/^srcdoc$/i.test(attr)) return "";
-        const rawVal = dq ?? sq ?? uq ?? "";
-        const normalized = decodeEntities(rawVal).replace(/[\s\u0000-\u001f]+/g, "").toLowerCase();
-        if (/^(javascript|vbscript|data:text\/html|data:image\/svg\+xml):/.test(normalized) || normalized.startsWith("javascript:") || normalized.startsWith("vbscript:")) {
-          return ` ${attr}="#"`;
-        }
-        return match;
-      });
+    let cleaned = rawHtml;
+    for (let pass = 0; pass < 4; pass++) {
+      const next = cleaned
+        .replace(/<\s*(script|style|iframe|object|embed|form|input|button|svg|math|meta|base|link)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+        .replace(/<\s*(script|style|iframe|object|embed|form|input|button|svg|math|meta|base|link)[^>]*\/?\s*>/gi, "")
+        .replace(/[\s/]+on[a-z0-9_-]*\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+        .replace(/[\s/]+(href|src|srcdoc|poster|action|xlink:href|formaction)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (match, attr, dq, sq, uq) => {
+          if (/^srcdoc$/i.test(attr)) return "";
+          const rawVal = dq ?? sq ?? uq ?? "";
+          const normalized = decodeEntities(rawVal).replace(/[\s\u0000-\u001f]+/g, "").toLowerCase();
+          if (/^(javascript|vbscript|data:text\/html|data:image\/svg\+xml):/.test(normalized) || normalized.startsWith("javascript:") || normalized.startsWith("vbscript:")) {
+            return ` ${attr}="#"`;
+          }
+          return match;
+        });
+      if (next === cleaned) break;
+      cleaned = next;
+    }
+    return cleaned;
   };
 
   const renderArticleBodyHtml = (art) => {
@@ -1583,7 +1608,7 @@ export default async function handler(req, res) {
           if (b.type === "list" && Array.isArray(b.items)) {
             return `<ul>${b.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
           }
-          if (b.type === "cta" && b.ctaUrl) {
+          if (b.type === "cta" && b.ctaUrl && isSafeHref(b.ctaUrl)) {
             return `<p><a href="${escapeHtml(b.ctaUrl)}">${escapeHtml(b.ctaText || text)}</a></p>`;
           }
           return `<p>${text}</p>`;

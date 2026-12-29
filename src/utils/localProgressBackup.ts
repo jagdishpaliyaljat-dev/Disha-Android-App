@@ -77,7 +77,11 @@ export function restoreLocalProgressBackupFromText(rawJson: string): RestoreLoca
   if (!rawJson || typeof rawJson !== "string") {
     return { ok: false, restoredKeys: [], error: "बैकअप फ़ाइल खाली है।" };
   }
-  if (rawJson.length > MAX_LOCAL_PROGRESS_BACKUP_BYTES) {
+  const byteLength =
+    typeof TextEncoder !== "undefined"
+      ? new TextEncoder().encode(rawJson).byteLength
+      : rawJson.length * 2;
+  if (byteLength > MAX_LOCAL_PROGRESS_BACKUP_BYTES) {
     return { ok: false, restoredKeys: [], error: "बैकअप फ़ाइल बहुत बड़ी है (अधिकतम 10 MB)।" };
   }
 
@@ -111,6 +115,14 @@ export function restoreLocalProgressBackupFromText(rawJson: string): RestoreLoca
     if (!ALLOWED_KEY_SET.has(key)) continue;
     if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
     const val = data[key];
+    if (val === undefined || typeof val === "function" || typeof val === "symbol") continue;
+    if (typeof val === "string") {
+      try {
+        JSON.parse(val);
+      } catch {
+        continue;
+      }
+    }
     try {
       const serialized = typeof val === "string" ? val : JSON.stringify(val);
       localStorage.setItem(key, serialized);

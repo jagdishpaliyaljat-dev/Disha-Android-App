@@ -139,7 +139,13 @@ export function openCashfreeHostedCheckout(paymentSessionId: string, mode: "prod
 
 function openWebCheckoutSafely(url: string): void {
   if (typeof window === "undefined" || !url) return;
-  const popup = window.open(url, "_blank", "noopener");
+  try {
+    const parsed = new URL(url, window.location.origin);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return;
+  } catch {
+    return;
+  }
+  const popup = window.open(url, "_blank", "noopener,noreferrer");
   if (!popup || popup.closed) {
     window.location.href = url;
   }

@@ -41,6 +41,11 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (file('release.keystore').exists() && System.getenv('KEYSTORE_PASSWORD')) {
                 signingConfig signingConfigs.release
+            } else if (!project.hasProperty('allowUnsignedRelease')) {
+                def wantsRelease = gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') }
+                if (wantsRelease) {
+                    throw new GradleException('Release signing keystore or KEYSTORE_PASSWORD missing. Pass -PallowUnsignedRelease=true to explicitly allow an unsigned build.')
+                }
             }
         }
     }

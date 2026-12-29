@@ -66,7 +66,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  if (String(process.env.DISABLE_LEGACY_AI_PROXY || '').trim().toLowerCase() === 'true') {
+  if (String(process.env.ENABLE_LEGACY_AI_PROXY || '').trim().toLowerCase() !== 'true') {
     return res.status(410).json({
       code: 'LEGACY_AI_PROXY_DISABLED',
       error: 'Legacy AI proxy is disabled. Use Supabase ai-gateway instead.',

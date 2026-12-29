@@ -12,21 +12,45 @@ export const PWAUpdateToast: React.FC = () => {
 };
 
 const PWAUpdateToastInner: React.FC = () => {
+  const intervalRef = React.useRef<number | null>(null);
+  const visibilityHandlerRef = React.useRef<(() => void) | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (intervalRef.current !== null) {
+        window.clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      if (visibilityHandlerRef.current) {
+        document.removeEventListener("visibilitychange", visibilityHandlerRef.current);
+        visibilityHandlerRef.current = null;
+      }
+    };
+  }, []);
+
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
   } = useRegisterSW({
     onRegistered(r) {
       if (!r || !import.meta.env.PROD) return;
+      if (intervalRef.current !== null) {
+        window.clearInterval(intervalRef.current);
+      }
+      if (visibilityHandlerRef.current) {
+        document.removeEventListener("visibilitychange", visibilityHandlerRef.current);
+      }
       // Check for new deployments hourly and when the user returns to the app
       const checkForUpdate = () => {
         if (typeof navigator !== "undefined" && navigator.onLine === false) return;
         r.update().catch(() => {});
       };
-      window.setInterval(checkForUpdate, 60 * 60 * 1000);
-      document.addEventListener("visibilitychange", () => {
+      const onVisibility = () => {
         if (document.visibilityState === "visible") checkForUpdate();
-      });
+      };
+      intervalRef.current = window.setInterval(checkForUpdate, 60 * 60 * 1000);
+      visibilityHandlerRef.current = onVisibility;
+      document.addEventListener("visibilitychange", onVisibility);
     },
     onRegisterError(error) {
       console.warn('SW registration notice:', error);

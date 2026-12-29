@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,7 +32,7 @@ jobs:
         run: node scripts/code_lock.mjs verify
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Typecheck
         run: pnpm run lint
@@ -80,6 +83,11 @@ jobs:
           tests/zero-realtime-students.test.ts
           tests/supabase-egress-log-fixes.test.ts
           tests/device-only-attempt-answers.test.ts
+          tests/p0-security-hardening-20261234.test.ts
+          tests/profiles-rls-migration.test.ts
+          tests/secdef-searchpath-migration.test.ts
+          tests/coins-and-ads-fix.test.ts
+          tests/disha-ai-chat-audit-fixes.test.ts
           src/utils/__tests__/matchFollowingPipeline.test.ts
           --testTimeout=20000
 

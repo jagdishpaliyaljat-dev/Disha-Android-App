@@ -78,8 +78,13 @@ export const QuestionsProvider: React.FC<{ children: ReactNode }> = ({ children 
     });
   }, []);
 
+  const contextValue = React.useMemo(
+    () => ({ questionsStore, setQuestionsStore, updateStore }),
+    [questionsStore, setQuestionsStore, updateStore]
+  );
+
   return (
-    <QuestionsContext.Provider value={{ questionsStore, setQuestionsStore, updateStore }}>
+    <QuestionsContext.Provider value={contextValue}>
       {children}
     </QuestionsContext.Provider>
   );
