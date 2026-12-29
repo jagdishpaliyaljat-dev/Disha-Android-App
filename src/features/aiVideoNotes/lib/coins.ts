@@ -204,11 +204,7 @@ export async function syncCoinWalletFromCloud(userId?: string): Promise<number> 
   const localBal = getVideoNotesCoins(userId)
   if (!isCloudWalletEligible(userId)) return localBal
   try {
-    const rawStarter = getVideoNotesCoinRules().newUserCoins
-    const starter = Number.isFinite(rawStarter) && rawStarter >= 0 ? rawStarter : INITIAL_NEW_USER_COINS
-    const { data, error } = await supabase.rpc('get_or_init_coin_wallet', {
-      p_starter_coins: starter,
-    })
+    const { data, error } = await supabase.rpc('get_or_init_coin_wallet')
     if (error) {
       if (!isMissingRpcError(error)) {
         console.warn('[Coins] cloud wallet sync failed:', error.message)
@@ -218,9 +214,12 @@ export async function syncCoinWalletFromCloud(userId?: string): Promise<number> 
     if (data?.success && Number.isFinite(Number(data.balance))) {
       const bal = setVideoNotesCoins(Number(data.balance), userId)
       if (data.starter_credited && typeof window !== 'undefined') {
+        const creditedAmount = Number.isFinite(Number(data.starter_amount))
+          ? Number(data.starter_amount)
+          : INITIAL_NEW_USER_COINS
         window.dispatchEvent(
           new CustomEvent('disha_starter_coins_credited', {
-            detail: { userId, amount: starter, balance: bal },
+            detail: { userId, amount: creditedAmount, balance: bal },
           })
         )
       }
@@ -233,29 +232,29 @@ export async function syncCoinWalletFromCloud(userId?: string): Promise<number> 
 }
 
 /**
- * Credits rewarded coins atomically in Supabase when available, keeping localStorage synced.
+ * Credits rewarded coins through the server-authoritative claim-rewarded-ad
+ * Edge Function (which reads reward amount & daily cap from app_settings).
  */
 export async function addVideoNotesCoinsAsync(
   amount: number = COINS_PER_REWARDED_AD,
   userId?: string,
   token?: string
 ): Promise<number> {
-  const rules = getVideoNotesCoinRules()
   if (!isCloudWalletEligible(userId)) {
     return addVideoNotesCoins(amount, userId)
   }
+  const currentBal = getVideoNotesCoins(userId)
   try {
     const refToken = token || `vn_ad_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`
-    const { data, error } = await supabase.rpc('credit_coin_wallet_reward', {
-      p_amount: Math.max(1, Math.floor(Number(amount) || rules.coinsPerRewardedAd)),
-      p_token: refToken,
-      p_daily_limit: rules.dailyRewardedLimit > 0 ? rules.dailyRewardedLimit : 0,
+    const { data, error } = await supabase.functions.invoke('claim-rewarded-ad', {
+      body: {
+        rewardType: 'video_notes_coins',
+        token: refToken,
+      },
     })
     if (error) {
-      if (!isMissingRpcError(error)) {
-        console.warn('[Coins] cloud credit failed, falling back locally:', error.message)
-      }
-      return addVideoNotesCoins(amount, userId)
+      console.warn('[Coins] claim-rewarded-ad failed:', error.message)
+      return syncCoinWalletFromCloud(userId)
     }
     if (data?.success && Number.isFinite(Number(data.balance))) {
       return setVideoNotesCoins(Number(data.balance), userId)
@@ -264,46 +263,27 @@ export async function addVideoNotesCoinsAsync(
       return setVideoNotesCoins(Number(data.balance), userId)
     }
   } catch (err) {
-    console.warn('[Coins] cloud credit fallback:', err)
+    console.warn('[Coins] claim-rewarded-ad error:', err)
   }
-  return addVideoNotesCoins(amount, userId)
+  return currentBal
 }
 
 /**
- * Deducts coins atomically in Supabase when available, keeping localStorage synced.
+ * Refreshes the authoritative cloud balance after ai-gateway performs
+ * server-side coin deduction. Only deducts locally for offline/guest/test flows.
  */
 export async function spendVideoNotesCoinsAsync(
   cost: number,
   userId?: string,
-  videoId?: string
+  _videoId?: string
 ): Promise<{ spent: number; remaining: number }> {
   const needed = Math.max(1, Math.floor(Number.isFinite(cost) ? cost : 1))
   if (!isCloudWalletEligible(userId)) {
     return spendVideoNotesCoins(needed, userId)
   }
-  try {
-    const { data, error } = await supabase.rpc('spend_coin_wallet', {
-      p_cost: needed,
-      p_video_id: videoId || null,
-    })
-    if (error) {
-      if (!isMissingRpcError(error)) {
-        console.warn('[Coins] cloud spend failed, falling back locally:', error.message)
-      }
-      return spendVideoNotesCoins(needed, userId)
-    }
-    if (data?.success && Number.isFinite(Number(data.balance))) {
-      const remaining = setVideoNotesCoins(Number(data.balance), userId)
-      return { spent: Number(data.spent ?? needed), remaining }
-    }
-    if (data?.insufficient && Number.isFinite(Number(data.balance))) {
-      const remaining = setVideoNotesCoins(Number(data.balance), userId)
-      return { spent: 0, remaining }
-    }
-  } catch (err) {
-    console.warn('[Coins] cloud spend fallback:', err)
-  }
-  return spendVideoNotesCoins(needed, userId)
+  const previous = getVideoNotesCoins(userId)
+  const remaining = await syncCoinWalletFromCloud(userId)
+  return { spent: Math.max(0, previous - remaining), remaining }
 }
 
 export function resetVideoNotesWalletForTesting(): void {

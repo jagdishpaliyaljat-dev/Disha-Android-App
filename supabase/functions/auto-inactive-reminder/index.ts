@@ -22,6 +22,24 @@ function pemToArrayBuffer(pem: string): ArrayBuffer {
   return bytes.buffer;
 }
 
+const OAUTH_REQUEST_TIMEOUT_MS = 8000;
+
+async function constantTimeEqualsSha256(a: string, b: string): Promise<boolean> {
+  if (!a || !b) return false;
+  const enc = new TextEncoder();
+  const [hashA, hashB] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(a)),
+    crypto.subtle.digest("SHA-256", enc.encode(b)),
+  ]);
+  const bytesA = new Uint8Array(hashA);
+  const bytesB = new Uint8Array(hashB);
+  let diff = 0;
+  for (let i = 0; i < bytesA.length; i++) {
+    diff |= bytesA[i] ^ bytesB[i];
+  }
+  return diff === 0;
+}
+
 async function getGoogleAccessToken(sa: {
   client_email: string;
   private_key: string;
@@ -59,10 +77,11 @@ async function getGoogleAccessToken(sa: {
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion: jwt,
     }),
+    signal: AbortSignal.timeout(OAUTH_REQUEST_TIMEOUT_MS),
   });
   const data = await resp.json();
   if (!resp.ok || !data.access_token) {
-    throw new Error(data.error_description || "OAuth failed");
+    throw new Error("OAuth token exchange failed");
   }
   return data.access_token;
 }
@@ -77,11 +96,33 @@ async function runBatched<T>(
   }
 }
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  if (req.method !== "POST") {
+    return new Response(
+      JSON.stringify({ success: false, error: "Method not allowed" }),
+      { status: 405, headers: { "Content-Type": "application/json" } }
+    );
+  }
+
   try {
+    const cronSecret = (Deno.env.get("CRON_SECRET") || Deno.env.get("RECONCILE_SECRET") || "").trim();
+    const provided = (req.headers.get("x-cron-secret") || req.headers.get("x-reconcile-secret") || "").trim();
+    if (!cronSecret || !(await constantTimeEqualsSha256(provided, cronSecret))) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Unauthorized" }),
+        { status: 401, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     const rawSa = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON") || "";
+    if (!supabaseUrl || !serviceKey) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Server not configured" }),
+        { status: 500, headers: { "Content-Type": "application/json" } }
+      );
+    }
     const admin = createClient(supabaseUrl, serviceKey);
 
     const threeDaysAgo = new Date(Date.now() - 3 * 86400_000).toISOString();
@@ -95,8 +136,9 @@ Deno.serve(async () => {
       .limit(200);
 
     if (inactiveErr) {
+      console.error("[auto-inactive-reminder] profile query error:", inactiveErr.message);
       return new Response(
-        JSON.stringify({ success: false, error: inactiveErr.message }),
+        JSON.stringify({ success: false, error: "Failed to query inactive users" }),
         { status: 500, headers: { "Content-Type": "application/json" } }
       );
     }
@@ -143,7 +185,14 @@ Deno.serve(async () => {
       };
     });
 
-    await admin.from("user_direct_notifications").insert(inboxRows);
+    const { error: insertErr } = await admin.from("user_direct_notifications").insert(inboxRows);
+    if (insertErr) {
+      console.error("[auto-inactive-reminder] inbox insert error:", insertErr.message);
+      return new Response(
+        JSON.stringify({ success: false, error: "Failed to create reminder notifications" }),
+        { status: 500, headers: { "Content-Type": "application/json" } }
+      );
+    }
 
     let pushSent = 0;
     const staleIds: string[] = [];
@@ -223,8 +272,9 @@ Deno.serve(async () => {
       { headers: { "Content-Type": "application/json" } }
     );
   } catch (err: any) {
+    console.error("[auto-inactive-reminder] unhandled error:", err?.message || String(err));
     return new Response(
-      JSON.stringify({ success: false, error: err?.message || "Internal error" }),
+      JSON.stringify({ success: false, error: "Internal server error" }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }

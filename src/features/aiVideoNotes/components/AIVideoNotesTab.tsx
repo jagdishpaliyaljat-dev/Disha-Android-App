@@ -874,12 +874,18 @@ export function AIVideoNotesTab({
       const outcome = await triggerRewardedAdDetailed(
         'video_notes_coins',
         (amount) => {
+          const prevBal = getVideoNotesCoins(userId)
           const earned = amount || latestRules.coinsPerRewardedAd
           void addVideoNotesCoinsAsync(earned, userId).then((next) => {
             setCoins(next)
             setCoinRules(getVideoNotesCoinRules())
-            setError(null)
-            setNotice(`Reward Unlocked! +${earned} coins mile • Balance: ${next} coins`)
+            const credited = Math.max(0, next - prevBal)
+            if (credited > 0) {
+              setError(null)
+              setNotice(`Reward Unlocked! +${credited} coins mile • Balance: ${next} coins`)
+            } else {
+              setNotice(`Reward abhi verify nahi hua. Balance: ${next} coins`)
+            }
           })
         },
         isPro,

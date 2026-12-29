@@ -2233,37 +2233,118 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // Server-side coin wallet check (skipped for plan/chunk follow-ups, VIP/Admin,
-    // or when user_coin_wallets table has not been migrated yet).
-    if (!vnIsPlanCall && !vnIsChunkCall) {
+    // Server-side coin wallet check & authoritative charge helper.
+    // Closes the chunk-mode free bypass and fail-open wallet bypass.
+    let vnChargeRequired = false;
+    let vnCoinBalanceAfter: number | null = null;
+    const vnVideoIdForCharge = String(body.videoId || "").trim().slice(0, 80);
+    const chargeVideoNotesCoin = async (chargeSuffix: string): Promise<{ spent: number; balance: number | null }> => {
+      if (!vnChargeRequired) return { spent: 0, balance: vnCoinBalanceAfter };
       try {
-        let isExempt = false;
-        try {
-          const { data: prof } = await adminClient
-            .from("profiles")
-            .select("role, is_premium, premium_until")
-            .eq("id", vnUser.id)
-            .maybeSingle();
-          const role = String(prof?.role || "").toLowerCase();
-          const premiumUntilMs = prof?.premium_until ? new Date(prof.premium_until).getTime() : 0;
-          const activeVip = Boolean(prof?.is_premium) && (!prof?.premium_until || premiumUntilMs > Date.now());
-          isExempt = role === "admin" || role === "super_admin" || activeVip;
-        } catch {}
+        const hourBucket = new Date().toISOString().slice(0, 13);
+        const refId = `${vnUser.id}:${vnVideoIdForCharge || "video"}:${chargeSuffix}:${hourBucket}`;
+        const { data: spendData, error: spendErr } = await adminClient.rpc("service_spend_coin_wallet", {
+          p_user_id: vnUser.id,
+          p_cost: 1,
+          p_video_id: vnVideoIdForCharge || null,
+          p_ref_id: refId,
+        });
+        if (spendErr) {
+          console.error("[ai-gateway] service_spend_coin_wallet error:", spendErr.message);
+          return { spent: 0, balance: vnCoinBalanceAfter };
+        }
+        const nextBal = typeof spendData?.balance === "number" ? spendData.balance : vnCoinBalanceAfter;
+        vnCoinBalanceAfter = nextBal;
+        return {
+          spent: typeof spendData?.spent === "number" ? spendData.spent : 0,
+          balance: nextBal,
+        };
+      } catch (err) {
+        console.error("[ai-gateway] coin charge failed:", err instanceof Error ? err.message : String(err));
+        return { spent: 0, balance: vnCoinBalanceAfter };
+      }
+    };
 
-        if (!isExempt) {
-          const { data: wallet, error: walletErr } = await adminClient
-            .from("user_coin_wallets")
-            .select("balance")
-            .eq("user_id", vnUser.id)
-            .maybeSingle();
-          if (!walletErr && wallet && typeof wallet.balance === "number" && wallet.balance < 1) {
+    if (!vnIsPlanCall) {
+      let isExempt = false;
+      let requireCoins = true;
+      try {
+        const [{ data: prof }, { data: admobCfgRow }] = await Promise.all([
+          adminClient
+            .from("profiles")
+            .select("role, staff_role, staff_status, is_premium, premium_until")
+            .eq("id", vnUser.id)
+            .maybeSingle(),
+          adminClient
+            .from("app_settings")
+            .select("value")
+            .eq("key", "admob_config")
+            .maybeSingle(),
+        ]);
+        const role = String(prof?.role || "").toLowerCase();
+        const staffRole = String(prof?.staff_role || "").toLowerCase();
+        const staffStatus = String(prof?.staff_status || "active").toLowerCase();
+        const isActiveAdmin =
+          role === "admin" ||
+          role === "super_admin" ||
+          (staffStatus === "active" && (staffRole === "admin" || staffRole === "super_admin"));
+        const premiumUntilMs = prof?.premium_until ? new Date(prof.premium_until).getTime() : 0;
+        const activeVip = Boolean(prof?.is_premium) && (!prof?.premium_until || premiumUntilMs > Date.now());
+        isExempt = isActiveAdmin || activeVip;
+        if (admobCfgRow?.value?.videoNotesCoins?.requireCoins === false) {
+          requireCoins = false;
+        }
+      } catch (err) {
+        console.error("[ai-gateway] video_notes entitlement lookup error:", err instanceof Error ? err.message : String(err));
+      }
+
+      if (!isExempt && requireCoins) {
+        vnChargeRequired = true;
+        // Initialize wallet safely if missing (uses server starter coin config)
+        let walletBalance: number | null = null;
+        let missingMigration = false;
+        const { data: walletData, error: walletInitErr } = await adminClient.rpc("service_get_or_init_coin_wallet", {
+          p_user_id: vnUser.id,
+        });
+        if (walletInitErr) {
+          const msg = String(walletInitErr.message || "");
+          const code = String((walletInitErr as any).code || "");
+          if (code === "42883" || code === "PGRST202" || /does not exist|could not find the function/i.test(msg)) {
+            // Fallback to direct balance check if 20261234 has not been applied yet
+            const { data: wallet, error: walletErr } = await adminClient
+              .from("user_coin_wallets")
+              .select("balance")
+              .eq("user_id", vnUser.id)
+              .maybeSingle();
+            if (walletErr) {
+              missingMigration = /does not exist/i.test(String(walletErr.message || ""));
+              if (!missingMigration) {
+                return json({ error: "Coin balance check failed. Please retry." }, 503);
+              }
+            } else if (wallet && typeof wallet.balance === "number") {
+              walletBalance = wallet.balance;
+            }
+          } else {
+            return json({ error: "Coin balance check failed. Please retry." }, 503);
+          }
+        } else if (walletData?.success && typeof walletData.balance === "number") {
+          walletBalance = walletData.balance;
+        } else if (walletData && !walletData.success) {
+          return json({ code: "INSUFFICIENT_COINS", error: "Aapke paas coins khatam ho gaye hain. Short Ad dekhkar free coins paao aur dobara try karo." }, 402);
+        }
+
+        if (!missingMigration) {
+          if (walletBalance === null || walletBalance < 1) {
             return json({
               code: "INSUFFICIENT_COINS",
               error: "Aapke paas coins khatam ho gaye hain. Short Ad dekhkar free coins paao aur dobara try karo.",
             }, 402);
           }
+          vnCoinBalanceAfter = walletBalance;
+        } else {
+          vnChargeRequired = false;
         }
-      } catch {}
+      }
     }
 
     const videoUrl = typeof body.videoUrl === "string" ? body.videoUrl.trim().slice(0, 300) : "";
@@ -2523,9 +2604,11 @@ Deno.serve(async (req: Request) => {
             queryType: isFinalChunk ? "video_notes" : "video_notes_chunk", prompt: vnPromptLabel, responseText: result.text, usage,
             latencyMs: Date.now() - t0, status: "success", firstTokenMs: null, attempts: 1,
           });
+          const charge = await chargeVideoNotesCoin(`chunk_${chunkIndex}`);
           return json({
             text: result.text, model: result.model, provider: candidate.provider, usage, serverTelemetryLogged,
             chunkIndex, chunkCount: chunks.length,
+            coinsSpent: charge.spent, coinBalance: charge.balance,
           }, 200);
         } catch (err: any) {
           const st = Number(err?.status || 500);
@@ -2721,7 +2804,8 @@ Deno.serve(async (req: Request) => {
           queryType: "video_notes", prompt: vnPromptLabel, responseText: text, usage,
           latencyMs: Date.now() - t0, status: "success", firstTokenMs: null, attempts: 1,
         });
-        return json({ text, model: mName, provider: "gemini", usage, serverTelemetryLogged }, 200);
+        const charge = await chargeVideoNotesCoin("full");
+        return json({ text, model: mName, provider: "gemini", usage, serverTelemetryLogged, coinsSpent: charge.spent, coinBalance: charge.balance }, 200);
       }
       if (stopAllCandidates) break;
     }
@@ -2767,7 +2851,8 @@ Deno.serve(async (req: Request) => {
               queryType: "video_notes", prompt: vnPromptLabel, responseText: result.text, usage,
               latencyMs: Date.now() - t0, status: "success", firstTokenMs: null, attempts: 1,
             });
-            return json({ text: result.text, model: result.model, provider: candidate.provider, usage, serverTelemetryLogged }, 200);
+            const charge = await chargeVideoNotesCoin("full");
+            return json({ text: result.text, model: result.model, provider: candidate.provider, usage, serverTelemetryLogged, coinsSpent: charge.spent, coinBalance: charge.balance }, 200);
           } catch (err: any) {
             const st = Number(err?.status || 500);
             lastErrorMsg = String(err?.message || lastErrorMsg);

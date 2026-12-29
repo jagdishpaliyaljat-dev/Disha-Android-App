@@ -365,13 +365,14 @@ export function grantBonusDailyQuota(
       localStorage.setItem(key, String(nextBonus));
     } catch {}
   }
-  if (!isTestEnvironment() && isSupabaseConfigured() && userId) {
+  if (!isTestEnvironment() && isSupabaseConfigured() && userId && featureKey === "ai_tutor") {
     try {
       Promise.resolve(
-        supabase.rpc("grant_daily_feature_bonus", {
-          p_feature_key: featureKey,
-          p_amount: safeBonus,
-          p_idempotency_key: idempotencyKey || `bonus_${featureKey}_${todayKey}_${Date.now()}`,
+        supabase.functions.invoke("claim-rewarded-ad", {
+          body: {
+            rewardType: "ai_doubts",
+            token: idempotencyKey || `bonus_${featureKey}_${todayKey}_${Date.now()}`,
+          },
         })
       ).catch(() => {});
     } catch {}

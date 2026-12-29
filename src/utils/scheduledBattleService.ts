@@ -1039,39 +1039,30 @@ export function subscribeToScheduledBattles(onChange: () => void): () => void {
     };
   }
 
-  let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   let unsubscribed = false;
-  const scheduleRefresh = () => {
+  let pollTimer: ReturnType<typeof setTimeout> | null = null;
+  const scheduleNextPoll = () => {
     if (unsubscribed) return;
-    if (debounceTimer) clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      debounceTimer = null;
-      if (!unsubscribed) onChange();
-    }, 800 + Math.floor(Math.random() * 700)); // jitter prevents thundering herd across thousands of users
-  };
-  try {
-    const channel = supabase
-      .channel(`scheduled_battles_rt_${Date.now()}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "scheduled_battles" },
-        scheduleRefresh
-      )
-      .subscribe();
-    return () => {
-      unsubscribed = true;
-      document.removeEventListener("visibilitychange", handleVisibility);
-      if (debounceTimer) {
-        clearTimeout(debounceTimer);
-        debounceTimer = null;
+    if (pollTimer) clearTimeout(pollTimer);
+    // Lightweight jittered polling replaces raw scheduled_battles Realtime rows
+    // so unmasked answer keys & admin PII are never broadcast over websockets.
+    const delayMs = 20_000 + Math.floor(Math.random() * 5_000);
+    pollTimer = setTimeout(() => {
+      pollTimer = null;
+      if (!unsubscribed && document.visibilityState === "visible") {
+        onChange();
       }
-      try {
-        supabase.removeChannel(channel);
-      } catch {}
-    };
-  } catch {
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibility);
-    };
-  }
+      scheduleNextPoll();
+    }, delayMs);
+  };
+  scheduleNextPoll();
+
+  return () => {
+    unsubscribed = true;
+    document.removeEventListener("visibilitychange", handleVisibility);
+    if (pollTimer) {
+      clearTimeout(pollTimer);
+      pollTimer = null;
+    }
+  };
 }
