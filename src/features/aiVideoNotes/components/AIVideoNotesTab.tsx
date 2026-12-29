@@ -13,6 +13,7 @@ import {
   Info,
   Layers,
   Loader2,
+  LogIn,
   Play,
   Printer,
   RotateCcw,
@@ -26,7 +27,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { AppIcon } from '../../../components/ui/AppIcon'
 import type { ActiveTab } from '../../../types'
 import { useBackHandler } from '../../../hooks/useBackHandler'
-import { loadUserProfile } from '../../../utils/userProfileStorage'
+import { isProfileAuthenticated, loadUserProfile } from '../../../utils/userProfileStorage'
 import { isAdFreeEntitled } from '../../../services/payment/featureAccessService'
 import { isVipProgramEnabled } from '../../../services/payment/premiumConfigService'
 import {
@@ -520,7 +521,7 @@ export function AIVideoNotesTab({
   const [link, setLink] = React.useState('')
   const [language, setLanguage] = React.useState<NotesLang>('hi')
   const [style, setStyle] = React.useState<NotesStyle>('detailed')
-  const [mcqChoice, setMcqChoice] = React.useState<'10' | '20' | '30' | 'auto'>('10')
+  const [mcqChoice, setMcqChoice] = React.useState<'10' | '20' | '30' | 'auto'>('auto')
   const [error, setError] = React.useState<string | null>(null)
   const [notice, setNotice] = React.useState<string | null>(null)
   const [step, setStep] = React.useState(0)
@@ -536,10 +537,13 @@ export function AIVideoNotesTab({
   const [processingTarget, setProcessingTarget] = React.useState<{ videoId?: string; title?: string } | null>(null)
   const [interruptedJob, setInterruptedJob] = React.useState<PersistedVideoNotesJob | null>(null)
   const [userProfile, setUserProfile] = React.useState(() => loadUserProfile())
+  const isLoggedIn = isProfileAuthenticated(userProfile)
   const userId = userProfile?.id || (userProfile as { uid?: string } | null)?.uid || 'guest'
   const [isPro, setIsPro] = React.useState<boolean>(() => isAdFreeEntitled(loadUserProfile()))
   const [coins, setCoins] = React.useState<number>(() => getVideoNotesCoins(userId))
   const [coinRules, setCoinRules] = React.useState(() => getVideoNotesCoinRules())
+  const isUnlimitedAds = coinRules.dailyRewardedLimit <= 0
+  const isAdLimitReached = !isUnlimitedAds && coinRules.dailyRewardedUsed >= coinRules.dailyRewardedLimit
   const [isWatchingAd, setIsWatchingAd] = React.useState(false)
   const [printOptions, setPrintOptions] = React.useState<NotesPrintOptions>(() => loadPrintOptions())
   const [isPreparingPrint, setIsPreparingPrint] = React.useState(false)
@@ -780,6 +784,11 @@ export function AIVideoNotesTab({
 
   const handleGenerate = async () => {
     if (view === 'processing') return
+    if (!isLoggedIn) {
+      setError('Video Notes banane ke liye pehle login karein.')
+      window.dispatchEvent(new CustomEvent('open_login_modal'))
+      return
+    }
     const parsed = parseYouTubeUrl(link)
     if (!parsed) {
       if (parseYouTubePlaylistUrl(link)) {
@@ -820,6 +829,11 @@ export function AIVideoNotesTab({
 
   const handleResumeInterrupted = () => {
     if (!interruptedJob) return
+    if (!isLoggedIn) {
+      setError('Video Notes resume karne ke liye pehle login karein.')
+      window.dispatchEvent(new CustomEvent('open_login_modal'))
+      return
+    }
     setLink(interruptedJob.url)
     setLanguage(interruptedJob.options.language)
     setStyle(interruptedJob.options.style)
@@ -839,13 +853,19 @@ export function AIVideoNotesTab({
 
   const handleWatchAdForCoins = async () => {
     if (isWatchingAd) return
+    if (!isLoggedIn) {
+      setNotice('Coins save karne ke liye pehle login karein.')
+      window.dispatchEvent(new CustomEvent('open_login_modal'))
+      return
+    }
     const latestRules = getVideoNotesCoinRules()
     setCoinRules(latestRules)
     if (!latestRules.rewardedEnabled) {
       setNotice('Rewarded ads abhi admin dwara paused hain.')
       return
     }
-    if (latestRules.dailyRewardedUsed >= latestRules.dailyRewardedLimit) {
+    const latestUnlimited = latestRules.dailyRewardedLimit <= 0
+    if (!latestUnlimited && latestRules.dailyRewardedUsed >= latestRules.dailyRewardedLimit) {
       setNotice(`Aaj ki ad limit (${latestRules.dailyRewardedLimit}/${latestRules.dailyRewardedLimit}) puri ho gayi. Kal dobara try karo.`)
       return
     }
@@ -868,9 +888,10 @@ export function AIVideoNotesTab({
       if (!outcome.shown) {
         const refreshedRules = getVideoNotesCoinRules()
         setCoinRules(refreshedRules)
+        const refreshedUnlimited = refreshedRules.dailyRewardedLimit <= 0
         setNotice(
           outcome.message ||
-            (refreshedRules.dailyRewardedUsed >= refreshedRules.dailyRewardedLimit
+            (!refreshedUnlimited && refreshedRules.dailyRewardedUsed >= refreshedRules.dailyRewardedLimit
               ? `Aaj ki ad limit (${refreshedRules.dailyRewardedLimit}/${refreshedRules.dailyRewardedLimit}) puri ho gayi.`
               : 'Abhi video ad available nahi hai. Thodi der baad try karo.')
         )
@@ -1255,7 +1276,7 @@ export function AIVideoNotesTab({
                         { value: '10', label: '10' },
                         { value: '20', label: '20' },
                         { value: '30', label: '30' },
-                        { value: 'auto', label: 'Auto' },
+                        { value: 'auto', label: 'All / Auto' },
                       ]}
                       onChange={(v) => setMcqChoice(v)}
                     />
@@ -1267,17 +1288,26 @@ export function AIVideoNotesTab({
                   <div role="alert" className="rounded-2xl bg-rose-500/10 border border-rose-500/25 p-3.5 space-y-2.5">
                     <p className="text-xs sm:text-sm leading-relaxed text-rose-700 dark:text-rose-200">{error}</p>
                     <div className="flex flex-wrap gap-2">
-                      {!isPro && coinRules.requireCoins && coinRules.rewardedEnabled && (
+                      {!isLoggedIn && (
+                        <button
+                          type="button"
+                          onClick={() => window.dispatchEvent(new CustomEvent('open_login_modal'))}
+                          className="min-h-[40px] flex items-center gap-1.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-bold text-white transition-ui cursor-pointer"
+                        >
+                          <LogIn className="h-3.5 w-3.5" /> Login karein
+                        </button>
+                      )}
+                      {isLoggedIn && !isPro && coinRules.requireCoins && coinRules.rewardedEnabled && (
                         <button
                           type="button"
                           onClick={() => void handleWatchAdForCoins()}
-                          disabled={isWatchingAd || coinRules.dailyRewardedUsed >= coinRules.dailyRewardedLimit}
+                          disabled={isWatchingAd || isAdLimitReached}
                           className="min-h-[40px] flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3.5 text-xs font-bold text-white transition-ui disabled:opacity-60 cursor-pointer"
                         >
                           <Video className="h-3.5 w-3.5" /> Short Ad dekhein (+{coinRules.coinsPerRewardedAd})
                         </button>
                       )}
-                      {!isPro && coinRules.requireCoins && isVipProgramEnabled() && (
+                      {isLoggedIn && !isPro && coinRules.requireCoins && isVipProgramEnabled() && (
                         <button
                           type="button"
                           onClick={() =>
@@ -1319,7 +1349,11 @@ export function AIVideoNotesTab({
                         : 'bg-disha-purple hover:bg-disha-purple-deep'
                     }`}
                   >
-                    {cachedMatch ? (
+                    {!isLoggedIn && !cachedMatch ? (
+                      <>
+                        <LogIn className="h-5 w-5" /> Login karke Notes Banayein
+                      </>
+                    ) : cachedMatch ? (
                       <>
                         <BookOpen className="h-5 w-5" /> Open Saved Notes (0 Coin)
                       </>
@@ -1330,7 +1364,11 @@ export function AIVideoNotesTab({
                     )}
                   </button>
                   <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-slate-500 dark:text-slate-400">
-                    {personalGeminiKey ? (
+                    {!isLoggedIn ? (
+                      <span className="inline-flex items-center gap-1.5 font-medium text-disha-purple dark:text-disha-purple-light">
+                        <LogIn className="h-3.5 w-3.5" /> Notes banane aur coins save karne ke liye login zaroori hai
+                      </span>
+                    ) : personalGeminiKey ? (
                       <span className="inline-flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
                         <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                         Personal Gemini Key active
@@ -1345,7 +1383,7 @@ export function AIVideoNotesTab({
                       </span>
                     ) : (
                       <span>
-                        Est. cost: <strong className="tabular-nums text-slate-700 dark:text-slate-200">{coinRules.minutesPerCoin} min = 1 Coin</strong> (min 1) · Daily limit: <strong className="tabular-nums text-slate-700 dark:text-slate-200">3 videos/day</strong>
+                        Est. cost: <strong className="tabular-nums text-slate-700 dark:text-slate-200">{coinRules.minutesPerCoin} min = 1 Coin</strong> (min 1) · <strong className="text-emerald-700 dark:text-emerald-400">No daily limit</strong> (coins ke hisab se unlimited)
                       </span>
                     )}
                   </p>
@@ -1364,7 +1402,7 @@ export function AIVideoNotesTab({
                         <div className="min-w-0">
                           <p className="text-xs font-medium text-amber-800/80 dark:text-amber-300/80">Coin Balance</p>
                           <p className="text-lg font-bold leading-tight text-slate-900 dark:text-white tabular-nums">
-                            {coins} Coins
+                            {isLoggedIn ? `${coins} Coins` : 'Login Required'}
                           </p>
                         </div>
                       </div>
@@ -1372,13 +1410,13 @@ export function AIVideoNotesTab({
                         <button
                           type="button"
                           onClick={() => void handleWatchAdForCoins()}
-                          disabled={isWatchingAd || coinRules.dailyRewardedUsed >= coinRules.dailyRewardedLimit}
+                          disabled={isWatchingAd || isAdLimitReached}
                           className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3.5 text-xs font-bold text-white shadow-2xs transition-ui active:scale-95 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                         >
                           <Video className="h-4 w-4" />
                           {isWatchingAd
                             ? 'Loading…'
-                            : coinRules.dailyRewardedUsed >= coinRules.dailyRewardedLimit
+                            : isAdLimitReached
                               ? 'Limit Reached'
                               : `Short Ad (+${coinRules.coinsPerRewardedAd})`}
                         </button>
@@ -1386,9 +1424,15 @@ export function AIVideoNotesTab({
                     </div>
                     <p className="text-xs leading-relaxed text-amber-900/80 dark:text-amber-200/80">
                       {coinRules.rewardedEnabled ? (
-                        <>
-                          Short video ad dekhkar <strong className="tabular-nums">+{coinRules.coinsPerRewardedAd} free coins</strong> paao (<span className="tabular-nums">{coinRules.dailyRewardedUsed}/{coinRules.dailyRewardedLimit}</span> today). Saved notes dobara kholne pe <strong className="tabular-nums">0 coins</strong> lagte hain.
-                        </>
+                        isUnlimitedAds ? (
+                          <>
+                            Short video ad dekhkar <strong className="tabular-nums">+{coinRules.coinsPerRewardedAd} free coins</strong> paao (<strong>Unlimited</strong> today). Jitne coins utne videos bana sakte ho! Saved notes pe <strong className="tabular-nums">0 coins</strong> lagte hain.
+                          </>
+                        ) : (
+                          <>
+                            Short video ad dekhkar <strong className="tabular-nums">+{coinRules.coinsPerRewardedAd} free coins</strong> paao (<span className="tabular-nums">{coinRules.dailyRewardedUsed}/{coinRules.dailyRewardedLimit}</span> today). Saved notes dobara kholne pe <strong className="tabular-nums">0 coins</strong> lagte hain.
+                          </>
+                        )
                       ) : (
                         <>
                           Ad reward abhi admin dwara paused hai. Saved notes dobara kholne pe <strong className="tabular-nums">0 coins</strong> lagte hain.

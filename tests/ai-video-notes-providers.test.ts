@@ -31,7 +31,7 @@ describe("AI Video Notes: all-provider Admin API pool", () => {
     expect(gatewaySrc).toContain("pickCaptionTrack");
     expect(gatewaySrc).toContain("json3ToTranscript");
     expect(gatewaySrc).toContain("VIDEO TRANSCRIPT");
-    expect(gatewaySrc).toContain("timeoutMs: 150_000");
+    expect(gatewaySrc).toContain("timeoutMs: Math.min(100_000, leftMs)");
   });
 
   it("Gemini video call retries AQ/OAuth keys as Bearer on key rejection", () => {
@@ -61,7 +61,9 @@ describe("AI Video Notes: all-provider Admin API pool", () => {
     expect(gatewaySrc).toContain('vnMode === "chunk"');
     expect(gatewaySrc).toContain("hasCaptions: chunks.length > 0");
     expect(gatewaySrc).toContain("video_notes_chunk");
-    expect(gatewaySrc).toContain("timeoutMs: 120_000");
+    expect(gatewaySrc).toContain("fastJson: true");
+    expect(gatewaySrc).toContain("maxOutputTokens: 16_384");
+    expect(gatewaySrc).toContain("fetchCaptionTrackUrlFromWatchPage");
   });
 
   it("segment trimming was live-disproven (v1beta+v1alpha reject video_metadata) and removed", () => {
@@ -77,16 +79,21 @@ describe("AI Video Notes: all-provider Admin API pool", () => {
     expect(engineSrc).toContain("x-goog-api-key");
     expect(engineSrc).toContain("540_000");
     expect(engineSrc).toContain("personalKey");
+    expect(engineSrc).toContain("thinkingLevel: 'MINIMAL'");
     expect(engineSrc).not.toContain("native_chunk");
   });
 
-  it("client orchestrates plan -> chunks -> merge and maps the 546 timeout", () => {
+  it("client orchestrates plan -> chunks -> merge with retry, partial merge, and maps the 546 timeout", () => {
     const engineSrc = fs.readFileSync(path.join(ROOT, "src/features/aiVideoNotes/lib/engine.ts"), "utf8");
     expect(engineSrc).toContain("mode: 'plan'");
     expect(engineSrc).toContain("mode: 'chunk'");
     expect(engineSrc).toContain("mergeChunkRaws");
+    expect(engineSrc).toContain("runChunkWithRetry");
     expect(engineSrc).toContain("res.status === 546");
     expect(engineSrc).toContain("res.status === 504");
+    expect(engineSrc).toContain("LOGIN_REQUIRED");
+    expect(engineSrc).toContain("INSUFFICIENT_COINS");
+    expect(engineSrc).toContain("OUTPUT_TRUNCATED");
   });
 
   it("isolates Gemini cooldown pool from otherPool so OpenRouter never hides recovering Gemini keys", () => {
@@ -103,12 +110,31 @@ describe("AI Video Notes: all-provider Admin API pool", () => {
     expect(gatewaySrc).toContain('code: "VIDEO_UNSUPPORTED"');
   });
 
-  it("bounds video_notes inside the Edge wall-clock budget and canonicalizes YouTube URLs", () => {
+  it("bounds video_notes inside the Edge wall-clock budget, removes 3/day cap, requires login, and detects MAX_TOKENS", () => {
     expect(gatewaySrc).toContain("const VN_WALL_BUDGET_MS = 128_000;");
     expect(gatewaySrc).toContain("canonicalVideoUrl");
     expect(gatewaySrc).not.toContain("MEDIA_RESOLUTION_LOW");
+    expect(gatewaySrc).not.toContain("VIDEO_NOTES_DAILY_LIMIT");
+    expect(gatewaySrc).not.toContain("usedToday >= DAILY_LIMIT");
+    expect(gatewaySrc).toContain('code: "LOGIN_REQUIRED"');
+    expect(gatewaySrc).toContain('code: "INSUFFICIENT_COINS"');
+    expect(gatewaySrc).toContain('code: "OUTPUT_TRUNCATED"');
+    expect(gatewaySrc).toContain('finishReason === "MAX_TOKENS"');
+    expect(gatewaySrc).toContain("unlimitedByCoins: true");
+    expect(gatewaySrc).toContain("timeoutMs: Math.min(100_000, leftMs)");
     expect(gatewaySrc).toContain("makeGeminiBody(false)");
-    expect(gatewaySrc).toContain("if (!vnIsChunkCall && !vnIsPlanCall && usedToday >= DAILY_LIMIT)");
     expect(gatewaySrc).toContain("shorts|live|embed|v|e");
+  });
+
+  it("enforces 4 MCQ options in schema and renders all MCQs on screen with summary last", () => {
+    const promptsSrc = fs.readFileSync(path.join(ROOT, "src/features/aiVideoNotes/lib/ai/prompts.ts"), "utf8");
+    const notesViewSrc = fs.readFileSync(path.join(ROOT, "src/features/aiVideoNotes/components/NotesView.tsx"), "utf8");
+    const tabSrc = fs.readFileSync(path.join(ROOT, "src/features/aiVideoNotes/components/AIVideoNotesTab.tsx"), "utf8");
+    expect(promptsSrc).toContain("minItems: 4, maxItems: 4");
+    expect(notesViewSrc).toContain("isMcqHeavyNotes");
+    expect(notesViewSrc).toContain("Complete MCQ Bank");
+    expect(notesViewSrc).not.toContain("{forPrint && data.mcqs.length > 0");
+    expect(tabSrc).not.toContain("3 videos/day");
+    expect(tabSrc).toContain("No daily limit");
   });
 });

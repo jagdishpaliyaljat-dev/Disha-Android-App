@@ -483,7 +483,9 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                   <div className="p-2.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70">
                     <p className="text-[11px] text-[#7D7C76]">VN Daily Cap</p>
                     <p className="font-bold text-[#111110] mt-0.5 tabular-nums">
-                      {diag.videoNotesCoins.dailyRewardedLimit} ads/day
+                      {diag.videoNotesCoins.dailyRewardedLimit > 0
+                        ? `${diag.videoNotesCoins.dailyRewardedLimit} ads/day`
+                        : 'Unlimited ads/day'}
                     </p>
                   </div>
                 </div>
@@ -994,7 +996,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
           requireCoins: true,
           rewardedEnabled: true,
           interstitialOnGenerate: false,
-          dailyRewardedLimit: config.rewardedConfig?.rewards?.video_notes_coins?.dailyLimit ?? 8,
+          dailyRewardedLimit: config.rewardedConfig?.rewards?.video_notes_coins?.dailyLimit ?? 0,
           rewardedAdUnitId: '',
           interstitialAdUnitId: '',
           ...(config.videoNotesCoins || {}),
@@ -1183,7 +1185,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                   { key: 'newUserCoins' as const, label: 'Starter Coins', min: 0, fallback: 10 },
                   { key: 'coinsPerRewardedAd' as const, label: 'Coins / Full Ad', min: 1, fallback: 5 },
                   { key: 'minutesPerCoin' as const, label: 'Minutes / 1 Coin', min: 1, fallback: 10 },
-                  { key: 'dailyRewardedLimit' as const, label: 'Max Ads / Day', min: 0, fallback: 8 },
+                  { key: 'dailyRewardedLimit' as const, label: 'Max Ads / Day (0 = Unlimited)', min: 0, fallback: 0 },
                 ].map(({ key, label, min, fallback }) => (
                   <div key={key} className="space-y-1">
                     <label className="text-xs font-bold text-[#4A4A46]">{label}</label>

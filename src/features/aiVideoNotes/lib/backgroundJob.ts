@@ -344,6 +344,7 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
         if (controller.signal.aborted || state.jobId !== jobId) return
         saved = await saveNote(buildDemoNotes(params.options.language))
       } else {
+        let partialNotice: string | null = null
         const notes = await generateNotesViaGateway(
           {
             videoId: params.videoId,
@@ -359,10 +360,10 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
               total > 1
                 ? done === 0
                   ? `AI ${total} हिस्से एक साथ पढ़ रहा है…`
-                  : `AI हिस्सा ${done}/${total} तैयार — तेज़ मोड`
+                  : `AI हिस्सा ${done}/${total} तैयार`
                 : total === 0
                   ? `AI वीडियो का हिस्सा ${done} पढ़ रहा है…`
-                  : 'AI तेज़ी से नोट्स बना रहा है…'
+                  : 'AI नोट्स और MCQs लिख रहा है…'
             const { elapsedSec, step } = computeElapsedAndStep(startedAt, state.step, done, total)
             state = {
               ...state,
@@ -383,6 +384,9 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
               totalChunks: total,
             })
             emit()
+          },
+          (msg) => {
+            partialNotice = msg
           }
         )
 
@@ -391,9 +395,11 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
         if (!params.isPro && !params.personalKey?.trim() && getVideoNotesCoinRules().requireCoins) {
           const cost = calculateVideoCoinCost(saved.data.durationSec)
           const { spent, remaining } = await spendVideoNotesCoinsAsync(cost, params.userId, saved.videoId)
-          notice = `Notes ready! ${spent} coin used • Balance: ${remaining} coins`
+          notice = partialNotice
+            ? `${partialNotice} • ${spent} coin used (Balance: ${remaining})`
+            : `Notes ready! ${spent} coin used • Balance: ${remaining} coins`
         } else {
-          notice = 'Notes ready — saved offline on your device.'
+          notice = partialNotice || 'Notes ready — saved offline on your device.'
         }
       }
 

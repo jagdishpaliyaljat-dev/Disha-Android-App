@@ -1775,11 +1775,17 @@ function AppContent({
       React.startTransition(() => setActiveTab('ai_notes'));
     };
 
+    const handleOpenLogin = () => {
+      setLoginInitialMode('signin');
+      setIsLoginOpen(true);
+    };
+
     window.addEventListener('disha2020-user-tier-updated', handleTierUpdated);
     window.addEventListener('quizpro-user-tier-updated', handleTierUpdated);
     window.addEventListener('disha_open_premium_modal', handleOpenPremium);
     window.addEventListener('open_premium_modal', handleOpenPremium);
     window.addEventListener('open_ai_notes_tab', handleOpenAiNotes);
+    window.addEventListener('open_login_modal', handleOpenLogin);
     window.addEventListener('disha_subscription_updated', handleSubscriptionUpdated);
     window.addEventListener('disha_monetization_updated', handleMonetizationSync);
 
@@ -1791,6 +1797,7 @@ function AppContent({
       window.removeEventListener('disha_open_premium_modal', handleOpenPremium);
       window.removeEventListener('open_premium_modal', handleOpenPremium);
       window.removeEventListener('open_ai_notes_tab', handleOpenAiNotes);
+      window.removeEventListener('open_login_modal', handleOpenLogin);
       window.removeEventListener('disha_subscription_updated', handleSubscriptionUpdated);
       window.removeEventListener('disha_monetization_updated', handleMonetizationSync);
       if (typeof cleanupRealtime === 'function') cleanupRealtime();

@@ -1083,6 +1083,10 @@ function PrintQuickRevisionSection({ data }: { data: NotesData }) {
   )
 }
 
+function isMcqHeavyNotes(data: NotesData): boolean {
+  return data.mcqs.length >= 5 && data.mcqs.length >= Math.max(1, data.sections.length) * 2
+}
+
 function PrintNotesDocument({
   data,
   createdAt,
@@ -1092,10 +1096,13 @@ function PrintNotesDocument({
   createdAt?: string
   options: NotesPrintOptions
 }) {
+  const mcqFirst = isMcqHeavyNotes(data)
   return (
     <div className="ai-print-paper-body px-6 py-7 text-[#1E293B] sm:px-9 sm:py-9 print:px-0 print:py-0">
       <PrintCoverHeader data={data} createdAt={createdAt} />
       <PrintTocSection data={data} />
+
+      {mcqFirst && <PrintPracticeSection data={data} answerMode={options.answerMode} />}
 
       {data.sections.map((section, i) => (
         <PrintSectionBlock
@@ -1105,7 +1112,7 @@ function PrintNotesDocument({
         />
       ))}
 
-      <PrintPracticeSection data={data} answerMode={options.answerMode} />
+      {!mcqFirst && <PrintPracticeSection data={data} answerMode={options.answerMode} />}
       <PrintQuickRevisionSection data={data} />
 
       <footer className="ai-print-footer-inline ai-print-sans mt-[24pt] border-t border-[#DDD5C7] pt-[8pt] text-center text-[9pt] text-[#526071]">
@@ -1278,101 +1285,126 @@ function DishaNotesDocument({
         </section>
       )}
 
-      {/* All Sections */}
-      {data.sections.map((section, i) => (
-        <SectionBlock
-          key={i}
-          section={section}
-          videoId={data.videoId}
-          index={i}
-          forPrint={forPrint}
-          onOpenVideo={onOpenVideo}
-        />
-      ))}
-
-      {/* Quick Revision (before Practice MCQs) */}
-      {data.summary.length > 0 && (
-        <section
-          className={`mt-7 rounded-xl border border-[#BBF7D0] border-l-4 border-l-[#15803D] bg-[#F0FDF4] px-5 py-4 dark:border-emerald-800/60 dark:border-l-emerald-400 dark:bg-emerald-950/30 ${
-            forPrint ? 'ai-print-card break-inside-avoid' : ''
-          }`}
-        >
-          <p className={`${textFont} inline-flex items-center gap-1.5 ${forPrint ? 'text-sm' : 'text-base'} font-bold text-[#15803D] dark:text-emerald-300`}>
-            <AppIcon name="star-badge" size={16} /> त्वरित दोहराव (Quick Revision)
-          </p>
-          <ul className="mt-2 space-y-1.5">
-            {data.summary.map((line, i) => (
-              <li
-                key={i}
-                className={`flex items-start gap-2 ${textFont} ${forPrint ? 'text-sm' : 'text-base'} leading-[1.6] text-slate-900 dark:text-emerald-100`}
-              >
-                <span aria-hidden className="font-sans font-bold text-[#15803D] dark:text-emerald-400">→</span>
-                <span className="min-w-0 flex-1 break-words">{line}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {/* Practice MCQs — each MCQ is its own intact card so nothing slices across pages */}
-      {forPrint && data.mcqs.length > 0 && (
-        <section className="mt-8 pt-2">
-          <div className="ai-print-keep-with-next mb-4 flex items-center justify-between gap-3 border-b-2 border-[#1E40AF] pb-2">
-            <h2 className="font-hindi text-question font-bold text-[#1E3A8A]">
-              अभ्यास प्रश्न (Practice MCQs)
-            </h2>
-            <span className="rounded-full bg-[#EFF6FF] px-3 py-0.5 font-sans tabular-nums text-xs font-bold text-[#1D4ED8]">
-              {data.mcqs.length} प्रश्न
-            </span>
-          </div>
-          <div className="space-y-4">
-            {data.mcqs.map((mcq, i) => {
-              const letters = ['A', 'B', 'C', 'D']
-              return (
-                <div
-                  key={i}
-                  className="ai-print-card break-inside-avoid rounded-xl border border-slate-200 bg-white px-4 py-3.5"
-                >
-                  <p className="font-hindi text-sm font-bold leading-snug text-slate-900">
-                    <span className="mr-1.5 text-[#1E40AF]">प्रश्न {i + 1}.</span>
-                    {mcq.question}
+      {/* All MCQs + Summary block: for pure MCQ videos, MCQs come first; Summary Notes always at the end */}
+      {(() => {
+        const mcqFirst = isMcqHeavyNotes(data)
+        const mcqSection = data.mcqs.length > 0 ? (
+          <section id="note-sec-mcqs" className="mt-8 pt-2">
+            <div className="ai-print-keep-with-next mb-4 flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#1E40AF] pb-2">
+              <div>
+                <h2 className="font-hindi text-question font-bold text-[#1E3A8A] dark:text-blue-300">
+                  {mcqFirst ? 'सभी प्रश्न व हल (Complete MCQ Bank)' : 'अभ्यास प्रश्न (Practice MCQs)'}
+                </h2>
+                {mcqFirst && (
+                  <p className="mt-0.5 font-hindi text-xs text-slate-500 dark:text-slate-400">
+                    MCQ वीडियो — सभी प्रश्न उत्तर व व्याख्या सहित; अंत में Summary Notes।
                   </p>
-                  <ul className="mt-2.5 grid grid-cols-1 gap-1.5 pl-1 sm:grid-cols-2">
-                    {mcq.options.map((opt, oi) => (
-                      <li
-                        key={oi}
-                        className="flex items-start gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-1.5 font-hindi text-xs text-slate-800"
-                      >
-                        <span className="font-sans font-bold text-[#15803D]">
-                          {letters[oi] || oi + 1}.
-                        </span>
-                        <span className="min-w-0 flex-1 break-words">{opt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
-                    <p className="font-hindi text-xs font-bold text-[#15803D]">
-                      उत्तर: {letters[mcq.correctIndex] || mcq.correctIndex + 1}.{' '}
-                      {mcq.options[mcq.correctIndex]}
+                )}
+              </div>
+              <span className="rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-3 py-0.5 font-sans tabular-nums text-xs font-bold text-[#1D4ED8] dark:text-blue-300">
+                {data.mcqs.length} प्रश्न
+              </span>
+            </div>
+            <div className="space-y-4">
+              {data.mcqs.map((mcq, i) => {
+                const letters = ['A', 'B', 'C', 'D']
+                return (
+                  <div
+                    key={i}
+                    className="ai-print-card break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 px-4 py-3.5"
+                  >
+                    <p className="font-hindi text-sm font-bold leading-snug text-slate-900 dark:text-slate-100">
+                      <span className="mr-1.5 text-[#1E40AF] dark:text-blue-400 tabular-nums">प्रश्न {i + 1}.</span>
+                      {mcq.question}
                     </p>
-                    <RedPlayPill
-                      videoId={data.videoId}
-                      sec={mcq.timestamp}
-                      interactive={false}
-                    />
+                    <ul className="mt-2.5 grid grid-cols-1 gap-1.5 pl-1 sm:grid-cols-2">
+                      {mcq.options.map((opt, oi) => {
+                        const isCorrect = oi === mcq.correctIndex
+                        return (
+                          <li
+                            key={oi}
+                            className={`flex items-start gap-2 rounded-lg border px-2.5 py-1.5 font-hindi text-xs ${
+                              isCorrect
+                                ? 'border-emerald-300 bg-emerald-50/90 text-emerald-950 font-semibold dark:border-emerald-700/70 dark:bg-emerald-950/40 dark:text-emerald-200'
+                                : 'border-slate-100 bg-slate-50/70 text-slate-800 dark:border-slate-700/70 dark:bg-slate-800/60 dark:text-slate-200'
+                            }`}
+                          >
+                            <span className={`font-sans font-bold ${isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#15803D] dark:text-emerald-400'}`}>
+                              {letters[oi] || oi + 1}.
+                            </span>
+                            <span className="min-w-0 flex-1 break-words">{opt}</span>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-700/70 pt-2">
+                      <p className="font-hindi text-xs font-bold text-[#15803D] dark:text-emerald-400">
+                        सही उत्तर: {letters[mcq.correctIndex] || mcq.correctIndex + 1}.{' '}
+                        {mcq.options[mcq.correctIndex]}
+                      </p>
+                      <RedPlayPill
+                        videoId={data.videoId}
+                        sec={mcq.timestamp}
+                        interactive={!forPrint}
+                        onOpenVideo={onOpenVideo}
+                      />
+                    </div>
+                    {mcq.explanation && (
+                      <p className="mt-1.5 rounded-lg bg-[#F0FDF4]/90 dark:bg-emerald-950/30 px-2.5 py-1.5 font-hindi text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+                        <span className="font-bold text-[#15803D] dark:text-emerald-400">व्याख्या: </span>
+                        {mcq.explanation}
+                      </p>
+                    )}
                   </div>
-                  {mcq.explanation && (
-                    <p className="mt-1.5 rounded-lg bg-[#F0FDF4]/80 px-2.5 py-1.5 font-hindi text-xs leading-relaxed text-slate-700">
-                      <span className="font-bold text-[#15803D]">हल: </span>
-                      {mcq.explanation}
-                    </p>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </section>
-      )}
+                )
+              })}
+            </div>
+          </section>
+        ) : null
+
+        const topicSections = data.sections.map((section, i) => (
+          <SectionBlock
+            key={i}
+            section={section}
+            videoId={data.videoId}
+            index={i}
+            forPrint={forPrint}
+            onOpenVideo={onOpenVideo}
+          />
+        ))
+
+        const summarySection = data.summary.length > 0 ? (
+          <section
+            id="note-sec-summary"
+            className={`mt-7 rounded-xl border border-[#BBF7D0] border-l-4 border-l-[#15803D] bg-[#F0FDF4] px-5 py-4 dark:border-emerald-800/60 dark:border-l-emerald-400 dark:bg-emerald-950/30 ${
+              forPrint ? 'ai-print-card break-inside-avoid' : ''
+            }`}
+          >
+            <p className={`${textFont} inline-flex items-center gap-1.5 ${forPrint ? 'text-sm' : 'text-base'} font-bold text-[#15803D] dark:text-emerald-300`}>
+              <AppIcon name="star-badge" size={16} /> त्वरित दोहराव / Summary Notes
+            </p>
+            <ul className="mt-2 space-y-1.5">
+              {data.summary.map((line, i) => (
+                <li
+                  key={i}
+                  className={`flex items-start gap-2 ${textFont} ${forPrint ? 'text-sm' : 'text-base'} leading-[1.6] text-slate-900 dark:text-emerald-100`}
+                >
+                  <span aria-hidden className="font-sans font-bold text-[#15803D] dark:text-emerald-400">→</span>
+                  <span className="min-w-0 flex-1 break-words">{line}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null
+
+        return (
+          <>
+            {mcqFirst ? mcqSection : topicSections}
+            {mcqFirst ? topicSections : mcqSection}
+            {summarySection}
+          </>
+        )
+      })()}
 
       {/* Footer (shown on screen; in print, CSS @page running footer handles every page + page numbers) */}
       <footer

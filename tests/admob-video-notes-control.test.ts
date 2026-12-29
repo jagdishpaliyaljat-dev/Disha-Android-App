@@ -38,7 +38,7 @@ describe('AI Video Notes AdMob full admin controls', () => {
       requireCoins: true,
       rewardedEnabled: true,
       interstitialOnGenerate: false,
-      dailyRewardedLimit: 8,
+      dailyRewardedLimit: 0,
     });
   });
 
@@ -112,6 +112,27 @@ describe('AI Video Notes AdMob full admin controls', () => {
     expect(getVideoNotesDailyRewardedCount()).toBe(2);
     expect(await triggerRewardedAd('video_notes_coins', () => {}, false)).toBe(false);
     expect(getVideoNotesCoinRules().dailyRewardedUsed).toBe(2);
+  });
+
+  it('allows unlimited rewarded ads for video_notes_coins when dailyRewardedLimit is 0', async () => {
+    saveAdMobConfig({
+      ...DEFAULT_ADMOB_CONFIG,
+      frequencyControl: {
+        ...DEFAULT_ADMOB_CONFIG.frequencyControl,
+        cooldownBetweenAdsSeconds: 0,
+        maxRewardedAdsPerDay: 2,
+      },
+      videoNotesCoins: {
+        ...DEFAULT_ADMOB_CONFIG.videoNotesCoins!,
+        dailyRewardedLimit: 0,
+      },
+    });
+
+    for (let i = 0; i < 4; i++) {
+      expect(await triggerRewardedAd('video_notes_coins', () => {}, false)).toBe(true);
+    }
+    expect(getVideoNotesDailyRewardedCount()).toBe(4);
+    expect(getVideoNotesCoinRules().rewardedEnabled).toBe(true);
   });
 
   it('only shows interstitial after generation when admin enables both placement and toggle', async () => {

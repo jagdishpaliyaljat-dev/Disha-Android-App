@@ -40,7 +40,7 @@ export function getVideoNotesCoinRules(): VideoNotesCoinRules {
     const dailyLimitRaw =
       cfg?.dailyRewardedLimit ??
       admob?.rewardedConfig?.rewards?.video_notes_coins?.dailyLimit ??
-      8
+      0
     const dailyRewardedLimit = Math.max(0, Number(dailyLimitRaw))
     return {
       newUserCoins: Math.max(0, Number(cfg?.newUserCoins ?? INITIAL_NEW_USER_COINS)),
@@ -48,8 +48,7 @@ export function getVideoNotesCoinRules(): VideoNotesCoinRules {
       minutesPerCoin: Math.max(1, Number(cfg?.minutesPerCoin ?? 10)),
       requireCoins: cfg?.requireCoins !== false,
       adsMasterEnabled,
-      rewardedEnabled:
-        adsMasterEnabled && globalRewardedOn && vnRewardedOn && dailyRewardedLimit > 0,
+      rewardedEnabled: adsMasterEnabled && globalRewardedOn && vnRewardedOn,
       interstitialOnGenerate:
         adsMasterEnabled &&
         Boolean(admob?.formats?.interstitial?.enabled) &&
@@ -75,7 +74,7 @@ export function getVideoNotesCoinRules(): VideoNotesCoinRules {
       adsMasterEnabled: true,
       rewardedEnabled: true,
       interstitialOnGenerate: false,
-      dailyRewardedLimit: 8,
+      dailyRewardedLimit: 0,
       dailyRewardedUsed: 0,
       bannerEnabled: false,
       nativeEnabled: false,
@@ -241,7 +240,7 @@ export async function addVideoNotesCoinsAsync(
     const { data, error } = await supabase.rpc('credit_coin_wallet_reward', {
       p_amount: Math.max(1, Math.floor(Number(amount) || rules.coinsPerRewardedAd)),
       p_token: refToken,
-      p_daily_limit: Math.max(1, rules.dailyRewardedLimit || 8),
+      p_daily_limit: rules.dailyRewardedLimit > 0 ? rules.dailyRewardedLimit : 0,
     })
     if (error) {
       if (!isMissingRpcError(error)) {

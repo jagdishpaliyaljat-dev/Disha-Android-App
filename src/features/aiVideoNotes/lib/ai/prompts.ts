@@ -50,7 +50,7 @@ Non-negotiable rules:
 10. Output valid JSON only, matching the requested shape. No markdown, no comments.
 11. Mirror the video's teaching format. If the video asks questions, solves doubts, or works through problems/numericals, store those as "questions" with the answer the video gives. If the video is pure theory, leave "questions" empty and put the concepts in "points".
 12. Never invent a question or an answer. A question must actually be asked or solved in the video, and its answer must use only the video's facts, steps and numbers.
-13. QUESTION-HEAVY / PYQ / PRACTICE VIDEOS: If the video is primarily a question-and-answer, PYQ, quiz, or MCQ practice session, extract EVERY distinct question taught or solved in the video and include ALL of them as structured MCQs in the "mcqs" array (preserving the video's exact question, answer, and timestamp; if the video gives an open question without 4 options, write 3 plausible distractors from the same topic), in addition to storing Q&A pairs in section "questions".
+13. QUESTION-HEAVY / PURE MCQ / PYQ / PRACTICE VIDEOS: If the video is primarily or entirely an MCQ, PYQ, quiz, or practice-question session, you MUST extract EVERY SINGLE distinct question from the entire video and put ALL of them in the "mcqs" array (never stop early at 10-20!). Preserve each question's exact wording, all 4 options (if open-ended without 4 options, write 3 plausible distractors from the same topic), exact correctIndex, accurate timestamp in seconds, and a clear, exam-helpful "explanation" stating why the correct answer is right (and why the closest distractor is wrong when helpful). Keep "sections" concise (grouped by topic/chapter if helpful, avoiding duplicate copy-pasting of every MCQ), and always produce a sharp "summary" array for the final revision notes at the end.
 14. For every section add a "visual" diagram spec based only on that section's facts. Use kind "flow" for process/steps, "cycle" for repeating loops, "compare" for differences, "points" for key facts. steps must be 2-6 short labels (max 8 words each).`
 
 export function buildNotesPrompt(input: {
@@ -73,9 +73,9 @@ export function buildNotesPrompt(input: {
   const countInstruction =
     input.mcqCount === 'auto'
       ? isChunk
-        ? `Create high-quality, non-duplicate MCQs strictly from this chunk (typically 5-15+ if testable facts/questions exist; if this chunk is a Q&A/PYQ session, extract ALL distinct questions in this chunk).`
-        : 'Create as many high-quality, non-duplicate MCQs as the video content genuinely supports (typically 15-80+ across the full video; if the video is a question/PYQ session, convert ALL distinct questions from the video into MCQs). Do NOT stop early if more testable facts or questions exist.'
-      : `Create up to ${perChunkMcq} MCQs (aim for ${perChunkMcq} if this ${isChunk ? 'chunk' : 'video'} has enough distinct testable facts or questions; never pad with duplicates or invented facts).`
+        ? `Extract EVERY distinct MCQ/question taught or solved in this chunk (do NOT stop early — even if there are 20-40+ questions in this chunk). For theory-only chunks, create 5-15 high-quality, non-duplicate MCQs.`
+        : 'If this video is a pure MCQ/PYQ/practice session, extract EVERY SINGLE distinct question from start to end of the video into "mcqs" with full explanations (no stopping early!). For theory lectures, create as many high-quality, non-duplicate MCQs as the content supports (typically 15-80+).'
+      : `Create up to ${perChunkMcq} MCQs (aim for ${perChunkMcq} if this ${isChunk ? 'chunk' : 'video'} has enough distinct testable facts or questions; never pad with duplicates or invented facts). If the video is a pure MCQ/PYQ video, prioritize capturing the distinct questions from the video completely.`
   const sectionRange = isChunk ? '2-4' : '4-12'
   const summaryRange = isChunk ? '3-5' : '10-15'
   const chunkHeader = isChunk
@@ -123,12 +123,13 @@ Return JSON in exactly this shape:
 
 Rules for this response:
 - ${sectionRange} sections in video order. Cover the whole ${isChunk ? 'part' : 'video'} evenly, not just the beginning.
+- For pure MCQ/PYQ/quiz videos: put EVERY distinct question in "mcqs" in exact video order with its 4 options, exact correctIndex, accurate timestamp, and clear explanation. Keep "sections" short (topic overview only) and put all key takeaways in "summary" for final revision at the end.
 - startTime and timestamp are integer SECONDS from the video start (not a clock string). They must point to real video content.
 - points must not repeat across sections. Omit empty arrays/fields instead of writing filler.
 - questions: 1-4 pairs only when the video actually asks or solves them in that section. If the video is mostly Q&A, questions may carry the section and points can be few.
 - summary must contain ${summaryRange} lines. Each line = one complete exam-ready fact (max ~22 words).
 - ${countInstruction} Exactly 4 options, exactly ONE correct answer, shuffled positions.
-- Explanation: exactly 2 short lines/sentences, max ~35 words. State the reason, not just "option A is correct".
+- Explanation: clear 1-3 short lines/sentences (max ~45 words). State the exact reason/fact, not just "option A is correct".
 - Mixed difficulty, balanced: roughly 30% easy, 50% medium, 20% hard.
 - No duplicates, no near-duplicates, no "all of the above", no trick wording. Every question must be answerable from this video alone.
 - Use exact names, numbers, formulas and dates from the video. Never invent facts, questions, examples or timestamps.`
@@ -228,7 +229,7 @@ export const NOTES_RESPONSE_SCHEMA = {
         type: 'OBJECT',
         properties: {
           question: { type: 'STRING' },
-          options: { type: 'ARRAY', items: { type: 'STRING' } },
+          options: { type: 'ARRAY', items: { type: 'STRING' }, minItems: 4, maxItems: 4 },
           correctIndex: { type: 'INTEGER' },
           explanation: { type: 'STRING' },
           timestamp: { type: 'INTEGER' },

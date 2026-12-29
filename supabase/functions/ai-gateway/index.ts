@@ -307,8 +307,9 @@ export async function callProviderChat(params: {
   responseSchema?: Record<string, unknown> | null;
   timeoutMs?: number;
   maxOutputTokens?: number;
-}): Promise<{ text: string; model: string; usage?: Partial<UsageStats> }> {
-  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, jsonMode = false, responseSchema = null, timeoutMs, maxOutputTokens: maxOutOverride } = params;
+  fastJson?: boolean;
+}): Promise<{ text: string; model: string; usage?: Partial<UsageStats>; truncated?: boolean }> {
+  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, jsonMode = false, responseSchema = null, timeoutMs, maxOutputTokens: maxOutOverride, fastJson = false } = params;
   const reqTimeoutMs = timeoutMs ?? (jsonMode ? 24_000 : 30_000);
   // Video-notes (transcript path) needs a much larger output budget than a
   // chat reply; chat callers keep the historical 3072/8192 defaults.
@@ -332,11 +333,19 @@ export async function callProviderChat(params: {
       ...(jsonMode && responseSchema ? { responseSchema } : {}),
     };
 
-    const makePayload = (includeZeroThinking: boolean): Record<string, unknown> => ({
+    const thinkingPayloadForModel = (mName: string): Record<string, unknown> => {
+      // Gemini 3.5+ uses thinkingLevel ("MINIMAL") while 2.5 uses thinkingBudget (0)
+      if (/^gemini-3\./i.test(mName) || mName === "gemini-flash-lite-latest") {
+        return { thinkingConfig: { thinkingLevel: "MINIMAL" } };
+      }
+      return { thinkingConfig: { thinkingBudget: 0 } };
+    };
+
+    const makePayload = (mName: string, includeFastThinking: boolean): Record<string, unknown> => ({
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
         ...baseGenerationConfig,
-        ...(includeZeroThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+        ...(includeFastThinking ? thinkingPayloadForModel(mName) : {}),
       },
       ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
     });
@@ -345,7 +354,7 @@ export async function callProviderChat(params: {
     let lastMsg = "Gemini request failed";
 
     for (const mName of modelsToTry) {
-      const useZeroThinking = !jsonMode && !mName.includes("pro");
+      const useFastThinking = (!jsonMode || fastJson) && !mName.includes("pro");
       let res: Response;
       try {
         res = await fetch(
@@ -357,12 +366,12 @@ export async function callProviderChat(params: {
               "x-goog-api-key": apiKey,
             },
             signal: AbortSignal.timeout(reqTimeoutMs),
-            body: JSON.stringify(makePayload(useZeroThinking)),
+            body: JSON.stringify(makePayload(mName, useFastThinking)),
           }
         );
 
         // Clean fallback if a specific Gemini model alias does not accept thinkingConfig
-        if (res.status === 400 && useZeroThinking) {
+        if (res.status === 400 && useFastThinking) {
           res = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`,
             {
@@ -372,7 +381,7 @@ export async function callProviderChat(params: {
                 "x-goog-api-key": apiKey,
               },
               signal: AbortSignal.timeout(reqTimeoutMs),
-              body: JSON.stringify(makePayload(false)),
+              body: JSON.stringify(makePayload(mName, false)),
             }
           );
         }
@@ -403,7 +412,9 @@ export async function callProviderChat(params: {
         continue;
       }
 
-      const text = (data?.candidates?.[0]?.content?.parts || [])
+      const candidate0 = data?.candidates?.[0];
+      const finishReason = String(candidate0?.finishReason || "");
+      const text = (candidate0?.content?.parts || [])
         .map((p: any) => (typeof p?.text === "string" ? p.text : ""))
         .join("");
       if (text.trim()) {
@@ -415,7 +426,7 @@ export async function callProviderChat(params: {
               totalTokens: Number(meta.totalTokenCount || 0) || undefined,
             }
           : undefined;
-        return { text, model: mName, usage };
+        return { text, model: mName, usage, truncated: finishReason === "MAX_TOKENS" };
       }
       lastStatus = 502;
       lastMsg = `Gemini (${mName}) returned an empty response`;
@@ -522,16 +533,16 @@ export async function callProviderChat(params: {
   let text = extractOpenAIText(data);
   if (!text.trim() && provider === "openrouter" && jsonMode) {
     // Some OpenRouter upstream providers return empty content with json_object response_format.
-    const retryTimeoutMs = Math.min(Math.max(reqTimeoutMs, 3_000), 8_000);
+    const retryTimeoutMs = Math.min(Math.max(reqTimeoutMs, 10_000), 35_000);
     ({ data } = await sendRequest(false, retryTimeoutMs));
     text = extractOpenAIText(data);
   }
+  const choice0 = data?.choices?.[0];
+  const finishReason0 = choice0?.finish_reason ? String(choice0.finish_reason) : "";
   if (!text.trim()) {
-    const choice = data?.choices?.[0];
-    const finishReason = choice?.finish_reason ? String(choice.finish_reason) : "";
-    const choiceError = choice?.error?.message ? String(choice.error.message) : "";
+    const choiceError = choice0?.error?.message ? String(choice0.error.message) : "";
     const detail = [
-      finishReason ? `finish_reason=${finishReason}` : "",
+      finishReason0 ? `finish_reason=${finishReason0}` : "",
       choiceError ? `error=${choiceError}` : "",
     ].filter(Boolean).join(", ");
     const err: any = new Error(`${provider} returned an empty response${detail ? ` (${detail})` : ""}`);
@@ -545,7 +556,7 @@ export async function callProviderChat(params: {
         totalTokens: Number(data.usage.total_tokens || 0) || undefined,
       }
     : undefined;
-  return { text, model: data?.model || model, usage };
+  return { text, model: data?.model || model, usage, truncated: finishReason0 === "length" };
 }
 
 async function consumeSseLines(
@@ -1039,8 +1050,53 @@ function json3ToTranscript(data: any): string {
 }
 
 const VN_TRANSCRIPT_CACHE_TTL_MS = 5 * 60 * 1000;
-const VN_EMPTY_TRANSCRIPT_CACHE_TTL_MS = 2 * 60 * 1000;
+const VN_EMPTY_TRANSCRIPT_CACHE_TTL_MS = 30 * 1000;
 const VN_TRANSCRIPT_CACHE_MAX = 60;
+
+function pickCaptionTrackFromList(
+  tracks: Array<{ baseUrl?: string; languageCode?: string; kind?: string }>
+): { baseUrl: string; lang: string } | null {
+  const usable = tracks
+    .filter((t) => typeof t?.baseUrl === "string" && t.baseUrl.startsWith("http"))
+    .map((t) => ({
+      baseUrl: String(t.baseUrl),
+      lang: String(t.languageCode || ""),
+      isAsr: t.kind === "asr",
+    }));
+  if (!usable.length) return null;
+  const rank = (t: { lang: string; isAsr: boolean }): number => {
+    const code = t.lang.toLowerCase();
+    const base = code.startsWith("hi") ? 0 : code.startsWith("en") ? 2 : 4;
+    return base + (t.isAsr ? 1 : 0);
+  };
+  usable.sort((a, b) => rank(a) - rank(b));
+  return usable[0];
+}
+
+async function fetchCaptionTrackUrlFromWatchPage(videoId: string): Promise<string | null> {
+  try {
+    const res = await fetch(`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}&hl=en`, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept-Language": "hi-IN,hi;q=0.9,en-US;q=0.8,en;q=0.7",
+      },
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (!res.ok) {
+      console.warn(`[video_notes] watch page caption fallback HTTP ${res.status} for ${videoId}`);
+      return null;
+    }
+    const html = await res.text();
+    const match = /"captionTracks"\s*:\s*(\[[\s\S]*?\])\s*,\s*"(?:audioTracks|translationLanguages|defaultAudioTrackIndex)"/.exec(html);
+    if (!match?.[1]) return null;
+    const parsed = JSON.parse(match[1]) as Array<{ baseUrl?: string; languageCode?: string; kind?: string }>;
+    if (!Array.isArray(parsed)) return null;
+    return pickCaptionTrackFromList(parsed)?.baseUrl || null;
+  } catch (err: any) {
+    console.warn(`[video_notes] watch page caption fallback failed for ${videoId}:`, String(err?.message || err));
+    return null;
+  }
+}
 
 async function fetchVideoTranscript(videoId: string): Promise<string> {
   const cache: Map<string, { text: string; exp: number }> =
@@ -1057,26 +1113,36 @@ async function fetchVideoTranscript(videoId: string): Promise<string> {
     cache.set(videoId, { text, exp: Date.now() + ttlMs });
   };
   try {
-    const listRes = await fetch(`https://www.youtube.com/api/timedtext?v=${encodeURIComponent(videoId)}&type=list`, {
-      headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36" },
-      signal: AbortSignal.timeout(4_000),
-    });
-    if (!listRes.ok) {
+    let baseUrl: string | null = null;
+    try {
+      const listRes = await fetch(`https://www.youtube.com/api/timedtext?v=${encodeURIComponent(videoId)}&type=list`, {
+        headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36" },
+        signal: AbortSignal.timeout(4_000),
+      });
+      if (listRes.ok) {
+        const xml = await listRes.text();
+        baseUrl = pickCaptionTrack(xml)?.baseUrl || null;
+      } else {
+        console.warn(`[video_notes] timedtext list HTTP ${listRes.status} for ${videoId}`);
+      }
+    } catch (err: any) {
+      console.warn(`[video_notes] timedtext list error for ${videoId}:`, String(err?.message || err));
+    }
+
+    if (!baseUrl) {
+      baseUrl = await fetchCaptionTrackUrlFromWatchPage(videoId);
+    }
+    if (!baseUrl) {
       cacheSet("", VN_EMPTY_TRANSCRIPT_CACHE_TTL_MS);
       return "";
     }
-    const xml = await listRes.text();
-    const track = pickCaptionTrack(xml);
-    if (!track?.baseUrl) {
-      cacheSet("", VN_EMPTY_TRANSCRIPT_CACHE_TTL_MS);
-      return "";
-    }
-    const trackUrl = `${track.baseUrl}${track.baseUrl.includes("?") ? "&" : "?"}fmt=json3`;
+    const trackUrl = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}fmt=json3`;
     const trackRes = await fetch(trackUrl, {
       headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36" },
       signal: AbortSignal.timeout(6_000),
     });
     if (!trackRes.ok) {
+      console.warn(`[video_notes] timedtext track HTTP ${trackRes.status} for ${videoId}`);
       cacheSet("", VN_EMPTY_TRANSCRIPT_CACHE_TTL_MS);
       return "";
     }
@@ -1091,7 +1157,8 @@ async function fetchVideoTranscript(videoId: string): Promise<string> {
       cacheSet("", VN_EMPTY_TRANSCRIPT_CACHE_TTL_MS);
     }
     return finalTranscript;
-  } catch {
+  } catch (err: any) {
+    console.warn(`[video_notes] fetchVideoTranscript error for ${videoId}:`, String(err?.message || err));
     return "";
   }
 }
@@ -2058,56 +2125,52 @@ Deno.serve(async (req: Request) => {
     }, 502);
   }
 
-  // ---- AI Video Notes (student/guest; Admin-pool Gemini keys, never exposed) ----
-  // Client sends videoUrl + notes prompt/schema; server calls Gemini with
-  // file_data.file_uri (Gemini watches the YouTube video) using an enabled
-  // Admin-panel Gemini key. Free for students, guarded by a daily cap so one
-  // user cannot burn the whole pool quota.
+  // ---- AI Video Notes (login required; Admin-pool keys, never exposed) ----
+  // Pure coin-based model: NO 3 videos/day hard cap. Any logged-in user can
+  // generate as many videos as their coin balance covers (earning more coins
+  // by watching rewarded ads). Protected by friendly per-minute anti-spam burst
+  // limits + server-side coin wallet check (when migration 20261229 is active).
   if (action === "video_notes") {
     const authHeader = req.headers.get("authorization") || req.headers.get("Authorization") || "";
     const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-    const apiKeyHeader = (req.headers.get("apikey") || "").trim();
-    if (!token && !apiKeyHeader) {
-      return json({ error: "Authentication required for video notes" }, 401);
+    if (!token || token.split(".").length !== 3) {
+      return json({
+        code: "LOGIN_REQUIRED",
+        error: "Video Notes banane ke liye pehle login karo.",
+      }, 401);
     }
 
     let vnUser: any = null;
-    if (token && token.split(".").length === 3) {
-      try {
-        const { data: vnAuthData, error: vnAuthErr } = await withSoftTimeout(
-          adminClient.auth.getUser(token),
-          3_500,
-          { data: { user: null }, error: new Error("Auth check timed out") } as any
-        );
-        if (!vnAuthErr && vnAuthData?.user && !vnAuthData.user.is_anonymous) vnUser = vnAuthData.user;
-      } catch {}
+    try {
+      const { data: vnAuthData, error: vnAuthErr } = await withSoftTimeout(
+        adminClient.auth.getUser(token),
+        3_500,
+        { data: { user: null }, error: new Error("Auth check timed out") } as any
+      );
+      if (!vnAuthErr && vnAuthData?.user && !vnAuthData.user.is_anonymous) vnUser = vnAuthData.user;
+    } catch {}
+
+    if (!vnUser) {
+      return json({
+        code: "LOGIN_REQUIRED",
+        error: "Video Notes banane ke liye pehle login karo.",
+      }, 401);
     }
 
-    const clientIp = String(
-      req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for") || "guest"
-    ).split(",")[0].trim() || "guest";
-    const vnRateKey = vnUser ? `user:${vnUser.id}` : `guest:${clientIp}`;
+    const vnRateKey = `user:${vnUser.id}`;
 
     // Modes: "full" = one-shot (native Gemini or transcript fallback),
     // "plan" = report caption chunks, "chunk" = generate one chunk.
-    // "plan" is a lightweight check and MUST NOT consume the "full"
-    // generation burst slot (otherwise a plan -> full fallback always 429s).
-    // Chunk calls belong to an already-planned generation, so they use a
-    // dedicated per-minute burst limit and a bounded daily chunk cap.
     const vnMode = body.mode === "plan" || body.mode === "chunk" ? String(body.mode) : "full";
     const vnIsChunkCall = vnMode === "chunk";
     const vnIsPlanCall = vnMode === "plan";
 
-    const dailyLimitRaw = parseInt(Deno.env.get("VIDEO_NOTES_DAILY_LIMIT") || "", 10);
-    const DAILY_LIMIT = Number.isFinite(dailyLimitRaw) && dailyLimitRaw > 0 ? dailyLimitRaw : 3;
-    const CHUNK_BURST_PER_MIN = 12;
-    const CHUNK_DAILY_CAP = Math.max(24, DAILY_LIMIT * 12);
-
-    // Burst guard (distributed across Edge isolates with in-memory fallback).
+    // Friendly per-minute burst guard (allows immediate retries after an error
+    // without falsely blocking legitimate users, while stopping spam floods).
     if (vnIsPlanCall) {
       const planLimit = await checkDistributedRateLimit(adminClient, {
         key: `fn:ai-gateway:video-notes-plan:${vnRateKey}`,
-        limit: 6,
+        limit: 10,
         windowMs: CHAT_WINDOW_MS,
         fallbackMap: chatHits,
       });
@@ -2117,62 +2180,56 @@ Deno.serve(async (req: Request) => {
     } else if (vnIsChunkCall) {
       const chunkBurst = await checkDistributedRateLimit(adminClient, {
         key: `fn:ai-gateway:video-notes-chunk:${vnRateKey}`,
-        limit: CHUNK_BURST_PER_MIN,
+        limit: 24,
         windowMs: CHAT_WINDOW_MS,
         fallbackMap: chatHits,
       });
       if (!chunkBurst.allowed) {
         return json({ error: "Bahut zyada video note chunks. Thodi der baad dobara try karo." }, 429);
       }
-      const chunkDaily = await checkDistributedRateLimit(adminClient, {
-        key: `fn:ai-gateway:video-notes-chunk-daily:${vnRateKey}:${new Date().toISOString().slice(0, 10)}`,
-        limit: CHUNK_DAILY_CAP,
-        windowMs: 24 * 60 * 60 * 1000,
-        fallbackMap: chatHits,
-      });
-      if (!chunkDaily.allowed) {
-        return json({
-          code: "VIDEO_NOTES_DAILY_LIMIT",
-          error: `Aaj ke ${DAILY_LIMIT} free video notes poore ho gaye. Kal dobara try karo.`,
-        }, 429);
-      }
     } else {
       const fullLimit = await checkDistributedRateLimit(adminClient, {
         key: `fn:ai-gateway:video-notes:${vnRateKey}`,
-        limit: 1,
+        limit: 3,
         windowMs: CHAT_WINDOW_MS,
         fallbackMap: chatHits,
       });
       if (!fullLimit.allowed) {
-        return json({ error: "Ek samay par ek hi video notes banta hai. Thodi der baad dobara try karo." }, 429);
+        return json({ error: "Thoda ruko — 1 minute me max 3 attempts ho sakte hain. Dobara try karo." }, 429);
       }
     }
 
-    // Daily cap: telemetry count is authoritative for signed-in students;
-    // isolated in-memory counter covers guests / telemetry hiccups.
-    const vnStore: Map<string, { day: string; count: number }> =
-      ((globalThis as any).__videoNotesDaily ||= new Map<string, { day: string; count: number }>());
-    const todayKey = new Date().toISOString().slice(0, 10);
-    let usedToday = vnStore.get(vnRateKey)?.day === todayKey ? vnStore.get(vnRateKey)!.count : 0;
-    if (vnUser) {
+    // Server-side coin wallet check (skipped for plan/chunk follow-ups, VIP/Admin,
+    // or when user_coin_wallets table has not been migrated yet).
+    if (!vnIsPlanCall && !vnIsChunkCall) {
       try {
-        const dayStart = new Date();
-        dayStart.setUTCHours(0, 0, 0, 0);
-        const { count, error: cntErr } = await adminClient
-          .from("ai_telemetry")
-          .select("id", { count: "exact", head: true })
-          .eq("user_id", vnUser.id)
-          .eq("query_type", "video_notes")
-          .eq("status", "success")
-          .gte("created_at", dayStart.toISOString());
-        if (!cntErr && typeof count === "number") usedToday = Math.max(usedToday, count);
+        let isExempt = false;
+        try {
+          const { data: prof } = await adminClient
+            .from("profiles")
+            .select("role, is_premium, premium_until")
+            .eq("id", vnUser.id)
+            .maybeSingle();
+          const role = String(prof?.role || "").toLowerCase();
+          const premiumUntilMs = prof?.premium_until ? new Date(prof.premium_until).getTime() : 0;
+          const activeVip = Boolean(prof?.is_premium) && (!prof?.premium_until || premiumUntilMs > Date.now());
+          isExempt = role === "admin" || role === "super_admin" || activeVip;
+        } catch {}
+
+        if (!isExempt) {
+          const { data: wallet, error: walletErr } = await adminClient
+            .from("user_coin_wallets")
+            .select("balance")
+            .eq("user_id", vnUser.id)
+            .maybeSingle();
+          if (!walletErr && wallet && typeof wallet.balance === "number" && wallet.balance < 1) {
+            return json({
+              code: "INSUFFICIENT_COINS",
+              error: "Aapke paas coins khatam ho gaye hain. Short Ad dekhkar free coins paao aur dobara try karo.",
+            }, 402);
+          }
+        }
       } catch {}
-    }
-    if (!vnIsChunkCall && !vnIsPlanCall && usedToday >= DAILY_LIMIT) {
-      return json({
-        code: "VIDEO_NOTES_DAILY_LIMIT",
-        error: `Aaj ke ${DAILY_LIMIT} free video notes poore ho gaye. Kal dobara try karo.`,
-      }, 429);
     }
 
     const videoUrl = typeof body.videoUrl === "string" ? body.videoUrl.trim().slice(0, 300) : "";
@@ -2355,9 +2412,7 @@ Deno.serve(async (req: Request) => {
         chunkCount: chunks.length,
         chunkMinutes: 12,
         geminiAvailable: geminiPool.length > 0,
-        dailyUsed: usedToday,
-        dailyLimit: DAILY_LIMIT,
-        dailyRemaining: Math.max(0, DAILY_LIMIT - usedToday),
+        unlimitedByCoins: true,
       }, 200);
     }
     if (vnMode === "chunk") {
@@ -2376,7 +2431,15 @@ Deno.serve(async (req: Request) => {
       const chunkPrompt = `${prompt}\n\nVIDEO TRANSCRIPT — HISSAY ${chunkIndex + 1} (sirf isi hisse ke notes banao; har line ke shuru me [m:ss] timestamp hai, use seconds me badal kar sections/MCQ timestamps me istemal karo):\n${chunks[chunkIndex]}`;
       const orderedPool = [...geminiPool, ...otherPool];
       let chunkLastError = "Koi bhi Admin API key is hisse ke liye jawab nahi de payi.";
+      let chunkLastStatus = 502;
+      let chunkTruncated = false;
       for (const candidate of orderedPool) {
+        const remainingMs = VN_WALL_BUDGET_MS - (Date.now() - t0);
+        if (remainingMs < 12_000) {
+          chunkLastError = "Video ka yeh hissa bahut slow tha — time limit aa gaya.";
+          chunkLastStatus = 504;
+          break;
+        }
         try {
           const result = await callProviderChat({
             provider: candidate.provider,
@@ -2386,17 +2449,21 @@ Deno.serve(async (req: Request) => {
             systemPrompt,
             temperature: 0.35,
             jsonMode: true,
+            fastJson: true,
             responseSchema: candidate.provider === "gemini" ? responseSchema : null,
-            timeoutMs: 120_000,
-            maxOutputTokens: 8192,
+            timeoutMs: Math.min(90_000, remainingMs),
+            maxOutputTokens: 16_384,
           });
           if (!result.text?.trim()) continue;
+          if (result.truncated) {
+            chunkTruncated = true;
+            chunkLastError = "AI ka jawab bahut bada hone ki wajah se beech me cut gaya (MAX_TOKENS).";
+            chunkLastStatus = 502;
+            continue;
+          }
           const usage = normalizeUsage(result.usage, chunkPrompt, systemPrompt, result.text);
           markVnSuccess(candidate);
           const isFinalChunk = expectedTotal > 0 ? chunkIndex >= expectedTotal - 1 : chunkIndex >= chunks.length - 1;
-          if (isFinalChunk) {
-            vnStore.set(vnRateKey, { day: todayKey, count: usedToday + 1 });
-          }
           const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
             userId: telemetryUserId, userName: telemetryUserName, provider: candidate.provider, model: result.model,
             queryType: isFinalChunk ? "video_notes" : "video_notes_chunk", prompt: vnPromptLabel, responseText: result.text, usage,
@@ -2407,15 +2474,31 @@ Deno.serve(async (req: Request) => {
             chunkIndex, chunkCount: chunks.length,
           }, 200);
         } catch (err: any) {
+          const st = Number(err?.status || 500);
           chunkLastError = String(err?.message || chunkLastError);
-          markVnFailure(candidate, Number(err?.status || 500), chunkLastError);
+          chunkLastStatus = st === 504 ? 504 : 502;
+          // Do NOT poison healthy keys on timeouts or schema/video 400s.
+          if (st === 401 || st === 403 || st === 429) {
+            markVnFailure(candidate, st, chunkLastError);
+          }
           continue;
         }
       }
-      return json({ error: chunkLastError }, 502);
+      return json({
+        error: chunkLastError,
+        ...(chunkTruncated ? { code: "OUTPUT_TRUNCATED" } : {}),
+      }, chunkLastStatus);
     }
 
+    const vnThinkingConfig = (mName: string): Record<string, unknown> => {
+      if (/^gemini-3\./i.test(mName) || mName === "gemini-flash-lite-latest") {
+        return { thinkingConfig: { thinkingLevel: "MINIMAL" } };
+      }
+      return { thinkingConfig: { thinkingBudget: 0 } };
+    };
+
     let finalUserErrorMsg = lastErrorMsg;
+    let outputTruncated = false;
     for (const candidate of geminiPool) {
       const remainingForCandidate = VN_WALL_BUDGET_MS - (Date.now() - t0);
       if (remainingForCandidate < 15_000) {
@@ -2427,7 +2510,7 @@ Deno.serve(async (req: Request) => {
       geminiAttempted = true;
       const preferred = String(candidate.model || "").trim();
       const modelAttempts = Array.from(new Set([
-        preferred && !/^gemini-(?:1\.|2\.0|2\.5)/i.test(preferred) ? preferred : "gemini-3.5-flash-lite",
+        preferred && !/^gemini-(?:1\.|2\.0)/i.test(preferred) ? preferred : "gemini-3.5-flash-lite",
         "gemini-3.5-flash-lite",
         "gemini-flash-latest",
       ]));
@@ -2442,16 +2525,16 @@ Deno.serve(async (req: Request) => {
           break;
         }
         const mName = modelAttempts[mi];
-        const attemptTimeoutMs = Math.min(115_000, remainingMs);
+        const attemptTimeoutMs = Math.min(110_000, remainingMs);
         let res: Response;
         const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`;
-        const makeGeminiBody = (disableThinking: boolean) => JSON.stringify({
+        const makeGeminiBody = (includeFastThinking: boolean) => JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ role: "user", parts: [{ file_data: { file_uri: canonicalVideoUrl } }, { text: prompt }] }],
           generationConfig: {
             temperature: 0.35, topP: 0.95, maxOutputTokens,
             responseMimeType: "application/json", responseSchema,
-            ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+            ...(includeFastThinking ? vnThinkingConfig(mName) : {}),
           },
         });
         let geminiBody = makeGeminiBody(true);
@@ -2476,7 +2559,7 @@ Deno.serve(async (req: Request) => {
               res = await fetch(geminiUrl, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "x-goog-api-key": candidate.api_key },
-                signal: AbortSignal.timeout(Math.min(115_000, leftMs)),
+                signal: AbortSignal.timeout(Math.min(110_000, leftMs)),
                 body: geminiBody,
               });
             }
@@ -2493,7 +2576,7 @@ Deno.serve(async (req: Request) => {
               res = await fetch(geminiUrl, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", Authorization: `Bearer ${candidate.api_key}` },
-                signal: AbortSignal.timeout(Math.min(115_000, leftMs)),
+                signal: AbortSignal.timeout(Math.min(110_000, leftMs)),
                 body: geminiBody,
               });
             }
@@ -2549,10 +2632,21 @@ Deno.serve(async (req: Request) => {
           stopAllCandidates = true;
           break;
         }
-        const text = (data?.candidates?.[0]?.content?.parts || []).map((p: any) => (typeof p?.text === "string" ? p.text : "")).join("");
+        const candidate0 = data?.candidates?.[0];
+        const finishReason = String(candidate0?.finishReason || "");
+        const text = (candidate0?.content?.parts || []).map((p: any) => (typeof p?.text === "string" ? p.text : "")).join("");
         if (!text.trim()) {
           lastErrorMsg = "Gemini ne khali jawab diya. Dobara try karo.";
           finalUserErrorMsg = lastErrorMsg;
+          lastErrorProvider = "gemini";
+          lastErrorModel = mName;
+          lastErrorStatus = 502;
+          continue;
+        }
+        if (finishReason === "MAX_TOKENS") {
+          outputTruncated = true;
+          lastErrorMsg = `Gemini output truncated at MAX_TOKENS (model=${mName})`;
+          finalUserErrorMsg = "Notes bahut lambe hone ki wajah se beech me cut gaye — 'Short' style ya kam MCQs chuno, ya apni Personal Gemini Key lagao.";
           lastErrorProvider = "gemini";
           lastErrorModel = mName;
           lastErrorStatus = 502;
@@ -2568,7 +2662,6 @@ Deno.serve(async (req: Request) => {
           vnPromptLabel, systemPrompt, text
         );
         markVnSuccess(candidate);
-        vnStore.set(vnRateKey, { day: todayKey, count: usedToday + 1 });
         const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
           userId: telemetryUserId, userName: telemetryUserName, provider: "gemini", model: mName,
           queryType: "video_notes", prompt: vnPromptLabel, responseText: text, usage,
@@ -2600,13 +2693,21 @@ Deno.serve(async (req: Request) => {
               systemPrompt,
               temperature: 0.35,
               jsonMode: true,
-              timeoutMs: 150_000,
-              maxOutputTokens: Math.min(maxOutputTokens, 16384),
+              fastJson: true,
+              timeoutMs: Math.min(100_000, leftMs),
+              maxOutputTokens: Math.min(maxOutputTokens, 16_384),
             });
             if (!result.text?.trim()) continue;
+            if (result.truncated) {
+              outputTruncated = true;
+              lastErrorMsg = `${candidate.provider} output truncated (MAX_TOKENS)`;
+              finalUserErrorMsg = "Notes bahut lambe hone ki wajah se beech me cut gaye — 'Short' style ya kam MCQs chuno.";
+              lastErrorProvider = String(candidate.provider || lastErrorProvider);
+              lastErrorModel = String(result.model || lastErrorModel);
+              continue;
+            }
             const usage = normalizeUsage(result.usage, transcriptPrompt, systemPrompt, result.text);
             markVnSuccess(candidate);
-            vnStore.set(vnRateKey, { day: todayKey, count: usedToday + 1 });
             const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
               userId: telemetryUserId, userName: telemetryUserName, provider: candidate.provider, model: result.model,
               queryType: "video_notes", prompt: vnPromptLabel, responseText: result.text, usage,
@@ -2614,11 +2715,14 @@ Deno.serve(async (req: Request) => {
             });
             return json({ text: result.text, model: result.model, provider: candidate.provider, usage, serverTelemetryLogged }, 200);
           } catch (err: any) {
+            const st = Number(err?.status || 500);
             lastErrorMsg = String(err?.message || lastErrorMsg);
             finalUserErrorMsg = lastErrorMsg;
             lastErrorProvider = String(candidate.provider || lastErrorProvider);
             lastErrorModel = String(candidate.model || lastErrorModel);
-            markVnFailure(candidate, Number(err?.status || 500), lastErrorMsg);
+            if (st === 401 || st === 403 || st === 429) {
+              markVnFailure(candidate, st, lastErrorMsg);
+            }
             continue;
           }
         }
@@ -2643,7 +2747,10 @@ Deno.serve(async (req: Request) => {
       prompt: vnPromptLabel, responseText: "", usage: normalizeUsage(undefined, vnPromptLabel, systemPrompt, ""),
       latencyMs: Date.now() - t0, status: "error", errorMessage: lastErrorMsg, firstTokenMs: null, attempts: 1,
     });
-    return json({ error: finalUserErrorMsg, ...(videoLevelError ? { code: "VIDEO_UNSUPPORTED" } : {}) }, lastErrorStatus);
+    return json({
+      error: finalUserErrorMsg,
+      ...(videoLevelError ? { code: "VIDEO_UNSUPPORTED" } : outputTruncated ? { code: "OUTPUT_TRUNCATED" } : {}),
+    }, lastErrorStatus);
   }
 
   // ---- All remaining actions are strictly ADMIN-ONLY ----
