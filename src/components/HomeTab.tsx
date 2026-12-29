@@ -198,7 +198,9 @@ export const HomeTab: React.FC<HomeTabProps> = ({
     }
   });
 
-  const externalBannersKey = banners ? banners.map((b) => b.id).join(",") : "";
+  const externalBannersKey = banners
+    ? banners.map((b) => `${b.id}:${b.updatedAt || ""}:${b.actionTab || ""}:${b.isActive}`).join(",")
+    : "";
 
   useEffect(() => {
     if (banners && banners.length > 0) {
@@ -215,6 +217,12 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               b.id === next[i]?.id &&
               b.imageUrl === next[i]?.imageUrl &&
               b.title === next[i]?.title &&
+              b.subtitle === next[i]?.subtitle &&
+              b.badge === next[i]?.badge &&
+              b.actionLabel === next[i]?.actionLabel &&
+              b.actionTab === next[i]?.actionTab &&
+              b.order === next[i]?.order &&
+              b.updatedAt === next[i]?.updatedAt &&
               b.isActive === next[i]?.isActive
           )
         ) {
@@ -467,7 +475,12 @@ export const HomeTab: React.FC<HomeTabProps> = ({
 
         {/* 2. PROMINENT BANNER CAROUSEL (Fixed-height hero painted before async alerts for zero above-the-fold CLS) */}
         {isHomeSectionVisible("hero_banners") && (
-          <BannerSlides banners={activeBanners} onNavigateTab={onNavigateTab} />
+          <BannerSlides
+            banners={activeBanners}
+            onNavigateTab={onNavigateTab}
+            onOpenTarget={onOpenNotificationTarget}
+            onNavigatePath={(path) => navigateInApp(path)}
+          />
         )}
 
         {/* 3. TOP SUMMARY & QUICK 2x2 ACTION MATRIX (Responsive 1-col mobile, 12-col desktop) */}

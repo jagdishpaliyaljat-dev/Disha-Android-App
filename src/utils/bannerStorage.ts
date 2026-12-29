@@ -13,9 +13,12 @@ let inMemoryBanners: AppBanner[] = [];
 /** Upgrades legacy (pre-AppBanner) records to the current shape. */
 export function normalizeBanner(raw: any, idx = 0): AppBanner {
   const legacy = raw || {};
-  const actionTab = legacy.actionTab
-    || (typeof legacy.actionData === "string" ? legacy.actionData : undefined)
-    || (legacy.actionType && legacy.actionType !== "none" ? legacy.actionType : undefined);
+  const rawAction = legacy.actionTab
+    ?? legacy.action_tab
+    ?? legacy.actionUrl
+    ?? (typeof legacy.actionData === "string" ? legacy.actionData : undefined)
+    ?? (legacy.actionType && legacy.actionType !== "none" ? legacy.actionType : undefined);
+  const actionTab = typeof rawAction === "string" ? (rawAction.trim() || undefined) : undefined;
 
   return {
     id: legacy.id || `banner_${Date.now()}_${idx}`,
@@ -63,7 +66,7 @@ export function mapBannerToRow(banner: AppBanner): any {
     color: banner.color || "from-[#800020] to-[#3B0613]",
     icon_name: banner.iconName || "Image",
     action_label: banner.actionLabel || "",
-    action_tab: banner.actionTab || null,
+    action_tab: typeof banner.actionTab === "string" ? (banner.actionTab.trim() || null) : null,
     image_url: banner.imageUrl || null,
     is_active: banner.isActive !== false,
     display_order: typeof banner.order === "number" ? banner.order : 0,

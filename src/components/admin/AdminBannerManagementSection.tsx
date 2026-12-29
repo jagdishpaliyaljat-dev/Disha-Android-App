@@ -15,6 +15,8 @@ import {
   Eye,
   EyeOff,
   Smartphone,
+  Link2,
+  ExternalLink,
 } from "lucide-react";
 import { AppBanner } from "../../types";
 import {
@@ -23,6 +25,13 @@ import {
   deleteBanner,
   compressBannerImage,
 } from "../../utils/bannerStorage";
+import {
+  resolveBannerAction,
+  normalizeBannerActionValue,
+  formatBannerActionSummary,
+  openBannerExternalUrl,
+} from "../../utils/bannerAction";
+import { NOTIFICATION_DESTINATION_GROUPS } from "../../utils/notificationDestinations";
 import { triggerDatabaseSavedToast, triggerAdminToast } from "../../utils/adminToast";
 import { ListRowSkeleton } from "./AdminSkeletonLoaders";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -36,6 +45,9 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
   const [isEditing, setIsEditing] = React.useState(false);
   const [currentBanner, setCurrentBanner] = React.useState<Partial<AppBanner> | null>(null);
   const [urlInput, setUrlInput] = React.useState("");
+  const [redirectMode, setRedirectMode] = React.useState<"internal" | "external" | "none">("internal");
+  const [internalTargetInput, setInternalTargetInput] = React.useState("home");
+  const [externalUrlInput, setExternalUrlInput] = React.useState("");
   const [saving, setSaving] = React.useState(false);
   const [compressing, setCompressing] = React.useState(false);
   const [notification, setNotification] = React.useState<{
@@ -67,6 +79,27 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
     loadBanners();
   }, []);
 
+  const syncRedirectFieldsFromAction = (rawAction?: string) => {
+    const resolved = resolveBannerAction(rawAction);
+    if (resolved.kind === "external") {
+      setRedirectMode("external");
+      setExternalUrlInput(resolved.url);
+      setInternalTargetInput("live_tests");
+    } else if (resolved.kind === "internal_path") {
+      setRedirectMode("internal");
+      setInternalTargetInput(resolved.path);
+      setExternalUrlInput("");
+    } else if (resolved.kind === "internal_target") {
+      setRedirectMode("internal");
+      setInternalTargetInput(resolved.key);
+      setExternalUrlInput("");
+    } else {
+      setRedirectMode("none");
+      setInternalTargetInput("live_tests");
+      setExternalUrlInput("");
+    }
+  };
+
   const handleAddNew = () => {
     setCurrentBanner({
       title: "New Featured Campaign",
@@ -75,17 +108,21 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
       imageUrl: "",
       color: "from-disha-purple to-disha-purple-deep",
       actionLabel: "GET STARTED",
-      actionTab: "home",
+      actionTab: "live_tests",
       isActive: true,
       order: banners.length,
     });
     setUrlInput("");
+    setRedirectMode("internal");
+    setInternalTargetInput("live_tests");
+    setExternalUrlInput("");
     setIsEditing(true);
   };
 
   const handleEdit = (banner: AppBanner) => {
     setCurrentBanner({ ...banner });
     setUrlInput(banner.imageUrl || "");
+    syncRedirectFieldsFromAction(banner.actionTab);
     setIsEditing(true);
   };
 
@@ -129,9 +166,40 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
       setNotification({ type: "error", message: "Banner image is required." });
       return;
     }
+
+    let nextActionTab: string | undefined;
+    if (redirectMode === "external") {
+      const resolved = resolveBannerAction(externalUrlInput);
+      if (resolved.kind === "none") {
+        setNotification({
+          type: "error",
+          message: "Please enter a valid link (Telegram, YouTube, WhatsApp, https://..., mailto:, or tel:).",
+        });
+        setTimeout(() => setNotification(null), 4000);
+        return;
+      }
+      nextActionTab = normalizeBannerActionValue(externalUrlInput);
+    } else if (redirectMode === "internal") {
+      const resolved = resolveBannerAction(internalTargetInput);
+      if (resolved.kind === "none") {
+        setNotification({
+          type: "error",
+          message: "Please select a valid app page/modal or enter a valid /route (e.g. /exam/reet).",
+        });
+        setTimeout(() => setNotification(null), 4000);
+        return;
+      }
+      nextActionTab = normalizeBannerActionValue(internalTargetInput);
+    } else {
+      nextActionTab = "";
+    }
+
     setSaving(true);
     try {
-      await saveBanner(currentBanner as AppBanner);
+      await saveBanner({
+        ...currentBanner,
+        actionTab: nextActionTab || undefined,
+      } as AppBanner);
       setNotification({ type: "success", message: "Banner published." });
       triggerDatabaseSavedToast({
         type: "add",
@@ -296,6 +364,10 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                     {previewBanner.subtitle}
                   </p>
                 )}
+                <p className="text-[#0E5A46] text-[11px] font-bold flex items-center gap-1 pt-0.5 truncate">
+                  <Link2 className="w-3 h-3 shrink-0" />
+                  <span className="truncate">{formatBannerActionSummary(previewBanner?.actionTab)}</span>
+                </p>
               </div>
             </div>
           );
@@ -566,6 +638,140 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                   </div>
                 </div>
 
+                {/* Click Redirect / Landing Target */}
+                <div className="p-3.5 bg-[#FAF9F7] rounded-xl border-[0.75px] border-[#E8E5DF] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <Link2 className="w-3.5 h-3.5 text-[#0E5A46]" />
+                      <label className="text-xs font-bold text-[#111110]">
+                        Click Redirect / Landing Target
+                      </label>
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#7D7C76]">
+                      Works on banner image &amp; button
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#F1EFEA] rounded-xl border-[0.75px] border-[#E8E5DF]">
+                    {(
+                      [
+                        { id: "internal", label: "App Page" },
+                        { id: "external", label: "External Link" },
+                        { id: "none", label: "No Action" },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setRedirectMode(opt.id)}
+                        className={`h-8 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                          redirectMode === opt.id
+                            ? "bg-[#111110] text-white"
+                            : "text-[#4A4A46] hover:text-[#111110]"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {redirectMode === "internal" && (
+                    <div className="space-y-2">
+                      <select
+                        aria-label="Select internal app page or modal"
+                        value={
+                          internalTargetInput.startsWith("/") ? "__custom_path__" : internalTargetInput
+                        }
+                        onChange={(e) => {
+                          if (e.target.value === "__custom_path__") {
+                            if (!internalTargetInput.startsWith("/")) {
+                              setInternalTargetInput("/");
+                            }
+                          } else {
+                            setInternalTargetInput(e.target.value);
+                          }
+                        }}
+                        className="w-full px-3 h-10 bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-semibold text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46]"
+                      >
+                        {NOTIFICATION_DESTINATION_GROUPS.map((group) => (
+                          <optgroup key={group.label} label={group.label}>
+                            {group.items.map((item) => (
+                              <option key={item.key} value={item.key}>
+                                {item.label}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                        <option value="__custom_path__">Custom App Route (/path)</option>
+                      </select>
+
+                      <input
+                        type="text"
+                        value={internalTargetInput}
+                        onChange={(e) => setInternalTargetInput(e.target.value)}
+                        placeholder="Or enter app route like /exam/reet or /news/slug"
+                        className="w-full px-3 h-9 bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-medium text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46]"
+                      />
+
+                      {internalTargetInput.trim() && (
+                        <p
+                          className={`text-[11px] font-semibold ${
+                            resolveBannerAction(internalTargetInput).kind !== "none"
+                              ? "text-[#0E5A46]"
+                              : "text-[#B8422B]"
+                          }`}
+                        >
+                          {resolveBannerAction(internalTargetInput).kind !== "none"
+                            ? `Lands on: ${formatBannerActionSummary(internalTargetInput)}`
+                            : "Invalid app page or route."}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {redirectMode === "external" && (
+                    <div className="space-y-2">
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={externalUrlInput}
+                          onChange={(e) => setExternalUrlInput(e.target.value)}
+                          placeholder="https://t.me/... , https://youtu.be/... , or any link"
+                          className="flex-1 min-w-0 px-3 h-10 bg-white border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-medium text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#0E5A46]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => openBannerExternalUrl(externalUrlInput)}
+                          disabled={resolveBannerAction(externalUrlInput).kind !== "external"}
+                          className="h-10 px-3 bg-[#EAF2EF] text-[#0E5A46] hover:bg-[#111110] hover:text-white disabled:opacity-40 rounded-xl text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>Test</span>
+                        </button>
+                      </div>
+                      {externalUrlInput.trim() && (
+                        <p
+                          className={`text-[11px] font-semibold ${
+                            resolveBannerAction(externalUrlInput).kind !== "none"
+                              ? "text-[#0E5A46]"
+                              : "text-[#B8422B]"
+                          }`}
+                        >
+                          {resolveBannerAction(externalUrlInput).kind !== "none"
+                            ? `Will open: ${formatBannerActionSummary(externalUrlInput)}`
+                            : "Enter a valid URL (e.g. t.me/channel, youtube.com/..., https://..., mailto:, tel:)."}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {redirectMode === "none" && (
+                    <p className="text-[11px] text-[#7D7C76]">
+                      Tapping this banner will do nothing (display-only slide).
+                    </p>
+                  )}
+                </div>
+
                 {/* Active Toggle */}
                 <div className="flex items-center justify-between p-3.5 bg-[#FAF9F7] rounded-xl border-[0.75px] border-[#E8E5DF]">
                   <div>
@@ -675,7 +881,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
                             </h4>
                           </div>
                           <p className="text-[11px] text-[#7D7C76] truncate">
-                            {(banner.actionTab || "home").toUpperCase()} · Slot #{i + 1}
+                            {formatBannerActionSummary(banner.actionTab)} · Slot #{i + 1}
                           </p>
                         </div>
                       </div>

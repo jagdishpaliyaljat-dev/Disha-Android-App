@@ -1,10 +1,17 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { AppBanner } from "../types";
+import {
+  executeBannerAction,
+  getBannerActionAriaLabel,
+  resolveBannerAction,
+} from "../utils/bannerAction";
 
 interface BannerSlidesProps {
   banners?: AppBanner[];
   onNavigateTab?: (tab: any) => void;
+  onOpenTarget?: (target: string) => void;
+  onNavigatePath?: (path: string) => void;
 }
 
 const DEFAULT_BANNER_SLIDES: AppBanner[] = [
@@ -36,10 +43,16 @@ const DEFAULT_BANNER_SLIDES: AppBanner[] = [
   },
 ];
 
-export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateTab }) => {
+export const BannerSlides: React.FC<BannerSlidesProps> = ({
+  banners,
+  onNavigateTab,
+  onOpenTarget,
+  onNavigatePath,
+}) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({});
+  const didDragRef = useRef(false);
   const prefersReducedMotion = useReducedMotion();
   const bannerPaused = isHovered || !!prefersReducedMotion;
 
@@ -65,6 +78,14 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
     }
   };
 
+  const handleBannerActivate = (banner: AppBanner) => {
+    executeBannerAction(banner.actionTab, {
+      onNavigateTab,
+      onOpenTarget,
+      onNavigatePath,
+    });
+  };
+
   const swipeConfidenceThreshold = 10000;
   const swipePower = (offset: number, velocity: number) => Math.abs(offset) * velocity;
 
@@ -76,6 +97,9 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
     >
       <AnimatePresence initial={false}>
         {displayBanners.map((banner, index) => {
+          const resolvedAction = resolveBannerAction(banner.actionTab);
+          const isInteractive = resolvedAction.kind !== "none";
+          const ariaLabel = getBannerActionAriaLabel(banner.title, banner.actionTab);
           return (
             index === safeCurrentIndex && (
               <motion.div
@@ -83,7 +107,23 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                 drag="x"
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.2}
+                onDragStart={() => {
+                  didDragRef.current = false;
+                }}
+                onDrag={(_e, { offset }) => {
+                  if (Math.abs(offset.x) > 8) {
+                    didDragRef.current = true;
+                  }
+                }}
                 onDragEnd={(_e, { offset, velocity }) => {
+                  if (Math.abs(offset.x) > 8) {
+                    didDragRef.current = true;
+                    // Clear on next tick so an immediate post-drag click is ignored,
+                    // while subsequent taps work normally even if Framer doesn't fire click.
+                    setTimeout(() => {
+                      didDragRef.current = false;
+                    }, 0);
+                  }
                   const swipe = swipePower(offset.x, velocity.x);
                   if (swipe < -swipeConfidenceThreshold) {
                     paginate(1);
@@ -91,23 +131,34 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                     paginate(-1);
                   }
                 }}
-                onClick={() => banner.actionTab && onNavigateTab?.(banner.actionTab)}
-                role={banner.actionTab ? "link" : undefined}
-                tabIndex={banner.actionTab ? 0 : undefined}
+                onClick={() => {
+                  if (didDragRef.current) {
+                    didDragRef.current = false;
+                    return;
+                  }
+                  if (isInteractive) {
+                    handleBannerActivate(banner);
+                  }
+                }}
+                role={isInteractive ? "link" : undefined}
+                tabIndex={isInteractive ? 0 : undefined}
+                aria-label={ariaLabel}
                 onKeyDown={(e) => {
-                  if (banner.actionTab && e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                  if (isInteractive && e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
                     e.preventDefault();
-                    onNavigateTab?.(banner.actionTab);
+                    handleBannerActivate(banner);
                   }
                 }}
                 initial={{ opacity: 0, scale: 1.01 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.99 }}
+                exit={{ opacity: 0, scale: 0.99, pointerEvents: "none" }}
                 transition={{
                   duration: 0.3,
                   ease: [0.4, 0, 0.2, 1],
                 }}
-                className="absolute inset-0 w-full h-full disha-hero-gradient cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+                className={`absolute inset-0 w-full h-full disha-hero-gradient overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white ${
+                  isInteractive ? "cursor-pointer" : "cursor-default"
+                }`}
               >
                 {banner.imageUrl && !failedImageIds[banner.id] ? (
                   <img
@@ -115,7 +166,8 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                     alt={banner.title ? `${banner.title} — DishaPYQ Exam Banner` : "DishaPYQ Exam Practice Banner"}
                     width={800}
                     height={400}
-                    className="w-full h-full object-cover md:object-contain md:bg-white"
+                    draggable={false}
+                    className="w-full h-full object-cover md:object-contain md:bg-white select-none"
                     loading="eager"
                     decoding="async"
                     fetchPriority={index === 0 ? "high" : "auto"}
@@ -153,12 +205,12 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({ banners, onNavigateT
                         {banner.subtitle}
                       </p>
                     )}
-                    {banner.actionLabel && (
+                    {banner.actionLabel && isInteractive && (
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (banner.actionTab) onNavigateTab?.(banner.actionTab);
+                          handleBannerActivate(banner);
                         }}
                         className="mt-1.5 inline-flex items-center gap-1.5 self-start min-h-[36px] text-xs sm:text-sm font-semibold bg-white text-disha-purple-deep px-3.5 py-1.5 rounded-xl shadow-xs shrink-0 active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
