@@ -96,7 +96,11 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
     });
 
     it("wires up global ? and Alt+1..5 hotkeys in App.tsx", () => {
-      const app = fs.readFileSync(path.join(ROOT, "src/App.tsx"), "utf8");
+      const app = [
+        fs.readFileSync(path.join(ROOT, "src/App.tsx"), "utf8"),
+        fs.readFileSync(path.join(ROOT, "src/hooks/app/useAppKeyboardAndUrls.ts"), "utf8"),
+        fs.readFileSync(path.join(ROOT, "src/components/app/AppModalsLayer.tsx"), "utf8"),
+      ].join("\n");
       expect(app).toContain("isKeyboardShortcutsOpen");
       expect(app).toContain("KeyboardShortcutsModal");
       expect(app).toContain("crossTabSync");
@@ -204,7 +208,11 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
       const drawer = read("src/components/StudentNavigationDrawer.tsx");
       expect(drawer).not.toContain('aria-label="Theme mode"');
       expect(drawer).not.toContain("AMOLED");
-      const app = read("src/App.tsx");
+      const app = [
+        read("src/App.tsx"),
+        read("src/components/app/AppTabContent.tsx"),
+        read("src/hooks/app/useAppLifecycleSync.ts"),
+      ].join("\n");
       expect(app).toContain("onSetThemeMode={handleSetThemeMode}");
       expect(app).toContain("syncNativeStatusBar");
     });

@@ -122,7 +122,7 @@ describe("2026-12-08 Complete App Audit Fixes", () => {
   });
 
   it("App.tsx wraps lazy modals in OverlayErrorBoundary, index.html enables zoom, public/_headers tightens CSP, and vite.config.ts secures SW", () => {
-    const appSrc = fs.readFileSync(path.join(rootDir, "src/App.tsx"), "utf8");
+    const appSrc = fs.readFileSync(path.join(rootDir, "src/components/app/AppModalsLayer.tsx"), "utf8");
     const htmlSrc = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     const headersSrc = fs.readFileSync(path.join(rootDir, "public/_headers"), "utf8");
     const viteCfg = fs.readFileSync(path.join(rootDir, "vite.config.ts"), "utf8");

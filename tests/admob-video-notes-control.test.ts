@@ -189,7 +189,10 @@ describe('AI Video Notes AdMob full admin controls', () => {
     expect(adminSrc).toContain('Interstitial After Generate');
     expect(adminSrc).toContain('Video Notes Rewarded Unit ID');
 
-    const appSrc = fs.readFileSync(path.join(ROOT, 'src/App.tsx'), 'utf8');
+    const appSrc = [
+      fs.readFileSync(path.join(ROOT, 'src/App.tsx'), 'utf8'),
+      fs.readFileSync(path.join(ROOT, 'src/components/app/AppTabContent.tsx'), 'utf8'),
+    ].join('\n');
     expect(appSrc).toContain("activeTab === 'ai_notes'");
     expect(appSrc).toContain("'ai_video_notes'");
   });

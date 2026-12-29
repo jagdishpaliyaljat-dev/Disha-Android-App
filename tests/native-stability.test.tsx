@@ -168,7 +168,7 @@ describe('Task 1: Native Android Stability', () => {
     });
 
     it('wires PASSWORD_RECOVERY handling in App.tsx and complete auth stubs in supabase.ts', () => {
-      const appPath = path.resolve(import.meta.dirname, '../src/App.tsx');
+      const appPath = path.resolve(import.meta.dirname, '../src/hooks/app/useAuthAndRoleSync.ts');
       const appContent = fs.readFileSync(appPath, 'utf8');
       expect(appContent).toContain('PASSWORD_RECOVERY');
       expect(appContent).toContain('update-password');

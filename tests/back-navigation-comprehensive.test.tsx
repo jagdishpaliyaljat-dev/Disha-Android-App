@@ -203,7 +203,10 @@ describe('Comprehensive Whole-App & Back Navigation Suite', () => {
 
   describe('4. App.tsx & Tab Back-Navigation Wiring Audit', () => {
     it('verifies App.tsx resets tabHistory on home, avoids stale popstate closures, and covers all modals', () => {
-      const appContent = fs.readFileSync(path.resolve(import.meta.dirname, '../src/App.tsx'), 'utf8');
+      const appContent = [
+        fs.readFileSync(path.resolve(import.meta.dirname, '../src/hooks/app/useAppBackNavigation.ts'), 'utf8'),
+        fs.readFileSync(path.resolve(import.meta.dirname, '../src/components/app/AppTabContent.tsx'), 'utf8'),
+      ].join('\n');
       expect(appContent).toContain("if (activeTab === 'home') {\n      tabHistoryRef.current = ['home'];");
       expect(appContent).toContain('popStateContextRef.current =');
       expect(appContent).toContain('s.isPremiumModalOpen');
@@ -216,7 +219,7 @@ describe('Comprehensive Whole-App & Back Navigation Suite', () => {
     });
 
     it('verifies App.tsx includes isAddSubTopicOpen and clears htmlImportSubTopicId across both back paths', () => {
-      const appContent = fs.readFileSync(path.resolve(import.meta.dirname, '../src/App.tsx'), 'utf8');
+      const appContent = fs.readFileSync(path.resolve(import.meta.dirname, '../src/hooks/app/useAppBackNavigation.ts'), 'utf8');
 
       const anyModalMatch = appContent.match(/const isAnyModalOpen = Boolean\(([\s\S]*?)\);/);
       expect(anyModalMatch?.[1]).toContain('isAddSubTopicOpen');

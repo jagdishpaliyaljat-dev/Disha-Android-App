@@ -94,7 +94,10 @@ describe("Admin premium theme system", () => {
   });
 
   it("wires the 2-state theme from App settings into AdminTab (single source of truth)", () => {
-    const app = read("src/App.tsx");
+    const app = [
+      read("src/App.tsx"),
+      read("src/components/app/AppTabContent.tsx"),
+    ].join("\n");
     expect(app).toContain("handleSetThemeMode");
     expect(app).toContain('settings.darkMode ? "dark" : "light"');
     expect(app).toContain("onSetThemeMode={handleSetThemeMode}");

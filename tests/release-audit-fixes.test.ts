@@ -49,7 +49,10 @@ describe("release audit 2026-12-15 fixes", () => {
   });
 
   it("admin gate has a timeout fallback and an escape hatch", () => {
-    const src = read("src/App.tsx");
+    const src = [
+      read("src/hooks/app/useAuthAndRoleSync.ts"),
+      read("src/components/app/AppTabContent.tsx"),
+    ].join("\n");
     expect(src).toContain("adminVerifyTimedOut");
     expect(src).toContain("Continue to student app");
     expect(src).toContain("onRootOrAdminPath");
