@@ -240,7 +240,10 @@ export function getCurrentWeekId(referenceDate: Date = new Date()): string {
   const day = d.getDay();
   const diff = d.getDate() - day + (day === 0 ? -6 : 1); // Monday start
   d.setDate(diff);
-  return d.toISOString().split("T")[0];
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${dd}`;
 }
 
 export function setAdminPreviewSession(active: boolean): void {
@@ -701,9 +704,9 @@ export function bufferQuestionAttempt(
         weekId,
         userName: identity.userName,
         userPhoto: identity.userPhoto,
-        attemptedDelta: (buf.pendingWeeklyDelta?.attemptedDelta || 0) + 1,
-        correctDelta: (buf.pendingWeeklyDelta?.correctDelta || 0) + (isCorrect ? 1 : 0),
-        pointsDelta: (buf.pendingWeeklyDelta?.pointsDelta || 0) + pointsGained,
+        attemptedDelta: 1,
+        correctDelta: isCorrect ? 1 : 0,
+        pointsDelta: pointsGained,
       };
     } else {
       buf.pendingWeeklyDelta.attemptedDelta += 1;
@@ -891,6 +894,8 @@ export async function commitWeeklyStatsDeltaIdempotent(
 
         const updated = {
           ...baseData,
+          userName: delta.userName || baseData.userName || "Aspirant",
+          userPhoto: delta.userPhoto || baseData.userPhoto || "",
           totalAttempted: nextAttempted,
           totalCorrect: nextCorrect,
           averageAccuracy: nextAccuracy,
@@ -901,6 +906,31 @@ export async function commitWeeklyStatsDeltaIdempotent(
 
         if (typeof localStorage !== "undefined") {
           localStorage.setItem(storageKey, JSON.stringify(updated));
+          try {
+            const lbKey = `disha2020_weekly_lb_${updated.weekId}`;
+            const lbRaw = localStorage.getItem(lbKey);
+            const lbList: any[] = lbRaw ? JSON.parse(lbRaw) : [];
+            const nextList = Array.isArray(lbList) ? lbList.filter((item) => item?.userId !== updated.userId) : [];
+            nextList.push({
+              userId: updated.userId,
+              userName: updated.userName,
+              userPhoto: updated.userPhoto || undefined,
+              weekId: updated.weekId,
+              totalAttempted: updated.totalAttempted,
+              totalCorrect: updated.totalCorrect,
+              averageAccuracy: updated.averageAccuracy,
+              totalPoints: updated.totalPoints,
+              streakDays: Number((updated as any).streakDays || 0),
+              updatedAt: updated.updatedAt,
+            });
+            nextList.sort(
+              (a, b) =>
+                (Number(b?.totalPoints) || 0) - (Number(a?.totalPoints) || 0) ||
+                (Number(b?.averageAccuracy) || 0) - (Number(a?.averageAccuracy) || 0) ||
+                (Number(b?.totalAttempted) || 0) - (Number(a?.totalAttempted) || 0)
+            );
+            localStorage.setItem(lbKey, JSON.stringify(nextList));
+          } catch {}
         }
 
         // Audit P1-7: mirror the committed weekly totals to the cloud

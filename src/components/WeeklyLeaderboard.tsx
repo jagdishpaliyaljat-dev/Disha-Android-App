@@ -43,39 +43,71 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
 }) => {
   const [entries, setEntries] = useState<WeeklyLeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isFallbackView, setIsFallbackView] = useState(false);
   const currentWeekId = getStartOfWeekId();
   const currentUserId = userProfile?.id;
 
+  const sortLeaderboard = (list: WeeklyLeaderboardEntry[]) =>
+    list.sort(
+      (a, b) =>
+        (b.totalPoints || 0) - (a.totalPoints || 0) ||
+        (b.averageAccuracy || 0) - (a.averageAccuracy || 0) ||
+        (b.totalAttempted || 0) - (a.totalAttempted || 0)
+    );
+
   const fetchLeaderboard = useCallback(() => {
     setLoading(true);
-    // 1) Instant paint from the local cache (offline / previous fetch).
-    let localEntries: WeeklyLeaderboardEntry[] = [];
+    setIsFallbackView(false);
+    // 1) Instant paint from the local cache + signed-in user's own committed weekly stats.
+    const localByUser = new Map<string, WeeklyLeaderboardEntry>();
     try {
       const localKey = `disha2020_weekly_lb_${currentWeekId}`;
       const legacyKey = `quizpro_weekly_lb_${currentWeekId}`;
       const raw = localStorage.getItem(localKey) || localStorage.getItem(legacyKey);
-      localEntries = raw ? JSON.parse(raw) : [];
-      setEntries(localEntries);
+      const parsed: WeeklyLeaderboardEntry[] = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) {
+        for (const e of parsed) {
+          if (e?.userId && !e.userId.startsWith("seed-user-") && !(e as any).isBanned) {
+            localByUser.set(e.userId, e);
+          }
+        }
+      }
+      if (typeof LeaderboardManagerService.getOwnLocalWeeklyStats === "function" && currentUserId) {
+        const ownLocal = LeaderboardManagerService.getOwnLocalWeeklyStats(currentUserId, currentWeekId);
+        if (ownLocal && !ownLocal.isBanned && !localByUser.has(ownLocal.userId)) {
+          localByUser.set(ownLocal.userId, {
+            userId: ownLocal.userId,
+            userName: userProfile?.name || ownLocal.userName,
+            userPhoto: userProfile?.photoURL || ownLocal.userPhoto,
+            weekId: ownLocal.weekId,
+            totalAttempted: ownLocal.totalAttempted,
+            totalCorrect: ownLocal.totalCorrect,
+            averageAccuracy: ownLocal.averageAccuracy,
+            totalPoints: ownLocal.totalPoints,
+            updatedAt: ownLocal.updatedAt,
+          });
+        }
+      }
+      setEntries(sortLeaderboard(Array.from(localByUser.values())));
     } catch (err) {
       console.error("Error reading local weekly leaderboard:", err);
     }
 
-    // 2) Audit P1-7: fetch the real cross-user board from Supabase
-    // (leaderboard_entries). Previously this component ONLY read
-    // localStorage, so students only ever saw their own device's rows.
-    // Cloud rows win per user; purely-local rows are kept as fallback.
+    // 2) Fetch the cross-user board from Supabase (prefers tamper-proof RPC
+    //    `get_weekly_leaderboard`, falls back cleanly if unavailable).
+    //    Cloud rows win per user; banned/seed users are excluded before ranking.
     return LeaderboardManagerService.fetchWeeklyLeaderboardAsync(currentWeekId)
       .then((cloudEntries) => {
         if (!cloudEntries || cloudEntries.length === 0) {
-          setLoading(false);
           return;
         }
-        const byUser = new Map<string, WeeklyLeaderboardEntry>();
-        for (const e of localEntries) {
-          if (e?.userId) byUser.set(e.userId, e);
-        }
+        const byUser = new Map<string, WeeklyLeaderboardEntry>(localByUser);
         for (const ce of cloudEntries) {
-          if (!ce?.userId) continue;
+          if (!ce?.userId || ce.userId.startsWith("seed-user-")) continue;
+          if (ce.isBanned) {
+            byUser.delete(ce.userId);
+            continue;
+          }
           byUser.set(ce.userId, {
             userId: ce.userId,
             userName: ce.userName,
@@ -88,16 +120,16 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
             updatedAt: ce.updatedAt,
           });
         }
-        const merged = Array.from(byUser.values()).sort((a, b) => b.totalPoints - a.totalPoints);
-        setEntries(merged);
+        setEntries(sortLeaderboard(Array.from(byUser.values())));
       })
       .catch((err) => {
         console.error("Error fetching cloud weekly leaderboard:", err);
+        setIsFallbackView(true);
       })
       .finally(() => {
         setLoading(false);
       });
-  }, [currentWeekId]);
+  }, [currentWeekId, currentUserId, userProfile?.name, userProfile?.photoURL]);
 
   useEffect(() => {
     fetchLeaderboard();
@@ -113,9 +145,9 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
         <div className="w-11 h-11 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
           <Lock size={20} />
         </div>
-        <h3 className="text-sm font-bold text-slate-900 dark:text-white">साप्ताहिक लीडरबोर्ड लॉक है</h3>
+        <h3 className="text-sm font-bold text-slate-900 dark:text-white">Weekly Rankings Locked</h3>
         <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
-          {access.message || "साप्ताहिक रैंकिंग देखने के लिए VIP पास में अपग्रेड करें।"}
+          {access.message || "Weekly rankings aur apna rank dekhne ke liye Disha VIP unlock karo."}
         </p>
         <button
           type="button"
@@ -123,9 +155,9 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
             triggerHaptic("medium");
             window.dispatchEvent(new CustomEvent("open_premium_modal", { detail: { trigger: "leaderboard" } }));
           }}
-          className="px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer transition-colors"
+          className="px-5 py-2.5 min-h-[44px] rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer transition-colors"
         >
-          VIP अनलॉक करें
+          Unlock Disha VIP
         </button>
       </div>
     );
@@ -134,10 +166,15 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Minimal Meta Bar */}
-      <div className="flex items-center justify-between px-1">
+      <div className="flex items-center justify-between gap-2 px-1">
         <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 text-xs font-semibold text-slate-600 dark:text-slate-300">
           <Calendar size={12} className="text-disha-purple dark:text-disha-purple-light" />
           <span>Week: {currentWeekId}</span>
+          {isFallbackView && (
+            <span className="ml-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+              Cached
+            </span>
+          )}
         </div>
         <button
           type="button"
@@ -145,7 +182,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
             triggerHaptic("light");
             fetchLeaderboard();
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 text-xs font-semibold text-disha-purple dark:text-disha-purple-light hover:bg-slate-50 dark:hover:bg-ink-700 active:scale-95 transition-ui cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 text-xs font-semibold text-disha-purple dark:text-disha-purple-light hover:bg-slate-50 dark:hover:bg-ink-700 active:scale-95 transition-ui cursor-pointer"
         >
           <RefreshCw size={12} className={loading ? "animate-spin" : ""} />
           <span>Refresh</span>
@@ -154,7 +191,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
 
       {/* User's Current Standing */}
       {userRank && (
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep text-white shadow-md shadow-disha-purple/15 flex items-center justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-disha-purple text-white shadow-md shadow-disha-purple/15 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-white/15 flex flex-col items-center justify-center shrink-0">
               <span className="text-xs font-semibold opacity-90 leading-snug">Rank</span>
@@ -181,14 +218,25 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
           size="sm"
         />
       ) : entries.length === 0 ? (
-        <div className="py-12 px-6 text-center bg-white dark:bg-ink-800 rounded-3xl border border-[var(--disha-border-subtle)] dark:border-ink-600">
+        <div className="py-12 px-6 text-center bg-white dark:bg-ink-800 rounded-3xl border border-[var(--disha-border-subtle)] dark:border-ink-600 flex flex-col items-center">
           <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-ink-700 text-[var(--disha-text-muted)] dark:text-slate-500 flex items-center justify-center mx-auto mb-3">
             <Trophy size={22} />
           </div>
           <p className="text-sm font-bold text-slate-800 dark:text-slate-100">No rankings yet this week</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-[240px] mx-auto leading-relaxed">
-            Solve PYQs daily to earn points and claim the top spot.
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-[260px] mx-auto leading-relaxed">
+            Roz PYQs ya mock tests solve karo — points judte hi aapka rank yahan dikhega.
           </p>
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic("light");
+              fetchLeaderboard();
+            }}
+            className="mt-4 inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-xl bg-disha-purple/10 hover:bg-disha-purple/15 dark:bg-disha-purple/20 text-disha-purple-deep dark:text-disha-purple-light text-xs font-bold transition-ui cursor-pointer"
+          >
+            <RefreshCw size={13} />
+            <span>Refresh Rankings</span>
+          </button>
         </div>
       ) : (
         <div className="space-y-2">
