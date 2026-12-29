@@ -235,6 +235,8 @@ export interface R2ConfigBundle {
   subscriptionPlans?: any[];
   featureAccess?: any[];
   banners?: any[];
+  broadcastNotifications?: any[];
+  liveTestsMeta?: any[];
 }
 
 export interface R2PyqIndex {

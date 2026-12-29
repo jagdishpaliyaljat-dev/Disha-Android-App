@@ -3081,12 +3081,14 @@ export async function recordStudentAttempt(attempt: {
       uid = user?.id;
     }
 
-    // In PostgreSQL attempts table, user_id is a UUID referencing auth.users(id) and is nullable.
-    // If uid is a valid UUID, use it; otherwise null so unauthenticated/guest attempts
-    // are still captured in Supabase and visible in Admin Dashboard live activity.
+    // Protect Supabase Free-tier DB (500 MB) and Log Ingestion (1 GB):
+    // Keep anonymous/guest attempts strictly local in IndexedDB until login migration.
     const validUserId = (uid && UUID_REGEX.test(uid) && uid !== "student_default" && !String(uid).startsWith("guest_"))
       ? uid
       : null;
+    if (!validUserId) {
+      return;
+    }
 
     const isValidUUID = Boolean(attempt.id && UUID_REGEX.test(attempt.id));
     const existingMeta = (attempt.answers && typeof attempt.answers._student_meta === "object")
@@ -3461,11 +3463,11 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
 
 let lastActivePingUserId: string | null = null;
 let lastActivePingTs = 0;
-const LAST_ACTIVE_PING_COOLDOWN_MS = 15 * 60_000;
+const LAST_ACTIVE_PING_COOLDOWN_MS = 6 * 60 * 60_000;
 
 /**
  * Updates `profiles.last_active_at` in Supabase when a logged-in student opens
- * or resumes the app. Throttled to once every 15 minutes per user (persisted across reloads).
+ * or resumes the app. Throttled to once every 6 hours per user (persisted across reloads).
  */
 export async function recordUserLastActive(userId?: string | null): Promise<boolean> {
   if (!isSupabaseConfigured()) return false;

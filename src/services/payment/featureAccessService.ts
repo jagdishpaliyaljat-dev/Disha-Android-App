@@ -195,10 +195,27 @@ export async function fetchFeatureRulesFromCloud(options?: {
 
   const req = (async (): Promise<Record<string, FeatureAccessRule>> => {
     try {
-      const { data, error } = await supabase
-        .from("feature_access")
-        .select("feature_key,category,title_hi,title_en,access_level,daily_limit,free_daily_limit,monthly_limit,upgrade_required,custom_lock_message,is_enabled,sort_order")
-        .order("sort_order", { ascending: true });
+      let data: any[] | null = null;
+      let error: any = null;
+
+      if (!force) {
+        try {
+          const { getR2PublicConfig } = await import("../../utils/r2PublicConfig");
+          const bundle = await getR2PublicConfig();
+          if (bundle && Array.isArray(bundle.featureAccess) && bundle.featureAccess.length > 0) {
+            data = bundle.featureAccess;
+          }
+        } catch {}
+      }
+
+      if (!data) {
+        const res = await supabase
+          .from("feature_access")
+          .select("feature_key,category,title_hi,title_en,access_level,daily_limit,free_daily_limit,monthly_limit,upgrade_required,custom_lock_message,is_enabled,sort_order")
+          .order("sort_order", { ascending: true });
+        data = res.data as any[] | null;
+        error = res.error;
+      }
 
       if (!error && Array.isArray(data) && data.length > 0) {
         const map: Record<string, FeatureAccessRule> = {};
@@ -375,7 +392,7 @@ function setLocalCounters(featureKey: string, nextDaily: number, nextMonthly: nu
   }
 }
 
-const ENTITLEMENT_RPC_CACHE_TTL_MS = 5 * 60_000;
+const ENTITLEMENT_RPC_CACHE_TTL_MS = 15 * 60_000;
 
 type EntitlementSyncResult = {
   synced: boolean;
@@ -391,15 +408,80 @@ type SubscriptionSummaryRpcResult = { data: any; error: any };
 let subscriptionSummaryInFlight: Promise<SubscriptionSummaryRpcResult> | null = null;
 let subscriptionSummaryCache: { ts: number; result: SubscriptionSummaryRpcResult } | null = null;
 
-/** Clears short-TTL entitlement & subscription RPC caches (call on sign-out or after purchase). */
+type StudentBootStateResult = {
+  authenticated: boolean;
+  profileFlags: any | null;
+  subscription: any | null;
+  entitlement: any | null;
+  unreadDirectCount: number;
+};
+
+let studentBootInFlight: Promise<StudentBootStateResult | null> | null = null;
+let studentBootCache: { ts: number; result: StudentBootStateResult } | null = null;
+let rawEntitlementCache: { ts: number; data: any } | null = null;
+
+/** Clears entitlement, subscription & boot RPC caches (call on sign-out or after purchase). */
 export function invalidateEntitlementRpcCaches(): void {
   entitlementSnapshotCache = null;
   entitlementSnapshotInFlight = null;
   subscriptionSummaryCache = null;
   subscriptionSummaryInFlight = null;
+  studentBootCache = null;
+  studentBootInFlight = null;
+  rawEntitlementCache = null;
 }
 
-/** Shared in-flight deduplicated + 5m cached wrapper for get_student_subscription_summary RPC. */
+/**
+ * Consolidated 15m-cached student boot state RPC:
+ * Replaces separate profiles + subscription summary + entitlement snapshot + unread count calls with 1 HTTP round-trip.
+ */
+export async function fetchStudentBootStateShared(options?: {
+  force?: boolean;
+}): Promise<StudentBootStateResult | null> {
+  if (isTestEnvironment() || !isSupabaseConfigured()) return null;
+  const force = Boolean(options?.force);
+  const now = Date.now();
+  if (!force && studentBootCache && now - studentBootCache.ts < ENTITLEMENT_RPC_CACHE_TTL_MS) {
+    return studentBootCache.result;
+  }
+  if (!force && studentBootInFlight) {
+    return studentBootInFlight;
+  }
+  studentBootInFlight = (async (): Promise<StudentBootStateResult | null> => {
+    try {
+      if (!(await hasSupabaseSession())) return null;
+      const { data, error } = await supabase.rpc("get_student_boot_state");
+      if (error || !data || typeof data !== "object") return null;
+      const d = data as any;
+      const ts = Date.now();
+      const result: StudentBootStateResult = {
+        authenticated: Boolean(d.authenticated),
+        profileFlags: d.profile_flags || null,
+        subscription: d.subscription || null,
+        entitlement: d.entitlement || null,
+        unreadDirectCount: Number(d.unread_direct_count || 0),
+      };
+      studentBootCache = { ts, result };
+      if (result.subscription) {
+        subscriptionSummaryCache = {
+          ts,
+          result: { data: result.subscription, error: null },
+        };
+      }
+      if (result.entitlement) {
+        rawEntitlementCache = { ts, data: result.entitlement };
+      }
+      return result;
+    } catch {
+      return null;
+    }
+  })().finally(() => {
+    studentBootInFlight = null;
+  });
+  return studentBootInFlight;
+}
+
+/** Shared in-flight deduplicated + 15m cached wrapper for get_student_subscription_summary RPC. */
 export async function fetchStudentSubscriptionSummaryShared(options?: {
   force?: boolean;
 }): Promise<SubscriptionSummaryRpcResult> {
@@ -414,6 +496,11 @@ export async function fetchStudentSubscriptionSummaryShared(options?: {
   }
   if (!force && subscriptionSummaryInFlight) {
     return subscriptionSummaryInFlight;
+  }
+  // Prefer consolidated boot RPC (populates subscription + entitlement + profile flags in 1 call)
+  const boot = await fetchStudentBootStateShared(force ? { force: true } : undefined);
+  if (boot?.subscription) {
+    return { data: boot.subscription, error: null };
   }
   const req = Promise.resolve(supabase.rpc("get_student_subscription_summary"))
     .then((res) => {
@@ -460,7 +547,20 @@ export async function syncEntitlementSnapshotFromServer(options?: {
       if (!(await hasSupabaseSession())) {
         return { synced: false };
       }
-      const { data, error } = await supabase.rpc("get_my_entitlement_snapshot");
+      let data: any = null;
+      let error: any = null;
+      if (!force && rawEntitlementCache && Date.now() - rawEntitlementCache.ts < ENTITLEMENT_RPC_CACHE_TTL_MS) {
+        data = rawEntitlementCache.data;
+      } else {
+        const boot = await fetchStudentBootStateShared(force ? { force: true } : undefined);
+        if (boot?.entitlement) {
+          data = boot.entitlement;
+        } else {
+          const rpcRes = await supabase.rpc("get_my_entitlement_snapshot");
+          data = rpcRes.data;
+          error = rpcRes.error;
+        }
+      }
       if (error || !data) return { synced: false };
 
       const snap = data as any;

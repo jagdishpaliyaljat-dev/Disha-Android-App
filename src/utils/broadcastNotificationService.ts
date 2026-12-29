@@ -399,25 +399,40 @@ export async function fetchActiveBroadcasts(options?: { force?: boolean }): Prom
       let rows: any[] | null = null;
       let shouldFallbackRest = false;
 
-      try {
-        const { data, error } = await supabase
-          .from("broadcast_notifications")
-          .select(BROADCAST_COLUMNS)
-          .eq("is_active", true)
-          .gte("created_at", cutoffIso)
-          .order("created_at", { ascending: false })
-          .limit(50);
+      // 0. Zero-egress Cloudflare R2 config.json first on non-forced reads
+      if (!options?.force) {
+        try {
+          const { getR2PublicConfig } = await import("./r2PublicConfig");
+          const bundle = await getR2PublicConfig();
+          if (bundle && Array.isArray(bundle.broadcastNotifications)) {
+            rows = bundle.broadcastNotifications.filter(
+              (r: any) => r && r.is_active !== false && (!r.created_at || r.created_at >= cutoffIso)
+            );
+          }
+        } catch {}
+      }
 
-        if (!error && Array.isArray(data)) {
-          rows = data;
-        } else if (error && isAbortLikeError(error)) {
-          shouldFallbackRest = true;
-        }
-      } catch (innerErr) {
-        if (isAbortLikeError(innerErr)) {
-          shouldFallbackRest = true;
-        } else {
-          throw innerErr;
+      if (rows === null) {
+        try {
+          const { data, error } = await supabase
+            .from("broadcast_notifications")
+            .select(BROADCAST_COLUMNS)
+            .eq("is_active", true)
+            .gte("created_at", cutoffIso)
+            .order("created_at", { ascending: false })
+            .limit(50);
+
+          if (!error && Array.isArray(data)) {
+            rows = data;
+          } else if (error && isAbortLikeError(error)) {
+            shouldFallbackRest = true;
+          }
+        } catch (innerErr) {
+          if (isAbortLikeError(innerErr)) {
+            shouldFallbackRest = true;
+          } else {
+            throw innerErr;
+          }
         }
       }
 

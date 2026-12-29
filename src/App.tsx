@@ -3346,41 +3346,41 @@ function AppContent({
         }
       };
 
-      // 1. Listen to Realtime WebSocket updates on profiles table
-      // UPDATE is server-filtered to this user; DELETE is listened to unfiltered
-      // (filtered DELETE delivery needs REPLICA IDENTITY FULL) and verified by
-      // re-fetching the own profile inside refreshCurrentProfile before logout.
-      try {
-        channel = supabase
-          .channel(`user-profile-sync-${currentUserId}`)
-          .on(
-            'postgres_changes',
-            {
-              event: 'UPDATE',
-              schema: 'public',
-              table: 'profiles',
-              filter: `id=eq.${currentUserId}`,
-            },
-            (payload) => {
-              refreshCurrentProfile();
-            }
-          )
-          .on(
-            'postgres_changes',
-            {
-              event: 'DELETE',
-              schema: 'public',
-              table: 'profiles',
-            },
-            (payload) => {
-              const deletedId = (payload?.old as any)?.id;
-              if (deletedId && deletedId !== currentUserId) return;
-              refreshCurrentProfile();
-            }
-          )
-          .subscribe();
-      } catch (subErr) {
-        console.warn("[Supabase Realtime] Profile subscription error:", subErr);
+      // 1. Zero-Realtime design for normal students (Supabase Free 200-socket cap).
+      // Only admins keep a live profiles Realtime channel; students sync on boot + 5m focus/resume.
+      if (lastKnownRole === "admin") {
+        try {
+          channel = supabase
+            .channel(`user-profile-sync-${currentUserId}`)
+            .on(
+              'postgres_changes',
+              {
+                event: 'UPDATE',
+                schema: 'public',
+                table: 'profiles',
+                filter: `id=eq.${currentUserId}`,
+              },
+              () => {
+                refreshCurrentProfile();
+              }
+            )
+            .on(
+              'postgres_changes',
+              {
+                event: 'DELETE',
+                schema: 'public',
+                table: 'profiles',
+              },
+              (payload) => {
+                const deletedId = (payload?.old as any)?.id;
+                if (deletedId && deletedId !== currentUserId) return;
+                refreshCurrentProfile();
+              }
+            )
+            .subscribe();
+        } catch (subErr) {
+          console.warn("[Supabase Realtime] Profile subscription error:", subErr);
+        }
       }
 
       // 2. Also refresh on window focus / app return (visible only, 5m cooldown to avoid focus storms)

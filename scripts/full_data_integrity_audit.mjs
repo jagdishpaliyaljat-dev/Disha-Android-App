@@ -1,6 +1,11 @@
 import fs from 'fs';
 import { createClient } from '@supabase/supabase-js';
 
+if (!process.argv.includes('--confirm-full-scan')) {
+  console.error('Refusing to run full-table Supabase scan without --confirm-full-scan (protects Free-tier egress quota).');
+  process.exit(1);
+}
+
 // Load .env.local
 let env = {};
 try {

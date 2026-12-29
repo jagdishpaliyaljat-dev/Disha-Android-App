@@ -1025,8 +1025,24 @@ export async function fetchAdMobConfigFromCloud(options?: {
     };
 
     try {
-      // 1. Authoritative live Supabase read FIRST so admin ON/OFF toggles propagate within 2 minutes
-      // (R2 config.json only refreshes once daily via cron).
+      // 0. Zero-egress Cloudflare R2 config.json FIRST for non-forced reads (admin Save triggers publish-r2)
+      if (!options?.force) {
+        try {
+          const { getR2PublicSetting } = await import('./r2PublicConfig');
+          const r2AdMob = await getR2PublicSetting<any>('admob_config');
+          if (r2AdMob && typeof r2AdMob === 'object') {
+            const merged = mergeAdMobConfig(r2AdMob);
+            recordAdMobCloudSynced();
+            persistCloudAdMobIfChanged(merged);
+            if (merged.emergencyKillSwitch || !merged.enabled || merged.formats?.banner?.enabled === false) {
+              hideBannerAd(true).catch(() => {});
+            }
+            return merged;
+          }
+        } catch {}
+      }
+
+      // 1. Live Supabase fallback (used for admin force-refresh or when R2 config.json is unavailable)
       const { data: settingData, error: settingError } = await supabase
         .from('app_settings')
         .select('value')

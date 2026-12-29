@@ -117,20 +117,9 @@ export const SubscriptionProvider: React.FC<{
     };
   });
 
-  const subFieldsRef = useRef<{ isPremium: boolean; planId: string | null; expiresAt: string | null }>({
-    isPremium: false,
-    planId: null,
-    expiresAt: null,
-  });
-
   useEffect(() => {
     expiresAtRef.current = state.expiresAt;
-    subFieldsRef.current = {
-      isPremium: state.isPremium,
-      planId: state.planId,
-      expiresAt: state.expiresAt,
-    };
-  }, [state.isPremium, state.planId, state.expiresAt]);
+  }, [state.expiresAt]);
 
   const syncLocalProfileMirror = useCallback(
     (next: Omit<SubscriptionSnapshot, "refresh">) => {
@@ -398,50 +387,11 @@ export const SubscriptionProvider: React.FC<{
     isMounted.current = true;
     fetchSubscription();
 
-    let channel: any = null;
-    if (isSupabaseConfigured() && profileId && typeof (supabase as any)?.channel === "function") {
-      channel = supabase
-        .channel(`sub_truth_${profileId}_${Date.now()}`)
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "user_subscriptions", filter: `user_id=eq.${profileId}` },
-          () => {
-            invalidateEntitlementRpcCaches();
-            fetchSubscription();
-          }
-        )
-        .on(
-          "postgres_changes",
-          { event: "UPDATE", schema: "public", table: "profiles", filter: `id=eq.${profileId}` },
-          (payload: any) => {
-            const nextRow = payload?.new;
-            if (nextRow && typeof nextRow === "object") {
-              const cur = subFieldsRef.current;
-              const rowIsPremium = Boolean(nextRow.is_premium);
-              const rowPlanId = nextRow.premium_plan || null;
-              const rowExpiresAt = nextRow.premium_until || nextRow.vip_expiry || null;
-              if (
-                rowIsPremium === cur.isPremium &&
-                rowPlanId === cur.planId &&
-                sameTimestamp(rowExpiresAt, cur.expiresAt)
-              ) {
-                return;
-              }
-            }
-            invalidateEntitlementRpcCaches();
-            fetchSubscription();
-          }
-        )
-        .on(
-          "postgres_changes",
-          { event: "UPDATE", schema: "public", table: "orders", filter: `user_id=eq.${profileId}` },
-          () => {
-            invalidateEntitlementRpcCaches();
-            fetchSubscription();
-          }
-        )
-        .subscribe();
-    }
+    // Zero-Realtime design (10k MAU on Supabase Free 200-socket cap):
+    // Do not hold a persistent subscription WebSocket per student.
+    // PremiumUpgradeModal opens a short-lived socket while checkout is active;
+    // purchases also dispatch disha_subscription_updated to refresh immediately.
+    const channel: any = null;
 
     let lastFocusRefreshTs = 0;
     const onExternalRefresh = (e?: Event) => {
