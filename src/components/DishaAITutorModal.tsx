@@ -28,6 +28,8 @@ import {
   AlertCircle,
   ChevronDown,
   ChevronUp,
+  ThumbsUp,
+  ThumbsDown,
 } from "lucide-react";
 import { DishaAIIcon } from "./DishaAIIcon";
 import { Question, Chapter, Subject, ProgressStore, MCQSession } from "../types";
@@ -54,8 +56,62 @@ import { loadProgressFromStorage } from "../utils/storage";
 import { loadSmartTestHistory, loadPerformanceStore } from "../utils/performanceStorage";
 import { showAppToast } from "../utils/adminToast";
 import { warmupAIGateway } from "../utils/aiProviderService";
+import { loadAdMobConfig, getRewardDailyCount } from "../utils/admobService";
+import { getAIFeedback, setAIFeedback, type AIFeedbackRating } from "../utils/aiFeedbackStorage";
 import { motionGate, motionTokens } from "../lib/motion-tokens";
 import { pressSpring, staggerItemCapped } from "../utils/motionPresets";
+
+function buildDailyLimitChoice(): {
+  suggestedAction?: ChatMessage["suggestedAction"];
+  secondaryAction?: ChatMessage["suggestedAction"];
+  hasRewardOption: boolean;
+} {
+  const cfg = loadAdMobConfig();
+  const rewardCfg = cfg.rewardedConfig?.rewards?.ai_doubts;
+  const rewardAmount = rewardCfg?.amount ?? 5;
+  const dailyLimit = rewardCfg?.dailyLimit;
+  const underCap = dailyLimit === undefined || dailyLimit < 0 || getRewardDailyCount("ai_doubts") < dailyLimit;
+  const canWatchAd =
+    !cfg.emergencyKillSwitch &&
+    cfg.enabled &&
+    cfg.formats?.rewarded?.enabled !== false &&
+    cfg.rewarded?.enabled !== false &&
+    underCap;
+  const vipEnabled = isVipProgramEnabled();
+
+  if (canWatchAd && vipEnabled) {
+    return {
+      suggestedAction: {
+        label: `Short Ad dekhein (+${rewardAmount})`,
+        action: "watch_ad_reward",
+      },
+      secondaryAction: {
+        label: "Disha VIP (Ad-Free)",
+        action: "open_premium_modal",
+      },
+      hasRewardOption: true,
+    };
+  }
+  if (canWatchAd) {
+    return {
+      suggestedAction: {
+        label: `Short Ad dekhein (+${rewardAmount})`,
+        action: "watch_ad_reward",
+      },
+      hasRewardOption: true,
+    };
+  }
+  if (vipEnabled) {
+    return {
+      suggestedAction: {
+        label: "Disha VIP (Ad-Free)",
+        action: "open_premium_modal",
+      },
+      hasRewardOption: false,
+    };
+  }
+  return { hasRewardOption: false };
+}
 
 interface DishaAITutorModalProps {
   isOpen: boolean;
@@ -164,6 +220,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
   const [contextExpanded, setContextExpanded] = useState(false);
   const [thinkingPhraseIdx, setThinkingPhraseIdx] = useState(0);
   const [quotaRefreshTick, setQuotaRefreshTick] = useState(0);
+  const [feedbackById, setFeedbackById] = useState<Record<string, AIFeedbackRating>>({});
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -329,21 +386,28 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
 
       if (!access.allowed) {
         const isLimit = access.reason === "daily_limit_exceeded";
+        const choice = isLimit
+          ? buildDailyLimitChoice()
+          : {
+              suggestedAction: isVipProgramEnabled()
+                ? { label: "Disha VIP (Ad-Free)", action: "open_premium_modal" }
+                : undefined,
+              secondaryAction: undefined,
+              hasRewardOption: false,
+            };
         setMessages([
           initialUserMsg,
           {
-            id: `ai_${Date.now()}`,
+            id: `ai_limit_${Date.now()}`,
             role: "assistant",
             content: isLimit
-              ? `Daily free AI doubt limit reached (${access.usedToday}/${access.freeDailyLimit}). Unlock **Disha VIP Pass** for unlimited 24x7 AI doubt solving.`
-              : `**Disha AI Tutor is a VIP Pass feature.** Unlock VIP Pass for unlimited AI doubt solving and personalized mentorship.`,
+              ? choice.hasRewardOption
+                ? `Aaj ke free AI doubts poore ho gaye (${access.usedToday}/${access.freeDailyLimit}). Continue karne ke liye option chuno:`
+                : `Aaj ke free AI doubts poore ho gaye (${access.usedToday}/${access.freeDailyLimit}). Unlimited 24×7 AI doubts ke liye **Disha VIP (Ad-Free)** unlock karo.`
+              : `**Disha AI Tutor** abhi VIP Pass ke saath unlocked hai. Unlimited AI doubt solving ke liye upgrade karo.`,
             timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-            suggestedAction: isVipProgramEnabled()
-              ? {
-                  label: "Unlock VIP Pass (from ₹10)",
-                  action: "open_premium_modal",
-                }
-              : undefined,
+            suggestedAction: choice.suggestedAction,
+            secondaryAction: choice.secondaryAction,
           },
         ]);
         setIsLoading(false);
@@ -612,21 +676,28 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
     if (!access.allowed) {
       triggerHaptic("warning");
       const isLimit = access.reason === "daily_limit_exceeded";
+      const choice = isLimit
+        ? buildDailyLimitChoice()
+        : {
+            suggestedAction: isVipProgramEnabled()
+              ? { label: "Disha VIP (Ad-Free)", action: "open_premium_modal" }
+              : undefined,
+            secondaryAction: undefined,
+            hasRewardOption: false,
+          };
       setMessages((prev) => [
         ...prev,
         {
-          id: `ai_${Date.now()}`,
+          id: `ai_limit_${Date.now()}`,
           role: "assistant",
           content: isLimit
-            ? `Daily free AI doubt limit reached (${access.usedToday}/${access.freeDailyLimit}). Unlock **Disha VIP Pass** for unlimited 24x7 AI doubt solving.`
-            : `**Disha AI Tutor is a VIP Pass feature.** Unlock VIP Pass for unlimited AI doubt solving and personalized mentorship.`,
+            ? choice.hasRewardOption
+              ? `Aaj ke free AI doubts poore ho gaye (${access.usedToday}/${access.freeDailyLimit}). Continue karne ke liye option chuno:`
+              : `Aaj ke free AI doubts poore ho gaye (${access.usedToday}/${access.freeDailyLimit}). Unlimited 24×7 AI doubts ke liye **Disha VIP (Ad-Free)** unlock karo.`
+            : `**Disha AI Tutor** abhi VIP Pass ke saath unlocked hai. Unlimited AI doubt solving ke liye upgrade karo.`,
           timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-          suggestedAction: isVipProgramEnabled()
-            ? {
-                label: "Unlock VIP Pass (from ₹10)",
-                action: "open_premium_modal",
-              }
-            : undefined,
+          suggestedAction: choice.suggestedAction,
+          secondaryAction: choice.secondaryAction,
         },
       ]);
       return;
@@ -1018,6 +1089,44 @@ ${stepsMarkdown}
         showAppToast("Rewarded video ads are currently disabled by admin.", "info", "AdMob");
       }
     } catch {}
+  };
+
+  const handleToggleFeedback = (msgId: string, rating: AIFeedbackRating) => {
+    triggerHaptic("light");
+    const current = feedbackById[msgId] ?? getAIFeedback("ai_tutor", msgId);
+    const next = current === rating ? null : rating;
+    setAIFeedback("ai_tutor", msgId, next);
+    setFeedbackById((prev) => {
+      const updated = { ...prev };
+      if (next === null) delete updated[msgId];
+      else updated[msgId] = next;
+      return updated;
+    });
+    if (next === "up") {
+      showAppToast("Shukriya! Isse AI answers aur behtar honge.", "success", "Feedback Saved");
+    } else if (next === "down") {
+      showAppToast("Feedback noted! Hum is answer quality ko improve karenge.", "info", "Feedback Saved");
+    }
+  };
+
+  const handleSuggestedAction = (actionItem: NonNullable<ChatMessage["suggestedAction"]>) => {
+    triggerHaptic("light");
+    if (actionItem.action === "watch_ad_reward") {
+      void handleSendMessage("ACTION_WATCH_AD_REWARD");
+    } else if (actionItem.action === "start_remedial_session" && onStartSession) {
+      const diag = diagnoseStudentWeaknesses(questions, chapters, subjects, progressStore || {});
+      const session = createRemedialTestSession(diag, 15);
+      if (session.questionIds.length > 0) {
+        onStartSession(session);
+        onClose();
+      }
+    } else if (actionItem.action === "open_premium_modal") {
+      window.dispatchEvent(new CustomEvent("open_premium_modal", { detail: { trigger: "ai_tutor" } }));
+      onClose();
+    } else if (actionItem.tab && onNavigateTab) {
+      onNavigateTab(actionItem.tab);
+      onClose();
+    }
   };
 
   if (!isOpen) return null;
@@ -1520,92 +1629,143 @@ ${stepsMarkdown}
                           />
                         )}
 
-                        {/* Action Button inside Assistant Card if needed */}
-                        {msg.suggestedAction && (
-                          <div className="pt-2">
-                            <motion.button
-                              type="button"
-                              whileTap={{ scale: 0.97 }}
-                              transition={pressSpring}
-                              onClick={() => {
-                                triggerHaptic("light");
-                                if (msg.suggestedAction?.action === "start_remedial_session" && onStartSession) {
-                                  const diag = diagnoseStudentWeaknesses(
-                                    questions,
-                                    chapters,
-                                    subjects,
-                                    progressStore || {}
-                                  );
-                                  const session = createRemedialTestSession(diag, 15);
-                                  if (session.questionIds.length > 0) {
-                                    onStartSession(session);
-                                    onClose();
-                                  }
-                                } else if (msg.suggestedAction?.action === "open_premium_modal") {
-                                  window.dispatchEvent(
-                                    new CustomEvent("open_premium_modal", { detail: { trigger: "ai_tutor" } })
-                                  );
-                                  onClose();
-                                } else if (msg.suggestedAction?.tab && onNavigateTab) {
-                                  onNavigateTab(msg.suggestedAction.tab);
-                                  onClose();
-                                }
-                              }}
-                              className="min-h-[44px] px-4 py-2 disha-btn-gradient text-white font-semibold rounded-xl text-xs sm:text-sm inline-flex items-center gap-2 transition-ui cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                            >
-                              <span>{msg.suggestedAction.label}</span>
-                              <ArrowRight className="w-4 h-4 text-white/80 shrink-0" />
-                            </motion.button>
+                        {/* Action Buttons inside Assistant Card (supports Soft Choice dual actions) */}
+                        {(msg.suggestedAction || msg.secondaryAction) && (
+                          <div className="pt-2 flex flex-wrap gap-2">
+                            {msg.suggestedAction && (
+                              <motion.button
+                                type="button"
+                                whileTap={{ scale: 0.97 }}
+                                transition={pressSpring}
+                                onClick={() => handleSuggestedAction(msg.suggestedAction!)}
+                                className={`min-h-[44px] px-4 py-2 font-semibold rounded-xl text-xs sm:text-sm inline-flex items-center gap-2 transition-ui cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 ${
+                                  msg.suggestedAction.action === "watch_ad_reward"
+                                    ? "bg-amber-500 hover:bg-amber-600 text-white focus-visible:ring-amber-500"
+                                    : "disha-btn-gradient text-white focus-visible:ring-disha-purple"
+                                }`}
+                              >
+                                {msg.suggestedAction.action === "watch_ad_reward" && (
+                                  <Video className="w-4 h-4 shrink-0" />
+                                )}
+                                <span>{msg.suggestedAction.label}</span>
+                                {msg.suggestedAction.action !== "watch_ad_reward" && (
+                                  <ArrowRight className="w-4 h-4 text-white/80 shrink-0" />
+                                )}
+                              </motion.button>
+                            )}
+                            {msg.secondaryAction && (
+                              <motion.button
+                                type="button"
+                                whileTap={{ scale: 0.97 }}
+                                transition={pressSpring}
+                                onClick={() => handleSuggestedAction(msg.secondaryAction!)}
+                                className="min-h-[44px] px-4 py-2 disha-btn-gradient text-white font-semibold rounded-xl text-xs sm:text-sm inline-flex items-center gap-2 transition-ui cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                              >
+                                {msg.secondaryAction.action === "open_premium_modal" && (
+                                  <Crown className="w-4 h-4 shrink-0 text-white/90" />
+                                )}
+                                <span>{msg.secondaryAction.label}</span>
+                                <ArrowRight className="w-4 h-4 text-white/80 shrink-0" />
+                              </motion.button>
+                            )}
                           </div>
                         )}
                       </div>
 
-                      {/* Audio Read-Aloud & Copy Footer */}
-                      <div className="px-3 py-1.5 bg-[var(--disha-bg-subtle)]/45 border-t border-[var(--disha-border-subtle)]/60 flex items-center justify-end gap-1">
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.94 }}
-                          onClick={() => handleCopyMessage(msg.id, msg.content)}
-                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl hover:bg-[var(--disha-bg-surface)] text-xs font-semibold text-[var(--disha-text-secondary)] transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-                          title="Copy answer"
-                        >
-                          {copiedId === msg.id ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                              <span className="text-emerald-700 dark:text-emerald-400">Copied</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              <span>Copy</span>
-                            </>
-                          )}
-                        </motion.button>
+                      {/* Feedback, Copy & Audio Read-Aloud Footer */}
+                      {(() => {
+                        const rating = feedbackById[msg.id] ?? getAIFeedback("ai_tutor", msg.id);
+                        const canRate =
+                          !isThisStreaming &&
+                          !msg.id.startsWith("ai_err_") &&
+                          !msg.id.startsWith("ai_limit_");
+                        return (
+                          <div className="px-3 py-1.5 bg-[var(--disha-bg-subtle)]/45 border-t border-[var(--disha-border-subtle)]/60 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-0.5">
+                              {canRate && (
+                                <>
+                                  <motion.button
+                                    type="button"
+                                    whileTap={{ scale: 0.92 }}
+                                    onClick={() => handleToggleFeedback(msg.id, "up")}
+                                    aria-label="Helpful answer"
+                                    aria-pressed={rating === "up"}
+                                    title="Helpful answer"
+                                    className={`inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-xl transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                                      rating === "up"
+                                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                                        : "text-[var(--disha-text-muted)] hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-[var(--disha-bg-surface)]"
+                                    }`}
+                                  >
+                                    <ThumbsUp className={`w-3.5 h-3.5 ${rating === "up" ? "fill-current" : ""}`} />
+                                  </motion.button>
+                                  <motion.button
+                                    type="button"
+                                    whileTap={{ scale: 0.92 }}
+                                    onClick={() => handleToggleFeedback(msg.id, "down")}
+                                    aria-label="Needs improvement"
+                                    aria-pressed={rating === "down"}
+                                    title="Needs improvement"
+                                    className={`inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-xl transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                                      rating === "down"
+                                        ? "bg-rose-500/15 text-rose-700 dark:text-rose-400"
+                                        : "text-[var(--disha-text-muted)] hover:text-rose-700 dark:hover:text-rose-400 hover:bg-[var(--disha-bg-surface)]"
+                                    }`}
+                                  >
+                                    <ThumbsDown className={`w-3.5 h-3.5 ${rating === "down" ? "fill-current" : ""}`} />
+                                  </motion.button>
+                                </>
+                              )}
+                            </div>
 
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.94 }}
-                          onClick={() => handleToggleSpeak(msg.id, msg.content)}
-                          className={`inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl hover:bg-[var(--disha-bg-surface)] text-xs font-semibold transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
-                            speakingId === msg.id
-                              ? "text-disha-purple dark:text-disha-purple-light bg-[var(--disha-bg-surface)] shadow-xs"
-                              : "text-[var(--disha-text-secondary)]"
-                          }`}
-                        >
-                          {speakingId === msg.id ? (
-                            <>
-                              <SpeakingBars animate={richMotion} />
-                              <span>Stop</span>
-                              <VolumeX className="w-3.5 h-3.5 opacity-75" />
-                            </>
-                          ) : (
-                            <>
-                              <Volume2 className="w-3.5 h-3.5" />
-                              <span>Listen</span>
-                            </>
-                          )}
-                        </motion.button>
-                      </div>
+                            <div className="flex items-center gap-1">
+                              <motion.button
+                                type="button"
+                                whileTap={{ scale: 0.94 }}
+                                onClick={() => handleCopyMessage(msg.id, msg.content)}
+                                className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl hover:bg-[var(--disha-bg-surface)] text-xs font-semibold text-[var(--disha-text-secondary)] transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                                title="Copy answer"
+                              >
+                                {copiedId === msg.id ? (
+                                  <>
+                                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                    <span className="text-emerald-700 dark:text-emerald-400">Copied</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="w-3.5 h-3.5" />
+                                    <span>Copy</span>
+                                  </>
+                                )}
+                              </motion.button>
+
+                              <motion.button
+                                type="button"
+                                whileTap={{ scale: 0.94 }}
+                                onClick={() => handleToggleSpeak(msg.id, msg.content)}
+                                className={`inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl hover:bg-[var(--disha-bg-surface)] text-xs font-semibold transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                                  speakingId === msg.id
+                                    ? "text-disha-purple dark:text-disha-purple-light bg-[var(--disha-bg-surface)] shadow-xs"
+                                    : "text-[var(--disha-text-secondary)]"
+                                }`}
+                              >
+                                {speakingId === msg.id ? (
+                                  <>
+                                    <SpeakingBars animate={richMotion} />
+                                    <span>Stop</span>
+                                    <VolumeX className="w-3.5 h-3.5 opacity-75" />
+                                  </>
+                                ) : (
+                                  <>
+                                    <Volume2 className="w-3.5 h-3.5" />
+                                    <span>Listen</span>
+                                  </>
+                                )}
+                              </motion.button>
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </article>
                   )}
                 </motion.div>

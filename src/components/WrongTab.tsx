@@ -409,6 +409,22 @@ export const WrongTab: React.FC<WrongTabProps> = ({
     onStartSession(session);
   };
 
+  // Launch a quick 10-question practice session directly from empty states
+  const handleStartQuickPractice = () => {
+    const sourceQuestions = questions.length > 0 ? questions : hydratedQuestions;
+    if (sourceQuestions.length === 0) return;
+    const picked = sourceQuestions.slice(0, 10);
+    triggerHaptic("light");
+    playClickSound();
+    onStartSession({
+      title: "Quick Practice",
+      subtitle: `${picked.length} Mixed Questions`,
+      questionIds: picked.map((q) => q.id),
+      extraQuestions: picked,
+      source: "quick",
+    });
+  };
+
   // Start practice for a specific chapter
   const handleStartChapterRevision = (
     chapter: Chapter,
@@ -809,15 +825,35 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[280px] mt-1 leading-relaxed">
                   Quiz me kisi question ko bookmark icon se save karo — reason tag ke saath revision yahan milegi.
                 </p>
+                {(questions.length > 0 || hydratedQuestions.length > 0) && (
+                  <button
+                    type="button"
+                    onClick={handleStartQuickPractice}
+                    className="mt-4 inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-sm font-semibold shadow-xs active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-white" />
+                    <span>Start 10-Q Practice</span>
+                  </button>
+                )}
               </div>
             ) : filteredBookmarkedQuestions.length === 0 ? (
-              <div className="p-6 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600">
+              <div className="p-6 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600 flex flex-col items-center">
                 <p className="text-base font-semibold text-slate-900 dark:text-slate-50">
                   Is tag me koi bookmark nahi hai
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                   Bookmark ko &quot;Memorize&quot;, &quot;Confusing Pair&quot;, &quot;Silly Mistake&quot; ya &quot;High-Yield PYQ&quot; tag do — woh yahan dikhega.
                 </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic("light");
+                    setBookmarkTagFilter("all");
+                  }}
+                  className="mt-4 inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-ink-700 dark:hover:bg-ink-600 text-slate-800 dark:text-slate-100 text-sm font-semibold active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                >
+                  Show All Bookmarks
+                </button>
               </div>
             ) : (
               <div className="space-y-3">
@@ -868,6 +904,16 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[280px] mt-1 leading-relaxed">
                   Saare attempted questions clean hain — practice jaari rakho, mastery badhegi.
                 </p>
+                {(questions.length > 0 || hydratedQuestions.length > 0) && (
+                  <button
+                    type="button"
+                    onClick={handleStartQuickPractice}
+                    className="mt-4 inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-sm font-semibold shadow-xs active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-white" />
+                    <span>Start 10-Q Practice</span>
+                  </button>
+                )}
               </div>
             ) : (
               <div className="space-y-3">
@@ -893,6 +939,16 @@ export const WrongTab: React.FC<WrongTabProps> = ({
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[280px] mt-1 leading-relaxed">
                   Kisi chapter me galti ya bookmark hoga to woh yahan chapter-wise dikhega.
                 </p>
+                {(questions.length > 0 || hydratedQuestions.length > 0) && (
+                  <button
+                    type="button"
+                    onClick={handleStartQuickPractice}
+                    className="mt-4 inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-sm font-semibold shadow-xs active:scale-95 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-white" />
+                    <span>Start 10-Q Practice</span>
+                  </button>
+                )}
               </div>
             ) : (
               <div className="bg-white dark:bg-ink-800 border border-[var(--disha-border-subtle)] dark:border-ink-600 rounded-[20px] overflow-hidden divide-y divide-slate-100 dark:divide-ink-600/60">
