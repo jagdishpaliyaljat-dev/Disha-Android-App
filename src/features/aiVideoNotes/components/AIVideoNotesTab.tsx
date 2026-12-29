@@ -8,6 +8,7 @@ import {
   ClipboardPaste,
   Clock,
   Coins,
+  Crown,
   FileText,
   Info,
   Layers,
@@ -28,6 +29,7 @@ import type { ActiveTab } from '../../../types'
 import { useBackHandler } from '../../../hooks/useBackHandler'
 import { loadUserProfile } from '../../../utils/userProfileStorage'
 import { isAdFreeEntitled } from '../../../services/payment/featureAccessService'
+import { isVipProgramEnabled } from '../../../services/payment/premiumConfigService'
 import { maybeShowVideoNotesInterstitial, triggerRewardedAd } from '../../../utils/admobService'
 import {
   addVideoNotesCoins,
@@ -861,7 +863,7 @@ export function AIVideoNotesTab({
               <button
                 type="button"
                 onClick={goHomeTab}
-                aria-label="पीछे"
+                aria-label="Back"
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-800 transition-ui active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
                 <ArrowLeft className="h-5 w-5" />
@@ -875,7 +877,7 @@ export function AIVideoNotesTab({
                     Video Notes AI
                   </h1>
                   <p className="hidden sm:block truncate text-xs text-slate-500 dark:text-slate-400">
-                    YouTube लिंक से स्मार्ट नोट्स, MCQ &amp; PDF
+                    YouTube link se smart notes, MCQ &amp; PDF
                   </p>
                 </div>
               </div>
@@ -888,8 +890,8 @@ export function AIVideoNotesTab({
                     type="button"
                     onClick={() => void handleWatchAdForCoins()}
                     disabled={isWatchingAd}
-                    title={`पूरा वीडियो Ad देखें और +${coinRules.coinsPerRewardedAd} कॉइन्स पाएँ`}
-                    aria-label={`${coins} कॉइन्स — Ad देखकर +${coinRules.coinsPerRewardedAd} कॉइन्स पाएँ`}
+                    title={`Short Ad dekhein aur +${coinRules.coinsPerRewardedAd} coins paao`}
+                    aria-label={`${coins} coins — watch short ad for +${coinRules.coinsPerRewardedAd} coins`}
                     className="flex min-h-[40px] items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-3 text-xs font-bold text-amber-800 dark:text-amber-300 transition-ui hover:bg-amber-500/15 active:scale-95 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                   >
                     <Coins className="h-4 w-4 text-amber-500 shrink-0" />
@@ -897,7 +899,7 @@ export function AIVideoNotesTab({
                   </button>
                 ) : (
                   <span
-                    aria-label={`${coins} कॉइन्स उपलब्ध`}
+                    aria-label={`${coins} coins available`}
                     className="flex min-h-[40px] items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-3 text-xs font-bold text-amber-800 dark:text-amber-300"
                   >
                     <Coins className="h-4 w-4 text-amber-500 shrink-0" />
@@ -914,7 +916,7 @@ export function AIVideoNotesTab({
                 onClick={() => void handleDemo()}
                 className="min-h-[40px] shrink-0 rounded-full border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-ui hover:border-disha-purple/40 hover:text-disha-purple dark:hover:text-disha-purple-light active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               >
-                डेमो
+                Demo
               </button>
             </div>
           </div>
@@ -931,7 +933,7 @@ export function AIVideoNotesTab({
             <span className="flex-1 leading-relaxed">{notice}</span>
             <button
               type="button"
-              aria-label="बंद करो"
+              aria-label="Dismiss notice"
               onClick={() => setNotice(null)}
               className="flex h-7 w-7 -mr-1 -my-0.5 shrink-0 items-center justify-center rounded-lg text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 cursor-pointer"
             >
@@ -951,12 +953,12 @@ export function AIVideoNotesTab({
                   <RotateCcw className="mt-0.5 h-4.5 w-4.5 shrink-0 text-amber-600 dark:text-amber-400" />
                   <div className="min-w-0">
                     <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                      पिछला वीडियो नोट्स अधूरा रह गया था
+                      Pichla video notes adhoora reh gaya tha
                     </p>
                     <p className="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-300">
                       {interruptedJob.title || interruptedJob.url}
                       {interruptedJob.totalChunks > 1 && interruptedJob.doneChunks > 0
-                        ? ` · ${interruptedJob.doneChunks}/${interruptedJob.totalChunks} हिस्से`
+                        ? ` · ${interruptedJob.doneChunks}/${interruptedJob.totalChunks} parts`
                         : ''}
                     </p>
                   </div>
@@ -967,7 +969,7 @@ export function AIVideoNotesTab({
                     onClick={handleResumeInterrupted}
                     className="min-h-[40px] rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-bold text-white transition-ui cursor-pointer"
                   >
-                    फिर से शुरू करें
+                    Resume
                   </button>
                   <button
                     type="button"
@@ -975,7 +977,7 @@ export function AIVideoNotesTab({
                       clearInterruptedVideoNotesJob()
                       setInterruptedJob(null)
                     }}
-                    aria-label="अधूरा काम हटाएँ"
+                    aria-label="Discard interrupted job"
                     className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-500 dark:text-slate-300 cursor-pointer"
                   >
                     <X className="h-4 w-4" />
@@ -991,27 +993,27 @@ export function AIVideoNotesTab({
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="inline-flex items-center gap-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 px-2.5 py-0.5 text-xs font-semibold text-disha-purple-deep dark:text-disha-purple-light">
-                      <AppIcon name="video-notes" size={14} /> AI स्टडी नोट्स
+                      <AppIcon name="video-notes" size={14} /> AI Study Notes
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-ink-700 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
                       <FileText className="h-3 w-3" /> A4 PDF
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-ink-700 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
-                      <Layers className="h-3 w-3" /> अध्याय &amp; MCQ
+                      <Layers className="h-3 w-3" /> Chapters &amp; MCQ
                     </span>
                   </div>
                   <h2 className="font-hindi text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-snug">
-                    YouTube क्लास से टॉपर-स्टाइल नोट्स बनाएँ
+                    YouTube class se topper-style notes banao
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-                    वीडियो का लिंक पेस्ट करें — कुछ ही मिनटों में सार, टेबल, &ldquo;याद रखो&rdquo; पॉइंट्स और अभ्यास प्रश्न तैयार।
+                    Video link paste karo — kuch hi minutes me summary, tables, key points aur practice MCQs ready.
                   </p>
                 </div>
 
                 {/* Unified YouTube Link Input */}
                 <div className="space-y-1.5">
                   <label htmlFor="ai-videonotes-link" className="text-xs font-semibold text-slate-600 dark:text-slate-300 block">
-                    YouTube वीडियो लिंक
+                    YouTube Video Link
                   </label>
                   <div
                     className={`flex items-center gap-2 rounded-2xl border p-1.5 pl-3.5 transition-ui ${
@@ -1045,7 +1047,7 @@ export function AIVideoNotesTab({
                           void handleGenerate()
                         }
                       }}
-                      placeholder="https://youtube.com/watch?v=... या youtu.be/..."
+                      placeholder="https://youtube.com/watch?v=... or youtu.be/..."
                       className="min-h-[44px] min-w-0 flex-1 bg-transparent text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none"
                     />
                     {link.trim() ? (
@@ -1057,7 +1059,7 @@ export function AIVideoNotesTab({
                           setPreviewMeta(null)
                           setCachedMatch(null)
                         }}
-                        aria-label="साफ़ करें"
+                        aria-label="Clear link"
                         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-ui hover:bg-slate-200/70 dark:hover:bg-ink-700 hover:text-slate-800 dark:hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                       >
                         <X className="h-4 w-4" />
@@ -1068,7 +1070,7 @@ export function AIVideoNotesTab({
                         onClick={() => void handlePaste()}
                         className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3.5 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs transition-ui hover:border-disha-purple/40 hover:text-disha-purple dark:hover:text-disha-purple-light active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                       >
-                        <ClipboardPaste className="h-4 w-4" /> पेस्ट
+                        <ClipboardPaste className="h-4 w-4" /> Paste
                       </button>
                     )}
                   </div>
@@ -1076,13 +1078,13 @@ export function AIVideoNotesTab({
                   {parsedPlaylist && (
                     <p className="flex items-center gap-1.5 px-1 text-xs font-medium text-amber-700 dark:text-amber-300">
                       <Info className="h-3.5 w-3.5 shrink-0" />
-                      यह प्लेलिस्ट लिंक है — किसी एक वीडियो का लिंक कॉपी करके डालें।
+                      Yeh playlist link hai — kisi single video ka link paste karo.
                     </p>
                   )}
                   {hasInvalidNonEmptyLink && (
                     <p className="flex items-center gap-1.5 px-1 text-xs font-medium text-amber-700 dark:text-amber-300">
                       <Info className="h-3.5 w-3.5 shrink-0" />
-                      सही YouTube लिंक पहचान नहीं पाए — Watch, youtu.be, Shorts या Live लिंक डालें।
+                      Valid YouTube link nahi mila — Watch, youtu.be, Shorts ya Live link daalo.
                     </p>
                   )}
                 </div>
@@ -1093,7 +1095,7 @@ export function AIVideoNotesTab({
                     <div className="relative aspect-video w-28 sm:w-32 shrink-0 overflow-hidden rounded-xl bg-slate-200 dark:bg-ink-700">
                       <img
                         src={youtubeThumb(parsedLink.videoId, 'mq')}
-                        alt={previewMeta?.title || 'YouTube वीडियो थंबनेल'}
+                        alt={previewMeta?.title || 'YouTube video thumbnail'}
                         loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover"
@@ -1106,18 +1108,18 @@ export function AIVideoNotesTab({
                     </div>
                     <div className="min-w-0 flex-1 space-y-1">
                       <p className="line-clamp-2 font-hindi text-xs sm:text-sm font-semibold leading-snug text-slate-900 dark:text-white">
-                        {previewMeta?.title || 'YouTube वीडियो तैयार है'}
+                        {previewMeta?.title || 'YouTube video ready'}
                       </p>
                       <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                         {previewMeta?.author ? previewMeta.author : <span className="tabular-nums">ID: {parsedLink.videoId}</span>}
                       </p>
                       {cachedMatch ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                          <Check className="h-3 w-3" /> पहले से सेव (0 कॉइन)
+                          <Check className="h-3 w-3" /> Already Saved (0 Coin)
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-full bg-white/80 dark:bg-ink-800 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                          <CheckCircle2 className="h-3 w-3" /> लिंक सत्यापित
+                          <CheckCircle2 className="h-3 w-3" /> Link verified
                         </span>
                       )}
                     </div>
@@ -1127,7 +1129,7 @@ export function AIVideoNotesTab({
                 {/* Custom Options */}
                 <div className="space-y-3.5 pt-0.5">
                   <Segmented
-                    label="नोट्स की भाषा"
+                    label="Notes Language"
                     value={language}
                     options={[
                       { value: 'hi', label: 'हिंदी' },
@@ -1138,30 +1140,30 @@ export function AIVideoNotesTab({
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <Segmented
-                      label="नोट्स स्टाइल"
+                      label="Notes Style"
                       value={style}
                       options={[
-                        { value: 'detailed', label: 'विस्तृत', hint: 'गहन समझ' },
-                        { value: 'short', label: 'संक्षिप्त', hint: 'तेज़ रिवीज़न' },
+                        { value: 'detailed', label: 'Detailed', hint: 'Deep concept' },
+                        { value: 'short', label: 'Short', hint: 'Quick revision' },
                       ]}
                       onChange={(v) => setStyle(v)}
                     />
                     <Segmented
-                      label="अभ्यास MCQ"
+                      label="Practice MCQs"
                       value={mcqChoice}
                       compact
                       options={[
                         { value: '10', label: '10' },
                         { value: '20', label: '20' },
                         { value: '30', label: '30' },
-                        { value: 'auto', label: 'ऑटो' },
+                        { value: 'auto', label: 'Auto' },
                       ]}
                       onChange={(v) => setMcqChoice(v)}
                     />
                   </div>
                 </div>
 
-                {/* Error Feedback */}
+                {/* Error Feedback / Soft Choice */}
                 {error && (
                   <div role="alert" className="rounded-2xl bg-rose-500/10 border border-rose-500/25 p-3.5 space-y-2.5">
                     <p className="text-xs sm:text-sm leading-relaxed text-rose-700 dark:text-rose-200">{error}</p>
@@ -1173,22 +1175,35 @@ export function AIVideoNotesTab({
                           disabled={isWatchingAd || coinRules.dailyRewardedUsed >= coinRules.dailyRewardedLimit}
                           className="min-h-[40px] flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3.5 text-xs font-bold text-white transition-ui disabled:opacity-60 cursor-pointer"
                         >
-                          <Video className="h-3.5 w-3.5" /> Ad देखें (+{coinRules.coinsPerRewardedAd} कॉइन्स)
+                          <Video className="h-3.5 w-3.5" /> Short Ad dekhein (+{coinRules.coinsPerRewardedAd})
+                        </button>
+                      )}
+                      {!isPro && coinRules.requireCoins && isVipProgramEnabled() && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            window.dispatchEvent(
+                              new CustomEvent('open_premium_modal', { detail: { trigger: 'ai_video_notes' } })
+                            )
+                          }
+                          className="min-h-[40px] flex items-center gap-1.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-bold text-white transition-ui cursor-pointer"
+                        >
+                          <Crown className="h-3.5 w-3.5" /> Disha VIP (Ad-Free)
                         </button>
                       )}
                       <button
                         type="button"
                         onClick={() => void handleDemo()}
-                        className="min-h-[40px] rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-bold text-white transition-ui cursor-pointer"
+                        className="min-h-[40px] rounded-xl bg-disha-purple/10 hover:bg-disha-purple/15 dark:bg-disha-purple/20 px-3.5 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light transition-ui cursor-pointer"
                       >
-                        डेमो देखें
+                        Try Demo
                       </button>
                       <button
                         type="button"
                         onClick={() => setError(null)}
                         className="min-h-[40px] rounded-xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-ui cursor-pointer"
                       >
-                        बंद करें
+                        Close
                       </button>
                     </div>
                   </div>
@@ -1207,11 +1222,11 @@ export function AIVideoNotesTab({
                   >
                     {cachedMatch ? (
                       <>
-                        <BookOpen className="h-5 w-5" /> सेव नोट्स खोलें (0 कॉइन)
+                        <BookOpen className="h-5 w-5" /> Open Saved Notes (0 Coin)
                       </>
                     ) : (
                       <>
-                        <AppIcon name="video-notes" size={20} /> नोट्स और MCQ बनाएँ
+                        <AppIcon name="video-notes" size={20} /> Generate Notes &amp; MCQ
                       </>
                     )}
                   </button>
@@ -1219,19 +1234,19 @@ export function AIVideoNotesTab({
                     {personalGeminiKey ? (
                       <span className="inline-flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
                         <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                        Personal Gemini Key सक्रिय
+                        Personal Gemini Key active
                       </span>
                     ) : isPro ? (
                       <span className="inline-flex items-center gap-1 font-medium text-disha-purple dark:text-disha-purple-light">
-                        <AppIcon name="vip-crown" size={16} /> PRO प्लान — 0 कॉइन
+                        <AppIcon name="vip-crown" size={16} /> PRO Plan — 0 Coin
                       </span>
                     ) : !coinRules.requireCoins ? (
                       <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
-                        <Sparkles className="h-3.5 w-3.5" /> फ्री मोड सक्रिय — 0 कॉइन
+                        <Sparkles className="h-3.5 w-3.5" /> Free Mode Active — 0 Coin
                       </span>
                     ) : (
                       <span>
-                        अनुमानित लागत: <strong className="tabular-nums text-slate-700 dark:text-slate-200">{coinRules.minutesPerCoin} मिनट = 1 कॉइन</strong> (न्यूनतम 1)
+                        Est. cost: <strong className="tabular-nums text-slate-700 dark:text-slate-200">{coinRules.minutesPerCoin} min = 1 Coin</strong> (min 1)
                       </span>
                     )}
                   </p>
@@ -1248,9 +1263,9 @@ export function AIVideoNotesTab({
                           <Coins className="h-5 w-5" />
                         </span>
                         <div className="min-w-0">
-                          <p className="text-xs font-medium text-amber-800/80 dark:text-amber-300/80">उपलब्ध बैलेंस</p>
+                          <p className="text-xs font-medium text-amber-800/80 dark:text-amber-300/80">Coin Balance</p>
                           <p className="text-lg font-bold leading-tight text-slate-900 dark:text-white tabular-nums">
-                            {coins} कॉइन्स
+                            {coins} Coins
                           </p>
                         </div>
                       </div>
@@ -1263,34 +1278,47 @@ export function AIVideoNotesTab({
                         >
                           <Video className="h-4 w-4" />
                           {isWatchingAd
-                            ? 'लोड हो रहा…'
+                            ? 'Loading…'
                             : coinRules.dailyRewardedUsed >= coinRules.dailyRewardedLimit
-                              ? 'लिमिट पूरी'
-                              : `+${coinRules.coinsPerRewardedAd} पाएँ`}
+                              ? 'Limit Reached'
+                              : `Short Ad (+${coinRules.coinsPerRewardedAd})`}
                         </button>
                       )}
                     </div>
                     <p className="text-xs leading-relaxed text-amber-900/80 dark:text-amber-200/80">
                       {coinRules.rewardedEnabled ? (
                         <>
-                          एक छोटा वीडियो Ad पूरा देखकर <strong className="tabular-nums">+{coinRules.coinsPerRewardedAd} मुफ्त कॉइन्स</strong> पाएँ (<span className="tabular-nums">{coinRules.dailyRewardedUsed}/{coinRules.dailyRewardedLimit}</span> आज)। पहले से सेव नोट्स दोबारा खोलने पर <strong className="tabular-nums">0 कॉइन</strong> लगते हैं।
+                          Short video ad dekhkar <strong className="tabular-nums">+{coinRules.coinsPerRewardedAd} free coins</strong> paao (<span className="tabular-nums">{coinRules.dailyRewardedUsed}/{coinRules.dailyRewardedLimit}</span> today). Saved notes dobara kholne pe <strong className="tabular-nums">0 coins</strong> lagte hain.
                         </>
                       ) : (
                         <>
-                          अभी Ad रिवॉर्ड एडमिन द्वारा बंद है। पहले से सेव नोट्स दोबारा खोलने पर <strong className="tabular-nums">0 कॉइन</strong> लगते हैं।
+                          Ad reward abhi admin dwara paused hai. Saved notes dobara kholne pe <strong className="tabular-nums">0 coins</strong> lagte hain.
                         </>
                       )}
                     </p>
+                    {isVipProgramEnabled() && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          window.dispatchEvent(
+                            new CustomEvent('open_premium_modal', { detail: { trigger: 'ai_video_notes' } })
+                          )
+                        }
+                        className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-disha-purple/30 bg-white/85 dark:bg-ink-800 px-3.5 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light hover:bg-disha-purple/5 transition-ui cursor-pointer"
+                      >
+                        <Crown className="h-3.5 w-3.5" /> Disha VIP (Ad-Free Unlimited)
+                      </button>
+                    )}
                   </div>
                 )}
 
                 <div className="rounded-[24px] border border-[var(--disha-border-subtle)] dark:border-ink-600 bg-white dark:bg-ink-800 p-4 sm:p-5 space-y-3.5">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">कैसे काम करता है?</h3>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">How it works</h3>
                   <ol className="space-y-3">
                     {[
-                      { num: '1', title: 'लिंक कॉपी व पेस्ट करें', desc: 'Watch, youtu.be, Shorts या Live वीडियो लिंक' },
-                      { num: '2', title: 'भाषा व MCQ चुनें', desc: 'हिंदी, English या Hinglish में विस्तृत या संक्षिप्त' },
-                      { num: '3', title: 'पढ़ें, टेस्ट दें & PDF सेव करें', desc: 'नोट्स ऑफलाइन आपके डिवाइस पर सुरक्षित रहते हैं' },
+                      { num: '1', title: 'Paste YouTube link', desc: 'Watch, youtu.be, Shorts ya Live video link' },
+                      { num: '2', title: 'Language & MCQ choose karo', desc: 'Hindi, English ya Hinglish — Short ya Detailed' },
+                      { num: '3', title: 'Read, Practice & Save PDF', desc: 'Notes offline aapke device pe saved rehte hain' },
                     ].map((item) => (
                       <li key={item.num} className="flex items-start gap-3">
                         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light tabular-nums">
@@ -1311,7 +1339,7 @@ export function AIVideoNotesTab({
             <section className="space-y-3.5 pt-1">
               <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
                 <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
-                  <span>मेरे नोट्स</span>
+                  <span>My Notes</span>
                   <span className="rounded-full bg-slate-200/80 dark:bg-ink-700 px-2 py-0.5 text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
                     {records.length}
                   </span>
@@ -1330,7 +1358,7 @@ export function AIVideoNotesTab({
                             : 'bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 text-slate-600 dark:text-slate-300 hover:border-disha-purple/40'
                         }`}
                       >
-                        {lang === 'all' ? 'सभी' : langLabel(lang)}
+                        {lang === 'all' ? 'All' : langLabel(lang)}
                       </button>
                     ))}
                   </div>
@@ -1344,15 +1372,15 @@ export function AIVideoNotesTab({
                     type="search"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="शीर्षक या चैनल से नोट्स खोजें…"
-                    aria-label="नोट्स खोजें"
+                    placeholder="Search by title or channel..."
+                    aria-label="Search saved notes"
                     className="min-h-[44px] w-full rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 pl-10 pr-10 text-sm text-slate-900 dark:text-white outline-none focus:border-disha-purple focus:ring-2 focus:ring-disha-purple/15"
                   />
                   {search && (
                     <button
                       type="button"
                       onClick={() => setSearch('')}
-                      aria-label="खोज साफ़ करें"
+                      aria-label="Clear search"
                       className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-xl text-[var(--disha-text-muted)] hover:text-slate-700 dark:hover:text-white cursor-pointer"
                     >
                       <X className="h-4 w-4" />
@@ -1368,12 +1396,12 @@ export function AIVideoNotesTab({
                   </span>
                   <div className="space-y-1">
                     <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                      {records.length === 0 ? 'अभी कोई सेव नोट्स नहीं हैं' : 'इस खोज से कोई नोट्स नहीं मिला'}
+                      {records.length === 0 ? 'Abhi koi saved notes nahi hain' : 'Is search se koi notes nahi mila'}
                     </p>
                     <p className="mx-auto max-w-sm text-xs text-slate-500 dark:text-slate-400">
                       {records.length === 0
-                        ? 'ऊपर कोई YouTube लिंक पेस्ट करें या पहले एक सैंपल डेमो नोट्स बनाकर देखें।'
-                        : 'कोई दूसरा शब्द या भाषा फ़िल्टर चुनकर फिर कोशिश करें।'}
+                        ? 'Upar koi YouTube link paste karo ya pehle ek sample demo notes try karke dekho.'
+                        : 'Koi aur keyword ya language filter try karo.'}
                     </p>
                   </div>
                   {records.length === 0 ? (
@@ -1382,7 +1410,7 @@ export function AIVideoNotesTab({
                       onClick={() => void handleDemo()}
                       className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-disha-purple/10 hover:bg-disha-purple/15 dark:bg-disha-purple/20 px-4 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light transition-ui cursor-pointer"
                     >
-                      <AppIcon name="video-notes" size={18} /> डेमो नोट्स आज़माएँ
+                      <AppIcon name="video-notes" size={18} /> Try Demo Notes
                     </button>
                   ) : (
                     <button
@@ -1393,7 +1421,7 @@ export function AIVideoNotesTab({
                       }}
                       className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-ink-700 px-4 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" /> फ़िल्टर रीसेट करें
+                      <RotateCcw className="h-3.5 w-3.5" /> Reset Filters
                     </button>
                   )}
                 </div>
@@ -1414,7 +1442,7 @@ export function AIVideoNotesTab({
                             setNotice(null)
                             setView('notes')
                           }}
-                          aria-label={`नोट्स खोलो: ${record.data.title}`}
+                          aria-label={`Open notes: ${record.data.title}`}
                           className="relative aspect-video w-[116px] sm:w-[132px] shrink-0 self-center overflow-hidden rounded-xl bg-slate-100 dark:bg-ink-700 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                         >
                           {validThumb ? (
@@ -1437,7 +1465,7 @@ export function AIVideoNotesTab({
                           </span>
                           {typeof record.data.durationSec === 'number' && record.data.durationSec > 0 && (
                             <span className="absolute bottom-1 right-1 rounded-md bg-black/75 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums">
-                              {formatDuration(record.data.durationSec, 'hi')}
+                              {formatDuration(record.data.durationSec, 'en')}
                             </span>
                           )}
                         </button>
@@ -1451,12 +1479,12 @@ export function AIVideoNotesTab({
                                 {langLabel(record.data.language)}
                               </span>
                               <span>·</span>
-                              <span className="tabular-nums">{record.data.sections.length} अध्याय</span>
+                              <span className="tabular-nums">{record.data.sections.length} Sections</span>
                               <span>·</span>
                               <span className="tabular-nums">{record.data.mcqs.length} MCQ</span>
                             </p>
                             <p className="mt-0.5 text-xs text-[var(--disha-text-muted)] dark:text-slate-500">
-                              {relativeDate(record.createdAt, 'hi')}
+                              {relativeDate(record.createdAt, 'en')}
                             </p>
                           </div>
                           {confirming ? (
@@ -1466,14 +1494,14 @@ export function AIVideoNotesTab({
                                 onClick={() => void handleDelete(record.id)}
                                 className="min-h-[38px] rounded-xl bg-rose-600 hover:bg-rose-700 px-3 text-xs font-bold text-white cursor-pointer"
                               >
-                                मिटाएँ
+                                Delete
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
                                 className="min-h-[38px] rounded-xl bg-slate-100 dark:bg-ink-700 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
                               >
-                                रद्द
+                                Cancel
                               </button>
                             </div>
                           ) : (
@@ -1487,12 +1515,12 @@ export function AIVideoNotesTab({
                                 }}
                                 className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-bold text-white transition-ui active:scale-95 cursor-pointer"
                               >
-                                खोलो <ChevronRight className="h-3.5 w-3.5" />
+                                Open <ChevronRight className="h-3.5 w-3.5" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(record.id)}
-                                aria-label={`नोट्स मिटाओ: ${record.data.title}`}
+                                aria-label={`Delete notes: ${record.data.title}`}
                                 className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-500 dark:text-slate-300 transition-ui hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
                               >
                                 <Trash2 className="h-4 w-4" />

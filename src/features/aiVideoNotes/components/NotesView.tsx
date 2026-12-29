@@ -1,9 +1,12 @@
 import * as React from 'react'
-import { ArrowLeft, FileDown, Play, Star } from 'lucide-react'
+import { ArrowLeft, FileDown, Play, Star, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { formatDate, formatDuration, formatTime } from '../lib/format'
 import type { NoteRecord, NotesData, Section, SectionVisual } from '../lib/types'
 import { InAppVideoModal, isRealYouTubeId } from './InAppVideoModal'
 import { AppIcon } from '../../../components/ui/AppIcon'
+import { getAIFeedback, setAIFeedback, type AIFeedbackRating } from '../../../utils/aiFeedbackStorage'
+import { showAppToast } from '../../../utils/adminToast'
+import { triggerHaptic } from '../../../utils/audioFeedback'
 
 const SECTION_INKS = [
   {
@@ -1261,6 +1264,25 @@ export function NotesView({
 }) {
   const data: NotesData = record.data
   const [videoAt, setVideoAt] = React.useState<number | null>(null)
+  const [feedback, setFeedback] = React.useState<AIFeedbackRating | null>(() =>
+    getAIFeedback('video_notes', record.id)
+  )
+
+  React.useEffect(() => {
+    setFeedback(getAIFeedback('video_notes', record.id))
+  }, [record.id])
+
+  const handleFeedback = (rating: AIFeedbackRating) => {
+    triggerHaptic('light')
+    const next = feedback === rating ? null : rating
+    setAIFeedback('video_notes', record.id, next)
+    setFeedback(next)
+    if (next === 'up') {
+      showAppToast('Shukriya! Isse Video Notes aur behtar honge.', 'success', 'Feedback Saved')
+    } else if (next === 'down') {
+      showAppToast('Feedback noted! Hum notes quality improve karenge.', 'info', 'Feedback Saved')
+    }
+  }
 
   const scrollToSection = (idx: number) => {
     const el = document.getElementById(`note-sec-${idx}`)
@@ -1273,8 +1295,8 @@ export function NotesView({
         <button
           type="button"
           onClick={onBack}
-          aria-label="वापस"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 dark:border-ink-600 dark:bg-ink-800 dark:text-slate-200"
+          aria-label="Back"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 dark:border-ink-600 dark:bg-ink-800 dark:text-slate-200 cursor-pointer"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
@@ -1289,16 +1311,16 @@ export function NotesView({
         <button
           type="button"
           onClick={onPractice}
-          className="flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep px-3 font-hindi text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(112,69,216,0.7)] transition-ui active:scale-[0.98]"
+          className="flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep px-3 font-hindi text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(112,69,216,0.7)] transition-ui active:scale-[0.98] cursor-pointer"
         >
-          <Play className="h-4.5 w-4.5" /> MCQ अभ्यास करो
+          <Play className="h-4.5 w-4.5" /> MCQ Practice
         </button>
         <button
           type="button"
           onClick={onPrint}
-          className="flex min-h-[50px] items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 font-hindi text-sm font-bold text-slate-800 shadow-card transition-ui active:scale-[0.98] dark:border-ink-600 dark:bg-ink-800 dark:text-slate-100"
+          className="flex min-h-[50px] items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 font-hindi text-sm font-bold text-slate-800 shadow-card transition-ui active:scale-[0.98] dark:border-ink-600 dark:bg-ink-800 dark:text-slate-100 cursor-pointer"
         >
-          <FileDown className="h-4.5 w-4.5" /> PDF / प्रिंट
+          <FileDown className="h-4.5 w-4.5" /> PDF / Print
         </button>
       </div>
 
@@ -1311,8 +1333,44 @@ export function NotesView({
         />
       </article>
 
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--disha-border-subtle)] dark:border-ink-600 bg-white dark:bg-ink-800 px-3.5 py-2">
+        <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+          Kya yeh notes helpful rahe?
+        </span>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => handleFeedback('up')}
+            aria-label="Helpful notes"
+            aria-pressed={feedback === 'up'}
+            className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+              feedback === 'up'
+                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                : 'bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400'
+            }`}
+          >
+            <ThumbsUp className={`h-3.5 w-3.5 ${feedback === 'up' ? 'fill-current' : ''}`} />
+            <span>Helpful</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleFeedback('down')}
+            aria-label="Notes need improvement"
+            aria-pressed={feedback === 'down'}
+            className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+              feedback === 'down'
+                ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
+                : 'bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-400'
+            }`}
+          >
+            <ThumbsDown className={`h-3.5 w-3.5 ${feedback === 'down' ? 'fill-current' : ''}`} />
+            <span>Improve</span>
+          </button>
+        </div>
+      </div>
+
       <p className="px-1 text-center text-xs text-slate-400 dark:text-slate-500">
-        नोट्स आपके फोन में सहेजे गए हैं · समय पर दबाने से वीडियो यहीं ऐप में खुलेगा
+        Saved offline on your device · tap timestamp to open video here
       </p>
 
       <InAppVideoModal

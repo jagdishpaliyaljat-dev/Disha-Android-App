@@ -15,6 +15,11 @@ export interface ChatMessage {
     tab?: string;
     action?: string;
   };
+  secondaryAction?: {
+    label: string;
+    tab?: string;
+    action?: string;
+  };
 }
 
 const AI_TUTOR_CACHE_KEY = "disha2020_ai_tutor_cache_v1";

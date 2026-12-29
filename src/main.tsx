@@ -47,6 +47,33 @@ if (typeof window !== "undefined") {
       window.history.replaceState({}, "", cleanUrl);
     }
   } catch (_) {}
+
+  // Seamless recovery if a stale Service Worker or old tab tries to import a chunk hash replaced by a newer deploy
+  try {
+    const PRELOAD_RETRY_KEY = "disha_preload_reload_ts";
+    window.addEventListener("vite:preloadError", (event) => {
+      event.preventDefault();
+      const now = Date.now();
+      let lastTs = 0;
+      try {
+        lastTs = Number(sessionStorage.getItem(PRELOAD_RETRY_KEY) || "0");
+      } catch {}
+      if (now - lastTs < 30_000) return;
+      try {
+        sessionStorage.setItem(PRELOAD_RETRY_KEY, String(now));
+      } catch {}
+      const win = window;
+      if ("caches" in win) {
+        win.caches
+          .keys()
+          .then((keys) => Promise.all(keys.map((k) => win.caches.delete(k))))
+          .catch(() => {})
+          .finally(() => win.location.reload());
+      } else {
+        globalThis.location.reload();
+      }
+    });
+  } catch (_) {}
 }
 
 // Detect low-RAM / low-core / reduced-motion devices before first paint so CSS can
