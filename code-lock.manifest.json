@@ -179,7 +179,7 @@
     "docs/superpowers/specs/2026-12-07-login-screen-redesign-design.md": "6f664cf0250b81d1dad6e272645549ea057b46a324ba439c45e776fc86175ada",
     "docs/superpowers/specs/2026-12-23-feature-module-code-lock-design.md": "c046770caabac134d40755fd3699ea75fb38d76af5fc0b8c8d632354556c6caf",
     "docs/superpowers/specs/2026-12-28-user-app-ui-polish-design.md": "b32dae0c5916ed8d38272fd2f02e0e189c4b4cb4823ee2b8bb1d8c9415b3f8c9",
-    "e2e/app.spec.ts": "bbe58ed15f947bb33c4a9b5432ebc65e382ca61d2fd55c803d673c4917c44441",
+    "e2e/app.spec.ts": "d421b58caa85d9ff6197718a21aa093241f9295779a2693ba6dbb2ae31328ccf",
     "e2e/maestro/disha-smoke.yaml": "71bbb1e093698f65f59fcbc8d19c9fd0942c56da1b4d90158ab28f47f8044f09",
     "eslint.config.js": "3038eab5c18e014b7c82a0108dcf603aa46442d03de5ecd02146d967b8fef256",
     "functions/_middleware.js": "76201fcfa40e03477b28cd8faa6ef44fe665b1f2269d783634456f6cec15cf61",
@@ -1144,7 +1144,7 @@
     "vite.config.ts": "b164faea79554d4d66a1751925a9691c2f2b39b9d9f3306780bb4176025c252d",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-29T09:56:03.205Z",
+  "lastSealedAt": "2026-12-29T10:00:37.318Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
