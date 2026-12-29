@@ -48,8 +48,9 @@ export const ProgressProvider: React.FC<{ children: ReactNode }> = ({ children }
       const next = updater(prev);
       pendingPersistStoreRef.current = next;
       if (persistTimerRef.current === null) {
-        // Yield before serializing large progressStore to localStorage so UI feedback paints within <16ms (INP)
-        persistTimerRef.current = setTimeout(flushPendingPersist, 0);
+        // Coalesce rapid answers (flushed immediately on visibilitychange hidden / pagehide / unmount)
+        // so serializing large progressStore never stalls back-to-back quiz taps (F15).
+        persistTimerRef.current = setTimeout(flushPendingPersist, 250);
       }
       return next;
     });

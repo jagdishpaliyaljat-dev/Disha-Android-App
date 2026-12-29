@@ -30,18 +30,16 @@ describe("release audit 2026-12-15 fixes", () => {
     expect(read("src/lib/supabase.ts")).toContain('id !== "guest"');
   });
 
-  it("admin article/banner fetches are timeout-bounded", () => {
-    expect(read("src/utils/articleStorage.ts")).toContain("withTimeout");
+  it("banner/PYQ/CA/CRM fetches are timeout-bounded", () => {
     expect(read("src/utils/bannerStorage.ts")).toContain("withTimeout");
     expect(read("src/utils/pyqStorage.ts")).toContain("withTimeout");
     expect(read("src/services/currentAffairsService.ts")).toContain("withTimeout");
     expect(read("src/services/admin/studentCrmService.ts")).toContain("withTimeout");
   });
 
-  it("admin article list avoids select('*') full-content payloads", () => {
-    const src = read("src/utils/articleStorage.ts");
-    expect(src).toContain("ARTICLE_LIST_COLUMNS");
-    expect(src).not.toContain('.from("news_articles")\n        .select("*")\n        .order("created_at"');
+  it("legacy in-app articleStorage CMS module remains removed (hosted in dishapyq-website)", () => {
+    // Removed intentionally in commit 84d4bca
+    expect(() => read("src/utils/articleStorage.ts")).toThrow();
   });
 
   it("result praise is gated on attempt volume", () => {
@@ -75,7 +73,8 @@ describe("release audit 2026-12-15 fixes", () => {
   it("AI gateway output limits raised above truncation threshold", () => {
     const gw = read("supabase/functions/ai-gateway/index.ts");
     expect(gw).toContain("8192");
-    expect(gw).not.toContain("2048");
+    expect(gw).not.toContain("maxOutputTokens: 2048");
+    expect(gw).not.toContain("max_tokens: 2048");
     expect(read("api/ai-proxy.js")).toContain("8192");
   });
 

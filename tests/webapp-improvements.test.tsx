@@ -120,7 +120,7 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
 
     it("defers synchronous progress localStorage serialization in ProgressContext and flushes on visibilitychange/pagehide", () => {
       const ctx = fs.readFileSync(path.join(ROOT, "src/context/ProgressContext.tsx"), "utf8");
-      expect(ctx).toContain("setTimeout(flushPendingPersist, 0)");
+      expect(ctx).toMatch(/setTimeout\(flushPendingPersist,\s*\d+\)/);
       expect(ctx).toContain("visibilitychange");
       expect(ctx).toContain("pagehide");
     });

@@ -40,21 +40,39 @@ function generateInitialSeed(): ProgressStore {
   return {};
 }
 
+let lastProgressRaw: string | null = null;
+let lastProgressParsed: ProgressStore | null = null;
+
 export function loadProgressFromStorage(): ProgressStore {
   try {
     const isCleared = localStorage.getItem(CLEARED_FLAG_KEY);
     if (isCleared === "true") {
       const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : {};
+      if (!raw) {
+        lastProgressRaw = null;
+        lastProgressParsed = null;
+        return {};
+      }
+      if (raw === lastProgressRaw && lastProgressParsed) return lastProgressParsed;
+      const parsed = JSON.parse(raw) as ProgressStore;
+      lastProgressRaw = raw;
+      lastProgressParsed = parsed;
+      return parsed;
     }
 
     const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
     if (!raw) {
+      lastProgressRaw = null;
+      lastProgressParsed = null;
       const initialSeed = generateInitialSeed();
       saveProgressToStorage(initialSeed);
       return initialSeed;
     }
-    return JSON.parse(raw) as ProgressStore;
+    if (raw === lastProgressRaw && lastProgressParsed) return lastProgressParsed;
+    const parsed = JSON.parse(raw) as ProgressStore;
+    lastProgressRaw = raw;
+    lastProgressParsed = parsed;
+    return parsed;
   } catch (e) {
     console.error("Failed to load progress from localStorage", e);
     return {};
@@ -63,7 +81,10 @@ export function loadProgressFromStorage(): ProgressStore {
 
 export function saveProgressToStorage(store: ProgressStore): boolean {
   try {
-    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(store));
+    const serialized = JSON.stringify(store);
+    localStorage.setItem(PROGRESS_STORAGE_KEY, serialized);
+    lastProgressRaw = serialized;
+    lastProgressParsed = store;
     recordLocalChange();
     return true;
   } catch (e) {

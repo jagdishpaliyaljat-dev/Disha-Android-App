@@ -115,6 +115,8 @@ describe("Android startup performance, black screen & hang guards", () => {
     expect(app).not.toContain("scale: 0.992");
     expect(app).toContain("}, [settings.darkMode]);");
     expect(app).not.toContain('window.addEventListener("disha2020_store_updated"');
-    expect(css).toMatch(/@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)\s*\{\s*html\s*\{\s*scrollbar-gutter:\s*stable;/);
+    // Native app scroll feel (commit c276e3b replaced scrollbar-gutter with hidden scrollbars)
+    expect(css).toContain("scrollbar-width: none;");
+    expect(css).toMatch(/html::-webkit-scrollbar[\s\S]*display:\s*none;/);
   });
 });

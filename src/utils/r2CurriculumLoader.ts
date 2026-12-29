@@ -136,18 +136,34 @@ export function resolveR2CurriculumCounts(
 // manifest.topicHashes changes whenever a topic chunk is re-published, so
 // appending ?v=<hash> guarantees students never serve a stale SWR chunk.
 let manifestCache: { fetchedAt: number; data: R2Manifest | null } | null = null;
+let inFlightManifest: Promise<R2Manifest | null> | null = null;
 const MANIFEST_CACHE_TTL_MS = 60 * 1000;
 
+function refreshManifestInBackground(): Promise<R2Manifest | null> {
+  if (inFlightManifest) return inFlightManifest;
+  inFlightManifest = fetchR2Manifest()
+    .then((data) => {
+      // Never negative-cache null manifests so a transient blip does not disable ?v=<hash> cache-busting
+      if (data) {
+        manifestCache = { fetchedAt: Date.now(), data };
+      }
+      return data;
+    })
+    .finally(() => {
+      inFlightManifest = null;
+    });
+  return inFlightManifest;
+}
+
 export async function fetchR2ManifestCached(): Promise<R2Manifest | null> {
-  if (manifestCache && manifestCache.data && Date.now() - manifestCache.fetchedAt < MANIFEST_CACHE_TTL_MS) {
+  if (manifestCache?.data) {
+    if (Date.now() - manifestCache.fetchedAt >= MANIFEST_CACHE_TTL_MS) {
+      // Stale-while-revalidate (F17): return cached manifest immediately and refresh once in background
+      void refreshManifestInBackground().catch(() => {});
+    }
     return manifestCache.data;
   }
-  const data = await fetchR2Manifest();
-  // Never negative-cache null manifests so a transient blip does not disable ?v=<hash> cache-busting
-  if (data) {
-    manifestCache = { fetchedAt: Date.now(), data };
-  }
-  return data;
+  return refreshManifestInBackground();
 }
 
 export async function fetchR2TopicQuestions(topicId: string): Promise<any[] | null> {
@@ -249,11 +265,7 @@ const R2_CONFIG_CACHE_TTL_MS = 5 * 60 * 1000;
 let r2ConfigCache: { fetchedAt: number; data: R2ConfigBundle } | null = null;
 let inFlightR2Config: Promise<R2ConfigBundle | null> | null = null;
 
-export async function fetchR2ConfigBundle(options?: { force?: boolean }): Promise<R2ConfigBundle | null> {
-  if (!isR2CurriculumEnabled()) return null;
-  if (!options?.force && r2ConfigCache && Date.now() - r2ConfigCache.fetchedAt < R2_CONFIG_CACHE_TTL_MS) {
-    return r2ConfigCache.data;
-  }
+function refreshR2ConfigInBackground(): Promise<R2ConfigBundle | null> {
   if (inFlightR2Config) return inFlightR2Config;
   inFlightR2Config = (async () => {
     let path = 'config.json';
@@ -273,14 +285,22 @@ export async function fetchR2ConfigBundle(options?: { force?: boolean }): Promis
   return inFlightR2Config;
 }
 
+export async function fetchR2ConfigBundle(options?: { force?: boolean }): Promise<R2ConfigBundle | null> {
+  if (!isR2CurriculumEnabled()) return null;
+  if (!options?.force && r2ConfigCache) {
+    if (Date.now() - r2ConfigCache.fetchedAt >= R2_CONFIG_CACHE_TTL_MS) {
+      // Stale-while-revalidate (F17): return cached config immediately and refresh once in background
+      void refreshR2ConfigInBackground().catch(() => {});
+    }
+    return r2ConfigCache.data;
+  }
+  return refreshR2ConfigInBackground();
+}
+
 let r2PyqIndexCache: { fetchedAt: number; data: R2PyqIndex } | null = null;
 let inFlightR2PyqIndex: Promise<R2PyqIndex | null> | null = null;
 
-export async function fetchR2PyqIndex(options?: { force?: boolean }): Promise<R2PyqIndex | null> {
-  if (!isR2CurriculumEnabled()) return null;
-  if (!options?.force && r2PyqIndexCache && Date.now() - r2PyqIndexCache.fetchedAt < R2_CONFIG_CACHE_TTL_MS) {
-    return r2PyqIndexCache.data;
-  }
+function refreshR2PyqIndexInBackground(): Promise<R2PyqIndex | null> {
   if (inFlightR2PyqIndex) return inFlightR2PyqIndex;
   inFlightR2PyqIndex = (async () => {
     let path = 'pyq_index.json';
@@ -298,6 +318,18 @@ export async function fetchR2PyqIndex(options?: { force?: boolean }): Promise<R2
     inFlightR2PyqIndex = null;
   });
   return inFlightR2PyqIndex;
+}
+
+export async function fetchR2PyqIndex(options?: { force?: boolean }): Promise<R2PyqIndex | null> {
+  if (!isR2CurriculumEnabled()) return null;
+  if (!options?.force && r2PyqIndexCache) {
+    if (Date.now() - r2PyqIndexCache.fetchedAt >= R2_CONFIG_CACHE_TTL_MS) {
+      // Stale-while-revalidate (F17): return cached index immediately and refresh once in background
+      void refreshR2PyqIndexInBackground().catch(() => {});
+    }
+    return r2PyqIndexCache.data;
+  }
+  return refreshR2PyqIndexInBackground();
 }
 
 export async function fetchR2PyqPaperQuestions(paperId: string, versionHash?: string): Promise<any[] | null> {

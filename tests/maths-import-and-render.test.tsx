@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import React from "react";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { RichText } from "../src/components/RichText";
+import { RichText, preloadKaTeX } from "../src/components/RichText";
 import { QuestionTable } from "../src/components/QuestionTable";
 import { AIMessageRenderer } from "../src/components/AIMessageRenderer";
 import { formatMathAndChemistryLatex } from "../src/utils/questionsParser";
@@ -14,6 +14,10 @@ import { parseHtmlMCQs } from "../src/utils/htmlMcqParser";
 import { parseLatexTabular, stripHtmlPreservingMath, prepareMathForKaTeX, splitPipeTableRow } from "../src/utils/tableUtils";
 
 describe("Maths Import & Rendering — Complete Regression Suite", () => {
+  beforeAll(async () => {
+    await preloadKaTeX();
+  });
+
   describe("1. RichText KaTeX + DOMPurify rendering", () => {
     it("preserves MathML <semantics> and <annotation> instead of leaking raw LaTeX text", () => {
       const html = renderToStaticMarkup(<RichText text="Solve $x^2 + \frac{3}{4} = 1$" enablePronunciation={false} />);

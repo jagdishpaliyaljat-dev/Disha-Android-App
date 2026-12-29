@@ -338,6 +338,7 @@ export function usePremium(userProfile?: UserProfile | null): PremiumState {
 
     // 3. Expiry watchdog interval every 60 seconds
     const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       if (expiresAtRef.current && new Date(expiresAtRef.current).getTime() <= Date.now()) {
         fetchSubscription();
       }

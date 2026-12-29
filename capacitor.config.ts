@@ -23,7 +23,7 @@ const config: CapacitorConfig = {
       // so native -> HTML splash -> React splash is one seamless screen.
       launchAutoHide: false,
       launchFadeOutDuration: 150,
-      backgroundColor: "#130E26",
+      backgroundColor: "#0F0B1F",
       androidScaleType: "CENTER_CROP",
       showSpinner: false
     },

@@ -57,6 +57,10 @@ function loadAndInitSentry(): Promise<SentryModule | null> {
   sentryLoadPromise = import("@sentry/react")
     .then((Sentry) => {
       sentryMod = Sentry;
+      const isLowEnd =
+        typeof document !== "undefined" &&
+        document.documentElement.classList.contains("disha-low-end");
+
       Sentry.init({
         dsn: SENTRY_DSN,
         release: `disha-2020@${APP_VERSION}`,
@@ -65,18 +69,22 @@ function loadAndInitSentry(): Promise<SentryModule | null> {
         // Send 10% of performance traces (keeps quota low)
         tracesSampleRate: 0.1,
 
-        // Record Session Replay only when an error occurs (zero PII)
+        // Record Session Replay only when an error occurs on capable devices (zero PII)
         replaysSessionSampleRate: 0,
-        replaysOnErrorSampleRate: 1.0,
+        replaysOnErrorSampleRate: isLowEnd ? 0 : 1.0,
 
         // Integrations
         integrations: [
           Sentry.browserTracingIntegration(),
           Sentry.extraErrorDataIntegration({ depth: 3 }),
-          Sentry.replayIntegration({
-            maskAllText: true,
-            blockAllMedia: true,
-          }),
+          ...(isLowEnd
+            ? []
+            : [
+                Sentry.replayIntegration({
+                  maskAllText: true,
+                  blockAllMedia: true,
+                }),
+              ]),
         ],
 
         // Strip PII before sending

@@ -11,8 +11,11 @@ import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import com.facebook.FacebookSdk;
+import com.facebook.appevents.AppEventsLogger;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.WebViewListener;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends BridgeActivity {
     private static final String TAG = "DishaMainActivity";
@@ -58,6 +61,7 @@ public class MainActivity extends BridgeActivity {
                 settings.setSupportZoom(false);
                 settings.setSaveFormData(false);
                 settings.setMediaPlaybackRequiresUserGesture(true);
+                settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
             }
             getBridge().addWebViewListener(new WebViewListener() {
                 @Override
@@ -78,5 +82,17 @@ public class MainActivity extends BridgeActivity {
                 }
             });
         }
+
+        // Defer Meta (Facebook) SDK init off cold-start main thread until after first frame (F2).
+        decorView.post(() -> Executors.newSingleThreadExecutor().execute(() -> {
+            try {
+                if (!FacebookSdk.isInitialized()) {
+                    FacebookSdk.sdkInitialize(getApplicationContext());
+                }
+                AppEventsLogger.activateApp(getApplication());
+            } catch (Exception e) {
+                Log.w(TAG, "Deferred Meta SDK init skipped: " + e.getMessage());
+            }
+        }));
     }
 }

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import {
   ArrowLeft,
@@ -115,10 +115,11 @@ function stripHtml(text: string): string {
 const ResultQuestionRow: React.FC<{
   item: ResultQuestionItem;
   expanded: boolean;
-  onToggle: () => void;
+  onToggle: (id: string) => void;
   onToggleBookmark?: TestResultViewProps["onToggleBookmark"];
   onReportQuestion?: TestResultViewProps["onReportQuestion"];
-}> = ({ item, expanded, onToggle, onToggleBookmark, onReportQuestion }) => {
+  useContentVisibility?: boolean;
+}> = React.memo(({ item, expanded, onToggle, onToggleBookmark, onReportQuestion, useContentVisibility }) => {
   const meta = statusStyle[item.status];
   const order =
     item.displayOrder && item.displayOrder.length === item.options.length
@@ -142,6 +143,11 @@ const ResultQuestionRow: React.FC<{
   return (
     <article
       id={`result-q-${item.id}`}
+      style={
+        useContentVisibility
+          ? { contentVisibility: "auto", containIntrinsicSize: "0 120px" }
+          : undefined
+      }
       className="relative bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] rounded-2xl overflow-hidden transition-ui"
     >
       <div className={`absolute left-0 top-0 bottom-0 w-1 ${meta.bar}`} aria-hidden="true" />
@@ -149,7 +155,7 @@ const ResultQuestionRow: React.FC<{
       <div className="flex items-start gap-1.5 pl-3.5 pr-2 py-2">
         <button
           type="button"
-          onClick={onToggle}
+          onClick={() => onToggle(item.id)}
           aria-expanded={expanded}
           className="flex-1 min-w-0 min-h-[44px] py-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-xl flex items-start gap-2.5"
         >
@@ -313,7 +319,9 @@ const ResultQuestionRow: React.FC<{
       )}
     </article>
   );
-};
+});
+
+ResultQuestionRow.displayName = "ResultQuestionRow";
 
 export const TestResultView: React.FC<TestResultViewProps> = ({
   id = "test-result-screen",
@@ -375,6 +383,10 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
     () => filteredQuestions.some((q) => Boolean(expandedIds[q.id])),
     [filteredQuestions, expandedIds]
   );
+
+  const handleToggleRow = useCallback((id: string) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  }, []);
 
   const handleToggleAllFiltered = () => {
     const nextState = !anyExpandedInFilter;
@@ -716,11 +728,10 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                     key={item.id}
                     item={item}
                     expanded={Boolean(expandedIds[item.id])}
-                    onToggle={() =>
-                      setExpandedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
-                    }
+                    onToggle={handleToggleRow}
                     onToggleBookmark={onToggleBookmark}
                     onReportQuestion={onReportQuestion}
+                    useContentVisibility={filteredQuestions.length > 30}
                   />
                 ))}
               </div>

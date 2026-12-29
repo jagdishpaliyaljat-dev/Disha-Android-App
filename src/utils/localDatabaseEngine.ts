@@ -786,8 +786,18 @@ export async function getLocalPYQPapers(): Promise<PYQPaper[]> {
   return papers.sort((a, b) => (parseInt(b.paperYear || "0", 10) || 0) - (parseInt(a.paperYear || "0", 10) || 0));
 }
 
+export async function getLocalPYQPaperById(paperId: string): Promise<PYQPaper | null> {
+  if (!paperId) return null;
+  return idbGet<PYQPaper>(STORES.PYQS, paperId);
+}
+
 export async function saveLocalPYQPapers(papers: PYQPaper[]): Promise<void> {
   await idbPutBatch(STORES.PYQS, papers);
+}
+
+export async function upsertLocalPYQPaper(paper: PYQPaper): Promise<void> {
+  if (!paper || !paper.id) return;
+  await idbPut(STORES.PYQS, paper);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
