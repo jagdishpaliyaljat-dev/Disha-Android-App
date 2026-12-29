@@ -301,10 +301,11 @@ export async function callProviderChat(params: {
   systemPrompt?: string;
   temperature?: number;
   jsonMode?: boolean;
+  responseSchema?: Record<string, unknown> | null;
   timeoutMs?: number;
   maxOutputTokens?: number;
 }): Promise<{ text: string; model: string; usage?: Partial<UsageStats> }> {
-  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, jsonMode = false, timeoutMs, maxOutputTokens: maxOutOverride } = params;
+  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, jsonMode = false, responseSchema = null, timeoutMs, maxOutputTokens: maxOutOverride } = params;
   const reqTimeoutMs = timeoutMs ?? (jsonMode ? 24_000 : 30_000);
   // Video-notes (transcript path) needs a much larger output budget than a
   // chat reply; chat callers keep the historical 3072/8192 defaults.
@@ -325,6 +326,7 @@ export async function callProviderChat(params: {
       temperature,
       maxOutputTokens: jsonMode ? jsonMaxOut : (maxOutOverride ?? 8192),
       ...(jsonMode ? { responseMimeType: "application/json" } : {}),
+      ...(jsonMode && responseSchema ? { responseSchema } : {}),
     };
 
     const makePayload = (includeZeroThinking: boolean): Record<string, unknown> => ({
@@ -1007,6 +1009,7 @@ function json3ToTranscript(data: any): string {
 }
 
 const VN_TRANSCRIPT_CACHE_TTL_MS = 5 * 60 * 1000;
+const VN_EMPTY_TRANSCRIPT_CACHE_TTL_MS = 2 * 60 * 1000;
 const VN_TRANSCRIPT_CACHE_MAX = 60;
 
 async function fetchVideoTranscript(videoId: string): Promise<string> {
@@ -1016,32 +1019,46 @@ async function fetchVideoTranscript(videoId: string): Promise<string> {
   if (hit && hit.exp > Date.now()) {
     return hit.text;
   }
+  const cacheSet = (text: string, ttlMs: number) => {
+    if (cache.size >= VN_TRANSCRIPT_CACHE_MAX) {
+      const oldestKey = cache.keys().next().value;
+      if (oldestKey) cache.delete(oldestKey);
+    }
+    cache.set(videoId, { text, exp: Date.now() + ttlMs });
+  };
   try {
     const listRes = await fetch(`https://www.youtube.com/api/timedtext?v=${encodeURIComponent(videoId)}&type=list`, {
       headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36" },
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(4_000),
     });
-    if (!listRes.ok) return "";
+    if (!listRes.ok) {
+      cacheSet("", VN_EMPTY_TRANSCRIPT_CACHE_TTL_MS);
+      return "";
+    }
     const xml = await listRes.text();
     const track = pickCaptionTrack(xml);
-    if (!track?.baseUrl) return "";
+    if (!track?.baseUrl) {
+      cacheSet("", VN_EMPTY_TRANSCRIPT_CACHE_TTL_MS);
+      return "";
+    }
     const trackUrl = `${track.baseUrl}${track.baseUrl.includes("?") ? "&" : "?"}fmt=json3`;
     const trackRes = await fetch(trackUrl, {
       headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36" },
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(6_000),
     });
-    if (!trackRes.ok) return "";
+    if (!trackRes.ok) {
+      cacheSet("", VN_EMPTY_TRANSCRIPT_CACHE_TTL_MS);
+      return "";
+    }
     const json = await trackRes.json().catch(() => null);
     const transcript = json3ToTranscript(json);
     const finalTranscript = transcript.length <= 120_000
       ? transcript
       : `${transcript.slice(0, 120_000)}\n[...transcript ka baaki hissa lamba hone ki wajah se cut hai...]`;
     if (finalTranscript.trim()) {
-      if (cache.size >= VN_TRANSCRIPT_CACHE_MAX) {
-        const oldestKey = cache.keys().next().value;
-        if (oldestKey) cache.delete(oldestKey);
-      }
-      cache.set(videoId, { text: finalTranscript, exp: Date.now() + VN_TRANSCRIPT_CACHE_TTL_MS });
+      cacheSet(finalTranscript, VN_TRANSCRIPT_CACHE_TTL_MS);
+    } else {
+      cacheSet("", VN_EMPTY_TRANSCRIPT_CACHE_TTL_MS);
     }
     return finalTranscript;
   } catch {
@@ -1091,7 +1108,9 @@ function splitTranscriptChunks(transcript: string, chunkMinutes = 12): string[] 
 function videoIdFromAnyUrl(raw: string): string {
   const vParam = /[?&]v=([A-Za-z0-9_-]{11})/.exec(raw)?.[1];
   if (vParam) return vParam;
-  return /youtu\.be\/([A-Za-z0-9_-]{11})/.exec(raw)?.[1] || "";
+  const shortMatch = /youtu\.be\/([A-Za-z0-9_-]{11})/.exec(raw)?.[1];
+  if (shortMatch) return shortMatch;
+  return /\/(?:shorts|live|embed|v|e)\/([A-Za-z0-9_-]{11})/.exec(raw)?.[1] || "";
 }
 
 Deno.serve(async (req: Request) => {
@@ -2052,7 +2071,7 @@ Deno.serve(async (req: Request) => {
         if (!cntErr && typeof count === "number") usedToday = Math.max(usedToday, count);
       } catch {}
     }
-    if (!vnIsChunkCall && usedToday >= DAILY_LIMIT) {
+    if (!vnIsChunkCall && !vnIsPlanCall && usedToday >= DAILY_LIMIT) {
       return json({
         code: "VIDEO_NOTES_DAILY_LIMIT",
         error: `Aaj ke ${DAILY_LIMIT} free video notes poore ho gaye. Kal dobara try karo.`,
@@ -2074,34 +2093,50 @@ Deno.serve(async (req: Request) => {
       urlOk = ["youtube.com", "youtu.be", "music.youtube.com", "youtube-nocookie.com"].includes(host) && u.protocol === "https:";
     } catch {}
     if (!urlOk) return json({ error: "Valid YouTube video link bhejo." }, 400);
-    if (!prompt || prompt.length > 20_000) return json({ error: "Notes prompt missing ya bahut bada hai." }, 400);
-    if (systemPrompt.length > 8_000) return json({ error: "System prompt bahut bada hai." }, 400);
-    if (!responseSchema || JSON.stringify(responseSchema).length > 30_000) {
-      return json({ error: "Notes format (schema) missing hai." }, 400);
+    if (!vnIsPlanCall) {
+      if (!prompt || prompt.length > 20_000) return json({ error: "Notes prompt missing ya bahut bada hai." }, 400);
+      if (systemPrompt.length > 8_000) return json({ error: "System prompt bahut bada hai." }, 400);
+      if (!responseSchema || JSON.stringify(responseSchema).length > 30_000) {
+        return json({ error: "Notes format (schema) missing hai." }, 400);
+      }
     }
 
     // All-provider pool: Gemini keys watch the video natively via file_data;
     // every other enabled provider (openai/claude/groq/openrouter) works from
     // the YouTube caption transcript (fallback below). cliproxy is skipped:
     // it is a local-only proxy and cannot be reached from the cloud gateway.
+    // Separate Gemini cooldown selection from non-Gemini providers so a
+    // healthy OpenRouter key can NEVER hide recovering Gemini keys and turn
+    // geminiPool empty (which caused immediate 64ms false "no captions" errors).
     const { data: keyRows } = await adminClient
       .from("admin_ai_keys")
       .select("*")
       .eq("enabled", true)
       .order("priority", { ascending: true });
     const nowMs = Date.now();
-    let pool: any[] = (keyRows || []).filter((k: any) => k.api_key && k.status !== "auth_failed" && k.provider !== "cliproxy");
-    let activePool = pool.filter((k: any) => !k.cooldown_until || new Date(k.cooldown_until).getTime() <= nowMs);
-    if (activePool.length === 0 && pool.length > 0) {
-      activePool = [...pool].sort((a: any, b: any) => new Date(a.cooldown_until || 0).getTime() - new Date(b.cooldown_until || 0).getTime());
-    }
-    const geminiPool = activePool.filter((k: any) => k.provider === "gemini");
-    const otherPool = activePool
+    const isRecovered = (k: any) => !k.cooldown_until || new Date(k.cooldown_until).getTime() <= nowMs;
+    const byRecoveryAndHealth = (a: any, b: any) => {
+      const aHealthy = a.status === "available" ? 0 : 1;
+      const bHealthy = b.status === "available" ? 0 : 1;
+      if (aHealthy !== bHealthy) return aHealthy - bHealthy;
+      return new Date(a.cooldown_until || 0).getTime() - new Date(b.cooldown_until || 0).getTime();
+    };
+    const pool: any[] = (keyRows || []).filter((k: any) => k.api_key && k.status !== "auth_failed" && k.provider !== "cliproxy");
+    const geminiAll = pool.filter((k: any) => k.provider === "gemini");
+    const geminiActive = geminiAll.filter(isRecovered).sort(byRecoveryAndHealth);
+    const geminiPool = geminiActive.length > 0
+      ? geminiActive
+      : [...geminiAll].sort(byRecoveryAndHealth);
+    const otherAll = pool
       .filter((k: any) => k.provider !== "gemini")
       .sort((a: any, b: any) =>
         ((PROVIDER_SPEED_RANK[a.provider] ?? 9) - (PROVIDER_SPEED_RANK[b.provider] ?? 9)) ||
         (Number(a.priority ?? 99) - Number(b.priority ?? 99))
       );
+    const otherActive = otherAll.filter(isRecovered);
+    const otherPool = otherActive.length > 0
+      ? otherActive
+      : [...otherAll].sort(byRecoveryAndHealth);
     const envGemini = (Deno.env.get("GEMINI_API_KEY") || "").trim();
     if (geminiPool.length === 0 && envGemini) {
       geminiPool.push({ id: "env-gemini-fallback", provider: "gemini", api_key: envGemini, model: "gemini-flash-latest", _ephemeral: true });
@@ -2116,10 +2151,20 @@ Deno.serve(async (req: Request) => {
     const telemetryUserId = vnUser?.id || "anonymous";
     const telemetryUserName = String(vnUser?.user_metadata?.full_name || vnUser?.user_metadata?.name || vnUser?.email?.split("@")?.[0] || "Student").slice(0, 60);
     const t0 = Date.now();
-    const vnPromptLabel = `video_notes:${videoUrl}`;
+    // Stay safely inside Supabase Edge Function's ~146-150s wall-clock cap so
+    // slow videos return a clean HTTP 504 JSON error + telemetry instead of
+    // being killed silently with HTTP 546.
+    const VN_WALL_BUDGET_MS = 128_000;
+    const vnVideoId = /^[A-Za-z0-9_-]{11}$/.test(String(body.videoId || ""))
+      ? String(body.videoId)
+      : videoIdFromAnyUrl(videoUrl);
+    const canonicalVideoUrl = vnVideoId ? `https://www.youtube.com/watch?v=${vnVideoId}` : videoUrl;
+    const vnPromptLabel = `video_notes:${canonicalVideoUrl}`;
     let lastErrorMsg = "All Gemini keys are currently unavailable.";
     let lastErrorProvider = "";
     let lastErrorModel = "";
+    let lastErrorStatus = 502;
+    let videoLevelError = false;
     let geminiAttempted = false;
 
     const markVnSuccess = (candidate: any) => {
@@ -2141,14 +2186,70 @@ Deno.serve(async (req: Request) => {
       }).eq("id", candidate.id).then(() => {}, () => {});
     };
 
+    const classifyVideoNotesError = (statusCode: number, rawMsg: string): {
+      isKeyError: boolean;
+      isVideoError: boolean;
+      httpStatus: number;
+      telemetryMsg: string;
+      userMessage: string;
+    } => {
+      const msg = String(rawMsg || "").trim();
+      const isKeyError =
+        statusCode === 401 ||
+        statusCode === 403 ||
+        /api key not valid|api_key_invalid|api key expired|api_key_service_blocked/i.test(msg);
+      if (isKeyError) {
+        return {
+          isKeyError: true,
+          isVideoError: false,
+          httpStatus: 502,
+          telemetryMsg: msg || `Gemini HTTP ${statusCode}`,
+          userMessage: msg || `Gemini HTTP ${statusCode}`,
+        };
+      }
+      if (/exceeds the maximum number of tokens|input token count|context length/i.test(msg)) {
+        const userMessage = "Yeh video bahut lamba hai (AI token limit se zyada). Chhota lecture (lagbhag 1–2 ghante se kam) ya part-wise video link try karo.";
+        return {
+          isKeyError: false,
+          isVideoError: true,
+          httpStatus: 400,
+          telemetryMsg: msg,
+          userMessage,
+        };
+      }
+      if (statusCode === 400) {
+        const userMessage = "Yeh YouTube video AI ke liye available nahi hai (private, unlisted, live stream, age-restricted ya unsupported video ho sakta hai). Koi doosra public class link try karo.";
+        return {
+          isKeyError: false,
+          isVideoError: true,
+          httpStatus: 400,
+          telemetryMsg: msg || "Request contains an invalid argument.",
+          userMessage,
+        };
+      }
+      if (statusCode === 429) {
+        return {
+          isKeyError: false,
+          isVideoError: false,
+          httpStatus: 429,
+          telemetryMsg: msg || "Gemini rate limit reached",
+          userMessage: "Abhi AI par bahut zyada requests aa rahi hain — 1 minute baad dobara try karo.",
+        };
+      }
+      return {
+        isKeyError: false,
+        isVideoError: false,
+        httpStatus: statusCode >= 500 ? statusCode : 502,
+        telemetryMsg: msg || `Gemini HTTP ${statusCode}`,
+        userMessage: msg || `Gemini HTTP ${statusCode}`,
+      };
+    };
+
     // ---- Chunked mode (live-proven necessary: one-shot generation for a
     // whole lecture exceeds the ~150s Edge wall-clock limit, HTTP 546).
     // "plan" reports how many caption chunks the video splits into;
     // "chunk" generates notes for exactly one chunk with any pool provider
     // (text in, JSON out — fits comfortably inside the time limit).
-    const vnVideoId = /^[A-Za-z0-9_-]{11}$/.test(String(body.videoId || ""))
-      ? String(body.videoId)
-      : videoIdFromAnyUrl(videoUrl);
     if (vnMode === "plan") {
       const transcript = vnVideoId ? await fetchVideoTranscript(vnVideoId) : "";
       const chunks = splitTranscriptChunks(transcript);
@@ -2157,6 +2258,9 @@ Deno.serve(async (req: Request) => {
         chunkCount: chunks.length,
         chunkMinutes: 12,
         geminiAvailable: geminiPool.length > 0,
+        dailyUsed: usedToday,
+        dailyLimit: DAILY_LIMIT,
+        dailyRemaining: Math.max(0, DAILY_LIMIT - usedToday),
       }, 200);
     }
     if (vnMode === "chunk") {
@@ -2185,6 +2289,7 @@ Deno.serve(async (req: Request) => {
             systemPrompt,
             temperature: 0.35,
             jsonMode: true,
+            responseSchema: candidate.provider === "gemini" ? responseSchema : null,
             timeoutMs: 120_000,
             maxOutputTokens: 8192,
           });
@@ -2213,47 +2318,79 @@ Deno.serve(async (req: Request) => {
       return json({ error: chunkLastError }, 502);
     }
 
+    let finalUserErrorMsg = lastErrorMsg;
     for (const candidate of geminiPool) {
+      const remainingForCandidate = VN_WALL_BUDGET_MS - (Date.now() - t0);
+      if (remainingForCandidate < 15_000) {
+        lastErrorMsg = "Video notes timeout budget exceeded before completion.";
+        finalUserErrorMsg = "Video bahut lamba ya slow hai — server time limit aa gaya. Chhota lecture try karo ya Settings me apni Personal Gemini Key lagao.";
+        lastErrorStatus = 504;
+        break;
+      }
       geminiAttempted = true;
       const preferred = String(candidate.model || "").trim();
       const modelAttempts = Array.from(new Set([
-        preferred && !/^gemini-(?:1\.|2\.0|2\.5)/i.test(preferred) ? preferred : "gemini-flash-latest",
-        "gemini-flash-latest",
+        preferred && !/^gemini-(?:1\.|2\.0|2\.5)/i.test(preferred) ? preferred : "gemini-3.5-flash-lite",
         "gemini-3.5-flash-lite",
+        "gemini-flash-latest",
       ]));
-      let candidateBlocked = false;
+      let stopAllCandidates = false;
       for (let mi = 0; mi < modelAttempts.length; mi++) {
+        const remainingMs = VN_WALL_BUDGET_MS - (Date.now() - t0);
+        if (remainingMs < 15_000) {
+          lastErrorMsg = "Video notes timeout budget exceeded before completion.";
+          finalUserErrorMsg = "Video bahut lamba ya slow hai — server time limit aa gaya. Chhota lecture try karo ya Settings me apni Personal Gemini Key lagao.";
+          lastErrorStatus = 504;
+          stopAllCandidates = true;
+          break;
+        }
         const mName = modelAttempts[mi];
+        const attemptTimeoutMs = Math.min(115_000, remainingMs);
         let res: Response;
         const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`;
-        const makeGeminiBody = (disableThinking: boolean) => JSON.stringify({
+        const makeGeminiBody = (opts: { disableThinking: boolean; lowMediaRes: boolean }) => JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: "user", parts: [{ file_data: { file_uri: videoUrl } }, { text: prompt }] }],
+          contents: [{ role: "user", parts: [{ file_data: { file_uri: canonicalVideoUrl } }, { text: prompt }] }],
           generationConfig: {
             temperature: 0.35, topP: 0.95, maxOutputTokens,
             responseMimeType: "application/json", responseSchema,
-            ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+            ...(opts.lowMediaRes ? { mediaResolution: "MEDIA_RESOLUTION_LOW" } : {}),
+            ...(opts.disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
           },
         });
-        let geminiBody = makeGeminiBody(true);
+        let reqOpts = { disableThinking: true, lowMediaRes: true };
+        let geminiBody = makeGeminiBody(reqOpts);
         try {
           res = await fetch(geminiUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": candidate.api_key },
-            signal: AbortSignal.timeout(240_000),
+            signal: AbortSignal.timeout(attemptTimeoutMs),
             body: geminiBody,
           });
-          if (res.status === 400) {
+          // Cleanly strip optional thinkingConfig / mediaResolution flags if a
+          // specific Gemini model rejects them, so we never confuse config
+          // incompatibilities with an invalid YouTube video.
+          for (let stripPass = 0; stripPass < 2 && res.status === 400; stripPass++) {
             const peek = await res.clone().json().catch(() => null) as any;
-            if (/thinking/i.test(String(peek?.error?.message || ""))) {
-              geminiBody = makeGeminiBody(false);
-              res = await fetch(geminiUrl, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "x-goog-api-key": candidate.api_key },
-                signal: AbortSignal.timeout(240_000),
-                body: geminiBody,
-              });
+            const peekMsg = String(peek?.error?.message || "");
+            const nextOpts = { ...reqOpts };
+            if (reqOpts.lowMediaRes && /media.?resolution|unknown name.*media/i.test(peekMsg)) {
+              nextOpts.lowMediaRes = false;
+            } else if (reqOpts.disableThinking && /thinking/i.test(peekMsg)) {
+              nextOpts.disableThinking = false;
+            } else {
+              break;
             }
+            const leftMs = VN_WALL_BUDGET_MS - (Date.now() - t0);
+            if (leftMs < 10_000) break;
+            reqOpts = nextOpts;
+            geminiBody = makeGeminiBody(reqOpts);
+            res = await fetch(geminiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-goog-api-key": candidate.api_key },
+              signal: AbortSignal.timeout(Math.min(115_000, leftMs)),
+              body: geminiBody,
+            });
           }
           // Newer "AQ." auth keys and OAuth tokens are rejected in the
           // x-goog-api-key header but accepted as a Bearer token — retry once
@@ -2262,46 +2399,74 @@ Deno.serve(async (req: Request) => {
             const peek = await res.clone().json().catch(() => null) as any;
             const peekMsg = String(peek?.error?.message || "");
             const keyRejected = res.status !== 400 || /api key not valid|api_key_invalid|api key expired/i.test(peekMsg);
-            if (keyRejected) {
+            const leftMs = VN_WALL_BUDGET_MS - (Date.now() - t0);
+            if (keyRejected && leftMs >= 10_000) {
               res = await fetch(geminiUrl, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", Authorization: `Bearer ${candidate.api_key}` },
-                signal: AbortSignal.timeout(240_000),
+                signal: AbortSignal.timeout(Math.min(115_000, leftMs)),
                 body: geminiBody,
               });
             }
           }
         } catch (fetchErr: any) {
-          lastErrorMsg = String(fetchErr?.message || "Video notes request timed out");
+          const msg = String(fetchErr?.message || "Video notes request timed out");
+          const isTimeout = /timed?\s*out|TimeoutError|AbortError/i.test(msg);
+          lastErrorMsg = msg;
+          finalUserErrorMsg = isTimeout
+            ? "Video bahut lamba ya slow hai — server time limit aa gaya. Chhota lecture try karo ya Settings me apni Personal Gemini Key lagao."
+            : msg;
           lastErrorProvider = "gemini";
           lastErrorModel = mName;
+          lastErrorStatus = isTimeout ? 504 : 502;
+          if (isTimeout) {
+            stopAllCandidates = true;
+            break;
+          }
           continue;
         }
         const data = await res.json().catch(() => null);
         if (!res.ok) {
-          lastErrorMsg = data?.error?.message || `Gemini HTTP ${res.status}`;
+          const rawErrMsg = data?.error?.message || `Gemini HTTP ${res.status}`;
+          const info = classifyVideoNotesError(res.status, rawErrMsg);
+          lastErrorMsg = info.telemetryMsg;
+          finalUserErrorMsg = info.userMessage;
           lastErrorProvider = "gemini";
           lastErrorModel = mName;
+          lastErrorStatus = info.httpStatus;
+          if (info.isVideoError) {
+            // Video-level rejection (invalid/private/live/>1M tokens): NEVER
+            // poison healthy Gemini keys and NEVER retry the same bad video on
+            // the remaining keys in the pool!
+            videoLevelError = true;
+            stopAllCandidates = true;
+            break;
+          }
           if (res.status === 401 || res.status === 403 || res.status === 429) {
-            markVnFailure(candidate, res.status, lastErrorMsg);
+            markVnFailure(candidate, res.status, rawErrMsg);
             break; // next key
           }
           if (res.status === 404 || res.status === 503) continue; // next model
-          markVnFailure(candidate, res.status, lastErrorMsg);
+          markVnFailure(candidate, res.status, rawErrMsg);
           break;
         }
         if (data?.promptFeedback?.blockReason) {
-          lastErrorMsg = `Gemini ne is video ko rok diya (${data.promptFeedback.blockReason}). Dusra video try karo.`;
+          lastErrorMsg = `Gemini promptFeedback blockReason=${data.promptFeedback.blockReason}`;
+          finalUserErrorMsg = `Gemini ne is video ko rok diya (${data.promptFeedback.blockReason}). Dusra video try karo.`;
           lastErrorProvider = "gemini";
           lastErrorModel = mName;
-          candidateBlocked = true;
+          lastErrorStatus = 400;
+          videoLevelError = true;
+          stopAllCandidates = true;
           break;
         }
         const text = (data?.candidates?.[0]?.content?.parts || []).map((p: any) => (typeof p?.text === "string" ? p.text : "")).join("");
         if (!text.trim()) {
           lastErrorMsg = "Gemini ne khali jawab diya. Dobara try karo.";
+          finalUserErrorMsg = lastErrorMsg;
           lastErrorProvider = "gemini";
           lastErrorModel = mName;
+          lastErrorStatus = 502;
           continue;
         }
         const meta = data?.usageMetadata;
@@ -2322,21 +2487,21 @@ Deno.serve(async (req: Request) => {
         });
         return json({ text, model: mName, provider: "gemini", usage, serverTelemetryLogged }, 200);
       }
-      if (candidateBlocked) break;
+      if (stopAllCandidates) break;
     }
 
     // ---- Fallback: non-Gemini Admin keys read the caption transcript ----
-    // Reached when the pool has no Gemini key, or every Gemini key failed.
+    // Reached when the pool has no Gemini key, or every Gemini key failed with
+    // a provider/key error (NOT when the video itself was rejected or timed out).
     // OpenAI/Claude/Groq/OpenRouter cannot watch YouTube directly, so they
     // receive the timestamped transcript in the prompt instead.
-    if (otherPool.length > 0) {
-      const vnVideoId = /^[A-Za-z0-9_-]{11}$/.test(String(body.videoId || ""))
-        ? String(body.videoId)
-        : videoIdFromAnyUrl(videoUrl);
+    if (!videoLevelError && lastErrorStatus !== 504 && otherPool.length > 0 && VN_WALL_BUDGET_MS - (Date.now() - t0) >= 10_000) {
       const transcript = vnVideoId ? await fetchVideoTranscript(vnVideoId) : "";
       if (transcript) {
         const transcriptPrompt = `${prompt}\n\nVIDEO TRANSCRIPT (har line ke shuru me [m:ss] timestamp hai — sections aur MCQ timestamps ke liye vahi istemal karo):\n${transcript}`;
         for (const candidate of otherPool) {
+          const leftMs = VN_WALL_BUDGET_MS - (Date.now() - t0);
+          if (leftMs < 10_000) break;
           try {
             const result = await callProviderChat({
               provider: candidate.provider,
@@ -2361,6 +2526,7 @@ Deno.serve(async (req: Request) => {
             return json({ text: result.text, model: result.model, provider: candidate.provider, usage, serverTelemetryLogged }, 200);
           } catch (err: any) {
             lastErrorMsg = String(err?.message || lastErrorMsg);
+            finalUserErrorMsg = lastErrorMsg;
             lastErrorProvider = String(candidate.provider || lastErrorProvider);
             lastErrorModel = String(candidate.model || lastErrorModel);
             markVnFailure(candidate, Number(err?.status || 500), lastErrorMsg);
@@ -2373,6 +2539,7 @@ Deno.serve(async (req: Request) => {
           lastErrorProvider = String(otherPool[0]?.provider || "gemini");
           lastErrorModel = String(otherPool[0]?.model || "");
           lastErrorMsg = missingCaptionsMsg;
+          finalUserErrorMsg = missingCaptionsMsg;
         } else {
           lastErrorMsg = `${lastErrorMsg} | Fallback: ${missingCaptionsMsg}`;
         }
@@ -2387,7 +2554,7 @@ Deno.serve(async (req: Request) => {
       prompt: vnPromptLabel, responseText: "", usage: normalizeUsage(undefined, vnPromptLabel, systemPrompt, ""),
       latencyMs: Date.now() - t0, status: "error", errorMessage: lastErrorMsg, firstTokenMs: null, attempts: 1,
     });
-    return json({ error: lastErrorMsg }, 502);
+    return json({ error: finalUserErrorMsg, ...(videoLevelError ? { code: "VIDEO_UNSUPPORTED" } : {}) }, lastErrorStatus);
   }
 
   // ---- All remaining actions are strictly ADMIN-ONLY ----

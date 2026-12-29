@@ -86,5 +86,29 @@ describe("AI Video Notes: all-provider Admin API pool", () => {
     expect(engineSrc).toContain("mode: 'chunk'");
     expect(engineSrc).toContain("mergeChunkRaws");
     expect(engineSrc).toContain("res.status === 546");
+    expect(engineSrc).toContain("res.status === 504");
+  });
+
+  it("isolates Gemini cooldown pool from otherPool so OpenRouter never hides recovering Gemini keys", () => {
+    expect(gatewaySrc).toContain("const geminiAll = pool.filter(");
+    expect(gatewaySrc).toContain("const geminiActive = geminiAll.filter(isRecovered)");
+    expect(gatewaySrc).toContain("const otherActive = otherAll.filter(isRecovered)");
+  });
+
+  it("classifies video-level 400 and >1M token errors without poisoning healthy Gemini keys", () => {
+    expect(gatewaySrc).toContain("classifyVideoNotesError");
+    expect(gatewaySrc).toContain("if (info.isVideoError)");
+    expect(gatewaySrc).toContain("videoLevelError = true");
+    expect(gatewaySrc).toContain("if (!videoLevelError && lastErrorStatus !== 504 && otherPool.length > 0");
+    expect(gatewaySrc).toContain('code: "VIDEO_UNSUPPORTED"');
+  });
+
+  it("bounds video_notes inside the Edge wall-clock budget and canonicalizes YouTube URLs", () => {
+    expect(gatewaySrc).toContain("const VN_WALL_BUDGET_MS = 128_000;");
+    expect(gatewaySrc).toContain("canonicalVideoUrl");
+    expect(gatewaySrc).toContain("MEDIA_RESOLUTION_LOW");
+    expect(gatewaySrc).toContain("media.?resolution");
+    expect(gatewaySrc).toContain("if (!vnIsChunkCall && !vnIsPlanCall && usedToday >= DAILY_LIMIT)");
+    expect(gatewaySrc).toContain("shorts|live|embed|v|e");
   });
 });

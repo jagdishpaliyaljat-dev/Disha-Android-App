@@ -106,12 +106,16 @@ async function gatewayPost(body: Record<string, unknown>, signal?: AbortSignal):
   }
   const payload = (await res.json().catch(() => null)) as GatewayPayload | null
   if (!res.ok) {
-    if (res.status === 546 || res.status === 408) {
-      throw new AppError('AI_FAILED', 'Video bahut lamba hai — server time limit aa gaya. Captions wala ya chhota video try karo.')
-    }
     const msg = payload?.error || `Notes service error (HTTP ${res.status})`
+    if (res.status === 546 || res.status === 504 || res.status === 408) {
+      throw new AppError(
+        'AI_FAILED',
+        payload?.error || 'Video bahut lamba ya slow hai — server time limit aa gaya. Chhota lecture try karo ya apni Personal Gemini Key lagao.'
+      )
+    }
     if (res.status === 429) throw new AppError('RATE_LIMITED', msg)
     if (payload?.code === 'SERVER_AI_NOT_CONFIGURED') throw new AppError('API_KEY_INVALID', msg)
+    if (payload?.code === 'VIDEO_UNSUPPORTED') throw new AppError('UNAVAILABLE', msg)
     throw new AppError('AI_FAILED', msg)
   }
   return payload ?? {}
@@ -128,9 +132,10 @@ function parseGatewayJson(text: string | undefined): Record<string, unknown> {
 
 /**
  * Direct browser -> Gemini call with the student's OWN key (NoteTube design).
- * Disables unnecessary thinking tokens (`thinkingBudget: 0`) for much faster
- * structured JSON output, with an automatic fallback retry if a model rejects
- * `thinkingConfig`. AQ/OAuth keys get one Bearer retry (NoteTube pattern).
+ * Disables unnecessary thinking tokens (`thinkingBudget: 0`) and uses
+ * `MEDIA_RESOLUTION_LOW` to fit much longer lectures cleanly inside 1M tokens,
+ * with automatic fallback retries if a model rejects either optional field.
+ * AQ/OAuth keys get one Bearer retry (NoteTube pattern).
  */
 async function generateDirectWithUserKey(
   input: GenerateInput,
@@ -140,7 +145,7 @@ async function generateDirectWithUserKey(
   const apiKey = (input.personalKey || '').trim()
   const { language, style, mcqCount } = input.options
   const maxOutputTokens = mcqCount === 'auto' || (typeof mcqCount === 'number' && mcqCount > 30) ? 65536 : 32768
-  const makeBody = (disableThinking: boolean) => JSON.stringify({
+  const makeBody = (opts: { disableThinking: boolean; lowMediaRes: boolean }) => JSON.stringify({
     systemInstruction: { parts: [{ text: NOTES_SYSTEM }] },
     contents: [
       { role: 'user', parts: [{ file_data: { file_uri: input.url } }, { text: prompt }] }
@@ -151,7 +156,8 @@ async function generateDirectWithUserKey(
       maxOutputTokens,
       responseMimeType: 'application/json',
       responseSchema: NOTES_RESPONSE_SCHEMA,
-      ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+      ...(opts.lowMediaRes ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : {}),
+      ...(opts.disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {})
     }
   })
   const controller = new AbortController()
@@ -167,7 +173,8 @@ async function generateDirectWithUserKey(
   try {
     for (const model of models) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
-      let body = makeBody(true)
+      let reqOpts = { disableThinking: true, lowMediaRes: true }
+      let body = makeBody(reqOpts)
       let res: Response
       try {
         res = await fetch(url, {
@@ -176,18 +183,25 @@ async function generateDirectWithUserKey(
           signal: controller.signal,
           body
         })
-        if (res.status === 400) {
+        for (let stripPass = 0; stripPass < 2 && res.status === 400; stripPass++) {
           const peek = (await res.clone().json().catch(() => null)) as { error?: { message?: string } } | null
           const peekMsg = peek?.error?.message || ''
-          if (/thinking/i.test(peekMsg)) {
-            body = makeBody(false)
-            res = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-              signal: controller.signal,
-              body
-            })
+          const nextOpts = { ...reqOpts }
+          if (reqOpts.lowMediaRes && /media.?resolution|unknown name.*media/i.test(peekMsg)) {
+            nextOpts.lowMediaRes = false
+          } else if (reqOpts.disableThinking && /thinking/i.test(peekMsg)) {
+            nextOpts.disableThinking = false
+          } else {
+            break
           }
+          reqOpts = nextOpts
+          body = makeBody(reqOpts)
+          res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            signal: controller.signal,
+            body
+          })
         }
         if (res.status === 400 || res.status === 401 || res.status === 403) {
           const peek = (await res.clone().json().catch(() => null)) as { error?: { message?: string } } | null
@@ -219,6 +233,12 @@ async function generateDirectWithUserKey(
         if (res.status === 404 || res.status === 503) continue
         if (res.status === 401 || res.status === 403) throw new AppError('API_KEY_INVALID', lastMsg)
         if (res.status === 429) throw new AppError('RATE_LIMITED', lastMsg)
+        if (res.status === 400 && /exceeds the maximum number of tokens|input token count|context length/i.test(lastMsg)) {
+          throw new AppError('UNAVAILABLE', 'Yeh video bahut lamba hai (AI token limit se zyada). Chhota lecture try karo.')
+        }
+        if (res.status === 400) {
+          throw new AppError('UNAVAILABLE', 'Yeh YouTube video AI ke liye available nahi hai (private, unlisted, live stream ya unsupported ho sakta hai).')
+        }
         throw new AppError('AI_FAILED', lastMsg)
       }
       if (data?.promptFeedback?.blockReason) {

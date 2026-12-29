@@ -681,6 +681,7 @@ export function AIVideoNotesTab({
   }
 
   const handleGenerate = async () => {
+    if (view === 'processing') return
     const parsed = parseYouTubeUrl(link)
     if (!parsed) {
       if (parseYouTubePlaylistUrl(link)) {
@@ -701,7 +702,7 @@ export function AIVideoNotesTab({
       return
     }
 
-    if (!isPro && coinRules.requireCoins && coins < 1) {
+    if (!isPro && !personalGeminiKey?.trim() && coinRules.requireCoins && coins < 1) {
       setError(
         coinRules.rewardedEnabled
           ? `नोट्स बनाने के लिए कम से कम 1 कॉइन चाहिए। पूरा वीडियो Ad देखकर +${coinRules.coinsPerRewardedAd} मुफ्त कॉइन्स प्राप्त करें।`
@@ -1245,7 +1246,7 @@ export function AIVideoNotesTab({
                       </span>
                     ) : (
                       <span>
-                        Est. cost: <strong className="tabular-nums text-slate-700 dark:text-slate-200">{coinRules.minutesPerCoin} min = 1 Coin</strong> (min 1)
+                        Est. cost: <strong className="tabular-nums text-slate-700 dark:text-slate-200">{coinRules.minutesPerCoin} min = 1 Coin</strong> (min 1) · Daily limit: <strong className="tabular-nums text-slate-700 dark:text-slate-200">3 videos/day</strong>
                       </span>
                     )}
                   </p>

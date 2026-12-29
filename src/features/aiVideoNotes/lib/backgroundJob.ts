@@ -389,7 +389,7 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
 
         if (controller.signal.aborted || state.jobId !== jobId) return
         saved = await saveNote(notes)
-        if (!params.isPro && !isAdFreeEntitled(null) && getVideoNotesCoinRules().requireCoins) {
+        if (!params.isPro && !params.personalKey?.trim() && !isAdFreeEntitled(null) && getVideoNotesCoinRules().requireCoins) {
           const cost = calculateVideoCoinCost(saved.data.durationSec)
           const { spent, remaining } = spendVideoNotesCoins(cost, params.userId)
           notice = `नोट्स तैयार! ${spent} कॉइन उपयोग हुए • शेष बैलेंस: ${remaining} कॉइन्स`
