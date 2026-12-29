@@ -3,12 +3,14 @@ import React from 'react'
 import fs from 'node:fs'
 import path from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   NotesPrintSheet,
+  NotesView,
   inferExamLabel,
   loadPrintOptions,
   savePrintOptions,
+  waitForPrintFonts,
 } from '../src/features/aiVideoNotes/components/NotesView'
 import type { NoteRecord } from '../src/features/aiVideoNotes/lib/types'
 
@@ -119,13 +121,36 @@ describe('NotesPrintSheet minimal PDF formatting', () => {
     expect(html).toContain('href="#note-print-revision"')
   })
 
-  it('renders every topic on its own print page with uniform section structure', () => {
+  it('renders every topic on its own print page with uniform section structure and NO timestamps', () => {
     const topicMatches = html.match(/id="note-print-sec-\d+"/g) ?? []
     expect(topicMatches).toHaveLength(2)
     expect((html.match(/ai-print-topic-page/g) ?? []).length).toBe(4) // 2 topics + MCQs + Quick Revision
     expect(html).toContain('मुख्य बिंदु')
     expect(html).toContain('याद रखो')
-    expect(html).toContain('ai-print-timestamp')
+    expect(html).not.toContain('ai-print-timestamp')
+    expect(html).not.toContain('&amp;t=')
+    expect(html).not.toContain('&t=')
+    expect(html).not.toContain('1:05')
+    expect(html).not.toContain('10:10')
+    expect(html).not.toContain('11:30')
+    expect(html).not.toContain('2:00')
+    expect(html).not.toContain('13:20')
+  })
+
+  it('keeps interactive timestamps inside Digital Notes (NotesView)', () => {
+    const digitalHtml = renderToStaticMarkup(
+      <NotesView
+        record={sampleRecord}
+        onBack={() => {}}
+        onPractice={() => {}}
+        onPrint={() => {}}
+      />
+    )
+    expect(digitalHtml).toContain('ai-print-pill')
+    expect(digitalHtml).toContain('1:05')
+    expect(digitalHtml).toContain('10:10')
+    expect(digitalHtml).toContain('11:30')
+    expect(digitalHtml).toContain('tap timestamp to open video here')
   })
 
   it('renders Practice MCQs in single-column A/B/C/D list and places Quick Revision at the very end', () => {
@@ -166,7 +191,7 @@ describe('NotesPrintSheet minimal PDF formatting', () => {
     }
   })
 
-  it('configures 20mm A4 margins, page breaks, and centered "पृष्ठ X / Y" footer in src/index.css', () => {
+  it('configures 20mm A4 margins, Devanagari shaping rules, and centered "पृष्ठ X / Y" footer in src/index.css', () => {
     const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8')
     expect(css).toContain('margin: 20mm 20mm 20mm 20mm;')
     expect(css).toContain('@bottom-center')
@@ -175,8 +200,36 @@ describe('NotesPrintSheet minimal PDF formatting', () => {
     expect(css).toContain('@bottom-left {\n      content: none;')
     expect(css).toContain('@bottom-right {\n      content: none;')
     expect(css).toContain("font-family: 'Kalam', 'IBM Plex Sans Devanagari'")
+    expect(css).toContain('letter-spacing: 0;')
+    expect(css).toContain('font-synthesis: none;')
+    expect(css).toContain('letter-spacing: 0 !important;')
+    expect(css).not.toContain('letter-spacing: 0.005em;')
+    expect(css).not.toContain('ai-print-timestamp')
     expect(css).toContain('data-pdf-paper="ruled"')
     expect(css).toContain('data-pdf-layout="compact"')
+  })
+
+  it('explicitly preloads Kalam and IBM Plex Sans Devanagari weights (including 500 for @page footer)', async () => {
+    const loadSpy = vi.fn().mockResolvedValue([])
+    const originalFonts = Object.getOwnPropertyDescriptor(document, 'fonts')
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: { load: loadSpy, ready: Promise.resolve() },
+    })
+    try {
+      await waitForPrintFonts(500)
+      const calls = loadSpy.mock.calls.map(([font, sample]) => `${font}|${sample}`)
+      expect(calls.some((c) => c.includes('400 12pt "Kalam"') && c.includes('कखग'))).toBe(true)
+      expect(calls.some((c) => c.includes('700 12pt "Kalam"') && c.includes('कखग'))).toBe(true)
+      expect(calls.some((c) => c.includes('500 9pt "IBM Plex Sans Devanagari"') && c.includes('पृष्ठ'))).toBe(true)
+      expect(calls.some((c) => c.includes('700 11pt "IBM Plex Sans Devanagari"') && c.includes('कखग'))).toBe(true)
+    } finally {
+      if (originalFonts) {
+        Object.defineProperty(document, 'fonts', originalFonts)
+      } else {
+        delete (document as { fonts?: unknown }).fonts
+      }
+    }
   })
 
   it('defaults to handwritten hybrid style, ruled paper, topic-pages layout, and end answer key', () => {
@@ -191,7 +244,7 @@ describe('NotesPrintSheet minimal PDF formatting', () => {
     expect(html.indexOf('id="note-print-answer-key"')).toBeGreaterThan(html.indexOf('प्रश्न 2.'))
   })
 
-  it('supports inline MCQ answers, clean style, plain white paper, and compact layout', () => {
+  it('supports inline MCQ answers, clean style, plain white paper, and compact layout without timestamps', () => {
     const inlineHtml = renderToStaticMarkup(
       <NotesPrintSheet
         record={sampleRecord}
@@ -209,6 +262,10 @@ describe('NotesPrintSheet minimal PDF formatting', () => {
     expect(inlineHtml).not.toContain('id="note-print-answer-key"')
     expect(inlineHtml).toContain('उत्तर:')
     expect(inlineHtml).toContain('हल:')
+    expect(inlineHtml).not.toContain('ai-print-timestamp')
+    expect(inlineHtml).not.toContain('&amp;t=')
+    expect(inlineHtml).not.toContain('2:00')
+    expect(inlineHtml).not.toContain('13:20')
     expect(inlineHtml).not.toContain('bg-gradient-to-')
     expect(inlineHtml).not.toContain('#DC2626')
   })

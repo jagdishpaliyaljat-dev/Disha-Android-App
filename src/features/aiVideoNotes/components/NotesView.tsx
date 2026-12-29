@@ -579,30 +579,6 @@ function MarginStar({ className = '' }: { className?: string }) {
   )
 }
 
-function PrintTimestampLink({ videoId, sec }: { videoId: string; sec: number }) {
-  if (videoId.startsWith('disha_') && sec === 0) return null
-  const label = formatTime(sec)
-  if (!isRealYouTubeId(videoId)) {
-    return (
-      <span className="ai-print-timestamp">
-        <span aria-hidden className="text-[7.5pt]">▶</span>
-        {label}
-      </span>
-    )
-  }
-  return (
-    <a
-      href={youtubeTimestampUrl(videoId, sec)}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="ai-print-timestamp"
-    >
-      <span aria-hidden className="text-[7.5pt]">▶</span>
-      {label}
-    </a>
-  )
-}
-
 function PrintVisualBlock({ visual }: { visual: SectionVisual }) {
   const isFlow = visual.kind === 'flow' || visual.kind === 'cycle'
   return (
@@ -662,7 +638,7 @@ function PrintCoverHeader({ data, createdAt }: { data: NotesData; createdAt?: st
           <p className="ai-print-sans mb-[5pt] text-[8.5pt] font-bold uppercase tracking-[0.16em] text-[#7C5E3C]">
             DishaPYQ · Study Notes
           </p>
-          <h1 className="ai-print-hand text-[23pt] font-bold leading-[1.32] tracking-tight text-[#183153]">
+          <h1 className="ai-print-hand text-[23pt] font-bold leading-[1.38] text-[#183153]">
             {data.title}
           </h1>
         </div>
@@ -731,11 +707,9 @@ function PrintTocSection({ data }: { data: NotesData }) {
         {data.sections.map((sec, idx) => (
           <li key={idx} className="flex items-center gap-[8pt] text-[11.5pt] leading-[1.5] text-[#111827]">
             <CircledNumberBadge value={String(idx + 1).padStart(2, '0')} />
-            <a href={`#note-print-sec-${idx}`} className="ai-print-toc-link ai-print-hand min-w-0 font-bold">
+            <a href={`#note-print-sec-${idx}`} className="ai-print-toc-link ai-print-hand min-w-0 flex-1 font-bold">
               {sec.heading}
             </a>
-            <span aria-hidden className="min-w-[14pt] flex-1 border-b border-dotted border-[#DDD5C7]" />
-            <PrintTimestampLink videoId={data.videoId} sec={sec.startTime} />
           </li>
         ))}
         {data.mcqs.length > 0 && (
@@ -765,11 +739,9 @@ function PrintTocSection({ data }: { data: NotesData }) {
 
 function PrintSectionBlock({
   section,
-  videoId,
   index,
 }: {
   section: Section
-  videoId: string
   index: number
 }) {
   const visual = section.visual && section.visual.steps.length > 1 ? section.visual : null
@@ -780,16 +752,13 @@ function PrintSectionBlock({
         नया पृष्ठ · विषय {index + 1}
       </div>
       <section id={`note-print-sec-${index}`} className="ai-print-topic-page">
-        {/* Title & Timestamp on a single line with organic pen rule */}
+        {/* Clean handwritten topic heading with organic pen rule (no timestamps in A4 PDF) */}
         <div className="ai-print-keep-with-next">
-          <div className="flex items-center justify-between gap-[10pt]">
-            <div className="flex min-w-0 flex-1 items-center gap-[8pt]">
-              <CircledNumberBadge value={String(index + 1).padStart(2, '0')} />
-              <h3 className="ai-print-hand min-w-0 flex-1 text-[17pt] font-bold leading-[1.35] text-[#183153]">
-                {section.heading}
-              </h3>
-            </div>
-            <PrintTimestampLink videoId={videoId} sec={section.startTime} />
+          <div className="flex items-center gap-[8pt]">
+            <CircledNumberBadge value={String(index + 1).padStart(2, '0')} />
+            <h3 className="ai-print-hand min-w-0 flex-1 text-[17pt] font-bold leading-[1.38] text-[#183153]">
+              {section.heading}
+            </h3>
           </div>
           <HandDrawnRule className="mt-[4pt]" />
         </div>
@@ -819,13 +788,10 @@ function PrintSectionBlock({
           <div className="mt-[14pt] space-y-[12pt]">
             {section.subsections.map((sub, si) => (
               <div key={si} className="ai-print-avoid-break">
-                <div className="ai-print-keep-with-next flex items-baseline justify-between gap-[10pt] border-b border-dashed border-[#DDD5C7] pb-[3pt]">
-                  <h4 className="ai-print-hand min-w-0 flex-1 text-[13.5pt] font-bold leading-[1.4] text-[#183153]">
+                <div className="ai-print-keep-with-next border-b border-dashed border-[#DDD5C7] pb-[3pt]">
+                  <h4 className="ai-print-hand min-w-0 text-[13.5pt] font-bold leading-[1.4] text-[#183153]">
                     {sub.heading}
                   </h4>
-                  {typeof sub.startTime === 'number' && (
-                    <PrintTimestampLink videoId={videoId} sec={sub.startTime} />
-                  )}
                 </div>
                 {sub.points.length > 0 && (
                   <ul className="mt-[6pt] space-y-[5pt] pl-0">
@@ -1026,14 +992,13 @@ function PrintPracticeSection({
               </ol>
               {answerMode === 'inline' && (
                 <>
-                  <div className="ai-print-sans mt-[7pt] flex flex-wrap items-baseline justify-between gap-[8pt] border-t border-[#E8E2DC] pt-[5pt]">
+                  <div className="ai-print-sans mt-[7pt] border-t border-[#E8E2DC] pt-[5pt]">
                     <p className="text-[10.5pt] leading-[1.5] text-[#111827]">
                       <span className="font-bold text-[#183153]">उत्तर: </span>
                       <span className="font-semibold">
                         {letters[mcq.correctIndex] || mcq.correctIndex + 1}. {mcq.options[mcq.correctIndex]}
                       </span>
                     </p>
-                    <PrintTimestampLink videoId={data.videoId} sec={mcq.timestamp} />
                   </div>
                   {mcq.explanation && (
                     <p className="ai-print-sans mt-[3pt] text-[10.5pt] leading-[1.5] text-[#1E293B]">
@@ -1066,16 +1031,13 @@ function PrintPracticeSection({
             <div className="ai-print-sans mt-[8pt] space-y-[6pt]">
               {data.mcqs.map((mcq, i) => (
                 <div key={i} className="text-[10pt] leading-[1.5] text-[#1E293B]">
-                  <div className="flex flex-wrap items-baseline justify-between gap-[6pt]">
-                    <p className="min-w-0 flex-1">
-                      <span className="mr-[4pt] font-bold text-[#183153] tabular-nums">{i + 1}.</span>
-                      <span className="font-semibold text-[#111827]">
-                        {letters[mcq.correctIndex] || mcq.correctIndex + 1}. {mcq.options[mcq.correctIndex]}
-                      </span>
-                      {mcq.explanation ? ` — ${mcq.explanation}` : ''}
-                    </p>
-                    <PrintTimestampLink videoId={data.videoId} sec={mcq.timestamp} />
-                  </div>
+                  <p>
+                    <span className="mr-[4pt] font-bold text-[#183153] tabular-nums">{i + 1}.</span>
+                    <span className="font-semibold text-[#111827]">
+                      {letters[mcq.correctIndex] || mcq.correctIndex + 1}. {mcq.options[mcq.correctIndex]}
+                    </span>
+                    {mcq.explanation ? ` — ${mcq.explanation}` : ''}
+                  </p>
                 </div>
               ))}
             </div>
@@ -1139,7 +1101,6 @@ function PrintNotesDocument({
         <PrintSectionBlock
           key={i}
           section={section}
-          videoId={data.videoId}
           index={i}
         />
       ))}
@@ -1425,11 +1386,34 @@ function DishaNotesDocument({
   )
 }
 
-async function waitForPrintFonts(timeoutMs = 1500): Promise<void> {
-  if (typeof document === 'undefined' || !('fonts' in document) || !document.fonts?.ready) return
+const PRINT_FONT_LOAD_SPECS: ReadonlyArray<readonly [string, string]> = [
+  ['400 12pt "Kalam"', 'कखगपृष्ठ'],
+  ['400 12pt "Kalam"', 'AB12'],
+  ['700 12pt "Kalam"', 'कखगपृष्ठ'],
+  ['700 12pt "Kalam"', 'AB12'],
+  ['400 11pt "IBM Plex Sans Devanagari"', 'कखगपृष्ठ'],
+  ['400 11pt "IBM Plex Sans Devanagari"', 'AB12'],
+  ['500 9pt "IBM Plex Sans Devanagari"', 'पृष्ठ / 12'],
+  ['600 11pt "IBM Plex Sans Devanagari"', 'कखगपृष्ठ'],
+  ['700 11pt "IBM Plex Sans Devanagari"', 'कखगपृष्ठ'],
+  ['600 8pt "IBM Plex Sans"', 'DishaPYQ · Study Notes'],
+]
+
+export async function waitForPrintFonts(timeoutMs = 2500): Promise<void> {
+  if (typeof document === 'undefined' || !('fonts' in document) || !document.fonts) return
   try {
+    const loaders: Promise<unknown>[] = []
+    if (typeof document.fonts.load === 'function') {
+      for (const [font, sample] of PRINT_FONT_LOAD_SPECS) {
+        loaders.push(document.fonts.load(font, sample).catch(() => undefined))
+      }
+    }
+    if (document.fonts.ready) {
+      loaders.push(document.fonts.ready.catch(() => undefined))
+    }
+    if (loaders.length === 0) return
     await Promise.race([
-      document.fonts.ready,
+      Promise.all(loaders),
       new Promise<void>((resolve) => {
         window.setTimeout(resolve, timeoutMs)
       }),
@@ -1446,7 +1430,7 @@ export async function printNotes(record: NoteRecord): Promise<boolean> {
     if (typeof document !== 'undefined') document.title = prevTitle
   }
 
-  await waitForPrintFonts(1500)
+  await waitForPrintFonts(2500)
 
   try {
     const { Capacitor, registerPlugin } = await import('@capacitor/core')
@@ -1619,12 +1603,15 @@ export function NotesPrintSheet({
     ...DEFAULT_PRINT_OPTIONS,
     ...(options || {}),
   }
+  React.useEffect(() => {
+    void waitForPrintFonts(2500)
+  }, [])
   return (
     <div
       data-pdf-style={merged.style}
       data-pdf-paper={merged.paper}
       data-pdf-layout={merged.layout}
-      className="ai-notes-print-sheet mx-auto w-full max-w-[840px] overflow-hidden rounded-lg border border-[#DDD5C7] text-[#1E293B] shadow-card"
+      className="ai-notes-print-sheet mx-auto w-full max-w-[840px] overflow-hidden print:overflow-visible rounded-lg border border-[#DDD5C7] text-[#1E293B] shadow-card"
     >
       <DishaNotesDocument
         data={record.data}
