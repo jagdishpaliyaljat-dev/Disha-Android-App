@@ -3063,6 +3063,37 @@ function AppContent({
     };
   }, [updateProgress]);
 
+  // Ensure every logged-in user immediately gets & syncs their 10-coin starter wallet
+  // (works regardless of which tab they land on after login/signup/OAuth).
+  React.useEffect(() => {
+    const uid = userProfile?.id;
+    if (!isAuthenticated || !uid) return;
+    let cancelled = false;
+    const toastKey = `disha_starter_coins_toast_${uid}`;
+    const onStarterCredited = (e: Event) => {
+      if (cancelled) return;
+      const detail = (e as CustomEvent<{ userId?: string; amount?: number }>).detail;
+      if (detail?.userId && detail.userId !== uid) return;
+      try {
+        if (localStorage.getItem(toastKey)) return;
+        localStorage.setItem(toastKey, '1');
+      } catch {}
+      addToast(
+        'success',
+        '10 Coins Added',
+        `Welcome! Aapke wallet me ${detail?.amount ?? 10} free coins credit ho gaye hain.`
+      );
+    };
+    window.addEventListener('disha_starter_coins_credited', onStarterCredited);
+    void import('./features/aiVideoNotes/lib/coins')
+      .then(({ syncCoinWalletFromCloud }) => syncCoinWalletFromCloud(uid))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      window.removeEventListener('disha_starter_coins_credited', onStarterCredited);
+    };
+  }, [addToast, isAuthenticated, userProfile?.id]);
+
   // Hardware Back Button listener for native Android devices
   React.useEffect(() => {
     return registerCapacitorBackListener(() => {

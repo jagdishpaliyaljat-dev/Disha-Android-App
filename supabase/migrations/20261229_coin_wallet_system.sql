@@ -66,7 +66,7 @@ DECLARE
   v_uid UUID := auth.uid();
   v_starter INTEGER := GREATEST(0, LEAST(COALESCE(p_starter_coins, 10), 100));
   v_wallet public.user_coin_wallets%ROWTYPE;
-  v_inserted BOOLEAN := false;
+  v_row_count INTEGER := 0;
 BEGIN
   IF v_uid IS NULL THEN
     RETURN jsonb_build_object('success', false, 'error', 'Authentication required');
@@ -76,9 +76,9 @@ BEGIN
   VALUES (v_uid, v_starter, v_starter, 0, now())
   ON CONFLICT (user_id) DO NOTHING;
 
-  GET DIAGNOSTICS v_inserted = ROW_COUNT;
+  GET DIAGNOSTICS v_row_count = ROW_COUNT;
 
-  IF v_inserted AND v_starter > 0 THEN
+  IF v_row_count > 0 AND v_starter > 0 THEN
     INSERT INTO public.user_coin_transactions (user_id, tx_type, amount, balance_after, ref_id)
     VALUES (v_uid, 'starter', v_starter, v_starter, 'starter_' || v_uid::text)
     ON CONFLICT (ref_id) DO NOTHING;
@@ -91,10 +91,63 @@ BEGIN
     'balance', v_wallet.balance,
     'lifetime_earned', v_wallet.lifetime_earned,
     'lifetime_spent', v_wallet.lifetime_spent,
+    'starter_credited', (v_row_count > 0 AND v_starter > 0),
     'updated_at', v_wallet.updated_at
   );
 END;
 $$;
+
+-- 1b. Automatically create a 10-coin wallet whenever a new user signs up in auth.users
+CREATE OR REPLACE FUNCTION public.handle_new_user_coin_wallet()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_starter INTEGER := 10;
+  v_row_count INTEGER := 0;
+BEGIN
+  IF COALESCE(NEW.is_anonymous, false) THEN
+    RETURN NEW;
+  END IF;
+
+  INSERT INTO public.user_coin_wallets (user_id, balance, lifetime_earned, lifetime_spent, updated_at)
+  VALUES (NEW.id, v_starter, v_starter, 0, now())
+  ON CONFLICT (user_id) DO NOTHING;
+
+  GET DIAGNOSTICS v_row_count = ROW_COUNT;
+
+  IF v_row_count > 0 THEN
+    INSERT INTO public.user_coin_transactions (user_id, tx_type, amount, balance_after, ref_id)
+    VALUES (NEW.id, 'starter', v_starter, v_starter, 'starter_' || NEW.id::text)
+    ON CONFLICT (ref_id) DO NOTHING;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS on_auth_user_created_coin_wallet ON auth.users;
+CREATE TRIGGER on_auth_user_created_coin_wallet
+  AFTER INSERT ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_new_user_coin_wallet();
+
+-- 1c. Idempotent backfill: ensure every existing non-anonymous user has a 10-coin wallet
+INSERT INTO public.user_coin_wallets (user_id, balance, lifetime_earned, lifetime_spent, updated_at)
+SELECT u.id, 10, 10, 0, now()
+FROM auth.users u
+WHERE COALESCE(u.is_anonymous, false) = false
+ON CONFLICT (user_id) DO NOTHING;
+
+INSERT INTO public.user_coin_transactions (user_id, tx_type, amount, balance_after, ref_id)
+SELECT w.user_id, 'starter', 10, w.balance, 'starter_' || w.user_id::text
+FROM public.user_coin_wallets w
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.user_coin_transactions t WHERE t.ref_id = 'starter_' || w.user_id::text
+)
+ON CONFLICT (ref_id) DO NOTHING;
 
 -- 2. Atomically credit coins after watching a rewarded ad (idempotent + respects Admin daily limit)
 CREATE OR REPLACE FUNCTION public.credit_coin_wallet_reward(
