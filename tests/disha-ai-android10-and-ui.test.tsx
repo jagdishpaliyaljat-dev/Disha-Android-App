@@ -170,7 +170,7 @@ describe('Disha AI Android 10 Compatibility & Error UI Hygiene', () => {
 
     const rxSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/services/aiWeaknessPrescriptionService.ts'), 'utf8');
     expect(rxSrc).toContain('diagnosis.totalPracticed > 0');
-    expect(rxSrc).toContain('timeoutMs: 10000');
+    expect(rxSrc).toContain('timeoutMs: 22000');
 
     const adminMgmtSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/components/admin/AIApiManagementSection.tsx'), 'utf8');
     expect(adminMgmtSrc).toContain('"openrouter"');

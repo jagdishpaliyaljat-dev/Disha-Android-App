@@ -42,7 +42,9 @@ export function saveTutorChatHistory(messages: ChatMessage[], userId?: string | 
   try {
     if (typeof window === "undefined" || typeof localStorage === "undefined") return;
     const key = `${AI_TUTOR_HISTORY_PREFIX}${userId || "guest"}`;
-    const clean = messages.filter((m) => m && !m.id.startsWith("ai_err_")).slice(-40);
+    const clean = messages
+      .filter((m) => m && !m.id.startsWith("ai_err_") && !m.id.startsWith("ai_limit_"))
+      .slice(-40);
     localStorage.setItem(key, JSON.stringify(clean));
   } catch {}
 }
@@ -52,6 +54,14 @@ export function clearTutorChatHistory(userId?: string | null): void {
     if (typeof window === "undefined" || typeof localStorage === "undefined") return;
     localStorage.removeItem(`${AI_TUTOR_HISTORY_PREFIX}${userId || "guest"}`);
   } catch {}
+}
+
+function hashCacheKeyInput(input: string): string {
+  let hash = 5381;
+  for (let i = 0; i < input.length; i++) {
+    hash = ((hash << 5) + hash) ^ input.charCodeAt(i);
+  }
+  return (hash >>> 0).toString(36);
 }
 
 function getCachedAnswer(cacheKey: string): string | null {
@@ -266,14 +276,15 @@ export async function askDishaAITutor(
       userPrompt
     );
 
-  const cacheKey = `v3_hi_prompt_${userPrompt.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 100)}`;
+  const normalizedPrompt = userPrompt.trim().toLowerCase().replace(/\s+/g, " ");
+  const cacheKey = `v3_hi_prompt_${normalizedPrompt.slice(0, 60)}_${hashCacheKeyInput(normalizedPrompt)}`;
   const cached = !isPersonalQuery ? getCachedAnswer(cacheKey) : null;
   if (cached && chatHistory.length === 0) {
     if (onChunk) onChunk(cached, cached);
     return cached;
   }
 
-  const wantsEnglishOnly = /\b(in english|english only|reply in english|answer in english)\b/i.test(userPrompt);
+  const wantsEnglishOnly = /\b(in english|english only|reply in english|answer in english|english me(?:in)?\s*(?:batao|samjhao|do|reply|answer|likho)?)\b/i.test(userPrompt);
   const responseRule = wantsEnglishOnly
     ? "Give a detailed explanation in English (around 160-240 words) using crisp bullet points, key exam facts, and 1 quick memory trick."
     : "कृपया इस प्रश्न का सटीक, परीक्षा-उन्मुख और तेज़ उत्तर हिंदी (देवनागरी) में 180-260 शब्दों के भीतर दें — स्पष्ट बुलेट पॉइंट्स, ज़रूरी तथ्य और 1 आसान ट्रिक/उदाहरण शामिल करें। छोटा उत्तर न दें।";
@@ -368,7 +379,7 @@ export async function explainQuestionWithAI(
   signal?: AbortSignal
 ): Promise<string> {
   const qText = question.text || question.question || "";
-  const cacheKey = `v2_hi_q_explain_${question.id || qText.slice(0, 40)}`;
+  const cacheKey = `v2_hi_q_explain_${question.id || `${qText.slice(0, 40)}_${hashCacheKeyInput(qText)}`}`;
   const cached = getCachedAnswer(cacheKey);
   if (cached) {
     if (onChunk) onChunk(cached, cached);
@@ -601,11 +612,7 @@ export function formatFriendlyAIError(err: any): {
     lower.includes("no longer available") ||
     lower.includes("update your code") ||
     lower.includes("high demand") ||
-    lower.includes("1.5-flash") ||
-    lower.includes("1.5") ||
-    lower.includes("2.0-flash") ||
-    lower.includes("2.5-flash") ||
-    lower.includes("2.5")
+    /gemini[- ]?(1\.5|2\.0|2\.5)\b/i.test(lower)
   ) {
     return {
       message: "The AI engine has been refreshed for better speed. Please ask your question again.",

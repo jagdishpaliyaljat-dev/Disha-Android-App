@@ -125,8 +125,16 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               {children}
             </blockquote>
           ),
+          pre: ({ node, children, ...props }) => (
+            <pre
+              className="p-3.5 my-3 rounded-2xl bg-ink-900 dark:bg-[#06040D] text-[#F8F7FC] tabular-nums text-xs sm:text-sm leading-relaxed overflow-x-auto border border-ink-600/80 shadow-xs"
+              {...props}
+            >
+              {children}
+            </pre>
+          ),
           code: ({ node, className: codeClass, children, ...props }: any) => {
-            const isBlock = codeClass || (typeof children === "string" && children.includes("\n"));
+            const isBlock = Boolean(codeClass) || (typeof children === "string" && children.includes("\n"));
             if (!isBlock) {
               return (
                 <code
@@ -138,11 +146,9 @@ const AIMessageRendererInner: React.FC<AIMessageRendererProps> = ({
               );
             }
             return (
-              <pre className="p-3.5 my-3 rounded-2xl bg-ink-900 dark:bg-[#06040D] text-[#F8F7FC] tabular-nums text-xs sm:text-sm leading-relaxed overflow-x-auto border border-ink-600/80 shadow-xs">
-                <code className={codeClass} {...props}>
-                  {children}
-                </code>
-              </pre>
+              <code className={codeClass} {...props}>
+                {children}
+              </code>
             );
           },
           table: ({ node, children, ...props }) => (

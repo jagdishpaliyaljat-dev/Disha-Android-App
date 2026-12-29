@@ -133,6 +133,8 @@ export function diagnoseStudentWeaknesses(
 
   const topicDiagnoses: WeakTopicDiagnosis[] = [];
 
+  const seenQuestionIds = new Set<string>();
+
   topicBucket.forEach((val, id) => {
     if (val.questions.length === 0) return;
 
@@ -142,6 +144,7 @@ export function diagnoseStudentWeaknesses(
     const wrongQs: Question[] = [];
 
     val.questions.forEach((q) => {
+      if (q?.id) seenQuestionIds.add(q.id);
       const p = progressStore[q.id];
       if (p && p.status !== "unattempted") {
         attempted++;
@@ -204,6 +207,17 @@ export function diagnoseStudentWeaknesses(
       allQuestions: val.questions,
       primaryErrorPattern,
     });
+  });
+
+  // Include practiced questions not mapped to any loaded chapter/topic bucket
+  // so overall stats match buildStudentLiveContext().
+  Object.entries(progressStore || {}).forEach(([qId, p]) => {
+    if (!p || typeof p !== "object" || seenQuestionIds.has(qId)) return;
+    if (p.status === "correct" || p.status === "wrong") {
+      totalPracticed++;
+      if (p.status === "correct") totalCorrect++;
+      else totalWrong++;
+    }
   });
 
   // Sort topic diagnoses by urgency
@@ -387,24 +401,23 @@ Return strictly valid JSON only:
       });
 
       const latencyMs = Date.now() - startTime;
-      recordAIUsage({
-        provider: resolvedMeta.provider || credentials.provider,
-        model: resolvedMeta.model || credentials.model,
-        queryType: "exam_strategy",
-        prompt: "Student AI Weakness Prescription",
-        response: completionText,
-        inputTokens: resolvedMeta.usage?.inputTokens,
-        outputTokens: resolvedMeta.usage?.outputTokens,
-        latencyMs,
-        firstTokenMs: resolvedMeta.firstTokenMs ?? null,
-        attempts: resolvedMeta.attempts ?? null,
-        status: "success",
-        skipCloudInsert: Boolean(resolvedMeta.serverTelemetryLogged),
-      });
-
       const jsonMatch = completionText.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         const parsed = JSON.parse(jsonMatch[0]);
+        recordAIUsage({
+          provider: resolvedMeta.provider || credentials.provider,
+          model: resolvedMeta.model || credentials.model,
+          queryType: "exam_strategy",
+          prompt: "Student AI Weakness Prescription",
+          response: completionText,
+          inputTokens: resolvedMeta.usage?.inputTokens,
+          outputTokens: resolvedMeta.usage?.outputTokens,
+          latencyMs,
+          firstTokenMs: resolvedMeta.firstTokenMs ?? null,
+          attempts: resolvedMeta.attempts ?? null,
+          status: "success",
+          skipCloudInsert: Boolean(resolvedMeta.serverTelemetryLogged),
+        });
         const prescription: StudentAIPrescription = {
           diagnosisSummary: parsed.diagnosisSummary || "कमजोरी विश्लेषण संपन्न",
           rootCauseAnalysis: parsed.rootCauseAnalysis || "प्रश्नों में निकटतम विकल्पों और जल्दबाजी में गलतियाँ अधिक पाई गई हैं।",
@@ -422,7 +435,32 @@ Return strictly valid JSON only:
         saveCachedPrescription(prescription);
         return prescription;
       }
+
+      recordAIUsage({
+        provider: resolvedMeta.provider || credentials.provider,
+        model: resolvedMeta.model || credentials.model,
+        queryType: "exam_strategy",
+        prompt: "Student AI Weakness Prescription",
+        latencyMs,
+        firstTokenMs: resolvedMeta.firstTokenMs ?? null,
+        attempts: resolvedMeta.attempts ?? null,
+        status: "error",
+        errorMessage: "Invalid JSON prescription response",
+        skipCloudInsert: Boolean(resolvedMeta.serverTelemetryLogged),
+      });
     } catch (err: any) {
+      recordAIUsage({
+        provider: resolvedMeta.provider || credentials.provider,
+        model: resolvedMeta.model || credentials.model,
+        queryType: "exam_strategy",
+        prompt: "Student AI Weakness Prescription",
+        latencyMs: Date.now() - startTime,
+        firstTokenMs: resolvedMeta.firstTokenMs ?? null,
+        attempts: resolvedMeta.attempts ?? null,
+        status: "error",
+        errorMessage: err?.message || String(err),
+        skipCloudInsert: Boolean(resolvedMeta.serverTelemetryLogged),
+      });
       console.warn("AI Prescription query failed or timed out, using heuristic prescription fallback", err);
     }
   }

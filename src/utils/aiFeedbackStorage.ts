@@ -1,6 +1,10 @@
+import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { loadUserProfile } from "./userProfileStorage";
+
 /**
- * Lightweight local feedback store for AI answers (Disha AI Tutor & Video Notes).
- * Persists thumbs up/down ratings in localStorage and emits an event for analytics.
+ * Lightweight feedback store for AI answers (Disha AI Tutor & Video Notes).
+ * Persists thumbs up/down ratings in localStorage, syncs to Supabase for
+ * signed-in users, and emits an event for analytics.
  */
 
 export type AIFeedbackRating = "up" | "down";
@@ -44,6 +48,45 @@ function writeMap(map: Record<string, AIFeedbackEntry>): void {
   }
 }
 
+function syncFeedbackToCloud(
+  surface: AIFeedbackSurface,
+  targetId: string,
+  rating: AIFeedbackRating | null,
+  updatedAt?: string
+): void {
+  if (!isSupabaseConfigured()) return;
+  try {
+    const profile = loadUserProfile();
+    const userId = profile?.id || (profile as any)?.uid;
+    if (!userId || userId === "guest") return;
+    if (rating === null) {
+      Promise.resolve(
+        supabase
+          .from("ai_feedback")
+          .delete()
+          .eq("user_id", userId)
+          .eq("surface", surface)
+          .eq("target_id", targetId)
+      ).catch(() => {});
+    } else {
+      Promise.resolve(
+        supabase.from("ai_feedback").upsert(
+          {
+            user_id: userId,
+            surface,
+            target_id: targetId,
+            rating,
+            updated_at: updatedAt || new Date().toISOString(),
+          },
+          { onConflict: "user_id,surface,target_id" }
+        )
+      ).catch(() => {});
+    }
+  } catch {
+    // Best-effort background sync
+  }
+}
+
 export function getAIFeedback(
   surface: AIFeedbackSurface,
   targetId: string
@@ -62,6 +105,7 @@ export function setAIFeedback(
   if (rating === null) {
     delete map[key];
     writeMap(map);
+    syncFeedbackToCloud(surface, targetId, null);
     return null;
   }
   const entry: AIFeedbackEntry = {
@@ -72,6 +116,7 @@ export function setAIFeedback(
   };
   map[key] = entry;
   writeMap(map);
+  syncFeedbackToCloud(surface, targetId, rating, entry.updatedAt);
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("disha_ai_feedback_recorded", { detail: entry }));
   }

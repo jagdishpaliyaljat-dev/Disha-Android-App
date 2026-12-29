@@ -348,7 +348,12 @@ export function getLocalFeatureBonus(featureKey: string): number {
 }
 
 /** Credit bonus daily quota (e.g., after watching a rewarded video ad) */
-export function grantBonusDailyQuota(featureKey: string, bonusAmount: number): number {
+export function grantBonusDailyQuota(
+  featureKey: string,
+  bonusAmount: number,
+  userId?: string | null,
+  idempotencyKey?: string
+): number {
   const safeBonus = Math.max(0, Math.floor(Number(bonusAmount) || 0));
   if (safeBonus <= 0) return getLocalFeatureBonus(featureKey);
   const { todayKey } = getQuotaResetBoundaries();
@@ -358,6 +363,17 @@ export function grantBonusDailyQuota(featureKey: string, bonusAmount: number): n
   if (typeof localStorage !== "undefined") {
     try {
       localStorage.setItem(key, String(nextBonus));
+    } catch {}
+  }
+  if (!isTestEnvironment() && isSupabaseConfigured() && userId) {
+    try {
+      Promise.resolve(
+        supabase.rpc("grant_daily_feature_bonus", {
+          p_feature_key: featureKey,
+          p_amount: safeBonus,
+          p_idempotency_key: idempotencyKey || `bonus_${featureKey}_${todayKey}_${Date.now()}`,
+        })
+      ).catch(() => {});
     } catch {}
   }
   return nextBonus;
@@ -653,7 +669,8 @@ export async function trackFeatureUsage(
   featureKey: string,
   userId?: string | null,
   amount: number = 1,
-  idempotencyKey?: string
+  idempotencyKey?: string,
+  options?: { skipServerRpc?: boolean }
 ): Promise<number> {
   if (idempotencyKey && processedIdempotencyKeys.has(`${featureKey}:${idempotencyKey}`)) {
     return getLocalFeatureUsage(featureKey);
@@ -668,7 +685,7 @@ export async function trackFeatureUsage(
   const nextMonthly = getLocalMonthlyUsage(featureKey) + step;
   setLocalCounters(featureKey, nextDaily, nextMonthly);
 
-  if (!isTestEnvironment() && isSupabaseConfigured() && userId) {
+  if (!options?.skipServerRpc && !isTestEnvironment() && isSupabaseConfigured() && userId) {
     try {
       Promise.resolve(
         supabase.rpc("consume_feature_quota", {

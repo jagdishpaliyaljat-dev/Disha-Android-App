@@ -67,10 +67,13 @@ let cachedKeyPool: {
   fetchedAt: number;
 } | null = null;
 let keyPoolRefreshInFlight: Promise<any> | null = null;
+let emptyPoolFetchedAt = 0;
+const EMPTY_POOL_CACHE_TTL_MS = 15_000;
 let localRrOffset = 0;
 
 function invalidateKeyPoolCache() {
   cachedKeyPool = null;
+  emptyPoolFetchedAt = 0;
 }
 
 function withSoftTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
@@ -588,15 +591,31 @@ async function consumeSseLines(
 async function fetchStreamWithIdleTimeout(
   url: string,
   init: RequestInit,
-  options: { connectMs?: number; idleMs?: number; maxTotalMs?: number } = {}
+  options: { connectMs?: number; idleMs?: number; maxTotalMs?: number; signal?: AbortSignal } = {}
 ): Promise<{ response: Response; touch: () => void; cleanup: () => void }> {
   const connectMs = options.connectMs ?? 8_000;
   const idleMs = options.idleMs ?? 15_000;
   const maxTotalMs = options.maxTotalMs ?? 90_000;
+  const externalSignal = options.signal;
 
   const controller = new AbortController();
   let idleTimer: ReturnType<typeof setTimeout> | null = null;
   let totalTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const onExternalAbort = () => {
+    try {
+      controller.abort((externalSignal as any)?.reason || new Error("Stream cancelled"));
+    } catch {
+      controller.abort();
+    }
+  };
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      onExternalAbort();
+    } else {
+      externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+    }
+  }
 
   const abortWithTimeout = (msg: string) => {
     const err: any = new Error(msg);
@@ -629,6 +648,9 @@ async function fetchStreamWithIdleTimeout(
       clearTimeout(totalTimer);
       totalTimer = null;
     }
+    if (externalSignal) {
+      externalSignal.removeEventListener("abort", onExternalAbort);
+    }
   };
 
   try {
@@ -638,6 +660,12 @@ async function fetchStreamWithIdleTimeout(
     return { response, touch, cleanup };
   } catch (err: any) {
     cleanup();
+    if (externalSignal?.aborted) {
+      const cancelErr: any = new Error("Stream cancelled");
+      cancelErr.name = "AbortError";
+      cancelErr.status = 499;
+      throw cancelErr;
+    }
     const timedOut = controller.signal.aborted || err?.name === "TimeoutError" || /timed?\s*out/i.test(String(err?.message || ""));
     if (timedOut) {
       const timeoutErr: any = new Error(
@@ -659,9 +687,10 @@ export async function callProviderChatStream(params: {
   temperature?: number;
   connectMs?: number;
   maxOutputTokens?: number;
+  signal?: AbortSignal;
   onDelta: (delta: string) => void;
 }): Promise<{ text: string; model: string; usage?: Partial<UsageStats> }> {
-  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, connectMs, maxOutputTokens, onDelta } = params;
+  const { provider, apiKey, model, prompt, systemPrompt = "", temperature = 0.2, connectMs, maxOutputTokens, signal, onDelta } = params;
   const resolvedMaxOutputTokens =
     typeof maxOutputTokens === "number" && Number.isFinite(maxOutputTokens)
       ? Math.min(8192, Math.max(256, Math.round(maxOutputTokens)))
@@ -710,7 +739,7 @@ export async function callProviderChatStream(params: {
             },
             body: JSON.stringify(makePayload(useZeroThinking)),
           },
-          { connectMs }
+          { connectMs, signal }
         );
 
         if (streamReq.response.status === 400 && useZeroThinking) {
@@ -725,10 +754,11 @@ export async function callProviderChatStream(params: {
               },
               body: JSON.stringify(makePayload(false)),
             },
-            { connectMs }
+            { connectMs, signal }
           );
         }
       } catch (fetchErr: any) {
+        if (signal?.aborted) throw fetchErr;
         lastStatus = Number(fetchErr?.status || 504);
         lastMsg = String(fetchErr?.message || "Gemini stream timed out");
         if (lastStatus === 504) break;
@@ -815,7 +845,7 @@ export async function callProviderChatStream(params: {
         ...(systemPrompt ? { system: systemPrompt } : {}),
         messages: [{ role: "user", content: prompt }],
       }),
-    }, { connectMs });
+    }, { connectMs, signal });
 
     const res = streamReq.response;
     if (!res.ok || !res.body) {
@@ -899,7 +929,7 @@ export async function callProviderChatStream(params: {
       stream: true,
       ...(provider === "openai" || provider === "groq" ? { stream_options: { include_usage: true } } : {}),
     }),
-  }, { connectMs });
+  }, { connectMs, signal });
 
   const res = streamReq.response;
   if (!res.ok || !res.body) {
@@ -1249,10 +1279,15 @@ Deno.serve(async (req: Request) => {
       return cachedKeyPool;
     }
 
+    if (emptyPoolFetchedAt > 0 && nowMs - emptyPoolFetchedAt < EMPTY_POOL_CACHE_TTL_MS) {
+      return null;
+    }
+
     if (!keyPoolRefreshInFlight) {
       keyPoolRefreshInFlight = fetchKeyPoolFresh()
         .then((res) => {
           if (res && Array.isArray(res.keys) && res.keys.length > 0) {
+            emptyPoolFetchedAt = 0;
             cachedKeyPool = {
               keys: res.keys,
               policy: String(res.rot?.policy || "priority_failover"),
@@ -1260,6 +1295,9 @@ Deno.serve(async (req: Request) => {
               fetchedAt: Date.now(),
             };
             return cachedKeyPool;
+          }
+          if (res && Array.isArray(res.keys) && res.keys.length === 0) {
+            emptyPoolFetchedAt = Date.now();
           }
           return null;
         })
@@ -1269,8 +1307,10 @@ Deno.serve(async (req: Request) => {
     }
     const loaded = await keyPoolRefreshInFlight;
     if (loaded) return loaded;
+    if (emptyPoolFetchedAt > 0) return cachedKeyPool;
     const retry = await fetchKeyPoolFresh();
     if (retry && Array.isArray(retry.keys) && retry.keys.length > 0) {
+      emptyPoolFetchedAt = 0;
       cachedKeyPool = {
         keys: retry.keys,
         policy: String(retry.rot?.policy || "priority_failover"),
@@ -1278,6 +1318,9 @@ Deno.serve(async (req: Request) => {
         fetchedAt: Date.now(),
       };
       return cachedKeyPool;
+    }
+    if (retry && Array.isArray(retry.keys) && retry.keys.length === 0) {
+      emptyPoolFetchedAt = Date.now();
     }
     return cachedKeyPool;
   };
@@ -1382,6 +1425,21 @@ Deno.serve(async (req: Request) => {
       fallbackMap: chatHits,
     });
 
+    const idemKey = typeof body.idempotencyKey === "string" ? body.idempotencyKey.trim() : "";
+    let quotaConsumed = false;
+    const refundConsumedQuota = () => {
+      if (!quotaConsumed || !chatUser?.id) return;
+      quotaConsumed = false;
+      void adminClient
+        .rpc("refund_feature_quota", {
+          p_user_id: chatUser.id,
+          p_feature_key: "ai_tutor",
+          p_amount: 1,
+          p_idempotency_key: idemKey || null,
+        })
+        .then(() => {}, () => {});
+    };
+
     const quotaPromise = (async () => {
       if (!chatUser || isVerifiedAdminPing) return null;
       try {
@@ -1391,7 +1449,6 @@ Deno.serve(async (req: Request) => {
           auth: { persistSession: false, autoRefreshToken: false },
           global: { headers: { Authorization: `Bearer ${token}` } },
         });
-        const idemKey = typeof body.idempotencyKey === "string" ? body.idempotencyKey.trim() : null;
         const { data: quotaData, error: quotaErr } = await withSoftTimeout(
           userClient.rpc("consume_feature_quota", {
             p_feature_key: "ai_tutor",
@@ -1401,8 +1458,13 @@ Deno.serve(async (req: Request) => {
           2_500,
           { data: null, error: new Error("Quota check timed out") } as any
         );
-        if (!quotaErr && quotaData && quotaData.allowed === false) {
-          return quotaData;
+        if (!quotaErr && quotaData) {
+          if (quotaData.allowed === false) {
+            return quotaData;
+          }
+          if (quotaData.consumed > 0 && !quotaData.idempotent_replay) {
+            quotaConsumed = true;
+          }
         }
       } catch {
         // Non-fatal fallback if RPC is temporarily unreachable
@@ -1417,6 +1479,7 @@ Deno.serve(async (req: Request) => {
     ]);
 
     if (!chatLimit.allowed) {
+      refundConsumedQuota();
       return json({ error: "Too many AI requests. Please wait a minute and retry." }, 429);
     }
     if (deniedQuota) {
@@ -1435,7 +1498,14 @@ Deno.serve(async (req: Request) => {
     const rotPolicy = String(poolObj?.policy || "priority_failover");
     const rotRrIndex = Number(poolObj?.rrIndex || 0) || 0;
 
-    const nonAuthFailedKeys = (keys || []).filter((k: any) => k.api_key && k.status !== "auth_failed");
+    // Allow auth_failed keys to recover once their cooldown_until window expires
+    // (a transient 403 should not permanently disable a valid key until manual reset).
+    const nonAuthFailedKeys = (keys || []).filter(
+      (k: any) =>
+        k.api_key &&
+        (k.status !== "auth_failed" ||
+          (k.cooldown_until && new Date(k.cooldown_until).getTime() <= nowMs))
+    );
     const activePool = nonAuthFailedKeys.filter(
       (k: any) => !k.cooldown_until || new Date(k.cooldown_until).getTime() <= nowMs
     );
@@ -1485,6 +1555,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (activePool.length === 0) {
+      refundConsumedQuota();
       return json({
         code: "SERVER_AI_NOT_CONFIGURED",
         error: "No active AI API key configured in Admin AI Pool.",
@@ -1557,7 +1628,21 @@ Deno.serve(async (req: Request) => {
 
     if (wantsStream) {
       const encoder = new TextEncoder();
+      const candidateControllers = new Map<number, AbortController>();
+      const abortAllExcept = (keepIdx: number | null) => {
+        for (const [idx, ctrl] of candidateControllers.entries()) {
+          if (keepIdx !== null && idx === keepIdx) continue;
+          try {
+            ctrl.abort(new Error("Superseded by faster stream"));
+          } catch {}
+          candidateControllers.delete(idx);
+        }
+      };
+
       const stream = new ReadableStream<Uint8Array>({
+        cancel() {
+          abortAllExcept(null);
+        },
         async start(controller) {
           const sendEvent = (payload: Record<string, unknown>) => {
             try {
@@ -1583,8 +1668,7 @@ Deno.serve(async (req: Request) => {
           // produces no first token within HEDGE_DELAY_MS (or fails fast),
           // launch the next candidate in parallel. Whichever candidate emits
           // the first delta wins and is the only one forwarded to the client;
-          // the loser's deltas are suppressed. Healthy fast paths never pay
-          // for a second upstream call.
+          // the loser's stream is aborted immediately to avoid wasted tokens.
           const HEDGE_DELAY_MS = 3_200;
           let committedIdx = -1;
           let firstTokenMs: number | null = null;
@@ -1628,6 +1712,8 @@ Deno.serve(async (req: Request) => {
             const candidate = activePool[idx];
             const hasMoreCandidates = idx < activePool.length - 1;
             const candidateConnectMs = hasMoreCandidates ? 4_000 : 7_000;
+            const candCtrl = new AbortController();
+            candidateControllers.set(idx, candCtrl);
             launchTimes[idx] = Date.now();
             launchedCount = Math.max(launchedCount, idx + 1);
             const run = (async () => {
@@ -1641,11 +1727,13 @@ Deno.serve(async (req: Request) => {
                   temperature,
                   connectMs: candidateConnectMs,
                   maxOutputTokens: requestedMaxTokens,
+                  signal: candCtrl.signal,
                   onDelta: (delta) => {
                     if (committedIdx === -1) {
                       committedIdx = idx;
                       firstTokenMs = Date.now() - t0;
                       stopKeepalive();
+                      abortAllExcept(idx);
                       wakeLoop();
                     }
                     if (committedIdx !== idx) return;
@@ -1665,10 +1753,11 @@ Deno.serve(async (req: Request) => {
                 // Only penalise candidates that were never beaten by a hedge:
                 // a suppressed loser erroring later must not cooldown a
                 // healthy-but-slow key.
-                if (committedIdx === -1 || committedIdx === idx) {
+                if (!candCtrl.signal.aborted && (committedIdx === -1 || committedIdx === idx)) {
                   markCandidateFailure(candidate, err);
                 }
               } finally {
+                candidateControllers.delete(idx);
                 runState[idx].settled = true;
                 wakeLoop();
               }
@@ -1748,10 +1837,14 @@ Deno.serve(async (req: Request) => {
             }
 
             // Fast non-streaming fallback inside the same request if streaming stalled before first token.
-            // The fallback shares the 18s first-answer budget with the streaming
-            // attempts instead of getting a fresh budget per candidate on top of them.
+            // Skip candidates that already failed with deterministic auth/rate-limit errors (401/403/429).
             if (!succeeded && !anyDeltaEmitted && Date.now() - t0 < 18_000) {
-              for (const candidate of activePool) {
+              for (let idx = 0; idx < activePool.length; idx++) {
+                const streamErrStatus = Number(runState[idx]?.error?.status || 0);
+                if (streamErrStatus === 401 || streamErrStatus === 403 || streamErrStatus === 429) {
+                  continue;
+                }
+                const candidate = activePool[idx];
                 const fallbackRemainingMs = 18_000 - (Date.now() - t0);
                 if (fallbackRemainingMs < 3_000) break;
                 try {
@@ -1801,11 +1894,13 @@ Deno.serve(async (req: Request) => {
                   }
                 } catch (fallbackErr: any) {
                   lastErrorMsg = String(fallbackErr?.message || lastErrorMsg);
+                  markCandidateFailure(candidate, fallbackErr);
                 }
               }
             }
 
             if (!succeeded) {
+              refundConsumedQuota();
               const latencyMs = Date.now() - t0;
               const usage = normalizeUsage(undefined, prompt, systemPrompt, "");
               const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
@@ -1826,6 +1921,7 @@ Deno.serve(async (req: Request) => {
               sendEvent({ type: "error", error: lastErrorMsg, serverTelemetryLogged });
             }
           } finally {
+            abortAllExcept(null);
             stopKeepalive();
             controller.close();
           }
@@ -1935,6 +2031,7 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    refundConsumedQuota();
     const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
       userId: telemetryUserId,
       userName: telemetryUserName,
@@ -2776,6 +2873,7 @@ Deno.serve(async (req: Request) => {
           .from("admin_ai_keys")
           .update({ status: "available", cooldown_until: null, last_error: null, updated_at: new Date().toISOString() })
           .eq("id", String(body.configId));
+        invalidateKeyPoolCache();
       }
       return json({
         success: true,

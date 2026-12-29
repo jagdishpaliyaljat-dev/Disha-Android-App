@@ -254,6 +254,7 @@ export interface AICompletionMetadata {
   serverTelemetryLogged?: boolean;
   firstTokenMs?: number | null;
   attempts?: number | null;
+  idempotencyKey?: string;
 }
 
 export interface AICompletionResult extends AICompletionMetadata {
@@ -925,7 +926,11 @@ export async function executeAICompletion({
             } catch {}
 
             const idleMs = timeoutMs || GATEWAY_TIMEOUT;
-            const runGatewayAttempt = async (useStream: boolean): Promise<{ text: string; emittedAny: boolean }> => {
+            const runGatewayAttempt = async (
+              useStream: boolean,
+              attemptTimeoutOverride?: number
+            ): Promise<{ text: string; emittedAny: boolean }> => {
+              const effectiveIdleMs = attemptTimeoutOverride || idleMs;
               const headers: Record<string, string> = {
                 "Content-Type": "application/json",
                 apikey: SUPABASE_ANON_KEY,
@@ -949,7 +954,7 @@ export async function executeAICompletion({
                 }
               }
 
-              const maxTotalMs = useStream ? Math.max(idleMs + 25_000, 55_000) : idleMs;
+              const maxTotalMs = useStream ? Math.max(effectiveIdleMs + 15_000, 45_000) : effectiveIdleMs;
               let idleTimer: ReturnType<typeof setTimeout> | null = null;
               let totalTimer: ReturnType<typeof setTimeout> | null = null;
               const armIdle = () => {
@@ -960,7 +965,7 @@ export async function executeAICompletion({
                   } catch {
                     gatewayController.abort();
                   }
-                }, idleMs);
+                }, effectiveIdleMs);
               };
               armIdle();
               totalTimer = setTimeout(() => {
@@ -1092,14 +1097,19 @@ export async function executeAICompletion({
                     } catch {}
                   }
 
-                  if (streamErr && !accumulated.trim()) {
+                  if (streamErr) {
                     if (streamErrorMeta) {
-                      onMetadata?.(streamErrorMeta);
+                      onMetadata?.({ ...(streamErrorMeta as AICompletionMetadata), idempotencyKey: effectiveIdempotencyKey });
                     }
-                    throw new Error(streamErr);
+                    const interruptedErr: any = new Error(streamErr);
+                    if (accumulated.trim()) {
+                      interruptedErr.streamInterrupted = true;
+                      interruptedErr.partialText = accumulated;
+                    }
+                    throw interruptedErr;
                   }
                   if (doneMeta) {
-                    onMetadata?.(doneMeta);
+                    onMetadata?.({ ...(doneMeta as AICompletionMetadata), idempotencyKey: effectiveIdempotencyKey });
                   }
                   if (accumulated.trim()) {
                     return { text: accumulated, emittedAny };
@@ -1116,6 +1126,7 @@ export async function executeAICompletion({
                   serverTelemetryLogged: Boolean(proxyData?.serverTelemetryLogged),
                   firstTokenMs: typeof proxyData?.firstTokenMs === "number" ? proxyData.firstTokenMs : null,
                   attempts: typeof proxyData?.attempts === "number" ? proxyData.attempts : null,
+                  idempotencyKey: effectiveIdempotencyKey,
                 });
                 if (onChunk && text) {
                   emittedAny = true;
@@ -1172,7 +1183,7 @@ export async function executeAICompletion({
                   firstErr?.status === 504);
 
               if (shouldFallbackRetry) {
-                const retryRes = await runGatewayAttempt(false);
+                const retryRes = await runGatewayAttempt(false, Math.min(idleMs, 18_000));
                 return retryRes.text;
               }
               throw firstErr;

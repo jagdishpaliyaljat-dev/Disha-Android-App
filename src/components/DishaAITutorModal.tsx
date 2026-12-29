@@ -228,6 +228,8 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
   const recognitionRef = useRef<any>(null);
   const activeTypeTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const activeAbortRef = useRef<AbortController | null>(null);
+  const activeRafRef = useRef<number | null>(null);
+  const prevHadContextQuestionRef = useRef(false);
   const streamErrNoteShownRef = useRef(false);
   const isNearBottomRef = useRef(true);
 
@@ -269,6 +271,10 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
     if (isOpen) {
       warmupAIGateway();
     } else {
+      if (activeRafRef.current !== null && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(activeRafRef.current);
+        activeRafRef.current = null;
+      }
       if (activeTypeTimerRef.current) {
         clearInterval(activeTypeTimerRef.current);
         activeTypeTimerRef.current = null;
@@ -286,11 +292,15 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
 
   // Hydrate persisted chat history when opening without a specific context question
   useEffect(() => {
+    const hadContext = prevHadContextQuestionRef.current;
+    prevHadContextQuestionRef.current = Boolean(contextQuestion);
     if (isOpen && !contextQuestion) {
       const profile = loadUserProfile();
       const uid = profile?.id || (profile as any)?.uid || "guest";
       const saved = loadTutorChatHistory(uid);
-      if (saved.length > 0 && messages.length === 0) {
+      if (hadContext) {
+        setMessages(saved);
+      } else if (saved.length > 0 && messages.length === 0) {
         setMessages(saved);
       }
     }
@@ -307,6 +317,10 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
 
   useEffect(() => {
     return () => {
+      if (activeRafRef.current !== null && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(activeRafRef.current);
+        activeRafRef.current = null;
+      }
       if (activeTypeTimerRef.current) {
         clearInterval(activeTypeTimerRef.current);
         activeTypeTimerRef.current = null;
@@ -460,14 +474,27 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
                 timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
               },
             ]);
+          } else if (explanation) {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === aiMsgId ? { ...m, content: explanation } : m))
+            );
           }
-          if (!profile?.isPremium) {
-            trackFeatureUsage("ai_tutor", profile?.id || (profile as any)?.uid);
+          if (!isUserActivePremium(profile)) {
+            trackFeatureUsage("ai_tutor", profile?.id || (profile as any)?.uid, 1, undefined, { skipServerRpc: true });
             setQuotaRefreshTick((t) => t + 1);
           }
         })
         .catch((err) => {
           if (isCancelled) return;
+          if (err?.streamInterrupted && isAppended) {
+            const note = '\n\n---\n*(जवाब बीच में रुक गया — दोबारा पूछने पर पूरा उत्तर मिल जाएगा।)*';
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === aiMsgId ? { ...m, content: `${String(err.partialText || m.content).trim()}${note}` } : m
+              )
+            );
+            return;
+          }
           const { message, isApiKeyIssue, isAuthIssue } = formatFriendlyAIError(err);
           const errorMsg: ChatMessage = {
             id: `ai_err_${Date.now()}`,
@@ -616,7 +643,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
 
   const handleSendMessage = async (textToSend?: string) => {
     const rawQuery = (textToSend || inputText).trim();
-    if (!rawQuery || isLoading) return;
+    if (!rawQuery || isLoading || isStreamingActive) return;
 
     // Check if triggering Watch Rewarded Ad Action BEFORE daily quota gate
     if (rawQuery === "ACTION_WATCH_AD_REWARD") {
@@ -641,11 +668,12 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           showAppToast(`Aaj ki AI Doubt ad limit (${dailyLimit}/${dailyLimit}) puri ho gayi. Kal dobara try karo.`, "info", "Daily Limit");
           return;
         }
+        const userId = profile?.id || (profile as any)?.uid;
         const started = await triggerRewardedAd(
           "ai_doubts",
           async (amount) => {
             const { grantBonusDailyQuota } = await import("../services/payment/featureAccessService");
-            grantBonusDailyQuota("ai_tutor", amount);
+            grantBonusDailyQuota("ai_tutor", amount, userId);
             setQuotaRefreshTick((t) => t + 1);
             showAppToast(`+${amount} Free AI Doubts credited!`, "success", "Reward Unlocked");
             setMessages((prev) => [
@@ -733,7 +761,8 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
 
       try {
         const perfStore = loadPerformanceStore();
-        const diag = diagnoseStudentWeaknesses(questions, chapters, subjects, progressStore || {}, perfStore);
+        const effectiveProgress = progressStore || loadProgressFromStorage() || {};
+        const diag = diagnoseStudentWeaknesses(questions, chapters, subjects, effectiveProgress, perfStore);
         const prescription = await generateAIWeaknessPrescription(diag);
 
         const stepsMarkdown = prescription.dailySteps
@@ -836,9 +865,8 @@ ${stepsMarkdown}
       activeTypeTimerRef.current = null;
     }
 
-    let rafId: number | null = null;
     const flushStreamFrame = () => {
-      rafId = null;
+      activeRafRef.current = null;
       if (displayedLen < targetText.length) {
         const remaining = targetText.length - displayedLen;
         // ChatGPT-speed instant streaming: flush full incoming chunk immediately on the next frame
@@ -890,16 +918,16 @@ ${stepsMarkdown}
 
     const startSmoothWriter = () => {
       if (streamDone) {
-        if (rafId !== null && typeof cancelAnimationFrame === "function") {
-          cancelAnimationFrame(rafId);
-          rafId = null;
+        if (activeRafRef.current !== null && typeof cancelAnimationFrame === "function") {
+          cancelAnimationFrame(activeRafRef.current);
+          activeRafRef.current = null;
         }
         flushStreamFrame();
         return;
       }
-      if (rafId !== null) return;
+      if (activeRafRef.current !== null) return;
       if (typeof requestAnimationFrame === "function") {
-        rafId = requestAnimationFrame(flushStreamFrame);
+        activeRafRef.current = requestAnimationFrame(flushStreamFrame);
       } else {
         flushStreamFrame();
       }
@@ -909,7 +937,7 @@ ${stepsMarkdown}
     activeAbortRef.current = abortController;
 
     try {
-      const history = messages.slice(-6).filter((m) => m && !m.id.startsWith("ai_err_")).map((m) => ({ role: m.role, content: m.content }));
+      const history = messages.slice(-6).filter((m) => m && !m.id.startsWith("ai_err_") && !m.id.startsWith("ai_limit_")).map((m) => ({ role: m.role, content: m.content }));
       const response = await askDishaAITutor(
         query,
         history,
@@ -929,11 +957,10 @@ ${stepsMarkdown}
 
       targetText = response || targetText;
       const trimmedTarget = targetText.trim();
-      if (
-        trimmedTarget.length > 120 &&
-        !/[।.?!"'”’)\]}…]$/.test(trimmedTarget) &&
-        !streamErrNoteShownRef.current
-      ) {
+      const endsCleanly =
+        /[।.?!"'”’)\]}…*`|:]$/.test(trimmedTarget) ||
+        /\p{Extended_Pictographic}$/u.test(trimmedTarget);
+      if (trimmedTarget.length > 120 && !endsCleanly && !streamErrNoteShownRef.current) {
         streamErrNoteShownRef.current = true;
         targetText =
           trimmedTarget +
@@ -978,22 +1005,31 @@ ${stepsMarkdown}
         setMessages((prev) => [...prev, aiMsg]);
       }
 
-      if (!profile?.isPremium) {
-        trackFeatureUsage("ai_tutor", profile?.id || (profile as any)?.uid);
+      if (!isUserActivePremium(profile)) {
+        trackFeatureUsage("ai_tutor", profile?.id || (profile as any)?.uid, 1, undefined, { skipServerRpc: true });
         setQuotaRefreshTick((t) => t + 1);
       }
     } catch (err: any) {
       streamDone = true;
       setIsStreamingActive(false);
-      if (rafId !== null && typeof cancelAnimationFrame === "function") {
-        cancelAnimationFrame(rafId);
-        rafId = null;
+      if (activeRafRef.current !== null && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(activeRafRef.current);
+        activeRafRef.current = null;
       }
       if (typeTimer) {
         clearInterval(typeTimer);
         typeTimer = null;
       }
       if (abortController.signal.aborted) {
+        return;
+      }
+      if (err?.streamInterrupted && isAppended) {
+        const note = '\n\n---\n*(जवाब बीच में रुक गया — "continue" लिखकर फिर पूछें।)*';
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === aiMsgId ? { ...m, content: `${String(err.partialText || m.content).trim()}${note}` } : m
+          )
+        );
         return;
       }
       const { message, isApiKeyIssue, isAuthIssue } = formatFriendlyAIError(err);
@@ -1016,6 +1052,10 @@ ${stepsMarkdown}
 
   const handleStopGenerating = () => {
     triggerHaptic("light");
+    if (activeRafRef.current !== null && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(activeRafRef.current);
+      activeRafRef.current = null;
+    }
     if (activeAbortRef.current) {
       try {
         activeAbortRef.current.abort();
@@ -1043,6 +1083,10 @@ ${stepsMarkdown}
 
   const handleResetChat = () => {
     triggerHaptic("light");
+    if (activeRafRef.current !== null && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(activeRafRef.current);
+      activeRafRef.current = null;
+    }
     if (activeAbortRef.current) {
       try {
         activeAbortRef.current.abort();
@@ -1070,23 +1114,39 @@ ${stepsMarkdown}
   const handleRewardedAdHeader = async () => {
     triggerHaptic("light");
     try {
-      const { triggerRewardedAd } = await import("../utils/admobService");
+      const { triggerRewardedAd, loadAdMobConfig, getRewardDailyCount } = await import("../utils/admobService");
       const { isAdFreeEntitled } = await import("../services/payment/featureAccessService");
       const profile = loadUserProfile();
       const isPro = isAdFreeEntitled(profile);
+      const cfg = loadAdMobConfig();
+      if (
+        cfg.emergencyKillSwitch ||
+        !cfg.enabled ||
+        cfg.formats?.rewarded?.enabled === false ||
+        cfg.rewarded?.enabled === false
+      ) {
+        showAppToast("Rewarded video ads abhi admin dwara band hain.", "info", "AdMob");
+        return;
+      }
+      const dailyLimit = cfg.rewardedConfig?.rewards?.ai_doubts?.dailyLimit;
+      if (dailyLimit !== undefined && dailyLimit >= 0 && getRewardDailyCount("ai_doubts") >= dailyLimit) {
+        showAppToast(`Aaj ki AI Doubt ad limit (${dailyLimit}/${dailyLimit}) puri ho gayi. Kal dobara try karo.`, "info", "Daily Limit");
+        return;
+      }
+      const userId = profile?.id || (profile as any)?.uid;
       const adStarted = await triggerRewardedAd(
         "ai_doubts",
         async (amount) => {
           const { grantBonusDailyQuota } = await import("../services/payment/featureAccessService");
-          grantBonusDailyQuota("ai_tutor", amount);
+          grantBonusDailyQuota("ai_tutor", amount, userId);
           setQuotaRefreshTick((t) => t + 1);
           showAppToast(`+${amount} Free AI Doubts credited!`, "success", "Reward Unlocked");
         },
         isPro,
-        profile?.id || (profile as any)?.uid
+        userId
       );
       if (!adStarted) {
-        showAppToast("Rewarded video ads are currently disabled by admin.", "info", "AdMob");
+        showAppToast("Abhi video ad available nahi hai ya daily limit puri ho gayi.", "info", "AdMob");
       }
     } catch {}
   };
@@ -1114,7 +1174,9 @@ ${stepsMarkdown}
     if (actionItem.action === "watch_ad_reward") {
       void handleSendMessage("ACTION_WATCH_AD_REWARD");
     } else if (actionItem.action === "start_remedial_session" && onStartSession) {
-      const diag = diagnoseStudentWeaknesses(questions, chapters, subjects, progressStore || {});
+      const effectiveProgress = progressStore || loadProgressFromStorage() || {};
+      const perfStore = loadPerformanceStore();
+      const diag = diagnoseStudentWeaknesses(questions, chapters, subjects, effectiveProgress, perfStore);
       const session = createRemedialTestSession(diag, 15);
       if (session.questionIds.length > 0) {
         onStartSession(session);
@@ -1269,18 +1331,20 @@ ${stepsMarkdown}
               <RotateCcw className="w-4 h-4" />
             </motion.button>
 
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.95 }}
-              transition={pressSpring}
-              onClick={handleRewardedAdHeader}
-              title="Watch Video Ad for Free Doubts"
-              aria-label="Watch video ad for free doubts"
-              className="min-h-[44px] px-2.5 sm:px-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/18 text-amber-800 dark:text-amber-300 transition-ui cursor-pointer flex items-center gap-1.5 text-xs font-semibold border border-amber-500/35 dark:border-amber-400/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-            >
-              <Video className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">+Doubts</span>
-            </motion.button>
+            {!liveSummary.isVip && buildDailyLimitChoice().hasRewardOption && (
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.95 }}
+                transition={pressSpring}
+                onClick={handleRewardedAdHeader}
+                title="Watch Video Ad for Free Doubts"
+                aria-label="Watch video ad for free doubts"
+                className="min-h-[44px] px-2.5 sm:px-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/18 text-amber-800 dark:text-amber-300 transition-ui cursor-pointer flex items-center gap-1.5 text-xs font-semibold border border-amber-500/35 dark:border-amber-400/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              >
+                <Video className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">+Doubts</span>
+              </motion.button>
+            )}
 
             <motion.button
               type="button"
@@ -1920,7 +1984,7 @@ ${stepsMarkdown}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
-                  handleSendMessage();
+                  if (!isBusy) handleSendMessage();
                 }
               }}
               placeholder={isListening ? "Listening... speak now" : "Ask your exam doubt or question..."}
