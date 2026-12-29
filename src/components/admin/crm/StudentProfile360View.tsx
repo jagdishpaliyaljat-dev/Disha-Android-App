@@ -900,10 +900,13 @@ export const StudentProfile360View: React.FC<Props> = ({
                 </div>
                 {notifTapTarget === 'custom_url' && (
                   <input
-                    type="url"
+                    type="text"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    autoCorrect="off"
                     value={notifActionUrl}
                     onChange={(e) => setNotifActionUrl(e.target.value)}
-                    placeholder="https://t.me/... or https://youtube.com/..."
+                    placeholder="https://t.me/... or t.me/..."
                     className="w-full min-h-[40px] px-3 py-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-xs"
                   />
                 )}

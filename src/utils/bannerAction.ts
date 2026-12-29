@@ -1,5 +1,11 @@
 import type { ActiveTab } from "../types";
-import { normalizeAndValidateHttpUrl } from "./broadcastNotificationService";
+import {
+  classifyExternalUrl,
+  formatPlatformLabel,
+  openExternalUrl,
+  stripControlChars,
+  type ExternalLinkPlatform,
+} from "./externalLink";
 import {
   NOTIFICATION_DEEP_LINK_REGEX,
   getNotificationDestination,
@@ -12,13 +18,7 @@ import {
   type ParsedNavState,
 } from "./routeNavigation";
 
-export type BannerExternalPlatform =
-  | "telegram"
-  | "youtube"
-  | "whatsapp"
-  | "web"
-  | "email"
-  | "phone";
+export type BannerExternalPlatform = ExternalLinkPlatform;
 
 export type ResolvedBannerAction =
   | { kind: "none" }
@@ -48,77 +48,6 @@ export interface BannerActionHandlers {
 }
 
 const SAME_ORIGIN_HOSTS = new Set(["dishapyq.online", "www.dishapyq.online"]);
-const NATIVE_APP_PLATFORMS = new Set<BannerExternalPlatform>([
-  "telegram",
-  "youtube",
-  "whatsapp",
-]);
-
-function stripControlChars(value: string): string {
-  // Remove leading/embedded ASCII control characters that could obfuscate schemes.
-  let out = "";
-  for (let i = 0; i < value.length; i++) {
-    const code = value.charCodeAt(i);
-    if (code >= 0x20 && code !== 0x7f) out += value[i];
-  }
-  return out.trim();
-}
-
-function detectPlatformFromHostname(hostname: string): BannerExternalPlatform {
-  const host = hostname.toLowerCase().replace(/^www\./, "");
-  if (
-    host === "t.me" ||
-    host === "telegram.me" ||
-    host === "telegram.dog" ||
-    host === "telegram.org" ||
-    host.endsWith(".telegram.org")
-  ) {
-    return "telegram";
-  }
-  if (
-    host === "youtube.com" ||
-    host === "youtu.be" ||
-    host.endsWith(".youtube.com")
-  ) {
-    return "youtube";
-  }
-  if (
-    host === "wa.me" ||
-    host === "whatsapp.com" ||
-    host.endsWith(".whatsapp.com")
-  ) {
-    return "whatsapp";
-  }
-  return "web";
-}
-
-function formatPlatformLabel(platform: BannerExternalPlatform): string {
-  switch (platform) {
-    case "telegram":
-      return "Telegram";
-    case "youtube":
-      return "YouTube";
-    case "whatsapp":
-      return "WhatsApp";
-    case "email":
-      return "Email";
-    case "phone":
-      return "Phone";
-    default:
-      return "External Link";
-  }
-}
-
-function looksLikeBareDomainUrl(value: string): boolean {
-  if (!value || /\s/.test(value)) return false;
-  if (value.startsWith("/") || value.startsWith("#") || value.startsWith("?")) return false;
-  // Exclude strings with an explicit URI scheme (handled separately)
-  if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return false;
-  const hostPart = value.split(/[/?#]/)[0];
-  if (!hostPart || !hostPart.includes(".")) return false;
-  // Require valid domain labels and an alphabetic TLD of length >= 2
-  return /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(:\d{1,5})?$/i.test(hostPart);
-}
 
 function resolveInternalPath(rawPath: string): ResolvedBannerAction | null {
   try {
@@ -161,27 +90,7 @@ export function resolveBannerAction(rawAction?: string | null): ResolvedBannerAc
   const cleaned = stripControlChars(rawAction);
   if (!cleaned || cleaned.toLowerCase() === "none") return { kind: "none" };
 
-  // 1. Safe custom app/contact schemes
-  if (/^tg:\/\//i.test(cleaned)) {
-    if (!/^tg:\/\/[a-z0-9_.-]+/i.test(cleaned)) return { kind: "none" };
-    return { kind: "external", url: cleaned, platform: "telegram", schemeType: "custom" };
-  }
-  if (/^whatsapp:\/\//i.test(cleaned)) {
-    if (!/^whatsapp:\/\/[a-z0-9_.-]+/i.test(cleaned)) return { kind: "none" };
-    return { kind: "external", url: cleaned, platform: "whatsapp", schemeType: "custom" };
-  }
-  if (/^mailto:/i.test(cleaned)) {
-    const addr = cleaned.slice("mailto:".length).split("?")[0].trim();
-    if (!addr || !addr.includes("@")) return { kind: "none" };
-    return { kind: "external", url: cleaned, platform: "email", schemeType: "custom" };
-  }
-  if (/^tel:/i.test(cleaned)) {
-    const digits = cleaned.slice("tel:".length).replace(/\D/g, "");
-    if (digits.length < 5) return { kind: "none" };
-    return { kind: "external", url: cleaned, platform: "phone", schemeType: "custom" };
-  }
-
-  // 2. Internal `disha://tab/<key>` deep links
+  // 1. Internal `disha://tab/<key>` deep links
   const deepLinkMatch = cleaned.match(NOTIFICATION_DEEP_LINK_REGEX);
   if (deepLinkMatch) {
     const key = deepLinkMatch[1];
@@ -206,45 +115,39 @@ export function resolveBannerAction(rawAction?: string | null): ResolvedBannerAc
     return { kind: "none" };
   }
 
-  // 3. Reject any other non-HTTP(S) URI scheme (javascript:, data:, vbscript:, file:, etc.)
-  const hasExplicitScheme = /^[a-z][a-z0-9+.-]*:/i.test(cleaned);
-  if (hasExplicitScheme && !/^https?:\/\//i.test(cleaned)) {
-    return { kind: "none" };
-  }
-
-  // 4. Protocol-relative URL (`//t.me/...`) -> treat as HTTPS external URL
-  if (cleaned.startsWith("//")) {
-    return resolveBannerAction(`https:${cleaned}`);
-  }
-
-  // 5. Internal root-relative path (`/live-tests`, `/exam/reet`, `/news/slug`, `/?open=live_battle`)
-  if (cleaned.startsWith("/")) {
+  // 2. Internal root-relative path (`/live-tests`, `/exam/reet`, `/news/slug`, `/?open=live_battle`)
+  if (cleaned.startsWith("/") && !cleaned.startsWith("//")) {
     return resolveInternalPath(cleaned) || { kind: "none" };
   }
 
-  // 6. Full HTTP(S) URL or bare domain (`t.me/...`, `youtube.com/...`, `youtu.be/...`, `www.*`)
-  if (/^https?:\/\//i.test(cleaned) || looksLikeBareDomainUrl(cleaned)) {
-    const check = normalizeAndValidateHttpUrl(cleaned);
-    if (!check.valid || !check.normalized) return { kind: "none" };
-    try {
-      const parsed = new URL(check.normalized);
-      // Route same-origin DishaPYQ links directly inside the SPA when they match a known page/modal
-      if (SAME_ORIGIN_HOSTS.has(parsed.hostname.toLowerCase())) {
-        const internal = resolveInternalPath(`${parsed.pathname}${parsed.search}${parsed.hash}`);
-        if (internal) return internal;
+  // 3. External URL (HTTP/HTTPS, bare domain like `t.me/...`, `//...`, `tg://`, `whatsapp://`, `mailto:`, `tel:`)
+  const external = classifyExternalUrl(cleaned);
+  if (external) {
+    if (external.schemeType === "http") {
+      try {
+        const parsed = new URL(external.url);
+        if (SAME_ORIGIN_HOSTS.has(parsed.hostname.toLowerCase())) {
+          const internal = resolveInternalPath(`${parsed.pathname}${parsed.search}${parsed.hash}`);
+          if (internal) return internal;
+        }
+      } catch {
+        return { kind: "none" };
       }
-      return {
-        kind: "external",
-        url: check.normalized,
-        platform: detectPlatformFromHostname(parsed.hostname),
-        schemeType: "http",
-      };
-    } catch {
-      return { kind: "none" };
     }
+    return {
+      kind: "external",
+      url: external.url,
+      platform: external.platform,
+      schemeType: external.schemeType,
+    };
   }
 
-  // 7. Internal destination key / alias (`live_tests`, `pyq_vault`, `live_battle`, `pricing`, etc.)
+  // Reject any remaining non-HTTP(S) URI scheme (javascript:, data:, vbscript:, file:, etc.)
+  if (/^[a-z][a-z0-9+.-]*:/i.test(cleaned)) {
+    return { kind: "none" };
+  }
+
+  // 4. Internal destination key / alias (`live_tests`, `pyq_vault`, `live_battle`, `pricing`, etc.)
   const spec = getNotificationDestination(cleaned);
   if (spec) {
     return {
@@ -320,83 +223,13 @@ export function getBannerActionAriaLabel(
   return `${baseTitle} — Open ${resolved.label}`;
 }
 
-function triggerAnchorNavigation(url: string, newTab: boolean): boolean {
-  if (typeof document === "undefined") return false;
-  try {
-    const link = document.createElement("a");
-    link.href = url;
-    link.rel = "noopener noreferrer";
-    if (newTab) link.target = "_blank";
-    link.style.display = "none";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function isCapacitorNative(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
-    return Boolean(cap?.isNativePlatform?.());
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Opens a validated external URL across Web and Capacitor Android/iOS.
- * Web stays strictly synchronous before `window.open` so popup blockers never swallow taps.
  */
 export function openBannerExternalUrl(rawUrl?: string | null): boolean | Promise<boolean> {
   const resolved = resolveBannerAction(rawUrl);
   if (resolved.kind !== "external") return false;
-  if (typeof window === "undefined") return false;
-
-  const { url, platform, schemeType } = resolved;
-
-  if (isCapacitorNative()) {
-    const preferSystemApp = schemeType === "custom" || NATIVE_APP_PLATFORMS.has(platform);
-    if (preferSystemApp) {
-      try {
-        const opened = window.open(url, "_system", "noopener,noreferrer");
-        if (opened !== null) return true;
-      } catch {
-        // Fall through to Capacitor Browser / anchor fallback
-      }
-      if (schemeType === "custom") {
-        return triggerAnchorNavigation(url, false);
-      }
-    }
-
-    return import("@capacitor/browser")
-      .then(({ Browser }) => Browser.open({ url }))
-      .then(() => true)
-      .catch(() => {
-        try {
-          const opened = window.open(url, "_system", "noopener,noreferrer");
-          if (opened !== null) return true;
-        } catch {
-          // ignore
-        }
-        return triggerAnchorNavigation(url, false);
-      });
-  }
-
-  // Web: synchronous inside click gesture to avoid popup blockers
-  if (schemeType === "custom") {
-    return triggerAnchorNavigation(url, false);
-  }
-  try {
-    const opened = window.open(url, "_blank", "noopener,noreferrer");
-    if (opened) return true;
-  } catch {
-    // Fall back to synthetic anchor click below
-  }
-  return triggerAnchorNavigation(url, true);
+  return openExternalUrl(resolved.url);
 }
 
 /**
@@ -411,7 +244,7 @@ export function executeBannerAction(
   if (resolved.kind === "none") return false;
 
   if (resolved.kind === "external") {
-    void openBannerExternalUrl(resolved.url);
+    void openExternalUrl(resolved.url);
     return true;
   }
 

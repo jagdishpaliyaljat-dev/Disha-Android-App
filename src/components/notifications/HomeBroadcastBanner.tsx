@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Megaphone, X, AlertCircle } from 'lucide-react';
 import { AppNotification, ActiveTab } from '../../types';
-import { openExternalNotificationLink } from '../../utils/notificationsStorage';
+import { getNotificationExternalUrl, openExternalNotificationLink } from '../../utils/notificationsStorage';
 
 import { resolveNotificationActionKey } from '../../utils/notificationDestinations';
 
@@ -89,8 +89,9 @@ export const HomeBroadcastBanner: React.FC<HomeBroadcastBannerProps> = ({
   };
 
   const handleAction = () => {
-    if (activeBroadcast.actionType === 'open_link' && activeBroadcast.actionData?.url) {
-      openExternalNotificationLink(activeBroadcast.actionData.url);
+    const externalUrl = getNotificationExternalUrl(activeBroadcast);
+    if (externalUrl) {
+      void openExternalNotificationLink(externalUrl);
       return;
     }
     const targetKey = resolveNotificationActionKey(

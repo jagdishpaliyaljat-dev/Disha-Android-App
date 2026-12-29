@@ -10,6 +10,7 @@ import {
   sortNotificationsNewestFirst,
   NOTIFICATIONS_UPDATED_EVENT,
 } from "./notificationsStorage";
+import { classifyExternalUrl, normalizeExternalHttpUrl } from "./externalLink";
 
 export interface BroadcastNotification {
   id: string;
@@ -133,26 +134,7 @@ async function directRestBroadcastRequest(
  * Prepend https:// if protocol is omitted. Rejects javascript:, data:, and invalid schemes to prevent XSS.
  */
 export function normalizeAndValidateHttpUrl(raw?: string): { valid: boolean; normalized?: string; error?: string } {
-  if (!raw || !raw.trim()) {
-    return { valid: false, error: "कृपया वैध वेब URL दर्ज करें।" };
-  }
-  let trimmed = raw.trim();
-  // Auto-prepend https:// if missing scheme
-  if (!/^https?:\/\//i.test(trimmed)) {
-    trimmed = `https://${trimmed}`;
-  }
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return { valid: false, error: "केवल HTTP या HTTPS URL मान्य हैं।" };
-    }
-    if (!parsed.hostname || !parsed.hostname.includes(".")) {
-      return { valid: false, error: "कृपया मान्य डोमेन नाम (जैसे rpsc.rajasthan.gov.in) दर्ज करें।" };
-    }
-    return { valid: true, normalized: parsed.href };
-  } catch {
-    return { valid: false, error: "अमान्य URL प्रारूप दर्ज किया गया है।" };
-  }
+  return normalizeExternalHttpUrl(raw);
 }
 
 /**
@@ -175,11 +157,16 @@ export async function sendBroadcastNotification(
   let actionUrl: string | undefined = undefined;
   if (input.actionType === "open_link") {
     if (input.actionUrl) {
-      const urlCheck = normalizeAndValidateHttpUrl(input.actionUrl);
-      if (!urlCheck.valid) {
-        return { success: false, id: "", error: urlCheck.error };
+      const classified = classifyExternalUrl(input.actionUrl);
+      if (classified) {
+        actionUrl = classified.url;
+      } else {
+        const urlCheck = normalizeAndValidateHttpUrl(input.actionUrl);
+        if (!urlCheck.valid) {
+          return { success: false, id: "", error: urlCheck.error };
+        }
+        actionUrl = urlCheck.normalized;
       }
-      actionUrl = urlCheck.normalized;
     } else {
       return { success: false, id: "", error: "वेबसाइट URL दर्ज करना आवश्यक है।" };
     }
@@ -608,10 +595,14 @@ export function mergeBroadcastsIntoUserNotifications(
     // If not in seenSet, mark as unread
     const isUnread = !seenSet.has(b.id);
 
+    const validExternalUrl = b.actionUrl ? classifyExternalUrl(b.actionUrl)?.url : undefined;
+
     // Resolve proper actionData based on actionType & payload
-    let resolvedActionData = b.actionUrl
-      ? { url: b.actionUrl }
-      : b.actionPayload;
+    let resolvedActionData = validExternalUrl
+      ? { url: validExternalUrl }
+      : b.actionUrl
+        ? { url: b.actionUrl }
+        : b.actionPayload;
 
     if (!resolvedActionData) {
       if (b.actionType === "open_tab" || b.actionType === "start_test") {
@@ -620,6 +611,13 @@ export function mergeBroadcastsIntoUserNotifications(
         resolvedActionData = { tab: "topics" };
       }
     }
+
+    const resolvedActionType =
+      validExternalUrl && (!b.actionType || b.actionType === "none")
+        ? "open_link"
+        : b.actionType !== "none"
+          ? (b.actionType as any)
+          : undefined;
 
     return {
       id: b.id,
@@ -631,7 +629,7 @@ export function mergeBroadcastsIntoUserNotifications(
       priority: (b.priority === "urgent" ? "high" : b.priority === "high" ? "high" : "normal") as any,
       timestamp: b.createdAt,
       read: !isUnread,
-      actionType: b.actionType !== "none" ? (b.actionType as any) : undefined,
+      actionType: resolvedActionType,
       actionData: resolvedActionData,
     };
   });

@@ -234,6 +234,10 @@ const fetchWithTimeout: typeof fetch = async (input, init) => {
     ? DIRECT_PROBE_TIMEOUT_MS
     : fullTimeoutMs;
 
+  const isNonIdempotentPushFn =
+    urlStr.includes('/functions/v1/send-fcm-push') ||
+    urlStr.includes('/functions/v1/smart-notification-dispatcher');
+
   try {
     const res = await doTimedFetch(input, init, directTimeoutMs);
     noteDirectOutcome(false);
@@ -242,7 +246,9 @@ const fetchWithTimeout: typeof fetch = async (input, init) => {
     const externalAborted = Boolean(init?.signal?.aborted);
     const timedOut = !externalAborted && /timed?\s*out/i.test(String(err?.message || ""));
     if (timedOut) noteDirectOutcome(true);
-    if (!externalAborted && proxiedInput) {
+    // Never retry non-idempotent push broadcasts after a timeout — the first
+    // server invocation may still be sending, which duplicates every student's push.
+    if (!externalAborted && proxiedInput && !(timedOut && isNonIdempotentPushFn)) {
       try {
         const proxyRes = await doTimedFetch(proxiedInput, init, fullTimeoutMs);
         if (isValidProxyResponse(proxyRes)) {

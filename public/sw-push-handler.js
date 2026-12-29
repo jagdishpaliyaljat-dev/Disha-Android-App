@@ -58,22 +58,25 @@ const DISHA_DEEP_LINK_ROUTES = {
 };
 
 function resolveSwNotificationTarget(rawUrl) {
-  if (!rawUrl || typeof rawUrl !== "string") return "/";
+  if (!rawUrl || typeof rawUrl !== "string") return { external: false, url: "/" };
   const trimmed = rawUrl.trim();
   const deepLinkMatch = trimmed.match(/^disha:\/\/tab\/([a-z0-9_-]+)$/i);
   if (deepLinkMatch) {
     const key = deepLinkMatch[1].toLowerCase();
-    return DISHA_DEEP_LINK_ROUTES[key] || "/";
+    return { external: false, url: DISHA_DEEP_LINK_ROUTES[key] || "/" };
   }
   try {
     const parsed = new URL(trimmed, self.location.origin);
     if (parsed.origin === self.location.origin) {
-      return parsed.pathname + parsed.search + parsed.hash;
+      return { external: false, url: parsed.pathname + parsed.search + parsed.hash };
+    }
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return { external: true, url: parsed.href };
     }
   } catch {
     // Ignore malformed URLs and fall back to root
   }
-  return "/";
+  return { external: false, url: "/" };
 }
 
 self.addEventListener("push", function (event) {
@@ -121,8 +124,16 @@ self.addEventListener("notificationclick", function (event) {
   if (event.action === "dismiss") return;
 
   const rawUrl = (event.notification.data && event.notification.data.url) || "/";
-  const targetPath = resolveSwNotificationTarget(rawUrl);
+  const target = resolveSwNotificationTarget(rawUrl);
 
+  if (target.external) {
+    event.waitUntil(
+      self.clients.openWindow ? self.clients.openWindow(target.url) : Promise.resolve(undefined)
+    );
+    return;
+  }
+
+  const targetPath = target.url;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (clientList) {
       for (let i = 0; i < clientList.length; i++) {

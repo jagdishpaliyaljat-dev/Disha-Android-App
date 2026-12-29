@@ -30,6 +30,7 @@ import {
   NotificationSettings,
   loadNotificationSettings,
   saveNotificationSettings,
+  getNotificationExternalUrl,
   openExternalNotificationLink,
   addDirectDeletedId
 } from "../utils/notificationsStorage";
@@ -250,8 +251,9 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
   const handleAction = (notif: AppNotification) => {
     handleMarkAsRead(notif.id);
 
-    if (notif.actionType === "open_link" && notif.actionData?.url) {
-      openExternalNotificationLink(notif.actionData.url);
+    const externalUrl = getNotificationExternalUrl(notif);
+    if (externalUrl) {
+      void openExternalNotificationLink(externalUrl);
       return;
     }
 
@@ -262,6 +264,10 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
     }
 
     if (notif.actionType === "open_tab" && notif.actionData?.tab) {
+      if (typeof notif.actionData.tab === "string" && /^https?:\/\//i.test(notif.actionData.tab)) {
+        void openExternalNotificationLink(notif.actionData.tab);
+        return;
+      }
       onNavigateTab(notif.actionData.tab);
       return;
     }
@@ -564,6 +570,8 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
           {filteredNotifications.map((item, idx) => {
             const meta = getCategoryMeta(item.category);
             const Icon = meta.icon;
+            const externalUrl = getNotificationExternalUrl(item);
+            const hasAction = Boolean(externalUrl || (item.actionType && item.actionType !== "none"));
 
             return (
               <motion.div
@@ -629,7 +637,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     </p>
 
                     {/* Minimal Inline Action Link */}
-                    {item.actionType && item.actionType !== "none" && (
+                    {hasAction && (
                       <div className="mt-2">
                         <button
                           type="button"
@@ -637,15 +645,16 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                             e.stopPropagation();
                             handleAction(item);
                           }}
-                          className="inline-flex items-center min-h-[44px] px-1 -my-2 gap-1 text-xs font-bold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer group transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-md"
+                          className="inline-flex items-center min-h-[44px] px-1 -my-2 gap-1.5 text-xs font-bold text-disha-purple dark:text-disha-purple-light hover:underline cursor-pointer group transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-md"
                         >
+                          {externalUrl && <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
                           <span>
-                            {item.actionType === "open_session"
+                            {externalUrl
+                              ? "Open Link"
+                              : item.actionType === "open_session"
                               ? "Start Practice"
                               : item.actionType === "open_full_exam"
                               ? "Take Mock Test"
-                              : item.actionType === "open_link"
-                              ? "View Official Link"
                               : getNotificationActionLabel(
                                   resolveNotificationActionKey(item.actionType, item.actionData)
                                 )}

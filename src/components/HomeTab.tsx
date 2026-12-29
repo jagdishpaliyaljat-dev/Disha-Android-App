@@ -18,6 +18,7 @@ import { loadUserProfile, isUserAdmin } from "../utils/userProfileStorage";
 import { useAppFeatures } from "../utils/featureControlService";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { navigateInApp } from "../utils/routeNavigation";
+import { executeBannerAction } from "../utils/bannerAction";
 import { isNativePlatform } from "../utils/mobileAuthService";
 import {
   CHAPTERS_DATA,
@@ -420,16 +421,23 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               : "bg-disha-purple/10 dark:bg-disha-purple/20 border-disha-purple/25 dark:border-disha-purple-light/30 text-slate-900 dark:text-slate-100";
           const hasActionTab = Boolean(ann.actionTab && ann.actionTab !== "home");
           const canWholeClick = hasActionTab && !ann.actionText;
+          const handleNoticeAction = () => {
+            executeBannerAction(ann.actionTab, {
+              onNavigateTab,
+              onOpenTarget: onOpenNotificationTarget,
+              onNavigatePath: (path) => navigateInApp(path),
+            });
+          };
           return (
             <div
               role="status"
-              onClick={canWholeClick ? () => onNavigateTab?.(ann.actionTab as ActiveTab) : undefined}
+              onClick={canWholeClick ? handleNoticeAction : undefined}
               onKeyDown={
                 canWholeClick
                   ? (e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
-                        onNavigateTab?.(ann.actionTab as ActiveTab);
+                        handleNoticeAction();
                       }
                     }
                   : undefined
@@ -446,7 +454,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               {ann.actionText && ann.actionTab && (
                 <button
                   type="button"
-                  onClick={() => onNavigateTab?.(ann.actionTab as ActiveTab)}
+                  onClick={handleNoticeAction}
                   className="shrink-0 inline-flex items-center min-h-[38px] px-3 py-1.5 rounded-lg bg-disha-purple text-white font-medium text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   {ann.actionText}

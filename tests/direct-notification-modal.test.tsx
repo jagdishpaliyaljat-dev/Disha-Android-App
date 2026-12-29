@@ -131,4 +131,44 @@ describe("DirectNotificationAlertModal read semantics", () => {
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(onNavigateTab).toHaveBeenCalledWith("live_tests");
   });
+
+  it("open_link primary opens Telegram URL synchronously before markRead finishes", async () => {
+    const order: string[] = [];
+    mocks.openLink.mockImplementationOnce(() => {
+      order.push("openLink");
+      return Promise.resolve(true);
+    });
+    let resolveMarkRead!: (v: boolean) => void;
+    mocks.markRead.mockImplementationOnce(
+      () =>
+        new Promise<boolean>((resolve) => {
+          order.push("markRead:start");
+          resolveMarkRead = resolve;
+        })
+    );
+
+    const { onDismiss, onMarkAsRead } = renderModal(
+      makeNotification({
+        actionType: "open_link",
+        actionData: { url: "t.me/dishapyq20" },
+      })
+    );
+    const btn = [...container.querySelectorAll("button")].find((b) =>
+      (b.textContent || "").includes("Link खोलें")
+    );
+    expect(btn).toBeTruthy();
+    await act(async () => {
+      btn!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    });
+
+    expect(mocks.openLink).toHaveBeenCalledWith("https://t.me/dishapyq20");
+    expect(order[0]).toBe("openLink");
+    expect(onMarkAsRead).toHaveBeenCalledWith("direct_notif_modal_1");
+    expect(onDismiss).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveMarkRead(true);
+    });
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
 });

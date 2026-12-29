@@ -39,6 +39,7 @@ import {
   getNotificationDestination,
   getNotificationDestinationLabel,
 } from "../../../utils/notificationDestinations";
+import { classifyExternalUrl, openExternalUrl } from "../../../utils/externalLink";
 
 export type NotificationsPageTab = "send" | "history";
 type TargetAudience = "all" | "direct";
@@ -481,10 +482,12 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
       return;
     }
     if (tapAction === "custom_url") {
-      const check = normalizeAndValidateHttpUrl(customUrl);
-      if (!check.valid) {
-        triggerAdminToast("warning", "Invalid URL", check.error || "Valid https:// URL enter karein.");
-        return;
+      if (!classifyExternalUrl(customUrl)) {
+        const check = normalizeAndValidateHttpUrl(customUrl);
+        if (!check.valid) {
+          triggerAdminToast("warning", "Invalid URL", check.error || "Valid https:// or t.me/... URL enter karein.");
+          return;
+        }
       }
     }
     setConfirmOpen(true);
@@ -532,45 +535,52 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
           return;
         }
 
-        let pushWarning: string | undefined;
-        if (sendPush && isSupabaseConfigured()) {
-          try {
-            const pushRes = await supabase.functions.invoke("send-fcm-push", {
-              body: {
-                mode: "broadcast",
-                title: cleanTitle,
-                message: cleanMessage,
-                ...(resolvedActionUrl ? { actionUrl: resolvedActionUrl } : {}),
-              },
-            });
-            if (pushRes?.error) {
-              pushWarning = pushRes.error.message || "Push service failed.";
-            } else if (pushRes?.data && pushRes.data.pushStatus && pushRes.data.pushStatus !== "sent") {
-              pushWarning =
-                pushRes.data.error ||
-                (pushRes.data.pushStatus === "no_token"
-                  ? "No active device push tokens registered yet."
-                  : pushRes.data.pushStatus === "not_configured"
-                    ? "FCM/VAPID push secrets are not configured on server."
-                    : "Push delivery failed.");
-            }
-          } catch (pushErr: any) {
-            pushWarning = pushErr?.message || "Push service unreachable.";
-          }
-        }
-
         triggerHaptic("success");
-        if (pushWarning) {
-          triggerAdminToast(
-            "warning",
-            "Saved In-App (Push Issue)",
-            `In-app broadcast saved, par push delivery me dikkat: ${pushWarning}`
-          );
-        } else {
-          triggerAdminToast("success", "Notification Sent", "Sabhi students ko broadcast bhej diya gaya.");
-        }
+        triggerAdminToast(
+          "success",
+          "Notification Sent",
+          sendPush && isSupabaseConfigured()
+            ? "Broadcast saved! Push notifications background me bheji ja rahi hain."
+            : "Sabhi students ko broadcast bhej diya gaya."
+        );
         setConfirmOpen(false);
         resetForm();
+
+        if (sendPush && isSupabaseConfigured()) {
+          void (async () => {
+            let pushWarning: string | undefined;
+            try {
+              const pushRes = await supabase.functions.invoke("send-fcm-push", {
+                body: {
+                  mode: "broadcast",
+                  title: cleanTitle,
+                  message: cleanMessage,
+                  ...(resolvedActionUrl ? { actionUrl: resolvedActionUrl } : {}),
+                },
+              });
+              if (pushRes?.error) {
+                pushWarning = pushRes.error.message || "Push service failed.";
+              } else if (pushRes?.data && pushRes.data.pushStatus && pushRes.data.pushStatus !== "sent") {
+                pushWarning =
+                  pushRes.data.error ||
+                  (pushRes.data.pushStatus === "no_token"
+                    ? "No active device push tokens registered yet."
+                    : pushRes.data.pushStatus === "not_configured"
+                      ? "FCM/VAPID push secrets are not configured on server."
+                      : "Push delivery failed.");
+              }
+            } catch (pushErr: any) {
+              pushWarning = pushErr?.message || "Push service unreachable.";
+            }
+            if (pushWarning) {
+              triggerAdminToast(
+                "warning",
+                "Saved In-App (Push Issue)",
+                `In-app broadcast saved, par push delivery me dikkat: ${pushWarning}`
+              );
+            }
+          })();
+        }
       } else if (selectedStudent) {
         const directType =
           category === "exam" ? "warning" : category === "update" ? "reminder" : "info";
@@ -989,13 +999,40 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
               )}
 
               {tapAction === "custom_url" && (
-                <input
-                  type="url"
-                  value={customUrl}
-                  onChange={(e) => setCustomUrl(e.target.value)}
-                  placeholder="https://dishapyq.online/..."
-                  className="w-full min-h-[44px] px-3.5 mt-2 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-base text-[#111110] placeholder:text-[#AAA8A1] focus:outline-none focus:border-[#0E5A46]"
-                />
+                <div className="space-y-2 mt-2">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      inputMode="url"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      value={customUrl}
+                      onChange={(e) => setCustomUrl(e.target.value)}
+                      placeholder="https://t.me/dishapyq20 or t.me/dishapyq20"
+                      className="flex-1 min-w-0 min-h-[44px] px-3.5 rounded-xl border-[0.75px] border-[#E8E5DF] bg-[#FAF9F7] text-base text-[#111110] placeholder:text-[#AAA8A1] focus:outline-none focus:border-[#0E5A46]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void openExternalUrl(customUrl)}
+                      disabled={!classifyExternalUrl(customUrl)}
+                      className="min-h-[44px] px-3.5 bg-[#EAF2EF] text-[#0E5A46] hover:bg-[#111110] hover:text-white disabled:opacity-40 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Test</span>
+                    </button>
+                  </div>
+                  {customUrl.trim() && (
+                    <p
+                      className={`text-[11px] font-semibold ${
+                        classifyExternalUrl(customUrl) ? "text-[#0E5A46]" : "text-[#B8422B]"
+                      }`}
+                    >
+                      {classifyExternalUrl(customUrl)
+                        ? `Will open: ${classifyExternalUrl(customUrl)!.url}`
+                        : "Enter a valid URL (e.g. https://t.me/..., t.me/..., youtube.com/..., tg://, mailto:, tel:)."}
+                    </p>
+                  )}
+                </div>
               )}
             </div>
 

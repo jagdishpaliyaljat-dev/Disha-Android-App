@@ -225,4 +225,24 @@ describe('Supabase Proxy Failover & Login Timeout Hardening', () => {
     expect(mockFetch).toHaveBeenCalledTimes(1);
     expect(resState.statusCode).toBe(201);
   });
+
+  test('does not retry send-fcm-push via /sb proxy after a timeout to avoid duplicate broadcasts', async () => {
+    const calls: string[] = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+      calls.push(url);
+      throw new Error('Supabase request timed out after 30s');
+    }) as typeof fetch;
+
+    await expect(
+      supabaseFetch(`${SUPABASE_URL}/functions/v1/send-fcm-push`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'broadcast', title: 'Test', message: 'Hi' }),
+      })
+    ).rejects.toThrow('timed out');
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toBe(`${SUPABASE_URL}/functions/v1/send-fcm-push`);
+  });
 });

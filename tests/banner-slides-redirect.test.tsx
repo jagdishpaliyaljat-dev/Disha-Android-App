@@ -220,8 +220,22 @@ describe("openBannerExternalUrl & executeBannerAction", () => {
     );
   });
 
-  it("falls back to synthetic anchor click when Web popup blocker returns null", () => {
-    window.open = vi.fn(() => null);
+  it("does not double-launch a second tab when spec-compliant window.open returns null with noopener", () => {
+    const openSpy = vi.fn(() => null);
+    window.open = openSpy;
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    const ok = openBannerExternalUrl("https://www.youtube.com/watch?v=xyz");
+    expect(ok).toBe(true);
+    expect(openSpy).toHaveBeenCalledTimes(1);
+    expect(clickSpy).not.toHaveBeenCalled();
+    clickSpy.mockRestore();
+  });
+
+  it("falls back to synthetic anchor click when window.open throws", () => {
+    window.open = vi.fn(() => {
+      throw new Error("blocked");
+    });
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
 
     const ok = openBannerExternalUrl("https://www.youtube.com/watch?v=xyz");
@@ -230,20 +244,21 @@ describe("openBannerExternalUrl & executeBannerAction", () => {
     clickSpy.mockRestore();
   });
 
-  it("uses native _system handoff for Telegram/YouTube/tg:// on Capacitor and Browser.open for generic web URLs", async () => {
+  it("uses native _system handoff without double-launching Browser.open for Telegram/YouTube on Capacitor, and Browser.open for generic web URLs", async () => {
     (window as any).Capacitor = { isNativePlatform: () => true };
-    const openSpy = vi.fn(() => ({} as Window));
+    const openSpy = vi.fn(() => null);
     window.open = openSpy;
+    const { Browser } = await import("@capacitor/browser");
 
-    const tgResult = openBannerExternalUrl("https://t.me/disha2020_official");
+    const tgResult = openBannerExternalUrl("https://t.me/dishapyq20");
     expect(tgResult).toBe(true);
     expect(openSpy).toHaveBeenCalledWith(
-      "https://t.me/disha2020_official",
+      "https://t.me/dishapyq20",
       "_system",
       "noopener,noreferrer"
     );
+    expect(Browser.open).not.toHaveBeenCalled();
 
-    const { Browser } = await import("@capacitor/browser");
     await openBannerExternalUrl("https://rpsc.rajasthan.gov.in");
     expect(Browser.open).toHaveBeenCalledWith({ url: "https://rpsc.rajasthan.gov.in/" });
   });

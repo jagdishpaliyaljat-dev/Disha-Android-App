@@ -1,5 +1,5 @@
 import { ActiveTab } from "../types";
-import { normalizeAndValidateHttpUrl } from "./broadcastNotificationService";
+import { classifyExternalUrl, normalizeExternalHttpUrl } from "./externalLink";
 
 export type NotificationModalTarget =
   | "full_exam"
@@ -463,7 +463,9 @@ export function buildNotificationDeepLink(
   if (target === "custom_url") {
     const trimmed = (customUrl || "").trim();
     if (!trimmed) return undefined;
-    const check = normalizeAndValidateHttpUrl(trimmed);
+    const classified = classifyExternalUrl(trimmed);
+    if (classified) return classified.url;
+    const check = normalizeExternalHttpUrl(trimmed);
     return check.valid ? check.normalized : undefined;
   }
   const spec = getNotificationDestination(target);
@@ -481,7 +483,8 @@ export type ParsedNotificationDeepLink =
 
 /**
  * Parses an incoming `actionUrl` or raw destination key into a validated
- * external HTTP(S) URL or internal app destination spec.
+ * external URL (HTTP/HTTPS, bare domain, `tg://`, `whatsapp://`, `mailto:`, `tel:`)
+ * or internal app destination spec.
  */
 export function parseNotificationDeepLink(
   rawUrl?: string | null
@@ -490,17 +493,18 @@ export function parseNotificationDeepLink(
   const trimmed = rawUrl.trim();
   if (!trimmed) return { kind: "none" };
 
-  if (/^https?:\/\//i.test(trimmed)) {
-    const check = normalizeAndValidateHttpUrl(trimmed);
-    if (check.valid && check.normalized) {
-      return { kind: "external", url: check.normalized };
-    }
-    return { kind: "none" };
+  const deepLinkMatch = trimmed.match(NOTIFICATION_DEEP_LINK_REGEX);
+  if (deepLinkMatch) {
+    const spec = getNotificationDestination(deepLinkMatch[1]);
+    return spec ? { kind: "destination", key: spec.key, spec } : { kind: "none" };
   }
 
-  const deepLinkMatch = trimmed.match(NOTIFICATION_DEEP_LINK_REGEX);
-  const candidate = deepLinkMatch ? deepLinkMatch[1] : trimmed;
-  const spec = getNotificationDestination(candidate);
+  const external = classifyExternalUrl(trimmed);
+  if (external) {
+    return { kind: "external", url: external.url };
+  }
+
+  const spec = getNotificationDestination(trimmed);
   if (spec) {
     return { kind: "destination", key: spec.key, spec };
   }

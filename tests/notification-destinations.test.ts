@@ -89,4 +89,25 @@ describe("Notification Destinations Registry", () => {
     expect(resolveNotificationActionKey("open_practice", undefined)).toBe("topics");
     expect(resolveNotificationActionKey("start_test", undefined)).toBe("live_tests");
   });
+
+  it("normalizes bare Telegram domains and safe custom schemes in notification links", () => {
+    expect(buildNotificationDeepLink("custom_url", "t.me/dishapyq20")).toBe(
+      "https://t.me/dishapyq20"
+    );
+    expect(buildNotificationDeepLink("custom_url", "tg://resolve?domain=dishapyq20")).toBe(
+      "tg://resolve?domain=dishapyq20"
+    );
+    expect(parseNotificationDeepLink("t.me/dishapyq20")).toEqual({
+      kind: "external",
+      url: "https://t.me/dishapyq20",
+    });
+    expect(parseNotificationDeepLink("tg://resolve?domain=dishapyq20")).toEqual({
+      kind: "external",
+      url: "tg://resolve?domain=dishapyq20",
+    });
+    expect(parseNotificationDeepLink("whatsapp://send?phone=919999999999")).toEqual({
+      kind: "external",
+      url: "whatsapp://send?phone=919999999999",
+    });
+  });
 });

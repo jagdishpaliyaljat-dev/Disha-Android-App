@@ -1,4 +1,5 @@
 import { AppNotification } from "../types";
+import { classifyExternalUrl, openExternalUrl } from "./externalLink";
 
 const STORAGE_KEY = "rajprep_notifications_v1";
 const SETTINGS_KEY = "rajprep_notification_settings_v1";
@@ -147,31 +148,26 @@ export function clearNotificationsStorage(): void {
 }
 
 /**
- * Safely opens an external/social media HTTPS link from a notification
- * on both Android Capacitor (system browser / app deep link) and Webapp.
+ * Resolves a validated external URL carried on an AppNotification, regardless of
+ * whether it arrived in `actionData.url` (standard) or legacy `actionData.tab` /
+ * missing `actionType === "open_link"`.
  */
-export async function openExternalNotificationLink(rawUrl?: string | null): Promise<boolean> {
-  if (!rawUrl || typeof rawUrl !== "string") return false;
-  const trimmed = rawUrl.trim();
-  if (!/^https?:\/\//i.test(trimmed)) return false;
+export function getNotificationExternalUrl(
+  notif?: Pick<AppNotification, "actionType" | "actionData"> | null
+): string | null {
+  if (!notif) return null;
+  const candidate = notif.actionData?.url || notif.actionData?.target || notif.actionData?.tab;
+  if (typeof candidate !== "string") return null;
+  const classified = classifyExternalUrl(candidate);
+  return classified ? classified.url : null;
+}
 
-  try {
-    const cap = typeof window !== "undefined" ? (window as any).Capacitor : null;
-    if (cap?.isNativePlatform?.()) {
-      const { Browser } = await import("@capacitor/browser");
-      await Browser.open({ url: trimmed });
-      return true;
-    }
-  } catch {}
-
-  try {
-    if (typeof window !== "undefined") {
-      window.open(trimmed, "_blank", "noopener,noreferrer");
-      return true;
-    }
-  } catch {}
-
-  return false;
+/**
+ * Safely opens an external/social media link from a notification
+ * on both Android Capacitor (native app/system intent handoff) and Webapp.
+ */
+export function openExternalNotificationLink(rawUrl?: string | null): boolean | Promise<boolean> {
+  return openExternalUrl(rawUrl);
 }
 
 export const NOTIFICATIONS_UPDATED_EVENT = "disha_notifications_updated";

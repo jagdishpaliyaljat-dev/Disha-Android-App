@@ -4,6 +4,7 @@ import { CheckCheck, X, AlertCircle, Award, ExternalLink, BadgeCheck, Clock3, Ar
 import { AppNotification, ActiveTab } from '../../types';
 import { markDirectNotificationAsRead } from '../../utils/directNotificationService';
 import { openExternalNotificationLink } from '../../utils/notificationsStorage';
+import { classifyExternalUrl } from '../../utils/externalLink';
 
 import {
   getNotificationDestinationLabel,
@@ -77,8 +78,17 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
   const message = notification.message || notification.hindiMessage || '';
   const relativeTime = formatRelativeTime(notification.timestamp);
   const destinationKey = resolveNotificationActionKey(notification.actionType, notification.actionData);
+  const rawExternalCandidate =
+    notification.actionData?.url ||
+    notification.actionData?.target ||
+    notification.actionData?.tab;
+  const externalUrl =
+    typeof rawExternalCandidate === 'string'
+      ? classifyExternalUrl(rawExternalCandidate)?.url || null
+      : null;
   const canNavigateDestination = Boolean(
-    destinationKey &&
+    !externalUrl &&
+      destinationKey &&
       ((onOpenTarget) || (notification.actionData?.tab && onNavigateTab))
   );
 
@@ -93,9 +103,11 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
     if (busyRef.current) return;
     busyRef.current = true;
     try {
-      if (notification.actionType === 'open_link' && notification.actionData?.url) {
+      if (externalUrl) {
+        // Trigger external navigation synchronously inside the tap gesture so Web
+        // popup blockers do not swallow it and Android opens Telegram immediately.
+        void openExternalNotificationLink(externalUrl);
         await markReadNow();
-        await openExternalNotificationLink(notification.actionData.url);
         onDismiss();
         return;
       }
@@ -132,7 +144,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
       ? 'Priority सूचना'
       : null;
 
-  const primaryLabel = notification.actionType === 'open_link' && notification.actionData?.url
+  const primaryLabel = externalUrl
     ? 'Link खोलें'
     : canNavigateDestination
       ? 'Section खोलें'
@@ -254,7 +266,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
             }}
             className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-disha-purple to-disha-purple-deep text-base font-semibold text-white shadow-lg shadow-disha-purple/25 transition-ui hover:from-disha-purple-deep hover:to-[#4C28A6] active:scale-[0.98]"
           >
-            {notification.actionType === 'open_link' && notification.actionData?.url ? (
+            {externalUrl ? (
               <ExternalLink className="h-4.5 w-4.5" />
             ) : canNavigateDestination ? (
               <ArrowRight className="h-4.5 w-4.5" />

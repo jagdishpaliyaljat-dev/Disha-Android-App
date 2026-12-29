@@ -248,8 +248,24 @@ Deno.serve(async (req: Request) => {
     let lastError = "";
     const staleIds: string[] = [];
 
-    // 1. Android FCM Push
-    if (rawSa.trim()) {
+    const FCM_CONCURRENCY = 25;
+    const WEB_PUSH_CONCURRENCY = 15;
+    const FCM_REQUEST_TIMEOUT_MS = 8000;
+
+    async function runBatched<T>(
+      items: T[],
+      batchSize: number,
+      worker: (item: T) => Promise<void>
+    ): Promise<void> {
+      for (let i = 0; i < items.length; i += batchSize) {
+        const slice = items.slice(i, i + batchSize);
+        await Promise.allSettled(slice.map(worker));
+      }
+    }
+
+    // 1. Android FCM Push (parallelized in batches of 25 instead of sequential 1-by-1)
+    const sendFcmTask = async () => {
+      if (!rawSa.trim()) return;
       try {
         const serviceAccount = JSON.parse(rawSa);
         let query = supabaseAdmin.from("fcm_tokens").select("id, token").eq("is_active", true);
@@ -265,42 +281,51 @@ Deno.serve(async (req: Request) => {
         if (tokenRows && tokenRows.length > 0) {
           const accessToken = await getGoogleAccessToken(serviceAccount);
           const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${serviceAccount.project_id}/messages:send`;
+          const sharedDataPayload = {
+            ...(actionUrl ? { actionUrl } : {}),
+            mode,
+            ...(notificationId ? { directNotificationId: notificationId } : {}),
+          };
 
-          for (const row of tokenRows) {
-            const resp = await fetch(fcmEndpoint, {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${accessToken}`,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                message: {
-                  token: row.token,
-                  notification: { title, body: message },
-                  data: {
-                    ...(actionUrl ? { actionUrl } : {}),
-                    mode,
-                    ...(notificationId ? { directNotificationId: notificationId } : {}),
-                  },
-                  android: {
-                    priority: "high",
-                    notification: { sound: "default", channel_id: "disha_default_channel" },
-                  },
+          await runBatched(tokenRows, FCM_CONCURRENCY, async (row) => {
+            try {
+              const resp = await fetch(fcmEndpoint, {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${accessToken}`,
+                  "Content-Type": "application/json",
                 },
-              }),
-            });
+                body: JSON.stringify({
+                  message: {
+                    token: row.token,
+                    notification: { title, body: message },
+                    data: sharedDataPayload,
+                    android: {
+                      priority: "high",
+                      notification: { sound: "default", channel_id: "disha_default_channel" },
+                    },
+                  },
+                }),
+                signal: AbortSignal.timeout(FCM_REQUEST_TIMEOUT_MS),
+              });
 
-            if (resp.ok) {
-              sent++;
-            } else {
+              if (resp.ok) {
+                sent++;
+              } else {
+                failed++;
+                const errBody = await resp.text().catch(() => "");
+                lastError = errBody.slice(0, 240) || `FCM HTTP ${resp.status}`;
+                if (errBody.includes("UNREGISTERED") || errBody.includes("NOT_FOUND")) {
+                  staleIds.push(row.id);
+                }
+              }
+            } catch (reqErr: any) {
               failed++;
-              const errBody = await resp.text().catch(() => "");
-              lastError = errBody.slice(0, 240) || `FCM HTTP ${resp.status}`;
-              if (errBody.includes("UNREGISTERED") || errBody.includes("NOT_FOUND")) {
-                staleIds.push(row.id);
+              if (!lastError) {
+                lastError = reqErr?.message || "FCM request failed";
               }
             }
-          }
+          });
 
           if (staleIds.length > 0) {
             await supabaseAdmin.from("fcm_tokens").update({ is_active: false }).in("id", staleIds);
@@ -310,10 +335,11 @@ Deno.serve(async (req: Request) => {
         lastError = `FCM init error: ${fcmErr?.message || String(fcmErr)}`;
         console.error("[send-fcm-push] FCM error:", lastError);
       }
-    }
+    };
 
-    // 2. Browser Web Push (VAPID)
-    if (vapidPublicKey.trim() && vapidPrivateKey.trim()) {
+    // 2. Browser Web Push (VAPID, parallelized in batches of 15)
+    const sendWebPushTask = async () => {
+      if (!vapidPublicKey.trim() || !vapidPrivateKey.trim()) return;
       webpush.setVapidDetails("mailto:support@dishapyq.online", vapidPublicKey.trim(), vapidPrivateKey.trim());
       let webQuery = supabaseAdmin.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("is_active", true);
       if (mode === "direct" && targetUserId) {
@@ -338,7 +364,7 @@ Deno.serve(async (req: Request) => {
           ...(notificationId ? { directNotificationId: notificationId } : {}),
         });
 
-        for (const sub of subRows) {
+        await runBatched(subRows, WEB_PUSH_CONCURRENCY, async (sub) => {
           try {
             await webpush.sendNotification(
               { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
@@ -355,12 +381,14 @@ Deno.serve(async (req: Request) => {
               staleWebIds.push(sub.id);
             }
           }
-        }
+        });
         if (staleWebIds.length > 0) {
           await supabaseAdmin.from("push_subscriptions").update({ is_active: false }).in("id", staleWebIds);
         }
       }
-    }
+    };
+
+    await Promise.all([sendFcmTask(), sendWebPushTask()]);
 
     const pushStatus = sent > 0 || webSent > 0
       ? "sent"

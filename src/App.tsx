@@ -43,6 +43,7 @@ import {
 } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { AppIcon } from './components/ui/AppIcon';
+import { classifyExternalUrl, openExternalUrl } from './utils/externalLink';
 const StudentNavigationDrawer = safeLazy<typeof import('./components/StudentNavigationDrawer').StudentNavigationDrawer>(() => import('./components/StudentNavigationDrawer').then((m) => ({ default: m.StudentNavigationDrawer })), 'StudentNavigationDrawer');
 const FloatingAIAssistant = safeLazy<typeof import('./components/FloatingAIAssistant').FloatingAIAssistant>(() => import('./components/FloatingAIAssistant').then((m) => ({ default: m.FloatingAIAssistant })), 'FloatingAIAssistant');
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -999,7 +1000,7 @@ function AppContent({
                   triggerLocalNotification({
                     title: newBroadcast.title || newBroadcast.hindiTitle,
                     body: newBroadcast.message || newBroadcast.hindiMessage,
-                    url: "/",
+                    url: newBroadcast.actionUrl || "/",
                     tag: newBroadcast.id,
                   }).catch(() => {});
                 });
@@ -1042,7 +1043,7 @@ function AppContent({
                   triggerLocalNotification({
                     title: newDirectNotif.title,
                     body: newDirectNotif.message,
-                    url: "/",
+                    url: newDirectNotif.actionData?.url || "/",
                     tag: newDirectNotif.id,
                   }).catch(() => {});
                 });
@@ -1945,6 +1946,11 @@ function AppContent({
   const [isKeyboardShortcutsOpen, setIsKeyboardShortcutsOpen] = React.useState(false);
 
   const handleNotificationDestination = React.useCallback((rawTarget?: string | null) => {
+    const external = typeof rawTarget === 'string' ? classifyExternalUrl(rawTarget) : null;
+    if (external) {
+      void openExternalUrl(external.url);
+      return;
+    }
     const spec = getNotificationDestination(rawTarget);
     if (!spec) {
       React.startTransition(() => setActiveTab('notifications'));
