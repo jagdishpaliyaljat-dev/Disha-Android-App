@@ -274,6 +274,12 @@ class SyncCoordinatorClass {
               const validUserId = (userId && UUID_REGEX.test(userId) && userId !== "student_default" && !String(userId).startsWith("guest_"))
                 ? userId
                 : null;
+              // Keep guest attempts strictly on-device until login migration.
+              if (!validUserId) {
+                confirmedEventIds.push(evt.eventId);
+                confirmedEvents.push(evt);
+                continue;
+              }
               const derivedScore = typeof evt.payload?.score === "number"
                 ? evt.payload.score
                 : evt.payload?.isCorrect ? 1 : 0;
@@ -283,30 +289,20 @@ class SyncCoordinatorClass {
               const derivedTime = typeof evt.payload?.timeSpentSeconds === "number"
                 ? evt.payload.timeSpentSeconds
                 : Number(evt.payload?.timeTakenSeconds || 0);
-              const derivedAnswers = evt.payload?.answers
-                || (evt.payload?.questionId
-                  ? {
-                      [evt.payload.questionId]: {
-                        selectedOption: evt.payload.selectedOption,
-                        isCorrect: Boolean(evt.payload.isCorrect),
-                        timeSpentSeconds: derivedTime,
-                      },
-                    }
-                  : {});
+              const normalizedMode =
+                evt.payload?.mode && ["practice", "test", "pyq", "live", "full_exam"].includes(String(evt.payload.mode))
+                  ? String(evt.payload.mode)
+                  : null;
               const idempotencyKey = evt.payload?.attemptId || evt.eventId;
               const { error: attErr } = await supabase.from("attempts").insert({
                 user_id: validUserId,
                 topic_id: evt.payload?.topicId || null,
                 subject_id: evt.payload?.subjectId || null,
-                ...(validUserId && idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
+                ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
                 score: derivedScore,
                 total_questions: derivedTotal,
-                answers: {
-                  ...derivedAnswers,
-                  ...(evt.payload?.mode
-                    ? { _student_meta: { mode: evt.payload.mode, clientUserId: userId || "anonymous" } }
-                    : {}),
-                },
+                mode: normalizedMode,
+                answers: null,
                 time_spent_seconds: derivedTime,
               });
               if (!attErr || attErr.code === "23505") {

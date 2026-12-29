@@ -79,6 +79,7 @@ jobs:
           tests/r2-public-config-zero-secrets.test.ts
           tests/zero-realtime-students.test.ts
           tests/supabase-egress-log-fixes.test.ts
+          tests/device-only-attempt-answers.test.ts
           src/utils/__tests__/matchFollowingPipeline.test.ts
           --testTimeout=20000
 

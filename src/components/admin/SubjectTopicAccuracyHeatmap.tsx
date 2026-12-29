@@ -86,7 +86,7 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
           const [attRes, quizAttRes] = await Promise.allSettled([
             supabase
               .from("attempts")
-              .select("topic_id, subject_id, score, total_questions, time_spent_seconds, answers")
+              .select("topic_id, subject_id, score, total_questions, time_spent_seconds")
               .limit(500),
             supabase
               .from("quiz_attempts")
@@ -101,32 +101,12 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
             console.warn("[Heatmap] quiz_attempts query error:", quizAttRes.value.error.message);
           }
 
-          const META_KEYS = new Set(["_student_meta", "wrong", "correct", "skipped"]);
           const cloudAttempts = attRes.status === "fulfilled" ? attRes.value.data : null;
           if (cloudAttempts && Array.isArray(cloudAttempts)) {
             cloudAttempts.forEach((att) => {
-              // Extract question answers if structured
-              const answerEntries =
-                att.answers && typeof att.answers === "object"
-                  ? Object.entries(att.answers).filter(([k]) => !META_KEYS.has(k))
-                  : [];
-              if (answerEntries.length > 0) {
-                answerEntries.forEach(([qId, ans]: [string, any]) => {
-                  const selected = typeof ans === "string" ? ans : ans?.selectedOption;
-                  if (selected === "E" || selected === "4") return;
-                  cloudAttemptLogs.push({
-                    questionId: qId,
-                    topicId: att.topic_id || undefined,
-                    subjectId: att.subject_id || undefined,
-                    isCorrect: ans === true || ans?.isCorrect === true,
-                    timeTakenSeconds:
-                      Number(ans?.timeSpentSeconds ?? ans?.timeSpent) || undefined,
-                  });
-                });
-              } else if (att.topic_id && Number.isFinite(att.total_questions) && Number(att.total_questions) > 0) {
-                // If question-level breakdown is absent, aggregate topic-level summary
-                const score = Number(att.score) || 0;
-                const total = Number(att.total_questions) || 1;
+              if (att.topic_id && Number.isFinite(att.total_questions) && Number(att.total_questions) > 0) {
+                const score = Math.max(0, Number(att.score) || 0);
+                const total = Math.max(1, Math.min(Number(att.total_questions) || 1, 200));
                 for (let i = 0; i < total; i++) {
                   cloudAttemptLogs.push({
                     topicId: att.topic_id,

@@ -37,7 +37,13 @@ import {
   Crown,
   ArrowLeft,
   ChevronDown,
+  Download,
+  Upload,
 } from "lucide-react";
+import {
+  downloadLocalProgressBackup,
+  restoreLocalProgressBackupFromText,
+} from "../utils/localProgressBackup";
 import { motion, AnimatePresence } from "motion/react";
 import ShareModal, { ShareData } from "./ShareModal";
 import { AppSettingsModal } from "./AppSettingsModal";
@@ -1004,6 +1010,83 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
           {/* Safe Account Actions */}
           <div className="bg-white dark:bg-ink-800 rounded-2xl border border-[var(--disha-border-subtle)] dark:border-ink-700 overflow-hidden divide-y divide-slate-100 dark:divide-ink-700/70">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic("light");
+                try {
+                  const res = downloadLocalProgressBackup();
+                  showAppToast(
+                    res.keyCount > 0
+                      ? `बैकअप डाउनलोड हो गया (${res.filename})`
+                      : "कोई लोकल प्रोग्रेस डेटा नहीं मिला।",
+                    res.keyCount > 0 ? "success" : "info"
+                  );
+                } catch {
+                  showAppToast("बैकअप डाउनलोड करने में समस्या आई।", "error");
+                }
+              }}
+              className="m3-press w-full min-h-[52px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                  <Download size={18} />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
+                    Export My Progress
+                  </span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block truncate">
+                    Save local quiz history &amp; wrong bank as JSON
+                  </span>
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-disha-purple transition-ui shrink-0" />
+            </button>
+
+            <label className="m3-press w-full min-h-[52px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group">
+              <input
+                type="file"
+                accept="application/json,.json"
+                className="sr-only"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!file) return;
+                  try {
+                    const text = await file.text();
+                    const res = restoreLocalProgressBackupFromText(text);
+                    if (res.ok) {
+                      triggerHaptic("success");
+                      showAppToast(
+                        `प्रोग्रेस रिस्टोर हो गई (${res.restoredKeys.length} sections) — पेज रिफ्रेश हो रहा है।`,
+                        "success"
+                      );
+                      setTimeout(() => window.location.reload(), 900);
+                    } else {
+                      showAppToast(res.error || "रिस्टोर असफल रहा।", "error");
+                    }
+                  } catch {
+                    showAppToast("फ़ाइल पढ़ने में समस्या आई।", "error");
+                  }
+                }}
+              />
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-700 dark:text-sky-300 flex items-center justify-center shrink-0">
+                  <Upload size={18} />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
+                    Restore My Progress
+                  </span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block truncate">
+                    Import a saved DishaPYQ backup JSON file
+                  </span>
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-slate-500 dark:text-slate-400 group-hover:text-disha-purple transition-ui shrink-0" />
+            </label>
+
             <button
               type="button"
               onClick={() => {

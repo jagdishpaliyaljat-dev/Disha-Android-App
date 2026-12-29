@@ -131,12 +131,10 @@ export async function migrateGuestDataToCloudOnAuth(userId: string): Promise<{
         subject_id: att.subjectId ?? att.subject_id ?? null,
         score: typeof att.score === "number" ? att.score : (att.isCorrect ? 1 : 0),
         total_questions: att.totalQuestions ?? 1,
-        answers: att.answers ?? (att.questionId ? {
-          [att.questionId]: {
-            selectedOption: att.selectedOption,
-            isCorrect: att.isCorrect
-          }
-        } : {}),
+        mode: att.mode && ["practice", "test", "pyq", "live", "full_exam"].includes(String(att.mode))
+          ? String(att.mode)
+          : null,
+        answers: null,
         time_spent_seconds: att.timeSpentSeconds || att.time_spent || 0,
         created_at: att.timestamp || att.attemptedAt || new Date().toISOString(),
       }));

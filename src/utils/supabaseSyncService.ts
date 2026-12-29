@@ -3119,9 +3119,12 @@ export async function recordStudentAttempt(attempt: {
     }
 
     const isValidUUID = Boolean(attempt.id && UUID_REGEX.test(attempt.id));
-    const existingMeta = (attempt.answers && typeof attempt.answers._student_meta === "object")
-      ? attempt.answers._student_meta
-      : {};
+    const normalizedMode =
+      attempt.mode && ["practice", "test", "pyq", "live", "full_exam"].includes(String(attempt.mode))
+        ? String(attempt.mode)
+        : null;
+    // Hybrid local-first: full per-question answers stay strictly on-device in IndexedDB.
+    // Supabase receives only slim scalar metrics + mode for leaderboards & admin telemetry.
     const row: any = {
       ...(isValidUUID ? { id: attempt.id } : {}),
       user_id: validUserId,
@@ -3129,16 +3132,9 @@ export async function recordStudentAttempt(attempt: {
       subject_id: attempt.subjectId || null,
       score: attempt.score,
       total_questions: attempt.totalQuestions,
+      mode: normalizedMode,
       ...(attempt.idempotencyKey && validUserId ? { idempotency_key: attempt.idempotencyKey } : {}),
-      answers: {
-        ...(attempt.answers || {}),
-        _student_meta: {
-          ...existingMeta,
-          ...(attempt.mode ? { mode: attempt.mode } : {}),
-          clientUserId: attempt.userId || "anonymous",
-          recordedAt: new Date().toISOString()
-        }
-      },
+      answers: null,
       time_spent_seconds: attempt.timeSpentSeconds
     };
 
@@ -4070,7 +4066,8 @@ export async function validateAndSubmitTestAttempt(
           subject_id: params.subjectId || null,
           score: Math.round(verifiedScore),
           total_questions: totalQuestions,
-          answers: params.answers,
+          mode: "test",
+          answers: null,
           time_spent_seconds: params.timeSpentSeconds || 0,
         });
         if (insErr) {

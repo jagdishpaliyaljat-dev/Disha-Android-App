@@ -636,7 +636,7 @@ export async function fetchStudent360Profile(
         supabase.from('profiles').select('id,email,display_name,photo_url,phone,role,staff_role,staff_status,status,blocked,account_restricted_until,restriction_reason,suspicious_flag,suspicious_reason,session_revoked_at,deletion_requested_at,deletion_status,target_exam,daily_goal_questions,streak_days,signup_platform,is_premium,premium_plan,premium_plan_id,premium_until,vip_expiry,last_login_at,last_active_at,created_at,updated_at').eq('id', userId).maybeSingle(),
         supabase.from('user_sessions').select('*').eq('user_id', userId).order('started_at', { ascending: false }).limit(20),
         supabase.from('quiz_attempts').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(30),
-        supabase.from('attempts').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(30),
+        supabase.from('attempts').select('id,topic_id,subject_id,score,total_questions,time_spent_seconds,mode,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(30),
         supabase.from('live_test_submissions').select('submission_id,test_id,test_title,score,total_marks,accuracy,time_spent_seconds,submitted_at').eq('user_id', userId).order('submitted_at', { ascending: false }).limit(30),
         supabase.from('bookmarks').select('id,question_id,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(50),
         supabase.from('user_subscriptions').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
