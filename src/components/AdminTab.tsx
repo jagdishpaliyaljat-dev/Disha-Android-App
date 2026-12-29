@@ -190,6 +190,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [subTabAcademic, setSubTabAcademic] = React.useState<"syllabus" | "questions" | "import" | "qa" | "doubts">(
     initialNav.pillar === "academic" && initialNav.subTab ? (initialNav.subTab as any) : "syllabus"
   );
+  const [subTabTests, setSubTabTests] = React.useState<"live" | "battles" | "pyq" | "coaching">(
+    initialNav.pillar === "tests" && initialNav.subTab ? (initialNav.subTab as any) : "live"
+  );
   const [subTabComms, setSubTabComms] = React.useState<CommsTabId>(
     initialNav.pillar === "comms" && initialNav.subTab && initialNav.subTab !== "articles" ? (initialNav.subTab as CommsTabId) : "banners"
   );
@@ -678,6 +681,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     if (subTab) {
       if (pillar === "dashboard") setSubTabDashboard(subTab as any);
       if (pillar === "academic") setSubTabAcademic(subTab as any);
+      if (pillar === "tests") setSubTabTests(subTab as any);
       if (pillar === "comms") setSubTabComms(subTab as CommsTabId);
       if (pillar === "revenue") setSubTabRevenue(subTab as RevenueTabId);
       if (pillar === "app_control") setSubTabAppControl(subTab as AppControlTabId);
@@ -981,7 +985,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         badge: testsStats.liveActiveCount > 0 ? `${testsStats.liveActiveCount} Live` : undefined,
         category: "Operations",
         subItems: [
-          { id: "tests:main", label: "Live Tests & PYQ", keywords: "live tests pyq vault premium test series", subTab: "main" },
+          { id: "tests:main", label: "Live Tests & PYQ", keywords: "live tests pyq vault premium test series", subTab: "live" },
+          { id: "tests:battles", label: "Scheduled Battles", keywords: "live battle mega schedule unlimited late join", subTab: "battles" },
         ],
       },
       {
@@ -1772,6 +1777,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   chapters={combinedChaptersList}
                   subjects={combinedSubjectsList}
                   userProfile={props.userProfile}
+                  initialTab={subTabTests}
+                  adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "Admin"}
                  />
               </React.Suspense>
             )}

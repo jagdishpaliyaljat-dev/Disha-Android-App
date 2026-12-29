@@ -34,7 +34,11 @@ export function resolvePillarAndSubTab(input: string | null): { pillar: AdminPil
       return { pillar: "academic", subTab: "doubts" };
     case "tests":
     case "mocks":
-      return { pillar: "tests" };
+      return { pillar: "tests", subTab: "live" };
+    case "battles":
+    case "scheduled_battles":
+    case "live_battles":
+      return { pillar: "tests", subTab: "battles" };
     case "users":
     case "students":
       return { pillar: "students" };

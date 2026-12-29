@@ -138,4 +138,85 @@ describe("Scheduled Live Battle — Auto-Start & Mid-Battle Late Join", () => {
     expect(modal).toContain('roomConfigRef.current.hostId === "admin_scheduled"');
     expect(modal).toContain("fetchScheduledBattleByRoomCode");
   });
+
+  it("supports dynamic revealWindowSec and exact reveal-window boundary detection", () => {
+    const customRevealBattle = {
+      ...sampleBattle,
+      revealWindowSec: 6,
+    };
+    // Slot = 10s question + 6s reveal = 16s
+    const inReveal = computeScheduledBattlePosition(customRevealBattle, baseTime + 11_000);
+    expect(inReveal.phase).toBe("live");
+    expect(inReveal.currentQuestionIndex).toBe(0);
+    expect(inReveal.isInRevealWindow).toBe(true);
+    expect(inReveal.timeRemainingSec).toBe(0);
+
+    const nextQuestion = computeScheduledBattlePosition(customRevealBattle, baseTime + 16_000);
+    expect(nextQuestion.phase).toBe("live");
+    expect(nextQuestion.currentQuestionIndex).toBe(1);
+    expect(nextQuestion.isInRevealWindow).toBe(false);
+    expect(nextQuestion.timeRemainingSec).toBe(10);
+  });
+
+  it("compensates for client clock skew using serverClockOffset", async () => {
+    const { updateServerClockOffset, getSyncedNowMs, resetServerClockOffset } = await import(
+      "../src/utils/scheduledBattleService"
+    );
+    const fakeServerMs = Date.now() + 180_000; // server 3 minutes ahead
+    updateServerClockOffset(fakeServerMs);
+    expect(Math.abs(getSyncedNowMs() - fakeServerMs)).toBeLessThan(150);
+    resetServerClockOffset();
+  });
+
+  it("picks LIVE battle before upcoming pinned battle and ignores ended/cancelled battles", async () => {
+    const { pickFeaturedScheduledBattle } = await import("../src/utils/scheduledBattleService");
+    const now = baseTime;
+    const list: any[] = [
+      { id: "ended", status: "completed", scheduledAt: new Date(now - 60_000).toISOString(), questionCount: 5, timePerQuestionSec: 10, questions: [], isPinned: true },
+      { id: "far", status: "scheduled", scheduledAt: new Date(now + 48 * 3600_000).toISOString(), questionCount: 5, timePerQuestionSec: 10, questions: [], isPinned: true },
+      { id: "upcoming", status: "scheduled", scheduledAt: new Date(now + 600_000).toISOString(), questionCount: 5, timePerQuestionSec: 10, questions: [], isPinned: true },
+      { id: "live", status: "live", startedAt: new Date(now - 5_000).toISOString(), scheduledAt: new Date(now - 5_000).toISOString(), questionCount: 10, timePerQuestionSec: 10, questions: [], isPinned: false },
+    ];
+    expect(pickFeaturedScheduledBattle(list, now)?.id).toBe("live");
+    expect(pickFeaturedScheduledBattle(list.filter((b) => b.id !== "live"), now)?.id).toBe("upcoming");
+  });
+
+  it("routes battles/scheduled_battles admin aliases to tests pillar battles tab", async () => {
+    const { resolvePillarAndSubTab } = await import("../src/components/admin/adminTabRouting");
+    expect(resolvePillarAndSubTab("battles")).toEqual({ pillar: "tests", subTab: "battles" });
+    expect(resolvePillarAndSubTab("scheduled_battles")).toEqual({ pillar: "tests", subTab: "battles" });
+    expect(resolvePillarAndSubTab("live_battles")).toEqual({ pillar: "tests", subTab: "battles" });
+  });
+
+  it("verifies 20261233 migration hardens PII, anti-cheat masking, guest secret hash, and idempotent coin rewards", () => {
+    const sqlPath = path.resolve(
+      __dirname,
+      "../supabase/migrations/20261233_scheduled_battle_scale_and_participants.sql"
+    );
+    const sql = fs.readFileSync(sqlPath, "utf8");
+    expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.scheduled_battle_participants");
+    expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.scheduled_battle_answers");
+    expect(sql).toContain("guest_secret_hash");
+    expect(sql).toContain("_mask_battle_questions");
+    expect(sql).toContain("CASE WHEN v_is_admin THEN sb.created_by_email ELSE NULL::text END");
+    expect(sql).toContain("join_scheduled_battle");
+    expect(sql).toContain("submit_scheduled_battle_answer");
+    expect(sql).toContain("reveal_scheduled_battle_question");
+    expect(sql).toContain("get_scheduled_battle_leaderboard");
+    expect(sql).toContain("get_scheduled_battle_admin_report");
+    expect(sql).toContain("distribute_scheduled_battle_rewards");
+    expect(sql).toContain("'battle_reward'");
+    expect(sql).not.toContain("pg_catalog.extract(");
+    expect(sql).toContain("EXTRACT(epoch FROM");
+  });
+
+  it("generates valid persistent guest identity tokens", async () => {
+    const { getOrCreateBattleGuestIdentity } = await import("../src/utils/scheduledBattleService");
+    const g1 = getOrCreateBattleGuestIdentity();
+    const g2 = getOrCreateBattleGuestIdentity();
+    expect(g1.guestId).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
+    expect(g1.guestSecret.length).toBeGreaterThanOrEqual(8);
+    expect(g1.guestId).toBe(g2.guestId);
+    expect(g1.guestSecret).toBe(g2.guestSecret);
+  });
 });

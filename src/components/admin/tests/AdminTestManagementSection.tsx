@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Search, RefreshCw, Plus, Edit2, Trash2, Trophy, Copy, Clock, AlertTriangle,
   Radio, FileText, Building2, Download, X, ArrowLeft, ArrowUp, ArrowDown, ListOrdered,
-  Folder, FolderPlus, Check,
+  Folder, FolderPlus, Check, Swords,
 } from "lucide-react";
 import { Chapter, Coaching, CoachingExam, CoachingTestSeries, LiveTest, LiveTestSubmission, PYQFolder, PYQPaper, Subject, UserProfile } from "../../../types";
 import {
@@ -17,6 +17,7 @@ import { AdminSegmentedControl } from "../AdminSegmentedControl";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { TestEditorModal, TestEditorPreset } from "./TestEditorModal";
 import { CoachingManagerPanel } from "./CoachingManagerPanel";
+import { AdminScheduledBattlesPanel } from "./AdminScheduledBattlesPanel";
 import { cloneLiveTest, clonePYQPaper, filterLiveTests } from "./testManagementUtils";
 import { sortPYQPapers } from "../../../utils/pyqSort";
 
@@ -24,9 +25,11 @@ interface AdminTestManagementSectionProps {
   chapters?: Chapter[];
   subjects?: Subject[];
   userProfile?: UserProfile | null;
+  initialTab?: "live" | "battles" | "pyq" | "coaching";
+  adminEmail?: string;
 }
 
-type HubTab = "live" | "pyq" | "coaching";
+type HubTab = "live" | "battles" | "pyq" | "coaching";
 type StatusFilter = "all" | LiveTest["status"];
 
 interface EditorState {
@@ -53,8 +56,13 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
   chapters = [],
   subjects = [],
   userProfile = null,
+  initialTab,
+  adminEmail,
 }) => {
-  const [tab, setTab] = useState<HubTab>("live");
+  const [tab, setTab] = useState<HubTab>(initialTab || "live");
+  useEffect(() => {
+    if (initialTab) setTab(initialTab);
+  }, [initialTab]);
   const [liveTests, setLiveTests] = useState<LiveTest[]>([]);
   const [pyqPapers, setPyqPapers] = useState<PYQPaper[]>([]);
   const [pyqFolders, setPyqFolders] = useState<PYQFolder[]>([]);
@@ -425,13 +433,14 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
           ariaLabel="Test management tabs"
           options={[
             { id: "live", label: "Live Tests", icon: Radio, badge: liveCount > 0 ? <span className="px-1.5 py-0.5 rounded-full bg-[#B8422B] text-white text-[9px] font-black">{liveCount} Live</span> : undefined },
+            { id: "battles", label: "Scheduled Battles", icon: Swords },
             { id: "pyq", label: "PYQ Papers", icon: FileText },
             { id: "coaching", label: "Premium Test Series", icon: Building2 },
           ]}
           value={tab}
           onChange={(id) => setTab(id as HubTab)}
         />
-        {tab !== "coaching" && (
+        {tab !== "coaching" && tab !== "battles" && (
           <div className="flex items-center gap-2">
             <button type="button" onClick={loadAll} aria-label="Refresh tests" className="h-9 w-9 rounded-xl bg-white border-[0.75px] border-[#E8E5DF] flex items-center justify-center cursor-pointer">
               <RefreshCw className={`w-4 h-4 text-[#4A4A46] ${loading ? "animate-spin" : ""}`} />
@@ -449,7 +458,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
         )}
       </div>
 
-      {tab !== "coaching" && (
+      {tab !== "coaching" && tab !== "battles" && (
         <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
           <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-3 sm:p-3.5">
             <p className="text-[11px] font-bold text-[#AAA8A1] leading-tight">{tab === "live" ? "Live Tests" : "PYQ Papers"}</p>
@@ -466,7 +475,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
         </div>
       )}
 
-      {loadError && (
+      {loadError && tab !== "battles" && (
         <div className="p-4 text-center bg-[#FCEEEB] rounded-2xl border border-[#EBC8C0] space-y-2">
           <AlertTriangle className="w-6 h-6 text-[#B8422B] mx-auto" />
           <p className="text-xs font-bold text-[#B8422B]">{loadError}</p>
@@ -474,7 +483,14 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
         </div>
       )}
 
-      {tab === "coaching" ? (
+      {tab === "battles" ? (
+        <AdminScheduledBattlesPanel
+          adminEmail={adminEmail || userProfile?.email || "Admin"}
+          canCreate={canCreate}
+          canEdit={canEdit}
+          canDelete={canDelete}
+        />
+      ) : tab === "coaching" ? (
         <CoachingManagerPanel
           liveTests={liveTests}
           canManage={canCreate || canEdit}

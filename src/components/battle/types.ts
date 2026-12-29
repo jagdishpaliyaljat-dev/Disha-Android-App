@@ -23,6 +23,10 @@ export interface BattlePlayer {
   isHost: boolean;
   isReady: boolean;
   isBot?: boolean;
+  isGuest?: boolean;
+  isLateJoin?: boolean;
+  rank?: number;
+  bestStreak?: number;
   score: number;
   streak: number;
   correctCount: number;
@@ -48,8 +52,11 @@ export type QuestionSourceType =
 export interface BattleRoomConfig {
   roomCode: string;
   hostId: string;
+  title?: string;
+  scheduledBattleId?: string;
   questionCount: number; // 30, 50, 60, or custom
   timePerQuestionSec: number; // 5s, 10s, 15s
+  revealWindowSec?: number;
   category: BattleCategory;
   questionSource: QuestionSourceType;
   selectedSubjectId?: string;
