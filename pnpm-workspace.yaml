@@ -5,3 +5,6 @@ allowBuilds:
   core-js: true
   esbuild: true
   protobufjs: true
+overrides:
+  cross-spawn: '>=7.1.2 <8'
+  terser: '>=5.51.4 <6'
