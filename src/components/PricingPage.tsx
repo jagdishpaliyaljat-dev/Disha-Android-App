@@ -1,5 +1,6 @@
 import React from "react";
-import { Check, Crown, Sparkles, ArrowRight, ChevronRight } from "lucide-react";
+import { AppIcon } from "./ui/AppIcon";
+import { Check, Crown, ArrowRight, ChevronRight } from "lucide-react";
 import { LegalPageHeader } from "./legal/LegalPageHeader";
 import { DEFAULT_PREMIUM_PLANS, AdminPremiumPlan } from "../services/payment/premiumConfigService";
 import { navigateInApp } from "../utils/routeNavigation";
@@ -75,7 +76,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({
                   onClick={onOpenPremium}
                   className="min-h-[44px] px-4 py-2 rounded-xl bg-disha-purple hover:bg-disha-purple-dark text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-ui"
                 >
-                  <Sparkles className="w-4 h-4" aria-hidden="true" />
+                  <AppIcon name="vip-crown" size={16} />
                   <span>Unlock Disha VIP</span>
                 </button>
                 <a

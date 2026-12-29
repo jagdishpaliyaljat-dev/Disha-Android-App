@@ -224,7 +224,7 @@ function NotesGenerationStage({
                 />
               )}
               <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white">
-                <Sparkles className="h-3 w-3 text-amber-300" /> AI स्कैन
+                <AppIcon name="paper-scan" size={14} /> AI स्कैन
               </span>
             </div>
             <div className="min-w-0 flex-1">
@@ -371,7 +371,7 @@ function NotesGenerationStage({
         {/* Calm Rotating Study Tip */}
         <div className="mx-auto max-w-sm rounded-2xl border border-disha-purple/15 bg-disha-purple/6 dark:bg-disha-purple/12 px-3.5 py-2.5 text-left">
           <div className="flex items-start gap-2">
-            <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-disha-purple dark:text-disha-purple-light" />
+            <AppIcon name="video-notes" size={16} className="mt-0.5 shrink-0" />
             <div className="min-h-[34px] flex-1 overflow-hidden">
               <AnimatePresence mode="wait">
                 <motion.p
@@ -873,7 +873,7 @@ export function AIVideoNotesTab({
                 </button>
               ) : (
                 <span className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/25 px-3 text-xs font-bold text-disha-purple dark:text-disha-purple-light">
-                  <Sparkles className="h-3.5 w-3.5" /> PRO
+                  <AppIcon name="vip-crown" size={16} /> PRO
                 </span>
               )}
               <button
@@ -958,7 +958,7 @@ export function AIVideoNotesTab({
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="inline-flex items-center gap-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 px-2.5 py-0.5 text-xs font-semibold text-disha-purple-deep dark:text-disha-purple-light">
-                      <Sparkles className="h-3 w-3" /> AI स्टडी नोट्स
+                      <AppIcon name="video-notes" size={14} /> AI स्टडी नोट्स
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-ink-700 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
                       <FileText className="h-3 w-3" /> A4 PDF
@@ -1178,7 +1178,7 @@ export function AIVideoNotesTab({
                       </>
                     ) : (
                       <>
-                        <Sparkles className="h-5 w-5" /> नोट्स और MCQ बनाएँ
+                        <AppIcon name="video-notes" size={20} /> नोट्स और MCQ बनाएँ
                       </>
                     )}
                   </button>
@@ -1190,7 +1190,7 @@ export function AIVideoNotesTab({
                       </span>
                     ) : isPro ? (
                       <span className="inline-flex items-center gap-1 font-medium text-disha-purple dark:text-disha-purple-light">
-                        <Sparkles className="h-3.5 w-3.5" /> PRO प्लान — 0 कॉइन
+                        <AppIcon name="vip-crown" size={16} /> PRO प्लान — 0 कॉइन
                       </span>
                     ) : (
                       <span>
@@ -1331,7 +1331,7 @@ export function AIVideoNotesTab({
                       onClick={() => void handleDemo()}
                       className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-disha-purple/10 hover:bg-disha-purple/15 dark:bg-disha-purple/20 px-4 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light transition-ui cursor-pointer"
                     >
-                      <Sparkles className="h-4 w-4" /> डेमो नोट्स आज़माएँ
+                      <AppIcon name="video-notes" size={18} /> डेमो नोट्स आज़माएँ
                     </button>
                   ) : (
                     <button

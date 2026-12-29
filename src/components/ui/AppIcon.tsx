@@ -45,7 +45,14 @@ export type AppFeatureIconName =
   | "reset-progress"
   | "delete-account"
   | "email"
-  | "website";
+  | "website"
+  | "search"
+  | "video-notes"
+  | "update-rocket"
+  | "star-badge"
+  | "check-circle"
+  | "error-circle"
+  | "paper-scan";
 
 export type AppIconName = BrandIconName | AppFeatureIconName;
 
@@ -106,6 +113,13 @@ export const ALL_APP_ICON_NAMES: readonly AppIconName[] = [
   "delete-account",
   "email",
   "website",
+  "search",
+  "video-notes",
+  "update-rocket",
+  "star-badge",
+  "check-circle",
+  "error-circle",
+  "paper-scan",
 ];
 
 export function getAppIconSrc(name: AppIconName): string {

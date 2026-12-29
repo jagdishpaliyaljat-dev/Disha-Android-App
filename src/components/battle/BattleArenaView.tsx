@@ -13,6 +13,7 @@ import { fadeUp, pressSpring } from "../../utils/motionPresets";
 import type { BattlePlayer, BattleQuestion } from "./types";
 import { triggerHaptic, playClickSound } from "../../utils/audioFeedback";
 import { BattleAvatar } from "./BattleAvatar";
+import { AppIcon } from "../ui/AppIcon";
 import { getCombinedSubjects } from "../../utils/questionsStorage";
 import { formatStructuredQuestion } from "../../utils/questionFormatter";
 import { RichText } from "../RichText";
@@ -401,8 +402,8 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                       <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                     ) : null
                   ) : isSelected ? (
-                    <span className="text-xs font-bold bg-white/20 text-white px-2.5 py-1 rounded-full whitespace-nowrap">
-                      Locked ✓
+                    <span className="inline-flex items-center gap-1 text-xs font-bold bg-white/20 text-white px-2.5 py-1 rounded-full whitespace-nowrap">
+                      <AppIcon name="check-circle" size={14} /> Locked
                     </span>
                   ) : null}
                 </div>

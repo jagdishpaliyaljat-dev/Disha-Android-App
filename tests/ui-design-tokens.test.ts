@@ -192,5 +192,43 @@ describe("UI design tokens (Phase 2)", () => {
     expect(src).not.toContain("color: #059669;");
     expect(src).toContain("color: #047857;");
   });
+
+  it("keeps AppIcon registry synced with real PNG assets (no missing or orphan PNGs)", () => {
+    const appIconSrc = fs.readFileSync(
+      path.join(ROOT, "src/components/ui/AppIcon.tsx"),
+      "utf8"
+    );
+    const listMatch = appIconSrc.match(
+      /export const ALL_APP_ICON_NAMES[^=]*=\s*\[([\s\S]*?)\];/
+    );
+    expect(listMatch).not.toBeNull();
+    const registered = new Set(
+      Array.from(listMatch![1].matchAll(/"([a-z0-9-]+)"/g), (m) => m[1])
+    );
+
+    const appFiles = fs
+      .readdirSync(path.join(ROOT, "public/assets/icons/app"))
+      .filter((f) => f.endsWith(".png"))
+      .map((f) => f.replace(/\.png$/, ""));
+    const brandFiles = fs
+      .readdirSync(path.join(ROOT, "public/assets/icons/brand"))
+      .filter((f) => f.endsWith(".png"))
+      .map((f) => f.replace(/\.png$/, ""));
+    const onDisk = new Set([...appFiles, ...brandFiles]);
+
+    const missing = [...registered].filter((n) => !onDisk.has(n));
+    const orphans = [...onDisk].filter((n) => !registered.has(n));
+    expect(missing, `Missing PNGs for registered AppIcons: ${missing}`).toEqual([]);
+    expect(orphans, `Orphan PNGs not in ALL_APP_ICON_NAMES: ${orphans}`).toEqual([]);
+  });
+
+  it("keeps AI-slop icon tags out of user-facing UI", () => {
+    const SLOP_ICON = /<(?:Sparkles|Bot|Brain|Rocket|Wand2)\b/;
+    const offenders = files.filter(
+      (file) =>
+        isUserFacing(file) && SLOP_ICON.test(fs.readFileSync(file, "utf8"))
+    );
+    expect(offenders).toEqual([]);
+  });
 });
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, Loader2, AlertCircle, Home, Sparkles, Smartphone } from "lucide-react";
+import { AppIcon } from "../ui/AppIcon";
+import { CheckCircle2, Loader2, AlertCircle, Home, Smartphone } from "lucide-react";
 import {
   verifyCashfreeOrder,
   verifyCashfreeSubscription,
@@ -103,7 +104,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold mb-4">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+              <AppIcon name="check-circle" size={14} />
               <span>VIP Pass Unlocked</span>
             </div>
             <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50 mb-2">Payment Successful!</h2>

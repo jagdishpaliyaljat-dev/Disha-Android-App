@@ -8,14 +8,14 @@ import fs from 'fs';
 import path from 'path';
 
 describe('DishaAIIcon & Mobile Header Polish', () => {
-  it('renders DishaAIIcon with real PNG asset, explicit dimensions, and glow styling', () => {
+  it('renders DishaAIIcon with real PNG asset, explicit dimensions, and no neon glow', () => {
     const html = renderToString(<DishaAIIcon size={28} glow={true} className="test-icon" />);
     expect(html).toContain('<img');
     expect(html).toContain('src="/assets/icons/app/disha-ai.png"');
     expect(html).toContain('width="28"');
     expect(html).toContain('height="28"');
     expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain('drop-shadow-[0_0_6px_rgba(167,139,250,0.65)]');
+    expect(html).not.toContain('drop-shadow-[0_0_6px_rgba(167,139,250,0.65)]');
     expect(html).toContain('test-icon');
   });
 

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { AppIcon } from "../ui/AppIcon";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ExamQuestionMatch,
@@ -14,7 +15,6 @@ import {
   BookOpen,
   ArrowRight,
   ShieldAlert,
-  Sparkles,
   Info,
   Edit3,
 } from "lucide-react";
@@ -143,7 +143,7 @@ export const QuestionComparisonModal: React.FC<QuestionComparisonModalProps> = (
                 questionMatch.primaryMatchCategory
               )}`}
             >
-              <Sparkles className="w-4 h-4 shrink-0 mt-0.5" />
+              <AppIcon name="paper-scan" size={16} className="shrink-0 mt-0.5" />
               <div className="space-y-1 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span className="font-semibold text-sm tracking-tight">

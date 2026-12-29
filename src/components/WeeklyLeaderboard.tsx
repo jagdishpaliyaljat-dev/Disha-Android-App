@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { AppIcon } from "./ui/AppIcon";
 import { motion } from "motion/react";
 import {
   Trophy,
@@ -6,7 +7,6 @@ import {
   RefreshCw,
   Calendar,
   Lock,
-  Sparkles,
 } from "lucide-react";
 import { UserProfile } from "../types";
 import { ContentLoader } from "./ui/LoadingScreen";
@@ -238,7 +238,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
                       >
                         {entry.userName}
                       </span>
-                      {rank <= 3 && <Sparkles size={11} className="text-amber-500 fill-amber-500 shrink-0" />}
+                      {rank <= 3 && <AppIcon name="star-badge" size={14} className="shrink-0" />}
                     </div>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       {entry.totalAttempted} Qs solved

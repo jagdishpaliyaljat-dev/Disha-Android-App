@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { AppIcon } from "./ui/AppIcon";
 import { Chapter, Topic, Question, ProgressStore, MCQSession, PerformanceStore } from "../types";
 import {
   X,
@@ -6,7 +7,6 @@ import {
   BookOpen,
   Layers,
   Search,
-  Sparkles,
   Play,
   ChevronRight,
   CheckCircle2,
@@ -402,7 +402,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                 </button>
               )}
               <div className="w-10 h-10 rounded-2xl bg-disha-purple flex items-center justify-center text-white shadow-sm shadow-disha-purple/25 shrink-0">
-                <Sparkles className="w-5 h-5 text-white" />
+                <AppIcon name="custom-test" size={20} />
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="font-bold text-slate-900 dark:text-slate-50 text-base sm:text-lg leading-tight truncate">
@@ -443,7 +443,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
             {scope === "options" && (
               <div className="space-y-3">
                 <div className="p-3.5 bg-disha-purple/[0.06] dark:bg-disha-purple/15 border border-disha-purple/20 dark:border-disha-purple-light/25 rounded-2xl text-xs text-slate-700 dark:text-slate-200 flex items-start sm:items-center gap-2.5 leading-relaxed">
-                  <Sparkles className="w-4 h-4 text-disha-purple dark:text-disha-purple-light shrink-0 mt-0.5 sm:mt-0" />
+                  <AppIcon name="custom-test" size={16} className="shrink-0 mt-0.5" />
                   <span>
                     All tests support <strong className="text-slate-900 dark:text-white">Smart Balanced Selection</strong>,{" "}
                     <strong className="text-slate-900 dark:text-white">Custom Question Selection</strong>, and{" "}
@@ -704,7 +704,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
                     }`}
                   >
-                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                    <AppIcon name="custom-test" size={14} className="shrink-0" />
                     <span className="truncate">Smart Balanced</span>
                   </button>
                   <button

@@ -3,6 +3,7 @@ import { ArrowLeft, FileDown, Play, Star } from 'lucide-react'
 import { formatDate, formatDuration, formatTime } from '../lib/format'
 import type { NoteRecord, NotesData, Section, SectionVisual } from '../lib/types'
 import { InAppVideoModal, isRealYouTubeId } from './InAppVideoModal'
+import { AppIcon } from '../../../components/ui/AppIcon'
 
 const SECTION_INKS = [
   {
@@ -415,8 +416,8 @@ function SectionBlock({
             forPrint ? 'ai-print-card break-inside-avoid' : ''
           }`}
         >
-          <p className={`${textFont} text-xs font-bold uppercase tracking-wide text-[#15803D] dark:text-emerald-300`}>
-            ★ याद रखो
+          <p className={`${textFont} inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#15803D] dark:text-emerald-300`}>
+            <AppIcon name="star-badge" size={14} /> याद रखो
           </p>
           <ul className="mt-1.5 space-y-1">
             {section.yaadRakho.map((tip, i) => (
@@ -1124,8 +1125,8 @@ function DishaNotesDocument({
             forPrint ? 'ai-print-card break-inside-avoid' : ''
           }`}
         >
-          <p className={`${textFont} ${forPrint ? 'text-sm' : 'text-base'} font-bold text-[#15803D] dark:text-emerald-300`}>
-            ★ त्वरित दोहराव (Quick Revision)
+          <p className={`${textFont} inline-flex items-center gap-1.5 ${forPrint ? 'text-sm' : 'text-base'} font-bold text-[#15803D] dark:text-emerald-300`}>
+            <AppIcon name="star-badge" size={16} /> त्वरित दोहराव (Quick Revision)
           </p>
           <ul className="mt-2 space-y-1.5">
             {data.summary.map((line, i) => (

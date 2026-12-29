@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { CheckCheck, X, Sparkles, AlertCircle, Award, ExternalLink, BadgeCheck, Clock3, ArrowRight } from 'lucide-react';
+import { AppIcon } from "../ui/AppIcon";
+import { CheckCheck, X, AlertCircle, Award, ExternalLink, BadgeCheck, Clock3, ArrowRight } from 'lucide-react';
 import { AppNotification, ActiveTab } from '../../types';
 import { markDirectNotificationAsRead } from '../../utils/directNotificationService';
 import { openExternalNotificationLink } from '../../utils/notificationsStorage';
@@ -122,7 +123,7 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
     if (isHigh) {
       return <Award className="w-6 h-6 text-amber-500 dark:text-amber-400" />;
     }
-    return <Sparkles className="w-6 h-6 text-disha-purple dark:text-disha-purple-light" />;
+    return <AppIcon name="notifications" size={24} />;
   };
 
   const priorityPill = isUrgent

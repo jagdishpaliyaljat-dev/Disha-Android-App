@@ -4536,7 +4536,7 @@ function AppContent({
                 aria-label="Search"
                 title="Global Search (Ctrl+K)"
               >
-                <Search className="w-4 h-4" />
+                <AppIcon name="search" size={22} />
               </button>
 
               <button
@@ -4546,7 +4546,7 @@ function AppContent({
                 aria-label="Notifications"
                 title="Notifications"
               >
-                <Bell className="w-4 h-4" />
+                <AppIcon name="notifications" size={22} />
                 {unreadNotificationsCount > 0 && (
                   <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-disha-purple dark:bg-disha-purple-light ring-2 ring-white dark:ring-ink-900" />
                 )}
@@ -4560,9 +4560,9 @@ function AppContent({
                 title={!settings.darkMode ? 'Switch to Dark mode' : 'Switch to Light mode'}
               >
                 {!settings.darkMode ? (
-                  <Moon className="w-4 h-4 text-disha-purple" />
+                  <AppIcon name="theme-moon" size={22} />
                 ) : (
-                  <Sun className="w-4 h-4 text-amber-400" />
+                  <AppIcon name="theme-sun" size={22} />
                 )}
               </button>
 

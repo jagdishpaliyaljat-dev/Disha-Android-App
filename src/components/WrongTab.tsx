@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
+import { AppIcon } from "./ui/AppIcon";
 import { motion, AnimatePresence } from "motion/react";
 import { ProgressStore, MCQSession, Chapter, Question, BookmarkReasonTag } from "../types";
 import { CHAPTERS_DATA, ALL_QUESTIONS } from "../data/questions";
@@ -22,7 +23,6 @@ import {
   Bookmark,
   Calendar,
   X,
-  Sparkles,
   XCircle,
   Eye,
   EyeOff,
@@ -860,7 +860,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
             ) : wrongQuestions.length === 0 ? (
               <div className="p-8 text-center bg-white dark:bg-ink-800 rounded-[20px] border border-[var(--disha-border-subtle)] dark:border-ink-600 flex flex-col items-center">
                 <div className="w-12 h-12 bg-emerald-600/10 rounded-full flex items-center justify-center mb-3 text-emerald-700 dark:text-emerald-400">
-                  <Sparkles className="w-5 h-5" />
+                  <AppIcon name="mistake-bank" size={20} />
                 </div>
                 <p className="text-base font-semibold text-slate-900 dark:text-slate-50">
                   Zero pending mistakes

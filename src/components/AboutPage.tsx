@@ -1,4 +1,5 @@
 import React from "react";
+import { AppIcon } from "./ui/AppIcon";
 import {
   CheckCircle2,
   Trophy,
@@ -11,7 +12,6 @@ import {
   ShieldAlert,
   ArrowRight,
   ExternalLink,
-  Sparkles,
   Home,
   Check,
   HeartHandshake,
@@ -110,7 +110,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         {/* 1. Hero & Welcome Section */}
         <section className="bg-white dark:bg-ink-800 rounded-3xl p-5 sm:p-8 border border-slate-200 dark:border-ink-600 shadow-card space-y-5">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light text-xs font-semibold tracking-wide">
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+            <AppIcon name="about-info" size={14} />
             <span>About Disha PYQ</span>
           </div>
 

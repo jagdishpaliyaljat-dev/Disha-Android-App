@@ -431,7 +431,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                         : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100"
                     }`}
                   >
-                    {sec}s {sec === 10 && "⚡"}
+                    {sec}s
                   </button>
                 ))}
               </div>
@@ -525,7 +525,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                   onClick={onAddBot}
                   className="flex items-center gap-1.5 min-h-11 px-3.5 rounded-full border border-slate-200 dark:border-ink-600 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 active:scale-95 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50"
                 >
-                  <Bot className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
+                  <AppIcon name="disha-ai" size={16} />
                   <span>+ Add Bot</span>
                 </button>
               ) : (
@@ -667,7 +667,7 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                   onClick={onAddBot}
                   className="min-h-11 px-4 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-1.5 active:scale-95 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60"
                 >
-                  <Bot className="w-4 h-4" />
+                  <AppIcon name="disha-ai" size={16} />
                   <span>+ Add AI Opponent &amp; Play Now</span>
                 </button>
               </div>

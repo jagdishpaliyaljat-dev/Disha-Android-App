@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
+import { AppIcon } from "./ui/AppIcon";
 import { MCQSession, AppSettings, Question, Chapter, UserProfile, ProgressStore, BookmarkReasonTag } from "../types";
 import { SmartBookmarkButton } from "./SmartBookmarkButton";
 import { trackQuizComplete } from "../utils/analytics";
@@ -2537,7 +2538,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               {/* Mode Description */}
               <div className="p-5 rounded-[24px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-3">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white ">
-                  <Sparkles className="w-4 h-4 text-amber-700" />
+                  <AppIcon name="star-badge" size={16} />
                   <span>Session Type: {isTestMode ? "Examination" : "Practice"}</span>
                 </div>
                 <p className="text-xs font-medium text-slate-600 dark:text-slate-400 leading-relaxed">

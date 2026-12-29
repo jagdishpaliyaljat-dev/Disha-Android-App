@@ -232,3 +232,4 @@ Surfaces are **flat with hairline borders and subtle tonal layering** rather tha
 - **Don't** nest bordered cards inside cards or nest `<button>` elements inside clickable `<div>` containers.
 - **Don't** nest `<main>` landmarks or duplicate bottom-nav clearance padding inside tab views.
 - **Don't** use `<= 11px` body/footer text or light-purple gradient badges behind white text (`< 4.5:1` contrast).
+- **Do** use real `128×128` transparent PNG icons via `<AppIcon name="..." />` for all feature, nav, header, AI, badge, and empty-state icons (reserving monochrome `lucide-react` strokes strictly for small structural/button glyphs like arrows, chevrons, close, copy, eye, and menu). **Don't** use `<Sparkles>`, `<Bot>`, `<Brain>`, `<Rocket>`, `<Wand2>`, neon icon glows, or Unicode check/star/lightning symbols as UI icons in student-facing screens.

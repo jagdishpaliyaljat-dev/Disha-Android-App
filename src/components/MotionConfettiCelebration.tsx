@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
+import { AppIcon } from "./ui/AppIcon";
 import { motion, AnimatePresence } from "motion/react";
 import { Award, CheckCircle2, Sparkles, X, RotateCcw, ArrowRight, Zap, Target, Star } from "lucide-react";
 import { fireSafeConfetti } from "../utils/safeConfetti";
@@ -420,7 +421,7 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
                 className="absolute z-20 text-amber-400"
                 style={{ ...pos }}
               >
-                <Sparkles className="w-5 h-5 fill-amber-400 text-amber-500 drop-shadow" />
+                <AppIcon name="star-badge" size={20} />
               </motion.div>
             ))}
           </div>

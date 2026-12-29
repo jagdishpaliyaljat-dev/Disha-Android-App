@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { AppIcon } from "./ui/AppIcon";
 import {
   Search,
   X,
@@ -8,7 +9,6 @@ import {
   Zap,
   ArrowRight,
   Clock,
-  Sparkles,
 } from "lucide-react";
 import { fastSearchEngine, SearchResultItem } from "../utils/ultraFastSearchEngine";
 import { Question, Topic, PYQPaper } from "../types";
@@ -211,7 +211,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             </div>
           ) : !query.trim() ? (
             <div className="py-8 px-4 text-center">
-              <Sparkles className="w-8 h-8 text-disha-purple dark:text-disha-purple-light mx-auto mb-2 opacity-70" />
+              <AppIcon name="search" size={32} className="mx-auto mb-2 opacity-70" />
               <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
                 Ultra-Fast Search Engine (10,000+ MCQs & Topics)
               </p>

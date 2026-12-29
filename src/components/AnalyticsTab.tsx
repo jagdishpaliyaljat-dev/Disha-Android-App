@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { staggerContainer, staggerItem } from "../utils/motionPresets";
+import { AppIcon } from "./ui/AppIcon";
 import {
   ProgressStore,
   AppSettings,
@@ -811,8 +812,10 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                       </p>
                     </div>
                     <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-ink-600 text-xs font-bold">
-                      <span className="text-slate-600 dark:text-slate-400  tabular-nums">
-                        {topic.correct}✓ / {topic.wrong}✗
+                      <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400 tabular-nums">
+                        <span className="inline-flex items-center gap-1"><AppIcon name="check-circle" size={14} /><span className="sr-only">correct</span>{topic.correct}</span>
+                        <span className="opacity-50">/</span>
+                        <span className="inline-flex items-center gap-1"><AppIcon name="error-circle" size={14} /><span className="sr-only">wrong</span>{topic.wrong}</span>
                       </span>
                       <button
                         type="button"
@@ -891,8 +894,10 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                     </div>
 
                     <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
-                      <span className=" tabular-nums">
-                        {sub.attempted}/{sub.totalQuestions} Qs • {sub.correct}✓ {sub.wrong}✗
+                      <span className="inline-flex items-center gap-1.5 tabular-nums flex-wrap">
+                        <span>{sub.attempted}/{sub.totalQuestions} Qs •</span>
+                        <span className="inline-flex items-center gap-1"><AppIcon name="check-circle" size={14} /><span className="sr-only">correct</span>{sub.correct}</span>
+                        <span className="inline-flex items-center gap-1"><AppIcon name="error-circle" size={14} /><span className="sr-only">wrong</span>{sub.wrong}</span>
                       </span>
                       <button
                         type="button"

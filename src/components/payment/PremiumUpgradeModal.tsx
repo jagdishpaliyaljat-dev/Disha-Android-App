@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { AppIcon } from "../ui/AppIcon";
 import {
   X,
   Check,
@@ -13,7 +14,6 @@ import {
   Zap,
   Lock,
   Crown,
-  Sparkles,
   Tag,
   ArrowRight,
 } from "lucide-react";
@@ -860,7 +860,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
             {/* Hero Value Headline */}
             <div className="text-center space-y-1.5 pt-0.5">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light border border-disha-purple/20">
-                <Sparkles size={12} />
+                <AppIcon name="vip-crown" size={14} />
                 <span>RPSC • RSMSSB • CET 2026-27</span>
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
@@ -1362,9 +1362,10 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                   type="button"
                   data-testid="premium-upi-qr-btn"
                   onClick={() => setShowUpiModal(true)}
-                  className="text-purple-600 hover:text-purple-800 dark:text-amber-400 dark:hover:text-amber-300 font-bold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-purple-600 hover:text-purple-800 dark:text-amber-400 dark:hover:text-amber-300 font-bold transition-colors cursor-pointer"
                 >
-                  Pay via UPI QR ➔
+                  <span>Pay via UPI QR</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               )}
             </div>

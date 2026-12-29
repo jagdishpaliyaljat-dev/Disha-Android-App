@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { AppIcon } from "../ui/AppIcon";
 import {
   ArrowLeft,
   BookOpen,
@@ -8,7 +9,6 @@ import {
   Newspaper,
   Play,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { ActiveTab, MCQSession } from "../../types";
 import {
@@ -298,7 +298,7 @@ export const CurrentAffairsTab: React.FC<CurrentAffairsTabProps> = ({
           )
         ) : subTopics.length === 0 ? (
           <div className="p-8 text-center rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 space-y-2">
-            <Sparkles className="w-9 h-9 text-[var(--disha-text-muted)] mx-auto" />
+            <AppIcon name="current-affairs" size={36} className="mx-auto" />
             <p className="text-sm font-bold">No sub-topics in this topic yet.</p>
           </div>
         ) : (

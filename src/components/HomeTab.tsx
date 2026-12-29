@@ -25,7 +25,7 @@ import {
 } from "../data/questions";
 import {
   ChevronRight,
-  Brain,
+  Menu,
   BarChart2,
   LogIn,
   Scan,
@@ -322,19 +322,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               className="m3-press w-12 h-12 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-transform shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
               aria-label="Open menu drawer"
             >
-              <svg
-                className="w-[22px] h-[22px]"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <line x1="3.5" y1="5.5" x2="16.5" y2="5.5" />
-                <line x1="3.5" y1="10" x2="12.5" y2="10" />
-                <line x1="3.5" y1="14.5" x2="15" y2="14.5" />
-              </svg>
+              <Menu className="w-[22px] h-[22px]" strokeWidth={1.9} aria-hidden="true" />
             </button>
             <AppLogo size="sm" variant="horizontal" showIcon={false} showTagline={false} />
           </div>
@@ -698,8 +686,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         {/* 3.5 SMART PRACTICE & EXAM TOOLS */}
         <section className="space-y-2.5">
           <div className="flex items-center justify-between px-0.5">
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
-              <Brain className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-2">
+              <AppIcon name="ai-radar" size={20} />
               <span>Smart Practice &amp; Exam Tools</span>
             </h2>
           </div>

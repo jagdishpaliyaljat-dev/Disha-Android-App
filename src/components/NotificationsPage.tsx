@@ -484,7 +484,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                   : "bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-ink-600"
               }`}
             >
-              <Brain className="w-3.5 h-3.5 shrink-0" />
+              <AppIcon name="ai-radar" size={14} className="shrink-0" />
               <span>Study</span>
             </button>
 

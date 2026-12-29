@@ -1,8 +1,17 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { AppIcon } from "./ui/AppIcon";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  X, Sparkles, BookOpen, Play, Award,
-  Layers, HelpCircle, ArrowRight, Timer, Lock, Check
+import {
+  X,
+  BookOpen,
+  Play,
+  Award,
+  Layers,
+  HelpCircle,
+  ArrowRight,
+  Timer,
+  Lock,
+  Check,
 } from "lucide-react";
 import { Topic, Chapter, SubTopic } from "../types";
 import { getLocalMCQsByTopic, getLocalMCQsBySubTopic } from "../utils/localDatabaseEngine";
@@ -415,7 +424,7 @@ export const TopicInteractionModal: React.FC<TopicInteractionModalProps> = ({
             {/* Quick Notes / Summary Section */}
             <div className="p-5 rounded-[20px] bg-slate-100/70 dark:bg-ink-900 border border-slate-200 dark:border-ink-600 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-disha-purple dark:text-disha-purple-light">
-                <Sparkles className="w-4 h-4 text-disha-purple" />
+                <AppIcon name="subjects" size={16} />
                 <span>Topic Overview & Key Objectives</span>
               </div>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-hindi">

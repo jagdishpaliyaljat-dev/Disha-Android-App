@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, ArrowRight, ShieldCheck, Trophy } from 'lucide-react';
+import { AppIcon } from "../ui/AppIcon";
+import { ArrowRight, ShieldCheck, Trophy } from 'lucide-react';
 import {
   loadAdMobConfig,
   isUserExemptFromAds,
@@ -92,7 +93,7 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
           </span>
           <span className="text-xs text-[var(--disha-text-muted)] font-medium">विशेष ऑफर</span>
         </div>
-        <Sparkles className="w-4 h-4 text-amber-500" />
+        <AppIcon name="star-badge" size={16} />
       </div>
 
       <div className="space-y-1">

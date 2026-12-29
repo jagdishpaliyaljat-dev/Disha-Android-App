@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { AppIcon } from "./ui/AppIcon";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  Sparkles,
   Send,
   Mic,
   MicOff,
@@ -1261,7 +1261,7 @@ ${stepsMarkdown}
                       <div className="min-w-0 flex-1 space-y-1.5">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0F0B1F]/45 border border-white/20 text-xs font-semibold text-white">
-                            <Sparkles className="w-3 h-3 text-amber-300 shrink-0" />
+                            <AppIcon name="disha-ai" size={14} className="shrink-0" />
                             <span>Personalized AI</span>
                           </span>
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0F0B1F]/35 text-xs font-medium text-white/95 truncate max-w-[200px]">
@@ -1447,7 +1447,7 @@ ${stepsMarkdown}
                         onClick={() => handleSendMessage(chip.prompt)}
                         className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full bg-[var(--disha-bg-surface)] hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/15 border border-[var(--disha-border-subtle)] hover:border-disha-purple/45 text-xs font-semibold text-[var(--disha-text-secondary)] hover:text-disha-purple-deep dark:hover:text-disha-purple-light cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                       >
-                        <Sparkles className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light shrink-0" />
+                        <AppIcon name="disha-ai" size={14} className="shrink-0" />
                         <span>{chip.label}</span>
                       </motion.button>
                     ))}

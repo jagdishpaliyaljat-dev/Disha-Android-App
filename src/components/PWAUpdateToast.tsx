@@ -1,7 +1,8 @@
 import React from "react";
+import { AppIcon } from "./ui/AppIcon";
 import { Capacitor } from '@capacitor/core';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { RefreshCw, X, Sparkles } from 'lucide-react';
+import { RefreshCw, X } from 'lucide-react';
 
 export const PWAUpdateToast: React.FC = () => {
   if (Capacitor.isNativePlatform()) {
@@ -29,7 +30,7 @@ const PWAUpdateToastInner: React.FC = () => {
   return (
     <div className="fixed bottom-20 md:bottom-6 left-3 right-3 sm:left-auto sm:right-6 z-50 sm:max-w-sm sm:w-full bg-slate-900 dark:bg-ink-800 text-white p-3.5 sm:p-4 rounded-3xl shadow-2xl border border-disha-purple/30 flex items-center gap-3 sm:gap-4 transition-ui">
       <div className="w-10 h-10 rounded-2xl bg-disha-purple/20 text-disha-purple-light flex items-center justify-center shrink-0">
-        <Sparkles className="w-5 h-5" />
+        <AppIcon name="update-rocket" size={20} />
       </div>
       <div className="flex-1 min-w-0">
         <h4 className="text-xs font-semibold text-disha-purple-light">Update Available</h4>

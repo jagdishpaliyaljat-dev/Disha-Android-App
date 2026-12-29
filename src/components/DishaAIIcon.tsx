@@ -15,7 +15,6 @@ export interface DishaAIIconProps {
 export const DishaAIIcon: React.FC<DishaAIIconProps> = ({
   size = 24,
   className = "",
-  glow = false,
 }) => {
   const numericSize =
     typeof size === "number"
@@ -26,9 +25,7 @@ export const DishaAIIcon: React.FC<DishaAIIconProps> = ({
     <AppIcon
       name="disha-ai"
       size={numericSize}
-      className={`rounded-full ${
-        glow ? "drop-shadow-[0_0_6px_rgba(167,139,250,0.65)]" : ""
-      } ${className}`}
+      className={`rounded-full ${className}`}
     />
   );
 };

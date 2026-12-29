@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { AppIcon } from "./ui/AppIcon";
 import { motion } from "motion/react";
 import { staggerContainer, staggerItem } from "../utils/motionPresets";
 import { AnimatedCount } from "./motion/AnimatedCount";
@@ -10,7 +11,6 @@ import { isDueToday, getTodayDateString } from "../utils/revision";
 import {
   ArrowLeft,
   Bookmark,
-  Sparkles,
   ChevronRight,
   TrendingUp,
   AlertCircle,
@@ -376,7 +376,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
         {(chapter.topics || []).length === 0 && (
           <div className="col-span-full rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/20 p-6 shadow-xs flex flex-col items-center text-center gap-2">
             <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-300/50 dark:border-amber-700/50 flex items-center justify-center text-amber-600 dark:text-amber-400">
-              <Sparkles className="w-6 h-6" />
+              <AppIcon name="subjects" size={24} />
             </div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white font-hindi">
               इस चैप्टर के टॉपिक्स जल्द आ रहे हैं

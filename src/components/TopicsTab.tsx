@@ -5,6 +5,7 @@ import { AnimatedCount } from "./motion/AnimatedCount";
 import { NativeInFeedAdCard } from "./ads/NativeInFeedAdCard";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { useBackHandler } from "../hooks/useBackHandler";
+import { AppIcon } from "./ui/AppIcon";
 import {
   Chapter,
   ProgressStore,
@@ -28,7 +29,6 @@ import {
   Shield,
   Compass,
   FileText,
-  Sparkles,
   Layers,
   Play,
   FileDown,
@@ -99,25 +99,25 @@ interface TopicsTabProps {
 const renderSubjectIcon = (iconName?: string, className = "w-6 h-6") => {
   switch (iconName) {
     case "TrendingUp":
-      return <TrendingUp className={className} />;
+      return <AppIcon name="analytics" size={24} />;
     case "Landmark":
       return <Landmark className={className} />;
     case "Globe":
-      return <Globe className={className} />;
+      return <AppIcon name="website" size={24} />;
     case "BookOpen":
-      return <BookOpen className={className} />;
+      return <AppIcon name="subjects" size={24} />;
     case "Cpu":
       return <Cpu className={className} />;
     case "Award":
-      return <Award className={className} />;
+      return <AppIcon name="leaderboard" size={24} />;
     case "Shield":
-      return <Shield className={className} />;
+      return <AppIcon name="privacy-shield" size={24} />;
     case "Compass":
       return <Compass className={className} />;
     case "FileText":
-      return <FileText className={className} />;
+      return <AppIcon name="pyq-vault" size={24} />;
     default:
-      return <Sparkles className={className} />;
+      return <AppIcon name="subjects" size={24} />;
   }
 };
 

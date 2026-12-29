@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
+import { AppIcon } from "./ui/AppIcon";
 import {
   X,
-  Sparkles,
   Zap,
   Sliders,
   BookOpen,
@@ -154,7 +154,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
           <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <div className="w-10 h-10 rounded-2xl bg-disha-purple text-white flex items-center justify-center shadow-sm shadow-disha-purple/25 shrink-0">
-                <Sparkles className="w-5 h-5 text-white" />
+                <AppIcon name="custom-test" size={20} />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -543,7 +543,7 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
               onClick={() => handleCreateTest()}
               className="flex-1 min-h-[48px] py-3.5 px-5 bg-disha-purple hover:bg-disha-purple-deep active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-2xl font-bold text-xs sm:text-sm shadow-lg shadow-disha-purple/25 flex items-center justify-center gap-2 transition-[background-color,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple focus-visible:ring-offset-2"
             >
-              <Sparkles className="w-4 h-4 text-white shrink-0" />
+              <AppIcon name="custom-test" size={16} className="shrink-0" />
               <span className="truncate">
                 Create {Math.min(requestedCount, selectedQuestions.length)}-Question Smart Test
               </span>

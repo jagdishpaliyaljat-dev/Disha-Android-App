@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { X, Check, Copy, Share2, Sparkles } from "lucide-react";
+import { X, Check, Copy, Share2 } from "lucide-react";
 import { triggerHaptic } from "../utils/audioFeedback";
 import { trackShareClick } from "../utils/analytics";
 import { showAppToast } from "../utils/adminToast";
@@ -152,7 +152,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
             {/* Content Preview Box */}
             <div className="p-3.5 rounded-[20px] bg-slate-50 dark:bg-ink-900 border border-slate-200 dark:border-ink-600">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-disha-purple dark:text-disha-purple-light mb-1">
-                <Sparkles className="w-3 h-3" aria-hidden="true" />
+                <AppIcon name="invite-friends" size={14} />
                 <span>{data.category || "Disha PYQ Practice"}</span>
               </div>
               <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-50 leading-snug line-clamp-2 font-hindi">

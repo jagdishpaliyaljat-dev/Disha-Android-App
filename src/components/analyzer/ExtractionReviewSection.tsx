@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { AppIcon } from "../ui/AppIcon";
 import { motion } from "motion/react";
 import { ExtractedQuestionDraft } from "../../types";
 import {
@@ -7,7 +8,6 @@ import {
   Trash2,
   Plus,
   ArrowLeft,
-  Sparkles,
   FileCheck,
 } from "lucide-react";
 
@@ -216,7 +216,7 @@ export const ExtractionReviewSection: React.FC<ExtractionReviewSectionProps> = (
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4" />
+                <AppIcon name="paper-scan" size={16} />
                 <span>Question Bank se match karein</span>
               </>
             )}

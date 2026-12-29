@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from "react";
+import { AppIcon } from "../ui/AppIcon";
 import {
   X,
   Search,
   CheckSquare,
   Square,
-  Sparkles,
   Shuffle,
   Check,
   BookOpen,
@@ -230,7 +230,7 @@ export const CustomQuestionPickerModal: React.FC<CustomQuestionPickerModalProps>
         <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5">
           {filteredQuestions.length === 0 ? (
             <div className="text-center py-16 text-slate-500 dark:text-slate-400">
-              <Sparkles className="w-10 h-10 text-amber-500 mx-auto mb-2 opacity-50" />
+              <AppIcon name="custom-test" size={40} className="mx-auto mb-2 opacity-50" />
               <p className="text-sm font-bold">No questions found.</p>
               <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
                 Please try a different search keyword or select another tab.

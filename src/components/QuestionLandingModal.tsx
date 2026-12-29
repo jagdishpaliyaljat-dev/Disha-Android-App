@@ -1,5 +1,6 @@
 import * as React from "react";
-import { CheckCircle2, XCircle, Sparkles, BookOpen, X, ArrowRight, Share2, ChevronRight } from "lucide-react";
+import { AppIcon } from "./ui/AppIcon";
+import { CheckCircle2, XCircle, BookOpen, X, ArrowRight, Share2, ChevronRight } from "lucide-react";
 import { Question } from "../types";
 import { navigateInApp } from "../utils/routeNavigation";
 import { getPublicShareOrigin } from "../config/siteConfig";
@@ -194,7 +195,7 @@ export const QuestionLandingModal: React.FC<QuestionLandingModalProps> = ({
               onClick={() => onExplainWithAI(question)}
               className="flex-1 min-w-[160px] px-4 py-2.5 rounded-xl bg-white dark:bg-transparent border border-disha-purple/40 dark:border-disha-purple-light/40 text-disha-purple dark:text-disha-purple-light text-xs font-bold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
-              <Sparkles className="w-4 h-4" />
+              <AppIcon name="pyq-vault" size={16} />
               <span>Explain with Disha AI</span>
             </button>
           )}
