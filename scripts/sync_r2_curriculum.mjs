@@ -394,7 +394,7 @@ async function main() {
       `broadcast_notifications?select=id,title,hindi_title,message,hindi_message,category,priority,target_exam,action_type,action_url,action_payload,sent_by,created_at,expires_at,is_active&is_active=eq.true&created_at=gte.${encodeURIComponent(broadcastSinceIso)}&order=created_at.desc&limit=50`
     ).catch(() => []),
     fetchSupabaseRest(
-      'live_tests?select=id,title,hindi_title,exam_category,status,duration_minutes,total_marks,marks_per_question,negative_marking,question_count,instructions,participant_count,start_time,end_time,is_premium,created_at,updated_at&order=created_at.desc&limit=100'
+      'live_tests?select=id,title,hindi_title,exam_category,status,duration_minutes,total_marks,marks_per_question,negative_marking,question_count,instructions,participant_count,start_time,end_time,created_at,updated_at&order=created_at.desc&limit=100'
     ).catch(() => []),
     fetchSupabaseRest('pyq_papers?select=*&is_published=eq.true&order=paper_year.desc').catch(() => []),
   ]);

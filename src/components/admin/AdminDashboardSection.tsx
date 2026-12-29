@@ -83,7 +83,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
           fetchRegisteredUserCounts(),
           supabase.from("live_tests").select("id", { count: "exact", head: true }),
           supabase.from("pyq_papers").select("id", { count: "exact", head: true }),
-          supabase.from("questions").select("id", { count: "exact", head: true }).is("deleted_at", null),
+          supabase.from("questions").select("id", { count: "estimated", head: true }).is("deleted_at", null),
           supabase.from("question_reports").select("id", { count: "exact", head: true }).eq("status", "pending"),
         ]);
         const fetchedUsers = Array.isArray(usersRes?.users) ? usersRes.users : [];

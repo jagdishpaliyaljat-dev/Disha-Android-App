@@ -175,6 +175,25 @@ async function broadcastRoomEvent(record: LiveBattleRoomRecord): Promise<void> {
 async function syncBattleRecordToCloud(record: LiveBattleRoomRecord): Promise<void> {
   if (!isSupabaseConfigured()) return;
   try {
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData?.session?.user) {
+      // Guest / signed-out battle stays local & over realtime broadcast without 401 noise
+      return;
+    }
+    const safeInt = (val: unknown, fallback = 0): number => {
+      const n = Number(val);
+      return Number.isFinite(n) ? Math.round(n) : fallback;
+    };
+    const safeNullableInt = (val: unknown): number | null => {
+      if (val === null || val === undefined || val === "") return null;
+      const n = Number(val);
+      return Number.isFinite(n) ? Math.round(n) : null;
+    };
+    const safeNullableNumeric = (val: unknown): number | null => {
+      if (val === null || val === undefined || val === "") return null;
+      const n = Number(val);
+      return Number.isFinite(n) ? n : null;
+    };
     await supabase.from("battle_telemetry").upsert({
       id: record.id,
       room_code: record.roomCode,
@@ -182,20 +201,20 @@ async function syncBattleRecordToCloud(record: LiveBattleRoomRecord): Promise<vo
       host_name: record.hostName,
       host_avatar: record.hostAvatar,
       status: record.status,
-      question_count: record.questionCount,
-      time_per_question_sec: record.timePerQuestionSec,
+      question_count: Math.max(0, safeInt(record.questionCount, 0)),
+      time_per_question_sec: Math.max(0, safeInt(record.timePerQuestionSec, 0)),
       category: record.category,
-      active_player_count: record.activePlayerCount,
-      total_player_count: record.totalPlayerCount,
+      active_player_count: Math.max(0, safeInt(record.activePlayerCount, 0)),
+      total_player_count: Math.max(0, safeInt(record.totalPlayerCount, 0)),
       players: record.players,
       winner_name: record.winnerName || null,
-      winner_score: record.winnerScore || null,
+      winner_score: safeNullableInt(record.winnerScore),
       winner_avatar: record.winnerAvatar || null,
-      winner_accuracy: record.winnerAccuracy || null,
+      winner_accuracy: safeNullableNumeric(record.winnerAccuracy),
       created_at: record.createdAt,
       started_at: record.startedAt || null,
       ended_at: record.endedAt || null,
-      last_heartbeat: record.lastHeartbeat || Date.now(),
+      last_heartbeat: safeInt(record.lastHeartbeat, Date.now()),
       updated_at: new Date().toISOString(),
     });
   } catch (err) {

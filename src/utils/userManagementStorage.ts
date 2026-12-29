@@ -21,6 +21,9 @@ export function setLocalUsersDirectory(users: UserProfile[]): void {
   inMemoryUsersDirectory = users;
 }
 
+const registerRoleCacheKey = (uid: string) => `disha_profile_role_cache_v1_${uid}`;
+const registerInFlightByUid = new Map<string, Promise<void>>();
+
 export async function registerUserToDirectory(
   profile: UserProfile,
   options?: { skipCloudWrite?: boolean }
@@ -40,6 +43,12 @@ export async function registerUserToDirectory(
     return;
   }
 
+  const existingInFlight = registerInFlightByUid.get(profile.id);
+  if (existingInFlight) {
+    return await existingInFlight;
+  }
+
+  const run = (async () => {
   try {
     // Only write to Supabase profiles if the active auth session matches profile.id
     const { data: { session } } = await supabase.auth.getSession();
@@ -67,9 +76,40 @@ export async function registerUserToDirectory(
       } catch (_) {}
     } else if (finalRole !== "admin") {
       try {
-        const query: any = supabase.from("profiles").select("role, signup_platform").eq("id", profile.id);
-        const res = typeof query?.maybeSingle === "function" ? await query.maybeSingle() : await query;
-        const existing = res?.data;
+        const roleKey = registerRoleCacheKey(profile.id);
+        let existing: any = null;
+        let cacheHit = false;
+        if (typeof localStorage !== "undefined") {
+          try {
+            const raw = localStorage.getItem(roleKey);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && typeof parsed.ts === "number" && Date.now() - parsed.ts < 30 * 60_000) {
+                existing = parsed;
+                cacheHit = true;
+              }
+            }
+          } catch {}
+        }
+        if (!cacheHit) {
+          const query: any = supabase.from("profiles").select("role, signup_platform").eq("id", profile.id);
+          const res = typeof query?.maybeSingle === "function" ? await query.maybeSingle() : await query;
+          existing = res?.data;
+          const rowObj = Array.isArray(existing) ? existing[0] : existing;
+          if (rowObj && typeof localStorage !== "undefined") {
+            try {
+              localStorage.setItem(
+                roleKey,
+                JSON.stringify({
+                  role: rowObj.role || null,
+                  staff_role: rowObj.staff_role || null,
+                  signup_platform: rowObj.signup_platform || null,
+                  ts: Date.now(),
+                })
+              );
+            } catch {}
+          }
+        }
         existingSignupPlatform = existing?.signup_platform || (Array.isArray(existing) ? existing[0]?.signup_platform : null) || null;
         if (existing?.role === "admin" || (Array.isArray(existing) && existing[0]?.role === "admin")) {
           finalRole = "admin";
@@ -120,10 +160,20 @@ export async function registerUserToDirectory(
       lastRegisterUpsert?.key === registerSignature && registerNow - lastRegisterUpsert.ts < 120_000;
 
     if (!isDuplicateRegister) {
-      const { error } = await supabase.from("profiles").upsert(
+      let { error } = await supabase.from("profiles").upsert(
         upsertRow,
         { onConflict: "id" }
       );
+      if (
+        error &&
+        upsertRow.phone &&
+        (error.code === "23505" || /idx_profiles_unique_phone|unique.*phone/i.test(String(error.message || "")))
+      ) {
+        const retryRow = { ...upsertRow };
+        delete retryRow.phone;
+        const retryRes = await supabase.from("profiles").upsert(retryRow, { onConflict: "id" });
+        error = retryRes.error;
+      }
       if (error) {
         console.warn("registerUserToDirectory Supabase note:", error.message);
       } else {
@@ -132,7 +182,13 @@ export async function registerUserToDirectory(
     }
   } catch (err) {
     console.warn("registerUserToDirectory skipped/offline:", err);
+  } finally {
+    registerInFlightByUid.delete(profile.id);
   }
+  })();
+
+  registerInFlightByUid.set(profile.id, run);
+  return await run;
 }
 
 export function getLocalAuditLogs(): AdminAuditLog[] {
@@ -325,10 +381,10 @@ export async function fetchRegisteredUserCounts(): Promise<{
 }> {
   try {
     const [totalRes, adminRes, androidRes, webRes] = await Promise.all([
-      supabase.from("profiles").select("*", { count: "exact", head: true }),
-      supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "admin"),
-      supabase.from("profiles").select("*", { count: "exact", head: true }).eq("signup_platform", "android"),
-      supabase.from("profiles").select("*", { count: "exact", head: true }).eq("signup_platform", "web"),
+      supabase.from("profiles").select("id", { count: "exact", head: true }),
+      supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "admin"),
+      supabase.from("profiles").select("id", { count: "exact", head: true }).eq("signup_platform", "android"),
+      supabase.from("profiles").select("id", { count: "exact", head: true }).eq("signup_platform", "web"),
     ]);
 
     if (totalRes.error) {
@@ -646,16 +702,16 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
       todayQRes,
       yestQRes,
     ] = await Promise.allSettled([
-      supabase.from("profiles").select("*", { count: "exact", head: true }).gte("created_at", startOfToday),
-      supabase.from("profiles").select("*", { count: "exact", head: true }).gte("created_at", startOfYesterday).lt("created_at", startOfToday),
+      supabase.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", startOfToday),
+      supabase.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", startOfYesterday).lt("created_at", startOfToday),
       fetchDauHistoryFromActivityLogs(7),
       supabase
         .from("profiles")
         .select("id, email, role, last_active_at, created_at")
         .or(`last_active_at.gte.${startOfYesterday},and(last_active_at.is.null,created_at.gte.${startOfYesterday})`),
-      supabase.from("profiles").select("*", { count: "exact", head: true }),
-      supabase.from("quiz_attempts").select("*", { count: "exact", head: true }).gte("created_at", startOfToday),
-      supabase.from("quiz_attempts").select("*", { count: "exact", head: true }).gte("created_at", startOfYesterday).lt("created_at", startOfToday),
+      supabase.from("profiles").select("id", { count: "exact", head: true }),
+      supabase.from("quiz_attempts").select("id", { count: "exact", head: true }).gte("created_at", startOfToday),
+      supabase.from("quiz_attempts").select("id", { count: "exact", head: true }).gte("created_at", startOfYesterday).lt("created_at", startOfToday),
     ]);
 
     if (todayRegRes.status === "fulfilled" && !todayRegRes.value.error && todayRegRes.value.count !== null) {

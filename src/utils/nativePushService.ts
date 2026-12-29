@@ -10,19 +10,52 @@ let latestUserId: string | null = null;
 async function upsertFcmToken(token: string, userId: string | null): Promise<void> {
   if (!token || !isSupabaseConfigured()) return;
   try {
-    const { error } = await supabase.from("fcm_tokens").upsert(
-      {
-        token,
-        user_id: userId || null,
-        platform: "android",
-        is_active: true,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "token" }
-    );
-    if (error) {
-      console.warn("[NativePush] Token upsert failed:", error.message);
+    const { data: sessionData } = await supabase.auth.getSession();
+    const sessionUid = sessionData?.session?.user?.id || null;
+    if (!sessionUid) {
+      // Skip cloud write while signed out / guest to avoid RLS 401/403 errors;
+      // token stays cached in localStorage and registers right after login.
+      return;
     }
+
+    if (!userId) {
+      const { error } = await (supabase as any).rpc("unregister_fcm_token", {
+        p_token: token,
+      });
+      if (error && error.code !== "PGRST202" && error.code !== "42883") {
+        console.warn("[NativePush] Token unregister failed:", error.message);
+      }
+      return;
+    }
+
+    if (userId !== sessionUid) return;
+
+    const { error: rpcError } = await (supabase as any).rpc("register_fcm_token", {
+      p_token: token,
+      p_platform: "android",
+    });
+
+    if (!rpcError) return;
+
+    // Fallback only if RPC is not deployed yet in target environment
+    if (rpcError.code === "PGRST202" || rpcError.code === "42883") {
+      const { error } = await supabase.from("fcm_tokens").upsert(
+        {
+          token,
+          user_id: sessionUid,
+          platform: "android",
+          is_active: true,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "token" }
+      );
+      if (error) {
+        console.warn("[NativePush] Token upsert failed:", error.message);
+      }
+      return;
+    }
+
+    console.warn("[NativePush] Token register RPC failed:", rpcError.message);
   } catch (err) {
     console.warn("[NativePush] Token upsert note:", err);
   }

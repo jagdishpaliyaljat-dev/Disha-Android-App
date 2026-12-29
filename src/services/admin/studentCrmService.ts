@@ -633,7 +633,7 @@ export async function fetchStudent360Profile(
         auditRes,
         activityRes,
       ] = await Promise.allSettled([
-        supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
+        supabase.from('profiles').select('id,email,display_name,photo_url,phone,role,staff_role,staff_status,status,blocked,account_restricted_until,restriction_reason,suspicious_flag,suspicious_reason,session_revoked_at,deletion_requested_at,deletion_status,target_exam,daily_goal_questions,streak_days,signup_platform,is_premium,premium_plan,premium_plan_id,premium_until,vip_expiry,last_login_at,last_active_at,created_at,updated_at').eq('id', userId).maybeSingle(),
         supabase.from('user_sessions').select('*').eq('user_id', userId).order('started_at', { ascending: false }).limit(20),
         supabase.from('quiz_attempts').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(30),
         supabase.from('attempts').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(30),

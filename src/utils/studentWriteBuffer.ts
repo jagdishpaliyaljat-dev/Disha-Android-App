@@ -933,27 +933,10 @@ export async function commitWeeklyStatsDeltaIdempotent(
           } catch {}
         }
 
-        // Audit P1-7: mirror the committed weekly totals to the cloud
-        // `leaderboard_entries` table so WeeklyLeaderboard is genuinely
-        // cross-user. Fire-and-forget: local stats stay authoritative
-        // offline; RLS rejects rows whose user_id is not the auth uid
-        // (guests), which is fine — they simply stay device-local.
-        void import("./leaderboardManagerService")
-          .then(({ LeaderboardManagerService }) =>
-            LeaderboardManagerService.upsertOwnWeeklyEntry({
-              userId: updated.userId,
-              userName: updated.userName,
-              userPhoto: updated.userPhoto || undefined,
-              weekId: updated.weekId,
-              totalAttempted: updated.totalAttempted,
-              totalCorrect: updated.totalCorrect,
-              averageAccuracy: updated.averageAccuracy,
-              totalPoints: updated.totalPoints,
-              streakDays: 0,
-              updatedAt: updated.updatedAt,
-            })
-          )
-          .catch(() => {});
+        // Rankings are computed server-side by `get_weekly_leaderboard` RPC directly
+        // from `quiz_attempts`, `attempts`, and `live_test_submissions`. Direct client
+        // writes to `leaderboard_entries` are restricted to admins by RLS (20261208),
+        // so students keep their device-local cache without triggering 403 noise.
 
         result = { committed: true, skippedDuplicate: false };
       } catch (err) {

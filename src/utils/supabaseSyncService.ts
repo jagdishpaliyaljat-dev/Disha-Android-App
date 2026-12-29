@@ -302,20 +302,65 @@ export async function fetchAllServerQuestions(options?: { sinceIso?: string }): 
       return deltaRows;
     }
 
-    const { count, error } = await supabase
-      .from("questions")
-      .select("id", { count: "exact", head: true })
-      .is("deleted_at", null);
+    let total: number | null = null;
+    try {
+      const { count, error } = await supabase
+        .from("questions")
+        .select("id", { count: "exact", head: true })
+        .is("deleted_at", null);
 
-    if (error) {
-      const detail = [error.message, error.code, error.details, error.hint].filter(Boolean).join(" | ") || "Empty HEAD/network error";
-      throw new Error(`Could not get questions count: ${detail}`);
+      if (!error && typeof count === "number" && count > 0) {
+        total = count;
+      } else if (error) {
+        console.warn(
+          "[supabaseSyncService] Exact questions count failed; falling back to dynamic pagination:",
+          [error.message, error.code, error.details, error.hint].filter(Boolean).join(" | ") || "Empty HEAD/network error"
+        );
+      }
+    } catch (countErr) {
+      console.warn("[supabaseSyncService] Exact questions count threw; falling back to dynamic pagination:", countErr);
     }
 
-    const total = typeof count === "number" && count > 0 ? count : 10000;
-    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const fetchPage = (from: number, to: number) =>
+      fetchQuestionsPageWithRetry(async () => {
+        const buildQuery = (cols: string) =>
+          supabase
+            .from("questions")
+            .select(cols)
+            .is("deleted_at", null)
+            .order("id", { ascending: true })
+            .range(from, to);
+        const primaryCols = structuredColumnsUnavailable ? CORE_QUESTION_SELECT : STRUCTURED_QUESTION_SELECT;
+        let r = await buildQuery(primaryCols);
+        if (r?.error && !structuredColumnsUnavailable && isMissingColumnError(r.error)) {
+          structuredColumnsUnavailable = true;
+          r = await buildQuery(CORE_QUESTION_SELECT);
+        }
+        return r;
+      });
 
     const allQuestions: any[] = [];
+    if (total === null) {
+      // Dynamic pagination fallback when HEAD count times out
+      const maxFallbackPages = 100;
+      for (let page = 0; page < maxFallbackPages; page++) {
+        const from = page * pageSize;
+        const to = from + pageSize - 1;
+        const res = await fetchPage(from, to);
+        if (res.error) {
+          const detail = [res.error.message, res.error.code, res.error.details].filter(Boolean).join(" | ") || "Unknown query error";
+          throw new Error(`Failed to fetch questions page: ${detail}`);
+        }
+        const rows = Array.isArray(res.data) ? res.data : [];
+        allQuestions.push(...rows);
+        if (rows.length < pageSize) {
+          break;
+        }
+      }
+      return allQuestions;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
     const batchSize = 2;
     for (let start = 0; start < totalPages; start += batchSize) {
       const end = Math.min(start + batchSize, totalPages);
@@ -323,24 +368,7 @@ export async function fetchAllServerQuestions(options?: { sinceIso?: string }): 
       for (let page = start; page < end; page++) {
         const from = page * pageSize;
         const to = from + pageSize - 1;
-        batchPromises.push(
-          fetchQuestionsPageWithRetry(async () => {
-            const buildQuery = (cols: string) =>
-              supabase
-                .from("questions")
-                .select(cols)
-                .is("deleted_at", null)
-                .order("id", { ascending: true })
-                .range(from, to);
-            const primaryCols = structuredColumnsUnavailable ? CORE_QUESTION_SELECT : STRUCTURED_QUESTION_SELECT;
-            let r = await buildQuery(primaryCols);
-            if (r?.error && !structuredColumnsUnavailable && isMissingColumnError(r.error)) {
-              structuredColumnsUnavailable = true;
-              r = await buildQuery(CORE_QUESTION_SELECT);
-            }
-            return r;
-          })
-        );
+        batchPromises.push(fetchPage(from, to));
       }
 
       const results = await Promise.all(batchPromises);
@@ -3208,6 +3236,18 @@ export async function toggleBookmarkInSupabase(questionId: string, bookmarked: b
   }
 }
 
+const profileFetchCache = new Map<string, { data: any; ts: number }>();
+const profileFetchInFlight = new Map<string, Promise<any | null>>();
+const PROFILE_FETCH_CACHE_TTL_MS = 10_000;
+
+export function invalidateUserProfileCache(userId?: string): void {
+  if (userId) {
+    profileFetchCache.delete(userId);
+  } else {
+    profileFetchCache.clear();
+  }
+}
+
 export async function fetchUserProfileFromSupabase(userId?: string): Promise<any | null> {
   if (!isSupabaseConfigured()) return null;
   try {
@@ -3219,43 +3259,67 @@ export async function fetchUserProfileFromSupabase(userId?: string): Promise<any
     const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
     if (!uid || uid === "student_default" || String(uid).startsWith("guest_") || !UUID_REGEX.test(uid)) return null;
 
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("id,email,display_name,photo_url,role,staff_role,staff_status,staff_permissions,assigned_subjects,status,blocked,account_restricted_until,restriction_reason,session_revoked_at,deletion_status,is_premium,premium_plan,premium_until,streak_days,created_at,updated_at")
-      .eq("id", uid)
-      .maybeSingle();
+    const cached = profileFetchCache.get(uid);
+    if (cached && Date.now() - cached.ts < PROFILE_FETCH_CACHE_TTL_MS) {
+      return cached.data;
+    }
 
-    if (error) throw error;
-    if (!data) return null;
+    const inFlight = profileFetchInFlight.get(uid);
+    if (inFlight) {
+      return await inFlight;
+    }
 
-    const staffRole = data.staff_role || (data.role === "admin" ? "admin" : "student");
+    const req = (async (): Promise<any | null> => {
+      try {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("id,email,display_name,photo_url,role,staff_role,staff_status,staff_permissions,assigned_subjects,status,blocked,account_restricted_until,restriction_reason,session_revoked_at,deletion_status,is_premium,premium_plan,premium_until,streak_days,created_at,updated_at")
+          .eq("id", uid)
+          .maybeSingle();
 
-    return {
-      id: data.id,
-      uid: data.id,
-      email: data.email || "",
-      name: data.display_name || "Student",
-      displayName: data.display_name || "Student",
-      photoURL: data.photo_url || "",
-      role: staffRole,
-      staffRole: data.staff_role,
-      staffStatus: data.staff_status || "active",
-      staffPermissions: data.staff_permissions,
-      assignedSubjects: data.assigned_subjects,
-      status: data.status || "active",
-      blocked: Boolean(data.blocked || data.status === "blocked"),
-      accountRestrictedUntil: data.account_restricted_until || null,
-      restrictionReason: data.restriction_reason || null,
-      sessionRevokedAt: data.session_revoked_at || null,
-      deletionStatus: data.deletion_status || undefined,
-      isPremium: Boolean(data.is_premium),
-      premiumPlan: data.premium_plan || undefined,
-      premiumUntil: data.premium_until || undefined,
-      streakDays: Number(data.streak_days || 0),
-      streak: Number(data.streak_days || 0),
-      createdAt: data.created_at,
-      updatedAt: data.updated_at
-    };
+        if (error) throw error;
+        if (!data) return null;
+
+        const staffRole = data.staff_role || (data.role === "admin" ? "admin" : "student");
+
+        const mapped = {
+          id: data.id,
+          uid: data.id,
+          email: data.email || "",
+          name: data.display_name || "Student",
+          displayName: data.display_name || "Student",
+          photoURL: data.photo_url || "",
+          role: staffRole,
+          staffRole: data.staff_role,
+          staffStatus: data.staff_status || "active",
+          staffPermissions: data.staff_permissions,
+          assignedSubjects: data.assigned_subjects,
+          status: data.status || "active",
+          blocked: Boolean(data.blocked || data.status === "blocked"),
+          accountRestrictedUntil: data.account_restricted_until || null,
+          restrictionReason: data.restriction_reason || null,
+          sessionRevokedAt: data.session_revoked_at || null,
+          deletionStatus: data.deletion_status || undefined,
+          isPremium: Boolean(data.is_premium),
+          premiumPlan: data.premium_plan || undefined,
+          premiumUntil: data.premium_until || undefined,
+          streakDays: Number(data.streak_days || 0),
+          streak: Number(data.streak_days || 0),
+          createdAt: data.created_at,
+          updatedAt: data.updated_at
+        };
+        profileFetchCache.set(uid, { data: mapped, ts: Date.now() });
+        return mapped;
+      } catch (e: any) {
+        console.warn("[Supabase] Profile fetch error:", e.message);
+        return null;
+      } finally {
+        profileFetchInFlight.delete(uid);
+      }
+    })();
+
+    profileFetchInFlight.set(uid, req);
+    return await req;
   } catch (e: any) {
     console.warn("[Supabase] Profile fetch error:", e.message);
     return null;
@@ -3266,6 +3330,7 @@ export async function fetchUserProfileFromSupabase(userId?: string): Promise<any
 // skipped so profile-state churn cannot storm POST /profiles (each upsert
 // also fires realtime, which app listeners turn into more fetches).
 let lastProfileUpsert: { key: string; ts: number } | null = null;
+const profileSyncInFlight = new Map<string, Promise<boolean>>();
 
 export async function syncUserProfileToSupabase(profile: any): Promise<boolean> {
   if (!isSupabaseConfigured() || !profile) return false;
@@ -3274,7 +3339,12 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
   if (!uid || uid === "student_default" || String(uid).startsWith("guest_") || !UUID_REGEX.test(uid)) {
     return false;
   }
+  const existingSync = profileSyncInFlight.get(uid);
+  if (existingSync) {
+    return await existingSync;
+  }
 
+  const syncReq = (async (): Promise<boolean> => {
   try {
     // If an active session exists matching the UID, allow potential admin privileges if authorized
     const { data: { session } } = await supabase.auth.getSession();
@@ -3425,10 +3495,21 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
       lastProfileUpsert?.key === syncSignature && nowMs - lastProfileUpsert.ts < 15 * 60_000;
 
     if (!isDuplicateSync) {
-      const { error } = await supabase.from("profiles").upsert(upsertPayload, { onConflict: "id" });
+      let { error } = await supabase.from("profiles").upsert(upsertPayload, { onConflict: "id" });
+      if (
+        error &&
+        upsertPayload.phone &&
+        (error.code === "23505" || /idx_profiles_unique_phone|unique.*phone/i.test(String(error.message || "")))
+      ) {
+        const retryPayload = { ...upsertPayload };
+        delete retryPayload.phone;
+        const retryRes = await supabase.from("profiles").upsert(retryPayload, { onConflict: "id" });
+        error = retryRes.error;
+      }
 
       if (error) throw error;
       lastProfileUpsert = { key: syncSignature, ts: nowMs };
+      invalidateUserProfileCache(uid);
     }
 
     // Record one login/app session per browser/app session so Admin Login History stays populated
@@ -3458,7 +3539,13 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
   } catch (e: any) {
     console.warn("[Supabase] Profile sync error:", e.message);
     return false;
+  } finally {
+    profileSyncInFlight.delete(uid);
   }
+  })();
+
+  profileSyncInFlight.set(uid, syncReq);
+  return await syncReq;
 }
 
 let lastActivePingUserId: string | null = null;

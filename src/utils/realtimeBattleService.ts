@@ -926,6 +926,14 @@ export class RealtimeBattleManager {
   }
 
   private setupAndSubscribeChannel(channel: any): void {
+    if (
+      !channel ||
+      channel.joinedOnce ||
+      channel.state === "joined" ||
+      channel.state === "joining"
+    ) {
+      return;
+    }
     this.channel = channel;
 
     // Listen to broadcast events

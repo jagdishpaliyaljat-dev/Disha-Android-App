@@ -83,7 +83,7 @@ export async function fetchPDFConfigFromCloud(): Promise<AdminPDFConfig> {
   if (!isSupabaseConfigured()) return local;
   try {
     const { data, error } = await supabase
-      .from("app_config")
+      .from("app_settings")
       .select("value")
       .eq("key", "pdf_export_config")
       .maybeSingle();
@@ -120,7 +120,7 @@ export async function savePDFConfigToCloud(
   }
 
   try {
-    const { error } = await supabase.from("app_config").upsert(
+    const { error } = await supabase.from("app_settings").upsert(
       {
         key: "pdf_export_config",
         value: payload,

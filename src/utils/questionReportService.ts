@@ -329,22 +329,9 @@ export async function submitQuestionReport(input: SubmitReportInput): Promise<{
           updated_at: report.reportedAt,
         };
 
-        const { error: repErr } = await supabase.from("question_reports").upsert([
-          {
-            ...baseRow,
-            audit_logs: report.auditLogs ? JSON.stringify(report.auditLogs) : null,
-          },
-        ]);
+        const { error: repErr } = await supabase.from("question_reports").upsert([baseRow]);
         if (repErr) {
-          if (repErr.message.includes("audit_logs") || repErr.message.includes("schema cache")) {
-            try {
-              await supabase.from("question_reports").upsert([baseRow]);
-            } catch {
-              // Ignore fallback upsert error
-            }
-          } else {
-            console.info("[QuestionReportService] Cloud report staging notice:", repErr.message);
-          }
+          console.info("[QuestionReportService] Cloud report staging notice:", repErr.message);
         }
       } catch (cloudErr) {
         console.info("[QuestionReportService] Cloud report staging fallback active:", cloudErr);
