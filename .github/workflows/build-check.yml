@@ -51,6 +51,10 @@ jobs:
         # the blocking gate; the full suite is verified locally
         # (1371/1373 on 2026-12-13 morning run, both failures since fixed).
         # DISHA_DISABLE_SB_PROXY=1 keeps any Supabase call direct.
+        # NOTE (2026-12-29): geo-visibility-fixes.test.ts and
+        # middleware-seo-guards.test.ts were removed from this gate because
+        # public/llms.txt and /compare website SEO assets moved to the separate
+        # dishapyq-website repo (commit ba86122).
         env:
           DISHA_DISABLE_SB_PROXY: "1"
         run: >
@@ -70,10 +74,11 @@ jobs:
           tests/realtime-battle.test.ts
           tests/scheduled-live-battle.test.ts
           tests/battle-ui-redesign.test.tsx
-          tests/middleware-seo-guards.test.ts
-          tests/geo-visibility-fixes.test.ts
           tests/pricing-page-seo.test.tsx
           tests/maths-import-and-render.test.tsx
+          tests/r2-public-config-zero-secrets.test.ts
+          tests/zero-realtime-students.test.ts
+          tests/supabase-egress-log-fixes.test.ts
           src/utils/__tests__/matchFollowingPipeline.test.ts
           --testTimeout=20000
 

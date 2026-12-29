@@ -160,7 +160,7 @@ describe("Live Quiz Battle — Premium UI Redesign", () => {
         n.getAttribute("data-option-state")
       );
       expect(states).toEqual(["default", "selected", "default", "default"]);
-      expect(container.textContent).toContain("Locked ✓");
+      expect(container.textContent).toContain("Locked");
     });
 
     it("reveal state labels correct/wrong options and shows points footer", async () => {

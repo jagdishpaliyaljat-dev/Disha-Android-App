@@ -171,7 +171,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
           <Calendar size={12} className="text-disha-purple dark:text-disha-purple-light" />
           <span>Week: {currentWeekId}</span>
           {isFallbackView && (
-            <span className="ml-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+            <span className="ml-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
               Cached
             </span>
           )}

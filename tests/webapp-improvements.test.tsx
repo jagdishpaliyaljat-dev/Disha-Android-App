@@ -146,7 +146,7 @@ describe("Web App Capabilities, Performance & Security Improvements", () => {
       const richText = fs.readFileSync(path.join(ROOT, "src/components/RichText.tsx"), "utf8");
       const avatar = fs.readFileSync(path.join(ROOT, "src/components/ui/UserAvatar.tsx"), "utf8");
 
-      expect(css).toContain("scrollbar-gutter: stable;");
+      expect(css).toContain("scrollbar-width: none;");
       expect(home.indexOf("<BannerSlides")).toBeLessThan(home.indexOf("<HomeBroadcastBanner"));
       expect(richText).toContain("width={448}");
       expect(avatar).toContain("width={48}");

@@ -17,7 +17,6 @@ import {
   Printer,
   RotateCcw,
   Search,
-  Sparkles,
   Trash2,
   Trophy,
   Video,
@@ -96,8 +95,8 @@ function NotesGenerationStage({
 }) {
   const reduceMotion = useReducedMotion()
   const tipIndex = Math.floor(elapsedSec / 6) % PROCESSING_TIPS.length
-  const stepIcons = [Sparkles, Sparkles, BookOpen, Layers]
-  const ActiveIcon = stepIcons[step] ?? Sparkles
+  const stepIcons = [Video, FileText, BookOpen, Layers]
+  const ActiveIcon = stepIcons[step] ?? FileText
 
   return (
     <motion.div
@@ -1242,7 +1241,7 @@ export function AIVideoNotesTab({
                       </span>
                     ) : !coinRules.requireCoins ? (
                       <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
-                        <Sparkles className="h-3.5 w-3.5" /> Free Mode Active — 0 Coin
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Free Mode Active — 0 Coin
                       </span>
                     ) : (
                       <span>
