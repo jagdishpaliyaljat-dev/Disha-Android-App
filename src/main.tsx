@@ -89,6 +89,44 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
       document.documentElement.classList.add("disha-low-end");
     }
   } catch {}
+
+  // Native Android feel: block browser long-press callout/context menu on UI chrome
+  // (buttons, nav, headers, cards) while preserving it for selectable question text & inputs.
+  const SELECTABLE_ALLOW_RE =
+    'input, textarea, [contenteditable="true"], pre, code, .selectable-text, [data-selectable="true"]';
+  const CHROME_BLOCK_RE = 'button, [role="button"], nav, header';
+  document.addEventListener("contextmenu", (event) => {
+    if (!document.documentElement.classList.contains("native-android")) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) {
+      event.preventDefault();
+      return;
+    }
+    if (target.closest(SELECTABLE_ALLOW_RE)) return;
+    if (target.closest(".rich-text-container") && !target.closest(CHROME_BLOCK_RE)) return;
+    event.preventDefault();
+  });
+
+  // Native Android keyboard handling: scroll focused form fields into view so the soft
+  // keyboard never covers inputs/selects/textareas.
+  document.addEventListener("focusin", (event) => {
+    if (!document.documentElement.classList.contains("native-android")) return;
+    const el = event.target;
+    if (
+      !(el instanceof HTMLInputElement) &&
+      !(el instanceof HTMLTextAreaElement) &&
+      !(el instanceof HTMLSelectElement)
+    ) {
+      return;
+    }
+    const type = el instanceof HTMLInputElement ? el.type : "";
+    if (type === "checkbox" || type === "radio" || type === "hidden") return;
+    window.setTimeout(() => {
+      try {
+        el.scrollIntoView({ block: "center", behavior: "smooth" });
+      } catch {}
+    }, 250);
+  });
 }
 
 ReactDOM.createRoot(document.getElementById('root')!, {

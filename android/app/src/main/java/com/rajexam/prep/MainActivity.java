@@ -61,6 +61,7 @@ public class MainActivity extends BridgeActivity {
                 settings.setSupportZoom(false);
                 settings.setSaveFormData(false);
                 settings.setMediaPlaybackRequiresUserGesture(true);
+                settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
             }
             getBridge().addWebViewListener(new WebViewListener() {
                 @Override

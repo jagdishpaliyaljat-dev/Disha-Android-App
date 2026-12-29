@@ -4,8 +4,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', system-ui, -apple-system, sans-serif;
-  --font-hindi: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', Roboto, system-ui, -apple-system, sans-serif;
+  --font-hindi: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', Roboto, system-ui, sans-serif;
   --font-handwriting: 'Kalam', 'IBM Plex Sans Devanagari', cursive, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -162,6 +162,7 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    overscroll-behavior: none;
     scrollbar-width: none;
     -ms-overflow-style: none;
     scroll-padding-top: calc(4rem + env(safe-area-inset-top, 0px));
@@ -311,10 +312,61 @@
   }
 
   /* Android APK native feel overrides (strictly scoped to native shell) */
+  html.native-android {
+    overscroll-behavior: none;
+    touch-action: pan-x pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
   html.native-android body {
     overscroll-behavior-x: none;
-    overscroll-behavior-y: contain;
+    overscroll-behavior-y: none;
     -webkit-overflow-scrolling: touch;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+  html.native-android .overflow-y-auto,
+  html.native-android .overflow-auto,
+  html.native-android .overflow-x-auto {
+    overscroll-behavior: contain;
+  }
+  /* Keep question text, explanations, formulas, and editable fields selectable */
+  html.native-android input,
+  html.native-android textarea,
+  html.native-android [contenteditable="true"],
+  html.native-android pre,
+  html.native-android code,
+  html.native-android .selectable-text,
+  html.native-android [data-selectable="true"],
+  html.native-android .rich-text-container {
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+  /* Buttons (including option buttons), navigation, and headers stay non-selectable */
+  html.native-android button,
+  html.native-android button .rich-text-container,
+  html.native-android [role="button"],
+  html.native-android [role="button"] .rich-text-container,
+  html.native-android nav,
+  html.native-android nav .rich-text-container,
+  html.native-android header,
+  html.native-android header .rich-text-container {
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* Remove browser link underlines and non-keyboard focus rings (keep :focus-visible for a11y) */
+  html.native-android a:not(.underline) {
+    text-decoration: none;
+  }
+  html.native-android button:focus:not(:focus-visible),
+  html.native-android a:focus:not(:focus-visible),
+  html.native-android [role="button"]:focus:not(:focus-visible) {
+    outline: none;
+  }
+  /* Guarantee >= 16px text on form controls so Android never auto-zooms */
+  html.native-android input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  html.native-android select,
+  html.native-android textarea {
+    font-size: max(16px, 1em);
   }
 
   /* Safe Area & Mobile Notch Inset Helpers */

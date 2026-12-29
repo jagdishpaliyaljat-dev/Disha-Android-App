@@ -3886,7 +3886,7 @@ function RedesignedLiveAndPYQTestView({
                 ))}
               </div>
             )}
-            <div className="max-h-[calc(100vh-340px)] min-h-[180px] overflow-y-auto pr-1">
+            <div className="max-h-[calc(100dvh-340px)] min-h-[180px] overflow-y-auto pr-1">
               <div className="grid grid-cols-5 gap-2">
                 {(totalChunks > 1
                   ? questions.slice(paletteChunkIndex * CHUNK_SIZE, (paletteChunkIndex + 1) * CHUNK_SIZE)
