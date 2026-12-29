@@ -206,6 +206,8 @@ describe("Scheduled Live Battle — Auto-Start & Mid-Battle Late Join", () => {
     expect(sql).toContain("get_scheduled_battle_admin_report");
     expect(sql).toContain("distribute_scheduled_battle_rewards");
     expect(sql).toContain("'battle_reward'");
+    expect(sql).not.toContain("pg_catalog.extract(");
+    expect(sql).toContain("EXTRACT(epoch FROM");
   });
 
   it("generates valid persistent guest identity tokens", async () => {

@@ -910,7 +910,7 @@
     "supabase/migrations/20261231_free_tier_retention_and_rollups.sql": "4ed67ab197bb54eeb1e5c159529692141ff44e3812930c290831e8c223495dfc",
     "supabase/migrations/20261231b_harden_anon_definer_rpcs.sql": "e9f3721b6778ff2172d7b5850dac41531143bb5100b8c9f2d285cde913631b7d",
     "supabase/migrations/20261232_attempts_slim_columns_and_rpcs.sql": "f126311c54c8383bd12e1748e27fa62b31fe1aceecfc821c1a2c4b30eb745ef5",
-    "supabase/migrations/20261233_scheduled_battle_scale_and_participants.sql": "45a43034b4ddb00069fc7204196fc2db38500bb14ad9a284d18a9d153e58bfd5",
+    "supabase/migrations/20261233_scheduled_battle_scale_and_participants.sql": "bbc7022ec0c490789f66dde60bad45067ecc07010b5377bf2ce59dc20da27543",
     "supabase/schema.sql": "f24ac9d35050c211b3aff0db604b75c8eade7df7c0ea966462cbdcc09b0569df",
     "supabase/set_admin_role.sql": "fdd0a5779b478a54c165815a57c461016809f9bc166029a80491621710fb3fbd",
     "supabase/sql/audit_secdef_search_path.sql": "a4045c886219283bf182a6d869d94d249f420759a5593717a5bda47ac54f92aa",
@@ -1117,7 +1117,7 @@
     "tests/safe-decode-shareurl.test.ts": "796486969576a4ce492a77139f4c0c1413d1f0eddf5a235068c1dad45ac539bd",
     "tests/sb-proxy-guard.test.ts": "7e99a1d02a7a168a1c6a64c03532a6b8642d212330e6e2dd8bf8e6861f75d521",
     "tests/scalability_phase13_stress_harness.ts": "e3b8b837778e785e6caa990b228830701d2d36cbd8880a439f050d933ea88961",
-    "tests/scheduled-live-battle.test.ts": "59b2b14a3a9a8bfa0f886a32ec67dbdddc7f2df9c18d1e086a26902c45025dc0",
+    "tests/scheduled-live-battle.test.ts": "d69bfb375d73442b333c47606018936866f0fcf97aa2f17ddba3cbfa7026ae42",
     "tests/search-index-ready.test.ts": "61ded2d95d0ae419bfb1f2ed6a1e67dac2106c9bb989c3a67297b0fb61a4f2b9",
     "tests/secdef-searchpath-migration.test.ts": "4412357ededd3757ba55c4abcbbfef7aeaaea30c32c153db60d18a258e9bf896",
     "tests/seed-payload.test.ts": "8cdcb0c10d6e108712d846e10ecb3f843e98f1b8084881777613f24f243f4a07",
@@ -1167,7 +1167,7 @@
     "vite.config.ts": "292d5381c298dc91165a62444660fb0f488fab44d196abedeb448f076586d768",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-29T17:18:04.134Z",
+  "lastSealedAt": "2026-12-29T17:24:26.953Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

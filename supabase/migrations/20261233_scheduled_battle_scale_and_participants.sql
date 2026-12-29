@@ -301,7 +301,7 @@ DECLARE
   v_existing public.scheduled_battle_participants%ROWTYPE;
   v_participant public.scheduled_battle_participants%ROWTYPE;
   v_now TIMESTAMPTZ := pg_catalog.now();
-  v_now_ms BIGINT := (pg_catalog.extract(epoch FROM v_now) * 1000)::bigint;
+  v_now_ms BIGINT := (EXTRACT(epoch FROM v_now) * 1000)::bigint;
   v_start_ts TIMESTAMPTZ;
   v_elapsed_sec INTEGER := 0;
   v_q_count INTEGER := 1;
@@ -374,11 +374,11 @@ BEGIN
       'error', 'Battle has not started yet.',
       'code', 'UPCOMING',
       'server_now_ms', v_now_ms,
-      'starts_in_sec', GREATEST(1, pg_catalog.ceil(pg_catalog.extract(epoch FROM (v_start_ts - v_now)))::int)
+      'starts_in_sec', GREATEST(1, pg_catalog.ceil(EXTRACT(epoch FROM (v_start_ts - v_now)))::int)
     );
   END IF;
 
-  v_elapsed_sec := GREATEST(0, pg_catalog.floor(pg_catalog.extract(epoch FROM (v_now - v_start_ts)))::int);
+  v_elapsed_sec := GREATEST(0, pg_catalog.floor(EXTRACT(epoch FROM (v_now - v_start_ts)))::int);
 
   IF v_battle.status = 'completed' OR v_elapsed_sec >= v_total_sec THEN
     IF v_battle.status = 'live' THEN
@@ -632,7 +632,7 @@ BEGIN
   v_slot_sec := v_q_time + v_reveal_sec;
   v_max_time_ms := GREATEST(5000, v_q_time * 1000);
   v_start_ts := COALESCE(v_battle.started_at, v_battle.scheduled_at);
-  v_elapsed_ms := GREATEST(0, (pg_catalog.extract(epoch FROM (v_now - v_start_ts)) * 1000)::bigint);
+  v_elapsed_ms := GREATEST(0, (EXTRACT(epoch FROM (v_now - v_start_ts)) * 1000)::bigint);
   v_slot_start_ms := p_question_index::bigint * v_slot_sec::bigint * 1000;
 
   IF v_elapsed_ms < (v_slot_start_ms - 1500) THEN
@@ -748,7 +748,7 @@ BEGIN
   v_reveal_sec := GREATEST(2, COALESCE(v_battle.reveal_window_sec, 4));
   v_slot_sec := v_q_time + v_reveal_sec;
   v_start_ts := COALESCE(v_battle.started_at, v_battle.scheduled_at);
-  v_elapsed_sec := GREATEST(0, pg_catalog.floor(pg_catalog.extract(epoch FROM (v_now - v_start_ts)))::int);
+  v_elapsed_sec := GREATEST(0, pg_catalog.floor(EXTRACT(epoch FROM (v_now - v_start_ts)))::int);
   v_unlock_sec := (p_question_index * v_slot_sec) + v_q_time - 1;
 
   IF v_battle.status <> 'completed' AND v_elapsed_sec < v_unlock_sec AND NOT COALESCE(public.is_admin(), false) THEN
@@ -887,7 +887,7 @@ BEGIN
     'total_participants', v_total,
     'top_players', v_top,
     'my_entry', v_me,
-    'server_now_ms', (pg_catalog.extract(epoch FROM pg_catalog.now()) * 1000)::bigint
+    'server_now_ms', (EXTRACT(epoch FROM pg_catalog.now()) * 1000)::bigint
   );
 END;
 $$;
