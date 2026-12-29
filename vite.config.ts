@@ -202,7 +202,6 @@ export default defineConfig(({ command }) => {
             '**/assets/KaTeXMath-*.css',
             '**/assets/katex-*.js',
             '**/assets/GfmMarkdown-*.js',
-            '**/fonts/kalam-*.woff2',
           ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           // Only skip Workbox revisions on content-hashed Vite bundles; unhashed

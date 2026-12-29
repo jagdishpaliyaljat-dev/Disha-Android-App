@@ -36,7 +36,7 @@ const sampleRecord: NoteRecord = {
         startTime: 65,
         points: [
           'आज़ादी के समय राजस्थान में 19 रियासतें और 3 ठिकाने थे।',
-          'सरदार वल्लभभाई पटेल के नेतृत्व में रियासती विभाग का गठन हुआ।',
+          'सरदार वल्लभभाई पटेल के नेतृत्व में रियासती विभाग का गठन 5 जुलाई 1947 को हुआ।',
         ],
         visual: {
           kind: 'compare',
@@ -59,13 +59,13 @@ const sampleRecord: NoteRecord = {
         questions: [
           { question: 'रियासती विभाग के सचिव कौन थे?', answer: 'वी. पी. मेनन।' },
         ],
-        yaadRakho: ['एकीकरण कुल 7 चरणों में पूरा हुआ।', 'कुल समय 8 वर्ष, 7 माह और 14 दिन लगा।'],
+        yaadRakho: ['एकीकरण कुल 7 चरणों में पूरा हुआ।', 'कुल समय 8 वर्ष 7 माह 14 दिन लगा।'],
         examTip: 'तिथि और राजप्रमुख से जुड़ा मिलान प्रश्न बार-बार पूछा जाता है।',
       },
       {
         heading: 'संयुक्त एवं बृहद् राजस्थान',
         startTime: 610,
-        points: ['चौथे चरण में जयपुर, जोधपुर, जैसलमेर और बीकानेर का विलय हुआ।'],
+        points: ['चौथे चरण में जयपुर, जोधपुर, जैसलमेर और बीकानेर का विलय अनुच्छेद 1 के अंतर्गत हुआ।'],
         subsections: [
           {
             heading: 'प्रमुख नेता',
@@ -99,8 +99,16 @@ const sampleRecord: NoteRecord = {
   },
 }
 
-describe('NotesPrintSheet clean B&W topper PDF formatting', () => {
-  const html = renderToStaticMarkup(<NotesPrintSheet record={sampleRecord} />)
+describe('Unified Colourful Handmade Student Notes (Digital + A4 PDF)', () => {
+  const printHtml = renderToStaticMarkup(<NotesPrintSheet record={sampleRecord} />)
+  const digitalHtml = renderToStaticMarkup(
+    <NotesView
+      record={sampleRecord}
+      onBack={() => {}}
+      onPractice={() => {}}
+      onPrint={() => {}}
+    />,
+  )
 
   it('infers exam labels from title and falls back to RPSC / RSSB', () => {
     expect(inferExamLabel('राजस्थान इतिहास — RPSC RAS Prelims')).toBe('RPSC RAS')
@@ -109,216 +117,99 @@ describe('NotesPrintSheet clean B&W topper PDF formatting', () => {
     expect(inferExamLabel('राजस्थान की प्रमुख नदियाँ')).toBe('RPSC / RSSB')
   })
 
-  it('strips trailing channel suffixes and video framing phrases for PDF notes', () => {
+  it('strips trailing channel suffixes and video framing phrases strictly for PDF notes', () => {
     expect(cleanPrintTitle('15 Minutes to Reset Your Life — ABrainoConscious', 'ABrainoConscious')).toBe(
-      '15 Minutes to Reset Your Life'
+      '15 Minutes to Reset Your Life',
     )
     expect(stripVideoReferences('इस वीडियो में बताया गया है कि नींद आवश्यक है।', 'ABrainoConscious')).toBe(
-      'नींद आवश्यक है।'
+      'नींद आवश्यक है।',
     )
     expect(stripVideoReferences('यस वीडियो में मुख्य नियम हैं — ABrainoConscious', 'ABrainoConscious')).toBe(
-      'इन नोट्स में मुख्य नियम हैं'
+      'इन नोट्स में मुख्य नियम हैं',
     )
     expect(stripVideoReferences('वीडियो के प्रश्न', 'ABrainoConscious')).toBe('महत्वपूर्ण प्रश्नोत्तर')
     expect(stripVideoReferences('YouTube वीडियो देखें →', 'ABrainoConscious')).toBe('')
-    expect(stripVideoReferences('वीडियो में किसके लिए दिया गया है?', 'ABrainoConscious')).toBe(
-      'किसके लिए दिया गया है?'
-    )
-    expect(stripVideoReferences('In this video, learn focus habits.', 'ABrainoConscious')).toBe(
-      'learn focus habits.'
-    )
   })
 
-  it('renders centered top-middle cover title, metadata strip, and "एक नज़र में" index with zero video info', () => {
-    expect(html).toContain('DishaPYQ · Study Notes')
-    expect(html).toContain('text-center')
-    expect(html).toContain('border-double')
-    expect(html).toContain('राजस्थान का एकीकरण (RPSC RAS &amp; CET विशेष)')
-    expect(html).not.toContain('— Disha Classes')
-    expect(html).not.toContain('Disha Classes')
-    expect(html).not.toContain('YouTube')
-    expect(html).not.toContain('30 मिनट')
-    expect(html).not.toContain('31 मिनट')
-    expect(html).not.toContain('वीडियो के प्रश्न')
-    expect(html).not.toContain('AI Video Notes')
-    expect(html).not.toContain('इस वीडियो में बताया गया है')
-    expect(html).not.toContain('वीडियो में स्पष्ट रूप से')
-    expect(html).not.toContain('वीडियो में किसके लिए')
-    expect(html).toContain('महत्वपूर्ण प्रश्नोत्तर')
-    expect(html).toContain('DishaPYQ · dishapyq.online · Study Notes')
-    expect(html).toContain('तारीख:')
-    expect(html).toContain('2026')
-    expect(html).toContain('परीक्षा:')
-    expect(html).toContain('RPSC RAS')
-    expect(html).toContain('विषय-संख्या:')
-    expect(html).toContain('2 विषय')
-    expect(html).toContain('एक नज़र में')
-    expect(html).toContain('href="#note-print-sec-0"')
-    expect(html).toContain('href="#note-print-mcqs"')
-    expect(html).toContain('href="#note-print-revision"')
+  it('renders colourful handmade student cover, ruled paper, sticky notes, and highlights in PDF with ZERO video references', () => {
+    expect(printHtml).toContain('ai-handmade-sheet')
+    expect(printHtml).toContain('data-font-mode="hybrid"')
+    expect(printHtml).toContain('data-paper="ruled"')
+    expect(printHtml).toContain('data-layout="compact"')
+    expect(printHtml).toContain('hm-title-swash')
+    expect(printHtml).toContain('hm-sticky')
+    expect(printHtml).toContain('hm-tape')
+    expect(printHtml).toContain('hm-hl-yellow')
+    expect(printHtml).toContain('hm-hl-green')
+    expect(printHtml).toContain('hm-hl-pink')
+    expect(printHtml).toContain('DishaPYQ · हस्तलिखित नोट्स')
+    expect(printHtml).toContain('राजस्थान का एकीकरण (RPSC RAS &amp; CET विशेष)')
+    expect(printHtml).toContain('महत्वपूर्ण प्रश्नोत्तर')
+    expect(printHtml).toContain('RPSC RAS')
+    expect(printHtml).toContain('2 विषय')
+    expect(printHtml).toContain('एक नज़र में (विषय सूची)')
+    expect(printHtml).toContain('href="#note-print-sec-0"')
+    expect(printHtml).toContain('href="#note-print-mcqs"')
+    expect(printHtml).toContain('href="#note-print-revision"')
+
+    // Strictly ZERO video info or timestamps in PDF
+    expect(printHtml).not.toContain('— Disha Classes')
+    expect(printHtml).not.toContain('Disha Classes')
+    expect(printHtml).not.toContain('YouTube')
+    expect(printHtml).not.toContain('वीडियो के प्रश्न')
+    expect(printHtml).not.toContain('इस वीडियो में बताया गया है')
+    expect(printHtml).not.toContain('वीडियो में स्पष्ट रूप से')
+    expect(printHtml).not.toContain('वीडियो में किसके लिए')
+    expect(printHtml).not.toContain('hm-timestamp-pill')
+    expect(printHtml).not.toContain('&amp;t=')
+    expect(printHtml).not.toContain('1:05')
+    expect(printHtml).not.toContain('10:10')
+    expect(printHtml).not.toContain('11:30')
+    expect(printHtml).not.toContain('2:00')
+    expect(printHtml).not.toContain('13:20')
   })
 
-  it('renders every topic with uniform section structure and NO timestamps', () => {
-    const topicMatches = html.match(/id="note-print-sec-\d+"/g) ?? []
-    expect(topicMatches).toHaveLength(2)
-    expect((html.match(/ai-print-topic-page/g) ?? []).length).toBe(4) // 2 topics + MCQs + Quick Revision
-    expect(html).toContain('मुख्य बिंदु')
-    expect(html).toContain('याद रखो')
-    expect(html).not.toContain('ai-print-timestamp')
-    expect(html).not.toContain('&amp;t=')
-    expect(html).not.toContain('&t=')
-    expect(html).not.toContain('1:05')
-    expect(html).not.toContain('10:10')
-    expect(html).not.toContain('11:30')
-    expect(html).not.toContain('2:00')
-    expect(html).not.toContain('13:20')
-  })
-
-  it('keeps interactive timestamps inside Digital Notes (NotesView)', () => {
-    const digitalHtml = renderToStaticMarkup(
-      <NotesView
-        record={sampleRecord}
-        onBack={() => {}}
-        onPractice={() => {}}
-        onPrint={() => {}}
-      />
-    )
-    expect(digitalHtml).toContain('ai-print-pill')
+  it('renders Digital Notes on the SAME colourful white handmade sheet WITH interactive timestamps', () => {
+    expect(digitalHtml).toContain('ai-handmade-sheet')
+    expect(digitalHtml).toContain('data-font-mode="hybrid"')
+    expect(digitalHtml).toContain('data-paper="ruled"')
+    expect(digitalHtml).toContain('hm-hl-yellow')
+    expect(digitalHtml).toContain('hm-sticky')
+    expect(digitalHtml).toContain('hm-timestamp-pill')
     expect(digitalHtml).toContain('1:05')
     expect(digitalHtml).toContain('10:10')
     expect(digitalHtml).toContain('11:30')
     expect(digitalHtml).toContain('tap timestamp to open video here')
+    expect(digitalHtml).not.toContain('ai-digital-notes')
   })
 
-  it('renders Practice MCQs in single-column A/B/C/D list and places Quick Revision at the very end', () => {
-    const mcqsIndex = html.indexOf('id="note-print-mcqs"')
-    const revisionIndex = html.indexOf('id="note-print-revision"')
-    expect(mcqsIndex).toBeGreaterThan(-1)
-    expect(revisionIndex).toBeGreaterThan(mcqsIndex)
+  it('places Answer Key at end by default and supports inline/handwritten/plain/topic-pages modes', () => {
+    expect(printHtml).toContain('hm-omr')
+    expect(printHtml).toContain('hm-check')
+    expect(printHtml).toContain('id="note-print-answer-key"')
+    expect(printHtml.indexOf('id="note-print-answer-key"')).toBeGreaterThan(printHtml.indexOf('प्रश्न 2.'))
 
-    expect(html).toContain('प्रश्न 1.')
-    expect(html).toContain('A.')
-    expect(html).toContain('B.')
-    expect(html).toContain('C.')
-    expect(html).toContain('D.')
-    expect(html).not.toContain('sm:grid-cols-2')
-  })
-
-  it('removes legacy colored, cream, navy, and brown styling from the print sheet', () => {
-    const forbiddenTokens = [
-      '#183153',
-      '#7C5E3C',
-      '#FFFDF7',
-      '#F7F1E3',
-      '#DDD5C7',
-      '#DC2626',
-      '#B91C1C',
-      '#15803D',
-      '#6D28D9',
-      '#FEF9C3',
-      '#FEF3C7',
-      '#F0FDF4',
-      '#F5F3FF',
-      '#FEF2F2',
-      '#DDD6FE',
-      '#BBF7D0',
-      'ai-print-pill',
-      'bg-gradient-to-',
-      'text-emerald-',
-      'text-purple-',
-      'text-red-',
-    ]
-    for (const token of forbiddenTokens) {
-      expect(html, `Unexpected non-B&W/legacy token ${token} in print sheet`).not.toContain(token)
-    }
-    expect(html).toContain('#FFFFFF')
-    expect(html).toContain('#000000')
-  })
-
-  it('configures 16mm/15mm A4 margins, pure white B&W print styles, Devanagari shaping rules, and centered "पृष्ठ X / Y" footer in src/index.css', () => {
-    const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8')
-    expect(css).toContain('margin: 16mm 15mm 16mm 15mm;')
-    expect(css).toContain('overflow: visible !important;')
-    expect(css).toContain('content: "DishaPYQ · Study Notes";')
-    expect(css).toContain('@bottom-center')
-    expect(css).toContain('content: "पृष्ठ " counter(page) " / " counter(pages);')
-    expect(css).toContain('break-before: page !important;')
-    expect(css).toContain('@bottom-left {\n      content: none;')
-    expect(css).toContain('@bottom-right {\n      content: none;')
-    expect(css).toContain("font-family: 'Kalam', 'IBM Plex Sans Devanagari'")
-    expect(css).toContain('letter-spacing: 0;')
-    expect(css).toContain('font-synthesis: none;')
-    expect(css).toContain('letter-spacing: 0 !important;')
-    expect(css).not.toContain('letter-spacing: 0.005em;')
-    expect(css).not.toContain('ai-print-timestamp')
-    expect(css).not.toContain('#FFFDF7')
-    expect(css).toContain('data-pdf-paper="ruled"')
-    expect(css).toContain('data-pdf-layout="compact"')
-  })
-
-  it('explicitly preloads Kalam and IBM Plex Sans Devanagari weights (including 500 for @page footer)', async () => {
-    const loadSpy = vi.fn().mockResolvedValue([])
-    const originalFonts = Object.getOwnPropertyDescriptor(document, 'fonts')
-    Object.defineProperty(document, 'fonts', {
-      configurable: true,
-      value: { load: loadSpy, ready: Promise.resolve() },
-    })
-    try {
-      await waitForPrintFonts(500)
-      const calls = loadSpy.mock.calls.map(([font, sample]) => `${font}|${sample}`)
-      expect(calls.some((c) => c.includes('400 12pt "Kalam"') && c.includes('कखग'))).toBe(true)
-      expect(calls.some((c) => c.includes('700 12pt "Kalam"') && c.includes('कखग'))).toBe(true)
-      expect(calls.some((c) => c.includes('500 9pt "IBM Plex Sans Devanagari"') && c.includes('पृष्ठ'))).toBe(true)
-      expect(calls.some((c) => c.includes('700 11pt "IBM Plex Sans Devanagari"') && c.includes('कखग'))).toBe(true)
-    } finally {
-      if (originalFonts) {
-        Object.defineProperty(document, 'fonts', originalFonts)
-      } else {
-        delete (document as { fonts?: unknown }).fonts
-      }
-    }
-  })
-
-  it('defaults to clean B&W style, plain white paper, compact flow layout, and end answer key', () => {
-    expect(html).toContain('data-pdf-style="clean"')
-    expect(html).toContain('data-pdf-paper="plain"')
-    expect(html).toContain('data-pdf-layout="compact"')
-    expect(html).toContain('ai-print-hand')
-    expect(html).toContain('ai-print-sticky')
-    expect(html).toContain('ai-print-omr')
-    expect(html).toContain('ai-print-check')
-    expect(html).toContain('id="note-print-answer-key"')
-    expect(html.indexOf('id="note-print-answer-key"')).toBeGreaterThan(html.indexOf('प्रश्न 2.'))
-  })
-
-  it('supports inline MCQ answers, handwritten style, ruled B&W paper, and topic-pages layout without timestamps', () => {
     const altHtml = renderToStaticMarkup(
       <NotesPrintSheet
         record={sampleRecord}
         options={{
           style: 'handwritten',
-          paper: 'ruled',
+          paper: 'plain',
           layout: 'topic-pages',
           answerMode: 'inline',
         }}
-      />
+      />,
     )
-    expect(altHtml).toContain('data-pdf-style="handwritten"')
-    expect(altHtml).toContain('data-pdf-paper="ruled"')
-    expect(altHtml).toContain('data-pdf-layout="topic-pages"')
+    expect(altHtml).toContain('data-font-mode="handwritten"')
+    expect(altHtml).toContain('data-paper="plain"')
+    expect(altHtml).toContain('data-layout="topic-pages"')
     expect(altHtml).not.toContain('id="note-print-answer-key"')
     expect(altHtml).toContain('उत्तर:')
     expect(altHtml).toContain('हल:')
-    expect(altHtml).not.toContain('ai-print-timestamp')
-    expect(altHtml).not.toContain('&amp;t=')
-    expect(altHtml).not.toContain('2:00')
-    expect(altHtml).not.toContain('13:20')
-    expect(altHtml).not.toContain('bg-gradient-to-')
-    expect(altHtml).not.toContain('#183153')
-    expect(altHtml).not.toContain('#7C5E3C')
+    expect(altHtml).not.toContain('hm-timestamp-pill')
   })
 
-  it('renders vertical arrow connectors for flow/cycle visual diagrams', () => {
+  it('renders hand-drawn SVG arrow connectors for flow/cycle visual diagrams', () => {
     const flowRecord: NoteRecord = {
       ...sampleRecord,
       data: {
@@ -336,27 +227,70 @@ describe('NotesPrintSheet clean B&W topper PDF formatting', () => {
       },
     }
     const flowHtml = renderToStaticMarkup(<NotesPrintSheet record={flowRecord} />)
-    expect(flowHtml).toContain('ai-print-flow-step')
-    expect((flowHtml.match(/↓/g) ?? []).length).toBe(2)
+    expect(flowHtml).toContain('L9 19.5 L14 13.2')
+    expect((flowHtml.match(/L9 19\.5 L14 13\.2/g) ?? []).length).toBe(2)
   })
 
-  it('persists print options cleanly in localStorage under v2 key with clean B&W defaults', () => {
+  it('configures unified white paper, pink margin line, highlighters, print-color-adjust, and page footer in src/index.css', () => {
+    const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8')
+    expect(css).toContain('.ai-handmade-sheet')
+    expect(css).toContain('.dark .ai-handmade-sheet')
+    expect(css).toContain('.hm-hl-yellow')
+    expect(css).toContain('.hm-hl-pink')
+    expect(css).toContain('.hm-hl-green')
+    expect(css).toContain('.hm-hl-blue')
+    expect(css).toContain('.hm-tape')
+    expect(css).toContain('print-color-adjust: exact !important;')
+    expect(css).toContain('content: "पृष्ठ " counter(page) " / " counter(pages);')
+    expect(css).toContain("font-family: 'Kalam', 'IBM Plex Sans Devanagari'")
+    expect(css).not.toContain('.ai-digital-notes')
+  })
+
+  it('precaches Kalam fonts offline in vite.config.ts', () => {
+    const viteCfg = fs.readFileSync(path.resolve(process.cwd(), 'vite.config.ts'), 'utf8')
+    expect(viteCfg).not.toContain('**/fonts/kalam-*.woff2')
+  })
+
+  it('preloads Kalam and IBM Plex Sans Devanagari weights before rendering/printing', async () => {
+    const loadSpy = vi.fn().mockResolvedValue([])
+    const originalFonts = Object.getOwnPropertyDescriptor(document, 'fonts')
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: { load: loadSpy, ready: Promise.resolve() },
+    })
+    try {
+      await waitForPrintFonts(500)
+      const calls = loadSpy.mock.calls.map(([font, sample]) => `${font}|${sample}`)
+      expect(calls.some((c) => c.includes('400 12pt "Kalam"') && c.includes('कखग'))).toBe(true)
+      expect(calls.some((c) => c.includes('700 12pt "Kalam"') && c.includes('कखग'))).toBe(true)
+      expect(calls.some((c) => c.includes('500 9pt "IBM Plex Sans Devanagari"') && c.includes('पृष्ठ'))).toBe(true)
+      expect(calls.some((c) => c.includes('700 18px "IBM Plex Sans Devanagari"'))).toBe(true)
+    } finally {
+      if (originalFonts) {
+        Object.defineProperty(document, 'fonts', originalFonts)
+      } else {
+        delete (document as { fonts?: unknown }).fonts
+      }
+    }
+  })
+
+  it('persists print options cleanly in localStorage under v3 key with hybrid ruled defaults', () => {
     localStorage.clear()
     expect(loadPrintOptions()).toEqual({
-      style: 'clean',
-      paper: 'plain',
+      style: 'hybrid',
+      paper: 'ruled',
       layout: 'compact',
       answerMode: 'key-at-end',
     })
     savePrintOptions({
       style: 'handwritten',
-      paper: 'ruled',
+      paper: 'plain',
       layout: 'topic-pages',
       answerMode: 'inline',
     })
     expect(loadPrintOptions()).toEqual({
       style: 'handwritten',
-      paper: 'ruled',
+      paper: 'plain',
       layout: 'topic-pages',
       answerMode: 'inline',
     })

@@ -1861,7 +1861,7 @@ export function AIVideoNotesTab({
               </button>
             </div>
 
-            {/* Minimal single-row PDF customization bar (hidden when printing) */}
+            {/* Minimal single-row colourful handmade PDF customization bar (hidden when printing) */}
             <div
               className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 print:hidden"
               role="group"
@@ -1869,17 +1869,25 @@ export function AIVideoNotesTab({
             >
               <button
                 type="button"
-                onClick={() =>
-                  updatePrintOption('style', printOptions.style === 'handwritten' ? 'clean' : 'handwritten')
-                }
-                aria-pressed={printOptions.style === 'handwritten'}
-                className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-ui cursor-pointer ${
-                  printOptions.style === 'handwritten'
-                    ? 'border-black bg-black text-white'
-                    : 'border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200'
+                onClick={() => {
+                  const order: Array<'hybrid' | 'handwritten' | 'clean'> = ['hybrid', 'handwritten', 'clean']
+                  const next = order[(order.indexOf(printOptions.style) + 1) % order.length]
+                  updatePrintOption('style', next)
+                }}
+                aria-pressed={printOptions.style !== 'clean'}
+                className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold transition-ui cursor-pointer ${
+                  printOptions.style === 'hybrid'
+                    ? 'border-[#1D4ED8] bg-[#DBEAFE] text-[#1E3A8A]'
+                    : printOptions.style === 'handwritten'
+                      ? 'border-[#6D28D9] bg-[#EDE9FE] text-[#4C1D95]'
+                      : 'border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200'
                 }`}
               >
-                {printOptions.style === 'handwritten' ? 'Handwritten' : 'Clean Font'}
+                {printOptions.style === 'hybrid'
+                  ? 'Hybrid Hand'
+                  : printOptions.style === 'handwritten'
+                    ? 'Full Kalam'
+                    : 'Clean Pen'}
               </button>
               <button
                 type="button"
@@ -1887,13 +1895,13 @@ export function AIVideoNotesTab({
                   updatePrintOption('paper', printOptions.paper === 'ruled' ? 'plain' : 'ruled')
                 }
                 aria-pressed={printOptions.paper === 'ruled'}
-                className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-ui cursor-pointer ${
+                className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold transition-ui cursor-pointer ${
                   printOptions.paper === 'ruled'
-                    ? 'border-black bg-slate-100 text-black'
+                    ? 'border-[#F43F5E]/60 bg-[#FFF1F2] text-[#9F1239]'
                     : 'border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200'
                 }`}
               >
-                {printOptions.paper === 'ruled' ? 'Ruled Paper' : 'Plain White'}
+                {printOptions.paper === 'ruled' ? 'Ruled Copy' : 'Plain White'}
               </button>
               <button
                 type="button"
@@ -1901,9 +1909,9 @@ export function AIVideoNotesTab({
                   updatePrintOption('layout', printOptions.layout === 'topic-pages' ? 'compact' : 'topic-pages')
                 }
                 aria-pressed={printOptions.layout === 'compact'}
-                className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-ui cursor-pointer ${
+                className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold transition-ui cursor-pointer ${
                   printOptions.layout === 'compact'
-                    ? 'border-black bg-black text-white'
+                    ? 'border-[#0F766E] bg-[#CCFBF1] text-[#115E59]'
                     : 'border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200'
                 }`}
               >
@@ -1919,9 +1927,9 @@ export function AIVideoNotesTab({
                     )
                   }
                   aria-pressed={printOptions.answerMode === 'key-at-end'}
-                  className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-ui cursor-pointer ${
+                  className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold transition-ui cursor-pointer ${
                     printOptions.answerMode === 'key-at-end'
-                      ? 'border-black bg-slate-100 text-black'
+                      ? 'border-[#15803D] bg-[#DCFCE7] text-[#14532D]'
                       : 'border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200'
                   }`}
                 >
@@ -1931,8 +1939,7 @@ export function AIVideoNotesTab({
             </div>
 
             <p className="text-center text-xs text-slate-500 dark:text-slate-400 print:hidden">
-              प्रिंट डायलॉग में &ldquo;Save as PDF&rdquo; चुनो — ब्लैक एंड व्हाइट{' '}
-              {printOptions.style === 'handwritten' ? 'A4 हैंडराइटिंग नोट्स' : 'A4 स्टडी नोट्स'} (प्रिंट के लिए तैयार)।
+              प्रिंट डायलॉग में &ldquo;Save as PDF&rdquo; + Background Graphics ON चुनें — रंगीन हस्तलिखित A4 छात्र नोट्स (बिना टाइमस्टैम्प)।
             </p>
             <NotesPrintSheet record={active} options={printOptions} />
           </div>

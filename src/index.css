@@ -844,236 +844,320 @@
   }
 }
 
-/* AI Video Notes white handwritten notebook paper & minimal A4 print sheet */
-.ai-notebook-paper {
+/* ==========================================================================
+   Unified White A4 Handmade Student Notebook System (Digital + PDF)
+   Pure white paper always, classic blue ruled lines, double pink left margin,
+   multi-pen ink hierarchy, organic marker highlights, and pastel sticky notes.
+   ========================================================================== */
+.ai-handmade-sheet {
+  --hm-paper: #FFFFFF;
+  --hm-blue-pen: #1E3A8A;
+  --hm-black-pen: #0F172A;
+  --hm-red-pen: #DC2626;
+  --hm-green-pen: #15803D;
+  --hm-purple-pen: #6D28D9;
+  --hm-rule: rgba(59, 130, 246, 0.16);
+  --hm-margin-outer: rgba(244, 63, 94, 0.42);
+  --hm-margin-inner: rgba(251, 113, 133, 0.28);
+  position: relative;
   background-color: #FFFFFF;
-}
-.dark .ai-notebook-paper {
-  background-color: #111622;
-}
-/* Crisp, book-grade Devanagari typography for on-screen Digital Notes */
-.ai-digital-notes {
-  font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  color: var(--hm-blue-pen);
+  font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
   letter-spacing: 0;
   font-synthesis: none;
   font-variant-ligatures: normal;
   font-feature-settings: "kern" 1, "liga" 1;
   text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  print-color-adjust: exact !important;
+  -webkit-print-color-adjust: exact !important;
 }
-.ai-digital-notes h1,
-.ai-digital-notes h2,
-.ai-digital-notes h3,
-.ai-digital-notes h4,
-.ai-digital-notes p,
-.ai-digital-notes li,
-.ai-digital-notes td,
-.ai-digital-notes th,
-.ai-digital-notes button,
-.ai-digital-notes span {
-  letter-spacing: 0;
+
+/* Always keep crisp white notebook paper even inside Dark app theme */
+.dark .ai-handmade-sheet {
+  background-color: #FFFFFF;
+  color: #1E3A8A;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
-.ai-digital-notes .ai-notes-eyebrow {
-  letter-spacing: 0.08em;
-}
-.ai-notes-print-sheet {
-  --pdf-primary: #000000;
-  --pdf-secondary: #111827;
-  --pdf-margin: transparent;
-  --pdf-border: #374151;
-  --pdf-border-light: #9CA3AF;
-  --pdf-paper: #FFFFFF;
-  --pdf-tint: #FFFFFF;
-  --pdf-ink: #000000;
-  --pdf-body: #111827;
-  --pdf-muted: #374151;
-  --pdf-rule: transparent;
+
+.ai-handmade-sheet .hm-paper-body {
   position: relative;
   background-color: #FFFFFF;
-  color: #111827;
-  font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
-  font-size: 10.75pt;
-  line-height: 1.52;
-  letter-spacing: 0;
-  font-variant-ligatures: normal;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  font-variant-numeric: tabular-nums;
-  print-color-adjust: exact;
-  -webkit-print-color-adjust: exact;
 }
-.ai-notes-print-sheet[data-pdf-paper="plain"] {
-  --pdf-paper: #FFFFFF;
-  --pdf-tint: #FFFFFF;
-  --pdf-margin: transparent;
-  --pdf-rule: transparent;
-  background-color: #FFFFFF;
-}
-.ai-notes-print-sheet[data-pdf-paper="ruled"] .ai-print-paper-body {
+
+/* Classic student register ruled lines + double pink vertical left margin */
+.ai-handmade-sheet[data-paper="ruled"] .hm-paper-body {
   background-color: #FFFFFF;
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
-    transparent 21pt,
-    rgba(0, 0, 0, 0.12) 21pt,
-    rgba(0, 0, 0, 0.12) 21.6pt
+    transparent 27px,
+    var(--hm-rule) 27px,
+    var(--hm-rule) 28px
   );
-  background-position: 0 10pt;
+  background-position: 0 14px;
 }
-.ai-notes-print-sheet[data-pdf-style="handwritten"] .ai-print-hand {
-  font-family: 'Kalam', 'IBM Plex Sans Devanagari', sans-serif;
-  line-height: 1.6;
-  letter-spacing: 0;
-  font-synthesis: none;
-}
-.ai-notes-print-sheet[data-pdf-style="clean"] .ai-print-hand {
-  font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
-  line-height: 1.52;
-  letter-spacing: 0;
-  font-synthesis: none;
-}
-.ai-notes-print-sheet .ai-print-sans {
-  font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
-  letter-spacing: 0;
-  font-synthesis: none;
-}
-.ai-notes-print-sheet .ai-notes-print-header {
-  display: block;
-}
-.ai-notes-print-sheet .ai-print-cover-meta {
-  border: 0.75pt solid #000000;
-  background-color: #FFFFFF;
-  border-radius: 2pt;
-}
-.ai-notes-print-sheet .ai-print-page-divider {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 18px 0 14px;
-  color: #374151;
-  font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
-  font-size: 8.5pt;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-.ai-notes-print-sheet .ai-print-page-divider::before,
-.ai-notes-print-sheet .ai-print-page-divider::after {
+
+.ai-handmade-sheet[data-paper="ruled"] .hm-paper-body::before {
   content: "";
-  flex: 1;
-  border-top: 1px dashed #9CA3AF;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 34px;
+  width: 3px;
+  border-left: 1px solid var(--hm-margin-outer);
+  border-right: 1px solid var(--hm-margin-inner);
+  pointer-events: none;
+  z-index: 1;
 }
-.ai-notes-print-sheet[data-pdf-layout="compact"] .ai-print-page-divider {
-  margin: 16px 0 12px;
+
+@media (min-width: 640px) {
+  .ai-handmade-sheet[data-paper="ruled"] .hm-paper-body::before {
+    left: 52px;
+  }
 }
-.ai-notes-print-sheet .ai-print-toc-link {
-  color: #000000;
-  text-decoration: none;
-}
-.ai-notes-print-sheet .ai-print-toc-link:hover {
-  text-decoration: underline;
-}
-.ai-notes-print-sheet .ai-print-box {
+
+.ai-handmade-sheet[data-paper="plain"] .hm-paper-body {
   background-color: #FFFFFF;
-  border: 0.75pt solid #000000;
-  border-left: 2.5pt solid #000000;
-  border-radius: 2pt;
-  padding: 8pt 11pt;
-  color: #000000;
+  background-image: none;
 }
-.ai-notes-print-sheet .ai-print-sticky {
-  position: relative;
-  background-color: #FFFFFF;
-  border: 0.9pt solid #000000;
-  border-left: 3pt solid #000000;
-  border-radius: 2pt;
-  padding: 9pt 11pt;
-  color: #000000;
-}
-.ai-notes-print-sheet .ai-print-sticky::before {
+
+.ai-handmade-sheet[data-paper="plain"] .hm-paper-body::before {
   display: none;
   content: none;
 }
-.ai-notes-print-sheet .ai-print-box-secondary {
-  background-color: #FFFFFF;
-  border: 0.75pt solid #374151;
-  border-left: 2.5pt solid #000000;
-  border-radius: 2pt;
-  padding: 8pt 11pt;
-  color: #111827;
+
+/* Font Modes: Hybrid Handmade (default) | Full Kalam | Clean Pen */
+.ai-handmade-sheet[data-font-mode="hybrid"] .hm-hand {
+  font-family: 'Kalam', 'IBM Plex Sans Devanagari', cursive, sans-serif;
+  letter-spacing: 0;
+  font-synthesis: none;
 }
-.ai-notes-print-sheet .ai-print-diagram {
-  background-color: #FFFFFF;
-  border: 0.9pt solid #000000;
-  border-radius: 2pt;
-  padding: 8pt 11pt;
-}
-.ai-notes-print-sheet .ai-print-flow-step {
-  background-color: #FFFFFF;
-  border: 0.75pt solid #374151;
-  border-radius: 2pt;
-  padding: 4.5pt 8pt;
-}
-.ai-notes-print-sheet .ai-print-omr {
-  display: inline-block;
-  width: 10pt;
-  height: 10pt;
-  border-radius: 999px;
-  border: 1pt solid #000000;
-  background-color: #FFFFFF;
-  flex-shrink: 0;
-  margin-top: 2.5pt;
-}
-.ai-notes-print-sheet .ai-print-check {
-  display: inline-block;
-  width: 9.5pt;
-  height: 9.5pt;
-  border-radius: 1.5pt;
-  border: 1pt solid #000000;
-  background-color: #FFFFFF;
-  flex-shrink: 0;
-  margin-top: 3pt;
-}
-.ai-notes-print-sheet .ai-print-table {
-  width: 100%;
-  border-collapse: collapse;
+.ai-handmade-sheet[data-font-mode="hybrid"] .hm-body {
   font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
-  font-size: 10pt;
-  line-height: 1.45;
-  color: #111827;
-  border: 0.9pt solid #000000;
-  background-color: #FFFFFF;
+  letter-spacing: 0;
+  font-synthesis: none;
 }
-.ai-notes-print-sheet .ai-print-table th {
-  background-color: #FFFFFF;
-  color: #000000;
+
+.ai-handmade-sheet[data-font-mode="handwritten"] .hm-hand,
+.ai-handmade-sheet[data-font-mode="handwritten"] .hm-body {
+  font-family: 'Kalam', 'IBM Plex Sans Devanagari', cursive, sans-serif;
+  letter-spacing: 0;
+  font-synthesis: none;
+}
+
+.ai-handmade-sheet[data-font-mode="clean"] .hm-hand,
+.ai-handmade-sheet[data-font-mode="clean"] .hm-body {
+  font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
+  letter-spacing: 0;
+  font-synthesis: none;
+}
+
+/* Keep Devanagari Shirorekha unbroken everywhere inside the sheet */
+.ai-handmade-sheet h1,
+.ai-handmade-sheet h2,
+.ai-handmade-sheet h3,
+.ai-handmade-sheet h4,
+.ai-handmade-sheet p,
+.ai-handmade-sheet li,
+.ai-handmade-sheet td,
+.ai-handmade-sheet th,
+.ai-handmade-sheet span,
+.ai-handmade-sheet mark,
+.ai-handmade-sheet button,
+.ai-handmade-sheet a {
+  letter-spacing: 0;
+}
+
+.ai-handmade-sheet .hm-eyebrow {
+  letter-spacing: 0.12em;
+}
+
+/* Organic translucent highlighter marker strokes (real student marker feel) */
+.ai-handmade-sheet mark {
+  color: inherit;
+  background-color: transparent;
+  padding: 0.04em 0.24em;
+  margin: 0 -0.05em;
+  border-radius: 3px 6px 3px 5px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  font-weight: 600;
+}
+
+.ai-handmade-sheet .hm-hl-yellow {
+  color: #0F172A;
+  background-image: linear-gradient(
+    102deg,
+    rgba(254, 240, 138, 0.28) 0%,
+    rgba(254, 240, 138, 0.92) 7%,
+    rgba(253, 224, 71, 0.78) 93%,
+    rgba(254, 240, 138, 0.22) 100%
+  );
+}
+
+.ai-handmade-sheet .hm-hl-pink {
+  color: #831843;
+  background-image: linear-gradient(
+    104deg,
+    rgba(251, 207, 232, 0.28) 0%,
+    rgba(251, 207, 232, 0.88) 7%,
+    rgba(249, 168, 212, 0.65) 93%,
+    rgba(251, 207, 232, 0.22) 100%
+  );
+}
+
+.ai-handmade-sheet .hm-hl-green {
+  color: #14532D;
+  background-image: linear-gradient(
+    101deg,
+    rgba(187, 247, 208, 0.3) 0%,
+    rgba(187, 247, 208, 0.9) 7%,
+    rgba(134, 239, 172, 0.68) 93%,
+    rgba(187, 247, 208, 0.22) 100%
+  );
+}
+
+.ai-handmade-sheet .hm-hl-blue {
+  color: #1E3A8A;
+  background-image: linear-gradient(
+    103deg,
+    rgba(186, 230, 253, 0.3) 0%,
+    rgba(186, 230, 253, 0.88) 7%,
+    rgba(125, 211, 252, 0.58) 93%,
+    rgba(186, 230, 253, 0.22) 100%
+  );
+}
+
+/* Title highlighter swash (under lower half of title, like a thick chisel marker) */
+.ai-handmade-sheet .hm-title-swash {
+  background-image: linear-gradient(
+    to top,
+    rgba(254, 240, 138, 0.88) 0%,
+    rgba(254, 240, 138, 0.88) 38%,
+    transparent 38%
+  );
+  padding: 0 0.14em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Hand-drawn gel-pen underlines & lead terms */
+.ai-handmade-sheet .hm-ul-red {
+  color: #991B1B;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(220, 38, 38, 0.75);
+  text-decoration-thickness: 1.8px;
+  text-underline-offset: 4px;
+}
+
+.ai-handmade-sheet .hm-lead-term {
+  color: #0F172A;
   font-weight: 700;
-  text-align: left;
-  padding: 5.5pt 8pt;
-  border-bottom: 1.5pt solid #000000;
-  border-right: 0.6pt solid #374151;
+  background-image: linear-gradient(
+    to top,
+    rgba(186, 230, 253, 0.82) 0%,
+    rgba(186, 230, 253, 0.82) 34%,
+    transparent 34%
+  );
+  padding: 0 0.1em;
 }
-.ai-notes-print-sheet .ai-print-table th:last-child,
-.ai-notes-print-sheet .ai-print-table td:last-child {
-  border-right: none;
+
+.ai-handmade-sheet .hm-paren-note {
+  color: #475569;
+  font-size: 0.94em;
 }
-.ai-notes-print-sheet .ai-print-table td {
-  padding: 5pt 8pt;
-  border-bottom: 0.5pt solid #9CA3AF;
-  border-right: 0.5pt solid #9CA3AF;
-  vertical-align: top;
+
+/* Realistic sticky note & masking tape strip */
+.ai-handmade-sheet .hm-sticky {
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
 }
-.ai-notes-print-sheet .ai-print-table tbody tr:last-child td {
-  border-bottom: none;
+
+.ai-handmade-sheet .hm-tilt {
+  transform: rotate(-0.32deg);
 }
-.ai-notes-print-sheet .ai-print-answer-key {
+
+.ai-handmade-sheet .hm-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 68px;
+  height: 15px;
+  transform: translateX(-50%) rotate(-1.5deg);
+  border-radius: 2px;
+  border-left: 1px dashed rgba(15, 23, 42, 0.1);
+  border-right: 1px dashed rgba(15, 23, 42, 0.1);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  pointer-events: none;
+}
+
+/* OMR bubble & Quick Revision checkbox */
+.ai-handmade-sheet .hm-omr {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1.5px solid #1E3A8A;
   background-color: #FFFFFF;
-  border: 1pt solid #000000;
-  border-top: 2pt solid #000000;
-  border-radius: 2pt;
-  padding: 9pt 11pt;
+  flex-shrink: 0;
+  margin-top: 4px;
 }
+
+.ai-handmade-sheet .hm-check {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  border: 1.6px solid #15803D;
+  background-color: #FFFFFF;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+/* Print-preview page break divider (screen only) */
+.ai-handmade-sheet .hm-page-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 14px;
+  color: #64748B;
+  font-family: 'Kalam', 'IBM Plex Sans Devanagari', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ai-handmade-sheet .hm-page-divider::before,
+.ai-handmade-sheet .hm-page-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1.25px dashed #93C5FD;
+}
+
+.ai-handmade-sheet .hm-toc-link {
+  color: #0F172A;
+  text-decoration: none;
+}
+
+.ai-handmade-sheet .hm-toc-link:hover {
+  text-decoration: underline;
+  text-decoration-color: #2563EB;
+}
+
+/* A4 Colourful Handmade Student Print Sheet */
+.ai-notes-print-sheet {
+  overflow: hidden;
+  border: 1px solid #CBD5E1;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  font-size: 10.75pt;
+  line-height: 1.56;
+}
+
 @media print {
+  .ai-handmade-sheet,
   .ai-notes-print-sheet {
     max-width: 100% !important;
     width: 100% !important;
@@ -1084,118 +1168,137 @@
     border-radius: 0 !important;
     overflow: visible !important;
     background: #FFFFFF !important;
-    color: #000000 !important;
-    font-size: 10.75pt !important;
-    line-height: 1.52 !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+    font-size: 10.5pt !important;
+    line-height: 1.54 !important;
   }
-  .ai-notes-print-sheet[data-pdf-paper="plain"] .ai-print-paper-body {
-    background: #FFFFFF !important;
-    box-shadow: none !important;
-  }
-  .ai-notes-print-sheet[data-pdf-paper="ruled"] .ai-print-paper-body {
+
+  .ai-handmade-sheet[data-paper="ruled"] .hm-paper-body {
     background-color: #FFFFFF !important;
     background-image: repeating-linear-gradient(
       to bottom,
       transparent 0,
-      transparent 21pt,
-      rgba(0, 0, 0, 0.12) 21pt,
-      rgba(0, 0, 0, 0.12) 21.6pt
+      transparent 20.5pt,
+      rgba(59, 130, 246, 0.14) 20.5pt,
+      rgba(59, 130, 246, 0.14) 21.1pt
     ) !important;
-    box-shadow: none !important;
-    padding-left: 0 !important;
   }
-  /* Override global `header { display: none !important }` for the PDF document cover header */
-  .ai-notes-print-sheet header,
-  .ai-notes-print-sheet .ai-notes-print-header {
+
+  .ai-handmade-sheet[data-paper="ruled"] .hm-paper-body::before {
+    left: 11mm !important;
+    border-left: 0.75pt solid rgba(244, 63, 94, 0.48) !important;
+    border-right: 0.75pt solid rgba(251, 113, 133, 0.3) !important;
+  }
+
+  .ai-handmade-sheet header,
+  .ai-handmade-sheet .hm-cover-header {
     display: block !important;
     border: none !important;
     box-shadow: none !important;
   }
-  /* Remove global forced `border: 1px solid #e2e8f0` on every section/article */
-  .ai-notes-print-sheet section,
-  .ai-notes-print-sheet article {
+
+  .ai-handmade-sheet section,
+  .ai-handmade-sheet article {
     border: none !important;
     box-shadow: none !important;
     page-break-inside: auto;
     break-inside: auto;
   }
-  /* Start every topic, Practice Questions, and Quick Revision on a fresh page in topic-pages mode */
-  .ai-notes-print-sheet .ai-print-topic-page {
+
+  .ai-handmade-sheet .hm-topic-page {
     break-before: page !important;
     page-break-before: always !important;
     margin-top: 0 !important;
     padding-top: 0 !important;
   }
-  .ai-notes-print-sheet[data-pdf-layout="compact"] .ai-print-topic-page {
+
+  .ai-handmade-sheet[data-layout="compact"] .hm-topic-page {
     break-before: auto !important;
     page-break-before: auto !important;
-    margin-top: 16pt !important;
-    padding-top: 4pt !important;
+    margin-top: 15pt !important;
+    padding-top: 2pt !important;
   }
-  /* Hide screen-only page divider hints in actual PDF output */
-  .ai-notes-print-sheet .ai-print-page-divider {
+
+  .ai-handmade-sheet .hm-page-divider,
+  .ai-handmade-sheet .hm-footer-inline {
     display: none !important;
   }
-  /* Keep individual callout boxes, tables, rows, and MCQ cards intact across pages */
-  .ai-notes-print-sheet .ai-print-card,
-  .ai-notes-print-sheet .ai-print-avoid-break,
-  .ai-notes-print-sheet tr {
+
+  .ai-handmade-sheet .hm-card,
+  .ai-handmade-sheet .hm-sticky,
+  .ai-handmade-sheet .hm-avoid-break,
+  .ai-handmade-sheet tr {
     page-break-inside: avoid !important;
     break-inside: avoid !important;
   }
-  /* Keep headings attached to their first paragraph/bullet/card */
-  .ai-notes-print-sheet h1,
-  .ai-notes-print-sheet h2,
-  .ai-notes-print-sheet h3,
-  .ai-notes-print-sheet h4,
-  .ai-notes-print-sheet .ai-print-keep-with-next {
+
+  .ai-handmade-sheet h1,
+  .ai-handmade-sheet h2,
+  .ai-handmade-sheet h3,
+  .ai-handmade-sheet h4,
+  .ai-handmade-sheet .hm-keep-with-next {
     page-break-after: avoid !important;
     break-after: avoid !important;
   }
-  /* Guarantee crisp Devanagari shaping & weights in Chromium / Android PrintManager PDF */
-  .ai-notes-print-sheet[data-pdf-style="handwritten"] .ai-print-hand {
-    font-family: 'Kalam', 'IBM Plex Sans Devanagari', sans-serif !important;
-    letter-spacing: 0 !important;
-    font-synthesis: none !important;
+
+  .ai-handmade-sheet .hm-tilt {
+    transform: rotate(-0.18deg) !important;
   }
-  .ai-notes-print-sheet[data-pdf-style="clean"] .ai-print-hand {
-    font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif !important;
-    letter-spacing: 0 !important;
-    font-synthesis: none !important;
-  }
-  .ai-notes-print-sheet .ai-print-sans {
-    font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif !important;
-    letter-spacing: 0 !important;
-    font-synthesis: none !important;
-  }
-  .ai-notes-print-sheet h1,
-  .ai-notes-print-sheet h2,
-  .ai-notes-print-sheet h3,
-  .ai-notes-print-sheet h4 {
-    letter-spacing: 0 !important;
-    color: #000000 !important;
-  }
-  /* Preserve clean black links without underlines */
-  .ai-notes-print-sheet a {
+
+  .ai-handmade-sheet a {
     text-decoration: none !important;
-    color: #000000 !important;
   }
-  .ai-notes-print-sheet .ai-print-footer-inline {
-    display: none !important;
+
+  .ai-handmade-sheet .hm-hl-yellow,
+  .ai-handmade-sheet .hm-hl-pink,
+  .ai-handmade-sheet .hm-hl-green,
+  .ai-handmade-sheet .hm-hl-blue,
+  .ai-handmade-sheet .hm-title-swash,
+  .ai-handmade-sheet .hm-lead-term,
+  .ai-handmade-sheet .hm-sticky,
+  .ai-handmade-sheet .hm-tape,
+  .ai-handmade-sheet th,
+  .ai-handmade-sheet td {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
   }
+
+  .ai-handmade-sheet[data-font-mode="hybrid"] .hm-hand {
+    font-family: 'Kalam', 'IBM Plex Sans Devanagari', cursive, sans-serif !important;
+    letter-spacing: 0 !important;
+    font-synthesis: none !important;
+  }
+
+  .ai-handmade-sheet[data-font-mode="hybrid"] .hm-body {
+    font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif !important;
+    letter-spacing: 0 !important;
+    font-synthesis: none !important;
+  }
+
+  .ai-handmade-sheet[data-font-mode="handwritten"] .hm-hand,
+  .ai-handmade-sheet[data-font-mode="handwritten"] .hm-body {
+    font-family: 'Kalam', 'IBM Plex Sans Devanagari', cursive, sans-serif !important;
+    letter-spacing: 0 !important;
+    font-synthesis: none !important;
+  }
+
+  .ai-handmade-sheet[data-font-mode="clean"] .hm-hand,
+  .ai-handmade-sheet[data-font-mode="clean"] .hm-body {
+    font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif !important;
+    letter-spacing: 0 !important;
+    font-synthesis: none !important;
+  }
+
   @page {
     size: A4 portrait;
-    margin: 16mm 15mm 16mm 15mm;
-    @top-left {
-      content: none;
-    }
+    margin: 12mm 11mm 14mm 11mm;
     @top-right {
-      content: "DishaPYQ · Study Notes";
-      font-family: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', sans-serif;
-      font-size: 7.5pt;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      color: #374151;
+      content: "DishaPYQ · हस्तलिखित नोट्स";
+      font-family: 'Kalam', 'IBM Plex Sans Devanagari', sans-serif;
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #1E3A8A;
     }
     @bottom-left {
       content: none;
@@ -1206,16 +1309,17 @@
     @bottom-center {
       content: "पृष्ठ " counter(page) " / " counter(pages);
       font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
-      font-size: 9pt;
-      font-weight: 500;
-      color: #111827;
-      border-top: 0.75pt solid #000000;
+      font-size: 8.75pt;
+      font-weight: 600;
+      color: #1E3A8A;
+      border-top: 0.75pt solid #93C5FD;
       padding-top: 4pt;
       width: 100%;
     }
   }
+
   @page :first {
-    margin: 16mm 15mm 16mm 15mm;
+    margin: 11mm 11mm 14mm 11mm;
     @top-right {
       content: none;
     }
