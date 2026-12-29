@@ -400,6 +400,7 @@ const ADMOB_REWARD_HISTORY_KEY = 'disha_admob_reward_history';
 // In-memory runtime state
 let currentConfig: AdMobConfig = { ...DEFAULT_ADMOB_CONFIG };
 let isInitialized = false;
+let inFlightInit: Promise<boolean> | null = null;
 let isBannerActive = false;
 let isAppOpenInFlight = false;
 let currentBannerScreen: ScreenId | null = null;
@@ -802,6 +803,7 @@ export function resetAdMobStateForTesting(): void {
     privacyCompliance: { ...DEFAULT_ADMOB_CONFIG.privacyCompliance },
   };
   isInitialized = false;
+  inFlightInit = null;
   isBannerActive = false;
   currentBannerScreen = null;
   hasCloudConfigSynced = false;
@@ -1263,27 +1265,41 @@ export async function initializeAdMob(isProUser: boolean = false): Promise<boole
     return false;
   }
 
+  if (isInitialized) {
+    return true;
+  }
+
   if (!Capacitor.isNativePlatform()) {
     isInitialized = true;
     return true;
   }
 
-  try {
-    const ratingKey = currentConfig.privacyCompliance?.maxAdContentRating || 'PG';
-    const maxAdContentRating = await resolveMaxAdContentRating(ratingKey);
-    await AdMob.initialize({
-      testingDevices: ['EMULATOR'],
-      initializeForTesting: currentConfig.testMode,
-      tagForChildDirectedTreatment: currentConfig.privacyCompliance?.tagForChildDirectedTreatment ?? false,
-      tagForUnderAgeOfConsent: currentConfig.privacyCompliance?.tagForUnderAgeOfConsent ?? false,
-      maxAdContentRating,
-    });
-    isInitialized = true;
-    return true;
-  } catch (err) {
-    console.warn('[AdMob] Failed to initialize native AdMob:', err);
-    return false;
+  if (inFlightInit) {
+    return inFlightInit;
   }
+
+  inFlightInit = (async (): Promise<boolean> => {
+    try {
+      const ratingKey = currentConfig.privacyCompliance?.maxAdContentRating || 'PG';
+      const maxAdContentRating = await resolveMaxAdContentRating(ratingKey);
+      await AdMob.initialize({
+        testingDevices: ['EMULATOR'],
+        initializeForTesting: currentConfig.testMode,
+        tagForChildDirectedTreatment: currentConfig.privacyCompliance?.tagForChildDirectedTreatment ?? false,
+        tagForUnderAgeOfConsent: currentConfig.privacyCompliance?.tagForUnderAgeOfConsent ?? false,
+        maxAdContentRating,
+      });
+      isInitialized = true;
+      return true;
+    } catch (err) {
+      console.warn('[AdMob] Failed to initialize native AdMob:', err);
+      return false;
+    } finally {
+      inFlightInit = null;
+    }
+  })();
+
+  return inFlightInit;
 }
 
 /**

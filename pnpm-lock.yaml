@@ -13,8 +13,8 @@ importers:
   .:
     dependencies:
       '@capacitor-community/admob':
-        specifier: ^8.5.0
-        version: 8.5.0
+        specifier: ^8.5.1
+        version: 8.5.1
       '@capacitor/android':
         specifier: ^8.6.2
         version: 8.6.2(@capacitor/core@8.6.2)
@@ -691,8 +691,8 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@capacitor-community/admob@8.5.0':
-    resolution: {integrity: sha512-m6LEbBhsz2As/HffJ/5Yi3AD00gnwejJj1v8GaGmlkTvcqFa04Xkcs5bKnQ5HiuYjqypwD110/UDLh5TEsdEug==}
+  '@capacitor-community/admob@8.5.1':
+    resolution: {integrity: sha512-6wtL37gqdx1EY2eSawDXGU46eTbymDtS2XXtVbnnPnsO7bxdVhLIKG4aMWrvNSZN1len1kU3nH2JwRWyhxL9Pw==}
     engines: {node: '>=22.0.0'}
 
   '@capacitor/android@8.6.2':
@@ -4828,7 +4828,7 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@capacitor-community/admob@8.5.0':
+  '@capacitor-community/admob@8.5.1':
     dependencies:
       '@capacitor/core': 8.6.2
       '@rdlabo/capacitor-docgen': 0.4.1
