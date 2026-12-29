@@ -24,6 +24,7 @@ import {
   AdMobPlatformUnits,
   AdMobDailyMetric,
   AdMobAnalyticsSummary,
+  AdMobUxPresetId,
   RewardType,
 } from '../types/admob';
 
@@ -34,6 +35,7 @@ export type {
   AdMobPlatformUnits,
   AdMobDailyMetric,
   AdMobAnalyticsSummary,
+  AdMobUxPresetId,
   RewardType,
 };
 
@@ -141,31 +143,38 @@ export const DEFAULT_ADMOB_CONFIG: AdMobConfig = {
     banner: { enabled: true, position: 'BOTTOM_CENTER' },
     interstitial: { enabled: true },
     rewarded: { enabled: true },
-    appOpen: { enabled: true, showOnColdStart: true, showOnResume: true },
-    native: { enabled: true, feedInterval: 6 },
+    appOpen: { enabled: true, showOnColdStart: true, showOnResume: false },
+    native: { enabled: true, feedInterval: 8 },
   },
   screenPlacements: {
     home: { enabled: true, banner: true, native: false, interstitial: false },
-    subjects: { enabled: true, banner: false, native: true, interstitial: false },
+    subjects: { enabled: true, banner: false, native: false, interstitial: false },
     chapters: { enabled: true, banner: false, native: true, interstitial: false },
     topics: { enabled: true, banner: false, native: true, interstitial: false },
     pyq_practice: { enabled: true, banner: false, native: false, interstitial: false },
     mcq_practice: { enabled: true, banner: false, native: false, interstitial: false },
     test_result: { enabled: true, banner: true, native: true, interstitial: true },
-    mistake_bank: { enabled: true, banner: true, native: false, interstitial: false },
-    bookmarks: { enabled: true, banner: true, native: false, interstitial: false },
-    pdf_viewer: { enabled: true, banner: true, native: false, interstitial: false },
+    mistake_bank: { enabled: true, banner: false, native: false, interstitial: false },
+    bookmarks: { enabled: true, banner: false, native: false, interstitial: false },
+    pdf_viewer: { enabled: true, banner: false, native: false, interstitial: false },
+    ai_video_notes: { enabled: true, banner: false, native: false, interstitial: false },
+    current_affairs: { enabled: true, banner: false, native: false, interstitial: false },
   },
   frequencyControl: {
-    minInterstitialIntervalSeconds: 180,
-    quizzesPerInterstitial: 2,
-    maxInterstitialsPerDay: 6,
-    maxInterstitialsPerSession: 3,
-    maxTotalAdsPerDay: 25,
+    minInterstitialIntervalSeconds: 300,
+    quizzesPerInterstitial: 3,
+    maxInterstitialsPerDay: 4,
+    maxInterstitialsPerSession: 2,
+    maxTotalAdsPerDay: 20,
     maxRewardedAdsPerDay: 8,
-    appOpenCooldownHours: 4,
-    cooldownBetweenAdsSeconds: 60,
+    appOpenCooldownHours: 6,
+    cooldownBetweenAdsSeconds: 90,
     requestTimeoutSeconds: 8,
+    activityBasedThrottling: true,
+    suppressOnCheckout: true,
+    newUserGraceSessions: 2,
+    resultInterstitialDelayMs: 1500,
+    activePreset: 'gentle',
   },
   rewardedConfig: {
     defaultRewardType: 'ai_doubts',
@@ -181,6 +190,12 @@ export const DEFAULT_ADMOB_CONFIG: AdMobConfig = {
     newUserCoins: 10,
     coinsPerRewardedAd: 5,
     minutesPerCoin: 10,
+    requireCoins: true,
+    rewardedEnabled: true,
+    interstitialOnGenerate: false,
+    dailyRewardedLimit: 8,
+    rewardedAdUnitId: '',
+    interstitialAdUnitId: '',
   },
   privacyCompliance: {
     umpEnabled: true,
@@ -201,8 +216,8 @@ export const DEFAULT_ADMOB_CONFIG: AdMobConfig = {
   interstitial: {
     enabled: true,
     adUnitId: GOOGLE_TEST_AD_UNITS.interstitial,
-    frequencyEveryNQuizzes: 2,
-    cooldownSeconds: 180,
+    frequencyEveryNQuizzes: 3,
+    cooldownSeconds: 300,
   },
   rewarded: {
     enabled: true,
@@ -212,9 +227,9 @@ export const DEFAULT_ADMOB_CONFIG: AdMobConfig = {
   appOpen: {
     enabled: true,
     adUnitId: GOOGLE_TEST_AD_UNITS.appOpen,
-    cooldownHours: 4,
+    cooldownHours: 6,
     showOnColdStart: true,
-    showOnResume: true,
+    showOnResume: false,
   },
   pdfRewarded: {
     enabled: true,
@@ -223,11 +238,160 @@ export const DEFAULT_ADMOB_CONFIG: AdMobConfig = {
   nativeInFeed: {
     enabled: true,
     adUnitId: GOOGLE_TEST_AD_UNITS.native,
-    feedInterval: 6,
+    feedInterval: 8,
     showInTopics: true,
     showInChapters: true,
   },
 };
+
+export interface AdMobUxPresetDefinition {
+  id: Exclude<AdMobUxPresetId, 'custom'>;
+  label: string;
+  tagline: string;
+}
+
+export const ADMOB_UX_PRESETS: AdMobUxPresetDefinition[] = [
+  {
+    id: 'gentle',
+    label: 'Student-First',
+    tagline: '3 quizzes · 5m cooldown · 2 grace sessions · No resume ads',
+  },
+  {
+    id: 'balanced',
+    label: 'Balanced',
+    tagline: '2 quizzes · 3m cooldown · 6/day · Steady revenue',
+  },
+  {
+    id: 'exam_zero',
+    label: 'Exam Zero-Ad',
+    tagline: 'Pause all ads instantly during major exam weeks',
+  },
+];
+
+/**
+ * Applies a curated UX preset onto an existing AdMobConfig while preserving Unit IDs & custom Video Notes economy.
+ */
+export function applyAdMobUxPreset(
+  base: AdMobConfig,
+  presetId: Exclude<AdMobUxPresetId, 'custom'>
+): AdMobConfig {
+  if (presetId === 'exam_zero') {
+    return {
+      ...base,
+      enabled: false,
+      emergencyKillSwitch: true,
+      frequencyControl: { ...base.frequencyControl, activePreset: 'exam_zero' },
+    };
+  }
+
+  if (presetId === 'balanced') {
+    return {
+      ...base,
+      enabled: true,
+      emergencyKillSwitch: false,
+      formats: {
+        ...base.formats,
+        banner: { ...base.formats.banner, enabled: true },
+        interstitial: { enabled: true },
+        rewarded: { enabled: true },
+        appOpen: { enabled: true, showOnColdStart: true, showOnResume: true },
+        native: { enabled: true, feedInterval: 6 },
+      },
+      screenPlacements: {
+        ...base.screenPlacements,
+        home: { enabled: true, banner: true, native: false, interstitial: false },
+        subjects: { enabled: true, banner: false, native: true, interstitial: false },
+        chapters: { enabled: true, banner: false, native: true, interstitial: false },
+        topics: { enabled: true, banner: false, native: true, interstitial: false },
+        pyq_practice: { enabled: true, banner: false, native: false, interstitial: false },
+        mcq_practice: { enabled: true, banner: false, native: false, interstitial: false },
+        test_result: { enabled: true, banner: true, native: true, interstitial: true },
+        mistake_bank: { enabled: true, banner: true, native: false, interstitial: false },
+        bookmarks: { enabled: true, banner: true, native: false, interstitial: false },
+        pdf_viewer: { enabled: true, banner: true, native: false, interstitial: false },
+        current_affairs: { enabled: true, banner: false, native: false, interstitial: false },
+      },
+      frequencyControl: {
+        ...base.frequencyControl,
+        minInterstitialIntervalSeconds: 180,
+        quizzesPerInterstitial: 2,
+        maxInterstitialsPerDay: 6,
+        maxInterstitialsPerSession: 3,
+        maxTotalAdsPerDay: 25,
+        maxRewardedAdsPerDay: 10,
+        appOpenCooldownHours: 4,
+        cooldownBetweenAdsSeconds: 60,
+        activityBasedThrottling: true,
+        suppressOnCheckout: true,
+        newUserGraceSessions: 1,
+        resultInterstitialDelayMs: 1200,
+        activePreset: 'balanced',
+      },
+      banner: { ...base.banner, enabled: true },
+      interstitial: { ...base.interstitial, enabled: true, frequencyEveryNQuizzes: 2, cooldownSeconds: 180 },
+      rewarded: { ...base.rewarded, enabled: true },
+      appOpen: { ...base.appOpen, enabled: true, cooldownHours: 4, showOnColdStart: true, showOnResume: true },
+      nativeInFeed: { ...base.nativeInFeed, enabled: true, feedInterval: 6 },
+    };
+  }
+
+  // 'gentle' (Student-First recommended)
+  return {
+    ...base,
+    enabled: true,
+    emergencyKillSwitch: false,
+    formats: {
+      ...base.formats,
+      banner: { ...base.formats.banner, enabled: true },
+      interstitial: { enabled: true },
+      rewarded: { enabled: true },
+      appOpen: { enabled: true, showOnColdStart: true, showOnResume: false },
+      native: { enabled: true, feedInterval: 8 },
+    },
+    screenPlacements: {
+      ...base.screenPlacements,
+      home: { enabled: true, banner: true, native: false, interstitial: false },
+      subjects: { enabled: true, banner: false, native: false, interstitial: false },
+      chapters: { enabled: true, banner: false, native: true, interstitial: false },
+      topics: { enabled: true, banner: false, native: true, interstitial: false },
+      pyq_practice: { enabled: true, banner: false, native: false, interstitial: false },
+      mcq_practice: { enabled: true, banner: false, native: false, interstitial: false },
+      test_result: { enabled: true, banner: true, native: true, interstitial: true },
+      mistake_bank: { enabled: true, banner: false, native: false, interstitial: false },
+      bookmarks: { enabled: true, banner: false, native: false, interstitial: false },
+      pdf_viewer: { enabled: true, banner: false, native: false, interstitial: false },
+      ai_video_notes: {
+        ...base.screenPlacements.ai_video_notes,
+        enabled: true,
+        banner: false,
+        native: false,
+        interstitial: false,
+      },
+      current_affairs: { enabled: true, banner: false, native: false, interstitial: false },
+    },
+    frequencyControl: {
+      ...base.frequencyControl,
+      minInterstitialIntervalSeconds: 300,
+      quizzesPerInterstitial: 3,
+      maxInterstitialsPerDay: 4,
+      maxInterstitialsPerSession: 2,
+      maxTotalAdsPerDay: 20,
+      maxRewardedAdsPerDay: 8,
+      appOpenCooldownHours: 6,
+      cooldownBetweenAdsSeconds: 90,
+      activityBasedThrottling: true,
+      suppressOnCheckout: true,
+      newUserGraceSessions: 2,
+      resultInterstitialDelayMs: 1500,
+      activePreset: 'gentle',
+    },
+    banner: { ...base.banner, enabled: true },
+    interstitial: { ...base.interstitial, enabled: true, frequencyEveryNQuizzes: 3, cooldownSeconds: 300 },
+    rewarded: { ...base.rewarded, enabled: true },
+    appOpen: { ...base.appOpen, enabled: true, cooldownHours: 6, showOnColdStart: true, showOnResume: false },
+    nativeInFeed: { ...base.nativeInFeed, enabled: true, feedInterval: 8 },
+  };
+}
 
 const ADMOB_STORAGE_KEY = 'disha_admob_config_v2';
 const ADMOB_EVENT_KEY = 'disha_admob_config_changed';
@@ -315,6 +479,133 @@ function incrementDailyAdCount(format: AdFormat): void {
 }
 
 /**
+ * Daily rewarded-ad count for any RewardType (`ai_doubts`, `pdf_download`, `video_notes_coins`, etc.).
+ */
+export function getRewardDailyCount(rewardType: RewardType): number {
+  const today = getTodayDateString();
+  const key = `admob_daily_reward_${rewardType}_${today}`;
+  if (typeof localStorage !== 'undefined') {
+    try {
+      const val = localStorage.getItem(key);
+      if (val !== null) return Number(val) || 0;
+    } catch {}
+  }
+  return inMemoryUsageCounts[key] || 0;
+}
+
+function incrementRewardDailyCount(rewardType: RewardType): void {
+  const today = getTodayDateString();
+  const key = `admob_daily_reward_${rewardType}_${today}`;
+  const next = getRewardDailyCount(rewardType) + 1;
+  inMemoryUsageCounts[key] = next;
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(key, String(next));
+    } catch {}
+  }
+}
+
+/**
+ * Daily rewarded-ad count specifically for AI Video Notes coins.
+ */
+export function getVideoNotesDailyRewardedCount(): number {
+  return getRewardDailyCount('video_notes_coins');
+}
+
+const APP_LAUNCH_COUNT_KEY = 'disha_app_launch_count';
+let inMemoryLaunchCount = 0;
+
+/**
+ * Returns how many times the user has launched the app on this device.
+ */
+export function getAppLaunchCount(): number {
+  if (typeof localStorage !== 'undefined') {
+    try {
+      const val = localStorage.getItem(APP_LAUNCH_COUNT_KEY);
+      if (val !== null) {
+        const parsed = Number(val);
+        if (Number.isFinite(parsed) && parsed >= 0) return parsed;
+      }
+    } catch {}
+  }
+  return inMemoryLaunchCount;
+}
+
+/**
+ * Records a single app launch for new-user ad grace-period enforcement.
+ */
+export function recordAppLaunch(): number {
+  const next = getAppLaunchCount() + 1;
+  inMemoryLaunchCount = next;
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(APP_LAUNCH_COUNT_KEY, String(next));
+    } catch {}
+  }
+  return next;
+}
+
+/**
+ * True when the user is still inside the admin-configured zero-interruption grace period.
+ */
+export function isInNewUserGracePeriod(config: AdMobConfig = currentConfig): boolean {
+  const grace = Math.max(0, Number(config.frequencyControl?.newUserGraceSessions ?? 0));
+  if (grace <= 0) return false;
+  const launches = getAppLaunchCount();
+  // If launch count hasn't been recorded yet (e.g. cold boot or fresh install), treat as session 1.
+  return launches === 0 ? true : launches <= grace;
+}
+
+/**
+ * Pure mapper from active tab & overlay flags to the eligible Banner ScreenId.
+ * Returns null for all permanently locked zero-ad focus zones (exams, battles, login, checkout, admin, legal).
+ */
+export function resolveBannerScreenId(
+  activeTab: string,
+  overlays: {
+    isLoginOpen?: boolean;
+    isPremiumModalOpen?: boolean;
+    isPDFOpen?: boolean;
+    hasActiveSession?: boolean;
+    isFullExamOpen?: boolean;
+    isLiveBattleOpen?: boolean;
+    isCustomTestOpen?: boolean;
+  } = {}
+): ScreenId | null {
+  if (
+    overlays.isLoginOpen ||
+    overlays.isPremiumModalOpen ||
+    overlays.isPDFOpen ||
+    overlays.hasActiveSession ||
+    overlays.isFullExamOpen ||
+    overlays.isLiveBattleOpen ||
+    overlays.isCustomTestOpen
+  ) {
+    return null;
+  }
+
+  switch (activeTab) {
+    case 'home':
+      return 'home';
+    case 'topics':
+      return 'topics';
+    case 'pyq_vault':
+      return 'chapters';
+    case 'wrong':
+      return 'mistake_bank';
+    case 'ai_notes':
+      return 'ai_video_notes';
+    case 'current_affairs':
+    case 'news':
+      return 'current_affairs';
+    default:
+      // Permanently zero-ad: admin, admin_news, pricing, checkout, payment_return, profile,
+      // notifications, analytics, live_tests, test_series, analyzer, legal pages, not_found
+      return null;
+  }
+}
+
+/**
  * Determines whether a user is exempt from seeing ads (e.g. VIP/Pro subscribers or global ad toggle OFF).
  */
 export function isUserExemptFromAds(isProOrVipUser: boolean, config: AdMobConfig = currentConfig): boolean {
@@ -352,6 +643,11 @@ export function canShowAdOnScreen(
     return false;
   }
 
+  // 1b. Permanently block focus exam screens regardless of stale cloud flags
+  if (screenId === 'pyq_practice' || screenId === 'mcq_practice') {
+    return false;
+  }
+
   // 2. VIP or disabled exemption
   if (isUserExemptFromAds(isProUser, currentConfig)) return false;
 
@@ -375,14 +671,25 @@ export function canShowAdOnScreen(
 
   // 7. Format specific limits
   if (format === 'interstitial') {
+    if (isInNewUserGracePeriod(currentConfig)) {
+      return false;
+    }
     if (freq?.maxInterstitialsPerDay && getDailyAdCount('interstitial') >= freq.maxInterstitialsPerDay) {
       return false;
     }
     if (freq?.maxInterstitialsPerSession && sessionInterstitialsCount >= freq.maxInterstitialsPerSession) {
       return false;
     }
+    const baseCooldown = freq?.minInterstitialIntervalSeconds ?? 0;
+    const throttleThreshold = Math.max(1, Math.ceil((freq?.maxInterstitialsPerSession ?? 2) / 2));
+    const effectiveCooldown =
+      freq?.activityBasedThrottling &&
+      sessionInterstitialsCount >= throttleThreshold &&
+      lastInterstitialShownAt > 0
+        ? baseCooldown * 2
+        : baseCooldown;
     const elapsedSeconds = (Date.now() - lastInterstitialShownAt) / 1000;
-    if (freq?.minInterstitialIntervalSeconds && elapsedSeconds < freq.minInterstitialIntervalSeconds) {
+    if (effectiveCooldown > 0 && elapsedSeconds < effectiveCooldown) {
       return false;
     }
   }
@@ -491,6 +798,7 @@ export function resetAdMobStateForTesting(): void {
     screenPlacements: { ...DEFAULT_ADMOB_CONFIG.screenPlacements },
     frequencyControl: { ...DEFAULT_ADMOB_CONFIG.frequencyControl },
     rewardedConfig: { ...DEFAULT_ADMOB_CONFIG.rewardedConfig },
+    videoNotesCoins: { ...DEFAULT_ADMOB_CONFIG.videoNotesCoins! },
     privacyCompliance: { ...DEFAULT_ADMOB_CONFIG.privacyCompliance },
   };
   isInitialized = false;
@@ -505,6 +813,7 @@ export function resetAdMobStateForTesting(): void {
   lastAdShownAt = 0;
   sessionInterstitialsCount = 0;
   sessionTotalAdsCount = 0;
+  inMemoryLaunchCount = 0;
   for (const k of Object.keys(inMemoryUsageCounts)) {
     delete inMemoryUsageCounts[k];
   }
@@ -519,7 +828,18 @@ function mergeAdMobConfig(raw: Partial<AdMobConfig> & Record<string, any>): AdMo
       android: { ...DEFAULT_ADMOB_CONFIG.adUnits.android, ...(raw.adUnits?.android || {}) },
       ios: { ...DEFAULT_ADMOB_CONFIG.adUnits.ios, ...(raw.adUnits?.ios || {}) },
     },
-    formats: { ...DEFAULT_ADMOB_CONFIG.formats, ...(raw.formats || {}) },
+    formats: {
+      ...DEFAULT_ADMOB_CONFIG.formats,
+      ...(raw.formats || {}),
+      banner: { ...DEFAULT_ADMOB_CONFIG.formats.banner, ...(raw.formats?.banner || {}) },
+      interstitial: {
+        ...DEFAULT_ADMOB_CONFIG.formats.interstitial,
+        ...(raw.formats?.interstitial || {}),
+      },
+      rewarded: { ...DEFAULT_ADMOB_CONFIG.formats.rewarded, ...(raw.formats?.rewarded || {}) },
+      appOpen: { ...DEFAULT_ADMOB_CONFIG.formats.appOpen, ...(raw.formats?.appOpen || {}) },
+      native: { ...DEFAULT_ADMOB_CONFIG.formats.native, ...(raw.formats?.native || {}) },
+    },
     screenPlacements: { ...DEFAULT_ADMOB_CONFIG.screenPlacements, ...(raw.screenPlacements || {}) },
     frequencyControl: { ...DEFAULT_ADMOB_CONFIG.frequencyControl, ...(raw.frequencyControl || {}) },
     rewardedConfig: {
@@ -534,6 +854,12 @@ function mergeAdMobConfig(raw: Partial<AdMobConfig> & Record<string, any>): AdMo
       newUserCoins: 10,
       coinsPerRewardedAd: 5,
       minutesPerCoin: 10,
+      requireCoins: true,
+      rewardedEnabled: true,
+      interstitialOnGenerate: false,
+      dailyRewardedLimit: raw.rewardedConfig?.rewards?.video_notes_coins?.dailyLimit ?? 8,
+      rewardedAdUnitId: '',
+      interstitialAdUnitId: '',
       ...(DEFAULT_ADMOB_CONFIG.videoNotesCoins || {}),
       ...(raw.videoNotesCoins || {}),
     },
@@ -1089,7 +1415,11 @@ export async function triggerInterstitialAd(
       await initializeAdMob(isProUser);
     }
 
-    const adUnitId = getEffectiveAdUnitId('interstitial', currentConfig);
+    const overrideUnit =
+      screenId === 'ai_video_notes' && !currentConfig.testMode
+        ? currentConfig.videoNotesCoins?.interstitialAdUnitId?.trim()
+        : '';
+    const adUnitId = overrideUnit || getEffectiveAdUnitId('interstitial', currentConfig);
 
     await AdMob.prepareInterstitial({
       adId: adUnitId,
@@ -1104,6 +1434,20 @@ export async function triggerInterstitialAd(
     console.warn('[AdMob] Failed to display interstitial ad:', err);
     return false;
   }
+}
+
+/**
+ * Triggers an interstitial after AI Video Notes generation completes,
+ * ONLY when admin enabled both `ai_video_notes` ads, `interstitial`, and `interstitialOnGenerate`.
+ */
+export async function maybeShowVideoNotesInterstitial(
+  isProUser: boolean = false
+): Promise<boolean> {
+  await ensureAdMobConfigSynced();
+  if (!currentConfig.videoNotesCoins?.interstitialOnGenerate) {
+    return false;
+  }
+  return triggerInterstitialAd('ai_video_notes', isProUser, 'video_notes_generated');
 }
 
 /**
@@ -1201,25 +1545,47 @@ export async function triggerRewardedAd(
 
   const formatRewardedEnabled = currentConfig.formats?.rewarded?.enabled ?? true;
   const legacyRewardedEnabled = currentConfig.rewarded?.enabled ?? true;
+  const isVideoNotesReward = rewardType === 'video_notes_coins';
+  const videoNotesMasterEnabled = currentConfig.screenPlacements?.ai_video_notes?.enabled ?? true;
+  const videoNotesRewardedEnabled = currentConfig.videoNotesCoins?.rewardedEnabled ?? true;
   if (
     currentConfig.emergencyKillSwitch ||
     !currentConfig.enabled ||
     Boolean(appConfigService.isFeatureKillSwitched?.('disableAllAds')) ||
     !formatRewardedEnabled ||
-    !legacyRewardedEnabled
+    !legacyRewardedEnabled ||
+    (isVideoNotesReward && (!videoNotesMasterEnabled || !videoNotesRewardedEnabled))
   ) {
     console.warn('[AdMob] Rewarded ads are currently disabled.');
     return false;
   }
 
   const rewardConfig = currentConfig.rewardedConfig?.rewards?.[rewardType];
+  const globalRewardedCap = currentConfig.frequencyControl?.maxRewardedAdsPerDay;
+  if (globalRewardedCap && globalRewardedCap > 0 && getDailyAdCount('rewarded') >= globalRewardedCap) {
+    console.warn('[AdMob] Global daily rewarded ad limit reached.');
+    return false;
+  }
+
+  const rawRewardLimit = isVideoNotesReward
+    ? currentConfig.videoNotesCoins?.dailyRewardedLimit ?? rewardConfig?.dailyLimit ?? 8
+    : rewardConfig?.dailyLimit;
+  if (rawRewardLimit !== undefined && rawRewardLimit !== null) {
+    const perkDailyLimit = Math.max(0, Number(rawRewardLimit));
+    if (perkDailyLimit === 0 || getRewardDailyCount(rewardType) >= perkDailyLimit) {
+      console.warn(`[AdMob] Daily rewarded ad limit reached for ${rewardType}.`);
+      return false;
+    }
+  }
+
   const rewardAmount =
-    rewardType === 'video_notes_coins' && currentConfig.videoNotesCoins?.coinsPerRewardedAd
+    isVideoNotesReward && currentConfig.videoNotesCoins?.coinsPerRewardedAd
       ? Math.max(1, currentConfig.videoNotesCoins.coinsPerRewardedAd)
       : rewardConfig?.amount || currentConfig.rewarded?.rewardDoubtsCount || 5;
 
   if (!Capacitor.isNativePlatform()) {
     incrementDailyAdCount('rewarded');
+    incrementRewardDailyCount(rewardType);
     callback(rewardAmount);
     if (userId) {
       claimRewardedAd(userId, rewardType, rewardAmount).catch(() => {});
@@ -1244,13 +1610,18 @@ export async function triggerRewardedAd(
       await initializeAdMob(isProUser);
     }
 
-    const adUnitId = getEffectiveAdUnitId('rewarded', currentConfig);
+    const overrideUnit =
+      isVideoNotesReward && !currentConfig.testMode
+        ? currentConfig.videoNotesCoins?.rewardedAdUnitId?.trim()
+        : '';
+    const adUnitId = overrideUnit || getEffectiveAdUnitId('rewarded', currentConfig);
 
     rewardListener = await AdMob.addListener(
       RewardAdPluginEvents.Rewarded,
       (reward: AdMobRewardItem) => {
         const finalAmount = reward.amount || rewardAmount;
         incrementDailyAdCount('rewarded');
+        incrementRewardDailyCount(rewardType);
         callback(finalAmount);
         if (userId) {
           claimRewardedAd(userId, rewardType, finalAmount).catch(() => {});
@@ -1285,15 +1656,40 @@ export async function triggerRewardedAd(
   }
 }
 
+export interface AppOpenAdContext {
+  trigger?: 'cold_start' | 'resume';
+  isBlockedContext?: boolean;
+}
+
 /**
  * Triggers an App Open ad on cold start or app resume from background.
+ * Enforces focus-zone blocking (never over active exams/battles/checkout),
+ * admin cold-start vs resume toggles, and new-user grace sessions.
  */
-export async function showAppOpenAd(isProUser: boolean = false): Promise<boolean> {
+export async function showAppOpenAd(
+  isProUser: boolean = false,
+  context: AppOpenAdContext = {}
+): Promise<boolean> {
   if (isAppOpenInFlight) return false;
+  if (context.isBlockedContext) return false;
   isAppOpenInFlight = true;
   try {
     await ensureAdMobConfigSynced();
     if (isUserExemptFromAds(isProUser, currentConfig)) return false;
+    if (isInNewUserGracePeriod(currentConfig)) return false;
+
+    const trigger = context.trigger || 'cold_start';
+    const allowColdStart =
+      currentConfig.formats?.appOpen?.showOnColdStart ??
+      currentConfig.appOpen?.showOnColdStart ??
+      true;
+    const allowResume =
+      currentConfig.formats?.appOpen?.showOnResume ??
+      currentConfig.appOpen?.showOnResume ??
+      false;
+    if (trigger === 'cold_start' && !allowColdStart) return false;
+    if (trigger === 'resume' && !allowResume) return false;
+
     if (!checkCanShowAppOpen(lastAppOpenShownAt, currentConfig)) return false;
 
     if (!Capacitor.isNativePlatform()) {

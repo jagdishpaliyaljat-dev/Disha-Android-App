@@ -1164,6 +1164,7 @@ function AppContent({
   const lastForegroundSyncRef = React.useRef<number>(0);
   const wasBackgroundedRef = React.useRef<boolean>(false);
   const coldStartAppOpenAttemptedRef = React.useRef<boolean>(false);
+  const appOpenBlockedRef = React.useRef<boolean>(false);
   React.useEffect(() => {
     const handleForeground = async (event?: Event) => {
       if (document.visibilityState === "hidden") {
@@ -1188,12 +1189,12 @@ function AppContent({
           Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
           userProfile?.id === "guest" ||
           safeGetLocalStorageItem("disha_guest_mode_active") === "true";
-        if (isResumeFromBackground && isAuthReady && hasSessionAccess && !isLoginOpen) {
+        if (isResumeFromBackground && isAuthReady && hasSessionAccess && !appOpenBlockedRef.current) {
           try {
             const { fetchAdMobConfigFromCloud, showAppOpenAd } = await import("./utils/admobService");
             await fetchAdMobConfigFromCloud().catch(() => {});
             setIsAdMobConfigReady(true);
-            await showAppOpenAd(isPro).catch(() => {});
+            await showAppOpenAd(isPro, { trigger: "resume", isBlockedContext: appOpenBlockedRef.current }).catch(() => {});
           } catch {}
         }
       }
@@ -1225,10 +1226,12 @@ function AppContent({
     const timer = setTimeout(() => {
       if (coldStartAppOpenAttemptedRef.current) return;
       coldStartAppOpenAttemptedRef.current = true;
+      if (appOpenBlockedRef.current) return;
       const isPro = Boolean(premium.isPremium);
-      import("./utils/admobService").then(async ({ fetchAdMobConfigFromCloud, showAppOpenAd }) => {
+      import("./utils/admobService").then(async ({ recordAppLaunch, fetchAdMobConfigFromCloud, showAppOpenAd }) => {
+        recordAppLaunch();
         await fetchAdMobConfigFromCloud().catch(() => {});
-        await showAppOpenAd(isPro).catch(() => {});
+        await showAppOpenAd(isPro, { trigger: "cold_start", isBlockedContext: appOpenBlockedRef.current }).catch(() => {});
       });
     }, 3000);
     return () => clearTimeout(timer);
@@ -1574,6 +1577,21 @@ function AppContent({
     isPDFOpen,
   ]);
 
+  appOpenBlockedRef.current =
+    isLoginOpen ||
+    isPremiumModalOpen ||
+    isPDFOpen ||
+    Boolean(activeSession) ||
+    isFullExamOpen ||
+    isLiveBattleOpen ||
+    isCustomTestOpen ||
+    activeTab === "admin" ||
+    activeTab === "admin_news" ||
+    activeTab === "pricing" ||
+    activeTab === "checkout" ||
+    activeTab === "payment_return" ||
+    isLegalInfoTab(activeTab);
+
   // Google AdMob Banner Lifecycle Control
   React.useEffect(() => {
     const isPro = Boolean(premium.isPremium);
@@ -1581,28 +1599,40 @@ function AppContent({
       Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
       userProfile?.id === 'guest' ||
       safeGetLocalStorageItem('disha_guest_mode_active') === 'true';
-    const shouldShowBanner =
-      isAuthReady &&
-      isAdMobConfigReady &&
-      hasSessionAccess &&
-      !isLoginOpen &&
-      activeTab === 'home' &&
-      !activeSession &&
-      !isFullExamOpen &&
-      !isLiveBattleOpen &&
-      !isCustomTestOpen &&
-      !isPremiumModalOpen;
-
-    if (shouldShowBanner) {
-      import('./utils/admobService').then(({ showBannerAd }) => {
-        showBannerAd(isPro).catch(() => {});
-      });
-    } else {
-      import('./utils/admobService').then(({ hideBannerAd }) => {
+    import('./utils/admobService').then(({ resolveBannerScreenId, showBannerAd, hideBannerAd }) => {
+      const bannerScreenId =
+        isAuthReady && isAdMobConfigReady && hasSessionAccess
+          ? resolveBannerScreenId(activeTab, {
+              isLoginOpen,
+              isPremiumModalOpen,
+              isPDFOpen,
+              hasActiveSession: Boolean(activeSession),
+              isFullExamOpen,
+              isLiveBattleOpen,
+              isCustomTestOpen,
+            })
+          : null;
+      if (bannerScreenId) {
+        showBannerAd(bannerScreenId, isPro).catch(() => {});
+      } else {
         hideBannerAd().catch(() => {});
-      });
-    }
-  }, [isAuthReady, isAdMobConfigReady, adMobConfigTick, userProfile, isLoginOpen, activeTab, activeSession, isFullExamOpen, isLiveBattleOpen, isCustomTestOpen, isPremiumModalOpen, premium.isPremium]);
+      }
+    });
+  }, [
+    isAuthReady,
+    isAdMobConfigReady,
+    adMobConfigTick,
+    userProfile,
+    isLoginOpen,
+    activeTab,
+    activeSession,
+    isFullExamOpen,
+    isLiveBattleOpen,
+    isCustomTestOpen,
+    isPremiumModalOpen,
+    isPDFOpen,
+    premium.isPremium,
+  ]);
 
   // Check for direct battle invite link (?battle=CODE or ?room=CODE)
   React.useEffect(() => {

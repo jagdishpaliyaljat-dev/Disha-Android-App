@@ -65,58 +65,58 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
 
   if (variant === 'compact') {
     return (
-      <div className="my-2 p-3 rounded-2xl bg-gradient-to-r from-amber-500/10 via-purple-500/10 to-indigo-500/10 border border-amber-500/30 dark:border-amber-500/20 shadow-xs flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30">
-            दिशा VIP
+      <div className="my-2 p-3 rounded-2xl bg-[var(--disha-bg-surface)] border border-disha-purple/25 dark:border-disha-purple-light/25 shadow-xs flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="px-2 py-0.5 text-xs font-semibold rounded-md bg-disha-purple/12 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light shrink-0">
+            Disha VIP
           </span>
-          <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
-            दिशा VIP 20-20 टेस्ट सीरीज
+          <p className="text-xs font-semibold text-[var(--disha-text-primary)] truncate">
+            Ad-free study &amp; full mock series
           </p>
         </div>
         <button
           onClick={handleClick}
-          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-disha-purple text-white hover:bg-[#5E35C5] transition-ui shrink-0 cursor-pointer flex items-center gap-1"
+          className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-disha-purple text-white hover:bg-disha-purple-deep transition-ui shrink-0 cursor-pointer flex items-center gap-1"
         >
-          देखें <ArrowRight className="w-3 h-3" />
+          View <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
     );
   }
 
   return (
-    <div className="my-3 p-4 rounded-3xl bg-gradient-to-br from-amber-500/10 via-purple-500/5 to-indigo-500/10 border border-amber-500/30 dark:border-amber-500/20 shadow-sm space-y-3">
+    <div className="my-3 p-4 rounded-2xl bg-[var(--disha-bg-surface)] border border-disha-purple/20 dark:border-disha-purple-light/20 shadow-xs space-y-2.5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="px-2 py-0.5 text-xs font-semibold rounded-md bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30">
-            दिशा VIP
+          <span className="px-2 py-0.5 text-xs font-semibold rounded-md bg-disha-purple/12 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light">
+            Disha VIP
           </span>
-          <span className="text-xs text-[var(--disha-text-muted)] font-medium">विशेष ऑफर</span>
+          <span className="text-xs text-[var(--disha-text-muted)] font-medium">Recommended</span>
         </div>
         <AppIcon name="star-badge" size={16} />
       </div>
 
       <div className="space-y-1">
-        <h4 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+        <h4 className="text-sm font-semibold text-[var(--disha-text-primary)] flex items-center gap-1.5">
           <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
-          <span>दिशा VIP 20-20 लाइव मॉक टेस्ट और टेस्ट सीरीज</span>
+          <span>Go Ad-Free with Disha VIP</span>
         </h4>
-        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-          सभी राजस्थान प्रतियोगी परीक्षाओं के प्रामाणिक PYQ व्याख्या सहित, राज्य स्तरीय मेरिट रैंक और Ad-Free अनुभव प्राप्त करें।
+        <p className="text-xs text-[var(--disha-text-secondary)] leading-relaxed font-medium">
+          Full PYQs with explanations, live mock rankings, PDF downloads &amp; zero ads across the app.
         </p>
       </div>
 
-      <div className="pt-1 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-bold">
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span>आधिकारिक उत्तर कुंजी आधारित</span>
+      <div className="pt-0.5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
+          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+          <span>Official answer key based</span>
         </div>
 
         <button
           onClick={handleClick}
-          className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-disha-purple to-purple-700 hover:from-[#5E35C5] hover:to-purple-800 text-white shadow-md shadow-disha-purple/20 transition-ui flex items-center gap-1.5 cursor-pointer"
+          className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-disha-purple hover:bg-disha-purple-deep text-white transition-ui flex items-center gap-1.5 cursor-pointer shrink-0"
         >
-          <span>अनलॉक करें</span>
+          <span>Explore VIP</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>

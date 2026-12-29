@@ -627,57 +627,39 @@ export async function saveUsersAppControl(
         return { success: false, config: stamped, error: `Live app config sync failed: ${liveErr.message}` };
       }
 
-      // 5. Sync `limitsAndAds` into `app_settings.admob_config` so AdMob follows Master Ads Switch too
+      // 5. Sync `limitsAndAds` into `app_settings.admob_config` through admobService so local & cloud stay unified
       try {
-        const { data: existingAdMob } = await supabase
-          .from("app_settings")
-          .select("value")
-          .eq("key", "admob_config")
-          .maybeSingle();
-        if (existingAdMob?.value && typeof existingAdMob.value === "object") {
-          const prevAd = existingAdMob.value as Record<string, any>;
-          const nextAd = {
-            ...prevAd,
-            enabled: Boolean(stamped.limitsAndAds.adsMasterEnabled),
-            emergencyKillSwitch: !stamped.limitsAndAds.adsMasterEnabled,
-            premiumUsersExempt: Boolean(stamped.limitsAndAds.adFreeForVip),
-            targetAudience: stamped.limitsAndAds.adFreeForVip ? "free_only" : "all",
-            formats: {
-              ...(prevAd.formats || {}),
-              banner: {
-                ...(prevAd.formats?.banner || {}),
-                enabled: Boolean(stamped.limitsAndAds.bannerAdsEnabled),
-              },
-              rewarded: {
-                ...(prevAd.formats?.rewarded || {}),
-                enabled: Boolean(stamped.limitsAndAds.rewardedUnlockEnabled),
-              },
-            },
+        const { loadAdMobConfig, saveAdMobConfig, syncAdMobConfigToCloud } = await import("../../utils/admobService");
+        const prevAd = loadAdMobConfig();
+        const nextAd = {
+          ...prevAd,
+          enabled: Boolean(stamped.limitsAndAds.adsMasterEnabled),
+          emergencyKillSwitch: !stamped.limitsAndAds.adsMasterEnabled,
+          premiumUsersExempt: Boolean(stamped.limitsAndAds.adFreeForVip),
+          targetAudience: (stamped.limitsAndAds.adFreeForVip ? "free_only" : "all") as "free_only" | "all",
+          formats: {
+            ...prevAd.formats,
             banner: {
-              ...(prevAd.banner || {}),
+              ...prevAd.formats.banner,
               enabled: Boolean(stamped.limitsAndAds.bannerAdsEnabled),
             },
             rewarded: {
-              ...(prevAd.rewarded || {}),
               enabled: Boolean(stamped.limitsAndAds.rewardedUnlockEnabled),
             },
-            lastUpdated: stamped.updatedAt,
-            updatedBy: adminEmail,
-          };
-          await supabase.from("app_settings").upsert(
-            {
-              key: "admob_config",
-              value: nextAd,
-              description: "Synced from Users App Control",
-              updated_at: stamped.updatedAt,
-              updated_by: adminEmail,
-            },
-            { onConflict: "key" }
-          );
-          if (typeof window !== "undefined") {
-            window.dispatchEvent(new CustomEvent("disha_admob_config_changed", { detail: nextAd }));
-          }
-        }
+          },
+          banner: {
+            ...prevAd.banner,
+            enabled: Boolean(stamped.limitsAndAds.bannerAdsEnabled),
+          },
+          rewarded: {
+            ...prevAd.rewarded,
+            enabled: Boolean(stamped.limitsAndAds.rewardedUnlockEnabled),
+          },
+          lastUpdated: stamped.updatedAt,
+          updatedBy: adminEmail,
+        };
+        saveAdMobConfig(nextAd);
+        await syncAdMobConfigToCloud(nextAd, adminEmail);
       } catch {
         // Non-blocking fallback
       }
