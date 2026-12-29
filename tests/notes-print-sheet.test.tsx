@@ -4,7 +4,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { NotesPrintSheet, inferExamLabel } from '../src/features/aiVideoNotes/components/NotesView'
+import {
+  NotesPrintSheet,
+  inferExamLabel,
+  loadPrintOptions,
+  savePrintOptions,
+} from '../src/features/aiVideoNotes/components/NotesView'
 import type { NoteRecord } from '../src/features/aiVideoNotes/lib/types'
 
 const sampleRecord: NoteRecord = {
@@ -169,5 +174,86 @@ describe('NotesPrintSheet minimal PDF formatting', () => {
     expect(css).toContain('break-before: page !important;')
     expect(css).toContain('@bottom-left {\n      content: none;')
     expect(css).toContain('@bottom-right {\n      content: none;')
+    expect(css).toContain("font-family: 'Kalam', 'IBM Plex Sans Devanagari'")
+    expect(css).toContain('data-pdf-paper="ruled"')
+    expect(css).toContain('data-pdf-layout="compact"')
+  })
+
+  it('defaults to handwritten hybrid style, ruled paper, topic-pages layout, and end answer key', () => {
+    expect(html).toContain('data-pdf-style="handwritten"')
+    expect(html).toContain('data-pdf-paper="ruled"')
+    expect(html).toContain('data-pdf-layout="topic-pages"')
+    expect(html).toContain('ai-print-hand')
+    expect(html).toContain('ai-print-sticky')
+    expect(html).toContain('ai-print-omr')
+    expect(html).toContain('ai-print-check')
+    expect(html).toContain('id="note-print-answer-key"')
+    expect(html.indexOf('id="note-print-answer-key"')).toBeGreaterThan(html.indexOf('प्रश्न 2.'))
+  })
+
+  it('supports inline MCQ answers, clean style, plain white paper, and compact layout', () => {
+    const inlineHtml = renderToStaticMarkup(
+      <NotesPrintSheet
+        record={sampleRecord}
+        options={{
+          style: 'clean',
+          paper: 'plain',
+          layout: 'compact',
+          answerMode: 'inline',
+        }}
+      />
+    )
+    expect(inlineHtml).toContain('data-pdf-style="clean"')
+    expect(inlineHtml).toContain('data-pdf-paper="plain"')
+    expect(inlineHtml).toContain('data-pdf-layout="compact"')
+    expect(inlineHtml).not.toContain('id="note-print-answer-key"')
+    expect(inlineHtml).toContain('उत्तर:')
+    expect(inlineHtml).toContain('हल:')
+    expect(inlineHtml).not.toContain('bg-gradient-to-')
+    expect(inlineHtml).not.toContain('#DC2626')
+  })
+
+  it('renders vertical arrow connectors for flow/cycle visual diagrams', () => {
+    const flowRecord: NoteRecord = {
+      ...sampleRecord,
+      data: {
+        ...sampleRecord.data,
+        sections: [
+          {
+            ...sampleRecord.data.sections[0],
+            visual: {
+              kind: 'flow',
+              title: 'विलय क्रम',
+              steps: ['मत्स्य संघ', 'पूर्व राजस्थान', 'संयुक्त राजस्थान'],
+            },
+          },
+        ],
+      },
+    }
+    const flowHtml = renderToStaticMarkup(<NotesPrintSheet record={flowRecord} />)
+    expect(flowHtml).toContain('ai-print-flow-step')
+    expect((flowHtml.match(/↓/g) ?? []).length).toBe(2)
+  })
+
+  it('persists print options cleanly in localStorage', () => {
+    localStorage.clear()
+    expect(loadPrintOptions()).toEqual({
+      style: 'handwritten',
+      paper: 'ruled',
+      layout: 'topic-pages',
+      answerMode: 'key-at-end',
+    })
+    savePrintOptions({
+      style: 'clean',
+      paper: 'plain',
+      layout: 'compact',
+      answerMode: 'inline',
+    })
+    expect(loadPrintOptions()).toEqual({
+      style: 'clean',
+      paper: 'plain',
+      layout: 'compact',
+      answerMode: 'inline',
+    })
   })
 })

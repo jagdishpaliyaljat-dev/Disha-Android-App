@@ -468,13 +468,124 @@ export function inferExamLabel(title: string): string {
   return 'RPSC / RSSB'
 }
 
+export interface NotesPrintOptions {
+  style: 'handwritten' | 'clean'
+  paper: 'ruled' | 'plain'
+  layout: 'topic-pages' | 'compact'
+  answerMode: 'key-at-end' | 'inline'
+}
+
+export const DEFAULT_PRINT_OPTIONS: NotesPrintOptions = {
+  style: 'handwritten',
+  paper: 'ruled',
+  layout: 'topic-pages',
+  answerMode: 'key-at-end',
+}
+
+const PRINT_PREFS_STORAGE_KEY = 'disha_video_notes_print_prefs_v1'
+
+export function loadPrintOptions(): NotesPrintOptions {
+  if (typeof localStorage === 'undefined') return { ...DEFAULT_PRINT_OPTIONS }
+  try {
+    const raw = localStorage.getItem(PRINT_PREFS_STORAGE_KEY)
+    if (!raw) return { ...DEFAULT_PRINT_OPTIONS }
+    const parsed = JSON.parse(raw) as Partial<NotesPrintOptions>
+    return {
+      style: parsed?.style === 'clean' ? 'clean' : 'handwritten',
+      paper: parsed?.paper === 'plain' ? 'plain' : 'ruled',
+      layout: parsed?.layout === 'compact' ? 'compact' : 'topic-pages',
+      answerMode: parsed?.answerMode === 'inline' ? 'inline' : 'key-at-end',
+    }
+  } catch {
+    return { ...DEFAULT_PRINT_OPTIONS }
+  }
+}
+
+export function savePrintOptions(options: NotesPrintOptions): void {
+  if (typeof localStorage === 'undefined') return
+  try {
+    localStorage.setItem(PRINT_PREFS_STORAGE_KEY, JSON.stringify(options))
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function HandDrawnRule({ className = '', tone = 'primary' }: { className?: string; tone?: 'primary' | 'secondary' }) {
+  const stroke = tone === 'secondary' ? '#7C5E3C' : '#183153'
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 260 10"
+      preserveAspectRatio="none"
+      className={`block h-[6pt] w-full ${className}`}
+      fill="none"
+    >
+      <path
+        d="M2 6.2 C 58 2.2, 118 8.2, 184 4.1 C 216 2.5, 240 5.4, 258 4.4"
+        stroke={stroke}
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+      <path
+        d="M12 8.1 C 74 6.1, 146 9.1, 212 6.8"
+        stroke="#7C5E3C"
+        strokeWidth="0.7"
+        strokeLinecap="round"
+        opacity="0.45"
+      />
+    </svg>
+  )
+}
+
+function CircledNumberBadge({ value }: { value: string }) {
+  return (
+    <span className="relative inline-flex h-[24pt] w-[24pt] shrink-0 items-center justify-center align-middle">
+      <svg
+        aria-hidden
+        viewBox="0 0 36 36"
+        className="absolute inset-0 h-full w-full"
+        fill="none"
+      >
+        <path
+          d="M18.6 2.8 C 28.1 2.2, 33.7 8.4, 33.1 18.2 C 32.6 27.9, 26.8 33.4, 17.2 33.1 C 7.9 32.8, 2.5 26.4, 3.1 17.4 C 3.6 8.8, 9.7 3.4, 19.6 3.5"
+          stroke="#183153"
+          strokeWidth="1.65"
+          strokeLinecap="round"
+        />
+      </svg>
+      <span className="ai-print-hand relative text-[10.5pt] font-bold leading-none text-[#183153] tabular-nums">
+        {value}
+      </span>
+    </span>
+  )
+}
+
+function MarginStar({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 20 20"
+      className={`inline-block h-[11pt] w-[11pt] shrink-0 ${className}`}
+      fill="none"
+    >
+      <path
+        d="M10 1.8 L12.3 7.1 L18 7.7 L13.7 11.5 L14.9 17.2 L10 14.2 L5.1 17.2 L6.3 11.5 L2 7.7 L7.7 7.1 Z"
+        stroke="#7C5E3C"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+        fill="#F7F1E3"
+      />
+    </svg>
+  )
+}
+
 function PrintTimestampLink({ videoId, sec }: { videoId: string; sec: number }) {
   if (videoId.startsWith('disha_') && sec === 0) return null
   const label = formatTime(sec)
   if (!isRealYouTubeId(videoId)) {
     return (
       <span className="ai-print-timestamp">
-        <span aria-hidden className="text-[8pt]">▶</span>
+        <span aria-hidden className="text-[7.5pt]">▶</span>
         {label}
       </span>
     )
@@ -486,36 +597,43 @@ function PrintTimestampLink({ videoId, sec }: { videoId: string; sec: number }) 
       rel="noopener noreferrer"
       className="ai-print-timestamp"
     >
-      <span aria-hidden className="text-[8pt]">▶</span>
+      <span aria-hidden className="text-[7.5pt]">▶</span>
       {label}
     </a>
   )
 }
 
 function PrintVisualBlock({ visual }: { visual: SectionVisual }) {
-  const isNumbered = visual.kind === 'flow' || visual.kind === 'cycle'
+  const isFlow = visual.kind === 'flow' || visual.kind === 'cycle'
   return (
-    <div className="ai-print-card mt-[10pt] rounded-[3pt] border border-[#D6CCC2] bg-[#FFFFFF] px-[11pt] py-[9pt]">
+    <div className="ai-print-diagram ai-print-card mt-[11pt]">
       {visual.title && (
-        <p className="ai-print-keep-with-next mb-[6pt] text-[12pt] font-bold leading-[1.4] text-[#1B365D]">
+        <p className="ai-print-keep-with-next ai-print-hand mb-[7pt] text-[12pt] font-bold leading-[1.4] text-[#183153]">
           {visual.title}
         </p>
       )}
-      {isNumbered ? (
-        <ol className="space-y-[5pt] pl-0">
+      {isFlow ? (
+        <ol className="space-y-[2pt] pl-0">
           {visual.steps.map((step, i) => (
-            <li key={i} className="flex items-baseline gap-[7pt] text-[11.5pt] leading-[1.55] text-[#1F2937]">
-              <span className="w-[18pt] shrink-0 font-bold text-[#1B365D] tabular-nums">{i + 1}.</span>
-              <span className="min-w-0 flex-1 break-words">{step}</span>
+            <li key={i} className="flex flex-col items-stretch">
+              <div className="ai-print-flow-step flex items-baseline gap-[7pt] text-[11pt] leading-[1.5] text-[#1E293B]">
+                <span className="ai-print-sans w-[16pt] shrink-0 font-bold text-[#183153] tabular-nums">{i + 1}.</span>
+                <span className="ai-print-hand min-w-0 flex-1 break-words">{step}</span>
+              </div>
+              {i < visual.steps.length - 1 && (
+                <div aria-hidden className="py-[1pt] pl-[12pt] text-[10pt] font-bold leading-none text-[#7C5E3C]">
+                  ↓
+                </div>
+              )}
             </li>
           ))}
         </ol>
       ) : (
         <ul className="space-y-[5pt] pl-0">
           {visual.steps.map((step, i) => (
-            <li key={i} className="flex items-baseline gap-[7pt] text-[11.5pt] leading-[1.55] text-[#1F2937]">
-              <span aria-hidden className="shrink-0 font-bold text-[#8C7355]">•</span>
-              <span className="min-w-0 flex-1 break-words">{step}</span>
+            <li key={i} className="flex items-baseline gap-[7pt] text-[11.25pt] leading-[1.55] text-[#1E293B]">
+              <span aria-hidden className="shrink-0 font-bold text-[#7C5E3C]">›</span>
+              <span className="ai-print-hand min-w-0 flex-1 break-words">{step}</span>
             </li>
           ))}
         </ul>
@@ -539,50 +657,60 @@ function PrintCoverHeader({ data, createdAt }: { data: NotesData; createdAt?: st
 
   return (
     <header className="ai-notes-print-header pb-[12pt]">
-      <p className="mb-[6pt] text-[9.5pt] font-bold uppercase tracking-[0.14em] text-[#8C7355]">
-        DishaPYQ · Study Notes
-      </p>
-      <h1 className="text-[22pt] font-bold leading-[1.3] tracking-tight text-[#1B365D]">
-        {data.title}
-      </h1>
-      <div aria-hidden className="mt-[10pt] h-[2pt] w-full bg-[#1B365D]" />
+      <div className="flex flex-wrap items-start justify-between gap-[12pt]">
+        <div className="min-w-0 flex-1">
+          <p className="ai-print-sans mb-[5pt] text-[8.5pt] font-bold uppercase tracking-[0.16em] text-[#7C5E3C]">
+            DishaPYQ · Study Notes
+          </p>
+          <h1 className="ai-print-hand text-[23pt] font-bold leading-[1.32] tracking-tight text-[#183153]">
+            {data.title}
+          </h1>
+        </div>
 
-      <div className="mt-[12pt] rounded-[3pt] border border-[#D6CCC2] bg-[#FAF8F5] px-[12pt] py-[9pt] text-[10.5pt] leading-[1.5] text-[#1F2937]">
-        <div className="flex flex-wrap items-center gap-x-[18pt] gap-y-[4pt]">
+        <div className="ai-print-cover-meta ai-print-sans shrink-0 px-[10pt] py-[7pt] text-[9.5pt] leading-[1.55] text-[#1E293B]">
           {dateLabel && (
             <p>
-              <span className="font-bold text-[#1B365D]">तारीख: </span>
+              <span className="font-bold text-[#183153]">तारीख: </span>
               <span>{dateLabel}</span>
             </p>
           )}
           <p>
-            <span className="font-bold text-[#1B365D]">परीक्षा: </span>
+            <span className="font-bold text-[#183153]">परीक्षा: </span>
             <span>{examLabel}</span>
           </p>
           <p>
-            <span className="font-bold text-[#1B365D]">विषय-संख्या: </span>
+            <span className="font-bold text-[#183153]">विषय-संख्या: </span>
             <span className="tabular-nums">
               {data.sections.length} विषय
               {data.mcqs.length > 0 ? ` · ${data.mcqs.length} अभ्यास प्रश्न` : ''}
             </span>
           </p>
         </div>
-        {(subMeta || isRealYouTubeId(data.videoId)) && (
-          <div className="mt-[6pt] flex flex-wrap items-center justify-between gap-x-[12pt] gap-y-[4pt] border-t border-[#D6CCC2] pt-[6pt] text-[9.5pt] text-[#4B5563]">
-            {subMeta ? <p>{subMeta}</p> : <span />}
-            {isRealYouTubeId(data.videoId) && (
-              <a
-                href={youtubeTimestampUrl(data.videoId, 0)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#1B365D]"
-              >
-                YouTube वीडियो देखें →
-              </a>
-            )}
-          </div>
-        )}
       </div>
+
+      <HandDrawnRule className="mt-[9pt]" />
+
+      {(subMeta || isRealYouTubeId(data.videoId)) && (
+        <div className="ai-print-sans mt-[7pt] flex flex-wrap items-center justify-between gap-x-[12pt] gap-y-[4pt] text-[9.25pt] text-[#526071]">
+          {subMeta ? <p>{subMeta}</p> : <span />}
+          {isRealYouTubeId(data.videoId) && (
+            <a
+              href={youtubeTimestampUrl(data.videoId, 0)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#183153]"
+            >
+              YouTube वीडियो देखें →
+            </a>
+          )}
+        </div>
+      )}
+
+      {data.overview && (
+        <p className="ai-print-hand mt-[10pt] border-l-[2pt] border-[#7C5E3C] pl-[9pt] text-[11pt] leading-[1.55] text-[#1E293B]">
+          {data.overview}
+        </p>
+      )}
     </header>
   )
 }
@@ -590,41 +718,44 @@ function PrintCoverHeader({ data, createdAt }: { data: NotesData; createdAt?: st
 function PrintTocSection({ data }: { data: NotesData }) {
   if (data.sections.length === 0 && data.mcqs.length === 0 && data.summary.length === 0) return null
   return (
-    <section className="mt-[18pt]">
-      <h2 className="ai-print-keep-with-next border-b border-[#D6CCC2] pb-[5pt] text-[13.5pt] font-bold leading-[1.4] text-[#1B365D]">
-        एक नज़र में
-      </h2>
-      <ol className="mt-[10pt] space-y-[7pt] pl-0">
+    <section className="mt-[16pt]">
+      <div className="ai-print-keep-with-next flex items-baseline justify-between border-b border-[#DDD5C7] pb-[4pt]">
+        <h2 className="ai-print-hand text-[14.5pt] font-bold leading-[1.35] text-[#183153]">
+          एक नज़र में
+        </h2>
+        <span className="ai-print-sans text-[8.5pt] font-semibold uppercase tracking-[0.12em] text-[#7C5E3C]">
+          Index
+        </span>
+      </div>
+      <ol className="mt-[10pt] space-y-[7.5pt] pl-0">
         {data.sections.map((sec, idx) => (
-          <li key={idx} className="flex items-baseline gap-[8pt] text-[11.5pt] leading-[1.5] text-[#111827]">
-            <span className="w-[20pt] shrink-0 font-bold text-[#1B365D] tabular-nums">
-              {String(idx + 1).padStart(2, '0')}.
-            </span>
-            <a href={`#note-print-sec-${idx}`} className="ai-print-toc-link min-w-0 font-medium">
+          <li key={idx} className="flex items-center gap-[8pt] text-[11.5pt] leading-[1.5] text-[#111827]">
+            <CircledNumberBadge value={String(idx + 1).padStart(2, '0')} />
+            <a href={`#note-print-sec-${idx}`} className="ai-print-toc-link ai-print-hand min-w-0 font-bold">
               {sec.heading}
             </a>
-            <span aria-hidden className="min-w-[16pt] flex-1 border-b border-dotted border-[#D6CCC2]" />
+            <span aria-hidden className="min-w-[14pt] flex-1 border-b border-dotted border-[#DDD5C7]" />
             <PrintTimestampLink videoId={data.videoId} sec={sec.startTime} />
           </li>
         ))}
         {data.mcqs.length > 0 && (
-          <li className="flex items-baseline gap-[8pt] border-t border-[#E8E2DC] pt-[7pt] text-[11.5pt] leading-[1.5] text-[#111827]">
-            <span className="w-[20pt] shrink-0 font-bold text-[#8C7355]">—</span>
-            <a href="#note-print-mcqs" className="ai-print-toc-link min-w-0 font-semibold">
+          <li className="flex items-baseline gap-[8pt] border-t border-dashed border-[#DDD5C7] pt-[7pt] text-[11.5pt] leading-[1.5] text-[#111827]">
+            <span className="w-[24pt] shrink-0 text-center font-bold text-[#7C5E3C]">Q</span>
+            <a href="#note-print-mcqs" className="ai-print-toc-link ai-print-hand min-w-0 font-bold">
               अभ्यास प्रश्न
             </a>
-            <span aria-hidden className="min-w-[16pt] flex-1 border-b border-dotted border-[#D6CCC2]" />
-            <span className="shrink-0 text-[9.5pt] text-[#4B5563] tabular-nums">{data.mcqs.length} प्रश्न</span>
+            <span aria-hidden className="min-w-[14pt] flex-1 border-b border-dotted border-[#DDD5C7]" />
+            <span className="ai-print-sans shrink-0 text-[9pt] text-[#526071] tabular-nums">{data.mcqs.length} प्रश्न</span>
           </li>
         )}
         {data.summary.length > 0 && (
           <li className="flex items-baseline gap-[8pt] text-[11.5pt] leading-[1.5] text-[#111827]">
-            <span className="w-[20pt] shrink-0 font-bold text-[#8C7355]">—</span>
-            <a href="#note-print-revision" className="ai-print-toc-link min-w-0 font-semibold">
+            <span className="w-[24pt] shrink-0 text-center font-bold text-[#7C5E3C]">✓</span>
+            <a href="#note-print-revision" className="ai-print-toc-link ai-print-hand min-w-0 font-bold">
               Quick Revision
             </a>
-            <span aria-hidden className="min-w-[16pt] flex-1 border-b border-dotted border-[#D6CCC2]" />
-            <span className="shrink-0 text-[9.5pt] text-[#4B5563] tabular-nums">{data.summary.length} बिंदु</span>
+            <span aria-hidden className="min-w-[14pt] flex-1 border-b border-dotted border-[#DDD5C7]" />
+            <span className="ai-print-sans shrink-0 text-[9pt] text-[#526071] tabular-nums">{data.summary.length} बिंदु</span>
           </li>
         )}
       </ol>
@@ -649,27 +780,32 @@ function PrintSectionBlock({
         नया पृष्ठ · विषय {index + 1}
       </div>
       <section id={`note-print-sec-${index}`} className="ai-print-topic-page">
-        {/* Title & Timestamp on a single line */}
-        <div className="ai-print-keep-with-next flex items-baseline justify-between gap-[12pt] border-b-[1.5pt] border-[#1B365D] pb-[6pt]">
-          <h3 className="min-w-0 flex-1 text-[16.5pt] font-bold leading-[1.35] text-[#1B365D]">
-            <span className="mr-[6pt] text-[#8C7355] tabular-nums">{String(index + 1).padStart(2, '0')}.</span>
-            {section.heading}
-          </h3>
-          <PrintTimestampLink videoId={videoId} sec={section.startTime} />
+        {/* Title & Timestamp on a single line with organic pen rule */}
+        <div className="ai-print-keep-with-next">
+          <div className="flex items-center justify-between gap-[10pt]">
+            <div className="flex min-w-0 flex-1 items-center gap-[8pt]">
+              <CircledNumberBadge value={String(index + 1).padStart(2, '0')} />
+              <h3 className="ai-print-hand min-w-0 flex-1 text-[17pt] font-bold leading-[1.35] text-[#183153]">
+                {section.heading}
+              </h3>
+            </div>
+            <PrintTimestampLink videoId={videoId} sec={section.startTime} />
+          </div>
+          <HandDrawnRule className="mt-[4pt]" />
         </div>
 
         {/* मुख्य बिंदु */}
         {(section.points.length > 0 || visual) && (
-          <div className="mt-[14pt]">
-            <h4 className="ai-print-keep-with-next mb-[7pt] text-[13.5pt] font-bold leading-[1.4] text-[#1B365D]">
+          <div className="mt-[13pt]">
+            <h4 className="ai-print-keep-with-next ai-print-hand mb-[6pt] text-[13.5pt] font-bold leading-[1.4] text-[#183153]">
               मुख्य बिंदु
             </h4>
             {section.points.length > 0 && (
               <ul className="space-y-[6pt] pl-0">
                 {section.points.map((point, i) => (
-                  <li key={i} className="flex items-baseline gap-[8pt] text-[11.5pt] leading-[1.55] text-[#1F2937]">
-                    <span aria-hidden className="shrink-0 font-bold text-[#8C7355]">•</span>
-                    <span className="min-w-0 flex-1 break-words">{point}</span>
+                  <li key={i} className="flex items-baseline gap-[8pt] text-[11.5pt] leading-[1.58] text-[#1E293B]">
+                    <span aria-hidden className="shrink-0 font-bold text-[#7C5E3C]">›</span>
+                    <span className="ai-print-hand min-w-0 flex-1 break-words">{point}</span>
                   </li>
                 ))}
               </ul>
@@ -683,8 +819,8 @@ function PrintSectionBlock({
           <div className="mt-[14pt] space-y-[12pt]">
             {section.subsections.map((sub, si) => (
               <div key={si} className="ai-print-avoid-break">
-                <div className="ai-print-keep-with-next flex items-baseline justify-between gap-[10pt] border-b border-[#E8E2DC] pb-[3pt]">
-                  <h4 className="min-w-0 flex-1 text-[13.5pt] font-bold leading-[1.4] text-[#1B365D]">
+                <div className="ai-print-keep-with-next flex items-baseline justify-between gap-[10pt] border-b border-dashed border-[#DDD5C7] pb-[3pt]">
+                  <h4 className="ai-print-hand min-w-0 flex-1 text-[13.5pt] font-bold leading-[1.4] text-[#183153]">
                     {sub.heading}
                   </h4>
                   {typeof sub.startTime === 'number' && (
@@ -694,9 +830,9 @@ function PrintSectionBlock({
                 {sub.points.length > 0 && (
                   <ul className="mt-[6pt] space-y-[5pt] pl-0">
                     {sub.points.map((pt, pi) => (
-                      <li key={pi} className="flex items-baseline gap-[8pt] text-[11.5pt] leading-[1.55] text-[#1F2937]">
-                        <span aria-hidden className="shrink-0 font-bold text-[#8C7355]">•</span>
-                        <span className="min-w-0 flex-1 break-words">{pt}</span>
+                      <li key={pi} className="flex items-baseline gap-[8pt] text-[11.25pt] leading-[1.58] text-[#1E293B]">
+                        <span aria-hidden className="shrink-0 font-bold text-[#7C5E3C]">—</span>
+                        <span className="ai-print-hand min-w-0 flex-1 break-words">{pt}</span>
                       </li>
                     ))}
                   </ul>
@@ -709,12 +845,12 @@ function PrintSectionBlock({
         {/* परिभाषाएँ */}
         {section.definitions && section.definitions.length > 0 && (
           <div className="ai-print-box-secondary ai-print-card mt-[14pt]">
-            <h4 className="ai-print-keep-with-next mb-[6pt] text-[13pt] font-bold leading-[1.4] text-[#1B365D]">
+            <h4 className="ai-print-keep-with-next ai-print-hand mb-[6pt] text-[13pt] font-bold leading-[1.4] text-[#183153]">
               परिभाषाएँ
             </h4>
             <div className="space-y-[5pt]">
               {section.definitions.map((def, i) => (
-                <p key={i} className="text-[11.5pt] leading-[1.55] text-[#1F2937]">
+                <p key={i} className="ai-print-hand text-[11.25pt] leading-[1.58] text-[#1E293B]">
                   <span className="font-bold text-[#111827]">{def.term}: </span>
                   <span>{def.meaning}</span>
                 </p>
@@ -723,36 +859,36 @@ function PrintSectionBlock({
           </div>
         )}
 
-        {/* Formulas */}
+        {/* Formulas (always crisp sans + tabular numerals for accuracy) */}
         {section.formulas && section.formulas.length > 0 && (
           <div className="ai-print-avoid-break mt-[14pt] space-y-[6pt]">
-            <h4 className="ai-print-keep-with-next text-[13pt] font-bold leading-[1.4] text-[#1B365D]">
+            <h4 className="ai-print-keep-with-next ai-print-hand text-[13pt] font-bold leading-[1.4] text-[#183153]">
               प्रमुख सूत्र
             </h4>
             {section.formulas.map((f, i) => (
               <div
                 key={i}
-                className="rounded-[3pt] border border-[#D6CCC2] bg-[#FFFFFF] px-[10pt] py-[7pt]"
+                className="ai-print-sans rounded-[4pt] border border-[#DDD5C7] bg-[#FFFFFF] px-[10pt] py-[7pt]"
               >
-                <p className="text-[11.5pt] font-bold leading-[1.5] text-[#111827] tabular-nums">
-                  {f.name ? <span className="text-[#1B365D]">{f.name}: </span> : null}
+                <p className="text-[11pt] font-bold leading-[1.5] text-[#111827] tabular-nums">
+                  {f.name ? <span className="text-[#183153]">{f.name}: </span> : null}
                   {f.formula}
                 </p>
                 {f.note && (
-                  <p className="mt-[2pt] text-[10.5pt] leading-[1.45] text-[#4B5563]">{f.note}</p>
+                  <p className="mt-[2pt] text-[10pt] leading-[1.45] text-[#526071]">{f.note}</p>
                 )}
               </div>
             ))}
           </div>
         )}
 
-        {/* Tables */}
+        {/* Tables (clean crisp sans cells, handwritten title) */}
         {section.tables &&
           section.tables.length > 0 &&
           section.tables.map((table, ti) => (
             <div key={ti} className="mt-[14pt]">
               {table.title && (
-                <h4 className="ai-print-keep-with-next mb-[5pt] text-[13pt] font-bold leading-[1.4] text-[#1B365D]">
+                <h4 className="ai-print-keep-with-next ai-print-hand mb-[5pt] text-[13pt] font-bold leading-[1.4] text-[#183153]">
                   {table.title}
                 </h4>
               )}
@@ -770,7 +906,7 @@ function PrintSectionBlock({
                       {row.map((cell, ci) => (
                         <td
                           key={ci}
-                          className={ci === 0 ? 'font-semibold text-[#111827]' : 'text-[#1F2937]'}
+                          className={ci === 0 ? 'font-semibold text-[#111827]' : 'text-[#1E293B]'}
                         >
                           {cell}
                         </td>
@@ -785,18 +921,18 @@ function PrintSectionBlock({
         {/* वीडियो के प्रश्न */}
         {section.questions && section.questions.length > 0 && (
           <div className="ai-print-box-secondary ai-print-card mt-[14pt]">
-            <h4 className="ai-print-keep-with-next mb-[6pt] text-[13pt] font-bold leading-[1.4] text-[#1B365D]">
+            <h4 className="ai-print-keep-with-next ai-print-hand mb-[6pt] text-[13pt] font-bold leading-[1.4] text-[#183153]">
               वीडियो के प्रश्न
             </h4>
             <div className="space-y-[8pt]">
               {section.questions.map((qa, i) => (
-                <div key={i} className="space-y-[2pt] text-[11.5pt] leading-[1.55]">
-                  <p className="font-semibold text-[#111827]">
-                    <span className="mr-[4pt] font-bold text-[#1B365D]">Q{i + 1}.</span>
+                <div key={i} className="space-y-[2pt] text-[11.25pt] leading-[1.58]">
+                  <p className="ai-print-hand font-bold text-[#111827]">
+                    <span className="ai-print-sans mr-[4pt] font-bold text-[#183153]">Q{i + 1}.</span>
                     {qa.question}
                   </p>
-                  <p className="text-[#1F2937]">
-                    <span className="mr-[4pt] font-bold text-[#8C7355]">A.</span>
+                  <p className="ai-print-hand text-[#1E293B]">
+                    <span className="ai-print-sans mr-[4pt] font-bold text-[#7C5E3C]">A.</span>
                     {qa.answer}
                   </p>
                 </div>
@@ -805,17 +941,18 @@ function PrintSectionBlock({
           </div>
         )}
 
-        {/* याद रखो */}
+        {/* याद रखो — taped sticky notebook card */}
         {section.yaadRakho && section.yaadRakho.length > 0 && (
-          <div className="ai-print-box ai-print-card mt-[16pt]">
-            <h4 className="ai-print-keep-with-next mb-[6pt] text-[13pt] font-bold leading-[1.4] text-[#1B365D]">
-              याद रखो
+          <div className="ai-print-sticky ai-print-card mt-[18pt]">
+            <h4 className="ai-print-keep-with-next ai-print-hand mb-[6pt] flex items-center gap-[5pt] text-[13.5pt] font-bold leading-[1.4] text-[#183153]">
+              <MarginStar />
+              <span>याद रखो</span>
             </h4>
             <ul className="space-y-[5pt] pl-0">
               {section.yaadRakho.map((tip, i) => (
-                <li key={i} className="flex items-baseline gap-[8pt] text-[11.5pt] leading-[1.55] text-[#111827]">
-                  <span aria-hidden className="shrink-0 font-bold text-[#1B365D]">•</span>
-                  <span className="min-w-0 flex-1 break-words">{tip}</span>
+                <li key={i} className="flex items-baseline gap-[8pt] text-[11.25pt] leading-[1.58] text-[#111827]">
+                  <span aria-hidden className="shrink-0 font-bold text-[#183153]">→</span>
+                  <span className="ai-print-hand min-w-0 flex-1 break-words">{tip}</span>
                 </li>
               ))}
             </ul>
@@ -824,9 +961,12 @@ function PrintSectionBlock({
 
         {/* एग्जाम टिप */}
         {section.examTip && (
-          <div className="ai-print-box-secondary ai-print-card mt-[12pt] text-[11.5pt] leading-[1.55] text-[#111827]">
-            <span className="mr-[6pt] font-bold text-[#1B365D]">एग्जाम टिप:</span>
-            <span>{section.examTip}</span>
+          <div className="ai-print-box-secondary ai-print-card mt-[12pt] text-[11.25pt] leading-[1.58] text-[#111827]">
+            <span className="ai-print-hand mr-[6pt] inline-flex items-center gap-[4pt] font-bold text-[#183153]">
+              <MarginStar />
+              एग्जाम टिप:
+            </span>
+            <span className="ai-print-hand">{section.examTip}</span>
           </div>
         )}
       </section>
@@ -834,7 +974,13 @@ function PrintSectionBlock({
   )
 }
 
-function PrintPracticeSection({ data }: { data: NotesData }) {
+function PrintPracticeSection({
+  data,
+  answerMode,
+}: {
+  data: NotesData
+  answerMode: NotesPrintOptions['answerMode']
+}) {
   if (data.mcqs.length === 0) return null
   const letters = ['A', 'B', 'C', 'D']
   return (
@@ -843,55 +989,98 @@ function PrintPracticeSection({ data }: { data: NotesData }) {
         नया पृष्ठ · अभ्यास प्रश्न
       </div>
       <section id="note-print-mcqs" className="ai-print-topic-page">
-        <div className="ai-print-keep-with-next flex items-baseline justify-between gap-[12pt] border-b-[1.5pt] border-[#1B365D] pb-[6pt]">
-          <h2 className="text-[17pt] font-bold leading-[1.35] text-[#1B365D]">
-            अभ्यास प्रश्न
-          </h2>
-          <span className="shrink-0 text-[10pt] font-semibold text-[#4B5563] tabular-nums">
-            {data.mcqs.length} प्रश्न
-          </span>
+        <div className="ai-print-keep-with-next">
+          <div className="flex items-baseline justify-between gap-[12pt]">
+            <h2 className="ai-print-hand text-[17.5pt] font-bold leading-[1.35] text-[#183153]">
+              अभ्यास प्रश्न
+            </h2>
+            <span className="ai-print-sans shrink-0 text-[9.5pt] font-semibold text-[#526071] tabular-nums">
+              {data.mcqs.length} प्रश्न{answerMode === 'key-at-end' ? ' · उत्तर नीचे' : ''}
+            </span>
+          </div>
+          <HandDrawnRule className="mt-[4pt]" />
         </div>
 
-        <div className="mt-[14pt] space-y-[14pt]">
+        <div className="mt-[14pt] space-y-[13pt]">
           {data.mcqs.map((mcq, i) => (
             <div
               key={i}
-              className="ai-print-card border-b border-[#D6CCC2] pb-[11pt] last:border-b-0"
+              className="ai-print-card border-b border-dashed border-[#DDD5C7] pb-[11pt] last:border-b-0"
             >
-              <p className="text-[11.5pt] font-semibold leading-[1.55] text-[#111827]">
-                <span className="mr-[6pt] font-bold text-[#1B365D] tabular-nums">
+              <p className="ai-print-sans text-[11pt] font-semibold leading-[1.55] text-[#111827]">
+                <span className="mr-[6pt] font-bold text-[#183153] tabular-nums">
                   प्रश्न {i + 1}.
                 </span>
                 {mcq.question}
               </p>
-              <ol className="mt-[6pt] space-y-[3pt] pl-[16pt]">
+              <ol className="ai-print-sans mt-[6pt] space-y-[4pt] pl-[4pt]">
                 {mcq.options.map((opt, oi) => (
-                  <li key={oi} className="text-[11.5pt] leading-[1.5] text-[#1F2937]">
-                    <span className="mr-[5pt] font-bold text-[#1B365D]">
+                  <li key={oi} className="flex items-start gap-[6pt] text-[10.75pt] leading-[1.5] text-[#1E293B]">
+                    <span className="ai-print-omr" aria-hidden />
+                    <span className="shrink-0 font-bold text-[#183153]">
                       {letters[oi] || oi + 1}.
                     </span>
-                    <span className="break-words">{opt}</span>
+                    <span className="min-w-0 flex-1 break-words">{opt}</span>
                   </li>
                 ))}
               </ol>
-              <div className="mt-[7pt] flex flex-wrap items-baseline justify-between gap-[8pt] border-t border-[#E8E2DC] pt-[5pt]">
-                <p className="text-[11pt] leading-[1.5] text-[#111827]">
-                  <span className="font-bold text-[#1B365D]">उत्तर: </span>
-                  <span className="font-semibold">
-                    {letters[mcq.correctIndex] || mcq.correctIndex + 1}. {mcq.options[mcq.correctIndex]}
-                  </span>
-                </p>
-                <PrintTimestampLink videoId={data.videoId} sec={mcq.timestamp} />
-              </div>
-              {mcq.explanation && (
-                <p className="mt-[3pt] text-[11pt] leading-[1.5] text-[#1F2937]">
-                  <span className="font-bold text-[#8C7355]">हल: </span>
-                  {mcq.explanation}
-                </p>
+              {answerMode === 'inline' && (
+                <>
+                  <div className="ai-print-sans mt-[7pt] flex flex-wrap items-baseline justify-between gap-[8pt] border-t border-[#E8E2DC] pt-[5pt]">
+                    <p className="text-[10.5pt] leading-[1.5] text-[#111827]">
+                      <span className="font-bold text-[#183153]">उत्तर: </span>
+                      <span className="font-semibold">
+                        {letters[mcq.correctIndex] || mcq.correctIndex + 1}. {mcq.options[mcq.correctIndex]}
+                      </span>
+                    </p>
+                    <PrintTimestampLink videoId={data.videoId} sec={mcq.timestamp} />
+                  </div>
+                  {mcq.explanation && (
+                    <p className="ai-print-sans mt-[3pt] text-[10.5pt] leading-[1.5] text-[#1E293B]">
+                      <span className="font-bold text-[#7C5E3C]">हल: </span>
+                      {mcq.explanation}
+                    </p>
+                  )}
+                </>
               )}
             </div>
           ))}
         </div>
+
+        {answerMode === 'key-at-end' && (
+          <div id="note-print-answer-key" className="ai-print-answer-key ai-print-card mt-[18pt]">
+            <h3 className="ai-print-keep-with-next ai-print-hand mb-[8pt] text-[14pt] font-bold text-[#183153]">
+              उत्तर कुंजी व हल (Answer Key)
+            </h3>
+            <div className="ai-print-sans flex flex-wrap gap-[6pt] border-b border-[#DDD5C7] pb-[8pt]">
+              {data.mcqs.map((mcq, i) => (
+                <span
+                  key={i}
+                  className="inline-flex items-center gap-[3pt] rounded-[3pt] border border-[#DDD5C7] bg-[#FFFFFF] px-[6pt] py-[2pt] text-[9.5pt] font-bold text-[#111827] tabular-nums"
+                >
+                  <span className="text-[#7C5E3C]">{i + 1}.</span>
+                  <span>{letters[mcq.correctIndex] || mcq.correctIndex + 1}</span>
+                </span>
+              ))}
+            </div>
+            <div className="ai-print-sans mt-[8pt] space-y-[6pt]">
+              {data.mcqs.map((mcq, i) => (
+                <div key={i} className="text-[10pt] leading-[1.5] text-[#1E293B]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-[6pt]">
+                    <p className="min-w-0 flex-1">
+                      <span className="mr-[4pt] font-bold text-[#183153] tabular-nums">{i + 1}.</span>
+                      <span className="font-semibold text-[#111827]">
+                        {letters[mcq.correctIndex] || mcq.correctIndex + 1}. {mcq.options[mcq.correctIndex]}
+                      </span>
+                      {mcq.explanation ? ` — ${mcq.explanation}` : ''}
+                    </p>
+                    <PrintTimestampLink videoId={data.videoId} sec={mcq.timestamp} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
     </>
   )
@@ -905,21 +1094,24 @@ function PrintQuickRevisionSection({ data }: { data: NotesData }) {
         नया पृष्ठ · Quick Revision
       </div>
       <section id="note-print-revision" className="ai-print-topic-page">
-        <div className="ai-print-keep-with-next flex items-baseline justify-between gap-[12pt] border-b-[1.5pt] border-[#1B365D] pb-[6pt]">
-          <h2 className="text-[17pt] font-bold leading-[1.35] text-[#1B365D]">
-            Quick Revision
-          </h2>
-          <span className="shrink-0 text-[10pt] font-medium text-[#4B5563]">
-            त्वरित दोहराव
-          </span>
+        <div className="ai-print-keep-with-next">
+          <div className="flex items-baseline justify-between gap-[12pt]">
+            <h2 className="ai-print-hand text-[17.5pt] font-bold leading-[1.35] text-[#183153]">
+              Quick Revision
+            </h2>
+            <span className="ai-print-sans shrink-0 text-[9.5pt] font-medium text-[#526071]">
+              त्वरित दोहराव · परीक्षा से पहले टिक करें
+            </span>
+          </div>
+          <HandDrawnRule className="mt-[4pt]" tone="secondary" />
         </div>
 
-        <div className="ai-print-box mt-[14pt]">
-          <ul className="space-y-[7pt] pl-0">
+        <div className="ai-print-sticky ai-print-card mt-[16pt]">
+          <ul className="space-y-[7.5pt] pl-0">
             {data.summary.map((line, i) => (
-              <li key={i} className="flex items-baseline gap-[8pt] text-[11.5pt] leading-[1.55] text-[#111827]">
-                <span aria-hidden className="shrink-0 font-bold text-[#1B365D]">•</span>
-                <span className="min-w-0 flex-1 break-words">{line}</span>
+              <li key={i} className="flex items-start gap-[8pt] text-[11.5pt] leading-[1.58] text-[#111827]">
+                <span className="ai-print-check" aria-hidden />
+                <span className="ai-print-hand min-w-0 flex-1 break-words">{line}</span>
               </li>
             ))}
           </ul>
@@ -929,9 +1121,17 @@ function PrintQuickRevisionSection({ data }: { data: NotesData }) {
   )
 }
 
-function PrintNotesDocument({ data, createdAt }: { data: NotesData; createdAt?: string }) {
+function PrintNotesDocument({
+  data,
+  createdAt,
+  options,
+}: {
+  data: NotesData
+  createdAt?: string
+  options: NotesPrintOptions
+}) {
   return (
-    <div className="bg-[#FFFFFF] px-6 py-7 text-[#1F2937] sm:px-9 sm:py-9 print:px-0 print:py-0">
+    <div className="ai-print-paper-body px-6 py-7 text-[#1E293B] sm:px-9 sm:py-9 print:px-0 print:py-0">
       <PrintCoverHeader data={data} createdAt={createdAt} />
       <PrintTocSection data={data} />
 
@@ -944,10 +1144,10 @@ function PrintNotesDocument({ data, createdAt }: { data: NotesData; createdAt?: 
         />
       ))}
 
-      <PrintPracticeSection data={data} />
+      <PrintPracticeSection data={data} answerMode={options.answerMode} />
       <PrintQuickRevisionSection data={data} />
 
-      <footer className="ai-print-footer-inline mt-[24pt] border-t border-[#D6CCC2] pt-[8pt] text-center text-[9pt] text-[#4B5563]">
+      <footer className="ai-print-footer-inline ai-print-sans mt-[24pt] border-t border-[#DDD5C7] pt-[8pt] text-center text-[9pt] text-[#526071]">
         DishaPYQ · dishapyq.online · AI Video Notes
       </footer>
     </div>
@@ -958,17 +1158,25 @@ function DishaNotesDocument({
   data,
   forPrint,
   createdAt,
+  printOptions,
   onSelectSection,
   onOpenVideo,
 }: {
   data: NotesData
   forPrint: boolean
   createdAt?: string
+  printOptions?: NotesPrintOptions
   onSelectSection?: (index: number) => void
   onOpenVideo?: (sec: number) => void
 }) {
   if (forPrint) {
-    return <PrintNotesDocument data={data} createdAt={createdAt} />
+    return (
+      <PrintNotesDocument
+        data={data}
+        createdAt={createdAt}
+        options={printOptions || DEFAULT_PRINT_OPTIONS}
+      />
+    )
   }
 
   const textFont = 'font-handwriting'
@@ -1217,12 +1425,28 @@ function DishaNotesDocument({
   )
 }
 
+async function waitForPrintFonts(timeoutMs = 1500): Promise<void> {
+  if (typeof document === 'undefined' || !('fonts' in document) || !document.fonts?.ready) return
+  try {
+    await Promise.race([
+      document.fonts.ready,
+      new Promise<void>((resolve) => {
+        window.setTimeout(resolve, timeoutMs)
+      }),
+    ])
+  } catch {
+    // Proceed even if fonts API throws
+  }
+}
+
 export async function printNotes(record: NoteRecord): Promise<boolean> {
   const jobTitle = (record.data.title || 'Disha Video Notes').trim()
   const prevTitle = typeof document !== 'undefined' ? document.title : ''
   const restoreTitle = () => {
     if (typeof document !== 'undefined') document.title = prevTitle
   }
+
+  await waitForPrintFonts(1500)
 
   try {
     const { Capacitor, registerPlugin } = await import('@capacitor/core')
@@ -1384,10 +1608,30 @@ export function NotesView({
   )
 }
 
-export function NotesPrintSheet({ record }: { record: NoteRecord }) {
+export function NotesPrintSheet({
+  record,
+  options,
+}: {
+  record: NoteRecord
+  options?: Partial<NotesPrintOptions>
+}) {
+  const merged: NotesPrintOptions = {
+    ...DEFAULT_PRINT_OPTIONS,
+    ...(options || {}),
+  }
   return (
-    <div className="ai-notes-print-sheet mx-auto w-full max-w-[840px] overflow-hidden rounded-lg border border-[#D6CCC2] bg-[#FFFFFF] text-[#1F2937] shadow-card">
-      <DishaNotesDocument data={record.data} forPrint={true} createdAt={record.createdAt} />
+    <div
+      data-pdf-style={merged.style}
+      data-pdf-paper={merged.paper}
+      data-pdf-layout={merged.layout}
+      className="ai-notes-print-sheet mx-auto w-full max-w-[840px] overflow-hidden rounded-lg border border-[#DDD5C7] text-[#1E293B] shadow-card"
+    >
+      <DishaNotesDocument
+        data={record.data}
+        forPrint={true}
+        createdAt={record.createdAt}
+        printOptions={merged}
+      />
     </div>
   )
 }

@@ -580,9 +580,9 @@
     "src/context/QuestionsContext.tsx": "ea210ef0b7abd1ceb09586085702a41ab55d24a93100216710d2066d60cd229f",
     "src/contexts/SubscriptionContext.tsx": "24becbab24d49bf0f643c1c11e0acbadb758edfeb8b84e6452dac834a43b9dcc",
     "src/data/questions.ts": "f4d189fb43f5ac1a53d44a444e13cef91ab91129410096072907f016a66af5dd",
-    "src/features/aiVideoNotes/components/AIVideoNotesTab.tsx": "11a03922575fa1fd4f6b23138e224d5f08991d77cf50d91f9bcff9966670b7d2",
+    "src/features/aiVideoNotes/components/AIVideoNotesTab.tsx": "ae1cb3b04b0724374e8936032827860c73ad0be2759c265c7ad5db958745fa46",
     "src/features/aiVideoNotes/components/InAppVideoModal.tsx": "b8a4c9b0b16bbcaf541b5cb4a77012e8eeec278083a8abee678a04b622b6b4b7",
-    "src/features/aiVideoNotes/components/NotesView.tsx": "5de6659a7a0dc80bacd375a8701be9acd233e8d6319eb8cc8627ba352282944c",
+    "src/features/aiVideoNotes/components/NotesView.tsx": "46b2b79e0ac75516f2aa4bf681508668ca9d0768fcd70a5724291f5398ff0c76",
     "src/features/aiVideoNotes/components/PracticeView.tsx": "5b8f692d870dbd2a83e9d477ec5de2bed0bc1a8f4c71bdcdef4511a9ce387a6f",
     "src/features/aiVideoNotes/lib/ai/prompts.ts": "03c441d51cb073ea9143204490a19b06d8417019b78301011de9b1fd52a16181",
     "src/features/aiVideoNotes/lib/ai/schema.test.ts": "14c65681777887210088c331703353f7dc6976a13d32545acd921a665ac3fa27",
@@ -604,7 +604,7 @@
     "src/hooks/useOnlineStatus.ts": "64c5a91ee0eda76decc97db714e59e20122d4b426f5fa4cd5ebaecf00e832a51",
     "src/hooks/usePWAInstall.ts": "cd40cc1076e11ff6e9540305c1cfb59c769a36b53f9d852c5fc05f97266c4feb",
     "src/hooks/usePremium.ts": "7dd5d3ae0f0f111c4857e58c93e5c5a99fec2f419589da623a9a389db0de4b72",
-    "src/index.css": "882e3bcdf574328221ed460af9f0d5511b85b050651f9c2248e03239978b6e0c",
+    "src/index.css": "0dcd3925349a26ad0563b1b84373368bb5eedfed60e807c2f069aa6231c11f73",
     "src/lib/mcqImport/aiRecovery.ts": "baff255cca2c84d05d4a568687dda3479da1b632e1a48344f2876b90061ba0cf",
     "src/lib/mcqImport/commit.ts": "113a35930d63836870c59086413fc90efacf32b2d093deded099e02c514eca53",
     "src/lib/mcqImport/dedupe.ts": "e924f00f70c194b83bfedca0847cddebb7ff6066bb729166f2098ec7298d91a2",
@@ -1049,7 +1049,7 @@
     "tests/motion-performance.test.ts": "78d8c95ae33686fdbbf77121c6659e032f4a2aeec93b4ae6d5441832d234877b",
     "tests/native-stability.test.tsx": "a58e318d7d5ae1209d7b455febcbc84bad33e408d4a78129a520df4e92cdf3b0",
     "tests/navigation-performance-audit.test.ts": "064a03337e2130e99164a1af7801d0da0907de5b47578a392c23624905cdeb5c",
-    "tests/notes-print-sheet.test.tsx": "0ed5f5293b84c7c1bbbe99e2d7efc73857fc7f4c92f679b8a14febdbd20b564c",
+    "tests/notes-print-sheet.test.tsx": "7fe36fc34aa2b2f36b4ba24999b844128c41352e5f22c12a9e245dd30fffb55a",
     "tests/notification-destinations.test.ts": "a9d83c782f77cdb8771d7403b66982386679238015ea7de58ee0bccbe138e787",
     "tests/offline-and-backup.test.tsx": "d91488ff3706be9f8c2d84a69e7a0be7f815f80330cafb4df23a2c4d922bb8a7",
     "tests/og-crawler-soft404.test.ts": "f83b82afa3737ee9e427a6c549859388b978b67fe8f407c7a36fac1575505fb4",
@@ -1153,7 +1153,7 @@
     "vite.config.ts": "d80a88df1392970e05336e3833de5faf87f202de1736a49124720d5e63d10f04",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-29T13:32:42.044Z",
+  "lastSealedAt": "2026-12-29T13:46:10.903Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

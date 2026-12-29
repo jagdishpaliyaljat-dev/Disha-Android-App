@@ -852,24 +852,65 @@
   background-color: #111622;
 }
 .ai-notes-print-sheet {
-  --pdf-primary: #1B365D;
-  --pdf-secondary: #8C7355;
-  --pdf-border: #D6CCC2;
-  --pdf-tint: #FAF8F5;
+  --pdf-primary: #183153;
+  --pdf-secondary: #7C5E3C;
+  --pdf-margin: rgba(200, 109, 91, 0.38);
+  --pdf-border: #DDD5C7;
+  --pdf-paper: #FFFDF7;
+  --pdf-tint: #F7F1E3;
   --pdf-ink: #111827;
-  --pdf-body: #1F2937;
-  --pdf-muted: #4B5563;
-  background-color: #FFFFFF;
+  --pdf-body: #1E293B;
+  --pdf-muted: #526071;
+  --pdf-rule: rgba(24, 49, 83, 0.065);
+  position: relative;
+  background-color: var(--pdf-paper);
   color: var(--pdf-body);
   font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
-  font-size: 11.5pt;
-  line-height: 1.55;
+  font-size: 11.25pt;
+  line-height: 1.56;
   font-variant-numeric: tabular-nums;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
+.ai-notes-print-sheet[data-pdf-paper="plain"] {
+  --pdf-paper: #FFFFFF;
+  --pdf-tint: #F8F6F2;
+  --pdf-margin: rgba(124, 94, 60, 0.2);
+  --pdf-rule: transparent;
+  background-color: #FFFFFF;
+}
+.ai-notes-print-sheet[data-pdf-paper="ruled"] .ai-print-paper-body {
+  background-color: var(--pdf-paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 21.5pt,
+    var(--pdf-rule) 21.5pt,
+    var(--pdf-rule) 22.25pt
+  );
+  background-position: 0 12pt;
+  box-shadow: inset 3pt 0 0 0 transparent, inset 4pt 0 0 0 var(--pdf-margin), inset 6.5pt 0 0 0 transparent, inset 7.25pt 0 0 0 var(--pdf-margin);
+}
+.ai-notes-print-sheet[data-pdf-style="handwritten"] .ai-print-hand {
+  font-family: 'Kalam', 'IBM Plex Sans Devanagari', cursive, sans-serif;
+  line-height: 1.64;
+  letter-spacing: 0.005em;
+}
+.ai-notes-print-sheet[data-pdf-style="clean"] .ai-print-hand {
+  font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
+  line-height: 1.56;
+}
+.ai-notes-print-sheet .ai-print-sans {
+  font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
+}
 .ai-notes-print-sheet .ai-notes-print-header {
   display: block;
+}
+.ai-notes-print-sheet .ai-print-cover-meta {
+  border: 0.75pt solid var(--pdf-border);
+  border-top: 2pt solid var(--pdf-primary);
+  background-color: var(--pdf-tint);
+  border-radius: 3pt;
 }
 .ai-notes-print-sheet .ai-print-timestamp {
   display: inline-flex;
@@ -878,14 +919,14 @@
   flex-shrink: 0;
   white-space: nowrap;
   border: 0.75pt solid var(--pdf-secondary);
-  border-radius: 3pt;
+  border-radius: 999px;
   background-color: #FFFFFF;
   color: var(--pdf-body);
   font-family: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', sans-serif;
-  font-size: 9pt;
+  font-size: 8.5pt;
   font-weight: 600;
   line-height: 1.2;
-  padding: 2pt 6pt;
+  padding: 2pt 6.5pt;
   text-decoration: none;
   font-variant-numeric: tabular-nums;
 }
@@ -895,6 +936,7 @@
   gap: 10px;
   margin: 22px 0 18px;
   color: var(--pdf-muted);
+  font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
   font-size: 8.5pt;
   font-weight: 500;
   letter-spacing: 0.04em;
@@ -904,6 +946,9 @@
   content: "";
   flex: 1;
   border-top: 1px dashed var(--pdf-border);
+}
+.ai-notes-print-sheet[data-pdf-layout="compact"] .ai-print-page-divider {
+  margin: 20px 0 14px;
 }
 .ai-notes-print-sheet .ai-print-toc-link {
   color: var(--pdf-ink);
@@ -916,25 +961,80 @@
   background-color: var(--pdf-tint);
   border: 0.75pt solid var(--pdf-border);
   border-left: 3pt solid var(--pdf-primary);
-  border-radius: 3pt;
-  padding: 9pt 12pt;
+  border-radius: 4pt;
+  padding: 10pt 12pt;
   color: var(--pdf-ink);
 }
-.ai-notes-print-sheet .ai-print-box-secondary {
+.ai-notes-print-sheet .ai-print-sticky {
+  position: relative;
   background-color: var(--pdf-tint);
   border: 0.75pt solid var(--pdf-border);
-  border-left: 3pt solid var(--pdf-secondary);
-  border-radius: 3pt;
+  border-left: 3pt solid var(--pdf-primary);
+  border-radius: 4pt;
+  padding: 12pt 13pt 10pt;
+  color: var(--pdf-ink);
+}
+.ai-notes-print-sheet .ai-print-sticky::before {
+  content: "";
+  position: absolute;
+  top: -5pt;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 44pt;
+  height: 9pt;
+  background-color: rgba(124, 94, 60, 0.14);
+  border: 0.5pt solid rgba(124, 94, 60, 0.25);
+  border-radius: 1pt;
+}
+.ai-notes-print-sheet .ai-print-box-secondary {
+  background-color: var(--pdf-paper);
+  border: 0.75pt dashed var(--pdf-border);
+  border-left: 2.5pt solid var(--pdf-secondary);
+  border-radius: 4pt;
   padding: 9pt 12pt;
   color: var(--pdf-body);
+}
+.ai-notes-print-sheet .ai-print-diagram {
+  background-color: var(--pdf-paper);
+  border: 0.85pt dashed var(--pdf-secondary);
+  border-radius: 5pt;
+  padding: 10pt 12pt;
+}
+.ai-notes-print-sheet .ai-print-flow-step {
+  background-color: var(--pdf-tint);
+  border: 0.75pt solid var(--pdf-border);
+  border-radius: 4pt;
+  padding: 5.5pt 9pt;
+}
+.ai-notes-print-sheet .ai-print-omr {
+  display: inline-block;
+  width: 10.5pt;
+  height: 10.5pt;
+  border-radius: 999px;
+  border: 1pt solid var(--pdf-primary);
+  background-color: #FFFFFF;
+  flex-shrink: 0;
+  margin-top: 2.5pt;
+}
+.ai-notes-print-sheet .ai-print-check {
+  display: inline-block;
+  width: 10pt;
+  height: 10pt;
+  border-radius: 2pt;
+  border: 1pt solid var(--pdf-primary);
+  background-color: #FFFFFF;
+  flex-shrink: 0;
+  margin-top: 3pt;
 }
 .ai-notes-print-sheet .ai-print-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11pt;
-  line-height: 1.5;
+  font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.48;
   color: var(--pdf-body);
   border: 0.75pt solid var(--pdf-border);
+  background-color: #FFFFFF;
 }
 .ai-notes-print-sheet .ai-print-table th {
   background-color: var(--pdf-tint);
@@ -958,6 +1058,13 @@
 .ai-notes-print-sheet .ai-print-table tbody tr:last-child td {
   border-bottom: none;
 }
+.ai-notes-print-sheet .ai-print-answer-key {
+  background-color: var(--pdf-tint);
+  border: 0.75pt solid var(--pdf-border);
+  border-top: 2pt solid var(--pdf-primary);
+  border-radius: 4pt;
+  padding: 10pt 12pt;
+}
 @media print {
   .ai-notes-print-sheet {
     max-width: 100% !important;
@@ -967,11 +1074,26 @@
     box-shadow: none !important;
     border: none !important;
     border-radius: 0 !important;
+    background: var(--pdf-paper) !important;
+    color: #1E293B !important;
+    font-size: 11.25pt !important;
+    line-height: 1.56 !important;
+  }
+  .ai-notes-print-sheet[data-pdf-paper="plain"] .ai-print-paper-body {
     background: #FFFFFF !important;
-    color: #1F2937 !important;
-    font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif !important;
-    font-size: 11.5pt !important;
-    line-height: 1.55 !important;
+    box-shadow: none !important;
+  }
+  .ai-notes-print-sheet[data-pdf-paper="ruled"] .ai-print-paper-body {
+    background-color: #FFFDF7 !important;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 21.5pt,
+      rgba(24, 49, 83, 0.065) 21.5pt,
+      rgba(24, 49, 83, 0.065) 22.25pt
+    ) !important;
+    box-shadow: inset 3pt 0 0 0 transparent, inset 4pt 0 0 0 rgba(200, 109, 91, 0.34), inset 6.5pt 0 0 0 transparent, inset 7.25pt 0 0 0 rgba(200, 109, 91, 0.34) !important;
+    padding-left: 14pt !important;
   }
   /* Override global `header { display: none !important }` for the PDF document cover header */
   .ai-notes-print-sheet header,
@@ -988,12 +1110,18 @@
     page-break-inside: auto;
     break-inside: auto;
   }
-  /* Start every topic, Practice Questions, and Quick Revision on a fresh page */
+  /* Start every topic, Practice Questions, and Quick Revision on a fresh page in topic-pages mode */
   .ai-notes-print-sheet .ai-print-topic-page {
     break-before: page !important;
     page-break-before: always !important;
     margin-top: 0 !important;
     padding-top: 0 !important;
+  }
+  .ai-notes-print-sheet[data-pdf-layout="compact"] .ai-print-topic-page {
+    break-before: auto !important;
+    page-break-before: auto !important;
+    margin-top: 20pt !important;
+    padding-top: 6pt !important;
   }
   /* Hide screen-only page divider hints in actual PDF output */
   .ai-notes-print-sheet .ai-print-page-divider {
@@ -1018,12 +1146,12 @@
   /* Preserve clean dark monochrome links without forced browser black underline */
   .ai-notes-print-sheet a {
     text-decoration: none !important;
-    color: #1F2937 !important;
+    color: #1E293B !important;
   }
   .ai-notes-print-sheet a.ai-print-timestamp {
-    color: #1F2937 !important;
+    color: #1E293B !important;
     background-color: #FFFFFF !important;
-    border: 0.75pt solid #8C7355 !important;
+    border: 0.75pt solid #7C5E3C !important;
   }
   .ai-notes-print-sheet .ai-print-footer-inline {
     display: none !important;
@@ -1031,6 +1159,17 @@
   @page {
     size: A4 portrait;
     margin: 20mm 20mm 20mm 20mm;
+    @top-left {
+      content: none;
+    }
+    @top-right {
+      content: "DishaPYQ · Study Notes";
+      font-family: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', sans-serif;
+      font-size: 7.5pt;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #7C5E3C;
+    }
     @bottom-left {
       content: none;
     }
@@ -1042,14 +1181,17 @@
       font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
       font-size: 9pt;
       font-weight: 500;
-      color: #4B5563;
-      border-top: 0.5pt solid #D6CCC2;
+      color: #526071;
+      border-top: 0.5pt solid #DDD5C7;
       padding-top: 4pt;
       width: 100%;
     }
   }
   @page :first {
     margin: 20mm 20mm 20mm 20mm;
+    @top-right {
+      content: none;
+    }
   }
 }
 

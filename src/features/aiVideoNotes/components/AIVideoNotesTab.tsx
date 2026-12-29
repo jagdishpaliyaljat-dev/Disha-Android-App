@@ -48,7 +48,14 @@ import { deleteNote, findCachedNote, listNotes, saveAttempt } from '../lib/engin
 import { formatDuration, relativeDate, youtubeThumb } from '../lib/format'
 import { parseYouTubePlaylistUrl, parseYouTubeUrl } from '../lib/youtube'
 import type { GenerateOptions, McqCountPref, NoteRecord, NotesLang, NotesStyle } from '../lib/types'
-import { NotesPrintSheet, NotesView, printNotes } from './NotesView'
+import {
+  NotesPrintSheet,
+  NotesView,
+  loadPrintOptions,
+  printNotes,
+  savePrintOptions,
+  type NotesPrintOptions,
+} from './NotesView'
 import { PracticeView, type PracticeResultData } from './PracticeView'
 
 type View = 'home' | 'processing' | 'notes' | 'practice' | 'result' | 'print'
@@ -485,6 +492,19 @@ export function AIVideoNotesTab({
   const [coins, setCoins] = React.useState<number>(() => getVideoNotesCoins(userId))
   const [coinRules, setCoinRules] = React.useState(() => getVideoNotesCoinRules())
   const [isWatchingAd, setIsWatchingAd] = React.useState(false)
+  const [printOptions, setPrintOptions] = React.useState<NotesPrintOptions>(() => loadPrintOptions())
+  const [isPreparingPrint, setIsPreparingPrint] = React.useState(false)
+
+  const updatePrintOption = <K extends keyof NotesPrintOptions>(
+    key: K,
+    value: NotesPrintOptions[K]
+  ) => {
+    setPrintOptions((prev) => {
+      const next = { ...prev, [key]: value }
+      savePrintOptions(next)
+      return next
+    })
+  }
 
   React.useEffect(() => {
     setCoins(getVideoNotesCoins(userId))
@@ -1692,7 +1712,7 @@ export function AIVideoNotesTab({
         )}
 
         {view === 'print' && active && (
-          <div className="space-y-3.5">
+          <div className="space-y-3">
             <div className="sticky top-0 z-20 -mx-3.5 sm:mx-0 flex items-center gap-2 bg-[var(--disha-bg-canvas)]/95 dark:bg-ink-900/95 px-3.5 sm:px-0 py-2 print:hidden">
               <button
                 type="button"
@@ -1704,16 +1724,96 @@ export function AIVideoNotesTab({
               </button>
               <button
                 type="button"
-                onClick={() => void printNotes(active)}
-                className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-sm font-bold text-white transition-ui active:scale-[0.99] cursor-pointer"
+                disabled={isPreparingPrint}
+                onClick={async () => {
+                  setIsPreparingPrint(true)
+                  try {
+                    await printNotes(active)
+                  } finally {
+                    setIsPreparingPrint(false)
+                  }
+                }}
+                className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep disabled:opacity-70 text-sm font-bold text-white transition-ui active:scale-[0.99] cursor-pointer"
               >
-                <Printer className="h-4.5 w-4.5" /> PDF बनाओ / प्रिंट करो
+                <Printer className="h-4.5 w-4.5" />
+                {isPreparingPrint ? 'PDF तैयार हो रहा है…' : 'PDF बनाओ / प्रिंट करो'}
               </button>
             </div>
+
+            {/* Minimal single-row PDF customization bar (hidden when printing) */}
+            <div
+              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 print:hidden"
+              role="group"
+              aria-label="PDF formatting options"
+            >
+              <button
+                type="button"
+                onClick={() =>
+                  updatePrintOption('style', printOptions.style === 'handwritten' ? 'clean' : 'handwritten')
+                }
+                aria-pressed={printOptions.style === 'handwritten'}
+                className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-ui cursor-pointer ${
+                  printOptions.style === 'handwritten'
+                    ? 'border-[#183153] bg-[#183153] text-white'
+                    : 'border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200'
+                }`}
+              >
+                {printOptions.style === 'handwritten' ? 'Handwritten' : 'Clean Font'}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updatePrintOption('paper', printOptions.paper === 'ruled' ? 'plain' : 'ruled')
+                }
+                aria-pressed={printOptions.paper === 'ruled'}
+                className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-ui cursor-pointer ${
+                  printOptions.paper === 'ruled'
+                    ? 'border-[#7C5E3C] bg-[#F7F1E3] text-[#183153]'
+                    : 'border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200'
+                }`}
+              >
+                {printOptions.paper === 'ruled' ? 'Ruled Paper' : 'Plain White'}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updatePrintOption('layout', printOptions.layout === 'topic-pages' ? 'compact' : 'topic-pages')
+                }
+                aria-pressed={printOptions.layout === 'compact'}
+                className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-ui cursor-pointer ${
+                  printOptions.layout === 'compact'
+                    ? 'border-[#183153] bg-[#183153] text-white'
+                    : 'border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200'
+                }`}
+              >
+                {printOptions.layout === 'topic-pages' ? '1 Topic / Page' : 'Compact Flow'}
+              </button>
+              {active.data.mcqs.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    updatePrintOption(
+                      'answerMode',
+                      printOptions.answerMode === 'key-at-end' ? 'inline' : 'key-at-end'
+                    )
+                  }
+                  aria-pressed={printOptions.answerMode === 'key-at-end'}
+                  className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-ui cursor-pointer ${
+                    printOptions.answerMode === 'key-at-end'
+                      ? 'border-[#7C5E3C] bg-[#F7F1E3] text-[#183153]'
+                      : 'border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  {printOptions.answerMode === 'key-at-end' ? 'Answer Key (End)' : 'Inline Answers'}
+                </button>
+              )}
+            </div>
+
             <p className="text-center text-xs text-slate-500 dark:text-slate-400 print:hidden">
-              प्रिंट डायलॉग में &ldquo;Save as PDF&rdquo; चुनो — A4 हैंडआउट तैयार हो जाएगा।
+              प्रिंट डायलॉग में &ldquo;Save as PDF&rdquo; चुनो —{' '}
+              {printOptions.style === 'handwritten' ? 'A4 हैंडराइटिंग नोट्स' : 'A4 क्लीन हैंडआउट'} तैयार हो जाएंगे।
             </p>
-            <NotesPrintSheet record={active} />
+            <NotesPrintSheet record={active} options={printOptions} />
           </div>
         )}
       </div>
