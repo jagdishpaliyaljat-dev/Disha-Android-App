@@ -20,6 +20,11 @@ interface BattlePodiumViewProps {
   players: BattlePlayer[];
   myPlayerId: string;
   totalQuestions: number;
+  isScheduledBattle?: boolean;
+  totalParticipants?: number;
+  myServerRank?: number | null;
+  myServerEntry?: BattlePlayer | null;
+  isGuestParticipant?: boolean;
   onRematch: () => void;
   onExit: () => void;
 }
@@ -34,13 +39,20 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
   players,
   myPlayerId,
   totalQuestions,
+  isScheduledBattle = false,
+  totalParticipants,
+  myServerRank,
+  myServerEntry,
+  isGuestParticipant = false,
   onRematch,
   onExit,
 }) => {
-  // Sort players by score descending
-  const rankedPlayers = [...players].sort((a, b) => b.score - a.score);
+  // Sort players by server rank (if available) or score descending
+  const rankedPlayers = [...players].sort((a, b) =>
+    a.rank && b.rank ? a.rank - b.rank : b.score - a.score
+  );
   const winner = rankedPlayers[0];
-  const isMeWinner = winner?.id === myPlayerId;
+  const isMeWinner = winner?.id === myPlayerId || myServerRank === 1;
 
   // Trigger celebration confetti and victory sound on mount
   useEffect(() => {
@@ -99,9 +111,11 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
   const first = rankedPlayers[0];
   const second = rankedPlayers[1];
   const third = rankedPlayers[2];
-  const myPlayer = rankedPlayers.find((p) => p.id === myPlayerId);
-  const myRank = rankedPlayers.findIndex((p) => p.id === myPlayerId) + 1;
-  const myAccuracy = Math.round(((myPlayer?.correctCount || 0) / totalQuestions) * 100);
+  const myPlayer = rankedPlayers.find((p) => p.id === myPlayerId) || myServerEntry || undefined;
+  const localRank = Math.max(1, rankedPlayers.findIndex((p) => p.id === myPlayerId) + 1);
+  const myRank = myServerRank && myServerRank > 0 ? myServerRank : localRank;
+  const displayTotalParticipants = Math.max(rankedPlayers.length, Number(totalParticipants || 0));
+  const myAccuracy = Math.round(((myPlayer?.correctCount || 0) / Math.max(1, totalQuestions)) * 100);
 
   const podiumBar = (
     player: BattlePlayer,
@@ -202,7 +216,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
               Your Performance
             </h3>
             <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/25 px-2.5 py-1 rounded-full tabular-nums">
-              Rank #{myRank} / {rankedPlayers.length}
+              Rank #{myRank} / {displayTotalParticipants.toLocaleString()}
             </span>
           </div>
           <div className="grid grid-cols-3 divide-x divide-[var(--disha-border-subtle)] dark:divide-ink-600 text-center">
@@ -221,7 +235,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
             <div className="px-2">
               <p className="text-lg font-bold  tabular-nums text-orange-500 flex items-center justify-center gap-1">
                 <Flame className="w-4 h-4 fill-current" aria-hidden="true" />
-                {myPlayer?.streak || 0}
+                {myPlayer?.bestStreak || myPlayer?.streak || 0}
               </p>
               <p className="text-xs font-semibold text-[var(--disha-text-muted)] tracking-wide mt-0.5">Best Streak</p>
             </div>
@@ -231,7 +245,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
         {/* Scorecard — flat divided rows */}
         <section aria-label="Complete scorecard">
           <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">
-            Scorecard · {rankedPlayers.length} Players
+            Scorecard · {displayTotalParticipants.toLocaleString()} Players
           </h3>
           <ul className="divide-y divide-slate-100 dark:divide-ink-600/60">
             {rankedPlayers.map((player, idx) => {
@@ -286,18 +300,27 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
           </ul>
         </section>
 
+        {/* Guest hint for coins & cross-device history */}
+        {isScheduledBattle && isGuestParticipant && (
+          <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs text-amber-900 dark:text-amber-200 font-medium text-center">
+            आप Guest mode में खेले — अगली Mega Battle में Coins और Rank इतिहास सुरक्षित रखने के लिए Login करें।
+          </div>
+        )}
+
         {/* Actions — one solid primary, quiet secondaries */}
         <motion.div variants={fadeUp} initial="hidden" animate="show" className="space-y-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.98 }}
-            transition={pressSpring}
-            onClick={onRematch}
-            className="w-full min-h-[54px] flex items-center justify-center gap-2 px-6 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/60 cursor-pointer"
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span>Play Rematch</span>
-          </motion.button>
+          {!isScheduledBattle && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.98 }}
+              transition={pressSpring}
+              onClick={onRematch}
+              className="w-full min-h-[54px] flex items-center justify-center gap-2 px-6 rounded-2xl bg-disha-purple hover:bg-disha-purple-deep text-white font-bold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/60 cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span>Play Rematch</span>
+            </motion.button>
+          )}
 
           <motion.button
             type="button"

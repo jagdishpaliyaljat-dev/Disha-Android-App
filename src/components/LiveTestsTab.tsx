@@ -37,6 +37,7 @@ import { isFeatureVipLocked, isVipProgramEnabled } from "../services/payment/pre
 import { canAccess, consumeFeatureQuota, isUserActivePremium } from "../services/payment/featureAccessService";
 import { showAppToast } from "../utils/adminToast";
 import { useBackHandler } from "../hooks/useBackHandler";
+import { ScheduledBattleBanner } from "./battle/ScheduledBattleBanner";
 
 interface LiveTestsTabProps {
   onStartSession: (session: MCQSession) => void;
@@ -44,6 +45,7 @@ interface LiveTestsTabProps {
   onBack?: () => void;
   isAdmin?: boolean;
   onOpenAdminManage?: () => void;
+  onOpenScheduledBattle?: (roomCode: string) => void;
   userProfile?: UserProfile | null;
 }
 
@@ -71,6 +73,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
   onBack,
   isAdmin = false,
   onOpenAdminManage,
+  onOpenScheduledBattle,
   userProfile,
 }) => {
   const isVipUser = isUserActivePremium(userProfile);
@@ -462,6 +465,9 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
         {/* ── LIVE TESTS ─────────────────────────────────────────────────── */}
         {activeSubTab === "live" && (
           <div className="space-y-3">
+            {onOpenScheduledBattle && (
+              <ScheduledBattleBanner onJoinBattle={onOpenScheduledBattle} />
+            )}
             {isLoading ? (
               <div className="space-y-3" aria-busy="true">
                 <div className="flex items-center gap-2 px-1 py-1 text-sm text-slate-500 dark:text-slate-400">

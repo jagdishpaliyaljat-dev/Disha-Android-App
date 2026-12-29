@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Timer,
   Flame,
@@ -31,6 +31,10 @@ interface BattleArenaViewProps {
   selectedOption: number | null;
   hasLockedAnswer: boolean;
   isRevealing: boolean;
+  totalParticipants?: number;
+  myServerRank?: number | null;
+  myServerEntry?: BattlePlayer | null;
+  isLateJoin?: boolean;
   onSelectOption: (optionIndex: number) => void;
   onSendEmoji: (emoji: string) => void;
   onLeaveRoom?: () => void;
@@ -72,13 +76,17 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
   selectedOption,
   hasLockedAnswer,
   isRevealing,
+  totalParticipants,
+  myServerRank,
+  myServerEntry,
+  isLateJoin = false,
   onSelectOption,
   onSendEmoji,
   onLeaveRoom,
 }) => {
   const [showAllRanks, setShowAllRanks] = useState(false);
-  const safePlayers = Array.isArray(players) ? players : [];
-  const myPlayer = safePlayers.find((p) => p.id === myPlayerId);
+  const safePlayers = useMemo(() => (Array.isArray(players) ? players : []), [players]);
+  const myPlayer = safePlayers.find((p) => p.id === myPlayerId) || myServerEntry || undefined;
   const safeMaxTime = Math.max(1, Number(maxTimeSec) || 10);
   const safeOptions = Array.isArray(question?.options) ? question.options : [];
   const safeQuestionText = String(question?.text || (question as any)?.question || "");
@@ -107,9 +115,15 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [showAllRanks, hasLockedAnswer, isRevealing, safeOptions.length, onSelectOption]);
 
-  // Sorted players by score for live ranking
-  const sortedPlayers = [...safePlayers].sort((a, b) => (b.score || 0) - (a.score || 0));
-  const myRank = Math.max(1, sortedPlayers.findIndex((p) => p.id === myPlayerId) + 1);
+  // Sorted players by score for live ranking (memoized for mega battles)
+  const sortedPlayers = useMemo(
+    () => [...safePlayers].sort((a, b) => (a.rank && b.rank ? a.rank - b.rank : (b.score || 0) - (a.score || 0))),
+    [safePlayers]
+  );
+  const localRank = Math.max(1, sortedPlayers.findIndex((p) => p.id === myPlayerId) + 1);
+  const myRank = myServerRank && myServerRank > 0 ? myServerRank : localRank;
+  const displayParticipantCount = Math.max(sortedPlayers.length, Number(totalParticipants || 0));
+  const isMeInTopList = sortedPlayers.some((p) => p.id === myPlayerId);
 
   // Timer calculation — slim bar, colour shifts only near the end
   const timeFraction = Math.max(0, Math.min(1, (Number(timeRemainingSec) || 0) / safeMaxTime));
@@ -170,13 +184,18 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
             }}
             className="flex items-center gap-1.5 min-h-11 px-3.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light text-xs font-bold border border-disha-purple/20 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50"
             title="View Live Leaderboard"
-            aria-label={`View live leaderboard, your rank ${myRank} of ${players.length}`}
+            aria-label={`View live leaderboard, your rank ${myRank} of ${displayParticipantCount}`}
           >
             <Trophy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Rank #{myRank}</span>
-            <span className="opacity-75 tabular-nums text-xs">({players.length})</span>
+            <span className="opacity-75 tabular-nums text-xs">({displayParticipantCount.toLocaleString()})</span>
           </motion.button>
         </div>
+        {isLateJoin && (
+          <div className="px-4 pb-1.5 flex items-center justify-between text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/20">
+            <span>Late Join • Missed questions counted as 0 pts</span>
+          </div>
+        )}
 
         {/* Time-remaining bar */}
         <div className="h-[3px] bg-slate-100 dark:bg-ink-700" role="progressbar" aria-valuenow={Number(timeRemainingSec)} aria-valuemin={0} aria-valuemax={safeMaxTime} aria-label="Time remaining">
@@ -489,7 +508,7 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
               <div>
                 <h3 className="text-sm font-bold">Live Leaderboard</h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400">
-                  {sortedPlayers.length} Aspirants Competing
+                  {displayParticipantCount.toLocaleString()} Aspirants Competing
                 </p>
               </div>
               <button
@@ -514,12 +533,17 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                     className={`relative flex items-center gap-3 px-5 py-3 border-b border-slate-100 dark:border-ink-600/50 last:border-0 ${isMe ? "bg-disha-purple/5 dark:bg-disha-purple/15" : ""}`}
                   >
                     {isMe && <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-disha-purple" />}
-                    <span className="w-7 text-center  tabular-nums text-xs text-slate-600 dark:text-slate-400 shrink-0">
-                      #{idx + 1}
+                    <span className="w-8 text-center  tabular-nums text-xs text-slate-600 dark:text-slate-400 shrink-0">
+                      #{p.rank || idx + 1}
                     </span>
                     <BattleAvatar avatar={p.avatar} name={p.name} size="md" />
                     <span className="flex-1 min-w-0 flex items-center gap-1.5">
                       <span className="text-sm font-semibold truncate">{p.name}</span>
+                      {p.isGuest && (
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 shrink-0">
+                          Guest
+                        </span>
+                      )}
                       {isMe && (
                         <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-disha-purple/10 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light shrink-0">
                           You
@@ -539,6 +563,20 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                 );
               })}
             </div>
+            {!isMeInTopList && myServerEntry && (
+              <div className="shrink-0 border-t border-disha-purple/25 bg-disha-purple/10 dark:bg-disha-purple/20 px-5 py-3 flex items-center gap-3">
+                <span className="w-8 text-center tabular-nums text-xs font-bold text-disha-purple dark:text-disha-purple-light">
+                  #{myRank}
+                </span>
+                <BattleAvatar avatar={myServerEntry.avatar} name={myServerEntry.name} size="md" />
+                <span className="flex-1 min-w-0 text-sm font-bold truncate">
+                  {myServerEntry.name} (You)
+                </span>
+                <span className="text-sm font-bold tabular-nums">
+                  {myServerEntry.score} <span className="text-xs font-medium opacity-75">pts</span>
+                </span>
+              </div>
+            )}
           </motion.div>
         </div>
       )}

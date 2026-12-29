@@ -63,6 +63,11 @@ import {
   fetchScheduledBattleByRoomCode,
   subscribeToScheduledBattles,
   computeScheduledBattlePosition,
+  joinScheduledBattle,
+  submitScheduledBattleAnswer,
+  revealScheduledBattleQuestion,
+  fetchScheduledBattleLeaderboard,
+  getSyncedNowMs,
   REVEAL_WINDOW_SEC,
   ScheduledBattle,
 } from "../../utils/scheduledBattleService";
@@ -193,11 +198,26 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
   // Scheduled & Live Battles state
   const [scheduledBattles, setScheduledBattles] = useState<ScheduledBattle[]>([]);
-  const [nowTick, setNowTick] = useState<number>(() => Date.now());
+  const [nowTick, setNowTick] = useState<number>(() => getSyncedNowMs());
   const [waitingScheduledId, setWaitingScheduledId] = useState<string | null>(null);
   const joiningScheduledRef = useRef<boolean>(false);
   const lastScheduledFetchRetryRef = useRef<number>(0);
 
+  // Mega Scheduled Mode (Option A: zero Presence / zero O(N^2) broadcast, server-clock + DB leaderboard)
+  const activeScheduledBattleRef = useRef<ScheduledBattle | null>(null);
+  const scheduledServerVerifiedRef = useRef<boolean>(false);
+  const [serverParticipantId, setServerParticipantId] = useState<string | null>(null);
+  const [scheduledTotalParticipants, setScheduledTotalParticipants] = useState<number>(0);
+  const [scheduledMyRank, setScheduledMyRank] = useState<number | null>(null);
+  const [scheduledMyEntry, setScheduledMyEntry] = useState<BattlePlayer | null>(null);
+  const [scheduledIsLateJoin, setScheduledIsLateJoin] = useState<boolean>(false);
+  const [scheduledIsGuest, setScheduledIsGuest] = useState<boolean>(false);
+  const answeredIndicesRef = useRef<Set<number>>(new Set());
+  const revealedQuestionIndicesRef = useRef<Set<number>>(new Set());
+  const lastLeaderboardFetchQRef = useRef<number>(-1);
+  const leaderboardJitterTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const effectiveMyPlayerId = serverParticipantId || myPlayerId;
   const isHost = roomConfig.hostId === myPlayerId;
 
   // Handle incoming broadcast events
@@ -473,6 +493,10 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
       if (joinRetryTimerRef.current) {
         clearInterval(joinRetryTimerRef.current);
         joinRetryTimerRef.current = null;
+      }
+      if (leaderboardJitterTimerRef.current) {
+        clearTimeout(leaderboardJitterTimerRef.current);
+        leaderboardJitterTimerRef.current = null;
       }
       Object.values(botAnswerTimersRef.current).forEach((t) => clearTimeout(t));
       botAnswerTimersRef.current = {};
@@ -964,9 +988,10 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
   // Keep ref up to date so incoming events can call it without re-renders
   handleRoundTimeUpRef.current = handleRoundTimeUp;
 
-  // Round progression and timer effect
+  // Round progression and timer effect (P2P / local fallback mode; server-verified mega battles use wall-clock effect below)
   useEffect(() => {
     if (phase !== "question_active") return;
+    if (scheduledServerVerifiedRef.current) return;
 
     // Reset round state cleanly
     selectedOptionRef.current = null;
@@ -1109,6 +1134,105 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
     }
   }, [phase, currentQuestionIndex, questions.length]);
 
+  // Fetch Top-50 + caller rank snapshot for Scheduled Mega Battle (zero O(N^2) broadcast)
+  const refreshScheduledLeaderboard = useCallback(async (battleId: string) => {
+    const lb = await fetchScheduledBattleLeaderboard(battleId, 50, 0);
+    if (!lb.success) return;
+    setScheduledTotalParticipants(lb.totalParticipants);
+    if (lb.myEntry) {
+      setScheduledMyRank(lb.myEntry.rank);
+      setScheduledMyEntry(lb.myEntry);
+    }
+    if (lb.topPlayers.length > 0) {
+      setPlayers(lb.topPlayers);
+    } else if (lb.myEntry) {
+      setPlayers([lb.myEntry]);
+    }
+  }, []);
+
+  // Drift-free Server Wall-Clock Loop for Scheduled Mega Battles (handles tab backgrounding & reveal late-join!)
+  useEffect(() => {
+    if (phase !== "question_active" || !scheduledServerVerifiedRef.current) return;
+    const activeBattle = activeScheduledBattleRef.current;
+    if (!activeBattle) return;
+
+    const syncTick = () => {
+      const battleNow = activeScheduledBattleRef.current;
+      if (!battleNow || phaseRef.current !== "question_active") return;
+      const pos = computeScheduledBattlePosition(battleNow, getSyncedNowMs());
+
+      if (pos.phase === "ended") {
+        setPhase("podium");
+        void refreshScheduledLeaderboard(battleNow.id);
+        return;
+      }
+
+      if (pos.currentQuestionIndex !== currentQuestionIndexRef.current) {
+        const nextIdx = Math.min(questionsRef.current.length - 1, Math.max(0, pos.currentQuestionIndex));
+        currentQuestionIndexRef.current = nextIdx;
+        setCurrentQuestionIndex(nextIdx);
+        const alreadyAnswered = answeredIndicesRef.current.has(nextIdx);
+        if (!alreadyAnswered) {
+          selectedOptionRef.current = null;
+          setSelectedOption(null);
+          hasLockedAnswerRef.current = false;
+          setHasLockedAnswer(false);
+        }
+        isRevealingRef.current = pos.isInRevealWindow;
+        setIsRevealing(pos.isInRevealWindow);
+        const qTime = Math.max(5, battleNow.timePerQuestionSec || 10);
+        roundStartTimeRef.current = Date.now() - Math.max(0, qTime - pos.timeRemainingSec) * 1000;
+      }
+
+      setTimeRemainingSec(pos.timeRemainingSec);
+
+      if (pos.isInRevealWindow) {
+        if (!isRevealingRef.current) {
+          isRevealingRef.current = true;
+          setIsRevealing(true);
+          triggerHaptic("warning");
+        }
+        const qIdx = pos.currentQuestionIndex;
+        // Fetch time-gated answer key + explanation if user didn't answer yet
+        if (!revealedQuestionIndicesRef.current.has(qIdx)) {
+          revealedQuestionIndicesRef.current.add(qIdx);
+          void revealScheduledBattleQuestion(battleNow.id, qIdx).then((rev) => {
+            if (!rev.success) return;
+            setQuestions((prev) =>
+              prev.map((q, idx) =>
+                idx === qIdx
+                  ? { ...q, correctIndex: rev.correctIndex ?? q.correctIndex, explanation: rev.explanation ?? q.explanation }
+                  : q
+              )
+            );
+          });
+        }
+        // Refresh leaderboard once per reveal window with 0–1200ms jitter (prevents thundering herd!)
+        if (lastLeaderboardFetchQRef.current !== qIdx) {
+          lastLeaderboardFetchQRef.current = qIdx;
+          if (leaderboardJitterTimerRef.current) clearTimeout(leaderboardJitterTimerRef.current);
+          leaderboardJitterTimerRef.current = setTimeout(() => {
+            void refreshScheduledLeaderboard(battleNow.id);
+          }, Math.floor(Math.random() * 1200));
+        }
+      } else if (isRevealingRef.current) {
+        isRevealingRef.current = false;
+        setIsRevealing(false);
+      }
+    };
+
+    syncTick();
+    const timer = setInterval(syncTick, 350);
+    const onVis = () => {
+      if (document.visibilityState === "visible") syncTick();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [phase, refreshScheduledLeaderboard]);
+
   // Option selection by local player
   const handleSelectOption = (idx: number) => {
     if (hasLockedAnswerRef.current || isRevealingRef.current) return;
@@ -1120,6 +1244,102 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
     const timeTakenMs = Date.now() - roundStartTimeRef.current;
     const currentIdx = currentQuestionIndexRef.current;
+
+    // Server-verified Mega Scheduled Battle path (anti-cheat + persistent score + unlimited scale)
+    if (scheduledServerVerifiedRef.current && activeScheduledBattleRef.current) {
+      answeredIndicesRef.current.add(currentIdx);
+      playClickSound();
+      triggerHaptic("light");
+      const battleId = activeScheduledBattleRef.current.id;
+      void submitScheduledBattleAnswer({
+        battleId,
+        questionIndex: currentIdx,
+        selectedOption: idx,
+        timeTakenMs,
+      }).then((res) => {
+        if (!res.success) {
+          if (res.expired && typeof res.correctIndex === "number") {
+            revealedQuestionIndicesRef.current.add(currentIdx);
+            setQuestions((prev) =>
+              prev.map((q, qI) =>
+                qI === currentIdx
+                  ? { ...q, correctIndex: res.correctIndex!, explanation: res.explanation || q.explanation }
+                  : q
+              )
+            );
+          } else {
+            // Allow retry on transient network error
+            answeredIndicesRef.current.delete(currentIdx);
+            hasLockedAnswerRef.current = false;
+            setHasLockedAnswer(false);
+            showAppToast(res.error || "Network issue — please tap again.", "error");
+          }
+          return;
+        }
+        if (typeof res.correctIndex === "number") {
+          revealedQuestionIndicesRef.current.add(currentIdx);
+          setQuestions((prev) =>
+            prev.map((q, qI) =>
+              qI === currentIdx
+                ? { ...q, correctIndex: res.correctIndex!, explanation: res.explanation || q.explanation }
+                : q
+            )
+          );
+        }
+        const myId = effectiveMyPlayerId;
+        setPlayers((prev) =>
+          prev.map((p) =>
+            p.id === myId
+              ? {
+                  ...p,
+                  score: res.newScore ?? p.score,
+                  streak: res.newStreak ?? p.streak,
+                  bestStreak: res.bestStreak ?? p.bestStreak,
+                  correctCount: res.correctCount ?? p.correctCount,
+                  wrongCount: res.wrongCount ?? p.wrongCount,
+                  lastAnswer: {
+                    questionIndex: currentIdx,
+                    selectedOption: idx,
+                    timeTakenMs,
+                    isCorrect: Boolean(res.isCorrect),
+                    pointsEarned: res.pointsEarned ?? 0,
+                  },
+                }
+              : p
+          )
+        );
+        setScheduledMyEntry((prev) => ({
+          ...(prev || {
+            id: myId,
+            name: playerName.trim() || "Player",
+            avatar: selectedAvatar,
+            isHost: false,
+            isReady: true,
+            isGuest: scheduledIsGuest,
+            isLateJoin: scheduledIsLateJoin,
+            score: 0,
+            streak: 0,
+            correctCount: 0,
+            wrongCount: 0,
+            avgResponseTimeMs: 0,
+          }),
+          score: res.newScore ?? (prev?.score || 0),
+          streak: res.newStreak ?? (prev?.streak || 0),
+          bestStreak: res.bestStreak ?? (prev?.bestStreak || 0),
+          correctCount: res.correctCount ?? (prev?.correctCount || 0),
+          wrongCount: res.wrongCount ?? (prev?.wrongCount || 0),
+          lastAnswer: {
+            questionIndex: currentIdx,
+            selectedOption: idx,
+            timeTakenMs,
+            isCorrect: Boolean(res.isCorrect),
+            pointsEarned: res.pointsEarned ?? 0,
+          },
+        }));
+      });
+      return;
+    }
+
     const currentQ = questionsRef.current[currentIdx];
     const correctIdx = Number(currentQ?.correctIndex ?? 0);
     const isCorrect = Number(idx) === correctIdx;
@@ -1240,10 +1460,10 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
     setCountdownNum(3);
   };
 
-  // Join a Scheduled / Admin Live Battle (supports auto-start, authoritative question sync & late join!)
+  // Join a Scheduled / Admin Live Battle (Option A: Server-clock, Unlimited users, Guest + Late-Join + Seamless Resume!)
   const handleJoinScheduledBattle = useCallback(
     async (battle: ScheduledBattle) => {
-      const initialPos = computeScheduledBattlePosition(battle, Date.now());
+      const initialPos = computeScheduledBattlePosition(battle, getSyncedNowMs());
       if (initialPos.phase === "ended") {
         setWaitingScheduledId(null);
         showAppToast("This scheduled battle has already ended.", "info");
@@ -1264,6 +1484,135 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
       joiningScheduledRef.current = true;
 
       try {
+        // Primary Path: Server-authoritative Mega Battle RPC (no Presence / no O(N^2) broadcast!)
+        if (!battle.id.startsWith("sb_")) {
+          const joinRes = await joinScheduledBattle(
+            battle.id,
+            playerName.trim() || "Player",
+            selectedAvatar
+          );
+          if (joinRes.success && joinRes.battle && joinRes.position && joinRes.participant) {
+            const srvBattle = joinRes.battle;
+            const srvPos = joinRes.position;
+            const srvPart = joinRes.participant;
+            const srvQs = Array.isArray(joinRes.questions) ? joinRes.questions : [];
+
+            if (managerRef.current) {
+              managerRef.current.disconnect();
+              managerRef.current = null;
+            }
+
+            triggerHaptic("medium");
+            playClickSound();
+            setWaitingScheduledId(null);
+
+            activeScheduledBattleRef.current = srvBattle;
+            scheduledServerVerifiedRef.current = true;
+            setServerParticipantId(srvPart.id);
+            setScheduledTotalParticipants(joinRes.participantCount || 1);
+            setScheduledIsLateJoin(Boolean(srvPart.isLateJoin));
+            setScheduledIsGuest(Boolean(srvPart.isGuest));
+            answeredIndicesRef.current = new Set(srvPart.answeredIndices || []);
+            revealedQuestionIndicesRef.current = new Set();
+            lastLeaderboardFetchQRef.current = -1;
+
+            const config: BattleRoomConfig = {
+              roomCode: srvBattle.roomCode,
+              hostId: "admin_scheduled",
+              title: srvBattle.title,
+              scheduledBattleId: srvBattle.id,
+              questionCount: srvQs.length || srvBattle.questionCount,
+              timePerQuestionSec: srvBattle.timePerQuestionSec || 10,
+              revealWindowSec: srvBattle.revealWindowSec || REVEAL_WINDOW_SEC,
+              category: srvBattle.category,
+              questionSource: srvBattle.questionSource,
+              allowUnlimitedUsers: true,
+              createdAt: Date.parse(srvBattle.scheduledAt) || Date.now(),
+            };
+
+            const mePlayer: BattlePlayer = {
+              id: srvPart.id,
+              name: srvPart.name,
+              avatar: srvPart.avatar || selectedAvatar,
+              isHost: false,
+              isReady: true,
+              isGuest: srvPart.isGuest,
+              isLateJoin: srvPart.isLateJoin,
+              score: srvPart.score,
+              streak: srvPart.streak,
+              bestStreak: srvPart.bestStreak,
+              correctCount: srvPart.correctCount,
+              wrongCount: srvPart.wrongCount,
+              avgResponseTimeMs: 0,
+              lastAnswer: srvPart.lastAnswer || null,
+            };
+
+            setRoomConfig(config);
+            roomConfigRef.current = config;
+            setQuestions(srvQs);
+            questionsRef.current = srvQs;
+            setPlayers([mePlayer]);
+            setScheduledMyEntry(mePlayer);
+
+            const targetIdx = Math.min(
+              Math.max(0, srvQs.length - 1),
+              Math.max(0, srvPos.currentQuestionIndex)
+            );
+            setCurrentQuestionIndex(targetIdx);
+            currentQuestionIndexRef.current = targetIdx;
+
+            // Restore locked option if reconnecting mid-question
+            if (srvPart.lastAnswer && srvPart.lastAnswer.questionIndex === targetIdx) {
+              selectedOptionRef.current = srvPart.lastAnswer.selectedOption;
+              setSelectedOption(srvPart.lastAnswer.selectedOption);
+              hasLockedAnswerRef.current = true;
+              setHasLockedAnswer(true);
+            } else {
+              selectedOptionRef.current = null;
+              setSelectedOption(null);
+              hasLockedAnswerRef.current = false;
+              setHasLockedAnswer(false);
+            }
+
+            // Reveal-window late-join fix: drop straight into disabled reveal view!
+            isRevealingRef.current = Boolean(srvPos.isInRevealWindow);
+            setIsRevealing(Boolean(srvPos.isInRevealWindow));
+            setTimeRemainingSec(srvPos.isInRevealWindow ? 0 : Math.max(1, srvPos.timeRemainingSec));
+            roundStartTimeRef.current =
+              Date.now() - Math.max(0, (srvBattle.timePerQuestionSec || 10) - srvPos.timeRemainingSec) * 1000;
+            battleStartedAtRef.current =
+              Date.parse(srvBattle.startedAt || srvBattle.scheduledAt) || Date.now();
+
+            if (srvPos.phase === "ended") {
+              setPhase("podium");
+            } else {
+              setPhase("question_active");
+              if (srvPart.isLateJoin) {
+                showAppToast(
+                  `आप सवाल #${targetIdx + 1} से जुड़े (मिस सवाल = 0 pts) — अभी भी रैंक बना सकते हैं!`,
+                  "info"
+                );
+              }
+            }
+            void refreshScheduledLeaderboard(srvBattle.id);
+            return;
+          }
+
+          // Surface explicit server rules (e.g. cutoff passed, VIP required, room full)
+          if (joinRes.code && joinRes.code !== "FALLBACK_LOCAL") {
+            if (joinRes.code === "ENDED" || joinRes.code === "LATE_JOIN_DISABLED" || joinRes.code === "CUTOFF_PASSED") {
+              setWaitingScheduledId(null);
+            }
+            showAppToast(joinRes.error || "Could not join this battle.", "error");
+            return;
+          }
+        }
+
+        // Legacy fallback (offline / before SQL migration 20261233 is deployed)
+        scheduledServerVerifiedRef.current = false;
+        activeScheduledBattleRef.current = null;
+        setServerParticipantId(null);
+
         let resolvedBattle = battle;
 
         // If questions were masked before start time, fetch authoritative server questions now
@@ -1280,7 +1629,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
           }
         }
 
-        const pos = computeScheduledBattlePosition(resolvedBattle, Date.now());
+        const pos = computeScheduledBattlePosition(resolvedBattle, getSyncedNowMs());
         if (pos.phase === "ended") {
           setWaitingScheduledId(null);
           showAppToast("This scheduled battle has already ended.", "info");
@@ -1323,8 +1672,10 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
         const config: BattleRoomConfig = {
           roomCode: resolvedBattle.roomCode,
           hostId: "admin_scheduled",
+          title: resolvedBattle.title,
           questionCount: battleQuestions.length,
           timePerQuestionSec: resolvedBattle.timePerQuestionSec || 10,
+          revealWindowSec: resolvedBattle.revealWindowSec || REVEAL_WINDOW_SEC,
           category: resolvedBattle.category,
           questionSource: resolvedBattle.questionSource,
           selectedSubjectId: resolvedBattle.subjectId,
@@ -1372,6 +1723,8 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
         initialTimeRemainingSecRef.current = pos.isInRevealWindow
           ? 1
           : Math.max(2, pos.timeRemainingSec);
+        isRevealingRef.current = Boolean(pos.isInRevealWindow);
+        setIsRevealing(Boolean(pos.isInRevealWindow));
         battleStartedAtRef.current =
           Date.parse(resolvedBattle.startedAt || resolvedBattle.scheduledAt) || Date.now();
         setPhase("question_active");
@@ -1379,7 +1732,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
         joiningScheduledRef.current = false;
       }
     },
-    [myPlayerId, playerName, selectedAvatar, waitingScheduledId, handlePresenceUpdate]
+    [myPlayerId, playerName, selectedAvatar, waitingScheduledId, handlePresenceUpdate, refreshScheduledLeaderboard]
   );
 
   handleJoinScheduledBattleRef.current = handleJoinScheduledBattle;
@@ -1397,7 +1750,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
     };
     refresh();
     const unsub = subscribeToScheduledBattles(refresh);
-    const tickTimer = setInterval(() => setNowTick(Date.now()), 1000);
+    const tickTimer = setInterval(() => setNowTick(getSyncedNowMs()), 1000);
     const pollTimer = setInterval(refresh, 15000);
     return () => {
       mounted = false;
@@ -1427,6 +1780,21 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
       managerRef.current.disconnect();
       managerRef.current = null;
     }
+    if (leaderboardJitterTimerRef.current) {
+      clearTimeout(leaderboardJitterTimerRef.current);
+      leaderboardJitterTimerRef.current = null;
+    }
+    activeScheduledBattleRef.current = null;
+    scheduledServerVerifiedRef.current = false;
+    setServerParticipantId(null);
+    setScheduledTotalParticipants(0);
+    setScheduledMyRank(null);
+    setScheduledMyEntry(null);
+    setScheduledIsLateJoin(false);
+    setScheduledIsGuest(false);
+    answeredIndicesRef.current = new Set();
+    revealedQuestionIndicesRef.current = new Set();
+    lastLeaderboardFetchQRef.current = -1;
     setPhase("initial");
     setShowExitConfirm(false);
   };
@@ -1640,7 +2008,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
                               {sb.title}
                             </p>
                             <p className="text-xs text-slate-600 dark:text-slate-400">
-                              {sb.questionCount} Qs • {sb.timePerQuestionSec}s/Q
+                              {sb.questionCount} Qs • {sb.timePerQuestionSec}s/Q • {(sb.participantCount || 0) > 0 ? `${(sb.participantCount || 0).toLocaleString()} joined` : "Unlimited ∞"}
                             </p>
                           </div>
                           <button
@@ -2216,10 +2584,14 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
               timeRemainingSec={timeRemainingSec}
               maxTimeSec={roomConfig.timePerQuestionSec}
               players={players}
-              myPlayerId={myPlayerId}
+              myPlayerId={effectiveMyPlayerId}
               selectedOption={selectedOption}
               hasLockedAnswer={hasLockedAnswer}
               isRevealing={isRevealing}
+              totalParticipants={scheduledServerVerifiedRef.current ? scheduledTotalParticipants : undefined}
+              myServerRank={scheduledServerVerifiedRef.current ? scheduledMyRank : undefined}
+              myServerEntry={scheduledServerVerifiedRef.current ? scheduledMyEntry : undefined}
+              isLateJoin={scheduledServerVerifiedRef.current && scheduledIsLateJoin}
               onSelectOption={handleSelectOption}
               onSendEmoji={handleSendEmoji}
               onLeaveRoom={() => setShowExitConfirm(true)}
@@ -2248,8 +2620,13 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
         {phase === "podium" && (
           <BattlePodiumView
             players={players}
-            myPlayerId={myPlayerId}
+            myPlayerId={effectiveMyPlayerId}
             totalQuestions={questions.length}
+            isScheduledBattle={roomConfig.hostId === "admin_scheduled"}
+            totalParticipants={scheduledServerVerifiedRef.current ? scheduledTotalParticipants : undefined}
+            myServerRank={scheduledServerVerifiedRef.current ? scheduledMyRank : undefined}
+            myServerEntry={scheduledServerVerifiedRef.current ? scheduledMyEntry : undefined}
+            isGuestParticipant={scheduledServerVerifiedRef.current && scheduledIsGuest}
             onRematch={handleRematch}
             onExit={onClose}
           />

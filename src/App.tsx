@@ -1960,6 +1960,18 @@ function AppContent({
   const [isKeyboardShortcutsOpen, setIsKeyboardShortcutsOpen] = React.useState(false);
 
   const handleNotificationDestination = React.useCallback((rawTarget?: string | null) => {
+    if (typeof rawTarget === 'string') {
+      const battleCodeMatch = rawTarget.trim().match(/^live_battle:([A-Za-z0-9]{4,8})$/i);
+      if (battleCodeMatch) {
+        if (!isFeatureEnabled('live_battle')) {
+          addToast('info', 'Feature Unavailable', 'Live Battle अभी उपलब्ध नहीं है।');
+          return;
+        }
+        setBattleInitialRoomCode(battleCodeMatch[1].toUpperCase());
+        setIsLiveBattleOpen(true);
+        return;
+      }
+    }
     const external = typeof rawTarget === 'string' ? classifyExternalUrl(rawTarget) : null;
     if (external) {
       void openExternalUrl(external.url);
@@ -4781,6 +4793,14 @@ function AppContent({
               setBattleInitialRoomCode('');
               setIsLiveBattleOpen(true);
             }}
+            onOpenScheduledBattle={(roomCode) => {
+              if (!isFeatureEnabled('live_battle')) {
+                addToast('info', 'Feature Unavailable', 'Live Battle अभी उपलब्ध नहीं है।');
+                return;
+              }
+              setBattleInitialRoomCode(roomCode);
+              setIsLiveBattleOpen(true);
+            }}
             onOpenPremium={() => {
               setPremiumFeatureTrigger('general');
               setIsPremiumModalOpen(true);
@@ -4878,6 +4898,14 @@ function AppContent({
             onBack={handleNavigateBackTab}
             isAdmin={isAdmin}
             onOpenAdminManage={() => setActiveTab('admin')}
+            onOpenScheduledBattle={(roomCode) => {
+              if (!isFeatureEnabled('live_battle')) {
+                addToast('info', 'Feature Unavailable', 'Live Battle अभी उपलब्ध नहीं है।');
+                return;
+              }
+              setBattleInitialRoomCode(roomCode);
+              setIsLiveBattleOpen(true);
+            }}
             userProfile={userProfile}
           />
         )}

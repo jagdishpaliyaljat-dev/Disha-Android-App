@@ -14,6 +14,7 @@ import {
   AppNotification,
 } from "../types";
 import { HomeBroadcastBanner } from "./notifications/HomeBroadcastBanner";
+import { ScheduledBattleBanner } from "./battle/ScheduledBattleBanner";
 import { loadUserProfile, isUserAdmin } from "../utils/userProfileStorage";
 import { useAppFeatures } from "../utils/featureControlService";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
@@ -142,6 +143,7 @@ interface HomeTabProps {
   onOpenExamAnalyzer?: () => void;
   onOpenApiSettings?: () => void;
   onOpenLiveBattle?: () => void;
+  onOpenScheduledBattle?: (roomCode: string) => void;
   onToggleDarkMode?: () => void;
   onLogout?: () => void;
   onOpenPremium?: () => void;
@@ -170,6 +172,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
   onOpenExamAnalyzer,
   onOpenApiSettings,
   onOpenLiveBattle,
+  onOpenScheduledBattle,
   onToggleDarkMode,
   onLogout,
   onOpenMenu,
@@ -669,6 +672,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             onOpenTarget={onOpenNotificationTarget}
             onOpenNotifications={onOpenNotifications || (() => {})}
           />
+        )}
+
+        {/* SCHEDULED & LIVE MEGA BATTLE BANNER */}
+        {isEnabled("live_battle") && onOpenScheduledBattle && (
+          <ScheduledBattleBanner onJoinBattle={onOpenScheduledBattle} />
         )}
 
         {isHomeSectionVisible("vip_strip") && vipEnabled && isAuthenticated && !isVipActive && onOpenPremium && (
