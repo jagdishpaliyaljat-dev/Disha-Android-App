@@ -23,11 +23,31 @@ export interface GeminiDirectRestOptions {
   onChunk?: (chunkText: string, accumulated: string) => void;
 }
 
-function extractGeminiCandidateText(payload: any): string {
-  const parts = payload?.candidates?.[0]?.content?.parts;
+interface GeminiCandidatePayload {
+  candidates?: Array<{
+    content?: {
+      parts?: Array<{
+        text?: unknown;
+      }>;
+    };
+  }>;
+}
+
+interface GeminiErrorPayload {
+  error?: {
+    status?: string;
+    message?: string;
+    details?: Array<{
+      reason?: string;
+    }>;
+  };
+}
+
+function extractGeminiCandidateText(payload: unknown): string {
+  const parts = (payload as GeminiCandidatePayload | null | undefined)?.candidates?.[0]?.content?.parts;
   if (!Array.isArray(parts)) return "";
   return parts
-    .map((p: any) => (typeof p?.text === "string" ? p.text : ""))
+    .map((p) => (typeof p?.text === "string" ? p.text : ""))
     .join("");
 }
 
@@ -98,7 +118,7 @@ export async function callGeminiDirectRest(options: GeminiDirectRestOptions): Pr
       body: JSON.stringify(body),
       signal: controller.signal,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     if (timedOut) {
       throw new Error(`Gemini timed out with model ${model}`);
     }
@@ -111,10 +131,10 @@ export async function callGeminiDirectRest(options: GeminiDirectRestOptions): Pr
   }
 
   if (!response.ok) {
-    const errData = await response.json().catch(() => ({} as any));
+    const errData = (await response.json().catch(() => ({}))) as GeminiErrorPayload;
     const apiErr = errData?.error;
     const detailReasons = Array.isArray(apiErr?.details)
-      ? apiErr.details.map((d: any) => d?.reason).filter(Boolean).join(" ")
+      ? apiErr.details.map((d) => d?.reason).filter(Boolean).join(" ")
       : "";
     const statusLabel = apiErr?.status ? `${apiErr.status}: ` : "";
     const msg = apiErr?.message || `HTTP ${response.status} ${response.statusText}`;

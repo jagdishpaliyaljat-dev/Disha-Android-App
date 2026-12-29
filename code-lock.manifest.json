@@ -680,7 +680,7 @@
     "src/utils/aiFeedbackStorage.ts": "fa8ab34b7f007fd629d6f343d584ba629c9d4e6be09a190290ed35b9abf84157",
     "src/utils/aiFormatter.ts": "0e09c6932e18d0a23fdbbbe846f11f17edb779051c44aef4bce5745830714f8f",
     "src/utils/aiMultiProviderService.ts": "7edda1ccf6565a679f9407d67b8e6bf03ba056c50fede9892e3192b11e34fd60",
-    "src/utils/aiProviderService.ts": "2cf514c6cb396f47f30b62c9dc71fc829b31ab2c34d9fd1f983ba6f998d33d81",
+    "src/utils/aiProviderService.ts": "51b3f8b4113e3833fa49a8f29b30bcf116e861183c0b39173680dd5aeaa4f923",
     "src/utils/aiTutorService.ts": "87674c8a9b32bd7353ea8a2c0bc343588e56a0b5688d9840a7ffa603ff42f16c",
     "src/utils/aiUsageTracker.ts": "871442c8cb0267faa4eba253368772d09112c33942dc70f80b2caccc8b36f178",
     "src/utils/analytics.ts": "1e499ae99a5cff6e8e1ed8e30d4e6be8259c0cf9584027f7dccccd5408d1454c",
@@ -1177,7 +1177,7 @@
     "vite.config.ts": "9ac254590d70901e4e45bc93cb4f4e40cd63e0ccd8f811d79a7e3edafbceaadd",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-29T19:32:16.816Z",
+  "lastSealedAt": "2026-12-29T19:34:46.759Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
