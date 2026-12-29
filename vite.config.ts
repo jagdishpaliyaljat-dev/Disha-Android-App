@@ -428,6 +428,7 @@ export default defineConfig(({ command }) => {
             'vendor-supabase',
             'supabase-',
             'supabaseSyncService',
+            'supabaseSync/',
             'featureAccessService',
             'premiumConfigService',
             'posthogInit',
