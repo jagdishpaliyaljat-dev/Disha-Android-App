@@ -15,6 +15,7 @@ on:
           - supabase/migrations/20261223_distributed_rate_limits.sql
           - supabase/migrations/20261223_crm360_include_role.sql
           - supabase/migrations/20261223_deactivate_old_broadcasts.sql
+          - supabase/migrations/20261229_disha_ai_quota_and_feedback_fixes.sql
           - supabase/sql/audit_secdef_search_path.sql
           - supabase/sql/repair_248_match_questions.sql
           - supabase/sql/repair_3_match_questions.sql
@@ -49,6 +50,7 @@ jobs:
             supabase/migrations/20261223_distributed_rate_limits.sql|\
             supabase/migrations/20261223_crm360_include_role.sql|\
             supabase/migrations/20261223_deactivate_old_broadcasts.sql|\
+            supabase/migrations/20261229_disha_ai_quota_and_feedback_fixes.sql|\
             supabase/sql/audit_secdef_search_path.sql|\
             supabase/sql/repair_248_match_questions.sql|\
             supabase/sql/repair_3_match_questions.sql|\
