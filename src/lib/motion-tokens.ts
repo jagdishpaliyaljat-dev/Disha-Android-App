@@ -15,6 +15,7 @@ export const motionTokens = {
   },
   easing: {
     smooth: [0.22, 1, 0.36, 1] as const,
+    fluid: [0.22, 1, 0.36, 1] as const,
     standard: [0.4, 0, 0.2, 1] as const,
     bounce: [0.34, 1.56, 0.64, 1] as const,
     linear: [0, 0, 1, 1] as const,
@@ -35,6 +36,7 @@ export const motionTokens = {
 
 export const springs = {
   snappy: { type: "spring", stiffness: 300, damping: 30 } as const,
+  navPill: { type: "spring", stiffness: 420, damping: 32 } as const,
   gentle: { type: "spring", stiffness: 120, damping: 16 } as const,
   bouncy: { type: "spring", stiffness: 400, damping: 12 } as const,
   instant: { type: "spring", stiffness: 600, damping: 35 } as const,
@@ -72,11 +74,19 @@ export const motionGate = {
     if (this.isLowEnd()) return false;
     return true;
   },
+  /**
+   * Computes a subtle GPU-composited slide distance. Always 0 for OS reduced-motion,
+   * scaled gently on 4-core devices so UI stays smooth instead of feeling rigid.
+   */
+  slideDistance(base: number = motionTokens.distance.sm): number {
+    if (this.prefersReduced()) return 0;
+    return this.isLowEnd() ? Math.round(base * 0.6) : base;
+  },
 } as const;
 
 /** Standard enter/exit pair: returns initial/animate/exit props honouring reduced motion. */
 export function safeEnterExit(y: number = motionTokens.distance.sm) {
-  const rise = motionGate.shouldAnimateRich() ? y : 0;
+  const rise = motionGate.slideDistance(y);
   return {
     initial: { opacity: 0, y: rise },
     animate: { opacity: 1, y: 0 },

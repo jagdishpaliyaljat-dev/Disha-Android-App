@@ -114,7 +114,7 @@ export function getOptionMicroDelightStyles({
     if (isSelected) {
       if (isUnattemptedOption) {
         return {
-          cardClass: "bg-amber-600 border-amber-600 shadow-lg shadow-amber-600/20 scale-[1.02]",
+          cardClass: "bg-amber-600 border-amber-600 shadow-lg shadow-amber-600/20",
           labelClass: "bg-white/20 text-white",
           textClass: "text-white font-semibold",
           hasRippleGlow: false,
@@ -122,7 +122,7 @@ export function getOptionMicroDelightStyles({
         };
       }
       return {
-        cardClass: "bg-disha-purple border-disha-purple shadow-lg shadow-disha-purple/25 scale-[1.01]",
+        cardClass: "bg-disha-purple border-disha-purple shadow-lg shadow-disha-purple/25",
         labelClass: "bg-white/20 text-white",
         textClass: "text-white font-semibold",
         hasRippleGlow: false,

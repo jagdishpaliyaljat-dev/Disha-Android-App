@@ -175,6 +175,11 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
   });
 
   const [currentIndex, setCurrentIndex] = useState(0);
+  const prevQuestionIndexRef = useRef(0);
+  const slideDirection = currentIndex >= prevQuestionIndexRef.current ? 1 : -1;
+  useEffect(() => {
+    prevQuestionIndexRef.current = currentIndex;
+  }, [currentIndex]);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
@@ -2388,9 +2393,10 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
     return (
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 6 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         className="fixed inset-0 z-[100] bg-[var(--disha-bg-canvas)] flex flex-col w-full"
         id="mcq-setup-screen"
       >
@@ -2425,7 +2431,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 </div>
                 <button
                   onClick={() => {
-                    triggerHaptic("light");
+                    triggerHaptic("light", settings.hapticFeedback !== false);
                     let sharePayload: ShareData;
                     if (session.topicId) {
                       sharePayload = {
@@ -2716,108 +2722,122 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 <MoreVertical className="w-4.5 h-4.5" />
               </button>
 
-              {showMoreMenu && (
-                <>
-                  <div
-                    className="fixed inset-0 z-40"
-                    onClick={() => setShowMoreMenu(false)}
-                    aria-hidden="true"
-                  />
-                  <div className="absolute right-0 top-full mt-2 z-50 w-56 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xl p-1.5 space-y-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowMoreMenu(false);
-                        triggerHaptic("light");
-                        let sharePayload: ShareData;
-                        if (session.topicId) {
-                          sharePayload = {
-                            title: session.title,
-                            text: `Attempt specialized MCQ practice on ${session.title} with bilingual explanations and conceptual notes on Disha PYQ.`,
-                            url: getShareUrl("topic", session.topicId),
-                            category: "Topic Practice",
-                          };
-                        } else if (session.chapterId) {
-                          sharePayload = {
-                            title: session.title,
-                            text: `Master ${session.title} with bilingual MCQ practice on Disha PYQ.`,
-                            url: getShareUrl("chapter", session.chapterId),
-                            category: "Chapter Practice",
-                          };
-                        } else {
-                          sharePayload = {
-                            title: session.title,
-                            text: "Practice these bilingual MCQs on Disha PYQ!",
-                            url: getShareUrl("practice", session.title),
-                            category: "Practice Set",
-                          };
-                        }
-                        setShareData(sharePayload);
-                      }}
-                      className="w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center gap-3 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 transition-colors cursor-pointer"
+              <AnimatePresence>
+                {showMoreMenu && (
+                  <>
+                    <motion.div
+                      key="mcq-more-backdrop"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.14 }}
+                      className="fixed inset-0 z-40"
+                      onClick={() => setShowMoreMenu(false)}
+                      aria-hidden="true"
+                    />
+                    <motion.div
+                      key="mcq-more-popover"
+                      initial={{ opacity: 0, scale: 0.95, y: -6 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95, y: -6 }}
+                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute right-0 top-full mt-2 z-50 w-56 origin-top-right rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xl p-1.5 space-y-1"
                     >
-                      <Share2 className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
-                      <span>Share Practice</span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowMoreMenu(false);
+                          triggerHaptic("light", settings.hapticFeedback !== false);
+                          let sharePayload: ShareData;
+                          if (session.topicId) {
+                            sharePayload = {
+                              title: session.title,
+                              text: `Attempt specialized MCQ practice on ${session.title} with bilingual explanations and conceptual notes on Disha PYQ.`,
+                              url: getShareUrl("topic", session.topicId),
+                              category: "Topic Practice",
+                            };
+                          } else if (session.chapterId) {
+                            sharePayload = {
+                              title: session.title,
+                              text: `Master ${session.title} with bilingual MCQ practice on Disha PYQ.`,
+                              url: getShareUrl("chapter", session.chapterId),
+                              category: "Chapter Practice",
+                            };
+                          } else {
+                            sharePayload = {
+                              title: session.title,
+                              text: "Practice these bilingual MCQs on Disha PYQ!",
+                              url: getShareUrl("practice", session.title),
+                              category: "Practice Set",
+                            };
+                          }
+                          setShareData(sharePayload);
+                        }}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center gap-3 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 transition-colors cursor-pointer"
+                      >
+                        <Share2 className="w-4 h-4 text-disha-purple dark:text-disha-purple-light" />
+                        <span>Share Practice</span>
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowMoreMenu(false);
-                        if (currentQuestion) {
-                          playClickSound();
-                          setReportingQuestion(currentQuestion);
-                          setShowReportModal(true);
-                        }
-                      }}
-                      className="w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center gap-3 text-xs font-bold text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors cursor-pointer"
-                    >
-                      <Flag className="w-4 h-4" />
-                      <span>Report Question</span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowMoreMenu(false);
+                          if (currentQuestion) {
+                            playClickSound();
+                            setReportingQuestion(currentQuestion);
+                            setShowReportModal(true);
+                          }
+                        }}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center gap-3 text-xs font-bold text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors cursor-pointer"
+                      >
+                        <Flag className="w-4 h-4" />
+                        <span>Report Question</span>
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowMoreMenu(false);
-                        triggerHaptic("light");
-                        onUpdateSettings?.({ eyeComfort: !settings.eyeComfort });
-                      }}
-                      className="w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 transition-colors cursor-pointer"
-                    >
-                      <span className="flex items-center gap-3">
-                        <Eye className={`w-4 h-4 ${settings.eyeComfort ? "text-amber-700" : "text-slate-500 dark:text-slate-400"}`} />
-                        <span>Eye Comfort Shield</span>
-                      </span>
-                      <span className={`px-2 py-0.5 rounded text-xs font-bold ${settings.eyeComfort ? "bg-amber-500 text-slate-950" : "bg-slate-200 dark:bg-ink-600 text-slate-700 dark:text-slate-200"}`}>
-                        {settings.eyeComfort ? "ON" : "OFF"}
-                      </span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowMoreMenu(false);
+                          triggerHaptic("light", settings.hapticFeedback !== false);
+                          onUpdateSettings?.({ eyeComfort: !settings.eyeComfort });
+                        }}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 transition-colors cursor-pointer"
+                      >
+                        <span className="flex items-center gap-3">
+                          <Eye className={`w-4 h-4 ${settings.eyeComfort ? "text-amber-700" : "text-slate-500 dark:text-slate-400"}`} />
+                          <span>Eye Comfort Shield</span>
+                        </span>
+                        <span className={`px-2 py-0.5 rounded text-xs font-bold ${settings.eyeComfort ? "bg-amber-500 text-slate-950" : "bg-slate-200 dark:bg-ink-600 text-slate-700 dark:text-slate-200"}`}>
+                          {settings.eyeComfort ? "ON" : "OFF"}
+                        </span>
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowMoreMenu(false);
-                        triggerHaptic("light");
-                        onUpdateSettings?.({ darkMode: !settings.darkMode });
-                      }}
-                      className="w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 transition-colors cursor-pointer"
-                    >
-                      <span className="flex items-center gap-3">
-                        {!settings.darkMode ? (
-                          <Moon className="w-4 h-4 text-disha-purple" />
-                        ) : (
-                          <Sun className="w-4 h-4 text-amber-400" />
-                        )}
-                        <span>Display Theme</span>
-                      </span>
-                      <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light">
-                        {!settings.darkMode ? "Light" : "Dark"}
-                      </span>
-                    </button>
-                  </div>
-                </>
-              )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowMoreMenu(false);
+                          triggerHaptic("light", settings.hapticFeedback !== false);
+                          onUpdateSettings?.({ darkMode: !settings.darkMode });
+                        }}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-ink-700 transition-colors cursor-pointer"
+                      >
+                        <span className="flex items-center gap-3">
+                          {!settings.darkMode ? (
+                            <Moon className="w-4 h-4 text-disha-purple" />
+                          ) : (
+                            <Sun className="w-4 h-4 text-amber-400" />
+                          )}
+                          <span>Display Theme</span>
+                        </span>
+                        <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light">
+                          {!settings.darkMode ? "Light" : "Dark"}
+                        </span>
+                      </button>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
             </div>
           </div>
           </div>
@@ -2872,9 +2892,9 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
           <motion.div
             key={currentQuestion?.id || currentIndex}
-            initial={{ opacity: 0, x: 24 }}
+            initial={{ opacity: 0, x: slideDirection * 18 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="space-y-4"
           >
             <div className="bg-white dark:bg-ink-800 p-[0.85rem] sm:p-[1.19rem] rounded-[21px] border border-slate-200 dark:border-ink-600 shadow-2xs">
@@ -2907,15 +2927,21 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                     key={`${currentQuestion?.id || 'q'}-opt-${opt.originalIndex}`}
                     type="button"
                     disabled={!isTestMode && isSubmitted}
-                    whileTap={{ scale: 0.98 }}
+                    whileTap={{ scale: 0.985 }}
                     animate={
                       shouldShakeWrong
-                        ? { x: [0, -9, 9, -5, 5, 0], scale: 1 }
+                        ? { x: [0, -5, 5, -2.5, 0], scale: 1 }
                         : shouldPopCorrect
-                        ? { x: 0, scale: [1, 1.04, 1] }
+                        ? { x: 0, scale: [1, 1.022, 1] }
                         : { x: 0, scale: 1 }
                     }
-                    transition={{ duration: 0.4, ease: "easeOut" }}
+                    transition={
+                      shouldShakeWrong
+                        ? { duration: 0.28, ease: "easeOut" }
+                        : shouldPopCorrect
+                        ? { duration: 0.26, ease: [0.22, 1, 0.36, 1] }
+                        : { type: "spring", stiffness: 500, damping: 32 }
+                    }
                     onClick={() => {
                       if (isTestMode) {
                         handleOptionSelectTestMode(opt.originalIndex);
@@ -2923,7 +2949,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                         handleSelectOptionPractice(opt.originalIndex);
                       }
                     }}
-                    className={`w-full text-left p-[0.68rem] sm:p-[0.85rem] rounded-2xl border-2 flex items-center justify-between gap-3.5 cursor-pointer relative active:scale-[0.99] transition-colors duration-150 ${optDelight.cardClass}`}
+                    className={`w-full text-left p-[0.68rem] sm:p-[0.85rem] rounded-2xl border-2 flex items-center justify-between gap-3.5 cursor-pointer relative transition-colors duration-150 ${optDelight.cardClass}`}
                   >
                     <div className="flex items-start gap-2.5 sm:gap-3 flex-1 min-w-0 relative z-10">
                       <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-bold text-xs sm:text-sm tabular-nums transition-colors ${optDelight.labelClass}`}>
@@ -2970,8 +2996,11 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
 
           {/* Explanation Section only in Practice Mode */}
           {!isTestMode && isSubmitted && (
-            <div
+            <motion.div
               ref={explanationRef}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-4 pt-3"
             >
                 <div className="bg-white dark:bg-ink-800 border border-disha-purple/25 dark:border-disha-purple-light/25 rounded-[20px] p-4 sm:p-6 shadow-card">
@@ -3018,7 +3047,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                     </button>
                   </div>
                 </div>
-            </div>
+            </motion.div>
           )}
         </div>
 
@@ -3393,6 +3422,11 @@ function RedesignedLiveAndPYQTestView({
       liveAutoAdvanceTimerRef.current = null;
     }
   }, [currentIndex]);
+  const prevTestIndexRef = useRef(currentIndex);
+  const testSlideDirection = currentIndex >= prevTestIndexRef.current ? 1 : -1;
+  useEffect(() => {
+    prevTestIndexRef.current = currentIndex;
+  }, [currentIndex]);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showPaletteDrawer, setShowPaletteDrawer] = useState(false);
   const [shareData, setShareData] = useState<ShareData | null>(null);
@@ -3669,7 +3703,7 @@ function RedesignedLiveAndPYQTestView({
           <button
             type="button"
             onClick={() => {
-              triggerHaptic("light");
+              triggerHaptic("light", _settings.hapticFeedback !== false);
               let sharePayload: ShareData;
               if (session.isPYQ && session.pyqDetails) {
                 sharePayload = buildPYQShareData(session.pyqDetails);
@@ -3769,47 +3803,56 @@ function RedesignedLiveAndPYQTestView({
               </div>
             </div>
 
-            <div key={currentQuestion?.id} className="bg-white dark:bg-ink-800 p-[1.06rem] sm:p-[1.7rem] rounded-[26px] border border-slate-200 dark:border-ink-600 shadow-2xs">
-              <div className="text-[1.10rem] sm:text-[1.22rem] font-semibold text-slate-900 dark:text-slate-50 leading-relaxed font-hindi">
-                <ParsedQuestion text={currentQuestion?.text || ""} fontSizeClass="text-[1.10rem] sm:text-[1.22rem] leading-relaxed font-semibold" question={currentQuestion} />
+            <motion.div
+              key={currentQuestion?.id || currentIndex}
+              initial={{ opacity: 0, x: testSlideDirection * 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-5"
+            >
+              <div className="bg-white dark:bg-ink-800 p-[1.06rem] sm:p-[1.7rem] rounded-[26px] border border-slate-200 dark:border-ink-600 shadow-2xs">
+                <div className="text-[1.10rem] sm:text-[1.22rem] font-semibold text-slate-900 dark:text-slate-50 leading-relaxed font-hindi">
+                  <ParsedQuestion text={currentQuestion?.text || ""} fontSizeClass="text-[1.10rem] sm:text-[1.22rem] leading-relaxed font-semibold" question={currentQuestion} />
+                </div>
               </div>
-            </div>
 
-            <div className="space-y-2.5">
-              {displayedOptions.map((opt, idx) => {
-                const isSelected = selectedOptionIndex === opt.originalIndex;
-                return (
-                  <motion.button
-                    key={`${currentQuestion?.id}-opt-${opt.originalIndex}`}
-                    onClick={() => handleSelectOption(opt.originalIndex)}
-                    whileTap={{ scale: 0.97 }}
-                    className={`w-full p-[0.85rem] sm:p-[1.06rem] rounded-[18px] border-2 text-left flex items-start gap-3.5 transition-ui duration-200 cursor-pointer ${
+              <div className="space-y-2.5">
+                {displayedOptions.map((opt, idx) => {
+                  const isSelected = selectedOptionIndex === opt.originalIndex;
+                  return (
+                    <motion.button
+                      key={`${currentQuestion?.id}-opt-${opt.originalIndex}`}
+                      onClick={() => handleSelectOption(opt.originalIndex)}
+                      whileTap={{ scale: 0.985 }}
+                      transition={{ type: "spring", stiffness: 500, damping: 32 }}
+                      className={`w-full p-[0.85rem] sm:p-[1.06rem] rounded-[18px] border-2 text-left flex items-start gap-3.5 transition-ui duration-200 cursor-pointer ${
  isSelected
  ? "bg-disha-purple dark:bg-disha-purple border-disha-purple dark:border-disha-purple-light shadow-sm"
  : "bg-white dark:bg-ink-800 border-slate-200 dark:border-ink-600 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 shadow-2xs"
  }`}
-                  >
-                    <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-bold text-xs sm:text-sm tabular-nums transition-ui ${
+                    >
+                      <span className={`shrink-0 w-[1.53rem] h-[1.53rem] sm:w-[1.72rem] sm:h-[1.72rem] rounded-lg sm:rounded-xl flex items-center justify-center font-bold text-xs sm:text-sm tabular-nums transition-ui ${
  isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300'
  }`}>
-                      {optionLabels[idx]}
-                    </span>
-                    <div className={`flex-1 pt-0.5 font-hindi font-semibold min-w-0 break-words [overflow-wrap:anywhere] text-base sm:text-[1.03rem] leading-relaxed ${
+                        {optionLabels[idx]}
+                      </span>
+                      <div className={`flex-1 pt-0.5 font-hindi font-semibold min-w-0 break-words [overflow-wrap:anywhere] text-base sm:text-[1.03rem] leading-relaxed ${
  isSelected ? 'text-white' : 'text-slate-900 dark:text-slate-50'
  }`}>
-                      <RichText text={opt.text} enablePronunciation={true} />
-                    </div>
-                    {isSelected && (
-                      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400 }} className="mt-1">
-                        <div className="w-6 h-6 rounded-full bg-white flex items-center justify-center">
-                          <Check size={14} className="text-disha-purple dark:text-disha-purple-light" strokeWidth={4} />
-                        </div>
-                      </motion.div>
-                    )}
-                  </motion.button>
-                );
-              })}
-            </div>
+                        <RichText text={opt.text} enablePronunciation={true} />
+                      </div>
+                      {isSelected && (
+                        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 450, damping: 24 }} className="mt-1">
+                          <div className="w-6 h-6 rounded-full bg-white flex items-center justify-center">
+                            <Check size={14} className="text-disha-purple dark:text-disha-purple-light" strokeWidth={4} />
+                          </div>
+                        </motion.div>
+                      )}
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </motion.div>
           </div>
 
           {/* Right Column: CBT Sticky Question Palette (Desktop lg+ screens) */}

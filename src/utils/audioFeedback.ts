@@ -187,39 +187,80 @@ export function playVictoryFanfare(enabled: boolean = true): void {
   }
 }
 
+const DEFAULT_HAPTIC_SCALE = 0.4; // 60% reduction from original intensity/duration
+const HAPTIC_COOLDOWN_MS = 60;
+let lastHapticAtMs = 0;
+
+type DishaHapticsBridge = {
+  pulse(options: { type: string; scale?: number }): Promise<void>;
+};
+
+let cachedDishaHaptics: DishaHapticsBridge | null = null;
+let triedRegisteringDishaHaptics = false;
+
+async function getDishaHapticsPlugin(): Promise<DishaHapticsBridge | null> {
+  if (triedRegisteringDishaHaptics) return cachedDishaHaptics;
+  triedRegisteringDishaHaptics = true;
+  try {
+    const { registerPlugin } = await import("@capacitor/core");
+    cachedDishaHaptics = registerPlugin<DishaHapticsBridge>("DishaHaptics");
+  } catch {
+    cachedDishaHaptics = null;
+  }
+  return cachedDishaHaptics;
+}
+
 /**
- * Trigger crisp native haptic feedback on Android (via @capacitor/haptics)
- * with graceful fallback to Web Vibration API in browsers.
+ * Trigger gentle haptic feedback on Android (via amplitude-controlled DishaHaptics,
+ * defaulting to 60% softer scale = 0.4) with graceful fallback to shortened
+ * @capacitor/haptics pulses and Web Vibration API in browsers.
  */
 export function triggerHaptic(
   type: "light" | "medium" | "success" | "warning" | "error" = "light",
-  enabled: boolean = true
+  enabled: boolean = true,
+  scale: number = DEFAULT_HAPTIC_SCALE
 ): void {
   if (!enabled || typeof window === "undefined") {
     return;
   }
+  const now = Date.now();
+  if (now - lastHapticAtMs < HAPTIC_COOLDOWN_MS) {
+    return;
+  }
+  lastHapticAtMs = now;
+
+  const clampedScale = Number.isFinite(scale) ? Math.min(1, Math.max(0.1, scale)) : DEFAULT_HAPTIC_SCALE;
+
   deferFeedback(() => {
     const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
     if (cap?.isNativePlatform?.()) {
-      import("@capacitor/haptics")
-        .then(({ Haptics, ImpactStyle, NotificationType }) => {
-          if (type === "light") {
-            return Haptics.impact({ style: ImpactStyle.Light });
+      getDishaHapticsPlugin()
+        .then((plugin) => {
+          if (plugin) {
+            return plugin.pulse({ type, scale: clampedScale });
           }
-          if (type === "medium") {
-            return Haptics.impact({ style: ImpactStyle.Medium });
-          }
-          if (type === "success") {
-            return Haptics.notification({ type: NotificationType.Success });
-          }
-          if (type === "warning") {
-            return Haptics.notification({ type: NotificationType.Warning });
-          }
-          return Haptics.notification({ type: NotificationType.Error });
+          return Promise.reject(new Error("DishaHaptics unavailable"));
         })
-        .catch(() => {
-          // Ignore if native haptics plugin is unavailable
-        });
+        .catch(() =>
+          import("@capacitor/haptics")
+            .then(({ Haptics }) => {
+              // Fallback uses shortened single pulses instead of WARNING's 210ms continuous 255 buzz.
+              const duration =
+                type === "light"
+                  ? 8
+                  : type === "medium"
+                  ? 10
+                  : type === "success"
+                  ? 10
+                  : type === "warning"
+                  ? 12
+                  : 14;
+              return Haptics.vibrate({ duration: Math.max(6, Math.round(duration * (clampedScale / DEFAULT_HAPTIC_SCALE))) });
+            })
+            .catch(() => {
+              // Ignore if native haptics plugin is unavailable
+            })
+        );
       return;
     }
 
@@ -227,13 +268,15 @@ export function triggerHaptic(
       return;
     }
     if (type === "light") {
-      navigator.vibrate(10);
+      navigator.vibrate(5);
     } else if (type === "medium") {
-      navigator.vibrate(20);
+      navigator.vibrate(8);
     } else if (type === "success") {
-      navigator.vibrate([15, 30, 15]);
-    } else if (type === "warning" || type === "error") {
-      navigator.vibrate([25, 40, 25]);
+      navigator.vibrate([6, 25, 6]);
+    } else if (type === "warning") {
+      navigator.vibrate([10, 30, 8]);
+    } else {
+      navigator.vibrate([10, 30, 10]);
     }
   });
 }

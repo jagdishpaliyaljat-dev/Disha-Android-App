@@ -58,6 +58,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     onOpenDishaAI?.();
   };
 
+  const activeTabIndex = items.findIndex((item) => item.kind === "tab" && item.id === activeTab);
+
   return (
     <nav
       id="bottom-navigation-bar"
@@ -65,7 +67,24 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       className="fixed inset-x-0 bottom-0 z-50 w-full bg-white dark:bg-ink-900 border-t border-[var(--disha-border-subtle)] dark:border-ink-600 shadow-[0_-2px_12px_-6px_rgba(15,11,31,0.10)]"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
-      <div className="relative mx-auto w-full max-w-lg md:max-w-xl lg:max-w-2xl flex items-center justify-around gap-1 px-1.5 md:gap-3 lg:gap-4 sm:px-4 h-[68px]">
+      <div className="relative mx-auto w-full max-w-lg md:max-w-xl lg:max-w-2xl flex items-center justify-around px-1.5 sm:px-4 h-[68px]">
+        {activeTabIndex >= 0 && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-1.5 sm:inset-x-4 top-[9px] flex items-center"
+          >
+            <div
+              data-testid="bottom-nav-sliding-pill"
+              className="flex items-center justify-center transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+              style={{
+                width: `${100 / items.length}%`,
+                transform: `translate3d(${activeTabIndex * 100}%, 0, 0)`,
+              }}
+            >
+              <span className="block w-14 h-8 rounded-full bg-disha-purple/12 dark:bg-disha-purple-light/20" />
+            </div>
+          </div>
+        )}
         {items.map((item) => {
           if (item.kind === "ai") {
             return (
@@ -116,16 +135,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               className="m3-press flex-1 min-w-0 h-full flex flex-col items-center justify-center gap-1 px-0.5 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-xl"
             >
               <span className="relative flex items-center justify-center w-14 h-8">
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-0 rounded-full bg-disha-purple/12 dark:bg-disha-purple-light/20 transition-[opacity,transform] duration-200 ease-out ${
-                    isActive ? "opacity-100 scale-100" : "opacity-0 scale-75"
-                  }`}
-                />
                 <AppIcon
                   name={item.iconName}
                   size={24}
-                  className={`relative z-10 transition-[opacity,transform,filter] duration-200 ${
+                  className={`relative z-10 transition-[opacity,transform,filter] duration-200 ease-out ${
                     isActive
                       ? "opacity-100 scale-105 saturate-100 drop-shadow-xs"
                       : "opacity-75 scale-100 saturate-75"
