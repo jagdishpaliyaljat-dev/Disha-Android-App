@@ -1875,7 +1875,7 @@ export function AIVideoNotesTab({
                 aria-pressed={printOptions.style === 'handwritten'}
                 className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-ui cursor-pointer ${
                   printOptions.style === 'handwritten'
-                    ? 'border-[#183153] bg-[#183153] text-white'
+                    ? 'border-black bg-black text-white'
                     : 'border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200'
                 }`}
               >
@@ -1889,7 +1889,7 @@ export function AIVideoNotesTab({
                 aria-pressed={printOptions.paper === 'ruled'}
                 className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-ui cursor-pointer ${
                   printOptions.paper === 'ruled'
-                    ? 'border-[#7C5E3C] bg-[#F7F1E3] text-[#183153]'
+                    ? 'border-black bg-slate-100 text-black'
                     : 'border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200'
                 }`}
               >
@@ -1903,7 +1903,7 @@ export function AIVideoNotesTab({
                 aria-pressed={printOptions.layout === 'compact'}
                 className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-ui cursor-pointer ${
                   printOptions.layout === 'compact'
-                    ? 'border-[#183153] bg-[#183153] text-white'
+                    ? 'border-black bg-black text-white'
                     : 'border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200'
                 }`}
               >
@@ -1921,7 +1921,7 @@ export function AIVideoNotesTab({
                   aria-pressed={printOptions.answerMode === 'key-at-end'}
                   className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-ui cursor-pointer ${
                     printOptions.answerMode === 'key-at-end'
-                      ? 'border-[#7C5E3C] bg-[#F7F1E3] text-[#183153]'
+                      ? 'border-black bg-slate-100 text-black'
                       : 'border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-700 dark:text-slate-200'
                   }`}
                 >
@@ -1931,8 +1931,8 @@ export function AIVideoNotesTab({
             </div>
 
             <p className="text-center text-xs text-slate-500 dark:text-slate-400 print:hidden">
-              प्रिंट डायलॉग में &ldquo;Save as PDF&rdquo; चुनो —{' '}
-              {printOptions.style === 'handwritten' ? 'A4 हैंडराइटिंग नोट्स' : 'A4 क्लीन हैंडआउट'} तैयार हो जाएंगे।
+              प्रिंट डायलॉग में &ldquo;Save as PDF&rdquo; चुनो — ब्लैक एंड व्हाइट{' '}
+              {printOptions.style === 'handwritten' ? 'A4 हैंडराइटिंग नोट्स' : 'A4 स्टडी नोट्स'} (प्रिंट के लिए तैयार)।
             </p>
             <NotesPrintSheet record={active} options={printOptions} />
           </div>

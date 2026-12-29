@@ -852,22 +852,23 @@
   background-color: #111622;
 }
 .ai-notes-print-sheet {
-  --pdf-primary: #183153;
-  --pdf-secondary: #7C5E3C;
-  --pdf-margin: rgba(200, 109, 91, 0.38);
-  --pdf-border: #DDD5C7;
-  --pdf-paper: #FFFDF7;
-  --pdf-tint: #F7F1E3;
-  --pdf-ink: #111827;
-  --pdf-body: #1E293B;
-  --pdf-muted: #526071;
-  --pdf-rule: rgba(24, 49, 83, 0.065);
+  --pdf-primary: #000000;
+  --pdf-secondary: #111827;
+  --pdf-margin: transparent;
+  --pdf-border: #374151;
+  --pdf-border-light: #9CA3AF;
+  --pdf-paper: #FFFFFF;
+  --pdf-tint: #FFFFFF;
+  --pdf-ink: #000000;
+  --pdf-body: #111827;
+  --pdf-muted: #374151;
+  --pdf-rule: transparent;
   position: relative;
-  background-color: var(--pdf-paper);
-  color: var(--pdf-body);
+  background-color: #FFFFFF;
+  color: #111827;
   font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
-  font-size: 11.25pt;
-  line-height: 1.56;
+  font-size: 10.75pt;
+  line-height: 1.52;
   letter-spacing: 0;
   font-variant-ligatures: normal;
   font-synthesis: none;
@@ -878,32 +879,31 @@
 }
 .ai-notes-print-sheet[data-pdf-paper="plain"] {
   --pdf-paper: #FFFFFF;
-  --pdf-tint: #F8F6F2;
-  --pdf-margin: rgba(124, 94, 60, 0.2);
+  --pdf-tint: #FFFFFF;
+  --pdf-margin: transparent;
   --pdf-rule: transparent;
   background-color: #FFFFFF;
 }
 .ai-notes-print-sheet[data-pdf-paper="ruled"] .ai-print-paper-body {
-  background-color: var(--pdf-paper);
+  background-color: #FFFFFF;
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
-    transparent 21.5pt,
-    var(--pdf-rule) 21.5pt,
-    var(--pdf-rule) 22.25pt
+    transparent 21pt,
+    rgba(0, 0, 0, 0.12) 21pt,
+    rgba(0, 0, 0, 0.12) 21.6pt
   );
-  background-position: 0 12pt;
-  box-shadow: inset 3pt 0 0 0 transparent, inset 4pt 0 0 0 var(--pdf-margin), inset 6.5pt 0 0 0 transparent, inset 7.25pt 0 0 0 var(--pdf-margin);
+  background-position: 0 10pt;
 }
 .ai-notes-print-sheet[data-pdf-style="handwritten"] .ai-print-hand {
   font-family: 'Kalam', 'IBM Plex Sans Devanagari', sans-serif;
-  line-height: 1.64;
+  line-height: 1.6;
   letter-spacing: 0;
   font-synthesis: none;
 }
 .ai-notes-print-sheet[data-pdf-style="clean"] .ai-print-hand {
   font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
-  line-height: 1.58;
+  line-height: 1.52;
   letter-spacing: 0;
   font-synthesis: none;
 }
@@ -916,103 +916,94 @@
   display: block;
 }
 .ai-notes-print-sheet .ai-print-cover-meta {
-  border: 0.75pt solid var(--pdf-border);
-  border-top: 2pt solid var(--pdf-primary);
-  background-color: var(--pdf-tint);
-  border-radius: 3pt;
+  border: 0.75pt solid #000000;
+  background-color: #FFFFFF;
+  border-radius: 2pt;
 }
 .ai-notes-print-sheet .ai-print-page-divider {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 22px 0 18px;
-  color: var(--pdf-muted);
+  margin: 18px 0 14px;
+  color: #374151;
   font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
   font-size: 8.5pt;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.04em;
 }
 .ai-notes-print-sheet .ai-print-page-divider::before,
 .ai-notes-print-sheet .ai-print-page-divider::after {
   content: "";
   flex: 1;
-  border-top: 1px dashed var(--pdf-border);
+  border-top: 1px dashed #9CA3AF;
 }
 .ai-notes-print-sheet[data-pdf-layout="compact"] .ai-print-page-divider {
-  margin: 20px 0 14px;
+  margin: 16px 0 12px;
 }
 .ai-notes-print-sheet .ai-print-toc-link {
-  color: var(--pdf-ink);
+  color: #000000;
   text-decoration: none;
 }
 .ai-notes-print-sheet .ai-print-toc-link:hover {
   text-decoration: underline;
 }
 .ai-notes-print-sheet .ai-print-box {
-  background-color: var(--pdf-tint);
-  border: 0.75pt solid var(--pdf-border);
-  border-left: 3pt solid var(--pdf-primary);
-  border-radius: 4pt;
-  padding: 10pt 12pt;
-  color: var(--pdf-ink);
+  background-color: #FFFFFF;
+  border: 0.75pt solid #000000;
+  border-left: 2.5pt solid #000000;
+  border-radius: 2pt;
+  padding: 8pt 11pt;
+  color: #000000;
 }
 .ai-notes-print-sheet .ai-print-sticky {
   position: relative;
-  background-color: var(--pdf-tint);
-  border: 0.75pt solid var(--pdf-border);
-  border-left: 3pt solid var(--pdf-primary);
-  border-radius: 4pt;
-  padding: 12pt 13pt 10pt;
-  color: var(--pdf-ink);
+  background-color: #FFFFFF;
+  border: 0.9pt solid #000000;
+  border-left: 3pt solid #000000;
+  border-radius: 2pt;
+  padding: 9pt 11pt;
+  color: #000000;
 }
 .ai-notes-print-sheet .ai-print-sticky::before {
-  content: "";
-  position: absolute;
-  top: -5pt;
-  left: 50%;
-  transform: translateX(-50%) rotate(-1.5deg);
-  width: 44pt;
-  height: 9pt;
-  background-color: rgba(124, 94, 60, 0.14);
-  border: 0.5pt solid rgba(124, 94, 60, 0.25);
-  border-radius: 1pt;
+  display: none;
+  content: none;
 }
 .ai-notes-print-sheet .ai-print-box-secondary {
-  background-color: var(--pdf-paper);
-  border: 0.75pt dashed var(--pdf-border);
-  border-left: 2.5pt solid var(--pdf-secondary);
-  border-radius: 4pt;
-  padding: 9pt 12pt;
-  color: var(--pdf-body);
+  background-color: #FFFFFF;
+  border: 0.75pt solid #374151;
+  border-left: 2.5pt solid #000000;
+  border-radius: 2pt;
+  padding: 8pt 11pt;
+  color: #111827;
 }
 .ai-notes-print-sheet .ai-print-diagram {
-  background-color: var(--pdf-paper);
-  border: 0.85pt dashed var(--pdf-secondary);
-  border-radius: 5pt;
-  padding: 10pt 12pt;
+  background-color: #FFFFFF;
+  border: 0.9pt solid #000000;
+  border-radius: 2pt;
+  padding: 8pt 11pt;
 }
 .ai-notes-print-sheet .ai-print-flow-step {
-  background-color: var(--pdf-tint);
-  border: 0.75pt solid var(--pdf-border);
-  border-radius: 4pt;
-  padding: 5.5pt 9pt;
+  background-color: #FFFFFF;
+  border: 0.75pt solid #374151;
+  border-radius: 2pt;
+  padding: 4.5pt 8pt;
 }
 .ai-notes-print-sheet .ai-print-omr {
   display: inline-block;
-  width: 10.5pt;
-  height: 10.5pt;
+  width: 10pt;
+  height: 10pt;
   border-radius: 999px;
-  border: 1pt solid var(--pdf-primary);
+  border: 1pt solid #000000;
   background-color: #FFFFFF;
   flex-shrink: 0;
   margin-top: 2.5pt;
 }
 .ai-notes-print-sheet .ai-print-check {
   display: inline-block;
-  width: 10pt;
-  height: 10pt;
-  border-radius: 2pt;
-  border: 1pt solid var(--pdf-primary);
+  width: 9.5pt;
+  height: 9.5pt;
+  border-radius: 1.5pt;
+  border: 1pt solid #000000;
   background-color: #FFFFFF;
   flex-shrink: 0;
   margin-top: 3pt;
@@ -1021,40 +1012,40 @@
   width: 100%;
   border-collapse: collapse;
   font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
-  font-size: 10.5pt;
-  line-height: 1.48;
-  color: var(--pdf-body);
-  border: 0.75pt solid var(--pdf-border);
+  font-size: 10pt;
+  line-height: 1.45;
+  color: #111827;
+  border: 0.9pt solid #000000;
   background-color: #FFFFFF;
 }
 .ai-notes-print-sheet .ai-print-table th {
-  background-color: var(--pdf-tint);
-  color: var(--pdf-primary);
+  background-color: #FFFFFF;
+  color: #000000;
   font-weight: 700;
   text-align: left;
-  padding: 6pt 8pt;
-  border-bottom: 1.5pt solid var(--pdf-primary);
-  border-right: 0.5pt solid var(--pdf-border);
+  padding: 5.5pt 8pt;
+  border-bottom: 1.5pt solid #000000;
+  border-right: 0.6pt solid #374151;
 }
 .ai-notes-print-sheet .ai-print-table th:last-child,
 .ai-notes-print-sheet .ai-print-table td:last-child {
   border-right: none;
 }
 .ai-notes-print-sheet .ai-print-table td {
-  padding: 5.5pt 8pt;
-  border-bottom: 0.5pt solid var(--pdf-border);
-  border-right: 0.5pt solid var(--pdf-border);
+  padding: 5pt 8pt;
+  border-bottom: 0.5pt solid #9CA3AF;
+  border-right: 0.5pt solid #9CA3AF;
   vertical-align: top;
 }
 .ai-notes-print-sheet .ai-print-table tbody tr:last-child td {
   border-bottom: none;
 }
 .ai-notes-print-sheet .ai-print-answer-key {
-  background-color: var(--pdf-tint);
-  border: 0.75pt solid var(--pdf-border);
-  border-top: 2pt solid var(--pdf-primary);
-  border-radius: 4pt;
-  padding: 10pt 12pt;
+  background-color: #FFFFFF;
+  border: 1pt solid #000000;
+  border-top: 2pt solid #000000;
+  border-radius: 2pt;
+  padding: 9pt 11pt;
 }
 @media print {
   .ai-notes-print-sheet {
@@ -1065,26 +1056,27 @@
     box-shadow: none !important;
     border: none !important;
     border-radius: 0 !important;
-    background: var(--pdf-paper) !important;
-    color: #1E293B !important;
-    font-size: 11.25pt !important;
-    line-height: 1.56 !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    font-size: 10.75pt !important;
+    line-height: 1.52 !important;
   }
   .ai-notes-print-sheet[data-pdf-paper="plain"] .ai-print-paper-body {
     background: #FFFFFF !important;
     box-shadow: none !important;
   }
   .ai-notes-print-sheet[data-pdf-paper="ruled"] .ai-print-paper-body {
-    background-color: #FFFDF7 !important;
+    background-color: #FFFFFF !important;
     background-image: repeating-linear-gradient(
       to bottom,
       transparent 0,
-      transparent 21.5pt,
-      rgba(24, 49, 83, 0.065) 21.5pt,
-      rgba(24, 49, 83, 0.065) 22.25pt
+      transparent 21pt,
+      rgba(0, 0, 0, 0.12) 21pt,
+      rgba(0, 0, 0, 0.12) 21.6pt
     ) !important;
-    box-shadow: inset 3pt 0 0 0 transparent, inset 4pt 0 0 0 rgba(200, 109, 91, 0.34), inset 6.5pt 0 0 0 transparent, inset 7.25pt 0 0 0 rgba(200, 109, 91, 0.34) !important;
-    padding-left: 14pt !important;
+    box-shadow: none !important;
+    padding-left: 0 !important;
   }
   /* Override global `header { display: none !important }` for the PDF document cover header */
   .ai-notes-print-sheet header,
@@ -1111,8 +1103,8 @@
   .ai-notes-print-sheet[data-pdf-layout="compact"] .ai-print-topic-page {
     break-before: auto !important;
     page-break-before: auto !important;
-    margin-top: 20pt !important;
-    padding-top: 6pt !important;
+    margin-top: 16pt !important;
+    padding-top: 4pt !important;
   }
   /* Hide screen-only page divider hints in actual PDF output */
   .ai-notes-print-sheet .ai-print-page-divider {
@@ -1155,18 +1147,19 @@
   .ai-notes-print-sheet h3,
   .ai-notes-print-sheet h4 {
     letter-spacing: 0 !important;
+    color: #000000 !important;
   }
-  /* Preserve clean dark monochrome links without forced browser black underline */
+  /* Preserve clean black links without underlines */
   .ai-notes-print-sheet a {
     text-decoration: none !important;
-    color: #1E293B !important;
+    color: #000000 !important;
   }
   .ai-notes-print-sheet .ai-print-footer-inline {
     display: none !important;
   }
   @page {
     size: A4 portrait;
-    margin: 20mm 20mm 20mm 20mm;
+    margin: 16mm 15mm 16mm 15mm;
     @top-left {
       content: none;
     }
@@ -1176,7 +1169,7 @@
       font-size: 7.5pt;
       font-weight: 600;
       letter-spacing: 0.08em;
-      color: #7C5E3C;
+      color: #374151;
     }
     @bottom-left {
       content: none;
@@ -1189,14 +1182,14 @@
       font-family: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
       font-size: 9pt;
       font-weight: 500;
-      color: #526071;
-      border-top: 0.5pt solid #DDD5C7;
+      color: #111827;
+      border-top: 0.75pt solid #000000;
       padding-top: 4pt;
       width: 100%;
     }
   }
   @page :first {
-    margin: 20mm 20mm 20mm 20mm;
+    margin: 16mm 15mm 16mm 15mm;
     @top-right {
       content: none;
     }

@@ -7,9 +7,11 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   NotesPrintSheet,
   NotesView,
+  cleanPrintTitle,
   inferExamLabel,
   loadPrintOptions,
   savePrintOptions,
+  stripVideoReferences,
   waitForPrintFonts,
 } from '../src/features/aiVideoNotes/components/NotesView'
 import type { NoteRecord } from '../src/features/aiVideoNotes/lib/types'
@@ -22,12 +24,12 @@ const sampleRecord: NoteRecord = {
   data: {
     schemaVersion: 1,
     videoId: 'dQw4w9WgXcQ',
-    title: 'राजस्थान का एकीकरण (RPSC RAS & CET विशेष)',
+    title: 'राजस्थान का एकीकरण (RPSC RAS & CET विशेष) — Disha Classes',
     channel: 'Disha Classes',
     durationSec: 1845,
     language: 'hi',
     style: 'detailed',
-    overview: 'राजस्थान के सात चरणों के एकीकरण का संपूर्ण अध्ययन।',
+    overview: 'इस वीडियो में बताया गया है कि राजस्थान के सात चरणों के एकीकरण का संपूर्ण अध्ययन।',
     sections: [
       {
         heading: 'एकीकरण की पृष्ठभूमि',
@@ -76,10 +78,10 @@ const sampleRecord: NoteRecord = {
     ],
     mcqs: [
       {
-        question: 'मत्स्य संघ का गठन कब हुआ था?',
+        question: 'वीडियो में किसके लिए मत्स्य संघ का गठन बताया गया है?',
         options: ['18 मार्च 1948', '25 मार्च 1948', '18 अप्रैल 1948', '30 मार्च 1949'],
         correctIndex: 0,
-        explanation: 'प्रथम चरण के रूप में 18 मार्च 1948 को मत्स्य संघ बना।',
+        explanation: 'वीडियो में स्पष्ट रूप से प्रथम चरण के रूप में 18 मार्च 1948 को मत्स्य संघ बना।',
         timestamp: 120,
       },
       {
@@ -97,18 +99,53 @@ const sampleRecord: NoteRecord = {
   },
 }
 
-describe('NotesPrintSheet minimal PDF formatting', () => {
+describe('NotesPrintSheet clean B&W topper PDF formatting', () => {
   const html = renderToStaticMarkup(<NotesPrintSheet record={sampleRecord} />)
 
-  it('infers exam labels from video title and falls back to RPSC / RSSB', () => {
+  it('infers exam labels from title and falls back to RPSC / RSSB', () => {
     expect(inferExamLabel('राजस्थान इतिहास — RPSC RAS Prelims')).toBe('RPSC RAS')
     expect(inferExamLabel('Rajasthan CET Geography Marathon')).toBe('RSSB CET')
     expect(inferExamLabel('REET Level 2 Science')).toBe('REET (RPSC / RSSB)')
     expect(inferExamLabel('राजस्थान की प्रमुख नदियाँ')).toBe('RPSC / RSSB')
   })
 
-  it('renders Page 1 cover metadata and "एक नज़र में" table of contents', () => {
+  it('strips trailing channel suffixes and video framing phrases for PDF notes', () => {
+    expect(cleanPrintTitle('15 Minutes to Reset Your Life — ABrainoConscious', 'ABrainoConscious')).toBe(
+      '15 Minutes to Reset Your Life'
+    )
+    expect(stripVideoReferences('इस वीडियो में बताया गया है कि नींद आवश्यक है।', 'ABrainoConscious')).toBe(
+      'नींद आवश्यक है।'
+    )
+    expect(stripVideoReferences('यस वीडियो में मुख्य नियम हैं — ABrainoConscious', 'ABrainoConscious')).toBe(
+      'इन नोट्स में मुख्य नियम हैं'
+    )
+    expect(stripVideoReferences('वीडियो के प्रश्न', 'ABrainoConscious')).toBe('महत्वपूर्ण प्रश्नोत्तर')
+    expect(stripVideoReferences('YouTube वीडियो देखें →', 'ABrainoConscious')).toBe('')
+    expect(stripVideoReferences('वीडियो में किसके लिए दिया गया है?', 'ABrainoConscious')).toBe(
+      'किसके लिए दिया गया है?'
+    )
+    expect(stripVideoReferences('In this video, learn focus habits.', 'ABrainoConscious')).toBe(
+      'learn focus habits.'
+    )
+  })
+
+  it('renders centered top-middle cover title, metadata strip, and "एक नज़र में" index with zero video info', () => {
+    expect(html).toContain('DishaPYQ · Study Notes')
+    expect(html).toContain('text-center')
+    expect(html).toContain('border-double')
     expect(html).toContain('राजस्थान का एकीकरण (RPSC RAS &amp; CET विशेष)')
+    expect(html).not.toContain('— Disha Classes')
+    expect(html).not.toContain('Disha Classes')
+    expect(html).not.toContain('YouTube')
+    expect(html).not.toContain('30 मिनट')
+    expect(html).not.toContain('31 मिनट')
+    expect(html).not.toContain('वीडियो के प्रश्न')
+    expect(html).not.toContain('AI Video Notes')
+    expect(html).not.toContain('इस वीडियो में बताया गया है')
+    expect(html).not.toContain('वीडियो में स्पष्ट रूप से')
+    expect(html).not.toContain('वीडियो में किसके लिए')
+    expect(html).toContain('महत्वपूर्ण प्रश्नोत्तर')
+    expect(html).toContain('DishaPYQ · dishapyq.online · Study Notes')
     expect(html).toContain('तारीख:')
     expect(html).toContain('2026')
     expect(html).toContain('परीक्षा:')
@@ -121,7 +158,7 @@ describe('NotesPrintSheet minimal PDF formatting', () => {
     expect(html).toContain('href="#note-print-revision"')
   })
 
-  it('renders every topic on its own print page with uniform section structure and NO timestamps', () => {
+  it('renders every topic with uniform section structure and NO timestamps', () => {
     const topicMatches = html.match(/id="note-print-sec-\d+"/g) ?? []
     expect(topicMatches).toHaveLength(2)
     expect((html.match(/ai-print-topic-page/g) ?? []).length).toBe(4) // 2 topics + MCQs + Quick Revision
@@ -167,8 +204,13 @@ describe('NotesPrintSheet minimal PDF formatting', () => {
     expect(html).not.toContain('sm:grid-cols-2')
   })
 
-  it('removes legacy rainbow/bright-green/purple/red/yellow styling from the print sheet', () => {
+  it('removes legacy colored, cream, navy, and brown styling from the print sheet', () => {
     const forbiddenTokens = [
+      '#183153',
+      '#7C5E3C',
+      '#FFFDF7',
+      '#F7F1E3',
+      '#DDD5C7',
       '#DC2626',
       '#B91C1C',
       '#15803D',
@@ -187,13 +229,17 @@ describe('NotesPrintSheet minimal PDF formatting', () => {
       'text-red-',
     ]
     for (const token of forbiddenTokens) {
-      expect(html, `Unexpected legacy token ${token} in print sheet`).not.toContain(token)
+      expect(html, `Unexpected non-B&W/legacy token ${token} in print sheet`).not.toContain(token)
     }
+    expect(html).toContain('#FFFFFF')
+    expect(html).toContain('#000000')
   })
 
-  it('configures 20mm A4 margins, Devanagari shaping rules, and centered "पृष्ठ X / Y" footer in src/index.css', () => {
+  it('configures 16mm/15mm A4 margins, pure white B&W print styles, Devanagari shaping rules, and centered "पृष्ठ X / Y" footer in src/index.css', () => {
     const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8')
-    expect(css).toContain('margin: 20mm 20mm 20mm 20mm;')
+    expect(css).toContain('margin: 16mm 15mm 16mm 15mm;')
+    expect(css).toContain('overflow: visible !important;')
+    expect(css).toContain('content: "DishaPYQ · Study Notes";')
     expect(css).toContain('@bottom-center')
     expect(css).toContain('content: "पृष्ठ " counter(page) " / " counter(pages);')
     expect(css).toContain('break-before: page !important;')
@@ -205,6 +251,7 @@ describe('NotesPrintSheet minimal PDF formatting', () => {
     expect(css).toContain('letter-spacing: 0 !important;')
     expect(css).not.toContain('letter-spacing: 0.005em;')
     expect(css).not.toContain('ai-print-timestamp')
+    expect(css).not.toContain('#FFFDF7')
     expect(css).toContain('data-pdf-paper="ruled"')
     expect(css).toContain('data-pdf-layout="compact"')
   })
@@ -232,10 +279,10 @@ describe('NotesPrintSheet minimal PDF formatting', () => {
     }
   })
 
-  it('defaults to handwritten hybrid style, ruled paper, topic-pages layout, and end answer key', () => {
-    expect(html).toContain('data-pdf-style="handwritten"')
-    expect(html).toContain('data-pdf-paper="ruled"')
-    expect(html).toContain('data-pdf-layout="topic-pages"')
+  it('defaults to clean B&W style, plain white paper, compact flow layout, and end answer key', () => {
+    expect(html).toContain('data-pdf-style="clean"')
+    expect(html).toContain('data-pdf-paper="plain"')
+    expect(html).toContain('data-pdf-layout="compact"')
     expect(html).toContain('ai-print-hand')
     expect(html).toContain('ai-print-sticky')
     expect(html).toContain('ai-print-omr')
@@ -244,30 +291,31 @@ describe('NotesPrintSheet minimal PDF formatting', () => {
     expect(html.indexOf('id="note-print-answer-key"')).toBeGreaterThan(html.indexOf('प्रश्न 2.'))
   })
 
-  it('supports inline MCQ answers, clean style, plain white paper, and compact layout without timestamps', () => {
-    const inlineHtml = renderToStaticMarkup(
+  it('supports inline MCQ answers, handwritten style, ruled B&W paper, and topic-pages layout without timestamps', () => {
+    const altHtml = renderToStaticMarkup(
       <NotesPrintSheet
         record={sampleRecord}
         options={{
-          style: 'clean',
-          paper: 'plain',
-          layout: 'compact',
+          style: 'handwritten',
+          paper: 'ruled',
+          layout: 'topic-pages',
           answerMode: 'inline',
         }}
       />
     )
-    expect(inlineHtml).toContain('data-pdf-style="clean"')
-    expect(inlineHtml).toContain('data-pdf-paper="plain"')
-    expect(inlineHtml).toContain('data-pdf-layout="compact"')
-    expect(inlineHtml).not.toContain('id="note-print-answer-key"')
-    expect(inlineHtml).toContain('उत्तर:')
-    expect(inlineHtml).toContain('हल:')
-    expect(inlineHtml).not.toContain('ai-print-timestamp')
-    expect(inlineHtml).not.toContain('&amp;t=')
-    expect(inlineHtml).not.toContain('2:00')
-    expect(inlineHtml).not.toContain('13:20')
-    expect(inlineHtml).not.toContain('bg-gradient-to-')
-    expect(inlineHtml).not.toContain('#DC2626')
+    expect(altHtml).toContain('data-pdf-style="handwritten"')
+    expect(altHtml).toContain('data-pdf-paper="ruled"')
+    expect(altHtml).toContain('data-pdf-layout="topic-pages"')
+    expect(altHtml).not.toContain('id="note-print-answer-key"')
+    expect(altHtml).toContain('उत्तर:')
+    expect(altHtml).toContain('हल:')
+    expect(altHtml).not.toContain('ai-print-timestamp')
+    expect(altHtml).not.toContain('&amp;t=')
+    expect(altHtml).not.toContain('2:00')
+    expect(altHtml).not.toContain('13:20')
+    expect(altHtml).not.toContain('bg-gradient-to-')
+    expect(altHtml).not.toContain('#183153')
+    expect(altHtml).not.toContain('#7C5E3C')
   })
 
   it('renders vertical arrow connectors for flow/cycle visual diagrams', () => {
@@ -292,24 +340,24 @@ describe('NotesPrintSheet minimal PDF formatting', () => {
     expect((flowHtml.match(/↓/g) ?? []).length).toBe(2)
   })
 
-  it('persists print options cleanly in localStorage', () => {
+  it('persists print options cleanly in localStorage under v2 key with clean B&W defaults', () => {
     localStorage.clear()
+    expect(loadPrintOptions()).toEqual({
+      style: 'clean',
+      paper: 'plain',
+      layout: 'compact',
+      answerMode: 'key-at-end',
+    })
+    savePrintOptions({
+      style: 'handwritten',
+      paper: 'ruled',
+      layout: 'topic-pages',
+      answerMode: 'inline',
+    })
     expect(loadPrintOptions()).toEqual({
       style: 'handwritten',
       paper: 'ruled',
       layout: 'topic-pages',
-      answerMode: 'key-at-end',
-    })
-    savePrintOptions({
-      style: 'clean',
-      paper: 'plain',
-      layout: 'compact',
-      answerMode: 'inline',
-    })
-    expect(loadPrintOptions()).toEqual({
-      style: 'clean',
-      paper: 'plain',
-      layout: 'compact',
       answerMode: 'inline',
     })
   })
