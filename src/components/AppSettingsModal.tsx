@@ -153,8 +153,8 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
       <header className="px-4 sm:px-6 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3.5 bg-white dark:bg-ink-800 border-b border-slate-200 dark:border-ink-600 shrink-0">
         <div className="max-w-2xl mx-auto w-full flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-disha-purple/10 flex items-center justify-center shrink-0">
-              <AppIcon name="settings" size={26} />
+            <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+              <AppIcon name="settings" size={20} />
             </div>
             <div className="min-w-0">
               <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 tracking-tight truncate">

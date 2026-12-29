@@ -1097,8 +1097,8 @@ ${stepsMarkdown}
         <header className="px-3.5 sm:px-5 pt-[calc(10px+env(safe-area-inset-top,0px))] pb-3 bg-[var(--disha-bg-surface)] flex items-center justify-between gap-2 shrink-0 border-b border-[var(--disha-border-subtle)]">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <div className="relative shrink-0">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl disha-hero-gradient shadow-xs flex items-center justify-center ring-1 ring-white/25">
-                <DishaAIIcon size={24} glow />
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl disha-hero-gradient text-white shadow-xs flex items-center justify-center ring-1 ring-white/25">
+                <DishaAIIcon size={21} glow />
               </div>
               <span
                 className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-[var(--disha-bg-surface)] rounded-full"
@@ -1255,8 +1255,8 @@ ${stepsMarkdown}
 
                   <div className="relative flex items-start justify-between gap-3 flex-wrap">
                     <div className="flex items-start gap-3 min-w-0 flex-1">
-                      <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-                        <DishaAIIcon size={28} glow />
+                      <div className="w-12 h-12 rounded-2xl bg-white/15 text-white border border-white/25 flex items-center justify-center shrink-0">
+                        <DishaAIIcon size={24} glow />
                       </div>
                       <div className="min-w-0 flex-1 space-y-1.5">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -1483,8 +1483,8 @@ ${stepsMarkdown}
                       {/* Compact Assistant Meta Header */}
                       <div className="px-4 pt-3 pb-2 flex items-center justify-between gap-2 border-b border-[var(--disha-border-subtle)]/60">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="w-6 h-6 rounded-lg disha-hero-gradient flex items-center justify-center shrink-0">
-                            <DishaAIIcon size={15} />
+                          <span className="w-6 h-6 rounded-lg disha-hero-gradient text-white flex items-center justify-center shrink-0">
+                            <DishaAIIcon size={13} />
                           </span>
                           <span className="text-xs font-bold text-[var(--disha-text-primary)] tracking-tight">
                             Disha AI
@@ -1616,8 +1616,8 @@ ${stepsMarkdown}
                 className="flex items-start"
               >
                 <div className="max-w-[90%] sm:max-w-sm px-4 py-3.5 bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] rounded-[20px] rounded-tl-md shadow-card flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl disha-hero-gradient flex items-center justify-center shrink-0">
-                    <DishaAIIcon size={20} glow />
+                  <div className="w-9 h-9 rounded-xl disha-hero-gradient text-white flex items-center justify-center shrink-0">
+                    <DishaAIIcon size={18} glow />
                   </div>
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 text-sm font-semibold text-disha-purple-deep dark:text-disha-purple-light">

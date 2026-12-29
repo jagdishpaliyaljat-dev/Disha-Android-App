@@ -81,13 +81,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 className="flex-1 min-w-0 h-full flex flex-col items-center justify-end pb-1.5 gap-1 px-0.5 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-xl"
               >
                 <span
-                  className={`-mt-6 flex items-center justify-center w-[48px] h-[48px] rounded-2xl ring-4 ring-white dark:ring-ink-900 transition-ui duration-200 ${
+                  className={`-mt-6 flex items-center justify-center w-[48px] h-[48px] rounded-2xl text-white ring-4 ring-white dark:ring-ink-900 transition-ui duration-200 ${
                     isDishaAIOpen
                       ? "scale-105 bg-gradient-to-tr from-disha-purple via-disha-indigo to-disha-purple-light shadow-[0_8px_20px_-4px_rgba(109,40,217,0.68)]"
                       : "bg-gradient-to-tr from-disha-purple-deep via-disha-purple to-disha-indigo shadow-[0_6px_16px_-4px_rgba(109,40,217,0.48)]"
                   }`}
                 >
-                  <DishaAIIcon size={34} />
+                  <DishaAIIcon size={24} />
                 </span>
                 <span
                   className={`text-xs leading-tight tracking-[0.01em] truncate w-full text-center transition-colors duration-200 ${
@@ -124,11 +124,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 />
                 <AppIcon
                   name={item.iconName}
-                  size={24}
-                  className={`relative z-10 transition-[opacity,transform,filter] duration-200 ${
+                  size={22}
+                  strokeWidth={isActive ? 2.3 : 1.9}
+                  className={`relative z-10 transition-colors duration-200 ${
                     isActive
-                      ? "opacity-100 scale-105 saturate-100 drop-shadow-xs"
-                      : "opacity-75 scale-100 saturate-75"
+                      ? "text-disha-purple dark:text-disha-purple-light"
+                      : "text-slate-500 dark:text-slate-400"
                   }`}
                 />
               </span>

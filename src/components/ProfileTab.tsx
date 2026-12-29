@@ -546,7 +546,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               aria-label="App & Practice Settings"
               title="Settings"
             >
-              <AppIcon name="settings" size={22} />
+              <AppIcon name="settings" size={19} />
               <span className="text-xs font-bold">Settings</span>
             </button>
           </div>
@@ -760,8 +760,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
  }`}
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-                <AppIcon name="vip-crown" size={25} />
+              <div className="w-10 h-10 rounded-xl bg-white/15 text-amber-300 flex items-center justify-center shrink-0">
+                <AppIcon name="vip-crown" size={20} />
               </div>
               <div className="min-w-0">
                 <h3 className="text-sm font-bold tracking-tight text-white flex items-center gap-1.5">
@@ -807,8 +807,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               className="m3-press w-full min-h-[54px] flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 flex items-center justify-center shrink-0">
-                  <AppIcon name="invite-friends" size={24} />
+                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                  <AppIcon name="invite-friends" size={18} />
                 </div>
                 <div className="min-w-0">
                   <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">Invite Friends</span>
@@ -884,8 +884,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               className="m3-press w-full min-h-[52px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 flex items-center justify-center shrink-0">
-                  <AppIcon name="privacy-shield" size={24} />
+                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                  <AppIcon name="privacy-shield" size={18} />
                 </div>
                 <div className="min-w-0">
                   <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
@@ -921,8 +921,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-ui cursor-pointer text-left group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-emerald-600/10 flex items-center justify-center shrink-0">
-                        <AppIcon name="privacy-shield" size={20} />
+                      <div className="w-8 h-8 rounded-lg bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <AppIcon name="privacy-shield" size={16} />
                       </div>
                       <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                         Privacy Policy
@@ -940,8 +940,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-ui cursor-pointer text-left group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-slate-200 dark:bg-ink-700 flex items-center justify-center shrink-0">
-                        <AppIcon name="terms-doc" size={20} />
+                      <div className="w-8 h-8 rounded-lg bg-slate-200 dark:bg-ink-700 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
+                        <AppIcon name="terms-doc" size={16} />
                       </div>
                       <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                         Terms of Service
@@ -959,8 +959,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-ui cursor-pointer text-left group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center shrink-0">
-                        <AppIcon name="disclaimer-alert" size={20} />
+                      <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <AppIcon name="disclaimer-alert" size={16} />
                       </div>
                       <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                         Government Disclaimer
@@ -978,8 +978,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     className="w-full min-h-[48px] flex items-center justify-between p-3 pl-5 hover:bg-white dark:hover:bg-ink-700/80 transition-ui cursor-pointer text-left group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-disha-purple/10 flex items-center justify-center shrink-0">
-                        <AppIcon name="about-info" size={20} />
+                      <div className="w-8 h-8 rounded-lg bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                        <AppIcon name="about-info" size={16} />
                       </div>
                       <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                         About Disha PYQ
@@ -1013,8 +1013,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               className="m3-press w-full min-h-[52px] flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 flex items-center justify-center shrink-0">
-                  <AppIcon name="clear-cache" size={24} />
+                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-ink-700 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
+                  <AppIcon name="clear-cache" size={18} />
                 </div>
                 <div className="min-w-0">
                   <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
@@ -1038,8 +1038,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               className="m3-press w-full min-h-[52px] flex items-center justify-between p-3 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200/70 dark:border-ink-700 hover:bg-slate-50 dark:hover:bg-ink-700/50 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 flex items-center justify-center shrink-0">
-                  <AppIcon name="sign-out" size={24} />
+                <div className="w-10 h-10 rounded-xl bg-disha-purple/10 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                  <AppIcon name="sign-out" size={18} />
                 </div>
                 <div className="min-w-0">
                   <span className="text-sm font-bold text-slate-900 dark:text-slate-50 block truncate">
@@ -1063,8 +1063,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               className="m3-press w-full min-h-[52px] flex items-center justify-between p-3 hover:bg-rose-50/40 dark:hover:bg-rose-950/20 transition-ui cursor-pointer text-left group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center shrink-0">
-                  <AppIcon name="danger-reset" size={24} />
+                <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                  <AppIcon name="danger-reset" size={18} />
                 </div>
                 <div className="min-w-0">
                   <span className="text-sm font-bold text-rose-700 dark:text-rose-400 block truncate">
@@ -1098,8 +1098,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     className="w-full min-h-[50px] flex items-center justify-between p-3 pl-5 hover:bg-rose-50/60 dark:hover:bg-rose-950/30 transition-ui cursor-pointer text-left group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-rose-500/10 flex items-center justify-center shrink-0">
-                        <AppIcon name="reset-progress" size={20} />
+                      <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                        <AppIcon name="reset-progress" size={16} />
                       </div>
                       <span className="text-xs sm:text-sm font-bold text-rose-700 dark:text-rose-400 truncate">
                         Reset Progress
@@ -1120,8 +1120,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       className="w-full min-h-[50px] flex items-center justify-between p-3 pl-5 hover:bg-rose-50/60 dark:hover:bg-rose-950/30 transition-ui cursor-pointer text-left group"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-rose-500/10 flex items-center justify-center shrink-0">
-                          <AppIcon name="delete-account" size={20} />
+                        <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                          <AppIcon name="delete-account" size={16} />
                         </div>
                         <span className="text-xs sm:text-sm font-bold text-rose-700 dark:text-rose-400 truncate">
                           Permanently Delete Account

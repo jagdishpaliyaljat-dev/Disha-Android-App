@@ -8,10 +8,10 @@ import fs from 'fs';
 import path from 'path';
 
 describe('DishaAIIcon & Mobile Header Polish', () => {
-  it('renders DishaAIIcon with real PNG asset, explicit dimensions, and glow styling', () => {
+  it('renders DishaAIIcon as a crisp vector SVG icon with explicit dimensions and glow styling', () => {
     const html = renderToString(<DishaAIIcon size={28} glow={true} className="test-icon" />);
-    expect(html).toContain('<img');
-    expect(html).toContain('src="/assets/icons/app/disha-ai.png"');
+    expect(html).toContain('<svg');
+    expect(html).not.toContain('/assets/icons/app/');
     expect(html).toContain('width="28"');
     expect(html).toContain('height="28"');
     expect(html).toContain('aria-hidden="true"');
@@ -26,8 +26,9 @@ describe('DishaAIIcon & Mobile Header Polish', () => {
     expect(html).toContain('title="Disha AI Companion');
     expect(html).toContain('Disha AI');
 
-    // Verify real PNG Disha AI emblem exists inside
-    expect(html).toContain('src="/assets/icons/app/disha-ai.png"');
+    // Verify crisp vector Disha AI emblem exists inside (no clipart PNG)
+    expect(html).toContain('<svg');
+    expect(html).not.toContain('/assets/icons/app/');
     expect(html).toContain('width="20"');
     expect(html).toContain('height="20"');
   });

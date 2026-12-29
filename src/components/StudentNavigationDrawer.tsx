@@ -112,7 +112,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
           {
             label: "Test Series",
             iconName: "test-series" as AppIconName,
-            iconClassName: "bg-disha-purple/10 dark:bg-disha-purple/20",
+            iconClassName: "bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light",
             tab: "test_series" as ActiveTab,
           },
         ]
@@ -120,7 +120,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
     {
       label: "Performance Reports",
       iconName: "analytics",
-      iconClassName: "bg-emerald-500/12 dark:bg-emerald-500/20",
+      iconClassName: "bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400",
       tab: "analytics",
     },
     ...(isEnabled("leaderboard")
@@ -128,7 +128,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
           {
             label: "Weekly Leaderboard",
             iconName: "leaderboard" as AppIconName,
-            iconClassName: "bg-amber-500/12 dark:bg-amber-500/20",
+            iconClassName: "bg-amber-500/12 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300",
             action: onOpenLeaderboard,
           },
         ]
@@ -167,11 +167,11 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
         <span
           className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
             isCurrent
-              ? "bg-disha-purple/15 ring-1 ring-disha-purple/30 dark:bg-disha-purple-light/20"
+              ? "bg-disha-purple/15 text-disha-purple ring-1 ring-disha-purple/30 dark:bg-disha-purple-light/20 dark:text-disha-purple-light"
               : item.iconClassName
           }`}
         >
-          <AppIcon name={item.iconName} size={23} />
+          <AppIcon name={item.iconName} size={19} />
         </span>
         <span
           className={`text-[16px] leading-snug truncate ${
@@ -258,7 +258,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                           <>
                             <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
                             <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium tabular-nums">
-                              <AppIcon name="streak-flame" size={16} />
+                              <AppIcon name="streak-flame" size={14} className="text-amber-500" />
                               {userProfile?.streakDays} day streak
                             </span>
                           </>
@@ -344,8 +344,8 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     className="mb-3 w-full min-h-[52px] flex items-center gap-3.5 px-3 py-2.5 rounded-xl bg-disha-purple/[0.08] dark:bg-disha-purple-light/[0.12] border border-disha-purple/20 dark:border-disha-purple-light/25 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                     aria-label="Install Disha PYQ Web App"
                   >
-                    <span className="w-9 h-9 rounded-xl bg-disha-purple/15 dark:bg-disha-purple-light/20 flex items-center justify-center shrink-0">
-                      <AppIcon name="install-app" size={24} />
+                    <span className="w-9 h-9 rounded-xl bg-disha-purple/15 text-disha-purple dark:bg-disha-purple-light/20 dark:text-disha-purple-light flex items-center justify-center shrink-0">
+                      <AppIcon name="install-app" size={19} />
                     </span>
                     <span className="flex-1 min-w-0">
                       <span className="block text-[16px] font-semibold text-disha-purple-deep dark:text-disha-purple-light leading-snug truncate">
@@ -376,7 +376,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                     {renderItem({
                       label: "Admin Panel",
                       iconName: "admin-shield",
-                      iconClassName: "bg-indigo-500/12 dark:bg-indigo-500/20",
+                      iconClassName: "bg-indigo-500/12 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300",
                       tab: "admin",
                     })}
                   </div>
@@ -392,8 +392,8 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                   onClick={() => navigateAndClose(onLogout)}
                   className="group w-full min-h-[48px] px-3 py-2 rounded-xl flex items-center gap-3.5 text-[16px] font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/30 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
-                  <span className="w-9 h-9 rounded-xl bg-rose-500/10 dark:bg-rose-500/15 flex items-center justify-center shrink-0">
-                    <AppIcon name="sign-out" size={23} />
+                  <span className="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400 flex items-center justify-center shrink-0">
+                    <AppIcon name="sign-out" size={19} />
                   </span>
                   <span>Sign Out</span>
                 </button>
