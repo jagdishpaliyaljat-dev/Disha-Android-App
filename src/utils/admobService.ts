@@ -1284,7 +1284,7 @@ export async function initializeAdMob(isProUser: boolean = false): Promise<boole
     maxAdContentRating: ratingKey,
   });
 
-  if (isInitialized && lastInitOptionsKey === initKey) {
+  if (!inFlightInit && isInitialized && lastInitOptionsKey === initKey) {
     return true;
   }
 

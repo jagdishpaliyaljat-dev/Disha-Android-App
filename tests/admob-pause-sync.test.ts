@@ -278,4 +278,48 @@ describe('AdMob Admin Pause & Cloud Sync Regression Suite', () => {
       expect.objectContaining({ tagForChildDirectedTreatment: true })
     );
   });
+
+  it('queues an overlapping reversion to prior options behind an in-flight init with different options', async () => {
+    mockNative = true;
+    const resolvers: Array<() => void> = [];
+    mockInitialize.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          resolvers.push(resolve);
+        })
+    );
+
+    try {
+      // 1. Complete initial init with testMode=true
+      saveAdMobConfig({ ...loadAdMobConfig(), testMode: true });
+      const first = initializeAdMob(false);
+      await vi.waitFor(() => expect(mockInitialize).toHaveBeenCalledTimes(1));
+      resolvers[0]();
+      expect(await first).toBe(true);
+
+      // 2. Start in-flight init with testMode=false
+      saveAdMobConfig({ ...loadAdMobConfig(), testMode: false });
+      const second = initializeAdMob(false);
+      await vi.waitFor(() => expect(mockInitialize).toHaveBeenCalledTimes(2));
+
+      // 3. While testMode=false is still pending, revert back to testMode=true
+      saveAdMobConfig({ ...loadAdMobConfig(), testMode: true });
+      const third = initializeAdMob(false);
+
+      // Finish second (false), then third (true) must invoke AdMob.initialize
+      resolvers[1]();
+      expect(await second).toBe(true);
+      await vi.waitFor(() => expect(mockInitialize).toHaveBeenCalledTimes(3));
+      resolvers[2]();
+      expect(await third).toBe(true);
+
+      expect(mockInitialize.mock.calls.map((c) => c[0].initializeForTesting)).toEqual([
+        true,
+        false,
+        true,
+      ]);
+    } finally {
+      mockInitialize.mockResolvedValue(undefined);
+    }
+  });
 });

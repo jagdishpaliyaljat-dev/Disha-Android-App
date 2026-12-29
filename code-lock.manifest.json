@@ -688,7 +688,7 @@
     "src/utils/accountEnforcement.ts": "b63c776e07af1a4725d3a3af99adda2dd1b859327e400af66a4eb1b0e41b8d4f",
     "src/utils/accuracyHeatmapService.ts": "924fd1afe8fce7a45f67d303a7beb53d1e19ea6ae492b03c8d6d1f8b40aed425",
     "src/utils/adminToast.ts": "7087e86ad8561f210f0678affec612a17d66bbbf06aecd9b58c6b6afab16e506",
-    "src/utils/admobService.ts": "124f8fc0d331ca1ae659d028cb0ab33ba4c8a57fa9a4066c40441943050237cc",
+    "src/utils/admobService.ts": "449fe3bec46be1b65d385302160f686c7ccefd236e7b94f92630908bdbf93dc4",
     "src/utils/aiFeedbackStorage.ts": "fa8ab34b7f007fd629d6f343d584ba629c9d4e6be09a190290ed35b9abf84157",
     "src/utils/aiFormatter.ts": "0e09c6932e18d0a23fdbbbe846f11f17edb779051c44aef4bce5745830714f8f",
     "src/utils/aiMultiProviderService.ts": "7edda1ccf6565a679f9407d67b8e6bf03ba056c50fede9892e3192b11e34fd60",
@@ -976,7 +976,7 @@
     "tests/admin-users-loading-performance.test.tsx": "59ffb361becb52195130f6f06cc08577da04028f658248257a97ccd8541a74cf",
     "tests/adminPromotionSecurity.test.ts": "9b643c61f00444258032fe68c736530f373c3ce3d8067febf4660ba1f73afe3c",
     "tests/admob-advanced-service.test.ts": "fce47e5d0c2ce3960e0b79a07d0ea8d0aabd5797ada5de116434086c65c426a1",
-    "tests/admob-pause-sync.test.ts": "04a5ea9185cd6c077d3fdcb779e7fbcb80c1299bb4131a1784bc710be4197203",
+    "tests/admob-pause-sync.test.ts": "27041626599f67aa38dfdad4f457d43251f631c74543e1f3544f21ca72bc0ad6",
     "tests/admob-service.test.ts": "4e2f2cfdd801a1f29b9ebd34b28ba9d0e68d6e3f32c584dbff4674c29bd31cef",
     "tests/admob-system.test.ts": "dd2b80dd435b4d01a47b075eee21ffceb195d956c00d45957000a3713c1f2e7c",
     "tests/admob-ux-optimization.test.ts": "125396d6e2ef9041222e114f65aa7d4cf0ec2dd8feb56956769a6de1b7d61913",
@@ -1198,7 +1198,7 @@
     "vite.config.ts": "c5244229994b961d56662509c5424f59c3ec575fb687cf1ea97991d95ad175dc",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-29T21:06:09.604Z",
+  "lastSealedAt": "2026-12-29T21:17:49.409Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
