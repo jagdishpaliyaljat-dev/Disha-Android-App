@@ -1137,7 +1137,7 @@
     "tests/vercel-curriculum-sync-api.test.ts": "c60d1022a1e26f3cdc7c0a854b4aa74b1d72d8e8bc8b2a604601ca64a0c1c4d1",
     "tests/version-control-force-update.test.ts": "a83f3bd62946337715b224ae8129536c2f6b1d871ebb516c084aab632b4251fe",
     "tests/version-control-validation.test.ts": "ae09d5c5d7c368dd69a551bcd5cb72b1470563aac52b448bd6fcd97615f2571a",
-    "tests/webapp-improvements.test.tsx": "eb31f954632c231f517c271213c2df2027b84a42577d0be1c86cde000713c2d2",
+    "tests/webapp-improvements.test.tsx": "781a2f59a3aa46dd7426aee073fccdb0d5de0d9e64721b291543a86700a9b7cc",
     "tests/weekly-leaderboard-cloud.test.tsx": "2dddbfa842fec2bc72e161eb806284a8e925cc570b974157c27528703e75fcbe",
     "tests/weekly-leaderboard-fix.test.ts": "b065211079174a187f77f8528e23922ddb6e523c34f60cfb6a97b34f41a4e398",
     "tests/window-open-noopener.test.ts": "fd5e8e4afcadcca2ba98f0b99f7e4388b83d88ab0c35cbdfba70c57ddaf0d5d3",
@@ -1147,7 +1147,7 @@
     "vite.config.ts": "d80a88df1392970e05336e3833de5faf87f202de1736a49124720d5e63d10f04",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-29T11:09:53.689Z",
+  "lastSealedAt": "2026-12-29T11:19:21.639Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
