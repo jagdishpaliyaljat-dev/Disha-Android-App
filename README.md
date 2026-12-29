@@ -137,7 +137,7 @@ pnpm run sync:r2:dry
 | Workflow | What It Does |
 |---|---|
 | `build-apk.yml` | Builds debug APK artifact on pushes to `main` |
-| `build-aab.yml` | Builds signed Play Store AAB & Release APK on `main` pushes / `v*` tags |
+| `build-aab.yml` | Builds signed Play Store AAB & Release APK on `v*` tags or manual `workflow_dispatch` only |
 | `cloudflare-pages-test.yml` | Copies `api/` → `functions/_handlers/`, builds `dist/`, deploys to Cloudflare Pages |
 | `supabase-deploy.yml` / `supabase-sql-apply.yml` | Deploys Edge Functions & applies SQL migrations |
 | `sync-r2.yml` | Syncs curriculum JSON & MCQs to `cdn.dishapyq.online` (R2) |

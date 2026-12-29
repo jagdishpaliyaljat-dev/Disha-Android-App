@@ -102,5 +102,11 @@
     "typescript": "5.9.3",
     "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "cross-spawn": ">=7.1.2 <8",
+      "terser": ">=5.51.4 <6"
+    }
   }
 }

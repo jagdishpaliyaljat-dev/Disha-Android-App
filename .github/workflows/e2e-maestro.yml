@@ -7,6 +7,9 @@ on:
         description: "Comma-separated Android API levels (e.g. 34 or 29,31,34,35)"
         default: "34"
 
+permissions:
+  contents: read
+
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -30,7 +33,7 @@ jobs:
         api-level: ${{ fromJSON(needs.plan.outputs.matrix) }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Enable KVM
         run: |
@@ -48,7 +51,7 @@ jobs:
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
       - name: Run Maestro Android E2E (API ${{ matrix.api-level }})
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.api-level }}
           arch: x86_64
@@ -67,7 +70,7 @@ jobs:
 
       - name: Upload Maestro screenshots & logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: maestro-e2e-api-${{ matrix.api-level }}
           path: maestro-results/
