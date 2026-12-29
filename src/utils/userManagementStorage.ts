@@ -21,7 +21,10 @@ export function setLocalUsersDirectory(users: UserProfile[]): void {
   inMemoryUsersDirectory = users;
 }
 
-export async function registerUserToDirectory(profile: UserProfile): Promise<void> {
+export async function registerUserToDirectory(
+  profile: UserProfile,
+  options?: { skipCloudWrite?: boolean }
+): Promise<void> {
   if (!profile || !profile.id || profile.id === "guest" || profile.id === "student_default") return;
   if (!profile.email || !profile.email.trim()) return;
   const now = new Date().toISOString();
@@ -31,6 +34,10 @@ export async function registerUserToDirectory(profile: UserProfile): Promise<voi
   const currentDir = getLocalUsersDirectory();
   if (!currentDir.some(u => u.id === profile.id)) {
     setLocalUsersDirectory([profile, ...currentDir]);
+  }
+
+  if (options?.skipCloudWrite) {
+    return;
   }
 
   try {

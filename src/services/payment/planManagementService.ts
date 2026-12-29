@@ -590,48 +590,97 @@ export function getLocalFeatureMatrix(): FeatureMatrixRule[] {
 // Plan Management CRUD APIs
 // ----------------------------------------------------------------------------
 
-export async function fetchSubscriptionPlans(): Promise<SubscriptionPlan[]> {
-  if (!isSupabaseConfigured()) return getLocalSubscriptionPlans();
-  try {
-    const { data, error } = await supabase
-      .from("subscription_plans")
-      .select("*")
-      .order("display_order", { ascending: true });
+const PLANS_CACHE_TTL_MS = 30 * 60_000;
+const PLANS_CACHE_TS_KEY = "disha_plans_fetched_at_v1";
+let lastPlansFetchTs = 0;
+let plansFetchInFlight: Promise<SubscriptionPlan[]> | null = null;
 
-    if (!error && Array.isArray(data) && data.length > 0) {
-      const formatted: SubscriptionPlan[] = data.map((row) => ({
-        id: row.id,
-        type: row.type as PlanType,
-        name: row.name,
-        hindiName: row.hindi_name,
-        amount: Number(row.amount),
-        originalAmount: Number(row.original_amount),
-        durationDays: Number(row.duration_days),
-        durationType: row.duration_type as "days" | "lifetime",
-        tag: row.tag || undefined,
-        benefits: Array.isArray(row.benefits) ? row.benefits : [],
-        featurePermissions: row.feature_permissions || {},
-        isPopular: Boolean(row.is_popular),
-        isAutoPay: Boolean(row.is_autopay),
-        isActive: Boolean(row.is_active),
-        isArchived: Boolean(row.is_archived),
-        displayOrder: Number(row.display_order ?? 0),
-        createdAt: row.created_at,
-        updatedAt: row.updated_at,
-        updatedBy: row.updated_by,
-      }));
-
-      inMemoryPlans = formatted;
-      if (typeof window !== "undefined") {
-        localStorage.setItem(STORAGE_KEY_PLANS_V2, JSON.stringify(formatted));
-        window.dispatchEvent(new CustomEvent("disha_plans_updated", { detail: formatted }));
-      }
-      return formatted;
-    }
-  } catch (err) {
-    console.warn("[planManagement] Failed to fetch plans from Supabase:", err);
+export function invalidateSubscriptionPlansCache(): void {
+  lastPlansFetchTs = 0;
+  plansFetchInFlight = null;
+  if (typeof localStorage !== "undefined") {
+    try {
+      localStorage.removeItem(PLANS_CACHE_TS_KEY);
+    } catch {}
   }
-  return getLocalSubscriptionPlans();
+}
+
+export async function fetchSubscriptionPlans(options?: { force?: boolean }): Promise<SubscriptionPlan[]> {
+  if (!isSupabaseConfigured()) return getLocalSubscriptionPlans();
+  const force = Boolean(options?.force);
+  const now = Date.now();
+  if (!force) {
+    let cachedTs = lastPlansFetchTs;
+    if (!cachedTs && typeof localStorage !== "undefined") {
+      try {
+        const raw = Number(localStorage.getItem(PLANS_CACHE_TS_KEY) || 0);
+        if (Number.isFinite(raw) && raw > 0) {
+          cachedTs = raw;
+          lastPlansFetchTs = raw;
+        }
+      } catch {}
+    }
+    if (cachedTs > 0 && now - cachedTs < PLANS_CACHE_TTL_MS) {
+      return getLocalSubscriptionPlans();
+    }
+    if (plansFetchInFlight) {
+      return plansFetchInFlight;
+    }
+  }
+
+  const req = (async (): Promise<SubscriptionPlan[]> => {
+    try {
+      const { data, error } = await supabase
+        .from("subscription_plans")
+        .select("id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by")
+        .order("display_order", { ascending: true });
+
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const formatted: SubscriptionPlan[] = data.map((row) => ({
+          id: row.id,
+          type: row.type as PlanType,
+          name: row.name,
+          hindiName: row.hindi_name,
+          amount: Number(row.amount),
+          originalAmount: Number(row.original_amount),
+          durationDays: Number(row.duration_days),
+          durationType: row.duration_type as "days" | "lifetime",
+          tag: row.tag || undefined,
+          benefits: Array.isArray(row.benefits) ? row.benefits : [],
+          featurePermissions: row.feature_permissions || {},
+          isPopular: Boolean(row.is_popular),
+          isAutoPay: Boolean(row.is_autopay),
+          isActive: Boolean(row.is_active),
+          isArchived: Boolean(row.is_archived),
+          displayOrder: Number(row.display_order ?? 0),
+          createdAt: row.created_at,
+          updatedAt: row.updated_at,
+          updatedBy: row.updated_by,
+        }));
+
+        inMemoryPlans = formatted;
+        lastPlansFetchTs = Date.now();
+        if (typeof localStorage !== "undefined") {
+          try {
+            localStorage.setItem(STORAGE_KEY_PLANS_V2, JSON.stringify(formatted));
+            localStorage.setItem(PLANS_CACHE_TS_KEY, String(lastPlansFetchTs));
+          } catch {}
+        }
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("disha_plans_updated", { detail: formatted }));
+        }
+        return formatted;
+      }
+    } catch (err) {
+      console.warn("[planManagement] Failed to fetch plans from Supabase:", err);
+    }
+    return getLocalSubscriptionPlans();
+  })().finally(() => {
+    plansFetchInFlight = null;
+  });
+
+  plansFetchInFlight = req;
+  return req;
 }
 
 export async function saveSubscriptionPlan(
@@ -656,6 +705,12 @@ export async function saveSubscriptionPlan(
   }
 
   inMemoryPlans = newPlans;
+  lastPlansFetchTs = Date.now();
+  if (typeof localStorage !== "undefined") {
+    try {
+      localStorage.setItem(PLANS_CACHE_TS_KEY, String(lastPlansFetchTs));
+    } catch {}
+  }
   if (typeof localStorage !== "undefined") {
     try {
       localStorage.setItem(STORAGE_KEY_PLANS_V2, JSON.stringify(newPlans));

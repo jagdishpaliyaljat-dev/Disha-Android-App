@@ -1178,9 +1178,9 @@ function AppContent({
           wasBackgroundedRef.current = false;
         }
         const now = Date.now();
-        if (now - lastForegroundSyncRef.current < 15000) return;
+        if (now - lastForegroundSyncRef.current < 5 * 60_000) return;
         lastForegroundSyncRef.current = now;
-        syncAllNotifications({ force: true });
+        syncAllNotifications();
         import("./services/payment/entitlementEngine")
           .then(({ refreshUserEntitlements }) => refreshUserEntitlements().catch(() => {}))
           .catch(() => {});
@@ -2812,7 +2812,7 @@ function AppContent({
               import('./utils/userManagementStorage'),
             ]);
             syncUserProfileToSupabase(profile).catch(() => {});
-            registerUserToDirectory(profile).catch(() => {});
+            registerUserToDirectory(profile, { skipCloudWrite: true }).catch(() => {});
           } catch (syncErr) {
             console.warn("Immediate profile sync note:", syncErr);
           }
@@ -3383,8 +3383,13 @@ function AppContent({
         console.warn("[Supabase Realtime] Profile subscription error:", subErr);
       }
 
-      // 2. Also refresh on window focus / app return
+      // 2. Also refresh on window focus / app return (visible only, 5m cooldown to avoid focus storms)
+      let lastProfileFocusCheckTs = 0;
       const handleAppFocus = () => {
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+        const now = Date.now();
+        if (now - lastProfileFocusCheckTs < 5 * 60_000) return;
+        lastProfileFocusCheckTs = now;
         refreshCurrentProfile();
       };
       window.addEventListener("focus", handleAppFocus);
@@ -3645,7 +3650,7 @@ function AppContent({
         syncUserProfileToSupabase(userProfile).catch(err => {
           console.warn("Background profile sync note:", err?.message || err);
         });
-        registerUserToDirectory(userProfile).catch(() => {});
+        registerUserToDirectory(userProfile, { skipCloudWrite: true }).catch(() => {});
       }).catch(() => {});
     }
   }, [userProfile, isAuthenticated]);

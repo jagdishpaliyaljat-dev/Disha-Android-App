@@ -117,9 +117,20 @@ export const SubscriptionProvider: React.FC<{
     };
   });
 
+  const subFieldsRef = useRef<{ isPremium: boolean; planId: string | null; expiresAt: string | null }>({
+    isPremium: false,
+    planId: null,
+    expiresAt: null,
+  });
+
   useEffect(() => {
     expiresAtRef.current = state.expiresAt;
-  }, [state.expiresAt]);
+    subFieldsRef.current = {
+      isPremium: state.isPremium,
+      planId: state.planId,
+      expiresAt: state.expiresAt,
+    };
+  }, [state.isPremium, state.planId, state.expiresAt]);
 
   const syncLocalProfileMirror = useCallback(
     (next: Omit<SubscriptionSnapshot, "refresh">) => {
@@ -401,8 +412,22 @@ export const SubscriptionProvider: React.FC<{
         )
         .on(
           "postgres_changes",
-          { event: "*", schema: "public", table: "profiles", filter: `id=eq.${profileId}` },
-          () => {
+          { event: "UPDATE", schema: "public", table: "profiles", filter: `id=eq.${profileId}` },
+          (payload: any) => {
+            const nextRow = payload?.new;
+            if (nextRow && typeof nextRow === "object") {
+              const cur = subFieldsRef.current;
+              const rowIsPremium = Boolean(nextRow.is_premium);
+              const rowPlanId = nextRow.premium_plan || null;
+              const rowExpiresAt = nextRow.premium_until || nextRow.vip_expiry || null;
+              if (
+                rowIsPremium === cur.isPremium &&
+                rowPlanId === cur.planId &&
+                sameTimestamp(rowExpiresAt, cur.expiresAt)
+              ) {
+                return;
+              }
+            }
             invalidateEntitlementRpcCaches();
             fetchSubscription();
           }
