@@ -204,7 +204,8 @@ export async function syncCoinWalletFromCloud(userId?: string): Promise<number> 
   const localBal = getVideoNotesCoins(userId)
   if (!isCloudWalletEligible(userId)) return localBal
   try {
-    const starter = getVideoNotesCoinRules().newUserCoins
+    const rawStarter = getVideoNotesCoinRules().newUserCoins
+    const starter = Number.isFinite(rawStarter) && rawStarter >= 0 ? rawStarter : INITIAL_NEW_USER_COINS
     const { data, error } = await supabase.rpc('get_or_init_coin_wallet', {
       p_starter_coins: starter,
     })
@@ -215,7 +216,15 @@ export async function syncCoinWalletFromCloud(userId?: string): Promise<number> 
       return localBal
     }
     if (data?.success && Number.isFinite(Number(data.balance))) {
-      return setVideoNotesCoins(Number(data.balance), userId)
+      const bal = setVideoNotesCoins(Number(data.balance), userId)
+      if (data.starter_credited && typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('disha_starter_coins_credited', {
+            detail: { userId, amount: starter, balance: bal },
+          })
+        )
+      }
+      return bal
     }
   } catch (err) {
     console.warn('[Coins] cloud wallet sync fallback:', err)

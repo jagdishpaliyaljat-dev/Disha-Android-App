@@ -170,5 +170,15 @@ describe("Coins System & Ads Fix", () => {
     expect(sql).toContain("credit_coin_wallet_reward");
     expect(sql).toContain("spend_coin_wallet");
     expect(sql).toContain("REVOKE ALL ON FUNCTION public.credit_coin_wallet_reward");
+    expect(sql).toContain("v_row_count INTEGER := 0");
+    expect(sql).not.toContain("v_inserted BOOLEAN");
+    expect(sql).toContain("starter_credited");
+    expect(sql).toContain("handle_new_user_coin_wallet");
+    expect(sql).toContain("on_auth_user_created_coin_wallet");
+    expect(sql).toContain("FROM auth.users u");
+
+    const appSrc = fs.readFileSync(path.join(ROOT, "src/App.tsx"), "utf8");
+    expect(appSrc).toContain("syncCoinWalletFromCloud");
+    expect(appSrc).toContain("disha_starter_coins_credited");
   });
 });
