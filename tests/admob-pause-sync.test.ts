@@ -3,7 +3,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 
-const { mockHideBanner, mockRemoveBanner, mockShowBanner, mockShowAppOpen, mockShowInterstitial, mockShowRewardVideoAd, mockSupabaseMaybeSingle } = vi.hoisted(() => ({
+const { mockInitialize, mockHideBanner, mockRemoveBanner, mockShowBanner, mockShowAppOpen, mockShowInterstitial, mockShowRewardVideoAd, mockSupabaseMaybeSingle } = vi.hoisted(() => ({
+  mockInitialize: vi.fn().mockResolvedValue(undefined),
   mockHideBanner: vi.fn().mockResolvedValue(undefined),
   mockRemoveBanner: vi.fn().mockResolvedValue(undefined),
   mockShowBanner: vi.fn().mockResolvedValue(undefined),
@@ -24,7 +25,7 @@ vi.mock('@capacitor/core', () => ({
 
 vi.mock('@capacitor-community/admob', () => ({
   AdMob: {
-    initialize: vi.fn().mockResolvedValue(undefined),
+    initialize: mockInitialize,
     showBanner: mockShowBanner,
     hideBanner: mockHideBanner,
     removeBanner: mockRemoveBanner,
@@ -84,6 +85,7 @@ import {
   canShowAdOnScreen,
   checkCanShowAppOpen,
   checkCanShowInterstitial,
+  initializeAdMob,
   showBannerAd,
   showAppOpenAd,
   recordQuizCompletionAndMaybeShowAd,
@@ -235,5 +237,89 @@ describe('AdMob Admin Pause & Cloud Sync Regression Suite', () => {
     expect(foregroundBlock.indexOf('await fetchAdMobConfigFromCloud')).toBeLessThan(
       foregroundBlock.indexOf('await showAppOpenAd')
     );
+  });
+
+  it('deduplicates concurrent native initializeAdMob calls and short-circuits once initialized', async () => {
+    mockNative = true;
+    let resolveInit!: () => void;
+    mockInitialize.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveInit = resolve;
+        })
+    );
+
+    const first = initializeAdMob(false);
+    const second = initializeAdMob(false);
+    await Promise.resolve();
+    resolveInit();
+
+    const [ok1, ok2] = await Promise.all([first, second]);
+    expect(ok1).toBe(true);
+    expect(ok2).toBe(true);
+    expect(mockInitialize).toHaveBeenCalledTimes(1);
+
+    const third = await initializeAdMob(false);
+    expect(third).toBe(true);
+    expect(mockInitialize).toHaveBeenCalledTimes(1);
+
+    // Changing privacy/content-rating options must reapply native AdMob.initialize
+    saveAdMobConfig({
+      ...loadAdMobConfig(),
+      privacyCompliance: {
+        ...loadAdMobConfig().privacyCompliance,
+        tagForChildDirectedTreatment: true,
+      },
+    });
+    const fourth = await initializeAdMob(false);
+    expect(fourth).toBe(true);
+    expect(mockInitialize).toHaveBeenCalledTimes(2);
+    expect(mockInitialize).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tagForChildDirectedTreatment: true })
+    );
+  });
+
+  it('queues an overlapping reversion to prior options behind an in-flight init with different options', async () => {
+    mockNative = true;
+    const resolvers: Array<() => void> = [];
+    mockInitialize.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          resolvers.push(resolve);
+        })
+    );
+
+    try {
+      // 1. Complete initial init with testMode=true
+      saveAdMobConfig({ ...loadAdMobConfig(), testMode: true });
+      const first = initializeAdMob(false);
+      await vi.waitFor(() => expect(mockInitialize).toHaveBeenCalledTimes(1));
+      resolvers[0]();
+      expect(await first).toBe(true);
+
+      // 2. Start in-flight init with testMode=false
+      saveAdMobConfig({ ...loadAdMobConfig(), testMode: false });
+      const second = initializeAdMob(false);
+      await vi.waitFor(() => expect(mockInitialize).toHaveBeenCalledTimes(2));
+
+      // 3. While testMode=false is still pending, revert back to testMode=true
+      saveAdMobConfig({ ...loadAdMobConfig(), testMode: true });
+      const third = initializeAdMob(false);
+
+      // Finish second (false), then third (true) must invoke AdMob.initialize
+      resolvers[1]();
+      expect(await second).toBe(true);
+      await vi.waitFor(() => expect(mockInitialize).toHaveBeenCalledTimes(3));
+      resolvers[2]();
+      expect(await third).toBe(true);
+
+      expect(mockInitialize.mock.calls.map((c) => c[0].initializeForTesting)).toEqual([
+        true,
+        false,
+        true,
+      ]);
+    } finally {
+      mockInitialize.mockResolvedValue(undefined);
+    }
   });
 });

@@ -78,8 +78,11 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
     let isCancelled = false;
     let removeListener: (() => void) | null = null;
 
-    // Defer heavy AdMob native SDK init + cloud sync briefly past initial render & Guest transition to prevent cold-start ANR on low-end / TalkBack devices
-    const startupSyncTimer = setTimeout(() => {
+    let startupSyncTimer: ReturnType<typeof setTimeout> | null = null;
+    let rafId: number | null = null;
+    let idleId: number | null = null;
+
+    const runStartupSync = () => {
       if (isCancelled) return;
 
       (async () => {
@@ -116,11 +119,55 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
       // (s-maxage=300) + client TTL caches instead of holding 1 persistent WebSocket per student
       // against Supabase Free's 200 concurrent Realtime connection cap.
       removeListener = () => {};
-    }, 900);
+    };
+
+    const scheduleAfterFirstPaintIdle = () => {
+      if (isCancelled) return;
+      const win = typeof window !== "undefined" ? (window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      }) : undefined;
+      if (win?.requestIdleCallback) {
+        idleId = win.requestIdleCallback(() => {
+          idleId = null;
+          runStartupSync();
+        }, { timeout: 2500 });
+      } else {
+        startupSyncTimer = setTimeout(() => {
+          startupSyncTimer = null;
+          runStartupSync();
+        }, 1500);
+      }
+    };
+
+    // Defer heavy AdMob native SDK init + cloud sync past first paint & idle to prevent cold-start ANR on low-end / TalkBack devices
+    if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        startupSyncTimer = setTimeout(() => {
+          startupSyncTimer = null;
+          scheduleAfterFirstPaintIdle();
+        }, 1200);
+      });
+    } else {
+      startupSyncTimer = setTimeout(() => {
+        startupSyncTimer = null;
+        runStartupSync();
+      }, 1500);
+    }
 
     return () => {
       isCancelled = true;
-      clearTimeout(startupSyncTimer);
+      if (rafId !== null && typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
+        window.cancelAnimationFrame(rafId);
+      }
+      if (idleId !== null && typeof window !== "undefined") {
+        const win = window as Window & { cancelIdleCallback?: (id: number) => void };
+        win.cancelIdleCallback?.(idleId);
+      }
+      if (startupSyncTimer !== null) {
+        clearTimeout(startupSyncTimer);
+      }
       if (removeListener) removeListener();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- setters/refs passed from App.tsx are stable
