@@ -95,7 +95,6 @@ export default defineConfig(({ command }) => {
           'pwa-maskable-512x512.png',
           'brand-logo.avif',
           'brand-logo.webp',
-          'og-preview.png',
           'icon.svg'
         ],
         manifest: {

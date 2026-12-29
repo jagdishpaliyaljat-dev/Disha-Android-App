@@ -25,9 +25,9 @@ describe("2026-12-08 Complete App Audit Fixes", () => {
     expect(src).toContain('accept=".json,application/json"');
   });
 
-  it("supabaseSyncService throws when fetchAllServerQuestions fails so local cache is not wiped", () => {
+  it("supabaseSyncService falls back to dynamic pagination on count failure and throws when page fetch fails so local cache is not wiped", () => {
     const src = fs.readFileSync(path.join(rootDir, "src/utils/supabaseSyncService.ts"), "utf8");
-    expect(src).toContain("Could not get questions count:");
+    expect(src).toContain("Exact questions count failed; falling back to dynamic pagination:");
     expect(src).toContain("Failed to fetch questions page:");
     expect(src).toContain("throw err;");
   });

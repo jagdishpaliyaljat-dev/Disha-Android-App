@@ -113,27 +113,43 @@ describe('AdMob Single-Flight App Open Guard & Banner Nav Clearance', () => {
   });
 
   it('deduplicates concurrent showAppOpenAd calls and clears elevated BottomNav with margin 76', async () => {
-    let resolveLoad!: () => void;
-    mockLoadAppOpen.mockImplementation(
-      () => new Promise<void>((res) => { resolveLoad = res; })
-    );
-    mockShowAppOpen.mockResolvedValue(undefined);
+    const prevLocalStorage = (globalThis as any).localStorage;
+    const memStore = new Map<string, string>([['disha_app_launch_count', '5']]);
+    (globalThis as any).localStorage = {
+      getItem: (k: string) => (memStore.has(k) ? memStore.get(k)! : null),
+      setItem: (k: string, v: string) => { memStore.set(k, String(v)); },
+      removeItem: (k: string) => { memStore.delete(k); },
+      clear: () => { memStore.clear(); },
+    };
+    try {
+      let resolveLoad!: () => void;
+      mockLoadAppOpen.mockImplementation(
+        () => new Promise<void>((res) => { resolveLoad = res; })
+      );
+      mockShowAppOpen.mockResolvedValue(undefined);
 
-    const { showAppOpenAd, showBannerAd } = await import('../src/utils/admobService');
+      const { showAppOpenAd, showBannerAd } = await import('../src/utils/admobService');
 
-    const first = showAppOpenAd(false);
-    // Allow async pre-checks to enter loadAppOpen
-    await new Promise((r) => setTimeout(r, 15));
-    const second = showAppOpenAd(false);
+      const first = showAppOpenAd(false);
+      // Allow async pre-checks to enter loadAppOpen
+      await new Promise((r) => setTimeout(r, 15));
+      const second = showAppOpenAd(false);
 
-    expect(await second).toBe(false);
-    resolveLoad();
-    expect(await first).toBe(true);
-    expect(mockLoadAppOpen).toHaveBeenCalledTimes(1);
-    expect(mockShowAppOpen).toHaveBeenCalledTimes(1);
+      expect(await second).toBe(false);
+      resolveLoad();
+      expect(await first).toBe(true);
+      expect(mockLoadAppOpen).toHaveBeenCalledTimes(1);
+      expect(mockShowAppOpen).toHaveBeenCalledTimes(1);
 
-    await showBannerAd('home', false);
-    expect(mockShowBanner).toHaveBeenCalledWith(expect.objectContaining({ margin: 76 }));
+      await showBannerAd('home', false);
+      expect(mockShowBanner).toHaveBeenCalledWith(expect.objectContaining({ margin: 76 }));
+    } finally {
+      if (prevLocalStorage === undefined) {
+        delete (globalThis as any).localStorage;
+      } else {
+        (globalThis as any).localStorage = prevLocalStorage;
+      }
+    }
   });
 
   it('prevents 200% font header/banner clipping, keeps Disha AI UI English-only, and defers startup native bridges', () => {

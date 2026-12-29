@@ -242,25 +242,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
   // Layout & Theme State
   // App settings are the single source of truth (darkMode).
-  // The local fallback below only applies when AdminTab is mounted without
-  // theme props (tests / standalone), never overriding App state.
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(false);
   const [isHeaderScrolled, setIsHeaderScrolled] = React.useState(false);
-  const [fallbackIsDark, setFallbackIsDark] = React.useState(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = localStorage.getItem("disha_theme");
-        if (saved === "dark" || saved === "light") {
-          return saved === "dark";
-        }
-      } catch {}
-    }
-    if (typeof document !== "undefined") {
-      return document.documentElement.classList.contains("dark");
-    }
-    return false;
-  });
 
   // Alabaster Studio enforces pure Light Mode across the Admin Panel only.
   // Keep effectiveThemeMode / props.onCycleTheme wired for API compatibility.
@@ -268,8 +252,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const isDark = false;
 
   const toggleTheme = () => {
-    void fallbackIsDark;
-    void setFallbackIsDark;
     if (props.onCycleTheme) {
       triggerAdminToast("info", "Alabaster Studio", "Admin panel is locked to Light Mode.");
       return;
@@ -559,23 +541,6 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     }, 0);
   }, [combinedChaptersList]);
 
-  const subjectStatsMap = React.useMemo(() => {
-    const map = new Map<string, { chapterCount: number; questionCount: number }>();
-    combinedChaptersList.forEach((ch) => {
-      const subId = ch.subjectId || "";
-      const qCount = (ch.topics || []).reduce((tAcc, t) => {
-        const len = (t.questions || []).length;
-        return tAcc + (len > 0 ? len : t.questionCount || 0);
-      }, 0);
-      const prev = map.get(subId) || { chapterCount: 0, questionCount: 0 };
-      map.set(subId, {
-        chapterCount: prev.chapterCount + 1,
-        questionCount: prev.questionCount + qCount,
-      });
-    });
-    return map;
-  }, [combinedChaptersList]);
-
   const testsStats = React.useMemo(() => {
     let lt: any[] = [];
     let pyq: any[] = [];
@@ -600,6 +565,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       pyqTotal: pyq.length,
       pyqQuestionsTotal: pyqQCount,
     };
+  // Re-read localStorage test/PYQ counts when switching admin pillars
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePillar]);
 
   const staffRole = React.useMemo(() => getStaffRole(props.userProfile), [props.userProfile]);

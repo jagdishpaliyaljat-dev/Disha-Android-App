@@ -83,7 +83,7 @@ Disha-Android-App/
 │   ├── App.tsx             # Root router & shell
 │   ├── components/         # UI modules (news/, admin/, payment/, battle/, analyzer/, exam modals)
 │   ├── services/           # Supabase, Cashfree, AdMob & intelligence services
-│   ├── hooks/ & contexts/  # Shared React state & lifecycle hooks
+│   ├── hooks/ & context/   # Shared React state & lifecycle hooks
 │   ├── utils/              # Storage, R2 curriculum loader, feature access, SEO & sync helpers
 │   ├── styles/             # Fonts & theme tokens ("The Focused Study Desk")
 │   └── types/              # TypeScript interfaces

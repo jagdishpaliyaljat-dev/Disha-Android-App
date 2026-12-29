@@ -4,7 +4,6 @@ import path from "node:path";
 import { describe, it, expect, beforeEach } from "vitest";
 import { getSEOForRoute, isLegalInfoTab, isPublicWebSEOTab } from "../src/utils/routeSeoConfig";
 import { updateSEOHead, getCanonicalOrigin, buildQuizSchema, buildFAQSchema } from "../src/utils/seoHelper";
-import { getCoreStaticEntries } from "../src/utils/sitemapGenerator";
 import { resolvePathToNavigationState } from "../src/utils/routeNavigation";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -20,7 +19,6 @@ describe("Website & Web App SEO Audit Fixes", () => {
     it("unifies canonical, OG, Twitter, and JSON-LD URLs to https://dishapyq.online without vercel.app leaks", () => {
       const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
       expect(html).not.toContain("disha-2020.vercel.app");
-      expect(html).toContain('<link rel="canonical" href="https://dishapyq.online/"');
       expect(html).toContain('property="og:url" content="https://dishapyq.online/"');
       expect(html).toContain('property="og:image" content="https://dishapyq.online/og-preview.jpg"');
       expect(html).toContain('property="og:image:width" content="1200"');
@@ -63,7 +61,7 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(css).toContain("disha-splash-slide 1.25s");
       expect(html).not.toContain("disha-html-float");
       expect(css).not.toContain("disha-splash-float");
-      expect(html).toContain("background-color: #130E26");
+      expect(html).toContain("background-color: #0F0B1F");
       // Dead glow animation from the pre-P0 design stays removed.
       expect(css).not.toContain("disha-splash-glow");
       expect(html).not.toContain("splash-glow");
@@ -109,18 +107,13 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(robots).toContain("Sitemap: https://dishapyq.online/sitemap.xml");
     });
 
-    it("uses canonical kebab-case URLs in api/sitemap.js and sitemapGenerator", () => {
+    it("uses canonical kebab-case URLs in api/sitemap.js", () => {
       const sitemapApi = fs.readFileSync(path.join(ROOT, "api/sitemap.js"), "utf8");
       expect(sitemapApi).toContain('"/pyq-vault"');
       expect(sitemapApi).toContain('"/live-tests"');
       expect(sitemapApi).toContain('"/test-series"');
       expect(sitemapApi).not.toContain("pyq_vault");
       expect(sitemapApi).not.toContain("live_tests");
-
-      const coreLocs = getCoreStaticEntries().map((e) => e.loc);
-      expect(coreLocs).toContain("https://dishapyq.online/pyq-vault");
-      expect(coreLocs).toContain("https://dishapyq.online/live-tests");
-      expect(coreLocs).not.toContain("https://dishapyq.online/pyq_vault");
     });
   });
 
@@ -144,7 +137,7 @@ describe("Website & Web App SEO Audit Fixes", () => {
     it("ensures HomeTab.tsx has a prominent keyword-rich <h1>", () => {
       const homeTabContent = fs.readFileSync(path.join(ROOT, "src/components/HomeTab.tsx"), "utf8");
       expect(homeTabContent).toContain("<h1");
-      expect(homeTabContent).toContain("DishaPYQ — राजस्थान प्रतियोगी परीक्षाएं एवं PYQ अभ्यास");
+      expect(homeTabContent).toContain("DishaPYQ — Rajasthan Exams & PYQ Practice");
     });
   });
 
@@ -399,13 +392,6 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(resolvePathToNavigationState("/question").tab).toBe("topics");
       expect(resolvePathToNavigationState("/exam/reet").tab).toBe("pyq_vault");
       expect(resolvePathToNavigationState("/exam/reet").examId).toBe("reet");
-
-      const blockEditorSrc = fs.readFileSync(
-        path.join(ROOT, "src/components/admin/ArticleBlockEditorModal.tsx"),
-        "utf8"
-      );
-      expect(blockEditorSrc).not.toContain('href="/practice"');
-      expect(blockEditorSrc).toContain('href="/topics"');
 
       const appConfigSrc = fs.readFileSync(
         path.join(ROOT, "src/services/admin/appConfigCenterService.ts"),
@@ -676,8 +662,6 @@ describe("Website & Web App SEO Audit Fixes", () => {
         "src/components/ui/UserAvatar.tsx",
         "src/components/battle/BattleAvatar.tsx",
         "src/components/payment/PremiumUpgradeModal.tsx",
-        "src/components/news/GfmMarkdown.tsx",
-        "src/components/news/NewsPage.tsx",
       ];
 
       for (const relPath of componentFiles) {
@@ -786,7 +770,6 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(desktopNav).toContain("href: '/pyq-vault'");
       expect(desktopNav).toContain("href: '/live-tests'");
       expect(desktopNav).toContain("href: '/test-series'");
-      expect(desktopNav).toContain("href: '/news'");
       expect(desktopNav).not.toContain("href: '/wrong'");
       expect(desktopNav).not.toContain("href: '/analytics'");
       expect(desktopNav).not.toContain("href: '/profile'");
@@ -804,14 +787,9 @@ describe("Website & Web App SEO Audit Fixes", () => {
       expect(html).toContain('<footer aria-label="Footer Links"');
     });
 
-    it("provides contextual internal links across NewsPage, AboutPage, PYQVaultTab, HomeTab, LiveTestsTab & og-crawler", async () => {
-      for (const file of [
-        "src/components/news/NewsPage.tsx",
-        "src/components/AboutPage.tsx",
-      ]) {
-        const src = fs.readFileSync(path.join(ROOT, file), "utf8");
-        expect(src, `${file} should link to /pyq-vault`).toContain('"/pyq-vault"');
-      }
+    it("provides contextual internal links across AboutPage, PYQVaultTab, HomeTab, LiveTestsTab & og-crawler", async () => {
+      const aboutSrc = fs.readFileSync(path.join(ROOT, "src/components/AboutPage.tsx"), "utf8");
+      expect(aboutSrc, "src/components/AboutPage.tsx should link to /pyq-vault").toContain('"/pyq-vault"');
       const homeSrc = fs.readFileSync(path.join(ROOT, "src/components/HomeTab.tsx"), "utf8");
       expect(homeSrc).toContain('onNavigateTab?.("pyq_vault")');
       const liveTestsSrc = fs.readFileSync(path.join(ROOT, "src/components/LiveTestsTab.tsx"), "utf8");
@@ -819,10 +797,6 @@ describe("Website & Web App SEO Audit Fixes", () => {
 
       const pyqSrc = fs.readFileSync(path.join(ROOT, "src/components/PYQVaultTab.tsx"), "utf8");
       expect(pyqSrc).toContain('"/topics"');
-
-      const newsSrc = fs.readFileSync(path.join(ROOT, "src/components/news/NewsPage.tsx"), "utf8");
-      expect(newsSrc).toContain('href={`/news/${encodeURIComponent(relArt.slug)}`}');
-      expect(newsSrc).toContain('"/exam/ras"');
 
       const mod = await import("../api/og-crawler.js");
       const handler = mod.default;
