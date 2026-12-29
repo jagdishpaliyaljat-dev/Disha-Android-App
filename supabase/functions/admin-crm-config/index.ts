@@ -1157,13 +1157,21 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "Permission denied: manage_support_tickets" }, 403);
       }
 
-      const ticketId = String(body?.ticketId || "");
+      const ticketId = String(body?.ticketId || "").trim();
       const message = String(body?.message || "").trim();
       const isInternalNote = Boolean(body?.isInternalNote);
-      const nextStatus = body?.status ? String(body.status) : null;
+      const rawStatus = body?.status ? String(body.status).trim().toLowerCase() : "";
+      const ALLOWED_TICKET_STATUSES = new Set(["open", "in_progress", "waiting_student", "resolved", "closed"]);
+      const nextStatus = rawStatus || null;
 
-      if (!ticketId || !message) {
-        return json({ success: false, error: "ticketId and message are required" }, 400);
+      if (!ticketId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ticketId)) {
+        return json({ success: false, error: "Valid ticketId UUID is required" }, 400);
+      }
+      if (!message || message.length > 4000) {
+        return json({ success: false, error: "message is required (max 4000 characters)" }, 400);
+      }
+      if (nextStatus && !ALLOWED_TICKET_STATUSES.has(nextStatus)) {
+        return json({ success: false, error: "Invalid ticket status" }, 400);
       }
 
       const { data: ticket, error: tErr } = await supabaseAdmin

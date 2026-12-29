@@ -1511,9 +1511,15 @@ Deno.serve(async (req: Request) => {
       fallbackMap: chatHits,
     });
 
+    const istDateKey = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
     const guestDailyLimitPromise = !chatUser
       ? checkDistributedRateLimit(adminClient, {
-          key: `fn:ai-gateway:guest-daily:${rateLimitKey}:${new Date().toISOString().slice(0, 10)}`,
+          key: `fn:ai-gateway:guest-daily:${rateLimitKey}:${istDateKey}`,
           limit: GUEST_CHAT_DAILY_MAX_REQ,
           windowMs: GUEST_CHAT_DAILY_WINDOW_MS,
           fallbackMap: guestDailyHits,
@@ -1687,20 +1693,12 @@ Deno.serve(async (req: Request) => {
           .then(
             (res: any) => {
               if (res?.error) {
-                return adminClient
-                  .from("admin_ai_keys")
-                  .update({
-                    status: "available",
-                    cooldown_until: null,
-                    last_error: null,
-                    request_count: (Number(cachedCandidate?.request_count ?? candidate.request_count) || 0) + (cachedCandidate ? 0 : 1),
-                    updated_at: new Date().toISOString(),
-                  })
-                  .eq("id", candidate.id);
+                console.warn("[ai-gateway] increment_ai_key_request_count failed:", res.error.message);
               }
-              return undefined;
             },
-            () => {}
+            (err: any) => {
+              console.warn("[ai-gateway] increment_ai_key_request_count rejected:", err?.message || err);
+            }
           );
       }
     };
@@ -2466,17 +2464,12 @@ Deno.serve(async (req: Request) => {
         .then(
           (res: any) => {
             if (res?.error) {
-              return adminClient.from("admin_ai_keys").update({
-                status: "available",
-                cooldown_until: null,
-                last_error: null,
-                request_count: (Number(cachedCandidate?.request_count ?? candidate.request_count) || 0) + (cachedCandidate ? 0 : 1),
-                updated_at: new Date().toISOString(),
-              }).eq("id", candidate.id);
+              console.warn("[ai-gateway] increment_ai_key_request_count failed:", res.error.message);
             }
-            return undefined;
           },
-          () => {}
+          (err: any) => {
+            console.warn("[ai-gateway] increment_ai_key_request_count rejected:", err?.message || err);
+          }
         );
     };
     const markVnFailure = (candidate: any, statusCode: number, message: string) => {

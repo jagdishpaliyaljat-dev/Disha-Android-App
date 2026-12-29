@@ -23,10 +23,33 @@ function getCorsHeaders(req: Request) {
   };
 }
 
-function constantTimeEquals(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SAFE_SCREEN_RE = /^[a-z0-9_-]{1,40}$/i;
+
+function isSafeCampaignUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    const host = parsed.hostname.toLowerCase();
+    return (
+      parsed.protocol === "https:" &&
+      (host === "dishapyq.online" || host.endsWith(".dishapyq.online"))
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function constantTimeEqualsSha256(a: string, b: string): Promise<boolean> {
+  if (!a || !b) return false;
+  const enc = new TextEncoder();
+  const [hashA, hashB] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(a)),
+    crypto.subtle.digest("SHA-256", enc.encode(b)),
+  ]);
+  const bytesA = new Uint8Array(hashA);
+  const bytesB = new Uint8Array(hashB);
   let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  for (let i = 0; i < bytesA.length; i++) diff |= bytesA[i] ^ bytesB[i];
   return diff === 0;
 }
 
@@ -110,6 +133,7 @@ async function getGoogleAccessToken(serviceAccount: {
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion: jwt,
     }),
+    signal: AbortSignal.timeout(10_000),
   });
   const tokenData = await tokenResp.json();
   if (!tokenResp.ok || !tokenData.access_token) {
@@ -171,7 +195,7 @@ Deno.serve(async (req: Request) => {
     const isCronAuthorized =
       action === "run_scheduled" &&
       Boolean(reconcileSecret) &&
-      constantTimeEquals(providedCronSecret, reconcileSecret);
+      (await constantTimeEqualsSha256(providedCronSecret, reconcileSecret));
 
     let actorUserId: string | null = null;
     let actorEmail: string | null = null;
@@ -259,7 +283,20 @@ Deno.serve(async (req: Request) => {
     if (action === "dispatch_campaign") {
       const campaignId = body?.campaignId;
       const isTest = Boolean(body?.isTest);
-      const testUserIds: string[] = Array.isArray(body?.testUserIds) ? body.testUserIds : [];
+      const rawTestUserIds: string[] = Array.isArray(body?.testUserIds) ? body.testUserIds : [];
+      const testUserIds: string[] = Array.from(
+        new Set(
+          rawTestUserIds
+            .filter((id): id is string => typeof id === "string" && UUID_RE.test(id.trim()))
+            .map((id) => id.trim())
+        )
+      ).slice(0, 20);
+      if (isTest && rawTestUserIds.length > 0 && testUserIds.length === 0) {
+        return new Response(
+          JSON.stringify({ success: false, error: "Invalid testUserIds; expected UUID strings." }),
+          { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
+        );
+      }
 
       if (!campaignId) {
         return new Response(
@@ -465,11 +502,12 @@ Deno.serve(async (req: Request) => {
 
             if (ch === "in_app") {
               const rawPayloadUrl = typeof camp.deep_link_payload?.url === "string" ? camp.deep_link_payload.url.trim() : "";
+              const rawScreen = typeof camp.deep_link_screen === "string" ? camp.deep_link_screen.trim() : "";
               const resolvedActionUrl =
-                camp.deep_link_screen === "custom_url" && /^https?:\/\//i.test(rawPayloadUrl)
-                  ? rawPayloadUrl
-                  : camp.deep_link_screen && camp.deep_link_screen !== "home"
-                    ? `disha://tab/${camp.deep_link_screen}`
+                rawScreen === "custom_url" && isSafeCampaignUrl(rawPayloadUrl)
+                  ? rawPayloadUrl.slice(0, 500)
+                  : rawScreen && rawScreen !== "home" && SAFE_SCREEN_RE.test(rawScreen)
+                    ? `disha://tab/${rawScreen}`
                     : null;
               directInserts.push({
                 user_id: uid,
@@ -617,13 +655,19 @@ Deno.serve(async (req: Request) => {
                   message: {
                     token: t.token,
                     notification: { title: job.title, body: job.body },
-                    data: { mode: "campaign", ...(camp.deep_link_screen ? { deepLink: String(camp.deep_link_screen) } : {}) },
+                    data: {
+                      mode: "campaign",
+                      ...(typeof camp.deep_link_screen === "string" && SAFE_SCREEN_RE.test(camp.deep_link_screen.trim())
+                        ? { deepLink: camp.deep_link_screen.trim() }
+                        : {}),
+                    },
                     android: {
                       priority: "high",
                       notification: { sound: "default", channel_id: "disha_default_channel" },
                     },
                   },
                 }),
+                signal: AbortSignal.timeout(10_000),
               });
               if (resp.ok) {
                 jobDelivered = true;
@@ -745,6 +789,16 @@ Deno.serve(async (req: Request) => {
           target_type: "notification_campaign",
           target_id: camp.id,
           details: { targetCount: targetIds.length, deliveredCount, failedCount, suppressedCount },
+        });
+      } else {
+        await supabaseAdmin.from("admin_audit_logs").insert({
+          actor_id: user.id,
+          actor_email: user.email || null,
+          module: "notifications",
+          action: "TEST_DISPATCH",
+          target_type: "notification_campaign",
+          target_id: camp.id,
+          details: { targetCount: targetIds.length, deliveredCount, failedCount, suppressedCount, testUserIds: targetIds },
         });
       }
 
@@ -880,7 +934,10 @@ Deno.serve(async (req: Request) => {
 
           if (ruleChannels.includes("in_app")) {
             const ruleDeepLink = typeof tpl.default_deep_link === "string" ? tpl.default_deep_link.trim() : "";
-            const ruleActionUrl = ruleDeepLink && ruleDeepLink !== "home" ? `disha://tab/${ruleDeepLink}` : null;
+            const ruleActionUrl =
+              ruleDeepLink && ruleDeepLink !== "home" && SAFE_SCREEN_RE.test(ruleDeepLink)
+                ? `disha://tab/${ruleDeepLink}`
+                : null;
             directRows.push({
               user_id: uid,
               title,
@@ -963,6 +1020,7 @@ Deno.serve(async (req: Request) => {
                   android: { priority: "high", notification: { sound: "default", channel_id: "disha_default_channel" } },
                 },
               }),
+              signal: AbortSignal.timeout(10_000),
             });
             if (resp.ok) {
               delivered++;

@@ -9,17 +9,6 @@ const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_ATTEMPTS = 10;
 const rateBuckets = new Map<string, RateLimitEntry>();
 
-function isRateLimited(key: string): boolean {
-  const now = Date.now();
-  const entry = rateBuckets.get(key);
-  if (!entry || now - entry.start > RATE_WINDOW_MS) {
-    rateBuckets.set(key, { start: now, count: 1 });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > RATE_MAX_ATTEMPTS;
-}
-
 function normalizeIndianMobile(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const compact = raw.trim().replace(/[\s()-]/g, "");
@@ -74,7 +63,7 @@ Deno.serve(async (req: Request) => {
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
 
-  if (!supabaseUrl || !serviceRoleKey) {
+  if (!supabaseUrl || !serviceRoleKey || !anonKey) {
     return json({ error: "Server configuration missing" }, 500);
   }
 
@@ -123,6 +112,7 @@ Deno.serve(async (req: Request) => {
     .from("profiles")
     .select("id, email")
     .eq("phone", normalizedPhone)
+    .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
 
@@ -152,7 +142,7 @@ Deno.serve(async (req: Request) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          apikey: anonKey || serviceRoleKey,
+          apikey: anonKey,
         },
         body: JSON.stringify({ email, password }),
         signal: AbortSignal.timeout(8000),

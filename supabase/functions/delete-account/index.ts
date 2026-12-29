@@ -112,7 +112,16 @@ Deno.serve(async (req: Request) => {
   try {
     const cashfreeAppId = (Deno.env.get("CASHFREE_APP_ID") || "").trim();
     const cashfreeSecret = (Deno.env.get("CASHFREE_SECRET_KEY") || "").trim();
-    const cashfreeEnv = (Deno.env.get("CASHFREE_ENV") || "PRODUCTION").toUpperCase();
+    let cashfreeEnv = (Deno.env.get("CASHFREE_ENV") || "PRODUCTION").toUpperCase();
+    const { data: gwCfgRow } = await adminClient
+      .from("app_settings")
+      .select("value")
+      .eq("key", "payment_gateway_config")
+      .maybeSingle();
+    const dbEnv = String(gwCfgRow?.value?.cashfree?.environment || "").toUpperCase();
+    if (dbEnv === "SANDBOX" || dbEnv === "TEST" || dbEnv === "PRODUCTION") {
+      cashfreeEnv = dbEnv;
+    }
     const cfBaseUrl = cashfreeEnv === "SANDBOX" || cashfreeEnv === "TEST"
       ? "https://sandbox.cashfree.com/pg"
       : "https://api.cashfree.com/pg";
@@ -131,11 +140,12 @@ Deno.serve(async (req: Request) => {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "x-api-version": "2025-01-01",
+              "x-api-version": "2026-01-01",
               "x-client-id": cashfreeAppId,
               "x-client-secret": cashfreeSecret,
             },
             body: JSON.stringify({ subscription_id: sub.subscription_id, action: "CANCEL" }),
+            signal: AbortSignal.timeout(10_000),
           });
         } catch (cfCancelErr) {
           console.warn("[delete-account] Cashfree subscription cancel warning:", cfCancelErr);

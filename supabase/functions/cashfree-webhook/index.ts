@@ -6,14 +6,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
  * expected = Base64(HMAC_SHA256(timestamp + RAW_BODY, secretKey))
  * The signature must be computed over the exact raw body, never a re-serialised object.
  */
-function constantTimeEquals(a: string, b: string): boolean {
-  if (a.length !== b.length) {
-    let diff = a.length ^ b.length;
-    for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ 0;
-    return false;
-  }
+async function constantTimeEqualsSha256(a: string, b: string): Promise<boolean> {
+  if (!a || !b) return false;
+  const enc = new TextEncoder();
+  const [hashA, hashB] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(a)),
+    crypto.subtle.digest("SHA-256", enc.encode(b)),
+  ]);
+  const bytesA = new Uint8Array(hashA);
+  const bytesB = new Uint8Array(hashB);
   let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  for (let i = 0; i < bytesA.length; i++) diff |= bytesA[i] ^ bytesB[i];
   return diff === 0;
 }
 
@@ -39,7 +42,7 @@ async function verifyCashfreeSignature(
       encoder.encode(timestamp + rawBody)
     );
     const expected = btoa(String.fromCharCode(...new Uint8Array(signatureBytes)));
-    return constantTimeEquals(expected, signature);
+    return await constantTimeEqualsSha256(expected, signature);
   } catch (err) {
     console.error("[Cashfree Webhook] Signature verification error:", err?.message || err);
     return false;
@@ -218,7 +221,11 @@ async function handleSubscriptionEvent(
   // Authoritative re-fetch from Cashfree before any state change.
   const cfResponse = await fetch(
     `${baseUrlFor(cashfreeEnv)}/subscriptions/${encodeURIComponent(subscriptionId)}`,
-    { method: "GET", headers: subscriptionHeaders(cashfreeAppId, cashfreeSecret) }
+    {
+      method: "GET",
+      headers: subscriptionHeaders(cashfreeAppId, cashfreeSecret),
+      signal: AbortSignal.timeout(10_000),
+    }
   );
   const cfSub = await cfResponse.json().catch(() => ({}));
 
@@ -318,12 +325,21 @@ async function handleSubscriptionEvent(
     if (/^\d{4,}$/.test(cfOrderId)) {
       const orderResponse = await fetch(
         `${baseUrlFor(cashfreeEnv)}/orders/${encodeURIComponent(cfOrderId)}`,
-        { method: "GET", headers: orderHeaders(cashfreeAppId, cashfreeSecret) }
+        {
+          method: "GET",
+          headers: orderHeaders(cashfreeAppId, cashfreeSecret),
+          signal: AbortSignal.timeout(10_000),
+        }
       );
       const cfOrder = await orderResponse.json().catch(() => ({}));
       if (!orderResponse.ok || cfOrder.order_status !== "PAID") {
         console.error("[Cashfree Webhook] Recurring payment not confirmed:", cfOrderId);
         return json({ error: "Payment not confirmed by gateway" }, 409, cors);
+      }
+      const cfCurrency = String(cfOrder.order_currency || "INR").toUpperCase();
+      if (cfCurrency !== "INR") {
+        console.error("[Cashfree Webhook] Recurring currency mismatch:", cfOrderId, cfCurrency);
+        return json({ error: "Currency mismatch" }, 409, cors);
       }
       paidAmount = Number(cfOrder.order_amount);
     }
@@ -480,34 +496,115 @@ Deno.serve(async (req: Request) => {
     // ---- 3b. Refund events ----
     if (eventType.includes("REFUND")) {
       const refundData = payload.data?.refund || payload.refund || {};
-      const refundId = String(refundData.cf_refund_id || refundData.refund_id || payload.data?.cf_refund_id || "");
-      const rfdOrderId = String(payload.data?.order?.order_id || payload.orderId || payload.order_id || "");
-      const refundStatus = String(refundData.refund_status || payload.data?.refund_status || "SUCCESS").toUpperCase();
+      const cfRefundIdRaw = String(refundData.cf_refund_id || payload.data?.cf_refund_id || "").trim();
+      const merchantRefundIdRaw = String(refundData.refund_id || "").trim();
+      const refundId = cfRefundIdRaw || merchantRefundIdRaw;
+      const rfdOrderId = String(payload.data?.order?.order_id || payload.orderId || payload.order_id || "").trim();
+      let refundStatus = String(refundData.refund_status || payload.data?.refund_status || "").toUpperCase();
+      let verifiedRefundAmt = Number(refundData.refund_amount ?? payload.data?.refund_amount ?? NaN);
 
-      if (rfdOrderId && refundId) {
-        if (refundId && /^[A-Za-z0-9_-]{3,80}$/.test(String(refundId))) {
+      const safeOrderId = /^[A-Za-z0-9_-]{4,80}$/.test(rfdOrderId);
+      const safeRefundId = /^[A-Za-z0-9_-]{3,80}$/.test(refundId);
+
+      if (safeOrderId && safeRefundId) {
+        // Authoritatively re-verify refund status & amount from Cashfree Refunds API
+        const cfRefundRes = await fetch(
+          `${baseUrlFor(cashfreeEnv)}/orders/${encodeURIComponent(rfdOrderId)}/refunds`,
+          {
+            method: "GET",
+            headers: orderHeaders(cashfreeAppId, cashfreeSecret),
+            signal: AbortSignal.timeout(10_000),
+          }
+        );
+        if (!cfRefundRes.ok) {
+          console.error("[Cashfree Webhook] Refund verification API failed:", rfdOrderId, cfRefundRes.status);
+          return await done({ error: "Refund not confirmed by gateway" }, cfRefundRes.status >= 500 ? 500 : 409, cors);
+        }
+        const cfRefundList = await cfRefundRes.json().catch(() => null);
+        const matchRefund = Array.isArray(cfRefundList)
+          ? cfRefundList.find((r: any) =>
+              (cfRefundIdRaw && String(r?.cf_refund_id || "") === cfRefundIdRaw) ||
+              (merchantRefundIdRaw && String(r?.refund_id || "") === merchantRefundIdRaw) ||
+              String(r?.cf_refund_id || "") === refundId ||
+              String(r?.refund_id || "") === refundId
+            )
+          : null;
+        if (!matchRefund) {
+          console.error("[Cashfree Webhook] Refund not found at gateway:", rfdOrderId, refundId);
+          return await done({ error: "Refund not found at gateway" }, 409, cors);
+        }
+
+        refundStatus = String(matchRefund.refund_status || "").toUpperCase();
+        verifiedRefundAmt = Number(matchRefund.refund_amount);
+        const normalizedStatus =
+          refundStatus === "SUCCESS" ? "SUCCESS" :
+          refundStatus === "FAILED" || refundStatus === "CANCELLED" ? refundStatus : "PENDING";
+        const resolvedMerchantRefundId = String(matchRefund.refund_id || merchantRefundIdRaw || refundId);
+        const resolvedCfRefundId = String(matchRefund.cf_refund_id || cfRefundIdRaw || refundId);
+
+        const orFilters: string[] = [];
+        if (/^[A-Za-z0-9_-]{3,80}$/.test(resolvedCfRefundId)) orFilters.push(`cf_refund_id.eq.${resolvedCfRefundId}`);
+        if (/^[A-Za-z0-9_-]{3,80}$/.test(resolvedMerchantRefundId)) orFilters.push(`refund_id.eq.${resolvedMerchantRefundId}`);
+
+        const { data: refundedOrder } = await supabaseAdmin
+          .from("orders")
+          .select("user_id, amount, refunded_amount, currency")
+          .eq("order_id", rfdOrderId)
+          .maybeSingle();
+
+        const { data: existingRefund } = orFilters.length > 0
+          ? await supabaseAdmin
+              .from("payment_refunds")
+              .select("id")
+              .or(orFilters.join(","))
+              .limit(1)
+              .maybeSingle()
+          : { data: null };
+
+        if (existingRefund?.id) {
           await supabaseAdmin
             .from("payment_refunds")
             .update({
-              status: refundStatus === "SUCCESS" ? "SUCCESS" : refundStatus === "FAILED" ? "FAILED" : "PENDING",
-              gateway_response: payload,
+              status: normalizedStatus,
+              cf_refund_id: resolvedCfRefundId,
+              gateway_response: matchRefund,
               processed_at: new Date().toISOString(),
               updated_at: new Date().toISOString(),
             })
-            .or(`cf_refund_id.eq.${refundId},refund_id.eq.${refundId}`);
+            .eq("id", existingRefund.id);
+        } else if (refundedOrder?.user_id && Number.isFinite(verifiedRefundAmt) && verifiedRefundAmt > 0) {
+          await supabaseAdmin
+            .from("payment_refunds")
+            .insert({
+              refund_id: resolvedMerchantRefundId,
+              cf_refund_id: resolvedCfRefundId,
+              order_id: rfdOrderId,
+              user_id: refundedOrder.user_id,
+              amount: verifiedRefundAmt,
+              currency: String(refundedOrder.currency || "INR").toUpperCase(),
+              reason: String(matchRefund.refund_note || "Gateway webhook refund").slice(0, 240),
+              status: normalizedStatus,
+              created_by: "WEBHOOK",
+              gateway_response: matchRefund,
+              processed_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            });
         }
 
-        if (refundStatus === "SUCCESS") {
-          const { data: refundedOrder } = await supabaseAdmin
-            .from("orders")
-            .select("user_id, amount, refunded_amount")
+        if (normalizedStatus === "SUCCESS" && Number.isFinite(verifiedRefundAmt) && verifiedRefundAmt > 0) {
+          // Reconcile total refunded idempotently from payment_refunds ledger (prevents double-count)
+          const { data: successRefundRows } = await supabaseAdmin
+            .from("payment_refunds")
+            .select("amount")
             .eq("order_id", rfdOrderId)
-            .maybeSingle();
-
-          const refundAmt = Number(refundData.refund_amount ?? payload.data?.refund_amount ?? refundedOrder?.amount ?? 0);
-          const totalRefunded = Number(refundedOrder?.refunded_amount || 0) + (Number.isFinite(refundAmt) && refundAmt > 0 ? refundAmt : 0);
+            .eq("status", "SUCCESS");
+          const ledgerSum = (successRefundRows || []).reduce((acc: number, row: any) => {
+            const amt = Number(row?.amount || 0);
+            return acc + (Number.isFinite(amt) && amt > 0 ? amt : 0);
+          }, 0);
+          const totalRefunded = ledgerSum > 0 ? ledgerSum : verifiedRefundAmt;
           const orderTotal = Number(refundedOrder?.amount || 0);
-          const isFullRefund = orderTotal <= 0 || totalRefunded >= orderTotal;
+          const isFullRefund = orderTotal > 0 && totalRefunded >= orderTotal;
 
           await supabaseAdmin
             .from("orders")
@@ -562,13 +659,20 @@ Deno.serve(async (req: Request) => {
         }
 
         await supabaseAdmin.from("payment_audit_logs").insert({
-          event_type: "WEBHOOK_REFUND_" + refundStatus,
+          event_type: "WEBHOOK_REFUND_" + normalizedStatus,
           order_id: rfdOrderId,
           source: "WEBHOOK",
-          details: { refund_id: refundId, status: refundStatus },
+          details: {
+            refund_id: resolvedMerchantRefundId,
+            cf_refund_id: resolvedCfRefundId,
+            status: normalizedStatus,
+            amount: Number.isFinite(verifiedRefundAmt) ? verifiedRefundAmt : null,
+          },
         });
+      } else {
+        console.warn("[Cashfree Webhook] Ignored malformed refund event identifiers");
       }
-      return await done({ status: "refund_processed", refundId, orderId: rfdOrderId }, 200, cors);
+      return await done({ status: "refund_processed", refundId: safeRefundId ? refundId : null, orderId: safeOrderId ? rfdOrderId : null }, 200, cors);
     }
 
     // ---- 4. Ordinary one-time payment events ----
@@ -626,6 +730,7 @@ Deno.serve(async (req: Request) => {
     const cfResponse = await fetch(`${baseUrlFor(cashfreeEnv)}/orders/${encodeURIComponent(orderId)}`, {
       method: "GET",
       headers: orderHeaders(cashfreeAppId, cashfreeSecret),
+      signal: AbortSignal.timeout(10_000),
     });
     const cfOrder = await cfResponse.json().catch(() => ({}));
 
