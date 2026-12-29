@@ -1,5 +1,24 @@
 // @vitest-environment jsdom
 import { describe, expect, it, beforeEach, vi } from "vitest";
+import { createMockSupabaseClient } from "./helpers/mockSupabase";
+
+vi.mock("../src/lib/supabase", () => ({
+  supabase: createMockSupabaseClient(),
+  isSupabaseConfigured: () => true,
+  isRealUserId: (id: any) =>
+    typeof id === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id),
+}));
+
+vi.mock("../src/utils/r2CurriculumLoader", () => ({
+  isR2CurriculumEnabled: () => false,
+  fetchR2Manifest: vi.fn(async () => null),
+  fetchR2Curriculum: vi.fn(async () => null),
+  fetchR2TopicQuestions: vi.fn(async () => null),
+  fetchR2QuestionsBySubTopic: vi.fn(async () => null),
+  fetchR2ChapterQuestions: vi.fn(async () => null),
+}));
+
 import { supabase } from "../src/lib/supabase";
 import type { UserQuestionsStore } from "../src/types";
 import {

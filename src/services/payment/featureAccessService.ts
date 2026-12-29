@@ -153,56 +153,105 @@ export function getLocalFeatureRules(): Record<string, FeatureAccessRule> {
   return inMemoryRules;
 }
 
-export async function fetchFeatureRulesFromCloud(): Promise<Record<string, FeatureAccessRule>> {
-  if (!isSupabaseConfigured()) return getLocalFeatureRules();
-  try {
-    const [{ data, error }] = await Promise.all([
-      supabase.from("feature_access").select("*").order("sort_order", { ascending: true }),
-      fetchFreePlanConfig().catch(() => null),
-    ]);
+const FEATURE_RULES_CACHE_TTL_MS = 30 * 60_000;
+const FEATURE_RULES_CACHE_TS_KEY = "disha_feature_rules_fetched_at_v1";
+let lastFeatureRulesFetchTs = 0;
+let featureRulesInFlight: Promise<Record<string, FeatureAccessRule>> | null = null;
 
-    if (!error && Array.isArray(data) && data.length > 0) {
-      const map: Record<string, FeatureAccessRule> = {};
-      for (const row of data) {
-        map[row.feature_key] = {
-          feature_key: row.feature_key,
-          category: row.category,
-          title_hi: row.title_hi,
-          title_en: row.title_en,
-          access_level: row.access_level as any,
-          free_daily_limit: row.daily_limit !== undefined ? row.daily_limit : row.free_daily_limit,
-          daily_limit: row.daily_limit !== undefined ? row.daily_limit : row.free_daily_limit,
-          monthly_limit: row.monthly_limit,
-          upgrade_required: Boolean(row.upgrade_required),
-          custom_lock_message: row.custom_lock_message,
-          is_enabled: Boolean(row.is_enabled),
-          sort_order: Number(row.sort_order ?? 0),
-        };
-      }
-      inMemoryRules = { ...DEFAULT_FEATURE_RULES, ...map };
-      if (typeof localStorage !== "undefined") {
-        try {
-          localStorage.setItem(STORAGE_KEY_FEATURES, JSON.stringify(inMemoryRules));
-        } catch {}
-      }
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("disha_features_updated", { detail: inMemoryRules }));
-      }
-      return inMemoryRules;
-    }
-  } catch (err) {
-    console.warn("[featureAccess] Failed to fetch feature rules:", err);
+export function invalidateFeatureRulesCache(): void {
+  lastFeatureRulesFetchTs = 0;
+  featureRulesInFlight = null;
+  if (typeof localStorage !== "undefined") {
+    try {
+      localStorage.removeItem(FEATURE_RULES_CACHE_TS_KEY);
+    } catch {}
   }
-  return getLocalFeatureRules();
+}
+
+export async function fetchFeatureRulesFromCloud(options?: {
+  force?: boolean;
+}): Promise<Record<string, FeatureAccessRule>> {
+  if (!isSupabaseConfigured()) return getLocalFeatureRules();
+  const force = Boolean(options?.force);
+  const now = Date.now();
+  if (!force) {
+    let cachedTs = lastFeatureRulesFetchTs;
+    if (!cachedTs && typeof localStorage !== "undefined") {
+      try {
+        const raw = Number(localStorage.getItem(FEATURE_RULES_CACHE_TS_KEY) || 0);
+        if (Number.isFinite(raw) && raw > 0) {
+          cachedTs = raw;
+          lastFeatureRulesFetchTs = raw;
+        }
+      } catch {}
+    }
+    if (cachedTs > 0 && now - cachedTs < FEATURE_RULES_CACHE_TTL_MS) {
+      return getLocalFeatureRules();
+    }
+    if (featureRulesInFlight) {
+      return featureRulesInFlight;
+    }
+  }
+
+  const req = (async (): Promise<Record<string, FeatureAccessRule>> => {
+    try {
+      const { data, error } = await supabase
+        .from("feature_access")
+        .select("feature_key,category,title_hi,title_en,access_level,daily_limit,free_daily_limit,monthly_limit,upgrade_required,custom_lock_message,is_enabled,sort_order")
+        .order("sort_order", { ascending: true });
+
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const map: Record<string, FeatureAccessRule> = {};
+        for (const row of data) {
+          map[row.feature_key] = {
+            feature_key: row.feature_key,
+            category: row.category,
+            title_hi: row.title_hi,
+            title_en: row.title_en,
+            access_level: row.access_level as any,
+            free_daily_limit: row.daily_limit !== undefined ? row.daily_limit : row.free_daily_limit,
+            daily_limit: row.daily_limit !== undefined ? row.daily_limit : row.free_daily_limit,
+            monthly_limit: row.monthly_limit,
+            upgrade_required: Boolean(row.upgrade_required),
+            custom_lock_message: row.custom_lock_message,
+            is_enabled: Boolean(row.is_enabled),
+            sort_order: Number(row.sort_order ?? 0),
+          };
+        }
+        inMemoryRules = { ...DEFAULT_FEATURE_RULES, ...map };
+        lastFeatureRulesFetchTs = Date.now();
+        if (typeof localStorage !== "undefined") {
+          try {
+            localStorage.setItem(STORAGE_KEY_FEATURES, JSON.stringify(inMemoryRules));
+            localStorage.setItem(FEATURE_RULES_CACHE_TS_KEY, String(lastFeatureRulesFetchTs));
+          } catch {}
+        }
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("disha_features_updated", { detail: inMemoryRules }));
+        }
+        return inMemoryRules;
+      }
+    } catch (err) {
+      console.warn("[featureAccessService] Cloud fetch error:", err);
+    }
+    return getLocalFeatureRules();
+  })().finally(() => {
+    featureRulesInFlight = null;
+  });
+
+  featureRulesInFlight = req;
+  return req;
 }
 
 export async function saveFeatureRuleToCloud(
   rule: FeatureAccessRule
 ): Promise<{ success: boolean; error?: string }> {
   inMemoryRules[rule.feature_key] = { ...rule };
+  lastFeatureRulesFetchTs = Date.now();
   if (typeof localStorage !== "undefined") {
     try {
       localStorage.setItem(STORAGE_KEY_FEATURES, JSON.stringify(inMemoryRules));
+      localStorage.setItem(FEATURE_RULES_CACHE_TS_KEY, String(lastFeatureRulesFetchTs));
     } catch {}
   }
   if (typeof window !== "undefined") {
@@ -326,7 +375,7 @@ function setLocalCounters(featureKey: string, nextDaily: number, nextMonthly: nu
   }
 }
 
-const ENTITLEMENT_RPC_CACHE_TTL_MS = 15_000;
+const ENTITLEMENT_RPC_CACHE_TTL_MS = 5 * 60_000;
 
 type EntitlementSyncResult = {
   synced: boolean;
@@ -350,7 +399,7 @@ export function invalidateEntitlementRpcCaches(): void {
   subscriptionSummaryInFlight = null;
 }
 
-/** Shared in-flight deduplicated + 15s cached wrapper for get_student_subscription_summary RPC. */
+/** Shared in-flight deduplicated + 5m cached wrapper for get_student_subscription_summary RPC. */
 export async function fetchStudentSubscriptionSummaryShared(options?: {
   force?: boolean;
 }): Promise<SubscriptionSummaryRpcResult> {

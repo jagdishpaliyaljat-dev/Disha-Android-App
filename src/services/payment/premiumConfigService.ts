@@ -453,10 +453,20 @@ export function isFeatureVipLocked(
   return rule.isVipOnly === true;
 }
 
+const PREMIUM_CONFIG_CACHE_TTL_MS = 30 * 60_000;
+const PREMIUM_CONFIG_CACHE_TS_KEY = "disha_premium_config_fetched_at_v1";
+let lastPremiumConfigFetchTs = 0;
+let premiumConfigInFlight: Promise<{
+  plans: AdminPremiumPlan[];
+  paywallRules: PaywallRules;
+}> | null = null;
+
 /**
  * Fetch latest plans and paywall rules from Supabase Cloud
  */
-export async function fetchPremiumConfigFromCloud(): Promise<{
+export async function fetchPremiumConfigFromCloud(options?: {
+  force?: boolean;
+}): Promise<{
   plans: AdminPremiumPlan[];
   paywallRules: PaywallRules;
 }> {
@@ -467,86 +477,117 @@ export async function fetchPremiumConfigFromCloud(): Promise<{
     };
   }
 
-  try {
-    const [{ data, error }, { data: subPlanRows }] = await Promise.all([
-      supabase
-        .from("app_settings")
-        .select("key, value")
-        .in("key", ["premium_plans_config", "paywall_rules", "monetization_config"]),
-      supabase
-        .from("subscription_plans")
-        .select("*")
-        .order("display_order", { ascending: true }),
-    ]);
-
-    if (error && !Array.isArray(subPlanRows)) {
-      console.warn("[premiumConfig] Failed to fetch settings:", error.message);
+  const force = Boolean(options?.force);
+  const now = Date.now();
+  if (!force) {
+    let cachedTs = lastPremiumConfigFetchTs;
+    if (!cachedTs && typeof localStorage !== "undefined") {
+      try {
+        const raw = Number(localStorage.getItem(PREMIUM_CONFIG_CACHE_TS_KEY) || 0);
+        if (Number.isFinite(raw) && raw > 0) {
+          cachedTs = raw;
+          lastPremiumConfigFetchTs = raw;
+        }
+      } catch {}
+    }
+    if (cachedTs > 0 && now - cachedTs < PREMIUM_CONFIG_CACHE_TTL_MS) {
       return {
         plans: getLocalPremiumPlans(),
         paywallRules: getLocalPaywallRules(),
       };
     }
-
-    let loadedPlans = inMemoryPlans;
-    let loadedRules = inMemoryPaywallRules;
-
-    for (const row of data || []) {
-      if (row.key === "premium_plans_config" && Array.isArray(row.value)) {
-        loadedPlans = row.value;
-      }
-      if (row.key === "paywall_rules" && row.value && typeof row.value === "object") {
-        loadedRules = { ...DEFAULT_PAYWALL_RULES, ...row.value };
-        inMemoryPaywallRules = loadedRules;
-        if (typeof window !== "undefined") {
-          localStorage.setItem(STORAGE_KEY_PAYWALL, JSON.stringify(loadedRules));
-        }
-      }
-      if (row.key === "monetization_config" && row.value && typeof row.value === "object") {
-        const merged: MonetizationConfig = {
-          ...DEFAULT_MONETIZATION_CONFIG,
-          ...row.value,
-          vip_enabled: row.value.vip_enabled === true,
-        };
-        inMemoryMonetization = merged;
-        vipProgramEnabled = merged.vip_enabled;
-        if (typeof window !== "undefined") {
-          localStorage.setItem(STORAGE_KEY_MONETIZATION, JSON.stringify(merged));
-          window.dispatchEvent(new CustomEvent("disha_monetization_updated", { detail: merged }));
-        }
-      }
+    if (premiumConfigInFlight) {
+      return premiumConfigInFlight;
     }
-
-    // Authoritative override: always use live `subscription_plans` table when available
-    if (Array.isArray(subPlanRows) && subPlanRows.length > 0) {
-      const mapped = subPlanRows
-        .filter((r: any) => r && r.id !== "free" && r.type !== "free" && Number(r.amount) > 0)
-        .map(mapSubscriptionRowToAdminPlan);
-      if (mapped.length > 0) {
-        loadedPlans = mapped;
-      }
-    }
-
-    inMemoryPlans = loadedPlans;
-    if (typeof window !== "undefined") {
-      localStorage.setItem(STORAGE_KEY_PLANS, JSON.stringify(loadedPlans));
-    }
-
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(
-        new CustomEvent("disha_premium_config_updated", {
-          detail: { plans: loadedPlans, paywallRules: loadedRules },
-        })
-      );
-    }
-
-    return { plans: loadedPlans, paywallRules: loadedRules };
-  } catch (err) {
-    console.warn("[premiumConfig] Fetch error:", err);
-    return {
-      plans: getLocalPremiumPlans(),
-      paywallRules: getLocalPaywallRules(),
-    };
   }
+
+  premiumConfigInFlight = (async () => {
+    try {
+      const [{ data, error }, { data: subPlanRows }] = await Promise.all([
+        supabase
+          .from("app_settings")
+          .select("key, value")
+          .in("key", ["premium_plans_config", "paywall_rules", "monetization_config"]),
+        supabase
+          .from("subscription_plans")
+          .select("id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by")
+          .order("display_order", { ascending: true }),
+      ]);
+
+      if (error && !Array.isArray(subPlanRows)) {
+        console.warn("[premiumConfig] Failed to fetch settings:", error.message);
+        return {
+          plans: getLocalPremiumPlans(),
+          paywallRules: getLocalPaywallRules(),
+        };
+      }
+
+      let loadedPlans = inMemoryPlans;
+      let loadedRules = inMemoryPaywallRules;
+
+      for (const row of data || []) {
+        if (row.key === "premium_plans_config" && Array.isArray(row.value)) {
+          loadedPlans = row.value;
+        }
+        if (row.key === "paywall_rules" && row.value && typeof row.value === "object") {
+          loadedRules = { ...DEFAULT_PAYWALL_RULES, ...row.value };
+          inMemoryPaywallRules = loadedRules;
+          if (typeof window !== "undefined") {
+            localStorage.setItem(STORAGE_KEY_PAYWALL, JSON.stringify(loadedRules));
+          }
+        }
+        if (row.key === "monetization_config" && row.value && typeof row.value === "object") {
+          const merged: MonetizationConfig = {
+            ...DEFAULT_MONETIZATION_CONFIG,
+            ...row.value,
+            vip_enabled: row.value.vip_enabled === true,
+          };
+          inMemoryMonetization = merged;
+          vipProgramEnabled = merged.vip_enabled;
+          if (typeof window !== "undefined") {
+            localStorage.setItem(STORAGE_KEY_MONETIZATION, JSON.stringify(merged));
+            window.dispatchEvent(new CustomEvent("disha_monetization_updated", { detail: merged }));
+          }
+        }
+      }
+
+      // Authoritative override: always use live `subscription_plans` table when available
+      if (Array.isArray(subPlanRows) && subPlanRows.length > 0) {
+        const mapped = subPlanRows
+          .filter((r: any) => r && r.id !== "free" && r.type !== "free" && Number(r.amount) > 0)
+          .map(mapSubscriptionRowToAdminPlan);
+        if (mapped.length > 0) {
+          loadedPlans = mapped;
+        }
+      }
+
+      inMemoryPlans = loadedPlans;
+      lastPremiumConfigFetchTs = Date.now();
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(STORAGE_KEY_PLANS, JSON.stringify(loadedPlans));
+          localStorage.setItem(PREMIUM_CONFIG_CACHE_TS_KEY, String(lastPremiumConfigFetchTs));
+        } catch {}
+        window.dispatchEvent(
+          new CustomEvent("disha_premium_config_updated", {
+            detail: { plans: loadedPlans, paywallRules: loadedRules },
+          })
+        );
+      }
+
+      return { plans: loadedPlans, paywallRules: loadedRules };
+    } catch (err) {
+      console.warn("[premiumConfig] Fetch error:", err);
+      return {
+        plans: getLocalPremiumPlans(),
+        paywallRules: getLocalPaywallRules(),
+      };
+    }
+  })().finally(() => {
+    premiumConfigInFlight = null;
+  });
+
+  return premiumConfigInFlight;
 }
 
 /**
@@ -745,48 +786,84 @@ export function getLocalPaymentGatewayConfig(): PaymentGatewayConfig {
   return stripGatewaySecret(inMemoryGatewayConfig);
 }
 
-export async function fetchPaymentGatewayConfigFromCloud(): Promise<PaymentGatewayConfig> {
+const GATEWAY_CONFIG_CACHE_TTL_MS = 30 * 60_000;
+const GATEWAY_CONFIG_CACHE_TS_KEY = "disha_gateway_config_fetched_at_v1";
+let lastGatewayConfigFetchTs = 0;
+let gatewayConfigInFlight: Promise<PaymentGatewayConfig> | null = null;
+
+export async function fetchPaymentGatewayConfigFromCloud(options?: {
+  force?: boolean;
+}): Promise<PaymentGatewayConfig> {
   if (!isSupabaseConfigured()) {
     return getLocalPaymentGatewayConfig();
   }
-  try {
-    // Students read the public-safe mirror. The full row is admin-only because
-    // it contains the Cashfree secret.
-    let raw: any = null;
-    const { data: publicRow } = await supabase
-      .from("app_settings")
-      .select("value")
-      .eq("key", PUBLIC_GATEWAY_SETTINGS_KEY)
-      .maybeSingle();
-
-    if (publicRow?.value) {
-      raw = publicRow.value;
-    } else {
-      // Backward compatibility for projects that have not run the public-config
-      // migration yet (only admins can read this row).
-      const { data: privateRow } = await supabase
+  const force = Boolean(options?.force);
+  const now = Date.now();
+  if (!force) {
+    let cachedTs = lastGatewayConfigFetchTs;
+    if (!cachedTs && typeof localStorage !== "undefined") {
+      try {
+        const raw = Number(localStorage.getItem(GATEWAY_CONFIG_CACHE_TS_KEY) || 0);
+        if (Number.isFinite(raw) && raw > 0) {
+          cachedTs = raw;
+          lastGatewayConfigFetchTs = raw;
+        }
+      } catch {}
+    }
+    if (cachedTs > 0 && now - cachedTs < GATEWAY_CONFIG_CACHE_TTL_MS) {
+      return getLocalPaymentGatewayConfig();
+    }
+    if (gatewayConfigInFlight) {
+      return gatewayConfigInFlight;
+    }
+  }
+  gatewayConfigInFlight = (async () => {
+    try {
+      // Students read the public-safe mirror. The full row is admin-only because
+      // it contains the Cashfree secret.
+      let raw: any = null;
+      const { data: publicRow } = await supabase
         .from("app_settings")
         .select("value")
-        .eq("key", "payment_gateway_config")
+        .eq("key", PUBLIC_GATEWAY_SETTINGS_KEY)
         .maybeSingle();
-      if (privateRow?.value) raw = privateRow.value;
-    }
 
-    if (raw) {
-      const cfg = stripGatewaySecret(mergeGatewayConfig(raw));
-      inMemoryGatewayConfig = cfg;
-      if (typeof window !== "undefined") {
-        localStorage.setItem(STORAGE_KEY_GATEWAY, JSON.stringify(cfg));
-        window.dispatchEvent(
-          new CustomEvent("disha_gateway_config_updated", { detail: cfg })
-        );
+      if (publicRow?.value) {
+        raw = publicRow.value;
+      } else {
+        // Backward compatibility for projects that have not run the public-config
+        // migration yet (only admins can read this row).
+        const { data: privateRow } = await supabase
+          .from("app_settings")
+          .select("value")
+          .eq("key", "payment_gateway_config")
+          .maybeSingle();
+        if (privateRow?.value) raw = privateRow.value;
       }
-      return cfg;
+
+      if (raw) {
+        const cfg = stripGatewaySecret(mergeGatewayConfig(raw));
+        inMemoryGatewayConfig = cfg;
+        lastGatewayConfigFetchTs = Date.now();
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.setItem(STORAGE_KEY_GATEWAY, JSON.stringify(cfg));
+            localStorage.setItem(GATEWAY_CONFIG_CACHE_TS_KEY, String(lastGatewayConfigFetchTs));
+          } catch {}
+          window.dispatchEvent(
+            new CustomEvent("disha_gateway_config_updated", { detail: cfg })
+          );
+        }
+        return cfg;
+      }
+    } catch (err) {
+      console.warn("[PaymentGateway] Cloud load note:", err);
     }
-  } catch (err) {
-    console.warn("[PaymentGateway] Cloud load note:", err);
-  }
-  return getLocalPaymentGatewayConfig();
+    return getLocalPaymentGatewayConfig();
+  })().finally(() => {
+    gatewayConfigInFlight = null;
+  });
+  return gatewayConfigInFlight;
 }
 
 // Bootstrap fallback only. The live allow-list is app_settings.key='admin_emails'

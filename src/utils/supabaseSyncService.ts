@@ -1295,6 +1295,51 @@ export async function fetchSubTopicsFromSupabase(topicId?: string): Promise<SubT
 // QUESTION BANK (CANONICAL MCQS)
 // ─────────────────────────────────────────────────────────────────────────────
 
+const EMPTY_TOPIC_CACHE_TTL_MS = 20 * 60_000;
+const EMPTY_TOPIC_CACHE_PREFIX = "disha_empty_topic_ts_v1_";
+const EMPTY_SUBTOPIC_CACHE_PREFIX = "disha_empty_subtopic_ts_v1_";
+const emptyTopicCache = new Map<string, number>();
+const emptySubTopicCache = new Map<string, number>();
+
+function isNegativeCacheFresh(mem: Map<string, number>, prefix: string, id: string): boolean {
+  const now = Date.now();
+  let ts = mem.get(id) || 0;
+  if (!ts && typeof localStorage !== "undefined") {
+    try {
+      ts = Number(localStorage.getItem(`${prefix}${id}`) || 0) || 0;
+      if (ts > 0) mem.set(id, ts);
+    } catch {}
+  }
+  if (ts > 0 && now - ts < EMPTY_TOPIC_CACHE_TTL_MS) return true;
+  if (ts > 0) {
+    mem.delete(id);
+    if (typeof localStorage !== "undefined") {
+      try { localStorage.removeItem(`${prefix}${id}`); } catch {}
+    }
+  }
+  return false;
+}
+
+function markNegativeCache(mem: Map<string, number>, prefix: string, id: string): void {
+  const now = Date.now();
+  mem.set(id, now);
+  if (typeof localStorage !== "undefined") {
+    try { localStorage.setItem(`${prefix}${id}`, String(now)); } catch {}
+  }
+}
+
+export function clearEmptyTopicCache(topicId?: string): void {
+  if (topicId) {
+    emptyTopicCache.delete(topicId);
+    if (typeof localStorage !== "undefined") {
+      try { localStorage.removeItem(`${EMPTY_TOPIC_CACHE_PREFIX}${topicId}`); } catch {}
+    }
+    return;
+  }
+  emptyTopicCache.clear();
+  emptySubTopicCache.clear();
+}
+
 export function fetchQuestionsByTopic(topicId: string): Promise<Question[]> {
   if (!topicId) return Promise.resolve([]);
 
@@ -1308,6 +1353,10 @@ export function fetchQuestionsByTopic(topicId: string): Promise<Question[]> {
     const { getLocalMCQsByTopic } = await import("./localDatabaseEngine");
     const local = await getLocalMCQsByTopic(topicId);
     if (local.length > 0) return local;
+
+    if (isNegativeCacheFresh(emptyTopicCache, EMPTY_TOPIC_CACHE_PREFIX, topicId)) {
+      return [];
+    }
 
     // Try Cloudflare R2 CDN ($0 Supabase egress) first for non-admin learners.
     // Admins continue reading Supabase directly so edits appear immediately.
@@ -1367,6 +1416,8 @@ export function fetchQuestionsByTopic(topicId: string): Promise<Question[]> {
 
         return normalized;
       }
+      // Cache empty result so empty custom-topic-* IDs don't hammer Supabase
+      markNegativeCache(emptyTopicCache, EMPTY_TOPIC_CACHE_PREFIX, topicId);
     } catch (err: any) {
       console.warn("[Supabase] Failed to fetch questions:", err.message);
     }
@@ -1392,6 +1443,10 @@ export function fetchQuestionsBySubTopic(subtopicId: string): Promise<Question[]
     const { getLocalMCQsBySubTopic } = await import("./localDatabaseEngine");
     const local = await getLocalMCQsBySubTopic(subtopicId);
     if (local.length > 0) return local;
+
+    if (isNegativeCacheFresh(emptySubTopicCache, EMPTY_SUBTOPIC_CACHE_PREFIX, subtopicId)) {
+      return [];
+    }
 
     // Try Cloudflare R2 CDN ($0 Supabase egress) first for non-admin learners.
     try {
@@ -1445,6 +1500,7 @@ export function fetchQuestionsBySubTopic(subtopicId: string): Promise<Question[]
 
         return normalized;
       }
+      markNegativeCache(emptySubTopicCache, EMPTY_SUBTOPIC_CACHE_PREFIX, subtopicId);
     } catch (err: any) {
       console.warn("[Supabase] Failed to fetch sub-topic questions:", err?.message || err);
     }
@@ -3252,12 +3308,44 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
         }
       } catch {}
     } else if (hasValidSession) {
-      // Check existing row in profiles table so we never demote a staff member promoted by Super Admin!
-      const { data: existingRow } = await supabase
-        .from("profiles")
-        .select("role, staff_role, signup_platform")
-        .eq("id", uid)
-        .maybeSingle();
+      // Check existing row in profiles table (cached 30m per user to avoid redundant GETs)
+      // so we never demote a staff member promoted by Super Admin!
+      const roleCacheKey = `disha_profile_role_cache_v1_${uid}`;
+      let existingRow: any = null;
+      let roleCacheHit = false;
+      if (typeof localStorage !== "undefined") {
+        try {
+          const cachedRaw = localStorage.getItem(roleCacheKey);
+          if (cachedRaw) {
+            const parsed = JSON.parse(cachedRaw);
+            if (parsed && typeof parsed.ts === "number" && Date.now() - parsed.ts < 30 * 60_000) {
+              existingRow = parsed;
+              roleCacheHit = true;
+            }
+          }
+        } catch {}
+      }
+      if (!roleCacheHit) {
+        const { data: fetchedRow } = await supabase
+          .from("profiles")
+          .select("role, staff_role, signup_platform")
+          .eq("id", uid)
+          .maybeSingle();
+        existingRow = fetchedRow;
+        if (fetchedRow && typeof localStorage !== "undefined") {
+          try {
+            localStorage.setItem(
+              roleCacheKey,
+              JSON.stringify({
+                role: fetchedRow.role || null,
+                staff_role: fetchedRow.staff_role || null,
+                signup_platform: fetchedRow.signup_platform || null,
+                ts: Date.now(),
+              })
+            );
+          } catch {}
+        }
+      }
 
       existingSignupPlatform = existingRow?.signup_platform || null;
       const existingRole = existingRow?.staff_role || existingRow?.role || profile.staffRole || profile.role;
@@ -3332,7 +3420,7 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
     ].join("|");
     const nowMs = Date.now();
     const isDuplicateSync =
-      lastProfileUpsert?.key === syncSignature && nowMs - lastProfileUpsert.ts < 120_000;
+      lastProfileUpsert?.key === syncSignature && nowMs - lastProfileUpsert.ts < 15 * 60_000;
 
     if (!isDuplicateSync) {
       const { error } = await supabase.from("profiles").upsert(upsertPayload, { onConflict: "id" });
@@ -3373,10 +3461,11 @@ export async function syncUserProfileToSupabase(profile: any): Promise<boolean> 
 
 let lastActivePingUserId: string | null = null;
 let lastActivePingTs = 0;
+const LAST_ACTIVE_PING_COOLDOWN_MS = 15 * 60_000;
 
 /**
  * Updates `profiles.last_active_at` in Supabase when a logged-in student opens
- * or resumes the app. Throttled to once every 2 minutes per user.
+ * or resumes the app. Throttled to once every 15 minutes per user (persisted across reloads).
  */
 export async function recordUserLastActive(userId?: string | null): Promise<boolean> {
   if (!isSupabaseConfigured()) return false;
@@ -3385,11 +3474,26 @@ export async function recordUserLastActive(userId?: string | null): Promise<bool
     const { data: { session } } = await supabase.auth.getSession();
     const uid = session?.user?.id || userId;
     if (!uid || uid.startsWith("guest_")) return false;
-    if (lastActivePingUserId === uid && now - lastActivePingTs < 120_000) {
+    const lsKey = `disha_last_active_ping_ts_${uid}`;
+    let persistedTs = 0;
+    if (typeof localStorage !== "undefined") {
+      try {
+        persistedTs = Number(localStorage.getItem(lsKey) || 0) || 0;
+      } catch {}
+    }
+    const lastTs = lastActivePingUserId === uid ? Math.max(lastActivePingTs, persistedTs) : persistedTs;
+    if (lastTs > 0 && now - lastTs < LAST_ACTIVE_PING_COOLDOWN_MS) {
+      lastActivePingUserId = uid;
+      lastActivePingTs = lastTs;
       return false;
     }
     lastActivePingUserId = uid;
     lastActivePingTs = now;
+    if (typeof localStorage !== "undefined") {
+      try {
+        localStorage.setItem(lsKey, String(now));
+      } catch {}
+    }
 
     const nowIso = new Date(now).toISOString();
     const { error } = await supabase
