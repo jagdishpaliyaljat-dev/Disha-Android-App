@@ -262,5 +262,20 @@ describe('AdMob Admin Pause & Cloud Sync Regression Suite', () => {
     const third = await initializeAdMob(false);
     expect(third).toBe(true);
     expect(mockInitialize).toHaveBeenCalledTimes(1);
+
+    // Changing privacy/content-rating options must reapply native AdMob.initialize
+    saveAdMobConfig({
+      ...loadAdMobConfig(),
+      privacyCompliance: {
+        ...loadAdMobConfig().privacyCompliance,
+        tagForChildDirectedTreatment: true,
+      },
+    });
+    const fourth = await initializeAdMob(false);
+    expect(fourth).toBe(true);
+    expect(mockInitialize).toHaveBeenCalledTimes(2);
+    expect(mockInitialize).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tagForChildDirectedTreatment: true })
+    );
   });
 });

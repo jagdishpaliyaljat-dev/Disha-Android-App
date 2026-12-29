@@ -9,6 +9,7 @@ import android.os.ParcelFileDescriptor;
 import android.print.PageRange;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
+import android.print.PrintJob;
 import android.print.PrintManager;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebSettings;
@@ -253,7 +254,13 @@ public class DishaPrintPlugin extends Plugin {
                     .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
                     .build();
 
-            printManager.print(jobName, adapter, attributes);
+            PrintJob printJob = printManager.print(jobName, adapter, attributes);
+            if (printJob == null) {
+                if (callSettled.compareAndSet(false, true)) {
+                    call.reject("Could not open the print dialog");
+                }
+                return false;
+            }
             if (callSettled.compareAndSet(false, true)) {
                 call.resolve();
             }
@@ -387,8 +394,14 @@ public class DishaPrintPlugin extends Plugin {
         for (PrintJobRecord job : jobs) {
             if (!job.lifecycle.isPrintStarted()) {
                 cancelJobCallbacks(job);
+                job.lifecycle.onDestroyRequested();
+            } else {
+                // On Activity teardown, AOSP's PrintDocumentAdapterDelegate clears its adapter
+                // and queued MyHandler messages inside onActivityDestroyed() before returning
+                // to the main Looper without invoking onFinish(). Posting cleanup ensures the
+                // WebView is destroyed only after teardown completes (never mid-onWrite()).
+                mainHandler.post(job.lifecycle::forceDestroy);
             }
-            job.lifecycle.onDestroyRequested();
         }
         super.handleOnDestroy();
     }

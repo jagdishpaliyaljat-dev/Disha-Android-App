@@ -401,6 +401,8 @@ const ADMOB_REWARD_HISTORY_KEY = 'disha_admob_reward_history';
 let currentConfig: AdMobConfig = { ...DEFAULT_ADMOB_CONFIG };
 let isInitialized = false;
 let inFlightInit: Promise<boolean> | null = null;
+let inFlightInitKey: string | null = null;
+let lastInitOptionsKey: string | null = null;
 let isBannerActive = false;
 let isAppOpenInFlight = false;
 let currentBannerScreen: ScreenId | null = null;
@@ -804,6 +806,8 @@ export function resetAdMobStateForTesting(): void {
   };
   isInitialized = false;
   inFlightInit = null;
+  inFlightInitKey = null;
+  lastInitOptionsKey = null;
   isBannerActive = false;
   currentBannerScreen = null;
   hasCloudConfigSynced = false;
@@ -1265,41 +1269,70 @@ export async function initializeAdMob(isProUser: boolean = false): Promise<boole
     return false;
   }
 
-  if (isInitialized) {
+  const ratingKey = currentConfig.privacyCompliance?.maxAdContentRating || 'PG';
+  const testMode = Boolean(currentConfig.testMode);
+  const tagForChildDirectedTreatment = Boolean(
+    currentConfig.privacyCompliance?.tagForChildDirectedTreatment ?? false
+  );
+  const tagForUnderAgeOfConsent = Boolean(
+    currentConfig.privacyCompliance?.tagForUnderAgeOfConsent ?? false
+  );
+  const initKey = JSON.stringify({
+    initializeForTesting: testMode,
+    tagForChildDirectedTreatment,
+    tagForUnderAgeOfConsent,
+    maxAdContentRating: ratingKey,
+  });
+
+  if (isInitialized && lastInitOptionsKey === initKey) {
     return true;
   }
 
   if (!Capacitor.isNativePlatform()) {
     isInitialized = true;
+    lastInitOptionsKey = initKey;
     return true;
   }
 
-  if (inFlightInit) {
+  if (inFlightInit && inFlightInitKey === initKey) {
     return inFlightInit;
   }
 
-  inFlightInit = (async (): Promise<boolean> => {
+  const previousInit = inFlightInit;
+  let thisInit!: Promise<boolean>;
+  thisInit = (async (): Promise<boolean> => {
+    if (previousInit) {
+      await previousInit.catch(() => false);
+      if (isInitialized && lastInitOptionsKey === initKey) {
+        return true;
+      }
+    }
     try {
-      const ratingKey = currentConfig.privacyCompliance?.maxAdContentRating || 'PG';
       const maxAdContentRating = await resolveMaxAdContentRating(ratingKey);
       await AdMob.initialize({
         testingDevices: ['EMULATOR'],
-        initializeForTesting: currentConfig.testMode,
-        tagForChildDirectedTreatment: currentConfig.privacyCompliance?.tagForChildDirectedTreatment ?? false,
-        tagForUnderAgeOfConsent: currentConfig.privacyCompliance?.tagForUnderAgeOfConsent ?? false,
+        initializeForTesting: testMode,
+        tagForChildDirectedTreatment,
+        tagForUnderAgeOfConsent,
         maxAdContentRating,
       });
       isInitialized = true;
+      lastInitOptionsKey = initKey;
       return true;
     } catch (err) {
       console.warn('[AdMob] Failed to initialize native AdMob:', err);
       return false;
     } finally {
-      inFlightInit = null;
+      if (inFlightInit === thisInit) {
+        inFlightInit = null;
+        inFlightInitKey = null;
+      }
     }
   })();
 
-  return inFlightInit;
+  inFlightInit = thisInit;
+  inFlightInitKey = initKey;
+  return thisInit;
 }
 
 /**
