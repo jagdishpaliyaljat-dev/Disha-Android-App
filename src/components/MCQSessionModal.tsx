@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { AppIcon } from "./ui/AppIcon";
+import { SessionTimer, ExamCountdown } from "./ui/SessionTimer";
 import { MCQSession, AppSettings, Question, Chapter, UserProfile, ProgressStore, BookmarkReasonTag } from "../types";
 import { SmartBookmarkButton } from "./SmartBookmarkButton";
 import { trackQuizComplete } from "../utils/analytics";
@@ -352,9 +353,8 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
   const latestSessionMetaRef = useRef({
     userProfile,
     session,
-    elapsedSeconds: 0,
+    getElapsedSeconds: (() => 0) as () => number,
   });
-  latestSessionMetaRef.current = { userProfile, session, elapsedSeconds: 0 };
 
   useEffect(() => {
     setAdminPreviewSession(Boolean(session.isAdminPreview));
@@ -374,7 +374,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             testId: snap.session.testId,
             testTitle: snap.session.title,
             testType: snap.session.testType || (snap.session.source as string),
-            timeSpentSeconds: snap.elapsedSeconds,
+            timeSpentSeconds: snap.getElapsedSeconds(),
             isAdminPreview: snap.session.isAdminPreview,
           },
         }).catch(() => {});
@@ -382,10 +382,20 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     };
   }, []);
 
-  // Test Timer with single source of truth & timestamp calculation
+  // Test Timer with single source of truth & timestamp calculation (ticking lives in SessionTimer / ExamCountdown leaf components)
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  latestSessionMetaRef.current.elapsedSeconds = elapsedSeconds;
   const sessionStartTimeRef = useRef<number | null>(null);
+  const elapsedFrozenRef = useRef<number | null>(null);
+  const getLiveElapsedSeconds = () => {
+    if (elapsedFrozenRef.current !== null) return elapsedFrozenRef.current;
+    if (sessionStartTimeRef.current === null) return 0;
+    return Math.max(0, Math.floor((Date.now() - sessionStartTimeRef.current) / 1000));
+  };
+  latestSessionMetaRef.current = {
+    userProfile,
+    session,
+    getElapsedSeconds: getLiveElapsedSeconds,
+  };
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const hasSubmittedRef = useRef<boolean>(false);
   const isNavigatingRef = useRef<boolean>(false);
@@ -574,7 +584,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   };
 
-  // Timer effect using single source of truth & real timestamp-based calculation
+  // Initialize session start timestamp once; 1s ticking lives inside SessionTimer / ExamCountdown leaf components (F5).
   useEffect(() => {
     if (!isStarted || isCompleted || hasSubmittedRef.current) {
       if (timerIntervalRef.current) {
@@ -583,34 +593,13 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
       }
       return;
     }
-
     if (sessionStartTimeRef.current === null) {
       sessionStartTimeRef.current = Date.now();
     }
-
-    const tick = () => {
-      if (hasSubmittedRef.current || sessionStartTimeRef.current === null) return;
-      const now = Date.now();
-      const currentElapsed = Math.max(0, Math.floor((now - sessionStartTimeRef.current) / 1000));
-      setElapsedSeconds(currentElapsed);
-    };
-
-    tick();
-
-    if (timerIntervalRef.current) {
-      clearInterval(timerIntervalRef.current);
-    }
-    timerIntervalRef.current = setInterval(tick, 1000);
-
-    return () => {
-      if (timerIntervalRef.current) {
-        clearInterval(timerIntervalRef.current);
-        timerIntervalRef.current = null;
-      }
-    };
+    elapsedFrozenRef.current = null;
   }, [isStarted, isCompleted]);
 
-  // Tab visibility listener for accurate active time tracking & timer resync
+  // Tab visibility listener for accurate per-question active time tracking
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
@@ -620,11 +609,6 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         );
       } else {
         questionStartTimeRef.current = Date.now();
-        // Immediately sync elapsed timer from timestamp when user returns to tab
-        if (isStarted && !isCompleted && !hasSubmittedRef.current && sessionStartTimeRef.current !== null) {
-          const currentElapsed = Math.max(0, Math.floor((Date.now() - sessionStartTimeRef.current) / 1000));
-          setElapsedSeconds(currentElapsed);
-        }
       }
     };
 
@@ -723,6 +707,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     setReviewStates({});
     setVisitedStates({});
     setElapsedSeconds(0);
+    elapsedFrozenRef.current = null;
     setIsAdvancing(false);
     setShowExitConfirm(false);
     setShowSubmitConfirm(false);
@@ -1125,6 +1110,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     questionStartTimeRef.current = Date.now();
     questionElapsedBeforeInactiveRef.current = 0;
     setElapsedSeconds(0);
+    elapsedFrozenRef.current = null;
     setIsStarted(true);
   };
 
@@ -1317,6 +1303,9 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
       autoAdvanceTimeoutRef.current = null;
     }
     setIsAdvancing(false);
+    const finalElapsed = getLiveElapsedSeconds();
+    elapsedFrozenRef.current = finalElapsed;
+    setElapsedSeconds(finalElapsed);
     setIsCompleted(true);
     if (!isLiveTestSession) {
       flushStudentWriteBuffer({
@@ -1326,7 +1315,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           testId: session.testId,
           testTitle: session.title,
           testType: session.testType || (session.source as string),
-          timeSpentSeconds: elapsedSeconds,
+          timeSpentSeconds: finalElapsed,
           isAdminPreview: session.isAdminPreview,
         },
       }).catch(() => {});
@@ -1379,7 +1368,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               body: JSON.stringify({
                 submissionId: subId,
                 answers: answersMap,
-                timeSpentSeconds: elapsedSeconds,
+                timeSpentSeconds: finalElapsed,
                 userName: userProfile?.name || "Aspirant",
               }),
             });
@@ -1394,7 +1383,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
               submissionId: subId,
               testId,
               answers: answersMap,
-              timeSpentSeconds: elapsedSeconds,
+              timeSpentSeconds: finalElapsed,
               userProfile,
               sessionDetails: session.liveTestDetails,
               fallbackQuestions: session.extraQuestions || questions,
@@ -1465,7 +1454,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                   testId: session.testId,
                   testTitle: session.title,
                   testType: session.testType || (session.source as string),
-                  timeSpentSeconds: elapsedSeconds,
+                  timeSpentSeconds: finalElapsed,
                   isAdminPreview: session.isAdminPreview,
                 },
               }).catch(() => {});
@@ -1509,7 +1498,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           wrongCount: totalWrong,
           unattemptedCount: totalSkipped,
           accuracy: sessionAccuracy,
-          timeSpentSeconds: elapsedSeconds,
+          timeSpentSeconds: finalElapsed,
           attemptedAt: new Date().toISOString(),
           selectedAnswers,
         };
@@ -1535,7 +1524,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         wrongAnswers: totalWrong,
         skippedQuestions: totalSkipped,
         accuracy: sessionAccuracy,
-        timeSpentSeconds: elapsedSeconds,
+        timeSpentSeconds: finalElapsed,
         completedAt: new Date().toISOString(),
         score: finalSmartScore,
         maxScore: Number((questions.length * smartMarksPerQ).toFixed(2)),
@@ -1551,7 +1540,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           date: new Date().toISOString().slice(0, 10),
           subjectId: session.subjectId,
           topicId: session.topicId,
-          durationMinutes: Math.max(1, Math.round(elapsedSeconds / 60)),
+          durationMinutes: Math.max(1, Math.round(finalElapsed / 60)),
           timestamp: Date.now(),
           syncStatus: "pending",
         }).catch(() => {});
@@ -1671,6 +1660,9 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     setShowExitConfirm(false);
     setShowPalette(false);
     setShowMoreMenu(false);
+    const finalElapsed = getLiveElapsedSeconds();
+    elapsedFrozenRef.current = finalElapsed;
+    setElapsedSeconds(finalElapsed);
     setIsCompleted(true);
     sentinelPushedRef.current = false;
 
@@ -1693,7 +1685,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         testId: session.testId,
         testTitle: session.title,
         testType: session.testType || (session.source as string),
-        timeSpentSeconds: elapsedSeconds,
+        timeSpentSeconds: finalElapsed,
         isAdminPreview: session.isAdminPreview,
       },
     }).catch(() => {});
@@ -2616,7 +2608,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           setReviewStates={setReviewStates}
           visitedStates={visitedStates}
           setVisitedStates={setVisitedStates}
-          elapsedSeconds={elapsedSeconds}
+          sessionStartTimeRef={sessionStartTimeRef}
           onUpdateProgress={onUpdateProgress}
           onToggleBookmark={onToggleBookmark}
           isBookmarked={Boolean(currentQuestion && progressStore[currentQuestion.id]?.bookmarked)}
@@ -2696,9 +2688,11 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           <div className="flex items-center gap-1.5 shrink-0">
             <div className="min-h-[44px] flex items-center gap-1 px-2.5 rounded-xl bg-slate-100 dark:bg-ink-700 border border-slate-200 dark:border-ink-600">
               <Clock className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light" />
-              <span className="text-xs font-bold text-slate-900 dark:text-slate-50  tabular-nums">
-                {formatTime(elapsedSeconds)}
-              </span>
+              <SessionTimer
+                startTimeRef={sessionStartTimeRef}
+                active={isStarted && !isCompleted}
+                className="text-xs font-bold text-slate-900 dark:text-slate-50  tabular-nums"
+              />
             </div>
 
             <button
@@ -3353,7 +3347,7 @@ interface RedesignedLiveAndPYQTestViewProps {
   setReviewStates: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   visitedStates: Record<string, boolean>;
   setVisitedStates: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
-  elapsedSeconds: number;
+  sessionStartTimeRef: React.MutableRefObject<number | null>;
   onUpdateProgress: (questionId: string, isCorrect: boolean, selectedOption: number) => void;
   onToggleBookmark: (questionId: string, tag?: BookmarkReasonTag | null) => void;
   isBookmarked: boolean;
@@ -3386,7 +3380,7 @@ function RedesignedLiveAndPYQTestView({
   setReviewStates,
   visitedStates,
   setVisitedStates,
-  elapsedSeconds,
+  sessionStartTimeRef,
   onUpdateProgress,
   onToggleBookmark,
   isBookmarked,
@@ -3501,32 +3495,16 @@ function RedesignedLiveAndPYQTestView({
   const notAnsweredCount = Math.max(0, visitedCount - answeredCount);
   const notVisitedCount = Math.max(0, totalQuestions - visitedCount);
 
-  // Time Limit and Countdown Timer
+  // Time Limit and Countdown Timer (ticking & auto-submit live inside ExamCountdown leaf component)
   const timeLimitMinutes = session.timeLimitMinutes || (isLive ? 120 : 180);
   const totalLimitSecs = timeLimitMinutes * 60;
-  const remainingSecs = Math.max(0, totalLimitSecs - elapsedSeconds);
-  const isTimeUrgent = totalLimitSecs > 0 && remainingSecs <= 300; // < 5 mins left
-
-  const formatCountdown = (secs: number) => {
-    const safeSecs = Math.max(0, Math.floor(Number(secs) || 0));
-    const h = Math.floor(safeSecs / 3600);
-    const m = Math.floor((safeSecs % 3600) / 60);
-    const s = safeSecs % 60;
-    if (h > 0) {
-      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  };
-
   const hasAutoSubmittedRef = useRef(false);
-
-  // Auto-submit when countdown timer reaches zero (fires exactly once)
-  useEffect(() => {
-    if (totalLimitSecs > 0 && elapsedSeconds >= totalLimitSecs && !hasAutoSubmittedRef.current) {
+  const handleAutoSubmit = () => {
+    if (!hasAutoSubmittedRef.current) {
       hasAutoSubmittedRef.current = true;
       onConfirmSubmit();
     }
-  }, [elapsedSeconds, totalLimitSecs, onConfirmSubmit]);
+  };
 
   // Mark current question visited
   useEffect(() => {
@@ -3701,16 +3679,13 @@ function RedesignedLiveAndPYQTestView({
 
         <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Timer with Warning State */}
-          <div
-            className={`min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2  tabular-nums font-bold text-sm transition-ui shadow-2xs ${
- isTimeUrgent
- ? 'bg-rose-700 text-white border-rose-800'
- : 'bg-[var(--disha-bg-subtle)] border-slate-200 dark:border-ink-600 text-slate-900 dark:text-slate-50'
- }`}
-          >
-            <Clock size={14} className={isTimeUrgent ? '' : 'text-disha-purple dark:text-disha-purple-light'} />
-            <span>{formatCountdown(remainingSecs)}</span>
-          </div>
+          <ExamCountdown
+            startTimeRef={sessionStartTimeRef}
+            totalLimitSecs={totalLimitSecs}
+            active={true}
+            onExpire={handleAutoSubmit}
+            variant="live-header"
+          />
 
           <button
             type="button"

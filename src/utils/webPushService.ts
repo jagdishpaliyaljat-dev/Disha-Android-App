@@ -229,6 +229,7 @@ export function setupDailyStudyNotificationTimer(
   let timerId: any = null;
 
   const checkAndTrigger = () => {
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
     const now = new Date();
     const [targetHour, targetMin] = timeStr.split(":").map(Number);
     if (

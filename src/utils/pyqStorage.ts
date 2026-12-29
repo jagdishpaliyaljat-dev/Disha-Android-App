@@ -94,24 +94,84 @@ export function loadLocalPYQPapers(): PYQPaper[] {
   }
 }
 
+const NON_EMPTY_QUESTIONS_RE = /"questions"\s*:\s*\[(?!\s*\])/;
+let pyqPersistGeneration = 0;
+
+function buildPYQMetadataOnly(papers: PYQPaper[]): PYQPaper[] {
+  return (papers || []).map((p) => ({
+    ...p,
+    questionCount:
+      typeof p.questionCount === "number" && p.questionCount > 0
+        ? p.questionCount
+        : Array.isArray(p.questions)
+          ? p.questions.length
+          : 0,
+    questions: [],
+  }));
+}
+
+function readLegacyPYQPapersWithQuestions(): PYQPaper[] {
+  if (typeof localStorage === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(PYQ_PAPERS_STORAGE_KEY);
+    if (!raw || !NON_EMPTY_QUESTIONS_RE.test(raw)) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (p): p is PYQPaper =>
+        Boolean(p && p.id && Array.isArray(p.questions) && p.questions.length > 0)
+    );
+  } catch {
+    return [];
+  }
+}
+
 export function saveLocalPYQPapers(papers: PYQPaper[]): void {
   inMemoryPYQPapers = papers;
-  safeSetLocalStorageItem(
-    PYQ_PAPERS_STORAGE_KEY,
-    JSON.stringify(papers),
-    () => {
-      const lightweight = (papers || []).map((p) => ({
-        ...p,
-        questions: (p.questions || []).map((q) => ({
-          id: q.id,
-          text: q.text,
-          options: q.options,
-          correctIndex: q.correctIndex,
-        })),
-      }));
-      return JSON.stringify(lightweight);
+  const gen = ++pyqPersistGeneration;
+
+  // Collect papers that carry full questions[], and also rescue any unmigrated legacy
+  // questions still living in localStorage for surviving paper IDs (upgrade safety).
+  const toPersistMap = new Map<string, PYQPaper>();
+  const survivingIds = new Set<string>();
+  for (const p of papers || []) {
+    if (!p || !p.id) continue;
+    survivingIds.add(p.id);
+    if (Array.isArray(p.questions) && p.questions.length > 0) {
+      toPersistMap.set(p.id, p);
     }
-  );
+  }
+  for (const legacy of readLegacyPYQPapersWithQuestions()) {
+    if (survivingIds.has(legacy.id) && !toPersistMap.has(legacy.id)) {
+      toPersistMap.set(legacy.id, legacy);
+    }
+  }
+
+  const papersToPersist = Array.from(toPersistMap.values());
+  if (papersToPersist.length === 0) {
+    // Safe to write metadata-only immediately: neither the incoming list nor legacy
+    // localStorage contains unpersisted questions for surviving papers.
+    safeSetLocalStorageItem(PYQ_PAPERS_STORAGE_KEY, JSON.stringify(buildPYQMetadataOnly(papers)));
+    return;
+  }
+
+  // Keep existing localStorage intact until IndexedDB commits STORES.PYQS (F15 upgrade safety).
+  // Stripping questions[] before IDB resolves creates a crash/kill data-loss window.
+  import("./localDatabaseEngine")
+    .then(({ saveLocalPYQPapers: saveIdbPYQPapers }) => saveIdbPYQPapers(papersToPersist))
+    .then(() => {
+      if (gen !== pyqPersistGeneration) return;
+      safeSetLocalStorageItem(
+        PYQ_PAPERS_STORAGE_KEY,
+        JSON.stringify(buildPYQMetadataOnly(inMemoryPYQPapers || papers))
+      );
+    })
+    .catch((err) => {
+      console.warn(
+        "[PYQStorage] IndexedDB PYQ persist failed; keeping localStorage copy intact:",
+        err
+      );
+    });
 }
 
 export function loadLocalPYQAttempts(): PYQPaperAttempt[] {
@@ -390,11 +450,45 @@ export async function fetchMCQsByPYQPaper(paperId: string): Promise<any[]> {
     return found.questions;
   }
 
+  // Canonical IndexedDB STORES.PYQS lookup (O(1) by paperId) for instant offline access (F15)
+  try {
+    const { getLocalPYQPaperById } = await import("./localDatabaseEngine");
+    const idbPaper = await getLocalPYQPaperById(paperId);
+    if (idbPaper && Array.isArray(idbPaper.questions) && idbPaper.questions.length > 0) {
+      if (inMemoryPYQPapers) {
+        inMemoryPYQPapers = inMemoryPYQPapers.map((p) =>
+          p.id === paperId ? { ...p, questions: idbPaper.questions } : p
+        );
+      }
+      return idbPaper.questions;
+    }
+  } catch {}
+
+  const cacheFetchedQuestions = (questions: any[]) => {
+    if (!Array.isArray(questions) || questions.length === 0) return;
+    if (found) {
+      const updatedPaper: PYQPaper = {
+        ...found,
+        questionCount: Math.max(found.questionCount || 0, questions.length),
+        questions,
+      };
+      if (inMemoryPYQPapers) {
+        inMemoryPYQPapers = inMemoryPYQPapers.map((p) =>
+          p.id === paperId ? updatedPaper : p
+        );
+      }
+      import("./localDatabaseEngine")
+        .then(({ upsertLocalPYQPaper }) => upsertLocalPYQPaper(updatedPaper))
+        .catch(() => {});
+    }
+  };
+
   // Try zero-egress Cloudflare R2 per-paper JSON first
   try {
     const { fetchR2PyqPaperQuestions } = await import("./r2CurriculumLoader");
     const r2Questions = await fetchR2PyqPaperQuestions(paperId);
     if (Array.isArray(r2Questions) && r2Questions.length > 0) {
+      cacheFetchedQuestions(r2Questions);
       return r2Questions;
     }
   } catch {}
@@ -408,6 +502,7 @@ export async function fetchMCQsByPYQPaper(paperId: string): Promise<any[]> {
         .single();
 
       if (!error && data && Array.isArray(data.questions)) {
+        cacheFetchedQuestions(data.questions);
         return data.questions;
       }
     } catch (err) {

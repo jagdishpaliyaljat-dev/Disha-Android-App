@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { createRequire } from 'module';
+import fs from 'node:fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -29,13 +30,45 @@ export default defineConfig(({ command }) => {
         },
       },
       {
+        name: 'prune-legacy-katex-and-android-assets',
+        enforce: 'post' as const,
+        generateBundle(_options: unknown, bundle: Record<string, { type: string; fileName?: string; source?: string | Uint8Array }>) {
+          // Chrome 74+ supports .woff2 natively; drop duplicate KaTeX .ttf/.woff fonts (~817 KB savings).
+          for (const [key, asset] of Object.entries(bundle)) {
+            if (asset.type === 'asset' && /^assets\/KaTeX_.*\.(?:ttf|woff)$/i.test(asset.fileName || '')) {
+              delete bundle[key];
+            } else if (asset.type === 'asset' && asset.fileName?.endsWith('.css') && typeof asset.source === 'string') {
+              if (asset.source.includes('KaTeX_')) {
+                asset.source = asset.source
+                  .replace(/,?\s*url\([^)]*KaTeX_[^)]*\.(?:woff|ttf)\)\s*format\(["'](?:woff|truetype)["']\)/gi, '');
+              }
+            }
+          }
+        },
+        closeBundle() {
+          if (process.env.VITE_APP_TARGET !== 'android') return;
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          if (!fs.existsSync(distDir)) return;
+          for (const entry of fs.readdirSync(distDir)) {
+            if (/^apple-touch-startup-.*\.png$/i.test(entry) || /^og-preview\./i.test(entry) || entry === 'og') {
+              fs.rmSync(path.join(distDir, entry), { recursive: true, force: true });
+            }
+          }
+        },
+      },
+      {
         name: 'non-blocking-css',
         enforce: 'post' as const,
         transformIndexHtml(html: string) {
+          // Strip dev-only Vite HMR WebSocket patch in production builds so Capacitor (https://localhost) never runs it (F10).
+          const prodHtml =
+            command === 'build'
+              ? html.replace(/\s*<script[^>]*src=["']\/boot\/bootstrap-guard\.js["'][^>]*><\/script>/gi, '')
+              : html;
           // CSP script-src forbids inline event handlers (onload="..."), so do
           // not rewrite stylesheet links into inline-handler preload hacks.
           // Minify any remaining inline JS only if present (data JSON-LD is skipped).
-          return html.replace(
+          return prodHtml.replace(
             /<script(?![^>]*\b(?:src|type="application\/ld\+json")=)([^>]*)>([\s\S]*?)<\/script>/gi,
             (_match, attrs, code) => {
               const trimmed = code.trim();
@@ -165,6 +198,9 @@ export default defineConfig(({ command }) => {
             '**/assets/smartArticleImporter-*.js',
             '**/assets/aiProviderService-*.js',
             '**/assets/RichText-*.js',
+            '**/assets/KaTeXMath-*.js',
+            '**/assets/KaTeXMath-*.css',
+            '**/assets/katex-*.js',
             '**/assets/GfmMarkdown-*.js',
             '**/fonts/kalam-*.woff2',
           ],
@@ -361,7 +397,6 @@ export default defineConfig(({ command }) => {
         'motion',
         'lucide-react', 
         'canvas-confetti',
-        'd3',
         'dompurify',
         'katex',
         'jspdf',
@@ -372,13 +407,60 @@ export default defineConfig(({ command }) => {
         'react-window'
       ],
     },
+    esbuild: command === 'build'
+      ? {
+          drop: ['debugger'],
+          pure: ['console.log', 'console.debug', 'console.info'],
+        }
+      : undefined,
     build: {
       // Android 10 (API 29) stock System WebView ships Chromium 74, which fails with SyntaxError on ES2020 `?.` / `??`.
       target: 'chrome74',
       cssTarget: 'chrome74',
       cssMinify: true,
+      minify: 'esbuild',
       sourcemap: command === 'build' ? 'hidden' : false,
-      modulePreload: { polyfill: false },
+      modulePreload: {
+        polyfill: false,
+        resolveDependencies: (_filename, deps) => {
+          const skip = [
+            'vendor-supabase',
+            'supabase-',
+            'supabaseSyncService',
+            'featureAccessService',
+            'premiumConfigService',
+            'posthogInit',
+            'sentryInit',
+            'broadcastNotificationService',
+            'notificationsStorage',
+            'notificationDestinations',
+            'localDatabaseEngine',
+            'questionsStorage',
+            'indexedDbCache',
+            'syncStorage',
+            'cleanSlate',
+            'safeStorage',
+            'purify.es',
+            'svgSanitizer',
+            'examDetector',
+            'tableUtils',
+            'dedupe',
+            'userProfileStorage',
+            'api-',
+            'curriculumUtils',
+            'storage-',
+            'routeNavigation',
+            'mobileAuthService',
+            'siteConfig',
+            'versionUtils',
+            'timeoutRace',
+            'questions-',
+            'dist-',
+            'esm-',
+          ];
+          return deps.filter((dep) => !skip.some((token) => dep.includes(token)));
+        },
+      },
       chunkSizeWarningLimit: 1200,
       rollupOptions: command === 'build' ? {
         output: {

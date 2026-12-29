@@ -108,7 +108,7 @@
             android:value="@string/facebook_client_token" />
         <meta-data
             android:name="com.facebook.sdk.AutoInitEnabled"
-            android:value="true" />
+            android:value="false" />
         <meta-data
             android:name="com.facebook.sdk.AutoLogAppEventsEnabled"
             android:value="true" />

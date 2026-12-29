@@ -180,7 +180,6 @@
     color: var(--disha-text-primary);
     font-family: var(--font-sans);
     font-feature-settings: "kern" 1, "liga" 1;
-    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;

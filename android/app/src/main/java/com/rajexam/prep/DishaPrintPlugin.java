@@ -24,9 +24,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @CapacitorPlugin(name = "DishaPrint")
 public class DishaPrintPlugin extends Plugin {
     private WebView activePrintWebView;
+    private boolean printDialogActive = false;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private void destroyPrintWebView() {
+        printDialogActive = false;
         if (activePrintWebView != null) {
             try {
                 activePrintWebView.stopLoading();
@@ -57,6 +59,9 @@ public class DishaPrintPlugin extends Plugin {
                     .build();
 
             printManager.print(jobName, adapter, attributes);
+            if (targetWebView == activePrintWebView) {
+                printDialogActive = true;
+            }
             call.resolve();
         } catch (Exception error) {
             call.reject("Could not open the print dialog", error);
@@ -138,6 +143,14 @@ public class DishaPrintPlugin extends Plugin {
                 call.reject("Could not prepare document for printing", error);
             }
         });
+    }
+
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        if (printDialogActive && activePrintWebView != null) {
+            mainHandler.postDelayed(this::destroyPrintWebView, 300);
+        }
     }
 
     @Override

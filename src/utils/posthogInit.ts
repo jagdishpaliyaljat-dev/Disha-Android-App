@@ -47,19 +47,27 @@ function loadAndInitPostHog(): Promise<PostHog | null> {
     .then((mod) => {
       const ph = mod.default;
       const native = isNativePlatform();
+      const isLowEnd =
+        typeof document !== "undefined" &&
+        document.documentElement.classList.contains("disha-low-end");
 
       ph.init(POSTHOG_KEY!.trim(), {
         api_host: POSTHOG_HOST,
         // SPA routes are tracked explicitly via trackPageView() in analytics.ts
         capture_pageview: false,
         capture_pageleave: true,
-        autocapture: true,
+        autocapture: !isLowEnd,
+        disable_session_recording: isLowEnd,
         person_profiles: "identified_only",
         // Capacitor WebView restarts can drop cookies; localStorage keeps identity intact
         persistence: native ? "localStorage" : "localStorage+cookie",
-        session_recording: {
-          maskAllInputs: true,
-        },
+        ...(isLowEnd
+          ? {}
+          : {
+              session_recording: {
+                maskAllInputs: true,
+              },
+            }),
         loaded: (instance) => {
           instance.register({
             app_version: APP_VERSION,

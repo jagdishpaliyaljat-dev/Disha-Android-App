@@ -26,3 +26,10 @@
 
 # Hide the original source file name while keeping line numbers intact.
 -renamesourcefileattribute SourceFile
+
+# Strip verbose/debug/info logs from release builds while keeping warnings and errors (F13).
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+}

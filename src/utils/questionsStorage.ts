@@ -427,8 +427,9 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
       }
     }
 
-    // Check quizpro-db-v5 snapshot database if curriculum is still incomplete (< 5000 questions)
-    if (restoredCount < 5000) {
+    // Check legacy disha2020-db-v5 snapshot database at most once if curriculum is incomplete (< 5000 questions)
+    const legacyV5Empty = safeGetLocalStorageItem("disha_legacy_v5_empty_v1") === "1";
+    if (restoredCount < 5000 && !legacyV5Empty) {
       try {
         const { getAllRecords, SNAPSHOT_STORES } = await import("../services/snapshot/indexedDbV5");
         const v5Mcqs = await getAllRecords(SNAPSHOT_STORES.MCQS);
@@ -436,7 +437,9 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
         const v5Chs = await getAllRecords(SNAPSHOT_STORES.CHAPTERS);
         const v5Tops = await getAllRecords(SNAPSHOT_STORES.TOPICS);
 
-        if (Array.isArray(v5Mcqs) && v5Mcqs.length >= 500) {
+        if (!Array.isArray(v5Mcqs) || v5Mcqs.length < 500) {
+          safeSetLocalStorageItem("disha_legacy_v5_empty_v1", "1");
+        } else if (Array.isArray(v5Mcqs) && v5Mcqs.length >= 500) {
           if (storeSaveGeneration !== hydrationStartGeneration) {
             return Object.assign({}, inMemoryQuestionsStore, {
               __restoredFromIdb: restored,

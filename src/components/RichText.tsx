@@ -1,8 +1,5 @@
 import React from "react";
-import DOMPurify from 'dompurify';
-import katex from 'katex';
 import { Ruler } from 'lucide-react';
-import 'katex/dist/contrib/mhchem.min.js';
 
 import {
   isEligibleEnglishWord,
@@ -14,7 +11,6 @@ import {
   isPipeTableSeparatorLine,
   parseLatexTabular,
   ParsedStructuredTable,
-  prepareMathForKaTeX,
   splitPipeTableRow,
 } from "../utils/tableUtils";
 
@@ -26,24 +22,23 @@ export interface RichTextProps {
   enablePronunciation?: boolean;
 }
 
-const KATEX_SANITIZE_CONFIG = {
-  USE_PROFILES: { html: true, mathMl: true, svg: true },
-  ADD_TAGS: [
-    'semantics', 'annotation', 'mrow', 'mi', 'mn', 'mo', 'mfrac', 'msup', 'msub',
-    'msubsup', 'msqrt', 'mroot', 'mtable', 'mtr', 'mtd', 'mtext', 'mspace',
-    'mpadded', 'mstyle', 'mover', 'munder', 'munderover', 'mfenced', 'menclose',
-    'mphantom', 'mlabeledtr',
-  ],
-  ADD_ATTR: [
-    'encoding', 'xmlns', 'display', 'mathvariant', 'stretchy', 'fence',
-    'separator', 'lspace', 'rspace', 'columnalign', 'rowalign', 'columnspacing',
-    'rowspacing', 'columnlines', 'rowlines', 'frame', 'aria-hidden', 'style',
-    'viewBox', 'preserveAspectRatio', 'd', 'fill', 'stroke', 'stroke-width',
-    'width', 'height', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'r', 'cx', 'cy',
-    'minsize', 'maxsize', 'accent', 'accentunder', 'scriptlevel', 'displaystyle',
-    'columnspan', 'rowspan', 'form', 'symmetric', 'movablelimits', 'largeop',
-  ],
-};
+const MAYBE_MATH_RE = /[$\\^_{}]|\\begin\{/;
+const MAYBE_RICH_RE = /[$\\^_{}|]|<(?:sup|sub)\b|\[(?:image|diagram|चित्र)\s*[:：]/i;
+
+let cachedRenderKaTeXHtml: ((math: string, displayMode: boolean) => string | null) | null = null;
+let katexLoadPromise: Promise<typeof import("./KaTeXMath")> | null = null;
+
+export function preloadKaTeX(): Promise<typeof import("./KaTeXMath")> {
+  if (!katexLoadPromise) {
+    katexLoadPromise = import("./KaTeXMath").then((mod) => {
+      cachedRenderKaTeXHtml = mod.renderKaTeXHtml;
+      return mod;
+    });
+  }
+  return katexLoadPromise;
+}
+
+const LazyKaTeXMath = React.lazy(() => preloadKaTeX());
 
 const PronounceableWord: React.FC<{ word: string }> = React.memo(({ word }) => {
   const [isPlaying, setIsPlaying] = React.useState(false);
@@ -290,27 +285,31 @@ export const RichText: React.FC<RichTextProps> = React.memo(({
   enablePronunciation = true,
 }) => {
   const targetText = content || text || "";
+  const isPlainFastPath = Boolean(targetText) && !MAYBE_RICH_RE.test(targetText);
+  const maybeHasMath = Boolean(targetText) && MAYBE_MATH_RE.test(targetText);
   const segments = React.useMemo(
-    () => parseRichTextSegments(targetText, inline),
-    [targetText, inline]
+    () => (isPlainFastPath ? [] : parseRichTextSegments(targetText, inline)),
+    [targetText, inline, isPlainFastPath]
   );
   if (!targetText) return null;
 
   const renderKaTeX = (math: string, displayMode: boolean) => {
-    const prepared = prepareMathForKaTeX(math);
-    if (!prepared) return null;
-    try {
-      const rendered = katex.renderToString(prepared, {
-        displayMode,
-        throwOnError: false,
-        strict: false,
-        trust: false,
-      });
-      const html = DOMPurify.sanitize(rendered, KATEX_SANITIZE_CONFIG);
-      return <span dangerouslySetInnerHTML={{ __html: html }} />;
-    } catch {
+    if (!maybeHasMath) {
       return <span>{math}</span>;
     }
+    if (cachedRenderKaTeXHtml) {
+      const html = cachedRenderKaTeXHtml(math, displayMode);
+      return html !== null ? (
+        <span dangerouslySetInnerHTML={{ __html: html }} />
+      ) : (
+        <span>{math}</span>
+      );
+    }
+    return (
+      <React.Suspense fallback={<span>{math}</span>}>
+        <LazyKaTeXMath math={math} displayMode={displayMode} />
+      </React.Suspense>
+    );
   };
 
   const renderPlainText = (plain: string, key: number) => {
@@ -333,6 +332,18 @@ export const RichText: React.FC<RichTextProps> = React.memo(({
   };
 
   const WrapperTag = inline ? 'span' : 'div';
+
+  if (isPlainFastPath) {
+    return (
+      <WrapperTag
+        className={`rich-text-container ${
+          inline ? 'inline' : 'block'
+        } whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${className}`}
+      >
+        {renderPlainText(targetText, 0)}
+      </WrapperTag>
+    );
+  }
 
   return (
     <WrapperTag

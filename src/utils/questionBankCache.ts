@@ -262,19 +262,28 @@ export async function saveQuestionsToCache(
       } as CacheMetadata);
     }
 
-    // 3. Update global question bank bundle (capped to prevent monolithic JSON heap bloat at scale)
+    // 3. Populate global preview bundle only until capped at MAX_GLOBAL_MONOLITHIC_CACHE_SIZE
+    // so subsequent topic saves avoid reading, deduping, and rewriting 500 questions every time (F7).
     const globalKey = "bank:all_questions";
-    const existingGlobal = (await questionBankStore.getItem<Question[]>(globalKey)) || [];
-    const mergedGlobal = deduplicateQuestionsList([...existingGlobal, ...validQuestions]);
-    const cappedGlobal = mergedGlobal.slice(0, MAX_GLOBAL_MONOLITHIC_CACHE_SIZE);
-    await questionBankStore.setItem(globalKey, cappedGlobal);
+    const existingGlobalMeta = await questionMetaStore.getItem<CacheMetadata>(`meta:${globalKey}`);
+    const alreadyCapped = Boolean(
+      existingGlobalMeta &&
+        typeof existingGlobalMeta.itemCount === "number" &&
+        existingGlobalMeta.itemCount >= MAX_GLOBAL_MONOLITHIC_CACHE_SIZE
+    );
+    if (!alreadyCapped) {
+      const existingGlobal = (await questionBankStore.getItem<Question[]>(globalKey)) || [];
+      const mergedGlobal = deduplicateQuestionsList([...existingGlobal, ...validQuestions]);
+      const cappedGlobal = mergedGlobal.slice(0, MAX_GLOBAL_MONOLITHIC_CACHE_SIZE);
+      await questionBankStore.setItem(globalKey, cappedGlobal);
 
-    // Save global metadata with true count
-    await questionMetaStore.setItem(`meta:${globalKey}`, {
-      cachedAt: now,
-      itemCount: mergedGlobal.length,
-      source,
-    } as CacheMetadata);
+      // Save global metadata with true count
+      await questionMetaStore.setItem(`meta:${globalKey}`, {
+        cachedAt: now,
+        itemCount: mergedGlobal.length,
+        source,
+      } as CacheMetadata);
+    }
 
     // Track list of all cached topic IDs
     const existingTopicKeys = (await questionMetaStore.getItem<string[]>("index:topic_keys")) || [];

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { ExamCountdown } from "./ui/SessionTimer";
 import {
   Chapter,
   Question,
@@ -122,6 +123,11 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
   const [currentIdx, setCurrentIdx] = useState<number>(0);
   const [questionStates, setQuestionStates] = useState<Record<string, QuestionState>>({});
   const [remainingSeconds, setRemainingSeconds] = useState<number>(120 * 60);
+  const examEndMsRef = useRef<number | null>(null);
+  const getLiveRemainingSeconds = () => {
+    if (examEndMsRef.current === null) return remainingSeconds;
+    return Math.max(0, Math.ceil((examEndMsRef.current - Date.now()) / 1000));
+  };
   const [totalExamDurationMinutes, setTotalExamDurationMinutes] = useState<number>(120);
   const [negativeMarkValue, setNegativeMarkValue] = useState<number>(0.33);
 
@@ -203,27 +209,9 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
       return;
     }
     hasSubmittedRef.current = false;
-
-    const examEndMs = Date.now() + remainingSeconds * 1000;
-    const syncRemaining = () => {
-      const next = Math.max(0, Math.ceil((examEndMs - Date.now()) / 1000));
-      setRemainingSeconds(next);
-      if (next <= 0) {
-        if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
-        handleTimeExpiredRef.current();
-      }
-    };
-
-    timerIntervalRef.current = setInterval(syncRemaining, 1000);
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") syncRemaining();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-
-    return () => {
-      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
+    if (examEndMsRef.current === null) {
+      examEndMsRef.current = Date.now() + remainingSeconds * 1000;
+    }
   }, [screen]);
 
   // Active exam back-button & accidental tab-close protection
@@ -329,6 +317,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
     setActiveQuestionIds(selectedQuestionIds);
     setTotalExamDurationMinutes(targetDurationMinutes);
     setRemainingSeconds(targetDurationMinutes * 60);
+    examEndMsRef.current = Date.now() + targetDurationMinutes * 60 * 1000;
     setNegativeMarkValue(targetNegativeMarking);
     setCurrentIdx(0);
 
@@ -477,8 +466,10 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
       }
     });
 
+    const liveRemaining = getLiveRemainingSeconds();
+    setRemainingSeconds(liveRemaining);
     if (recordedAny) {
-      const totalElapsedSecs = Math.max(1, totalExamDurationMinutes * 60 - remainingSeconds);
+      const totalElapsedSecs = Math.max(1, totalExamDurationMinutes * 60 - liveRemaining);
       flushStudentWriteBuffer({
         trigger: "test_submission",
         sessionMeta: {
@@ -806,7 +797,6 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
   // 2. ACTIVE CBT EXAM SIMULATION INTERFACE
   // ─────────────────────────────────────────────────────────────
   if (screen === "active-exam") {
-    const isTimeUrgent = remainingSeconds <= 300; // < 5 mins left
     const qState = currentQuestionId ? questionStates[currentQuestionId] : null;
 
     return (
@@ -833,16 +823,13 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
 
           {/* Center: Live Countdown Timer - Prominent on Mobile */}
           <div className="absolute left-1/2 -translate-x-1/2 flex items-center">
-            <div
-              className={`px-3 sm:px-5 py-1.5 rounded-2xl border flex items-center gap-1.5 tabular-nums font-bold text-sm sm:text-lg shadow-xs transition-ui duration-300 ${
- isTimeUrgent
- ? "bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 animate-pulse scale-105"
- : "bg-slate-100 dark:bg-ink-700 border-slate-200 dark:border-ink-600 text-slate-800 dark:text-slate-100"
- }`}
-            >
-              <Clock className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isTimeUrgent ? "text-rose-600 dark:text-rose-400" : "text-amber-700"}`} />
-              <span>{formatCountdown(remainingSeconds)}</span>
-            </div>
+            <ExamCountdown
+              endTimeRef={examEndMsRef}
+              totalLimitSecs={totalExamDurationMinutes * 60}
+              active={screen === "active-exam"}
+              onExpire={() => handleTimeExpiredRef.current()}
+              variant="full-exam-header"
+            />
           </div>
 
           {/* Right Actions: Palette Drawer & Submit */}
@@ -1215,7 +1202,13 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
                 </div>
                 <div className="flex justify-between items-center text-amber-700 font-bold pt-1 border-t border-slate-200 dark:border-ink-600">
                   <span>Time Remaining:</span>
-                  <span className="tabular-nums">{formatCountdown(remainingSeconds)}</span>
+                  <ExamCountdown
+                    endTimeRef={examEndMsRef}
+                    totalLimitSecs={totalExamDurationMinutes * 60}
+                    active={showSubmitConfirm && screen === "active-exam"}
+                    variant="plain"
+                    className="tabular-nums"
+                  />
                 </div>
               </div>
 

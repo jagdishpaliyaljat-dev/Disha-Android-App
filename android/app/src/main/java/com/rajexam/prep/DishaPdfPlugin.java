@@ -49,6 +49,47 @@ public class DishaPdfPlugin extends Plugin {
         return name;
     }
 
+    private static final int BASE64_CHUNK_CHARS = 16 * 1024; // multiple of 4
+
+    /**
+     * Streams a base64 string into an OutputStream in fixed 16 KB aligned chunks
+     * so large PDFs do not allocate a full-size byte[] copy on the Java heap (F12).
+     */
+    private static long streamDecodeBase64ToOutput(String cleanBase64, OutputStream out) throws Exception {
+        byte[] encodedChunk = new byte[BASE64_CHUNK_CHARS];
+        int chunkLen = 0;
+        long totalBytes = 0;
+        int strLen = cleanBase64.length();
+
+        for (int i = 0; i < strLen; i++) {
+            char c = cleanBase64.charAt(i);
+            if (c == '\n' || c == '\r' || c == ' ' || c == '\t') {
+                continue;
+            }
+            if (c > 127) {
+                throw new IllegalArgumentException("Invalid character in base64 PDF payload");
+            }
+            encodedChunk[chunkLen++] = (byte) c;
+            if (chunkLen == BASE64_CHUNK_CHARS) {
+                byte[] decoded = Base64.decode(encodedChunk, 0, chunkLen, Base64.DEFAULT);
+                if (decoded != null && decoded.length > 0) {
+                    out.write(decoded);
+                    totalBytes += decoded.length;
+                }
+                chunkLen = 0;
+            }
+        }
+
+        if (chunkLen > 0) {
+            byte[] decoded = Base64.decode(encodedChunk, 0, chunkLen, Base64.DEFAULT);
+            if (decoded != null && decoded.length > 0) {
+                out.write(decoded);
+                totalBytes += decoded.length;
+            }
+        }
+        return totalBytes;
+    }
+
     @PluginMethod
     public void savePdf(PluginCall call) {
         final String rawBase64 = call.getString("base64", "");
@@ -75,12 +116,7 @@ public class DishaPdfPlugin extends Plugin {
                     cleanBase64 = cleanBase64.substring(commaIdx + 1);
                 }
 
-                byte[] pdfBytes = Base64.decode(cleanBase64, Base64.DEFAULT);
-                if (pdfBytes == null || pdfBytes.length == 0) {
-                    call.reject("Decoded PDF bytes are empty");
-                    return;
-                }
-
+                long totalBytes;
                 Uri savedUri;
                 String location;
 
@@ -108,8 +144,15 @@ public class DishaPdfPlugin extends Plugin {
                             call.reject("Could not open Downloads output stream");
                             return;
                         }
-                        out.write(pdfBytes);
+                        totalBytes = streamDecodeBase64ToOutput(cleanBase64, out);
                         out.flush();
+                    }
+
+                    if (totalBytes == 0) {
+                        resolver.delete(pendingUri, null, null);
+                        pendingUri = null;
+                        call.reject("Decoded PDF bytes are empty");
+                        return;
                     }
 
                     ContentValues publishValues = new ContentValues();
@@ -127,8 +170,13 @@ public class DishaPdfPlugin extends Plugin {
                     }
                     File outFile = new File(pdfDir, safeName);
                     try (FileOutputStream out = new FileOutputStream(outFile)) {
-                        out.write(pdfBytes);
+                        totalBytes = streamDecodeBase64ToOutput(cleanBase64, out);
                         out.flush();
+                    }
+                    if (totalBytes == 0) {
+                        outFile.delete();
+                        call.reject("Decoded PDF bytes are empty");
+                        return;
                     }
                     savedUri = FileProvider.getUriForFile(
                         context,
@@ -177,10 +225,15 @@ public class DishaPdfPlugin extends Plugin {
                 result.put("uri", savedUri.toString());
                 result.put("filename", safeName);
                 result.put("location", location);
-                result.put("bytes", pdfBytes.length);
+                result.put("bytes", totalBytes);
                 result.put("opened", opened);
                 call.resolve(result);
             } catch (IllegalArgumentException e) {
+                if (pendingUri != null) {
+                    try {
+                        context.getContentResolver().delete(pendingUri, null, null);
+                    } catch (Exception ignored) {}
+                }
                 call.reject("Invalid base64 PDF payload", e);
             } catch (Exception e) {
                 if (pendingUri != null) {

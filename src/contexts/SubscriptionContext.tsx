@@ -413,6 +413,7 @@ export const SubscriptionProvider: React.FC<{
     window.addEventListener("focus", onFocusRefresh);
 
     const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       if (expiresAtRef.current && new Date(expiresAtRef.current).getTime() <= Date.now()) {
         fetchSubscription();
       }
