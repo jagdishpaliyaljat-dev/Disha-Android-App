@@ -132,10 +132,9 @@ function parseGatewayJson(text: string | undefined): Record<string, unknown> {
 
 /**
  * Direct browser -> Gemini call with the student's OWN key (NoteTube design).
- * Disables unnecessary thinking tokens (`thinkingBudget: 0`) and uses
- * `MEDIA_RESOLUTION_LOW` to fit much longer lectures cleanly inside 1M tokens,
- * with automatic fallback retries if a model rejects either optional field.
- * AQ/OAuth keys get one Bearer retry (NoteTube pattern).
+ * Disables unnecessary thinking tokens (`thinkingBudget: 0`) for much faster
+ * structured JSON output, with an automatic fallback retry if a model rejects
+ * `thinkingConfig`. AQ/OAuth keys get one Bearer retry (NoteTube pattern).
  */
 async function generateDirectWithUserKey(
   input: GenerateInput,
@@ -145,7 +144,7 @@ async function generateDirectWithUserKey(
   const apiKey = (input.personalKey || '').trim()
   const { language, style, mcqCount } = input.options
   const maxOutputTokens = mcqCount === 'auto' || (typeof mcqCount === 'number' && mcqCount > 30) ? 65536 : 32768
-  const makeBody = (opts: { disableThinking: boolean; lowMediaRes: boolean }) => JSON.stringify({
+  const makeBody = (disableThinking: boolean) => JSON.stringify({
     systemInstruction: { parts: [{ text: NOTES_SYSTEM }] },
     contents: [
       { role: 'user', parts: [{ file_data: { file_uri: input.url } }, { text: prompt }] }
@@ -156,8 +155,7 @@ async function generateDirectWithUserKey(
       maxOutputTokens,
       responseMimeType: 'application/json',
       responseSchema: NOTES_RESPONSE_SCHEMA,
-      ...(opts.lowMediaRes ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : {}),
-      ...(opts.disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+      ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {})
     }
   })
   const controller = new AbortController()
@@ -173,8 +171,7 @@ async function generateDirectWithUserKey(
   try {
     for (const model of models) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
-      let reqOpts = { disableThinking: true, lowMediaRes: true }
-      let body = makeBody(reqOpts)
+      let body = makeBody(true)
       let res: Response
       try {
         res = await fetch(url, {
@@ -183,25 +180,20 @@ async function generateDirectWithUserKey(
           signal: controller.signal,
           body
         })
-        for (let stripPass = 0; stripPass < 2 && res.status === 400; stripPass++) {
+        if (res.status === 400) {
           const peek = (await res.clone().json().catch(() => null)) as { error?: { message?: string } } | null
           const peekMsg = peek?.error?.message || ''
-          const nextOpts = { ...reqOpts }
-          if (reqOpts.lowMediaRes && /media.?resolution|unknown name.*media/i.test(peekMsg)) {
-            nextOpts.lowMediaRes = false
-          } else if (reqOpts.disableThinking && /thinking/i.test(peekMsg)) {
-            nextOpts.disableThinking = false
-          } else {
-            break
+          const isKey400 = /api key not valid|api_key_invalid|api key expired|api_key_service_blocked/i.test(peekMsg)
+          const isToken400 = /exceeds the maximum number of tokens|input token count|context length/i.test(peekMsg)
+          if (!isKey400 && !isToken400) {
+            body = makeBody(false)
+            res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+              signal: controller.signal,
+              body
+            })
           }
-          reqOpts = nextOpts
-          body = makeBody(reqOpts)
-          res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-            signal: controller.signal,
-            body
-          })
         }
         if (res.status === 400 || res.status === 401 || res.status === 403) {
           const peek = (await res.clone().json().catch(() => null)) as { error?: { message?: string } } | null

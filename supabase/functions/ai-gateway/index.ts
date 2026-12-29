@@ -2348,18 +2348,16 @@ Deno.serve(async (req: Request) => {
         const attemptTimeoutMs = Math.min(115_000, remainingMs);
         let res: Response;
         const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`;
-        const makeGeminiBody = (opts: { disableThinking: boolean; lowMediaRes: boolean }) => JSON.stringify({
+        const makeGeminiBody = (disableThinking: boolean) => JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ role: "user", parts: [{ file_data: { file_uri: canonicalVideoUrl } }, { text: prompt }] }],
           generationConfig: {
             temperature: 0.35, topP: 0.95, maxOutputTokens,
             responseMimeType: "application/json", responseSchema,
-            ...(opts.lowMediaRes ? { mediaResolution: "MEDIA_RESOLUTION_LOW" } : {}),
-            ...(opts.disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+            ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
           },
         });
-        let reqOpts = { disableThinking: true, lowMediaRes: true };
-        let geminiBody = makeGeminiBody(reqOpts);
+        let geminiBody = makeGeminiBody(true);
         try {
           res = await fetch(geminiUrl, {
             method: "POST",
@@ -2367,30 +2365,24 @@ Deno.serve(async (req: Request) => {
             signal: AbortSignal.timeout(attemptTimeoutMs),
             body: geminiBody,
           });
-          // Cleanly strip optional thinkingConfig / mediaResolution flags if a
-          // specific Gemini model rejects them, so we never confuse config
-          // incompatibilities with an invalid YouTube video.
-          for (let stripPass = 0; stripPass < 2 && res.status === 400; stripPass++) {
+          // Gemini v1beta often returns a generic "Request contains an invalid
+          // argument." message without naming thinkingConfig — strip it and
+          // retry once before treating the 400 as a video rejection.
+          if (res.status === 400) {
             const peek = await res.clone().json().catch(() => null) as any;
             const peekMsg = String(peek?.error?.message || "");
-            const nextOpts = { ...reqOpts };
-            if (reqOpts.lowMediaRes && /media.?resolution|unknown name.*media/i.test(peekMsg)) {
-              nextOpts.lowMediaRes = false;
-            } else if (reqOpts.disableThinking && /thinking/i.test(peekMsg)) {
-              nextOpts.disableThinking = false;
-            } else {
-              break;
-            }
+            const isKey400 = /api key not valid|api_key_invalid|api key expired|api_key_service_blocked/i.test(peekMsg);
+            const isToken400 = /exceeds the maximum number of tokens|input token count|context length/i.test(peekMsg);
             const leftMs = VN_WALL_BUDGET_MS - (Date.now() - t0);
-            if (leftMs < 10_000) break;
-            reqOpts = nextOpts;
-            geminiBody = makeGeminiBody(reqOpts);
-            res = await fetch(geminiUrl, {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "x-goog-api-key": candidate.api_key },
-              signal: AbortSignal.timeout(Math.min(115_000, leftMs)),
-              body: geminiBody,
-            });
+            if (!isKey400 && !isToken400 && leftMs >= 10_000) {
+              geminiBody = makeGeminiBody(false);
+              res = await fetch(geminiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "x-goog-api-key": candidate.api_key },
+                signal: AbortSignal.timeout(Math.min(115_000, leftMs)),
+                body: geminiBody,
+              });
+            }
           }
           // Newer "AQ." auth keys and OAuth tokens are rejected in the
           // x-goog-api-key header but accepted as a Bearer token — retry once

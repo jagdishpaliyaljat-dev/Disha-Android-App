@@ -591,7 +591,7 @@
     "src/features/aiVideoNotes/lib/backgroundJob.ts": "dc7addd853d64a2b3a1e385c9f70fef9fe7a63dd6cf94ca3412715e76a92d697",
     "src/features/aiVideoNotes/lib/coins.test.ts": "a14c1dc2be40539546a0d91c3db094b45f34f377303f1ddcd2f2f06c890dc01a",
     "src/features/aiVideoNotes/lib/coins.ts": "d07adee99d4176bf4dd5e8e8c1834d0f9764e0e46836edeb193044607e7c6c60",
-    "src/features/aiVideoNotes/lib/engine.ts": "5ac9065794d3fa2a28df4576a3d5696ba9469fd446f79352e6a3f5b8f82b1d01",
+    "src/features/aiVideoNotes/lib/engine.ts": "1bfeac19ea999220fa44a26c4976e814a692d7dcf3ec809f790c5440b955fc4f",
     "src/features/aiVideoNotes/lib/format.test.ts": "5ae9546f07fb587f6570fc18527c7a618c5f1617d517ea68c758167c5d372768",
     "src/features/aiVideoNotes/lib/format.ts": "5a95aa98c3a14bf5ce04099fed90183bb927e6858ce54cdc36182686b14ec6d9",
     "src/features/aiVideoNotes/lib/localdb.ts": "b5d648add513e17118188751ea0fb1da0f3db3611d9bb5c3aed35af8b9ff63ab",
@@ -784,7 +784,7 @@
     "supabase/functions/admin-crm-config/index.ts": "581258f206cb5d04c3ce58648d555e78014d5e163fe8c4c1923f795c3f21385d",
     "supabase/functions/admin-manage-orders/index.ts": "deb34e58b145e8227bd75e1193c180aff6e8ee1ee4b3e1e671412f261fcf71ed",
     "supabase/functions/admob-reporting-sync/index.ts": "05cbf6d1b3addaea01d0422250abc488366c14b4170e6978ef3615fe5b39b427",
-    "supabase/functions/ai-gateway/index.ts": "ee02fb660324c97859344477c0c16216dcc2adb0fb428611f0950bd578040e74",
+    "supabase/functions/ai-gateway/index.ts": "3db45430eadbd4bf07e7abbf3f99b0df7f04846c5fa4cebd3a21b30a97c6b634",
     "supabase/functions/auto-inactive-reminder/index.ts": "4f105c73fd8dae47b56373647247eb7fe668a8a7c50d878f4acc0832ad8ce56a",
     "supabase/functions/cashfree-activate-premium/index.ts": "05a7ac7646834da444ee88d682ebf3920db7f27b3717f1f6df66ce1c1e165909",
     "supabase/functions/cashfree-reconcile/index.ts": "5ddc327c1672dbb97060bc92d3051d759b1c86aaaa7ea81cd1a27dc65998303c",
@@ -949,7 +949,7 @@
     "tests/ai-proxy-user-quota.test.ts": "331f48a260cfaad39416cd9abd572ba9988ac940414f97d698d179d6311da4e6",
     "tests/ai-telemetry-and-dashboard-fixes.test.ts": "30205e75a4a810e0030d3ee343b09fb2388dbe4755c7d26ab3706319103f2fd8",
     "tests/ai-text-format-import.test.ts": "21c46e998b47dca2e8bdd6ff162b175f3b58b3b50ea856e823c973e889d6ef01",
-    "tests/ai-video-notes-providers.test.ts": "d18689d56fa68acd8cdf6591b67d3a921113056874956a53ae9ba309a66ad960",
+    "tests/ai-video-notes-providers.test.ts": "953b52bf7163431519f9dab497be64391095e6c55864c6830d3f4496ee868cc6",
     "tests/ai-weakness-prescription.test.ts": "6a4410397bf34ae28def6718488feb23f05a2a97a3155e962ad424d29ed447db",
     "tests/alerts-redesign.test.tsx": "d5cb3f6b7a132faa03cd567af821acdd05537daab89a60a3dec06615035fa4f0",
     "tests/analysis-report-summary-ui.test.tsx": "72e4a7bba6022659985a3ac8640980fe416315eef9574b57902e6dd6b63abfc4",
@@ -1151,7 +1151,7 @@
     "vite.config.ts": "d80a88df1392970e05336e3833de5faf87f202de1736a49124720d5e63d10f04",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-29T12:56:20.551Z",
+  "lastSealedAt": "2026-12-29T12:58:24.944Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

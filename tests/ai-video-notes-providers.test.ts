@@ -106,8 +106,8 @@ describe("AI Video Notes: all-provider Admin API pool", () => {
   it("bounds video_notes inside the Edge wall-clock budget and canonicalizes YouTube URLs", () => {
     expect(gatewaySrc).toContain("const VN_WALL_BUDGET_MS = 128_000;");
     expect(gatewaySrc).toContain("canonicalVideoUrl");
-    expect(gatewaySrc).toContain("MEDIA_RESOLUTION_LOW");
-    expect(gatewaySrc).toContain("media.?resolution");
+    expect(gatewaySrc).not.toContain("MEDIA_RESOLUTION_LOW");
+    expect(gatewaySrc).toContain("makeGeminiBody(false)");
     expect(gatewaySrc).toContain("if (!vnIsChunkCall && !vnIsPlanCall && usedToday >= DAILY_LIMIT)");
     expect(gatewaySrc).toContain("shorts|live|embed|v|e");
   });
