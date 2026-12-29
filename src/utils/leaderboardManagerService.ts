@@ -60,6 +60,12 @@ export class LeaderboardManagerService {
     if (!isSupabaseConfigured()) return false;
     if (this.weeklyWriteDenied) return false;
     if (!entry?.userId || entry.userId.startsWith('guest') || entry.userId.startsWith('seed-user-')) return false;
+    try {
+      const { isUserAdmin, loadUserProfile } = await import('./userProfileStorage');
+      if (!isUserAdmin(loadUserProfile())) return false;
+    } catch {
+      return false;
+    }
     const deniedKey = `${this.WEEKLY_WRITE_DENIED_PREFIX}${entry.userId}`;
     if (typeof localStorage !== 'undefined') {
       try {

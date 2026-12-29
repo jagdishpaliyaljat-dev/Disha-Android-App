@@ -3130,12 +3130,12 @@ export async function recordStudentAttempt(attempt: {
       user_id: validUserId,
       topic_id: attempt.topicId || null,
       subject_id: attempt.subjectId || null,
-      score: attempt.score,
-      total_questions: attempt.totalQuestions,
+      score: Math.max(0, Math.round(Number(attempt.score) || 0)),
+      total_questions: Math.max(0, Math.round(Number(attempt.totalQuestions) || 0)),
       mode: normalizedMode,
       ...(attempt.idempotencyKey && validUserId ? { idempotency_key: attempt.idempotencyKey } : {}),
       answers: null,
-      time_spent_seconds: attempt.timeSpentSeconds
+      time_spent_seconds: Math.max(0, Math.round(Number(attempt.timeSpentSeconds) || 0))
     };
 
     // Idempotent write: If client supplied a valid UUID, upsert safely;

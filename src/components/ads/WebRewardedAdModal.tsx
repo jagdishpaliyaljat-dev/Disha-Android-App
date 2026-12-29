@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Gift, Sparkles, X, CheckCircle2, Clock } from 'lucide-react';
+import { Gift, X, CheckCircle2, Clock } from 'lucide-react';
 import { registerWebRewardedHandler, type RewardType } from '../../utils/admobService';
 import { triggerHaptic } from '../../utils/audioFeedback';
 import { isVipProgramEnabled } from '../../services/payment/premiumConfigService';
@@ -126,8 +126,8 @@ export const WebRewardedAdModal: React.FC = () => {
         </div>
 
         <div className="rounded-2xl bg-disha-purple/8 dark:bg-disha-purple/15 border border-disha-purple/20 p-4 space-y-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/80 dark:bg-ink-800 px-2.5 py-0.5 text-[11px] font-semibold text-disha-purple-deep dark:text-disha-purple-light">
-            <Sparkles className="h-3 w-3" /> Quick Exam Tip
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/80 dark:bg-ink-800 px-2.5 py-0.5 text-xs font-semibold text-disha-purple-deep dark:text-disha-purple-light">
+            <Gift className="h-3.5 w-3.5" /> Quick Exam Tip
           </span>
           <p className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
             {STUDY_TIPS[tipIdx]}
@@ -165,10 +165,10 @@ export const WebRewardedAdModal: React.FC = () => {
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-ink-700">
             <div
-              className={`h-full rounded-full transition-all duration-700 ease-linear ${
+              className={`h-full w-full origin-left rounded-full transition-transform duration-700 ease-linear ${
                 isDone ? 'bg-emerald-500' : 'bg-amber-500'
               }`}
-              style={{ width: `${progressPct}%` }}
+              style={{ transform: `scaleX(${Math.max(0, Math.min(1, progressPct / 100))})` }}
             />
           </div>
         </div>
@@ -191,7 +191,7 @@ export const WebRewardedAdModal: React.FC = () => {
           </button>
         </div>
 
-        <p className="text-[11px] text-center text-slate-400 dark:text-slate-500">
+        <p className="text-xs text-center text-slate-400 dark:text-slate-500">
           Native Google AdMob video ads run inside the DishaPYQ Android app.
         </p>
       </div>

@@ -299,11 +299,11 @@ class SyncCoordinatorClass {
                 topic_id: evt.payload?.topicId || null,
                 subject_id: evt.payload?.subjectId || null,
                 ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
-                score: derivedScore,
-                total_questions: derivedTotal,
+                score: Math.max(0, Math.round(Number(derivedScore) || 0)),
+                total_questions: Math.max(0, Math.round(Number(derivedTotal) || 0)),
                 mode: normalizedMode,
                 answers: null,
-                time_spent_seconds: derivedTime,
+                time_spent_seconds: Math.max(0, Math.round(Number(derivedTime) || 0)),
               });
               if (!attErr || attErr.code === "23505") {
                 opCount++;

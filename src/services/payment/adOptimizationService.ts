@@ -250,6 +250,10 @@ export async function saveVersionedAdMobConfig(
   }
 
   try {
+    const { hasSupabaseSession } = await import('../../lib/supabaseGuards');
+    if (!(await hasSupabaseSession())) {
+      return { success: false, error: 'Session expired. Please sign in again to save AdMob config.' };
+    }
     const { data, error } = await supabase.rpc('admin_save_admob_config_versioned', {
       p_config: newVersion.configSnapshot,
       p_summary: summary,
