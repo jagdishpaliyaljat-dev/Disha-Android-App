@@ -1,4 +1,4 @@
-import { Chapter, Question, Subject, MCQSession, FullExamPreset } from "../types";
+import { Chapter, Question, FullExamPreset } from "../types";
 
 export const DEFAULT_EXAM_PRESETS: FullExamPreset[] = [
   {

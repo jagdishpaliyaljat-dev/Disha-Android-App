@@ -1,7 +1,6 @@
 import { ShareData } from "../components/ShareModal";
-import { PYQPaper, LiveTest, Chapter, Subject, Question, NewsArticle, Topic } from "../types";
+import { PYQPaper, LiveTest, Chapter, Question, NewsArticle, Topic } from "../types";
 import { supabase } from "../lib/supabase";
-import { normalizeTable } from "./tableUtils";
 import { loadLocalPYQPapers } from "./pyqStorage";
 import { loadLocalLiveTests } from "./liveTestStorage";
 import { fetchQuestionsByTopic } from "./supabaseSyncService";

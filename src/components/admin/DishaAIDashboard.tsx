@@ -1,21 +1,11 @@
 import React, { useState, useEffect, useMemo } from "react";
 import {
   Bot,
-  Sparkles,
   TrendingUp,
-  Clock,
-  Zap,
   CheckCircle2,
   XCircle,
-  AlertTriangle,
-  RefreshCw,
-  Download,
   Trash2,
   Search,
-  Filter,
-  ArrowUpRight,
-  ChevronRight,
-  Database,
   Cpu,
   Layers,
   Coins,
@@ -24,7 +14,6 @@ import {
   Send,
   Eye,
   X,
-  Check,
 } from "lucide-react";
 import {
   getAIUsageSummary,

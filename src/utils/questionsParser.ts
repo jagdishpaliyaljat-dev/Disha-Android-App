@@ -1,4 +1,4 @@
-import { ParsedQuestionDraft, Question } from "../types";
+import { ParsedQuestionDraft } from "../types";
 import { sanitizeSvgContent } from "./svgSanitizer";
 
 /**

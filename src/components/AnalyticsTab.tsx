@@ -22,7 +22,6 @@ import {
   ArrowLeft,
   Share2,
   AlertTriangle,
-  Sparkles,
   Zap,
   Lock,
   CheckCircle2,

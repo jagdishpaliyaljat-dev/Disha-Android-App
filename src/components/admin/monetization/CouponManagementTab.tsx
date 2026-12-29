@@ -4,14 +4,7 @@ import {
   Plus,
   Trash2,
   Edit2,
-  Check,
-  X,
-  Percent,
-  Calendar,
-  Sparkles,
   RefreshCw,
-  Gift,
-  CheckCircle2,
 } from "lucide-react";
 import { CouponRecord } from "../../../types/monetization";
 import { ConfirmDialog } from "../ConfirmDialog";

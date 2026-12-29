@@ -30,11 +30,9 @@ import {
   BookOpen,
   Flag,
   Lock,
-  Crown,
   ArrowLeft,
 } from "lucide-react";
 import { QuestionReportModal } from "./QuestionReportModal";
-import { isFeatureVipLocked } from "../services/payment/premiumConfigService";
 import { canAccess, trackFeatureUsage } from "../services/payment/featureAccessService";
 import { FeatureAccessDeniedCard } from "./payment/FeatureAccessDeniedCard";
 import { loadUserProfile } from "../utils/userProfileStorage";

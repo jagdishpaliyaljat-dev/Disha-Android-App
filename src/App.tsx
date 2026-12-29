@@ -2,44 +2,34 @@ import * as React from "react";
 import { MotionConfig, motion } from 'motion/react';
 import { useQuestions } from './context/QuestionsContext';
 import { useProgress } from './context/ProgressContext';
-import { 
-  ActiveTab, 
-  AppSettings, 
-  UserProfile, 
+import {
+  ActiveTab,
+  AppSettings,
+  UserProfile,
   MCQSession,
-  Subject,
   Chapter,
   Topic,
   SubTopic,
   Question,
   QuestionProgress,
-  ProgressStore,
   UserQuestionsStore,
   AppNotification,
   BookmarkReasonTag,
 } from './types';
-import { 
-  Home, 
-  BookOpen, 
-  Trophy, 
-  Scan, 
-  BarChart2, 
-  User, 
-  ShieldCheck, 
-  Search, 
-  Sun, 
-  Moon,
-  LogIn, 
-  Bell,
+import {
+  Home,
+  BookOpen,
+  Trophy,
+  Scan,
+  BarChart2,
+  ShieldCheck,
+  LogIn,
   Ban,
   LogOut,
-  Video,
   AlertCircle,
-  Crown,
   FileText,
   RotateCcw,
   Layers,
-  Newspaper,
 } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { AppIcon } from './components/ui/AppIcon';
@@ -57,7 +47,7 @@ const QuestionLandingModal = React.lazy(() =>
 );
 import { AppLogo } from './components/AppLogo';
 import { UserAvatar } from './components/ui/UserAvatar';
-import { BootSplashScreen, ContentLoader, TabContentSkeleton } from './components/ui/LoadingScreen';
+import { BootSplashScreen, TabContentSkeleton } from './components/ui/LoadingScreen';
 import { AdminErrorBoundary } from './components/admin/AdminErrorBoundary';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary';
 import { OverlayErrorBoundary } from './components/OverlayErrorBoundary';
@@ -68,7 +58,6 @@ import { useNavigation } from './hooks/useNavigation';
 import { useCurriculumManager } from './hooks/useCurriculumManager';
 import { useAppFeatures } from './utils/featureControlService';
 import {
-  isFeatureVipLocked,
   isVipProgramEnabled,
   fetchPremiumConfigFromCloud,
   fetchMonetizationConfigFromCloud,
@@ -82,7 +71,7 @@ import {
   syncEntitlementSnapshotFromServer,
   isAdFreeEntitled,
 } from './services/payment/featureAccessService';
-import { fetchFreePlanConfig, fetchSubscriptionPlans } from './services/payment/planManagementService';
+import { fetchSubscriptionPlans } from './services/payment/planManagementService';
 import { showAppToast, showAdminToast, triggerAdminToast, triggerDatabaseSavedToast } from './utils/adminToast';
 import {
   getSupabaseSessionIssuedAtMs,
@@ -114,35 +103,27 @@ import {
   consumeIgnoreNextSentinelPop,
 } from './utils/hardwareBackButton';
 import { prefetchCoreRoutes } from './utils/routePrefetcher';
-import { loadSettingsFromStorage, saveSettingsToStorage, loadProgressFromStorage, saveProgressToStorage, recordStudyAnswerToHistory, loadStudyHistoryFromStorage, saveStudyHistoryToStorage, mergeRealtimeProgressDelta } from './utils/storage';
+import { loadSettingsFromStorage, saveSettingsToStorage, loadProgressFromStorage, saveProgressToStorage, recordStudyAnswerToHistory, loadStudyHistoryFromStorage, mergeRealtimeProgressDelta } from './utils/storage';
 import { clearNotificationsStorage, loadNotifications, saveNotifications, loadDirectPopupShownIds, markDirectPopupShown } from './utils/notificationsStorage';
 import { getTodayDateString, calculateNextProgress } from './utils/revision';
 import { appConfigService, GlobalAppConfig } from './utils/appConfigService';
 const AppUpdateModal = safeLazy<typeof import('./components/AppUpdateModal').AppUpdateModal>(() => import('./components/AppUpdateModal').then((m) => ({ default: m.AppUpdateModal })), 'AppUpdateModal');
 const PlayStoreDownloadModal = safeLazy<typeof import('./components/PlayStoreDownloadModal').PlayStoreDownloadModal>(() => import('./components/PlayStoreDownloadModal').then((m) => ({ default: m.PlayStoreDownloadModal })), 'PlayStoreDownloadModal');
 import { CURRENT_APP_VERSION, checkAppUpdateStatus } from './utils/versionUtils';
-import { trackPageView, detectAndCacheDistrict, trackQuizStart, trackQuizComplete, trackCustomEvent } from './utils/analytics';
+import { trackPageView, detectAndCacheDistrict, trackQuizStart, trackCustomEvent } from './utils/analytics';
 import { triggerHaptic } from './utils/audioFeedback';
-import { 
-  loadUserQuestionsStore, 
-  saveUserQuestionsStore, 
-  getCombinedSubjects, 
-  getCombinedChapters, 
-  getCombinedQuestions, 
-  getCombinedChaptersMap, 
+import {
+  saveUserQuestionsStore,
+  getCombinedSubjects,
+  getCombinedChapters,
+  getCombinedQuestions,
+  getCombinedChaptersMap,
   getCombinedQuestionsMap,
-  addSubject, 
-  editSubject, 
-  deleteSubject, 
-  editChapter, 
-  deleteChapter, 
-  editTopic, 
-  deleteTopic, 
   addSubTopic,
   editSubTopic,
   deleteSubTopic,
-  bulkDeleteQuestions, 
-  bulkMoveQuestions 
+  bulkDeleteQuestions,
+  bulkMoveQuestions,
 } from './utils/questionsStorage';
 import {
   bufferProgressUpdate,

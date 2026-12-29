@@ -1,14 +1,12 @@
 import * as React from "react";
-import { loadUserProfile } from "../../utils/userProfileStorage";
 import { triggerAdminToast } from "../../utils/adminToast";
 import { AIApiConfig, AIProvider } from "../../types";
 import { PROVIDER_RECOMMENDED_MODELS, AIModelDefinition, testAIKeyConnection } from "../../utils/aiProviderService";
-import { 
-  X, 
-  Loader2, 
-  Key, 
-  CheckCircle2, 
-  AlertCircle, 
+import {
+  X,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
   Sparkles,
   Eye,
   EyeOff,
@@ -18,7 +16,7 @@ import {
   Bot,
   ExternalLink,
   Layers,
-  Globe
+  Globe,
 } from "lucide-react";
 
 interface ApiSettingsModalProps {

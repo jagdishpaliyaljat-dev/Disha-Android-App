@@ -1,15 +1,13 @@
-import type { 
-  Question, 
-  Subject, 
-  Chapter, 
-  Topic, 
+import type {
+  Question,
+  Subject,
+  Chapter,
+  Topic,
   SubTopic,
-  PYQPaper, 
-  QuestionProgress, 
-  DailyStudyHistory, 
+  PYQPaper,
   ProgressStore,
   QuestionAttemptRecord,
-  SmartTestRecord 
+  SmartTestRecord,
 } from "../types";
 
 /**

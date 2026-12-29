@@ -4,27 +4,15 @@ import {
   CheckCircle2,
   XCircle,
   Search,
-  Filter,
   RefreshCw,
   Clock,
-  User,
-  BookOpen,
   Edit3,
-  Check,
-  ChevronDown,
   Trash2,
-  ExternalLink,
-  MessageSquare,
   Plus,
   Minus,
   Save,
   Bell,
-  History,
-  ShieldCheck,
   HelpCircle,
-  Sparkles,
-  ArrowRight,
-  Send,
   Loader2,
 } from "lucide-react";
 import { Question, Subject, Chapter, UserQuestionsStore } from "../../types";
@@ -32,26 +20,22 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import {
   QuestionReport,
   ObjectionStatus,
-  ObjectionAuditEntry,
   getStoredReports,
   fetchAllQuestionReports,
   subscribeToQuestionReports,
-  saveStoredReports,
   updateReportStatus,
   deleteReport,
   fetchAuthoritativeQuestion,
   notifyStudentOnObjectionAction,
   ISSUE_TYPE_LABELS,
-  STATUS_LABELS,
   REPORT_EVENT_NAME,
 } from "../../utils/questionReportService";
 import {
   editQuestionInStore,
   saveUserQuestionsStore,
   loadUserQuestionsStore,
-  getCombinedQuestions,
 } from "../../utils/questionsStorage";
-import { triggerAdminToast, triggerDatabaseSavedToast } from "../../utils/adminToast";
+import { triggerAdminToast } from "../../utils/adminToast";
 import { loadUserProfile } from "../../utils/userProfileStorage";
 import { ParsedQuestion } from "../ParsedQuestion";
 import { QuestionTable } from "../QuestionTable";

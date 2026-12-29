@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { ProgressStore, UserQuestionsStore } from "../types";
 
 export const LAST_LOCAL_MODIFIED_KEY = "economic_survey_last_modified_timestamp";

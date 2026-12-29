@@ -10,22 +10,16 @@ import {
   Sliders,
   ChevronDown,
   ChevronUp,
-  ExternalLink,
   ShieldAlert,
-  ArrowRight,
-  Database,
-  Filter,
   Layers,
-  Sparkles,
   Info,
   Check,
 } from "lucide-react";
-import { Question, Chapter, UserQuestionsStore } from "../../types";
+import { Chapter, UserQuestionsStore } from "../../types";
 import {
   scanQuestionsForFuzzyDuplicatesAsync,
   DuplicateScanReport,
   FuzzyDuplicateGroup,
-  calculateQuestionSimilarity,
 } from "../../utils/questionSimilarity";
 import { deleteQuestionFromSupabase, deleteQuestionsBulkFromSupabase } from "../../utils/supabaseSyncService";
 import { loadUserQuestionsStore, getCombinedChapters, getCombinedQuestions, saveUserQuestionsStore } from "../../utils/questionsStorage";

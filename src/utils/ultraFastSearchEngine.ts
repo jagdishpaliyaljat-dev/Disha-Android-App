@@ -7,7 +7,7 @@
  * - Streaming IndexedDB cursor loading without UI freeze
  */
 
-import { Question, Topic, Chapter, Subject, PYQPaper } from "../types";
+import { Question, Topic, PYQPaper } from "../types";
 import { openLocalDatabase, STORES } from "./localDatabaseEngine";
 import { loadUserQuestionsStore } from "./questionsStorage";
 

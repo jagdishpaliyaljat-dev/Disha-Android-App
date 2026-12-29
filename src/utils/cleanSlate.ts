@@ -1,16 +1,12 @@
-import { 
-  ProgressStore, 
-  UserQuestionsStore, 
-  DailyStudyHistory, 
-  AppNotification, 
-  PerformanceStore, 
-  PYQPaper, 
-  LiveTest, 
-  ExamCategory,
+import {
+  UserQuestionsStore,
+  AppNotification,
+  PYQPaper,
+  LiveTest,
   Subject,
   Chapter,
   Topic,
-  Question
+  Question,
 } from "../types";
 
 /**

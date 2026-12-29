@@ -6,14 +6,9 @@ import {
   Download,
   AlertCircle,
   CheckCircle2,
-  Trash2,
   HelpCircle,
   X,
-  FileText,
-  Sparkles,
-  ChevronDown,
-  Layers,
-  Plus
+  Plus,
 } from "lucide-react";
 import { Subject, Chapter, Topic, SubTopic, Question, ExamHistoryEntry, QuestionClassification } from "../../types";
 import { detectQuestionExams } from "../../lib/mcqImport/examDetector";

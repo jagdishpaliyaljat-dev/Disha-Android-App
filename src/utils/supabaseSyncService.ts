@@ -1,16 +1,15 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { captureSentryError } from "./sentryInit";
 import { Subject, Chapter, Topic, SubTopic, Question } from "../types";
-import { 
-  openLocalDatabase, 
-  idbGet, 
-  idbGetAll, 
-  idbPut, 
+import {
+  openLocalDatabase,
+  idbGet,
+  idbGetAll,
+  idbPut,
   idbPutBatch,
   idbDelete,
   idbDeleteBatch,
-  enqueueSyncEvent,
-  STORES 
+  STORES,
 } from "./localDatabaseEngine";
 import {
   embedStructuredTablesInText,

@@ -11,11 +11,7 @@ import {
   X,
   CheckCircle2,
   AlertTriangle,
-  ExternalLink,
   BookOpen,
-  ArrowRight,
-  ShieldAlert,
-  Info,
   Edit3,
 } from "lucide-react";
 

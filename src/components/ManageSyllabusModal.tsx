@@ -8,12 +8,9 @@ import {
   LayoutGrid,
   Layers,
   Check,
-  AlertTriangle,
-  ChevronDown,
-  ChevronRight,
   Plus,
 } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { ConfirmDialog } from "./admin/ConfirmDialog";
 import {
   getSubjectDisplayName,

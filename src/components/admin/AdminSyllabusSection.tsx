@@ -73,15 +73,12 @@ export interface AdminSyllabusSectionProps {
 
 import {
   type CatalogView,
-  ITEM_TYPE_FOR_LEVEL,
   type ItemType,
   LEVEL_LABEL,
   LEVEL_ORDER,
-  LEVEL_SINGULAR,
   MenuButton,
   SerialChip,
   type SerialEditState,
-  type SyllabusCatalogTab,
   type SyllabusLevel,
   TAB_FOR_LEVEL,
 } from "./syllabus/syllabusControls";

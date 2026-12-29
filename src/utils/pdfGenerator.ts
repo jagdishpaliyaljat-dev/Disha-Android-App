@@ -1,7 +1,6 @@
 import { Chapter, Question, ProgressStore, Subject, PYQPaper, LiveTest } from "../types";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
-import { parseQuestionContent } from "../components/ParsedQuestion";
 import { formatMathAndChemistryLatex } from "./questionsParser";
 import {
   getSubjectDisplayName,

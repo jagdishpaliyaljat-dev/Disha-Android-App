@@ -11,7 +11,6 @@ import {
   Eye,
   ShieldAlert,
   ArrowRight,
-  ExternalLink,
   Home,
   Check,
   HeartHandshake,

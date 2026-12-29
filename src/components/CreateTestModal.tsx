@@ -9,13 +9,8 @@ import {
   Search,
   Play,
   ChevronRight,
-  CheckCircle2,
-  Sliders,
   CheckSquare,
   Square,
-  Award,
-  Zap,
-  RotateCcw,
   Target,
 } from "lucide-react";
 import { loadPerformanceStore } from "../utils/performanceStorage";

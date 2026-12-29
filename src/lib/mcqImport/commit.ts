@@ -1,7 +1,7 @@
 import { Question } from "../../types";
 import { isUserAdmin, loadUserProfile, ADMIN_EMAILS } from "../../utils/userProfileStorage";
 import { upsertQuestionsToSupabase, deleteQuestionsBulkFromSupabase } from "../../utils/supabaseSyncService";
-import { isSupabaseConfigured, supabase } from "../../lib/supabase";
+import { isSupabaseConfigured } from "../../lib/supabase";
 import {
   loadUserQuestionsStore,
   saveUserQuestionsStore,
@@ -10,7 +10,7 @@ import {
   getCombinedSubjects,
   getCombinedChapters,
 } from "../../utils/questionsStorage";
-import { openLocalDatabase, idbPut, idbPutBatch, idbGetAll, idbDelete, idbDeleteBatch, STORES } from "../../utils/localDatabaseEngine";
+import { openLocalDatabase, idbPutBatch, idbGetAll, idbDeleteBatch, STORES } from "../../utils/localDatabaseEngine";
 
 const IMPORTED_HASH_REGISTRY_KEY = "disha2020_imported_q_hashes_v1";
 const LEGACY_IMPORTED_HASH_REGISTRY_KEY = "quizpro_imported_q_hashes_v1";

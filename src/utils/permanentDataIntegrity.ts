@@ -4,7 +4,6 @@ import {
   getCombinedSubjects,
   getCombinedQuestions,
   saveUserQuestionsStore,
-  deduplicateQuestions,
 } from "./questionsStorage";
 import { normalizeQuestionText } from "./scanMcqDuplicates";
 import { Subject, Chapter, Topic, Question, UserQuestionsStore } from "../types";

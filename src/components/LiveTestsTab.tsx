@@ -4,14 +4,11 @@ import { staggerItemCapped } from "../utils/motionPresets";
 import { LiveTest, LiveTestSubmission, MCQSession, ActiveTab, UserProfile } from "../types";
 import { ConfirmDialog } from "./admin/ConfirmDialog";
 import {
-  fetchLiveTests,
   fetchLiveTestSubmissions,
   subscribeToLiveTests,
   deleteLiveTest,
 } from "../utils/liveTestStorage";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
-import { navigateInApp } from "../utils/routeNavigation";
-import { isNativePlatform } from "../utils/mobileAuthService";
 import {
   Play,
   CheckCircle2,
@@ -21,19 +18,17 @@ import {
   RefreshCw,
   Layers,
   Calendar,
-  AlertCircle,
   Edit2,
   Trash2,
   Share2,
   Crown,
   Lock,
   Plus,
-  ChevronDown,
 } from "lucide-react";
 import ShareModal, { ShareData } from "./ShareModal";
 import { buildLiveTestShareData } from "../utils/shareService";
 import { CoachingHierarchySection } from "./CoachingHierarchySection";
-import { isFeatureVipLocked, isVipProgramEnabled } from "../services/payment/premiumConfigService";
+import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { canAccess, consumeFeatureQuota, isUserActivePremium } from "../services/payment/featureAccessService";
 import { showAppToast } from "../utils/adminToast";
 import { useBackHandler } from "../hooks/useBackHandler";

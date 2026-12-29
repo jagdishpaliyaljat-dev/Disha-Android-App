@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { AppIcon } from "./ui/AppIcon";
 import { SessionTimer, ExamCountdown } from "./ui/SessionTimer";
-import { MCQSession, AppSettings, Question, Chapter, UserProfile, ProgressStore, BookmarkReasonTag } from "../types";
+import { MCQSession, AppSettings, Question, Chapter, UserProfile, BookmarkReasonTag } from "../types";
 import { SmartBookmarkButton } from "./SmartBookmarkButton";
 import { trackQuizComplete } from "../utils/analytics";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
@@ -16,59 +16,40 @@ import {
   Bookmark,
   CheckCircle2,
   XCircle,
-  Lightbulb,
   ArrowRight,
   RotateCcw,
   Sparkles,
   BookOpen,
   Layers,
   Award,
-  Home,
   Shuffle,
   Play,
   Clock,
-  Filter,
   Check,
   FileText,
   AlertCircle,
-  HelpCircle,
-  Send,
   X,
   Flame,
-  Zap,
-  TrendingDown,
-  TrendingUp,
   Target,
-  Settings2,
   MoreVertical,
   Flag,
-  Maximize2,
-  Minimize2,
   Grid,
-  Trash2,
   Share2,
   Shield,
-  Trophy,
-  ChevronRight,
-  LogIn,
   Eye,
   Moon,
   Sun,
-  Volume2,
-  VolumeX,
   Lock,
 } from "lucide-react";
 import { canAccess, isAdFreeEntitled } from "../services/payment/featureAccessService";
 import { handleSwipeGesture } from "../utils/swipeNavigation";
 import { speakHindiQuestion, stopHindiSpeech } from "../utils/hindiSpeechReader";
 import { fireSafeConfetti, resetSafeConfetti, shouldUseCanvasConfetti } from "../utils/safeConfetti";
-import { MotionConfettiCelebration } from "./MotionConfettiCelebration";
 import { GuestLoginPromptModal } from "./GuestLoginPromptModal";
-import { PlayStoreReviewPromptModal } from "./PlayStoreReviewPromptModal";
 import { ratingReviewService } from "../utils/ratingReviewService";
 import { isProfileAuthenticated } from "../utils/userProfileStorage";
 import ShareModal, { ShareData } from "./ShareModal";
-import { getShareUrl, buildPYQShareData, buildLiveTestShareData, buildTopicShareData } from "../utils/shareService";
+import { getShareUrl, buildPYQShareData, buildLiveTestShareData } from "../utils/shareService";
 import { TestResultView, type ResultQuestionItem } from "./TestResultView";
 import {
   recordQuestionAttempt,
@@ -79,11 +60,9 @@ import {
   flushStudentWriteBuffer,
   setAdminPreviewSession,
 } from "../utils/studentWriteBuffer";
-import { BASELINE_REFERENCE_TIME_SECONDS } from "../utils/smartPriority";
 import { AppSettingsModal } from "./AppSettingsModal";
 import { QuestionReportModal } from "./QuestionReportModal";
 import { ParsedQuestion } from "./ParsedQuestion";
-import { MathText } from "./MathText";
 import { RichText } from "./RichText";
 import {
   playCorrectSound,

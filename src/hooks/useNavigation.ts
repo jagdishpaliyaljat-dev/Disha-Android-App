@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { ActiveTab, MCQSession } from '../types';
 
 export const useNavigation = (initialTab: ActiveTab) => {

@@ -3,25 +3,14 @@ import { motion } from "motion/react";
 import {
   Trash2,
   X,
-  AlertTriangle,
   Search,
   CheckSquare,
   Square,
-  Filter,
-  Layers,
-  ChevronDown,
   BookOpen,
-  ArrowRight,
   ShieldAlert,
-  Loader2,
-  CheckCircle2,
-  RefreshCw,
-  FolderMinus,
-  Sparkles,
-  FileSpreadsheet,
   ArchiveRestore,
 } from "lucide-react";
-import { Chapter, Question, Subject, UserQuestionsStore } from "../../types";
+import { Chapter, Subject, UserQuestionsStore } from "../../types";
 import { getChapterDisplayName, getTopicDisplayName } from "../../utils/curriculumUtils";
 import { triggerAdminToast } from "../../utils/adminToast";
 import { bulkDeleteQuestions } from "../../utils/questionsStorage";

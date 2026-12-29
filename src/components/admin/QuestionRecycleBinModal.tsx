@@ -8,22 +8,12 @@ import {
   Search,
   CheckSquare,
   Square,
-  Filter,
-  Layers,
-  ChevronDown,
-  BookOpen,
-  ArrowRight,
-  ShieldAlert,
   Loader2,
-  CheckCircle2,
-  RefreshCw,
   ArchiveRestore,
   Calendar,
-  Sparkles,
   Cloud,
 } from "lucide-react";
-import { Chapter, Question, Subject, UserQuestionsStore } from "../../types";
-import { getChapterDisplayName, getTopicDisplayName } from "../../utils/curriculumUtils";
+import { Chapter, Subject, UserQuestionsStore } from "../../types";
 import { triggerAdminToast } from "../../utils/adminToast";
 import {
   restoreQuestionsFromRecycleBin,
@@ -35,7 +25,6 @@ import {
   dispatchStoreUpdated,
 } from "../../utils/questionsStorage";
 import { isSupabaseConfigured } from "../../lib/supabase";
-import { InlineSpinner } from "../ui/LoadingScreen";
 
 interface QuestionRecycleBinModalProps {
   isOpen: boolean;

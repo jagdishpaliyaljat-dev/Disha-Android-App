@@ -16,7 +16,6 @@ import {
   Mail,
   Home,
   CheckCircle2,
-  HelpCircle,
   Trash2,
 } from "lucide-react";
 import { LegalPageHeader } from "./legal/LegalPageHeader";

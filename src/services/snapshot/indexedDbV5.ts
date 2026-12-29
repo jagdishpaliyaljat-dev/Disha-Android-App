@@ -3,11 +3,8 @@
  * Snapshot-Based Offline-First Primary Local Storage
  */
 
-import { 
-  SnapshotMetadataRecord, 
-  TombstoneRecord, 
-  QuestionMappingRecord, 
-  UserActivityEvent 
+import {
+  SnapshotMetadataRecord,
 } from "./types";
 
 export const SNAPSHOT_DB_NAME = "disha2020-db-v5";

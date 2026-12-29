@@ -1,4 +1,3 @@
-import { SITE_CONFIG, resolvePublicOgImageUrl } from "../config/siteConfig";
 
 /**
  * Schema.org JSON-LD builders for DishaPYQ (BreadcrumbList, Quiz QAPage, FAQPage).

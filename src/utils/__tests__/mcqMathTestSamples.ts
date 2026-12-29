@@ -1,4 +1,3 @@
-import { ParsedQuestionItem } from '../questionParser';
 
 export interface MathTestSample {
   id: string;

@@ -8,7 +8,6 @@ import {
   HelpCircle,
   Zap,
   ArrowRight,
-  Clock,
 } from "lucide-react";
 import { fastSearchEngine, SearchResultItem } from "../utils/ultraFastSearchEngine";
 import { Question, Topic, PYQPaper } from "../types";

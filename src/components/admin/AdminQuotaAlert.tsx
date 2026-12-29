@@ -1,10 +1,7 @@
 import * as React from "react";
-import { 
-  AlertTriangle, 
-  Wifi, 
-  WifiOff, 
-  CheckCircle2,
-  X
+import {
+  WifiOff,
+  X,
 } from "lucide-react";
 import { isSupabaseConfigured } from "../../lib/supabase";
 

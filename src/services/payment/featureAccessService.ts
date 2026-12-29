@@ -9,12 +9,11 @@ import {
   getLocalFreePlanConfig,
   getLocalSubscriptionPlans,
   saveFeatureMatrixRule,
-  fetchFreePlanConfig,
   markFreePlanConfigSynced,
   syncFreePlanToFeatureMatrix,
   updateLocalMatrixRuleSync,
 } from "./planManagementService";
-import type { FeatureMatrixRule, FreePlanConfig } from "../../types/planManagement";
+import type { FreePlanConfig } from "../../types/planManagement";
 import { getLocalMonetizationConfig } from "./premiumConfigService";
 
 export interface FeatureAccessRule {

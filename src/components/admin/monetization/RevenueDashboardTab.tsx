@@ -7,7 +7,6 @@ import {
   Sparkles,
   ArrowUpRight,
   ArrowDownRight,
-  RefreshCw,
   Calendar,
   BarChart3,
   Download,

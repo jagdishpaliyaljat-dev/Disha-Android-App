@@ -1,9 +1,8 @@
-import { 
-  StaffRole, 
-  StaffStatus, 
-  PermissionAction, 
-  PermissionResource, 
-  UserProfile 
+import {
+  StaffRole,
+  PermissionAction,
+  PermissionResource,
+  UserProfile,
 } from "../types";
 import { isSuperAdmin as isBaseSuperAdmin } from "./userProfileStorage";
 

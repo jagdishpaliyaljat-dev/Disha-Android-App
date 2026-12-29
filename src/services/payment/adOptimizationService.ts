@@ -12,15 +12,12 @@ import {
   AdMobConfigVersion,
   AdMobExperiment,
   AdMobSmartAlert,
-  AdMobRequestTelemetry,
   AdMobAdvancedAnalyticsSummary,
   PlacementPerformanceMetric,
   SmartAlertStatus,
   ScreenId,
 } from '../../types/admob';
 import {
-  DEFAULT_ADMOB_CONFIG,
-  GOOGLE_TEST_AD_UNITS,
   loadAdMobConfig,
   saveAdMobConfig,
   fetchAdMobAnalytics,

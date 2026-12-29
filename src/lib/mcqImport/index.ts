@@ -1,8 +1,7 @@
-import { MCQImportSchema, ValidatedQuestionResult } from "./schema";
+import { ValidatedQuestionResult } from "./schema";
 import { normalizeQuestion } from "./normalize";
 import { validateQuestion } from "./validate";
 import { generateQuestionHash } from "./dedupe";
-import { commitQuestions, undoImportBatch } from "./commit";
 
 export * from "./schema";
 export * from "./normalize";

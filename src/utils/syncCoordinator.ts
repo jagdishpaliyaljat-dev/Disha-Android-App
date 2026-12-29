@@ -1,22 +1,20 @@
-import { 
-  loadSyncCheckpoint, 
-  saveSyncCheckpoint, 
-  isSyncEligible, 
-  acquireSyncLock, 
-  releaseSyncLock, 
-  SyncCheckpointMetadata 
+import {
+  loadSyncCheckpoint,
+  saveSyncCheckpoint,
+  isSyncEligible,
+  acquireSyncLock,
+  releaseSyncLock,
 } from "./syncCheckpointRegistry";
-import { 
-  getPendingSyncEvents, 
-  updateSyncEventsStatus, 
-  stageIncomingRecords, 
-  commitStagedBatch, 
-  discardStagedBatch, 
-  STORES, 
+import {
+  getPendingSyncEvents,
+  updateSyncEventsStatus,
+  stageIncomingRecords,
+  commitStagedBatch,
+  discardStagedBatch,
+  STORES,
   SyncQueueEvent,
-  checkLocalDatabaseIntegrity,
   countLocalMCQs,
-  markLocalEntitiesSynced
+  markLocalEntitiesSynced,
 } from "./localDatabaseEngine";
 import { isUserAdmin, loadUserProfile } from "./userProfileStorage";
 

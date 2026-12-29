@@ -1,6 +1,5 @@
 import React from "react";
 import { AppModal } from "./ui/AppModal";
-import { Command, CornerDownLeft, ArrowRight, ArrowLeft, Bookmark, Search, Moon, HelpCircle } from "lucide-react";
 
 interface KeyboardShortcutsModalProps {
   isOpen: boolean;

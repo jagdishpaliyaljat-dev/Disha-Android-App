@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ShieldCheck, Loader2, AlertCircle, RefreshCw, Home, ArrowLeft } from "lucide-react";
+import { ShieldCheck, Loader2, AlertCircle, RefreshCw, Home } from "lucide-react";
 import { loadCashfreeSdk, openCashfreeHostedCheckout } from "../../services/payment/cashfreeService";
 
 interface CheckoutBridgeViewProps {

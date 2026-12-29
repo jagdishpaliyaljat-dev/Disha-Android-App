@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import {
   ProgressStore,
   AppSettings,
   MCQSession,
   Question,
   Chapter,
-  Topic,
   ActiveTab,
   UserProfile,
   AppBanner,
@@ -30,7 +29,6 @@ import {
   Menu,
   BarChart2,
   LogIn,
-  Scan,
 } from "lucide-react";
 import { BannerSlides } from "./BannerSlides";
 import { AppLogo } from "./AppLogo";
@@ -39,7 +37,6 @@ import { PullToRefresh } from "./ui/PullToRefresh";
 import { AppIcon, type AppIconName } from "./ui/AppIcon";
 import type { ShareData } from "./ShareModal";
 import { subscribeToActiveBanners, getLocalBanners } from "../utils/bannerStorage";
-import { showAppToast } from "../utils/adminToast";
 import { getLocalLiveConfiguration, fetchLiveAppConfiguration } from "../services/admin/appConfigCenterService";
 import { canAccess } from "../services/payment/featureAccessService";
 import type { AppConfigurationPayload } from "../types/appConfigCenter";

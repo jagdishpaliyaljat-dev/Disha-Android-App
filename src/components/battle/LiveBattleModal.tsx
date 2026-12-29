@@ -1,22 +1,13 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
-  X,
   ArrowLeft,
   Swords,
   Users,
-  Sparkles,
   ArrowRight,
-  Shield,
   Zap,
-  Bot,
   AlertCircle,
   Clock,
   ClipboardPaste,
-  User,
-  Copy,
-  Check,
-  Crown,
-  BookOpen,
 } from "lucide-react";
 import { CustomQuestionPickerModal } from "./CustomQuestionPickerModal";
 import type {
@@ -56,7 +47,6 @@ import {
   trackBattleRoomStarted,
   trackBattleRoomHeartbeat,
   trackBattleRoomEnded,
-  trackBattleRoomAbandoned,
 } from "../../utils/battleTracker";
 import {
   fetchScheduledBattles,

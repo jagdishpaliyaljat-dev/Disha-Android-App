@@ -1,14 +1,11 @@
 import React from "react";
 import { AppIcon } from "./ui/AppIcon";
-import { Capacitor } from "@capacitor/core";
 import { motion, AnimatePresence } from "motion/react";
 import { staggerItemCapped } from "../utils/motionPresets";
-import { PYQFolder, PYQPaper, PYQPaperAttempt, MCQSession, Question, ActiveTab } from "../types";
+import { PYQFolder, PYQPaper, PYQPaperAttempt, MCQSession, ActiveTab } from "../types";
 import {
   fetchPYQPapers,
   loadLocalPYQAttempts,
-  recordPYQAttempt,
-  savePYQPaper,
   subscribeToPublishedPYQPapers,
 } from "../utils/pyqStorage";
 import { subscribeToPYQFolders, resolvePaperFolderKey, sortPYQFolders } from "../utils/pyqFolderStorage";

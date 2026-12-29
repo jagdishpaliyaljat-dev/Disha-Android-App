@@ -6,13 +6,7 @@ import {
   CheckCircle2,
   X,
   Send,
-  HelpCircle,
-  FileText,
-  Sparkles,
-  BookOpen,
   Info,
-  Check,
-  ChevronRight,
 } from "lucide-react";
 import type { Question, UserProfile } from "../types";
 import {

@@ -1,7 +1,7 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { Question, QuestionApprovalStatus, UserProfile } from "../types";
 import { loadUserProfile } from "./userProfileStorage";
-import { canApproveQuestions, canPublishQuestions, getStaffRole } from "./rbac";
+import { canApproveQuestions, canPublishQuestions } from "./rbac";
 import { 
   loadUserQuestionsStore, 
   saveUserQuestionsStore, 

@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   ArrowRight,
-  FileText,
   ShieldCheck,
   Scale,
   BookOpen,
@@ -10,7 +9,6 @@ import {
   Copyright,
   MessageSquare,
   Award,
-  CreditCard,
   ExternalLink,
   Server,
   HelpCircle,
@@ -22,7 +20,6 @@ import {
   CheckCircle2,
   Lock,
   Check,
-  Info,
 } from "lucide-react";
 import { LegalPageHeader } from "./legal/LegalPageHeader";
 

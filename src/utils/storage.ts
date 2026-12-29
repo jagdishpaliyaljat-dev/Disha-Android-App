@@ -7,7 +7,6 @@ import {
   DailyStudyRecord,
 } from "../types";
 import { getTodayDateString, addDaysToDate } from "./revision";
-import { ALL_QUESTIONS } from "../data/questions";
 import { recordLocalChange } from "./syncStorage";
 
 const PROGRESS_STORAGE_KEY = "economic_survey_progress_v2";

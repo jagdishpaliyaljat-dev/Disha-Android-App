@@ -7,15 +7,11 @@ import {
   BookOpen,
   Folder,
   Layers,
-  HelpCircle,
   BarChart2,
   AlertCircle,
-  CheckCircle2,
   ArrowRight,
   Flame,
-  ChevronRight,
   ChevronDown,
-  RotateCcw,
 } from "lucide-react";
 import { Chapter, Question, MCQSession, PerformanceStore, Subject } from "../types";
 import { selectSmartTestQuestions } from "../utils/smartPriority";

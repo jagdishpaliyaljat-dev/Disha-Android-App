@@ -1,4 +1,4 @@
-import { Question, ExamHistoryEntry, QuestionClassification } from "../types";
+import { ExamHistoryEntry, QuestionClassification } from "../types";
 import { formatMathAndChemistryLatex } from "./questionsParser";
 import {
   isLikelyPipeTableLine,

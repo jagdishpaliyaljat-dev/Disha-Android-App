@@ -1,40 +1,33 @@
 import * as React from "react";
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from "../../lib/supabase";
-import { loadUserProfile } from "../../utils/userProfileStorage";
 import { triggerAdminToast } from "../../utils/adminToast";
 import { ListRowSkeleton } from "./AdminSkeletonLoaders";
 import { AIApiConfig, AIProvider, AIKeyHealthStatus } from "../../types";
-import { 
-  Plus, 
-  Key, 
-  Sparkles, 
-  RefreshCw, 
-  CheckCircle2, 
-  AlertCircle, 
+import {
+  Plus,
+  Key,
+  Sparkles,
+  RefreshCw,
+  CheckCircle2,
+  AlertCircle,
   AlertTriangle,
-  Trash2, 
-  Activity, 
-  ShieldCheck, 
-  Cpu, 
+  Trash2,
+  Activity,
+  ShieldCheck,
+  Cpu,
   Zap,
   Bot,
   Power,
   SlidersHorizontal,
-  Database,
   ArrowUp,
   ArrowDown,
-  RotateCcw,
   Edit3,
   Clock,
-  History,
   Layers,
-  ChevronDown,
-  ChevronUp,
   Globe,
-  X
+  X,
 } from "lucide-react";
 import { ApiSettingsModal } from "./ApiSettingsModal";
-import { AdminCard } from "./AdminCard";
 
 const PROVIDER_METADATA: Record<AIProvider, {
   name: string;

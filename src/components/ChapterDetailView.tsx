@@ -7,19 +7,9 @@ import { Chapter, MCQSession, Topic, Question } from "../types";
 import { useQuestions } from "../context/QuestionsContext";
 import { useProgress } from "../context/ProgressContext";
 import { CHAPTERS_MAP } from "../data/questions";
-import { isDueToday, getTodayDateString } from "../utils/revision";
 import {
   ArrowLeft,
-  Bookmark,
   ChevronRight,
-  TrendingUp,
-  AlertCircle,
-  BookOpen,
-  Sprout,
-  CheckCircle2,
-  Clock,
-  Layers,
-  Zap,
   Share2,
   Lock,
 } from "lucide-react";

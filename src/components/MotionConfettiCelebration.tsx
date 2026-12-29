@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { AppIcon } from "./ui/AppIcon";
 import { motion, AnimatePresence } from "motion/react";
-import { Award, CheckCircle2, Sparkles, X, RotateCcw, ArrowRight, Zap, Target, Star } from "lucide-react";
+import { Award, X, RotateCcw, ArrowRight, Zap } from "lucide-react";
 import { fireSafeConfetti } from "../utils/safeConfetti";
 import { playVictoryFanfare, triggerHaptic } from "../utils/audioFeedback";
 

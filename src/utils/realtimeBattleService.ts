@@ -12,9 +12,7 @@ import type {
   QuestionSourceType,
   BattlePlayer,
   BattleQuestion,
-  BattleRoomConfig,
   BattleEventMessage,
-  FloatingEmoji,
 } from "../components/battle/types";
 
 // High-Yield Authentic Rajasthan GK Battle Questions Pool (Fallback & Default)

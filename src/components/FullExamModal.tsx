@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import { ExamCountdown } from "./ui/SessionTimer";
 import {
   Chapter,
@@ -7,11 +6,9 @@ import {
   Subject,
   ProgressStore,
   AppSettings,
-  FullExamPreset,
   UserProfile,
   BookmarkReasonTag,
 } from "../types";
-import { SmartBookmarkButton } from "./SmartBookmarkButton";
 import {
   DEFAULT_EXAM_PRESETS,
   generateFullExamQuestionIds,
@@ -21,28 +18,16 @@ import {
   Play,
   Clock,
   Award,
-  AlertCircle,
   CheckCircle2,
-  XCircle,
-  HelpCircle,
   RotateCcw,
-  Sparkles,
-  ChevronRight,
   ArrowRight,
   ArrowLeft,
-  Layers,
-  BookOpen,
-  Filter,
   Check,
   Flag,
   Grid,
   ShieldAlert,
-  Sliders,
-  Flame,
-  LogIn,
 } from "lucide-react";
 import { fireSafeConfetti } from "../utils/safeConfetti";
-import { MotionConfettiCelebration } from "./MotionConfettiCelebration";
 import { recordQuestionAttempt } from "../utils/performanceStorage";
 import { flushStudentWriteBuffer } from "../utils/studentWriteBuffer";
 import { ParsedQuestion } from "./ParsedQuestion";
@@ -54,8 +39,6 @@ import { PlayStoreReviewPromptModal } from "./PlayStoreReviewPromptModal";
 import { ratingReviewService } from "../utils/ratingReviewService";
 import { isProfileAuthenticated } from "../utils/userProfileStorage";
 import {
-  playCorrectSound,
-  playWrongSound,
   playClickSound,
   triggerHaptic,
 } from "../utils/audioFeedback";

@@ -5,7 +5,6 @@ import {
   SmartTestRecord,
   ProgressStore,
 } from "../types";
-import { ALL_QUESTIONS } from "../data/questions";
 import { updateQuestionPerformanceRecord } from "./smartPriority";
 import { bufferQuestionAttempt } from "./studentWriteBuffer";
 

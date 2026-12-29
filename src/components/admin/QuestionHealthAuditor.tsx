@@ -2,33 +2,23 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   Activity,
   AlertTriangle,
-  CheckCircle2,
   RefreshCw,
   Sparkles,
   Search,
-  Filter,
   ShieldAlert,
   ShieldCheck,
   Wrench,
   Check,
   X,
-  FileText,
-  ArrowRight,
   Download,
   Brain,
   Layers,
-  Edit3,
-  Trash2,
-  Clock,
-  ExternalLink,
-  ChevronRight,
-  TrendingDown,
   Zap,
   HelpCircle,
   BarChart3,
   CheckCircle,
 } from "lucide-react";
-import { Question, Chapter, UserQuestionsStore } from "../../types";
+import { Chapter, UserQuestionsStore } from "../../types";
 import {
   auditQuestionBank,
   auditQuestionHealth,
@@ -40,7 +30,6 @@ import {
   ContentHealthSummary,
   QuestionHealthResult,
   ContentIssueType,
-  ContentIssue,
   AISuggestedCorrection,
 } from "../../services/contentHealthAuditorService";
 import {

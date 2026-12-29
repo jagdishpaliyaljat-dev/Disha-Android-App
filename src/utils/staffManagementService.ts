@@ -1,14 +1,13 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { withTimeout, ADMIN_FETCH_TIMEOUT_MS } from "./timeoutRace";
-import { 
-  StaffMember, 
-  StaffInvitation, 
-  StaffAuditLog, 
-  StaffRole, 
-  StaffStatus, 
-  PermissionAction, 
-  PermissionResource, 
-  UserProfile 
+import {
+  StaffMember,
+  StaffInvitation,
+  StaffAuditLog,
+  StaffRole,
+  StaffStatus,
+  PermissionAction,
+  PermissionResource,
 } from "../types";
 import { 
   ADMIN_EMAILS, 
@@ -17,7 +16,6 @@ import {
   loadUserProfile 
 } from "./userProfileStorage";
 import { DEFAULT_ROLE_PERMISSIONS, getStaffRole } from "./rbac";
-import { getLocalUsersDirectory, setLocalUsersDirectory } from "./userManagementStorage";
 
 const STAFF_MEMBERS_STORAGE_KEY = "disha2020_staff_members_v1";
 const STAFF_INVITATIONS_STORAGE_KEY = "disha2020_staff_invitations_v1";

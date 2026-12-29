@@ -6,12 +6,7 @@ import {
   Trash2,
   Check,
   AlertTriangle,
-  Sparkles,
   Crown,
-  Clock,
-  Layers,
-  Tag,
-  DollarSign,
   Percent,
 } from "lucide-react";
 import { SubscriptionPlan, PlanType } from "../../../types/planManagement";

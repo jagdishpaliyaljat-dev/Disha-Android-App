@@ -2,30 +2,24 @@ import React, { useState } from "react";
 import {
   Crown,
   Sparkles,
-  Plus,
   Edit2,
   Copy,
-  Trash2,
   Archive,
   Power,
   ChevronUp,
   ChevronDown,
   CheckCircle2,
-  XCircle,
-  Tag,
-  Clock,
   Layers,
-  ArrowRight,
   RefreshCw,
   ShieldAlert,
 } from "lucide-react";
-import { SubscriptionPlan, PlanType } from "../../../types/planManagement";
+import { SubscriptionPlan } from "../../../types/planManagement";
 import {
   fetchMonetizationDiagnostics,
   runSubscriptionReconciliation,
   MonetizationDiagnostics,
 } from "../../../services/payment/planManagementService";
-import { triggerHaptic, playClickSound } from "../../../utils/audioFeedback";
+import { triggerHaptic } from "../../../utils/audioFeedback";
 
 interface PlanOverviewTabProps {
   plans: SubscriptionPlan[];

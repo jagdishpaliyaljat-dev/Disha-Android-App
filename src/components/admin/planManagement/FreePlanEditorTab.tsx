@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from "react";
 import {
   Save,
-  Shield,
   CheckCircle2,
   AlertTriangle,
   RotateCcw,
-  Clock,
   BookOpen,
   Bookmark,
   Zap,

@@ -4,7 +4,6 @@ import {
   Copy,
   Check,
   Crown,
-  Bot,
   Play,
   ArrowLeft,
   Clock,
@@ -16,7 +15,6 @@ import { fadeUp, pressSpring } from "../../utils/motionPresets";
 import type {
   BattlePlayer,
   BattleRoomConfig,
-  BattleCategory,
   QuestionSourceType,
 } from "./types";
 import {

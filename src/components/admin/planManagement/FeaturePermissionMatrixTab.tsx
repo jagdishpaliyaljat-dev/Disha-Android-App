@@ -1,25 +1,10 @@
 import React, { useState } from "react";
 import {
-  Shield,
-  Lock,
-  Unlock,
   CheckCircle2,
-  XCircle,
-  AlertTriangle,
-  RotateCw,
   Save,
-  Search,
-  Filter,
-  Sliders,
-  Sparkles,
-  Swords,
-  Trophy,
   BookOpen,
-  Download,
   Power,
   Edit2,
-  HelpCircle,
-  Zap,
   Crown,
 } from "lucide-react";
 import { FeatureMatrixRule, FeatureAccessLevel, FeatureCategory } from "../../../types/planManagement";

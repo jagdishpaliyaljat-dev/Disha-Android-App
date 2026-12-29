@@ -2,13 +2,10 @@ import React, { useState } from "react";
 import {
   CreditCard,
   QrCode,
-  ShieldCheck,
   CheckCircle2,
   AlertTriangle,
   RefreshCw,
   Copy,
-  ExternalLink,
-  Power,
   Zap,
   Save,
   Check,

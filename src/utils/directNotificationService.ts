@@ -1,7 +1,6 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { AppNotification } from "../types";
 import {
-  addNotification,
   DIRECT_NOTIFICATION_MAX_AGE_DAYS,
   loadNotifications,
   saveNotifications,

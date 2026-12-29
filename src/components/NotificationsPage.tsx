@@ -19,11 +19,10 @@ import {
   Volume2,
   Calendar,
   X,
-  PlusCircle,
   Smartphone,
   ExternalLink,
   RefreshCw,
-  BadgeCheck
+  BadgeCheck,
 } from "lucide-react";
 import { AppIcon } from "./ui/AppIcon";
 import {

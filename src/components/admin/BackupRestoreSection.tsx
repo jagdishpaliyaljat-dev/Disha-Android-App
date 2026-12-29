@@ -2,7 +2,6 @@ import * as React from "react";
 import {
   Download,
   Upload,
-  Archive,
   RefreshCw,
   CheckCircle2,
   AlertTriangle,
@@ -10,20 +9,12 @@ import {
   FileCheck,
   ShieldCheck,
   Database,
-  Layers,
   HardDrive,
   Clock,
   Trash2,
   Eye,
   X,
   FileText,
-  Lock,
-  ChevronRight,
-  Filter,
-  Check,
-  ArrowRight,
-  ShieldAlert,
-  Server,
   Zap,
 } from "lucide-react";
 import { UserProfile } from "../../types";

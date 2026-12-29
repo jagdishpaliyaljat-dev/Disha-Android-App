@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { SyllabusSelectionModal } from "../AddQuestionsModal";
 import { Chapter, Coaching, CoachingExam, CoachingTestSeries, LiveTest, PYQFolder, PYQPaper, Question, Subject, Topic, SubTopic, UserQuestionsStore } from "../../types";
 import {
@@ -16,21 +16,14 @@ import {
   CheckCircle2,
   AlertTriangle,
   AlertCircle,
-  HelpCircle,
   ChevronDown,
   Layers,
   Search,
-  Filter,
   CheckSquare,
   Square,
   Sparkles,
   ArrowLeft,
-  ArrowRight,
-  RotateCcw,
   BookOpen,
-  Copy,
-  Check,
-  Loader2,
   Trash2,
   Edit3,
   Radio,
@@ -64,8 +57,6 @@ import {
   addSubTopic as addSubTopicToStore,
 } from "../../utils/questionsStorage";
 import {
-  saveSubjectToSupabase,
-  saveChapterToSupabase,
   saveTopicToSupabase,
   saveSubTopicToSupabase,
 } from "../../utils/supabaseSyncService";

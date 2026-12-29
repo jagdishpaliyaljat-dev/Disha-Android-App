@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { Chapter, ParsedQuestionDraft, Question, Subject, Topic, SubTopic, UserQuestionsStore, PYQPaper, LiveTest } from "../types";
+import { Chapter, ParsedQuestionDraft, Question, Subject, Topic, SubTopic, PYQPaper, LiveTest } from "../types";
 import { motion, AnimatePresence } from "motion/react";
 import { loadLocalPYQPapers, savePYQPaper, fetchPYQPapers } from "../utils/pyqStorage";
 import { fetchLiveTests, saveLiveTest } from "../utils/liveTestStorage";
@@ -7,19 +7,16 @@ import { deduplicateQuestions } from "../utils/questionsStorage";
 import { triggerAdminToast } from "../utils/adminToast";
 import { ConfirmDialog } from "./admin/ConfirmDialog";
 import {
-  parseJSONQuestions,
   parseCSVQuestions,
-  parseTextQuestions,
   validateDraftQuestion,
   normalizeImportedContent,
   detectQuestionType,
   cleanAndStandardizeBulkText,
-  formatMathAndChemistryLatex,
 } from "../utils/questionsParser";
-import { parseRawMcqText, validateMathSyntax } from "../utils/questionParser";
+import { validateMathSyntax } from "../utils/questionParser";
 import { UniversalSmartParser } from "../utils/UniversalSmartParser";
 import { detectQuestionExams } from "../lib/mcqImport/examDetector";
-import { checkBatchForFuzzyDuplicates, calculateQuestionSimilarity } from "../utils/questionSimilarity";
+import { checkBatchForFuzzyDuplicates } from "../utils/questionSimilarity";
 import { getLatestTopicForChapter, getLatestSubTopicForTopic } from "../utils/curriculumLatestHelper";
 import {
   X,
@@ -34,29 +31,18 @@ import {
   Trash2,
   ChevronDown,
   ArrowRight,
-  ArrowLeft,
   Sparkles,
-  HelpCircle,
   Check,
   Loader2,
   BookOpen,
   FolderPlus,
   Layers,
   Search,
-  Filter,
-  CheckCheck,
-  CheckSquare,
-  Square,
-  SlidersHorizontal,
-  ArrowUpRight,
   RotateCcw,
   Radio,
   ChevronUp,
   Copy,
-  Undo2,
 } from "lucide-react";
-import { ParsedQuestion } from "./ParsedQuestion";
-import MathText from "./MathText";
 import { RichText } from "./RichText";
 import { QuestionTable } from "./QuestionTable";
 import { MatchFollowingBlock } from "./MCQQuestionBlocks";
@@ -77,7 +63,6 @@ import {
   getSampleImportJSON,
   generateQuestionHash,
   CommitProgress,
-  promiseWithTimeout,
 } from "../lib/mcqImport";
 import { smartJSONImport } from "../lib/mcqImport/smartImport";
 

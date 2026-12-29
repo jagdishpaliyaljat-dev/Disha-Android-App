@@ -10,10 +10,7 @@ import {
   History,
   Trash2,
   Download,
-  ChevronRight,
-  Sparkles,
   Calendar,
-  Layers,
   ShieldCheck,
 } from "lucide-react";
 

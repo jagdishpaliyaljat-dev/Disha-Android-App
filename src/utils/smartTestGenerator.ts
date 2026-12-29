@@ -1,6 +1,5 @@
 import {
   Chapter,
-  Topic,
   Question,
   PerformanceStore,
   ProgressStore,

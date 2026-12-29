@@ -1,14 +1,47 @@
 import * as React from "react";
-import { 
-  BookOpen, LayoutDashboard, Users, 
-  Database, Settings, ShieldCheck, 
-  Upload, Sparkles, Activity, Cpu, RefreshCw, Newspaper, CloudUpload,
-  Trophy, ChevronDown, Trash2,
-  FileCode, Archive, LogOut, FileSpreadsheet, Home, Bot, ShieldAlert,
-  ArchiveRestore, Stethoscope, BarChart3, Layers, Wrench,
-  CreditCard, Crown, Bell, Mail, Megaphone,
-  Sliders, RotateCcw, Image as ImageIcon, HelpCircle, PenLine,
-  Tag, ArrowDownLeft, Zap, TrendingUp, CheckCircle2
+import {
+  BookOpen,
+  LayoutDashboard,
+  Users,
+  Database,
+  Settings,
+  ShieldCheck,
+  Upload,
+  Sparkles,
+  Activity,
+  Cpu,
+  RefreshCw,
+  CloudUpload,
+  Trophy,
+  ChevronDown,
+  Trash2,
+  FileCode,
+  Archive,
+  LogOut,
+  FileSpreadsheet,
+  Home,
+  Bot,
+  ShieldAlert,
+  ArchiveRestore,
+  Stethoscope,
+  BarChart3,
+  Layers,
+  Wrench,
+  CreditCard,
+  Crown,
+  Bell,
+  Mail,
+  Megaphone,
+  Sliders,
+  RotateCcw,
+  Image as ImageIcon,
+  HelpCircle,
+  PenLine,
+  Tag,
+  ArrowDownLeft,
+  Zap,
+  TrendingUp,
+  CheckCircle2,
 } from "lucide-react";
 import { Subject, Chapter, Topic, SubTopic, Question, UserQuestionsStore, UserProfile } from "../types";
 import { ConfirmDialog } from "./admin/ConfirmDialog";
@@ -31,7 +64,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { motionTokens, safeEnterExit, springs } from "../lib/motion-tokens";
 import { AdminSegmentedControl } from "./admin/AdminSegmentedControl";
 import type { SyncProgressState } from "./admin/SyncProgressModal";
-import type { MonetizationTabId } from "./admin/monetization/MonetizationHub";
 import { clearUserProfile } from "../utils/userProfileStorage";
 import { useBackHandler } from "../hooks/useBackHandler";
 import { 

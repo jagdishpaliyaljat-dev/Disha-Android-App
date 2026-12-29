@@ -1,5 +1,5 @@
 import React from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { staggerContainer, staggerItem } from "../utils/motionPresets";
 import { AnimatedCount } from "./motion/AnimatedCount";
 import { NativeInFeedAdCard } from "./ads/NativeInFeedAdCard";
@@ -23,33 +23,21 @@ import {
   ArrowLeft,
   TrendingUp,
   Landmark,
-  Globe,
   BookOpen,
   Cpu,
-  Award,
   Shield,
   Compass,
   FileText,
   Layers,
-  Play,
   FileDown,
   Download,
-  Share2,
   RefreshCw,
   CheckCircle2,
-  ExternalLink,
-  Edit3,
-  Save,
-  X,
-  Plus,
-  Zap,
   Target,
   Clock,
-  Sparkle,
   Lock,
 } from "lucide-react";
 import ShareModal, { ShareData } from "./ShareModal";
-import { buildTopicShareData } from "../utils/shareService";
 import { sortSubjectsByTargetExam } from "../utils/examPersonalization";
 import { loadUserProfile, isUserAdmin, isProfileAuthenticated } from "../utils/userProfileStorage";
 import { canAccess, consumeFeatureQuota } from "../services/payment/featureAccessService";
@@ -57,9 +45,7 @@ import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
 import { showAppToast } from "../utils/adminToast";
 import {
   getSubjectDisplayName,
-  getSubjectSecondaryName,
   getChapterDisplayName,
-  getChapterSecondaryTitle,
   getTopicDisplayName,
   getTopicSecondaryTitle,
   getSubTopicDisplayName,

@@ -9,9 +9,6 @@ import {
   RefreshCw,
   ShieldCheck,
   TrendingDown,
-  ArrowUpRight,
-  ExternalLink,
-  Copy,
 } from "lucide-react";
 import { OrderRecord, AbandonedCheckoutRecord } from "../../../types/monetization";
 import { computeCashfreeIntelligence } from "../../../services/payment/monetizationIntelligenceService";

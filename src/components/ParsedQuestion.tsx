@@ -3,16 +3,6 @@ import { Question } from "../types";
 import { RichText } from "./RichText";
 import { ImageBlock, MatchFollowingBlock } from "./MCQQuestionBlocks";
 import { QuestionTable } from "./QuestionTable";
-import { 
-  Sparkles, 
-  ChevronDown, 
-  ChevronUp, 
-  BookOpen,
-  BadgeCheck,
-  Landmark,
-  Calendar,
-  Flame,
-} from "lucide-react";
 
 export interface ParsedQuestionData {
   type: string;

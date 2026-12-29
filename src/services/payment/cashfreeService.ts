@@ -1,4 +1,4 @@
-import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from "../../lib/supabase";
+import { supabase, SUPABASE_ANON_KEY } from "../../lib/supabase";
 import confetti from "canvas-confetti";
 import { Capacitor, CapacitorHttp } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
@@ -9,13 +9,11 @@ import {
   getAppOrigin,
   getCashfreeMode,
   getCheckoutBridgeUrl,
-  getDirectCashfreeCheckoutUrl,
   getSubscriptionCheckoutBridgeUrl,
 } from "../../config/paymentConfig";
-import { 
-  AdminPremiumPlan, 
-  getActivePremiumPlans, 
-  DEFAULT_PREMIUM_PLANS 
+import {
+  AdminPremiumPlan,
+  getActivePremiumPlans,
 } from "./premiumConfigService";
 
 export type PremiumPlan = AdminPremiumPlan;

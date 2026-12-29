@@ -1,39 +1,28 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { 
-  X, 
-  Upload, 
-  Sparkles, 
-  CheckCircle2, 
-  AlertTriangle, 
-  ChevronRight, 
-  Check, 
+import {
+  X,
+  Upload,
+  Sparkles,
+  CheckCircle2,
+  AlertTriangle,
+  Check,
   BookOpen,
-  FolderPlus,
   Layers,
   Zap,
-  Tag,
   FileImage,
   Trash2,
   Loader2,
   Plus,
   FileCode,
   ArrowLeft,
-  Search,
   Settings2,
   FileText,
   Radio,
   ChevronDown,
   Edit2,
   Download,
-  Eye,
   Code,
-  FileCheck,
-  Copy,
-  Award,
-  ShieldCheck,
-  GitMerge,
-  RefreshCw,
-  Building2
+  Building2,
 } from "lucide-react";
 import { InlineSpinner } from "./ui/LoadingScreen";
 import { getLatestTopicForChapter, getLatestSubTopicForTopic } from "../utils/curriculumLatestHelper";
@@ -43,7 +32,6 @@ import {
   processJSONImport,
   smartJSONImport,
   parseJSONWithLocation,
-  getSampleImportJSON,
   ValidatedQuestionResult,
   generateQuestionHash,
   normalizeQuestion,
@@ -52,7 +40,7 @@ import {
   MCQMatchTable,
   mergeExamHistories,
   cleanExamName,
-  toAsciiYear
+  toAsciiYear,
 } from "../lib/mcqImport";
 import { commitQuestions, formatDatabaseError, promiseWithTimeout } from "../lib/mcqImport/commit";
 import { loadLastMcqImportSelection, saveLastMcqImportSelection } from "../lib/mcqImport/lastSelection";
@@ -70,12 +58,9 @@ import { testBelongsDirectlyToExamSeries, testBelongsToSeries } from "./admin/te
 import { loadUserQuestionsStore, saveUserQuestionsStore, getCombinedChapters, getCombinedSubjects, deduplicateQuestions, addSubTopic } from "../utils/questionsStorage";
 import { getSubTopicDisplayName } from "../utils/curriculumUtils";
 import { UniversalSmartParser } from "../utils/UniversalSmartParser";
-import { ImageBlock } from "./MCQQuestionBlocks";
 import { ParsedQuestion } from "./ParsedQuestion";
 import { RichText } from "./RichText";
 import { sanitizeSvgContent, isValidPngOrSvg } from "../utils/svgSanitizer";
-import { uploadDiagramToStorage, dataUrlToBlob } from "../utils/diagramStorage";
-import { apiFetch } from "../utils/api";
 import { recordAIUsage } from "../utils/aiUsageTracker";
 import { ImportTemplatesModal } from "./admin/ImportTemplatesModal";
 import { SyllabusSelectionModal } from "./AddQuestionsModal";

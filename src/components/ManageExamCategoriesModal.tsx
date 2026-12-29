@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { ExamCategory } from "../types";
 import { fetchExamCategories, saveExamCategory, deleteExamCategory } from "../utils/categoryStorage";
-import { X, Plus, Edit2, Trash2, Save, Tags, RefreshCw } from "lucide-react";
+import { X, Edit2, Trash2, Save, Tags, RefreshCw } from "lucide-react";
 import { ConfirmDialog } from "./admin/ConfirmDialog";
 
 interface ManageExamCategoriesModalProps {

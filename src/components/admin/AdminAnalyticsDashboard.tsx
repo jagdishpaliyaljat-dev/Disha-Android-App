@@ -10,8 +10,6 @@ import {
   Database,
   Eye,
   Flame,
-  Gauge,
-  Globe,
   GraduationCap,
   Lightbulb,
   MapPin,
@@ -36,7 +34,6 @@ import {
   AnalyticsKpiCard,
   AnalyticsProgressBar,
   AnalyticsRangePills,
-  AnalyticsTone,
   clampPercent,
   formatCount,
 } from "./analytics/AnalyticsUI";

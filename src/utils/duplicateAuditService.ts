@@ -1,6 +1,5 @@
 import { Question, UserQuestionsStore } from "../types";
 import { deleteQuestionFromSupabase } from "./supabaseSyncService";
-import { generateQuestionHash } from "../lib/mcqImport/dedupe";
 import { loadUserQuestionsStore, saveUserQuestionsStore } from "./questionsStorage";
 
 export interface DuplicateGroup {

@@ -1,7 +1,7 @@
 import { loadProgressFromStorage } from "./storage";
 import { loadSmartTestHistory } from "./performanceStorage";
 import { loadUserProfile } from "./userProfileStorage";
-import { executeAICompletion, PROVIDER_RECOMMENDED_MODELS } from "./aiProviderService";
+import { executeAICompletion } from "./aiProviderService";
 import { AIProvider, Chapter, ProgressStore, Question, Subject } from "../types";
 import { recordAIUsage } from "./aiUsageTracker";
 
