@@ -5,29 +5,80 @@
  * - 10 minutes of video = 1 coin (minimum 1 coin per newly generated video).
  */
 
-import { loadAdMobConfig } from '../../../utils/admobService'
+import { getVideoNotesDailyRewardedCount, loadAdMobConfig } from '../../../utils/admobService'
 
 export const INITIAL_NEW_USER_COINS = 10
 export const COINS_PER_REWARDED_AD = 5
 export const SECONDS_PER_COIN = 600 // 10 minutes
 
-export function getVideoNotesCoinRules(): {
+export interface VideoNotesCoinRules {
   newUserCoins: number
   coinsPerRewardedAd: number
   minutesPerCoin: number
-} {
+  requireCoins: boolean
+  adsMasterEnabled: boolean
+  rewardedEnabled: boolean
+  interstitialOnGenerate: boolean
+  dailyRewardedLimit: number
+  dailyRewardedUsed: number
+  bannerEnabled: boolean
+  nativeEnabled: boolean
+}
+
+export function getVideoNotesCoinRules(): VideoNotesCoinRules {
   try {
-    const cfg = loadAdMobConfig()?.videoNotesCoins
+    const admob = loadAdMobConfig()
+    const cfg = admob?.videoNotesCoins
+    const screenCfg = admob?.screenPlacements?.ai_video_notes
+    const globalAdsOn = Boolean(admob?.enabled && !admob?.emergencyKillSwitch)
+    const screenEnabled = screenCfg?.enabled !== false
+    const adsMasterEnabled = globalAdsOn && screenEnabled
+    const globalRewardedOn =
+      (admob?.formats?.rewarded?.enabled ?? true) &&
+      (admob?.rewarded?.enabled ?? true)
+    const vnRewardedOn = cfg?.rewardedEnabled !== false
+    const dailyLimitRaw =
+      cfg?.dailyRewardedLimit ??
+      admob?.rewardedConfig?.rewards?.video_notes_coins?.dailyLimit ??
+      8
+    const dailyRewardedLimit = Math.max(0, Number(dailyLimitRaw))
     return {
       newUserCoins: Math.max(0, Number(cfg?.newUserCoins ?? INITIAL_NEW_USER_COINS)),
       coinsPerRewardedAd: Math.max(1, Number(cfg?.coinsPerRewardedAd ?? COINS_PER_REWARDED_AD)),
       minutesPerCoin: Math.max(1, Number(cfg?.minutesPerCoin ?? 10)),
+      requireCoins: cfg?.requireCoins !== false,
+      adsMasterEnabled,
+      rewardedEnabled:
+        adsMasterEnabled && globalRewardedOn && vnRewardedOn && dailyRewardedLimit > 0,
+      interstitialOnGenerate:
+        adsMasterEnabled &&
+        Boolean(admob?.formats?.interstitial?.enabled) &&
+        Boolean(screenCfg?.interstitial) &&
+        Boolean(cfg?.interstitialOnGenerate),
+      dailyRewardedLimit,
+      dailyRewardedUsed: getVideoNotesDailyRewardedCount(),
+      bannerEnabled:
+        adsMasterEnabled &&
+        Boolean(admob?.formats?.banner?.enabled) &&
+        Boolean(screenCfg?.banner),
+      nativeEnabled:
+        adsMasterEnabled &&
+        Boolean(admob?.formats?.native?.enabled) &&
+        Boolean(screenCfg?.native),
     }
   } catch {
     return {
       newUserCoins: INITIAL_NEW_USER_COINS,
       coinsPerRewardedAd: COINS_PER_REWARDED_AD,
       minutesPerCoin: 10,
+      requireCoins: true,
+      adsMasterEnabled: true,
+      rewardedEnabled: true,
+      interstitialOnGenerate: false,
+      dailyRewardedLimit: 8,
+      dailyRewardedUsed: 0,
+      bannerEnabled: false,
+      nativeEnabled: false,
     }
   }
 }

@@ -12,9 +12,12 @@ import {
   AdMobConfig,
   AdMobPlatformUnits,
   AdminAdMobRole,
+  RewardType,
   ScreenId,
 } from '../../types/admob';
 import {
+  ADMOB_UX_PRESETS,
+  applyAdMobUxPreset,
   loadAdMobConfig,
   saveAdMobConfig,
   fetchAdMobConfigFromCloud,
@@ -31,12 +34,13 @@ interface AdminAdMobControlSectionProps {
   adminRole?: AdminAdMobRole;
 }
 
-type MinimalTab = 'overview' | 'units' | 'placements' | 'limits';
+type MinimalTab = 'overview' | 'units' | 'placements' | 'video_notes' | 'limits';
 
 const TABS: Array<{ id: MinimalTab; label: string }> = [
   { id: 'overview', label: 'Overview' },
   { id: 'units', label: 'Unit IDs' },
   { id: 'placements', label: 'Screens' },
+  { id: 'video_notes', label: 'Video Notes' },
   { id: 'limits', label: 'Limits' },
 ];
 
@@ -51,7 +55,31 @@ const SCREEN_LABELS: Record<ScreenId, string> = {
   mistake_bank: 'Mistake Bank',
   bookmarks: 'Bookmarks',
   pdf_viewer: 'PDF Viewer',
+  ai_video_notes: 'AI Video Notes (YouTube)',
+  current_affairs: 'Current Affairs / News',
 };
+
+const SCREEN_UX_HINTS: Record<ScreenId, string> = {
+  home: 'Best: Sticky bottom banner only',
+  subjects: 'Best: Off (keep entry browsing clean)',
+  chapters: 'Best: Subtle native VIP card every 8 items',
+  topics: 'Best: Subtle native VIP card every 8 items',
+  pyq_practice: 'Always zero ads during live practice',
+  mcq_practice: 'Always zero ads during active exam',
+  test_result: 'Best: Banner + delayed interstitial after 3 quizzes',
+  mistake_bank: 'Best: Off (calm revision screen)',
+  bookmarks: 'Best: Off (high-value saved list)',
+  pdf_viewer: 'Best: Opt-in rewarded download only',
+  ai_video_notes: 'Best: Rewarded coins only (full tab available)',
+  current_affairs: 'Best: Off (clean reading flow)',
+};
+
+const REWARDED_PERK_META: Array<{ key: Exclude<RewardType, 'video_notes_coins'>; label: string; hint: string }> = [
+  { key: 'ai_doubts', label: 'Disha AI Doubts', hint: 'Bonus doubts per rewarded ad' },
+  { key: 'pdf_download', label: 'PDF Download', hint: 'Free PDF unlocks per ad' },
+  { key: 'mock_test_pass', label: 'Mock Test Pass', hint: 'Passes unlocked per ad' },
+  { key: 'ad_free_hour', label: 'Ad-Free Hour', hint: 'Hours granted per ad' },
+];
 
 const UNIT_FIELDS: Array<{ key: keyof AdMobPlatformUnits; label: string; hint: string }> = [
   { key: 'banner', label: 'Banner Unit ID', hint: 'Bottom or top strip ad' },
@@ -329,8 +357,8 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
           </div>
         </div>
 
-        {/* SINGLE-ROW 4-TAB BAR */}
-        <div className="grid grid-cols-4 gap-1.5 bg-[#F1EFEA] p-1 rounded-xl mt-4">
+        {/* SINGLE-ROW 5-TAB BAR */}
+        <div className="flex sm:grid sm:grid-cols-5 gap-1.5 bg-[#F1EFEA] p-1 rounded-xl mt-4 overflow-x-auto no-scrollbar">
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -341,7 +369,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                   triggerHaptic('light');
                   setActiveTab(tab.id);
                 }}
-                className={`py-2 px-2 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap py-2 px-3 sm:px-2 rounded-lg text-xs font-bold transition-ui cursor-pointer ${
  active
  ? 'bg-white text-[#0E5A46]'
  : 'text-[#7D7C76] hover:text-[#111110]'
@@ -357,6 +385,51 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
       {/* TAB 1: OVERVIEW */}
       {activeTab === 'overview' && (
         <div className="space-y-4">
+          {/* 1-Click UX Presets */}
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-black uppercase tracking-wider text-[#AAA8A1]">
+                Quick UX Presets
+              </h3>
+              <span className="text-[11px] font-semibold text-[#7D7C76]">
+                Click Save after choosing
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {ADMOB_UX_PRESETS.map((preset) => {
+                const isSelected = config.frequencyControl?.activePreset === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('medium');
+                      updateConfig(applyAdMobUxPreset(config, preset.id));
+                      triggerAdminToast(`Applied "${preset.label}" preset. Click Save to sync.`, 'info');
+                    }}
+                    className={`p-3 rounded-xl border-[0.75px] text-left transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#EAF2EF] border-[#0E5A46] text-[#093E30]'
+                        : 'bg-[#FAF9F7] border-[#E8E5DF] text-[#111110] hover:border-[#0E5A46]/50'
+                    }`}
+                  >
+                    <p className="text-xs font-black flex items-center justify-between gap-1">
+                      <span>{preset.label}</span>
+                      {preset.id === 'gentle' && (
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white text-[#0E5A46]">
+                          Recommended
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-[11px] text-[#7D7C76] mt-1 leading-snug">
+                      {preset.tagline}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Quick Toggles */}
           <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] divide-y divide-[#F1EFEA]">
             <div className="p-4 flex items-center justify-between gap-4">
@@ -504,51 +577,125 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
               </div>
 
               {/* App Open */}
-              <div className="p-3.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70 flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-bold text-[#111110]">App Open</p>
-                  <p className="text-[11px] text-[#7D7C76]">
-                    Shown on app launch
-                  </p>
+              <div className="p-3.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-bold text-[#111110]">App Open</p>
+                    <p className="text-[11px] text-[#7D7C76]">
+                      Never shown over exams or checkout
+                    </p>
+                  </div>
+                  <TogglePill
+                    checked={config.formats.appOpen.enabled}
+                    label="App Open Ads"
+                    onChange={(val) =>
+                      updateConfig({
+                        ...config,
+                        formats: {
+                          ...config.formats,
+                          appOpen: { ...config.formats.appOpen, enabled: val },
+                        },
+                        appOpen: { ...config.appOpen, enabled: val },
+                      })
+                    }
+                  />
                 </div>
-                <TogglePill
-                  checked={config.formats.appOpen.enabled}
-                  label="App Open Ads"
-                  onChange={(val) =>
-                    updateConfig({
-                      ...config,
-                      formats: {
-                        ...config.formats,
-                        appOpen: { ...config.formats.appOpen, enabled: val },
-                      },
-                      appOpen: { ...config.appOpen, enabled: val },
-                    })
-                  }
-                />
+                {config.formats.appOpen.enabled && (
+                  <div className="flex gap-1.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = !(config.formats.appOpen.showOnColdStart ?? true);
+                        updateConfig({
+                          ...config,
+                          formats: {
+                            ...config.formats,
+                            appOpen: { ...config.formats.appOpen, showOnColdStart: next },
+                          },
+                          appOpen: { ...config.appOpen, showOnColdStart: next },
+                        });
+                      }}
+                      className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
+                        config.formats.appOpen.showOnColdStart ?? true
+                          ? 'bg-[#111110] text-white'
+                          : 'bg-white text-[#4A4A46] border-[0.75px] border-[#E8E5DF]'
+                      }`}
+                    >
+                      Cold Start
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = !(config.formats.appOpen.showOnResume ?? false);
+                        updateConfig({
+                          ...config,
+                          formats: {
+                            ...config.formats,
+                            appOpen: { ...config.formats.appOpen, showOnResume: next },
+                          },
+                          appOpen: { ...config.appOpen, showOnResume: next },
+                        });
+                      }}
+                      className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
+                        config.formats.appOpen.showOnResume
+                          ? 'bg-[#111110] text-white'
+                          : 'bg-white text-[#4A4A46] border-[0.75px] border-[#E8E5DF]'
+                      }`}
+                    >
+                      On Resume
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Native */}
-              <div className="p-3.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70 flex items-center justify-between sm:col-span-2">
+              <div className="p-3.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:col-span-2">
                 <div>
                   <p className="text-sm font-bold text-[#111110]">Native In-Feed</p>
                   <p className="text-[11px] text-[#7D7C76]">
-                    Blends inside chapter &amp; topic lists
+                    Subtle inline VIP card inside chapter &amp; topic lists
                   </p>
                 </div>
-                <TogglePill
-                  checked={config.formats.native.enabled}
-                  label="Native Ads"
-                  onChange={(val) =>
-                    updateConfig({
-                      ...config,
-                      formats: {
-                        ...config.formats,
-                        native: { ...config.formats.native, enabled: val },
-                      },
-                      nativeInFeed: { ...config.nativeInFeed, enabled: val },
-                    })
-                  }
-                />
+                <div className="flex items-center gap-3">
+                  {config.formats.native.enabled && (
+                    <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#4A4A46]">
+                      <span>Every</span>
+                      <input
+                        type="number"
+                        min={4}
+                        max={20}
+                        value={config.formats.native.feedInterval ?? 8}
+                        onChange={(e) => {
+                          const num = Math.max(4, Math.min(20, Number(e.target.value) || 8));
+                          updateConfig({
+                            ...config,
+                            formats: {
+                              ...config.formats,
+                              native: { ...config.formats.native, feedInterval: num },
+                            },
+                            nativeInFeed: { ...config.nativeInFeed, feedInterval: num },
+                          });
+                        }}
+                        className="w-14 px-2 py-1 rounded-lg text-xs font-bold text-center bg-white border-[0.75px] border-[#E8E5DF] text-[#111110]"
+                      />
+                      <span>items</span>
+                    </label>
+                  )}
+                  <TogglePill
+                    checked={config.formats.native.enabled}
+                    label="Native Ads"
+                    onChange={(val) =>
+                      updateConfig({
+                        ...config,
+                        formats: {
+                          ...config.formats,
+                          native: { ...config.formats.native, enabled: val },
+                        },
+                        nativeInFeed: { ...config.nativeInFeed, enabled: val },
+                      })
+                    }
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -688,12 +835,23 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
             const placement = config.screenPlacements[screenId] || { enabled: false };
             const updateScreen = (patch: Partial<typeof placement>) => {
               if (locked) return;
+              const nextVideoNotesCoins =
+                screenId === 'ai_video_notes' && typeof patch.interstitial === 'boolean'
+                  ? {
+                      newUserCoins: 10,
+                      coinsPerRewardedAd: 5,
+                      minutesPerCoin: 10,
+                      ...(config.videoNotesCoins || {}),
+                      interstitialOnGenerate: patch.interstitial,
+                    }
+                  : config.videoNotesCoins;
               updateConfig({
                 ...config,
                 screenPlacements: {
                   ...config.screenPlacements,
                   [screenId]: { ...placement, ...patch },
                 },
+                ...(nextVideoNotesCoins ? { videoNotesCoins: nextVideoNotesCoins } : {}),
               });
             };
 
@@ -703,9 +861,14 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                 className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
               >
                 <div className="flex items-center justify-between sm:justify-start gap-3">
-                  <span className="text-sm font-bold text-[#111110]">
-                    {SCREEN_LABELS[screenId]}
-                  </span>
+                  <div>
+                    <span className="text-sm font-bold text-[#111110] block">
+                      {SCREEN_LABELS[screenId]}
+                    </span>
+                    <span className="text-[11px] text-[#7D7C76] block">
+                      {SCREEN_UX_HINTS[screenId]}
+                    </span>
+                  </div>
                   <TogglePill
                     checked={!locked && !!placement.enabled}
                     disabled={locked}
@@ -741,111 +904,442 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
               </div>
             );
           })}
+          <div className="p-3.5 sm:p-4 bg-[#FAF9F7] rounded-b-[20px] flex items-start gap-2.5">
+            <Shield className="w-4 h-4 text-[#0E5A46] shrink-0 mt-0.5" />
+            <p className="text-[11px] text-[#4A4A46] leading-relaxed">
+              <strong className="text-[#111110]">Always Zero-Ad Focus Zones:</strong> Active Exams, Live Battle, Login, Pricing, Checkout, Payment Return, Admin Panel &amp; Legal pages can never show ads.
+            </p>
+          </div>
         </div>
       )}
 
-      {/* TAB 4: LIMITS & PRIVACY */}
-      {activeTab === 'limits' && (
-        <div className="space-y-4">
-          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {[
-              {
-                key: 'minInterstitialIntervalSeconds' as const,
-                label: 'Interstitial Cooldown (sec)',
-                min: 30,
+      {/* TAB 4: VIDEO NOTES (YOUTUBE LINK -> NOTES) FULL ADS CONTROL */}
+      {activeTab === 'video_notes' && (() => {
+        const vnPlacement = config.screenPlacements.ai_video_notes || {
+          enabled: true,
+          banner: false,
+          native: false,
+          interstitial: false,
+        };
+        const vnCoins = {
+          newUserCoins: 10,
+          coinsPerRewardedAd: 5,
+          minutesPerCoin: 10,
+          requireCoins: true,
+          rewardedEnabled: true,
+          interstitialOnGenerate: false,
+          dailyRewardedLimit: config.rewardedConfig?.rewards?.video_notes_coins?.dailyLimit ?? 8,
+          rewardedAdUnitId: '',
+          interstitialAdUnitId: '',
+          ...(config.videoNotesCoins || {}),
+        };
+        const updateVnPlacement = (patch: Partial<typeof vnPlacement>) => {
+          updateConfig({
+            ...config,
+            screenPlacements: {
+              ...config.screenPlacements,
+              ai_video_notes: { ...vnPlacement, ...patch },
+            },
+          });
+        };
+        const updateVnCoins = (patch: Partial<typeof vnCoins>) => {
+          const nextVn = { ...vnCoins, ...patch };
+          const existingReward = config.rewardedConfig.rewards.video_notes_coins || {
+            labelHi: '5 वीडियो नोट्स कॉइन्स',
+            amount: 5,
+            dailyLimit: 8,
+          };
+          updateConfig({
+            ...config,
+            videoNotesCoins: nextVn,
+            rewardedConfig: {
+              ...config.rewardedConfig,
+              rewards: {
+                ...config.rewardedConfig.rewards,
+                video_notes_coins: {
+                  ...existingReward,
+                  amount: nextVn.coinsPerRewardedAd,
+                  dailyLimit: nextVn.dailyRewardedLimit ?? existingReward.dailyLimit,
+                  labelHi: `${nextVn.coinsPerRewardedAd} वीडियो नोट्स कॉइन्स`,
+                },
               },
-              {
-                key: 'quizzesPerInterstitial' as const,
-                label: 'Quizzes per Interstitial',
-                min: 1,
-              },
-              {
-                key: 'maxInterstitialsPerDay' as const,
-                label: 'Max Interstitials / Day',
-                min: 1,
-              },
-              {
-                key: 'maxTotalAdsPerDay' as const,
-                label: 'Max Total Ads / Day',
-                min: 1,
-              },
-              {
-                key: 'appOpenCooldownHours' as const,
-                label: 'App Open Cooldown (hours)',
-                min: 1,
-              },
-            ].map(({ key, label, min }) => (
-              <div key={key} className="space-y-1">
-                <label className="text-xs font-bold text-[#4A4A46]">
-                  {label}
-                </label>
-                <input
-                  type="number"
-                  min={min}
-                  value={config.frequencyControl[key]}
-                  onChange={(e) => {
-                    const num = Math.max(min, Number(e.target.value) || min);
-                    updateConfig({
-                      ...config,
-                      frequencyControl: { ...config.frequencyControl, [key]: num },
-                    });
-                  }}
-                  className="w-full px-3 py-2 rounded-xl text-sm font-bold bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-[#111110] focus:outline-none focus:border-[#0E5A46]"
+            },
+          });
+        };
+
+        return (
+          <div className="space-y-4">
+            {/* Master & Coin Mode Toggles */}
+            <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] divide-y divide-[#F1EFEA]">
+              <div className="p-4 flex items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-bold text-[#111110]">
+                      YouTube Video Notes Ads
+                    </p>
+                    <span
+                      className={`px-2 py-0.5 text-[11px] font-bold rounded-full ${
+                        vnPlacement.enabled && adsActive
+                          ? 'bg-[#EAF2EF] text-[#093E30]'
+                          : 'bg-[#FCEEEB] text-[#B8422B]'
+                      }`}
+                    >
+                      {vnPlacement.enabled && adsActive ? 'ON' : 'OFF'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#7D7C76] mt-0.5">
+                    Master switch for all ads on the YouTube Video Link → Notes page
+                  </p>
+                </div>
+                <TogglePill
+                  checked={!!vnPlacement.enabled}
+                  label="YouTube Video Notes Ads"
+                  onChange={(val) => updateVnPlacement({ enabled: val })}
                 />
               </div>
-            ))}
-          </div>
 
-          {/* Video Notes Coin Economy */}
-          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 sm:p-5 space-y-3">
-            <div>
-              <h3 className="text-xs font-black uppercase tracking-wider text-[#AAA8A1]">
-                Video Notes Coin Economy
-              </h3>
-              <p className="text-xs text-[#7D7C76] mt-0.5">
-                YouTube Video Notes के लिए शुरुआती कॉइन्स, Ad रिवॉर्ड और प्रति कॉइन मिनट कंट्रोल करें
-              </p>
+              <div className="p-4 flex items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-bold text-[#111110]">
+                      Require Coins to Generate
+                    </p>
+                    <span
+                      className={`px-2 py-0.5 text-[11px] font-bold rounded-full ${
+                        vnCoins.requireCoins !== false
+                          ? 'bg-[#FBF2E1] text-[#9E6312]'
+                          : 'bg-[#EAF2EF] text-[#093E30]'
+                      }`}
+                    >
+                      {vnCoins.requireCoins !== false ? 'Coins ON' : 'Free Mode'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#7D7C76] mt-0.5">
+                    Turn OFF to let students generate Video Notes free (no coin wall)
+                  </p>
+                </div>
+                <TogglePill
+                  checked={vnCoins.requireCoins !== false}
+                  label="Require Coins to Generate"
+                  onChange={(val) => updateVnCoins({ requireCoins: val })}
+                />
+              </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              {[
-                { key: 'newUserCoins' as const, label: 'New User Coins', min: 0, fallback: 10 },
-                { key: 'coinsPerRewardedAd' as const, label: 'Coins / Full Video Ad', min: 1, fallback: 5 },
-                { key: 'minutesPerCoin' as const, label: 'Minutes / 1 Coin', min: 1, fallback: 10 },
-              ].map(({ key, label, min, fallback }) => {
-                const currentCoinsCfg = config.videoNotesCoins || {
-                  newUserCoins: 10,
-                  coinsPerRewardedAd: 5,
-                  minutesPerCoin: 10,
-                };
-                return (
+
+            {/* Per-Format Controls */}
+            <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-black uppercase tracking-wider text-[#AAA8A1]">
+                  Video Notes Ad Formats
+                </h3>
+                {!vnPlacement.enabled && (
+                  <span className="text-[11px] font-semibold text-[#B8422B]">
+                    Paused by master switch
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold text-[#111110]">Banner Ad</p>
+                    <p className="text-[11px] text-[#7D7C76]">Sticky strip on Video Notes tab</p>
+                  </div>
+                  <TogglePill
+                    checked={!!vnPlacement.banner}
+                    disabled={!vnPlacement.enabled}
+                    label="Video Notes Banner Ad"
+                    onChange={(val) => updateVnPlacement({ banner: val })}
+                  />
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold text-[#111110]">Rewarded Video (+Coins)</p>
+                    <p className="text-[11px] text-[#7D7C76]">Watch ad to earn notes coins</p>
+                  </div>
+                  <TogglePill
+                    checked={vnCoins.rewardedEnabled !== false}
+                    disabled={!vnPlacement.enabled}
+                    label="Video Notes Rewarded Ad"
+                    onChange={(val) => updateVnCoins({ rewardedEnabled: val })}
+                  />
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold text-[#111110]">Interstitial After Generate</p>
+                    <p className="text-[11px] text-[#7D7C76]">Full-screen ad when notes finish</p>
+                  </div>
+                  <TogglePill
+                    checked={!!vnPlacement.interstitial && !!vnCoins.interstitialOnGenerate}
+                    disabled={!vnPlacement.enabled}
+                    label="Video Notes Interstitial Ad"
+                    onChange={(val) => {
+                      updateConfig({
+                        ...config,
+                        screenPlacements: {
+                          ...config.screenPlacements,
+                          ai_video_notes: { ...vnPlacement, interstitial: val },
+                        },
+                        videoNotesCoins: { ...vnCoins, interstitialOnGenerate: val },
+                      });
+                    }}
+                  />
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold text-[#111110]">Native Ad Placement</p>
+                    <p className="text-[11px] text-[#7D7C76]">Allow native ads inside saved notes</p>
+                  </div>
+                  <TogglePill
+                    checked={!!vnPlacement.native}
+                    disabled={!vnPlacement.enabled}
+                    label="Video Notes Native Ad"
+                    onChange={(val) => updateVnPlacement({ native: val })}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Coin Economy & Daily Limit */}
+            <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 sm:p-5 space-y-3">
+              <div>
+                <h3 className="text-xs font-black uppercase tracking-wider text-[#AAA8A1]">
+                  Coins &amp; Daily Limits
+                </h3>
+                <p className="text-xs text-[#7D7C76] mt-0.5">
+                  Starter coins, coins per ad, cost per video minute, and daily rewarded limit
+                </p>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {[
+                  { key: 'newUserCoins' as const, label: 'Starter Coins', min: 0, fallback: 10 },
+                  { key: 'coinsPerRewardedAd' as const, label: 'Coins / Full Ad', min: 1, fallback: 5 },
+                  { key: 'minutesPerCoin' as const, label: 'Minutes / 1 Coin', min: 1, fallback: 10 },
+                  { key: 'dailyRewardedLimit' as const, label: 'Max Ads / Day', min: 0, fallback: 8 },
+                ].map(({ key, label, min, fallback }) => (
                   <div key={key} className="space-y-1">
-                    <label className="text-xs font-bold text-[#4A4A46]">
-                      {label}
-                    </label>
+                    <label className="text-xs font-bold text-[#4A4A46]">{label}</label>
                     <input
                       type="number"
                       min={min}
-                      value={currentCoinsCfg[key] ?? fallback}
+                      value={vnCoins[key] ?? fallback}
                       onChange={(e) => {
                         const parsed = Number(e.target.value);
                         const num = Number.isFinite(parsed) ? Math.max(min, parsed) : fallback;
-                        updateConfig({
-                          ...config,
-                          videoNotesCoins: {
-                            ...currentCoinsCfg,
-                            [key]: num,
-                          },
-                        });
+                        updateVnCoins({ [key]: num });
                       }}
                       className="w-full px-3 py-2 rounded-xl text-sm font-bold bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-[#111110] focus:outline-none focus:border-[#0E5A46]"
                     />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Optional Custom Ad Unit IDs (Video Notes Only) */}
+            <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 sm:p-5 space-y-3">
+              <div>
+                <h3 className="text-xs font-black uppercase tracking-wider text-[#AAA8A1]">
+                  Custom Ad Unit IDs (Optional)
+                </h3>
+                <p className="text-xs text-[#7D7C76] mt-0.5">
+                  Leave blank to use global Unit IDs. Applies in Live mode only (Test Mode always uses Google Test IDs).
+                </p>
+              </div>
+              <div className="space-y-3">
+                {[
+                  {
+                    key: 'rewardedAdUnitId' as const,
+                    label: 'Video Notes Rewarded Unit ID',
+                    placeholder: 'ca-app-pub-xxxxxxxxxxxxxxxx/yyyyyyyyyy (blank = global)',
+                  },
+                  {
+                    key: 'interstitialAdUnitId' as const,
+                    label: 'Video Notes Interstitial Unit ID',
+                    placeholder: 'ca-app-pub-xxxxxxxxxxxxxxxx/yyyyyyyyyy (blank = global)',
+                  },
+                ].map(({ key, label, placeholder }) => (
+                  <div key={key} className="space-y-1">
+                    <label className="text-xs font-bold text-[#4A4A46]">{label}</label>
+                    <input
+                      type="text"
+                      value={vnCoins[key] || ''}
+                      onChange={(e) => updateVnCoins({ [key]: e.target.value.trim() })}
+                      placeholder={placeholder}
+                      className="w-full px-3 py-2.5 rounded-xl text-xs font-mono bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-[#111110] focus:outline-none focus:border-[#0E5A46]"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* TAB 5: LIMITS & PRIVACY */}
+      {activeTab === 'limits' && (
+        <div className="space-y-4">
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 sm:p-5 space-y-3">
+            <div>
+              <h3 className="text-xs font-black uppercase tracking-wider text-[#AAA8A1]">
+                Frequency &amp; UX Safety Caps
+              </h3>
+              <p className="text-xs text-[#7D7C76] mt-0.5">
+                Protects students from spammy back-to-back ads and first-day popups
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {[
+                { key: 'minInterstitialIntervalSeconds' as const, label: 'Interstitial Cooldown (sec)', min: 30, fallback: 300 },
+                { key: 'quizzesPerInterstitial' as const, label: 'Quizzes per Interstitial', min: 1, fallback: 3 },
+                { key: 'maxInterstitialsPerSession' as const, label: 'Max Interstitials / Session', min: 0, fallback: 2 },
+                { key: 'maxInterstitialsPerDay' as const, label: 'Max Interstitials / Day', min: 0, fallback: 4 },
+                { key: 'maxTotalAdsPerDay' as const, label: 'Max Total Ads / Day', min: 1, fallback: 20 },
+                { key: 'maxRewardedAdsPerDay' as const, label: 'Max Rewarded Ads / Day', min: 0, fallback: 8 },
+                { key: 'cooldownBetweenAdsSeconds' as const, label: 'Cooldown Between Any Ads (sec)', min: 0, fallback: 90 },
+                { key: 'appOpenCooldownHours' as const, label: 'App Open Cooldown (hours)', min: 1, fallback: 6 },
+                { key: 'newUserGraceSessions' as const, label: 'New-User Grace Sessions', min: 0, fallback: 2 },
+                { key: 'resultInterstitialDelayMs' as const, label: 'Result Interstitial Delay (ms)', min: 0, fallback: 1500 },
+              ].map(({ key, label, min, fallback }) => (
+                <div key={key} className="space-y-1">
+                  <label className="text-xs font-bold text-[#4A4A46]">
+                    {label}
+                  </label>
+                  <input
+                    type="number"
+                    min={min}
+                    value={config.frequencyControl[key] ?? fallback}
+                    onChange={(e) => {
+                      const parsed = Number(e.target.value);
+                      const num = Number.isFinite(parsed) ? Math.max(min, parsed) : fallback;
+                      updateConfig({
+                        ...config,
+                        frequencyControl: {
+                          ...config.frequencyControl,
+                          [key]: num,
+                          activePreset: 'custom',
+                        },
+                      });
+                    }}
+                    className="w-full px-3 py-2 rounded-xl text-sm font-bold bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-[#111110] focus:outline-none focus:border-[#0E5A46]"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Rewarded Perks Economy */}
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 sm:p-5 space-y-3">
+            <div>
+              <h3 className="text-xs font-black uppercase tracking-wider text-[#AAA8A1]">
+                Rewarded Perks &amp; Daily Limits
+              </h3>
+              <p className="text-xs text-[#7D7C76] mt-0.5">
+                Tune reward amounts and per-day caps for opt-in video ads
+              </p>
+            </div>
+            <div className="divide-y divide-[#F1EFEA]">
+              {REWARDED_PERK_META.map(({ key, label, hint }) => {
+                const perk = config.rewardedConfig.rewards[key] || {
+                  labelHi: label,
+                  amount: 1,
+                  dailyLimit: 2,
+                };
+                const patchPerk = (patch: Partial<typeof perk>) =>
+                  updateConfig({
+                    ...config,
+                    rewardedConfig: {
+                      ...config.rewardedConfig,
+                      rewards: {
+                        ...config.rewardedConfig.rewards,
+                        [key]: { ...perk, ...patch },
+                      },
+                    },
+                  });
+                return (
+                  <div
+                    key={key}
+                    className="py-3 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                  >
+                    <div>
+                      <p className="text-sm font-bold text-[#111110]">{label}</p>
+                      <p className="text-[11px] text-[#7D7C76]">{hint}</p>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#4A4A46]">
+                        <span>Reward</span>
+                        <input
+                          type="number"
+                          min={1}
+                          value={perk.amount}
+                          onChange={(e) =>
+                            patchPerk({ amount: Math.max(1, Number(e.target.value) || 1) })
+                          }
+                          className="w-14 px-2 py-1 rounded-lg text-xs font-bold text-center bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-[#111110]"
+                        />
+                      </label>
+                      <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#4A4A46]">
+                        <span>/ Day</span>
+                        <input
+                          type="number"
+                          min={0}
+                          value={perk.dailyLimit}
+                          onChange={(e) => {
+                            const parsed = Number(e.target.value);
+                            patchPerk({ dailyLimit: Number.isFinite(parsed) ? Math.max(0, parsed) : 0 });
+                          }}
+                          className="w-14 px-2 py-1 rounded-lg text-xs font-bold text-center bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-[#111110]"
+                        />
+                      </label>
+                    </div>
                   </div>
                 );
               })}
             </div>
           </div>
 
+          <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold text-[#111110]">Video Notes Ads &amp; Coins</p>
+              <p className="text-xs text-[#7D7C76]">
+                Full Banner, Rewarded, Interstitial, Coin &amp; Daily Limit controls are in the Video Notes tab
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('light');
+                setActiveTab('video_notes');
+              }}
+              className="shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-[#F1EFEA] text-[#0E5A46] hover:bg-[#E8E5DF] cursor-pointer"
+            >
+              Open
+            </button>
+          </div>
+
           <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] divide-y divide-[#F1EFEA]">
+            <div className="p-4 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-bold text-[#111110]">
+                  Activity-Based Throttling
+                </p>
+                <p className="text-xs text-[#7D7C76]">
+                  Doubles interstitial cooldown automatically during intense study streaks
+                </p>
+              </div>
+              <TogglePill
+                checked={config.frequencyControl.activityBasedThrottling !== false}
+                label="Activity-Based Throttling"
+                onChange={(val) =>
+                  updateConfig({
+                    ...config,
+                    frequencyControl: { ...config.frequencyControl, activityBasedThrottling: val },
+                  })
+                }
+              />
+            </div>
+
             <div className="p-4 flex items-center justify-between gap-4">
               <div className="flex items-center gap-2.5">
                 <Shield className="w-4 h-4 text-[#0E5A46] shrink-0" />

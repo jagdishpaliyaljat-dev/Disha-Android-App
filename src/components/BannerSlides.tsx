@@ -30,7 +30,7 @@ const DEFAULT_BANNER_SLIDES: AppBanner[] = [
   },
   {
     id: "default_banner_2",
-    title: "Official PYQ Vault (2013–2025)",
+    title: "Official PYQ Vault",
     subtitle: "RAS, 1st Grade, Patwar, REET & CET solved papers",
     badge: "PYQ Archive",
     color: "",

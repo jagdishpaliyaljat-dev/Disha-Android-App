@@ -571,8 +571,6 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               variant="grid"
               iconName="pyq-vault"
               iconClassName="bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/20 dark:border-disha-purple-light/25"
-              tag="2013–2025"
-              tagClassName="px-2 py-0.5 rounded-full bg-disha-purple/12 dark:bg-disha-purple/25 text-disha-purple dark:text-disha-purple-light"
               title="Official PYQ Vault"
               description="RAS, REET, CET & Patwar papers"
               onClick={() => onNavigateTab?.("pyq_vault")}

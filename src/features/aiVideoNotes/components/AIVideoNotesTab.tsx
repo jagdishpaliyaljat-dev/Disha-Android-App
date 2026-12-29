@@ -28,7 +28,7 @@ import type { ActiveTab } from '../../../types'
 import { useBackHandler } from '../../../hooks/useBackHandler'
 import { loadUserProfile } from '../../../utils/userProfileStorage'
 import { isAdFreeEntitled } from '../../../services/payment/featureAccessService'
-import { triggerRewardedAd } from '../../../utils/admobService'
+import { maybeShowVideoNotesInterstitial, triggerRewardedAd } from '../../../utils/admobService'
 import {
   addVideoNotesCoins,
   getVideoNotesCoinRules,
@@ -527,10 +527,12 @@ export function AIVideoNotesTab({
         setChunkProgress(null)
         setInterruptedJob(null)
         setCoins(getVideoNotesCoins(userId))
+        setCoinRules(getVideoNotesCoinRules())
         void refresh()
         setActive(doneRecord)
         if (doneNotice) setNotice(doneNotice)
         setView('notes')
+        void maybeShowVideoNotesInterstitial(isPro)
         return
       }
       if (snap.status === 'error') {
@@ -543,7 +545,7 @@ export function AIVideoNotesTab({
       }
     })
     return unsubscribe
-  }, [refresh, userId])
+  }, [isPro, refresh, userId])
 
   // If the OS killed the tab mid-generation before completion, check whether
   // notes actually finished saving; otherwise offer a 1-tap Resume banner.
@@ -698,8 +700,12 @@ export function AIVideoNotesTab({
       return
     }
 
-    if (!isPro && coins < 1) {
-      setError(`नोट्स बनाने के लिए कम से कम 1 कॉइन चाहिए। पूरा वीडियो Ad देखकर +${coinRules.coinsPerRewardedAd} मुफ्त कॉइन्स प्राप्त करें।`)
+    if (!isPro && coinRules.requireCoins && coins < 1) {
+      setError(
+        coinRules.rewardedEnabled
+          ? `नोट्स बनाने के लिए कम से कम 1 कॉइन चाहिए। पूरा वीडियो Ad देखकर +${coinRules.coinsPerRewardedAd} मुफ्त कॉइन्स प्राप्त करें।`
+          : 'नोट्स बनाने के लिए कम से कम 1 कॉइन चाहिए। अभी Ad रिवॉर्ड एडमिन द्वारा बंद है।'
+      )
       return
     }
 
@@ -733,14 +739,25 @@ export function AIVideoNotesTab({
 
   const handleWatchAdForCoins = async () => {
     if (isWatchingAd) return
+    const latestRules = getVideoNotesCoinRules()
+    setCoinRules(latestRules)
+    if (!latestRules.rewardedEnabled) {
+      setNotice('अभी वीडियो Ad एडमिन द्वारा बंद है।')
+      return
+    }
+    if (latestRules.dailyRewardedUsed >= latestRules.dailyRewardedLimit) {
+      setNotice(`आज की Ad लिमिट (${latestRules.dailyRewardedLimit}/${latestRules.dailyRewardedLimit}) पूरी हो गई। कल दोबारा कोशिश करें।`)
+      return
+    }
     setIsWatchingAd(true)
     try {
       const adStarted = await triggerRewardedAd(
         'video_notes_coins',
         (amount) => {
-          const earned = amount || coinRules.coinsPerRewardedAd
+          const earned = amount || latestRules.coinsPerRewardedAd
           const next = addVideoNotesCoins(earned, userId)
           setCoins(next)
+          setCoinRules(getVideoNotesCoinRules())
           setError(null)
           setNotice(`पूरा Ad देखने के लिए धन्यवाद! +${earned} कॉइन्स मिले • कुल बैलेंस: ${next} कॉइन्स`)
         },
@@ -748,7 +765,13 @@ export function AIVideoNotesTab({
         userId
       )
       if (!adStarted) {
-        setNotice('अभी वीडियो Ad उपलब्ध नहीं है या एडमिन द्वारा बंद है।')
+        const refreshedRules = getVideoNotesCoinRules()
+        setCoinRules(refreshedRules)
+        setNotice(
+          refreshedRules.dailyRewardedUsed >= refreshedRules.dailyRewardedLimit
+            ? `आज की Ad लिमिट (${refreshedRules.dailyRewardedLimit}/${refreshedRules.dailyRewardedLimit}) पूरी हो गई।`
+            : 'अभी वीडियो Ad उपलब्ध नहीं है या एडमिन द्वारा बंद है।'
+        )
       }
     } catch {
       setNotice('वीडियो Ad लोड नहीं हो सका। थोड़ी देर बाद दोबारा कोशिश करें।')
@@ -859,23 +882,33 @@ export function AIVideoNotesTab({
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              {!isPro ? (
-                <button
-                  type="button"
-                  onClick={() => void handleWatchAdForCoins()}
-                  disabled={isWatchingAd}
-                  title={`पूरा वीडियो Ad देखें और +${coinRules.coinsPerRewardedAd} कॉइन्स पाएँ`}
-                  aria-label={`${coins} कॉइन्स — Ad देखकर +${coinRules.coinsPerRewardedAd} कॉइन्स पाएँ`}
-                  className="flex min-h-[40px] items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-3 text-xs font-bold text-amber-800 dark:text-amber-300 transition-ui hover:bg-amber-500/15 active:scale-95 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                >
-                  <Coins className="h-4 w-4 text-amber-500 shrink-0" />
-                  <span className="tabular-nums">{coins}</span>
-                </button>
-              ) : (
+              {!isPro && coinRules.requireCoins ? (
+                coinRules.rewardedEnabled ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleWatchAdForCoins()}
+                    disabled={isWatchingAd}
+                    title={`पूरा वीडियो Ad देखें और +${coinRules.coinsPerRewardedAd} कॉइन्स पाएँ`}
+                    aria-label={`${coins} कॉइन्स — Ad देखकर +${coinRules.coinsPerRewardedAd} कॉइन्स पाएँ`}
+                    className="flex min-h-[40px] items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-3 text-xs font-bold text-amber-800 dark:text-amber-300 transition-ui hover:bg-amber-500/15 active:scale-95 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  >
+                    <Coins className="h-4 w-4 text-amber-500 shrink-0" />
+                    <span className="tabular-nums">{coins}</span>
+                  </button>
+                ) : (
+                  <span
+                    aria-label={`${coins} कॉइन्स उपलब्ध`}
+                    className="flex min-h-[40px] items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-3 text-xs font-bold text-amber-800 dark:text-amber-300"
+                  >
+                    <Coins className="h-4 w-4 text-amber-500 shrink-0" />
+                    <span className="tabular-nums">{coins}</span>
+                  </span>
+                )
+              ) : isPro ? (
                 <span className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/25 px-3 text-xs font-bold text-disha-purple dark:text-disha-purple-light">
                   <AppIcon name="vip-crown" size={16} /> PRO
                 </span>
-              )}
+              ) : null}
               <button
                 type="button"
                 onClick={() => void handleDemo()}
@@ -1133,11 +1166,11 @@ export function AIVideoNotesTab({
                   <div role="alert" className="rounded-2xl bg-rose-500/10 border border-rose-500/25 p-3.5 space-y-2.5">
                     <p className="text-xs sm:text-sm leading-relaxed text-rose-700 dark:text-rose-200">{error}</p>
                     <div className="flex flex-wrap gap-2">
-                      {!isPro && (
+                      {!isPro && coinRules.requireCoins && coinRules.rewardedEnabled && (
                         <button
                           type="button"
                           onClick={() => void handleWatchAdForCoins()}
-                          disabled={isWatchingAd}
+                          disabled={isWatchingAd || coinRules.dailyRewardedUsed >= coinRules.dailyRewardedLimit}
                           className="min-h-[40px] flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3.5 text-xs font-bold text-white transition-ui disabled:opacity-60 cursor-pointer"
                         >
                           <Video className="h-3.5 w-3.5" /> Ad देखें (+{coinRules.coinsPerRewardedAd} कॉइन्स)
@@ -1192,6 +1225,10 @@ export function AIVideoNotesTab({
                       <span className="inline-flex items-center gap-1 font-medium text-disha-purple dark:text-disha-purple-light">
                         <AppIcon name="vip-crown" size={16} /> PRO प्लान — 0 कॉइन
                       </span>
+                    ) : !coinRules.requireCoins ? (
+                      <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+                        <Sparkles className="h-3.5 w-3.5" /> फ्री मोड सक्रिय — 0 कॉइन
+                      </span>
                     ) : (
                       <span>
                         अनुमानित लागत: <strong className="tabular-nums text-slate-700 dark:text-slate-200">{coinRules.minutesPerCoin} मिनट = 1 कॉइन</strong> (न्यूनतम 1)
@@ -1203,7 +1240,7 @@ export function AIVideoNotesTab({
 
               {/* RIGHT: Guide & Coin Balance Panel */}
               <aside className="lg:col-span-5 space-y-4">
-                {!isPro && (
+                {!isPro && coinRules.requireCoins && (
                   <div className="rounded-[24px] border border-amber-500/30 bg-amber-50/70 dark:bg-amber-950/20 p-4 sm:p-5 space-y-3">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -1217,18 +1254,32 @@ export function AIVideoNotesTab({
                           </p>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => void handleWatchAdForCoins()}
-                        disabled={isWatchingAd}
-                        className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3.5 text-xs font-bold text-white shadow-2xs transition-ui active:scale-95 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                      >
-                        <Video className="h-4 w-4" />
-                        {isWatchingAd ? 'लोड हो रहा…' : `+${coinRules.coinsPerRewardedAd} पाएँ`}
-                      </button>
+                      {coinRules.rewardedEnabled && (
+                        <button
+                          type="button"
+                          onClick={() => void handleWatchAdForCoins()}
+                          disabled={isWatchingAd || coinRules.dailyRewardedUsed >= coinRules.dailyRewardedLimit}
+                          className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3.5 text-xs font-bold text-white shadow-2xs transition-ui active:scale-95 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                        >
+                          <Video className="h-4 w-4" />
+                          {isWatchingAd
+                            ? 'लोड हो रहा…'
+                            : coinRules.dailyRewardedUsed >= coinRules.dailyRewardedLimit
+                              ? 'लिमिट पूरी'
+                              : `+${coinRules.coinsPerRewardedAd} पाएँ`}
+                        </button>
+                      )}
                     </div>
                     <p className="text-xs leading-relaxed text-amber-900/80 dark:text-amber-200/80">
-                      एक छोटा वीडियो Ad पूरा देखकर <strong className="tabular-nums">+{coinRules.coinsPerRewardedAd} मुफ्त कॉइन्स</strong> पाएँ। पहले से सेव नोट्स दोबारा खोलने पर <strong className="tabular-nums">0 कॉइन</strong> लगते हैं।
+                      {coinRules.rewardedEnabled ? (
+                        <>
+                          एक छोटा वीडियो Ad पूरा देखकर <strong className="tabular-nums">+{coinRules.coinsPerRewardedAd} मुफ्त कॉइन्स</strong> पाएँ (<span className="tabular-nums">{coinRules.dailyRewardedUsed}/{coinRules.dailyRewardedLimit}</span> आज)। पहले से सेव नोट्स दोबारा खोलने पर <strong className="tabular-nums">0 कॉइन</strong> लगते हैं।
+                        </>
+                      ) : (
+                        <>
+                          अभी Ad रिवॉर्ड एडमिन द्वारा बंद है। पहले से सेव नोट्स दोबारा खोलने पर <strong className="tabular-nums">0 कॉइन</strong> लगते हैं।
+                        </>
+                      )}
                     </p>
                   </div>
                 )}

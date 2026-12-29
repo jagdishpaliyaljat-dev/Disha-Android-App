@@ -21,6 +21,7 @@ import {
   triggerPdfDownloadRewardedAd,
   syncAdMobConfigToCloud,
   fetchAdMobConfigFromCloud,
+  recordAppLaunch,
   resetAdMobStateForTesting,
 } from '../src/utils/admobService';
 
@@ -155,6 +156,10 @@ describe('DISHA PYQ – Google AdMob Complete Monetization & Ad Management', () 
     });
 
     it('should allow interstitial ad on Test Result screen for Free users and block for VIP', () => {
+      // Advance past default 2-session new-user grace period
+      recordAppLaunch();
+      recordAppLaunch();
+      recordAppLaunch();
       const freeResultInterstitial = canShowAdOnScreen('test_result', 'interstitial', false);
       expect(freeResultInterstitial).toBe(true);
 
@@ -171,14 +176,14 @@ describe('DISHA PYQ – Google AdMob Complete Monetization & Ad Management', () 
       const config = loadAdMobConfig();
       const now = Date.now();
 
-      // Quiz 1 (1 % 2 !== 0) -> False
-      expect(checkCanShowInterstitial(1, now - 300000, config)).toBe(false);
+      // Quiz 2 (2 % 3 !== 0) -> False
+      expect(checkCanShowInterstitial(2, now - 400000, config)).toBe(false);
 
-      // Quiz 2 (2 % 2 === 0), but cooldown only 30s ago (< 180s) -> False
-      expect(checkCanShowInterstitial(2, now - 30000, config)).toBe(false);
+      // Quiz 3 (3 % 3 === 0), but cooldown only 30s ago (< 300s) -> False
+      expect(checkCanShowInterstitial(3, now - 30000, config)).toBe(false);
 
-      // Quiz 2 (2 % 2 === 0) and 200s elapsed (> 180s) -> True
-      expect(checkCanShowInterstitial(2, now - 200000, config)).toBe(true);
+      // Quiz 3 (3 % 3 === 0) and 350s elapsed (> 300s) -> True
+      expect(checkCanShowInterstitial(3, now - 350000, config)).toBe(true);
     });
 
     it('should enforce App Open ad cooldown period', () => {
@@ -188,11 +193,11 @@ describe('DISHA PYQ – Google AdMob Complete Monetization & Ad Management', () 
       // Cold start (last time = 0) -> Allowed
       expect(checkCanShowAppOpen(0, config)).toBe(true);
 
-      // 1 hour ago (< 4 hours default) -> Blocked
-      expect(checkCanShowAppOpen(now - 3600000, config)).toBe(false);
+      // 5 hours ago (< 6 hours Student-First default) -> Blocked
+      expect(checkCanShowAppOpen(now - 18000000, config)).toBe(false);
 
-      // 5 hours ago (> 4 hours default) -> Allowed
-      expect(checkCanShowAppOpen(now - 18000000, config)).toBe(true);
+      // 7 hours ago (> 6 hours Student-First default) -> Allowed
+      expect(checkCanShowAppOpen(now - 25200000, config)).toBe(true);
     });
   });
 

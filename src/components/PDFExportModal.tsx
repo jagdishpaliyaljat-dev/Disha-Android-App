@@ -492,7 +492,7 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
         if (triggered) return;
         triggered = true;
         startGeneration();
-      }, false);
+      }, latestIsVipOrAdmin);
       if (!adStarted) {
         await startGeneration();
       } else {

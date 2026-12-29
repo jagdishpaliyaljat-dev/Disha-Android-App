@@ -558,21 +558,26 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
     if (rawQuery === "ACTION_WATCH_AD_REWARD") {
       triggerHaptic("medium");
       try {
-        const { triggerRewardedAd, fetchAdMobConfigFromCloud } = await import("../utils/admobService");
+        const { triggerRewardedAd, loadAdMobConfig, getRewardDailyCount } = await import("../utils/admobService");
         const { isAdFreeEntitled } = await import("../services/payment/featureAccessService");
         const profile = loadUserProfile();
         const isPro = isAdFreeEntitled(profile);
-        const cfg = await fetchAdMobConfigFromCloud();
+        const cfg = loadAdMobConfig();
         if (
           cfg.emergencyKillSwitch ||
           !cfg.enabled ||
           cfg.formats?.rewarded?.enabled === false ||
           cfg.rewarded?.enabled === false
         ) {
-          showAppToast("Rewarded video ads are currently disabled by admin.", "info", "AdMob");
+          showAppToast("Rewarded video ads abhi admin dwara band hain.", "info", "AdMob");
           return;
         }
-        await triggerRewardedAd(
+        const dailyLimit = cfg.rewardedConfig?.rewards?.ai_doubts?.dailyLimit;
+        if (dailyLimit !== undefined && dailyLimit >= 0 && getRewardDailyCount("ai_doubts") >= dailyLimit) {
+          showAppToast(`Aaj ki AI Doubt ad limit (${dailyLimit}/${dailyLimit}) puri ho gayi. Kal dobara try karo.`, "info", "Daily Limit");
+          return;
+        }
+        const started = await triggerRewardedAd(
           "ai_doubts",
           async (amount) => {
             const { grantBonusDailyQuota } = await import("../services/payment/featureAccessService");
@@ -592,6 +597,9 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           isPro,
           profile?.id || (profile as any)?.uid
         );
+        if (!started) {
+          showAppToast("Abhi video ad available nahi hai ya daily limit puri ho gayi.", "info", "AdMob");
+        }
       } catch (err) {
         console.warn("Rewarded ad trigger failed:", err);
       }

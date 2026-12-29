@@ -8,7 +8,7 @@
  */
 
 import { isAdFreeEntitled } from '../../../services/payment/featureAccessService'
-import { calculateVideoCoinCost, spendVideoNotesCoins } from './coins'
+import { calculateVideoCoinCost, getVideoNotesCoinRules, spendVideoNotesCoins } from './coins'
 import { buildDemoNotes, generateNotesViaGateway, saveNote } from './engine'
 import { sleep } from './format'
 import type { GenerateOptions, NoteRecord } from './types'
@@ -389,7 +389,7 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
 
         if (controller.signal.aborted || state.jobId !== jobId) return
         saved = await saveNote(notes)
-        if (!params.isPro && !isAdFreeEntitled(null)) {
+        if (!params.isPro && !isAdFreeEntitled(null) && getVideoNotesCoinRules().requireCoins) {
           const cost = calculateVideoCoinCost(saved.data.durationSec)
           const { spent, remaining } = spendVideoNotesCoins(cost, params.userId)
           notice = `नोट्स तैयार! ${spent} कॉइन उपयोग हुए • शेष बैलेंस: ${remaining} कॉइन्स`

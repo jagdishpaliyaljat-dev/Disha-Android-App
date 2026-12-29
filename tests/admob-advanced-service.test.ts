@@ -66,14 +66,14 @@ describe('Advanced AdMob Placements Suite', () => {
     expect(config.appOpen).toBeDefined();
     expect(config.appOpen.enabled).toBe(true);
     expect(config.appOpen.adUnitId).toBe(GOOGLE_TEST_AD_UNITS.appOpen);
-    expect(config.appOpen.cooldownHours).toBe(4);
+    expect(config.appOpen.cooldownHours).toBe(6);
 
     expect(config.pdfRewarded).toBeDefined();
     expect(config.pdfRewarded.enabled).toBe(true);
 
     expect(config.nativeInFeed).toBeDefined();
     expect(config.nativeInFeed.enabled).toBe(true);
-    expect(config.nativeInFeed.feedInterval).toBe(6);
+    expect(config.nativeInFeed.feedInterval).toBe(8);
   });
 
   it('regulates App Open ad display based on cooldown hours', () => {

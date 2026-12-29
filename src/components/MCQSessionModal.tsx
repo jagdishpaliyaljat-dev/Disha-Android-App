@@ -259,11 +259,16 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
       if (hasLoggedCompletionRef.current) return;
       hasLoggedCompletionRef.current = true;
 
-      // Google AdMob: Check frequency & trigger Interstitial if eligible
+      // Google AdMob: Delay interstitial slightly so score renders smoothly first; never interrupt live exams
       const isPro = isAdFreeEntitled(userProfile);
-      import('../utils/admobService').then(({ recordQuizCompletionAndMaybeShowAd }) => {
-        recordQuizCompletionAndMaybeShowAd(isPro).catch(() => {});
-      });
+      if (!isLiveTestSession) {
+        import('../utils/admobService').then(({ loadAdMobConfig, recordQuizCompletionAndMaybeShowAd }) => {
+          const delayMs = Math.max(0, Number(loadAdMobConfig().frequencyControl?.resultInterstitialDelayMs ?? 1500));
+          window.setTimeout(() => {
+            recordQuizCompletionAndMaybeShowAd(isPro).catch(() => {});
+          }, delayMs);
+        });
+      }
 
       const resultEntries = Object.values(sessionResults);
       const totalAttempted = resultEntries.filter((r) => r.selectedIndex !== 4).length;

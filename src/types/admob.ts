@@ -16,7 +16,9 @@ export type ScreenId =
   | 'test_result'
   | 'mistake_bank'
   | 'bookmarks'
-  | 'pdf_viewer';
+  | 'pdf_viewer'
+  | 'ai_video_notes'
+  | 'current_affairs';
 
 export type PlacementPriority = 'HIGH' | 'MEDIUM' | 'LOW';
 
@@ -31,18 +33,23 @@ export interface ScreenAdPlacement {
   bannerRefreshSeconds?: number; // AdMob compliant >= 45s (or auto)
 }
 
+export type AdMobUxPresetId = 'gentle' | 'balanced' | 'exam_zero' | 'custom';
+
 export interface FrequencyControlConfig {
-  minInterstitialIntervalSeconds: number; // Cooldown between interstitials (default 180s)
+  minInterstitialIntervalSeconds: number; // Cooldown between interstitials
   quizzesPerInterstitial: number; // Trigger after N quiz attempts
   maxInterstitialsPerDay: number; // Daily ceiling
   maxInterstitialsPerSession: number; // Per-session ceiling
   maxTotalAdsPerDay: number; // Overall ad ceiling
   maxRewardedAdsPerDay: number; // Daily rewarded video ceiling
-  appOpenCooldownHours: number; // Cooldown between app open ads (default 4 hours)
+  appOpenCooldownHours: number; // Cooldown between app open ads
   cooldownBetweenAdsSeconds: number; // General ad cooldown
   requestTimeoutSeconds: number; // Network loading timeout
   activityBasedThrottling?: boolean; // Automatically soften ad exposure during intense streaks
   suppressOnCheckout?: boolean; // Guaranteed zero ads on payment/checkout flows
+  newUserGraceSessions?: number; // Zero App Open / Interstitial ads on first N app launches
+  resultInterstitialDelayMs?: number; // Delay before showing result interstitial so score renders first
+  activePreset?: AdMobUxPresetId; // Last applied Admin UX preset
 }
 
 export interface RewardedItemConfig {
@@ -62,6 +69,18 @@ export interface VideoNotesCoinsConfig {
   newUserCoins: number;
   coinsPerRewardedAd: number;
   minutesPerCoin: number;
+  /** Require coins to generate new Video Notes (default true). Turn false for free mode. */
+  requireCoins?: boolean;
+  /** Allow Rewarded Video Ads specifically on the Video Notes page (default true). */
+  rewardedEnabled?: boolean;
+  /** Show an Interstitial Ad after completing new Video Notes generation (default false). */
+  interstitialOnGenerate?: boolean;
+  /** Daily max rewarded video ads allowed for Video Notes coins (default 8; 0 disables rewarded). */
+  dailyRewardedLimit?: number;
+  /** Optional Rewarded Ad Unit ID override for Video Notes (blank = global rewarded unit). */
+  rewardedAdUnitId?: string;
+  /** Optional Interstitial Ad Unit ID override for Video Notes (blank = global interstitial unit). */
+  interstitialAdUnitId?: string;
 }
 
 export interface PrivacyComplianceConfig {
