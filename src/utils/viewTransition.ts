@@ -32,7 +32,11 @@ export function runViewTransition(
   direction: ViewTransitionDirection = "fade",
   flush?: (fn: () => void) => void
 ): void {
+  const isNativeAndroidWebView =
+    typeof document !== "undefined" &&
+    document.documentElement.classList.contains("native-android");
   if (
+    isNativeAndroidWebView ||
     !supportsViewTransitions() ||
     motionGate.prefersReduced() ||
     motionGate.isLowEnd()

@@ -1,7 +1,6 @@
 import React from "react";
 import { motion } from "motion/react";
-import { staggerContainer, staggerItem } from "../utils/motionPresets";
-import { AnimatedCount } from "./motion/AnimatedCount";
+import { staggerItemCapped } from "../utils/motionPresets";
 import { NativeInFeedAdCard } from "./ads/NativeInFeedAdCard";
 import { loadAdMobConfig } from "../utils/admobService";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
@@ -370,6 +369,16 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
     return map;
   }, [subjects, chapters, progressStore, questionsStore?.deletedQuestionIds]);
 
+  const filteredSubjects = React.useMemo(() => {
+    const activeUser = loadUserProfile();
+    const isAuthenticated = isProfileAuthenticated(activeUser);
+    const targetExam = isAuthenticated ? activeUser?.targetExam : undefined;
+    const matchingSubjects = subjects
+      .filter(Boolean)
+      .sort((a, b) => (a.order || 0) - (b.order || 0) || (a.name || "").localeCompare(b.name || ""));
+    return sortSubjectsByTargetExam(matchingSubjects, targetExam);
+  }, [subjects]);
+
   // ─────────────────────────────────────────────────────────────
   // LEVEL 4 & 4.5: SUB-TOPICS EXPLORER / SPECIFIC TOPIC OR SUB-TOPIC VIEW
   // ─────────────────────────────────────────────────────────────
@@ -466,7 +475,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               )}
             </div>
 
-            <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5" variants={staggerContainer} initial="hidden" animate="show">
+            <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5" initial="hidden" animate="show">
               {activeSubTopics.map((subTopic, idx) => {
                 const isSubLocked =
                   vipEnabled &&
@@ -492,7 +501,8 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               {unassignedQuestionsCount > 0 && (
                 <motion.button
                   type="button"
-                  variants={staggerItem}
+                  variants={staggerItemCapped}
+                  custom={activeSubTopics.length}
                   whileTap={{ scale: 0.99 }}
                   onClick={() => {
                     if (isParentLocked) {
@@ -522,7 +532,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                         )}
                       </h3>
                       <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                        <AnimatedCount value={unassignedQuestionsCount} />{" "}
+                        {unassignedQuestionsCount}{" "}
                         {unassignedQuestionsCount === 1 ? "Question" : "Questions"}
                       </p>
                     </div>
@@ -596,7 +606,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
         </header>
 
         <div className="flex-1 overflow-y-auto px-4 lg:px-8 pt-4 pb-4 max-w-6xl mx-auto w-full">
-          <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5" variants={staggerContainer} initial="hidden" animate="show">
+          <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5" initial="hidden" animate="show">
             {[...(activeChapter.topics || [])]
               .sort((a, b) => (a.number || 0) - (b.number || 0) || (a.title || "").localeCompare(b.title || ""))
               .map((topic, idx) => (
@@ -628,6 +638,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   // ─────────────────────────────────────────────────────────────
   if (activeSubject) {
     const prefersReduced = motionGate.prefersReduced();
+    const nativeFeedInterval = Math.max(4, Number(loadAdMobConfig().formats?.native?.feedInterval ?? 8));
     return (
       <motion.div
         key={currentDrillKey}
@@ -662,7 +673,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
         </header>
 
         <div className="flex-1 overflow-y-auto px-4 lg:px-8 pt-4 pb-4 max-w-6xl mx-auto w-full">
-          <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5" variants={staggerContainer} initial="hidden" animate="show">
+          <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5" initial="hidden" animate="show">
             {subjectChapters.map((chapter, idx) => {
               const chNum = idx + 1;
               const chQuestionCount = Math.max(
@@ -682,7 +693,8 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 <React.Fragment key={`${chapter.id || 'ch'}-${idx}`}>
                   <motion.button
                     type="button"
-                    variants={staggerItem}
+                    variants={staggerItemCapped}
+                    custom={idx}
                     whileTap={{ scale: 0.99 }}
                     onClick={() => {
                       if (vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin) {
@@ -716,12 +728,12 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                           ? (chapter.topics || []).length > 0
                             ? `${(chapter.topics || []).length} Topics · Coming Soon`
                             : "Coming Soon"
-                          : (<>{(chapter.topics || []).length} Topics · <AnimatedCount value={chQuestionCount} /> {chQuestionCount === 1 ? "Question" : "Questions"}</>)}
+                          : (<>{(chapter.topics || []).length} Topics · {chQuestionCount} {chQuestionCount === 1 ? "Question" : "Questions"}</>)}
                       </p>
                     </div>
                     <ChevronRight className="w-4 h-4 text-[var(--disha-text-muted)] group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui shrink-0" />
                   </motion.button>
-                  {(idx + 1) % Math.max(4, Number(loadAdMobConfig().formats?.native?.feedInterval ?? 8)) === 0 && (
+                  {(idx + 1) % nativeFeedInterval === 0 && (
                     <div className="col-span-full">
                       <NativeInFeedAdCard screenId="chapters" slotKey={`chapter-after-${chapter.id || chNum}`} />
                     </div>
@@ -780,11 +792,12 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
       </header>
 
       <div className="flex-1 overflow-y-auto px-4 lg:px-8 pt-4 pb-4 max-w-6xl mx-auto w-full">
-        <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3" variants={staggerContainer} initial="hidden" animate="show">
+        <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3" initial="hidden" animate="show">
           {onOpenPYQVault && (
             <motion.button
               type="button"
-              variants={staggerItem}
+              variants={staggerItemCapped}
+              custom={0}
               whileTap={{ scale: 0.98 }}
               onClick={() => {
                 triggerHaptic("light");
@@ -809,35 +822,22 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               <ChevronRight className="w-4.5 h-4.5 text-[var(--disha-text-muted)] group-hover:text-disha-purple group-hover:translate-x-0.5 transition-ui shrink-0" />
             </motion.button>
           )}
-          {(() => {
-            const activeUser = loadUserProfile();
-            const isAuthenticated = isProfileAuthenticated(activeUser);
-            const targetExam = isAuthenticated ? activeUser?.targetExam : undefined;
-            const matchingSubjects = subjects
-              .filter(Boolean)
-              .sort((a, b) => (a.order || 0) - (b.order || 0) || (a.name || "").localeCompare(b.name || ""));
-
-            const filteredSubjects = sortSubjectsByTargetExam(matchingSubjects, targetExam);
-
-            if (filteredSubjects.length === 0) {
-              return (
-                <div className="md:col-span-2 py-12 px-4 text-center space-y-3 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-3xl shadow-card">
-                  <div className="w-12 h-12 rounded-2xl bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center mx-auto shadow-card">
-                    <BookOpen className="w-6 h-6" />
-                  </div>
-                  <div className="space-y-1">
-                    <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
-                      No Subjects Available
-                    </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
-                      No subjects are available right now. Please check back soon.
-                    </p>
-                  </div>
-                </div>
-              );
-            }
-
-            return filteredSubjects.map((subject, idx) => {
+          {filteredSubjects.length === 0 ? (
+            <div className="md:col-span-2 py-12 px-4 text-center space-y-3 bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 rounded-3xl shadow-card">
+              <div className="w-12 h-12 rounded-2xl bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center mx-auto shadow-card">
+                <BookOpen className="w-6 h-6" />
+              </div>
+              <div className="space-y-1">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+                  No Subjects Available
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
+                  No subjects are available right now. Please check back soon.
+                </p>
+              </div>
+            </div>
+          ) : (
+            filteredSubjects.map((subject, idx) => {
               const stats = subjectStatsMap.get(subject.id) || { chaptersCount: 0, questionsCount: 0, progressPct: 0 };
               const subjectColor = [
                 { badge: "bg-disha-purple/14 dark:bg-disha-purple/30 border-disha-purple/25 text-disha-purple dark:text-disha-purple-light", bar: "bg-disha-purple" },
@@ -851,7 +851,8 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 <React.Fragment key={`${subject.id || 'sub'}-${idx}`}>
                   <motion.button
                     type="button"
-                    variants={staggerItem}
+                    variants={staggerItemCapped}
+                    custom={idx + 1}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => {
                       if (vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin) {
@@ -884,7 +885,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                             </h2>
                           </div>
                           <p className="text-xs font-medium mt-0.5 tabular-nums text-slate-600 dark:text-slate-300">
-                            {stats.questionsCount > 0 ? (<><AnimatedCount value={stats.questionsCount} /> {stats.questionsCount === 1 ? "Question" : "Questions"}{stats.progressPct > 0 ? ` · ${stats.progressPct}% Mastered` : ""}</>) : stats.chaptersCount > 0 ? `${stats.chaptersCount} ${stats.chaptersCount === 1 ? "Chapter" : "Chapters"}` : "Tap to explore"}
+                            {stats.questionsCount > 0 ? (<>{stats.questionsCount} {stats.questionsCount === 1 ? "Question" : "Questions"}{stats.progressPct > 0 ? ` · ${stats.progressPct}% Mastered` : ""}</>) : stats.chaptersCount > 0 ? `${stats.chaptersCount} ${stats.chaptersCount === 1 ? "Chapter" : "Chapters"}` : "Tap to explore"}
                           </p>
                         </div>
                       </div>
@@ -901,8 +902,8 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                   </motion.button>
                 </React.Fragment>
               );
-            });
-          })()}
+            })
+          )}
         </motion.div>
       </div>
     </div>
@@ -946,7 +947,8 @@ function TopicListItem({
     <motion.button
       type="button"
       key={`${topic.id || 'topic'}-${idx}`}
-      variants={staggerItem}
+      variants={staggerItemCapped}
+      custom={idx}
       whileTap={{ scale: 0.99 }}
       onClick={isLocked ? (onOpenPremium || (() => {})) : onClickTopic}
       className={`m3-press w-full text-left bg-white dark:bg-ink-800 border rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 group select-none transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
@@ -975,8 +977,8 @@ function TopicListItem({
                 ? `${subTopicsCount} ${subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · Coming Soon`
                 : "Coming Soon"
               : subTopicsCount > 0
-              ? (<>{subTopicsCount} {subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · <AnimatedCount value={qCount} /> {qCount === 1 ? "Question" : "Questions"}</>)
-              : (<><AnimatedCount value={qCount} /> {qCount === 1 ? "Question" : "Questions"}</>)}
+              ? (<>{subTopicsCount} {subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · {qCount} {qCount === 1 ? "Question" : "Questions"}</>)
+              : (<>{qCount} {qCount === 1 ? "Question" : "Questions"}</>)}
           </p>
         </div>
       </div>
@@ -1016,7 +1018,8 @@ function SubTopicListItem({
   return (
     <motion.button
       type="button"
-      variants={staggerItem}
+      variants={staggerItemCapped}
+      custom={idx}
       whileTap={{ scale: 0.99 }}
       onClick={
         !canOpen
@@ -1057,7 +1060,7 @@ function SubTopicListItem({
               ? canOpen
                 ? "Open to practice"
                 : "सवाल जल्द आ रहे हैं"
-              : (<><AnimatedCount value={qCount} /> {qCount === 1 ? "Question" : "Questions"}</>)}
+              : (<>{qCount} {qCount === 1 ? "Question" : "Questions"}</>)}
           </p>
         </div>
       </div>

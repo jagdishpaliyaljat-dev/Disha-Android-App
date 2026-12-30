@@ -44,9 +44,11 @@ export function isProfileAuthenticated(p: UserProfile | null): boolean {
 }
 
 let inMemoryProfile: UserProfile | null = null;
+let lastProfileRaw: string | null = null;
 
 export function setInMemoryProfile(profile: UserProfile | null): void {
   inMemoryProfile = profile;
+  lastProfileRaw = null;
 }
 
 export const KNOWN_STAFF_ROLES: string[] = [
@@ -129,6 +131,7 @@ export function loadUserProfile(): UserProfile | null {
   try {
     const raw = safeGetLocalStorageItem(USER_PROFILE_KEY);
     if (!raw) {
+      lastProfileRaw = null;
       if (inMemoryProfile) return inMemoryProfile;
       const initialGuest: UserProfile = {
         ...DEFAULT_USER_PROFILE,
@@ -136,6 +139,9 @@ export function loadUserProfile(): UserProfile | null {
       };
       inMemoryProfile = initialGuest;
       return initialGuest;
+    }
+    if (raw === lastProfileRaw && inMemoryProfile) {
+      return inMemoryProfile;
     }
     const parsed = JSON.parse(raw);
     const profile = {
@@ -146,12 +152,15 @@ export function loadUserProfile(): UserProfile | null {
     // Auto-clean legacy mock data:
     // If the profile has no email or an unauthenticated email, and its name is "Student",
     // migrate it immediately to "Guest Aspirant" so users aren't confused by mock data.
+    let profileRawAfterLoad = raw;
     if (!profile.email || !profile.email.trim() || profile.email.includes("student_default")) {
       profile.email = "";
       if (profile.name === "Student" || !profile.name) {
         profile.name = "Guest Aspirant";
         try {
-          safeSetLocalStorageItem(USER_PROFILE_KEY, JSON.stringify(profile));
+          const serialized = JSON.stringify(profile);
+          safeSetLocalStorageItem(USER_PROFILE_KEY, serialized);
+          profileRawAfterLoad = serialized;
         } catch {}
       }
     }
@@ -160,7 +169,9 @@ export function loadUserProfile(): UserProfile | null {
     if (!profile.id || profile.id === "student_default") {
       profile.id = generatePersistentGuestUUID();
       try {
-        safeSetLocalStorageItem(USER_PROFILE_KEY, JSON.stringify(profile));
+        const serialized = JSON.stringify(profile);
+        safeSetLocalStorageItem(USER_PROFILE_KEY, serialized);
+        profileRawAfterLoad = serialized;
       } catch {}
     }
     
@@ -182,6 +193,7 @@ export function loadUserProfile(): UserProfile | null {
     
     profile.isPremium = Boolean(profile.isPremium);
     inMemoryProfile = profile;
+    lastProfileRaw = profileRawAfterLoad;
 
     return profile;
   } catch (err) {
@@ -208,7 +220,9 @@ export function saveUserProfile(profile: UserProfile): void {
 
   inMemoryProfile = profile;
   try {
-    safeSetLocalStorageItem(USER_PROFILE_KEY, JSON.stringify(profile));
+    const serialized = JSON.stringify(profile);
+    safeSetLocalStorageItem(USER_PROFILE_KEY, serialized);
+    lastProfileRaw = serialized;
   } catch (err) {
     console.error("Failed to save user profile", err);
   }
@@ -219,6 +233,7 @@ export function saveUserProfile(profile: UserProfile): void {
 
 export function clearUserProfile(): void {
   inMemoryProfile = null;
+  lastProfileRaw = null;
   try {
     safeRemoveLocalStorageItem(USER_PROFILE_KEY);
   } catch (err) {

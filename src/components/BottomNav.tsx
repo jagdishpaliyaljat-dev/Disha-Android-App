@@ -1,5 +1,4 @@
 import React from "react";
-import { motion } from "motion/react";
 import { ActiveTab } from "../types";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
 import { useAppFeatures } from "../utils/featureControlService";
@@ -16,7 +15,7 @@ interface BottomNavProps {
   isDishaAIOpen?: boolean;
 }
 
-export const BottomNav: React.FC<BottomNavProps> = ({
+export const BottomNav: React.FC<BottomNavProps> = React.memo(({
   activeTab,
   onChangeTab,
   onOpenDishaAI,
@@ -75,7 +74,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           >
             <div
               data-testid="bottom-nav-sliding-pill"
-              className="flex items-center justify-center transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+              className="flex items-center justify-center transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
               style={{
                 width: `${100 / items.length}%`,
                 transform: `translate3d(${activeTabIndex * 100}%, 0, 0)`,
@@ -88,19 +87,17 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         {items.map((item) => {
           if (item.kind === "ai") {
             return (
-              <motion.button
+              <button
                 key={item.id}
                 type="button"
                 data-testid="nav-tab-disha_ai"
                 onClick={handleAIClick}
                 aria-label="Open Disha AI Tutor"
                 aria-pressed={isDishaAIOpen}
-                whileTap={{ scale: 0.92 }}
-                transition={{ type: "spring", stiffness: 520, damping: 28 }}
-                className="flex-1 min-w-0 h-full flex flex-col items-center justify-end pb-1.5 gap-1 px-0.5 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-xl"
+                className="flex-1 min-w-0 h-full flex flex-col items-center justify-end pb-1.5 gap-1 px-0.5 select-none cursor-pointer active:scale-[0.92] transition-transform duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-xl"
               >
                 <span
-                  className={`-mt-6 flex items-center justify-center w-[48px] h-[48px] rounded-2xl ring-4 ring-white dark:ring-ink-900 transition-ui duration-200 shadow-card ${
+                  className={`-mt-6 flex items-center justify-center w-[48px] h-[48px] rounded-2xl ring-4 ring-white dark:ring-ink-900 transition-colors duration-150 shadow-card ${
                     isDishaAIOpen
                       ? "scale-105 bg-disha-purple-deep"
                       : "bg-disha-purple hover:bg-disha-purple-deep"
@@ -109,7 +106,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   <DishaAIIcon size={34} />
                 </span>
                 <span
-                  className={`text-xs leading-tight tracking-[0.01em] truncate w-full text-center transition-colors duration-200 ${
+                  className={`text-xs leading-tight tracking-[0.01em] truncate w-full text-center transition-colors duration-150 ${
                     isDishaAIOpen
                       ? "text-disha-purple-deep dark:text-disha-purple-light font-bold"
                       : "text-slate-600 dark:text-slate-300 font-semibold"
@@ -117,36 +114,34 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 >
                   {item.label}
                 </span>
-              </motion.button>
+              </button>
             );
           }
 
           const isActive = activeTab === item.id;
           return (
-            <motion.button
+            <button
               key={item.id}
               type="button"
               data-testid={`nav-tab-${item.id}`}
               onClick={() => handleTabClick(item.id)}
               aria-current={isActive ? "page" : undefined}
               aria-label={item.label}
-              whileTap={{ scale: 0.94 }}
-              transition={{ type: "spring", stiffness: 520, damping: 30 }}
-              className="m3-press flex-1 min-w-0 h-full flex flex-col items-center justify-center gap-1 px-0.5 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-xl"
+              className="m3-press flex-1 min-w-0 h-full flex flex-col items-center justify-center gap-1 px-0.5 select-none cursor-pointer active:scale-[0.94] transition-transform duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-xl"
             >
               <span className="relative flex items-center justify-center w-14 h-8">
                 <AppIcon
                   name={item.iconName}
                   size={24}
-                  className={`relative z-10 transition-[opacity,transform,filter] duration-200 ease-out ${
+                  className={`relative z-10 transition-[opacity,transform] duration-150 ease-out ${
                     isActive
-                      ? "opacity-100 scale-105 saturate-100 drop-shadow-xs"
-                      : "opacity-75 scale-100 saturate-75"
+                      ? "opacity-100 scale-105"
+                      : "opacity-70 scale-100"
                   }`}
                 />
               </span>
               <span
-                className={`text-xs leading-tight tracking-[0.01em] transition-colors duration-200 truncate w-full text-center ${
+                className={`text-xs leading-tight tracking-[0.01em] transition-colors duration-150 truncate w-full text-center ${
                   isActive
                     ? "text-disha-purple-deep dark:text-disha-purple-light font-bold"
                     : "text-slate-500 dark:text-slate-400 font-medium"
@@ -154,10 +149,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               >
                 {item.label}
               </span>
-            </motion.button>
+            </button>
           );
         })}
       </div>
     </nav>
   );
-};
+});
+
+BottomNav.displayName = "BottomNav";

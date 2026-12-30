@@ -297,10 +297,14 @@ export const HomeTab: React.FC<HomeTabProps> = ({
 
   const [centerConfig, setCenterConfig] = useState<AppConfigurationPayload>(() => getLocalLiveConfiguration());
   useEffect(() => {
-    fetchLiveAppConfiguration(true).then(setCenterConfig).catch(() => {});
+    let lastVisibleFetchAt = 0;
+    fetchLiveAppConfiguration(false).then(setCenterConfig).catch(() => {});
     const onConfigChange = () => setCenterConfig(getLocalLiveConfiguration());
     const onVisibility = () => {
       if (document.visibilityState === "visible") {
+        const now = Date.now();
+        if (now - lastVisibleFetchAt < 2 * 60_000) return;
+        lastVisibleFetchAt = now;
         fetchLiveAppConfiguration(true).then(setCenterConfig).catch(() => {});
       }
     };

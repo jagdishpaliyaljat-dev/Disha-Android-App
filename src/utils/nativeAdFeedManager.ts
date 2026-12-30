@@ -163,6 +163,29 @@ export function computeNativeAdVisibleArea(): NativeAdRect | undefined {
   return { x: 0, y: top, width: viewportWidth, height };
 }
 
+function createCachedVisibleAreaReader(ttlMs: number = 100): {
+  read: () => NativeAdRect | undefined;
+  invalidate: () => void;
+} {
+  let cached: NativeAdRect | undefined;
+  let cachedAt = 0;
+  return {
+    read: () => {
+      const now = Date.now();
+      if (cached !== undefined && now - cachedAt < ttlMs) {
+        return cached;
+      }
+      cached = computeNativeAdVisibleArea();
+      cachedAt = now;
+      return cached;
+    },
+    invalidate: () => {
+      cached = undefined;
+      cachedAt = 0;
+    },
+  };
+}
+
 function notifySlot(entry: ManagedFeedEntry, slotKey: string, status: NativeAdSlotStatus): void {
   entry.slotStatus.set(slotKey, status);
   const subs = entry.slotListeners.get(slotKey);
@@ -352,6 +375,7 @@ export async function acquireNativeAdFeed(
           }
         }
 
+        const visibleAreaCache = createCachedVisibleAreaReader(100);
         createdFeed = await NativeAdFeed.create({
           feedId,
           adId: adUnitId,
@@ -359,7 +383,7 @@ export async function acquireNativeAdFeed(
           isTesting,
           npa,
           style: buildNativeAdStyle(isDark),
-          visibleArea: computeNativeAdVisibleArea,
+          visibleArea: visibleAreaCache.read,
         });
 
         const feed = createdFeed;
@@ -391,7 +415,11 @@ export async function acquireNativeAdFeed(
 
         if (typeof document !== 'undefined' && typeof window !== 'undefined') {
           let localEventOverlayOpen = false;
+          const handleInvalidateArea = () => {
+            visibleAreaCache.invalidate();
+          };
           const handleVisibility = () => {
+            visibleAreaCache.invalidate();
             syncAllFeedPauseState();
           };
           const handleOverlayOpen = () => {
@@ -409,6 +437,8 @@ export async function acquireNativeAdFeed(
             syncAllFeedPauseState();
           };
           document.addEventListener('visibilitychange', handleVisibility);
+          window.addEventListener('resize', handleInvalidateArea, { passive: true });
+          window.addEventListener('orientationchange', handleInvalidateArea, { passive: true });
           window.addEventListener('open_login_modal', handleOverlayOpen);
           window.addEventListener('open_premium_modal', handleOverlayOpen);
           window.addEventListener('disha_open_premium_modal', handleOverlayOpen);
@@ -420,7 +450,10 @@ export async function acquireNativeAdFeed(
               localEventOverlayOpen = false;
               overlaySuppressionCount = Math.max(0, overlaySuppressionCount - 1);
             }
+            visibleAreaCache.invalidate();
             document.removeEventListener('visibilitychange', handleVisibility);
+            window.removeEventListener('resize', handleInvalidateArea);
+            window.removeEventListener('orientationchange', handleInvalidateArea);
             window.removeEventListener('open_login_modal', handleOverlayOpen);
             window.removeEventListener('open_premium_modal', handleOverlayOpen);
             window.removeEventListener('disha_open_premium_modal', handleOverlayOpen);

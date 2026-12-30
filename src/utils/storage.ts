@@ -101,6 +101,9 @@ export function mergeRealtimeProgressDelta(
   current: ProgressStore,
   incoming: ProgressStore
 ): { merged: ProgressStore; changedCount: number } {
+  if (current === incoming) {
+    return { merged: current, changedCount: 0 };
+  }
   const merged: ProgressStore = { ...current };
   let changedCount = 0;
 

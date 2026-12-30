@@ -39,8 +39,7 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
   const generatedId = useId();
   const stableSlotKey = slotKey || `slot-${screenId}-${generatedId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const isNative = isNativeAdPlatformSupported();
-  const userProfile = loadUserProfile();
-  const isPro = isAdFreeEntitled(userProfile);
+  const isPro = React.useMemo(() => isAdFreeEntitled(loadUserProfile()), []);
 
   useEffect(() => {
     const handleUpdate = () => {

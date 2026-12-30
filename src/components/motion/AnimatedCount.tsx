@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
+import { motionGate } from "../../lib/motion-tokens";
 
 interface AnimatedCountProps {
   value: number;
@@ -9,7 +10,7 @@ interface AnimatedCountProps {
 
 /**
  * Animates a number counting up (or down) to `value` with cubic ease-out.
- * Respects prefers-reduced-motion via MotionConfig/useReducedMotion.
+ * Respects prefers-reduced-motion and low-end Android WebView devices.
  */
 export const AnimatedCount: React.FC<AnimatedCountProps> = ({
   value,
@@ -17,11 +18,12 @@ export const AnimatedCount: React.FC<AnimatedCountProps> = ({
   className,
 }) => {
   const reduceMotion = useReducedMotion();
-  const [display, setDisplay] = useState(0);
-  const displayRef = useRef(0);
+  const skipAnimation = Boolean(reduceMotion) || motionGate.isLowEnd();
+  const [display, setDisplay] = useState(() => (skipAnimation ? value : 0));
+  const displayRef = useRef(skipAnimation ? value : 0);
 
   useEffect(() => {
-    if (reduceMotion || typeof window === "undefined") {
+    if (skipAnimation || typeof window === "undefined") {
       displayRef.current = value;
       setDisplay(value);
       return;

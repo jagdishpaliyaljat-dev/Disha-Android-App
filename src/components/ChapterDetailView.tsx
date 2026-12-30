@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { AppIcon } from "./ui/AppIcon";
 import { motion } from "motion/react";
 import { staggerContainer, staggerItem } from "../utils/motionPresets";
-import { AnimatedCount } from "./motion/AnimatedCount";
 import { Chapter, MCQSession, Topic, Question } from "../types";
 import { useQuestions } from "../context/QuestionsContext";
 import { useProgress } from "../context/ProgressContext";
@@ -426,8 +425,8 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                         ? `${subTopicsCount} ${subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · Coming Soon`
                         : "Coming Soon"
                       : subTopicsCount > 0
-                      ? (<>{subTopicsCount} {subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · <AnimatedCount value={qCount} /> {qCount === 1 ? "Question" : "Questions"}</>)
-                      : (<><AnimatedCount value={qCount} /> {qCount === 1 ? "Question" : "Questions"}</>)}
+                      ? (<>{subTopicsCount} {subTopicsCount === 1 ? "Sub-Topic" : "Sub-Topics"} · {qCount} {qCount === 1 ? "Question" : "Questions"}</>)
+                      : (<>{qCount} {qCount === 1 ? "Question" : "Questions"}</>)}
                   </p>
                 </div>
               </div>

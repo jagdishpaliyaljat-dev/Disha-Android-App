@@ -1236,19 +1236,32 @@ function mergeAdMobConfig(raw: Partial<AdMobConfig> & Record<string, any>): AdMo
   };
 }
 
+let lastAdMobConfigRaw: string | null = null;
+let lastAdMobConfigMerged: AdMobConfig | null = null;
+
 /**
- * Loads AdMob configuration from persistent local storage.
+ * Loads AdMob configuration from persistent local storage (memoized by raw payload string
+ * so hot UI paths avoid repeated JSON.parse + deep merges on every render).
  */
 export function loadAdMobConfig(): AdMobConfig {
   if (typeof localStorage !== 'undefined') {
     try {
       const raw = localStorage.getItem(ADMOB_STORAGE_KEY) || localStorage.getItem('disha_admob_config_v1');
       if (raw) {
+        if (raw === lastAdMobConfigRaw && lastAdMobConfigMerged) {
+          currentConfig = lastAdMobConfigMerged;
+          return currentConfig;
+        }
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
           currentConfig = mergeAdMobConfig(parsed);
+          lastAdMobConfigRaw = raw;
+          lastAdMobConfigMerged = currentConfig;
           return currentConfig;
         }
+      } else {
+        lastAdMobConfigRaw = null;
+        lastAdMobConfigMerged = null;
       }
     } catch {}
   }
@@ -1267,8 +1280,11 @@ export function saveAdMobConfig(newConfig: AdMobConfig): void {
 
   if (typeof localStorage !== 'undefined') {
     try {
-      localStorage.setItem(ADMOB_STORAGE_KEY, JSON.stringify(currentConfig));
-      localStorage.setItem('disha_admob_config_v1', JSON.stringify(currentConfig));
+      const serialized = JSON.stringify(currentConfig);
+      localStorage.setItem(ADMOB_STORAGE_KEY, serialized);
+      localStorage.setItem('disha_admob_config_v1', serialized);
+      lastAdMobConfigRaw = serialized;
+      lastAdMobConfigMerged = currentConfig;
     } catch (err) {
       console.warn('Failed to persist AdMob config:', err);
     }

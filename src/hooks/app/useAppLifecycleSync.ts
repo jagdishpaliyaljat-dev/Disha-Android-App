@@ -381,48 +381,47 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
   }, []);
 
 
-  // Pre-warm primary student tab & MCQ session chunks during idle time for instant tab switching
-  React.useEffect(() => {
-    if (typeof window === 'undefined') return;
-    let cancelled = false;
-    const warmChunks = () => {
-      if (cancelled) return;
-      void import('../../components/TopicsTab').catch(() => {});
-      void import('../../components/PYQVaultTab').catch(() => {});
-      void import('../../components/LiveTestsTab').catch(() => {});
-      void import('../../components/WrongTab').catch(() => {});
-      void import('../../components/AnalyticsTab').catch(() => {});
-      void import('../../components/ProfileTab').catch(() => {});
-      void import('../../components/MCQSessionModal').catch(() => {});
-    };
-    const ric = (window as any).requestIdleCallback;
-    if (typeof ric === 'function') {
-      const handle = ric(warmChunks, { timeout: 6000 });
-      return () => {
-        cancelled = true;
-        (window as any).cancelIdleCallback?.(handle);
-      };
-    }
-    const timer = window.setTimeout(warmChunks, 3500);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, []);
+  // Note: Core tab chunks are gently staggered by prefetchCoreRoutes() below
+  // (respecting disha-low-end, saveData, and 2g networks) instead of eagerly loading
+  // 7 heavy chunks in a single idle tick.
 
   // Initialize DishaPYQ Local-First Engine (Migration + Strict 24h Sync Coordinator)
+  // Deferred past first paint & touch interaction so cold start stays smooth on low-RAM Android WebView.
   React.useEffect(() => {
-    Promise.all([
-      import('../../utils/localDatabaseEngine').then(({ migrateLegacyLocalStorageToIndexedDB }) => {
-        migrateLegacyLocalStorageToIndexedDB(userProfile?.id || "guest").catch(() => {});
-      }),
-      import('../../utils/syncCoordinator').then(({ syncCoordinator }) => {
-        syncCoordinator.initializeSync().catch(() => {});
-      }),
-      import('../../utils/questionBankCache').then(({ warmQuestionBankCache }) => {
-        warmQuestionBankCache().catch(() => {});
-      }),
-    ]).catch(() => {});
+    let cancelled = false;
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    const uid = userProfile?.id || "guest";
+    const run = () => {
+      if (cancelled) return;
+      Promise.all([
+        import('../../utils/localDatabaseEngine').then(({ migrateLegacyLocalStorageToIndexedDB }) => {
+          migrateLegacyLocalStorageToIndexedDB(uid).catch(() => {});
+        }),
+        import('../../utils/syncCoordinator').then(({ syncCoordinator }) => {
+          syncCoordinator.initializeSync().catch(() => {});
+        }),
+        import('../../utils/questionBankCache').then(({ warmQuestionBankCache }) => {
+          warmQuestionBankCache().catch(() => {});
+        }),
+      ]).catch(() => {});
+    };
+    const idleWin = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof idleWin.requestIdleCallback === 'function') {
+      idleId = idleWin.requestIdleCallback(run, { timeout: 3000 });
+    } else {
+      timerId = setTimeout(run, 1800);
+    }
+    return () => {
+      cancelled = true;
+      if (idleId !== null && typeof idleWin.cancelIdleCallback === 'function') {
+        idleWin.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) clearTimeout(timerId);
+    };
   }, [userProfile?.id]);
 
   // Mobile/Android background-to-foreground lifecycle persistence guard + crash-recovery flush
@@ -433,6 +432,8 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
     userProfile,
   });
   latestLifecycleStateRef.current = { progressStore, settings, updateProgress, userProfile };
+  const lastFlushedProgressRef = React.useRef<Record<string, QuestionProgress> | null>(progressStore);
+  const lastFlushedSettingsRef = React.useRef<AppSettings | null>(settings);
 
   React.useEffect(() => {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
@@ -440,8 +441,14 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
     const flushStateOnBackground = () => {
       try {
         const s = latestLifecycleStateRef.current;
-        saveProgressToStorage(s.progressStore);
-        saveSettingsToStorage(s.settings);
+        if (s.progressStore !== lastFlushedProgressRef.current) {
+          saveProgressToStorage(s.progressStore);
+          lastFlushedProgressRef.current = s.progressStore;
+        }
+        if (s.settings !== lastFlushedSettingsRef.current) {
+          saveSettingsToStorage(s.settings);
+          lastFlushedSettingsRef.current = s.settings;
+        }
         if (hasPendingStudentWrites()) {
           flushStudentWriteBuffer({ trigger: 'background_hide', userProfile: s.userProfile }).catch(() => {});
         }
@@ -456,6 +463,7 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
         try {
           const diskProgress = loadProgressFromStorage();
           s.updateProgress((prev) => {
+            if (diskProgress === prev) return prev;
             const { merged, changedCount } = mergeRealtimeProgressDelta(prev, diskProgress);
             return changedCount > 0 ? merged : prev;
           });
