@@ -339,6 +339,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const [isDeletingCloud, setIsDeletingCloud] = React.useState(false);
   const [showConfirm, setShowConfirm] = React.useState(false);
   const [syncProgress, setSyncProgress] = React.useState<SyncProgressState | null>(null);
+  const [syncStartedAtMs, setSyncStartedAtMs] = React.useState<number | null>(null);
+  const [isSyncCancelling, setIsSyncCancelling] = React.useState(false);
+  const syncCancelledRef = React.useRef(false);
   const [pendingSyncCount, setPendingSyncCount] = React.useState<number>(0);
   const [r2PublishState, setR2PublishState] = React.useState<{
     status: "idle" | "publishing" | "success" | "error";
@@ -848,8 +851,26 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
   const handleSyncInit = () => setShowConfirm(true);
 
+  const handleCancelSync = React.useCallback(() => {
+    syncCancelledRef.current = true;
+    setIsSyncCancelling(true);
+    setSyncProgress((prev) =>
+      prev
+        ? {
+            ...prev,
+            status: "partial_success",
+            currentStatusMessage: "Sync cancelled — already uploaded items are safe.",
+          }
+        : prev
+    );
+    setIsSyncCancelling(false);
+  }, []);
+
   const handleSyncClick = async () => {
     setShowConfirm(false);
+    syncCancelledRef.current = false;
+    setIsSyncCancelling(false);
+    setSyncStartedAtMs(Date.now());
     const initialProgress: SyncProgressState = {
       status: "validating",
       totalRecords: getSyncCost(),
@@ -870,10 +891,13 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
     try {
       const { executeSupabaseBulkSync, getPendingCloudSyncCount } = await import("../utils/supabaseSyncService");
-      const report = await executeSupabaseBulkSync(props.questionsStore, (p) => setSyncProgress(p));
+      const report = await executeSupabaseBulkSync(props.questionsStore, (p) => {
+        if (!syncCancelledRef.current) setSyncProgress(p);
+      });
       if (report.updatedStore) {
         props.onStoreUpdated?.(report.updatedStore);
       }
+      if (syncCancelledRef.current) return;
       if (props.onSyncToCloud) {
         await props.onSyncToCloud().catch(() => {});
       }
@@ -1362,11 +1386,12 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   type="button"
                   onClick={handlePublishToR2}
                   disabled={r2PublishState.status === "publishing"}
-                  className={`flex items-center gap-1.5 h-9 px-3 rounded-full as-label-md transition-colors active:scale-95 cursor-pointer disabled:opacity-60 border-[0.75px] ${
+                  aria-busy={r2PublishState.status === "publishing" || undefined}
+                  className={`relative overflow-hidden flex items-center gap-1.5 h-9 px-3 rounded-full as-label-md transition-colors active:scale-95 cursor-pointer disabled:opacity-85 border-[0.75px] ${
  r2PublishState.status === "success"
  ? "bg-[#EAF2EF] text-[#093E30] border-[#C9DDD5]"
  : r2PublishState.status === "error"
- ? "bg-[#FCEEEB] text-[#B8422B] border-[#EBC8C0]"
+ ? "bg-[#FCEEEB] text-[#B8422B] border-[#EBC8C0] disha-error-shake"
  : "bg-[#FFFFFF] text-[#111110] border-[#E8E5DF] hover:bg-[#F1EFEA]"
  }`}
                   title={
@@ -1375,20 +1400,39 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   }
                   aria-label="Publish to R2 CDN"
                 >
-                  <CloudUpload
-                    className={`w-3.5 h-3.5 shrink-0 ${
- r2PublishState.status === "publishing" ? "animate-pulse text-[#0E5A46]" : ""
- }`}
-                    strokeWidth={1.75}
-                  />
-                  <span className="hidden sm:inline">
+                  {(r2PublishState.status === "publishing" || r2PublishState.status === "success") && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 origin-left bg-[#0E5A46]/12 transition-transform duration-300 ease-out"
+                      style={{ transform: `scaleX(${r2PublishState.status === "success" ? 1 : 0.65})` }}
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    {r2PublishState.status === "publishing" ? (
+                      <RefreshCw className="w-3.5 h-3.5 shrink-0 animate-spin text-[#0E5A46]" aria-hidden="true" />
+                    ) : r2PublishState.status === "success" ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#0E5A46]" aria-hidden="true" />
+                    ) : (
+                      <CloudUpload className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    )}
+                    <span className="hidden sm:inline">
+                      {r2PublishState.status === "publishing"
+                        ? "Publishing…"
+                        : r2PublishState.status === "success"
+                        ? "R2 Queued"
+                        : r2PublishState.status === "error"
+                        ? "R2 Error"
+                        : "Publish R2"}
+                    </span>
+                  </span>
+                  <span className="sr-only" role="status" aria-live="polite">
                     {r2PublishState.status === "publishing"
-                      ? "Publishing..."
+                      ? "Publishing questions to R2 CDN…"
                       : r2PublishState.status === "success"
-                      ? "R2 Queued"
+                      ? "R2 publish queued"
                       : r2PublishState.status === "error"
-                      ? "R2 Error"
-                      : "Publish R2"}
+                      ? "R2 publish failed"
+                      : ""}
                   </span>
                 </button>
               )}
@@ -2203,7 +2247,16 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
       {syncProgress && (
         <React.Suspense fallback={null}>
-          <SyncProgressModal progress={syncProgress} onClose={() => setSyncProgress(null)}  />
+          <SyncProgressModal
+            progress={syncProgress}
+            startedAtMs={syncStartedAtMs}
+            onCancel={handleCancelSync}
+            isCancelling={isSyncCancelling}
+            onClose={() => {
+              setSyncProgress(null);
+              setSyncStartedAtMs(null);
+            }}
+          />
         </React.Suspense>
       )}
 

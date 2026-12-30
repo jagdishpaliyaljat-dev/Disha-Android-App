@@ -268,7 +268,7 @@ export const AdminSectionLoader: React.FC<{
   title?: string;
 }> = ({ type = "list", title }) => {
   return (
-    <div className="space-y-4 p-1" role="status" aria-busy="true" aria-label={title || "Loading"}>
+    <div className="space-y-4 p-1" role="status" aria-live="polite" aria-busy="true" aria-label={title || "Loading"}>
       {title && type !== "page" && (
         <div className="flex items-center gap-3">
           <Block className="h-6 w-48 rounded-xl" />
@@ -289,19 +289,35 @@ export const AdminSectionLoader: React.FC<{
 };
 
 /**
- * Indeterminate top progress bar — refresh/filter feedback without
- * blanking current content. Uses the splash-bar keyframe (transform only).
+ * Top progress bar — refresh/filter feedback without blanking current content.
+ * Supports determinate `progress` (0..100) via compositor-only scaleX transform.
  */
-export const AdminTopProgressBar: React.FC<{ active?: boolean }> = ({ active = true }) => {
+export const AdminTopProgressBar: React.FC<{
+  active?: boolean;
+  progress?: number;
+  label?: string;
+}> = ({ active = true, progress, label = "Refreshing content" }) => {
   if (!active) return null;
+  const isDeterminate = typeof progress === "number" && Number.isFinite(progress);
+  const clamped = isDeterminate ? Math.max(0, Math.min(100, progress)) : undefined;
   return (
     <div
       className="relative h-[2px] w-full overflow-hidden rounded-full bg-[#E8E5DF]"
       role="progressbar"
-      aria-label="Refreshing content"
+      aria-label={label}
       aria-busy="true"
+      aria-valuemin={isDeterminate ? 0 : undefined}
+      aria-valuemax={isDeterminate ? 100 : undefined}
+      aria-valuenow={clamped}
     >
-      <div className="disha-splash-bar absolute inset-y-0 left-0 rounded-full bg-[#0E5A46]" />
+      {isDeterminate ? (
+        <div
+          className="h-full w-full origin-left rounded-full bg-[#0E5A46] transition-transform duration-300 ease-out"
+          style={{ transform: `scaleX(${(clamped ?? 0) / 100})` }}
+        />
+      ) : (
+        <div className="disha-splash-bar absolute inset-y-0 left-0 rounded-full bg-[#0E5A46]" />
+      )}
     </div>
   );
 };

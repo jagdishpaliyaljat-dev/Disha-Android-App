@@ -266,6 +266,51 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+    /* Spec (loading-states): keep spinners and progress bars animating under reduced motion;
+       shimmer and pulse effects are dropped below. */
+    .animate-spin {
+      animation-duration: 1.2s !important;
+      animation-iteration-count: infinite !important;
+    }
+    [role="progressbar"] > *,
+    .disha-splash-bar {
+      animation-duration: 1.4s !important;
+      animation-iteration-count: infinite !important;
+      transition-duration: 200ms !important;
+    }
+    .animate-pulse {
+      animation: none !important;
+    }
+  }
+
+  @keyframes disha-crossfade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .disha-crossfade-in {
+    animation: disha-crossfade-in 200ms ease-out both;
+  }
+
+  @keyframes disha-error-shake {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    20%,
+    60% {
+      transform: translate3d(-4px, 0, 0);
+    }
+    40%,
+    80% {
+      transform: translate3d(4px, 0, 0);
+    }
+  }
+  .disha-error-shake {
+    animation: disha-error-shake 320ms ease-in-out both;
   }
 
   /* Eye Comfort Warm Reading Shield */
