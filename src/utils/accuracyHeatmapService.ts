@@ -90,6 +90,9 @@ export function calculateTopicAccuracyMetrics(
     subjectId?: string;
     isCorrect?: boolean;
     timeTakenSeconds?: number;
+    attemptsCount?: number;
+    correctCount?: number;
+    totalTimeSeconds?: number;
   }> = []
 ): AccuracyHeatmapSummary {
   const safeSubjects = Array.isArray(subjects) ? subjects : [];
@@ -181,10 +184,21 @@ export function calculateTopicAccuracyMetrics(
         }
       });
 
-      // 2. Aggregate any supplementary individual attempt logs
+      // 2. Aggregate any supplementary attempt logs or pre-aggregated cloud topic rows
       const extraLogs = topicLogsMap.get(topicId);
       if (extraLogs && extraLogs.length > 0) {
         extraLogs.forEach((log) => {
+          if (typeof log.attemptsCount === "number" && Number.isFinite(log.attemptsCount)) {
+            const count = Math.max(0, Math.round(log.attemptsCount));
+            const correct = Math.min(count, Math.max(0, Math.round(Number(log.correctCount) || 0)));
+            topicAttempts += count;
+            topicCorrect += correct;
+            topicWrong += Math.max(0, count - correct);
+            topicTimeSeconds += Number.isFinite(log.totalTimeSeconds)
+              ? Math.max(0, log.totalTimeSeconds!)
+              : 0;
+            return;
+          }
           topicAttempts += 1;
           if (log.isCorrect) {
             topicCorrect += 1;

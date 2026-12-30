@@ -437,9 +437,15 @@
   html.native-android .overflow-y-auto,
   html.native-android .overflow-auto,
   html.native-android .admin-scroll {
-    overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
+  }
+  html.native-android .admin-scroll,
+  html.native-android .overscroll-y-contain,
+  html.native-android [role="dialog"] .overflow-y-auto,
+  html.native-android [aria-modal="true"] .overflow-y-auto,
+  html.native-android .fixed .overflow-y-auto {
+    overscroll-behavior-y: contain;
   }
   html.native-android .overflow-x-auto {
     overscroll-behavior-x: contain;

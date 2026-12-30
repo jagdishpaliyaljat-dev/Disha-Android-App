@@ -379,32 +379,91 @@ export async function fetchRegisteredUserCounts(): Promise<{
   webRegistered?: number;
   unknownRegistered?: number;
 }> {
+  const STAFF_ROLES = [
+    "admin",
+    "super_admin",
+    "student_support",
+    "support_agent",
+    "finance_manager",
+    "content_manager",
+    "content_reviewer",
+    "sme_teacher",
+    "readonly_analyst",
+  ];
   try {
-    const [totalRes, adminRes, androidRes, webRes] = await Promise.all([
+    const rpcPromise =
+      typeof (supabase as any)?.rpc === "function"
+        ? (supabase as any).rpc("get_admin_live_velocity_metrics", {
+            p_tz: getResolvedLocalTimeZone(),
+            p_days: 2,
+          })
+        : Promise.resolve({ data: null, error: { message: "rpc unavailable" } });
+
+    const [rpcRes, totalRes, adminRes, blockedRes, androidRes, webRes] = await Promise.allSettled([
+      rpcPromise,
       supabase.from("profiles").select("id", { count: "exact", head: true }),
-      supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "admin"),
+      supabase
+        .from("profiles")
+        .select("id", { count: "exact", head: true })
+        .or(`role.in.(${STAFF_ROLES.join(",")}),staff_role.in.(${STAFF_ROLES.join(",")})`),
+      supabase.from("profiles").select("id", { count: "exact", head: true }).eq("blocked", true),
       supabase.from("profiles").select("id", { count: "exact", head: true }).eq("signup_platform", "android"),
       supabase.from("profiles").select("id", { count: "exact", head: true }).eq("signup_platform", "web"),
     ]);
 
-    if (totalRes.error) {
+    const rpcData =
+      rpcRes.status === "fulfilled" && !rpcRes.value?.error && rpcRes.value?.data
+        ? rpcRes.value.data
+        : null;
+
+    const admins =
+      adminRes.status === "fulfilled" && !adminRes.value.error ? adminRes.value.count || 0 : 0;
+    const blockedUsers =
+      blockedRes.status === "fulfilled" && !blockedRes.value.error ? blockedRes.value.count || 0 : 0;
+
+    // Prefer the authoritative server-side student-only deduplicated total so the
+    // Dashboard Students KPI matches AdminLiveUserPulseStrip side-by-side.
+    if (rpcData && typeof rpcData.totalRegistered === "number") {
+      const total = Math.max(0, Number(rpcData.totalRegistered) || 0);
+      const regTotal = rpcData.registrationBreakdown?.total;
+      const hasRpcPlatform = regTotal && typeof regTotal === "object";
+      return {
+        totalRegistered: total,
+        activeUsers: Math.max(0, total - blockedUsers),
+        blockedUsers,
+        adminUsers: admins,
+        ...(hasRpcPlatform
+          ? {
+              androidRegistered: Number(regTotal.android) || 0,
+              webRegistered: Number(regTotal.web) || 0,
+              unknownRegistered: Number(regTotal.unknown) || 0,
+            }
+          : {}),
+      };
+    }
+
+    if (totalRes.status !== "fulfilled" || totalRes.value.error) {
       return { totalRegistered: 0, activeUsers: 0, blockedUsers: 0, adminUsers: 0 };
     }
 
-    const total = totalRes.count || 0;
-    const admins = adminRes.error ? 0 : adminRes.count || 0;
-    const hasPlatformCol = !androidRes.error && !webRes.error;
-    const androidRegistered = hasPlatformCol ? androidRes.count || 0 : undefined;
-    const webRegistered = hasPlatformCol ? webRes.count || 0 : undefined;
+    const rawTotal = totalRes.value.count || 0;
+    const studentTotal = Math.max(0, rawTotal - admins);
+    const hasPlatformCol =
+      androidRes.status === "fulfilled" &&
+      !androidRes.value.error &&
+      webRes.status === "fulfilled" &&
+      !webRes.value.error;
+    const androidRegistered = hasPlatformCol ? androidRes.value.count || 0 : undefined;
+    const webRegistered = hasPlatformCol ? webRes.value.count || 0 : undefined;
     const unknownRegistered =
       hasPlatformCol && androidRegistered !== undefined && webRegistered !== undefined
-        ? Math.max(0, total - androidRegistered - webRegistered)
+        ? Math.max(0, rawTotal - androidRegistered - webRegistered)
         : undefined;
 
     return {
-      totalRegistered: total,
-      activeUsers: total,
-      blockedUsers: 0,
+      totalRegistered: studentTotal,
+      activeUsers: Math.max(0, studentTotal - blockedUsers),
+      blockedUsers,
       adminUsers: admins,
       ...(hasPlatformCol ? { androidRegistered, webRegistered, unknownRegistered } : {}),
     };
@@ -710,8 +769,14 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
         .select("id, email, role, last_active_at, created_at")
         .or(`last_active_at.gte.${startOfYesterday},and(last_active_at.is.null,created_at.gte.${startOfYesterday})`),
       supabase.from("profiles").select("id", { count: "exact", head: true }),
-      supabase.from("quiz_attempts").select("id", { count: "exact", head: true }).gte("created_at", startOfToday),
-      supabase.from("quiz_attempts").select("id", { count: "exact", head: true }).gte("created_at", startOfYesterday).lt("created_at", startOfToday),
+      (() => {
+        const q = supabase.from("quiz_attempts").select("correct_q, wrong_q").gte("created_at", startOfToday);
+        return typeof (q as any)?.limit === "function" ? (q as any).limit(2000) : q;
+      })(),
+      (() => {
+        const q = supabase.from("quiz_attempts").select("correct_q, wrong_q").gte("created_at", startOfYesterday).lt("created_at", startOfToday);
+        return typeof (q as any)?.limit === "function" ? (q as any).limit(2000) : q;
+      })(),
     ]);
 
     if (todayRegRes.status === "fulfilled" && !todayRegRes.value.error && todayRegRes.value.count !== null) {
@@ -762,11 +827,19 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
       totalRegistered = totalRegRes.value.count;
       supabaseSucceeded = true;
     }
-    if (todayQRes.status === "fulfilled" && !todayQRes.value.error && todayQRes.value.count !== null) {
-      todayQuestions = todayQRes.value.count;
+    const sumAttemptedQuestions = (rows: any[] | null | undefined) =>
+      Array.isArray(rows)
+        ? rows.reduce(
+            (sum, row) =>
+              sum + Math.max(0, (Number(row?.correct_q) || 0) + (Number(row?.wrong_q) || 0)),
+            0
+          )
+        : 0;
+    if (todayQRes.status === "fulfilled" && !todayQRes.value.error && Array.isArray(todayQRes.value.data)) {
+      todayQuestions = sumAttemptedQuestions(todayQRes.value.data);
     }
-    if (yestQRes.status === "fulfilled" && !yestQRes.value.error && yestQRes.value.count !== null) {
-      yesterdayQuestions = yestQRes.value.count;
+    if (yestQRes.status === "fulfilled" && !yestQRes.value.error && Array.isArray(yestQRes.value.data)) {
+      yesterdayQuestions = sumAttemptedQuestions(yestQRes.value.data);
     }
   } catch (err) {
     console.warn("[DailyVelocityMetrics] Supabase fetch error, calculating from local directory:", err);

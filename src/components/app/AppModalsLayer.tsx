@@ -18,7 +18,7 @@ import {
 import { FeatureKey } from "../../utils/featureControlService";
 import { isKnownTab } from "../../utils/routeNavigation";
 import { isProfileAuthenticated, isUserAdmin, saveUserProfile } from "../../utils/userProfileStorage";
-import { safeRemoveLocalStorageItem, safeSetLocalStorageItem } from "../../utils/safeStorage";
+import { safeRemoveLocalStorageItem } from "../../utils/safeStorage";
 import { markDirectPopupShown } from "../../utils/notificationsStorage";
 import { canAccess } from "../../services/payment/featureAccessService";
 import { appConfigService, GlobalAppConfig } from "../../utils/appConfigService";
@@ -441,18 +441,13 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
           <LoginPage
             initialMode={loginInitialMode}
             isMandatory={false}
-            allowGuestMode={isFeatureEnabled('guest_mode')}
             onClose={() => setIsLoginOpen(false)}
             onLoginSuccess={(profile: any) => {
               setUserProfile(profile);
               const isAuth = isProfileAuthenticated(profile);
               setIsAuthenticated(isAuth);
               saveUserProfile(profile);
-              if (isAuth) {
-                safeRemoveLocalStorageItem('disha_guest_mode_active');
-              } else {
-                safeSetLocalStorageItem('disha_guest_mode_active', 'true');
-              }
+              safeRemoveLocalStorageItem('disha_guest_mode_active');
               setIsLoginOpen(false);
               if (isUserAdmin(profile)) {
                 warmAdminChunks();

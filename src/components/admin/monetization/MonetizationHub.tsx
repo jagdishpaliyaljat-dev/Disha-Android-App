@@ -101,7 +101,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
     if (!force && loadedTabsRef.current.has("orders")) return;
     setIsLoadingOrders(true);
     try {
-      const data = await fetchMonetizationOrders("all", "", 300);
+      const data = await fetchMonetizationOrders("all", "", 2000);
       setOrders(data);
       loadedTabsRef.current.add("orders");
     } finally {

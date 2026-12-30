@@ -184,7 +184,7 @@ Deno.serve(async (req: Request) => {
     if (action === "list") {
       const filter = String(body?.status || "all").toLowerCase();
       const requestedLimit = Number(body?.limit);
-      const limit = Number.isFinite(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 500) : 100;
+      const limit = Number.isFinite(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 2000) : 100;
       const search = String(body?.search || "").trim().toLowerCase();
       // Scan a wider window when a text filter is active so older matching orders aren't clipped pre-filter
       const fetchLimit = search ? Math.max(limit, 1000) : limit;
@@ -248,20 +248,43 @@ Deno.serve(async (req: Request) => {
 
     // ---- 2. MONETIZATION ANALYTICS (Real-time verified metrics) ----
     if (action === "stats" || action === "monetization_analytics") {
-      const { data: ordersData, error: ordersErr } = await supabaseAdmin
-        .from("orders")
-        .select("order_id, user_id, amount, plan_id, payment_method, status, created_at, paid_at, refund_status, refunded_amount")
-        .order("created_at", { ascending: false })
-        .limit(10000);
+      // Paginate in 1000-row chunks so PostgREST's default row cap never drops older revenue.
+      const PAGE_SIZE = 1000;
+      const MAX_PAGES = 50; // up to 50,000 orders safety cap
+      const orders: any[] = [];
+      let ordersErr: { message: string } | null = null;
+      for (let page = 0; page < MAX_PAGES; page++) {
+        const from = page * PAGE_SIZE;
+        const to = from + PAGE_SIZE - 1;
+        const { data: chunk, error: chunkErr } = await supabaseAdmin
+          .from("orders")
+          .select("order_id, user_id, amount, plan_id, payment_method, status, created_at, paid_at, refund_status, refunded_amount")
+          .order("created_at", { ascending: false })
+          .range(from, to);
+        if (chunkErr) {
+          ordersErr = chunkErr;
+          break;
+        }
+        if (!chunk || chunk.length === 0) break;
+        orders.push(...chunk);
+        if (chunk.length < PAGE_SIZE) break;
+      }
 
       if (ordersErr) {
         console.error("[admin-manage-orders] monetization_analytics query failed:", ordersErr.message);
         return json({ error: "Could not compute analytics" }, 500);
       }
 
-      const orders = ordersData || [];
       const now = Date.now();
       const dayMs = 24 * 60 * 60 * 1000;
+      const istFmt = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      });
+      const toISTDate = (ms: number) => istFmt.format(new Date(ms));
+      const istTodayStartMs = new Date(`${toISTDate(now)}T00:00:00+05:30`).getTime();
 
       let grossRevenue = 0;
       let netRevenue = 0;
@@ -278,31 +301,35 @@ Deno.serve(async (req: Request) => {
       const methodBreakdown: Record<string, { count: number; revenue: number }> = {};
       const dailyTrendMap: Record<string, { date: string; gross: number; orders: number }> = {};
 
-      // Seed 14 days for trend
+      // Seed 14 IST calendar days for trend
       for (let i = 13; i >= 0; i--) {
-        const d = new Date(now - i * dayMs).toISOString().split("T")[0];
+        const d = toISTDate(istTodayStartMs - i * dayMs);
         dailyTrendMap[d] = { date: d, gross: 0, orders: 0 };
       }
 
       for (const o of orders) {
         const amt = Number(o.amount) || 0;
         const refAmt = Number(o.refunded_amount) || 0;
-        const paidTime = o.paid_at ? new Date(o.paid_at).getTime() : new Date(o.created_at).getTime();
-        const dateStr = new Date(paidTime).toISOString().split("T")[0];
+        const netAmt = Math.max(0, amt - refAmt);
+        const rawTime = o.paid_at ? new Date(o.paid_at).getTime() : new Date(o.created_at).getTime();
+        const paidTime = Number.isFinite(rawTime) ? rawTime : new Date(o.created_at).getTime();
+        if (!Number.isFinite(paidTime)) continue;
+        const dateStr = toISTDate(paidTime);
 
         if (o.status === "PAID") {
           paidOrdersCount++;
           grossRevenue += amt;
           totalRefundedAmount += refAmt;
 
-          if (now - paidTime <= dayMs) {
-            revenueToday += amt;
+          // Calendar IST Today + net-of-refund rolling 7d/30d counters
+          if (paidTime >= istTodayStartMs) {
+            revenueToday += netAmt;
           }
           if (now - paidTime <= 7 * dayMs) {
-            revenue7d += amt;
+            revenue7d += netAmt;
           }
           if (now - paidTime <= 30 * dayMs) {
-            revenue30d += amt;
+            revenue30d += netAmt;
           }
 
           if (dailyTrendMap[dateStr]) {

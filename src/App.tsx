@@ -49,7 +49,8 @@ import { trackQuizStart, trackCustomEvent } from './utils/analytics';
 import { triggerHaptic } from './utils/audioFeedback';
 import { saveUserQuestionsStore } from './utils/questionsStorage';
 import { bufferProgressUpdate, bufferHistoryUpdate } from './utils/studentWriteBuffer';
-import { safeGetLocalStorageItem, safeSetSessionStorageItem } from './utils/safeStorage';
+import { safeRemoveLocalStorageItem, safeSetSessionStorageItem } from './utils/safeStorage';
+import { repairLeakedBodyScrollLock } from './utils/bodyScrollLock';
 import { PWAUpdateToast } from './components/app/lazyViews';
 import { renderAppGate } from './components/app/AppGates';
 import { AppTabContent } from './components/app/AppTabContent';
@@ -123,6 +124,10 @@ function AppContent({
   React.useEffect(() => {
     setSelectedSubTopicId(null);
   }, [selectedTopicId]);
+
+  React.useEffect(() => {
+    repairLeakedBodyScrollLock();
+  }, [activeTab]);
 
   React.useEffect(() => {
     if (initialNavState.articleSlug) setSelectedArticleSlug(initialNavState.articleSlug);
@@ -247,11 +252,9 @@ function AppContent({
         window.location.hash.includes('access_token='));
   }
   const [isAuthReady, setIsAuthReady] = React.useState<boolean>(() => {
+    safeRemoveLocalStorageItem('disha_guest_mode_active');
     if (bootHasPendingCallbackRef.current) return false;
-    const isLocalUserReady =
-      Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
-      userProfile?.id === 'guest' ||
-      safeGetLocalStorageItem('disha_guest_mode_active') === 'true';
+    const isLocalUserReady = Boolean(userProfile && isProfileAuthenticated(userProfile));
     if (isLocalUserReady) return true;
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
@@ -950,10 +953,7 @@ function AppContent({
   // Google AdMob Banner Lifecycle Control
   React.useEffect(() => {
     const isPro = Boolean(premium.isPremium);
-    const hasSessionAccess =
-      Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
-      userProfile?.id === 'guest' ||
-      safeGetLocalStorageItem('disha_guest_mode_active') === 'true';
+    const hasSessionAccess = Boolean(userProfile && isProfileAuthenticated(userProfile));
     import('./utils/admobService').then(({ resolveBannerScreenId, showBannerAd, hideBannerAd }) => {
       const bannerScreenId =
         isAuthReady && isAdMobConfigReady && hasSessionAccess

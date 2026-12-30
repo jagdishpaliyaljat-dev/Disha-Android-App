@@ -643,7 +643,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
   };
 
   return (
-    <div id="wrong-tab-view" className="flex flex-col h-full bg-disha-bg-light dark:bg-ink-900 overflow-y-auto select-none">
+    <div id="wrong-tab-view" className="flex flex-col min-h-full bg-disha-bg-light dark:bg-ink-900 select-none">
       {/* Header */}
       <header className="bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-600 sticky top-0 z-30 select-none pt-[env(safe-area-inset-top,0px)]">
         <div className="px-4 lg:px-8 py-3 min-h-[60px] flex items-center justify-between gap-2.5 max-w-6xl mx-auto w-full">

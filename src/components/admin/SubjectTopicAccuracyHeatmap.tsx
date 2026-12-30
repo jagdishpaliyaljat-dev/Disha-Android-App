@@ -72,79 +72,73 @@ export const SubjectTopicAccuracyHeatmap: React.FC<SubjectTopicAccuracyHeatmapPr
       setChapters(loadedChapters);
 
       let cloudAttemptLogs: Array<{
-        questionId?: string;
         topicId?: string;
-        chapterId?: string;
         subjectId?: string;
-        isCorrect?: boolean;
-        timeTakenSeconds?: number;
+        attemptsCount?: number;
+        correctCount?: number;
+        totalTimeSeconds?: number;
       }> = [];
+      let usingCloudData = false;
 
-      // Query multi-student attempts from Supabase (both attempts & quiz_attempts) when cloud is active
+      // Primary source: server-side RPC (non-admin cloud students only, no dual-write double counting)
       if (isSupabaseConfigured()) {
         try {
-          const [attRes, quizAttRes] = await Promise.allSettled([
-            supabase
+          if (typeof (supabase as any)?.rpc === "function") {
+            const { data: rpcRows, error: rpcErr } = await (supabase as any).rpc(
+              "get_admin_topic_accuracy_heatmap"
+            );
+            if (!rpcErr && Array.isArray(rpcRows)) {
+              cloudAttemptLogs = rpcRows
+                .filter((row: any) => row?.topic_id && Number(row?.total_questions) > 0)
+                .map((row: any) => ({
+                  topicId: String(row.topic_id),
+                  subjectId: row.subject_id ? String(row.subject_id) : undefined,
+                  attemptsCount: Math.max(0, Number(row.total_questions) || 0),
+                  correctCount: Math.max(0, Number(row.total_correct) || 0),
+                  totalTimeSeconds: Math.max(0, Number(row.total_time_seconds) || 0),
+                }));
+              usingCloudData = true;
+            }
+          }
+
+          // Fallback when RPC is not yet deployed: query `attempts` ONLY (never merge dual-write `quiz_attempts`),
+          // ordered by most recent attempts first, without synthetic per-question expansion.
+          if (!usingCloudData) {
+            const { data: cloudAttempts, error: attErr } = await supabase
               .from("attempts")
-              .select("topic_id, subject_id, score, total_questions, time_spent_seconds")
-              .limit(500),
-            supabase
-              .from("quiz_attempts")
-              .select("topic_id, subject, total_q, correct_q, duration_sec")
-              .limit(500),
-          ]);
+              .select("topic_id, subject_id, score, total_questions, time_spent_seconds, created_at")
+              .order("created_at", { ascending: false })
+              .limit(2000);
 
-          if (attRes.status === "fulfilled" && attRes.value.error) {
-            console.warn("[Heatmap] attempts query error:", attRes.value.error.message);
-          }
-          if (quizAttRes.status === "fulfilled" && quizAttRes.value.error) {
-            console.warn("[Heatmap] quiz_attempts query error:", quizAttRes.value.error.message);
-          }
-
-          const cloudAttempts = attRes.status === "fulfilled" ? attRes.value.data : null;
-          if (cloudAttempts && Array.isArray(cloudAttempts)) {
-            cloudAttempts.forEach((att) => {
-              if (att.topic_id && Number.isFinite(att.total_questions) && Number(att.total_questions) > 0) {
-                const score = Math.max(0, Number(att.score) || 0);
-                const total = Math.max(1, Math.min(Number(att.total_questions) || 1, 200));
-                for (let i = 0; i < total; i++) {
-                  cloudAttemptLogs.push({
+            if (attErr) {
+              console.warn("[Heatmap] attempts query error:", attErr.message);
+            } else if (Array.isArray(cloudAttempts)) {
+              cloudAttemptLogs = cloudAttempts
+                .filter((att) => att.topic_id && Number.isFinite(Number(att.total_questions)) && Number(att.total_questions) > 0)
+                .map((att) => {
+                  const total = Math.max(1, Number(att.total_questions) || 1);
+                  const score = Math.min(total, Math.max(0, Number(att.score) || 0));
+                  return {
                     topicId: att.topic_id,
                     subjectId: att.subject_id || undefined,
-                    isCorrect: i < score,
-                    timeTakenSeconds: att.time_spent_seconds ? Math.round(att.time_spent_seconds / total) : undefined,
-                  });
-                }
-              }
-            });
-          }
-
-          const cloudQuizAttempts = quizAttRes.status === "fulfilled" ? quizAttRes.value.data : null;
-          if (cloudQuizAttempts && Array.isArray(cloudQuizAttempts)) {
-            cloudQuizAttempts.forEach((qa: any) => {
-              const total = Number(qa.total_q) || 0;
-              const correct = Number(qa.correct_q) || 0;
-              if (qa.topic_id && total > 0) {
-                for (let i = 0; i < total; i++) {
-                  cloudAttemptLogs.push({
-                    topicId: qa.topic_id,
-                    subjectId: qa.subject || undefined,
-                    isCorrect: i < correct,
-                    timeTakenSeconds: qa.duration_sec ? Math.round(Number(qa.duration_sec) / total) : undefined,
-                  });
-                }
-              }
-            });
+                    attemptsCount: total,
+                    correctCount: score,
+                    totalTimeSeconds: Math.max(0, Number(att.time_spent_seconds) || 0),
+                  };
+                });
+              usingCloudData = true;
+            }
           }
         } catch (cloudErr) {
           console.warn("[Heatmap] Cloud attempts query note:", cloudErr);
         }
       }
 
+      // Never mix the admin's own local device practice history into the cloud multi-student heatmap.
       const computedSummary = calculateTopicAccuracyMetrics(
         loadedSubjects,
         loadedChapters,
-        perfStore,
+        usingCloudData ? {} : perfStore,
         cloudAttemptLogs
       );
       setSummary(computedSummary);

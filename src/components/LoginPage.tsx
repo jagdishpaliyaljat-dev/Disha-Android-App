@@ -10,7 +10,6 @@ import {
   ArrowRight,
   CheckCircle2,
   ShieldCheck,
-  UserCheck,
   X,
 } from "lucide-react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
@@ -32,7 +31,6 @@ import {
   saveNativeOrWebPassword,
   getNativeSavedPassword,
 } from "../utils/mobileAuthService";
-import { createGuestUserProfile } from "../utils/guestManager";
 import { triggerHaptic } from "../utils/audioFeedback";
 import { trackLogin, trackSignup } from "../utils/analytics";
 
@@ -40,7 +38,6 @@ interface LoginPageProps {
   onLoginSuccess: (profile: UserProfile) => void;
   onClose?: () => void;
   isMandatory?: boolean;
-  allowGuestMode?: boolean;
   initialMode?: AuthMode;
 }
 
@@ -66,7 +63,6 @@ export function LoginPage({
   onLoginSuccess,
   onClose,
   isMandatory = false,
-  allowGuestMode = true,
   initialMode = "signin",
 }: LoginPageProps) {
   const [authMode, setAuthMode] = useState<AuthMode>(initialMode);
@@ -560,15 +556,6 @@ export function LoginPage({
     }
   };
 
-  const handleContinueAsGuest = () => {
-    setActionState(null);
-    try {
-      triggerHaptic("medium");
-    } catch {}
-    const guest = createGuestUserProfile();
-    onLoginSuccessRef.current(guest);
-  };
-
   const headingText =
     authMode === "signup"
       ? "Create Account"
@@ -1036,33 +1023,6 @@ export function LoginPage({
                 </p>
               )}
             </motion.div>
-
-            {/* Secondary Native Guest Mode Button (Option 1A) */}
-            {allowGuestMode && authMode !== "update-password" && (
-              <div className={isSignup ? "mt-2 sm:mt-1.5" : "mt-3 sm:mt-1.5"}>
-                <div className="flex items-center gap-3 mb-2.5 sm:mb-2">
-                  <span aria-hidden="true" className="h-px flex-1 bg-[var(--auth-border)]" />
-                  <span className="text-[12px] font-semibold uppercase tracking-wider text-[var(--auth-placeholder)]">
-                    or
-                  </span>
-                  <span aria-hidden="true" className="h-px flex-1 bg-[var(--auth-border)]" />
-                </div>
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.985 }}
-                  disabled={isLoading}
-                  onClick={handleContinueAsGuest}
-                  className="group w-full min-h-[46px] px-5 rounded-full bg-[var(--auth-input-bg)] border border-[var(--auth-border)] hover:border-[var(--auth-border-hover)] hover:bg-[var(--auth-blob)]/55 text-[14px] font-semibold text-[var(--auth-navy)] shadow-[var(--auth-input-shadow)] flex items-center justify-center gap-2 transition-ui cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-blue)]"
-                >
-                  <UserCheck className="w-4 h-4 text-[var(--auth-blue)] shrink-0" aria-hidden="true" />
-                  <span>Continue as Guest</span>
-                  <ArrowRight
-                    className="w-4 h-4 text-[var(--auth-muted)] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </motion.button>
-              </div>
-            )}
 
             {/* Quiet Security & Legal Footer */}
             <div className="mt-3.5 sm:mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0 text-[12px] font-medium text-[var(--auth-placeholder)] text-center">

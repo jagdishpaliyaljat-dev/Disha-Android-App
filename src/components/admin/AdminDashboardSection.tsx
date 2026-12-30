@@ -67,6 +67,9 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   const [loading, setLoading] = React.useState(true);
   const [refreshTrigger, setRefreshTrigger] = React.useState(0);
 
+  const [dashboardLoadWarning, setDashboardLoadWarning] = React.useState<string | null>(null);
+  const [cloudQuestionsAvailable, setCloudQuestionsAvailable] = React.useState(false);
+
   // Live-refresh dashboard data when profiles change elsewhere (new signup, premium, role).
   // Throttled inside subscribeToProfilesChanges so last-active pings don't storm refetches.
   React.useEffect(() => {
@@ -78,43 +81,81 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
     const loadData = async () => {
       setLoading(true);
       try {
-        const [usersRes, fetchedUserCounts, liveTestsRes, pyqRes, questionsRes, reportsRes] = await Promise.all([
-          fetchRegisteredUsers(undefined, 120),
-          fetchRegisteredUserCounts(),
-          supabase.from("live_tests").select("id", { count: "exact", head: true }),
-          supabase.from("pyq_papers").select("id", { count: "exact", head: true }),
-          supabase.from("questions").select("id", { count: "estimated", head: true }).is("deleted_at", null),
-          supabase.from("question_reports").select("id", { count: "exact", head: true }).eq("status", "pending"),
-        ]);
-        const fetchedUsers = Array.isArray(usersRes?.users) ? usersRes.users : [];
+        const [usersRes, fetchedUserCounts, liveTestsRes, pyqRes, questionsRes, reportsRes] =
+          await Promise.allSettled([
+            fetchRegisteredUsers(undefined, 120),
+            fetchRegisteredUserCounts(),
+            supabase.from("live_tests").select("id", { count: "exact", head: true }),
+            supabase.from("pyq_papers").select("id", { count: "exact", head: true }),
+            supabase.from("questions").select("id", { count: "exact", head: true }).is("deleted_at", null),
+            supabase.from("question_reports").select("id", { count: "exact", head: true }).eq("status", "pending"),
+          ]);
 
-        if (mounted) {
-          setUsers(fetchedUsers);
-          setUserTotalCount(fetchedUserCounts.totalRegistered || 0);
+        if (!mounted) return;
+
+        const failedSections: string[] = [];
+
+        if (usersRes.status === "fulfilled" && Array.isArray(usersRes.value?.users)) {
+          setUsers(usersRes.value.users);
+        } else {
+          failedSections.push("recent students");
+          setUsers((prev) => (prev.length > 0 ? prev : getLocalUsersDirectory()));
+        }
+
+        if (
+          fetchedUserCounts.status === "fulfilled" &&
+          typeof fetchedUserCounts.value?.totalRegistered === "number"
+        ) {
+          setUserTotalCount(fetchedUserCounts.value.totalRegistered);
           if (
-            typeof fetchedUserCounts.androidRegistered === "number" &&
-            typeof fetchedUserCounts.webRegistered === "number"
+            typeof fetchedUserCounts.value.androidRegistered === "number" &&
+            typeof fetchedUserCounts.value.webRegistered === "number"
           ) {
             setPlatformCounts({
-              android: fetchedUserCounts.androidRegistered,
-              web: fetchedUserCounts.webRegistered,
-              unknown: fetchedUserCounts.unknownRegistered || 0,
+              android: fetchedUserCounts.value.androidRegistered,
+              web: fetchedUserCounts.value.webRegistered,
+              unknown: fetchedUserCounts.value.unknownRegistered || 0,
             });
           }
-          setLiveTestsCount(liveTestsRes.error ? 0 : liveTestsRes.count || 0);
-          setPyqPapersCount(pyqRes.error ? 0 : pyqRes.count || 0);
-          setCloudQuestionsCount(questionsRes.error ? 0 : questionsRes.count || 0);
-          setPendingReportsCount(reportsRes.error ? 0 : reportsRes.count || 0);
+        } else {
+          failedSections.push("student totals");
         }
+
+        if (liveTestsRes.status === "fulfilled" && !liveTestsRes.value.error && typeof liveTestsRes.value.count === "number") {
+          setLiveTestsCount(liveTestsRes.value.count);
+        } else {
+          failedSections.push("live tests");
+        }
+
+        if (pyqRes.status === "fulfilled" && !pyqRes.value.error && typeof pyqRes.value.count === "number") {
+          setPyqPapersCount(pyqRes.value.count);
+        } else {
+          failedSections.push("PYQ papers");
+        }
+
+        if (questionsRes.status === "fulfilled" && !questionsRes.value.error && typeof questionsRes.value.count === "number") {
+          setCloudQuestionsCount(questionsRes.value.count);
+          setCloudQuestionsAvailable(true);
+        } else {
+          failedSections.push("questions");
+        }
+
+        if (reportsRes.status === "fulfilled" && !reportsRes.value.error && typeof reportsRes.value.count === "number") {
+          setPendingReportsCount(reportsRes.value.count);
+        } else {
+          failedSections.push("reports");
+        }
+
+        setDashboardLoadWarning(
+          failedSections.length > 0
+            ? `Some live counts could not refresh (${failedSections.join(", ")}); showing last known values.`
+            : null
+        );
       } catch (e) {
         console.error("Failed to load dashboard data", e);
         if (mounted) {
-          setUsers(getLocalUsersDirectory());
-          setUserTotalCount(0);
-          setLiveTestsCount(0);
-          setPyqPapersCount(0);
-          setCloudQuestionsCount(0);
-          setPendingReportsCount(0);
+          setUsers((prev) => (prev.length > 0 ? prev : getLocalUsersDirectory()));
+          setDashboardLoadWarning("Could not refresh live dashboard counts; showing last known values.");
         }
       } finally {
         if (mounted) setLoading(false);
@@ -132,7 +173,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
       const store =
         questionsStore ??
         (() => {
-          const raw = localStorage.getItem("disha_questions_store");
+          const raw = localStorage.getItem("economic_survey_user_questions_v2");
           return raw ? (JSON.parse(raw) as UserQuestionsStore) : undefined;
         })();
       if (!store) {
@@ -148,8 +189,8 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
     }
   }, [questionsStore, refreshTrigger]);
 
-  const totalUsers = Math.max(userTotalCount, users.length);
-  const totalQuestionsDisplay = Math.max(cloudQuestionsCount, localQuestionCount);
+  const totalUsers = userTotalCount > 0 ? userTotalCount : users.length;
+  const totalQuestionsDisplay = cloudQuestionsAvailable ? cloudQuestionsCount : localQuestionCount;
   const totalSubjectsDisplay = localSubjectCount;
 
   const recentUsers = React.useMemo(
@@ -226,6 +267,16 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
           onNavigateSection?.("health");
         }}
       />
+
+      {dashboardLoadWarning && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-[18px] border-[0.75px] border-[#E8D5B0] bg-[#FBF2E1] px-4 py-2.5 text-xs font-medium text-[#9E6312]"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} />
+          <span>{dashboardLoadWarning}</span>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
         {kpiCards.map((card, idx) => {

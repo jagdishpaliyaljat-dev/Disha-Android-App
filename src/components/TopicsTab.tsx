@@ -438,7 +438,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
             duration: prefersReduced ? pt.reducedFadeDuration : pt.drillDuration,
             ease: motionTokens.easing.expoOut,
           }}
-          className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900"
+          className="flex flex-col min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900"
           id="subtopics-explorer"
         >
           <header className="bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
@@ -462,7 +462,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
             </div>
           </header>
 
-          <div className="flex-1 overflow-y-auto px-4 lg:px-8 pt-4 pb-4 max-w-6xl mx-auto w-full space-y-3">
+          <div className="flex-1 px-4 lg:px-8 pt-4 pb-6 max-w-6xl mx-auto w-full space-y-3">
             <div className="flex items-center justify-between px-0.5">
               <h2 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 Sub-Topics ({activeSubTopics.length})
@@ -578,7 +578,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
         initial={prefersReduced ? { opacity: 0 } : { opacity: 0, x: (drillDir || 1) * pt.drillSlidePx }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: prefersReduced ? pt.reducedFadeDuration : pt.drillDuration, ease: motionTokens.easing.expoOut }}
-        className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900"
+        className="flex flex-col min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900"
         id="topics-explorer"
       >
         <header className="bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
@@ -605,7 +605,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-4 lg:px-8 pt-4 pb-4 max-w-6xl mx-auto w-full">
+        <div className="flex-1 px-4 lg:px-8 pt-4 pb-6 max-w-6xl mx-auto w-full">
           <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5" initial="hidden" animate="show">
             {[...(activeChapter.topics || [])]
               .sort((a, b) => (a.number || 0) - (b.number || 0) || (a.title || "").localeCompare(b.title || ""))
@@ -645,7 +645,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
         initial={prefersReduced ? { opacity: 0 } : { opacity: 0, x: (drillDir || 1) * pt.drillSlidePx }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: prefersReduced ? pt.reducedFadeDuration : pt.drillDuration, ease: motionTokens.easing.expoOut }}
-        className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900"
+        className="flex flex-col min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900"
         id="subject-chapters"
       >
         <header className="bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
@@ -672,7 +672,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-4 lg:px-8 pt-4 pb-4 max-w-6xl mx-auto w-full">
+        <div className="flex-1 px-4 lg:px-8 pt-4 pb-6 max-w-6xl mx-auto w-full">
           <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5" initial="hidden" animate="show">
             {subjectChapters.map((chapter, idx) => {
               const chNum = idx + 1;
@@ -751,7 +751,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   // LEVEL 1: ALL SUBJECTS
   // ─────────────────────────────────────────────────────────────
   return (
-    <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="all-subjects">
+    <div className="flex flex-col min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="all-subjects">
       <header className="bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-700/80 sticky top-0 z-30 select-none pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-6xl mx-auto w-full px-2 sm:px-4 lg:px-8 py-1.5 space-y-2">
           <div className="min-h-14 flex items-center justify-between gap-1.5">
@@ -791,7 +791,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-4 lg:px-8 pt-4 pb-4 max-w-6xl mx-auto w-full">
+      <div className="flex-1 px-4 lg:px-8 pt-4 pb-6 max-w-6xl mx-auto w-full">
         <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3" initial="hidden" animate="show">
           {onOpenPYQVault && (
             <motion.button
@@ -1597,7 +1597,7 @@ function TopicDetailView({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)]" id="topic-detail-view">
+    <div className="flex flex-col min-h-full bg-[var(--disha-bg-canvas)]" id="topic-detail-view">
       {/* Minimal Header — generous breathing room & clear title */}
       <header className="bg-[var(--disha-bg-surface)] border-b border-[var(--disha-border-subtle)]/70 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
         <div className="px-2 sm:px-4 lg:px-8 py-1.5 min-h-14 flex items-center justify-between gap-2 max-w-4xl mx-auto w-full">
@@ -1659,7 +1659,7 @@ function TopicDetailView({
       </header>
 
       {/* Main Focused Study Desk Canvas */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-4 max-w-4xl mx-auto w-full pb-6">
+      <div className="flex-1 px-4 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-4 max-w-4xl mx-auto w-full pb-6">
         {/* 1. Single Calm Summary Card (Stats + Optional Progress + OMR Pill) */}
         <section
           aria-label="Topic Summary"

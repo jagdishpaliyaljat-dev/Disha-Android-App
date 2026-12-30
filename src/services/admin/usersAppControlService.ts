@@ -164,10 +164,10 @@ export const DEFAULT_USERS_APP_CONTROL: UsersAppControlConfig = {
     guest_mode: {
       key: "guest_mode",
       label: "Guest Practice Mode",
-      hindiLabel: "गेस्ट मोड (बिना लॉगिन)",
-      description: "Allow instant practice without signing in",
+      hindiLabel: "गेस्ट मोड (बंद)",
+      description: "Guest mode disabled; sign-in is required",
       category: "practice",
-      state: "on",
+      state: "hidden",
       maintenanceMessage: "कृपया आगे बढ़ने के लिए लॉगिन करें।",
     },
   },

@@ -17,7 +17,6 @@ import {
 import { fetchSubscriptionPlans } from "../../services/payment/planManagementService";
 import { flushStudentWriteBuffer, hasPendingStudentWrites, rehydrateStudentWriteBuffer } from "../../utils/studentWriteBuffer";
 import { saveUserQuestionsStore } from "../../utils/questionsStorage";
-import { safeGetLocalStorageItem } from "../../utils/safeStorage";
 import { usePremium } from "../usePremium";
 
 export interface UseAppLifecycleSyncParams {
@@ -216,10 +215,7 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
           .then(({ refreshUserEntitlements }) => refreshUserEntitlements().catch(() => {}))
           .catch(() => {});
         const isPro = Boolean(premium.isPremium);
-        const hasSessionAccess =
-          Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
-          userProfile?.id === "guest" ||
-          safeGetLocalStorageItem("disha_guest_mode_active") === "true";
+        const hasSessionAccess = Boolean(userProfile && isProfileAuthenticated(userProfile));
         if (isResumeFromBackground && isAuthReady && hasSessionAccess && !appOpenBlockedRef.current) {
           try {
             const { fetchAdMobConfigFromCloud, showAppOpenAd } = await import('../../utils/admobService');
@@ -239,31 +235,18 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- setters/refs passed from App.tsx are stable
   }, [syncAllNotifications, premium.isPremium, isAuthReady, userProfile?.id, userProfile?.isPremium, isLoginOpen]);
 
-  // Keep AdMob cold-start registration-date context synced for both registered and guest users
+  // Keep AdMob cold-start registration-date context synced for authenticated users
   React.useEffect(() => {
-    const isGuest =
-      userProfile?.id === "guest" ||
-      safeGetLocalStorageItem("disha_guest_mode_active") === "true";
     import('../../utils/admobService')
-      .then(async ({ setAdMobUserContext }) => {
-        if (userProfile?.createdAt) {
-          setAdMobUserContext({ createdAt: userProfile.createdAt });
-        } else if (isGuest) {
-          const { getOrCreateGuestFirstSeenAt } = await import('../../utils/guestManager');
-          setAdMobUserContext({ createdAt: getOrCreateGuestFirstSeenAt() });
-        } else {
-          setAdMobUserContext({ createdAt: null });
-        }
+      .then(({ setAdMobUserContext }) => {
+        setAdMobUserContext({ createdAt: userProfile?.createdAt || null });
       })
       .catch(() => {});
   }, [userProfile?.id, userProfile?.createdAt]);
 
-  // Google AdMob App Open Ad on Cold Start (only after cloud AdMob config + login/guest access are ready, once per launch)
+  // Google AdMob App Open Ad on Cold Start (only after cloud AdMob config + login access are ready, once per launch)
   React.useEffect(() => {
-    const hasSessionAccess =
-      Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
-      userProfile?.id === "guest" ||
-      safeGetLocalStorageItem("disha_guest_mode_active") === "true";
+    const hasSessionAccess = Boolean(userProfile && isProfileAuthenticated(userProfile));
     if (
       coldStartAppOpenAttemptedRef.current ||
       !isAuthReady ||
@@ -283,15 +266,7 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
         async ({ recordAppLaunch, fetchAdMobConfigFromCloud, showAppOpenAd, setAdMobUserContext }) => {
           recordAppLaunch();
           await fetchAdMobConfigFromCloud().catch(() => {});
-          let resolvedCreatedAt = userProfile?.createdAt || null;
-          if (
-            !resolvedCreatedAt &&
-            (userProfile?.id === "guest" ||
-              safeGetLocalStorageItem("disha_guest_mode_active") === "true")
-          ) {
-            const { getOrCreateGuestFirstSeenAt } = await import('../../utils/guestManager');
-            resolvedCreatedAt = getOrCreateGuestFirstSeenAt();
-          }
+          const resolvedCreatedAt = userProfile?.createdAt || null;
           setAdMobUserContext({ createdAt: resolvedCreatedAt });
           await showAppOpenAd(isPro, {
             trigger: "cold_start",

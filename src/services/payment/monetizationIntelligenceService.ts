@@ -6,6 +6,7 @@
 
 import { supabase, isSupabaseConfigured } from "../../lib/supabase";
 import { OrderRecord, SubscriptionRecord, AbandonedCheckoutRecord, RefundRecord } from "../../types/monetization";
+import { DEFAULT_PLANS } from "./planManagementService";
 import {
   TimeframePreset,
   CustomDateRange,
@@ -22,7 +23,48 @@ import {
   DuplicateOrderAlert,
 } from "../../types/monetizationIntelligence";
 
-// Helper: Determine time window bounds
+const IST_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Kolkata",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Format a Unix ms timestamp as YYYY-MM-DD in IST (Asia/Kolkata). */
+function toISTDateKey(ms: number): string {
+  return IST_DATE_FORMATTER.format(new Date(ms));
+}
+
+/** Return the Unix ms timestamp for 00:00:00.000 IST on the date containing `ms`. */
+function getISTDayStartMs(ms: number = Date.now()): number {
+  const dateKey = toISTDateKey(ms);
+  return new Date(`${dateKey}T00:00:00+05:30`).getTime();
+}
+
+function getPlanCatalogMap(): Record<string, { planId: string; planName: string; price: number; durationDays: number; cycle: string }> {
+  const map: Record<string, { planId: string; planName: string; price: number; durationDays: number; cycle: string }> = {};
+  for (const plan of DEFAULT_PLANS) {
+    if (plan.id === "free") continue;
+    const cycle =
+      plan.durationType === "lifetime"
+        ? "Lifetime"
+        : `${plan.durationDays} Days`;
+    map[plan.id] = {
+      planId: plan.id,
+      planName: `${plan.name} (₹${plan.amount})`,
+      price: Number(plan.amount) || 0,
+      durationDays: Number(plan.durationDays) || 30,
+      cycle,
+    };
+  }
+  // Legacy alias support for historical orders written with plan_id = "trial"
+  if (map.trial_weekly && !map.trial) {
+    map.trial = { ...map.trial_weekly, planId: "trial" };
+  }
+  return map;
+}
+
+// Helper: Determine time window bounds in IST (Asia/Kolkata)
 export function getTimeframeBounds(timeframe: TimeframePreset, customRange?: CustomDateRange): { startMs: number; endMs: number; prevStartMs: number; prevEndMs: number } {
   const now = Date.now();
   const dayMs = 24 * 60 * 60 * 1000;
@@ -30,10 +72,8 @@ export function getTimeframeBounds(timeframe: TimeframePreset, customRange?: Cus
   let endMs = now;
 
   if (timeframe === "today") {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    startMs = today.getTime();
-    const duration = now - startMs;
+    startMs = getISTDayStartMs(now);
+    const duration = Math.max(1, now - startMs);
     return {
       startMs,
       endMs,
@@ -49,8 +89,8 @@ export function getTimeframeBounds(timeframe: TimeframePreset, customRange?: Cus
   } else if (timeframe === "1y") {
     startMs = now - 365 * dayMs;
   } else if (timeframe === "custom" && customRange) {
-    startMs = new Date(customRange.startDate).getTime();
-    endMs = new Date(customRange.endDate).getTime() + dayMs - 1; // Include full end day
+    startMs = new Date(`${customRange.startDate}T00:00:00+05:30`).getTime();
+    endMs = new Date(`${customRange.endDate}T23:59:59.999+05:30`).getTime();
   } else {
     // "all"
     startMs = 0;
@@ -76,6 +116,7 @@ export function computeRevenueAnalytics(
   const { startMs, endMs, prevStartMs, prevEndMs } = getTimeframeBounds(timeframe, customRange);
   const now = Date.now();
   const dayMs = 24 * 60 * 60 * 1000;
+  const istTodayStartMs = getISTDayStartMs(now);
 
   let totalVerifiedRevenue = 0;
   let revenueToday = 0;
@@ -93,44 +134,60 @@ export function computeRevenueAnalytics(
   const planBreakdownMap: Record<string, { planId: string; planName: string; count: number; revenue: number }> = {};
   const methodBreakdownMap: Record<string, { method: string; count: number; revenue: number }> = {};
 
-  // Build daily trend dictionary
-  const trendDaysCount = timeframe === "today" ? 1 : timeframe === "7d" ? 7 : timeframe === "90d" ? 90 : 30;
+  // Build daily trend dictionary in IST spanning the selected timeframe
+  let trendDaysCount = 30;
+  if (timeframe === "today") {
+    trendDaysCount = 1;
+  } else if (timeframe === "7d") {
+    trendDaysCount = 7;
+  } else if (timeframe === "30d") {
+    trendDaysCount = 30;
+  } else if (timeframe === "90d") {
+    trendDaysCount = 90;
+  } else if (timeframe === "1y") {
+    trendDaysCount = 365;
+  } else if (timeframe === "custom" && customRange) {
+    trendDaysCount = Math.min(365, Math.max(1, Math.round((endMs - startMs) / dayMs)));
+  } else if (timeframe === "all") {
+    const earliest = orders.reduce((min, o) => {
+      const t = o.paid_at ? new Date(o.paid_at).getTime() : new Date(o.created_at).getTime();
+      return Number.isFinite(t) && t < min ? t : min;
+    }, now);
+    trendDaysCount = Math.min(365, Math.max(30, Math.ceil((istTodayStartMs - getISTDayStartMs(earliest)) / dayMs) + 1));
+  }
+
   const dailyTrendMap: Record<string, { date: string; gross: number; net: number; orders: number; successful: number; failed: number }> = {};
 
   for (let i = trendDaysCount - 1; i >= 0; i--) {
-    const dStr = new Date(now - i * dayMs).toISOString().split("T")[0];
+    const dStr = toISTDateKey(istTodayStartMs - i * dayMs);
     dailyTrendMap[dStr] = { date: dStr, gross: 0, net: 0, orders: 0, successful: 0, failed: 0 };
   }
 
-  const planNameMap: Record<string, string> = {
-    trial: "1-Week Trial Pass (₹1)",
-    monthly: "1-Month Pass (₹10)",
-    yearly: "1-Year Super Pass (₹149)",
-    lifetime: "Lifetime VIP Pass (₹249)",
-    cet_special: "Rajasthan CET Maha Pack",
-    rpsc_special: "RPSC 1st & 2nd Grade Pack",
-  };
+  const planCatalogMap = getPlanCatalogMap();
 
   for (const o of orders) {
     const amt = Number(o.amount) || 0;
     const refAmt = Number(o.refunded_amount) || 0;
-    const orderTime = o.paid_at ? new Date(o.paid_at).getTime() : new Date(o.created_at).getTime();
-    const dateStr = new Date(orderTime).toISOString().split("T")[0];
+    const netAmt = Math.max(0, amt - refAmt);
+    const rawTime = o.paid_at ? new Date(o.paid_at).getTime() : new Date(o.created_at).getTime();
+    const orderTime = Number.isFinite(rawTime) ? rawTime : new Date(o.created_at).getTime();
+    if (!Number.isFinite(orderTime)) continue;
+    const dateStr = toISTDateKey(orderTime);
     const isPaid = o.status === "PAID";
     const isFailed = o.status === "FAILED" || o.status === "REJECTED";
     const isPending = o.status === "PENDING" || o.status === "PENDING_VERIFICATION";
 
-    // Lifetime standard counters
+    // Net-of-refund standard counters aligned to IST calendar Today
     if (isPaid) {
-      if (now - orderTime <= dayMs) revenueToday += amt;
-      if (now - orderTime <= 7 * dayMs) revenueWeekly += amt;
-      if (now - orderTime <= 30 * dayMs) revenueMonthly += amt;
-      if (now - orderTime <= 365 * dayMs) revenueAnnual += amt;
+      if (orderTime >= istTodayStartMs) revenueToday += netAmt;
+      if (now - orderTime <= 7 * dayMs) revenueWeekly += netAmt;
+      if (now - orderTime <= 30 * dayMs) revenueMonthly += netAmt;
+      if (now - orderTime <= 365 * dayMs) revenueAnnual += netAmt;
     }
 
-    // Previous window revenue for growth calculation
+    // Previous window revenue for growth calculation (net of refunds)
     if (isPaid && orderTime >= prevStartMs && orderTime < prevEndMs) {
-      previousPeriodRevenue += amt;
+      previousPeriodRevenue += netAmt;
     }
 
     // Current window metrics
@@ -154,7 +211,7 @@ export function computeRevenueAnalytics(
 
         // Plan breakdown
         const pId = o.plan_id || "monthly";
-        const pName = planNameMap[pId] || (pId.charAt(0).toUpperCase() + pId.slice(1) + " Plan");
+        const pName = planCatalogMap[pId]?.planName || (pId.charAt(0).toUpperCase() + pId.slice(1) + " Plan");
         if (!planBreakdownMap[pId]) {
           planBreakdownMap[pId] = { planId: pId, planName: pName, count: 0, revenue: 0 };
         }
@@ -347,12 +404,9 @@ export function computeConversionAnalytics(
     planAbandonedCounts[p] = (planAbandonedCounts[p] || 0) + 1;
   }
 
-  const defaultPlans = [
-    { planId: "trial", planName: "1-Week Trial (₹1)" },
-    { planId: "monthly", planName: "1-Month Pass (₹10)" },
-    { planId: "yearly", planName: "1-Year Super Pass (₹149)" },
-    { planId: "lifetime", planName: "Lifetime VIP Pass (₹249)" },
-  ];
+  const defaultPlans = Object.values(getPlanCatalogMap())
+    .filter((p) => p.planId !== "trial")
+    .map((p) => ({ planId: p.planId, planName: p.planName }));
 
   const planViewsVsPurchases = defaultPlans.map((p) => {
     const purchases = planOrderCounts[p.planId] || 0;
@@ -518,12 +572,15 @@ export function computePlanPerformance(
   orders: OrderRecord[],
   subscriptions: SubscriptionRecord[]
 ): PlanPerformance[] {
-  const plansConfig = [
-    { planId: "trial", planName: "1-Week Trial Pass", price: 1, cycle: "7 Days", defaultDuration: 7 },
-    { planId: "monthly", planName: "1-Month Pass", price: 10, cycle: "30 Days", defaultDuration: 30 },
-    { planId: "yearly", planName: "1-Year Super Pass", price: 149, cycle: "365 Days", defaultDuration: 365 },
-    { planId: "lifetime", planName: "Lifetime VIP Pass", price: 249, cycle: "Lifetime", defaultDuration: 3650 },
-  ];
+  const plansConfig = Object.values(getPlanCatalogMap())
+    .filter((p) => p.planId !== "trial")
+    .map((p) => ({
+      planId: p.planId,
+      planName: p.planName.replace(/\s*\(₹\d+\)$/, ""),
+      price: p.price,
+      cycle: p.cycle,
+      defaultDuration: p.durationDays,
+    }));
 
   const planStats: Record<string, { purchases: number; gross: number; net: number; refunded: number; refundedOrders: number }> = {};
   for (const p of plansConfig) {

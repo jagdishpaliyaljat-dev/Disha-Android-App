@@ -190,13 +190,10 @@ export function useAuthAndRoleSync(params: UseAuthAndRoleSyncParams) {
 
   // 🛡️ GUARANTEED SPLASH SCREEN SAFETY TIMEOUT:
   // Never allow boot splash to hang indefinitely.
-  // If local user or Guest session is already saved (without pending OAuth/payment return), unlock after a
+  // If an authenticated local user session is already saved (without pending OAuth/payment return), unlock after a
   // 250ms minimum display; otherwise 1.2s max.
   React.useEffect(() => {
-    const isLocalUserReady =
-      Boolean(userProfile && isProfileAuthenticated(userProfile)) ||
-      userProfile?.id === 'guest' ||
-      safeGetLocalStorageItem('disha_guest_mode_active') === 'true';
+    const isLocalUserReady = Boolean(userProfile && isProfileAuthenticated(userProfile));
     const hasPendingCallback =
       typeof window !== 'undefined' &&
       (window.location.search.includes('order_id=') ||

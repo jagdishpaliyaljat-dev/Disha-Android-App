@@ -294,7 +294,12 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
   const desktopVisits = Number(siteTraffic?.desktop_visits) || 0;
   const mobileShare = totalVisits > 0 ? Math.round((mobileVisits / totalVisits) * 100) : 0;
   const appVisits = aggregatedSources.find(([source]) => source === "android_app")?.[1] || 0;
-  const webVisits = Math.max(0, totalVisits - appVisits);
+  const hasSourceBreakdown = aggregatedSources.length > 0;
+  const webVisits = hasSourceBreakdown
+    ? aggregatedSources
+        .filter(([source]) => source !== "android_app")
+        .reduce((sum, [, count]) => sum + count, 0)
+    : Math.max(0, totalVisits - appVisits);
 
   const hourlyData = React.useMemo(() => {
     const raw = siteTraffic?.hourly_distribution || {};
@@ -636,9 +641,9 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
               tone="blue"
             />
             <AnalyticsKpiCard
-              label="Unique Visitors"
+              label="Daily Unique Sum"
               value={trafficLoading && !siteTraffic ? "—" : formatCount(uniqueVisitors)}
-              hint={`Last ${range} days`}
+              hint={`Sum of daily uniques · ${range}d`}
               icon={Users}
               tone="emerald"
             />

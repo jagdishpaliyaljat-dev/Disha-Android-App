@@ -252,7 +252,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           window.setTimeout(() => {
             recordQuizCompletionAndMaybeShowAd(isPro).catch(() => {});
           }, delayMs);
-        });
+        }).catch(() => {});
       }
 
       const resultEntries = Object.values(sessionResults);

@@ -160,10 +160,10 @@ describe('Task 1: Native Android Stability', () => {
       expect(isGuestSession(guest)).toBe(true);
     });
 
-    it('renders English-only "Continue as Guest" button in LoginPage source code', () => {
+    it('does not render any Guest Mode button in LoginPage source code', () => {
       const loginPath = path.resolve(import.meta.dirname, '../src/components/LoginPage.tsx');
       const content = fs.readFileSync(loginPath, 'utf8');
-      expect(content).toContain('Continue as Guest');
+      expect(content).not.toContain('Continue as Guest');
       expect(content).not.toContain('बिना लॉगिन जारी रखें');
     });
 

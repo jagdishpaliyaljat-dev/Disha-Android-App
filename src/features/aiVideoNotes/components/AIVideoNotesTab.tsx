@@ -33,6 +33,7 @@ import { useBackHandler } from '../../../hooks/useBackHandler'
 import { isProfileAuthenticated, loadUserProfile } from '../../../utils/userProfileStorage'
 import { isAdFreeEntitled } from '../../../services/payment/featureAccessService'
 import { isVipProgramEnabled } from '../../../services/payment/premiumConfigService'
+import { acquireBodyScrollLock } from '../../../utils/bodyScrollLock'
 import {
   fetchAdMobConfigFromCloud,
   maybeShowVideoNotesInterstitial,
@@ -172,14 +173,9 @@ function NotesGenerationStage({
   const stepIcons = [Video, FileText, BookOpen, Layers]
   const ActiveIcon = stepIcons[step] ?? FileText
 
-  // Lock background page scroll while full-screen processing view is mounted
+  // Lock background page scroll while full-screen processing view is mounted (ref-counted to avoid leaks)
   React.useEffect(() => {
-    if (typeof document === 'undefined') return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = prev
-    }
+    return acquireBodyScrollLock()
   }, [])
 
   const headlineText =

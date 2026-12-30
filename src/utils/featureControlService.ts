@@ -103,9 +103,9 @@ export const DEFAULT_APP_FEATURES: Record<FeatureKey, AppFeatureItem> = {
     key: "guest_mode",
     name: "Guest Practice Mode",
     hindiName: "Guest Practice Mode",
-    description: "Allow instant practice without logging in",
+    description: "Guest mode has been disabled; sign-in is required",
     category: "general",
-    enabled: true,
+    enabled: false,
     iconName: "UserCheck",
   },
   ai_video_notes: {

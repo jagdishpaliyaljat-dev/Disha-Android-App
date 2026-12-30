@@ -320,13 +320,17 @@ describe("Module 3: Subscription Intelligence & Expiry Cohorts", () => {
 describe("Module 4: Plan Performance Analytics", () => {
   it("computes multi-plan comparative metrics", () => {
     const perf = computePlanPerformance(sampleOrders, sampleSubscriptions);
-    expect(perf.length).toBe(4);
+    expect(perf.length).toBe(6);
     const yearly = perf.find((p) => p.planId === "yearly");
     const monthly = perf.find((p) => p.planId === "monthly");
+    const quarterly = perf.find((p) => p.planId === "quarterly");
+    const halfYearly = perf.find((p) => p.planId === "half_yearly");
+    expect(quarterly).toBeDefined();
+    expect(halfYearly).toBeDefined();
     expect(yearly?.grossRevenue).toBe(149);
     expect(monthly?.grossRevenue).toBe(30);
     expect(monthly?.purchases).toBe(3);
-    // Sorted by gross revenue descending: Lifetime (249) > Yearly (149) > Monthly (30) > Trial (0)
+    // Sorted by gross revenue descending: Lifetime (249) > Yearly (149) > Monthly (30) > others (0)
     expect(perf[0].planId).toBe("lifetime");
   });
 });
