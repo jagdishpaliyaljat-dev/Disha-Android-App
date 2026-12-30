@@ -442,7 +442,17 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     const scheduleRefreshPendingCount = () => {
       if (refreshTimer) clearTimeout(refreshTimer);
       refreshTimer = setTimeout(() => {
-        if (active) refreshPendingCount();
+        if (!active) return;
+        import("../utils/supabaseSyncService")
+          .then(({ getPendingCloudSyncCount }) => getPendingCloudSyncCount(questionsStoreRef.current))
+          .then((cnt) => {
+            if (!active) return;
+            setPendingSyncCount(cnt);
+            if (cnt > 0 && !retryTimer) {
+              retryPendingSync();
+            }
+          })
+          .catch(() => {});
       }, 600);
     };
     refreshPendingCount();

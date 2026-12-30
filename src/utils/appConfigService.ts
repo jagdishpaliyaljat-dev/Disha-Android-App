@@ -177,15 +177,18 @@ class AppConfigService {
           return false;
         }
         if (rawCenter !== this.lastRawCenterKillSwitches) {
-          this.lastRawCenterKillSwitches = rawCenter;
           const parsed = JSON.parse(rawCenter);
           this.cachedCenterKillSwitches =
             parsed && typeof parsed.killSwitches === 'object' && parsed.killSwitches
               ? parsed.killSwitches
               : null;
+          this.lastRawCenterKillSwitches = rawCenter;
         }
         if (this.cachedCenterKillSwitches?.[key]) return true;
-      } catch {}
+      } catch {
+        this.lastRawCenterKillSwitches = null;
+        this.cachedCenterKillSwitches = null;
+      }
     }
     return false;
   }

@@ -136,36 +136,50 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
   }, []);
 
   const saveDraftTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingDraftRef = React.useRef<AdMobConfig | null>(null);
+
+  const clearPendingDraft = React.useCallback(() => {
+    if (saveDraftTimerRef.current) {
+      clearTimeout(saveDraftTimerRef.current);
+      saveDraftTimerRef.current = null;
+    }
+    pendingDraftRef.current = null;
+  }, []);
 
   useEffect(() => {
     return () => {
       if (saveDraftTimerRef.current) {
         clearTimeout(saveDraftTimerRef.current);
+        saveDraftTimerRef.current = null;
+      }
+      if (pendingDraftRef.current) {
+        saveAdMobConfig(pendingDraftRef.current);
+        pendingDraftRef.current = null;
       }
     };
   }, []);
 
   const updateConfig = (updated: AdMobConfig) => {
     setConfig(updated);
+    pendingDraftRef.current = updated;
     if (saveDraftTimerRef.current) clearTimeout(saveDraftTimerRef.current);
     saveDraftTimerRef.current = setTimeout(() => {
       saveDraftTimerRef.current = null;
+      pendingDraftRef.current = null;
       saveAdMobConfig(updated);
     }, 300);
   };
 
   const handleSave = async () => {
-    if (saveDraftTimerRef.current) {
-      clearTimeout(saveDraftTimerRef.current);
-      saveDraftTimerRef.current = null;
-    }
+    const configToSave = pendingDraftRef.current ?? config;
+    clearPendingDraft();
     setSaving(true);
     triggerHaptic('medium');
     try {
-      saveAdMobConfig(config);
+      saveAdMobConfig(configToSave);
 
       const res = await saveVersionedAdMobConfig(
-        config,
+        configToSave,
         `AdMob update (${activeTab})`,
         adminEmail,
         adminRole
@@ -177,7 +191,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
       }
 
       // Fallback to direct cloud sync (admin_save_admob_config RPC / app_settings upsert)
-      const fallbackOk = await syncAdMobConfigToCloud(config, adminEmail);
+      const fallbackOk = await syncAdMobConfigToCloud(configToSave, adminEmail);
       if (fallbackOk) {
         triggerAdminToast('AdMob settings saved & synced.', 'success');
       } else {
@@ -195,6 +209,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
     triggerHaptic('light');
     try {
       const latest = await fetchAdMobConfigFromCloud({ force: true });
+      clearPendingDraft();
       setConfig(latest);
       triggerAdminToast('Synced latest AdMob settings.', 'info');
     } catch (err: any) {
@@ -205,14 +220,17 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
   };
 
   const handleGlobalPower = async () => {
-    const turningOff = config.enabled && !config.emergencyKillSwitch;
+    const base = pendingDraftRef.current ?? config;
+    clearPendingDraft();
+    const turningOff = base.enabled && !base.emergencyKillSwitch;
     triggerHaptic('medium');
     const optimistic = {
-      ...config,
+      ...base,
       enabled: !turningOff,
       emergencyKillSwitch: turningOff,
     };
     setConfig(optimistic);
+    saveAdMobConfig(optimistic);
     try {
       const synced = await setEmergencyKillSwitch(turningOff, adminEmail);
       if (!synced) {
