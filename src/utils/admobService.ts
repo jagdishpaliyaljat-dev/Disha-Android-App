@@ -1335,11 +1335,21 @@ export async function initializeAdMob(isProUser: boolean = false): Promise<boole
   return thisInit;
 }
 
+let bannerOpPendingCount = 0;
 let bannerOpQueue: Promise<unknown> = Promise.resolve();
 let bannerOpGeneration = 0;
 
 function enqueueBannerOp<T>(fn: () => Promise<T>): Promise<T> {
-  const next = bannerOpQueue.then(fn, fn);
+  const startNow = bannerOpPendingCount === 0;
+  bannerOpPendingCount += 1;
+  const run = async () => {
+    try {
+      return await fn();
+    } finally {
+      bannerOpPendingCount -= 1;
+    }
+  };
+  const next = startNow ? run() : bannerOpQueue.then(run, run);
   bannerOpQueue = next.catch(() => undefined);
   return next;
 }
