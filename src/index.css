@@ -490,6 +490,15 @@
     scrollbar-width: none;
   }
 
+  /* Pure-CSS view-aligned paging strip (SwiftUI .scrollTargetBehavior(.viewAligned) equivalent) */
+  .scroll-snap-row {
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scroll-snap-item {
+    scroll-snap-align: start;
+  }
+
   /* DISHA 20-20 Standard UI Tokens */
   .disha-card-surface {
     background-color: var(--disha-bg-surface);

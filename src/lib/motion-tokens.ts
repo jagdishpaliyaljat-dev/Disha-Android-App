@@ -45,10 +45,27 @@ export const springs = {
   bouncy: { type: "spring", stiffness: 400, damping: 12 } as const,
   instant: { type: "spring", stiffness: 600, damping: 35 } as const,
   release: { type: "spring", stiffness: 200, damping: 20, restDelta: 0.001 } as const,
+  swiftSmooth: { type: "spring", stiffness: 320, damping: 30, mass: 0.85 } as const,
 } as const;
 
 export const timing = {
   smooth: { duration: motionTokens.duration.timing, ease: motionTokens.easing.expoOut } as const,
+} as const;
+
+/** Keyframe tracks inspired by SwiftUI KeyframeAnimator (transform-only). */
+export const keyframePresets = {
+  bounce: {
+    scale: [1, 1.24, 0.94, 1],
+    transition: { duration: 0.36, ease: [0.16, 1, 0.3, 1] as const },
+  },
+  shake: {
+    x: [0, -5, 5, -2.5, 0],
+    transition: { duration: 0.28, ease: "easeOut" as const },
+  },
+  pop: {
+    scale: [1, 1.06, 1],
+    transition: { duration: 0.24, ease: [0.16, 1, 0.3, 1] as const },
+  },
 } as const;
 
 /** Stagger bounds from motion-patterns guidance: 0.05–0.10s feels alive, not sluggish. */

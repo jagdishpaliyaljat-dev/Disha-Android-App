@@ -17,6 +17,7 @@ import {
 import { ParsedQuestion } from "./ParsedQuestion";
 import { RichText } from "./RichText";
 import { SmartBookmarkButton } from "./SmartBookmarkButton";
+import { AnimatedNumber } from "./ui/AnimatedNumber";
 import { playClickSound } from "../utils/audioFeedback";
 import type { BookmarkReasonTag } from "../types";
 
@@ -499,7 +500,18 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                 </span>
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-3xl sm:text-4xl font-bold  tabular-nums text-[var(--disha-text-primary)] leading-none">
-                    {scoreValue}
+                    {typeof scoreValue === "number" || /^-?\d+(\.\d+)?$/.test(String(scoreValue).trim()) ? (
+                      <AnimatedNumber
+                        value={Number(scoreValue)}
+                        format={(n) => {
+                          const raw = String(scoreValue).trim();
+                          const decimals = raw.includes(".") ? raw.split(".")[1].length : 0;
+                          return decimals > 0 ? n.toFixed(decimals) : Math.round(n).toLocaleString("en-IN");
+                        }}
+                      />
+                    ) : (
+                      scoreValue
+                    )}
                   </span>
                   <span className="text-sm tabular-nums font-semibold text-[var(--disha-text-muted)]">
                     / {scoreMax}
@@ -517,7 +529,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                   Accuracy
                 </span>
                 <span className={`text-2xl sm:text-3xl font-bold  tabular-nums leading-none ${accuracyTone}`}>
-                  {clampedAccuracy}%
+                  <AnimatedNumber value={clampedAccuracy} suffix="%" />
                 </span>
               </div>
             </div>
@@ -528,7 +540,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                 <div className="grid grid-cols-3 gap-2">
                   <div className="rounded-xl bg-[var(--disha-bg-subtle)] px-3 py-2 text-center">
                     <span className="block text-base sm:text-lg font-bold  tabular-nums text-emerald-700 dark:text-emerald-400 leading-tight">
-                      {correct}
+                      <AnimatedNumber value={correct} />
                     </span>
                     <span className="block text-xs font-semibold text-[var(--disha-text-muted)]">
                       Correct

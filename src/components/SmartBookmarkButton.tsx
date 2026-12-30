@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
-import { motion } from "motion/react";
 import { Bookmark, Trash2, X, Check } from "lucide-react";
+import { SymbolEffect } from "./motion/SymbolEffect";
 import { BookmarkReasonTag } from "../types";
 import { BOOKMARK_REASON_TAGS, getBookmarkTagMeta } from "../utils/bookmarkTags";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
@@ -141,13 +141,9 @@ export const SmartBookmarkButton: React.FC<SmartBookmarkButtonProps> = ({
           }`
         }
       >
-        <motion.span
-          animate={isBookmarked ? { scale: [1, 1.32, 0.92, 1] } : { scale: 1 }}
-          transition={{ duration: 0.3, ease: "easeOut" }}
-          className="inline-flex items-center justify-center"
-        >
+        <SymbolEffect mode="bounce" trigger={isBookmarked}>
           <Bookmark className={`w-4 h-4 sm:w-4.5 sm:h-4.5 ${isBookmarked ? "fill-current" : ""}`} />
-        </motion.span>
+        </SymbolEffect>
         {activeMeta && (
           <span
             className="absolute -top-1.5 -right-1.5 w-4.5 h-4.5 rounded-full bg-white dark:bg-ink-900 border border-slate-200 dark:border-ink-600 text-xs leading-none flex items-center justify-center shadow-xs pointer-events-none"

@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { AdminToastPayload } from "../utils/adminToast";
 import { playCorrectSound, playClickSound, triggerHaptic } from "../utils/audioFeedback";
+import { SymbolEffect } from "./motion/SymbolEffect";
+import { motionGate, springs } from "../lib/motion-tokens";
 
 export interface ToastMessage {
   id: string;
@@ -210,13 +212,14 @@ const CompactToastItem: React.FC<ItemProps> = ({ toast, onDismiss }) => {
       : cleanMessage
     : cleanTitle || "Operation completed";
 
+  const prefersReduced = motionGate.prefersReduced();
+
   return (
     <motion.div
-      layout
-      initial={{ opacity: 0, y: -18, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -12, scale: 0.96 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
+      initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.96 }}
+      animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+      exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.96 }}
+      transition={prefersReduced ? { duration: 0.16 } : springs.swiftSmooth}
       className={`pointer-events-auto w-[92%] sm:w-auto sm:min-w-[320px] sm:max-w-md min-h-[48px] max-h-[58px] rounded-[12px] p-[10px] shadow-lg md:backdrop-blur-xs border flex items-center justify-between gap-2.5 transition-ui select-none ${
         isDelete
           ? "bg-[#1f0b11]/95 text-white border-rose-500/40 shadow-rose-950/30"
@@ -229,15 +232,17 @@ const CompactToastItem: React.FC<ItemProps> = ({ toast, onDismiss }) => {
     >
       {/* Left Icon (18–20px) */}
       <div className="shrink-0 flex items-center justify-center">
-        {isDelete ? (
-          <Trash2 className="w-[18px] h-[18px] text-rose-400" />
-        ) : isError ? (
-          <AlertTriangle className="w-[18px] h-[18px] text-red-400" />
-        ) : isInfo ? (
-          <Info className="w-[18px] h-[18px] text-disha-purple-light" />
-        ) : (
-          <CheckCircle2 className="w-[18px] h-[18px] text-emerald-400" />
-        )}
+        <SymbolEffect mode="replace" trigger={`${toast.id}-${toast.type}`}>
+          {isDelete ? (
+            <Trash2 className="w-[18px] h-[18px] text-rose-400" />
+          ) : isError ? (
+            <AlertTriangle className="w-[18px] h-[18px] text-red-400" />
+          ) : isInfo ? (
+            <Info className="w-[18px] h-[18px] text-disha-purple-light" />
+          ) : (
+            <CheckCircle2 className="w-[18px] h-[18px] text-emerald-400" />
+          )}
+        </SymbolEffect>
       </div>
 
       {/* Concise Notification Text (12–13px, max 2 lines, no oversized descriptions) */}

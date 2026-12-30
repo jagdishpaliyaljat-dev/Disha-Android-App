@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { X } from "lucide-react";
 import { triggerHaptic } from "../../utils/audioFeedback";
 import { acquireBodyScrollLock } from "../../utils/bodyScrollLock";
+import { motionGate, springs } from "../../lib/motion-tokens";
 
 export interface AppModalProps {
   isOpen: boolean;
@@ -11,6 +12,8 @@ export interface AppModalProps {
   subtitle?: string;
   icon?: React.ElementType;
   maxWidth?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full";
+  /** Presentation style: centered dialog (default) or bottom-edge sheet on mobile. */
+  variant?: "dialog" | "sheet";
   children: React.ReactNode;
   footer?: React.ReactNode;
   className?: string;
@@ -23,6 +26,7 @@ export const AppModal: React.FC<AppModalProps> = ({
   subtitle,
   icon: Icon,
   maxWidth = "lg",
+  variant = "dialog",
   children,
   footer,
   className = "",
@@ -30,6 +34,8 @@ export const AppModal: React.FC<AppModalProps> = ({
   const modalRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const previouslyFocusedRef = useRef<Element | null>(null);
+  const prefersReduced = motionGate.prefersReduced();
+  const isSheet = variant === "sheet";
 
   const maxWidthClasses = {
     sm: "max-w-sm",
@@ -107,12 +113,17 @@ export const AppModal: React.FC<AppModalProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div
+          className={`fixed inset-0 z-50 flex justify-center overflow-y-auto ${
+            isSheet ? "items-end sm:items-center p-0 sm:p-5" : "items-center p-3 sm:p-5"
+          }`}
+        >
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
             onClick={handleClose}
             className="fixed inset-0 bg-ink-900/60 dark:bg-black/80 md:backdrop-blur-xs"
           />
@@ -120,15 +131,35 @@ export const AppModal: React.FC<AppModalProps> = ({
           {/* Modal Container */}
           <motion.div
             ref={modalRef}
-            initial={{ opacity: 0, scale: 0.95, y: 15 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 15 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
+            initial={
+              prefersReduced
+                ? { opacity: 0 }
+                : isSheet
+                ? { opacity: 0, y: 40 }
+                : { opacity: 0, scale: 0.96, y: 12 }
+            }
+            animate={
+              prefersReduced
+                ? { opacity: 1 }
+                : isSheet
+                ? { opacity: 1, y: 0 }
+                : { opacity: 1, scale: 1, y: 0 }
+            }
+            exit={
+              prefersReduced
+                ? { opacity: 0 }
+                : isSheet
+                ? { opacity: 0, y: 32 }
+                : { opacity: 0, scale: 0.96, y: 12 }
+            }
+            transition={prefersReduced ? { duration: 0.16 } : springs.swiftSmooth}
             role="dialog"
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}
             tabIndex={-1}
-            className={`relative w-full ${maxWidthClasses} bg-[#F8FAFC] dark:bg-ink-900 rounded-3xl sm:rounded-[28px] border border-slate-200 dark:border-ink-600 shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] z-10 ${className}`}
+            className={`relative w-full ${maxWidthClasses} bg-[#F8FAFC] dark:bg-ink-900 ${
+              isSheet ? "rounded-t-3xl sm:rounded-[28px]" : "rounded-3xl sm:rounded-[28px]"
+            } border border-slate-200 dark:border-ink-600 shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] z-10 ${className}`}
           >
             {/* Modal Header */}
             {(title || Icon) && (
