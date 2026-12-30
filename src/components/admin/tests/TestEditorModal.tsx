@@ -247,7 +247,7 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
         </div>
       )}
 
-      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 sm:py-5">
         <div className="max-w-5xl mx-auto w-full space-y-4">
           <div className="bg-white p-4 sm:p-5 rounded-2xl border-[0.75px] border-[#E8E5DF] space-y-3.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

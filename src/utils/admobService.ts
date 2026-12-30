@@ -1572,6 +1572,25 @@ export async function initializeAdMob(isProUser: boolean = false): Promise<boole
   return thisInit;
 }
 
+let bannerOpPendingCount = 0;
+let bannerOpQueue: Promise<unknown> = Promise.resolve();
+let bannerOpGeneration = 0;
+
+function enqueueBannerOp<T>(fn: () => Promise<T>): Promise<T> {
+  const startNow = bannerOpPendingCount === 0;
+  bannerOpPendingCount += 1;
+  const run = async () => {
+    try {
+      return await fn();
+    } finally {
+      bannerOpPendingCount -= 1;
+    }
+  };
+  const next = startNow ? run() : bannerOpQueue.then(run, run);
+  bannerOpQueue = next.catch(() => undefined);
+  return next;
+}
+
 /**
  * Displays a bottom banner ad if enabled and eligible on the specified screen.
  */
@@ -1581,74 +1600,75 @@ export async function showBannerAd(
 ): Promise<boolean> {
   const screenId: ScreenId = typeof screenIdOrIsPro === 'string' ? screenIdOrIsPro : 'home';
   const isProUser = typeof screenIdOrIsPro === 'boolean' ? screenIdOrIsPro : isProUserParam;
+  const opGen = ++bannerOpGeneration;
 
-  await ensureAdMobConfigSynced();
+  return enqueueBannerOp(async () => {
+    if (opGen !== bannerOpGeneration) return false;
+    await ensureAdMobConfigSynced();
+    if (opGen !== bannerOpGeneration) return false;
 
-  if (!canShowAdOnScreen(screenId, 'banner', isProUser)) {
-    const globallyBlocked =
-      currentConfig.emergencyKillSwitch ||
-      !currentConfig.enabled ||
-      currentConfig.formats?.banner?.enabled === false ||
-      isProUser;
-    if (isBannerActive || globallyBlocked) {
-      await hideBannerAd(globallyBlocked);
-    }
-    return false;
-  }
-
-  if (!Capacitor.isNativePlatform()) {
-    // AdMob native banners only render inside Capacitor Android/iOS builds.
-    // Do NOT burn the user's real daily ad cap on Web where no native banner is shown.
-    isBannerActive = true;
-    currentBannerScreen = screenId;
-    return true;
-  }
-
-  // Prevent redundant native showBanner calls (which cause WebView layout/flicker) when already active on this screen
-  if (isBannerActive && currentBannerScreen === screenId) {
-    return true;
-  }
-
-  try {
-    if (!isInitialized) {
-      await initializeAdMob(isProUser);
+    if (!canShowAdOnScreen(screenId, 'banner', isProUser)) {
+      const globallyBlocked =
+        currentConfig.emergencyKillSwitch ||
+        !currentConfig.enabled ||
+        currentConfig.formats?.banner?.enabled === false ||
+        isProUser;
+      if (isBannerActive || globallyBlocked) {
+        await hideBannerAdInternal(globallyBlocked);
+      }
+      return false;
     }
 
-    const adUnitId = getEffectiveAdUnitId('banner', currentConfig);
-    const position =
-      currentConfig.formats?.banner?.position === 'TOP_CENTER' || currentConfig.banner?.position === 'TOP_CENTER'
-        ? BannerAdPosition.TOP_CENTER
-        : BannerAdPosition.BOTTOM_CENTER;
+    if (!Capacitor.isNativePlatform()) {
+      // AdMob native banners only render inside Capacitor Android/iOS builds.
+      // Do NOT burn the user's real daily ad cap on Web where no native banner is shown.
+      isBannerActive = true;
+      currentBannerScreen = screenId;
+      return true;
+    }
 
-    await AdMob.showBanner({
-      adId: adUnitId,
-      adSize: BannerAdSize.ADAPTIVE_BANNER,
-      position: position,
-      // Keep bottom banner above the app's bottom navigation bar + Android 15/16 EdgeToEdge inset
-      margin: position === BannerAdPosition.BOTTOM_CENTER ? computeBottomBannerMarginPx() : 0,
-      isTesting: currentConfig.testMode,
-    });
+    // Prevent redundant native showBanner calls (which cause WebView layout/flicker) when already active on this screen
+    if (isBannerActive && currentBannerScreen === screenId) {
+      return true;
+    }
 
-    isBannerActive = true;
-    currentBannerScreen = screenId;
-    incrementDailyAdCount('banner');
-    return true;
-  } catch (err) {
-    recordAdMobError('banner', err, getEffectiveAdUnitId('banner', currentConfig));
-    console.warn('[AdMob] Failed to show banner ad:', err);
-    return false;
-  }
+    try {
+      if (!isInitialized) {
+        await initializeAdMob(isProUser);
+      }
+      if (opGen !== bannerOpGeneration) return false;
+
+      const adUnitId = getEffectiveAdUnitId('banner', currentConfig);
+      const position =
+        currentConfig.formats?.banner?.position === 'TOP_CENTER' || currentConfig.banner?.position === 'TOP_CENTER'
+          ? BannerAdPosition.TOP_CENTER
+          : BannerAdPosition.BOTTOM_CENTER;
+
+      await AdMob.showBanner({
+        adId: adUnitId,
+        adSize: BannerAdSize.ADAPTIVE_BANNER,
+        position: position,
+        // Keep bottom banner above the app's bottom navigation bar + Android 15/16 EdgeToEdge inset
+        margin: position === BannerAdPosition.BOTTOM_CENTER ? computeBottomBannerMarginPx() : 0,
+        isTesting: currentConfig.testMode,
+      });
+
+      isBannerActive = true;
+      currentBannerScreen = screenId;
+      incrementDailyAdCount('banner');
+      return true;
+    } catch (err) {
+      recordAdMobError('banner', err, getEffectiveAdUnitId('banner', currentConfig));
+      console.warn('[AdMob] Failed to show banner ad:', err);
+      return false;
+    }
+  });
 }
 
-/**
- * Hides the active banner ad. Pass `force = true` when ads are paused/killed so any orphaned native banner is removed.
- */
-export async function hideBannerAd(force: boolean = false): Promise<void> {
+async function hideBannerAdInternal(force: boolean): Promise<void> {
   if (!force && !isBannerActive) return;
 
   if (!Capacitor.isNativePlatform()) {
-    if (isBannerActive) {
-    }
     isBannerActive = false;
     currentBannerScreen = null;
     return;
@@ -1667,6 +1687,15 @@ export async function hideBannerAd(force: boolean = false): Promise<void> {
   } catch (err) {
     console.warn('[AdMob] Failed to hide banner ad:', err);
   }
+}
+
+/**
+ * Hides the active banner ad. Pass `force = true` when ads are paused/killed so any orphaned native banner is removed.
+ */
+export async function hideBannerAd(force: boolean = false): Promise<void> {
+  ++bannerOpGeneration;
+  if (!force && !isBannerActive) return;
+  return enqueueBannerOp(() => hideBannerAdInternal(force));
 }
 
 /**

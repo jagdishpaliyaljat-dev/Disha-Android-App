@@ -2,8 +2,10 @@ import { supabase, isSupabaseConfigured } from "../../lib/supabase";
 import { Subject, Chapter, Topic, SubTopic, Question } from "../../types";
 import {
   openLocalDatabase,
-  idbGetAll,
+  idbGet,
+  idbGetPendingBySyncStatus,
   STORES,
+  type StoreName,
 } from "../localDatabaseEngine";
 import {
   saveSubjectToSupabase,
@@ -128,24 +130,63 @@ const isPendingRecord = (item: { syncStatus?: string; isUserAdded?: boolean } | 
   return item.syncStatus === "pending" || item.isUserAdded === true;
 };
 
+async function findSyncedIdsAmongCandidates(
+  storeName: StoreName,
+  candidates: any[],
+  editedMap: Record<string, any> | undefined,
+  deletedSet: Set<string>,
+  idbAvailable: boolean
+): Promise<Set<string>> {
+  const syncedIds = new Set<string>();
+  if (!idbAvailable || candidates.length === 0) return syncedIds;
+
+  const idsToCheck = Array.from(
+    new Set(
+      candidates
+        .filter((item: any) => item?.id && !deletedSet.has(item.id) && !editedMap?.[item.id] && item.syncStatus !== "pending")
+        .map((item: any) => String(item.id))
+    )
+  );
+  if (idsToCheck.length === 0) return syncedIds;
+
+  // Bounded batch lookups avoid deserializing 16,000+ unrelated MCQs on Android WebView
+  const BATCH_SIZE = 25;
+  for (let i = 0; i < idsToCheck.length; i += BATCH_SIZE) {
+    const slice = idsToCheck.slice(i, i + BATCH_SIZE);
+    const rows = await Promise.all(
+      slice.map((id) => idbGet<any>(storeName, id).catch(() => null))
+    );
+    rows.forEach((row) => {
+      if (row?.id && row.syncStatus === "synced") {
+        syncedIds.add(String(row.id));
+      }
+    });
+  }
+  return syncedIds;
+}
+
 async function collectPendingLocalSyncData(storeInput?: any): Promise<PendingLocalSyncData> {
   const { loadUserQuestionsStore } = await import("../questionsStorage");
   const store = storeInput || loadUserQuestionsStore();
 
+  let idbAvailable = false;
   let idbSubjects: Subject[] = [];
   let idbChapters: Chapter[] = [];
   let idbTopics: Topic[] = [];
   let idbSubTopics: SubTopic[] = [];
   let idbMcqs: Question[] = [];
   try {
-    await openLocalDatabase();
-    [idbSubjects, idbChapters, idbTopics, idbSubTopics, idbMcqs] = await Promise.all([
-      idbGetAll<Subject>(STORES.SUBJECTS).catch(() => []),
-      idbGetAll<Chapter>(STORES.CHAPTERS).catch(() => []),
-      idbGetAll<Topic>(STORES.TOPICS).catch(() => []),
-      idbGetAll<SubTopic>(STORES.SUBTOPICS).catch(() => []),
-      idbGetAll<Question>(STORES.MCQS).catch(() => []),
-    ]);
+    const db = await openLocalDatabase();
+    idbAvailable = Boolean(db);
+    if (idbAvailable) {
+      [idbSubjects, idbChapters, idbTopics, idbSubTopics, idbMcqs] = await Promise.all([
+        idbGetPendingBySyncStatus<Subject>(STORES.SUBJECTS).catch(() => []),
+        idbGetPendingBySyncStatus<Chapter>(STORES.CHAPTERS).catch(() => []),
+        idbGetPendingBySyncStatus<Topic>(STORES.TOPICS).catch(() => []),
+        idbGetPendingBySyncStatus<SubTopic>(STORES.SUBTOPICS).catch(() => []),
+        idbGetPendingBySyncStatus<Question>(STORES.MCQS).catch(() => []),
+      ]);
+    }
   } catch {
     // IndexedDB unavailable in Node/test runtimes
   }
@@ -157,11 +198,25 @@ async function collectPendingLocalSyncData(storeInput?: any): Promise<PendingLoc
   const deletedQIds = Array.from(new Set<string>(store.deletedQuestionIds || [])).filter(Boolean);
   const deletedQSet = new Set<string>(deletedQIds);
 
-  const syncedIdbSubIds = new Set(idbSubjects.filter((s: any) => s?.syncStatus === "synced").map((s) => s.id));
-  const syncedIdbChapIds = new Set(idbChapters.filter((c: any) => c?.syncStatus === "synced").map((c) => c.id));
-  const syncedIdbTopicIds = new Set(idbTopics.filter((t: any) => t?.syncStatus === "synced").map((t) => t.id));
-  const syncedIdbSubTopicIds = new Set(idbSubTopics.filter((st: any) => st?.syncStatus === "synced").map((st) => st.id));
-  const syncedIdbMcqIds = new Set(idbMcqs.filter((q: any) => q?.syncStatus === "synced").map((q) => q.id));
+  const [
+    syncedIdbSubIds,
+    syncedIdbChapIds,
+    syncedIdbTopicIds,
+    syncedIdbSubTopicIds,
+    syncedIdbMcqIds,
+  ] = await Promise.all([
+    findSyncedIdsAmongCandidates(STORES.SUBJECTS, store.customSubjects || [], store.editedSubjects, deletedSubSet, idbAvailable),
+    findSyncedIdsAmongCandidates(STORES.CHAPTERS, store.customChapters || [], store.editedChapters, deletedChapSet, idbAvailable),
+    findSyncedIdsAmongCandidates(STORES.TOPICS, store.customTopics || [], store.editedTopics, deletedTopicSet, idbAvailable),
+    findSyncedIdsAmongCandidates(STORES.SUBTOPICS, store.customSubTopics || [], store.editedSubTopics, deletedSubTopicSet, idbAvailable),
+    findSyncedIdsAmongCandidates(
+      STORES.MCQS,
+      [...(store.customQuestions || []), ...(store.cloudCacheQuestions || []).filter(isPendingRecord)],
+      store.editedQuestions,
+      deletedQSet,
+      idbAvailable
+    ),
+  ]);
 
   const subMap = new Map<string, Subject>();
   [
@@ -250,13 +305,53 @@ async function collectPendingLocalSyncData(storeInput?: any): Promise<PendingLoc
   };
 }
 
-export async function getPendingCloudSyncCount(storeInput?: any): Promise<number> {
-  try {
-    const pending = await collectPendingLocalSyncData(storeInput);
-    return pending.totalPending;
-  } catch {
-    return 0;
+let inFlightPendingCountPromise: Promise<number> | null = null;
+let inFlightPendingCountStoreRef: any = undefined;
+let lastPendingCountCache: { value: number; at: number; storeRef: any } | null = null;
+
+export function invalidatePendingCloudSyncCountCache(): void {
+  lastPendingCountCache = null;
+}
+
+export async function getPendingCloudSyncCount(
+  storeInput?: any,
+  options?: { cacheTtlMs?: number; force?: boolean }
+): Promise<number> {
+  const ttl = options?.cacheTtlMs ?? 0;
+  const force = options?.force ?? false;
+  if (
+    !force &&
+    ttl > 0 &&
+    lastPendingCountCache &&
+    lastPendingCountCache.storeRef === storeInput &&
+    Date.now() - lastPendingCountCache.at < ttl
+  ) {
+    return lastPendingCountCache.value;
   }
+
+  if (inFlightPendingCountPromise && inFlightPendingCountStoreRef === storeInput) {
+    return inFlightPendingCountPromise;
+  }
+
+  const run: Promise<number> = (async () => {
+    try {
+      const pending = await collectPendingLocalSyncData(storeInput);
+      lastPendingCountCache = { value: pending.totalPending, at: Date.now(), storeRef: storeInput };
+      return pending.totalPending;
+    } catch {
+      return 0;
+    }
+  })();
+
+  inFlightPendingCountPromise = run;
+  inFlightPendingCountStoreRef = storeInput;
+  run.finally(() => {
+    if (inFlightPendingCountPromise === run) {
+      inFlightPendingCountPromise = null;
+      inFlightPendingCountStoreRef = undefined;
+    }
+  });
+  return run;
 }
 
 let activeBulkSyncPromise: Promise<{ success: boolean; totalImported: number; errorDetails: string[]; updatedStore?: any }> | null = null;

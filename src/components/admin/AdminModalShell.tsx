@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { springs, motionGate } from "../../lib/motion-tokens";
 import { AdminFullPageView } from "./AdminFullPageView";
+import { acquireBodyScrollLock } from "../../utils/bodyScrollLock";
 
 interface AdminModalShellProps {
   open: boolean;
@@ -63,8 +64,7 @@ export const AdminModalShell: React.FC<AdminModalShellProps> = ({
 
   React.useEffect(() => {
     if (!open || presentation === "page") return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScrollLock = acquireBodyScrollLock();
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -97,7 +97,7 @@ export const AdminModalShell: React.FC<AdminModalShellProps> = ({
     }, 60);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScrollLock();
       document.removeEventListener("keydown", onKey, true);
       window.clearTimeout(t);
     };

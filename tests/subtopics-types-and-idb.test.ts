@@ -348,12 +348,14 @@ describe("IndexedDB v3 Upgrade & indexedDbCache SubTopic Persistence", () => {
       "by_chapterId",
       "by_subjectId",
       "by_order",
+      "by_syncStatus",
     ]);
     expect(subtopicStore?.indexes.get("by_order")?.keyPath).toBe("number");
 
     const mcqStore = stores.get(engine.STORES.MCQS);
     expect(mcqStore?.indexes.has("by_subtopicId")).toBe(true);
     expect(mcqStore?.indexes.get("by_subtopicId")?.keyPath).toBe("subtopicId");
+    expect(mcqStore?.indexes.has("by_syncStatus")).toBe(true);
   });
 
   it("preserves existing subTopics in saveCachedCurriculum when omitted and returns them in getCachedCurriculum", async () => {

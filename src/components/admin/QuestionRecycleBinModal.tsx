@@ -409,7 +409,7 @@ export const QuestionRecycleBinModal: React.FC<QuestionRecycleBinModalProps> = (
         </div>
 
         {/* Question List */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3">
           {filteredQuestions.length === 0 ? (
             <div className="py-16 text-center text-[#7D7C76] flex flex-col items-center justify-center">
               <ArchiveRestore className="w-12 h-12 text-[#4A4A46] mb-3" />

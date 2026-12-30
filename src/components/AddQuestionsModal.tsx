@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { Chapter, ParsedQuestionDraft, Question, Subject, Topic, SubTopic, PYQPaper, LiveTest } from "../types";
 import { motion, AnimatePresence } from "motion/react";
+import { motionGate } from "../lib/motion-tokens";
 import { loadLocalPYQPapers, savePYQPaper, fetchPYQPapers } from "../utils/pyqStorage";
 import { fetchLiveTests, saveLiveTest } from "../utils/liveTestStorage";
 import { deduplicateQuestions } from "../utils/questionsStorage";
@@ -4297,7 +4298,7 @@ const InlineDraftEditor: React.FC<InlineDraftEditorProps> = ({
     <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111A2E] border-2 border-blue-500 shadow-md space-y-4">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-ping" />
+          <span className={`w-2.5 h-2.5 rounded-full bg-blue-500 ${motionGate.shouldAnimateRich() ? "animate-ping" : ""}`} />
           <span className="text-xs font-black text-blue-600 dark:text-blue-400 uppercase tracking-wider">
             Edit Draft Q{draft.questionNumber || ""}
           </span>

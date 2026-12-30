@@ -6,7 +6,7 @@
 
 **Complete Bilingual (Hindi & English) PYQ Vault, 5th-Option (E) OMR Mock Tests, Disha AI Tutor & Android App (`com.rajexam.prep`)**
 
-[![Version](https://img.shields.io/badge/version-1.0.182-6d28d9?style=for-the-badge)](https://github.com/jagdishpaliyaljat-dev/Disha-Android-App/releases)
+[![Version](https://img.shields.io/badge/version-1.0.183-6d28d9?style=for-the-badge)](https://github.com/jagdishpaliyaljat-dev/Disha-Android-App/releases)
 [![APK Build](https://img.shields.io/github/actions/workflow/status/jagdishpaliyaljat-dev/Disha-Android-App/build-apk.yml?branch=main&style=for-the-badge&label=APK%20Build)](https://github.com/jagdishpaliyaljat-dev/Disha-Android-App/actions)
 [![Web App](https://img.shields.io/badge/Web%20App-app.dishapyq.online-059669?style=for-the-badge)](https://app.dishapyq.online)
 [![Main Website](https://img.shields.io/badge/Website-dishapyq.online-4f46e5?style=for-the-badge)](https://dishapyq.online)

@@ -184,6 +184,7 @@ export const ContentLoader: React.FC<ContentLoaderProps> = ({
   return (
     <div
       role="status"
+      aria-live="polite"
       className={`flex flex-col items-center justify-center p-6 text-center ${minHeight} ${className}`}
     >
       <div className="relative mb-3 flex items-center justify-center">
@@ -276,6 +277,7 @@ export const PremiumSkeleton: React.FC<{
 }> = ({ className = "h-4 w-full", rounded = "rounded-xl" }) => {
   return (
     <div
+      aria-hidden="true"
       className={`disha-shimmer bg-slate-200/80 dark:bg-ink-700 ${rounded} ${className}`}
     />
   );

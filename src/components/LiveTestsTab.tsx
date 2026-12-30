@@ -406,8 +406,21 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
         <nav
           aria-label="Exam Portal Sections"
           role="tablist"
-          className="p-1 bg-[var(--disha-bg-subtle)]/90 dark:bg-ink-800 rounded-full flex items-center"
+          className="relative p-1 bg-[var(--disha-bg-subtle)]/90 dark:bg-ink-800 rounded-full flex items-center"
         >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-1 flex items-center"
+          >
+            <span
+              data-testid="live-tests-sliding-pill"
+              className="h-full rounded-full disha-btn-gradient transition-transform duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-none"
+              style={{
+                width: `${100 / Math.max(1, subTabs.length)}%`,
+                transform: `translate3d(${Math.max(0, subTabs.findIndex((t) => t.id === activeSubTab)) * 100}%, 0, 0)`,
+              }}
+            />
+          </div>
           {subTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeSubTab === tab.id;
@@ -426,19 +439,12 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                     setActiveSubTab(tab.id);
                   }
                 }}
-                className={`m3-press relative flex-1 min-w-0 py-2 px-1 rounded-full text-xs font-bold transition-ui flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                className={`m3-press relative flex-1 min-w-0 py-2 px-1 rounded-full text-xs font-bold transition-colors duration-200 flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                   isActive
                     ? "text-white"
                     : "text-slate-600 dark:text-slate-300 hover:text-disha-purple dark:hover:text-disha-purple-light"
                 }`}
               >
-                {isActive && (
-                  <motion.span
-                    layoutId="live-tests-subtab-pill"
-                    transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.8 }}
-                    className="absolute inset-0 rounded-full disha-btn-gradient"
-                  />
-                )}
                 <Icon size={15} className="relative z-10 shrink-0" />
                 <span className="relative z-10 truncate">{tab.label}</span>
                 {tab.count > 0 && (

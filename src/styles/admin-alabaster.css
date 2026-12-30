@@ -274,7 +274,12 @@ body[data-admin-studio="true"] {
 .admin-studio .admin-skeleton-soft { background-color: var(--as-canvas-alt); }
 .admin-studio .admin-shadow-card,
 .admin-studio .admin-shadow-pop { box-shadow: none !important; }
-.admin-studio .admin-scrim { background-color: rgba(17, 17, 16, 0.26); backdrop-filter: blur(2px); }
+.admin-studio .admin-scrim { background-color: rgba(17, 17, 16, 0.28); }
+@media (min-width: 768px) {
+  html:not(.disha-low-end) .admin-studio .admin-scrim {
+    backdrop-filter: blur(2px);
+  }
+}
 
 .admin-studio .admin-focus:focus-visible {
   outline: none;
@@ -293,6 +298,9 @@ body[data-admin-studio="true"] {
 }
 
 .admin-studio .admin-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
   scrollbar-width: thin;
   scrollbar-color: #DDD9D1 transparent;
 }

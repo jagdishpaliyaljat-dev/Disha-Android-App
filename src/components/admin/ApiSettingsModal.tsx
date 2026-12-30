@@ -425,7 +425,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ onClose, onS
         </div>
 
         {/* Content */}
-        <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-6 space-y-6">
+        <form onSubmit={handleSave} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 space-y-6">
           
           {/* Provider Selection (Minimal Grid) */}
           <div className="space-y-3">

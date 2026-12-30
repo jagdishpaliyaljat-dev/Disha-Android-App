@@ -15,6 +15,7 @@ import { isNativePlatform } from "../utils/mobileAuthService";
 import { useBackHandler } from "../hooks/useBackHandler";
 import { AppLogo } from "./AppLogo";
 import { AppIcon } from "./ui/AppIcon";
+import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
 
 export const PLAY_STORE_URL =
   "https://play.google.com/store/apps/details?id=com.rajexam.prep";
@@ -130,8 +131,7 @@ export const PlayStoreDownloadModal: React.FC<PlayStoreDownloadModalProps> = ({
   useEffect(() => {
     if (!shouldRender) return;
     previouslyFocusedRef.current = document.activeElement;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScrollLock = acquireBodyScrollLock();
 
     const focusTimer = window.setTimeout(() => {
       modalRef.current?.focus();
@@ -139,7 +139,7 @@ export const PlayStoreDownloadModal: React.FC<PlayStoreDownloadModalProps> = ({
 
     return () => {
       window.clearTimeout(focusTimer);
-      document.body.style.overflow = prevOverflow;
+      releaseScrollLock();
       const prev = previouslyFocusedRef.current as HTMLElement | null;
       if (prev && typeof prev.focus === "function") {
         prev.focus();

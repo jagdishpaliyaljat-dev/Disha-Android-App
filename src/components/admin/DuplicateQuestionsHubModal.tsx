@@ -511,7 +511,7 @@ export const DuplicateQuestionsHubModal: React.FC<DuplicateQuestionsHubModalProp
         </div>
 
         {/* Body content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4">
           {/* Progress Banner */}
           {isScanning && (
             <div className="p-4 rounded-[20px] bg-[#FBF2E1] border border-[#E8D5B0] space-y-2.5">

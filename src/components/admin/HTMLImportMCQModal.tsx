@@ -1343,7 +1343,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
             onClose={onClose}
           />
         ) : (
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
             <div className="max-w-5xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-6 space-y-4">
               {/* Top Toolbar: Destination Switcher & Options */}
               <div className="p-4 sm:p-5 rounded-[20px] bg-white border-[0.75px] border-[#E8E5DF] space-y-3.5">

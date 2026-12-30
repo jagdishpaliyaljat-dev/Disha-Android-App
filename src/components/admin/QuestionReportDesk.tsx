@@ -673,7 +673,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
             </div>
 
             {/* Modal Content Form */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-5">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 space-y-5">
               {isLoadingQuestion ? (
                 <div className="py-16 text-center text-[#AAA8A1] flex flex-col items-center justify-center">
                   <Loader2 className="w-8 h-8 animate-spin text-[#9E6312] mb-2" />
