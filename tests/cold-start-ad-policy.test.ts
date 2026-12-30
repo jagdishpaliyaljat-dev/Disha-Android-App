@@ -50,6 +50,7 @@ import {
   getDaysSinceRegistration,
   isColdStartOnlyModeActive,
   isAutoAdsSuppressedByColdStartMode,
+  isNonVideoNotesRewardedSuppressed,
   hasColdStartSessionAdBeenShown,
   isColdStartAdEligibleForUser,
   canShowAdOnScreen,
@@ -58,6 +59,8 @@ import {
   maybeShowVideoNotesInterstitial,
   showAppOpenAd,
   triggerRewardedAdDetailed,
+  triggerPdfDownloadRewardedAd,
+  recordAppLaunch,
   registerWebRewardedHandler,
   getAdMobDiagnosticSnapshot,
   getDailyAdCount,
@@ -97,6 +100,7 @@ describe("Cold-Start-Only Full-Screen Ad Policy", () => {
         minDaysSinceRegistration: 4,
         fallbackToInterstitial: true,
         suppressOtherAutoAds: true,
+        allowOnlyVideoNotesAds: true,
         ...overrides,
       },
     });
@@ -108,8 +112,10 @@ describe("Cold-Start-Only Full-Screen Ad Policy", () => {
     expect(cfg.coldStartOnly?.minDaysSinceRegistration).toBe(4);
     expect(cfg.coldStartOnly?.fallbackToInterstitial).toBe(true);
     expect(cfg.coldStartOnly?.suppressOtherAutoAds).toBe(true);
+    expect(cfg.coldStartOnly?.allowOnlyVideoNotesAds).toBe(true);
     expect(isColdStartOnlyModeActive(cfg)).toBe(false);
     expect(isAutoAdsSuppressedByColdStartMode(cfg)).toBe(false);
+    expect(isNonVideoNotesRewardedSuppressed(cfg)).toBe(false);
   });
 
   it("mergeAdMobConfig preserves partial coldStartOnly settings from storage", () => {
@@ -125,6 +131,7 @@ describe("Cold-Start-Only Full-Screen Ad Policy", () => {
       minDaysSinceRegistration: 7,
       fallbackToInterstitial: true,
       suppressOtherAutoAds: true,
+      allowOnlyVideoNotesAds: true,
     });
   });
 
@@ -271,10 +278,22 @@ describe("Cold-Start-Only Full-Screen Ad Policy", () => {
     expect(adMobMock.prepareInterstitial).not.toHaveBeenCalled();
   });
 
-  it("suppresses Banner, Interstitial, Native, and App Open auto ads while keeping Rewarded ads active", async () => {
-    enableColdStartPolicy({ suppressOtherAutoAds: true });
+  it("allows ONLY Cold-Start + YouTube Video Notes ads when allowOnlyVideoNotesAds is true (PDF downloads free)", async () => {
+    enableColdStartPolicy({ suppressOtherAutoAds: true, allowOnlyVideoNotesAds: true });
+    recordAppLaunch();
+    recordAppLaunch();
+    recordAppLaunch();
     saveAdMobConfig({
       ...loadAdMobConfig(),
+      screenPlacements: {
+        ...DEFAULT_ADMOB_CONFIG.screenPlacements,
+        ai_video_notes: {
+          enabled: true,
+          banner: false,
+          native: false,
+          interstitial: true,
+        },
+      },
       videoNotesCoins: {
         ...DEFAULT_ADMOB_CONFIG.videoNotesCoins!,
         interstitialOnGenerate: true,
@@ -282,6 +301,7 @@ describe("Cold-Start-Only Full-Screen Ad Policy", () => {
       },
     });
 
+    // All non-Video-Notes screens blocked
     expect(canShowAdOnScreen("home", "banner", false)).toBe(false);
     expect(canShowAdOnScreen("chapters", "native", false)).toBe(false);
     expect(canShowAdOnScreen("test_result", "interstitial", false)).toBe(false);
@@ -290,19 +310,65 @@ describe("Cold-Start-Only Full-Screen Ad Policy", () => {
     expect(await showBannerAd("home", false)).toBe(false);
     expect(adMobMock.hideBanner).toHaveBeenCalled();
     expect(await recordQuizCompletionAndMaybeShowAd(false)).toBe(false);
-    expect(await maybeShowVideoNotesInterstitial(false)).toBe(false);
 
-    // User-initiated Rewarded ads remain active
+    // YouTube Video Notes interstitial stays allowed when enabled in Video Notes tab
+    expect(canShowAdOnScreen("ai_video_notes", "interstitial", false)).toBe(true);
+    expect(await maybeShowVideoNotesInterstitial(false)).toBe(true);
+
+    // PDF download proceeds directly with zero ad
+    let pdfDownloaded = false;
+    const pdfOk = await triggerPdfDownloadRewardedAd(() => {
+      pdfDownloaded = true;
+    }, false);
+    expect(pdfOk).toBe(true);
+    expect(pdfDownloaded).toBe(true);
+    expect(adMobMock.prepareRewardVideoAd).not.toHaveBeenCalled();
+
+    // Non-Video-Notes rewarded ads are blocked
     mockIsNative = false;
     registerWebRewardedHandler(async () => true);
-    const rewardSpy = vi.fn();
-    const rewarded = await triggerRewardedAdDetailed("video_notes_coins", rewardSpy, false);
-    expect(rewarded.shown).toBe(true);
-    expect(rewardSpy).toHaveBeenCalledWith(5);
+    const aiSpy = vi.fn();
+    const aiReward = await triggerRewardedAdDetailed("ai_doubts", aiSpy, false);
+    expect(aiReward.shown).toBe(false);
+    expect(aiReward.reason).toBe("disabled");
+    expect(aiSpy).not.toHaveBeenCalled();
+
+    // Video Notes rewarded ads stay active
+    const vnSpy = vi.fn();
+    const vnReward = await triggerRewardedAdDetailed("video_notes_coins", vnSpy, false);
+    expect(vnReward.shown).toBe(true);
+    expect(vnSpy).toHaveBeenCalledWith(5);
 
     const snap = getAdMobDiagnosticSnapshot("home", false);
     expect(snap.coldStartOnly.enabled).toBe(true);
-    expect(snap.blockedReason).toContain("Cold-Start-Only");
+    expect(snap.coldStartOnly.allowOnlyVideoNotesAds).toBe(true);
+    expect(snap.blockedReason).toContain("only YouTube Video Notes ads allowed");
+  });
+
+  it("blocks all auto ads including Video Notes interstitial while keeping all rewarded ads when allowOnlyVideoNotesAds is false", async () => {
+    enableColdStartPolicy({ suppressOtherAutoAds: true, allowOnlyVideoNotesAds: false });
+    saveAdMobConfig({
+      ...loadAdMobConfig(),
+      screenPlacements: {
+        ...DEFAULT_ADMOB_CONFIG.screenPlacements,
+        ai_video_notes: { enabled: true, banner: false, native: false, interstitial: true },
+      },
+      videoNotesCoins: {
+        ...DEFAULT_ADMOB_CONFIG.videoNotesCoins!,
+        interstitialOnGenerate: true,
+        rewardedEnabled: true,
+      },
+    });
+
+    expect(canShowAdOnScreen("ai_video_notes", "interstitial", false)).toBe(false);
+    expect(await maybeShowVideoNotesInterstitial(false)).toBe(false);
+
+    mockIsNative = false;
+    registerWebRewardedHandler(async () => true);
+    const aiSpy = vi.fn();
+    const aiReward = await triggerRewardedAdDetailed("ai_doubts", aiSpy, false);
+    expect(aiReward.shown).toBe(true);
+    expect(aiSpy).toHaveBeenCalledWith(5);
   });
 
   it("wires Cold-Start-Only controls in AdminAdMobControlSection", () => {
@@ -314,6 +380,8 @@ describe("Cold-Start-Only Full-Screen Ad Policy", () => {
     expect(adminSrc).toContain("minDaysSinceRegistration");
     expect(adminSrc).toContain("fallbackToInterstitial");
     expect(adminSrc).toContain("suppressOtherAutoAds");
+    expect(adminSrc).toContain("allowOnlyVideoNotesAds");
+    expect(adminSrc).toContain("Only YouTube Video Notes Ads Allowed");
     expect(adminSrc).toContain("Days After Registration");
   });
 });

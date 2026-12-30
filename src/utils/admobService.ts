@@ -202,6 +202,7 @@ export const DEFAULT_ADMOB_CONFIG: AdMobConfig = {
     minDaysSinceRegistration: 4,
     fallbackToInterstitial: true,
     suppressOtherAutoAds: true,
+    allowOnlyVideoNotesAds: true,
   },
   privacyCompliance: {
     umpEnabled: true,
@@ -668,12 +669,23 @@ export function isColdStartOnlyModeActive(config: AdMobConfig = currentConfig): 
 
 /**
  * True when Cold-Start-Only mode is active and suppresses all other auto ads
- * (Banner, Interstitial, Resume App Open, Native promo card). Rewarded ads stay active.
+ * (Banner, Interstitial, Resume App Open, Native promo card).
  */
 export function isAutoAdsSuppressedByColdStartMode(config: AdMobConfig = currentConfig): boolean {
   return Boolean(
     isColdStartOnlyModeActive(config) &&
       config.coldStartOnly?.suppressOtherAutoAds !== false
+  );
+}
+
+/**
+ * True when Cold-Start-Only mode restricts Rewarded ads strictly to YouTube Video Notes
+ * (turning off Disha AI doubts, PDF download, mock test pass, and ad-free hour rewarded ads).
+ */
+export function isNonVideoNotesRewardedSuppressed(config: AdMobConfig = currentConfig): boolean {
+  return Boolean(
+    isColdStartOnlyModeActive(config) &&
+      config.coldStartOnly?.allowOnlyVideoNotesAds !== false
   );
 }
 
@@ -754,8 +766,15 @@ export function canShowAdOnScreen(
   if (isUserExemptFromAds(isProUser, currentConfig)) return false;
 
   // 2b. Cold-Start-Only Policy blocks all auto ads (Banner, Interstitial, Native, App Open).
-  // User-initiated Rewarded ads bypass canShowAdOnScreen() and remain active.
-  if (format !== 'rewarded' && isAutoAdsSuppressedByColdStartMode(currentConfig)) {
+  // When allowOnlyVideoNotesAds is ON, YouTube Video Notes screen remains governed by its own Video Notes tab settings.
+  const isAllowedVideoNotesScreen =
+    screenId === 'ai_video_notes' &&
+    isNonVideoNotesRewardedSuppressed(currentConfig);
+  if (
+    format !== 'rewarded' &&
+    isAutoAdsSuppressedByColdStartMode(currentConfig) &&
+    !isAllowedVideoNotesScreen
+  ) {
     return false;
   }
 
@@ -1154,6 +1173,7 @@ function mergeAdMobConfig(raw: Partial<AdMobConfig> & Record<string, any>): AdMo
       minDaysSinceRegistration: 4,
       fallbackToInterstitial: true,
       suppressOtherAutoAds: true,
+      allowOnlyVideoNotesAds: true,
       ...(DEFAULT_ADMOB_CONFIG.coldStartOnly || {}),
       ...(raw.coldStartOnly || {}),
     },
@@ -2061,6 +2081,7 @@ export interface AdMobDiagnosticSnapshot {
     minDaysSinceRegistration: number;
     fallbackToInterstitial: boolean;
     suppressOtherAutoAds: boolean;
+    allowOnlyVideoNotesAds: boolean;
     sessionAdShown: boolean;
     daysSinceRegistration: number | null;
     eligible: boolean;
@@ -2093,6 +2114,7 @@ export function getAdMobDiagnosticSnapshot(
   const coldStartEligibility = isColdStartAdEligibleForUser(cachedUserCreatedAt, cfg);
   const coldStartModeActive = isColdStartOnlyModeActive(cfg);
   const suppressOtherAutoAds = cfg.coldStartOnly?.suppressOtherAutoAds !== false;
+  const allowOnlyVideoNotesAds = cfg.coldStartOnly?.allowOnlyVideoNotesAds !== false;
 
   let blockedReason: string | null = null;
   if (cfg.emergencyKillSwitch) blockedReason = 'Emergency kill switch is ON';
@@ -2100,7 +2122,9 @@ export function getAdMobDiagnosticSnapshot(
   else if (disableAllAds) blockedReason = 'App config disableAllAds kill switch is ON';
   else if (vipExempt && isProUser) blockedReason = 'User has active Ad-Free / VIP entitlement';
   else if (coldStartModeActive && suppressOtherAutoAds) {
-    blockedReason = `Cold-Start-Only policy active (starts after ${coldStartEligibility.requiredDays} days; auto ads paused)`;
+    blockedReason = allowOnlyVideoNotesAds
+      ? `Cold-Start-Only policy active (starts after ${coldStartEligibility.requiredDays} days; only YouTube Video Notes ads allowed)`
+      : `Cold-Start-Only policy active (starts after ${coldStartEligibility.requiredDays} days; auto ads paused)`;
   } else if (!screenEnabled) blockedReason = `Screen "${screenId}" is disabled`;
   else if (maxTotalPerDay > 0 && dailyTotalUsed >= maxTotalPerDay) {
     blockedReason = `Daily ad cap reached (${dailyTotalUsed}/${maxTotalPerDay})`;
@@ -2144,6 +2168,7 @@ export function getAdMobDiagnosticSnapshot(
       minDaysSinceRegistration: coldStartEligibility.requiredDays,
       fallbackToInterstitial: cfg.coldStartOnly?.fallbackToInterstitial !== false,
       suppressOtherAutoAds,
+      allowOnlyVideoNotesAds,
       sessionAdShown: coldStartSessionAdShown,
       daysSinceRegistration: coldStartEligibility.daysSinceRegistration,
       eligible: coldStartEligibility.eligible,
@@ -2168,6 +2193,14 @@ export async function triggerRewardedAdDetailed(
   const isVideoNotesReward = rewardType === 'video_notes_coins';
   const videoNotesMasterEnabled = currentConfig.screenPlacements?.ai_video_notes?.enabled ?? true;
   const videoNotesRewardedEnabled = currentConfig.videoNotesCoins?.rewardedEnabled ?? true;
+  if (!isVideoNotesReward && isNonVideoNotesRewardedSuppressed(currentConfig)) {
+    return {
+      shown: false,
+      reason: 'disabled',
+      amount: 0,
+      message: 'Abhi sirf YouTube Video Notes rewarded ads active hain.',
+    };
+  }
   if (
     currentConfig.emergencyKillSwitch ||
     !currentConfig.enabled ||
@@ -2510,7 +2543,11 @@ export async function triggerPdfDownloadRewardedAd(
     currentConfig.formats?.rewarded?.enabled !== false &&
     currentConfig.rewarded?.enabled !== false &&
     currentConfig.pdfRewarded?.enabled !== false;
-  if (isUserExemptFromAds(isProUser, currentConfig) || !rewardedEnabled) {
+  if (
+    isUserExemptFromAds(isProUser, currentConfig) ||
+    !rewardedEnabled ||
+    isNonVideoNotesRewardedSuppressed(currentConfig)
+  ) {
     onCompleted();
     return true;
   }

@@ -129,8 +129,10 @@ export interface ColdStartOnlyAdConfig {
   minDaysSinceRegistration: number;
   /** Fall back to Interstitial if App Open fails to load/show (default true). */
   fallbackToInterstitial: boolean;
-  /** Suppress Banner, Interstitial, Resume & Native auto ads all session (Rewarded stays ON). */
+  /** Suppress Banner, Interstitial, Resume & Native auto ads all session. */
   suppressOtherAutoAds: boolean;
+  /** When true, only YouTube Video Notes ads are exempt; Disha AI & PDF rewarded ads are turned off (PDF downloads free). */
+  allowOnlyVideoNotesAds?: boolean;
 }
 
 export interface AdMobConfig {

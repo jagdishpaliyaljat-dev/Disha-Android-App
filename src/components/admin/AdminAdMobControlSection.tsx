@@ -670,6 +670,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
               minDaysSinceRegistration: 4,
               fallbackToInterstitial: true,
               suppressOtherAutoAds: true,
+              allowOnlyVideoNotesAds: true,
               ...(config.coldStartOnly || {}),
             };
             const updateColdStart = (patch: Partial<typeof coldStart>) => {
@@ -701,7 +702,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                       </span>
                     </div>
                     <p className="text-xs text-[#7D7C76] mt-0.5">
-                      Show one full-screen ad only when user opens the app after closing it completely; zero auto ads repeat in that session.
+                      Show one full-screen ad only when user opens the app after closing it completely; optionally allow only YouTube Video Notes ads.
                     </p>
                   </div>
                   <TogglePill
@@ -766,7 +767,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                             Block All Other Auto Ads
                           </p>
                           <p className="text-[11px] text-[#7D7C76]">
-                            Hide Banner, Interstitial, Resume &amp; Native (Rewarded stays ON)
+                            Hide Banner, Quiz Interstitial, Resume &amp; Native cards
                           </p>
                         </div>
                         <TogglePill
@@ -775,12 +776,30 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                           onChange={(val) => updateColdStart({ suppressOtherAutoAds: val })}
                         />
                       </div>
+
+                      <div className="p-3.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70 flex items-center justify-between gap-3 sm:col-span-2">
+                        <div>
+                          <p className="text-sm font-bold text-[#111110]">
+                            Only YouTube Video Notes Ads Allowed
+                          </p>
+                          <p className="text-[11px] text-[#7D7C76]">
+                            Turns off Disha AI, PDF &amp; other rewarded ads (PDF downloads free). Only Cold-Start + Video Notes tab ads stay active.
+                          </p>
+                        </div>
+                        <TogglePill
+                          checked={coldStart.allowOnlyVideoNotesAds !== false}
+                          label="Only YouTube Video Notes Ads Allowed"
+                          onChange={(val) => updateColdStart({ allowOnlyVideoNotesAds: val })}
+                        />
+                      </div>
                     </div>
 
                     <div className="flex items-start gap-2 text-[11px] font-medium text-[#093E30] bg-[#EAF2EF] border border-[#C9DDD5] rounded-xl px-3 py-2">
                       <Shield className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#0E5A46]" />
                       <span>
-                        Once shown on cold start, zero auto ads appear until the user fully closes and reopens the app. Click <strong>Save</strong> to sync &amp; publish live to R2.
+                        {coldStart.allowOnlyVideoNotesAds !== false
+                          ? 'Active mode: Only Cold-Start Full-Screen Ad (after waiting days) + YouTube Video Notes ads run across the app. All other ads stay OFF. Click Save to sync & publish live to R2.'
+                          : 'Once shown on cold start, zero auto ads appear until the user fully closes and reopens the app. Click Save to sync & publish live to R2.'}
                       </span>
                     </div>
                   </div>
@@ -798,7 +817,9 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                 </h3>
                 {adsActive && config.coldStartOnly?.enabled && config.coldStartOnly?.suppressOtherAutoAds !== false && (
                   <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#FDF6E7] text-[#8A5A00] border border-[#EED9A5]">
-                    Banner / Interstitial / Native overridden by Cold-Start Policy
+                    {config.coldStartOnly?.allowOnlyVideoNotesAds !== false
+                      ? 'Only Cold-Start + Video Notes ads active'
+                      : 'Banner / Interstitial / Native overridden by Cold-Start Policy'}
                   </span>
                 )}
               </div>
