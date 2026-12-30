@@ -480,9 +480,11 @@ export async function generateNotesViaGateway(
   }
 
   // No usable captions: one-shot native Gemini watch via the Admin pool.
+  onProgress?.(0, 1)
   const payload = await gatewayPost(baseBody, input.signal)
   const notes = normalizeGeneratedNotes(parseGatewayJson(payload.text), normalizeOpts)
   assertNotes(notes)
+  onProgress?.(1, 1)
   return notes
 }
 

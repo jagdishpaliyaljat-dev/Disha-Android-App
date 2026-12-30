@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { createPortal } from 'react-dom'
 import {
   ArrowLeft,
   BookOpen,
@@ -135,12 +136,25 @@ function YouTubeThumbnailImg({
   )
 }
 
+function computeProcessingPct(elapsedSec: number, doneChunks: number, totalChunks: number): number {
+  if (totalChunks > 1) {
+    const base = 12 + (doneChunks / totalChunks) * 80
+    // Gentle sub-step creep while waiting for the next parallel chunk to finish
+    const creep = Math.min(5, (elapsedSec % 18) * 0.25)
+    return Math.min(98, Math.max(8, Math.round(base + creep)))
+  }
+  // Smooth asymptotic curve for one-shot generation (never freezes at 93% after 8s):
+  // 0s -> 8%, 15s -> 45%, 30s -> 67%, 45s -> 80%, 60s -> 87%, 90s -> 94%, 120s -> 97%
+  return Math.min(98, Math.max(8, Math.round(8 + 90 * (1 - Math.exp(-elapsedSec / 28)))))
+}
+
 function NotesGenerationStage({
   step,
   elapsedSec,
   processingPct,
   chunkProgress,
   processingTarget,
+  onMinimize,
   onCancel,
 }: {
   step: number
@@ -148,6 +162,7 @@ function NotesGenerationStage({
   processingPct: number
   chunkProgress: string | null
   processingTarget: { videoId?: string; title?: string } | null
+  onMinimize: () => void
   onCancel: () => void
 }) {
   const osReduceMotion = useReducedMotion()
@@ -156,309 +171,360 @@ function NotesGenerationStage({
   const stepIcons = [Video, FileText, BookOpen, Layers]
   const ActiveIcon = stepIcons[step] ?? FileText
 
-  return (
+  // Lock background page scroll while full-screen processing view is mounted
+  React.useEffect(() => {
+    if (typeof document === 'undefined') return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [])
+
+  const headlineText =
+    chunkProgress ||
+    (elapsedSec >= 60
+      ? 'अंतिम जाँच व फ़ॉर्मैटिंग हो रही है…'
+      : PROCESSING_STEPS[step].label)
+
+  const overlay = (
     <motion.div
-      initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 14, scale: 0.985 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto mt-3 sm:mt-8 max-w-xl"
+      role="dialog"
+      aria-modal="true"
+      aria-label="AI नोट्स तैयार हो रहे हैं"
+      initial={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.22 }}
+      className="fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col bg-white dark:bg-ink-900 text-slate-900 dark:text-slate-50"
     >
-      <section className="relative overflow-hidden rounded-[26px] border border-[var(--disha-border-subtle)] dark:border-ink-600 bg-white dark:bg-ink-800 p-5 sm:p-7 text-center shadow-card space-y-5">
-        {/* Subtle top animated hairline sheen (transform only, zero blur) */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] overflow-hidden bg-slate-100 dark:bg-ink-700/80">
-          {!reduceMotion ? (
-            <motion.div
-              className="h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-disha-purple to-transparent"
-              initial={{ x: '-100%' }}
-              animate={{ x: '300%' }}
-              transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          ) : (
-            <div className="h-full w-full bg-disha-purple/40" />
-          )}
-        </div>
-
-        {/* Centerpiece: Orbital AI Synthesis Core */}
-        <div className="relative mx-auto flex h-[128px] w-[128px] items-center justify-center pt-1">
-          {/* Outer slow-rotating orbit ring with micro-node */}
+      {/* Top animated progress hairline pinned to very top of full screen */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] overflow-hidden bg-slate-100 dark:bg-ink-700/80 z-10">
+        {!reduceMotion ? (
           <motion.div
-            aria-hidden
-            className="absolute inset-0 rounded-full border border-dashed border-disha-purple/30 dark:border-disha-purple-light/30"
-            animate={reduceMotion ? undefined : { rotate: 360 }}
-            transition={reduceMotion ? undefined : { duration: 16, repeat: Infinity, ease: 'linear' }}
-          >
-            <span className="absolute -top-1 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full bg-disha-purple dark:bg-disha-purple-light ring-4 ring-white dark:ring-ink-800" />
-          </motion.div>
-
-          {/* Counter-rotating secondary orbit ring */}
-          <motion.div
-            aria-hidden
-            className="absolute inset-3 rounded-full border border-disha-purple/20 dark:border-disha-purple-light/20"
-            animate={reduceMotion ? undefined : { rotate: -360 }}
-            transition={reduceMotion ? undefined : { duration: 11, repeat: Infinity, ease: 'linear' }}
-          >
-            <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-ink-800" />
-            <span className="absolute top-1/2 -right-1 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-amber-400" />
-          </motion.div>
-
-          {/* Subtle breathing halo ring (opacity + scale only, zero blur) */}
-          <motion.span
-            aria-hidden
-            className="absolute inset-6 rounded-[26px] border border-disha-purple/35 dark:border-disha-purple-light/35"
-            animate={
-              reduceMotion
-                ? undefined
-                : { scale: [1, 1.16, 1], opacity: [0.65, 0.15, 0.65] }
-            }
-            transition={reduceMotion ? undefined : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+            className="h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-disha-purple to-transparent"
+            initial={{ x: '-100%' }}
+            animate={{ x: '300%' }}
+            transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
           />
-
-          {/* Center Icon Tile with smooth stage crossfade */}
-          <div className="relative flex h-[64px] w-[64px] items-center justify-center rounded-[22px] bg-gradient-to-br from-disha-purple via-disha-indigo to-disha-purple-deep text-white shadow-card">
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={step}
-                initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.72, rotate: -12 }}
-                animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.72, rotate: 12 }}
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                className="flex items-center justify-center"
-              >
-                {step === 0 ? <AppIcon name="youtube" size={30} /> : <ActiveIcon className="h-7 w-7" />}
-              </motion.span>
-            </AnimatePresence>
-          </div>
-        </div>
-
-        {/* Minimal 3-bar Signal Equalizer + Live Timer Pill */}
-        <div className="flex items-center justify-center gap-2.5">
-          <div className="flex h-4 items-center gap-[3px]" aria-hidden>
-            {[0, 1, 2].map((bar) => (
-              <motion.span
-                key={bar}
-                className="w-[3px] h-full rounded-full bg-disha-purple dark:bg-disha-purple-light origin-center"
-                animate={
-                  reduceMotion
-                    ? { scaleY: 0.5 }
-                    : { scaleY: [0.35, 1, 0.45, 0.85, 0.35] }
-                }
-                transition={
-                  reduceMotion
-                    ? undefined
-                    : {
-                        duration: 1.25,
-                        repeat: Infinity,
-                        delay: bar * 0.16,
-                        ease: 'easeInOut',
-                      }
-                }
-              />
-            ))}
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-ink-700 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
-            <Clock className="h-3.5 w-3.5 text-disha-purple dark:text-disha-purple-light" />
-            {formatElapsed(elapsedSec)}
-          </span>
-          <span className="inline-flex items-center rounded-full bg-disha-purple/10 dark:bg-disha-purple/20 px-2.5 py-1 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light tabular-nums">
-            {processingPct}%
-          </span>
-        </div>
-
-        {/* Anchored Target Video Card with AI Scan Sweep */}
-        {processingTarget?.videoId && (
-          <div className="flex items-center gap-3 rounded-2xl border border-[var(--disha-border-subtle)] dark:border-ink-600 bg-slate-50/90 dark:bg-ink-900 p-2.5 text-left">
-            <div className="relative aspect-video w-24 sm:w-28 shrink-0 overflow-hidden rounded-xl bg-slate-200 dark:bg-ink-700">
-              <YouTubeThumbnailImg
-                videoId={processingTarget.videoId}
-                alt=""
-                eager
-                className="h-full w-full object-cover"
-              />
-              {!reduceMotion && (
-                <motion.span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/45 to-transparent"
-                  initial={{ x: '-120%' }}
-                  animate={{ x: '120%' }}
-                  transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.4 }}
-                />
-              )}
-              <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white">
-                <AppIcon name="paper-scan" size={14} /> AI स्कैन
-              </span>
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="line-clamp-2 font-hindi text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-snug">
-                {processingTarget.title || 'YouTube वीडियो प्रोसेस हो रहा है'}
-              </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                दूसरा टैब खोल सकते हैं या स्क्रीन लॉक कर सकते हैं — नोट्स बैकग्राउंड में बनते रहेंगे।
-              </p>
-            </div>
-          </div>
+        ) : (
+          <div className="h-full w-full bg-disha-purple/40" />
         )}
+      </div>
 
-        {/* Animated Stage Headline + GPU scaleX Progress Track */}
-        <div className="space-y-2.5">
-          <div className="min-h-[28px] flex items-center justify-center overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={chunkProgress || `step-${step}`}
-                initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                className="font-hindi text-base sm:text-lg font-bold text-slate-900 dark:text-white"
-              >
-                {chunkProgress || PROCESSING_STEPS[step].label}
-              </motion.p>
-            </AnimatePresence>
-          </div>
-          {!processingTarget?.videoId && (
-            <p className="mx-auto max-w-sm text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              ऐप खुला रखो — लंबे वीडियो में 2–5 मिनट लग सकते हैं। तैयार होते ही नोट्स डिवाइस पर सेव हो जाएँगे।
-            </p>
-          )}
-          <div className="relative mx-auto h-2.5 w-full max-w-sm overflow-hidden rounded-full bg-slate-100 dark:bg-ink-700">
+      {/* Minimal full-screen top bar (lets user minimize to Home while job continues) */}
+      <div
+        className="flex shrink-0 items-center justify-between gap-3 px-4 py-2.5 border-b border-slate-100 dark:border-white/[0.08]"
+        style={{ paddingTop: 'max(0.625rem, env(safe-area-inset-top, 0px))' }}
+      >
+        <button
+          type="button"
+          onClick={onMinimize}
+          aria-label="बैकग्राउंड में चलाएँ"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+        <div className="min-w-0 flex-1 text-center">
+          <p className="truncate font-hindi text-sm font-bold text-slate-900 dark:text-white">
+            AI नोट्स तैयार हो रहे हैं
+          </p>
+        </div>
+        <span className="inline-flex h-8 min-w-[44px] shrink-0 items-center justify-center rounded-full bg-disha-purple/10 dark:bg-disha-purple/25 px-2 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light tabular-nums">
+          {processingPct}%
+        </span>
+      </div>
+
+      {/* Full-screen vertically balanced body (scrollable on very small screens) */}
+      <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-5 py-6">
+        <div className="w-full max-w-md space-y-6 text-center">
+          {/* Centerpiece: Orbital AI Synthesis Core */}
+          <div className="relative mx-auto flex h-[118px] w-[118px] items-center justify-center">
             <motion.div
-              className="relative h-full w-full origin-left overflow-hidden rounded-full bg-gradient-to-r from-disha-purple via-disha-indigo to-disha-purple-light"
-              initial={{ scaleX: 0.06 }}
-              animate={{ scaleX: Math.max(0.06, Math.min(1, processingPct / 100)) }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              aria-hidden
+              className="absolute inset-0 rounded-full border border-dashed border-disha-purple/30 dark:border-disha-purple-light/30"
+              animate={reduceMotion ? undefined : { rotate: 360 }}
+              transition={reduceMotion ? undefined : { duration: 16, repeat: Infinity, ease: 'linear' }}
             >
-              {!reduceMotion && (
-                <motion.span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent"
-                  initial={{ x: '-100%' }}
-                  animate={{ x: '200%' }}
-                  transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                />
-              )}
+              <span className="absolute -top-1 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full bg-disha-purple dark:bg-disha-purple-light ring-4 ring-white dark:ring-ink-900" />
             </motion.div>
-          </div>
-        </div>
 
-        {/* Choreographed 4-Step Vertical Timeline */}
-        <div className="mx-auto max-w-sm space-y-0 text-left pt-1">
-          {PROCESSING_STEPS.map((item, i) => {
-            const done = i < step
-            const current = i === step
-            return (
-              <motion.div
-                key={item.label}
-                initial={reduceMotion ? { opacity: 1 } : { opacity: 0, x: -6 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.25, delay: i * 0.05 }}
-                className="relative flex gap-3 pb-4 last:pb-0"
-              >
-                {i < PROCESSING_STEPS.length - 1 && (
-                  <span aria-hidden className="absolute left-[13px] top-7 h-[calc(100%-24px)] w-0.5 overflow-hidden rounded-full bg-slate-200 dark:bg-ink-600">
-                    <motion.span
-                      className="block h-full w-full origin-top rounded-full bg-emerald-500"
-                      initial={{ scaleY: 0 }}
-                      animate={{ scaleY: done ? 1 : 0 }}
-                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                    />
-                  </span>
-                )}
-                <span className="relative flex h-7 w-7 shrink-0 items-center justify-center">
-                  {current && !reduceMotion && (
-                    <motion.span
-                      aria-hidden
-                      className="absolute inset-0 rounded-full bg-disha-purple/30 dark:bg-disha-purple-light/30"
-                      animate={{ scale: [1, 1.55], opacity: [0.65, 0] }}
-                      transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }}
-                    />
-                  )}
-                  <motion.span
-                    animate={current ? { scale: 1.06 } : { scale: 1 }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-                    className={`relative flex h-7 w-7 items-center justify-center rounded-full ${
-                      done
-                        ? 'bg-emerald-500 text-white'
-                        : current
-                          ? 'bg-disha-purple text-white'
-                          : 'border border-slate-300 dark:border-ink-600 bg-white dark:bg-ink-800 text-[var(--disha-text-muted)] dark:text-slate-500'
-                    }`}
-                  >
-                    {done ? (
-                      <motion.span
-                        initial={reduceMotion ? false : { scale: 0.4, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ type: 'spring', stiffness: 520, damping: 22 }}
-                      >
-                        <Check className="h-3.5 w-3.5" />
-                      </motion.span>
-                    ) : current ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                    )}
-                  </motion.span>
-                </span>
-                <div className="min-w-0 pt-0.5">
-                  <p
-                    className={`text-sm leading-snug transition-colors duration-200 ${
-                      done
-                        ? 'font-medium text-emerald-600 dark:text-emerald-400'
-                        : current
-                          ? 'font-bold text-slate-900 dark:text-white'
-                          : 'text-slate-500 dark:text-slate-400'
-                    }`}
-                  >
-                    {item.label}
-                  </p>
-                  <AnimatePresence initial={false}>
-                    {current && (
-                      <motion.p
-                        initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.22 }}
-                        className="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
-                      >
-                        {item.hint}
-                      </motion.p>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </motion.div>
-            )
-          })}
-        </div>
+            <motion.div
+              aria-hidden
+              className="absolute inset-3 rounded-full border border-disha-purple/20 dark:border-disha-purple-light/20"
+              animate={reduceMotion ? undefined : { rotate: -360 }}
+              transition={reduceMotion ? undefined : { duration: 11, repeat: Infinity, ease: 'linear' }}
+            >
+              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-ink-900" />
+              <span className="absolute top-1/2 -right-1 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-amber-400" />
+            </motion.div>
 
-        {/* Calm Rotating Study Tip */}
-        <div className="mx-auto max-w-sm rounded-2xl border border-disha-purple/15 bg-disha-purple/6 dark:bg-disha-purple/12 px-3.5 py-2.5 text-left">
-          <div className="flex items-start gap-2">
-            <AppIcon name="video-notes" size={16} className="mt-0.5 shrink-0" />
-            <div className="min-h-[34px] flex-1 overflow-hidden">
+            <motion.span
+              aria-hidden
+              className="absolute inset-6 rounded-[24px] border border-disha-purple/35 dark:border-disha-purple-light/35"
+              animate={
+                reduceMotion
+                  ? undefined
+                  : { scale: [1, 1.15, 1], opacity: [0.65, 0.15, 0.65] }
+              }
+              transition={reduceMotion ? undefined : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+            />
+
+            <div className="relative flex h-[60px] w-[60px] items-center justify-center rounded-[20px] bg-gradient-to-br from-disha-purple via-disha-indigo to-disha-purple-deep text-white shadow-card">
               <AnimatePresence mode="wait">
-                <motion.p
-                  key={tipIndex}
-                  initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                <motion.span
+                  key={step}
+                  initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.72, rotate: -12 }}
+                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.72, rotate: 12 }}
                   transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  className="text-xs leading-relaxed text-slate-700 dark:text-slate-200"
+                  className="flex items-center justify-center"
                 >
-                  {PROCESSING_TIPS[tipIndex]}
-                </motion.p>
+                  {step === 0 ? <AppIcon name="youtube" size={28} /> : <ActiveIcon className="h-7 w-7" />}
+                </motion.span>
               </AnimatePresence>
             </div>
           </div>
-        </div>
 
-        <button
-          type="button"
-          onClick={onCancel}
-          className="min-h-[44px] rounded-xl border border-slate-200 dark:border-ink-600 bg-slate-100 dark:bg-ink-700 hover:bg-slate-200 dark:hover:bg-ink-600 px-6 text-sm font-bold text-slate-700 dark:text-slate-200 transition-ui active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-        >
-          रद्द करो
-        </button>
-      </section>
+          {/* Signal Equalizer + Elapsed Timer + Progress Percentage */}
+          <div className="flex items-center justify-center gap-2.5">
+            <div className="flex h-4 items-center gap-[3px]" aria-hidden>
+              {[0, 1, 2].map((bar) => (
+                <motion.span
+                  key={bar}
+                  className="w-[3px] h-full rounded-full bg-disha-purple dark:bg-disha-purple-light origin-center"
+                  animate={
+                    reduceMotion
+                      ? { scaleY: 0.5 }
+                      : { scaleY: [0.35, 1, 0.45, 0.85, 0.35] }
+                  }
+                  transition={
+                    reduceMotion
+                      ? undefined
+                      : {
+                          duration: 1.25,
+                          repeat: Infinity,
+                          delay: bar * 0.16,
+                          ease: 'easeInOut',
+                        }
+                  }
+                />
+              ))}
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-ink-800 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
+              <Clock className="h-3.5 w-3.5 text-disha-purple dark:text-disha-purple-light" />
+              {formatElapsed(elapsedSec)}
+            </span>
+          </div>
+
+          {/* Anchored Target Video Card */}
+          {processingTarget?.videoId && (
+            <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/90 dark:bg-ink-800/80 p-2.5 text-left">
+              <div className="relative aspect-video w-24 sm:w-28 shrink-0 overflow-hidden rounded-xl bg-slate-200 dark:bg-ink-700">
+                <YouTubeThumbnailImg
+                  videoId={processingTarget.videoId}
+                  alt=""
+                  eager
+                  className="h-full w-full object-cover"
+                />
+                {!reduceMotion && (
+                  <motion.span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+                    initial={{ x: '-120%' }}
+                    animate={{ x: '120%' }}
+                    transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.4 }}
+                  />
+                )}
+                <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded-md bg-black/75 px-1.5 py-0.5 text-[10.5px] font-semibold text-white">
+                  <AppIcon name="paper-scan" size={12} /> AI स्कैन
+                </span>
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 font-hindi text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-snug">
+                  {processingTarget.title || 'YouTube वीडियो प्रोसेस हो रहा है'}
+                </p>
+                <p className="mt-1 text-[11.5px] leading-snug text-slate-500 dark:text-slate-400">
+                  {elapsedSec >= 35
+                    ? 'बड़े वीडियो में 1–2 मिनट लगते हैं — ऐप बैकग्राउंड में भी जारी रहेगा।'
+                    : 'दूसरा टैब खोल सकते हैं या स्क्रीन लॉक कर सकते हैं — नोट्स बनते रहेंगे।'}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Stage Headline + Smooth Real-Time Progress Bar */}
+          <div className="space-y-2.5">
+            <div className="min-h-[28px] flex items-center justify-center overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={headlineText}
+                  initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  className="font-hindi text-base sm:text-lg font-bold text-slate-900 dark:text-white"
+                >
+                  {headlineText}
+                </motion.p>
+              </AnimatePresence>
+            </div>
+            <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-ink-700">
+              <motion.div
+                className="relative h-full w-full origin-left overflow-hidden rounded-full bg-gradient-to-r from-disha-purple via-disha-indigo to-disha-purple-light"
+                initial={{ scaleX: 0.08 }}
+                animate={{ scaleX: Math.max(0.08, Math.min(1, processingPct / 100)) }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {!reduceMotion && (
+                  <motion.span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent"
+                    initial={{ x: '-100%' }}
+                    animate={{ x: '200%' }}
+                    transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                  />
+                )}
+              </motion.div>
+            </div>
+          </div>
+
+          {/* 4-Step Vertical Timeline */}
+          <div className="mx-auto max-w-xs sm:max-w-sm space-y-0 text-left pt-1">
+            {PROCESSING_STEPS.map((item, i) => {
+              const done = i < step
+              const current = i === step
+              return (
+                <motion.div
+                  key={item.label}
+                  initial={reduceMotion ? { opacity: 1 } : { opacity: 0, x: -6 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.25, delay: i * 0.05 }}
+                  className="relative flex gap-3 pb-4 last:pb-0"
+                >
+                  {i < PROCESSING_STEPS.length - 1 && (
+                    <span
+                      aria-hidden
+                      className="absolute left-[13px] top-7 h-[calc(100%-24px)] w-0.5 overflow-hidden rounded-full bg-slate-200 dark:bg-ink-700"
+                    >
+                      <motion.span
+                        className="block h-full w-full origin-top rounded-full bg-emerald-500"
+                        initial={{ scaleY: 0 }}
+                        animate={{ scaleY: done ? 1 : 0 }}
+                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                      />
+                    </span>
+                  )}
+                  <span className="relative flex h-7 w-7 shrink-0 items-center justify-center">
+                    {current && !reduceMotion && (
+                      <motion.span
+                        aria-hidden
+                        className="absolute inset-0 rounded-full bg-disha-purple/30 dark:bg-disha-purple-light/30"
+                        animate={{ scale: [1, 1.55], opacity: [0.65, 0] }}
+                        transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }}
+                      />
+                    )}
+                    <motion.span
+                      animate={current ? { scale: 1.06 } : { scale: 1 }}
+                      transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                      className={`relative flex h-7 w-7 items-center justify-center rounded-full ${
+                        done
+                          ? 'bg-emerald-500 text-white'
+                          : current
+                            ? 'bg-disha-purple text-white'
+                            : 'border border-slate-300 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-400'
+                      }`}
+                    >
+                      {done ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : current ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                      )}
+                    </motion.span>
+                  </span>
+                  <div className="min-w-0 pt-0.5">
+                    <p
+                      className={`text-sm leading-snug transition-colors duration-200 ${
+                        done
+                          ? 'font-medium text-emerald-600 dark:text-emerald-400'
+                          : current
+                            ? 'font-bold text-slate-900 dark:text-white'
+                            : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      {item.label}
+                    </p>
+                    <AnimatePresence initial={false}>
+                      {current && (
+                        <motion.p
+                          initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.22 }}
+                          className="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
+                        >
+                          {elapsedSec >= 60 && step === 3
+                            ? 'थोड़ा धीरज रखें — AI सभी अध्याय व MCQs जोड़ रहा है'
+                            : item.hint}
+                        </motion.p>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </motion.div>
+              )
+            })}
+          </div>
+
+          {/* Calm Rotating Study Tip */}
+          <div className="rounded-2xl border border-disha-purple/15 bg-disha-purple/6 dark:bg-disha-purple/12 px-3.5 py-2.5 text-left">
+            <div className="flex items-start gap-2">
+              <AppIcon name="video-notes" size={16} className="mt-0.5 shrink-0" />
+              <div className="min-h-[34px] flex-1 overflow-hidden">
+                <AnimatePresence mode="wait">
+                  <motion.p
+                    key={tipIndex}
+                    initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    className="text-xs leading-relaxed text-slate-700 dark:text-slate-200"
+                  >
+                    {PROCESSING_TIPS[tipIndex]}
+                  </motion.p>
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Safe-Area Action Bar (replaces cramped Cancel behind BottomNav) */}
+      <div
+        className="shrink-0 border-t border-slate-100 dark:border-white/[0.08] bg-white/95 dark:bg-ink-900/95 px-5 pt-3"
+        style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
+      >
+        <div className="mx-auto flex w-full max-w-md items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onMinimize}
+            className="flex min-h-[46px] flex-1 items-center justify-center rounded-xl border border-disha-purple/25 bg-disha-purple/8 dark:bg-disha-purple/20 px-4 text-sm font-bold text-disha-purple-deep dark:text-disha-purple-light active:scale-[0.98] cursor-pointer"
+          >
+            बैकग्राउंड में रखें
+          </button>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex min-h-[46px] shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-white/15 bg-slate-100 dark:bg-ink-800 hover:bg-slate-200 dark:hover:bg-ink-700 px-5 text-sm font-bold text-slate-700 dark:text-slate-200 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+          >
+            रद्द करो
+          </button>
+        </div>
+      </div>
     </motion.div>
   )
+
+  return typeof document !== 'undefined' ? createPortal(overlay, document.body) : overlay
 }
 
 function Segmented<T extends string>({
@@ -529,6 +595,7 @@ export function AIVideoNotesTab({
   const [step, setStep] = React.useState(0)
   const [elapsedSec, setElapsedSec] = React.useState(0)
   const [chunkProgress, setChunkProgress] = React.useState<string | null>(null)
+  const [chunkCounts, setChunkCounts] = React.useState<{ done: number; total: number }>({ done: 0, total: 0 })
   const [search, setSearch] = React.useState('')
   const [langFilter, setLangFilter] = React.useState<'all' | NotesLang>('all')
   const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(null)
@@ -617,6 +684,7 @@ export function AIVideoNotesTab({
         setStep(snap.step)
         setElapsedSec(snap.elapsedSec)
         setChunkProgress(snap.chunkProgress)
+        setChunkCounts({ done: snap.doneChunks, total: snap.totalChunks })
         setProcessingTarget(
           snap.videoId || snap.title ? { videoId: snap.videoId, title: snap.title } : null
         )
@@ -630,6 +698,7 @@ export function AIVideoNotesTab({
         clearFinishedVideoNotesJob()
         setProcessingTarget(null)
         setChunkProgress(null)
+        setChunkCounts({ done: 0, total: 0 })
         setInterruptedJob(null)
         setCoins(getVideoNotesCoins(userId))
         setCoinRules(getVideoNotesCoinRules())
@@ -645,6 +714,7 @@ export function AIVideoNotesTab({
         clearFinishedVideoNotesJob()
         setProcessingTarget(null)
         setChunkProgress(null)
+        setChunkCounts({ done: 0, total: 0 })
         if (msg) setError(msg)
         setView('home')
       }
@@ -980,7 +1050,7 @@ export function AIVideoNotesTab({
   const resultFrac = resultTotal > 0 ? resultCorrect / resultTotal : 0
   const resultPct = Math.round(resultFrac * 100)
   const RING_C = 2 * Math.PI * 52
-  const processingPct = Math.min(95, Math.round(((step + 1) / PROCESSING_STEPS.length) * 85 + 8))
+  const processingPct = computeProcessingPct(elapsedSec, chunkCounts.done, chunkCounts.total)
 
   return (
     <div className="min-h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900 text-slate-900 dark:text-slate-50">
@@ -1693,6 +1763,7 @@ export function AIVideoNotesTab({
             processingPct={processingPct}
             chunkProgress={chunkProgress}
             processingTarget={processingTarget}
+            onMinimize={goHomeTab}
             onCancel={() => {
               cancelBackgroundVideoNotesJob('नोट्स बनाना रोक दिया गया।')
             }}

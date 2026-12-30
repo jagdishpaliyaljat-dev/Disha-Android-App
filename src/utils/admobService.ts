@@ -926,10 +926,29 @@ export interface AdMobErrorEntry {
 
 const ADMOB_ERROR_LOG_KEY = 'disha_admob_error_log_v1';
 const ADMOB_MAX_ERROR_LOG = 10;
+const ADMOB_UMP_NO_FORM_KEY = 'disha_admob_ump_no_form_at_v1';
+const UMP_NO_FORM_BACKOFF_MS = 24 * 60 * 60 * 1000;
 let inMemoryErrorLog: AdMobErrorEntry[] = [];
 let diagnosticListenersAttached = false;
 let umpConsentAttempted = false;
 let lastObservedBannerHeightPx = 0;
+
+/**
+ * Returns true when Google UMP reports that no Privacy & Messaging form is
+ * published yet for the app ID. That is a harmless console-config state (ads
+ * keep serving normally), not a runtime SDK failure.
+ */
+export function isUmpNoFormConfiguredError(err: unknown): boolean {
+  const raw =
+    typeof err === 'string'
+      ? err
+      : String((err as { message?: unknown; error?: unknown } | null)?.message ?? (err as { error?: unknown } | null)?.error ?? '');
+  return /no\s+forms?\s+configured|publisher\s+misconfiguration|failed\s+to\s+read\s+publisher/i.test(raw);
+}
+
+function isStaleHarmlessUmpEntry(entry: AdMobErrorEntry): boolean {
+  return entry?.format === 'ump' && isUmpNoFormConfiguredError(entry.message);
+}
 
 export function incrementNativeAdImpression(): void {
   incrementDailyAdCount('native');
@@ -980,15 +999,24 @@ export function recordAdMobError(
 }
 
 export function getAdMobErrorLog(): AdMobErrorEntry[] {
-  if (inMemoryErrorLog.length > 0) return [...inMemoryErrorLog];
+  if (inMemoryErrorLog.length > 0) {
+    return inMemoryErrorLog.filter((e) => !isStaleHarmlessUmpEntry(e));
+  }
   if (typeof localStorage !== 'undefined') {
     try {
       const raw = localStorage.getItem(ADMOB_ERROR_LOG_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          inMemoryErrorLog = parsed.slice(0, ADMOB_MAX_ERROR_LOG);
-          return [...inMemoryErrorLog];
+          const all = parsed.slice(0, ADMOB_MAX_ERROR_LOG) as AdMobErrorEntry[];
+          const cleaned = all.filter((e) => !isStaleHarmlessUmpEntry(e));
+          inMemoryErrorLog = cleaned;
+          if (cleaned.length !== all.length) {
+            try {
+              localStorage.setItem(ADMOB_ERROR_LOG_KEY, JSON.stringify(cleaned));
+            } catch {}
+          }
+          return [...cleaned];
         }
       }
     } catch {}
@@ -1700,9 +1728,7 @@ export async function initializeAdMob(isProUser: boolean = false): Promise<boole
         typeof (AdMob as any)?.requestConsentInfo === 'function'
       ) {
         umpConsentAttempted = true;
-        await requestUmpConsent().catch((umpErr) => {
-          recordAdMobError('ump', umpErr);
-        });
+        await requestUmpConsent().catch(() => {});
       }
       const maxAdContentRating = await resolveMaxAdContentRating(ratingKey);
       await AdMob.initialize({
@@ -2625,6 +2651,16 @@ export async function requestUmpConsent(): Promise<{ consentObtained: boolean; s
     return { consentObtained: true, status: 'NOT_REQUIRED' };
   }
 
+  // Skip repeated UMP calls for 24h once Google reports no form is published for this app ID.
+  if (typeof localStorage !== 'undefined') {
+    try {
+      const cachedAt = Number(localStorage.getItem(ADMOB_UMP_NO_FORM_KEY) || 0);
+      if (cachedAt > 0 && Date.now() - cachedAt < UMP_NO_FORM_BACKOFF_MS) {
+        return { consentObtained: true, status: 'NOT_REQUIRED' };
+      }
+    } catch {}
+  }
+
   try {
     // Check and request consent information
     const isDev = Boolean(typeof import.meta !== 'undefined' && (import.meta as { env?: { DEV?: boolean } }).env?.DEV);
@@ -2633,6 +2669,13 @@ export async function requestUmpConsent(): Promise<{ consentObtained: boolean; s
       tagForUnderAgeOfConsent: currentConfig.privacyCompliance?.tagForUnderAgeOfConsent ?? false,
     });
 
+    // Form responded cleanly — clear any previous no-form backoff cache
+    if (typeof localStorage !== 'undefined') {
+      try {
+        localStorage.removeItem(ADMOB_UMP_NO_FORM_KEY);
+      } catch {}
+    }
+
     if (consentInfo.isConsentFormAvailable) {
       await AdMob.showConsentForm();
       return { consentObtained: true, status: 'OBTAINED' };
@@ -2640,6 +2683,14 @@ export async function requestUmpConsent(): Promise<{ consentObtained: boolean; s
 
     return { consentObtained: true, status: 'NOT_REQUIRED' };
   } catch (err) {
+    if (isUmpNoFormConfiguredError(err)) {
+      if (typeof localStorage !== 'undefined') {
+        try {
+          localStorage.setItem(ADMOB_UMP_NO_FORM_KEY, String(Date.now()));
+        } catch {}
+      }
+      return { consentObtained: true, status: 'NOT_REQUIRED' };
+    }
     recordAdMobError('ump', err);
     console.warn('[AdMob] UMP consent request error, defaulting to non-personalized:', err);
     return { consentObtained: true, status: 'FALLBACK' };

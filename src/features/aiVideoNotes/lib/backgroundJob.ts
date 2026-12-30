@@ -16,8 +16,9 @@ export const ACTIVE_JOB_STORAGE_KEY = 'disha_video_notes_active_job_v1'
 export const VIDEO_NOTES_JOB_EVENT = 'disha_video_notes_job_event'
 
 const INTERRUPTED_MAX_AGE_MS = 30 * 60 * 1000
-const STEP_ADVANCE_SEC = 2.8
 const MAX_STEP_INDEX = 3
+// Realistic wall-clock thresholds so the UI doesn't rush to the final step in 8s
+const STEP_THRESHOLDS_SEC = [0, 3, 12, 28] as const
 
 export type VideoNotesJobStatus = 'idle' | 'running' | 'completed' | 'error'
 
@@ -102,10 +103,17 @@ function emit() {
 function computeElapsedAndStep(startedAt: number | null, currentStep: number, doneChunks: number, totalChunks: number) {
   if (!startedAt) return { elapsedSec: 0, step: currentStep }
   const elapsedSec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000))
-  let nextStep = Math.max(currentStep, Math.min(MAX_STEP_INDEX, Math.floor(elapsedSec / STEP_ADVANCE_SEC)))
+  let timedStep = 0
+  for (let i = STEP_THRESHOLDS_SEC.length - 1; i >= 0; i--) {
+    if (elapsedSec >= STEP_THRESHOLDS_SEC[i]) {
+      timedStep = i
+      break
+    }
+  }
+  let nextStep = Math.max(currentStep, timedStep)
   if (totalChunks > 1 && doneChunks > 0) {
     const ratio = doneChunks / totalChunks
-    const chunkStep = ratio >= 1 ? 3 : ratio >= 0.5 ? 2 : 1
+    const chunkStep = ratio >= 0.85 ? 3 : ratio >= 0.45 ? 2 : 1
     nextStep = Math.max(nextStep, chunkStep)
   }
   return { elapsedSec, step: Math.min(MAX_STEP_INDEX, nextStep) }
