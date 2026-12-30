@@ -443,11 +443,22 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
       })
       .catch(() => {});
 
+    let pushAdminInFlight = false;
+    let lastPushAdminAt = 0;
+    const PUSH_ADMIN_COOLDOWN_MS = 60_000;
     const pushPendingAdminData = () => {
       if (!isUserAdmin(latestLifecycleStateRef.current.userProfile)) return;
+      if (pushAdminInFlight) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      const now = Date.now();
+      if (now - lastPushAdminAt < PUSH_ADMIN_COOLDOWN_MS) return;
+
+      pushAdminInFlight = true;
+      lastPushAdminAt = now;
       import('../../utils/supabaseSyncService')
         .then(async ({ getPendingCloudSyncCount, executeSupabaseBulkSync }) => {
-          const pending = await getPendingCloudSyncCount();
+          const pending = await getPendingCloudSyncCount(undefined, { cacheTtlMs: 10_000 });
           if (pending > 0) {
             const res = await executeSupabaseBulkSync();
             if (res?.updatedStore) {
@@ -455,7 +466,10 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
             }
           }
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => {
+          pushAdminInFlight = false;
+        });
     };
 
     const handleOnline = () => {
@@ -520,10 +534,18 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
       );
     };
 
-    const startupSyncTimer =
-      typeof navigator !== 'undefined' && navigator.onLine
-        ? setTimeout(pushPendingAdminData, 4000)
-        : null;
+    // Defer startup admin pending sync past first paint & initial scrolling on Android WebView
+    const startupSyncTimer = setTimeout(() => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      const win = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      };
+      if (typeof win.requestIdleCallback === 'function') {
+        win.requestIdleCallback(pushPendingAdminData, { timeout: 5000 });
+      } else {
+        pushPendingAdminData();
+      }
+    }, 15_000);
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('pagehide', flushStateOnBackground);

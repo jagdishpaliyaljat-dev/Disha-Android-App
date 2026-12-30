@@ -10,7 +10,7 @@ import {
   getCombinedSubjects,
   getCombinedChapters,
 } from "../../utils/questionsStorage";
-import { openLocalDatabase, idbPutBatch, idbGetAll, idbDeleteBatch, STORES } from "../../utils/localDatabaseEngine";
+import { openLocalDatabase, idbPutBatch, idbGetPendingBySyncStatus, idbDeleteBatch, STORES } from "../../utils/localDatabaseEngine";
 
 const IMPORTED_HASH_REGISTRY_KEY = "disha2020_imported_q_hashes_v1";
 const LEGACY_IMPORTED_HASH_REGISTRY_KEY = "quizpro_imported_q_hashes_v1";
@@ -520,8 +520,8 @@ export function flushPendingQuestionSync(): Promise<{ attempted: number; synced:
       if (!isAdmin || !isSupabaseConfigured()) return empty;
 
       await openLocalDatabase();
-      const all = (await idbGetAll(STORES.MCQS)) as Question[];
-      const pending = (all || []).filter((q) => q && q.id && q.syncStatus === "pending");
+      const pendingRows = await idbGetPendingBySyncStatus<Question>(STORES.MCQS);
+      const pending = (pendingRows || []).filter((q) => q && q.id && q.syncStatus === "pending");
       if (pending.length === 0) return empty;
 
       const res = await upsertQuestionsToSupabase(pending, { skipInitialLocalWrite: true });

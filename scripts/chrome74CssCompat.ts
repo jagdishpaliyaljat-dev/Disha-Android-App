@@ -432,6 +432,22 @@ function transformDeclarations(body: string): DeclarationResult {
       continue;
     }
 
+    // Android WebView < Chromium 108 drops dvh/svh/lvh declarations (causing h-dvh / h-[100dvh] to collapse to auto).
+    if (/\d+(?:\.\d+)?[dsl]vh\b/i.test(val)) {
+      const vhFallback = val.replace(/(\d+(?:\.\d+)?)[dsl]vh\b/gi, '$1vh');
+      out.push(`${prop}:${vhFallback}`);
+    }
+
+    // Android WebView < Chromium 90 drops `overflow-x: clip` / `overflow-y: clip`.
+    if ((prop === 'overflow-x' || prop === 'overflow-y' || prop === 'overflow') && val === 'clip') {
+      out.push(`${prop}:hidden`);
+    }
+
+    // Android WebView < Chromium 79 drops `font-size: max(16px, 1em)`.
+    if (prop === 'font-size' && /^max\(\s*16px\s*,\s*1em\s*\)$/i.test(val)) {
+      out.push('font-size:16px');
+    }
+
     if (prop === 'translate') {
       hasTranslateProp = true;
     } else if (prop === 'scale') {
