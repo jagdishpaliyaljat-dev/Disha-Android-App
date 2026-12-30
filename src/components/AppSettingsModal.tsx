@@ -12,6 +12,7 @@ import {
   Upload,
 } from "lucide-react";
 import { AppIcon } from "./ui/AppIcon";
+import { Switch } from "./ui/Switch";
 import {
   exportStudentBackupToFile,
   restoreStudentBackupFromJSON,
@@ -274,24 +275,13 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                         </span>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={item.checked}
-                      aria-label={item.label}
-                      onClick={item.onToggle}
-                      className={`w-11 h-6 rounded-full transition-colors relative p-0.5 cursor-pointer shrink-0 ${
-                        item.checked
-                          ? "bg-disha-purple"
-                          : "bg-slate-200 dark:bg-ink-600"
-                      }`}
-                    >
-                      <div
-                        className={`w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
-                          item.checked ? "translate-x-5" : "translate-x-0"
-                        }`}
-                      />
-                    </button>
+                    <Switch
+                      size="sm"
+                      checked={item.checked}
+                      onChange={item.onToggle}
+                      label={item.label}
+                      haptic={false}
+                    />
                   </div>
                 ))}
               </div>

@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { AppIcon } from "./ui/AppIcon";
+import { Switch } from "./ui/Switch";
+import { RangeSlider } from "./ui/RangeSlider";
 import {
   X,
   Zap,
@@ -294,23 +296,38 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                 </button>
               </div>
 
-              {/* Inline Custom Input */}
-              {questionCountType === "custom" && (
-                <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs mt-2">
-                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                    Custom Count <span className="text-slate-500 dark:text-slate-400 font-normal tabular-nums">(5 – {totalAvailable})</span>
-                  </span>
-                  <input
-                    id="input-custom-question-count"
-                    type="number"
-                    min={5}
-                    max={Math.min(100, Math.max(5, totalAvailable))}
-                    value={customCount}
-                    onChange={(e) => setCustomCount(Math.max(5, parseInt(e.target.value) || 5))}
-                    className="w-24 min-h-[40px] bg-disha-bg-light dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl px-2.5 py-1 text-sm font-bold text-center text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-disha-purple/30 focus:border-disha-purple focus:outline-none tabular-nums"
-                  />
-                </div>
-              )}
+              {/* Inline Custom Input + Tactile Range Slider */}
+              {questionCountType === "custom" && (() => {
+                const maxCustomCount = Math.min(100, Math.max(5, totalAvailable));
+                return (
+                  <div className="p-3.5 rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 shadow-xs mt-2 space-y-2.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                        Custom Count <span className="text-slate-500 dark:text-slate-400 font-normal tabular-nums">(5 – {maxCustomCount})</span>
+                      </span>
+                      <input
+                        id="input-custom-question-count"
+                        type="number"
+                        min={5}
+                        max={maxCustomCount}
+                        value={customCount}
+                        onChange={(e) => setCustomCount(Math.min(maxCustomCount, Math.max(5, parseInt(e.target.value) || 5)))}
+                        className="w-24 min-h-[40px] bg-disha-bg-light dark:bg-ink-900 border border-slate-200 dark:border-ink-600 rounded-xl px-2.5 py-1 text-sm font-bold text-center text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-disha-purple/30 focus:border-disha-purple focus:outline-none tabular-nums"
+                      />
+                    </div>
+                    <RangeSlider
+                      id="slider-custom-question-count"
+                      label="Custom question count"
+                      min={5}
+                      max={maxCustomCount}
+                      step={1}
+                      unit=" Qs"
+                      value={Math.min(maxCustomCount, Math.max(5, customCount))}
+                      onChange={(next) => setCustomCount(next)}
+                    />
+                  </div>
+                );
+              })()}
             </div>
 
             {/* 5 & 6. Progressive Disclosure: Advanced Filters (Difficulty & Question Source) */}
@@ -435,23 +452,14 @@ export const CustomSmartTestModal: React.FC<CustomSmartTestModalProps> = ({
                 </div>
 
                 {/* Toggle Switch */}
-                <button
-                  type="button"
+                <Switch
                   id="toggle-smart-priority"
-                  role="switch"
-                  aria-checked={smartPriorityEnabled}
-                  onClick={() => setSmartPriorityEnabled(!smartPriorityEnabled)}
-                  className={`w-12 h-7 rounded-full transition-colors relative p-1 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple focus-visible:ring-offset-2 cursor-pointer ${
-                    smartPriorityEnabled ? "bg-disha-purple" : "bg-slate-300 dark:bg-ink-600"
-                  }`}
+                  size="md"
+                  checked={smartPriorityEnabled}
+                  onChange={setSmartPriorityEnabled}
+                  label="Smart Priority Engine"
                   title={smartPriorityEnabled ? "Disable Smart Priority" : "Enable Smart Priority"}
-                >
-                  <div
-                    className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
-                      smartPriorityEnabled ? "translate-x-5" : "translate-x-0"
-                    }`}
-                  />
-                </button>
+                />
               </div>
 
               {/* Real-time Priority Breakdown Bar */}
