@@ -1534,7 +1534,11 @@ export async function initializeAdMob(isProUser: boolean = false): Promise<boole
     try {
       attachAdMobDiagnosticListeners();
       // Request UMP privacy consent once per session when enabled (never blocks SDK init on failure)
-      if (!umpConsentAttempted && currentConfig.privacyCompliance?.umpEnabled !== false) {
+      if (
+        !umpConsentAttempted &&
+        currentConfig.privacyCompliance?.umpEnabled !== false &&
+        typeof (AdMob as any)?.requestConsentInfo === 'function'
+      ) {
         umpConsentAttempted = true;
         await requestUmpConsent().catch((umpErr) => {
           recordAdMobError('ump', umpErr);
