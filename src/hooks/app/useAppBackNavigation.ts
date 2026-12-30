@@ -12,6 +12,7 @@ import { resolvePathToNavigationState } from "../../utils/routeNavigation";
 import { isNativePlatform } from "../../utils/mobileAuthService";
 import { isValidNotificationModalTarget } from "../../utils/notificationDestinations";
 import { usePremium } from "../usePremium";
+import { getTabTransitionKind, type TabTransitionSpec } from "../../utils/pageTransition";
 
 export interface UseAppBackNavigationParams {
   initialTab: ActiveTab;
@@ -194,6 +195,12 @@ export function useAppBackNavigation(params: UseAppBackNavigationParams) {
 
   const pendingSessionUrlCleanupRef = React.useRef<string | null>(null);
   const tabHistoryRef = React.useRef<ActiveTab[]>([initialTab || 'home']);
+  const lastNavWasBackRef = React.useRef(false);
+  const prevTransitionTabRef = React.useRef<ActiveTab>(activeTab);
+  const [tabTransition, setTabTransition] = React.useState<TabTransitionSpec>({
+    mode: "fade",
+    direction: 0,
+  });
 
   // Mark root element strictly on native Android APK builds so native-only
   // CSS polish (overscroll/touch scrolling) never alters desktop web behavior.
@@ -227,6 +234,17 @@ export function useAppBackNavigation(params: UseAppBackNavigationParams) {
     }
   }, [activeTab]);
 
+  // Compute direction-aware tab transition spec before paint (reverses on back).
+  React.useLayoutEffect(() => {
+    const prevTab = prevTransitionTabRef.current;
+    if (prevTab !== activeTab) {
+      const nextSpec = getTabTransitionKind(prevTab, activeTab, lastNavWasBackRef.current);
+      prevTransitionTabRef.current = activeTab;
+      lastNavWasBackRef.current = false;
+      setTabTransition(nextSpec);
+    }
+  }, [activeTab]);
+
   // Keep track of visited tabs for native Android and browser back navigation.
   // Returning to 'home' resets the stack so Home always acts as the clean root exit point.
   React.useEffect(() => {
@@ -242,6 +260,7 @@ export function useAppBackNavigation(params: UseAppBackNavigationParams) {
   }, [activeTab]);
 
   const handleNavigateBackTab = React.useCallback(() => {
+    lastNavWasBackRef.current = true;
     const history = tabHistoryRef.current;
     if (history.length > 1) {
       const newHistory = history.slice(0, -1);
@@ -480,6 +499,7 @@ export function useAppBackNavigation(params: UseAppBackNavigationParams) {
 
       // 5. Parse new URL after back/forward action using centralized resolver
       const parsed = resolvePathToNavigationState(path, searchParams);
+      lastNavWasBackRef.current = true;
       setActiveTab(parsed.tab);
       setSelectedArticleSlug(parsed.articleSlug);
       setSelectedSubjectId(parsed.subjectId);
@@ -719,5 +739,6 @@ export function useAppBackNavigation(params: UseAppBackNavigationParams) {
     handleCloseSession,
     closeSeoLandingQuestion,
     isAnyModalOpen,
+    tabTransition,
   };
 }

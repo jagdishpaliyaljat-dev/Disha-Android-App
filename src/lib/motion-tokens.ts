@@ -59,6 +59,18 @@ export const timing = {
   smooth: { duration: motionTokens.duration.timing, ease: motionTokens.easing.expoOut } as const,
 } as const;
 
+export const pageTransition = {
+  tabSlidePx: 18,
+  subTabSlidePx: 14,
+  drillSlidePx: 20,
+  tabDuration: 0.22,
+  subTabDuration: 0.2,
+  crossFadeDuration: 0.2,
+  adminFadeDuration: 0.18,
+  drillDuration: 0.24,
+  reducedFadeDuration: 0.12,
+} as const;
+
 /** Keyframe tracks inspired by SwiftUI KeyframeAnimator (transform-only). */
 export const keyframePresets = {
   bounce: {

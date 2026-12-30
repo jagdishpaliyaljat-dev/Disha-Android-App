@@ -320,6 +320,61 @@
     }
   }
 
+  /* Progressive View Transitions API (used on list->detail drill-ins; zero layoutId) */
+  .disha-vt-hero {
+    view-transition-name: disha-drill-hero;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 280ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes disha-vt-slide-out-left {
+    to {
+      opacity: 0;
+      transform: translate3d(-18px, 0, 0);
+    }
+  }
+  @keyframes disha-vt-slide-in-right {
+    from {
+      opacity: 0;
+      transform: translate3d(20px, 0, 0);
+    }
+  }
+  @keyframes disha-vt-slide-out-right {
+    to {
+      opacity: 0;
+      transform: translate3d(18px, 0, 0);
+    }
+  }
+  @keyframes disha-vt-slide-in-left {
+    from {
+      opacity: 0;
+      transform: translate3d(-20px, 0, 0);
+    }
+  }
+  html[data-vt-direction="forward"]::view-transition-old(root) {
+    animation-name: disha-vt-slide-out-left;
+  }
+  html[data-vt-direction="forward"]::view-transition-new(root) {
+    animation-name: disha-vt-slide-in-right;
+  }
+  html[data-vt-direction="back"]::view-transition-old(root) {
+    animation-name: disha-vt-slide-out-right;
+  }
+  html[data-vt-direction="back"]::view-transition-new(root) {
+    animation-name: disha-vt-slide-in-left;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: 120ms !important;
+      animation-name: none !important;
+    }
+  }
+
   /* Eye Comfort Warm Reading Shield */
   .eye-comfort-filter-layer {
     position: fixed;

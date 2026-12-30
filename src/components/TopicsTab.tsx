@@ -7,6 +7,9 @@ import { loadAdMobConfig } from "../utils/admobService";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { useBackHandler } from "../hooks/useBackHandler";
 import { AppIcon } from "./ui/AppIcon";
+import { motionGate, motionTokens, pageTransition as pt } from "../lib/motion-tokens";
+import { createScrollMemory, getDrillLevelDirection } from "../utils/pageTransition";
+import { runViewTransition } from "../utils/viewTransition";
 import {
   Chapter,
   ProgressStore,
@@ -139,27 +142,103 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   const currentSubTopicId =
     selectedSubTopicId !== undefined ? selectedSubTopicId : internalSelectedSubTopicId;
 
+  const scrollMemoryRef = React.useRef(createScrollMemory(50));
+  const currentDrillDepth = currentSubTopicId
+    ? 4
+    : currentTopicId
+    ? 3
+    : selectedChapterId
+    ? 2
+    : selectedSubjectId
+    ? 1
+    : 0;
+  const currentDrillKey =
+    currentDrillDepth === 4
+      ? `subtopic:${currentSubTopicId}`
+      : currentDrillDepth === 3
+      ? `topic:${currentTopicId}`
+      : currentDrillDepth === 2
+      ? `chapter:${selectedChapterId}`
+      : currentDrillDepth === 1
+      ? `subject:${selectedSubjectId}`
+      : "subjects";
+
+  const prevDrillRef = React.useRef({ depth: currentDrillDepth, key: currentDrillKey });
+  const [drillDir, setDrillDir] = React.useState<-1 | 0 | 1>(0);
+
+  React.useLayoutEffect(() => {
+    const prev = prevDrillRef.current;
+    if (prev.key !== currentDrillKey) {
+      const dir = getDrillLevelDirection(prev.depth, currentDrillDepth);
+      setDrillDir(dir);
+      prevDrillRef.current = { depth: currentDrillDepth, key: currentDrillKey };
+      if (typeof window !== "undefined") {
+        const targetY = dir < 0 ? scrollMemoryRef.current.get(currentDrillKey) : 0;
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: targetY, behavior: "auto" });
+        });
+      }
+    }
+  }, [currentDrillDepth, currentDrillKey]);
+
+  const navigateWithDrillTransition = React.useCallback(
+    (nextDepth: number, apply: () => void) => {
+      if (typeof window !== "undefined" && nextDepth > currentDrillDepth) {
+        scrollMemoryRef.current.save(currentDrillKey, window.scrollY || 0);
+      }
+      const dir = getDrillLevelDirection(currentDrillDepth, nextDepth);
+      runViewTransition(apply, dir < 0 ? "back" : "forward");
+    },
+    [currentDrillDepth, currentDrillKey]
+  );
+
   const handleSelectSubTopic = React.useCallback(
     (subTopicId: string | null) => {
-      if (onSelectSubTopic) {
-        onSelectSubTopic(subTopicId);
-      } else {
-        setInternalSelectedSubTopicId(subTopicId);
-      }
+      navigateWithDrillTransition(subTopicId ? 4 : 3, () => {
+        if (onSelectSubTopic) {
+          onSelectSubTopic(subTopicId);
+        } else {
+          setInternalSelectedSubTopicId(subTopicId);
+        }
+      });
     },
-    [onSelectSubTopic]
+    [navigateWithDrillTransition, onSelectSubTopic]
   );
 
   const handleSelectTopic = React.useCallback(
     (topicId: string | null) => {
-      if (onSelectTopic) {
-        onSelectTopic(topicId);
-      } else {
-        setInternalSelectedTopicId(topicId);
-      }
-      handleSelectSubTopic(null);
+      navigateWithDrillTransition(topicId ? 3 : 2, () => {
+        if (onSelectTopic) {
+          onSelectTopic(topicId);
+        } else {
+          setInternalSelectedTopicId(topicId);
+        }
+        if (onSelectSubTopic) {
+          onSelectSubTopic(null);
+        } else {
+          setInternalSelectedSubTopicId(null);
+        }
+      });
     },
-    [onSelectTopic, handleSelectSubTopic]
+    [navigateWithDrillTransition, onSelectTopic, onSelectSubTopic]
+  );
+
+  const handleSelectChapterWithVT = React.useCallback(
+    (chapterId: string | null) => {
+      navigateWithDrillTransition(chapterId ? 2 : 1, () => {
+        onSelectChapter(chapterId);
+      });
+    },
+    [navigateWithDrillTransition, onSelectChapter]
+  );
+
+  const handleSelectSubjectWithVT = React.useCallback(
+    (subjectId: string | null) => {
+      navigateWithDrillTransition(subjectId ? 1 : 0, () => {
+        onSelectSubject(subjectId);
+      });
+    },
+    [navigateWithDrillTransition, onSelectSubject]
   );
 
   React.useEffect(() => {
@@ -356,7 +435,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                 <p className="text-xs font-medium text-disha-purple dark:text-disha-purple-light truncate">
                   {getSubjectDisplayName(activeSubject)} · {getChapterDisplayName(activeChapter)}
                 </p>
-                <h1 className="text-sm font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
+                <h1 className="disha-vt-hero text-sm font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
                   {getTopicDisplayName(activeTopic)}
                 </h1>
               </div>
@@ -471,15 +550,23 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   // LEVEL 3: TOPICS OF A CHAPTER (Topic List)
   // ─────────────────────────────────────────────────────────────
   if (activeChapter) {
+    const prefersReduced = motionGate.prefersReduced();
     return (
-      <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="topics-explorer">
+      <motion.div
+        key={currentDrillKey}
+        initial={prefersReduced ? { opacity: 0 } : { opacity: 0, x: (drillDir || 1) * pt.drillSlidePx }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: prefersReduced ? pt.reducedFadeDuration : pt.drillDuration, ease: motionTokens.easing.expoOut }}
+        className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900"
+        id="topics-explorer"
+      >
         <header className="bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
           <div className="px-2 sm:px-4 lg:px-8 py-1.5 min-h-14 flex items-center gap-1.5 sm:gap-2.5 max-w-6xl mx-auto w-full">
             <button
               type="button"
               onClick={() => {
                 // Return to chapter list (subject view)
-                onSelectChapter(null);
+                handleSelectChapterWithVT(null);
               }}
               aria-label="Back to chapters"
               className="m3-press w-12 h-12 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
@@ -490,7 +577,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               <p className="text-xs font-medium text-disha-purple dark:text-disha-purple-light truncate">
                 {activeSubject?.name || "Subject"} · Chapter {activeChapter.number || 1}
               </p>
-              <h1 className="text-sm font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
+              <h1 className="disha-vt-hero text-sm font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
                 {getChapterDisplayName(activeChapter)}
               </h1>
             </div>
@@ -521,7 +608,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
             data={shareData}
           />
         )}
-      </div>
+      </motion.div>
     );
   }
 
@@ -529,15 +616,23 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   // LEVEL 2: CHAPTERS OF A SUBJECT
   // ─────────────────────────────────────────────────────────────
   if (activeSubject) {
+    const prefersReduced = motionGate.prefersReduced();
     return (
-      <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="subject-chapters">
+      <motion.div
+        key={currentDrillKey}
+        initial={prefersReduced ? { opacity: 0 } : { opacity: 0, x: (drillDir || 1) * pt.drillSlidePx }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: prefersReduced ? pt.reducedFadeDuration : pt.drillDuration, ease: motionTokens.easing.expoOut }}
+        className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900"
+        id="subject-chapters"
+      >
         <header className="bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
           <div className="px-2 sm:px-4 lg:px-8 py-1.5 min-h-14 flex items-center gap-1.5 sm:gap-2.5 max-w-6xl mx-auto w-full">
             <button
               type="button"
               onClick={() => {
                 // Return to subject list (all subjects)
-                onSelectSubject(null);
+                handleSelectSubjectWithVT(null);
               }}
               aria-label="Back to subjects"
               className="m3-press w-12 h-12 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-100 active:scale-95 transition-transform cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
@@ -548,7 +643,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               <p className="text-xs font-medium text-disha-purple dark:text-disha-purple-light truncate">
                 Disha PYQ Syllabus
               </p>
-              <h1 className="text-sm font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
+              <h1 className="disha-vt-hero text-sm font-bold text-slate-900 dark:text-slate-50 truncate font-hindi">
                 {getSubjectDisplayName(activeSubject)}
               </h1>
             </div>
@@ -583,7 +678,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                         onOpenPremium?.();
                         return;
                       }
-                      onSelectChapter(chapter.id);
+                      handleSelectChapterWithVT(chapter.id);
                     }}
                     className={`m3-press w-full min-h-[64px] bg-white dark:bg-ink-800 border rounded-2xl p-3.5 flex items-center gap-3.5 group transition-ui text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
  vipEnabled && chapter.isPremium && !isPremiumUser && !isAdmin
@@ -625,7 +720,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
             })}
           </motion.div>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
@@ -752,7 +847,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                         onOpenPremium?.();
                         return;
                       }
-                      onSelectSubject(subject.id);
+                      handleSelectSubjectWithVT(subject.id);
                     }}
                     className={`m3-press bg-white dark:bg-ink-800 border rounded-2xl py-3.5 px-4 flex flex-col gap-2 group transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
  vipEnabled && subject.isPremium && !isPremiumUser && !isAdmin
