@@ -19,7 +19,7 @@
     ".github/workflows/build-check.yml": "8c895d453f2eaa212368503c5ddc37d1f04178843dc8e0f776ced5b218646933",
     ".github/workflows/cashfree-reconcile.yml": "6e501ce8c907133a9b10ac68b24c36d37da643ac4ebb48b445e4beae92ef9980",
     ".github/workflows/cleanup-science-orphans.yml": "e7ce1ba54683b72ad7c4d3cac94b8ebd1c800ecc44fb3552972a47c8b86fd726",
-    ".github/workflows/cloudflare-pages-test.yml": "4222a826b9f2603e25a504a6fda9429d483debff80f853ff4e5078222d38c2dd",
+    ".github/workflows/cloudflare-pages-test.yml": "34bf8ef28277ef96e26d1326bdc12cdb13c99ebbf85b1b88e998158c1797dfee",
     ".github/workflows/e2e-maestro.yml": "0306f1c92c89c01f63dbb1d3559a1ff3c558d9a23d0cab71cd89aec4605ebb5d",
     ".github/workflows/e2e-playwright.yml": "337f45e78c58e4b8ec659dc0af3bf3602bd1b6634d51bc6ea4a93b4c5aa5cc61",
     ".github/workflows/lighthouse.yml": "062348097c8a7f1f7fb517a431f489e21a42b5b40e9e57c66844be7377fbd421",
@@ -1228,7 +1228,7 @@
     "vite.config.ts": "c5244229994b961d56662509c5424f59c3ec575fb687cf1ea97991d95ad175dc",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-30T07:25:02.744Z",
+  "lastSealedAt": "2026-12-30T07:49:53.106Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
