@@ -43,6 +43,8 @@ import { isLegalInfoTab, isPublicWebSEOTab } from './utils/routeSeoConfig';
 import { isNativePlatform, isMobileBrowser } from './utils/mobileAuthService';
 import { loadSettingsFromStorage, recordStudyAnswerToHistory, loadStudyHistoryFromStorage } from './utils/storage';
 import { getTodayDateString, calculateNextProgress } from './utils/revision';
+import { initializeShareIntentReceiver } from './features/aiVideoNotes/lib/shareIntent';
+import { VideoNotesJobMiniBar } from './features/aiVideoNotes/components/VideoNotesJobMiniBar';
 import { appConfigService, GlobalAppConfig } from './utils/appConfigService';
 import { CURRENT_APP_VERSION, checkAppUpdateStatus } from './utils/versionUtils';
 import { trackQuizStart, trackCustomEvent } from './utils/analytics';
@@ -349,6 +351,15 @@ function AppContent({
       setActiveTab('home');
     }
   }, [activeTab, isFeatureEnabled, setActiveTab, userProfile]);
+
+  // Open AI Video Notes automatically when a YouTube link is shared to Disha
+  React.useEffect(() => {
+    return initializeShareIntentReceiver(() => {
+      if (isUserAdmin(userProfile) || isFeatureEnabled('ai_video_notes')) {
+        React.startTransition(() => setActiveTab('ai_notes'));
+      }
+    });
+  }, [isFeatureEnabled, setActiveTab, userProfile]);
 
   // Remote App Configuration & Version Control State
   const [appConfig, setAppConfig] = React.useState<GlobalAppConfig>(() => appConfigService.getConfig());
@@ -1430,6 +1441,16 @@ function AppContent({
               setIsAITutorOpen(true);
             }}
             isDishaAIOpen={isAITutorOpen}
+          />
+        </OverlayErrorBoundary>
+      )}
+
+      {/* Global floating progress pill when AI Video Notes runs in the background */}
+      {!isUserBlocked && (
+        <OverlayErrorBoundary viewName="Video Notes Progress" fallbackComponent={null}>
+          <VideoNotesJobMiniBar
+            isOnVideoNotesTab={activeTab === 'ai_notes'}
+            onOpenVideoNotes={() => React.startTransition(() => setActiveTab('ai_notes'))}
           />
         </OverlayErrorBoundary>
       )}

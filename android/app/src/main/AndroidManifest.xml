@@ -73,6 +73,13 @@
                 <data android:scheme="https" android:host="www.dishapyq.online" android:pathPrefix="/exam" />
             </intent-filter>
 
+            <!-- Receive shared YouTube links from YouTube / browser Share Sheet -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+
         </activity>
 
         <provider

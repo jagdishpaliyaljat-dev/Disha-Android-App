@@ -25,6 +25,24 @@ const clean = (value: unknown): string =>
         .trim()
     : ''
 
+/**
+ * Cleans multi-line explanations and step-by-step Maths/Science solutions
+ * while preserving intentional line breaks and LaTeX math ($...$, \ce{...}).
+ */
+const cleanMultiline = (value: unknown): string => {
+  if (typeof value !== 'string') return ''
+  return value
+    .replace(/\r\n?/g, '\n')
+    .replace(/\\n(?![a-zA-Z])/g, '\n')
+    .replace(/\*\*|__|`/g, '')
+    .split('\n')
+    .map((line) => line.replace(/^[-•*]\s+/, '').replace(/[ \t]+/g, ' ').trim())
+    .filter((line, idx, arr) => line.length > 0 || (idx > 0 && arr[idx - 1].length > 0))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
 const strList = (value: unknown, max: number): string[] => {
   if (!Array.isArray(value)) return []
   const out: string[] = []
@@ -54,15 +72,15 @@ export function normalizeSections(
     const s = item as Json
     const heading = clean(s.heading).slice(0, 160)
     if (!heading) continue
-    const startTime = Math.round(clamp(Number(s.startTime), 0, opts.durationSec || 86_400))
+    const startTime = Math.round(clamp(Number(s.startTime), 0, opts.durationSec || Number.MAX_SAFE_INTEGER))
     const points = strList(s.points, opts.maxPoints)
 
     const questions: VideoQuestion[] = []
     if (Array.isArray(s.questions)) {
-      for (const rawQuestion of s.questions.slice(0, 15)) {
+      for (const rawQuestion of s.questions.slice(0, 20)) {
         const q = rawQuestion as Json
-        const question = clean(q?.question).slice(0, 500)
-        const answer = clean(q?.answer).slice(0, 800)
+        const question = clean(q?.question).slice(0, 700)
+        const answer = cleanMultiline(q?.answer).slice(0, 1800)
         if (question.length < 8 || answer.length < 2) continue
         if (questions.some((entry) => entry.question.toLowerCase() === question.toLowerCase())) continue
         questions.push({ question, answer })
@@ -74,23 +92,23 @@ export function normalizeSections(
 
     const definitions: Definition[] = []
     if (Array.isArray(s.definitions)) {
-      for (const rawDef of s.definitions.slice(0, 8)) {
+      for (const rawDef of s.definitions.slice(0, 12)) {
         const d = rawDef as Json
-        const term = clean(d?.term).slice(0, 100)
-        const meaning = clean(d?.meaning).slice(0, 400)
+        const term = clean(d?.term).slice(0, 120)
+        const meaning = clean(d?.meaning).slice(0, 500)
         if (term && meaning) definitions.push({ term, meaning })
       }
     }
 
     const formulas: Formula[] = []
     if (Array.isArray(s.formulas)) {
-      for (const rawFormula of s.formulas.slice(0, 6)) {
+      for (const rawFormula of s.formulas.slice(0, 12)) {
         const f = rawFormula as Json
-        const formula = clean(f?.formula).slice(0, 300)
+        const formula = clean(f?.formula).slice(0, 500)
         if (!formula) continue
         const entry: Formula = { formula }
-        const name = clean(f?.name).slice(0, 100)
-        const note = clean(f?.note).slice(0, 240)
+        const name = clean(f?.name).slice(0, 120)
+        const note = cleanMultiline(f?.note).slice(0, 420)
         if (name) entry.name = name
         if (note) entry.note = note
         formulas.push(entry)
@@ -197,7 +215,7 @@ export function mergeSections(sections: Section[]): Section[] {
     if (section.visual && !existing.visual) existing.visual = section.visual
   }
   out.sort((a, b) => a.startTime - b.startTime)
-  return out.slice(0, 30)
+  return out.slice(0, 200)
 }
 
 export function normalizeOverviewSummary(
@@ -216,7 +234,7 @@ export function normalizeOverviewSummary(
           : `${opts.title} explains ${heads || 'the main topics'} in detail. These notes are built for exam revision.`
   }
 
-  const lines = strList(obj.summary, 15)
+  const lines = strList(obj.summary, 60)
   if (lines.length < 10) {
     const extras: string[] = []
     for (const section of opts.sections) {
@@ -234,11 +252,14 @@ export function normalizeOverviewSummary(
     }
   }
 
-  return { overview, summary: lines.slice(0, 15) }
+  return { overview, summary: lines.slice(0, 60) }
 }
 
-export function normalizeMcqs(raw: unknown, opts: { count: McqCountPref; durationSec: number }): Mcq[] {
-  const maxCount = opts.count === 'auto' ? 500 : Math.max(1, Math.min(500, Math.round(opts.count)))
+export function normalizeMcqs(
+  raw: unknown,
+  opts: { count: McqCountPref; durationSec: number; language?: NotesLang }
+): Mcq[] {
+  const maxCount = opts.count === 'auto' ? 2000 : Math.max(1, Math.min(2000, Math.round(opts.count)))
   const obj = (raw ?? {}) as Json
   const list = Array.isArray(raw) ? raw : Array.isArray(obj.mcqs) ? obj.mcqs : []
   const out: Mcq[] = []
@@ -247,13 +268,13 @@ export function normalizeMcqs(raw: unknown, opts: { count: McqCountPref; duratio
   for (const item of list) {
     if (!item || typeof item !== 'object') continue
     const q = item as Json
-    const question = clean(q.question).slice(0, 500)
+    const question = clean(q.question).slice(0, 800)
     if (question.length < 8) continue
     const key = question.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, ' ').trim()
     if (seen.has(key)) continue
 
     const rawOptions = Array.isArray(q.options) ? q.options : []
-    const options = rawOptions.map((o) => clean(o).slice(0, 240))
+    const options = rawOptions.map((o) => clean(o).slice(0, 360))
     if (options.length !== 4 || options.some((o) => !o)) continue
     const uniqueOptions = new Set(options.map((o) => o.toLowerCase()))
     if (uniqueOptions.size !== 4) continue
@@ -261,12 +282,17 @@ export function normalizeMcqs(raw: unknown, opts: { count: McqCountPref; duratio
     const correctIndex = Number(q.correctIndex)
     if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3) continue
 
-    let explanation = clean(q.explanation).slice(0, 500)
+    let explanation = cleanMultiline(q.explanation).slice(0, 1400)
     if (explanation.length < 15) {
-      explanation = `Correct answer: ${options[correctIndex]}.`
+      explanation =
+        opts.language === 'hi'
+          ? `सही उत्तर: ${options[correctIndex]}`
+          : opts.language === 'hinglish'
+            ? `Sahi uttar: ${options[correctIndex]}`
+            : `Correct answer: ${options[correctIndex]}.`
     }
 
-    const timestamp = Math.round(clamp(Number(q.timestamp), 0, opts.durationSec || 86_400))
+    const timestamp = Math.round(clamp(Number(q.timestamp), 0, opts.durationSec || Number.MAX_SAFE_INTEGER))
     const difficultyRaw = clean(q.difficulty).toLowerCase()
     const difficulty =
       difficultyRaw === 'easy' || difficultyRaw === 'medium' || difficultyRaw === 'hard'
@@ -321,7 +347,7 @@ export function buildNotes(input: {
     style: input.style,
     overview: input.overview,
     sections: mergeSections(input.sections),
-    summary: input.summary.slice(0, 15),
+    summary: input.summary.slice(0, 60),
     mcqs: input.mcqs,
     transcriptSource: input.transcriptSource,
     createdAt: new Date().toISOString()
@@ -343,7 +369,7 @@ export function normalizeGeneratedNotes(
   }
 ): NotesData {
   const obj = (raw ?? {}) as Json
-  const durationSec = Math.round(clamp(Number(obj.durationSec) || input.durationSec || 0, 0, 86_400))
+  const durationSec = Math.round(clamp(Number(obj.durationSec) || input.durationSec || 0, 0, Number.MAX_SAFE_INTEGER))
   const { sections, revision } = normalizeSections(raw, {
     durationSec,
     fallbackStart: 0,
@@ -356,7 +382,7 @@ export function normalizeGeneratedNotes(
     revision,
     language: input.language
   })
-  const mcqs = normalizeMcqs(raw, { count: input.mcqCount, durationSec })
+  const mcqs = normalizeMcqs(raw, { count: input.mcqCount, durationSec, language: input.language })
 
   return buildNotes({
     videoId: input.videoId,

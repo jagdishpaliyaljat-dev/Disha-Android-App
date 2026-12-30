@@ -2,6 +2,7 @@ package com.rajexam.prep;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -27,12 +28,21 @@ public class MainActivity extends BridgeActivity {
     private static long lastRendererRecoveryMs = 0L;
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        DishaSharePlugin.captureIntent(intent);
+    }
+
+    @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(PasswordVaultPlugin.class);
         registerPlugin(DishaPrintPlugin.class);
         registerPlugin(DishaPdfPlugin.class);
         registerPlugin(SystemBarsPlugin.class);
         registerPlugin(DishaHapticsPlugin.class);
+        registerPlugin(DishaSharePlugin.class);
+        DishaSharePlugin.captureIntent(getIntent());
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 

@@ -10,9 +10,11 @@
 import { calculateVideoCoinCost, getVideoNotesCoinRules, spendVideoNotesCoinsAsync } from './coins'
 import { buildDemoNotes, generateNotesViaGateway, saveNote } from './engine'
 import { sleep } from './format'
+import { kvGet, kvRemove, kvSet } from './localdb'
 import type { GenerateOptions, NoteRecord } from './types'
 
 export const ACTIVE_JOB_STORAGE_KEY = 'disha_video_notes_active_job_v1'
+export const PARTIAL_CHUNKS_KV_KEY = 'active_job_chunks_v1'
 export const VIDEO_NOTES_JOB_EVENT = 'disha_video_notes_job_event'
 
 const INTERRUPTED_MAX_AGE_MS = 30 * 60 * 1000
@@ -21,6 +23,16 @@ const MAX_STEP_INDEX = 3
 const STEP_THRESHOLDS_SEC = [0, 3, 12, 28] as const
 
 export type VideoNotesJobStatus = 'idle' | 'running' | 'completed' | 'error'
+
+export interface SavedPartialChunks {
+  videoId: string
+  language: GenerateOptions['language']
+  style: GenerateOptions['style']
+  mcqCount: GenerateOptions['mcqCount']
+  totalChunks: number
+  chunks: Record<number, Record<string, unknown>>
+  updatedAt: number
+}
 
 export interface VideoNotesJobSnapshot {
   status: VideoNotesJobStatus
@@ -36,6 +48,7 @@ export interface VideoNotesJobSnapshot {
   step: number
   doneChunks: number
   totalChunks: number
+  resumedChunks: number
   chunkProgress: string | null
   record: NoteRecord | null
   notice: string | null
@@ -63,6 +76,8 @@ export interface StartVideoNotesJobParams {
   isPro: boolean
   personalKey?: string
   isDemo?: boolean
+  resumeFromPartial?: boolean
+  estimatedDurationSec?: number
 }
 
 type Listener = (snapshot: VideoNotesJobSnapshot) => void
@@ -76,6 +91,7 @@ const IDLE_SNAPSHOT: VideoNotesJobSnapshot = {
   step: 0,
   doneChunks: 0,
   totalChunks: 0,
+  resumedChunks: 0,
   chunkProgress: null,
   record: null,
   notice: null,
@@ -153,8 +169,42 @@ export function getInterruptedVideoNotesJob(): PersistedVideoNotesJob | null {
   }
 }
 
+export async function getSavedPartialChunks(
+  videoId: string,
+  options: GenerateOptions
+): Promise<SavedPartialChunks | null> {
+  try {
+    const saved = await kvGet<SavedPartialChunks | null>(PARTIAL_CHUNKS_KV_KEY, null)
+    if (!saved || !saved.chunks || typeof saved.chunks !== 'object') return null
+    if (saved.videoId !== videoId) return null
+    if (
+      saved.language !== options.language ||
+      saved.style !== options.style ||
+      saved.mcqCount !== options.mcqCount
+    ) {
+      return null
+    }
+    if (!saved.updatedAt || Date.now() - saved.updatedAt > INTERRUPTED_MAX_AGE_MS) {
+      await kvRemove(PARTIAL_CHUNKS_KV_KEY)
+      return null
+    }
+    return saved
+  } catch {
+    return null
+  }
+}
+
+export async function clearSavedPartialChunks(): Promise<void> {
+  try {
+    await kvRemove(PARTIAL_CHUNKS_KV_KEY)
+  } catch {
+    /* ignore */
+  }
+}
+
 export function clearInterruptedVideoNotesJob() {
   persistActiveJob(null)
+  void clearSavedPartialChunks()
 }
 
 async function acquireWakeLock() {
@@ -278,6 +328,7 @@ export function cancelBackgroundVideoNotesJob(message = 'नोट्स बन�
   stopTicker()
   void releaseWakeLock()
   persistActiveJob(null)
+  void clearSavedPartialChunks()
   state = {
     ...state,
     status: 'error',
@@ -319,6 +370,7 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
     step: 0,
     doneChunks: 0,
     totalChunks: 0,
+    resumedChunks: 0,
     chunkProgress: null,
     record: null,
     notice: null,
@@ -353,6 +405,27 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
         saved = await saveNote(buildDemoNotes(params.options.language))
       } else {
         let partialNotice: string | null = null
+        let recoveredChunks: Record<number, Record<string, unknown>> = {}
+        if (params.resumeFromPartial) {
+          const existing = await getSavedPartialChunks(params.videoId, params.options)
+          if (existing?.chunks && Object.keys(existing.chunks).length > 0) {
+            recoveredChunks = { ...existing.chunks }
+            const recoveredCount = Object.keys(recoveredChunks).length
+            state = {
+              ...state,
+              resumedChunks: recoveredCount,
+              doneChunks: recoveredCount,
+              totalChunks: Math.max(existing.totalChunks || 0, recoveredCount),
+              chunkProgress: `पिछले ${recoveredCount} हिस्से सेव हैं — वहीं से जारी हो रहा है…`,
+            }
+            emit()
+          }
+        } else {
+          // Fresh run clears any stale partial chunks for another video/options.
+          await clearSavedPartialChunks()
+        }
+
+        const chunkBuffer: Record<number, Record<string, unknown>> = { ...recoveredChunks }
         const notes = await generateNotesViaGateway(
           {
             videoId: params.videoId,
@@ -395,6 +468,22 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
           },
           (msg) => {
             partialNotice = msg
+          },
+          {
+            initialChunks: Object.keys(recoveredChunks).length > 0 ? recoveredChunks : undefined,
+            estimatedDurationSec: params.estimatedDurationSec,
+            onChunkComplete: (chunkIndex, totalChunks, raw) => {
+              chunkBuffer[chunkIndex] = raw
+              void kvSet(PARTIAL_CHUNKS_KV_KEY, {
+                videoId: params.videoId,
+                language: params.options.language,
+                style: params.options.style,
+                mcqCount: params.options.mcqCount,
+                totalChunks,
+                chunks: { ...chunkBuffer },
+                updatedAt: Date.now(),
+              } satisfies SavedPartialChunks)
+            },
           }
         )
 
@@ -416,6 +505,7 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
       stopTicker()
       void releaseWakeLock()
       persistActiveJob(null)
+      void clearSavedPartialChunks()
       state = {
         ...state,
         status: 'completed',
@@ -438,7 +528,12 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
       abortController = null
       stopTicker()
       void releaseWakeLock()
-      persistActiveJob(null)
+      // Preserve ACTIVE_JOB_STORAGE_KEY + partial chunks when chunks were already saved
+      // so the user can resume seamlessly without re-generating completed parts!
+      const savedCount = state.doneChunks
+      if (state.totalChunks <= 1 || savedCount <= 0) {
+        persistActiveJob(null)
+      }
       const msg = err instanceof Error ? err.message : 'कुछ गलत हो गया। दोबारा कोशिश करो।'
       state = {
         ...state,

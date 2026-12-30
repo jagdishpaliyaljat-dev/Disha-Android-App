@@ -1155,7 +1155,7 @@ async function fetchVideoTranscript(videoId: string): Promise<string> {
     const trackUrl = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}fmt=json3`;
     const trackRes = await fetch(trackUrl, {
       headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36" },
-      signal: AbortSignal.timeout(6_000),
+      signal: AbortSignal.timeout(15_000),
     });
     if (!trackRes.ok) {
       console.warn(`[video_notes] timedtext track HTTP ${trackRes.status} for ${videoId}`);
@@ -1163,10 +1163,9 @@ async function fetchVideoTranscript(videoId: string): Promise<string> {
       return "";
     }
     const json = await trackRes.json().catch(() => null);
-    const transcript = json3ToTranscript(json);
-    const finalTranscript = transcript.length <= 120_000
-      ? transcript
-      : `${transcript.slice(0, 120_000)}\n[...transcript ka baaki hissa lamba hone ki wajah se cut hai...]`;
+    // Keep the FULL transcript (no 2-hour / 120k-char cut!) so chunked mode
+    // handles arbitrarily long marathon lectures end to end.
+    const finalTranscript = json3ToTranscript(json);
     if (finalTranscript.trim()) {
       cacheSet(finalTranscript, VN_TRANSCRIPT_CACHE_TTL_MS);
     } else {
@@ -2218,7 +2217,7 @@ Deno.serve(async (req: Request) => {
     if (vnIsPlanCall) {
       const planLimit = await checkDistributedRateLimit(adminClient, {
         key: `fn:ai-gateway:video-notes-plan:${vnRateKey}`,
-        limit: 10,
+        limit: 20,
         windowMs: CHAT_WINDOW_MS,
         fallbackMap: chatHits,
       });
@@ -2228,7 +2227,7 @@ Deno.serve(async (req: Request) => {
     } else if (vnIsChunkCall) {
       const chunkBurst = await checkDistributedRateLimit(adminClient, {
         key: `fn:ai-gateway:video-notes-chunk:${vnRateKey}`,
-        limit: 24,
+        limit: 120,
         windowMs: CHAT_WINDOW_MS,
         fallbackMap: chatHits,
       });
@@ -2506,7 +2505,7 @@ Deno.serve(async (req: Request) => {
         };
       }
       if (/exceeds the maximum number of tokens|input token count|context length/i.test(msg)) {
-        const userMessage = "Yeh video bahut lamba hai (AI token limit se zyada). Chhota lecture (lagbhag 1–2 ghante se kam) ya part-wise video link try karo.";
+        const userMessage = "Is video me captions nahi mile aur direct AI single-call limit aa gayi. Captions/auto-captions wala link use karo — usme koi time limit nahi hai.";
         return {
           isKeyError: false,
           isVideoError: true,
@@ -2551,10 +2550,23 @@ Deno.serve(async (req: Request) => {
     if (vnMode === "plan") {
       const transcript = vnVideoId ? await fetchVideoTranscript(vnVideoId) : "";
       const chunks = splitTranscriptChunks(transcript);
+      let maxTsSec = 0;
+      if (transcript) {
+        const tsMatches = transcript.matchAll(/^\[(\d+):(\d{2})\]/gm);
+        for (const m of tsMatches) {
+          const sec = Number(m[1]) * 60 + Number(m[2]);
+          if (sec > maxTsSec) maxTsSec = sec;
+        }
+      }
+      const durationSec = maxTsSec > 0 ? maxTsSec + 20 : 0;
+      const waves = chunks.length > 0 ? Math.ceil(chunks.length / 3) : 1;
+      const estimatedSec = chunks.length > 0 ? Math.max(20, waves * 28) : 45;
       return json({
         hasCaptions: chunks.length > 0,
         chunkCount: chunks.length,
         chunkMinutes: 12,
+        durationSec,
+        estimatedSec,
         geminiAvailable: geminiPool.length > 0,
         unlimitedByCoins: true,
       }, 200);
@@ -2827,7 +2839,10 @@ Deno.serve(async (req: Request) => {
     if (!videoLevelError && lastErrorStatus !== 504 && otherPool.length > 0 && VN_WALL_BUDGET_MS - (Date.now() - t0) >= 10_000) {
       const transcript = vnVideoId ? await fetchVideoTranscript(vnVideoId) : "";
       if (transcript) {
-        const transcriptPrompt = `${prompt}\n\nVIDEO TRANSCRIPT (har line ke shuru me [m:ss] timestamp hai — sections aur MCQ timestamps ke liye vahi istemal karo):\n${transcript}`;
+        const safeSingleShotTranscript = transcript.length <= 120_000
+          ? transcript
+          : `${transcript.slice(0, 120_000)}\n[...transcript truncated for single-call fallback...]`;
+        const transcriptPrompt = `${prompt}\n\nVIDEO TRANSCRIPT (har line ke shuru me [m:ss] timestamp hai — sections aur MCQ timestamps ke liye vahi istemal karo):\n${safeSingleShotTranscript}`;
         for (const candidate of otherPool) {
           const leftMs = VN_WALL_BUDGET_MS - (Date.now() - t0);
           if (leftMs < 10_000) break;

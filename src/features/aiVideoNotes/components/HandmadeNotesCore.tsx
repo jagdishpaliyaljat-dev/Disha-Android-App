@@ -2,9 +2,9 @@ import * as React from 'react'
 import type { NoteTable, SectionVisual } from '../lib/types'
 import {
   getTopicPenTheme,
-  renderStudentHighlightedText,
   type TopicPenTheme,
 } from '../lib/studentHighlight'
+import { NotesMathText } from './NotesMathText'
 
 /**
  * Slightly organic hand-drawn pen underline stroke (single or double).
@@ -179,7 +179,7 @@ export function HandmadeVisualDiagram({
   const isFlow = visual.kind === 'flow' || visual.kind === 'cycle'
   return (
     <div
-      className="hm-card mt-4 rounded-xl border-[1.5px] border-dashed px-3.5 py-3 sm:px-4 sm:py-3.5"
+      className="hm-card hm-diagram-box mt-4 rounded-xl border-[1.5px] border-dashed px-3.5 py-3 sm:px-4 sm:py-3.5"
       style={{
         backgroundColor: theme.softBg,
         borderColor: theme.border,
@@ -187,7 +187,7 @@ export function HandmadeVisualDiagram({
     >
       {visual.title && (
         <p
-          className="hm-hand mb-2.5 flex items-center gap-1.5 text-[13.5px] font-bold leading-[1.4]"
+          className="hm-hand hm-accent-text mb-2.5 flex items-center gap-1.5 text-[13.5px] font-bold leading-[1.4]"
           style={{ color: theme.inkHex }}
         >
           <span aria-hidden>✦</span>
@@ -200,7 +200,7 @@ export function HandmadeVisualDiagram({
           {visual.steps.map((step, i) => (
             <li key={i} className="flex flex-col items-stretch">
               <div
-                className="flex items-start gap-2.5 rounded-lg border-[1.4px] bg-[#FFFFFF] px-3 py-2"
+                className="hm-diagram-step flex items-start gap-2.5 rounded-lg border-[1.4px] bg-[#FFFFFF] px-3 py-2"
                 style={{ borderColor: theme.border }}
               >
                 <span
@@ -209,8 +209,8 @@ export function HandmadeVisualDiagram({
                 >
                   {i + 1}
                 </span>
-                <span className="hm-body min-w-0 flex-1 break-words text-[13.5px] font-medium leading-[1.6] text-[#1E3A8A]">
-                  {renderStudentHighlightedText(sanitize(step), { maxHighlights: 3 })}
+                <span className="hm-body hm-ink-body min-w-0 flex-1 break-words text-[13.5px] font-medium leading-[1.6] text-[#1E3A8A]">
+                  <NotesMathText text={sanitize(step)} highlight={{ maxHighlights: 3 }} />
                 </span>
               </div>
               {i < visual.steps.length - 1 && (
@@ -228,7 +228,7 @@ export function HandmadeVisualDiagram({
             return (
               <div
                 key={i}
-                className="flex items-start gap-2 rounded-lg border-[1.4px] bg-[#FFFFFF] px-3 py-2"
+                className="hm-diagram-step flex items-start gap-2 rounded-lg border-[1.4px] bg-[#FFFFFF] px-3 py-2"
                 style={{ borderColor: chipTheme.border }}
               >
                 <span
@@ -238,8 +238,8 @@ export function HandmadeVisualDiagram({
                 >
                   ▸
                 </span>
-                <span className="hm-body min-w-0 flex-1 break-words text-[13.5px] font-medium leading-[1.6] text-[#1E3A8A]">
-                  {renderStudentHighlightedText(sanitize(step), { maxHighlights: 3 })}
+                <span className="hm-body hm-ink-body min-w-0 flex-1 break-words text-[13.5px] font-medium leading-[1.6] text-[#1E3A8A]">
+                  <NotesMathText text={sanitize(step)} highlight={{ maxHighlights: 3 }} />
                 </span>
               </div>
             )
@@ -263,17 +263,17 @@ export function HandmadeTable({
   sanitize?: (s: string) => string
 }) {
   return (
-    <div className="hm-card mt-4 overflow-hidden rounded-lg border-[1.5px]" style={{ borderColor: theme.border }}>
+    <div className="hm-card hm-table-wrap mt-4 overflow-hidden rounded-lg border-[1.5px]" style={{ borderColor: theme.border }}>
       {table.title && (
         <div
-          className="border-b-[1.5px] px-3.5 py-2"
+          className="hm-table-title border-b-[1.5px] px-3.5 py-2"
           style={{
             backgroundColor: theme.softBg,
             borderBottomColor: theme.border,
           }}
         >
           <p
-            className="hm-hand text-[13.5px] font-bold leading-[1.35]"
+            className="hm-hand hm-accent-text text-[13.5px] font-bold leading-[1.35]"
             style={{ color: theme.inkHex }}
           >
             {sanitize(table.title)}
@@ -283,11 +283,11 @@ export function HandmadeTable({
       <div className="overflow-x-auto">
         <table className="hm-table w-full border-collapse text-left">
           <thead>
-            <tr style={{ backgroundColor: theme.tableHeaderBg }}>
+            <tr className="hm-table-head-row" style={{ backgroundColor: theme.tableHeaderBg }}>
               {table.headers.map((h, hi) => (
                 <th
                   key={hi}
-                  className="hm-hand border-b-[1.6px] border-r px-3 py-2 text-[12.5px] font-bold last:border-r-0"
+                  className="hm-hand hm-table-th border-b-[1.6px] border-r px-3 py-2 text-[12.5px] font-bold last:border-r-0"
                   style={{
                     color: theme.tableHeaderText,
                     borderBottomColor: theme.border,
@@ -303,23 +303,24 @@ export function HandmadeTable({
             {table.rows.map((row, ri) => (
               <tr
                 key={ri}
+                className={ri % 2 === 1 ? 'hm-table-row-alt' : 'hm-table-row'}
                 style={{ backgroundColor: ri % 2 === 1 ? '#F8FAFC' : '#FFFFFF' }}
               >
                 {row.map((cell, ci) => (
                   <td
                     key={ci}
-                    className={`hm-body border-b border-r px-3 py-2 align-top text-[13px] leading-[1.55] tabular-nums last:border-r-0 ${
-                      ci === 0 ? 'font-bold text-[#0F172A]' : 'text-[#1E3A8A]'
+                    className={`hm-body hm-table-td border-b border-r px-3 py-2 align-top text-[13px] leading-[1.55] tabular-nums last:border-r-0 ${
+                      ci === 0 ? 'hm-ink-strong font-bold text-[#0F172A]' : 'hm-ink-body text-[#1E3A8A]'
                     }`}
                     style={{
                       borderBottomColor: '#CBD5E1',
                       borderRightColor: '#E2E8F0',
                     }}
                   >
-                    {renderStudentHighlightedText(sanitize(cell), {
-                      maxHighlights: 2,
-                      includeParen: false,
-                    })}
+                    <NotesMathText
+                      text={sanitize(cell)}
+                      highlight={{ maxHighlights: 2, includeParen: false }}
+                    />
                   </td>
                 ))}
               </tr>
@@ -378,7 +379,7 @@ export function HandmadeStickyBox({
 
   return (
     <div
-      className={`hm-sticky hm-card relative mt-5 rounded-[6px] border-[1.4px] border-l-[4px] px-4 pb-3.5 pt-4 sm:px-5 ${
+      className={`hm-sticky hm-sticky-${tone} hm-card relative mt-5 rounded-[6px] border-[1.4px] border-l-[4px] px-4 pb-3.5 pt-4 sm:px-5 ${
         tilted ? 'hm-tilt' : ''
       } ${className}`}
       style={{
@@ -391,7 +392,7 @@ export function HandmadeStickyBox({
       <StickyTapeStrip tone={tone} />
       {title && (
         <p
-          className="hm-hand mb-2 flex items-center gap-1.5 text-[14px] font-bold leading-[1.3]"
+          className="hm-hand hm-sticky-title mb-2 flex items-center gap-1.5 text-[14px] font-bold leading-[1.3]"
           style={{ color: styles.accent }}
         >
           {icon}

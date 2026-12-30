@@ -1,22 +1,25 @@
 import * as React from 'react'
 import {
   ArrowLeft,
+  BookOpen,
   Check,
   CheckCircle2,
   Eye,
   EyeOff,
   FileDown,
   Lightbulb,
+  Moon,
   Play,
+  RotateCcw,
+  Search,
+  Sun,
   ThumbsDown,
   ThumbsUp,
+  X,
 } from 'lucide-react'
 import { formatDate, formatDuration, formatTime } from '../lib/format'
 import type { NoteRecord, NotesData, Section } from '../lib/types'
-import {
-  getTopicPenTheme,
-  renderStudentHighlightedText,
-} from '../lib/studentHighlight'
+import { getTopicPenTheme } from '../lib/studentHighlight'
 import {
   HandCircleBadge,
   HandmadeStickyBox,
@@ -26,6 +29,7 @@ import {
   HandUnderlineSvg,
 } from './HandmadeNotesCore'
 import { InAppVideoModal, isRealYouTubeId } from './InAppVideoModal'
+import { NotesMathText, StructuredExplanation } from './NotesMathText'
 import {
   getAIFeedback,
   setAIFeedback,
@@ -36,6 +40,7 @@ import { triggerHaptic } from '../../../utils/audioFeedback'
 
 export type NotesFontMode = 'hybrid' | 'handwritten' | 'clean'
 export type NotesPaperMode = 'ruled' | 'plain'
+export type NotesPaperTheme = 'white' | 'sepia' | 'dark'
 type ReadingScale = 'sm' | 'md' | 'lg'
 
 export interface NotesPrintOptions {
@@ -56,6 +61,8 @@ const PRINT_PREFS_STORAGE_KEY = 'disha_video_notes_print_prefs_v3'
 const DIGITAL_SCALE_KEY = 'disha_handmade_notes_scale_v1'
 const DIGITAL_FONT_KEY = 'disha_handmade_notes_font_v1'
 const DIGITAL_PAPER_KEY = 'disha_handmade_notes_paper_v1'
+const DIGITAL_THEME_KEY = 'disha_handmade_notes_theme_v1'
+const PAPER_THEME_ORDER: readonly NotesPaperTheme[] = ['white', 'sepia', 'dark']
 
 const READING_SCALE_CONFIG: Record<
   ReadingScale,
@@ -330,7 +337,7 @@ function HandmadeSectionBlock({
               {section.points.map((point, i) => (
                 <li
                   key={i}
-                  className={`hm-body flex items-start gap-2.5 text-[#1E3A8A] ${scale.body}`}
+                  className={`hm-body hm-ink-body flex items-start gap-2.5 text-[#1E3A8A] ${scale.body}`}
                 >
                   <span
                     aria-hidden
@@ -340,7 +347,7 @@ function HandmadeSectionBlock({
                     →
                   </span>
                   <span className="min-w-0 flex-1 break-words">
-                    {renderStudentHighlightedText(clean(point), { maxHighlights: 4 })}
+                    <NotesMathText text={clean(point)} highlight={{ maxHighlights: 4 }} />
                   </span>
                 </li>
               ))}
@@ -388,7 +395,7 @@ function HandmadeSectionBlock({
                     {sub.points.map((pt, pi) => (
                       <li
                         key={pi}
-                        className={`hm-body flex items-start gap-2 text-[#1E3A8A] ${scale.sub}`}
+                        className={`hm-body hm-ink-body flex items-start gap-2 text-[#1E3A8A] ${scale.sub}`}
                       >
                         <span
                           aria-hidden
@@ -397,7 +404,7 @@ function HandmadeSectionBlock({
                           –
                         </span>
                         <span className="min-w-0 flex-1 break-words">
-                          {renderStudentHighlightedText(clean(pt), { maxHighlights: 3 })}
+                          <NotesMathText text={clean(pt)} highlight={{ maxHighlights: 3 }} />
                         </span>
                       </li>
                     ))}
@@ -410,7 +417,7 @@ function HandmadeSectionBlock({
 
         {/* Definitions — soft purple/lavender notebook box */}
         {section.definitions && section.definitions.length > 0 && (
-          <div className="hm-card mt-5 rounded-lg border-[1.4px] border-l-[4px] border-[#C4B5FD] border-l-[#6D28D9] bg-[#F5F3FF] px-4 py-3">
+          <div className="hm-card hm-def-box mt-5 rounded-lg border-[1.4px] border-l-[4px] border-[#C4B5FD] border-l-[#6D28D9] bg-[#F5F3FF] px-4 py-3">
             <p className="hm-hand hm-keep-with-next mb-2 flex items-center gap-1.5 text-[13.5px] font-bold text-[#6D28D9]">
               <span aria-hidden>❖</span>
               <span>परिभाषाएँ</span>
@@ -418,11 +425,11 @@ function HandmadeSectionBlock({
             <dl className="space-y-2">
               {section.definitions.map((def, i) => (
                 <div key={i} className={`hm-body ${scale.sub}`}>
-                  <dt className="inline font-bold text-[#4C1D95] underline decoration-[#C4B5FD] decoration-[1.5px] underline-offset-[3px]">
+                  <dt className="hm-ink-strong inline font-bold text-[#4C1D95] underline decoration-[#C4B5FD] decoration-[1.5px] underline-offset-[3px]">
                     {clean(def.term)}:{' '}
                   </dt>
-                  <dd className="inline text-[#1E3A8A]">
-                    {renderStudentHighlightedText(clean(def.meaning), { maxHighlights: 3 })}
+                  <dd className="hm-ink-body inline text-[#1E3A8A]">
+                    <NotesMathText text={clean(def.meaning)} highlight={{ maxHighlights: 3 }} />
                   </dd>
                 </div>
               ))}
@@ -430,30 +437,30 @@ function HandmadeSectionBlock({
           </div>
         )}
 
-        {/* Formulas — sky-blue hand-boxed cards with red star */}
+        {/* Formulas — sky-blue hand-boxed cards with red star & KaTeX display math */}
         {section.formulas && section.formulas.length > 0 && (
           <div className="hm-avoid-break mt-5 space-y-2">
             <p className="hm-hand hm-keep-with-next flex items-center gap-1.5 text-[13.5px] font-bold text-[#0369A1]">
               <HandStarMark color="#DC2626" fill="#FEF08A" />
-              <span>प्रमुख सूत्र</span>
+              <span>प्रमुख सूत्र एवं समीकरण</span>
             </p>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {section.formulas.map((f, i) => (
                 <div
                   key={i}
-                  className="hm-card rounded-lg border-[1.5px] border-[#38BDF8] bg-[#F0F9FF] px-3.5 py-2.5"
+                  className="hm-card hm-formula-card rounded-lg border-[1.5px] border-[#38BDF8] bg-[#F0F9FF] px-3.5 py-2.5"
                 >
                   {f.name && (
                     <p className="hm-hand text-[12.5px] font-bold text-[#0369A1]">
                       {clean(f.name)}
                     </p>
                   )}
-                  <p className="hm-body mt-0.5 break-words text-[14.5px] font-bold leading-[1.55] text-[#0F172A] tabular-nums">
-                    {clean(f.formula)}
-                  </p>
+                  <div className="hm-body hm-ink-strong mt-1 break-words text-[15px] font-bold leading-[1.6] text-[#0F172A] tabular-nums">
+                    <NotesMathText text={clean(f.formula)} displayFormula />
+                  </div>
                   {f.note && (
-                    <p className="hm-body mt-0.5 text-[12.5px] leading-[1.5] text-[#334155]">
-                      {clean(f.note)}
+                    <p className="hm-body hm-ink-muted mt-1 whitespace-pre-line text-[12.5px] leading-[1.55] text-[#334155]">
+                      <NotesMathText text={clean(f.note)} />
                     </p>
                   )}
                 </div>
@@ -474,29 +481,35 @@ function HandmadeSectionBlock({
             />
           ))}
 
-        {/* Q&A Pairs — purple Q / green A hand badges */}
+        {/* Q&A Pairs — purple Q / green A hand badges with step-by-step math support */}
         {section.questions && section.questions.length > 0 && (
-          <div className="hm-card mt-5 rounded-lg border-[1.4px] border-dashed border-disha-purple-light bg-[#FAF5FF] px-4 py-3">
+          <div className="hm-card hm-qa-box mt-5 rounded-lg border-[1.4px] border-dashed border-disha-purple-light bg-[#FAF5FF] px-4 py-3">
             <p className="hm-hand hm-keep-with-next mb-2.5 text-[13.5px] font-bold text-[#6D28D9]">
-              {isPrint ? 'महत्वपूर्ण प्रश्नोत्तर' : 'वीडियो के महत्वपूर्ण प्रश्नोत्तर'}
+              {isPrint ? 'महत्वपूर्ण प्रश्नोत्तर' : 'वीडियो के महत्वपूर्ण प्रश्नोत्तर एवं हल'}
             </p>
             <div className="space-y-3 divide-y divide-dashed divide-[#DDD6FE]">
               {section.questions.map((qa, i) => (
-                <div key={i} className="space-y-1 pt-2.5 first:pt-0">
-                  <p className={`hm-body flex items-start gap-2 font-bold text-[#0F172A] ${scale.sub}`}>
+                <div key={i} className="space-y-1.5 pt-2.5 first:pt-0">
+                  <p className={`hm-body hm-ink-strong flex items-start gap-2 font-bold text-[#0F172A] ${scale.sub}`}>
                     <span className="hm-hand mt-[2px] inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-xs font-bold text-[#6D28D9]">
                       Q
                     </span>
-                    <span className="min-w-0 flex-1 break-words">{clean(qa.question)}</span>
+                    <span className="min-w-0 flex-1 break-words">
+                      <NotesMathText text={clean(qa.question)} />
+                    </span>
                   </p>
-                  <p className={`hm-body flex items-start gap-2 text-[#1E3A8A] ${scale.sub}`}>
+                  <div className={`hm-body hm-ink-body flex items-start gap-2 text-[#1E3A8A] ${scale.sub}`}>
                     <span className="hm-hand mt-[2px] inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-xs font-bold text-[#15803D]">
                       A
                     </span>
-                    <span className="min-w-0 flex-1 break-words">
-                      {renderStudentHighlightedText(clean(qa.answer), { maxHighlights: 3 })}
-                    </span>
-                  </p>
+                    <div className="min-w-0 flex-1 break-words">
+                      <StructuredExplanation
+                        text={clean(qa.answer)}
+                        compact
+                        highlight={{ maxHighlights: 3 }}
+                      />
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
@@ -521,7 +534,7 @@ function HandmadeSectionBlock({
                     ★
                   </span>
                   <span className="min-w-0 flex-1 break-words">
-                    {renderStudentHighlightedText(clean(tip), { maxHighlights: 3 })}
+                    <NotesMathText text={clean(tip)} highlight={{ maxHighlights: 3 }} />
                   </span>
                 </li>
               ))}
@@ -537,7 +550,7 @@ function HandmadeSectionBlock({
             icon={<Lightbulb className="h-4 w-4 shrink-0 text-[#DC2626]" aria-hidden />}
           >
             <p className={`hm-body font-medium text-[#7F1D1D] ${scale.sub}`}>
-              {renderStudentHighlightedText(clean(section.examTip), { maxHighlights: 3 })}
+              <NotesMathText text={clean(section.examTip)} highlight={{ maxHighlights: 3 }} />
             </p>
           </HandmadeStickyBox>
         )}
@@ -662,14 +675,14 @@ function HandmadeNotebookDocument({
               return (
                 <div
                   key={i}
-                  className="hm-card rounded-lg border-[1.2px] border-dashed border-[#CBD5E1] bg-[#FFFFFF] px-3.5 py-3"
+                  className="hm-card hm-mcq-card rounded-lg border-[1.2px] border-dashed border-[#CBD5E1] bg-[#FFFFFF] px-3.5 py-3"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <p className={`hm-body min-w-0 flex-1 font-bold text-[#0F172A] ${scale.sub}`}>
+                    <p className={`hm-body hm-ink-strong min-w-0 flex-1 font-bold text-[#0F172A] ${scale.sub}`}>
                       <span className="hm-hand mr-1.5 font-bold text-[#6D28D9] tabular-nums">
                         प्रश्न {i + 1}.
                       </span>
-                      {clean(mcq.question)}
+                      <NotesMathText text={clean(mcq.question)} />
                     </p>
                     {!isPrint && (
                       <DigitalTimestampPill
@@ -688,43 +701,47 @@ function HandmadeNotebookDocument({
                           key={oi}
                           className={`hm-body flex items-start gap-2 rounded-md px-2 py-1 ${scale.sub} ${
                             isCorrect
-                              ? 'bg-[#DCFCE7] font-bold text-[#14532D]'
-                              : 'text-[#1E3A8A]'
+                              ? 'hm-mcq-opt-correct bg-[#DCFCE7] font-bold text-[#14532D]'
+                              : 'hm-ink-body text-[#1E3A8A]'
                           }`}
                         >
                           <span className="hm-omr" aria-hidden />
-                          <span className="shrink-0 font-bold text-[#0F172A]">
+                          <span className="hm-ink-strong shrink-0 font-bold text-[#0F172A]">
                             {letters[oi] || oi + 1}.
                           </span>
-                          <span className="min-w-0 flex-1 break-words">{clean(opt)}</span>
+                          <span className="min-w-0 flex-1 break-words">
+                            <NotesMathText text={clean(opt)} />
+                          </span>
                         </li>
                       )
                     })}
                   </ol>
 
                   {showAnswer ? (
-                    <div className="mt-2.5 rounded-md border-l-[3px] border-[#15803D] bg-[#F0FDF4] px-3 py-2">
+                    <div className="hm-mcq-answer-box mt-2.5 space-y-1.5 rounded-md border-l-[3px] border-[#15803D] bg-[#F0FDF4] px-3 py-2">
                       <p className="hm-body flex items-start gap-1.5 text-[13px] font-bold text-[#15803D]">
                         <CheckCircle2 className="mt-[3px] h-3.5 w-3.5 shrink-0" aria-hidden />
                         <span>
                           उत्तर: {letters[mcq.correctIndex] || mcq.correctIndex + 1}.{' '}
-                          {clean(mcq.options[mcq.correctIndex])}
+                          <NotesMathText text={clean(mcq.options[mcq.correctIndex])} />
                         </span>
                       </p>
                       {mcq.explanation && (
-                        <p className="hm-body mt-1 text-[12.5px] leading-[1.6] text-[#1E3A8A]">
-                          <span className="font-bold text-[#15803D]">हल: </span>
-                          {renderStudentHighlightedText(clean(mcq.explanation), {
-                            maxHighlights: 2,
-                          })}
-                        </p>
+                        <div className="hm-body hm-ink-body text-[12.5px] leading-[1.6] text-[#1E3A8A]">
+                          <span className="mb-0.5 inline-block font-bold text-[#15803D]">व्याख्या / हल:</span>
+                          <StructuredExplanation
+                            text={clean(mcq.explanation)}
+                            compact
+                            highlight={{ maxHighlights: 2 }}
+                          />
+                        </div>
                       )}
                     </div>
                   ) : !isPrint ? (
                     <button
                       type="button"
                       onClick={() => toggleReveal(i)}
-                      className="mt-2.5 inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#93C5FD] bg-[#EFF6FF] px-3 text-[12px] font-bold text-[#1D4ED8] hover:bg-[#DBEAFE] cursor-pointer"
+                      className="mt-2.5 inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#93C5FD] bg-[#EFF6FF] px-3 text-[12px] font-bold text-[#1D4ED8] hover:bg-[#DBEAFE] cursor-pointer"
                     >
                       <Eye className="h-3.5 w-3.5" aria-hidden />
                       <span>उत्तर देखें</span>
@@ -755,16 +772,22 @@ function HandmadeNotebookDocument({
                   </span>
                 ))}
               </div>
-              <div className="mt-2.5 space-y-1.5">
+              <div className="mt-2.5 space-y-2">
                 {data.mcqs.map((mcq, i) => (
-                  <p key={i} className="hm-body text-[12px] leading-[1.58] text-[#1E3A8A]">
-                    <span className="mr-1 font-bold text-[#15803D] tabular-nums">{i + 1}.</span>
-                    <span className="font-bold text-[#0F172A]">
-                      {letters[mcq.correctIndex] || mcq.correctIndex + 1}.{' '}
-                      {clean(mcq.options[mcq.correctIndex])}
-                    </span>
-                    {mcq.explanation ? ` — ${clean(mcq.explanation)}` : ''}
-                  </p>
+                  <div key={i} className="hm-body text-[12px] leading-[1.58] text-[#1E3A8A]">
+                    <p>
+                      <span className="mr-1 font-bold text-[#15803D] tabular-nums">{i + 1}.</span>
+                      <span className="font-bold text-[#0F172A]">
+                        {letters[mcq.correctIndex] || mcq.correctIndex + 1}.{' '}
+                        <NotesMathText text={clean(mcq.options[mcq.correctIndex])} />
+                      </span>
+                    </p>
+                    {mcq.explanation && (
+                      <div className="ml-4 mt-0.5">
+                        <StructuredExplanation text={clean(mcq.explanation)} compact />
+                      </div>
+                    )}
+                  </div>
                 ))}
               </div>
             </div>
@@ -798,7 +821,7 @@ function HandmadeNotebookDocument({
                 >
                   <span className="hm-check" aria-hidden />
                   <span className="min-w-0 flex-1 break-words">
-                    {renderStudentHighlightedText(clean(line), { maxHighlights: 3 })}
+                    <NotesMathText text={clean(line)} highlight={{ maxHighlights: 3 }} />
                   </span>
                 </li>
               ))}
@@ -843,7 +866,7 @@ function HandmadeNotebookDocument({
 
         {/* Centered Title with thick Yellow Highlighter Swash + Hand-drawn Double Underline */}
         <div className="mt-4 text-center">
-          <h1 className={`hm-hand mx-auto max-w-[96%] font-bold text-[#0F172A] ${scale.h1}`}>
+          <h1 className={`hm-hand hm-ink-strong mx-auto max-w-[96%] font-bold text-[#0F172A] ${scale.h1}`}>
             <span className="hm-title-swash">{displayTitle}</span>
           </h1>
           <HandUnderlineSvg color="#DC2626" double className="mx-auto mt-1.5 max-w-[78%]" />
@@ -856,8 +879,8 @@ function HandmadeNotebookDocument({
             title="एक झलक (सार)"
             icon={<HandStarMark color="#1D4ED8" fill="#BAE6FD" />}
           >
-            <p className={`hm-body text-[#1E3A8A] ${scale.sub}`}>
-              {renderStudentHighlightedText(clean(data.overview), { maxHighlights: 4 })}
+            <p className={`hm-body hm-ink-body text-[#1E3A8A] ${scale.sub}`}>
+              <NotesMathText text={clean(data.overview)} highlight={{ maxHighlights: 4 }} />
             </p>
           </HandmadeStickyBox>
         )}
@@ -867,7 +890,7 @@ function HandmadeNotebookDocument({
       {(data.sections.length > 0 || data.mcqs.length > 0 || data.summary.length > 0) && (
         <nav
           aria-label="विषय सूची"
-          className="hm-card mt-5 rounded-lg border-[1.4px] border-[#93C5FD] bg-[#F8FAFC] px-4 py-3"
+          className="hm-card hm-index-box mt-5 rounded-lg border-[1.4px] border-[#93C5FD] bg-[#F8FAFC] px-4 py-3"
         >
           <div className="hm-keep-with-next mb-2 flex items-baseline justify-between border-b-[1.5px] border-dashed border-[#93C5FD] pb-1.5">
             <h2 className="hm-hand text-[15px] font-bold text-[#1D4ED8]">
@@ -1071,16 +1094,28 @@ export async function printNotes(record: NoteRecord): Promise<boolean> {
  * interactive timestamps ONLY here, font mode switcher, ruled/plain switch,
  * A-/A/A+ scale stepper, and quick-jump topic chips.
  */
+const FEEDBACK_REASONS_KEY = 'disha_video_notes_fb_reasons_v1'
+const FEEDBACK_REASON_OPTIONS = [
+  'गलत तथ्य',
+  'अधूरे नोट्स',
+  'व्याख्या कमज़ोर',
+  'कम MCQ',
+  'गलत टाइमस्टैम्प',
+  'गणित/फ़ॉर्मूला',
+] as const
+
 export function NotesView({
   record,
   onBack,
   onPractice,
   onPrint,
+  onRegenerate,
 }: {
   record: NoteRecord
   onBack: () => void
   onPractice: () => void
   onPrint: () => void
+  onRegenerate?: () => void
 }) {
   const data: NotesData = record.data
   const [videoAt, setVideoAt] = React.useState<number | null>(null)
@@ -1093,6 +1128,9 @@ export function NotesView({
   const [paperMode, setPaperMode] = React.useState<NotesPaperMode>(() =>
     readLocal(DIGITAL_PAPER_KEY, ['ruled', 'plain'] as const, 'ruled'),
   )
+  const [paperTheme, setPaperTheme] = React.useState<NotesPaperTheme>(() =>
+    readLocal(DIGITAL_THEME_KEY, PAPER_THEME_ORDER, 'white'),
+  )
   const [readProgress, setReadProgress] = React.useState(0)
   const [activeNavId, setActiveNavId] = React.useState<string>(() =>
     data.sections.length > 0
@@ -1101,12 +1139,26 @@ export function NotesView({
         ? 'note-sec-mcqs'
         : 'note-sec-summary',
   )
+  const [showSearch, setShowSearch] = React.useState(false)
+  const [inNoteQuery, setInNoteQuery] = React.useState('')
+  const chipRailRef = React.useRef<HTMLDivElement | null>(null)
   const [feedback, setFeedback] = React.useState<AIFeedbackRating | null>(() =>
     getAIFeedback('video_notes', record.id),
   )
+  const [selectedReasons, setSelectedReasons] = React.useState<string[]>(() => {
+    if (typeof localStorage === 'undefined') return []
+    try {
+      const map = JSON.parse(localStorage.getItem(FEEDBACK_REASONS_KEY) || '{}') as Record<string, string[]>
+      return Array.isArray(map[record.id]) ? map[record.id] : []
+    } catch {
+      return []
+    }
+  })
 
   React.useEffect(() => {
     setFeedback(getAIFeedback('video_notes', record.id))
+    setShowSearch(false)
+    setInNoteQuery('')
   }, [record.id])
 
   React.useEffect(() => {
@@ -1131,6 +1183,112 @@ export function NotesView({
       if (rafId !== null) window.cancelAnimationFrame(rafId)
     }
   }, [])
+
+  // Auto-highlight active topic chip as student scrolls through long notes
+  React.useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return
+    const ids = [
+      ...data.sections.map((_, idx) => `note-sec-${idx}`),
+      ...(data.mcqs.length > 0 ? ['note-sec-mcqs'] : []),
+      ...(data.summary.length > 0 ? ['note-sec-summary'] : []),
+    ]
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el))
+    if (elements.length === 0) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+        if (visible[0]?.target?.id) {
+          setActiveNavId(visible[0].target.id)
+        }
+      },
+      { rootMargin: '-18% 0px -65% 0px', threshold: [0, 0.1] },
+    )
+    for (const el of elements) observer.observe(el)
+    return () => observer.disconnect()
+  }, [record.id, data.sections.length, data.mcqs.length, data.summary.length])
+
+  // Keep the active topic chip gently scrolled into view horizontally
+  React.useEffect(() => {
+    const rail = chipRailRef.current
+    if (!rail) return
+    const activeBtn = rail.querySelector(`[data-chip-id="${activeNavId}"]`) as HTMLElement | null
+    if (!activeBtn) return
+    const targetLeft = activeBtn.offsetLeft - rail.clientWidth / 2 + activeBtn.offsetWidth / 2
+    if (typeof rail.scrollTo === 'function') {
+      rail.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' })
+    }
+  }, [activeNavId])
+
+  const inNoteMatches = React.useMemo(() => {
+    const q = inNoteQuery.trim().toLowerCase()
+    if (q.length < 2) return []
+    const hits: Array<{ id: string; label: string; snippet: string }> = []
+    data.sections.forEach((sec, idx) => {
+      const secId = `note-sec-${idx}`
+      const haystack: string[] = [
+        sec.heading,
+        ...sec.points,
+        ...(sec.definitions || []).map((d) => `${d.term}: ${d.meaning}`),
+        ...(sec.formulas || []).map((f) => `${f.name || ''} ${f.formula} ${f.note || ''}`),
+        ...(sec.questions || []).map((qa) => `${qa.question} ${qa.answer}`),
+        ...(sec.yaadRakho || []),
+        sec.examTip || '',
+      ]
+      const found = haystack.find((s) => s.toLowerCase().includes(q))
+      if (found) {
+        hits.push({
+          id: secId,
+          label: `${String(idx + 1).padStart(2, '0')} · ${sec.heading}`,
+          snippet: found.length > 90 ? `${found.slice(0, 88)}…` : found,
+        })
+      }
+    })
+    const mcqMatch = data.mcqs.find(
+      (m) =>
+        m.question.toLowerCase().includes(q) ||
+        m.explanation.toLowerCase().includes(q) ||
+        m.options.some((o) => o.toLowerCase().includes(q)),
+    )
+    if (mcqMatch) {
+      hits.push({
+        id: 'note-sec-mcqs',
+        label: 'अभ्यास प्रश्न (MCQs)',
+        snippet: mcqMatch.question.length > 90 ? `${mcqMatch.question.slice(0, 88)}…` : mcqMatch.question,
+      })
+    }
+    const sumMatch = data.summary.find((s) => s.toLowerCase().includes(q))
+    if (sumMatch) {
+      hits.push({
+        id: 'note-sec-summary',
+        label: 'Quick Revision',
+        snippet: sumMatch.length > 90 ? `${sumMatch.slice(0, 88)}…` : sumMatch,
+      })
+    }
+    return hits
+  }, [inNoteQuery, data])
+
+  const toggleFeedbackReason = (reason: string) => {
+    triggerHaptic('light')
+    setSelectedReasons((prev) => {
+      const next = prev.includes(reason) ? prev.filter((r) => r !== reason) : [...prev, reason]
+      if (typeof localStorage !== 'undefined') {
+        try {
+          const map = JSON.parse(localStorage.getItem(FEEDBACK_REASONS_KEY) || '{}') as Record<string, string[]>
+          map[record.id] = next
+          localStorage.setItem(FEEDBACK_REASONS_KEY, JSON.stringify(map))
+        } catch {
+          /* ignore */
+        }
+      }
+      return next
+    })
+    showAppToast('धन्यवाद! आपका कारण सेव हो गया।', 'info', 'Feedback Saved')
+  }
 
   const cycleScale = (dir: -1 | 1) => {
     triggerHaptic('light')
@@ -1158,6 +1316,12 @@ export function NotesView({
       writeLocal(DIGITAL_PAPER_KEY, next)
       return next
     })
+  }
+
+  const selectPaperTheme = (next: NotesPaperTheme) => {
+    triggerHaptic('light')
+    setPaperTheme(next)
+    writeLocal(DIGITAL_THEME_KEY, next)
   }
 
   const handleFeedback = (rating: AIFeedbackRating) => {
@@ -1219,6 +1383,23 @@ export function NotesView({
             </div>
           </div>
 
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('light')
+              setShowSearch((prev) => !prev)
+            }}
+            aria-expanded={showSearch}
+            aria-label="नोट्स में खोजें"
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+              showSearch
+                ? 'border-disha-purple bg-disha-purple text-white'
+                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200'
+            }`}
+          >
+            {showSearch ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+          </button>
+
           <div
             role="group"
             aria-label="Reading font size"
@@ -1229,11 +1410,11 @@ export function NotesView({
               onClick={() => cycleScale(-1)}
               disabled={scaleKey === 'sm'}
               aria-label="Decrease font size"
-              className="flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-bold text-slate-700 hover:bg-white disabled:opacity-35 cursor-pointer dark:text-slate-200 dark:hover:bg-white/10"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-[12px] font-bold text-slate-700 hover:bg-white disabled:opacity-35 cursor-pointer dark:text-slate-200 dark:hover:bg-white/10"
             >
               A−
             </button>
-            <span className="min-w-[18px] text-center text-xs font-bold text-blue-700 dark:text-sky-300">
+            <span className="min-w-[20px] text-center text-xs font-bold text-blue-700 dark:text-sky-300">
               {READING_SCALE_CONFIG[scaleKey].label}
             </span>
             <button
@@ -1241,12 +1422,65 @@ export function NotesView({
               onClick={() => cycleScale(1)}
               disabled={scaleKey === 'lg'}
               aria-label="Increase font size"
-              className="flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-bold text-slate-700 hover:bg-white disabled:opacity-35 cursor-pointer dark:text-slate-200 dark:hover:bg-white/10"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-[12px] font-bold text-slate-700 hover:bg-white disabled:opacity-35 cursor-pointer dark:text-slate-200 dark:hover:bg-white/10"
             >
               A+
             </button>
           </div>
         </div>
+        {showSearch && (
+          <div className="border-t border-slate-200/70 bg-slate-50/95 px-3 py-2 dark:border-white/10 dark:bg-ink-900">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={inNoteQuery}
+                onChange={(e) => setInNoteQuery(e.target.value)}
+                placeholder="नोट्स में शब्द, सूत्र, तारीख या प्रश्न खोजें…"
+                autoFocus
+                className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white pl-9 pr-9 text-xs sm:text-sm text-slate-900 outline-none focus:border-disha-purple dark:border-white/15 dark:bg-ink-800 dark:text-white"
+              />
+              {inNoteQuery && (
+                <button
+                  type="button"
+                  onClick={() => setInNoteQuery('')}
+                  aria-label="खोज साफ़ करें"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+            {inNoteQuery.trim().length >= 2 && (
+              <div className="mt-2 max-h-52 space-y-1 overflow-y-auto">
+                {inNoteMatches.length === 0 ? (
+                  <p className="px-1 py-1.5 text-xs text-slate-500 dark:text-slate-400">
+                    “{inNoteQuery}” से कोई परिणाम नहीं मिला।
+                  </p>
+                ) : (
+                  inNoteMatches.map((hit) => (
+                    <button
+                      key={hit.id}
+                      type="button"
+                      onClick={() => {
+                        scrollToTarget(hit.id)
+                        setShowSearch(false)
+                      }}
+                      className="w-full rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-left hover:border-disha-purple/50 cursor-pointer dark:border-white/10 dark:bg-ink-800"
+                    >
+                      <p className="text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light">
+                        {hit.label}
+                      </p>
+                      <p className="mt-0.5 truncate text-[11.5px] text-slate-600 dark:text-slate-300">
+                        {hit.snippet}
+                      </p>
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+        )}
         <div aria-hidden className="h-[2px] w-full bg-transparent">
           <div
             className="h-full bg-gradient-to-r from-[#1D4ED8] via-[#7C3AED] to-[#DC2626] transition-[width] duration-150 ease-out"
@@ -1281,36 +1515,77 @@ export function NotesView({
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={cycleFont}
-            className="min-h-[34px] rounded-full border border-slate-200 bg-white px-3 text-[11.5px] font-semibold text-slate-700 hover:border-blue-400 cursor-pointer dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
+            className="min-h-[38px] rounded-full border border-slate-200 bg-white px-3 text-[11.5px] font-semibold text-slate-700 hover:border-blue-400 cursor-pointer dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
           >
             {FONT_LABEL[fontMode]}
           </button>
           <button
             type="button"
             onClick={togglePaper}
-            className="min-h-[34px] rounded-full border border-slate-200 bg-white px-3 text-[11.5px] font-semibold text-slate-700 hover:border-rose-300 cursor-pointer dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
+            className="min-h-[38px] rounded-full border border-slate-200 bg-white px-3 text-[11.5px] font-semibold text-slate-700 hover:border-rose-300 cursor-pointer dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
           >
             {paperMode === 'ruled' ? 'Ruled Copy' : 'Plain A4'}
           </button>
+          <div
+            role="group"
+            aria-label="रीडिंग पेपर थीम"
+            className="flex items-center gap-0.5 rounded-full border border-slate-200 bg-slate-100 p-0.5 dark:border-white/15 dark:bg-white/[0.06]"
+          >
+            {(
+              [
+                { id: 'white', label: 'सफ़ेद', icon: Sun },
+                { id: 'sepia', label: 'सेपिया', icon: BookOpen },
+                { id: 'dark', label: 'डार्क', icon: Moon },
+              ] as const
+            ).map((opt) => {
+              const Icon = opt.icon
+              const active = paperTheme === opt.id
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => selectPaperTheme(opt.id)}
+                  aria-pressed={active}
+                  title={`${opt.label} पेपर मोड`}
+                  className={`inline-flex min-h-[34px] items-center gap-1 rounded-full px-2.5 text-[11px] font-bold transition-colors cursor-pointer ${
+                    active
+                      ? opt.id === 'sepia'
+                        ? 'bg-[#FBF3E4] text-[#5C3D2E] shadow-2xs ring-1 ring-[#C9A66B]'
+                        : opt.id === 'dark'
+                          ? 'bg-[#1E293B] text-[#F1F5F9] shadow-2xs ring-1 ring-sky-400/50'
+                          : 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-300'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span>{opt.label}</span>
+                </button>
+              )
+            })}
+          </div>
         </div>
       </div>
 
-      {/* Horizontal Topic Quick-Jump Chips */}
+      {/* Sticky Scroll-Synced Horizontal Topic Quick-Jump Chips */}
       {jumpChips.length > 1 && (
-        <div className="-mx-3.5 sm:mx-0 overflow-x-auto no-scrollbar px-3.5 sm:px-0">
-          <div className="flex w-max items-center gap-1.5 py-0.5">
+        <div
+          ref={chipRailRef}
+          className="sticky top-[54px] z-10 -mx-3.5 sm:mx-0 overflow-x-auto no-scrollbar bg-[var(--disha-bg-canvas)]/92 px-3.5 py-1.5 backdrop-blur-sm dark:bg-ink-900/92 sm:px-0"
+        >
+          <div className="flex w-max items-center gap-1.5">
             {jumpChips.map((chip) => {
               const isActive = activeNavId === chip.id
               return (
                 <button
                   key={chip.id}
+                  data-chip-id={chip.id}
                   type="button"
                   onClick={() => scrollToTarget(chip.id)}
-                  className={`max-w-[190px] truncate rounded-full border px-3 py-1 text-[12px] font-semibold transition-colors cursor-pointer ${
+                  className={`max-w-[190px] truncate rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer ${
                     isActive
                       ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
                       : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300 dark:border-white/15 dark:bg-white/[0.05] dark:text-slate-300'
@@ -1324,10 +1599,11 @@ export function NotesView({
         </div>
       )}
 
-      {/* ALWAYS Crisp White A4 Handmade Notebook Sheet (both Light & Dark app themes!) */}
+      {/* A4 Handmade Notebook Sheet — supports White / Sepia / Dark Night Reading */}
       <article
         data-font-mode={fontMode}
         data-paper={paperMode}
+        data-paper-theme={paperTheme}
         className="ai-handmade-sheet overflow-hidden rounded-xl border border-slate-300/90 shadow-[0_6px_28px_rgba(15,23,42,0.09)] dark:border-white/15"
       >
         <HandmadeNotebookDocument
@@ -1340,41 +1616,83 @@ export function NotesView({
         />
       </article>
 
-      {/* Theme-aware Feedback Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-ink-800">
-        <span className="text-[13px] font-medium text-slate-700 dark:text-slate-200">
-          क्या ये हैंडमेड नोट्स आपको पसंद आए?
-        </span>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => handleFeedback('up')}
-            aria-label="Helpful notes"
-            aria-pressed={feedback === 'up'}
-            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-semibold cursor-pointer ${
-              feedback === 'up'
-                ? 'border-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
-                : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-300'
-            }`}
-          >
-            <ThumbsUp className={`h-3.5 w-3.5 ${feedback === 'up' ? 'fill-current' : ''}`} />
-            <span>Helpful</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleFeedback('down')}
-            aria-label="Notes need improvement"
-            aria-pressed={feedback === 'down'}
-            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-semibold cursor-pointer ${
-              feedback === 'down'
-                ? 'border-rose-400 bg-rose-50 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'
-                : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-300'
-            }`}
-          >
-            <ThumbsDown className={`h-3.5 w-3.5 ${feedback === 'down' ? 'fill-current' : ''}`} />
-            <span>Improve</span>
-          </button>
+      {/* Theme-aware Feedback Bar with Actionable Reason Chips */}
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-ink-800">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="text-[13px] font-medium text-slate-700 dark:text-slate-200">
+            क्या ये हैंडमेड नोट्स आपको पसंद आए?
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleFeedback('up')}
+              aria-label="Helpful notes"
+              aria-pressed={feedback === 'up'}
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-semibold cursor-pointer ${
+                feedback === 'up'
+                  ? 'border-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+                  : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-300'
+              }`}
+            >
+              <ThumbsUp className={`h-3.5 w-3.5 ${feedback === 'up' ? 'fill-current' : ''}`} />
+              <span>Helpful</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleFeedback('down')}
+              aria-label="Notes need improvement"
+              aria-pressed={feedback === 'down'}
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-semibold cursor-pointer ${
+                feedback === 'down'
+                  ? 'border-rose-400 bg-rose-50 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'
+                  : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-300'
+              }`}
+            >
+              <ThumbsDown className={`h-3.5 w-3.5 ${feedback === 'down' ? 'fill-current' : ''}`} />
+              <span>Improve</span>
+            </button>
+          </div>
         </div>
+
+        {feedback === 'down' && (
+          <div className="space-y-2.5 border-t border-slate-100 pt-2.5 dark:border-white/10">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              क्या सुधारना चाहिए? (चुनें)
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {FEEDBACK_REASON_OPTIONS.map((reason) => {
+                const picked = selectedReasons.includes(reason)
+                return (
+                  <button
+                    key={reason}
+                    type="button"
+                    onClick={() => toggleFeedbackReason(reason)}
+                    aria-pressed={picked}
+                    className={`min-h-[32px] rounded-full border px-3 text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                      picked
+                        ? 'border-rose-500 bg-rose-500/12 text-rose-700 dark:text-rose-200'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-rose-300 dark:border-white/15 dark:bg-white/[0.05] dark:text-slate-300'
+                    }`}
+                  >
+                    {reason}
+                  </button>
+                )
+              })}
+            </div>
+            {onRegenerate && !data.videoId.startsWith('disha_') && (
+              <div className="pt-0.5">
+                <button
+                  type="button"
+                  onClick={onRegenerate}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-bold text-white cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>नए सिरे से बनाएँ (Regenerate)</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <p className="px-1 text-center text-[12px] text-slate-500 dark:text-slate-400">
@@ -1415,6 +1733,7 @@ export function NotesPrintSheet({
     <div
       data-font-mode={merged.style}
       data-paper={merged.paper}
+      data-paper-theme="white"
       data-layout={merged.layout}
       className="ai-handmade-sheet ai-notes-print-sheet mx-auto w-full max-w-[820px]"
     >

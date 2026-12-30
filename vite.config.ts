@@ -107,6 +107,15 @@ export default defineConfig(({ command }) => {
           display: 'standalone',
           start_url: '/',
           scope: '/',
+          share_target: {
+            action: '/?shared=1',
+            method: 'GET',
+            params: {
+              title: 'title',
+              text: 'text',
+              url: 'url',
+            },
+          },
           icons: [
             {
               src: '/pwa-192x192.png',

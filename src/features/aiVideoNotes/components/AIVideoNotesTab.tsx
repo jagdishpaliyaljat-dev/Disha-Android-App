@@ -41,6 +41,7 @@ import {
 } from '../../../utils/admobService'
 import {
   addVideoNotesCoinsAsync,
+  calculateVideoCoinCost,
   getVideoNotesCoinRules,
   getVideoNotesCoins,
   syncCoinWalletFromCloud,
@@ -50,14 +51,29 @@ import {
   clearFinishedVideoNotesJob,
   clearInterruptedVideoNotesJob,
   getInterruptedVideoNotesJob,
+  getSavedPartialChunks,
   startBackgroundVideoNotesJob,
   subscribeVideoNotesJob,
   type PersistedVideoNotesJob,
 } from '../lib/backgroundJob'
-import { deleteNote, findCachedNote, listNotes, saveAttempt } from '../lib/engine'
+import {
+  deleteNote,
+  estimateProcessingSeconds,
+  estimateVideoNotesPlan,
+  findCachedNote,
+  listAttempts,
+  listNotes,
+  saveAttempt,
+  type VideoNotesEstimate,
+} from '../lib/engine'
+import {
+  SHARED_YOUTUBE_EVENT,
+  consumePendingSharedYouTube,
+  type SharedYouTubePayload,
+} from '../lib/shareIntent'
 import { formatDuration, relativeDate, youtubeThumbCandidates } from '../lib/format'
 import { parseYouTubePlaylistUrl, parseYouTubeUrl } from '../lib/youtube'
-import type { GenerateOptions, McqCountPref, NoteRecord, NotesLang, NotesStyle } from '../lib/types'
+import type { Attempt, GenerateOptions, McqCountPref, NoteRecord, NotesLang, NotesStyle } from '../lib/types'
 import {
   NotesPrintSheet,
   NotesView,
@@ -67,6 +83,7 @@ import {
   type NotesPrintOptions,
 } from './NotesView'
 import { PracticeView, type PracticeResultData } from './PracticeView'
+import { NotesMathText, StructuredExplanation } from './NotesMathText'
 
 type View = 'home' | 'processing' | 'notes' | 'practice' | 'result' | 'print'
 
@@ -93,6 +110,16 @@ function formatElapsed(sec: number): string {
   const m = Math.floor(sec / 60)
   const s = sec % 60
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
+function formatEstimateRange(minSec: number, maxSec: number): string {
+  if (maxSec < 60) {
+    return `~${minSec}–${maxSec} सेकंड`
+  }
+  const minM = Math.max(1, Math.round(minSec / 60))
+  const maxM = Math.max(minM, Math.round(maxSec / 60))
+  if (minM === maxM) return `~${minM} मिनट`
+  return `~${minM}–${maxM} मिनट`
 }
 
 function YouTubeThumbnailImg({
@@ -600,6 +627,8 @@ export function AIVideoNotesTab({
   const [chunkCounts, setChunkCounts] = React.useState<{ done: number; total: number }>({ done: 0, total: 0 })
   const [search, setSearch] = React.useState('')
   const [langFilter, setLangFilter] = React.useState<'all' | NotesLang>('all')
+  const [sortMode, setSortMode] = React.useState<'recent' | 'lowest_score' | 'most_mcqs'>('recent')
+  const [attempts, setAttempts] = React.useState<Attempt[]>([])
   const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(null)
   const [practiceIndices, setPracticeIndices] = React.useState<number[]>([])
   const [lastResult, setLastResult] = React.useState<PracticeResultData | null>(null)
@@ -607,6 +636,10 @@ export function AIVideoNotesTab({
   const [cachedMatch, setCachedMatch] = React.useState<NoteRecord | null>(null)
   const [processingTarget, setProcessingTarget] = React.useState<{ videoId?: string; title?: string } | null>(null)
   const [interruptedJob, setInterruptedJob] = React.useState<PersistedVideoNotesJob | null>(null)
+  const [savedPartialCount, setSavedPartialCount] = React.useState(0)
+  const [planEstimate, setPlanEstimate] = React.useState<VideoNotesEstimate | null>(null)
+  const [isEstimating, setIsEstimating] = React.useState(false)
+  const [manualDurationMin, setManualDurationMin] = React.useState<number>(0)
   const [userProfile, setUserProfile] = React.useState(() => loadUserProfile())
   const isLoggedIn = isProfileAuthenticated(userProfile)
   const userId = userProfile?.id || (userProfile as { uid?: string } | null)?.uid || 'guest'
@@ -670,7 +703,9 @@ export function AIVideoNotesTab({
   }, [userId])
 
   const refresh = React.useCallback(async () => {
-    setRecords(await listNotes())
+    const [nextNotes, nextAttempts] = await Promise.all([listNotes(), listAttempts()])
+    setRecords(nextNotes)
+    setAttempts(nextAttempts)
   }, [])
 
   React.useEffect(() => {
@@ -725,7 +760,8 @@ export function AIVideoNotesTab({
   }, [isPro, refresh, userId])
 
   // If the OS killed the tab mid-generation before completion, check whether
-  // notes actually finished saving; otherwise offer a 1-tap Resume banner.
+  // notes actually finished saving; otherwise offer a 1-tap Resume banner
+  // that preserves any already-completed chunks.
   React.useEffect(() => {
     const pending = getInterruptedVideoNotesJob()
     if (!pending) return
@@ -735,13 +771,18 @@ export function AIVideoNotesTab({
       pending.options.language,
       pending.options.style,
       pending.options.mcqCount
-    ).then((hit) => {
+    ).then(async (hit) => {
       if (cancelled) return
       if (hit) {
         clearInterruptedVideoNotesJob()
+        setSavedPartialCount(0)
         void refresh()
         showNotice('बैकग्राउंड में आपके पिछले नोट्स तैयार हो गए थे — नीचे से तुरंत खोलें!', 'success')
       } else {
+        const partial = await getSavedPartialChunks(pending.videoId, pending.options)
+        if (cancelled) return
+        const count = partial?.chunks ? Object.keys(partial.chunks).length : 0
+        setSavedPartialCount(count)
         setInterruptedJob(pending)
       }
     })
@@ -749,6 +790,39 @@ export function AIVideoNotesTab({
       cancelled = true
     }
   }, [refresh])
+
+  // Consume YouTube links shared directly from the YouTube app or browser Share Sheet.
+  React.useEffect(() => {
+    const applyShared = (payload: SharedYouTubePayload) => {
+      if (!payload?.url) return
+      setLink(payload.url)
+      setError(null)
+      setManualDurationMin(0)
+      if (payload.title) {
+        setPreviewMeta((prev) => prev || { title: payload.title! })
+      }
+      if (view !== 'processing') {
+        setView('home')
+      }
+      showNotice('YouTube से लिंक प्राप्त हुआ — नीचे से तुरंत नोट्स बनाएँ!', 'success')
+    }
+
+    const pending = consumePendingSharedYouTube()
+    if (pending) {
+      applyShared(pending)
+    }
+
+    const onShared = (e: Event) => {
+      const detail = (e as CustomEvent<SharedYouTubePayload>).detail
+      if (detail?.url) {
+        // Consume storage key so subsequent remounts don't re-apply it.
+        consumePendingSharedYouTube()
+        applyShared(detail)
+      }
+    }
+    window.addEventListener(SHARED_YOUTUBE_EVENT, onShared)
+    return () => window.removeEventListener(SHARED_YOUTUBE_EVENT, onShared)
+  }, [showNotice, view])
 
   const parsedLink = React.useMemo(() => parseYouTubeUrl(link), [link])
   const parsedPlaylist = React.useMemo(() => (!parsedLink ? parseYouTubePlaylistUrl(link) : null), [link, parsedLink])
@@ -785,6 +859,36 @@ export function AIVideoNotesTab({
     }
   }, [parsedLink?.videoId])
 
+  // Fetch lightweight plan estimate (duration, chunk count, estimated time & coins)
+  // for logged-in users before they tap Generate.
+  React.useEffect(() => {
+    const videoId = parsedLink?.videoId
+    setManualDurationMin(0)
+    if (!videoId || !isLoggedIn || Boolean(personalGeminiKey?.trim())) {
+      setPlanEstimate(null)
+      setIsEstimating(false)
+      return
+    }
+    let cancelled = false
+    const controller = new AbortController()
+    setIsEstimating(true)
+    const timer = window.setTimeout(() => {
+      const mcqCount: McqCountPref = mcqChoice === 'auto' ? 'auto' : Number(mcqChoice)
+      void estimateVideoNotesPlan(videoId, { language, style, mcqCount }, controller.signal).then(
+        (res) => {
+          if (cancelled) return
+          setPlanEstimate(res)
+          setIsEstimating(false)
+        }
+      )
+    }, 450)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [parsedLink?.videoId, isLoggedIn, personalGeminiKey])
+
   // Check if notes for this exact video + options are already saved on device
   React.useEffect(() => {
     const videoId = parsedLink?.videoId
@@ -808,14 +912,47 @@ export function AIVideoNotesTab({
     return Array.from(set)
   }, [records])
 
+  const attemptStatsByNoteId = React.useMemo(() => {
+    const map = new Map<string, { bestPct: number; bestScore: number; bestTotal: number; count: number }>()
+    for (const att of attempts) {
+      if (!att?.notesId || !att.total || att.total <= 0) continue
+      const pct = Math.round((att.score / att.total) * 100)
+      const prev = map.get(att.notesId)
+      if (!prev) {
+        map.set(att.notesId, { bestPct: pct, bestScore: att.score, bestTotal: att.total, count: 1 })
+      } else {
+        const better = pct > prev.bestPct || (pct === prev.bestPct && att.total > prev.bestTotal)
+        map.set(att.notesId, {
+          bestPct: better ? pct : prev.bestPct,
+          bestScore: better ? att.score : prev.bestScore,
+          bestTotal: better ? att.total : prev.bestTotal,
+          count: prev.count + 1,
+        })
+      }
+    }
+    return map
+  }, [attempts])
+
   const filtered = React.useMemo(() => {
     const q = search.trim().toLowerCase()
-    return records.filter((r) => {
+    const list = records.filter((r) => {
       if (langFilter !== 'all' && r.data.language !== langFilter) return false
       if (!q) return true
       return r.data.title.toLowerCase().includes(q) || (r.data.channel || '').toLowerCase().includes(q)
     })
-  }, [records, search, langFilter])
+    if (sortMode === 'most_mcqs') {
+      return [...list].sort((a, b) => b.data.mcqs.length - a.data.mcqs.length)
+    }
+    if (sortMode === 'lowest_score') {
+      return [...list].sort((a, b) => {
+        const sa = attemptStatsByNoteId.get(a.id)?.bestPct ?? 101
+        const sb = attemptStatsByNoteId.get(b.id)?.bestPct ?? 101
+        if (sa !== sb) return sa - sb
+        return b.createdAt.localeCompare(a.createdAt)
+      })
+    }
+    return list
+  }, [records, search, langFilter, sortMode, attemptStatsByNoteId])
 
   const goHomeTab = () => {
     // Switching away keeps any active background generation running uninterrupted.
@@ -838,16 +975,41 @@ export function AIVideoNotesTab({
     setError(null)
   })
 
+  const estDurationSec = React.useMemo(() => {
+    if (planEstimate?.durationSec && planEstimate.durationSec > 0) return planEstimate.durationSec
+    if (manualDurationMin > 0) return manualDurationMin * 60
+    return 0
+  }, [planEstimate?.durationSec, manualDurationMin])
+
+  const estCoinCost = React.useMemo(() => {
+    if (cachedMatch || isPro || personalGeminiKey?.trim() || !coinRules.requireCoins) return 0
+    return calculateVideoCoinCost(estDurationSec, coinRules.minutesPerCoin)
+  }, [cachedMatch, isPro, personalGeminiKey, coinRules.requireCoins, coinRules.minutesPerCoin, estDurationSec])
+
+  const estTimeRange = React.useMemo(() => {
+    const mcqCount: McqCountPref = mcqChoice === 'auto' ? 'auto' : Number(mcqChoice)
+    const { minSec, maxSec } = estimateProcessingSeconds({
+      durationSec: estDurationSec,
+      chunkCount: planEstimate?.hasCaptions ? planEstimate.chunkCount : 0,
+      style,
+      mcqCount,
+    })
+    return formatEstimateRange(minSec, maxSec)
+  }, [estDurationSec, planEstimate?.hasCaptions, planEstimate?.chunkCount, style, mcqChoice])
+
   const launchJob = (params: {
     videoId: string
     url: string
     title?: string
     channel?: string
     options: GenerateOptions
+    resumeFromPartial?: boolean
+    estimatedDurationSec?: number
   }) => {
     setError(null)
     setNotice(null)
     setInterruptedJob(null)
+    setSavedPartialCount(0)
     startBackgroundVideoNotesJob({
       ...params,
       userId,
@@ -856,7 +1018,7 @@ export function AIVideoNotesTab({
     })
   }
 
-  const handleGenerate = async () => {
+  const handleGenerate = async (forceRegenerate = false) => {
     if (view === 'processing') return
     if (!isLoggedIn) {
       setError('Video Notes banane ke liye pehle login karein.')
@@ -875,12 +1037,14 @@ export function AIVideoNotesTab({
     const mcqCount: McqCountPref = mcqChoice === 'auto' ? 'auto' : Number(mcqChoice)
     const options: GenerateOptions = { language, style, mcqCount }
 
-    const cached = await findCachedNote(parsed.videoId, language, style, mcqCount)
-    if (cached) {
-      setActive(cached)
-      showNotice('यह वीडियो पहले ही नोट्स में बना हुआ है — दोबारा समय नहीं लगा (0 कॉइन)।', 'success')
-      setView('notes')
-      return
+    if (!forceRegenerate) {
+      const cached = await findCachedNote(parsed.videoId, language, style, mcqCount)
+      if (cached) {
+        setActive(cached)
+        showNotice('यह वीडियो पहले ही नोट्स में बना हुआ है — दोबारा समय नहीं लगा (0 कॉइन)।', 'success')
+        setView('notes')
+        return
+      }
     }
 
     if (!isPro && !personalGeminiKey?.trim() && coinRules.requireCoins && coins < 1) {
@@ -898,6 +1062,39 @@ export function AIVideoNotesTab({
       title: previewMeta?.title,
       channel: previewMeta?.author,
       options,
+      estimatedDurationSec: estDurationSec > 0 ? estDurationSec : undefined,
+    })
+  }
+
+  const handleRegenerateNote = (record: NoteRecord) => {
+    if (!record || record.videoId.startsWith('disha_')) return
+    if (!isLoggedIn) {
+      setError('Video Notes दोबारा बनाने के लिए पहले लॉगिन करें।')
+      window.dispatchEvent(new CustomEvent('open_login_modal'))
+      return
+    }
+    if (!isPro && !personalGeminiKey?.trim() && coinRules.requireCoins && coins < 1) {
+      setView('home')
+      setLink(`https://www.youtube.com/watch?v=${record.videoId}`)
+      setError(
+        coinRules.rewardedEnabled
+          ? `दोबारा बनाने के लिए कम से कम 1 कॉइन चाहिए। Short Ad देखकर +${coinRules.coinsPerRewardedAd} कॉइन्स प्राप्त करें।`
+          : 'दोबारा बनाने के लिए कम से कम 1 कॉइन चाहिए।'
+      )
+      return
+    }
+    const opts: GenerateOptions = {
+      language: record.data.language,
+      style: record.data.style,
+      mcqCount: mcqChoice === 'auto' ? 'auto' : Number(mcqChoice),
+    }
+    launchJob({
+      videoId: record.videoId,
+      url: `https://www.youtube.com/watch?v=${record.videoId}`,
+      title: record.data.title,
+      channel: record.data.channel,
+      options: opts,
+      estimatedDurationSec: record.data.durationSec || undefined,
     })
   }
 
@@ -922,6 +1119,7 @@ export function AIVideoNotesTab({
       title: interruptedJob.title,
       channel: interruptedJob.channel,
       options: interruptedJob.options,
+      resumeFromPartial: true,
     })
   }
 
@@ -1042,6 +1240,7 @@ export function AIVideoNotesTab({
       questionIndices: result.indices,
       createdAt: new Date().toISOString(),
     })
+    void refresh()
     setLastResult(result)
     setView('result')
   }
@@ -1167,13 +1366,17 @@ export function AIVideoNotesTab({
                   <RotateCcw className="mt-0.5 h-4.5 w-4.5 shrink-0 text-amber-600 dark:text-amber-400" />
                   <div className="min-w-0">
                     <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                      Pichla video notes adhoora reh gaya tha
+                      {savedPartialCount > 0
+                        ? `पिछला नोट्स अधूरा था — ${savedPartialCount}${interruptedJob.totalChunks > 0 ? `/${interruptedJob.totalChunks}` : ''} हिस्से सेव हैं!`
+                        : 'Pichla video notes adhoora reh gaya tha'}
                     </p>
                     <p className="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-300">
                       {interruptedJob.title || interruptedJob.url}
-                      {interruptedJob.totalChunks > 1 && interruptedJob.doneChunks > 0
-                        ? ` · ${interruptedJob.doneChunks}/${interruptedJob.totalChunks} parts`
-                        : ''}
+                      {savedPartialCount > 0
+                        ? ' · Resume पर केवल बचे हुए हिस्से बनेंगे'
+                        : interruptedJob.totalChunks > 1 && interruptedJob.doneChunks > 0
+                          ? ` · ${interruptedJob.doneChunks}/${interruptedJob.totalChunks} parts`
+                          : ''}
                     </p>
                   </div>
                 </div>
@@ -1183,13 +1386,14 @@ export function AIVideoNotesTab({
                     onClick={handleResumeInterrupted}
                     className="min-h-[40px] rounded-xl bg-disha-purple hover:bg-disha-purple-deep px-3.5 text-xs font-bold text-white transition-ui cursor-pointer"
                   >
-                    Resume
+                    {savedPartialCount > 0 ? 'वहीं से जारी रखें' : 'Resume'}
                   </button>
                   <button
                     type="button"
                     onClick={() => {
                       clearInterruptedVideoNotesJob()
                       setInterruptedJob(null)
+                      setSavedPartialCount(0)
                     }}
                     aria-label="Discard interrupted job"
                     className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-500 dark:text-slate-300 cursor-pointer"
@@ -1303,39 +1507,147 @@ export function AIVideoNotesTab({
                   )}
                 </div>
 
-                {/* Rich Instant Video Preview */}
+                {/* Rich Instant Video Preview + Upfront Time & Coin Estimate */}
                 {parsedLink && (
-                  <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20 p-2.5">
-                    <div className="relative aspect-video w-28 sm:w-32 shrink-0 overflow-hidden rounded-xl bg-slate-200 dark:bg-ink-700">
-                      <YouTubeThumbnailImg
-                        videoId={parsedLink.videoId}
-                        alt={previewMeta?.title || 'YouTube video thumbnail'}
-                        eager
-                        className="h-full w-full object-cover"
-                      />
-                      <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-white">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/50">
-                          <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                  <div className="space-y-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20 p-3">
+                    <div className="flex items-center gap-3">
+                      <div className="relative aspect-video w-28 sm:w-32 shrink-0 overflow-hidden rounded-xl bg-slate-200 dark:bg-ink-700">
+                        <YouTubeThumbnailImg
+                          videoId={parsedLink.videoId}
+                          alt={previewMeta?.title || 'YouTube video thumbnail'}
+                          eager
+                          className="h-full w-full object-cover"
+                        />
+                        <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-white">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/50">
+                            <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                          </span>
                         </span>
-                      </span>
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <p className="line-clamp-2 font-hindi text-xs sm:text-sm font-semibold leading-snug text-slate-900 dark:text-white">
+                          {previewMeta?.title || 'YouTube video ready'}
+                        </p>
+                        <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                          {previewMeta?.author ? previewMeta.author : <span className="tabular-nums">ID: {parsedLink.videoId}</span>}
+                        </p>
+                        {cachedMatch ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                            <Check className="h-3 w-3" /> Already Saved (0 Coin)
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-white/80 dark:bg-ink-800 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                            <CheckCircle2 className="h-3 w-3" /> Link verified
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <p className="line-clamp-2 font-hindi text-xs sm:text-sm font-semibold leading-snug text-slate-900 dark:text-white">
-                        {previewMeta?.title || 'YouTube video ready'}
-                      </p>
-                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                        {previewMeta?.author ? previewMeta.author : <span className="tabular-nums">ID: {parsedLink.videoId}</span>}
-                      </p>
-                      {cachedMatch ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                          <Check className="h-3 w-3" /> Already Saved (0 Coin)
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-white/80 dark:bg-ink-800 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                          <CheckCircle2 className="h-3 w-3" /> Link verified
-                        </span>
-                      )}
-                    </div>
+
+                    {/* Upfront Duration / Estimated Time / Coin Cost Strip */}
+                    {!cachedMatch && (
+                      <div className="space-y-2 rounded-xl border border-emerald-500/20 bg-white/85 dark:bg-ink-900/70 p-2.5">
+                        <div className="grid grid-cols-3 gap-2 text-center">
+                          <div className="rounded-lg bg-slate-50 dark:bg-ink-800/80 px-1.5 py-2">
+                            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">अवधि</p>
+                            <p className="mt-0.5 text-xs font-bold text-slate-900 dark:text-white tabular-nums">
+                              {isEstimating ? (
+                                <span className="inline-flex items-center gap-1 text-slate-500">
+                                  <Loader2 className="h-3 w-3 animate-spin" /> जाँच…
+                                </span>
+                              ) : estDurationSec > 0 ? (
+                                `~${formatDuration(estDurationSec, 'hi')}`
+                              ) : (
+                                'अनुमानित चुनें'
+                              )}
+                            </p>
+                          </div>
+                          <div className="rounded-lg bg-slate-50 dark:bg-ink-800/80 px-1.5 py-2">
+                            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">समय</p>
+                            <p className="mt-0.5 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light tabular-nums">
+                              {estTimeRange}
+                            </p>
+                          </div>
+                          <div
+                            className={`rounded-lg px-1.5 py-2 ${
+                              estCoinCost > 0 && isLoggedIn && coins < estCoinCost
+                                ? 'bg-amber-500/15'
+                                : 'bg-slate-50 dark:bg-ink-800/80'
+                            }`}
+                          >
+                            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">लागत</p>
+                            <p
+                              className={`mt-0.5 text-xs font-bold tabular-nums ${
+                                estCoinCost === 0
+                                  ? 'text-emerald-700 dark:text-emerald-400'
+                                  : isLoggedIn && coins < estCoinCost
+                                    ? 'text-amber-700 dark:text-amber-300'
+                                    : 'text-slate-900 dark:text-white'
+                              }`}
+                            >
+                              {isPro
+                                ? '0 (PRO)'
+                                : personalGeminiKey?.trim()
+                                  ? '0 (Key)'
+                                  : !coinRules.requireCoins
+                                    ? '0 (Free)'
+                                    : estDurationSec > 0
+                                      ? `${estCoinCost} कॉइन`
+                                      : '1+ कॉइन'}
+                            </p>
+                          </div>
+                        </div>
+
+                        {planEstimate?.hasCaptions && planEstimate.chunkCount > 1 && (
+                          <p className="flex items-center justify-center gap-1.5 text-[11.5px] font-medium text-emerald-700 dark:text-emerald-300">
+                            <Layers className="h-3.5 w-3.5 shrink-0" />
+                            कैप्शन उपलब्ध · {planEstimate.chunkCount} हिस्सों में (कोई समय सीमा नहीं)
+                          </p>
+                        )}
+
+                        {!isEstimating && !planEstimate?.durationSec && (
+                          <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                              वीडियो लंबाई चुनें (अनुमान के लिए):
+                            </span>
+                            <div className="flex flex-wrap items-center gap-1">
+                              {[15, 30, 60, 120, 180].map((mins) => (
+                                <button
+                                  key={mins}
+                                  type="button"
+                                  onClick={() => setManualDurationMin((prev) => (prev === mins ? 0 : mins))}
+                                  aria-pressed={manualDurationMin === mins}
+                                  className={`min-h-[30px] rounded-full px-2 text-[11px] font-bold tabular-nums transition-ui cursor-pointer ${
+                                    manualDurationMin === mins
+                                      ? 'bg-disha-purple text-white'
+                                      : 'border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-600 dark:text-slate-300 hover:border-disha-purple/40'
+                                  }`}
+                                >
+                                  {mins >= 60 ? `${mins / 60}h` : `${mins}m`}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {isLoggedIn && !isPro && !personalGeminiKey?.trim() && coinRules.requireCoins && estCoinCost > coins && (
+                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-500/12 border border-amber-500/30 px-2.5 py-2 text-[11.5px] text-amber-900 dark:text-amber-200">
+                            <span>
+                              बैलेंस कम है (<strong className="tabular-nums">{coins}/{estCoinCost}</strong> कॉइन)
+                            </span>
+                            {coinRules.rewardedEnabled && !isAdLimitReached && (
+                              <button
+                                type="button"
+                                onClick={() => void handleWatchAdForCoins()}
+                                disabled={isWatchingAd}
+                                className="inline-flex min-h-[30px] items-center gap-1 rounded-lg bg-amber-500 hover:bg-amber-600 px-2.5 text-[11px] font-bold text-white cursor-pointer disabled:opacity-60"
+                              >
+                                <Video className="h-3 w-3" /> +{coinRules.coinsPerRewardedAd} कॉइन
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1456,6 +1768,16 @@ export function AIVideoNotesTab({
                       </>
                     )}
                   </button>
+                  {cachedMatch && isLoggedIn && (
+                    <button
+                      type="button"
+                      onClick={() => void handleGenerate(true)}
+                      className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-disha-purple/30 bg-white dark:bg-ink-800 px-3 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light hover:bg-disha-purple/5 transition-ui cursor-pointer"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      <span>नए सिरे से बनाएँ (Regenerate)</span>
+                    </button>
+                  )}
                   <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-slate-500 dark:text-slate-400">
                     {!isLoggedIn ? (
                       <span className="inline-flex items-center gap-1.5 font-medium text-disha-purple dark:text-disha-purple-light">
@@ -1552,7 +1874,7 @@ export function AIVideoNotesTab({
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">How it works</h3>
                   <ol className="space-y-3">
                     {[
-                      { num: '1', title: 'Paste YouTube link', desc: 'Watch, youtu.be, Shorts ya Live video link' },
+                      { num: '1', title: 'YouTube से Share करें या लिंक पेस्ट करें', desc: 'YouTube → Share → Disha PYQ या Watch/Shorts/Live लिंक' },
                       { num: '2', title: 'Language & MCQ choose karo', desc: 'Hindi, English ya Hinglish — Short ya Detailed' },
                       { num: '3', title: 'Read, Practice & Save PDF', desc: 'Notes offline aapke device pe saved rehte hain' },
                     ].map((item) => (
@@ -1602,25 +1924,52 @@ export function AIVideoNotesTab({
               </div>
 
               {records.length > 0 && (
-                <div className="relative">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--disha-text-muted)]" />
-                  <input
-                    type="search"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search by title or channel..."
-                    aria-label="Search saved notes"
-                    className="min-h-[44px] w-full rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 pl-10 pr-10 text-sm text-slate-900 dark:text-white outline-none focus:border-disha-purple focus:ring-2 focus:ring-disha-purple/15"
-                  />
-                  {search && (
-                    <button
-                      type="button"
-                      onClick={() => setSearch('')}
-                      aria-label="Clear search"
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-xl text-[var(--disha-text-muted)] hover:text-slate-700 dark:hover:text-white cursor-pointer"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
+                <div className="space-y-2">
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--disha-text-muted)]" />
+                    <input
+                      type="search"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="शीर्षक या चैनल से खोजें..."
+                      aria-label="Search saved notes"
+                      className="min-h-[44px] w-full rounded-2xl border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 pl-10 pr-10 text-sm text-slate-900 dark:text-white outline-none focus:border-disha-purple focus:ring-2 focus:ring-disha-purple/15"
+                    />
+                    {search && (
+                      <button
+                        type="button"
+                        onClick={() => setSearch('')}
+                        aria-label="Clear search"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-xl text-[var(--disha-text-muted)] hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                  {records.length > 1 && (
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" role="group" aria-label="नोट्स क्रम">
+                      {(
+                        [
+                          { id: 'recent', label: 'नए' },
+                          { id: 'lowest_score', label: 'रिवीज़न ज़रूरी' },
+                          { id: 'most_mcqs', label: 'ज़्यादा MCQ' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setSortMode(opt.id)}
+                          aria-pressed={sortMode === opt.id}
+                          className={`min-h-[34px] shrink-0 rounded-full px-3 text-xs font-semibold transition-ui cursor-pointer ${
+                            sortMode === opt.id
+                              ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                              : 'border border-slate-200 bg-white text-slate-600 hover:border-disha-purple/40 dark:border-ink-600 dark:bg-ink-800 dark:text-slate-300'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
                   )}
                 </div>
               )}
@@ -1666,6 +2015,7 @@ export function AIVideoNotesTab({
                   {filtered.map((record, idx) => {
                     const validThumb = /^[A-Za-z0-9_-]{11}$/.test(record.videoId)
                     const confirming = confirmDeleteId === record.id
+                    const stat = attemptStatsByNoteId.get(record.id)
                     return (
                       <article
                         key={record.id}
@@ -1717,9 +2067,27 @@ export function AIVideoNotesTab({
                               <span>·</span>
                               <span className="tabular-nums">{record.data.mcqs.length} MCQ</span>
                             </p>
-                            <p className="mt-0.5 text-xs text-[var(--disha-text-muted)] dark:text-slate-500">
-                              {relativeDate(record.createdAt, 'en')}
-                            </p>
+                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                              <span className="text-xs text-[var(--disha-text-muted)] dark:text-slate-500">
+                                {relativeDate(record.createdAt, 'hi')}
+                              </span>
+                              {stat && (
+                                <span
+                                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+                                    stat.bestPct >= 75
+                                      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                                      : stat.bestPct >= 50
+                                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                                        : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
+                                  }`}
+                                >
+                                  <Trophy className="h-3 w-3 shrink-0" />
+                                  {stat.bestPct < 50
+                                    ? `रिवीज़न: ${stat.bestScore}/${stat.bestTotal}`
+                                    : `बेस्ट: ${stat.bestScore}/${stat.bestTotal} (${stat.bestPct}%)`}
+                                </span>
+                              )}
+                            </div>
                           </div>
                           {confirming ? (
                             <div className="flex items-center gap-2">
@@ -1792,6 +2160,7 @@ export function AIVideoNotesTab({
               onBack={() => setView('home')}
               onPractice={() => openPractice()}
               onPrint={() => setView('print')}
+              onRegenerate={() => handleRegenerateNote(active)}
             />
           </div>
         )}
@@ -1901,22 +2270,26 @@ export function AIVideoNotesTab({
                     return (
                       <article
                         key={pos}
-                        className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 space-y-1.5"
+                        className="rounded-[20px] border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 p-4 space-y-2"
                       >
                         <p className="text-sm sm:text-base font-semibold leading-relaxed text-slate-900 dark:text-white">
-                          {mcq.question}
+                          <NotesMathText text={mcq.question} />
                         </p>
                         {picked !== null && picked !== undefined && (
                           <p className="text-xs sm:text-sm text-rose-600 dark:text-rose-400">
-                            आपका उत्तर: {mcq.options[picked]}
+                            आपका उत्तर: <NotesMathText text={mcq.options[picked]} />
                           </p>
                         )}
                         <p className="text-xs sm:text-sm font-medium text-emerald-600 dark:text-emerald-400">
-                          सही उत्तर: {mcq.options[mcq.correctIndex]}
+                          सही उत्तर: <NotesMathText text={mcq.options[mcq.correctIndex]} />
                         </p>
-                        <p className="text-xs sm:text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-                          {mcq.explanation}
-                        </p>
+                        <div className="rounded-xl bg-slate-50 dark:bg-ink-900/70 p-2.5">
+                          <StructuredExplanation
+                            text={mcq.explanation}
+                            compact
+                            className="text-slate-700 dark:text-slate-200"
+                          />
+                        </div>
                       </article>
                     )
                   })}

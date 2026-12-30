@@ -78,10 +78,60 @@ interface GatewayPayload {
   hasCaptions?: boolean
   geminiAvailable?: boolean
   chunkCount?: number
+  chunkMinutes?: number
+  durationSec?: number
+  estimatedSec?: number
   unlimitedByCoins?: boolean
   endReached?: boolean
   provider?: string
   model?: string
+}
+
+export interface VideoNotesEstimate {
+  videoId: string
+  hasCaptions: boolean
+  chunkCount: number
+  chunkMinutes: number
+  durationSec: number
+  estimatedSec: number
+  geminiAvailable?: boolean
+}
+
+const estimateCache = new Map<string, { value: VideoNotesEstimate; exp: number }>()
+const ESTIMATE_CACHE_TTL_MS = 5 * 60 * 1000
+
+/**
+ * Computes realistic generation time estimate (in seconds) from duration,
+ * chunk count, style, and MCQ count.
+ */
+export function estimateProcessingSeconds(opts: {
+  durationSec?: number
+  chunkCount?: number
+  style?: GenerateOptions['style']
+  mcqCount?: GenerateOptions['mcqCount']
+}): { minSec: number; maxSec: number } {
+  const dur = Math.max(0, opts.durationSec || 0)
+  const chunks = Math.max(0, opts.chunkCount || 0)
+  const isShort = opts.style === 'short'
+  const mcqNum = opts.mcqCount === 'auto' ? 30 : Number(opts.mcqCount || 20)
+  const mcqFactor = mcqNum >= 30 ? 1.25 : mcqNum <= 10 ? 0.85 : 1.0
+  const styleFactor = isShort ? 0.78 : 1.0
+
+  let baseMin = 20
+  let baseMax = 40
+  if (chunks > 1) {
+    const waves = Math.ceil(chunks / CHUNK_CONCURRENCY)
+    baseMin = Math.round(waves * 18 * styleFactor * mcqFactor)
+    baseMax = Math.round(waves * 32 * styleFactor * mcqFactor)
+  } else if (dur > 0) {
+    const mins = dur / 60
+    baseMin = Math.round((14 + mins * 1.1) * styleFactor * mcqFactor)
+    baseMax = Math.round((28 + mins * 2.1) * styleFactor * mcqFactor)
+  }
+  return {
+    minSec: Math.max(12, baseMin),
+    maxSec: Math.max(25, Math.max(baseMin + 10, baseMax)),
+  }
 }
 
 async function gatewayPost(body: Record<string, unknown>, signal?: AbortSignal): Promise<GatewayPayload> {
@@ -243,7 +293,7 @@ async function generateDirectWithUserKey(
         if (res.status === 401 || res.status === 403) throw new AppError('API_KEY_INVALID', lastMsg)
         if (res.status === 429) throw new AppError('RATE_LIMITED', lastMsg)
         if (res.status === 400 && /exceeds the maximum number of tokens|input token count|context length/i.test(lastMsg)) {
-          throw new AppError('UNAVAILABLE', 'Yeh video bahut lamba hai (AI token limit se zyada). Chhota lecture try karo.')
+          throw new AppError('UNAVAILABLE', 'Yeh video single-call AI token limit se bada hai — auto-chunk mode try kiya ja raha hai.')
         }
         if (res.status === 400) {
           throw new AppError('UNAVAILABLE', 'Yeh YouTube video AI ke liye available nahi hai (private, unlisted, live stream ya unsupported ho sakta hai).')
@@ -309,20 +359,105 @@ function mergeChunkRaws(raws: Record<string, unknown>[], maxMcqs?: number): Reco
     }
   }
   const cappedMcqs = typeof maxMcqs === 'number' && maxMcqs > 0 ? mcqs.slice(0, maxMcqs) : mcqs
-  return { title, overview, sections, summary: summary.slice(0, 15), mcqs: cappedMcqs }
+  return { title, overview, sections, summary: summary.slice(0, 60), mcqs: cappedMcqs }
 }
 
 const CHUNK_CONCURRENCY = 3
 
 /**
+ * Lightweight pre-generation check (no coin charge) to fetch video caption
+ * availability, chunk count, and estimated duration before starting generation.
+ * Silently returns null for guests, network errors, or unsupported videos.
+ */
+export async function estimateVideoNotesPlan(
+  videoId: string,
+  options: GenerateOptions,
+  signal?: AbortSignal
+): Promise<VideoNotesEstimate | null> {
+  const cleanId = (videoId || '').trim()
+  if (!/^[A-Za-z0-9_-]{11}$/.test(cleanId)) return null
+
+  const cached = estimateCache.get(cleanId)
+  if (cached && cached.exp > Date.now()) {
+    return cached.value
+  }
+
+  try {
+    const prompt = buildNotesPrompt({
+      language: options.language,
+      style: options.style,
+      mcqCount: options.mcqCount,
+      videoTitle: '',
+      channel: '',
+      durationSec: 0,
+    })
+    const plan = await gatewayPost(
+      {
+        action: 'video_notes',
+        mode: 'plan',
+        videoId: cleanId,
+        videoUrl: `https://www.youtube.com/watch?v=${cleanId}`,
+        prompt,
+        systemPrompt: NOTES_SYSTEM,
+        responseSchema: NOTES_RESPONSE_SCHEMA,
+        maxOutputTokens: 16_384,
+      },
+      signal
+    )
+    const chunkCount = typeof plan.chunkCount === 'number' && plan.chunkCount > 0 ? Math.floor(plan.chunkCount) : 0
+    const chunkMinutes = typeof plan.chunkMinutes === 'number' && plan.chunkMinutes > 0 ? Math.floor(plan.chunkMinutes) : 12
+    const durationSec =
+      typeof plan.durationSec === 'number' && plan.durationSec > 0
+        ? Math.floor(plan.durationSec)
+        : chunkCount > 0
+          ? chunkCount * chunkMinutes * 60
+          : 0
+    const estimatedSec =
+      typeof plan.estimatedSec === 'number' && plan.estimatedSec > 0
+        ? Math.floor(plan.estimatedSec)
+        : estimateProcessingSeconds({
+            durationSec,
+            chunkCount,
+            style: options.style,
+            mcqCount: options.mcqCount,
+          }).maxSec
+
+    const result: VideoNotesEstimate = {
+      videoId: cleanId,
+      hasCaptions: Boolean(plan.hasCaptions && chunkCount > 0),
+      chunkCount,
+      chunkMinutes,
+      durationSec,
+      estimatedSec,
+      geminiAvailable: plan.geminiAvailable,
+    }
+    estimateCache.set(cleanId, { value: result, exp: Date.now() + ESTIMATE_CACHE_TTL_MS })
+    return result
+  } catch {
+    return null
+  }
+}
+
+export interface ChunkPersistenceHooks {
+  /** Pre-completed raw JSON chunks recovered from a previous interrupted job. */
+  initialChunks?: Record<number, Record<string, unknown>>
+  /** Fired immediately whenever a new chunk finishes so it can be persisted. */
+  onChunkComplete?: (chunkIndex: number, totalChunks: number, raw: Record<string, unknown>) => void
+  /** Optional known duration in seconds from pre-generation estimate. */
+  estimatedDurationSec?: number
+}
+
+/**
  * One generation, orchestrated in parallel chunks when captions exist:
  * plan (in parallel with metadata) -> bounded parallel chunk calls
  * (up to 3 at once, scaled output quotas) -> merge -> sanitize.
+ * Reuses any already-completed chunks when resuming an interrupted job.
  */
 export async function generateNotesViaGateway(
   input: GenerateInput,
   onProgress?: (doneChunks: number, totalChunks: number) => void,
-  onNotice?: (message: string) => void
+  onNotice?: (message: string) => void,
+  chunkHooks?: ChunkPersistenceHooks
 ): Promise<NotesData> {
   const { language, style, mcqCount } = input.options
   const hasInitialMeta = Boolean(input.initialMeta?.title?.trim())
@@ -335,7 +470,9 @@ export async function generateNotesViaGateway(
       })
     : fetchVideoMeta(input.videoId)
 
-  // Student's own key present: go direct (long videos work; no Edge limit).
+  // Student's own key present: try direct first (fast, no Edge wall limit).
+  // If a giant marathon video exceeds Gemini's single-video token limit,
+  // seamlessly fall through to the unlimited caption-chunked path below.
   if (input.personalKey?.trim()) {
     onProgress?.(0, 1)
     const meta = await metaPromise
@@ -345,11 +482,20 @@ export async function generateNotesViaGateway(
       mcqCount,
       videoTitle: meta.title,
       channel: meta.channel,
-      durationSec: 0
+      durationSec: chunkHooks?.estimatedDurationSec || 0
     })
-    const notes = await generateDirectWithUserKey(input, prompt, meta)
-    onProgress?.(1, 1)
-    return notes
+    try {
+      const notes = await generateDirectWithUserKey(input, prompt, meta)
+      onProgress?.(1, 1)
+      return notes
+    } catch (directErr) {
+      const isTokenLimit =
+        directErr instanceof AppError &&
+        directErr.code === 'UNAVAILABLE' &&
+        /token limit|bahut lamba/i.test(directErr.message)
+      if (!isTokenLimit) throw directErr
+      onNotice?.('बड़ा मैराथन वीडियो मिला — ऑटो-चंक मोड में पूरे वीडियो के नोट्स बन रहे हैं!')
+    }
   }
 
   // Keep output budget balanced inside Supabase Edge Function wall-clock limits.
@@ -378,19 +524,35 @@ export async function generateNotesViaGateway(
     channel: (input.initialMeta?.channel || '').trim(),
     durationSec: 0
   })
-  const planPromise = gatewayPost({ ...makeBaseBody(placeholderPrompt), mode: 'plan' }, input.signal).catch((err) => {
-    if (err instanceof AppError && (err.code === 'RATE_LIMITED' || err.code === 'API_KEY_INVALID')) throw err
-    return null
-  })
+  const cachedEstimate = estimateCache.get(input.videoId)
+  const planPromise: Promise<GatewayPayload | null> =
+    cachedEstimate && cachedEstimate.exp > Date.now()
+      ? Promise.resolve({
+          hasCaptions: cachedEstimate.value.hasCaptions,
+          chunkCount: cachedEstimate.value.chunkCount,
+          chunkMinutes: cachedEstimate.value.chunkMinutes,
+          durationSec: cachedEstimate.value.durationSec,
+          estimatedSec: cachedEstimate.value.estimatedSec,
+          geminiAvailable: cachedEstimate.value.geminiAvailable,
+        })
+      : gatewayPost({ ...makeBaseBody(placeholderPrompt), mode: 'plan' }, input.signal).catch((err) => {
+          if (err instanceof AppError && (err.code === 'RATE_LIMITED' || err.code === 'API_KEY_INVALID')) throw err
+          return null
+        })
 
   const [meta, plan] = await Promise.all([metaPromise, planPromise])
+  const knownDurationSec =
+    (typeof plan?.durationSec === 'number' && plan.durationSec > 0 ? Math.floor(plan.durationSec) : 0) ||
+    (chunkHooks?.estimatedDurationSec && chunkHooks.estimatedDurationSec > 0
+      ? Math.floor(chunkHooks.estimatedDurationSec)
+      : 0)
   const fullPrompt = buildNotesPrompt({
     language,
     style,
     mcqCount,
     videoTitle: meta.title,
     channel: meta.channel,
-    durationSec: 0
+    durationSec: knownDurationSec
   })
   const baseBody = makeBaseBody(fullPrompt)
   const normalizeOpts = {
@@ -398,7 +560,7 @@ export async function generateNotesViaGateway(
     title: meta.title || 'YouTube video',
     channel: meta.channel,
     thumbnail: meta.thumbnail,
-    durationSec: 0,
+    durationSec: knownDurationSec,
     language,
     style,
     mcqCount
@@ -406,16 +568,35 @@ export async function generateNotesViaGateway(
 
   if (plan?.hasCaptions && typeof plan.chunkCount === 'number' && plan.chunkCount > 0) {
     const total = plan.chunkCount
-    onProgress?.(0, total)
     const raws: (Record<string, unknown> | null)[] = new Array(total).fill(null)
+    const pendingIndices: number[] = []
+    let reusedCount = 0
+
+    // Reuse any valid chunks recovered from an interrupted previous run.
+    const savedMap = chunkHooks?.initialChunks
+    for (let idx = 0; idx < total; idx++) {
+      const recovered = savedMap?.[idx]
+      if (recovered && typeof recovered === 'object' && !Array.isArray(recovered)) {
+        raws[idx] = recovered
+        reusedCount++
+      } else {
+        pendingIndices.push(idx)
+      }
+    }
+
+    let doneCount = reusedCount
+    onProgress?.(doneCount, total)
+    if (reusedCount > 0 && pendingIndices.length > 0) {
+      onNotice?.(`पिछले ${reusedCount}/${total} हिस्से सेव थे — केवल बचे हुए ${pendingIndices.length} हिस्से बन रहे हैं!`)
+    }
+
     const chunkErrors: unknown[] = []
-    let nextIndex = 0
-    let doneCount = 0
-    const workerCount = Math.min(CHUNK_CONCURRENCY, total)
+    let nextQueuePos = 0
+    const workerCount = Math.min(CHUNK_CONCURRENCY, Math.max(1, pendingIndices.length))
 
     const runChunkWithRetry = async (idx: number, chunkPrompt: string): Promise<Record<string, unknown>> => {
       let lastErr: unknown
-      for (let attempt = 0; attempt < 2; attempt++) {
+      for (let attempt = 0; attempt < 3; attempt++) {
         if (input.signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
         try {
           const chunkPayload = await gatewayPost(
@@ -427,8 +608,10 @@ export async function generateNotesViaGateway(
           lastErr = err
           const nonRetryable =
             err instanceof AppError && (err.code === 'API_KEY_INVALID' || err.code === 'UNAVAILABLE')
-          if (nonRetryable || attempt === 1) throw err
-          await new Promise((r) => setTimeout(r, 800))
+          if (nonRetryable || attempt === 2) throw err
+          const isRateLimited = err instanceof AppError && err.code === 'RATE_LIMITED'
+          const waitMs = isRateLimited ? 2500 * (attempt + 1) : 1000 * (attempt + 1)
+          await new Promise((r) => setTimeout(r, waitMs))
         }
       }
       throw lastErr
@@ -437,19 +620,22 @@ export async function generateNotesViaGateway(
     const worker = async () => {
       while (true) {
         if (input.signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
-        const idx = nextIndex++
-        if (idx >= total) return
+        const qPos = nextQueuePos++
+        if (qPos >= pendingIndices.length) return
+        const idx = pendingIndices[qPos]
         const chunkPrompt = buildNotesPrompt({
           language,
           style,
           mcqCount,
           videoTitle: meta.title,
           channel: meta.channel,
-          durationSec: 0,
+          durationSec: knownDurationSec,
           chunkContext: { index: idx, total }
         })
         try {
-          raws[idx] = await runChunkWithRetry(idx, chunkPrompt)
+          const chunkRaw = await runChunkWithRetry(idx, chunkPrompt)
+          raws[idx] = chunkRaw
+          chunkHooks?.onChunkComplete?.(idx, total, chunkRaw)
         } catch (err) {
           if (input.signal?.aborted || (err instanceof AppError && err.code === 'API_KEY_INVALID')) {
             throw err
@@ -461,7 +647,9 @@ export async function generateNotesViaGateway(
       }
     }
 
-    await Promise.all(Array.from({ length: workerCount }, () => worker()))
+    if (pendingIndices.length > 0) {
+      await Promise.all(Array.from({ length: workerCount }, () => worker()))
+    }
     const goodRaws = raws.filter((r): r is Record<string, unknown> => r !== null)
     const minRequired = total >= 3 ? Math.ceil(total * 0.7) : total
     if (goodRaws.length < minRequired) {
@@ -510,13 +698,15 @@ export async function findCachedNote(
 ): Promise<NoteRecord | null> {
   const notes = await kvGet<NoteRecord[]>(NOTES_KEY, [])
   return (
-    notes.find(
-      (n) =>
-        n.videoId === videoId &&
-        n.data.language === language &&
-        n.data.style === style &&
-        (mcqCount === 'auto' ? true : n.data.mcqs.length <= Number(mcqCount) + 2)
-    ) ?? null
+    notes.find((n) => {
+      if (n.videoId !== videoId || n.data.language !== language || n.data.style !== style) {
+        return false
+      }
+      if (mcqCount === 'auto') return true
+      const requested = Number(mcqCount)
+      const count = n.data.mcqs.length
+      return count >= Math.max(1, requested - 3) && count <= requested + 5
+    }) ?? null
   )
 }
 

@@ -155,4 +155,36 @@ describe('normalizeGeneratedNotes', () => {
     )
     expect(() => assertNotes(notes)).toThrow()
   })
+
+  it('supports arbitrarily long marathon lectures (>2h and >24h) without dropping sections, timestamps, summary, or MCQs', () => {
+    const sections = Array.from({ length: 45 }, (_, i) => ({
+      heading: `Marathon Topic ${i + 1}`,
+      startTime: i * 1800, // up to 22h+
+      points: [`Key fact for marathon topic ${i + 1}.`]
+    }))
+    const summary = Array.from({ length: 35 }, (_, i) => `Revision line ${i + 1} covering marathon lecture.`)
+    const mcqs = Array.from({ length: 650 }, (_, i) => ({
+      question: `Marathon question ${i + 1} from extended lecture?`,
+      options: ['Option A', 'Option B', 'Option C', 'Option D'],
+      correctIndex: i % 4,
+      explanation: 'Clear explanation grounded in the marathon lecture.',
+      timestamp: 90_000 + i // beyond 24h (86,400s)
+    }))
+    const notes = normalizeGeneratedNotes(
+      {
+        title: 'Mega 25-Hour Marathon',
+        durationSec: 92_000,
+        overview: 'A full multi-hour marathon lecture covering the entire syllabus without truncation.',
+        sections,
+        summary,
+        mcqs
+      },
+      { ...base, durationSec: 92_000, mcqCount: 'auto' }
+    )
+    expect(notes.durationSec).toBe(92_000)
+    expect(notes.sections).toHaveLength(45)
+    expect(notes.summary).toHaveLength(35)
+    expect(notes.mcqs).toHaveLength(650)
+    expect(notes.mcqs[0].timestamp).toBe(90_000)
+  })
 })

@@ -1297,6 +1297,311 @@
   text-decoration-color: #2563EB;
 }
 
+/* ==========================================================================
+   Night Reading Paper Themes (Digital Notes screen only; Print stays white)
+   - Sepia: warm parchment paper for long low-glare reading sessions
+   - Dark: deep slate-navy notebook for night study comfort
+   ========================================================================== */
+.ai-handmade-sheet[data-paper-theme="sepia"],
+.dark .ai-handmade-sheet[data-paper-theme="sepia"] {
+  --hm-paper: #FBF3E4;
+  --hm-blue-pen: #3D3028;
+  --hm-black-pen: #241914;
+  --hm-rule: rgba(161, 118, 66, 0.17);
+  --hm-margin-outer: rgba(185, 84, 70, 0.42);
+  --hm-margin-inner: rgba(202, 120, 102, 0.28);
+  background-color: #FBF3E4;
+  color: #3D3028;
+}
+
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-paper-body,
+.ai-handmade-sheet[data-paper-theme="sepia"][data-paper="ruled"] .hm-paper-body,
+.ai-handmade-sheet[data-paper-theme="sepia"][data-paper="plain"] .hm-paper-body {
+  background-color: #FBF3E4;
+}
+
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-ink-body {
+  color: #3D3028 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-ink-strong,
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-toc-link {
+  color: #241914 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-ink-muted {
+  color: #5C493C !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-index-box,
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-mcq-card,
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-diagram-step {
+  background-color: #F5E8D0 !important;
+  border-color: #D2B892 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-diagram-box {
+  background-color: #F2E2C4 !important;
+  border-color: #C9A66B !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-def-box {
+  background-color: #EFE4D6 !important;
+  border-color: #C4A98C !important;
+  border-left-color: #6D28D9 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-formula-card {
+  background-color: #EBF0EC !important;
+  border-color: #7FA7B8 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-qa-box {
+  background-color: #F4E6D3 !important;
+  border-color: #C59B6D !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-table-row {
+  background-color: #FBF3E4 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-table-row-alt {
+  background-color: #F3E5CC !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-table-td {
+  border-color: #D6BE99 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-omr,
+.ai-handmade-sheet[data-paper-theme="sepia"] .hm-check {
+  background-color: #FBF3E4;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"],
+.dark .ai-handmade-sheet[data-paper-theme="dark"] {
+  --hm-paper: #111827;
+  --hm-blue-pen: #E2E8F0;
+  --hm-black-pen: #F8FAFC;
+  --hm-rule: rgba(148, 163, 184, 0.14);
+  --hm-margin-outer: rgba(244, 63, 94, 0.34);
+  --hm-margin-inner: rgba(251, 113, 133, 0.22);
+  background-color: #111827;
+  color: #E2E8F0;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-paper-body,
+.ai-handmade-sheet[data-paper-theme="dark"][data-paper="ruled"] .hm-paper-body,
+.ai-handmade-sheet[data-paper-theme="dark"][data-paper="plain"] .hm-paper-body {
+  background-color: #111827;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-ink-body {
+  color: #CBD5E1 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-ink-strong,
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-toc-link {
+  color: #F8FAFC !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-ink-muted {
+  color: #94A3B8 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-accent-text {
+  color: #93C5FD !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-index-box,
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-mcq-card,
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-diagram-step {
+  background-color: #1E293B !important;
+  border-color: #334155 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-diagram-box {
+  background-color: #172033 !important;
+  border-color: #475569 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-def-box {
+  background-color: rgba(109, 40, 217, 0.16) !important;
+  border-color: rgba(167, 139, 250, 0.35) !important;
+  border-left-color: #A78BFA !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-formula-card {
+  background-color: rgba(14, 165, 233, 0.14) !important;
+  border-color: rgba(56, 189, 248, 0.4) !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-qa-box {
+  background-color: rgba(124, 58, 237, 0.13) !important;
+  border-color: rgba(196, 181, 253, 0.35) !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-sticky-yellow {
+  background-color: rgba(180, 130, 14, 0.2) !important;
+  border-color: rgba(234, 179, 8, 0.45) !important;
+  border-left-color: #FACC15 !important;
+  color: #FEF08A !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-sticky-yellow li,
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-sticky-yellow .hm-sticky-title {
+  color: #FEF08A !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-sticky-mint {
+  background-color: rgba(21, 128, 61, 0.22) !important;
+  border-color: rgba(74, 222, 128, 0.42) !important;
+  border-left-color: #4ADE80 !important;
+  color: #DCFCE7 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-sticky-mint li,
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-sticky-mint .hm-sticky-title {
+  color: #BBF7D0 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-sticky-rose {
+  background-color: rgba(190, 18, 60, 0.22) !important;
+  border-color: rgba(251, 113, 133, 0.45) !important;
+  border-left-color: #FB7185 !important;
+  color: #FFE4E6 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-sticky-rose p,
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-sticky-rose .hm-sticky-title {
+  color: #FECDD3 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-sticky-blue {
+  background-color: rgba(29, 78, 216, 0.22) !important;
+  border-color: rgba(96, 165, 250, 0.42) !important;
+  border-left-color: #60A5FA !important;
+  color: #DBEAFE !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-sticky-blue .hm-sticky-title {
+  color: #93C5FD !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-tape {
+  opacity: 0.35;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-table-wrap {
+  border-color: #334155 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-table-title {
+  background-color: #1E293B !important;
+  border-bottom-color: #334155 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-table-head-row {
+  background-color: #1E3A5F !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-table-th {
+  color: #E0F2FE !important;
+  border-color: #334155 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-table-row {
+  background-color: #111827 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-table-row-alt {
+  background-color: #172033 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-table-td {
+  border-color: #293548 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-mcq-opt-correct {
+  background-color: rgba(22, 163, 74, 0.22) !important;
+  color: #BBF7D0 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-mcq-answer-box {
+  background-color: rgba(21, 128, 61, 0.16) !important;
+  border-left-color: #4ADE80 !important;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-hl-yellow {
+  color: #FEF08A;
+  background-image: linear-gradient(102deg, rgba(250, 204, 21, 0.14), rgba(250, 204, 21, 0.26));
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-hl-pink {
+  color: #FBCFE8;
+  background-image: linear-gradient(104deg, rgba(244, 114, 182, 0.14), rgba(244, 114, 182, 0.28));
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-hl-green {
+  color: #BBF7D0;
+  background-image: linear-gradient(101deg, rgba(74, 222, 128, 0.14), rgba(74, 222, 128, 0.26));
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-hl-blue {
+  color: #BAE6FD;
+  background-image: linear-gradient(103deg, rgba(56, 189, 248, 0.14), rgba(56, 189, 248, 0.28));
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-title-swash {
+  background-image: linear-gradient(
+    to top,
+    rgba(250, 204, 21, 0.28) 0%,
+    rgba(250, 204, 21, 0.28) 38%,
+    transparent 38%
+  );
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-lead-term {
+  color: #F8FAFC;
+  background-image: linear-gradient(
+    to top,
+    rgba(56, 189, 248, 0.28) 0%,
+    rgba(56, 189, 248, 0.28) 34%,
+    transparent 34%
+  );
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-ul-red {
+  color: #FCA5A5;
+  text-decoration-color: rgba(248, 113, 113, 0.8);
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-paren-note {
+  color: #94A3B8;
+}
+
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-omr,
+.ai-handmade-sheet[data-paper-theme="dark"] .hm-check {
+  background-color: #0F172A;
+  border-color: #60A5FA;
+}
+
+/* KaTeX math & chemistry equations inside handmade notebook sheets */
+.ai-handmade-sheet .hm-katex-inline .katex,
+.ai-handmade-sheet .hm-katex-block .katex {
+  font-size: 1.04em;
+  color: inherit;
+}
+
+.ai-handmade-sheet .hm-katex-block .katex-display {
+  margin: 0.25rem 0;
+  text-align: left;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+}
+
 /* A4 Colourful Handmade Student Print Sheet */
 .ai-notes-print-sheet {
   overflow: hidden;
@@ -1309,6 +1614,7 @@
 
 @media print {
   .ai-handmade-sheet,
+  .ai-handmade-sheet[data-paper-theme],
   .ai-notes-print-sheet {
     max-width: 100% !important;
     width: 100% !important;
@@ -1319,6 +1625,7 @@
     border-radius: 0 !important;
     overflow: visible !important;
     background: #FFFFFF !important;
+    color: #1E3A8A !important;
     print-color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
     font-size: 10.5pt !important;
