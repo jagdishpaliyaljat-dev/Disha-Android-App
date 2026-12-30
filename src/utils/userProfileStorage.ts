@@ -212,6 +212,9 @@ export function saveUserProfile(profile: UserProfile): void {
   } catch (err) {
     console.error("Failed to save user profile", err);
   }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("disha_profile_updated", { detail: profile }));
+  }
 }
 
 export function clearUserProfile(): void {
@@ -220,6 +223,9 @@ export function clearUserProfile(): void {
     safeRemoveLocalStorageItem(USER_PROFILE_KEY);
   } catch (err) {
     console.error("Failed to clear user profile", err);
+  }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("disha_profile_updated", { detail: null }));
   }
 }
 

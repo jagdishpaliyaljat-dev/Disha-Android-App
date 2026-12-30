@@ -2303,7 +2303,7 @@ Deno.serve(async (req: Request) => {
           role === "super_admin" ||
           (staffStatus === "active" && (staffRole === "admin" || staffRole === "super_admin"));
         const premiumUntilMs = prof?.premium_until ? new Date(prof.premium_until).getTime() : 0;
-        const activeVip = Boolean(prof?.is_premium) && (!prof?.premium_until || premiumUntilMs > Date.now());
+        const activeVip = Boolean(prof?.is_premium) && Boolean(prof?.premium_until) && premiumUntilMs > Date.now();
         isExempt = isActiveAdmin || activeVip;
         if (admobCfgRow?.value?.videoNotesCoins?.requireCoins === false) {
           requireCoins = false;

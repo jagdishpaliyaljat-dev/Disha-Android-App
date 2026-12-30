@@ -800,7 +800,16 @@ Deno.serve(async (req: Request) => {
         if (!Number.isFinite(dv) || dv <= 0) {
           return json({ error: "discount_value must be a positive number" }, 400);
         }
-        if ((sanitizedUpdates.discount_type || rawUpdates.discount_type) === "PERCENTAGE" && dv > 100) {
+        let effectiveType = sanitizedUpdates.discount_type || rawUpdates.discount_type;
+        if (!effectiveType && id) {
+          const { data: existingCoupon } = await supabaseAdmin
+            .from("coupons")
+            .select("discount_type")
+            .eq("id", id)
+            .maybeSingle();
+          effectiveType = existingCoupon?.discount_type;
+        }
+        if (effectiveType === "PERCENTAGE" && dv > 100) {
           return json({ error: "Percentage discount cannot exceed 100" }, 400);
         }
         sanitizedUpdates.discount_value = dv;

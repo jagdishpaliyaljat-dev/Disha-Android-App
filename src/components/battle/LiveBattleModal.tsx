@@ -2612,6 +2612,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
             players={players}
             myPlayerId={effectiveMyPlayerId}
             totalQuestions={questions.length}
+            timePerQuestion={roomConfig.timePerQuestionSec}
             isScheduledBattle={roomConfig.hostId === "admin_scheduled"}
             totalParticipants={scheduledServerVerifiedRef.current ? scheduledTotalParticipants : undefined}
             myServerRank={scheduledServerVerifiedRef.current ? scheduledMyRank : undefined}

@@ -123,13 +123,23 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
   const saveEdit = () => {
     if (editingIndex === null) return;
     const original = questions[editingIndex];
+    const nonEmptyEntries = editDraft.options
+      .map((o, idx) => ({ text: o.trim(), idx }))
+      .filter((entry) => entry.text.length > 0);
+    const mappedCorrectIndex = nonEmptyEntries.findIndex(
+      (entry) => entry.idx === editDraft.correctIndex
+    );
+    if (mappedCorrectIndex === -1) {
+      setEditError("The selected correct option cannot be blank. Choose a non-empty option.");
+      return;
+    }
     const candidate: Question = {
       ...original,
       text: editDraft.text.trim(),
       question: editDraft.text.trim(),
-      options: editDraft.options.map((o) => o.trim()).filter(Boolean),
-      correctIndex: editDraft.correctIndex,
-      correct_answer: editDraft.correctIndex,
+      options: nonEmptyEntries.map((entry) => entry.text),
+      correctIndex: mappedCorrectIndex,
+      correct_answer: mappedCorrectIndex,
       explanation: editDraft.explanation.trim(),
       updatedAt: new Date().toISOString(),
     };
@@ -631,9 +641,28 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
           initialExamId={presetTags?.examId}
           initialSeriesId={presetTags?.seriesId}
           initialCoachingTestId={htmlImportTestId || "current_form"}
-          onImportQuestions={(newQs) => appendQuestions(newQs)}
-          onImportToLiveTest={(newQs) => appendQuestions(newQs)}
-          onImportToCoachingSeries={(newQs) => appendQuestions(newQs)}
+          onImportQuestions={(newQs, alreadyCommitted) => {
+            if (alreadyCommitted) {
+              appendQuestions(newQs);
+            } else {
+              onImportQuestions?.(newQs);
+            }
+          }}
+          onImportToLiveTest={(newQs, testId) => {
+            if (!testId || testId === "current_form" || (htmlImportTestId && testId === htmlImportTestId)) {
+              appendQuestions(newQs);
+            }
+          }}
+          onImportToPYQPaper={(newQs, paperId) => {
+            if (!paperId || paperId === "current_form" || (htmlImportTestId && paperId === htmlImportTestId)) {
+              appendQuestions(newQs);
+            }
+          }}
+          onImportToCoachingSeries={(newQs, testId) => {
+            if (!testId || testId === "current_form" || (htmlImportTestId && testId === htmlImportTestId)) {
+              appendQuestions(newQs);
+            }
+          }}
         />
       )}
       {showExcelImport && (

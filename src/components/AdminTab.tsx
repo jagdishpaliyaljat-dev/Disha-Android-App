@@ -1237,7 +1237,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       students: rbacPermissions.canViewUsers,
       comms: rbacPermissions.canViewComms,
       revenue: rbacPermissions.canViewRevenue,
-      app_control: rbacPermissions.canViewAppSettings,
+      app_control: rbacPermissions.canEditAppSettings,
       system: rbacPermissions.canViewSystem,
     };
     return executivePillars.filter((p) => allowed[p.id]);
@@ -2083,7 +2083,18 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   )}
 
                   {subTabSystem === "admob" && rbacPermissions.canEditAppSettings && (
-                    <AdminAdMobControlSection adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
+                    <AdminAdMobControlSection
+                      adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
+                      adminRole={
+                        isSuperAdmin || staffRole === "admin"
+                          ? "super_admin"
+                          : staffRole === "finance_manager"
+                          ? "monetization_manager"
+                          : staffRole === "readonly_analyst"
+                          ? "analyst"
+                          : "support"
+                      }
+                    />
                   )}
 
                   {subTabSystem === "staff" && rbacPermissions.canViewStaffSection && (
