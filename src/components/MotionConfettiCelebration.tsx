@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { AppIcon } from "./ui/AppIcon";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Award, X, RotateCcw, ArrowRight, Zap } from "lucide-react";
 import { fireSafeConfetti } from "../utils/safeConfetti";
 import { playVictoryFanfare, triggerHaptic } from "../utils/audioFeedback";
+import { motionGate } from "../lib/motion-tokens";
 
 export interface MotionConfettiCelebrationProps {
   isOpen: boolean;
@@ -56,6 +57,8 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
   const [windowHeight, setWindowHeight] = useState(800);
   const [windowWidth, setWindowWidth] = useState(1000);
   const [burstCount, setBurstCount] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
+  const richMotion = !prefersReducedMotion && motionGate.shouldAnimateRich();
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -354,8 +357,8 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
         >
           {/* Subtle Rotating Sunburst Behind Trophy */}
           <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+            animate={richMotion ? { rotate: 360 } : undefined}
+            transition={richMotion ? { duration: 25, repeat: Infinity, ease: "linear" } : undefined}
             className="absolute top-8 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 pointer-events-none opacity-20 dark:opacity-30"
           >
             <div className="w-full h-full rounded-full bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-600" />
@@ -383,16 +386,18 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
               className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-3xl bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-300 p-1 shadow-xl shadow-amber-500/30 flex items-center justify-center"
             >
               <div className="w-full h-full rounded-[22px] bg-gradient-to-b from-amber-400 to-amber-600 flex items-center justify-center text-white relative overflow-hidden">
-                <motion.div
-                  animate={{ y: ["-100%", "200%"] }}
-                  transition={{
-                    repeat: Infinity,
-                    duration: 2.2,
-                    ease: "easeInOut",
-                    repeatDelay: 1.5,
-                  }}
-                  className="absolute inset-0 w-full h-full bg-gradient-to-b from-transparent via-white/40 to-transparent skew-y-12"
-                />
+                {richMotion && (
+                  <motion.div
+                    animate={{ y: ["-100%", "200%"] }}
+                    transition={{
+                      repeat: Infinity,
+                      duration: 2.2,
+                      ease: "easeInOut",
+                      repeatDelay: 1.5,
+                    }}
+                    className="absolute inset-0 w-full h-full bg-gradient-to-b from-transparent via-white/40 to-transparent skew-y-12"
+                  />
+                )}
                 <Award className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-md" />
               </div>
             </motion.div>
@@ -406,18 +411,26 @@ export const MotionConfettiCelebration: React.FC<MotionConfettiCelebrationProps>
             ].map((pos, idx) => (
               <motion.div
                 key={idx}
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{
-                  scale: [0, 1.2, 0.9, 1.1],
-                  opacity: [0, 1, 0.8, 1],
-                  y: [0, -4, 0],
-                }}
-                transition={{
-                  duration: 1.8,
-                  delay: pos.delay,
-                  repeat: Infinity,
-                  repeatType: "reverse",
-                }}
+                initial={richMotion ? { scale: 0, opacity: 0 } : { scale: 1, opacity: 0.9 }}
+                animate={
+                  richMotion
+                    ? {
+                        scale: [0, 1.2, 0.9, 1.1],
+                        opacity: [0, 1, 0.8, 1],
+                        y: [0, -4, 0],
+                      }
+                    : { scale: 1, opacity: 0.9 }
+                }
+                transition={
+                  richMotion
+                    ? {
+                        duration: 1.8,
+                        delay: pos.delay,
+                        repeat: Infinity,
+                        repeatType: "reverse",
+                      }
+                    : undefined
+                }
                 className="absolute z-20 text-amber-400"
                 style={{ ...pos }}
               >

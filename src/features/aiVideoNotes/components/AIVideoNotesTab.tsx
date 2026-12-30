@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { AppIcon } from '../../../components/ui/AppIcon'
+import { motionGate } from '../../../lib/motion-tokens'
 import type { ActiveTab } from '../../../types'
 import { useBackHandler } from '../../../hooks/useBackHandler'
 import { isProfileAuthenticated, loadUserProfile } from '../../../utils/userProfileStorage'
@@ -149,7 +150,8 @@ function NotesGenerationStage({
   processingTarget: { videoId?: string; title?: string } | null
   onCancel: () => void
 }) {
-  const reduceMotion = useReducedMotion()
+  const osReduceMotion = useReducedMotion()
+  const reduceMotion = Boolean(osReduceMotion) || !motionGate.shouldAnimateRich()
   const tipIndex = Math.floor(elapsedSec / 6) % PROCESSING_TIPS.length
   const stepIcons = [Video, FileText, BookOpen, Layers]
   const ActiveIcon = stepIcons[step] ?? FileText

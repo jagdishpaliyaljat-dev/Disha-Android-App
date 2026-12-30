@@ -6,6 +6,8 @@ import {
   getBannerActionAriaLabel,
   resolveBannerAction,
 } from "../utils/bannerAction";
+import { motionGate } from "../lib/motion-tokens";
+import { triggerHaptic } from "../utils/audioFeedback";
 
 interface BannerSlidesProps {
   banners?: AppBanner[];
@@ -106,7 +108,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({
                 key={banner.id}
                 drag="x"
                 dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.2}
+                dragElastic={prefersReducedMotion || motionGate.prefersReduced() ? 0 : 0.2}
                 onDragStart={() => {
                   didDragRef.current = false;
                 }}
@@ -126,8 +128,10 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({
                   }
                   const swipe = swipePower(offset.x, velocity.x);
                   if (swipe < -swipeConfidenceThreshold) {
+                    if (displayBanners.length > 1) triggerHaptic("light");
                     paginate(1);
                   } else if (swipe > swipeConfidenceThreshold) {
+                    if (displayBanners.length > 1) triggerHaptic("light");
                     paginate(-1);
                   }
                 }}
