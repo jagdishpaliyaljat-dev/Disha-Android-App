@@ -166,9 +166,9 @@ const STARTER_TOPIC_CHIPS = [
 ];
 
 const THINKING_PHRASES = [
-  "Analyzing exam facts & concepts...",
-  "Structuring clear Hindi explanation...",
-  "Preparing quick revision takeaways...",
+  "Reading your question…",
+  "Searching syllabus & progress…",
+  "Drafting answer…",
 ];
 
 function buildAIErrorSuggestedAction(_isApiKeyIssue: boolean, isAuthIssue?: boolean): ChatMessage["suggestedAction"] {
@@ -1841,6 +1841,9 @@ ${stepsMarkdown}
           <AnimatePresence>
             {isLoading && lastMessage?.role !== "assistant" && (
               <motion.div
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
@@ -1849,7 +1852,7 @@ ${stepsMarkdown}
               >
                 <div className="max-w-[90%] sm:max-w-sm px-4 py-3.5 bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] rounded-[20px] rounded-tl-md shadow-card flex items-start gap-3">
                   <div className="w-9 h-9 rounded-xl disha-hero-gradient flex items-center justify-center shrink-0">
-                    <DishaAIIcon size={20} glow />
+                    <DishaAIIcon size={20} glow={richMotion} />
                   </div>
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 text-sm font-semibold text-disha-purple-deep dark:text-disha-purple-light">
@@ -1868,11 +1871,11 @@ ${stepsMarkdown}
                                   }
                                 : undefined
                             }
-                            className="w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light"
+                            className={`w-1.5 h-1.5 rounded-full bg-disha-purple dark:bg-disha-purple-light ${richMotion ? "" : "opacity-80"}`}
                           />
                         ))}
                       </span>
-                      <span>Disha AI is preparing your answer...</span>
+                      <span>Disha AI is preparing your answer…</span>
                     </div>
                     <p className="text-xs text-[var(--disha-text-muted)] transition-opacity duration-200">
                       {THINKING_PHRASES[thinkingPhraseIdx]}
