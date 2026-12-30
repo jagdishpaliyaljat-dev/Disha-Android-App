@@ -49,6 +49,7 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
   const inputId = id ?? autoId;
   const trackRef = React.useRef<HTMLDivElement>(null);
   const draggingRef = React.useRef(false);
+  const snapAnimRef = React.useRef<{ stop: () => void } | null>(null);
   const prefersReduced = motionGate.prefersReduced();
 
   const [isDragging, setIsDragging] = React.useState(false);
@@ -61,16 +62,23 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
   const targetPct = ((safeValue - safeMin) / rangeSpan) * 100;
 
   const pct = useMotionValue(targetPct);
-  const thumbLeft = useTransform(pct, (p) => `${p}%`);
+  // Translate a full-width overlay by percentage of track width (compositor-only transform, zero layout `left`).
+  const thumbX = useTransform(pct, (p) => `${p}%`);
   const fillScaleX = useTransform(pct, (p) => p / 100);
 
   React.useEffect(() => {
     if (draggingRef.current) return;
+    snapAnimRef.current?.stop();
     if (prefersReduced) {
       pct.set(targetPct);
+      snapAnimRef.current = null;
     } else {
-      animate(pct, targetPct, springs.control);
+      snapAnimRef.current = animate(pct, targetPct, springs.control);
     }
+    return () => {
+      snapAnimRef.current?.stop();
+      snapAnimRef.current = null;
+    };
   }, [targetPct, pct, prefersReduced]);
 
   const computeFromClientX = (clientX: number): { rawPct: number; snapped: number } | null => {
@@ -87,6 +95,8 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (disabled) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
+    snapAnimRef.current?.stop();
+    snapAnimRef.current = null;
     draggingRef.current = true;
     setIsDragging(true);
     try {
@@ -130,10 +140,12 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
       onChange(res.snapped);
     }
     triggerHaptic("light");
+    snapAnimRef.current?.stop();
     if (prefersReduced) {
       pct.set(finalPct);
+      snapAnimRef.current = null;
     } else {
-      animate(pct, finalPct, springs.control);
+      snapAnimRef.current = animate(pct, finalPct, springs.control);
     }
   };
 
@@ -159,20 +171,32 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
           />
         </div>
 
-        {/* Thumb + floating rolling-digit bubble */}
-        <motion.div
+        {/* Thumb + floating rolling-digit bubble (100% GPU transform track) */}
+        <div
           aria-hidden="true"
-          style={{ left: thumbLeft }}
-          className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
+          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2"
         >
+          <motion.div
+            style={{ x: thumbX }}
+            className="relative w-full"
+          >
+            <div className="relative inline-flex -translate-x-1/2 items-center justify-center">
           <AnimatePresence>
             {showBubble && (
               <motion.div
                 data-testid="slider-value-bubble"
                 initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.9 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.92 }}
-                transition={{ duration: prefersReduced ? 0.08 : 0.14, ease: motionTokens.easing.expoOut }}
+                exit={{
+                  opacity: 0,
+                  y: prefersReduced ? 0 : 4,
+                  scale: prefersReduced ? 1 : 0.92,
+                  transition: { duration: motionTokens.duration.instant, ease: motionTokens.easing.standard },
+                }}
+                transition={{
+                  duration: prefersReduced ? motionTokens.duration.instant : motionTokens.duration.hover,
+                  ease: motionTokens.easing.expoOut,
+                }}
                 className="absolute -top-9 left-1/2 -translate-x-1/2 flex items-center justify-center rounded-lg bg-slate-900 dark:bg-white px-2 py-0.5 text-xs font-bold text-white dark:text-slate-900 shadow-md tabular-nums whitespace-nowrap"
               >
                 <span className="relative inline-flex overflow-hidden">
@@ -182,7 +206,7 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
                       initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                      transition={{ duration: prefersReduced ? 0.05 : 0.12, ease: motionTokens.easing.expoOut }}
+                      transition={{ duration: prefersReduced ? motionTokens.duration.instant : motionTokens.duration.hover, ease: motionTokens.easing.expoOut }}
                     >
                       {displayValue}
                     </motion.span>
@@ -192,12 +216,14 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
             )}
           </AnimatePresence>
 
-          <div
-            className={`h-5 w-5 rounded-full border-2 border-disha-purple bg-white shadow-sm transition-transform duration-[100ms] ${
-              isDragging && !prefersReduced ? "scale-110" : "scale-100"
-            }`}
-          />
-        </motion.div>
+              <div
+                className={`h-5 w-5 rounded-full border-2 border-disha-purple bg-white shadow-sm transition-transform duration-[100ms] ${
+                  isDragging && !prefersReduced ? "scale-110" : "scale-100"
+                }`}
+              />
+            </div>
+          </motion.div>
+        </div>
 
         {/* Native accessible range input overlay for keyboard & screen readers */}
         <input

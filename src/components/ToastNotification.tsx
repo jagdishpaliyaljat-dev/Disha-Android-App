@@ -10,7 +10,7 @@ import {
 import { AdminToastPayload } from "../utils/adminToast";
 import { playCorrectSound, playClickSound, triggerHaptic } from "../utils/audioFeedback";
 import { SymbolEffect } from "./motion/SymbolEffect";
-import { motionGate, springs } from "../lib/motion-tokens";
+import { motionGate, motionTokens, pageTransition, springs } from "../lib/motion-tokens";
 import { shouldDismissSwipe } from "../utils/gesturePhysics";
 
 export interface ToastMessage {
@@ -215,13 +215,27 @@ const CompactToastItem: React.FC<ItemProps> = ({ toast, onDismiss }) => {
 
   const prefersReduced = motionGate.prefersReduced();
   const toastY = useMotionValue(0);
+  const toastReturnAnimRef = useRef<{ stop: () => void } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      toastReturnAnimRef.current?.stop();
+      toastReturnAnimRef.current = null;
+    };
+  }, []);
 
   return (
     <motion.div
+      role={isError || isDelete ? "alert" : "status"}
+      aria-live={isError || isDelete ? "assertive" : "polite"}
       drag={prefersReduced ? false : "y"}
       dragConstraints={{ top: 0, bottom: 0 }}
       dragElastic={{ top: 0.65, bottom: 0.15 }}
       style={prefersReduced ? undefined : { y: toastY }}
+      onDragStart={() => {
+        toastReturnAnimRef.current?.stop();
+        toastReturnAnimRef.current = null;
+      }}
       onDragEnd={
         prefersReduced
           ? undefined
@@ -236,14 +250,23 @@ const CompactToastItem: React.FC<ItemProps> = ({ toast, onDismiss }) => {
                 triggerHaptic("light");
                 onDismiss(toast.id);
               } else {
-                animate(toastY, 0, springs.swipeReturn);
+                toastReturnAnimRef.current?.stop();
+                toastReturnAnimRef.current = animate(toastY, 0, springs.swipeReturn);
               }
             }
       }
       initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.96 }}
       animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-      exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.96 }}
-      transition={prefersReduced ? { duration: 0.16 } : springs.swiftSmooth}
+      exit={{
+        opacity: 0,
+        y: prefersReduced ? 0 : -12,
+        scale: prefersReduced ? 1 : 0.96,
+        transition: {
+          duration: prefersReduced ? pageTransition.reducedFadeDuration : motionTokens.duration.fast,
+          ease: motionTokens.easing.standard,
+        },
+      }}
+      transition={prefersReduced ? { duration: pageTransition.reducedFadeDuration } : springs.swiftSmooth}
       className={`pointer-events-auto w-[92%] sm:w-auto sm:min-w-[320px] sm:max-w-md min-h-[48px] max-h-[58px] rounded-[12px] p-[10px] shadow-lg md:backdrop-blur-xs border flex items-center justify-between gap-2.5 transition-ui select-none ${
         isDelete
           ? "bg-[#1f0b11]/95 text-white border-rose-500/40 shadow-rose-950/30"

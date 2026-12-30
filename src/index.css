@@ -292,7 +292,7 @@
     }
   }
   .disha-crossfade-in {
-    animation: disha-crossfade-in 200ms ease-out both;
+    animation: disha-crossfade-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   @keyframes disha-error-shake {
@@ -775,7 +775,7 @@
       transform: translateX(2px);
     }
     .disha-control-hover {
-      transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease, border-color 140ms ease;
+      transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
     }
     .disha-control-hover:hover:not(:disabled) {
       transform: translateY(-1px);

@@ -3,7 +3,7 @@ import { motion, AnimatePresence, animate, useDragControls, useMotionValue, useT
 import { X } from "lucide-react";
 import { triggerHaptic } from "../../utils/audioFeedback";
 import { acquireBodyScrollLock } from "../../utils/bodyScrollLock";
-import { motionGate, springs } from "../../lib/motion-tokens";
+import { motionGate, motionTokens, pageTransition, springs } from "../../lib/motion-tokens";
 import { shouldDismissSwipe } from "../../utils/gesturePhysics";
 
 export interface AppModalProps {
@@ -40,6 +40,9 @@ export const AppModal: React.FC<AppModalProps> = ({
   const dragControls = useDragControls();
   const sheetY = useMotionValue(0);
   const sheetBackdropOpacity = useTransform(sheetY, [0, 320], [1, 0.25]);
+  const sheetReturnAnimRef = useRef<{ stop: () => void } | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const maxWidthClasses = {
     sm: "max-w-sm",
@@ -52,8 +55,10 @@ export const AppModal: React.FC<AppModalProps> = ({
   }[maxWidth];
 
   const handleClose = () => {
+    sheetReturnAnimRef.current?.stop();
+    sheetReturnAnimRef.current = null;
     triggerHaptic("light");
-    onClose();
+    onCloseRef.current();
   };
 
   // Keyboard Escape & Tab focusTrap listener for accessibility (WCAG 2.2)
@@ -63,7 +68,10 @@ export const AppModal: React.FC<AppModalProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        handleClose();
+        sheetReturnAnimRef.current?.stop();
+        sheetReturnAnimRef.current = null;
+        triggerHaptic("light");
+        onCloseRef.current();
         return;
       }
 
@@ -98,6 +106,8 @@ export const AppModal: React.FC<AppModalProps> = ({
   // Move focus into the dialog on open, lock body scroll, restore on close.
   useEffect(() => {
     if (!isOpen) return;
+    sheetReturnAnimRef.current?.stop();
+    sheetReturnAnimRef.current = null;
     sheetY.set(0);
     previouslyFocusedRef.current = document.activeElement;
     const releaseScrollLock = acquireBodyScrollLock();
@@ -108,6 +118,8 @@ export const AppModal: React.FC<AppModalProps> = ({
       (first ?? modalRef.current)?.focus();
     }, 0);
     return () => {
+      sheetReturnAnimRef.current?.stop();
+      sheetReturnAnimRef.current = null;
       window.clearTimeout(focusTimer);
       releaseScrollLock();
       const prev = previouslyFocusedRef.current as HTMLElement | null;
@@ -118,6 +130,8 @@ export const AppModal: React.FC<AppModalProps> = ({
   const startSheetDrag = (e: React.PointerEvent<HTMLElement>) => {
     if (!isSheet || prefersReduced) return;
     if ((e.target as HTMLElement | null)?.closest?.("button, a, input, select, textarea")) return;
+    sheetReturnAnimRef.current?.stop();
+    sheetReturnAnimRef.current = null;
     dragControls.start(e);
   };
 
@@ -137,8 +151,11 @@ export const AppModal: React.FC<AppModalProps> = ({
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
+              exit={{
+                opacity: 0,
+                transition: { duration: pageTransition.reducedFadeDuration, ease: motionTokens.easing.standard },
+              }}
+              transition={{ duration: prefersReduced ? pageTransition.reducedFadeDuration : motionTokens.duration.trackFade }}
               onClick={handleClose}
               className="fixed inset-0 bg-ink-900/60 dark:bg-black/80 md:backdrop-blur-xs"
             />
@@ -153,6 +170,10 @@ export const AppModal: React.FC<AppModalProps> = ({
             dragConstraints={{ top: 0 }}
             dragElastic={{ top: 0, bottom: 0.45 }}
             style={isSheet && !prefersReduced ? { y: sheetY } : undefined}
+            onDragStart={() => {
+              sheetReturnAnimRef.current?.stop();
+              sheetReturnAnimRef.current = null;
+            }}
             onDragEnd={
               isSheet && !prefersReduced
                 ? (_e, { offset, velocity }) => {
@@ -162,7 +183,8 @@ export const AppModal: React.FC<AppModalProps> = ({
                     ) {
                       handleClose();
                     } else {
-                      animate(sheetY, 0, springs.swipeReturn);
+                      sheetReturnAnimRef.current?.stop();
+                      sheetReturnAnimRef.current = animate(sheetY, 0, springs.swipeReturn);
                     }
                   }
                 : undefined
@@ -181,14 +203,16 @@ export const AppModal: React.FC<AppModalProps> = ({
                 ? { opacity: 1, y: 0 }
                 : { opacity: 1, scale: 1, y: 0 }
             }
-            exit={
-              prefersReduced
-                ? { opacity: 0 }
-                : isSheet
-                ? { opacity: 0, y: 32 }
-                : { opacity: 0, scale: 0.96, y: 12 }
-            }
-            transition={prefersReduced ? { duration: 0.16 } : springs.swiftSmooth}
+            exit={{
+              opacity: 0,
+              y: prefersReduced ? 0 : isSheet ? 32 : 12,
+              scale: prefersReduced || isSheet ? 1 : 0.96,
+              transition: {
+                duration: prefersReduced ? pageTransition.reducedFadeDuration : motionTokens.duration.fast,
+                ease: motionTokens.easing.standard,
+              },
+            }}
+            transition={prefersReduced ? { duration: pageTransition.reducedFadeDuration } : springs.swiftSmooth}
             role="dialog"
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}
