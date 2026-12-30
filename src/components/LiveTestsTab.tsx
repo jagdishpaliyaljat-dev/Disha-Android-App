@@ -312,7 +312,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
         const quotaRes = await consumeFeatureQuota("mock_tests", 1, userProfile, `mock_${test.id}_${todayStamp}`);
         if (quotaRes && quotaRes.allowed === false) {
           showAppToast(
-            quotaRes.reason || "Daily free mock test limit reached. Upgrade to VIP for unlimited tests.",
+            quotaRes.message || "Daily free mock test limit reached. Upgrade to VIP for unlimited tests.",
             "error"
           );
           return;

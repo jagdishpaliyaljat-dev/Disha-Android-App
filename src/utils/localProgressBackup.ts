@@ -15,13 +15,19 @@ export const ALLOWED_PROGRESS_BACKUP_KEYS = [
   "economic_survey_question_perf_v1",
   "economic_survey_attempts_log_v1",
   "economic_survey_smart_tests_v1",
-  "remix_rajprep_live_submissions_v1",
   "remix_rajprep_pyq_attempts_v2",
   "disha2020_smart_test_records_v1",
   "disha2020_guest_attempts_v1",
 ] as const;
 
 const ALLOWED_KEY_SET = new Set<string>(ALLOWED_PROGRESS_BACKUP_KEYS);
+const ARRAY_BACKUP_KEYS = new Set<string>([
+  "remix_rajprep_pyq_attempts_v2",
+  "disha2020_smart_test_records_v1",
+  "disha2020_guest_attempts_v1",
+  "economic_survey_attempts_log_v1",
+  "economic_survey_smart_tests_v1",
+]);
 
 export interface LocalProgressBackupPayload {
   app: typeof LOCAL_PROGRESS_BACKUP_APP;
@@ -118,15 +124,19 @@ export function restoreLocalProgressBackupFromText(rawJson: string): RestoreLoca
     if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
     const val = data[key];
     if (val === undefined || typeof val === "function" || typeof val === "symbol") continue;
+    let parsedVal: unknown = val;
     if (typeof val === "string") {
       try {
-        JSON.parse(val);
+        parsedVal = JSON.parse(val);
       } catch {
         continue;
       }
     }
+    if (ARRAY_BACKUP_KEYS.has(key) && !Array.isArray(parsedVal)) {
+      continue;
+    }
     try {
-      const serialized = typeof val === "string" ? val : JSON.stringify(val);
+      const serialized = typeof val === "string" ? val : JSON.stringify(parsedVal);
       localStorage.setItem(key, serialized);
       restoredKeys.push(key);
     } catch {

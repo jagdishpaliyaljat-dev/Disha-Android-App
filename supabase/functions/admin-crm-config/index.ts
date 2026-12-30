@@ -184,23 +184,12 @@ Deno.serve(async (req: Request) => {
       return json({ success: false, error: "Suspended staff account cannot perform CRM actions" }, 403);
     }
 
-    const { data: adminEmailsRow } = await supabaseAdmin
-      .from("app_settings")
-      .select("value")
-      .eq("key", "admin_emails")
-      .maybeSingle();
-    const configuredAdminEmails = new Set<string>(
-      Array.isArray(adminEmailsRow?.value)
-        ? adminEmailsRow.value.map((e: unknown) => String(e || "").trim().toLowerCase()).filter(Boolean)
-        : []
-    );
-
     let callerRole: CrmAdminRole | null = null;
     if (FALLBACK_SUPER_ADMINS.has(emailLower) || user.app_metadata?.role === "super_admin") {
       callerRole = "super_admin";
     } else if (actorProfile?.staff_status === "active" && actorProfile?.staff_role && actorProfile.staff_role in ROLE_PERMISSIONS) {
       callerRole = actorProfile.staff_role as CrmAdminRole;
-    } else if (actorProfile?.role === "admin" || user.app_metadata?.role === "admin" || configuredAdminEmails.has(emailLower)) {
+    } else if (actorProfile?.role === "admin" || user.app_metadata?.role === "admin") {
       callerRole = "admin";
     }
 
@@ -712,8 +701,8 @@ Deno.serve(async (req: Request) => {
       const targetUserId = String(body?.targetUserId || "");
       const featureKey = String(body?.featureKey || "");
       const overrideType = String(body?.overrideType || "grant").trim().toLowerCase();
-      if (!["grant", "revoke", "deactivate"].includes(overrideType)) {
-        return json({ success: false, error: "overrideType must be grant, revoke, or deactivate" }, 400);
+      if (!["grant", "revoke", "limit_override", "deactivate"].includes(overrideType)) {
+        return json({ success: false, error: "overrideType must be grant, revoke, limit_override, or deactivate" }, 400);
       }
       const reason = String(body?.reason || "").trim();
       const expiresAt = body?.expiresAt ? String(body.expiresAt) : null;

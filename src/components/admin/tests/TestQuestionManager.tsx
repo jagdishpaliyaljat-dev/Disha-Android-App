@@ -649,10 +649,14 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
             }
           }}
           onImportToLiveTest={(newQs, testId) => {
-            if (!testId || testId === "current_form") appendQuestions(newQs);
+            if (!testId || testId === "current_form" || (htmlImportTestId && testId === htmlImportTestId)) {
+              appendQuestions(newQs);
+            }
           }}
           onImportToCoachingSeries={(newQs, testId) => {
-            if (!testId || testId === "current_form") appendQuestions(newQs);
+            if (!testId || testId === "current_form" || (htmlImportTestId && testId === htmlImportTestId)) {
+              appendQuestions(newQs);
+            }
           }}
         />
       )}

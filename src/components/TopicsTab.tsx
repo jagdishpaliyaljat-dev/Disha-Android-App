@@ -1324,17 +1324,51 @@ function TopicDetailView({
       }));
       const questionIds = extraQs.map((q) => q.id);
 
+      let sessionExtraQs = extraQs;
+      let sessionQuestionIds = questionIds;
+
       if (!adminBypass) {
-        const quotaAmt = isTestMode ? 1 : Math.min(extraQs.length, 50);
+        const featureKey = isTestMode ? "topic_tests" : "mcq_practice";
+        let quotaAmt = isTestMode ? 1 : Math.min(extraQs.length, 50);
+
+        if (!isTestMode) {
+          const check = canAccess(featureKey, userProfile, { requestedAmount: 1 });
+          if (!check.allowed) {
+            showAppToast(
+              check.message || "Daily free practice limit reached. Upgrade to VIP to continue.",
+              "error"
+            );
+            return;
+          }
+          if (!check.isUnlimited) {
+            const caps: number[] = [quotaAmt];
+            if (typeof check.remainingToday === "number") caps.push(Math.max(0, check.remainingToday));
+            if (typeof check.remainingMonth === "number") caps.push(Math.max(0, check.remainingMonth));
+            const allowedCount = Math.min(...caps);
+            if (allowedCount <= 0) {
+              showAppToast(
+                check.message || "Daily free practice limit reached. Upgrade to VIP to continue.",
+                "error"
+              );
+              return;
+            }
+            if (allowedCount < sessionExtraQs.length) {
+              sessionExtraQs = sessionExtraQs.slice(0, allowedCount);
+              sessionQuestionIds = sessionExtraQs.map((q) => q.id);
+              quotaAmt = allowedCount;
+            }
+          }
+        }
+
         const quotaRes = await consumeFeatureQuota(
-          isTestMode ? "topic_tests" : "mcq_practice",
+          featureKey,
           quotaAmt,
           userProfile,
           `${subTopic ? subTopic.id : topic.id}_${isTestMode ? "test" : "mcq"}_${new Date().toISOString().slice(0, 16)}`
         ).catch(() => null);
         if (quotaRes && quotaRes.allowed === false) {
           showAppToast(
-            quotaRes.reason || "Daily free practice limit reached. Upgrade to VIP to continue.",
+            quotaRes.message || "Daily free practice limit reached. Upgrade to VIP to continue.",
             "error"
           );
           return;
@@ -1352,8 +1386,8 @@ function TopicDetailView({
           : isTestMode
           ? `${activeChapter.title || "Chapter"} • Real Test Mode (1/3 Negative)`
           : `${activeChapter.title || "Chapter"} • Topic Practice`,
-        questionIds: questionIds,
-        extraQuestions: extraQs,
+        questionIds: sessionQuestionIds,
+        extraQuestions: sessionExtraQs,
         source: "topic",
         topicId: topic.id,
         ...(subTopic ? { subtopicId: subTopic.id } : {}),

@@ -402,6 +402,8 @@ export async function inviteStaffMember(params: {
         updated_at: now,
       }).eq("id", existingProfile.id);
       if (profErr) {
+        // Best-effort rollback so a retry does not leave duplicate pending invitations for the same email.
+        await supabase.from("staff_invitations").delete().eq("id", invitation.id);
         throw new Error(profErr.message || "Failed to update invited staff profile.");
       }
     }

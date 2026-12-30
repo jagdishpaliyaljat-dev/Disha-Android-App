@@ -801,11 +801,11 @@ Deno.serve(async (req: Request) => {
           return json({ error: "discount_value must be a positive number" }, 400);
         }
         let effectiveType = sanitizedUpdates.discount_type || rawUpdates.discount_type;
-        if (!effectiveType && couponId) {
+        if (!effectiveType && id) {
           const { data: existingCoupon } = await supabaseAdmin
             .from("coupons")
             .select("discount_type")
-            .eq("id", couponId)
+            .eq("id", id)
             .maybeSingle();
           effectiveType = existingCoupon?.discount_type;
         }
