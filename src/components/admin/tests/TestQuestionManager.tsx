@@ -653,6 +653,11 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
               appendQuestions(newQs);
             }
           }}
+          onImportToPYQPaper={(newQs, paperId) => {
+            if (!paperId || paperId === "current_form" || (htmlImportTestId && paperId === htmlImportTestId)) {
+              appendQuestions(newQs);
+            }
+          }}
           onImportToCoachingSeries={(newQs, testId) => {
             if (!testId || testId === "current_form" || (htmlImportTestId && testId === htmlImportTestId)) {
               appendQuestions(newQs);

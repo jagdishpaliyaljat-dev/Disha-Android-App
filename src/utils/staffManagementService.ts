@@ -364,22 +364,50 @@ export async function inviteStaffMember(params: {
     createdAt: now,
   };
 
-  // 1. Persist to Supabase first when configured so failures do not poison local cache
+  // 1. Persist to Supabase first when configured so failures do not poison local cache.
+  // Reuse any existing pending invitation for the same email so retries remain idempotent.
   if (isSupabaseConfigured()) {
-    const { error: invErr } = await supabase.from("staff_invitations").insert({
-      id: invitation.id,
-      email: cleanEmail,
-      role,
-      permissions,
-      assigned_subjects: assignedSubjects,
-      token,
-      invited_by: currentAdmin?.id && currentAdmin.id.length === 36 ? currentAdmin.id : null,
-      status: "pending",
-      created_at: now,
-      expires_at: invitation.expiresAt,
-    });
-    if (invErr) {
-      throw new Error(invErr.message || "Failed to save staff invitation.");
+    const { data: existingInv, error: existingInvErr } = await supabase
+      .from("staff_invitations")
+      .select("id, token")
+      .ilike("email", cleanEmail)
+      .eq("status", "pending")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (!existingInvErr && existingInv?.id) {
+      invitation.id = existingInv.id;
+      if (existingInv.token) invitation.token = existingInv.token;
+      const { error: updInvErr } = await supabase
+        .from("staff_invitations")
+        .update({
+          role,
+          permissions,
+          assigned_subjects: assignedSubjects,
+          invited_by: currentAdmin?.id && currentAdmin.id.length === 36 ? currentAdmin.id : null,
+          expires_at: invitation.expiresAt,
+        })
+        .eq("id", existingInv.id);
+      if (updInvErr) {
+        throw new Error(updInvErr.message || "Failed to update existing staff invitation.");
+      }
+    } else {
+      const { error: invErr } = await supabase.from("staff_invitations").insert({
+        id: invitation.id,
+        email: cleanEmail,
+        role,
+        permissions,
+        assigned_subjects: assignedSubjects,
+        token,
+        invited_by: currentAdmin?.id && currentAdmin.id.length === 36 ? currentAdmin.id : null,
+        status: "pending",
+        created_at: now,
+        expires_at: invitation.expiresAt,
+      });
+      if (invErr) {
+        throw new Error(invErr.message || "Failed to save staff invitation.");
+      }
     }
 
     // Also check if a profile already exists for this email and elevate it
@@ -402,8 +430,6 @@ export async function inviteStaffMember(params: {
         updated_at: now,
       }).eq("id", existingProfile.id);
       if (profErr) {
-        // Best-effort rollback so a retry does not leave duplicate pending invitations for the same email.
-        await supabase.from("staff_invitations").delete().eq("id", invitation.id);
         throw new Error(profErr.message || "Failed to update invited staff profile.");
       }
     }

@@ -1353,7 +1353,17 @@ function TopicDetailView({
               return;
             }
             if (allowedCount < sessionExtraQs.length) {
-              sessionExtraQs = sessionExtraQs.slice(0, allowedCount);
+              const unattempted: typeof sessionExtraQs = [];
+              const attempted: typeof sessionExtraQs = [];
+              for (const q of sessionExtraQs) {
+                const entry = progressStore?.[q.id];
+                if (!entry || entry.status === "unattempted") {
+                  unattempted.push(q);
+                } else {
+                  attempted.push(q);
+                }
+              }
+              sessionExtraQs = [...unattempted, ...attempted].slice(0, allowedCount);
               sessionQuestionIds = sessionExtraQs.map((q) => q.id);
               quotaAmt = allowedCount;
             }
