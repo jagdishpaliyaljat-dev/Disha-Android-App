@@ -721,9 +721,9 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                     </div>
                     <ChevronRight className="w-4 h-4 text-[var(--disha-text-muted)] group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui shrink-0" />
                   </motion.button>
-                  {(idx + 1) % Math.max(4, Number(loadAdMobConfig().formats?.native?.feedInterval ?? 8)) === 0 && vipEnabled && (
+                  {(idx + 1) % Math.max(4, Number(loadAdMobConfig().formats?.native?.feedInterval ?? 8)) === 0 && (
                     <div className="col-span-full">
-                      <NativeInFeedAdCard screenId="chapters" />
+                      <NativeInFeedAdCard screenId="chapters" slotKey={`chapter-after-${chapter.id || chNum}`} />
                     </div>
                   )}
                 </React.Fragment>

@@ -205,7 +205,7 @@ describe('Complete App-Wide Ads UX Optimization & Admin Control', () => {
 
     const topicsSrc = fs.readFileSync(path.join(ROOT, 'src/components/TopicsTab.tsx'), 'utf8');
     expect(topicsSrc).toContain('loadAdMobConfig().formats?.native?.feedInterval');
-    expect(topicsSrc).toContain('<NativeInFeedAdCard screenId="chapters" />');
+    expect(topicsSrc).toContain('<NativeInFeedAdCard screenId="chapters" slotKey=');
 
     const adminSrc = fs.readFileSync(
       path.join(ROOT, 'src/components/admin/AdminAdMobControlSection.tsx'),

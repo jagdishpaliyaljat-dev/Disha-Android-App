@@ -802,7 +802,11 @@ let diagnosticListenersAttached = false;
 let umpConsentAttempted = false;
 let lastObservedBannerHeightPx = 0;
 
-function recordAdMobError(
+export function incrementNativeAdImpression(): void {
+  incrementDailyAdCount('native');
+}
+
+export function recordAdMobError(
   format: AdMobErrorEntry['format'],
   err: unknown,
   adUnitId?: string
@@ -894,7 +898,19 @@ export function computeBottomBannerMarginPx(): number {
     if (navEl && typeof navEl.getBoundingClientRect === 'function') {
       const rect = navEl.getBoundingClientRect();
       if (rect.height > 0) {
-        return Math.min(maxMargin, Math.max(minMargin, Math.ceil(rect.height) + 8));
+        // BannerExecutor adds WindowInsets safeArea.bottom on top of `margin` when
+        // Capacitor SystemBars passes insets through (insetsHandling: 'css').
+        // Subtract BottomNav's own safe-area paddingBottom so the inset isn't doubled.
+        const style =
+          typeof window !== 'undefined' && typeof window.getComputedStyle === 'function'
+            ? window.getComputedStyle(navEl)
+            : null;
+        const padBottom = style ? parseFloat(style.paddingBottom || '0') : 0;
+        const safePadBottom = Number.isFinite(padBottom) && padBottom > 0 ? padBottom : 0;
+        const contentHeight = Math.max(0, rect.height - safePadBottom);
+        if (contentHeight > 0) {
+          return Math.min(maxMargin, Math.max(minMargin, Math.ceil(contentHeight) + 8));
+        }
       }
     }
   } catch {}
@@ -1651,6 +1667,7 @@ export async function showBannerAd(
         // Keep bottom banner above the app's bottom navigation bar + Android 15/16 EdgeToEdge inset
         margin: position === BannerAdPosition.BOTTOM_CENTER ? computeBottomBannerMarginPx() : 0,
         isTesting: currentConfig.testMode,
+        npa: Boolean(currentConfig.privacyCompliance?.nonPersonalizedAdsOnly),
       });
 
       isBannerActive = true;
@@ -1747,6 +1764,7 @@ export async function triggerInterstitialAd(
     return true;
   }
 
+  let adUnitId = getEffectiveAdUnitId('interstitial', currentConfig);
   try {
     if (!isInitialized) {
       await initializeAdMob(isProUser);
@@ -1757,11 +1775,12 @@ export async function triggerInterstitialAd(
         ? currentConfig.videoNotesCoins?.interstitialAdUnitId?.trim() || ''
         : '';
     const overrideUnit = VALID_ADMOB_UNIT_RE.test(rawOverrideUnit) ? rawOverrideUnit : '';
-    const adUnitId = overrideUnit || getEffectiveAdUnitId('interstitial', currentConfig);
+    adUnitId = overrideUnit || adUnitId;
 
     await AdMob.prepareInterstitial({
       adId: adUnitId,
       isTesting: currentConfig.testMode,
+      npa: Boolean(currentConfig.privacyCompliance?.nonPersonalizedAdsOnly),
     });
 
     await AdMob.showInterstitial();
@@ -1769,7 +1788,7 @@ export async function triggerInterstitialAd(
     incrementDailyAdCount('interstitial');
     return true;
   } catch (err) {
-    recordAdMobError('interstitial', err, getEffectiveAdUnitId('interstitial', currentConfig));
+    recordAdMobError('interstitial', err, adUnitId);
     console.warn('[AdMob] Failed to display interstitial ad:', err);
     return false;
   }
@@ -1878,6 +1897,7 @@ export type RewardedAdFailureReason =
   | 'sdk_init_failed'
   | 'load_failed'
   | 'show_failed'
+  | 'cancelled'
   | 'web_cancelled';
 
 export interface RewardedAdOutcome {
@@ -2126,6 +2146,7 @@ export async function triggerRewardedAdDetailed(
     failedShowListener = null;
   };
 
+  let adUnitId = getEffectiveAdUnitId('rewarded', currentConfig);
   try {
     if (!isInitialized) {
       const initOk = await initializeAdMob(isProUser);
@@ -2144,12 +2165,14 @@ export async function triggerRewardedAdDetailed(
         ? (currentConfig.videoNotesCoins?.rewardedAdUnitId || '').trim()
         : '';
     const overrideUnit = VALID_ADMOB_UNIT_RE.test(rawOverrideUnit) ? rawOverrideUnit : '';
-    const adUnitId = overrideUnit || getEffectiveAdUnitId('rewarded', currentConfig);
+    adUnitId = overrideUnit || adUnitId;
 
     rewardListener = await AdMob.addListener(
       RewardAdPluginEvents.Rewarded,
       (reward: AdMobRewardItem) => {
-        const finalAmount = reward.amount || rewardAmount;
+        // Prefer admin-configured rewardAmount so a default AdMob Console reward item (e.g. 1)
+        // never shrinks configured AI doubts / Video Notes coin payouts.
+        const finalAmount = rewardAmount > 0 ? rewardAmount : reward?.amount || 5;
         incrementDailyAdCount('rewarded');
         incrementRewardDailyCount(rewardType);
         onRewardEarned(finalAmount);
@@ -2174,13 +2197,27 @@ export async function triggerRewardedAdDetailed(
     await AdMob.prepareRewardVideoAd({
       adId: adUnitId,
       isTesting: currentConfig.testMode,
+      npa: Boolean(currentConfig.privacyCompliance?.nonPersonalizedAdsOnly),
     });
 
     await AdMob.showRewardVideoAd();
     return { shown: true, reason: 'shown', amount: rewardAmount };
   } catch (err: any) {
     cleanupListeners();
-    recordAdMobError('rewarded', err, getEffectiveAdUnitId('rewarded', currentConfig));
+    const errCode = String(err?.code || '');
+    const errMsg = String(err?.message || '');
+    const isCancelled =
+      errCode === 'REWARDED_AD_CANCELLED' ||
+      /dismissed before earning a reward/i.test(errMsg);
+    if (isCancelled) {
+      return {
+        shown: false,
+        reason: 'cancelled',
+        amount: 0,
+        message: 'Reward pane ke liye poora video ad dekhein.',
+      };
+    }
+    recordAdMobError('rewarded', err, adUnitId);
     console.warn('[AdMob] Failed to show rewarded video ad:', err);
     return {
       shown: false,
