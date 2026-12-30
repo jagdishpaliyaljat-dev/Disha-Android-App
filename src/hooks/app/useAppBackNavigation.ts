@@ -342,6 +342,8 @@ export function useAppBackNavigation(params: UseAppBackNavigationParams) {
   );
 
   const modalHistoryPushedRef = React.useRef(false);
+  const activeSessionRef = React.useRef(activeSession);
+  activeSessionRef.current = activeSession;
 
   React.useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -355,7 +357,10 @@ export function useAppBackNavigation(params: UseAppBackNavigationParams) {
     } else {
       if (modalHistoryPushedRef.current) {
         modalHistoryPushedRef.current = false;
-        if (window.history.state?.dishaModalOpen) {
+        // When a modal closes directly into a new quiz session (e.g. Weak Topics Test from AI Tutor),
+        // never call history.back() — that would pop the new session's entry and immediately open
+        // the "Submit Practice?" exit prompt on Question 1.
+        if (window.history.state?.dishaModalOpen && !activeSessionRef.current) {
           try {
             markIgnoreNextSentinelPop();
             window.history.back();
@@ -402,6 +407,7 @@ export function useAppBackNavigation(params: UseAppBackNavigationParams) {
     const handlePopState = (event: PopStateEvent) => {
       // Programmatic sentinel cleanup (e.g., modal closed via UI 'X' or hardware back)
       if (consumeIgnoreNextSentinelPop()) {
+        event.stopImmediatePropagation();
         return;
       }
 
