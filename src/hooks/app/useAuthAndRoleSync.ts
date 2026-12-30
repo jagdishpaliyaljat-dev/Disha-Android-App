@@ -234,7 +234,7 @@ export function useAuthAndRoleSync(params: UseAuthAndRoleSyncParams) {
 
           const emailLower = (u.email || "").trim().toLowerCase();
           const [
-            { isSuperAdmin, saveUserProfile: saveProfile, loadUserProfile: loadLocalProfile },
+            { isSuperAdmin, saveUserProfile: saveProfile, loadUserProfile: loadLocalProfile, KNOWN_STAFF_ROLES },
             { fetchUserProfileFromSupabase }
           ] = await Promise.all([
             import('../../utils/userProfileStorage'),
@@ -311,7 +311,17 @@ export function useAuthAndRoleSync(params: UseAuthAndRoleSyncParams) {
             warmAdminChunks();
           }
 
-          const hasAdminRole = Boolean(hasFastAdminRole || remoteProfile?.role === "admin");
+          const rawRemoteRole = String(remoteProfile?.staffRole || remoteProfile?.role || "");
+          const resolvedRemoteRole: UserProfile["role"] = isSuper
+            ? "super_admin"
+            : KNOWN_STAFF_ROLES.includes(rawRemoteRole)
+            ? (rawRemoteRole as UserProfile["role"])
+            : hasFastAdminRole
+            ? ((u.app_metadata?.role as UserProfile["role"]) || "admin")
+            : "student";
+          const hasAdminRole = Boolean(
+            hasFastAdminRole || KNOWN_STAFF_ROLES.includes(resolvedRemoteRole)
+          );
 
           const resolvedStreak = updateDailyAppStreak({
             userId: u.id,
@@ -327,8 +337,20 @@ export function useAuthAndRoleSync(params: UseAuthAndRoleSyncParams) {
             name: remoteProfile?.name || remoteProfile?.displayName || fastProfile.name,
             email: u.email || "",
             photoURL: remoteProfile?.photoURL || fastProfile.photoURL,
-            role: hasAdminRole ? "admin" : "student",
+            role: resolvedRemoteRole,
+            staffRole: remoteProfile?.staffRole ?? (KNOWN_STAFF_ROLES.includes(resolvedRemoteRole) ? (resolvedRemoteRole as UserProfile["staffRole"]) : undefined),
+            staffStatus: remoteProfile?.staffStatus,
+            staffPermissions: remoteProfile?.staffPermissions,
+            assignedSubjects: remoteProfile?.assignedSubjects,
             status: remoteProfile?.status || "active",
+            blocked: remoteProfile?.blocked,
+            accountRestrictedUntil: remoteProfile?.accountRestrictedUntil ?? null,
+            restrictionReason: remoteProfile?.restrictionReason ?? null,
+            sessionRevokedAt: remoteProfile?.sessionRevokedAt ?? null,
+            deletionStatus: remoteProfile?.deletionStatus,
+            isPremium: remoteProfile?.isPremium,
+            premiumPlan: remoteProfile?.premiumPlan,
+            premiumUntil: remoteProfile?.premiumUntil,
             targetExam: remoteProfile?.targetExam || fastProfile.targetExam,
             streakDays: resolvedStreak,
             streak: resolvedStreak,
@@ -636,11 +658,16 @@ export function useAuthAndRoleSync(params: UseAuthAndRoleSyncParams) {
             return;
           }
 
-          const { isSuperAdmin, saveUserProfile: saveProfile } = await import('../../utils/userProfileStorage');
+          const { isSuperAdmin, saveUserProfile: saveProfile, KNOWN_STAFF_ROLES } = await import('../../utils/userProfileStorage');
           const isSuper = isSuperAdmin(remote.email) || isSuperAdmin(remote.id);
-          const authoritativeRole = (isSuper || remote.role === "admin") ? "admin" : "student";
+          const remoteStaffRole = String(remote.staffRole || remote.role || "");
+          const authoritativeRole: UserProfile["role"] = isSuper
+            ? "super_admin"
+            : KNOWN_STAFF_ROLES.includes(remoteStaffRole)
+            ? (remoteStaffRole as UserProfile["role"])
+            : "student";
 
-          const wasAdmin = lastKnownRole === "admin";
+          const wasAdmin = KNOWN_STAFF_ROLES.includes(lastKnownRole || "");
           lastKnownRole = authoritativeRole;
 
           setUserProfile((prev) => {
@@ -651,7 +678,7 @@ export function useAuthAndRoleSync(params: UseAuthAndRoleSyncParams) {
             return next;
           });
 
-          if (authoritativeRole === "admin" && !wasAdmin && !promotionToastShown) {
+          if (KNOWN_STAFF_ROLES.includes(authoritativeRole) && !wasAdmin && !promotionToastShown) {
             promotionToastShown = true;
             try {
               showAdminToast("Congratulations! You have been granted Admin privileges. Admin Panel is now active.", "success");

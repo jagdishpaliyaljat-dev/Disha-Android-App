@@ -385,6 +385,8 @@ export async function notifyStudentOnObjectionAction(params: {
     hindiMessage = `आधिकारिक बोर्ड उत्तर कुंजी तथा मानक संदर्भ पुस्तकों से मिलान के उपरांत प्रश्न एवं विकल्प मान्य पाए गए।${adminNotes ? ` नोट: ${adminNotes}` : ""}`;
   }
 
+  if (!report.studentUid) return;
+
   // 1. Local student notification
   addNotification({
     title,
@@ -400,26 +402,23 @@ export async function notifyStudentOnObjectionAction(params: {
     },
   });
 
-  // 2. Cloud broadcast notification if Supabase connected
+  // 2. Direct per-student notification in Supabase (never broadcast globally)
   if (isSupabaseConfigured()) {
     try {
-      await supabase.from("broadcast_notifications").insert({
-        id: `notif_obj_${report.id}_${Date.now()}`,
+      const { error: notifErr } = await supabase.from("user_direct_notifications").insert({
+        user_id: report.studentUid,
         title,
-        hindi_title: hindiTitle,
         message,
-        hindi_message: hindiMessage,
-        category: "study",
-        priority: isResolved ? "high" : "normal",
-        target_exam: report.sourceExam || "all",
-        action_type: "open_tab",
-        action_payload: { reportId: report.id, questionId: report.questionId },
-        sent_by: "Doubt Desk Admin",
+        type: isResolved ? "success" : "info",
+        action_url: "disha://tab/notifications",
+        is_read: false,
         created_at: new Date().toISOString(),
-        is_active: true,
       });
+      if (notifErr) {
+        console.warn("[QuestionReportService] Direct notification insert error:", notifErr.message);
+      }
     } catch (cloudErr) {
-      console.info("[QuestionReportService] Notice on student broadcast staging:", cloudErr);
+      console.info("[QuestionReportService] Notice on student direct notification:", cloudErr);
     }
   }
 }
@@ -514,9 +513,11 @@ export async function updateReportStatus(
 
         if (updErr) {
           console.warn("[QuestionReportService] Cloud report update error:", updErr.message);
+          return false;
         }
       } catch (cloudErr) {
         console.warn("[QuestionReportService] Cloud update exception:", cloudErr);
+        return false;
       }
     }
 
@@ -549,9 +550,11 @@ export async function deleteReport(reportId: string): Promise<boolean> {
         const { error: delErr } = await supabase.from("question_reports").delete().eq("id", reportId);
         if (delErr) {
           console.warn("[QuestionReportService] Cloud report delete error:", delErr.message);
+          return false;
         }
       } catch (cloudErr) {
         console.warn("[QuestionReportService] Cloud delete exception:", cloudErr);
+        return false;
       }
     }
 

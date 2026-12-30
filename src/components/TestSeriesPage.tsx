@@ -270,7 +270,14 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
 
       if (!isUserActivePremium(userProfile)) {
         const todayStamp = new Date().toISOString().slice(0, 10);
-        await consumeFeatureQuota("mock_tests", 1, userProfile, `mock_${test.id}_${todayStamp}`);
+        const quotaRes = await consumeFeatureQuota("mock_tests", 1, userProfile, `mock_${test.id}_${todayStamp}`);
+        if (quotaRes && quotaRes.allowed === false) {
+          showAppToast(
+            quotaRes.reason || "Daily free mock test limit reached. Upgrade to VIP for unlimited tests.",
+            "error"
+          );
+          return;
+        }
       }
 
       const extraQs = rawQuestions.map((q, idx) => ({

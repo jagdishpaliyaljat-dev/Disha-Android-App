@@ -186,7 +186,7 @@ export async function fetchStaffMembers(): Promise<{
       .filter(Boolean)
       .join(",");
     const roleFilter = [
-      "staff_role.in.(super_admin,admin,sme_teacher,content_reviewer,support_agent)",
+      "staff_role.in.(super_admin,admin,sme_teacher,content_reviewer,support_agent,student_support,finance_manager,content_manager,readonly_analyst)",
       "role.in.(admin,super_admin)",
       ...(adminEmailsFilter ? [`email.in.(${adminEmailsFilter})`] : []),
     ].join(",");
@@ -233,7 +233,7 @@ export async function fetchStaffMembers(): Promise<{
           ADMIN_UIDS.includes(row.id);
         const effectiveRole: StaffRole = isSuper 
           ? "super_admin" 
-          : (row.staff_role || (row.role === "admin" ? "admin" : "student"));
+          : (row.staff_role || (row.role === "super_admin" ? "super_admin" : row.role === "admin" ? "admin" : "student"));
 
         return {
           id: row.id,
@@ -255,13 +255,21 @@ export async function fetchStaffMembers(): Promise<{
       });
     }
 
-    // Merge live with cache, preserving seeds if database has few
+    // Merge live with cache; when live staff loads, prune stale non-invited cached entries
     const mergedStaffMap = new Map<string, StaffMember>();
-    for (const m of cachedStaff) {
-      mergedStaffMap.set(m.id, m);
-    }
-    for (const m of liveStaff) {
-      mergedStaffMap.set(m.id, m);
+    if (liveStaff.length > 0) {
+      for (const m of cachedStaff) {
+        if (m.status === "invited") {
+          mergedStaffMap.set(m.id, m);
+        }
+      }
+      for (const m of liveStaff) {
+        mergedStaffMap.set(m.id, m);
+      }
+    } else {
+      for (const m of cachedStaff) {
+        mergedStaffMap.set(m.id, m);
+      }
     }
     const finalStaff = Array.from(mergedStaffMap.values());
     setCachedStaffMembers(finalStaff);
@@ -316,7 +324,10 @@ export async function inviteStaffMember(params: {
   const currentAdmin = loadUserProfile();
   const cleanEmail = params.email.trim().toLowerCase();
   const now = new Date().toISOString();
-  const token = `inv_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+  const token =
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? `inv_${crypto.randomUUID()}`
+      : `inv_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
   const role = params.role || "sme_teacher";
   const permissions = params.permissions || DEFAULT_ROLE_PERMISSIONS[role];
   const assignedSubjects = params.assignedSubjects && params.assignedSubjects.length > 0 
@@ -353,51 +364,55 @@ export async function inviteStaffMember(params: {
     createdAt: now,
   };
 
-  // 1. Update local caches
+  // 1. Persist to Supabase first when configured so failures do not poison local cache
+  if (isSupabaseConfigured()) {
+    const { error: invErr } = await supabase.from("staff_invitations").insert({
+      id: invitation.id,
+      email: cleanEmail,
+      role,
+      permissions,
+      assigned_subjects: assignedSubjects,
+      token,
+      invited_by: currentAdmin?.id && currentAdmin.id.length === 36 ? currentAdmin.id : null,
+      status: "pending",
+      created_at: now,
+      expires_at: invitation.expiresAt,
+    });
+    if (invErr) {
+      throw new Error(invErr.message || "Failed to save staff invitation.");
+    }
+
+    // Also check if a profile already exists for this email and elevate it
+    const { data: existingProfile, error: lookupErr } = await supabase
+      .from("profiles")
+      .select("id")
+      .ilike("email", cleanEmail)
+      .maybeSingle();
+
+    if (lookupErr) {
+      console.warn("Supabase invitation profile lookup note:", lookupErr.message);
+    } else if (existingProfile?.id) {
+      const { error: profErr } = await supabase.from("profiles").update({
+        staff_role: role,
+        staff_status: "invited",
+        staff_permissions: permissions,
+        assigned_subjects: assignedSubjects,
+        invited_by: currentAdmin?.id && currentAdmin.id.length === 36 ? currentAdmin.id : null,
+        invited_at: now,
+        updated_at: now,
+      }).eq("id", existingProfile.id);
+      if (profErr) {
+        throw new Error(profErr.message || "Failed to update invited staff profile.");
+      }
+    }
+  }
+
+  // 2. Update local caches
   const staff = [newStaffMember, ...getCachedStaffMembers().filter(m => m.email.toLowerCase() !== cleanEmail)];
   setCachedStaffMembers(staff);
 
   const invitations = [invitation, ...getCachedStaffInvitations().filter(i => i.email.toLowerCase() !== cleanEmail)];
   setCachedStaffInvitations(invitations);
-
-  // 2. Persist to Supabase
-  if (isSupabaseConfigured()) {
-    try {
-      await supabase.from("staff_invitations").insert({
-        id: invitation.id,
-        email: cleanEmail,
-        role,
-        permissions,
-        assigned_subjects: assignedSubjects,
-        token,
-        invited_by: currentAdmin?.id && currentAdmin.id.length === 36 ? currentAdmin.id : null,
-        status: "pending",
-        created_at: now,
-        expires_at: invitation.expiresAt,
-      });
-
-      // Also check if a profile already exists for this email and elevate it
-      const { data: existingProfile } = await supabase
-        .from("profiles")
-        .select("id")
-        .ilike("email", cleanEmail)
-        .maybeSingle();
-
-      if (existingProfile?.id) {
-        await supabase.from("profiles").update({
-          staff_role: role,
-          staff_status: "invited",
-          staff_permissions: permissions,
-          assigned_subjects: assignedSubjects,
-          invited_by: currentAdmin?.id && currentAdmin.id.length === 36 ? currentAdmin.id : null,
-          invited_at: now,
-          updated_at: now,
-        }).eq("id", existingProfile.id);
-      }
-    } catch (err) {
-      console.warn("Supabase invitation sync note:", err);
-    }
-  }
 
   // 3. Record Audit Log
   await recordStaffAuditLog({
@@ -448,23 +463,22 @@ export async function updateStaffRoleAndPermissions(
     updatedAt: now,
   };
 
-  const updatedList = staff.map((s) => (s.id === userId ? updated : s));
-  setCachedStaffMembers(updatedList);
-
-  // Update Supabase
+  // Update Supabase first so failures do not poison local cache
   if (isSupabaseConfigured()) {
-    try {
-      await supabase.from("profiles").update({
-        role: newRole === "super_admin" || newRole === "admin" ? "admin" : "student",
-        staff_role: newRole,
-        staff_permissions: finalPermissions,
-        assigned_subjects: finalSubjects,
-        updated_at: now,
-      }).eq("id", userId);
-    } catch (err) {
-      console.warn("Supabase updateStaffRoleAndPermissions note:", err);
+    const { error: updErr } = await supabase.from("profiles").update({
+      role: newRole === "super_admin" || newRole === "admin" ? "admin" : "student",
+      staff_role: newRole,
+      staff_permissions: finalPermissions,
+      assigned_subjects: finalSubjects,
+      updated_at: now,
+    }).eq("id", userId);
+    if (updErr) {
+      throw new Error(updErr.message || "Failed to update staff role in cloud.");
     }
   }
+
+  const updatedList = staff.map((s) => (s.id === userId ? updated : s));
+  setCachedStaffMembers(updatedList);
 
   // If updating current active session
   if (currentAdmin && currentAdmin.id === userId) {
@@ -522,20 +536,19 @@ export async function updateStaffStatus(
     updatedAt: now,
   };
 
-  const updatedList = staff.map((s) => (s.id === userId ? updated : s));
-  setCachedStaffMembers(updatedList);
-
   if (isSupabaseConfigured()) {
-    try {
-      await supabase.from("profiles").update({
-        staff_status: newStatus,
-        blocked: newStatus === "suspended",
-        updated_at: now,
-      }).eq("id", userId);
-    } catch (err) {
-      console.warn("Supabase updateStaffStatus note:", err);
+    const { error: statusErr } = await supabase.from("profiles").update({
+      staff_status: newStatus,
+      blocked: newStatus === "suspended",
+      updated_at: now,
+    }).eq("id", userId);
+    if (statusErr) {
+      throw new Error(statusErr.message || "Failed to update staff status in cloud.");
     }
   }
+
+  const updatedList = staff.map((s) => (s.id === userId ? updated : s));
+  setCachedStaffMembers(updatedList);
 
   await recordStaffAuditLog({
     action: newStatus === "suspended" ? "suspend_staff" : "reactivate_staff",
@@ -570,31 +583,33 @@ export async function revokeStaffAccess(userId: string): Promise<void> {
     throw new Error("Action Forbidden: Super Administrator access cannot be deleted.");
   }
 
+  if (isSupabaseConfigured()) {
+    const { error: revErr } = await supabase.from("profiles").update({
+      role: "student",
+      staff_role: "student",
+      staff_status: "active",
+      staff_permissions: {},
+      assigned_subjects: [],
+      updated_at: new Date().toISOString(),
+    }).eq("id", userId);
+    if (revErr) {
+      throw new Error(revErr.message || "Failed to revoke staff access in cloud.");
+    }
+
+    const { error: invRevErr } = await supabase.from("staff_invitations").update({
+      status: "revoked",
+    }).ilike("email", target.email);
+    if (invRevErr) {
+      console.warn("Supabase revokeStaffAccess invitation update note:", invRevErr.message);
+    }
+  }
+
   const updatedList = staff.filter((s) => s.id !== userId);
   setCachedStaffMembers(updatedList);
 
   // Clean pending invitations if any
   const invites = getCachedStaffInvitations().filter(i => i.email.toLowerCase() !== target.email.toLowerCase());
   setCachedStaffInvitations(invites);
-
-  if (isSupabaseConfigured()) {
-    try {
-      await supabase.from("profiles").update({
-        role: "student",
-        staff_role: "student",
-        staff_status: "active",
-        staff_permissions: {},
-        assigned_subjects: [],
-        updated_at: new Date().toISOString(),
-      }).eq("id", userId);
-
-      await supabase.from("staff_invitations").update({
-        status: "revoked",
-      }).ilike("email", target.email);
-    } catch (err) {
-      console.warn("Supabase revokeStaffAccess note:", err);
-    }
-  }
 
   await recordStaffAuditLog({
     action: "delete_staff",

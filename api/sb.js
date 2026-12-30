@@ -182,7 +182,10 @@ export default async function handler(req, res) {
     };
     if (method !== 'GET' && method !== 'HEAD' && req.body !== undefined && req.body !== null) {
       fetchOpts.body =
-        typeof req.body === 'string' || Buffer.isBuffer(req.body)
+        typeof req.body === 'string' ||
+        Buffer.isBuffer(req.body) ||
+        ArrayBuffer.isView(req.body) ||
+        req.body instanceof ArrayBuffer
           ? req.body
           : JSON.stringify(req.body);
     }

@@ -1326,12 +1326,19 @@ function TopicDetailView({
 
       if (!adminBypass) {
         const quotaAmt = isTestMode ? 1 : Math.min(extraQs.length, 50);
-        await consumeFeatureQuota(
+        const quotaRes = await consumeFeatureQuota(
           isTestMode ? "topic_tests" : "mcq_practice",
           quotaAmt,
           userProfile,
           `${subTopic ? subTopic.id : topic.id}_${isTestMode ? "test" : "mcq"}_${new Date().toISOString().slice(0, 16)}`
-        ).catch(() => {});
+        ).catch(() => null);
+        if (quotaRes && quotaRes.allowed === false) {
+          showAppToast(
+            quotaRes.reason || "Daily free practice limit reached. Upgrade to VIP to continue.",
+            "error"
+          );
+          return;
+        }
       }
 
       onStartSession({

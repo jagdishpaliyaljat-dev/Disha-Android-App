@@ -426,7 +426,12 @@ function isVitestEnv(): boolean {
  * Helper to get today's date string YYYY-MM-DD
  */
 function getTodayDateString(): string {
-  return new Date().toISOString().split('T')[0];
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  } catch {
+    const istMs = Date.now() + 5.5 * 60 * 60 * 1000;
+    return new Date(istMs).toISOString().split('T')[0];
+  }
 }
 
 /**
@@ -2115,7 +2120,12 @@ export async function triggerRewardedAdDetailed(
   let dismissListener: { remove: () => Promise<void> } | null = null;
   let failedLoadListener: { remove: () => Promise<void> } | null = null;
   let failedShowListener: { remove: () => Promise<void> } | null = null;
+  let dismissCleanupTimer: ReturnType<typeof setTimeout> | null = null;
   const cleanupListeners = () => {
+    if (dismissCleanupTimer !== null) {
+      clearTimeout(dismissCleanupTimer);
+      dismissCleanupTimer = null;
+    }
     rewardListener?.remove().catch(() => {});
     dismissListener?.remove().catch(() => {});
     failedLoadListener?.remove().catch(() => {});
@@ -2160,7 +2170,12 @@ export async function triggerRewardedAdDetailed(
       }
     );
     dismissListener = await AdMob.addListener(RewardAdPluginEvents.Dismissed, () => {
-      cleanupListeners();
+      // On Android AdMob, Dismissed can occasionally fire slightly before Rewarded.
+      // Defer teardown briefly so a pending reward callback is never dropped.
+      if (dismissCleanupTimer !== null) clearTimeout(dismissCleanupTimer);
+      dismissCleanupTimer = setTimeout(() => {
+        cleanupListeners();
+      }, 1500);
     });
     failedLoadListener = await AdMob.addListener(RewardAdPluginEvents.FailedToLoad, (err: any) => {
       recordAdMobError('rewarded', err, adUnitId);

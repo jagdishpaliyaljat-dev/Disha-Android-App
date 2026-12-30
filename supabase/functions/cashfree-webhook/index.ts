@@ -321,8 +321,8 @@ async function handleSubscriptionEvent(
     );
 
     // When the gateway gives us an order id, re-verify the PAID amount there.
-    const cfOrderId = String(data.cf_order_id || data.order_id || "");
-    if (/^\d{4,}$/.test(cfOrderId)) {
+    const cfOrderId = String(data.cf_order_id || data.order_id || "").trim();
+    if (cfOrderId.length > 0) {
       const orderResponse = await fetch(
         `${baseUrlFor(cashfreeEnv)}/orders/${encodeURIComponent(cfOrderId)}`,
         {
@@ -457,8 +457,11 @@ Deno.serve(async (req: Request) => {
           ""
         )
       : "";
+    const evtRefundStatus = evtRefundId
+      ? String(payload.data?.refund?.refund_status || payload.data?.refund_status || payload.refund?.refund_status || "").toUpperCase()
+      : "";
     const evtPaymentId = evtRefundId
-      ? `refund:${evtRefundId}`
+      ? `refund:${evtRefundId}${evtRefundStatus ? `:${evtRefundStatus}` : ""}`
       : payload.data?.payment?.cf_payment_id != null
       ? String(payload.data.payment.cf_payment_id)
       : String(payload.paymentId || subInfo.cfPaymentId || "");
