@@ -934,6 +934,7 @@
     "supabase/migrations/20261229_fix_weekly_leaderboard_rpc.sql": "16aeb74a5f294b87feb903d9bce065e708274311e5eafc3ad9e8917f2f4d8213",
     "supabase/migrations/20261229_optimize_velocity_and_fcm_rpc.sql": "8387a3221dcbc686505714397557ee1a9772a6ab66d9df62f77b7aac40942004",
     "supabase/migrations/20261229_prune_unused_realtime_tables.sql": "34b09c900094f59222dc6265e7b3a04099b9ebe32840c7498834f2af683d1f4c",
+    "supabase/migrations/20261230_admob_config_hygiene.sql": "d6480483ffd1ced3eb139cce7dca3ee881f2d63fe01819515ecc1f76bddee1b2",
     "supabase/migrations/20261230_student_boot_state_rpc.sql": "589b8699184d90b9c2fa47555e6fe0d8de8b04e92635d966689e12a048ff9e45",
     "supabase/migrations/20261231_free_tier_retention_and_rollups.sql": "4ed67ab197bb54eeb1e5c159529692141ff44e3812930c290831e8c223495dfc",
     "supabase/migrations/20261231b_harden_anon_definer_rpcs.sql": "e9f3721b6778ff2172d7b5850dac41531143bb5100b8c9f2d285cde913631b7d",
@@ -1201,7 +1202,7 @@
     "vite.config.ts": "c5244229994b961d56662509c5424f59c3ec575fb687cf1ea97991d95ad175dc",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-30T06:14:23.542Z",
+  "lastSealedAt": "2026-12-30T06:18:00.480Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
