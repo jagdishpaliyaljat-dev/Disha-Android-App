@@ -96,6 +96,63 @@ export function cleanTrailingCommas(jsonStr: string): string {
 }
 
 /**
+ * Repairs unescaped single-backslash LaTeX commands inside JSON string literals
+ * (e.g., `\sqrt`, `\alpha`, `\frac`, `\text`, `\neq`, `\beta`) while keeping
+ * genuine JSON escapes (`\"`, `\\`, `\/`, `\uXXXX`, and `\n`/`\t`/`\r` followed by non-letters).
+ */
+export function escapeUnescapedLatexBackslashes(jsonStr: string): string {
+  if (!jsonStr || !jsonStr.includes("\\")) return jsonStr;
+  let result = "";
+  let inString = false;
+
+  for (let i = 0; i < jsonStr.length; i++) {
+    const ch = jsonStr[i];
+    if (ch === '"') {
+      inString = !inString;
+      result += ch;
+      continue;
+    }
+    if (!inString || ch !== "\\") {
+      result += ch;
+      continue;
+    }
+    const next = jsonStr[i + 1];
+    if (next === undefined) {
+      result += "\\\\";
+      continue;
+    }
+    // Keep already-escaped backslash pair or escaped quote/slash intact
+    if (next === "\\" || next === '"' || next === "/") {
+      result += ch + next;
+      i++;
+      continue;
+    }
+    // Keep \uXXXX intact
+    if (next === "u" && /^[0-9a-fA-F]{4}$/.test(jsonStr.slice(i + 2, i + 6))) {
+      result += jsonStr.slice(i, i + 6);
+      i += 5;
+      continue;
+    }
+    // Only treat \b, \f, \n, \r, \t as LaTeX commands when matching a real LaTeX command name (not "\nLine 2")
+    if (/[bfnrt]/.test(next)) {
+      const rest = jsonStr.slice(i + 1);
+      if (/^(?:beta|binom|bar|begin|big|bot|frac|forall|neq|nabla|nu|neg|notin|right|rho|text|mathrm|theta|times|tan|tau|tilde|to|top|triangle)\b/.test(rest)) {
+        result += "\\\\" + next;
+        i++;
+      } else {
+        result += ch + next;
+        i++;
+      }
+      continue;
+    }
+    // Any other backslash escape inside a JSON string (e.g. \sqrt, \alpha, \pi) is invalid JSON -> double it
+    result += "\\\\" + next;
+    i++;
+  }
+  return result;
+}
+
+/**
  * Parses raw JSON string and returns detailed syntax error with line/column position if invalid.
  */
 export function parseJSONWithLocation(rawText: string): { data: any; error?: string } {
@@ -109,8 +166,14 @@ export function parseJSONWithLocation(rawText: string): { data: any; error?: str
     text = text.slice(1);
   }
 
-  // 1. Try direct parse first
+  // 1. Try direct parse first (repairing bare LaTeX commands only if invalid escapes exist or LaTeX-like \f/\t/\b/\n cmd detected)
   try {
+    if (/\\(?:frac|sqrt|text|beta|binom|neq|nabla|nu|right|rho|theta|times|tan|alpha|approx|angle|pi|pm|prod|leq|geq|lim|log|sin|cos|sum|int|infty|cdot|circ|Delta|Omega|Sigma|mu|lambda|gamma|delta|epsilon|phi|psi|vec|hat|bar|overline|underline|begin|end)\b/.test(text)) {
+      const repaired = escapeUnescapedLatexBackslashes(text);
+      try {
+        return { data: JSON.parse(repaired) };
+      } catch {}
+    }
     const data = JSON.parse(text);
     return { data };
   } catch (err: any) {
@@ -123,16 +186,16 @@ export function parseJSONWithLocation(rawText: string): { data: any; error?: str
         return { data };
       } catch {
         try {
-          const cleaned = cleanTrailingCommas(escapeControlCharsInStrings(fenceContent));
+          const cleaned = cleanTrailingCommas(escapeControlCharsInStrings(escapeUnescapedLatexBackslashes(fenceContent)));
           const data = JSON.parse(cleaned);
           return { data };
         } catch {}
       }
     }
 
-    // 3. Try parsing with control characters escaped and trailing commas cleaned
+    // 3. Try parsing with LaTeX escapes repaired, control characters escaped, and trailing commas cleaned
     try {
-      const escaped = escapeControlCharsInStrings(text);
+      const escaped = escapeControlCharsInStrings(escapeUnescapedLatexBackslashes(text));
       const cleaned = cleanTrailingCommas(escaped);
       const data = JSON.parse(cleaned);
       return { data };

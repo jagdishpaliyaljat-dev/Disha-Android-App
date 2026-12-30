@@ -509,12 +509,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         qType.includes("statement") || 
         qType.includes("sequence") ||
         qType.includes("pair") ||
-        textLower.includes("कथन") ||
-        textLower.includes("सूची-i") ||
-        textLower.includes("list-i") ||
-        textLower.includes("अभिकथन") ||
-        textLower.includes("assertion") ||
-        textLower.includes("match list");
+        /(?:कथन|अभिकथन|assertion|सुमेलित|मिलान|स्तम्भ|स्तंभ|match\s+list|(?:सूची|list|column)\s*[-–—]?\s*(?:i|1)\b)/i.test(textLower);
 
       if (isNonShufflableType) {
         return indices;
@@ -527,8 +522,8 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
       /\b[Aa]\s+and\s+[Bb]\b/.test(text) || 
       /\b[Bb]\s+and\s+[Cc]\b/.test(text) ||
       /\b[Aa],\s*[Bb]\s+and\s*[Cc]\b/.test(text) ||
-      /\b[विकल्प]\s+[A-D]\b/.test(text) ||
-      /\b[क]\s+और\s+[ख]\b/.test(text)
+      /(?:^|\s)विकल्प\s+[A-Dक-घ1-4](?:\s|$|[.,)])/.test(text) ||
+      /(?:^|\s)क\s+और\s+ख(?:\s|$|[.,)])/.test(text)
     );
 
     if (refersToOtherOptions) {

@@ -3,14 +3,20 @@ import { MCQImportQuestion } from "./schema";
 /**
  * Generates a stable deterministic hash for duplicate detection based on question text and options.
  */
-export const generateQuestionHash = (q: MCQImportQuestion): string => {
-  const qClean = (q.question || (q as any).text || "")
+const normalizeForHash = (raw: string): string =>
+  String(raw || "")
     .toLowerCase()
-    .replace(/[^\w\u0900-\u097F]/gu, "")
+    // Keep digits' decimal dots (e.g. 0.5 vs 05) using a sentinel before stripping prose punctuation
+    .replace(/(\d)\.(\d)/g, "$1\u0000$2")
+    .replace(/[^\w\u0900-\u097F+\-−*×÷/=<>\u2264\u2265\u2260%^_\\√π²³⁴⁵⁶⁷⁸⁹⁰⁻⁺₀₁₂₃₄₅₆₇₈₉°→←⇌\u0000]/gu, "")
+    .replace(/\u0000/g, ".")
     .trim();
 
+export const generateQuestionHash = (q: MCQImportQuestion): string => {
+  const qClean = normalizeForHash(q.question || (q as any).text || "");
+
   const optClean = (Array.isArray(q.options) ? q.options : [])
-    .map((opt) => String(opt || "").toLowerCase().replace(/[^\w\u0900-\u097F]/gu, "").trim())
+    .map((opt) => normalizeForHash(String(opt || "")))
     .sort()
     .join("|");
 

@@ -375,7 +375,7 @@ export function prepareMathForKaTeX(expr: string): string {
 }
 
 const MATCH_PROMPT_RE =
-  /सूची\s*[-–—]?\s*(?:I|1)\b|सुमेलित\s*(?:कीजिय[ेए]|करें|करना)|स्तम्भ\s*[-–—]?\s*(?:I|1|A)\b|स्तंभ\s*[-–—]?\s*(?:I|1|A)\b|List\s*[-–—]?\s*(?:I|1)\b|Match\s+(?:the\s+following|List|Column)/i;
+  /सूची\s*[-–—]?\s*(?:I|1)\b|सुमेलित\s*(?:कीजि(?:ये|ए)|करें|करना)|स्तम्भ\s*[-–—]?\s*(?:I|1|A)\b|स्तंभ\s*[-–—]?\s*(?:I|1|A)\b|List\s*[-–—]?\s*(?:I|1)\b|Match\s+(?:the\s+following|List|Column)/i;
 
 const MATCH_BOTH_LISTS_RE =
   /(?:सूची|स्तम्भ|स्तंभ|List|Column)\s*[-–—]?\s*(?:I|1)\b[\s\S]*(?:सूची|स्तम्भ|स्तंभ|List|Column)\s*[-–—]?\s*(?:II|2)\b/i;
@@ -679,7 +679,7 @@ export function isTruncatedMatchQuestion(question: unknown): boolean {
 
   const looksLikeMatchPrompt =
     MATCH_BOTH_LISTS_RE.test(text) ||
-    (/सुमेलित\s*(?:कीजिय[ेए]|करें)/i.test(text) && CODE_HEADER_RE.test(text)) ||
+    (/सुमेलित\s*(?:कीजि(?:ये|ए)|करें)/i.test(text) && CODE_HEADER_RE.test(text)) ||
     (/सूची\s*[-–—]?\s*(?:I|1)\b/i.test(text) && /सूची\s*[-–—]?\s*(?:II|2)\b/i.test(text));
 
   if (!looksLikeMatchPrompt) return false;
@@ -702,9 +702,24 @@ export function isTruncatedMatchQuestion(question: unknown): boolean {
   // 4. Inline labeled list items present inside text (e.g. A. ... B. ... and (i) ... (ii) ...)?
   if (HAS_INLINE_LIST_ITEMS_RE.test(text)) return false;
 
-  // 5. Inline arrows (A. foo -> 1. bar) >= 2 rows?
-  const arrowLines = text.split(/\r?\n/).filter((l) => /(?:->|→|=>)/.test(l));
-  if (arrowLines.length >= 2) return false;
+  // 5. Inline arrows (A. foo -> 1. bar) >= 2 valid left->right data pairs (ignoring header & dangling arrows)?
+  const arrowJoined = text.replace(/(->|→|=>)\s*\n+\s*/g, "$1 ");
+  const validArrowPairs = arrowJoined
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => {
+      const m = l.match(/\s*(?:->|→|=>)\s*/);
+      if (!m || m.index === undefined) return false;
+      const left = l.slice(0, m.index).trim();
+      const right = l.slice(m.index + m[0].length).trim();
+      if (!left || !right) return false;
+      if (/(?:->|→|=>)\s*$/.test(right)) return false;
+      if (/(?:सूची|स्तम्भ|स्तंभ|List|Column)/i.test(left) && /(?:सूची|स्तम्भ|स्तंभ|List|Column)/i.test(right) && !/^[A-Da-d1-4][.)]/.test(left)) return false;
+      // If a wrapped next line itself was another item marker of the same left list (e.g. "A. ... -> B. ..."), not a pair!
+      if (/^[A-Da-d][.)]\s/.test(left) && /^[B-Eb-e][.)]\s/.test(right)) return false;
+      return true;
+    });
+  if (validArrowPairs.length >= 2) return false;
 
   // 6. Non-table match questions like "निम्न में से कौन सा सुमेलित नहीं है?" where options are pairs
   if (/सुमेलित\s+नहीं\s+है|सही\s+सुमेलित\s+(?:युग्म|नहीं)|असत्य\s+युग्म|गलत\s+युग्म/i.test(text) && !MATCH_BOTH_LISTS_RE.test(text) && !CODE_HEADER_RE.test(text)) {

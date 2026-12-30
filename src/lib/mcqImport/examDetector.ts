@@ -292,7 +292,7 @@ export function extractExamsFromText(text: string): {
     }
 
     // Standalone or trailing balanced bracketed exam(s), e.g.:
-    // "(RAS Pre 2018, Patwar 2021, CET (Graduation) 2023)" or "Question? [RAS Pre 2021]"
+    // "(RAS Pre 2018, Patwar 2021, CET (Graduation) 2023)", "Question? [RAS Pre 2021]", or "[REET 2022] (L2)"
     const trailing = extractTrailingBalancedBracket(line);
     if (trailing && !/^[A-Ea-e1-5क-ङ][.)]/.test(trimmed)) {
       const parsedList = parseExamBracketContent(trailing.inner);
@@ -302,6 +302,25 @@ export function extractExamsFromText(text: string): {
           remainingLines.push(trailing.prefix);
         }
         continue;
+      }
+      // Handle trailing shift/level tag like "(L2)" or "(Shift 1)" following a bracketed exam tag like "[REET 2022]"
+      if (/^(?:L[12]|Level\s*[-–]?\s*[12]|Shift\s*[-–]?\s*[1-4I]+|Paper\s*[-–]?\s*[1-4I]+|Stage\s*[-–]?\s*[1-2I]+|Pre|Mains)$/i.test(trailing.inner.trim())) {
+        const prevTrailing = extractTrailingBalancedBracket(trailing.prefix);
+        if (prevTrailing) {
+          const prevParsed = parseExamBracketContent(prevTrailing.inner);
+          if (prevParsed.length > 0) {
+            const shiftLabel = trailing.inner.trim();
+            extracted.push(
+              ...prevParsed.map((entry, idx) =>
+                idx === prevParsed.length - 1 && !entry.shift ? { ...entry, shift: shiftLabel } : entry
+              )
+            );
+            if (prevTrailing.prefix.trim()) {
+              remainingLines.push(prevTrailing.prefix);
+            }
+            continue;
+          }
+        }
       }
     }
 

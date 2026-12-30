@@ -169,12 +169,14 @@ export const validateQuestion = (
   const letterMap: Record<string, number> = { A: 0, B: 1, C: 2, D: 3, E: 4 };
   let correctIndex = typeof q.correctIndex === "number" && q.correctIndex >= 0 ? q.correctIndex : -1;
 
-  if ((!q.answer || q.answer.trim().length === 0) && correctIndex < 0) {
+  if ((!q.answer || String(q.answer).trim().length === 0) && correctIndex < 0) {
     addCategory("Missing Field");
     addCategory("Invalid Answer");
     errors.push(`Q${questionNumber}: Correct answer is missing. Please select the correct option.`);
-  } else if (q.answer && q.answer.trim().length > 0) {
-    const upperAns = q.answer.trim().toUpperCase();
+  } else if (q.answer && String(q.answer).trim().length > 0) {
+    const rawAnsTrimmed = String(q.answer).trim();
+    const upperAns = rawAnsTrimmed.toUpperCase();
+    const numericMap = /^[1-5]$/.test(rawAnsTrimmed) ? parseInt(rawAnsTrimmed, 10) - 1 : -1;
     if (letterMap[upperAns] !== undefined) {
       correctIndex = letterMap[upperAns];
       if (Array.isArray(q.options) && q.options.length >= 2 && correctIndex >= q.options.length) {
@@ -184,9 +186,11 @@ export const validateQuestion = (
         );
         correctIndex = -1;
       }
+    } else if (numericMap >= 0 && Array.isArray(q.options) && q.options.length >= 2 && numericMap < q.options.length) {
+      correctIndex = numericMap;
     } else if (Array.isArray(q.options) && q.options.length > 0) {
       const matchedIdx = q.options.findIndex(
-        (o) => String(o ?? "").trim().toLowerCase() === q.answer.trim().toLowerCase()
+        (o) => String(o ?? "").trim().toLowerCase() === rawAnsTrimmed.toLowerCase()
       );
       if (matchedIdx >= 0) {
         correctIndex = matchedIdx;
@@ -236,7 +240,7 @@ export const validateQuestion = (
   // 4b. Statement-Based validation
   if (qTypeLower === "statement_based" || qTypeLower === "statement" || qTypeLower === "multiple_statements") {
     const hasStmtsArray = Array.isArray(q.statements) && q.statements.length >= 2;
-    const hasStmtsInText = /(?:^|\n)\s*(?:1[.)]|\(1\)|I[.)]|कथन\s*1|Statement\s*1)/im.test(q.question || "");
+    const hasStmtsInText = /(?:^|\n)\s*(?:1[.)]|\(1\)|१[.)]|\(१\)|I[.)]|\(अ\)|अ[.)]|\(क\)|क[.)]|(?:कथन|Statement)\s*[-–]?\s*(?:1|I)\b)/im.test(q.question || "");
     if (!hasStmtsArray && !hasStmtsInText) {
       addCategory("Review Required");
       warnings.push(`Q${questionNumber}: Marked as Statement-Based, but numbered statements were not clearly detected.`);
@@ -270,11 +274,11 @@ export const validateQuestion = (
     }
   }
 
-  // 5. LaTeX Balance Warning (ignore escaped \$ and pure currency amounts like "$100")
+  // 5. LaTeX Balance Warning (strip escaped \$ and pure currency amounts like "$100 " before checking parity)
   if (q.question) {
-    const unescapedDollars = q.question.match(/(?<!\\)\$(?!\$)/g) || [];
-    const currencyDollars = q.question.match(/(?<!\\)\$\d+(?:[.,]\d+)?(?=\s|[,.;:!?)|]|$)/g) || [];
-    if (unescapedDollars.length % 2 !== 0 && unescapedDollars.length !== currencyDollars.length) {
+    const withoutCurrency = q.question.replace(/(?<!\\)\$\d+(?:[.,]\d+)?(?=\s|[,.;:!?)|]|$)/g, "");
+    const unescapedDollars = withoutCurrency.match(/(?<!\\)\$(?!\$)/g) || [];
+    if (unescapedDollars.length % 2 !== 0) {
       addCategory("Review Required");
       warnings.push(`Q${questionNumber}: Question text has unbalanced LaTeX '$' symbols.`);
       needsReview = true;

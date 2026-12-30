@@ -2133,7 +2133,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
           setCommitProgressText(progress.progressText);
           setProcessingStatus(`Saving to database: ${progress.progressText}`);
         },
-        { requireCloudSync: false }
+        { requireCloudSync: true }
       );
 
       if (commitResult.success) {

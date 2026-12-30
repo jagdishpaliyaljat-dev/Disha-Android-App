@@ -25,8 +25,8 @@ function toAsciiDigits(str: string): string {
 export function cleanOptionText(rawOpt: string): string {
   const trimmed = String(rawOpt ?? "").trim();
   if (!trimmed) return "";
-  // Do not strip if it looks like "(A) और (R) दोनों..." in Assertion-Reason options
-  if (/^\([A-Da-d]\)\s*(?:और|तथा|एवं|and|सही|गलत|is\s+true|is\s+false)/i.test(trimmed)) {
+  // Do not strip if it looks like "(A) और (R) दोनों...", "A. और B दोनों", or "क. तथा ख दोनों"
+  if (/^\(?[A-Da-dक-घअ-द]\)?\.?\s*(?:और|तथा|एवं|and|सही|गलत|is\s+true|is\s+false)/i.test(trimmed)) {
     return trimmed;
   }
   return trimmed
@@ -58,7 +58,16 @@ function extractStringValue(val: any): string {
     str = str.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
   }
   if (str.includes("\\n")) {
-    str = str.replace(/(?<!\\)\\n(?![a-zA-Z])/g, "\n");
+    str = str.replace(/(?<!\\)\\n(?!(?:eq|abla|u|eg|otin|mid|leq|geq|atural|sim|cong|parallel|subset|supset|vdash|vDash|exists|forall|leftarrow|rightarrow|Leftarrow|Rightarrow)\b)/g, "\n");
+  }
+  if (str.includes("&")) {
+    str = str
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;|&apos;/gi, "'")
+      .replace(/&amp;/gi, "&");
   }
   return str;
 }
@@ -110,6 +119,26 @@ function extractEmbeddedTablesFromText(
 
     if (headers.length >= 2 && parsedRows.length >= 1) {
       workingText = workingText.replace(firstHtmlTable, "").replace(/\n{3,}/g, "\n\n").trim();
+      // Convert any secondary small HTML code/कूट table to plain text instead of leaving raw <table> markup
+      if (htmlTableMatches.length > 1) {
+        for (let tIdx = 1; tIdx < htmlTableMatches.length; tIdx++) {
+          const extraTable = htmlTableMatches[tIdx];
+          const extraPlain = (extraTable.match(/<tr[\s\S]*?<\/tr>/gi) || [])
+            .map((tr) =>
+              (tr.match(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gi) || [])
+                .map(stripHtmlPreservingMath)
+                .filter(Boolean)
+                .join(" ")
+            )
+            .filter(Boolean)
+            .join("\n")
+            .trim();
+          if (extraPlain && /कूट|कोड|Code|A\s+B\s+C/i.test(extraPlain)) {
+            workingText = workingText.replace(extraTable, `\n${extraPlain}`).replace(/\n{3,}/g, "\n\n").trim();
+            tableErrorWarning = undefined;
+          }
+        }
+      }
       if (isMatchingContext && headers.length === 2) {
         return {
           cleanQuestion: workingText,
@@ -238,17 +267,19 @@ function extractEmbeddedTablesFromText(
     }
   }
 
-  // 4. Check arrow-based matching lines in question text (e.g., "A. विटामिन A -> 1. स्कर्वी")
+  // 4. Check arrow-based matching lines in question text (e.g., "A. विटामिन A -> 1. स्कर्वी" or wrapped "A. ... ->\n1. ...")
   if (isMatchingContext) {
+    const arrowNormalized = workingText.replace(/(->|→|=>)\s*\n+\s*/g, "$1 ");
+    const arrowSourceLines = arrowNormalized.split("\n");
     const arrowRows: { left: string; right: string }[] = [];
     const nonArrowLines: string[] = [];
     let leftTitle = "सूची-I";
     let rightTitle = "सूची-II";
 
-    lines.forEach((line) => {
+    arrowSourceLines.forEach((line) => {
       const trimmed = line.trim();
-      if (trimmed.includes("->") || trimmed.includes("→")) {
-        const parts = trimmed.split(/\s*(?:->|→)\s*/);
+      if (trimmed.includes("->") || trimmed.includes("→") || trimmed.includes("=>")) {
+        const parts = trimmed.split(/\s*(?:->|→|=>)\s*/);
         if (parts.length === 2 && parts[0] && parts[1]) {
           if (/सूची|List|स्तम्भ|स्तंभ|Column/i.test(parts[0]) && !/^[A-Da-d1-4][.)]/.test(parts[0])) {
             leftTitle = parts[0].trim();
@@ -565,6 +596,17 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
     }
 
     if (rawAnsStr) {
+      // Handle boolean answers for True/False (सत्य/असत्य) 2-option MCQs
+      let resolvedFromGeneral = -1;
+      if (typeof rawGeneralAnsCandidate === "boolean" && options.length === 2) {
+        const truthyRe = /^(?:true|yes|सत्य|सही|हाँ|हां|1)$/i;
+        const falsyRe = /^(?:false|no|असत्य|गलत|नहीं|0)$/i;
+        const matchIdx = options.findIndex((o) =>
+          rawGeneralAnsCandidate ? truthyRe.test(o.trim()) : falsyRe.test(o.trim())
+        );
+        if (matchIdx >= 0) resolvedFromGeneral = matchIdx;
+      }
+
       // Strip wrappers like "Option (B)", "विकल्प C", "सही उत्तर: D", "(A)"
       const cleanedLabel = toAsciiDigits(rawAnsStr)
         .replace(/^(?:correct\s*answer|right\s*option|answer|ans|option|विकल्प|सही\s*उत्तर|उत्तर)\s*[:.\-–=]?\s*/i, "")
@@ -573,9 +615,9 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
       const singleParenMatch = cleanedLabel.match(/^\(?([A-Ea-e1-5क-ङअ-द])\)?[.):]?$/);
       const optionPrefixMatch = cleanedLabel.match(/^\(?([A-Ea-eक-ङअ-द])\)?(?:\s*[:.\-–)]\s*|\s+)(.+)$/);
 
-      let resolvedFromGeneral = -1;
-
-      if (singleParenMatch) {
+      if (resolvedFromGeneral >= 0) {
+        // already resolved from boolean True/False match
+      } else if (singleParenMatch) {
         const token = singleParenMatch[1];
         const upperToken = token.toUpperCase();
         if (LETTERS.includes(upperToken as any)) {
@@ -656,16 +698,19 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
     ""
   ).trim();
 
-  // Check if explanation explicitly contradicts the mapped answer
+  // Check if explanation explicitly contradicts the mapped answer (with or without parentheses, English or Hindi)
   if (explanation && correctIndex >= 0) {
     const expHintMatch = explanation.match(
-      /(?:सही\s*(?:उत्तर|विकल्प)|correct\s*(?:answer|option)|उत्तर\s*विकल्प)\s*(?:है|is|:|-|–)?\s*\(([A-Da-d])\)/i
+      /(?:सही\s*(?:उत्तर|विकल्प)|correct\s*(?:answer|option)|उत्तर\s*विकल्प|उत्तर|answers?|ans)\s*(?:है|is|:|[-–])\s*(?:विकल्प|option)?\s*\(?([A-Da-dक-घ])\)?(?:\s|$|[.,।;])/i
     );
     if (expHintMatch) {
-      const expLetter = expHintMatch[1].toUpperCase();
-      const expIdx = LETTERS.indexOf(expLetter as any);
+      const rawTok = expHintMatch[1];
+      const expIdx =
+        HINDI_LETTER_MAP[rawTok] !== undefined
+          ? HINDI_LETTER_MAP[rawTok]
+          : LETTERS.indexOf(rawTok.toUpperCase() as any);
       if (expIdx >= 0 && expIdx !== correctIndex) {
-        ambiguousAnswerWarning = `Explanation states correct option is (${expLetter}), which conflicts with mapped answer (${LETTERS[correctIndex]}).`;
+        ambiguousAnswerWarning = `Explanation states correct option is (${LETTERS[expIdx]}), which conflicts with mapped answer (${LETTERS[correctIndex]}).`;
       }
     }
   }
@@ -749,15 +794,19 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
       : undefined;
 
   // If statements are provided separately and not already in question text, include them in question text
+  let stemSynthesized = false;
+  const baseCleanedStem = (examDetection.cleanText || question).trim();
   if (statements && statements.length > 0) {
     const firstStmtClean = statements[0].replace(/^(?:1\.|\(1\)|I\.|कथन\s*1\s*:?)\s*/i, "").trim();
-    if (firstStmtClean && !question.includes(firstStmtClean)) {
+    if (firstStmtClean && !baseCleanedStem.includes(firstStmtClean)) {
       const formattedStmts = statements
-        .map((s: string, idx: number) => (/^(?:\d+[.)]|\(\d+\)|[IVX]+[.)]|कथन\s*\d+|Statement\s*\d+)/i.test(s) ? s : `${idx + 1}. ${s}`))
+        .map((s: string, idx: number) => (/^(?:\d+[.)]|\(\d+\)|[IVX]+[.)]|कथन\s*[-–]?\s*(?:\d+|I+)\b|Statement\s*[-–]?\s*(?:\d+|I+)\b|\([अ-दक-घ]\))/i.test(s) ? s : `${idx + 1}. ${s}`))
         .join("\n");
-      question = [question, formattedStmts, instruction].filter(Boolean).join("\n");
-    } else if (instruction && !question.includes(instruction)) {
-      question = `${question}\n${instruction}`;
+      question = [baseCleanedStem, formattedStmts, instruction].filter(Boolean).join("\n");
+      stemSynthesized = true;
+    } else if (instruction && !baseCleanedStem.includes(instruction)) {
+      question = `${baseCleanedStem}\n${instruction}`;
+      stemSynthesized = true;
     }
   }
 
@@ -767,14 +816,15 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
     const arBlock = isHindi
       ? `अभिकथन (A): ${assertion}\nकारण (R): ${reason}`
       : `Assertion (A): ${assertion}\nReason (R): ${reason}`;
-    question = [question, arBlock, instruction].filter(Boolean).join("\n");
+    question = [stemSynthesized ? question : baseCleanedStem, arBlock, instruction].filter(Boolean).join("\n");
+    stemSynthesized = true;
   }
 
   // 8. Match the Following & Table extraction
   const isMatchKeyword =
     /match_list|match_following|match_column|matching/i.test(rawTypeStr) ||
     Boolean(raw.matchTable || raw.matchData || raw.list1 || raw.listI || raw.columnA || raw.pairs || raw.matching) ||
-    /सुमेलित\s*(?:कीजिय[ेए]|करें)|सूची\s*[-–—]?\s*(?:I|1)\b|List\s*[-–—]?\s*(?:I|1)\b|Match\s+the\s+following|स्तम्भ\s*[-–—]?\s*(?:I|1|A)\b|स्तंभ\s*[-–—]?\s*(?:I|1|A)\b/i.test(question) ||
+    /सुमेलित\s*(?:कीजि(?:ये|ए)|करें)|सूची\s*[-–—]?\s*(?:I|1)\b|List\s*[-–—]?\s*(?:I|1)\b|Match\s+the\s+following|स्तम्भ\s*[-–—]?\s*(?:I|1|A)\b|स्तंभ\s*[-–—]?\s*(?:I|1|A)\b/i.test(question) ||
     options.some((o) => /[A-Da-d1-4]\s*[-–:]\s*[1-4A-Da-diIvVxX]/.test(o) && /,/.test(o));
 
   let { matchTable, matchingErrorWarning } = normalizeMatchTableInput(raw);
@@ -802,13 +852,16 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
   }
 
   // Extract embedded HTML/LaTeX/Markdown/Arrow tables from question text (starting from exam-cleaned stem so table stripping is NEVER overwritten!)
-  const stemForTableExtraction = (examDetection.cleanText || question).trim();
+  const stemForTableExtraction = (stemSynthesized ? question : (examDetection.cleanText || question)).trim();
   const embedded = extractEmbeddedTablesFromText(stemForTableExtraction, isMatchKeyword);
   let tableErrorWarning = embedded.tableErrorWarning;
 
-  if (!matchTable && embedded.matchTable && Array.isArray(embedded.matchTable.rows) && embedded.matchTable.rows.length >= 2) {
-    matchTable = embedded.matchTable;
+  if (embedded.matchTable && Array.isArray(embedded.matchTable.rows) && embedded.matchTable.rows.length >= 2) {
+    if (!matchTable) {
+      matchTable = embedded.matchTable;
+    }
     question = embedded.cleanQuestion;
+    stemSynthesized = true;
   }
 
   let table: any = undefined;
@@ -878,7 +931,7 @@ export const normalizeQuestion = (raw: any): MCQImportQuestion => {
   }
 
   let finalQuestion = (
-    embedded.matchTable || tableExtractedFromStem ? question : (examDetection.cleanText || question)
+    embedded.matchTable || tableExtractedFromStem || stemSynthesized ? question : (examDetection.cleanText || question)
   ).trim();
   if (imageObj) {
     finalQuestion = finalQuestion.replace(/\n*\s*\[(?:diagram|image|चित्र)\s*[:：][^\]]+\]/gi, "").trim();

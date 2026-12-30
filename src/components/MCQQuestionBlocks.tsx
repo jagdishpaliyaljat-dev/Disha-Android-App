@@ -72,7 +72,9 @@ export const MatchFollowingBlock: React.FC<{
 
   const splitBadgeAndText = (raw: string, fallbackBadge: string) => {
     const trimmed = String(raw || "").trim();
-    const match = trimmed.match(/^(?:\(([0-9]+|[a-zA-Z]|i{1,3}|iv|v|vi{0,3}|I{1,3}|IV|V|VI{0,3}|[क-ङअ-द])\)|([0-9]+|[a-eA-E]|i{1,3}|iv|v|vi{0,3}|I{1,3}|IV|V|VI{0,3}|[क-ङअ-द])[.):\-–])\s*(.+)$/);
+    // Require short label tokens (1-2 digits, single option letter, roman numeral, or Hindi letter)
+    // and avoid splitting hyphenated words like "E-mail:" or years like "1947:" / "1857-क्रांति".
+    const match = trimmed.match(/^(?:\(([0-9]{1,2}|[a-zA-Z]|i{1,3}|iv|v|vi{0,3}|I{1,3}|IV|V|VI{0,3}|[क-ङअ-द])\)|([0-9]{1,2}|[a-eA-E]|i{1,3}|iv|v|vi{0,3}|I{1,3}|IV|V|VI{0,3}|[क-ङअ-द])(?:[.):]|[-–]\s))\s*(.+)$/);
     if (match) {
       const badge = (match[1] || match[2] || fallbackBadge).trim();
       const body = (match[3] || "").trim();

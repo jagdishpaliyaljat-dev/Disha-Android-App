@@ -1312,6 +1312,38 @@ export function parseHtmlMCQs(
       warnings.push(`Answer index (${item.correctIndex + 1}) is out of bounds. Defaulting to Option 1.`);
     }
 
+    // Fallback: extract matchTable from wrapped arrow match rows (e.g. "A. अंगरखी ->\n1. खेस") when no HTML <table> existed
+    if (!item.matchTable && item.questionText && /(?:सूची|स्तम्भ|स्तंभ|खण्ड|List|Column|सुमेलित)/i.test(item.questionText) && /(?:->|→|=>)/.test(item.questionText)) {
+      const joined = item.questionText.replace(/(->|→|=>)\s*\n+\s*/g, "$1 ");
+      const arrowRows: { left: string; right: string }[] = [];
+      const nonArrowLines: string[] = [];
+      let leftTitle = "सूची-I";
+      let rightTitle = "सूची-II";
+      for (const line of joined.split(/\r?\n/)) {
+        const t = line.trim();
+        const sep = t.match(/\s*(?:->|→|=>)\s*/);
+        if (sep && sep.index !== undefined) {
+          const left = t.slice(0, sep.index).trim();
+          const right = t.slice(sep.index + sep[0].length).trim();
+          if (left && right) {
+            const isHdr = /(?:सूची|स्तम्भ|स्तंभ|खण्ड|List|Column)/i.test(left) && /(?:सूची|स्तम्भ|स्तंभ|खण्ड|List|Column)/i.test(right) && !/^[A-Da-d1-4][.)]/.test(left);
+            if (isHdr) {
+              leftTitle = left;
+              rightTitle = right;
+            } else {
+              arrowRows.push({ left, right });
+            }
+            continue;
+          }
+        }
+        nonArrowLines.push(line);
+      }
+      if (arrowRows.length >= 2) {
+        item.matchTable = { leftTitle, rightTitle, rows: arrowRows };
+        item.questionText = nonArrowLines.join("\n").trim() || item.questionText;
+      }
+    }
+
     const ansLabel =
       item.options && item.options[item.correctIndex]
         ? item.options[item.correctIndex]

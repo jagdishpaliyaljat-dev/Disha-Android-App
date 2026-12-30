@@ -1871,6 +1871,51 @@ export function parseTextQuestions(
 
         candidateOptionLines = optionStart !== -1 ? workingLines.slice(optionStart).map(w => w.clean) : [];
       } else {
+        // Check for arrow-based match-the-following rows (including wrapped "A. ... ->\n1. ...")
+        const preArrowJoined: { raw: string; clean: string }[] = [];
+        for (let i = 0; i < workingLines.length; i++) {
+          const cur = workingLines[i];
+          if (/(?:->|→|=>)\s*$/.test(cur.clean) && i + 1 < workingLines.length && !isOptionALine(workingLines[i + 1].clean)) {
+            const nxt = workingLines[i + 1];
+            preArrowJoined.push({ raw: `${cur.raw}\n${nxt.raw}`, clean: `${cur.clean} ${nxt.clean}` });
+            i++;
+          } else {
+            preArrowJoined.push(cur);
+          }
+        }
+        const arrowRowsExtracted: { left: string; right: string }[] = [];
+        let firstArrowOptionIdx = -1;
+        const nonArrowStem: string[] = [];
+        for (let i = 0; i < preArrowJoined.length; i++) {
+          const l = preArrowJoined[i].clean.trim();
+          if (arrowRowsExtracted.length >= 2 && isOptionALine(l)) {
+            firstArrowOptionIdx = i;
+            break;
+          }
+          const sepMatch = l.match(/\s*(?:->|→|=>)\s*/);
+          if (sepMatch && sepMatch.index !== undefined) {
+            const left = l.slice(0, sepMatch.index).trim();
+            const right = l.slice(sepMatch.index + sepMatch[0].length).trim();
+            if (left && right) {
+              const isHeaderPair = /(?:सूची|स्तम्भ|स्तंभ|List|Column)/i.test(left) && /(?:सूची|स्तम्भ|स्तंभ|List|Column)/i.test(right) && !/^[A-Da-d1-4][.)]/.test(left);
+              if (!isHeaderPair) {
+                arrowRowsExtracted.push({ left, right });
+              }
+              continue;
+            }
+          }
+          if (arrowRowsExtracted.length === 0) {
+            nonArrowStem.push(l);
+          }
+        }
+        if (arrowRowsExtracted.length >= 2) {
+          nonArrowStem.forEach((s) => stemLines.push(s));
+          arrowRowsExtracted.forEach((r) => {
+            list1.push(r.left);
+            list2.push(r.right);
+          });
+          candidateOptionLines = firstArrowOptionIdx !== -1 ? preArrowJoined.slice(firstArrowOptionIdx).map((w) => w.clean) : [];
+        } else {
         let curList: "I" | "II" | null = null;
         let optionStart = -1;
 
@@ -1973,6 +2018,7 @@ export function parseTextQuestions(
         }
 
         candidateOptionLines = optionStart !== -1 ? workingLines.slice(optionStart).map(w => w.clean) : [];
+        }
       }
     } else if (detectedType === "sequence") {
       // Sequence extraction

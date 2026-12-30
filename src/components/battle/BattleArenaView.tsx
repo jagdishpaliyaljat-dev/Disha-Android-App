@@ -278,6 +278,8 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
             };
             const tableData = qExtra.table || qExtra.tableData;
             const matchTable = qExtra.matchTable;
+            const hasDbMatchTable = Boolean(matchTable && Array.isArray(matchTable.rows) && matchTable.rows.length > 0);
+            const displayMatchTable = hasDbMatchTable ? matchTable : structured.matchTable;
             return (
               <div className="space-y-2.5 font-hindi break-words [overflow-wrap:anywhere]">
                 {!structured.isStructured ? (
@@ -291,21 +293,23 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                         <RichText text={structured.intro} enablePronunciation={false} />
                       </div>
                     )}
-                    <div className="space-y-2">
-                      {structured.items.map((item, sIdx) => (
-                        <div
-                          key={sIdx}
-                          className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-100/70 dark:bg-ink-900/70"
-                        >
-                          <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/25 px-2 py-0.5 rounded-full shrink-0 mt-0.5">
-                            {item.label}
-                          </span>
-                          <div className="text-sm font-medium text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line flex-1 min-w-0">
-                            <RichText text={item.text} enablePronunciation={false} />
+                    {!(structured.matchTable && structured.matchTable.rows.length > 0) && (
+                      <div className="space-y-2">
+                        {structured.items.map((item, sIdx) => (
+                          <div
+                            key={sIdx}
+                            className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-100/70 dark:bg-ink-900/70"
+                          >
+                            <span className="text-xs font-bold text-disha-purple dark:text-disha-purple-light bg-disha-purple/10 dark:bg-disha-purple/25 px-2 py-0.5 rounded-full shrink-0 mt-0.5">
+                              {item.label}
+                            </span>
+                            <div className="text-sm font-medium text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line flex-1 min-w-0">
+                              <RichText text={item.text} enablePronunciation={false} />
+                            </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    )}
                     {structured.outro && (
                       <div className="text-sm font-semibold text-disha-purple dark:text-disha-purple-light">
                         <RichText text={structured.outro} enablePronunciation={false} />
@@ -313,11 +317,11 @@ export const BattleArenaView: React.FC<BattleArenaViewProps> = ({
                     )}
                   </>
                 )}
-                {matchTable && Array.isArray(matchTable.rows) && matchTable.rows.length > 0 && (
+                {displayMatchTable && Array.isArray(displayMatchTable.rows) && displayMatchTable.rows.length > 0 && (
                   <MatchFollowingBlock
-                    leftTitle={matchTable.leftTitle}
-                    rightTitle={matchTable.rightTitle}
-                    rows={matchTable.rows}
+                    leftTitle={displayMatchTable.leftTitle}
+                    rightTitle={displayMatchTable.rightTitle}
+                    rows={displayMatchTable.rows}
                   />
                 )}
                 {tableData && <QuestionTable table={tableData} />}

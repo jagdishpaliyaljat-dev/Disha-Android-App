@@ -47,7 +47,7 @@ function isTruncated(row) {
   if (!text) return false;
   const looksLikeMatch =
     MATCH_BOTH_LISTS_RE.test(text) ||
-    (/सुमेलित\s*(?:कीजिय[ेए]|करें)/i.test(text) && CODE_HEADER_RE.test(text));
+    (/सुमेलित\s*(?:कीजि(?:ये|ए)|करें)/i.test(text) && CODE_HEADER_RE.test(text));
   if (!looksLikeMatch) return false;
 
   if (row.match_table && Array.isArray(row.match_table.rows) && row.match_table.rows.length > 0) return false;
@@ -60,8 +60,22 @@ function isTruncated(row) {
   if (pipeLines.length >= 2) return false;
   if (HAS_INLINE_LIST_ITEMS_RE.test(text)) return false;
 
-  const arrowLines = text.split(/\r?\n/).filter((l) => /(?:->|→|=>)/.test(l));
-  if (arrowLines.length >= 2) return false;
+  const arrowJoined = text.replace(/(->|→|=>)\s*\n+\s*/g, "$1 ");
+  const validArrowPairs = arrowJoined
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => {
+      const m = l.match(/\s*(?:->|→|=>)\s*/);
+      if (!m || m.index === undefined) return false;
+      const left = l.slice(0, m.index).trim();
+      const right = l.slice(m.index + m[0].length).trim();
+      if (!left || !right) return false;
+      if (/(?:->|→|=>)\s*$/.test(right)) return false;
+      if (/(?:सूची|स्तम्भ|स्तंभ|List|Column)/i.test(left) && /(?:सूची|स्तम्भ|स्तंभ|List|Column)/i.test(right) && !/^[A-Da-d1-4][.)]/.test(left)) return false;
+      if (/^[A-Da-d][.)]\s/.test(left) && /^[B-Eb-e][.)]\s/.test(right)) return false;
+      return true;
+    });
+  if (validArrowPairs.length >= 2) return false;
 
   if (
     /सुमेलित\s+नहीं\s+है|सही\s+सुमेलित\s+(?:युग्म|नहीं)|असत्य\s+युग्म|गलत\s+युग्म/i.test(text) &&

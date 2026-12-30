@@ -1649,7 +1649,7 @@ export const AddQuestionsModal: React.FC<AddQuestionsModalProps> = ({
         (progress) => {
           setBulkSaveProgress(progress.progressText);
         },
-        { requireCloudSync: false }
+        { requireCloudSync: true }
       );
 
       if (!commitResult.success) {

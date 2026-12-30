@@ -466,20 +466,29 @@ export const undoImportBatch = async (batchId: string): Promise<UndoBatchResult>
       }
     } catch {}
 
-    // 2. If questionIds found, delete from Supabase
-    if (questionIds.length > 0 && isSupabaseConfigured()) {
+    // 2. If batch isn't tracked (expired from 20-batch cap or different tab/device), return explicit error instead of fake success
+    if (questionIds.length === 0) {
+      return {
+        success: false,
+        deletedCount: 0,
+        deletedQuestionIds: [],
+        error: `Import batch "${batchId}" was not found in local history (it may have expired or been imported on another device/tab).`,
+        errorCode: "batch-not-found",
+      };
+    }
+
+    // 3. Delete from Supabase
+    if (isSupabaseConfigured()) {
       await deleteQuestionsBulkFromSupabase(questionIds);
     }
 
-    // 3. Delete from local cache
-    if (questionIds.length > 0) {
-      const store = loadUserQuestionsStore();
-      const updatedStore = bulkDeleteQuestions(store, questionIds);
-      saveUserQuestionsStore(updatedStore);
+    // 4. Delete from local cache
+    const store = loadUserQuestionsStore();
+    const updatedStore = bulkDeleteQuestions(store, questionIds);
+    saveUserQuestionsStore(updatedStore);
 
-      await openLocalDatabase();
-      await idbDeleteBatch(STORES.MCQS, questionIds);
-    }
+    await openLocalDatabase();
+    await idbDeleteBatch(STORES.MCQS, questionIds);
 
     return {
       success: true,

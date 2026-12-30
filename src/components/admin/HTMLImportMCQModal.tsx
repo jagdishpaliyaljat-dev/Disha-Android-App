@@ -1218,7 +1218,7 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           (prog) => {
             setCommitProgress(prog);
           },
-          { requireCloudSync: false }
+          { requireCloudSync: true }
         );
 
         if (!result.success) {

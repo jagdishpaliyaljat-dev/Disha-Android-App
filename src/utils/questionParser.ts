@@ -424,13 +424,14 @@ export function extractDataTable(stem: string): { headers: string[]; rows: strin
 
 export function extractMatchTable(stem: string): { leftTitle?: string; rightTitle?: string; rows: { left: string; right: string }[]; cleanStem?: string } | undefined {
   if (!stem) return undefined;
-  const lines = stem.split('\n').map(l => l.trim()).filter(Boolean);
+  const normalizedStem = stem.replace(/(->|→|=>)\s*\n+\s*/g, "$1 ");
+  const lines = normalizedStem.split('\n').map(l => l.trim()).filter(Boolean);
 
   const hasTableSeparator = lines.some(l => isPipeTableSeparatorLine(l));
   const pipeLines = lines.filter(l => isLikelyPipeTableLine(l));
 
-  // Also support tab-separated or multi-space-aligned 2-column match rows when a match header is present
-  const isMatchContext = /सूची|List|Column|स्तम्भ|स्तंभ|सुमेलित/i.test(stem);
+  // Also support tab-separated, multi-space-aligned, or arrow-separated 2-column match rows when a match header is present
+  const isMatchContext = /सूची|List|Column|स्तम्भ|स्तंभ|सुमेलित/i.test(normalizedStem);
   const splitDelimited = (l: string): string[] | null => {
     if (l.includes('|')) {
       if (isPipeTableSeparatorLine(l) || /^[\s|\-:]+$/.test(l)) return null;
@@ -440,6 +441,14 @@ export function extractMatchTable(stem: string): { leftTitle?: string; rightTitl
     if (l.includes('\t')) {
       const parts = l.split(/\t+/).map(p => p.trim()).filter(Boolean);
       return parts.length >= 2 ? parts : null;
+    }
+    if (isMatchContext && /(?:->|→|=>)/.test(l)) {
+      const sepMatch = l.match(/\s*(?:->|→|=>)\s*/);
+      if (sepMatch && sepMatch.index !== undefined) {
+        const left = l.slice(0, sepMatch.index).trim();
+        const right = l.slice(sepMatch.index + sepMatch[0].length).trim();
+        if (left && right) return [left, right];
+      }
     }
     if (isMatchContext && /\s{2,}/.test(l)) {
       const parts = l.split(/\s{2,}/).map(p => p.trim()).filter(Boolean);
@@ -453,7 +462,7 @@ export function extractMatchTable(stem: string): { leftTitle?: string; rightTitl
     candidateLines = pipeLines;
   } else if (isMatchContext) {
     const delimitedLines = lines.filter(l => {
-      if (/^(?:कूट|कोड|Codes?|नीचे\s*दिय[ेए]|सही\s*(?:उत्तर|कूट)|सुमेलित)/i.test(l)) return false;
+      if (/^(?:कूट|कोड|Codes?|नीचे\s*दि(?:ये|ए)|सही\s*(?:उत्तर|कूट)|सुमेलित)/i.test(l)) return false;
       if (/^[A-D]\s+[A-D]\s+[A-D]/i.test(l)) return false;
       const parts = splitDelimited(l);
       return Boolean(parts && parts.length === 2);
@@ -463,7 +472,49 @@ export function extractMatchTable(stem: string): { leftTitle?: string; rightTitl
     }
   }
 
-  if (candidateLines.length < 2) return undefined;
+  if (candidateLines.length < 2) {
+    // Fallback: Vertical two-section Match-the-Following blocks:
+    //   सूची-I:\n(a) ...\n(b) ...\nसूची-II:\n(i) ...\n(ii) ...
+    const h1Re = /^(?:सूची|स्तम्भ|स्तंभ|खण्ड|List|Column)\s*[-–—]?\s*(?:I|1|A)\b(?:[ \t]*\(([^)\n]+)\))?[ \t]*[:\-–]?$/i;
+    const h2Re = /^(?:सूची|स्तम्भ|स्तंभ|खण्ड|List|Column)\s*[-–—]?\s*(?:II|2|B)\b(?:[ \t]*\(([^)\n]+)\))?[ \t]*[:\-–]?$/i;
+    const stopRe = /^(?:(?:सही\s*)?(?:कूट|कोड|Codes?)|नीचे\s*दि(?:ये|ए)|Choose\s+the\s+correct|Select\s+the\s+correct)/i;
+
+    const h1Idx = lines.findIndex((l) => h1Re.test(l));
+    if (h1Idx !== -1) {
+      const h2Idx = lines.findIndex((l, idx) => idx > h1Idx && h2Re.test(l));
+      if (h2Idx !== -1) {
+        const leftItems = lines.slice(h1Idx + 1, h2Idx).map((l) => l.trim()).filter(Boolean);
+        let rightEnd = lines.length;
+        for (let idx = h2Idx + 1; idx < lines.length; idx++) {
+          if (stopRe.test(lines[idx])) {
+            rightEnd = idx;
+            break;
+          }
+        }
+        const rightItems = lines.slice(h2Idx + 1, rightEnd).map((l) => l.trim()).filter(Boolean);
+        if (leftItems.length >= 2 && rightItems.length >= 2) {
+          const maxLen = Math.max(leftItems.length, rightItems.length);
+          const leftTitle = lines[h1Idx].replace(/[:\-–\s]+$/, "").trim() || "सूची-I";
+          const rightTitle = lines[h2Idx].replace(/[:\-–\s]+$/, "").trim() || "सूची-II";
+          const vIntro = [...lines.slice(0, h1Idx), ...lines.slice(rightEnd)]
+            .map((l) => l.replace(/^\s*(?:Q\.?|प्रश्न|Question|Que\.?)\s*\(?\d*[.):]?\s*/i, "").replace(/^[:.\-–]\s*/, "").trim())
+            .filter(Boolean)
+            .join("\n")
+            .trim();
+          return {
+            leftTitle,
+            rightTitle,
+            rows: Array.from({ length: maxLen }, (_, idx) => ({
+              left: leftItems[idx] || "",
+              right: rightItems[idx] || "",
+            })),
+            cleanStem: vIntro || lines[0],
+          };
+        }
+      }
+    }
+    return undefined;
+  }
 
   // Inspect actual column counts first — never truncate a 3+ column data table!
   const nonSepRows = candidateLines
@@ -693,7 +744,14 @@ export function splitBlocks(body: string): SplitBlockResult {
         const curHasLetterOptions = cur && cur.filter(isOptionLine).some((l) => /^\s*(?:(?:\([A-Ea-eक-ङअ-द]\)|[A-Ea-eक-ङअ-द][.):\-–]|Option\s*[A-Ea-e])\s+)/i.test(l));
 
         // A bare number starts a new question ONLY if cur already has an answer or letter options (A, B, C, D)
-        if (cur && cur.length > 0 && (curHasAnswer || curHasLetterOptions) && digit > 0) {
+        // AND is NOT an open Match-the-Following question whose List-I used A-D and List-II starts with 1.
+        const curLooksLikeOpenMatchList = Boolean(
+          cur &&
+          !curHasAnswer &&
+          cur.some((line) => /(?:सूची|स्तम्भ|स्तंभ|खण्ड|List|Column)\s*[-–—]?\s*(?:I|1)\b/i.test(line)) &&
+          cur.some((line) => /^\s*(?:सूची|स्तम्भ|स्तंभ|खण्ड|List|Column)\s*[-–—]?\s*(?:II|2)\b/i.test(line))
+        );
+        if (cur && cur.length > 0 && (curHasAnswer || (curHasLetterOptions && !curLooksLikeOpenMatchList)) && digit > 0) {
           blocks.push(cur);
           cur = activePassage ? [activePassage, trimmed] : [trimmed];
           last = digit;
@@ -1164,7 +1222,10 @@ export function parseRawMcqText(
     return { questions: [], errors: [] };
   }
 
-  const { body, key } = extractAnswerKey(normalize(raw));
+  // Join wrapped arrow match-row continuations (e.g. "A. अंगरखी ->\n1. खेस") before splitBlocks
+  // so "1. खेस" is never misread as the start of a new question.
+  const preJoined = normalize(raw).replace(/(->|→|=>)[ \t]*\n+[ \t]*(?!(?:Q\.?|प्रश्न|Question)\s*\d)/gi, "$1 ");
+  const { body, key } = extractAnswerKey(preJoined);
   const blocks = splitBlocks(body);
   const questions: ParsedQuestionItem[] = [];
   const errors: ParseErrorItem[] = [];
@@ -1341,27 +1402,24 @@ export function parseRawMcqText(
       .replace(/^\s*(?:(?:Q(?:uestion|ue)?|प्रश्न|प्र)\.?\s*(?:\(?\d+[.):\-–]?|[:\-–])?|(?:\(?\d+[.):\-–]\s+))\s*/i, '') + (res.stemTail ?? '');
     stem = stem.trim();
 
+    // Extract matchTable (2-col pipe/tab/arrow OR vertical List-I/List-II blocks) BEFORE extractStatements
+    // so vertical match-list items like (a)...(d) / (i)...(iv) are never dumped into statements[].
+    const matchTable = extractMatchTable(stem);
+    const extractedDataTable = !matchTable ? extractDataTable(stem) : undefined;
+    const stemForAsk = matchTable?.cleanStem || extractedDataTable?.cleanStem || stem;
+
     // Extract statements and ask line from stem
-    const { cleanStem, askLine: askLineFromHelper } = extractAskLine(stem);
-    const extractedStatements = extractStatements(cleanStem);
+    const { cleanStem, askLine: askLineFromHelper } = extractAskLine(stemForAsk);
+    const extractedStatements = !matchTable ? extractStatements(cleanStem) : undefined;
     let finalAskLine = askLineFromHelper || (extractedStatements as any)?.askLine;
     let finalCleanStem = (extractedStatements as any)?.cleanStem || (
       askLineFromHelper ? cleanStem : (
-        finalAskLine && stem.lastIndexOf(finalAskLine) > 0 ? stem.substring(0, stem.lastIndexOf(finalAskLine)).trim() : cleanStem
+        finalAskLine && stemForAsk.lastIndexOf(finalAskLine) > 0 ? stemForAsk.substring(0, stemForAsk.lastIndexOf(finalAskLine)).trim() : cleanStem
       )
     );
     finalCleanStem = finalCleanStem.trim();
 
-    const has2PlusStatements = Array.isArray(extractedStatements) && extractedStatements.length >= 2;
-
-    // Extract matchTable (strictly 2-col matching lists) OR general data table (3+ cols, LaTeX tabular, data Markdown tables)
-    const matchTable = extractMatchTable(stem);
-    const extractedDataTable = !matchTable ? extractDataTable(stem) : undefined;
-    if (matchTable?.cleanStem) {
-      finalCleanStem = matchTable.cleanStem;
-    } else if (extractedDataTable?.cleanStem) {
-      finalCleanStem = extractedDataTable.cleanStem;
-    }
+    const has2PlusStatements = !matchTable && Array.isArray(extractedStatements) && extractedStatements.length >= 2;
 
     // Answer priority: Answer line > answer key > ✓/bold hint
     let ci = hasAns ? parseAnswer(ansText, res.opts) : -1;

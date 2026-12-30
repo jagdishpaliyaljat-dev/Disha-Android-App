@@ -12,6 +12,7 @@ import { parseHtmlMCQs } from "../htmlMcqParser";
 import { parseTextQuestions } from "../questionsParser";
 import { parseRawMcqText } from "../questionParser";
 import { formatStructuredQuestion } from "../questionFormatter";
+import { parseExamQuestion } from "../pdfGenerator";
 import { normalizeCachedQuestion } from "../questionBankCache";
 import {
   buildStructuredDbFields,
@@ -318,4 +319,317 @@ describe("questionFormatter, cache, Supabase sync, and Health Auditor", () => {
     });
     expect(res.issues.some((i) => i.type === "incomplete_match_table" && i.severity === "critical")).toBe(true);
   });
+
+  it("parses standard Hindi कीजिए spelling with wrapped arrow match-the-following rows into side-by-side matchTable", () => {
+    const raw = `सूची-I (वस्त्र वर्ग) को सूची-II (उदाहरण) से सुमेलित कीजिए:
+सूची-I -> सूची-II
+A. अंगरखी के विविध प्रकार ->
+1. खेस, शाल, पामड़ी
+B. शरद ऋतु में कंधों पर डाले जाने वाले वस्त्र ->
+2. गाबा, गदर, मिरजाई, डोढी, कानो, डगला
+C. साड़ियों के विविध प्राचीन नाम ->
+3. जामादानी, किमखाब, टसर, बाफ्ता, गंगाजली
+D. स्त्रियों के परिधानों के कपड़े ->
+4. चोल, निचोल, पट, दुकूल, अंसुक, चीर-पटोरी`;
+
+    const parts = formatStructuredQuestion(raw);
+    expect(parts.isStructured).toBe(true);
+    expect(parts.intro).toBe("सूची-I (वस्त्र वर्ग) को सूची-II (उदाहरण) से सुमेलित कीजिए:");
+    expect(parts.matchTable).toBeDefined();
+    expect(parts.matchTable?.leftTitle).toBe("सूची-I (वस्त्र वर्ग)");
+    expect(parts.matchTable?.rightTitle).toBe("सूची-II (उदाहरण)");
+    expect(parts.matchTable?.rows).toHaveLength(4);
+    expect(parts.matchTable?.rows[0]).toEqual({
+      left: "A. अंगरखी के विविध प्रकार",
+      right: "1. खेस, शाल, पामड़ी",
+    });
+    expect(parts.matchTable?.rows[3]).toEqual({
+      left: "D. स्त्रियों के परिधानों के कपड़े",
+      right: "4. चोल, निचोल, पट, दुकूल, अंसुक, चीर-पटोरी",
+    });
+
+    // Also verify normalizeQuestion extracts matchTable at import time when arrows wrap across lines
+    const norm = normalizeQuestion({
+      question: raw,
+      options: ["A-2, B-1, C-4, D-3", "A-1, B-2, C-3, D-4", "A-3, B-4, C-1, D-2", "A-4, B-3, C-2, D-1"],
+      answer: "A",
+    });
+    expect(norm.matchTable?.rows).toHaveLength(4);
+    expect(norm.matchTable?.rows[0]).toEqual({
+      left: "A. अंगरखी के विविध प्रकार",
+      right: "1. खेस, शाल, पामड़ी",
+    });
+    expect(norm.question).not.toContain("खेस, शाल, पामड़ी");
+  });
+
+  it("parses match-the-following arrow rows even without a repeated सूची-I -> सूची-II header line", () => {
+    const raw = `सूची-I (वस्त्र वर्ग) को सूची-II (उदाहरण) से सुमेलित कीजिए:
+A. अंगरखी के विविध प्रकार ->
+1. खेस, शाल, पामड़ी
+B. शरद ऋतु में कंधों पर डाले जाने वाले वस्त्र ->
+2. गाबा, गदर, मिरजाई, डोढी, कानो, डगला`;
+
+    const parts = formatStructuredQuestion(raw);
+    expect(parts.matchTable?.leftTitle).toBe("सूची-I (वस्त्र वर्ग)");
+    expect(parts.matchTable?.rightTitle).toBe("सूची-II (उदाहरण)");
+    expect(parts.matchTable?.rows).toHaveLength(2);
+  });
+
+  it("does not turn prose connector 'को' into a broken सूची-I pill card even with unrecognized verb", () => {
+    const raw = `सूची-I (वस्त्र वर्ग) को सूची-II (उदाहरण) से जोड़ें:
+सूची-I -> सूची-II
+A. क ->
+1. ख
+B. ग ->
+2. घ`;
+    const parts = formatStructuredQuestion(raw);
+    const hasBrokenKoCard = parts.items.some((it) => it.label === "सूची-I" && it.text.includes("\nको"));
+    expect(hasBrokenKoCard).toBe(false);
+    expect(parts.matchTable?.rows).toEqual([
+      { left: "A. क", right: "1. ख" },
+      { left: "B. ग", right: "2. घ" },
+    ]);
+  });
+
+  it("extracts outro containing standard Hindi दिए spelling", () => {
+    const raw = `1. कथन एक
+2. कथन दो
+नीचे दिए गए कूट का प्रयोग कर सही उत्तर चुनिए:`;
+    const parts = formatStructuredQuestion(raw);
+    expect(parts.isStructured).toBe(true);
+    expect(parts.outro).toContain("नीचे दिए गए कूट");
+    expect(parts.items[1].text).toBe("कथन दो");
+  });
+
+  it("does not swallow next-line (a)/(i) markers as heading subtitles and preserves स्तंभ heading name", () => {
+    const raw = `स्तंभ-I को स्तंभ-II से सुमेलित कीजिए:
+स्तंभ-I
+(a) कालीबंगा
+(b) आहड़
+स्तंभ-II
+(i) हनुमानगढ़
+(ii) उदयपुर`;
+    const parts = formatStructuredQuestion(raw);
+    expect(parts.matchTable?.leftTitle).toBe("स्तंभ-I");
+    expect(parts.matchTable?.rightTitle).toBe("स्तंभ-II");
+    expect(parts.matchTable?.rows).toEqual([
+      { left: "(a) कालीबंगा", right: "(i) हनुमानगढ़" },
+      { left: "(b) आहड़", right: "(ii) उदयपुर" },
+    ]);
+  });
+
+  it("preserves secondary arrows inside chemistry equations in match rows", () => {
+    const raw = `सूची-I को सूची-II से सुमेलित कीजिए:
+A. संयोजन -> 2H2 + O2 -> 2H2O
+B. वियोजन -> CaCO3 -> CaO + CO2`;
+    const parts = formatStructuredQuestion(raw);
+    expect(parts.matchTable?.rows).toEqual([
+      { left: "A. संयोजन", right: "2H2 + O2 -> 2H2O" },
+      { left: "B. वियोजन", right: "CaCO3 -> CaO + CO2" },
+    ]);
+  });
+
+  it("extracts trailing Match List-I instruction when lists appear at the top", () => {
+    const raw = `List-I
+(i) Iron
+(ii) Gold
+List-II
+(a) Au
+(b) Fe
+Match List-I with List-II and select the correct answer:`;
+    const parts = formatStructuredQuestion(raw);
+    expect(parts.matchTable?.rows).toEqual([
+      { left: "(i) Iron", right: "(a) Au" },
+      { left: "(ii) Gold", right: "(b) Fe" },
+    ]);
+    expect(parts.outro).toContain("Match List-I");
+  });
+
+  it("does not split normal prose containing डॉ. A. / प्रो. B. or अनुच्छेद 1. / भाग 2.", () => {
+    const apj = "भारत के पूर्व राष्ट्रपति डॉ. A. पी. जे. अब्दुल कलाम और प्रो. B. आर. अम्बेडकर ने किस क्षेत्र में योगदान दिया?";
+    expect(formatStructuredQuestion(apj).isStructured).toBe(false);
+    const article = "संविधान के अनुच्छेद 1. के अनुसार भारत राज्यों का संघ है। भाग 2. नागरिकता से संबंधित है।";
+    expect(formatStructuredQuestion(article).isStructured).toBe(false);
+  });
+
+  it("extracts assertion-reason outros for उपर्युक्त दोनों कथनों and नीचे दिए गए विकल्पों and supports bare (A)/(R)", () => {
+    const ar = `नीचे दो कथन दिए गए हैं:
+अभिकथन (A): लोहे में जंग लगना एक रासायनिक परिवर्तन है।
+कारण (R): लोहा ऑक्सीजन और नमी से क्रिया करता है।
+उपर्युक्त दोनों कथनों के संदर्भ में निम्नलिखित में से कौन-सा सही है?`;
+    const p1 = formatStructuredQuestion(ar);
+    expect(p1.items[1].text).toBe("लोहा ऑक्सीजन और नमी से क्रिया करता है।");
+    expect(p1.outro).toContain("उपर्युक्त दोनों कथनों");
+
+    const bare = `नीचे दो कथन दिए गए हैं:
+(A) जयपुर को गुलाबी नगरी कहते हैं।
+(R) इसे सवाई रामसिंह द्वितीय ने गेरुआ रंग से रंगवाया था।
+नीचे दिए गए विकल्पों में से सही उत्तर चुनिए:`;
+    const p2 = formatStructuredQuestion(bare);
+    expect(p2.isStructured).toBe(true);
+    expect(p2.items).toHaveLength(2);
+    expect(p2.outro).toContain("नीचे दिए गए विकल्पों");
+  });
+
+  it("formats कथन-I/II, Roman I./II./III., (1)/(2)/(3), and Hindi (अ)/(ब)/(स) statement questions", () => {
+    const kathan = `निम्नलिखित कथनों पर विचार कीजिए:
+कथन-I: राजस्थान का क्षेत्रफल भारत का 10.41% है।
+कथन-II: यह सबसे बड़ा राज्य है।
+उपर्युक्त कथनों में से कौन-सा सही है?`;
+    const pk = formatStructuredQuestion(kathan);
+    expect(pk.isStructured).toBe(true);
+    expect(pk.items.map((i) => i.label)).toEqual(["कथन-I", "कथन-II"]);
+
+    const roman = `निम्नलिखित कथनों पर विचार कीजिए:
+I. कालीबंगा हनुमानगढ़ में है।
+II. इसकी खोज अमलानंद घोष ने की।`;
+    expect(formatStructuredQuestion(roman).items.map((i) => i.label)).toEqual(["I.", "II."]);
+
+    const paren = `निम्नलिखित को कालानुक्रम में व्यवस्थित कीजिए:
+(1) हल्दीघाटी का युद्ध
+(2) खानवा का युद्ध`;
+    expect(formatStructuredQuestion(paren).items.map((i) => i.label)).toEqual(["(1)", "(2)"]);
+
+    const hindi = `निम्नलिखित कथनों पर विचार कीजिए:
+(अ) मेवाड़ की स्थापना बप्पा रावल ने की।
+(ब) कुंभलगढ़ का निर्माण महाराणा कुंभा ने करवाया।`;
+    expect(formatStructuredQuestion(hindi).items.map((i) => i.label)).toEqual(["(अ)", "(ब)"]);
+  });
+
+  it("parses wrapped arrow match rows cleanly in questionsParser, questionParser, and pdfGenerator without garbage", () => {
+    const rawBlock = `1. सूची-I (वस्त्र वर्ग) को सूची-II (उदाहरण) से सुमेलित कीजिए:
+सूची-I -> सूची-II
+A. अंगरखी के विविध प्रकार ->
+1. खेस, शाल, पामड़ी
+B. शरद ऋतु में कंधों पर डाले जाने वाले वस्त्र ->
+2. गाबा, गदर, मिरजाई
+A. A-2, B-1
+B. A-1, B-2
+C. A-2, B-2
+D. A-1, B-1
+उत्तर: A`;
+    const tp = parseTextQuestions(rawBlock, "ch1", "t1")[0];
+    expect(tp.matchTable?.rows).toHaveLength(2);
+    expect(tp.text).not.toContain("A. \nB.");
+
+    const qp = parseRawMcqText(`Q1. सूची-I (वस्त्र वर्ग) को सूची-II (उदाहरण) से सुमेलित कीजिए:
+सूची-I -> सूची-II
+A. अंगरखी ->
+1. खेस
+B. साड़ी ->
+2. टसर
+(A) A-2, B-1
+(B) A-1, B-2
+(C) A-2, B-2
+(D) A-1, B-1
+Answer: A`, "ch1", "t1").questions[0];
+    expect(qp.matchTable?.rows).toEqual([
+      { left: "A. अंगरखी", right: "1. खेस" },
+      { left: "B. साड़ी", right: "2. टसर" },
+    ]);
+
+    const pdf = parseExamQuestion(`सूची-I (वस्त्र वर्ग) को सूची-II (उदाहरण) से सुमेलित कीजिए:
+सूची-I -> सूची-II
+A. अंगरखी ->
+1. खेस
+B. साड़ी ->
+2. टसर`);
+    expect(pdf.matchPairs).toEqual([
+      { left: "A. अंगरखी", right: "1. खेस" },
+      { left: "B. साड़ी", right: "2. टसर" },
+    ]);
+    expect(pdf.statements).toHaveLength(0);
+  });
+
+  it("flags dangling arrow match questions as truncated and cleans secondary HTML code tables", () => {
+    expect(
+      isTruncatedMatchQuestion({
+        text: "सूची-I को सूची-II से सुमेलित कीजिए:\nसूची-I -> सूची-II\nA. अंगरखी ->\nB. साड़ियाँ ->",
+      })
+    ).toBe(true);
+
+    const normHtml = normalizeQuestion({
+      question: "सूची-I को सूची-II से सुमेलित कीजिए:<table><tr><th>सूची-I</th><th>सूची-II</th></tr><tr><td>A. जल</td><td>1. H<sub>2</sub>O</td></tr><tr><td>B. नमक</td><td>2. NaCl</td></tr></table><table><tr><td>कूट:</td><td>A</td><td>B</td></tr></table>",
+      options: ["1 2", "2 1", "1 1", "2 2"],
+      answer: "A",
+    });
+    expect(normHtml.matchTable?.rows).toHaveLength(2);
+    expect(normHtml.question).not.toContain("<table");
+    expect(normHtml.question).toContain("कूट:");
+  });
+
+  it("keeps List-I (A-D) + List-II (1-4) as a single matchTable question in parseRawMcqText without splitting at '1.'", () => {
+    const raw = `Q18. Match List-I with List-II:
+List-I (Battles)
+A. First Battle of Panipat
+B. Battle of Khanwa
+C. Battle of Chausa
+D. Battle of Kannauj
+List-II (Years)
+1. 1526
+2. 1527
+3. 1539
+4. 1540
+Choose the correct code:
+A. A-1, B-2, C-3, D-4
+B. A-2, B-1, C-4, D-3
+C. A-1, B-3, C-2, D-4
+D. A-4, B-3, C-2, D-1
+Answer: A`;
+    const res = parseRawMcqText(raw, "ch1", "t1");
+    expect(res.questions).toHaveLength(1);
+    expect(res.questions[0].matchTable?.leftTitle).toBe("List-I (Battles)");
+    expect(res.questions[0].matchTable?.rightTitle).toBe("List-II (Years)");
+    expect(res.questions[0].matchTable?.rows).toHaveLength(4);
+    expect(res.questions[0].options).toHaveLength(4);
+    expect(res.questions[0].answer).toBe("A");
+  });
+
+  it("extracts vertical सूची-I / सूची-II items into matchTable instead of statements[] in parseRawMcqText", () => {
+    const raw = `Q2. सूची-I को सूची-II से सुमेलित कीजिए:
+सूची-I:
+(a) SSS
+(b) SAS
+सूची-II:
+(i) तीनों भुजाएँ
+(ii) दो भुजाएँ और कोण
+नीचे दिए गए विकल्पों में से सही उत्तर चुनें:
+A (a)-(i), (b)-(ii)
+B (a)-(ii), (b)-(i)
+C (a)-(i), (b)-(i)
+D (a)-(ii), (b)-(ii)
+Answer: A`;
+    const res = parseRawMcqText(raw, "ch1", "t1");
+    expect(res.questions).toHaveLength(1);
+    expect(res.questions[0].matchTable?.rows).toEqual([
+      { left: "(a) SSS", right: "(i) तीनों भुजाएँ" },
+      { left: "(b) SAS", right: "(ii) दो भुजाएँ और कोण" },
+    ]);
+    expect(res.questions[0].statements).toBeUndefined();
+  });
+
+  it("preserves passage questions without splitting inline (1)/(2), supports खण्ड-I/II headings, and formats Devanagari १./२.", () => {
+    const passage = `गद्यांश: भारत एक विशाल देश है। (1) उत्तर में हिमालय है। (2) दक्षिण में हिंद महासागर है।
+प्रश्न: भारत के दक्षिण में क्या है?`;
+    const pp = formatStructuredQuestion(passage);
+    expect(pp.items).toHaveLength(0);
+    expect(pp.outro).toBe("प्रश्न: भारत के दक्षिण में क्या है?");
+
+    const khand = `खण्ड-I को खण्ड-II से सुमेलित कीजिए:
+खण्ड-I
+A. जयपुर
+B. जोधपुर
+खण्ड-II
+1. आमेर
+2. मारवाड़`;
+    const pk = formatStructuredQuestion(khand);
+    expect(pk.matchTable?.leftTitle).toBe("खण्ड-I");
+    expect(pk.matchTable?.rightTitle).toBe("खण्ड-II");
+
+    const dev = `निम्नलिखित कथनों पर विचार कीजिए:
+१. जयपुर राजस्थान की राजधानी है।
+२. जोधपुर को सूर्य नगरी कहते हैं।`;
+    expect(formatStructuredQuestion(dev).items.map((i) => i.label)).toEqual(["१.", "२."]);
+  });
 });
+
