@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { motion } from "motion/react";
+import { pressSpring, staggerItemCapped } from "../utils/motionPresets";
 import {
   ProgressStore,
   AppSettings,
@@ -55,6 +56,7 @@ type HomeActionCardProps = {
   titleBadge?: React.ReactNode;
   description: string;
   onClick: () => void;
+  index?: number;
 };
 
 const HOME_CARD_BASE =
@@ -70,12 +72,18 @@ const HomeActionCard: React.FC<HomeActionCardProps> = ({
   titleBadge,
   description,
   onClick,
+  index = 0,
 }) => {
   if (variant === "grid") {
     return (
       <motion.button
         type="button"
-        whileTap={{ scale: 0.98 }}
+        variants={staggerItemCapped}
+        custom={index}
+        initial="hidden"
+        animate="show"
+        whileTap={{ scale: 0.975 }}
+        transition={pressSpring}
         onClick={onClick}
         className={`${HOME_CARD_BASE} p-3.5 sm:p-4 rounded-[20px] flex flex-col justify-between min-h-[108px] sm:min-h-[118px] text-left transition-[border-color,box-shadow]`}
       >
@@ -97,7 +105,12 @@ const HomeActionCard: React.FC<HomeActionCardProps> = ({
   return (
     <motion.button
       type="button"
-      whileTap={{ scale: 0.98 }}
+      variants={staggerItemCapped}
+      custom={index}
+      initial="hidden"
+      animate="show"
+      whileTap={{ scale: 0.975 }}
+      transition={pressSpring}
       onClick={onClick}
       className={`w-full min-h-[56px] ${HOME_CARD_BASE} rounded-[20px] p-3.5 flex items-center sm:flex-col sm:items-start justify-between text-left transition-[border-color,box-shadow] select-none`}
     >
@@ -576,6 +589,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             {/* Official PYQ Vault */}
             {isEnabled("pyq_vault") && (
             <HomeActionCard
+              index={0}
               variant="grid"
               iconName="pyq-vault"
               iconClassName="bg-disha-purple/10 dark:bg-disha-purple/20 border border-disha-purple/20 dark:border-disha-purple-light/25"
@@ -588,6 +602,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             {/* Current Affairs */}
             {isEnabled("news_articles") && (
             <HomeActionCard
+              index={1}
               variant="grid"
               iconName="current-affairs"
               iconClassName="bg-amber-500/12 dark:bg-amber-500/20 border border-amber-500/25"
@@ -614,6 +629,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             {/* Custom Test */}
             {isEnabled("custom_test") && (
             <HomeActionCard
+              index={2}
               variant="grid"
               iconName="custom-test"
               iconClassName="bg-indigo-500/12 dark:bg-indigo-500/20 border border-indigo-500/20"
@@ -649,6 +665,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
 
             {/* Weak Areas / Mistake Bank */}
             <HomeActionCard
+              index={3}
               variant="grid"
               iconName="mistake-bank"
               iconClassName="bg-emerald-500/12 dark:bg-emerald-500/20 border border-emerald-500/20"

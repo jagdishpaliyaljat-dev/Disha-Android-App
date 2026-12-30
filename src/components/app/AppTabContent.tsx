@@ -299,9 +299,9 @@ export function AppTabContent(props: AppTabContentProps) {
         <RouteErrorBoundary tabName={activeTab} onNavigateHome={() => React.startTransition(() => setActiveTab('home'))}>
         <motion.div
           key={activeTab}
-          initial={activeTab === 'home' ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.14, ease: [0.2, 0, 0, 1] }}
+          initial={activeTab === 'home' ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         >
         <React.Suspense fallback={<TabContentSkeleton className="min-h-[60dvh] py-8" />}>
         {activeTab === 'home' && (

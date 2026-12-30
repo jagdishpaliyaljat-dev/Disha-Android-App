@@ -790,14 +790,19 @@ export function useAuthAndRoleSync(params: UseAuthAndRoleSyncParams) {
         premiumUntil: userProfile.premiumUntil,
       });
       if (lastProfileSyncSigRef.current === sig) return;
-      lastProfileSyncSigRef.current = sig;
       Promise.all([
         import('../../utils/supabaseSyncService'),
         import('../../utils/userManagementStorage'),
       ]).then(([{ syncUserProfileToSupabase }, { registerUserToDirectory }]) => {
-        syncUserProfileToSupabase(userProfile).catch(err => {
-          console.warn("Background profile sync note:", err?.message || err);
-        });
+        syncUserProfileToSupabase(userProfile)
+          .then((ok) => {
+            if (ok) {
+              lastProfileSyncSigRef.current = sig;
+            }
+          })
+          .catch(err => {
+            console.warn("Background profile sync note:", err?.message || err);
+          });
         registerUserToDirectory(userProfile, { skipCloudWrite: true }).catch(() => {});
       }).catch(() => {});
     }

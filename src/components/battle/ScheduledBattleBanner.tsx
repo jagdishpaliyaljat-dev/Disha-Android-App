@@ -48,13 +48,18 @@ export const ScheduledBattleBanner: React.FC<ScheduledBattleBannerProps> = ({
                 prev &&
                 next &&
                 prev.id === next.id &&
+                prev.roomCode === next.roomCode &&
                 prev.status === next.status &&
                 prev.participantCount === next.participantCount &&
                 prev.scheduledAt === next.scheduledAt &&
                 prev.startedAt === next.startedAt &&
                 prev.endedAt === next.endedAt &&
                 prev.title === next.title &&
-                prev.questionCount === next.questionCount
+                prev.questionCount === next.questionCount &&
+                prev.timePerQuestionSec === next.timePerQuestionSec &&
+                prev.revealWindowSec === next.revealWindowSec &&
+                prev.rewardCoinsTop1 === next.rewardCoinsTop1 &&
+                prev.rewardCoinsParticipation === next.rewardCoinsParticipation
               ) {
                 return prev;
               }

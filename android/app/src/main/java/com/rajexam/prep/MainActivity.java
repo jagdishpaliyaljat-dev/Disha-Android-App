@@ -29,6 +29,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DishaPrintPlugin.class);
         registerPlugin(DishaPdfPlugin.class);
         registerPlugin(SystemBarsPlugin.class);
+        registerPlugin(DishaHapticsPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 

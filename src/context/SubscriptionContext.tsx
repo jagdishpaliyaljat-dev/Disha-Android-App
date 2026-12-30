@@ -230,7 +230,21 @@ export const SubscriptionProvider: React.FC<{
               prev.isInRenewalWindow === next.isInRenewalWindow &&
               prev.renewalWindowDays === next.renewalWindowDays &&
               prev.orders.length === next.orders.length &&
-              prev.orders.every((o, i) => o?.order_id === next.orders[i]?.order_id && o?.status === next.orders[i]?.status)
+              prev.orders.every((o, i) => {
+                const n = next.orders[i];
+                if (!o || !n) return o === n;
+                return (
+                  o.order_id === n.order_id &&
+                  o.plan_id === n.plan_id &&
+                  o.amount === n.amount &&
+                  o.currency === n.currency &&
+                  o.status === n.status &&
+                  o.cf_payment_id === n.cf_payment_id &&
+                  o.payment_method === n.payment_method &&
+                  o.paid_at === n.paid_at &&
+                  o.created_at === n.created_at
+                );
+              })
             ) {
               return prev;
             }
