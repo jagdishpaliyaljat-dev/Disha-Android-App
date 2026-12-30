@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useId, useRef } from 'react';
 import { AppIcon } from "../ui/AppIcon";
-import { ArrowRight, ShieldCheck, Trophy } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import {
   loadAdMobConfig,
   isUserExemptFromAds,
@@ -133,6 +133,7 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
     const heightClass = variant === 'compact' ? 'h-[120px] my-2' : 'h-[320px] my-3';
     return (
       <div
+        key={`native-slot-${stableSlotKey}`}
         ref={slotRef}
         data-testid="admob-native-slot"
         data-slot-key={stableSlotKey}
@@ -164,14 +165,17 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
   const badgeText = vipEnabled ? 'Disha VIP' : 'Study Tool';
   const compactTitle = vipEnabled ? 'Ad-free study & full mock series' : 'YouTube link se smart notes banao';
   const standardTitle = vipEnabled ? 'Go Ad-Free with Disha VIP' : 'Try Video Notes AI';
-  const standardDesc = vipEnabled
-    ? 'Full PYQs with explanations, live mock rankings, PDF downloads & zero ads across the app.'
-    : 'Kisi bhi YouTube class ke link se structured notes, key points & MCQ practice PDF banao.';
-  const ctaText = vipEnabled ? 'Explore VIP' : 'Open';
+  const standardSubtitle = vipEnabled
+    ? 'Full PYQs, mocks & zero ads'
+    : 'YouTube link se smart notes & PDF';
+  const ctaText = vipEnabled ? 'Explore' : 'Open';
 
   if (variant === 'compact') {
     return (
-      <div className="my-2 p-3 rounded-2xl bg-[var(--disha-bg-surface)] border border-disha-purple/25 dark:border-disha-purple-light/25 shadow-xs flex items-center justify-between gap-3">
+      <div
+        key={`house-compact-${stableSlotKey}`}
+        className="my-2 p-3 rounded-2xl bg-[var(--disha-bg-surface)] border border-disha-purple/25 dark:border-disha-purple-light/25 shadow-xs flex items-center justify-between gap-3"
+      >
         <div className="flex items-center gap-2 min-w-0">
           <span className="px-2 py-0.5 text-xs font-semibold rounded-md bg-disha-purple/12 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light shrink-0">
             {badgeText}
@@ -191,41 +195,48 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
   }
 
   return (
-    <div className="my-3 p-4 rounded-2xl bg-[var(--disha-bg-surface)] border border-disha-purple/20 dark:border-disha-purple-light/20 shadow-xs space-y-2.5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="px-2 py-0.5 text-xs font-semibold rounded-md bg-disha-purple/12 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light">
+    <div
+      key={`house-standard-${stableSlotKey}`}
+      onClick={handleClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
+      className="m3-press w-full min-h-[64px] bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)]/70 dark:border-ink-700 hover:border-disha-purple/50 dark:hover:border-disha-purple-light/50 rounded-2xl p-3.5 flex items-center gap-3.5 transition-ui cursor-pointer"
+    >
+      <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 flex items-center justify-center shrink-0">
+        <AppIcon name="star-badge" size={18} />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <h4 className="text-sm font-semibold text-[var(--disha-text-primary)] truncate leading-tight">
+          {standardTitle}
+        </h4>
+        <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
+          <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-disha-purple/12 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light shrink-0">
             {badgeText}
           </span>
-          <span className="text-xs text-[var(--disha-text-muted)] font-medium">Recommended</span>
+          <span className="text-xs text-[var(--disha-text-secondary)] truncate">
+            {standardSubtitle}
+          </span>
         </div>
-        <AppIcon name="star-badge" size={16} />
       </div>
 
-      <div className="space-y-1">
-        <h4 className="text-sm font-semibold text-[var(--disha-text-primary)] flex items-center gap-1.5">
-          <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
-          <span>{standardTitle}</span>
-        </h4>
-        <p className="text-xs text-[var(--disha-text-secondary)] leading-relaxed font-medium">
-          {standardDesc}
-        </p>
-      </div>
-
-      <div className="pt-0.5 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
-          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-          <span>Official answer key based</span>
-        </div>
-
-        <button
-          onClick={handleClick}
-          className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-disha-purple hover:bg-disha-purple-deep text-white transition-ui flex items-center gap-1.5 cursor-pointer shrink-0"
-        >
-          <span>{ctaText}</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleClick();
+        }}
+        className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-disha-purple hover:bg-disha-purple-deep text-white transition-ui flex items-center gap-1 cursor-pointer shrink-0"
+      >
+        <span>{ctaText}</span>
+        <ArrowRight className="w-3.5 h-3.5" />
+      </button>
     </div>
   );
 };
