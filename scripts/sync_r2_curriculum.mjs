@@ -280,25 +280,92 @@ async function main() {
     process.exit(1);
   }
 
+  const PUBLIC_SETTINGS_KEYS = [
+    'admob_config',
+    'app_global_configuration_live',
+    'feature_flags',
+    'free_plan_config',
+    'monetization_config',
+    'paywall_rules',
+    'premium_plans_config',
+    'subscription_renewal_window_days',
+    'payment_gateway_public_config',
+    'users_app_control_v2',
+  ];
+  const settingsFilter = `key=in.(${PUBLIC_SETTINGS_KEYS.join(',')})`;
   const forceSync = process.env.FORCE_R2_SYNC === '1';
   if (!DRY_RUN && !forceSync) {
-    const [remoteManifest, qCount, qMaxUpdated] = await Promise.all([
+    const [remoteManifest, qCount, qMaxUpdated, settingsMaxUpdated] = await Promise.all([
       fetchRemoteManifest(),
       fetchSupabaseHeadCount('questions?select=id&deleted_at=is.null&or=(verified.is.null,verified.eq.true)'),
       getMaxUpdatedAt('questions', '&deleted_at=is.null&or=(verified.is.null,verified.eq.true)'),
+      getMaxUpdatedAt('app_settings', `&${settingsFilter}`),
     ]);
-    if (
+    const questionsUnchanged =
       remoteManifest &&
       remoteManifest.configHash &&
       typeof remoteManifest.pyqCount === 'number' &&
       typeof qCount === 'number' &&
       remoteManifest.totalQuestions === qCount &&
       remoteManifest.maxQuestionUpdatedAt &&
-      remoteManifest.maxQuestionUpdatedAt === qMaxUpdated
-    ) {
+      remoteManifest.maxQuestionUpdatedAt === qMaxUpdated;
+    const settingsUnchanged =
+      remoteManifest?.maxSettingsUpdatedAt &&
+      remoteManifest.maxSettingsUpdatedAt === settingsMaxUpdated;
+    if (questionsUnchanged && settingsUnchanged) {
       console.log(
-        `[R2 Sync] No changes detected (questions=${qCount}, maxUpdatedAt=${qMaxUpdated}). Skipping full export to save Supabase egress.`
+        `[R2 Sync] No changes detected (questions=${qCount}, maxUpdatedAt=${qMaxUpdated}, maxSettingsUpdatedAt=${settingsMaxUpdated}). Skipping export to save Supabase egress.`
       );
+      return;
+    }
+    if (questionsUnchanged && !settingsUnchanged) {
+      console.log(
+        `[R2 Sync] Public app_settings changed (${remoteManifest?.maxSettingsUpdatedAt ?? 'none'} -> ${settingsMaxUpdated}) with questions unchanged. Refreshing config.json + manifest.json only (zero question egress).`
+      );
+      const broadcastSinceIsoFast = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const [
+        publicSettingsRowsFast,
+        subscriptionPlansRowsFast,
+        featureAccessRowsFast,
+        activeBannersRowsFast,
+        broadcastRowsFast,
+        liveTestsMetaRowsFast,
+      ] = await Promise.all([
+        fetchSupabaseRest(`app_settings?select=key,value,updated_at,updated_by&${settingsFilter}`).catch(() => []),
+        fetchSupabaseRest('subscription_plans?select=id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by&order=display_order.asc').catch(() => []),
+        fetchSupabaseRest('feature_access?select=feature_key,category,title_hi,title_en,access_level,daily_limit,free_daily_limit,monthly_limit,upgrade_required,custom_lock_message,is_enabled,sort_order&order=sort_order.asc').catch(() => []),
+        fetchSupabaseRest('app_banners?select=id,title,subtitle,badge_text,image_url,image_alt,action_type,action_target,cta_text,theme_color,display_order,is_active,is_archived,starts_at,ends_at,updated_at&is_active=eq.true&is_archived=eq.false&order=display_order.asc').catch(() => []),
+        fetchSupabaseRest(`broadcast_notifications?select=id,title,message,category,priority,action_type,action_target,action_label,image_url,audience,expires_at,created_at,is_active&is_active=eq.true&created_at=gte.${encodeURIComponent(broadcastSinceIsoFast)}&order=created_at.desc&limit=30`).catch(() => []),
+        fetchSupabaseRest('live_tests?select=id,title,description,exam_tag,duration_minutes,total_marks,negative_marking,starts_at,ends_at,status,is_featured,is_published,total_questions,attempt_count,pass_type,updated_at&is_published=eq.true&order=starts_at.desc&limit=100').catch(() => []),
+      ]);
+      const publicSettingsFast = {};
+      for (const row of Array.isArray(publicSettingsRowsFast) ? publicSettingsRowsFast : []) {
+        if (row?.key && PUBLIC_SETTINGS_KEYS.includes(row.key)) {
+          publicSettingsFast[row.key] = {
+            value: row.value,
+            updated_at: row.updated_at || null,
+            updated_by: row.updated_by || null,
+          };
+        }
+      }
+      const configPayloadFast = JSON.stringify({
+        generatedAt: new Date().toISOString(),
+        appSettings: publicSettingsFast,
+        subscriptionPlans: Array.isArray(subscriptionPlansRowsFast) ? subscriptionPlansRowsFast : [],
+        featureAccess: Array.isArray(featureAccessRowsFast) ? featureAccessRowsFast : [],
+        banners: Array.isArray(activeBannersRowsFast) ? activeBannersRowsFast : [],
+        broadcastNotifications: Array.isArray(broadcastRowsFast) ? broadcastRowsFast : [],
+        liveTestsMeta: Array.isArray(liveTestsMetaRowsFast) ? liveTestsMetaRowsFast : [],
+      });
+      await uploadToR2('config.json', configPayloadFast, 'public, max-age=300, s-maxage=300');
+      const manifestPayloadFast = JSON.stringify({
+        ...remoteManifest,
+        generatedAt: new Date().toISOString(),
+        maxSettingsUpdatedAt: settingsMaxUpdated,
+        configHash: sha256Hex(configPayloadFast).slice(0, 12),
+      });
+      await uploadToR2('manifest.json', manifestPayloadFast, 'public, max-age=300, s-maxage=300');
+      console.log(`[R2 Sync] Fast config-only refresh complete (maxSettingsUpdatedAt=${settingsMaxUpdated}).`);
       return;
     }
     console.log(
@@ -359,20 +426,7 @@ async function main() {
   }
 
   // News/Exam Guides moved to dishapyq.online website; skip news_articles egress.
-  // Strictly allowlisted PUBLIC config keys (never export admin/draft/secret keys)
-  const PUBLIC_SETTINGS_KEYS = [
-    'admob_config',
-    'app_global_configuration_live',
-    'feature_flags',
-    'free_plan_config',
-    'monetization_config',
-    'paywall_rules',
-    'premium_plans_config',
-    'subscription_renewal_window_days',
-    'payment_gateway_public_config',
-    'users_app_control_v2',
-  ];
-  const settingsFilter = `key=in.(${PUBLIC_SETTINGS_KEYS.join(',')})`;
+  // PUBLIC_SETTINGS_KEYS / settingsFilter defined above for fast config-only diffing.
   const broadcastSinceIso = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   console.log('[R2 Sync] Fetching public config bundle & PYQ papers...');
   const [
@@ -530,6 +584,7 @@ async function main() {
     generatedAt: new Date().toISOString(),
     totalQuestions: questions.length,
     maxQuestionUpdatedAt: maxIsoFromRows(questions),
+    maxSettingsUpdatedAt: maxIsoFromRows(Array.isArray(publicSettingsRows) ? publicSettingsRows : []),
     pyqCount: pyqIndexPapers.length,
     pyqIndexHash: sha256Hex(pyqIndexPayload).slice(0, 12),
     configHash: sha256Hex(configPayload).slice(0, 12),

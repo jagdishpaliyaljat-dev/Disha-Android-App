@@ -26,7 +26,7 @@
     ".github/workflows/notification-scheduled-dispatch.yml": "bb17f6f969c5982c85d0e63fb2d3a84ce2e844079f4950458020b0e72c753fe8",
     ".github/workflows/supabase-deploy.yml": "66b247cf03cb70e0ec343762713818319ae13c61ec7daa6cfa9fa549fb80a6e0",
     ".github/workflows/supabase-sql-apply.yml": "9ca9e4193a447fa1216b877a65132c0ef0aab86add4cc87caefef1738fdc871a",
-    ".github/workflows/sync-r2.yml": "3f13eb3bddf96bcade79d123ff129c529135149f5881be0bc874a1da2f1f4244",
+    ".github/workflows/sync-r2.yml": "1d1ac62150e746d4aba8779070b5131c5f4a0a34d8f526bcb5c6023879fec38b",
     ".github/workflows/weekly-supabase-backup.yml": "c09fc0ccb2bfee0a273c166001f93777020d2d443b25ac659e70e236290ebe91",
     ".gitignore": "a92fc3378cc1e8d150309b283d2f0d37a130485e907d000162212fc166e4e1ce",
     ".impeccable/config.json": "680e7b7eabddece96d86c79d0fee57c567229e948b26270a4a93f360583d6248",
@@ -386,7 +386,7 @@
     "scripts/seo_generate_article_payloads.mjs": "239fcf66a8da60e810b0c5a48bf777654a75748481ecdabd98712d13736bfbc0",
     "scripts/seo_generate_covers.py": "a2eb9473ceee8ce833588e7c1b92281232d91a7e98df373707d2df9f09b35074",
     "scripts/setup_app_logo_icons.py": "e4cfd3a0e99cac63454181ccc65a4adcfe631b9bc21efdcb56903f6e9b47ef19",
-    "scripts/sync_r2_curriculum.mjs": "1cb4b05f6edf0db6e25817616e9444425ef1d1dd9285a8442af5958be4ed72ef",
+    "scripts/sync_r2_curriculum.mjs": "b78470ded5eb39e1d71322c12471f1bd72e80de711dd31e4da22ce05dd894e36",
     "scripts/test_checkpoint7_e2e.ts": "60a161dd370973667d97aa4c19825f21e59c3c2238fe61eb193b7f8102b85f9f",
     "scripts/test_coaching_hierarchy_suite.ts": "17616ada82b77f609a7ca30509f3a10c2b4e1805f5c9034b760cffb39a3cf5a8",
     "scripts/test_exam_paper_matcher.ts": "8c217f73adc7e970e117ee48ee48daadcd2038c2975d98b3113e3e2b3d946f21",
@@ -1202,7 +1202,7 @@
     "vite.config.ts": "c5244229994b961d56662509c5424f59c3ec575fb687cf1ea97991d95ad175dc",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-30T06:18:00.480Z",
+  "lastSealedAt": "2026-12-30T06:18:47.251Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
