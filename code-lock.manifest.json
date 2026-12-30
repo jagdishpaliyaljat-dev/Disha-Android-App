@@ -690,7 +690,7 @@
     "src/utils/accountEnforcement.ts": "b63c776e07af1a4725d3a3af99adda2dd1b859327e400af66a4eb1b0e41b8d4f",
     "src/utils/accuracyHeatmapService.ts": "924fd1afe8fce7a45f67d303a7beb53d1e19ea6ae492b03c8d6d1f8b40aed425",
     "src/utils/adminToast.ts": "7087e86ad8561f210f0678affec612a17d66bbbf06aecd9b58c6b6afab16e506",
-    "src/utils/admobService.ts": "0d23f586e6ffbf437e9c55697c01632bc9ab4cb502bef5e2d7d49fd94bd0380d",
+    "src/utils/admobService.ts": "1e41bc51edb70a2962f84758b04dd4b3c73266c859ded8b2a7faa0e89dbdf105",
     "src/utils/aiFeedbackStorage.ts": "fa8ab34b7f007fd629d6f343d584ba629c9d4e6be09a190290ed35b9abf84157",
     "src/utils/aiFormatter.ts": "0e09c6932e18d0a23fdbbbe846f11f17edb779051c44aef4bce5745830714f8f",
     "src/utils/aiMultiProviderService.ts": "7edda1ccf6565a679f9407d67b8e6bf03ba056c50fede9892e3192b11e34fd60",
@@ -1204,7 +1204,7 @@
     "vite.config.ts": "c5244229994b961d56662509c5424f59c3ec575fb687cf1ea97991d95ad175dc",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-30T05:59:34.651Z",
+  "lastSealedAt": "2026-12-30T06:18:14.804Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
