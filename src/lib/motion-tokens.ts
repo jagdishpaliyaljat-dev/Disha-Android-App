@@ -46,6 +46,7 @@ export const springs = {
   instant: { type: "spring", stiffness: 600, damping: 35 } as const,
   release: { type: "spring", stiffness: 200, damping: 20, restDelta: 0.001 } as const,
   swiftSmooth: { type: "spring", stiffness: 320, damping: 30, mass: 0.85 } as const,
+  swipeReturn: { type: "spring", stiffness: 400, damping: 30 } as const,
 } as const;
 
 export const timing = {

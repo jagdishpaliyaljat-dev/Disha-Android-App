@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, animate, useMotionValue } from "motion/react";
 import { 
   CheckCircle2, 
   AlertTriangle, 
@@ -11,6 +11,7 @@ import { AdminToastPayload } from "../utils/adminToast";
 import { playCorrectSound, playClickSound, triggerHaptic } from "../utils/audioFeedback";
 import { SymbolEffect } from "./motion/SymbolEffect";
 import { motionGate, springs } from "../lib/motion-tokens";
+import { shouldDismissSwipe } from "../utils/gesturePhysics";
 
 export interface ToastMessage {
   id: string;
@@ -213,9 +214,32 @@ const CompactToastItem: React.FC<ItemProps> = ({ toast, onDismiss }) => {
     : cleanTitle || "Operation completed";
 
   const prefersReduced = motionGate.prefersReduced();
+  const toastY = useMotionValue(0);
 
   return (
     <motion.div
+      drag={prefersReduced ? false : "y"}
+      dragConstraints={{ top: 0, bottom: 0 }}
+      dragElastic={{ top: 0.65, bottom: 0.15 }}
+      style={prefersReduced ? undefined : { y: toastY }}
+      onDragEnd={
+        prefersReduced
+          ? undefined
+          : (_e, { offset, velocity }) => {
+              if (
+                offset.y < 0 &&
+                shouldDismissSwipe(offset.y, Math.min(0, velocity.y), 80, {
+                  ratio: 0.35,
+                  velocityThreshold: 500,
+                })
+              ) {
+                triggerHaptic("light");
+                onDismiss(toast.id);
+              } else {
+                animate(toastY, 0, springs.swipeReturn);
+              }
+            }
+      }
       initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.96 }}
       animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
       exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.96 }}

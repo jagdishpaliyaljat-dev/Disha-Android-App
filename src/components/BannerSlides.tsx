@@ -8,6 +8,7 @@ import {
 } from "../utils/bannerAction";
 import { motionGate } from "../lib/motion-tokens";
 import { triggerHaptic } from "../utils/audioFeedback";
+import { projectEnd } from "../utils/gesturePhysics";
 
 interface BannerSlidesProps {
   banners?: AppBanner[];
@@ -88,8 +89,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({
     });
   };
 
-  const swipeConfidenceThreshold = 10000;
-  const swipePower = (offset: number, velocity: number) => Math.abs(offset) * velocity;
+  const projectedSnapThreshold = 95;
 
   return (
     <section
@@ -126,11 +126,11 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({
                       didDragRef.current = false;
                     }, 0);
                   }
-                  const swipe = swipePower(offset.x, velocity.x);
-                  if (swipe < -swipeConfidenceThreshold) {
+                  const projectedX = projectEnd(offset.x, velocity.x);
+                  if (projectedX <= -projectedSnapThreshold) {
                     if (displayBanners.length > 1) triggerHaptic("light");
                     paginate(1);
-                  } else if (swipe > swipeConfidenceThreshold) {
+                  } else if (projectedX >= projectedSnapThreshold) {
                     if (displayBanners.length > 1) triggerHaptic("light");
                     paginate(-1);
                   }
