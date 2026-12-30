@@ -1533,7 +1533,13 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
           onScroll={handleContentScroll}
         >
           <div className="max-w-6xl mx-auto">
-            <div className="space-y-5">
+            <motion.div
+              key={activePillar}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-5"
+            >
 
             {/* ============================================================== */}
             {/* RBAC ACCESS GUARD FOR DIRECT URL / RESTRICTED PILLARS          */}
@@ -2087,7 +2093,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 </React.Suspense>
               </div>
             )}
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>

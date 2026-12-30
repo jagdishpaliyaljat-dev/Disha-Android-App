@@ -28,6 +28,8 @@ import { AdminErrorBoundary } from "../admin/AdminErrorBoundary";
 import { TabContentSkeleton } from "../ui/LoadingScreen";
 import { NotFoundView } from "../NotFoundView";
 import { usePremium } from "../../hooks/usePremium";
+import { motionGate, motionTokens, pageTransition as pt } from "../../lib/motion-tokens";
+import type { TabTransitionSpec } from "../../utils/pageTransition";
 import {
   AIVideoNotesTab,
   AboutPage,
@@ -52,6 +54,7 @@ import {
 
 export interface AppTabContentProps {
   activeTab: ActiveTab;
+  tabTransition?: TabTransitionSpec;
   setActiveTab: (tab: ActiveTab) => void;
   userProfile: UserProfile | null;
   setUserProfile: React.Dispatch<React.SetStateAction<UserProfile | null>>;
@@ -162,6 +165,7 @@ export interface AppTabContentProps {
 export function AppTabContent(props: AppTabContentProps) {
   const {
     activeTab,
+    tabTransition = { mode: "fade", direction: 0 },
     setActiveTab,
     userProfile,
     setUserProfile,
@@ -731,16 +735,31 @@ export function AppTabContent(props: AppTabContentProps) {
           <div className="flex-1 min-h-0 flex flex-col">
             {renderTabContent()}
           </div>
-        ) : (
-          <motion.div
-            key={activeTab}
-            initial={activeTab === 'home' ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {renderTabContent()}
-          </motion.div>
-        )}
+        ) : (() => {
+          const prefersReduced = motionGate.prefersReduced();
+          const useSlide = !prefersReduced && tabTransition.mode === "slide" && tabTransition.direction !== 0;
+          const initialAnim =
+            activeTab === 'home' && tabTransition.direction === 0 && tabTransition.mode === "fade"
+              ? false
+              : useSlide
+              ? { opacity: 0, x: tabTransition.direction * pt.tabSlidePx }
+              : { opacity: 0 };
+          const duration = prefersReduced
+            ? pt.reducedFadeDuration
+            : useSlide
+            ? pt.tabDuration
+            : pt.crossFadeDuration;
+          return (
+            <motion.div
+              key={activeTab}
+              initial={initialAnim}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration, ease: motionTokens.easing.expoOut }}
+            >
+              {renderTabContent()}
+            </motion.div>
+          );
+        })()}
         </RouteErrorBoundary>
         )}
       </main>

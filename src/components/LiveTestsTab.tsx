@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "motion/react";
 import { staggerItemCapped } from "../utils/motionPresets";
+import { motionGate, motionTokens, pageTransition as pt } from "../lib/motion-tokens";
 import { LiveTest, LiveTestSubmission, MCQSession, ActiveTab, UserProfile } from "../types";
 import { ConfirmDialog } from "./admin/ConfirmDialog";
 import {
@@ -463,6 +464,20 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
           })}
         </nav>
 
+        {/* ── SUB-TAB PANEL (direction-aware content-only slide) ────────────── */}
+        <motion.div
+          key={activeSubTab}
+          initial={
+            motionGate.prefersReduced()
+              ? { opacity: 0 }
+              : { opacity: 0, x: activeSubTab === "series" ? pt.subTabSlidePx : -pt.subTabSlidePx }
+          }
+          animate={{ opacity: 1, x: 0 }}
+          transition={{
+            duration: motionGate.prefersReduced() ? pt.reducedFadeDuration : pt.subTabDuration,
+            ease: motionTokens.easing.expoOut,
+          }}
+        >
         {/* ── LIVE TESTS ─────────────────────────────────────────────────── */}
         {activeSubTab === "live" && (
           <div className="space-y-3">
@@ -767,6 +782,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
             onOpenAdminManage={onOpenAdminManage}
           />
         )}
+        </motion.div>
 
       </div>
 

@@ -649,6 +649,7 @@ function AppContent({
     handleCloseSession,
     closeSeoLandingQuestion,
     isAnyModalOpen: _isAnyModalOpen,
+    tabTransition,
   } = useAppBackNavigation({
     initialTab: initialNavState.tab || 'home',
     activeTab,
@@ -1301,6 +1302,7 @@ function AppContent({
       {/* Main Content Rendering (bottom padding clears BottomNav on all screen sizes) */}
       <AppTabContent
         activeTab={activeTab}
+        tabTransition={tabTransition}
         setActiveTab={setActiveTab}
         userProfile={userProfile}
         setUserProfile={setUserProfile}
