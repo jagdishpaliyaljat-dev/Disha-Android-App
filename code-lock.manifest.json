@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "policy": "LOCKED: Only functions/features explicitly requested by the user may be modified. All other files are frozen.",
-  "version": "1.0.183",
+  "version": "1.0.184",
   "baselineCommit": "18588b4fe44a7e066d2ddb36d156a02e7fbd84c0",
   "lockedAt": "2026-12-08T16:47:51.394Z",
   "livingFiles": [
@@ -37,11 +37,11 @@
     "Disha-PYQ-Icon-512x512.png": "c6491e28af39648a6eef3f8299797bbaba8896efa11feaeeb5ed1edf7a22c364",
     "MOTION_AUDIT_2026-12-13.md": "ae9b1c687682d239ae0a447ad10acc0247fb9f4077f8cc4982d59862a3825d2e",
     "PRODUCT.md": "5ad1250c6b7f0eec16a139aca8d56f587a66db04420b7bc4e859e6c3c334a880",
-    "README.md": "9709e604014ba2775631b975a14e4b53916a18e9db26b97266253f7bf337dc4e",
+    "README.md": "45af452c84b169cfdbb12ade5730356a5a04d0572a71de40f538e61d9cd17a12",
     "android/.gitignore": "065e4a92a240fe11a0ea230491ad9dabef143f5fd5a3e6884ad6f0395666a971",
     "android/.kotlin/sessions/kotlin-compiler-156929595857392226.salive": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "android/app/.gitignore": "99c54e51ee601a60fbde8016b2cbf717483bc2e92773be86c9247d02a7fa6ea4",
-    "android/app/build.gradle": "1adf0e32c9e6bd018b0c1534df80c7a077cb7eddd2556d283c8cfc25f5ce6fe1",
+    "android/app/build.gradle": "ecc39d6566246777d8536c7b4e999b16a685fd28bfeb9e566f692ab0089f29f4",
     "android/app/capacitor.build.gradle": "3d6cc36f33ad22e032f7307aa2d8975daf7be670a01cb3414c030402e14f03e4",
     "android/app/google-services.json": "26512de8dd9a6cf21cc257f580f6ca5897904c240dba19d2bd4fa969c3434984",
     "android/app/proguard-rules.pro": "ee5c6fd1ffc03cc21995acff0857c113489a7f6c0206f3c618f848e8b546123d",
@@ -201,7 +201,7 @@
     "functions/sb/[[path]].js": "fc66988d18eb51da7bf0d1d08b0ba6aa56bb7bf28eefc8d29736a904b29bfcf5",
     "index.html": "1c68a16b5c586ad502af1f133328d8d15be9bc14f3f175aacddabf24d2c4731f",
     "metadata.json": "b79383075200a19b7232c6684c488725673eefd4b1a98360e6665e434e980684",
-    "package.json": "2ebda87f197a4a72134333365404e8cc50017485b1559a2251690e3ae1b25c49",
+    "package.json": "4e253cee90328a71dfe0c2255c76e18151e81dc8aa93229dbd58fd032e037fdb",
     "pnpm-lock.yaml": "795c48e61bb5d643ec709c71027648f4c62f0a6d4ac818e8c8288ed342b5d378",
     "pnpm-workspace.yaml": "533707cd8bac50ebf4c53c832a8abd7d81f9034713512b62529326a37a89afb1",
     "public/.well-known/ard.json": "83264210c08df7686515acd3e10de53ce4cedf45a7bf2e781128702fd9ab982f",
@@ -1232,7 +1232,7 @@
     "vite.config.ts": "c5244229994b961d56662509c5424f59c3ec575fb687cf1ea97991d95ad175dc",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-30T10:34:06.291Z",
+  "lastSealedAt": "2026-12-30T10:41:16.111Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
