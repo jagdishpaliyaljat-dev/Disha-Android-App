@@ -5,6 +5,7 @@ import {
   Save,
   Copy,
   Check,
+  ClipboardPaste,
   RotateCcw,
   Shield,
 } from 'lucide-react';
@@ -86,11 +87,11 @@ const REWARDED_PERK_META: Array<{ key: Exclude<RewardType, 'video_notes_coins'>;
 ];
 
 const UNIT_FIELDS: Array<{ key: keyof AdMobPlatformUnits; label: string; hint: string }> = [
-  { key: 'banner', label: 'Banner Unit ID', hint: 'Bottom or top strip ad' },
-  { key: 'interstitial', label: 'Interstitial Unit ID', hint: 'Full-screen after quiz' },
-  { key: 'rewarded', label: 'Rewarded Unit ID', hint: 'Optional unlock video' },
-  { key: 'appOpen', label: 'App Open Unit ID', hint: 'Cold start / resume' },
-  { key: 'native', label: 'Native Unit ID', hint: 'In-feed card ad' },
+  { key: 'banner', label: 'Banner Unit ID', hint: 'AdMob format: Banner (bottom/top strip)' },
+  { key: 'interstitial', label: 'Interstitial Unit ID', hint: 'AdMob format: Interstitial (after quiz / full-screen)' },
+  { key: 'rewarded', label: 'Rewarded Unit ID', hint: 'AdMob format: Rewarded (NOT Rewarded Interstitial!)' },
+  { key: 'appOpen', label: 'App Open Unit ID', hint: 'AdMob format: App open (cold start / resume)' },
+  { key: 'native', label: 'Native Unit ID', hint: 'AdMob format: Native advanced (in-feed card)' },
 ];
 
 const TogglePill: React.FC<{
@@ -299,6 +300,22 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
     }
   };
 
+  const handlePaste = async (onValue: (val: string) => void, label: string) => {
+    triggerHaptic('light');
+    try {
+      const text = await navigator.clipboard.readText();
+      const cleaned = String(text || '').trim();
+      if (!cleaned) {
+        triggerAdminToast('Clipboard is empty', 'warning');
+        return;
+      }
+      onValue(cleaned);
+      triggerAdminToast(`${label} pasted — click Save to apply`, 'success');
+    } catch {
+      triggerAdminToast('Clipboard access blocked — long-press input to paste', 'warning');
+    }
+  };
+
   const handleUnitChange = (format: keyof AdMobPlatformUnits, value: string) => {
     const trimmed = value.trim();
     const nextUnits = {
@@ -448,8 +465,8 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
           </div>
         </div>
 
-        {/* SINGLE-ROW 5-TAB BAR */}
-        <div className="flex sm:grid sm:grid-cols-5 gap-1.5 bg-[#F1EFEA] p-1 rounded-xl mt-4 overflow-x-auto no-scrollbar">
+        {/* 5-TAB BAR (wraps cleanly on narrow mobile so Unit IDs is never hidden) */}
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 bg-[#F1EFEA] p-1 rounded-xl mt-4">
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -519,6 +536,95 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                 );
               })}
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('medium');
+                updateConfig({
+                  ...config,
+                  enabled: true,
+                  emergencyKillSwitch: false,
+                  coldStartOnly: {
+                    ...(config.coldStartOnly || {
+                      minDaysSinceRegistration: 0,
+                      fallbackToInterstitial: true,
+                    }),
+                    enabled: false,
+                    suppressOtherAutoAds: false,
+                    allowOnlyVideoNotesAds: false,
+                    minDaysSinceRegistration: 0,
+                  },
+                  formats: {
+                    banner: { ...config.formats.banner, enabled: true },
+                    interstitial: { ...config.formats.interstitial, enabled: true },
+                    rewarded: { ...config.formats.rewarded, enabled: true },
+                    appOpen: {
+                      ...config.formats.appOpen,
+                      enabled: true,
+                      showOnColdStart: true,
+                      showOnResume: true,
+                    },
+                    native: { ...config.formats.native, enabled: true },
+                  },
+                  banner: { ...config.banner, enabled: true, showOnHome: true, showOnResults: true },
+                  interstitial: { ...config.interstitial, enabled: true },
+                  rewarded: { ...config.rewarded, enabled: true },
+                  appOpen: {
+                    ...config.appOpen,
+                    enabled: true,
+                    showOnColdStart: true,
+                    showOnResume: true,
+                  },
+                  pdfRewarded: {
+                    ...(config.pdfRewarded || { adUnitId: config.adUnits.android.rewarded }),
+                    enabled: true,
+                  },
+                  nativeInFeed: {
+                    ...(config.nativeInFeed || {
+                      adUnitId: config.adUnits.android.native,
+                      feedInterval: 8,
+                    }),
+                    enabled: true,
+                    showInTopics: true,
+                    showInChapters: true,
+                  },
+                  videoNotesCoins: {
+                    newUserCoins: 10,
+                    coinsPerRewardedAd: 5,
+                    minutesPerCoin: 10,
+                    requireCoins: true,
+                    dailyRewardedLimit: 8,
+                    ...(config.videoNotesCoins || {}),
+                    rewardedEnabled: true,
+                    interstitialOnGenerate: true,
+                  },
+                  frequencyControl: {
+                    ...config.frequencyControl,
+                    newUserGraceSessions: 0,
+                  },
+                  screenPlacements: {
+                    ...config.screenPlacements,
+                    home: { enabled: true, banner: true, interstitial: false, native: false },
+                    subjects: { enabled: true, banner: true, interstitial: false, native: true },
+                    chapters: { enabled: true, banner: true, interstitial: false, native: true },
+                    topics: { enabled: true, banner: true, interstitial: false, native: true },
+                    test_result: { enabled: true, banner: true, interstitial: true, native: true },
+                    mistake_bank: { enabled: true, banner: true, interstitial: false, native: false },
+                    bookmarks: { enabled: true, banner: true, interstitial: false, native: false },
+                    pdf_viewer: { enabled: true, banner: false, interstitial: false, native: false },
+                    ai_video_notes: { enabled: true, banner: true, interstitial: true, native: false },
+                    current_affairs: { enabled: true, banner: true, interstitial: false, native: false },
+                    // Keep active exams locked zero-ad for student safety & AdMob policy
+                    pyq_practice: { enabled: true, banner: false, interstitial: false, native: false },
+                    mcq_practice: { enabled: true, banner: false, interstitial: false, native: false },
+                  },
+                });
+                triggerAdminToast('All ads turned ON (exam screens stay ad-free). Click Save to apply!', 'success');
+              }}
+              className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-[#0E5A46] hover:bg-[#093E30] text-white cursor-pointer transition-colors"
+            >
+              Turn All Ads ON (Disable Cold-Start Lock &amp; Grace)
+            </button>
           </div>
 
           {/* Live Ad & Coin Health Check */}
@@ -596,12 +702,48 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                     </p>
                   </div>
                 </div>
+                {(() => {
+                  const units = config.adUnits?.android || {};
+                  const groups = new Map<string, string[]>();
+                  for (const fmt of ['banner', 'interstitial', 'rewarded', 'appOpen', 'native'] as const) {
+                    const id = String(units[fmt] || '').trim();
+                    if (!id) continue;
+                    const arr = groups.get(id) || [];
+                    arr.push(fmt);
+                    groups.set(id, arr);
+                  }
+                  const dupes = Array.from(groups.entries()).filter(([, list]) => list.length > 1);
+                  if (dupes.length === 0) return null;
+                  return (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-medium text-[#8A5A00] bg-[#FDF6E7] border border-[#EED9A5] rounded-xl px-3 py-2 break-words [overflow-wrap:anywhere]">
+                      <span className="min-w-0 flex-1">
+                        Duplicate Android Ad Unit ID detected:{' '}
+                        {dupes.map(([id, list], i) => (
+                          <span key={id}>
+                            {i > 0 ? ' · ' : ''}
+                            <strong className="font-bold">{list.join(' + ')}</strong> share{' '}
+                            <code className="font-mono text-[10.5px]">{id}</code>
+                          </span>
+                        ))}
+                        . Each format needs its own separate Ad Unit ID in AdMob Console.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('units')}
+                        className="shrink-0 self-start sm:self-center px-2.5 py-1 rounded-lg bg-white border border-[#EED9A5] font-bold text-[#8A5A00] cursor-pointer"
+                      >
+                        Unit IDs खोलें →
+                      </button>
+                    </div>
+                  );
+                })()}
                 {diag.lastAdError && (
                   <div className="flex items-start justify-between gap-2 text-[11px] font-medium text-[#B8422B] bg-[#FCEEEB] border border-[#EBC8C0] rounded-xl px-3 py-2">
-                    <span>
+                    <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
                       Last SDK Error ({diag.lastAdError.format}
                       {diag.lastAdError.code !== undefined ? ` #${diag.lastAdError.code}` : ''}):{' '}
                       {diag.lastAdError.message}
+                      {diag.lastAdError.adUnitId ? ` [${diag.lastAdError.adUnitId}]` : ''}
                     </span>
                     <button
                       type="button"
@@ -616,7 +758,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                   </div>
                 )}
                 {diag.blockedReason && (
-                  <p className="text-[11px] font-medium text-[#8A5A00] bg-[#FDF6E7] border border-[#EED9A5] rounded-xl px-3 py-2">
+                  <p className="text-[11px] font-medium text-[#8A5A00] bg-[#FDF6E7] border border-[#EED9A5] rounded-xl px-3 py-2 break-words">
                     Note: {diag.blockedReason}
                   </p>
                 )}
@@ -1109,6 +1251,25 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
               <button
                 type="button"
                 onClick={() =>
+                  void handlePaste(
+                    (val) =>
+                      updateConfig(
+                        platform === 'android'
+                          ? { ...config, appId: val }
+                          : { ...config, iosAppId: val }
+                      ),
+                    platform === 'android' ? 'Android App ID' : 'iOS App ID'
+                  )
+                }
+                className="px-3 rounded-xl bg-[#EAF2EF] border-[0.75px] border-[#C5DDD5] text-[#0E5A46] cursor-pointer"
+                aria-label="Paste App ID"
+                title="Paste App ID"
+              >
+                <ClipboardPaste className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
                   handleCopy(
                     platform === 'android' ? config.appId : config.iosAppId || '',
                     'appId'
@@ -1126,25 +1287,36 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
             </div>
           </div>
 
-          {/* Ad Unit IDs */}
-          <div className="space-y-3 pt-2 border-t border-[#F1EFEA]">
+          {/* Ad Unit IDs (all 5 formats) */}
+          <div className="space-y-3.5 pt-2 border-t border-[#F1EFEA]">
             {UNIT_FIELDS.map(({ key, label, hint }) => {
-              const val = platformUnits[key] || '';
+              const val = (platformUnits[key] || '').trim();
               const isTest = val === GOOGLE_TEST_AD_UNITS[platform][key];
+              const sharedWith = val
+                ? UNIT_FIELDS.filter((f) => f.key !== key && (platformUnits[f.key] || '').trim() === val).map((f) => f.label)
+                : [];
+              const isDuplicate = sharedWith.length > 0;
               return (
                 <div key={key} className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <label className="text-xs font-bold text-[#4A4A46]">
-                      {label}
-                    </label>
+                    <div className="min-w-0">
+                      <label className="text-xs font-bold text-[#4A4A46] block">
+                        {label}
+                      </label>
+                      <span className="text-[10.5px] text-[#7D7C76] block">
+                        {hint}
+                      </span>
+                    </div>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
- isTest
- ? 'bg-[#FBF2E1] text-[#9E6312]'
- : 'bg-[#EAF2EF] text-[#093E30]'
- }`}
+                      className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        isDuplicate
+                          ? 'bg-[#FCEEEB] text-[#B8422B]'
+                          : isTest
+                            ? 'bg-[#FBF2E1] text-[#9E6312]'
+                            : 'bg-[#EAF2EF] text-[#093E30]'
+                      }`}
                     >
-                      {isTest ? 'Test ID' : 'Live ID'}
+                      {isDuplicate ? 'Duplicate ID' : isTest ? 'Test ID' : 'Live ID'}
                     </span>
                   </div>
                   <div className="flex gap-2">
@@ -1152,9 +1324,22 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                       type="text"
                       value={val}
                       onChange={(e) => handleUnitChange(key, e.target.value)}
-                      placeholder={hint}
-                      className="flex-1 min-w-0 px-3 py-2.5 rounded-xl text-xs font-mono bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-[#111110] focus:outline-none focus:border-[#0E5A46]"
+                      placeholder="ca-app-pub-xxxxxxxxxxxxxxxx/yyyyyyyyyy"
+                      className={`flex-1 min-w-0 px-3 py-2.5 rounded-xl text-xs font-mono bg-[#FAF9F7] border-[0.75px] text-[#111110] focus:outline-none ${
+                        isDuplicate
+                          ? 'border-[#DC2626] focus:border-[#DC2626]'
+                          : 'border-[#E8E5DF] focus:border-[#0E5A46]'
+                      }`}
                     />
+                    <button
+                      type="button"
+                      onClick={() => void handlePaste((text) => handleUnitChange(key, text), label)}
+                      className="px-3 rounded-xl bg-[#EAF2EF] border-[0.75px] border-[#C5DDD5] text-[#0E5A46] cursor-pointer"
+                      aria-label={`Paste ${label}`}
+                      title={`Paste ${label}`}
+                    >
+                      <ClipboardPaste className="w-4 h-4" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleCopy(val, key)}
@@ -1168,10 +1353,79 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                       )}
                     </button>
                   </div>
+                  {isDuplicate && (
+                    <p className="text-[10.5px] font-medium text-[#B8422B]">
+                      Same ID is also used by {sharedWith.join(', ')} — AdMob will reject it with &ldquo;Ad unit doesn&apos;t match format&rdquo;. Create a separate {label} unit in AdMob Console.
+                    </p>
+                  )}
                 </div>
               );
             })}
           </div>
+
+          {/* Video Notes Optional Custom Override Unit IDs (also consolidated right here) */}
+          {platform === 'android' && (() => {
+            const vnCoins = {
+              newUserCoins: 10,
+              coinsPerRewardedAd: 5,
+              minutesPerCoin: 10,
+              requireCoins: true,
+              rewardedEnabled: true,
+              interstitialOnGenerate: false,
+              dailyRewardedLimit: 0,
+              rewardedAdUnitId: '',
+              interstitialAdUnitId: '',
+              ...(config.videoNotesCoins || {}),
+            };
+            const updateVnUnit = (key: 'rewardedAdUnitId' | 'interstitialAdUnitId', nextVal: string) => {
+              updateConfig({
+                ...config,
+                videoNotesCoins: {
+                  ...vnCoins,
+                  [key]: nextVal.trim(),
+                },
+              });
+            };
+            return (
+              <div className="space-y-3 pt-3 border-t border-dashed border-[#E8E5DF]">
+                <div>
+                  <p className="text-xs font-black uppercase tracking-wider text-[#AAA8A1]">
+                    Video Notes Custom Unit IDs (Optional)
+                  </p>
+                  <p className="text-[10.5px] text-[#7D7C76] mt-0.5">
+                    Blank chhodne par upar ke global Rewarded / Interstitial Unit IDs use honge.
+                  </p>
+                </div>
+                {([
+                  { key: 'rewardedAdUnitId' as const, label: 'Video Notes Rewarded Unit ID', hint: 'AdMob format: Rewarded (coins unlock)' },
+                  { key: 'interstitialAdUnitId' as const, label: 'Video Notes Interstitial Unit ID', hint: 'AdMob format: Interstitial (after generate)' },
+                ]).map(({ key, label, hint }) => (
+                  <div key={key} className="space-y-1">
+                    <label className="text-xs font-bold text-[#4A4A46] block">{label}</label>
+                    <span className="text-[10.5px] text-[#7D7C76] block">{hint}</span>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={vnCoins[key] || ''}
+                        onChange={(e) => updateVnUnit(key, e.target.value)}
+                        placeholder="ca-app-pub-xxxxxxxxxxxxxxxx/yyyyyyyyyy (blank = global)"
+                        className="flex-1 min-w-0 px-3 py-2.5 rounded-xl text-xs font-mono bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-[#111110] focus:outline-none focus:border-[#0E5A46]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void handlePaste((text) => updateVnUnit(key, text), label)}
+                        className="px-3 rounded-xl bg-[#EAF2EF] border-[0.75px] border-[#C5DDD5] text-[#0E5A46] cursor-pointer"
+                        aria-label={`Paste ${label}`}
+                        title={`Paste ${label}`}
+                      >
+                        <ClipboardPaste className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
         </div>
       )}
 
