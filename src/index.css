@@ -300,17 +300,24 @@
     100% {
       transform: translate3d(0, 0, 0);
     }
-    20%,
-    60% {
-      transform: translate3d(-4px, 0, 0);
+    16.6%,
+    50%,
+    83.3% {
+      transform: translate3d(-6px, 0, 0);
     }
-    40%,
-    80% {
-      transform: translate3d(4px, 0, 0);
+    33.3%,
+    66.6% {
+      transform: translate3d(6px, 0, 0);
     }
   }
   .disha-error-shake {
-    animation: disha-error-shake 320ms ease-in-out both;
+    animation: disha-error-shake 300ms ease-in-out both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .disha-error-shake {
+      animation: none !important;
+      transform: none !important;
+    }
   }
 
   /* Eye Comfort Warm Reading Shield */
@@ -559,12 +566,14 @@
   .disha-btn-primary:active,
   .disha-cta-primary:active {
     background-color: #4C1D95;
-    transform: scale(0.98);
+    transform: scale(0.97);
+    transition-duration: 90ms;
     box-shadow: var(--disha-shadow-card);
   }
   .disha-btn-primary:focus-visible,
   .disha-cta-primary:focus-visible {
-    outline: none;
+    outline: 2px solid var(--disha-focus-ring);
+    outline-offset: 2px;
     box-shadow: 0 0 0 3px var(--disha-focus-ring);
   }
   .dark .disha-btn-primary,
@@ -588,12 +597,19 @@
   }
   .disha-btn-secondary:focus-visible,
   .disha-cta-secondary:focus-visible {
-    outline: none;
+    outline: 2px solid var(--disha-focus-ring);
+    outline-offset: 2px;
     box-shadow: 0 0 0 2px var(--disha-bg-surface), 0 0 0 4px var(--disha-focus-ring);
   }
   .dark .disha-btn-secondary:focus-visible,
   .dark .disha-cta-secondary:focus-visible {
+    outline: 2px solid var(--disha-focus-ring);
+    outline-offset: 2px;
     box-shadow: 0 0 0 2px var(--disha-bg-canvas), 0 0 0 4px var(--disha-focus-ring);
+  }
+  .disha-focus-ring:focus-visible {
+    outline: 2px solid var(--disha-focus-ring);
+    outline-offset: 2px;
   }
 
   .disha-btn-secondary,
@@ -702,6 +718,12 @@
     .disha-btn-primary:hover svg,
     .disha-cta-primary:hover svg {
       transform: translateX(2px);
+    }
+    .disha-control-hover {
+      transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease, border-color 140ms ease;
+    }
+    .disha-control-hover:hover:not(:disabled) {
+      transform: translateY(-1px);
     }
   }
 

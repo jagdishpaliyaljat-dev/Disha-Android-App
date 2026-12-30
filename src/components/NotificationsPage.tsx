@@ -25,6 +25,7 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import { AppIcon } from "./ui/AppIcon";
+import { Checkbox } from "./ui/Checkbox";
 import {
   NotificationSettings,
   loadNotificationSettings,
@@ -718,7 +719,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
 
             <div className="space-y-3">
               {/* Daily Study Reminders with 44px min row */}
-              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 cursor-pointer active:bg-slate-50 dark:active:bg-ink-700 transition-colors">
+              <div className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 transition-colors">
                 <div className="flex items-center gap-3 pr-2">
                   <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple/20 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
                     <Calendar className="w-4 h-4" />
@@ -732,13 +733,12 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     </p>
                   </div>
                 </div>
-                <input
-                  type="checkbox"
+                <Checkbox
+                  ariaLabel="Daily Study Reminder"
                   checked={settings.studyReminders}
                   onChange={() => handleToggleSetting("studyReminders")}
-                  className="w-5 h-5 accent-disha-purple rounded-md cursor-pointer shrink-0"
                 />
-              </label>
+              </div>
 
               {/* Time Picker Sub-row */}
               {settings.studyReminders && (
@@ -756,7 +756,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               )}
 
               {/* Exam Updates */}
-              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 cursor-pointer active:bg-slate-50 dark:active:bg-ink-700 transition-colors">
+              <div className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 transition-colors">
                 <div className="flex items-center gap-3 pr-2">
                   <div className="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                     <BookOpen className="w-4 h-4" />
@@ -770,16 +770,15 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     </p>
                   </div>
                 </div>
-                <input
-                  type="checkbox"
+                <Checkbox
+                  ariaLabel="Exam and Syllabus Alerts"
                   checked={settings.examUpdates}
                   onChange={() => handleToggleSetting("examUpdates")}
-                  className="w-5 h-5 accent-disha-purple rounded-md cursor-pointer shrink-0"
                 />
-              </label>
+              </div>
 
               {/* Revision Reminders */}
-              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 cursor-pointer">
+              <div className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600">
                 <div className="pr-2">
                   <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                     Revision Reminders (रिवीज़न अलर्ट)
@@ -788,16 +787,15 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     Due-today &amp; Mistake Bank revision reminders
                   </p>
                 </div>
-                <input
-                  type="checkbox"
+                <Checkbox
+                  ariaLabel="Revision Reminders"
                   checked={settings.revisionReminders}
                   onChange={() => handleToggleSetting("revisionReminders")}
-                  className="w-5 h-5 accent-disha-purple rounded-md cursor-pointer shrink-0"
                 />
-              </label>
+              </div>
 
               {/* Test Notifications */}
-              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 cursor-pointer">
+              <div className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600">
                 <div className="pr-2">
                   <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                     Mock Test &amp; Live Challenge Alerts
@@ -806,16 +804,15 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     Daily challenge &amp; incomplete mock test alerts
                   </p>
                 </div>
-                <input
-                  type="checkbox"
+                <Checkbox
+                  ariaLabel="Mock Test and Live Challenge Alerts"
                   checked={settings.testNotifications}
                   onChange={() => handleToggleSetting("testNotifications")}
-                  className="w-5 h-5 accent-disha-purple rounded-md cursor-pointer shrink-0"
                 />
-              </label>
+              </div>
 
               {/* Promotional Offers Opt-Out */}
-              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 cursor-pointer">
+              <div className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600">
                 <div className="pr-2">
                   <h5 className="text-xs font-bold text-slate-900 dark:text-slate-50">
                     Promotional Offers &amp; Discounts
@@ -824,16 +821,15 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     VIP coupon campaigns (essential payment alerts stay active)
                   </p>
                 </div>
-                <input
-                  type="checkbox"
+                <Checkbox
+                  ariaLabel="Promotional Offers and Discounts"
                   checked={settings.promotionalOffers}
                   onChange={() => handleToggleSetting("promotionalOffers")}
-                  className="w-5 h-5 accent-disha-purple rounded-md cursor-pointer shrink-0"
                 />
-              </label>
+              </div>
 
               {/* Sound Enabled */}
-              <label className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 cursor-pointer active:bg-slate-50 dark:active:bg-ink-700 transition-colors">
+              <div className="flex items-center justify-between p-3.5 rounded-[20px] bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 transition-colors">
                 <div className="flex items-center gap-3 pr-2">
                   <div className="w-10 h-10 rounded-xl bg-emerald-100/70 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                     <Volume2 className="w-4 h-4" />
@@ -847,13 +843,12 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     </p>
                   </div>
                 </div>
-                <input
-                  type="checkbox"
+                <Checkbox
+                  ariaLabel="Sound Effects"
                   checked={settings.soundEnabled}
                   onChange={() => handleToggleSetting("soundEnabled")}
-                  className="w-5 h-5 accent-disha-purple rounded-md cursor-pointer shrink-0"
                 />
-              </label>
+              </div>
 
               {/* Web Push Notifications (Service Worker / Device Alert) */}
               <div className="p-3.5 rounded-[20px] bg-disha-purple/10 dark:bg-disha-purple/15 border border-disha-purple/25">

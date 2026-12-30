@@ -9,7 +9,11 @@
 export const motionTokens = {
   duration: {
     instant: 0.08,
+    press: 0.09,
+    hover: 0.14,
     fast: 0.15,
+    trackFade: 0.16,
+    drawCheck: 0.2,
     timing: 0.22,
     normal: 0.25,
     slow: 0.45,
@@ -31,6 +35,7 @@ export const motionTokens = {
   },
   scale: {
     subtle: 0.98,
+    controlPress: 0.97,
     tap: 0.96,
     press: 0.95,
     pop: 1.04,
@@ -39,6 +44,7 @@ export const motionTokens = {
 
 export const springs = {
   snappy: { type: "spring", stiffness: 300, damping: 30 } as const,
+  control: { type: "spring", stiffness: 500, damping: 32 } as const,
   tap: { type: "spring", stiffness: 400, damping: 18 } as const,
   navPill: { type: "spring", stiffness: 420, damping: 32 } as const,
   gentle: { type: "spring", stiffness: 120, damping: 16 } as const,
@@ -62,6 +68,14 @@ export const keyframePresets = {
   shake: {
     x: [0, -5, 5, -2.5, 0],
     transition: { duration: 0.28, ease: "easeOut" as const },
+  },
+  errorShake: {
+    x: [0, -6, 6, -6, 6, -6, 0],
+    transition: { duration: 0.3, ease: "easeInOut" as const },
+  },
+  checkboxPop: {
+    scale: [0.85, 1.05, 1],
+    transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] as const },
   },
   pop: {
     scale: [1, 1.06, 1],

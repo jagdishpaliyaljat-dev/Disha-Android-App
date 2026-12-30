@@ -8,6 +8,7 @@ import {
   RotateCcw,
   Shield,
 } from 'lucide-react';
+import { Switch } from '../ui/Switch';
 import {
   AdMobConfig,
   AdMobPlatformUnits,
@@ -98,26 +99,14 @@ const TogglePill: React.FC<{
   disabled?: boolean;
   label?: string;
 }> = ({ checked, onChange, disabled, label }) => (
-  <button
-    type="button"
-    role="switch"
-    aria-checked={checked}
+  <Switch
+    checked={checked}
+    onChange={onChange}
     disabled={disabled}
-    onClick={() => {
-      triggerHaptic('light');
-      onChange(!checked);
-    }}
-    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
- checked ? 'bg-[#111110]' : 'bg-[#E6E3DC]'
- }`}
-    aria-label={label || 'Toggle'}
-  >
-    <span
-      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
- checked ? 'translate-x-6' : 'translate-x-1'
- }`}
-    />
-  </button>
+    label={label || 'Toggle'}
+    size="sm"
+    variant="admin"
+  />
 );
 
 export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> = ({
