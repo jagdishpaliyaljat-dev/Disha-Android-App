@@ -528,7 +528,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
 
                 {/* Exam filter chips */}
                 {examCategories.length > 1 && (
-                  <div className="-mx-3.5 flex gap-2 overflow-x-auto px-3.5 pb-0.5 sm:-mx-4 sm:px-4" aria-label="Filter by exam">
+                  <div className="scroll-snap-row -mx-3.5 flex gap-2 overflow-x-auto px-3.5 pb-0.5 sm:-mx-4 sm:px-4" aria-label="Filter by exam">
                     {["all", ...examCategories].map((cat) => {
                       const isActive = examFilter === cat;
                       return (
@@ -540,7 +540,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
                             triggerHaptic("light");
                             setExamFilter(cat);
                           }}
-                          className={`min-h-[44px] shrink-0 px-4 rounded-full border text-xs font-bold transition-ui cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                          className={`scroll-snap-item min-h-[44px] shrink-0 px-4 rounded-full border text-xs font-bold transition-ui cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
                             isActive
                               ? "border-transparent disha-btn-gradient text-white shadow-xs"
                               : "border-[var(--disha-border-subtle)] bg-white text-slate-700 hover:border-disha-purple/60 hover:text-disha-purple dark:border-ink-600 dark:bg-ink-800 dark:text-slate-200 dark:hover:text-disha-purple-light"

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { motion, AnimatePresence, animate, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import {
   X,
   ArrowRight,
@@ -11,6 +11,9 @@ import { usePWAInstall } from "../hooks/usePWAInstall";
 import { isNativePlatform } from "../utils/mobileAuthService";
 import { useAppFeatures } from "../utils/featureControlService";
 import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
+import { springs } from "../lib/motion-tokens";
+import { triggerHaptic } from "../utils/audioFeedback";
+import { shouldDismissSwipe } from "../utils/gesturePhysics";
 
 interface StudentNavigationDrawerProps {
   isOpen: boolean;
@@ -64,10 +67,14 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const DRAWER_MAX_WIDTH = 312;
+  const drawerX = useMotionValue(0);
+  const drawerBackdropOpacity = useTransform(drawerX, [-DRAWER_MAX_WIDTH, 0], [0, 1]);
 
   // Focus management, Escape to close, Tab trap, and body scroll lock while open.
   useEffect(() => {
     if (!isOpen) return;
+    drawerX.set(0);
     const previouslyFocused = document.activeElement as HTMLElement | null;
     closeBtnRef.current?.focus({ preventScroll: true });
     const releaseScrollLock = acquireBodyScrollLock();
@@ -98,7 +105,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
       releaseScrollLock();
       previouslyFocused?.focus?.({ preventScroll: true });
     };
-  }, [isOpen]);
+  }, [isOpen, drawerX]);
 
   const navigateAndClose = (fn: () => void) => {
     fn();
@@ -197,21 +204,46 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
       {isOpen && (
         <div className="fixed inset-0 z-[100] flex" role="dialog" aria-modal="true" aria-label="Navigation Menu">
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0.1 : 0.2 }}
-            className="fixed inset-0 bg-slate-950/50"
-            onClick={onClose}
-          />
+            style={prefersReducedMotion ? undefined : { opacity: drawerBackdropOpacity }}
+            className="fixed inset-0"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0.1 : 0.2 }}
+              className="fixed inset-0 bg-slate-950/50"
+              onClick={onClose}
+            />
+          </motion.div>
 
           <motion.div
             ref={panelRef}
+            drag={prefersReducedMotion ? false : "x"}
+            dragDirectionLock
+            dragConstraints={{ left: -DRAWER_MAX_WIDTH, right: 0 }}
+            dragElastic={{ left: 0.1, right: 0.12 }}
+            style={prefersReducedMotion ? undefined : { x: drawerX }}
+            onDragEnd={
+              prefersReducedMotion
+                ? undefined
+                : (_e, { offset, velocity }) => {
+                    if (
+                      offset.x < 0 &&
+                      shouldDismissSwipe(offset.x, Math.min(0, velocity.x), DRAWER_MAX_WIDTH)
+                    ) {
+                      triggerHaptic("light");
+                      onClose();
+                    } else {
+                      animate(drawerX, 0, springs.swipeReturn);
+                    }
+                  }
+            }
             initial={prefersReducedMotion ? { opacity: 0 } : { x: "-100%" }}
             animate={prefersReducedMotion ? { opacity: 1 } : { x: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { x: "-100%" }}
             transition={prefersReducedMotion ? { duration: 0.15 } : { type: "spring", damping: 32, stiffness: 280 }}
-            className="relative w-[84vw] max-w-[312px] bg-white dark:bg-ink-900 h-full flex flex-col shadow-pop z-10 overflow-hidden border-r border-[var(--disha-border-subtle)] dark:border-ink-600"
+            className="relative w-[84vw] max-w-[312px] bg-white dark:bg-ink-900 h-full flex flex-col shadow-pop z-10 overflow-hidden border-r border-[var(--disha-border-subtle)] dark:border-ink-600 touch-pan-y"
           >
             {/* Identity header */}
             <div className="relative px-4 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-4 border-b border-[var(--disha-border-subtle)] dark:border-ink-600">

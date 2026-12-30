@@ -1,9 +1,10 @@
 import React, { useEffect, useId, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, animate, useDragControls, useMotionValue, useTransform } from "motion/react";
 import { X } from "lucide-react";
 import { triggerHaptic } from "../../utils/audioFeedback";
 import { acquireBodyScrollLock } from "../../utils/bodyScrollLock";
 import { motionGate, springs } from "../../lib/motion-tokens";
+import { shouldDismissSwipe } from "../../utils/gesturePhysics";
 
 export interface AppModalProps {
   isOpen: boolean;
@@ -36,6 +37,9 @@ export const AppModal: React.FC<AppModalProps> = ({
   const previouslyFocusedRef = useRef<Element | null>(null);
   const prefersReduced = motionGate.prefersReduced();
   const isSheet = variant === "sheet";
+  const dragControls = useDragControls();
+  const sheetY = useMotionValue(0);
+  const sheetBackdropOpacity = useTransform(sheetY, [0, 320], [1, 0.25]);
 
   const maxWidthClasses = {
     sm: "max-w-sm",
@@ -94,6 +98,7 @@ export const AppModal: React.FC<AppModalProps> = ({
   // Move focus into the dialog on open, lock body scroll, restore on close.
   useEffect(() => {
     if (!isOpen) return;
+    sheetY.set(0);
     previouslyFocusedRef.current = document.activeElement;
     const releaseScrollLock = acquireBodyScrollLock();
     const focusTimer = window.setTimeout(() => {
@@ -108,7 +113,13 @@ export const AppModal: React.FC<AppModalProps> = ({
       const prev = previouslyFocusedRef.current as HTMLElement | null;
       if (prev && typeof prev.focus === "function") prev.focus();
     };
-  }, [isOpen]);
+  }, [isOpen, sheetY]);
+
+  const startSheetDrag = (e: React.PointerEvent<HTMLElement>) => {
+    if (!isSheet || prefersReduced) return;
+    if ((e.target as HTMLElement | null)?.closest?.("button, a, input, select, textarea")) return;
+    dragControls.start(e);
+  };
 
   return (
     <AnimatePresence>
@@ -120,17 +131,42 @@ export const AppModal: React.FC<AppModalProps> = ({
         >
           {/* Backdrop */}
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            onClick={handleClose}
-            className="fixed inset-0 bg-ink-900/60 dark:bg-black/80 md:backdrop-blur-xs"
-          />
+            style={isSheet && !prefersReduced ? { opacity: sheetBackdropOpacity } : undefined}
+            className="fixed inset-0"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={handleClose}
+              className="fixed inset-0 bg-ink-900/60 dark:bg-black/80 md:backdrop-blur-xs"
+            />
+          </motion.div>
 
           {/* Modal Container */}
           <motion.div
             ref={modalRef}
+            drag={isSheet && !prefersReduced ? "y" : false}
+            dragControls={dragControls}
+            dragListener={false}
+            dragConstraints={{ top: 0 }}
+            dragElastic={{ top: 0, bottom: 0.45 }}
+            style={isSheet && !prefersReduced ? { y: sheetY } : undefined}
+            onDragEnd={
+              isSheet && !prefersReduced
+                ? (_e, { offset, velocity }) => {
+                    if (
+                      offset.y > 0 &&
+                      shouldDismissSwipe(offset.y, Math.max(0, velocity.y), 320)
+                    ) {
+                      handleClose();
+                    } else {
+                      animate(sheetY, 0, springs.swipeReturn);
+                    }
+                  }
+                : undefined
+            }
             initial={
               prefersReduced
                 ? { opacity: 0 }
@@ -161,9 +197,26 @@ export const AppModal: React.FC<AppModalProps> = ({
               isSheet ? "rounded-t-3xl sm:rounded-[28px]" : "rounded-3xl sm:rounded-[28px]"
             } border border-slate-200 dark:border-ink-600 shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] z-10 ${className}`}
           >
+            {/* Sheet Grab Handle */}
+            {isSheet && (
+              <div
+                onPointerDown={startSheetDrag}
+                data-testid="sheet-grab-handle"
+                aria-hidden="true"
+                className="flex justify-center pt-2.5 pb-1 bg-white/95 dark:bg-ink-800/95 shrink-0 touch-none cursor-grab active:cursor-grabbing sm:hidden"
+              >
+                <span className="w-10 h-1 rounded-full bg-slate-300 dark:bg-ink-600" />
+              </div>
+            )}
+
             {/* Modal Header */}
             {(title || Icon) && (
-              <div className="px-5 py-4 sm:px-6 sm:py-4.5 bg-white/95 dark:bg-ink-800/95 md:backdrop-blur-xs border-b border-slate-200 dark:border-ink-600 flex items-center justify-between shrink-0">
+              <div
+                onPointerDown={startSheetDrag}
+                className={`px-5 py-4 sm:px-6 sm:py-4.5 bg-white/95 dark:bg-ink-800/95 md:backdrop-blur-xs border-b border-slate-200 dark:border-ink-600 flex items-center justify-between shrink-0 ${
+                  isSheet && !prefersReduced ? "touch-none sm:touch-auto" : ""
+                }`}
+              >
                 <div className="flex items-center gap-3 min-w-0">
                   {Icon && (
                     <div className="w-10 h-10 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light flex items-center justify-center shrink-0">
