@@ -104,7 +104,11 @@ export default async function handler(req, res) {
     return res.status(401).json({ ok: false, error: "Authentication required" });
   }
 
-  const clientIp = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
+  const clientIp = (
+    String(req.headers["cf-connecting-ip"] || "").trim() ||
+    String(req.headers["x-real-ip"] || "").trim() ||
+    String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown")
+  ).split(",")[0].trim();
   if (isRateLimited(clientIp)) {
     return res.status(429).json({ ok: false, error: "Too many requests" });
   }
@@ -135,6 +139,7 @@ export default async function handler(req, res) {
         keyLocation: KEY_LOCATION,
         urlList,
       }),
+      signal: AbortSignal.timeout(15000),
     });
 
     return res.status(200).json({

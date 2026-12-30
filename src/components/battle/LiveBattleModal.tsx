@@ -1010,7 +1010,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
     // Send heartbeat to live battle monitor
     try {
-      trackBattleRoomHeartbeat(roomConfig.roomCode, playersRef.current);
+      trackBattleRoomHeartbeat(roomConfigRef.current.roomCode, playersRef.current);
     } catch {}
 
     // Start round countdown clock
@@ -1040,7 +1040,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
     // Simulate AI Bot answers for all bot players in match
     const currentIdx = currentQuestionIndex;
-    const currentQ = questions[currentIdx];
+    const currentQ = questionsRef.current[currentIdx];
     const correctIdx = Number(currentQ?.correctIndex ?? 0);
     const totalOpts = currentQ?.options?.length || 4;
     const timeLimitSec = roomConfig.timePerQuestionSec || 10;
@@ -1784,6 +1784,11 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
       clearTimeout(leaderboardJitterTimerRef.current);
       leaderboardJitterTimerRef.current = null;
     }
+    if (revealTimerRef.current) {
+      clearTimeout(revealTimerRef.current);
+      revealTimerRef.current = null;
+    }
+    setWaitingScheduledId(null);
     activeScheduledBattleRef.current = null;
     scheduledServerVerifiedRef.current = false;
     setServerParticipantId(null);
@@ -2622,6 +2627,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
             players={players}
             myPlayerId={effectiveMyPlayerId}
             totalQuestions={questions.length}
+            timePerQuestionSec={roomConfig.timePerQuestionSec || 10}
             isScheduledBattle={roomConfig.hostId === "admin_scheduled"}
             totalParticipants={scheduledServerVerifiedRef.current ? scheduledTotalParticipants : undefined}
             myServerRank={scheduledServerVerifiedRef.current ? scheduledMyRank : undefined}

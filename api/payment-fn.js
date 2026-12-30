@@ -1,4 +1,11 @@
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://eaidivceejkdqsshlraj.supabase.co';
+function getSupabaseUrl() {
+  return (
+    process.env.SUPABASE_URL ||
+    process.env.VITE_SUPABASE_URL ||
+    'https://eaidivceejkdqsshlraj.supabase.co'
+  ).replace(/\/+$/, '');
+}
+
 const ALLOWED_FUNCTIONS = new Set([
   'create-cashfree-order',
   'verify-cashfree-order',
@@ -8,6 +15,7 @@ const ALLOWED_FUNCTIONS = new Set([
 const ALLOWED_ORIGINS = new Set([
   'https://dishapyq.online',
   'https://www.dishapyq.online',
+  'https://app.dishapyq.online',
   'https://localhost',
   'http://localhost',
   'http://localhost:5173',
@@ -32,7 +40,11 @@ function isRateLimited(ip) {
 
 export default async function handler(req, res) {
   const origin = String(req.headers?.origin || '').trim();
-  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : 'https://dishapyq.online';
+  const isAllowedOrigin =
+    ALLOWED_ORIGINS.has(origin) ||
+    /^https:\/\/disha-pyq(-[a-z0-9-]+)?-zdpaliyal-9598s-projects\.vercel\.app$/.test(origin) ||
+    /^https:\/\/disha[a-z0-9-]*\.pages\.dev$/i.test(origin);
+  const allowOrigin = isAllowedOrigin ? origin : 'https://dishapyq.online';
   res.setHeader('Access-Control-Allow-Origin', allowOrigin);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -46,7 +58,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const clientIp = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+  const clientIp = (
+    String(req.headers['cf-connecting-ip'] || '').trim() ||
+    String(req.headers['x-real-ip'] || '').trim() ||
+    String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown')
+  ).split(',')[0].trim();
   if (isRateLimited(clientIp)) {
     return res.status(429).json({ error: 'Too many requests. Please try again shortly.' });
   }
@@ -57,7 +73,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const targetUrl = `${SUPABASE_URL}/functions/v1/${fnName}`;
+    const targetUrl = `${getSupabaseUrl()}/functions/v1/${fnName}`;
     const headers = {
       'Content-Type': 'application/json',
     };
@@ -68,6 +84,7 @@ export default async function handler(req, res) {
       method: 'POST',
       headers,
       body: typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {}),
+      signal: AbortSignal.timeout(20000),
     });
 
     const text = await upstream.text();

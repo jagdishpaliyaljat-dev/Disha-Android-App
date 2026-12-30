@@ -256,7 +256,7 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
   // ASO Booster: Auto trigger 5-star Play Store review prompt on high score completion
   useEffect(() => {
     if (isCompleted) {
-      if (isLiveTestSession && isSubmittingLiveTest) return;
+      if (isLiveTestSession && (isSubmittingLiveTest || !serverLiveSubmission)) return;
       if (hasLoggedCompletionRef.current) return;
       hasLoggedCompletionRef.current = true;
 
@@ -1347,6 +1347,14 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
     const sessionAccuracy = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
 
     // 3. Initiate authoritative server grading / cloud sync
+    let gradedCorrect = totalCorrect;
+    let gradedWrong = totalWrong;
+    let gradedSkipped = totalSkipped;
+    let gradedAttempted = totalAttempted;
+    let gradedAccuracy = sessionAccuracy;
+    let gradedScoreOverride: number | null = null;
+    let liveGradingSucceeded = !isLiveTestSession;
+
     try {
       if (isLiveTestSession) {
         const testId = session.testId || session.liveTestDetails?.id || session.title;
@@ -1393,8 +1401,25 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
           if (!data?.success) {
             setLiveSubmitError(data?.error || "Server grading failed.");
           } else {
+            liveGradingSucceeded = true;
             if (data.submission) {
               setServerLiveSubmission(data.submission);
+              if (typeof data.submission.correctCount === "number") {
+                gradedCorrect = data.submission.correctCount;
+              }
+              if (typeof data.submission.wrongCount === "number") {
+                gradedWrong = data.submission.wrongCount;
+              }
+              if (typeof data.submission.unattemptedCount === "number") {
+                gradedSkipped = data.submission.unattemptedCount;
+              }
+              if (typeof data.submission.accuracy === "number") {
+                gradedAccuracy = data.submission.accuracy;
+              }
+              if (typeof data.submission.score === "number") {
+                gradedScoreOverride = data.submission.score;
+              }
+              gradedAttempted = Math.max(0, gradedCorrect + gradedWrong);
               const { loadLocalLiveSubmissions, saveLocalLiveSubmissions } = await import("../utils/liveTestStorage");
               const existingLocal = loadLocalLiveSubmissions().filter(
                 (s) => s.submissionId !== data.submission.submissionId
@@ -1444,6 +1469,15 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                   }
                 }
               });
+
+              if (!data.submission) {
+                const resList = Object.values(gradedSessionResults);
+                gradedCorrect = resList.filter((r) => r.isCorrect).length;
+                gradedWrong = resList.filter((r) => !r.isCorrect && !r.isUnattemptedE).length;
+                gradedAttempted = gradedCorrect + gradedWrong;
+                gradedSkipped = Math.max(0, questions.length - gradedAttempted);
+                gradedAccuracy = gradedAttempted > 0 ? Math.round((gradedCorrect / gradedAttempted) * 100) : 0;
+              }
 
               setServerGradedQuestions(gradedQMeta);
               setSessionResults((prev) => ({ ...prev, ...gradedSessionResults }));
@@ -1506,38 +1540,44 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
         const { recordPYQAttempt } = await import("../utils/pyqStorage");
         await recordPYQAttempt(attempt);
       }
-      // Save unified Smart Test Result and Study Session Log locally
-      const smartMarksPerQ = session.marksPerQuestion || (isLiveTestSession ? 2 : 1);
-      const smartNegMarksPerQ = session.negativeMarking ?? (isLiveTestSession ? 0.66 : Number((smartMarksPerQ / 3).toFixed(2)));
-      const smartBlankPenaltyPerQ = Number((smartMarksPerQ / 3).toFixed(2));
-      const smartBlankPenalty = Number((totalCompletelyBlank * smartBlankPenaltyPerQ).toFixed(2));
-      const rawSmartScore = totalCorrect * smartMarksPerQ - totalWrong * smartNegMarksPerQ - smartBlankPenalty;
-      const finalSmartScore = Number(rawSmartScore.toFixed(2));
 
-      const smartRecord: any = {
-        testId: session.testId || `test_${Date.now()}`,
-        title: session.title,
-        testType: session.testType || (session.source as string) || "practice",
-        totalQuestions: questions.length,
-        attemptedQuestions: totalAttempted,
-        correctAnswers: totalCorrect,
-        wrongAnswers: totalWrong,
-        skippedQuestions: totalSkipped,
-        accuracy: sessionAccuracy,
-        timeSpentSeconds: finalElapsed,
-        completedAt: new Date().toISOString(),
-        score: finalSmartScore,
-        maxScore: Number((questions.length * smartMarksPerQ).toFixed(2)),
-      };
-      saveSmartTestRecord(smartRecord);
+      if (liveGradingSucceeded) {
+        // Save unified Smart Test Result and Study Session Log locally using authoritative graded metrics
+        const smartMarksPerQ = session.marksPerQuestion || (isLiveTestSession ? 2 : 1);
+        const smartNegMarksPerQ = session.negativeMarking ?? (isLiveTestSession ? 0.66 : Number((smartMarksPerQ / 3).toFixed(2)));
+        const smartBlankPenaltyPerQ = Number((smartMarksPerQ / 3).toFixed(2));
+        const smartBlankPenalty = Number((totalCompletelyBlank * smartBlankPenaltyPerQ).toFixed(2));
+        const rawSmartScore =
+          gradedScoreOverride !== null
+            ? gradedScoreOverride
+            : gradedCorrect * smartMarksPerQ - gradedWrong * smartNegMarksPerQ - smartBlankPenalty;
+        const finalSmartScore = Number(rawSmartScore.toFixed(2));
 
+        const smartRecord: any = {
+          testId: session.testId || `test_${Date.now()}`,
+          title: session.title,
+          testType: session.testType || (session.source as string) || "practice",
+          totalQuestions: questions.length,
+          attemptedQuestions: gradedAttempted,
+          correctAnswers: gradedCorrect,
+          wrongAnswers: gradedWrong,
+          skippedQuestions: gradedSkipped,
+          accuracy: gradedAccuracy,
+          timeSpentSeconds: finalElapsed,
+          completedAt: new Date().toISOString(),
+          score: finalSmartScore,
+          maxScore: Number((questions.length * smartMarksPerQ).toFixed(2)),
+        };
+        saveSmartTestRecord(smartRecord);
+      }
 
+      const todayIst = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
       import("../utils/localDatabaseEngine").then(({ recordLocalStudySession }) => {
         const uid = userProfile?.id || "guest";
         recordLocalStudySession({
           sessionId: `study_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           userId: uid,
-          date: new Date().toISOString().slice(0, 10),
+          date: todayIst,
           subjectId: session.subjectId,
           topicId: session.topicId,
           durationMinutes: Math.max(1, Math.round(finalElapsed / 60)),

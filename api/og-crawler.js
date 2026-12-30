@@ -242,7 +242,9 @@ async function resolveExamFallbackSeo(cleanRoute, supabaseUrl, supabaseKey) {
     (slug.split("-").length <= 2 ? formatSlugLabel(slug).split(" ")[0] : formatSlugLabel(slug));
   if (!term) return null;
   try {
-    const enc = encodeURIComponent(term);
+    const safeTerm = String(term).replace(/[,()*]/g, " ").trim();
+    if (!safeTerm) return null;
+    const enc = encodeURIComponent(safeTerm);
     const resp = await fetch(
       `${supabaseUrl}/rest/v1/pyq_papers?select=id&is_published=eq.true&or=(title.ilike.*${enc}*,category.ilike.*${enc}*,exam_board.ilike.*${enc}*)&limit=1`,
       {
@@ -384,7 +386,9 @@ async function resolveYearFallbackSeo(cleanRoute, supabaseUrl, supabaseKey) {
   const parsed = parseExamYearRoute(cleanRoute);
   if (!parsed) return null;
   try {
-    const enc = encodeURIComponent(parsed.term);
+    const safeTerm = String(parsed.term).replace(/[,()*]/g, " ").trim();
+    if (!safeTerm) return null;
+    const enc = encodeURIComponent(safeTerm);
     const resp = await fetch(
       `${supabaseUrl}/rest/v1/pyq_papers?select=id&is_published=eq.true&paper_year=eq.${parsed.year}&or=(title.ilike.*${enc}*,category.ilike.*${enc}*,exam_board.ilike.*${enc}*)&limit=1`,
       {
@@ -875,7 +879,7 @@ async function fetchSampleMcqsHtml(cleanRoute, supabaseUrl, supabaseKey) {
       }
     }
     const resp = await fetch(
-      `${supabaseUrl}/rest/v1/questions?select=id,question,options,correct_answer,exam,year&deleted_at=is.null${filter}&order=created_at.desc&limit=12`,
+      `${supabaseUrl}/rest/v1/questions?select=id,question,options,correct_answer,exam,year&deleted_at=is.null&or=(verified.is.null,verified.eq.true)${filter}&order=created_at.desc&limit=12`,
       {
         headers: {
           apikey: supabaseKey,
@@ -930,7 +934,9 @@ async function fetchExamYearsHtml(cleanRoute, supabaseUrl, supabaseKey) {
   };
   const term = termMap[slug] || formatSlugLabel(slug).split(" ")[0];
   if (!term) return { html: "", hasPapers: false, dbChecked: false };
-  const enc = encodeURIComponent(term);
+  const safeTerm = String(term).replace(/[,()*]/g, " ").trim();
+  if (!safeTerm) return { html: "", hasPapers: false, dbChecked: false };
+  const enc = encodeURIComponent(safeTerm);
   const yearMatch = cleanRoute.match(/\/(\d{4})$/);
   const yearFilter = yearMatch ? `&paper_year=eq.${yearMatch[1]}` : "";
   try {
@@ -1529,23 +1535,62 @@ export default async function handler(req, res) {
         return " ";
       }
     };
-    const decodeEntities = (str) =>
-      str
-        .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => safeCodePoint(parseInt(hex, 16)))
-        .replace(/&#([0-9]+);?/g, (_, dec) => safeCodePoint(parseInt(dec, 10)));
-    return rawHtml
-      .replace(/<\s*(script|style|iframe|object|embed|form|input|button|svg|math|meta|base|link)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
-      .replace(/<\s*(script|style|iframe|object|embed|form|input|button|svg|math|meta|base|link)[^>]*\/?\s*>/gi, "")
-      .replace(/[\s/]+on[a-z0-9_-]*\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-      .replace(/[\s/]+(href|src|srcdoc|poster|action|xlink:href|formaction)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (match, attr, dq, sq, uq) => {
-        if (/^srcdoc$/i.test(attr)) return "";
-        const rawVal = dq ?? sq ?? uq ?? "";
-        const normalized = decodeEntities(rawVal).replace(/[\s\u0000-\u001f]+/g, "").toLowerCase();
-        if (/^(javascript|vbscript|data:text\/html|data:image\/svg\+xml):/.test(normalized) || normalized.startsWith("javascript:") || normalized.startsWith("vbscript:")) {
-          return ` ${attr}="#"`;
-        }
-        return match;
-      });
+    const NAMED_ENTITIES = {
+      colon: ":",
+      tab: "\t",
+      newline: "\n",
+      sol: "/",
+      amp: "&",
+      lt: "<",
+      gt: ">",
+      quot: '"',
+      apos: "'",
+    };
+    const decodeEntities = (str) => {
+      let out = str;
+      for (let i = 0; i < 4; i++) {
+        const next = out
+          .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => safeCodePoint(parseInt(hex, 16)))
+          .replace(/&#([0-9]+);?/g, (_, dec) => safeCodePoint(parseInt(dec, 10)))
+          .replace(/&(colon|tab|newline|sol|amp|lt|gt|quot|apos);/gi, (_, name) => NAMED_ENTITIES[name.toLowerCase()] || "");
+        if (next === out) break;
+        out = next;
+      }
+      return out;
+    };
+    const isDangerousUri = (val) => {
+      const normalized = decodeEntities(String(val || "")).replace(/[\s\u0000-\u001f]+/g, "").toLowerCase();
+      return (
+        normalized.startsWith("javascript:") ||
+        normalized.startsWith("vbscript:") ||
+        /^data:(?:text\/html|image\/svg\+xml|application\/xhtml\+xml)(?:[,;:]|$)/.test(normalized)
+      );
+    };
+    let clean = rawHtml;
+    for (let pass = 0; pass < 4; pass++) {
+      const next = clean
+        .replace(/<\s*(script|style|iframe|object|embed|form|input|button|svg|math|meta|base|link)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+        .replace(/<\s*(script|style|iframe|object|embed|form|input|button|svg|math|meta|base|link)[^>]*\/?\s*>/gi, "")
+        .replace(/[\s/]+on[a-z0-9_-]*\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+        .replace(/[\s/]+(href|src|srcdoc|poster|action|xlink:href|formaction)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (match, attr, dq, sq, uq) => {
+          if (/^srcdoc$/i.test(attr)) return "";
+          const rawVal = dq ?? sq ?? uq ?? "";
+          if (isDangerousUri(rawVal)) {
+            return ` ${attr}="#"`;
+          }
+          return match;
+        });
+      if (next === clean) break;
+      clean = next;
+    }
+    return clean;
+  };
+
+  const isSafeCtaUrl = (rawUrl) => {
+    const trimmed = String(rawUrl || "").trim();
+    if (!trimmed) return false;
+    if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+    return /^https?:\/\//i.test(trimmed);
   };
 
   const renderArticleBodyHtml = (art) => {
@@ -1583,7 +1628,7 @@ export default async function handler(req, res) {
           if (b.type === "list" && Array.isArray(b.items)) {
             return `<ul>${b.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
           }
-          if (b.type === "cta" && b.ctaUrl) {
+          if (b.type === "cta" && b.ctaUrl && isSafeCtaUrl(b.ctaUrl)) {
             return `<p><a href="${escapeHtml(b.ctaUrl)}">${escapeHtml(b.ctaText || text)}</a></p>`;
           }
           return `<p>${text}</p>`;

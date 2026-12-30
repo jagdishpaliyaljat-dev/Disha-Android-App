@@ -283,6 +283,7 @@ export const AIApiManagementSection: React.FC = () => {
         message: msg
       });
     } finally {
+      clearTimeout(timer);
       setTestingKeyId(null);
     }
   };
@@ -374,12 +375,15 @@ export const AIApiManagementSection: React.FC = () => {
     }
   };
 
-  const movePriority = async (index: number, direction: "up" | "down") => {
+  const movePriority = async (configId: string, direction: "up" | "down") => {
     if (reordering) return;
+    const index = configs.findIndex((c) => c.id === configId);
+    if (index === -1) return;
     const targetIndex = direction === "up" ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= configs.length) return;
 
     setReordering(true);
+    const previousConfigs = configs;
     const newOrder = [...configs];
     const [moved] = newOrder.splice(index, 1);
     newOrder.splice(targetIndex, 0, moved);
@@ -396,13 +400,20 @@ export const AIApiManagementSection: React.FC = () => {
 
     try {
       const headers = await getAdminHeaders();
-      await fetch(AI_GATEWAY_URL, {
+      const res = await fetch(AI_GATEWAY_URL, {
         method: "POST",
         headers,
         body: JSON.stringify({ action: "reorder_configs", priorities })
       });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body?.error || `Reorder failed (HTTP ${res.status})`);
+      }
       fetchTelemetry();
-    } catch (err) {
+    } catch (err: any) {
+      setConfigs(previousConfigs);
+      setToastMessage({ type: "error", text: err?.message || "Failed to reorder priority." });
+      setTimeout(() => setToastMessage(null), 3500);
       console.warn("Priority sync failed:", err);
     } finally {
       setReordering(false);
@@ -596,6 +607,8 @@ export const AIApiManagementSection: React.FC = () => {
           Filter:
         </span>
         {[
+          { id: "all", label: "All", count: configs.length },
+          { id: "cliproxy", label: "CLIProxy", count: configs.filter(c => c.provider === "cliproxy").length },
           { id: "gemini", label: "Gemini", count: configs.filter(c => (c.provider || "gemini") === "gemini").length },
           { id: "openai", label: "OpenAI", count: configs.filter(c => c.provider === "openai").length },
           { id: "claude", label: "Claude", count: configs.filter(c => c.provider === "claude").length },
@@ -674,8 +687,8 @@ export const AIApiManagementSection: React.FC = () => {
                       <div className="flex flex-col items-center gap-0.5 shrink-0 pt-1">
                         <button
                           type="button"
-                          disabled={index === 0 || reordering}
-                          onClick={() => movePriority(index, "up")}
+                          disabled={configs.findIndex((c) => c.id === config.id) <= 0 || reordering}
+                          onClick={() => movePriority(config.id, "up")}
                           className="p-1 rounded-md text-[#E6E3DC] hover:text-[#111110] disabled:opacity-20 transition-colors"
                         >
                           <ArrowUp className="w-3 h-3" />
@@ -685,8 +698,8 @@ export const AIApiManagementSection: React.FC = () => {
                         </span>
                         <button
                           type="button"
-                          disabled={index === filteredConfigs.length - 1 || reordering}
-                          onClick={() => movePriority(index, "down")}
+                          disabled={configs.findIndex((c) => c.id === config.id) >= configs.length - 1 || reordering}
+                          onClick={() => movePriority(config.id, "down")}
                           className="p-1 rounded-md text-[#E6E3DC] hover:text-[#111110] disabled:opacity-20 transition-colors"
                         >
                           <ArrowDown className="w-3 h-3" />

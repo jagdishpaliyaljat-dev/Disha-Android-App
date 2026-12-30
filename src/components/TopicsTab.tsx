@@ -52,7 +52,7 @@ import ShareModal, { ShareData } from "./ShareModal";
 import { buildTopicShareData } from "../utils/shareService";
 import { sortSubjectsByTargetExam } from "../utils/examPersonalization";
 import { loadUserProfile, isUserAdmin, isProfileAuthenticated } from "../utils/userProfileStorage";
-import { canAccess, consumeFeatureQuota } from "../services/payment/featureAccessService";
+import { canAccess, consumeFeatureQuota, isUserActivePremium } from "../services/payment/featureAccessService";
 import { triggerHaptic, playClickSound } from "../utils/audioFeedback";
 import { showAppToast } from "../utils/adminToast";
 import {
@@ -543,6 +543,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
   // LEVEL 2: CHAPTERS OF A SUBJECT
   // ─────────────────────────────────────────────────────────────
   if (activeSubject) {
+    const nativeFeedInterval = Math.max(4, Number(loadAdMobConfig().formats?.native?.feedInterval ?? 8));
     return (
       <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="subject-chapters">
         <header className="bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
@@ -629,7 +630,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                     </div>
                     <ChevronRight className="w-4 h-4 text-[var(--disha-text-muted)] group-hover:text-disha-purple dark:group-hover:text-disha-purple-light group-hover:translate-x-0.5 transition-ui shrink-0" />
                   </motion.button>
-                  {(idx + 1) % Math.max(4, Number(loadAdMobConfig().formats?.native?.feedInterval ?? 8)) === 0 && vipEnabled && (
+                  {(idx + 1) % nativeFeedInterval === 0 && vipEnabled && (
                     <div className="col-span-full">
                       <NativeInFeedAdCard screenId="chapters" />
                     </div>
@@ -1057,7 +1058,7 @@ function TopicDetailView({
 
     const userProfile = loadUserProfile();
     const adminBypass = isAdminProp || isUserAdmin(userProfile);
-    const effectivePremiumUser = isPremiumUserProp || Boolean(userProfile?.isPremium);
+    const effectivePremiumUser = isPremiumUserProp || isUserActivePremium(userProfile);
     const effectiveVipEnabled = vipEnabledProp ?? isVipProgramEnabled();
     const isEntityPremiumLocked =
       effectiveVipEnabled &&
@@ -1234,12 +1235,21 @@ function TopicDetailView({
 
       if (!adminBypass) {
         const quotaAmt = isTestMode ? 1 : Math.min(extraQs.length, 50);
-        await consumeFeatureQuota(
+        const todayIst = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+        const quotaRes = await consumeFeatureQuota(
           isTestMode ? "topic_tests" : "mcq_practice",
           quotaAmt,
           userProfile,
-          `${subTopic ? subTopic.id : topic.id}_${isTestMode ? "test" : "mcq"}_${new Date().toISOString().slice(0, 16)}`
-        ).catch(() => {});
+          `${subTopic ? subTopic.id : topic.id}_${isTestMode ? "test" : "mcq"}_${todayIst}_${new Date().toISOString().slice(11, 16)}`
+        );
+        if (!quotaRes.allowed) {
+          showAppToast(
+            quotaRes.message || "Aaj ki free practice limit puri ho chuki hai. VIP Pass se unlimited practice karein.",
+            "warning",
+            "Limit Reached"
+          );
+          return;
+        }
       }
 
       onStartSession({
@@ -1400,7 +1410,7 @@ function TopicDetailView({
   // mount-time snapshot stays correct.
   const userProfile = React.useMemo(() => loadUserProfile(), []);
   const adminBypass = isAdminProp || isUserAdmin(userProfile);
-  const effectivePremiumUser = isPremiumUserProp || Boolean(userProfile?.isPremium);
+  const effectivePremiumUser = isPremiumUserProp || isUserActivePremium(userProfile);
   const effectiveVipEnabled = vipEnabledProp ?? isVipProgramEnabled();
   const isEntityPremiumLocked =
     effectiveVipEnabled &&

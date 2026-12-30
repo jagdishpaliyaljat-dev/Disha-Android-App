@@ -75,8 +75,11 @@ function formatDate(input) {
 export default async function handler(req, res) {
   const today = formatDate(new Date());
   const supabaseUrl =
-    process.env.VITE_SUPABASE_URL || "https://eaidivceejkdqsshlraj.supabase.co";
+    process.env.SUPABASE_URL ||
+    process.env.VITE_SUPABASE_URL ||
+    "https://eaidivceejkdqsshlraj.supabase.co";
   const supabaseKey =
+    process.env.SUPABASE_ANON_KEY ||
     process.env.VITE_SUPABASE_ANON_KEY ||
     "sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0";
 

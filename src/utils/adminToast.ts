@@ -1,5 +1,7 @@
+export type AdminToastType = "add" | "delete" | "success" | "error" | "info" | "update" | "warning" | "edit";
+
 export interface AdminToastPayload {
-  type: "add" | "delete" | "success" | "error" | "info" | "update";
+  type: AdminToastType;
   title: string;
   message: string;
   itemName?: string;
@@ -13,8 +15,19 @@ export interface DatabaseSavedEventPayload {
   itemName?: string;
   category?: string;
   count?: number;
-  type?: "add" | "delete" | "success" | "error" | "info" | "update";
+  type?: AdminToastType;
 }
+
+const VALID_TOAST_TYPES: readonly AdminToastType[] = [
+  "add",
+  "delete",
+  "success",
+  "error",
+  "info",
+  "update",
+  "warning",
+  "edit",
+];
 
 /**
  * Triggers the ultra-premium top-center (top-mid) pill popup.
@@ -61,15 +74,10 @@ export function triggerDatabaseSavedToast(payload?: DatabaseSavedEventPayload | 
  */
 export function triggerAdminToast(
   typeOrPayloadOrMessage:
-    | "add"
-    | "delete"
-    | "success"
-    | "error"
-    | "info"
-    | "update"
+    | AdminToastType
     | string
     | {
-        type?: "add" | "delete" | "success" | "error" | "info" | "update";
+        type?: AdminToastType;
         title?: string;
         message: string;
         itemName?: string;
@@ -93,7 +101,7 @@ export function triggerAdminToast(
       };
     } else if (
       titleOrType &&
-      ["add", "delete", "success", "error", "info", "update"].includes(titleOrType)
+      (VALID_TOAST_TYPES as readonly string[]).includes(titleOrType)
     ) {
       // Called as: triggerAdminToast("Some message", "success")
       toastDetail = {
@@ -105,7 +113,7 @@ export function triggerAdminToast(
     } else {
       const toastType: AdminToastPayload["type"] =
         typeof typeOrPayloadOrMessage === "string" &&
-        ["add", "delete", "success", "error", "info", "update"].includes(typeOrPayloadOrMessage)
+        (VALID_TOAST_TYPES as readonly string[]).includes(typeOrPayloadOrMessage)
           ? (typeOrPayloadOrMessage as AdminToastPayload["type"])
           : "info";
       toastDetail = {
@@ -123,7 +131,7 @@ export function triggerAdminToast(
 
 export function showAdminToast(
   message: string,
-  type: "add" | "delete" | "success" | "error" | "info" | "update" = "info",
+  type: AdminToastType = "info",
   title?: string
 ) {
   triggerAdminToast(type, title || "", message);
@@ -135,7 +143,7 @@ export function showAdminToast(
  */
 export function showAppToast(
   message: string,
-  type: "add" | "delete" | "success" | "error" | "info" | "update" = "info",
+  type: AdminToastType = "info",
   title?: string
 ) {
   triggerAdminToast(type, title || message, message);

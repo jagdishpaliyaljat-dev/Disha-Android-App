@@ -99,7 +99,8 @@ describe('PHASE 2: Critical & High Severity Bugs Verification Suite (SUPA-01 to 
       const content = fs.readFileSync(shareServiceFile, 'utf8');
 
       // Valid columns must be projected
-      expect(content).toContain('.select("id,question,options,correct_answer,explanation,subject_id,chapter_id,topic_id,exam,year,level")');
+      expect(content).toContain('.select(STRUCTURED_QUESTION_SELECT)');
+      expect(content).toContain('.select(CORE_QUESTION_SELECT)');
       
       // Invalid/ghost columns must never be queried
       expect(content).not.toContain('table_data');

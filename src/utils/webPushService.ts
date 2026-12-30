@@ -118,6 +118,12 @@ export async function syncWebPushSubscription(userId?: string | null): Promise<b
   }
 
   try {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const sessionUid = sessionData?.session?.user?.id;
+    if (!sessionUid) {
+      return false;
+    }
+
     const sub = await registerPushSubscription(SITE_CONFIG.vapidPublicKey);
     if (!sub) return false;
 
@@ -127,9 +133,9 @@ export async function syncWebPushSubscription(userId?: string | null): Promise<b
     const auth = json.keys?.auth;
     if (!endpoint || !p256dh || !auth) return false;
 
-    await supabase.from("push_subscriptions").upsert(
+    const { error } = await supabase.from("push_subscriptions").upsert(
       {
-        user_id: userId || null,
+        user_id: userId && userId === sessionUid ? userId : sessionUid,
         endpoint,
         p256dh,
         auth,
@@ -138,6 +144,10 @@ export async function syncWebPushSubscription(userId?: string | null): Promise<b
       },
       { onConflict: "endpoint" }
     );
+    if (error) {
+      console.warn("[WebPush] Subscription upsert error:", error.message);
+      return false;
+    }
     return true;
   } catch (err) {
     console.warn("[WebPush] Subscription sync note:", err);
@@ -247,7 +257,7 @@ export function setupDailyStudyNotificationTimer(
     const currentMin = now.getMinutes();
 
     const lastTriggerDate = localStorage.getItem("disha_last_study_reminder_date");
-    const todayStr = now.toISOString().slice(0, 10);
+    const todayStr = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(now);
 
     if (currentHour === targetHour && currentMin === targetMin && lastTriggerDate !== todayStr) {
       localStorage.setItem("disha_last_study_reminder_date", todayStr);

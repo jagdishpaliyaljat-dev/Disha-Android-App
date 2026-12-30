@@ -122,7 +122,7 @@ describe("UX Polish Batch — 5 Student-First Improvements", () => {
       expect(notesSrc).toContain("ThumbsUp");
       expect(notesSrc).toContain("ThumbsDown");
       expect(notesSrc).toContain("getAIFeedback('video_notes', record.id)");
-      expect(notesSrc).toContain("Kya yeh notes helpful rahe?");
+      expect(notesSrc).toContain("क्या ये हैंडमेड नोट्स आपको पसंद आए?");
       expect(notesSrc).toContain("MCQ Practice");
       expect(notesSrc).toContain("PDF / Print");
     });

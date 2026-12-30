@@ -116,7 +116,9 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
     action: "under_review" | "rejected" | "dismissed";
   } | null>(null);
   const [quickActionNote, setQuickActionNote] = React.useState<string>("");
+  const [quickActionNotifyStudent, setQuickActionNotifyStudent] = React.useState<boolean>(true);
   const [isQuickActionProcessing, setIsQuickActionProcessing] = React.useState<boolean>(false);
+  const openEditorReqRef = React.useRef(0);
 
   // Load reports from Supabase Cloud with Realtime listener
   const fetchReports = async () => {
@@ -150,6 +152,20 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
     };
   }, []);
 
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (quickActionReport) setQuickActionReport(null);
+        else if (editingReport) {
+          setEditingReport(null);
+          setOriginalQuestion(null);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [quickActionReport, editingReport]);
+
   // Quick Status Transition (e.g. Mark Under Review, Reject, Dismiss)
   const handleExecuteQuickAction = async () => {
     if (!quickActionReport) return;
@@ -158,10 +174,15 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
 
     try {
       const adminEmail = loadUserProfile()?.email || "Admin";
-      await updateReportStatus(report.id, action, quickActionNote.trim() || undefined, {
+      const ok = await updateReportStatus(report.id, action, quickActionNote.trim() || undefined, {
         actor: adminEmail,
-        notifyStudent: true,
+        notifyStudent: quickActionNotifyStudent,
       });
+
+      if (!ok) {
+        triggerAdminToast("क्लाउड में स्थिति अपडेट असफल रही। कृपया पुनः प्रयास करें।", "error");
+        return;
+      }
 
       // Update in local state
       setReports((prev) =>
@@ -187,6 +208,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
 
       setQuickActionReport(null);
       setQuickActionNote("");
+      setQuickActionNotifyStudent(true);
     } catch (err: any) {
       triggerAdminToast(`कार्यवाही असफल: ${err?.message || "अज्ञात"}`, "error");
     } finally {
@@ -202,14 +224,23 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
 
   const confirmDeleteReport = async () => {
     if (!pendingDeleteReportId) return;
-    await deleteReport(pendingDeleteReportId);
-    setReports((prev) => prev.filter((r) => r.id !== pendingDeleteReportId));
-    setPendingDeleteReportId(null);
-    triggerAdminToast("आपत्ति रिकॉर्ड हटा दिया गया।", "info");
+    try {
+      const ok = await deleteReport(pendingDeleteReportId);
+      if (!ok) {
+        triggerAdminToast("आपत्ति रिकॉर्ड हटाने में त्रुटि (Cloud delete failed)।", "error");
+        return;
+      }
+      setReports((prev) => prev.filter((r) => r.id !== pendingDeleteReportId));
+      setPendingDeleteReportId(null);
+      triggerAdminToast("आपत्ति रिकॉर्ड हटा दिया गया।", "info");
+    } catch (err: any) {
+      triggerAdminToast(`हटाने में त्रुटि: ${err?.message || "अज्ञात"}`, "error");
+    }
   };
 
   // Open Full Question Editor with Real Question Data Binding
   const handleOpenEditor = async (report: QuestionReport) => {
+    const reqId = ++openEditorReqRef.current;
     setEditingReport(report);
     setIsLoadingQuestion(true);
     setTargetStatus(report.status === "pending" || report.status === "under_review" ? "resolved" : report.status);
@@ -219,6 +250,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
     try {
       // 1. Fetch real authoritative question
       const targetQ = await fetchAuthoritativeQuestion(report.questionId, report, questions);
+      if (reqId !== openEditorReqRef.current) return;
 
       setOriginalQuestion(targetQ);
       setQText(targetQ.text || report.questionText || "");
@@ -248,9 +280,12 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
           (report.matchTableSnapshot ? resolveMatchTable({ matchTable: report.matchTableSnapshot }) : null)
       );
     } catch (err: any) {
+      if (reqId !== openEditorReqRef.current) return;
       triggerAdminToast("प्रश्न लोड करने में त्रुटि", "error");
     } finally {
-      setIsLoadingQuestion(false);
+      if (reqId === openEditorReqRef.current) {
+        setIsLoadingQuestion(false);
+      }
     }
   };
 
@@ -270,8 +305,12 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
 
   const handleRemoveOption = (index: number) => {
     if (qOptions.length <= 2) return;
+    const removingCorrect = index === qCorrectIndex;
     setQOptions((prev) => prev.filter((_, idx) => idx !== index));
-    if (qCorrectIndex >= index && qCorrectIndex > 0) {
+    if (removingCorrect) {
+      setQCorrectIndex(0);
+      triggerAdminToast("सही उत्तर विकल्प हटाया गया — कृपया सही उत्तर पुनः चुनें।", "warning");
+    } else if (qCorrectIndex > index) {
       setQCorrectIndex((prev) => prev - 1);
     }
   };
@@ -338,24 +377,19 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
         onUpdateQuestion(updatedQuestion);
       }
 
-      // 2. Update report status and add audit entry
-      await updateReportStatus(editingReport.id, targetStatus, adminNotes.trim() || undefined, {
+      // 2. Update report status, audit entry, and notify student (single notification inside updateReportStatus)
+      const ok = await updateReportStatus(editingReport.id, targetStatus, adminNotes.trim() || undefined, {
         actor: adminEmail,
         notifyStudent,
         updatedQuestion,
       });
 
-      // 3. Notify student if checked
-      if (notifyStudent && editingReport.studentUid) {
-        await notifyStudentOnObjectionAction({
-          report: editingReport,
-          status: targetStatus,
-          adminNotes: adminNotes.trim(),
-          updatedQuestion,
-        });
+      if (!ok) {
+        triggerAdminToast("प्रश्न अपडेट हुआ, लेकिन आपत्ति स्थिति क्लाउड में सेव नहीं हो सकी।", "error");
+        return;
       }
 
-      // 4. Update local state
+      // 3. Update local state
       setReports((prev) =>
         prev.map((r) =>
           r.id === editingReport.id
@@ -472,8 +506,8 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
           </select>
         </div>
 
-        {/* 5-Column Segmented Status Filter */}
-        <div className="grid grid-cols-5 gap-1 p-1 bg-[#F1EFEA] rounded-xl">
+        {/* 6-Column Segmented Status Filter */}
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1 p-1 bg-[#F1EFEA] rounded-xl">
           {(
             [
               { id: "all", label: "All" },
@@ -481,6 +515,7 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
               { id: "under_review", label: "Review" },
               { id: "resolved", label: "Solved" },
               { id: "rejected", label: "Rejected" },
+              { id: "dismissed", label: "Dismissed" },
             ] as const
           ).map((st) => (
             <button
@@ -997,14 +1032,18 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                   </div>
 
                   {/* Hierarchy and Difficulty */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-[#4A4A46] mb-1">
                         विषय (Subject)
                       </label>
                       <select
                         value={qSubjectId}
-                        onChange={(e) => setQSubjectId(e.target.value)}
+                        onChange={(e) => {
+                          setQSubjectId(e.target.value);
+                          setQChapterId("");
+                          setQTopicId("");
+                        }}
                         className="w-full px-3 py-2 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-medium text-[#111110]"
                       >
                         <option value="">(अपरिवर्तित रखें)</option>
@@ -1022,13 +1061,34 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                       </label>
                       <select
                         value={qChapterId}
-                        onChange={(e) => setQChapterId(e.target.value)}
+                        onChange={(e) => {
+                          setQChapterId(e.target.value);
+                          setQTopicId("");
+                        }}
                         className="w-full px-3 py-2 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-medium text-[#111110]"
                       >
                         <option value="">(अपरिवर्तित रखें)</option>
-                        {chapters.map((ch) => (
+                        {(qSubjectId ? chapters.filter((ch) => ch.subjectId === qSubjectId) : chapters).map((ch) => (
                           <option key={ch.id} value={ch.id}>
                             {ch.title || (ch as any).name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#4A4A46] mb-1">
+                        टॉपिक (Topic)
+                      </label>
+                      <select
+                        value={qTopicId}
+                        onChange={(e) => setQTopicId(e.target.value)}
+                        className="w-full px-3 py-2 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-medium text-[#111110]"
+                      >
+                        <option value="">(अपरिवर्तित रखें)</option>
+                        {(chapters.find((ch) => ch.id === qChapterId)?.topics || []).map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.title}
                           </option>
                         ))}
                       </select>
@@ -1187,6 +1247,17 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
                 className="w-full p-2.5 bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] rounded-xl text-xs font-medium text-[#111110] focus:outline-hidden focus:ring-1 focus:ring-[#9E6312]"
               />
             </div>
+
+            <label className="flex items-center gap-2 text-xs font-bold text-[#4A4A46] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={quickActionNotifyStudent}
+                onChange={(e) => setQuickActionNotifyStudent(e.target.checked)}
+                className="w-4 h-4 text-[#0E5A46] rounded focus:ring-[#0E5A46] cursor-pointer"
+              />
+              <Bell className="w-3.5 h-3.5 text-[#9E6312]" />
+              <span>छात्र को नोटिफिकेशन भेजें (Notify Reporting Student)</span>
+            </label>
 
             <div className="flex items-center justify-end gap-2 pt-2">
               <button

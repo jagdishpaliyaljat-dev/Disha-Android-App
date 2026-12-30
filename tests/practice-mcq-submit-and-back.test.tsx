@@ -26,6 +26,7 @@ vi.mock("../src/utils/hindiSpeechReader", () => ({
 }));
 
 vi.mock("../src/utils/admobService", () => ({
+  loadAdMobConfig: vi.fn(() => ({ frequencyControl: { resultInterstitialDelayMs: 0 } })),
   recordQuizCompletionAndMaybeShowAd: vi.fn(async () => {}),
 }));
 

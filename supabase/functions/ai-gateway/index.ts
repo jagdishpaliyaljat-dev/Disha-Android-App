@@ -1544,9 +1544,20 @@ Deno.serve(async (req: Request) => {
           if (quotaData.consumed > 0 && !quotaData.idempotent_replay) {
             quotaConsumed = true;
           }
+        } else if (quotaErr) {
+          const code = String((quotaErr as any)?.code || "");
+          const isUnmigrated = ["42883", "42P01", "PGRST202", "PGRST205"].includes(code);
+          if (!isUnmigrated) {
+            console.warn("[ai-gateway] Authenticated quota check failed:", quotaErr.message || code);
+            return {
+              allowed: false,
+              status: 503,
+              message: "Quota service temporarily unavailable. Please retry in a moment.",
+            };
+          }
         }
-      } catch {
-        // Non-fatal fallback if RPC is temporarily unreachable
+      } catch (err: any) {
+        console.warn("[ai-gateway] Authenticated quota check exception:", err?.message || err);
       }
       return null;
     })();
@@ -1573,7 +1584,9 @@ Deno.serve(async (req: Request) => {
     }
     if (deniedQuota) {
       const reason = String(deniedQuota.reason || "quota_exceeded");
-      const status = reason.includes("limit_exceeded") ? 429 : 403;
+      const status = typeof deniedQuota.status === "number"
+        ? deniedQuota.status
+        : reason.includes("limit_exceeded") ? 429 : 403;
       return json(
         {
           code: reason,
@@ -2233,37 +2246,61 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // Server-side coin wallet check (skipped for plan/chunk follow-ups, VIP/Admin,
-    // or when user_coin_wallets table has not been migrated yet).
-    if (!vnIsPlanCall && !vnIsChunkCall) {
-      try {
-        let isExempt = false;
-        try {
-          const { data: prof } = await adminClient
-            .from("profiles")
-            .select("role, is_premium, premium_until")
-            .eq("id", vnUser.id)
-            .maybeSingle();
-          const role = String(prof?.role || "").toLowerCase();
-          const premiumUntilMs = prof?.premium_until ? new Date(prof.premium_until).getTime() : 0;
-          const activeVip = Boolean(prof?.is_premium) && (!prof?.premium_until || premiumUntilMs > Date.now());
-          isExempt = role === "admin" || role === "super_admin" || activeVip;
-        } catch {}
+    // Server-side coin wallet check (enforced for full, plan, and chunk modes;
+    // skipped for VIP/Admin or when user_coin_wallets table has not been migrated yet).
+    let vnIsExempt = false;
+    let vnWalletAvailable = true;
+    let vnCoinBalance: number | null = null;
+    const rawVideoCost = Number(body.videoCost ?? body.coinCost ?? 1);
+    const vnCoinCost = Number.isFinite(rawVideoCost) ? Math.min(5, Math.max(1, Math.floor(rawVideoCost))) : 1;
 
-        if (!isExempt) {
-          const { data: wallet, error: walletErr } = await adminClient
-            .from("user_coin_wallets")
-            .select("balance")
-            .eq("user_id", vnUser.id)
-            .maybeSingle();
-          if (!walletErr && wallet && typeof wallet.balance === "number" && wallet.balance < 1) {
+    try {
+      const { data: prof } = await adminClient
+        .from("profiles")
+        .select("role, is_premium, premium_until")
+        .eq("id", vnUser.id)
+        .maybeSingle();
+      const role = String(prof?.role || "").toLowerCase();
+      const premiumUntilMs = prof?.premium_until ? new Date(prof.premium_until).getTime() : 0;
+      const activeVip = Boolean(prof?.is_premium) && Boolean(prof?.premium_until) && premiumUntilMs > Date.now();
+      vnIsExempt = role === "admin" || role === "super_admin" || activeVip;
+    } catch {}
+
+    if (!vnIsExempt) {
+      try {
+        const { data: wallet, error: walletErr } = await adminClient
+          .from("user_coin_wallets")
+          .select("balance")
+          .eq("user_id", vnUser.id)
+          .maybeSingle();
+        if (walletErr) {
+          const wCode = String((walletErr as any)?.code || "");
+          if (wCode === "42P01" || wCode === "PGRST205") {
+            vnWalletAvailable = false;
+          } else {
+            console.error("[ai-gateway] video_notes wallet lookup failed:", walletErr.message || wCode);
+            return json({
+              code: "WALLET_UNAVAILABLE",
+              error: "Coin wallet abhi verify nahi ho paya. Thodi der baad dobara try karo.",
+            }, 503);
+          }
+        } else if (wallet && typeof wallet.balance === "number") {
+          vnCoinBalance = wallet.balance;
+          const minRequired = vnIsPlanCall || vnIsChunkCall ? 1 : vnCoinCost;
+          if (wallet.balance < minRequired) {
             return json({
               code: "INSUFFICIENT_COINS",
               error: "Aapke paas coins khatam ho gaye hain. Short Ad dekhkar free coins paao aur dobara try karo.",
             }, 402);
           }
         }
-      } catch {}
+      } catch (err: any) {
+        console.error("[ai-gateway] video_notes wallet exception:", err?.message || err);
+        return json({
+          code: "WALLET_UNAVAILABLE",
+          error: "Coin wallet abhi verify nahi ho paya. Thodi der baad dobara try karo.",
+        }, 503);
+      }
     }
 
     const videoUrl = typeof body.videoUrl === "string" ? body.videoUrl.trim().slice(0, 300) : "";
@@ -2348,6 +2385,39 @@ Deno.serve(async (req: Request) => {
       : videoIdFromAnyUrl(videoUrl);
     const canonicalVideoUrl = vnVideoId ? `https://www.youtube.com/watch?v=${vnVideoId}` : videoUrl;
     const vnPromptLabel = `video_notes:${canonicalVideoUrl}`;
+
+    const deductVideoNotesCoins = async (): Promise<{ coinsCharged: number; coinBalance: number | null }> => {
+      if (vnIsExempt || !vnWalletAvailable || vnMode !== "full") {
+        return { coinsCharged: 0, coinBalance: vnCoinBalance };
+      }
+      try {
+        const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || apiKeyHeader;
+        if (!anonKey) return { coinsCharged: 0, coinBalance: vnCoinBalance };
+        const userClient = createClient(supabaseUrl, anonKey, {
+          auth: { persistSession: false, autoRefreshToken: false },
+          global: { headers: { Authorization: `Bearer ${token}` } },
+        });
+        const { data: spendRes, error: spendErr } = await userClient.rpc("spend_coin_wallet", {
+          p_cost: vnCoinCost,
+          p_video_id: vnVideoId || canonicalVideoUrl.slice(0, 120),
+        });
+        if (!spendErr && spendRes?.success) {
+          return {
+            coinsCharged: Number(spendRes.spent ?? vnCoinCost),
+            coinBalance: typeof spendRes.balance === "number" ? spendRes.balance : vnCoinBalance,
+          };
+        }
+        if (spendErr) {
+          const sCode = String((spendErr as any)?.code || "");
+          if (sCode !== "42883" && sCode !== "42P01" && sCode !== "PGRST202" && sCode !== "PGRST205") {
+            console.warn("[ai-gateway] video_notes coin deduction error:", spendErr.message || sCode);
+          }
+        }
+      } catch (err: any) {
+        console.warn("[ai-gateway] video_notes coin deduction exception:", err?.message || err);
+      }
+      return { coinsCharged: 0, coinBalance: vnCoinBalance };
+    };
     let lastErrorMsg = "All Gemini keys are currently unavailable.";
     let lastErrorProvider = "";
     let lastErrorModel = "";
@@ -2716,12 +2786,13 @@ Deno.serve(async (req: Request) => {
           vnPromptLabel, systemPrompt, text
         );
         markVnSuccess(candidate);
+        const coinResult = await deductVideoNotesCoins();
         const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
           userId: telemetryUserId, userName: telemetryUserName, provider: "gemini", model: mName,
           queryType: "video_notes", prompt: vnPromptLabel, responseText: text, usage,
           latencyMs: Date.now() - t0, status: "success", firstTokenMs: null, attempts: 1,
         });
-        return json({ text, model: mName, provider: "gemini", usage, serverTelemetryLogged }, 200);
+        return json({ text, model: mName, provider: "gemini", usage, serverTelemetryLogged, coinsCharged: coinResult.coinsCharged, coinBalance: coinResult.coinBalance }, 200);
       }
       if (stopAllCandidates) break;
     }
@@ -2762,12 +2833,13 @@ Deno.serve(async (req: Request) => {
             }
             const usage = normalizeUsage(result.usage, transcriptPrompt, systemPrompt, result.text);
             markVnSuccess(candidate);
+            const coinResult = await deductVideoNotesCoins();
             const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
               userId: telemetryUserId, userName: telemetryUserName, provider: candidate.provider, model: result.model,
               queryType: "video_notes", prompt: vnPromptLabel, responseText: result.text, usage,
               latencyMs: Date.now() - t0, status: "success", firstTokenMs: null, attempts: 1,
             });
-            return json({ text: result.text, model: result.model, provider: candidate.provider, usage, serverTelemetryLogged }, 200);
+            return json({ text: result.text, model: result.model, provider: candidate.provider, usage, serverTelemetryLogged, coinsCharged: coinResult.coinsCharged, coinBalance: coinResult.coinBalance }, 200);
           } catch (err: any) {
             const st = Number(err?.status || 500);
             lastErrorMsg = String(err?.message || lastErrorMsg);

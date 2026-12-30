@@ -420,10 +420,10 @@ function isVitestEnv(): boolean {
 }
 
 /**
- * Helper to get today's date string YYYY-MM-DD
+ * Helper to get today's date string YYYY-MM-DD in IST (Asia/Kolkata).
  */
 function getTodayDateString(): string {
-  return new Date().toISOString().split('T')[0];
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 }
 
 /**
@@ -1560,13 +1560,15 @@ export type RewardedAdFailureReason =
   | 'sdk_init_failed'
   | 'load_failed'
   | 'show_failed'
-  | 'web_cancelled';
+  | 'web_cancelled'
+  | 'unavailable';
 
 export interface RewardedAdOutcome {
   shown: boolean;
   reason: RewardedAdFailureReason;
   amount: number;
   message?: string;
+  claimToken?: string;
 }
 
 export type WebRewardedHandler = (req: {
@@ -1684,7 +1686,7 @@ export function getAdMobDiagnosticSnapshot(
  */
 export async function triggerRewardedAdDetailed(
   rewardType: RewardType,
-  onRewardEarned: (amount: number) => void,
+  onRewardEarned: (amount: number, claimToken?: string) => void,
   isProUser: boolean = false,
   userId?: string
 ): Promise<RewardedAdOutcome> {
@@ -1751,41 +1753,54 @@ export async function triggerRewardedAdDetailed(
       : rewardConfig?.amount || currentConfig.rewarded?.rewardDoubtsCount || 5;
 
   if (!Capacitor.isNativePlatform()) {
-    if (registeredWebRewardedHandler) {
-      const label =
-        rewardType === 'video_notes_coins'
-          ? `+${rewardAmount} Video Notes Coins`
-          : rewardType === 'ai_doubts'
-            ? `+${rewardAmount} AI Tutor Doubts`
-            : rewardConfig?.labelHi || `+${rewardAmount} Reward`;
-      const completed = await registeredWebRewardedHandler({
-        rewardType,
-        rewardAmount,
-        label,
-      });
-      if (!completed) {
-        return {
-          shown: false,
-          reason: 'web_cancelled',
-          amount: 0,
-          message: 'Reward pane ke liye countdown pura dekhein.',
-        };
-      }
+    if (!registeredWebRewardedHandler) {
+      return {
+        shown: false,
+        reason: 'unavailable',
+        amount: 0,
+        message: 'Abhi video ad available nahi hai. Kripya Android app ya thodi der baad try karo.',
+      };
     }
+    const label =
+      rewardType === 'video_notes_coins'
+        ? `+${rewardAmount} Video Notes Coins`
+        : rewardType === 'ai_doubts'
+          ? `+${rewardAmount} AI Tutor Doubts`
+          : rewardConfig?.labelHi || `+${rewardAmount} Reward`;
+    const completed = await registeredWebRewardedHandler({
+      rewardType,
+      rewardAmount,
+      label,
+    });
+    if (!completed) {
+      return {
+        shown: false,
+        reason: 'web_cancelled',
+        amount: 0,
+        message: 'Reward pane ke liye countdown pura dekhein.',
+      };
+    }
+    const claimToken = `admob_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
     incrementDailyAdCount('rewarded');
     incrementRewardDailyCount(rewardType);
-    onRewardEarned(rewardAmount);
+    onRewardEarned(rewardAmount, claimToken);
     if (userId) {
-      claimRewardedAd(userId, rewardType, rewardAmount).catch(() => {});
+      claimRewardedAd(userId, rewardType, rewardAmount, claimToken).catch(() => {});
     }
-    return { shown: true, reason: 'shown', amount: rewardAmount };
+    return { shown: true, reason: 'shown', amount: rewardAmount, claimToken };
   }
 
   let rewardListener: { remove: () => Promise<void> } | null = null;
   let dismissListener: { remove: () => Promise<void> } | null = null;
   let failedLoadListener: { remove: () => Promise<void> } | null = null;
   let failedShowListener: { remove: () => Promise<void> } | null = null;
+  let rewardReceived = false;
+  let dismissTimer: ReturnType<typeof setTimeout> | null = null;
   const cleanupListeners = () => {
+    if (dismissTimer) {
+      clearTimeout(dismissTimer);
+      dismissTimer = null;
+    }
     rewardListener?.remove().catch(() => {});
     dismissListener?.remove().catch(() => {});
     failedLoadListener?.remove().catch(() => {});
@@ -1819,18 +1834,30 @@ export async function triggerRewardedAdDetailed(
     rewardListener = await AdMob.addListener(
       RewardAdPluginEvents.Rewarded,
       (reward: AdMobRewardItem) => {
+        if (rewardReceived) return;
+        rewardReceived = true;
         const finalAmount = reward.amount || rewardAmount;
+        const claimToken = `admob_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
         incrementDailyAdCount('rewarded');
         incrementRewardDailyCount(rewardType);
-        onRewardEarned(finalAmount);
+        onRewardEarned(finalAmount, claimToken);
         if (userId) {
-          claimRewardedAd(userId, rewardType, finalAmount).catch(() => {});
+          claimRewardedAd(userId, rewardType, finalAmount, claimToken).catch(() => {});
         }
         cleanupListeners();
       }
     );
     dismissListener = await AdMob.addListener(RewardAdPluginEvents.Dismissed, () => {
-      cleanupListeners();
+      if (rewardReceived) {
+        cleanupListeners();
+        return;
+      }
+      // Allow late Rewarded events on Android (~400ms) before tearing down listeners.
+      if (!dismissTimer) {
+        dismissTimer = setTimeout(() => {
+          cleanupListeners();
+        }, 400);
+      }
     });
     failedLoadListener = await AdMob.addListener(RewardAdPluginEvents.FailedToLoad, () => {
       cleanupListeners();

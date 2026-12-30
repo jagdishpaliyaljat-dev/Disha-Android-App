@@ -84,13 +84,15 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
   const vipCount = plans.filter((p) => p.type !== "free" && !p.isArchived).length;
   const popularPlan = plans.find((p) => p.isPopular);
 
-  const handleMove = (index: number, direction: "up" | "down") => {
-    const targetIndex = direction === "up" ? index - 1 : index + 1;
+  const handleMove = (planId: string, direction: "up" | "down") => {
+    const fullIndex = plans.findIndex((p) => p.id === planId);
+    if (fullIndex === -1) return;
+    const targetIndex = direction === "up" ? fullIndex - 1 : fullIndex + 1;
     if (targetIndex < 0 || targetIndex >= plans.length) return;
 
     triggerHaptic("light");
     const reordered = [...plans];
-    const [moved] = reordered.splice(index, 1);
+    const [moved] = reordered.splice(fullIndex, 1);
     reordered.splice(targetIndex, 0, moved);
     onReorder(reordered.map((p) => p.id));
   };
@@ -225,16 +227,16 @@ export const PlanOverviewTab: React.FC<PlanOverviewTabProps> = ({
                   {/* Move Up/Down Order */}
                   <div className="flex items-center gap-1 shrink-0">
                     <button
-                      onClick={() => handleMove(index, "up")}
-                      disabled={index === 0}
+                      onClick={() => handleMove(plan.id, "up")}
+                      disabled={plans.findIndex((p) => p.id === plan.id) <= 0}
                       className="p-1 text-[#AAA8A1] hover:text-[#4A4A46] disabled:opacity-30 cursor-pointer"
                       title="Move Up"
                     >
                       <ChevronUp className="w-3.5 h-3.5" />
                     </button>
                     <button
-                      onClick={() => handleMove(index, "down")}
-                      disabled={index === plans.length - 1}
+                      onClick={() => handleMove(plan.id, "down")}
+                      disabled={plans.findIndex((p) => p.id === plan.id) >= plans.length - 1}
                       className="p-1 text-[#AAA8A1] hover:text-[#4A4A46] disabled:opacity-30 cursor-pointer"
                       title="Move Down"
                     >

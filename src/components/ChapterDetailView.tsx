@@ -34,7 +34,7 @@ import {
   getSubTopicDisplayName,
 } from "../utils/curriculumUtils";
 import { getCombinedSubjects } from "../utils/questionsStorage";
-import { canAccess, trackFeatureUsage } from "../services/payment/featureAccessService";
+import { canAccess, isUserActivePremium, trackFeatureUsage } from "../services/payment/featureAccessService";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
 import { loadUserProfile } from "../utils/userProfileStorage";
 import { triggerHaptic } from "../utils/audioFeedback";
@@ -146,7 +146,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
       vipEnabled &&
       (Boolean(topic.isPremium) || Boolean(activeSubTopic?.isPremium)) &&
       !isAdmin &&
-      !userProfile?.isPremium
+      !isUserActivePremium(userProfile)
     ) {
       triggerHaptic("warning");
       window.dispatchEvent(
@@ -175,7 +175,9 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
       );
       return;
     }
-    trackFeatureUsage(featureKey, userProfile?.id).catch(() => {});
+    if (!isAdmin) {
+      trackFeatureUsage(featureKey, userProfile?.id).catch(() => {});
+    }
 
     let extraQs: Question[] = [];
     const validSubIds = new Set((topic.subTopics || []).map((st) => st.id.toLowerCase()));
@@ -427,7 +429,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                 </div>
                 <div className="min-w-0 flex-1">
                   <h4 className="text-sm font-bold text-slate-900 dark:text-slate-50 group-hover:text-disha-purple dark:group-hover:text-disha-purple transition-colors truncate font-hindi flex items-center gap-1.5">
-                    {topic.isPremium && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+                    {topic.isPremium && isVipProgramEnabled() && !isAdmin && !isUserActivePremium(loadUserProfile()) && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
                     <span className="truncate">{getTopicDisplayName(topic)}</span>
                   </h4>
                   <p className={`text-xs font-bold mt-0.5 tabular-nums ${qCount === 0 ?"text-amber-600 dark:text-amber-400":"text-slate-600 dark:text-slate-300"}`}>

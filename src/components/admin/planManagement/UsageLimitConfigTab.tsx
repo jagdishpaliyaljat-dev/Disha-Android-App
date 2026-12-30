@@ -22,6 +22,7 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
   const [enableBurstProtection, setEnableBurstProtection] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isSupabaseConfigured()) return;
@@ -48,6 +49,7 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
     playClickSound();
     setIsSaving(true);
     setSaveSuccess(false);
+    setSaveError(null);
 
     try {
       const payload = {
@@ -58,16 +60,8 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
         updatedBy: adminEmail,
       };
 
-      if (typeof localStorage !== "undefined") {
-        try {
-          localStorage.setItem("disha_global_usage_limit_config", JSON.stringify(payload));
-        } catch {}
-      }
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("disha_global_usage_config_updated", { detail: payload }));
-      }
       if (isSupabaseConfigured()) {
-        await supabase.from("app_settings").upsert(
+        const { error } = await supabase.from("app_settings").upsert(
           {
             key: "global_usage_limit_config",
             value: payload,
@@ -77,12 +71,24 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
           },
           { onConflict: "key" }
         );
+        if (error) {
+          throw new Error(error.message || "Failed to save usage limits to cloud.");
+        }
+      }
+
+      if (typeof localStorage !== "undefined") {
+        try {
+          localStorage.setItem("disha_global_usage_limit_config", JSON.stringify(payload));
+        } catch {}
+      }
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("disha_global_usage_config_updated", { detail: payload }));
       }
 
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3500);
-    } catch {
-      // ignore
+    } catch (err: any) {
+      setSaveError(err?.message || "Failed to save usage limits.");
     } finally {
       setIsSaving(false);
     }
@@ -115,6 +121,13 @@ export const UsageLimitConfigTab: React.FC<UsageLimitConfigTabProps> = ({
           <span>{isSaving ? "Saving..." : "Save Limits"}</span>
         </button>
       </div>
+
+      {saveError && (
+        <div className="p-3 rounded-xl bg-[#FCEEEB] border border-[#EBC8C0] flex items-center gap-2 text-[#B8422B] text-xs font-semibold">
+          <ShieldAlert className="w-4 h-4 shrink-0" />
+          <span>{saveError}</span>
+        </div>
+      )}
 
       {saveSuccess && (
         <div className="p-3 rounded-xl bg-[#EAF2EF] border border-[#C9DDD5] flex items-center gap-2 text-[#0E5A46] text-xs font-semibold">

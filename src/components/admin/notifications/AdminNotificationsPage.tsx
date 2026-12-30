@@ -409,6 +409,7 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      setSearchingStudents(false);
     };
   }, [target, studentQuery, adminRole]);
 
@@ -419,17 +420,19 @@ export const AdminNotificationsPage: React.FC<AdminNotificationsPageProps> = ({
       setBroadcasts(list);
 
       if (isSupabaseConfigured()) {
-        const { data } = await supabase
+        const { data, error: directErr } = await supabase
           .from("user_direct_notifications")
           .select("id, user_id, title, message, type, is_read, read_at, push_status, created_at")
           .order("created_at", { ascending: false })
           .limit(20);
-        if (Array.isArray(data)) {
+        if (directErr) {
+          triggerAdminToast(directErr.message || "Could not load direct notification history.", "error");
+        } else if (Array.isArray(data)) {
           setDirectLogs(data as DirectHistoryRow[]);
         }
       }
-    } catch {
-      // keep existing state
+    } catch (err: any) {
+      triggerAdminToast(err?.message || "Failed to load notification history.", "error");
     } finally {
       setHistoryLoading(false);
     }

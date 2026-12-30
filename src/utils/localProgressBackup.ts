@@ -15,8 +15,10 @@ export const ALLOWED_PROGRESS_BACKUP_KEYS = [
   "economic_survey_question_perf_v1",
   "economic_survey_attempts_log_v1",
   "economic_survey_smart_tests_v1",
-  "economic_survey_settings_v2",
   "disha2020_guest_attempts_v1",
+  "remix_rajprep_live_submissions_v1",
+  "remix_rajprep_pyq_attempts_v2",
+  "disha2020_smart_test_records_v1",
 ] as const;
 
 const ALLOWED_KEY_SET = new Set<string>(ALLOWED_PROGRESS_BACKUP_KEYS);

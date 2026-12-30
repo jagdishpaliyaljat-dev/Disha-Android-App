@@ -96,22 +96,27 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: 'Invalid or expired session token' });
     }
     const authUser = await authRes.json().catch(() => null);
-    verifiedUserId = typeof authUser?.id === 'string' ? authUser.id : '';
+    verifiedUserId = typeof authUser?.id === 'string' ? authUser.id.trim() : '';
+    if (!verifiedUserId) {
+      return res.status(401).json({ error: 'Invalid or expired session token' });
+    }
   } catch {
     return res.status(401).json({ error: 'Unable to verify session token' });
   }
 
-  const clientIp = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown')
+  const clientIp = (
+    String(req.headers['cf-connecting-ip'] || '').trim() ||
+    String(req.headers['x-real-ip'] || '').trim() ||
+    String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown')
+  )
     .split(',')[0]
     .trim();
   if (isRateLimited(clientIp)) {
     return res.status(429).json({ error: 'Too many AI requests. Please wait a minute and retry.' });
   }
 
-  // Per-user quota (audit P1-6): keyed by the VERIFIED user id from the
-  // auth check above (fallback: token tail, still per-session unique).
-  const userRateKey = verifiedUserId || `tok:${bearerToken.slice(-12)}`;
-  if (isUserRateLimited(userRateKey)) {
+  // Per-user quota (audit P1-6): keyed by the VERIFIED user id from the auth check above.
+  if (isUserRateLimited(verifiedUserId)) {
     res.setHeader('Retry-After', '60');
     return res.status(429).json({ error: 'AI request limit reached for your account. Please wait a minute and retry.' });
   }
@@ -175,6 +180,7 @@ export default async function handler(req, res) {
               'x-goog-api-key': geminiKey,
             },
             body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(30000),
           }
         );
 
@@ -222,6 +228,7 @@ export default async function handler(req, res) {
           temperature,
           ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
         }),
+        signal: AbortSignal.timeout(30000),
       });
 
       if (upstream.ok) {

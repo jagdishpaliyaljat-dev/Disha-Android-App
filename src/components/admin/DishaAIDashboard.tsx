@@ -107,17 +107,24 @@ export const DishaAIDashboard: React.FC = () => {
   const [copiedNotification, setCopiedNotification] = useState(false);
   const [confirmClearLogs, setConfirmClearLogs] = useState(false);
 
+  const refreshReqRef = React.useRef(0);
+
   // Refresh summary when timeframe changes or manually clicked
   const refreshData = async () => {
+    const reqId = ++refreshReqRef.current;
     setIsLoading(true);
     try {
       const liveSummary = await fetchLiveAIUsageSummary(timeframe);
+      if (reqId !== refreshReqRef.current) return;
       setSummary(liveSummary);
     } catch (err) {
+      if (reqId !== refreshReqRef.current) return;
       console.warn("Failed to fetch live AI telemetry from Supabase, fallback to local:", err);
       setSummary(getAIUsageSummary(timeframe));
     } finally {
-      setIsLoading(false);
+      if (reqId === refreshReqRef.current) {
+        setIsLoading(false);
+      }
     }
   };
 

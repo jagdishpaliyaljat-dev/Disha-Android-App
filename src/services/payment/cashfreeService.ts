@@ -795,6 +795,29 @@ export async function verifyCashfreeOrder(
   return task;
 }
 
+const recentPaymentCallbacks = new Map<string, number>();
+
+/**
+ * Coordinates multiple native `appUrlOpen` / `appStateChange` listeners so a
+ * single `payment-callback` deep link is processed once within a short window.
+ */
+export function shouldProcessPaymentCallback(callbackKey: string, windowMs: number = 4000): boolean {
+  const key = (callbackKey || "").trim();
+  if (!key) return false;
+  const now = Date.now();
+  const prev = recentPaymentCallbacks.get(key) || 0;
+  if (now - prev < windowMs) {
+    return false;
+  }
+  recentPaymentCallbacks.set(key, now);
+  if (recentPaymentCallbacks.size > 50) {
+    for (const [k, ts] of recentPaymentCallbacks.entries()) {
+      if (now - ts > windowMs * 2) recentPaymentCallbacks.delete(k);
+    }
+  }
+  return true;
+}
+
 type SubscriptionAction = "verify" | "status" | "cancel";
 
 /**
@@ -821,6 +844,17 @@ async function callCashfreeSubscription<T = any>(
   }
 }
 
+const inFlightVerifySubMap = new Map<
+  string,
+  Promise<{
+    success: boolean;
+    isPremium?: boolean;
+    subscriptionId?: string;
+    orderId?: string;
+    error?: string;
+  }>
+>();
+
 /**
  * Fallback activation after the AutoPay return redirect. The webhook is the
  * primary path; this only re-fetches the mandate from Cashfree and activates
@@ -838,33 +872,45 @@ export async function verifyCashfreeSubscription(
   if (!subscriptionId || !/^[A-Za-z0-9_.-]{4,120}$/.test(subscriptionId)) {
     return { success: false, error: "अमान्य सब्सक्रिप्शन आईडी" };
   }
-  const res = await callCashfreeSubscription<any>("verify", subscriptionId);
-  if (!res.success || !res.data?.success) {
-    return {
-      success: false,
-      error: res.error || res.data?.message || "AutoPay मैंडेट अभी सक्रिय नहीं हुआ है",
-    };
-  }
+  const existing = inFlightVerifySubMap.get(subscriptionId);
+  if (existing) return existing;
 
-  triggerSuccessCelebration();
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(
-      new CustomEvent("disha_subscription_updated", {
-        detail: {
-          isPremium: true,
-          isAutoPay: true,
-          subscriptionId,
-          orderId: res.data.orderId,
-        },
-      })
-    );
-  }
-  return {
-    success: true,
-    isPremium: true,
-    subscriptionId,
-    orderId: res.data.orderId,
-  };
+  const task = (async () => {
+    try {
+      const res = await callCashfreeSubscription<any>("verify", subscriptionId);
+      if (!res.success || !res.data?.success) {
+        return {
+          success: false,
+          error: res.error || res.data?.message || "AutoPay मैंडेट अभी सक्रिय नहीं हुआ है",
+        };
+      }
+
+      triggerSuccessCelebration();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("disha_subscription_updated", {
+            detail: {
+              isPremium: true,
+              isAutoPay: true,
+              subscriptionId,
+              orderId: res.data.orderId,
+            },
+          })
+        );
+      }
+      return {
+        success: true,
+        isPremium: true,
+        subscriptionId,
+        orderId: res.data.orderId,
+      };
+    } finally {
+      inFlightVerifySubMap.delete(subscriptionId);
+    }
+  })();
+
+  inFlightVerifySubMap.set(subscriptionId, task);
+  return task;
 }
 
 export interface CashfreeSubscriptionStatus {

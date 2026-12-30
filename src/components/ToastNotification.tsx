@@ -12,7 +12,7 @@ import { playCorrectSound, playClickSound, triggerHaptic } from "../utils/audioF
 
 export interface ToastMessage {
   id: string;
-  type: "success" | "error" | "info" | "add" | "delete" | "update";
+  type: "success" | "error" | "info" | "add" | "delete" | "update" | "warning" | "edit";
   title: string;
   message?: string;
   duration?: number; // ms
@@ -184,7 +184,8 @@ interface ItemProps {
  */
 const CompactToastItem: React.FC<ItemProps> = ({ toast, onDismiss }) => {
   // Required: Auto-dismiss 2s for success/info/delete/add/update, 4s for error
-  const duration = toast.duration || (toast.type === "error" ? 4000 : 2000);
+  const duration =
+    toast.duration || (toast.type === "error" ? 4000 : toast.type === "warning" ? 3500 : 2000);
   const onDismissRef = useRef(onDismiss);
   onDismissRef.current = onDismiss;
 
@@ -197,6 +198,7 @@ const CompactToastItem: React.FC<ItemProps> = ({ toast, onDismiss }) => {
 
   const isDelete = toast.type === "delete";
   const isError = toast.type === "error";
+  const isWarning = toast.type === "warning";
   const isInfo = toast.type === "info";
 
   // Construct concise display text (prefer actual message over generic "Admin Notice")
@@ -222,6 +224,8 @@ const CompactToastItem: React.FC<ItemProps> = ({ toast, onDismiss }) => {
           ? "bg-[#1f0b11]/95 text-white border-rose-500/40 shadow-rose-950/30"
           : isError
           ? "bg-[#240b0b]/95 text-white border-red-500/40 shadow-red-950/30"
+          : isWarning
+          ? "bg-[#261a06]/95 text-white border-amber-500/40 shadow-amber-950/30"
           : isInfo
           ? "bg-[#0b1329]/95 text-white border-disha-purple/40 shadow-violet-950/30"
           : "bg-[#082015]/95 text-white border-emerald-500/40 shadow-emerald-950/30"
@@ -233,6 +237,8 @@ const CompactToastItem: React.FC<ItemProps> = ({ toast, onDismiss }) => {
           <Trash2 className="w-[18px] h-[18px] text-rose-400" />
         ) : isError ? (
           <AlertTriangle className="w-[18px] h-[18px] text-red-400" />
+        ) : isWarning ? (
+          <AlertTriangle className="w-[18px] h-[18px] text-amber-400" />
         ) : isInfo ? (
           <Info className="w-[18px] h-[18px] text-disha-purple-light" />
         ) : (

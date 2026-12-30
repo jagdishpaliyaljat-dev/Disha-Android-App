@@ -130,8 +130,8 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
   }, [loadAll]);
 
   const filteredLive = useMemo(
-    () => filterLiveTests(liveTests, { query: "", status: statusFilter }),
-    [liveTests, statusFilter]
+    () => filterLiveTests(liveTests, { query: searchQuery, status: statusFilter }),
+    [liveTests, searchQuery, statusFilter]
   );
 
   const filteredPyq = useMemo(() => {
@@ -165,74 +165,101 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
   };
 
   const handleDuplicateLive = async (test: LiveTest) => {
-    const hydrated = await hydrateLiveTestForAdmin(test).catch(() => test);
-    const copy = cloneLiveTest(hydrated || test, `live-test-${Date.now()}_${Math.random().toString(36).substring(2, 7)}`);
-    await saveLiveTest(copy);
-    await loadLive();
-    triggerAdminToast("add", "Test duplicated", copy.title);
+    try {
+      const hydrated = await hydrateLiveTestForAdmin(test).catch(() => test);
+      const copy = cloneLiveTest(hydrated || test, `live-test-${Date.now()}_${Math.random().toString(36).substring(2, 7)}`);
+      await saveLiveTest(copy);
+      await loadLive();
+      triggerAdminToast("add", "Test duplicated", copy.title);
+    } catch (err: any) {
+      triggerAdminToast("error", "Duplicate failed", err?.message || "Could not duplicate live test.");
+    }
   };
 
   const handleStatusChange = async (test: LiveTest, status: LiveTest["status"]) => {
-    const hydrated = await hydrateLiveTestForAdmin(test).catch(() => test);
-    await saveLiveTest({ ...(hydrated || test), status });
-    await loadLive();
-    triggerAdminToast("update", "Status updated", `"${test.title}" is now ${status}`);
+    try {
+      const hydrated = await hydrateLiveTestForAdmin(test).catch(() => test);
+      await saveLiveTest({ ...(hydrated || test), status });
+      await loadLive();
+      triggerAdminToast("update", "Status updated", `"${test.title}" is now ${status}`);
+    } catch (err: any) {
+      triggerAdminToast("error", "Status update failed", err?.message || "Could not update test status.");
+    }
   };
 
   const handleDuplicatePyq = async (paper: PYQPaper) => {
-    const copy = clonePYQPaper(paper, `pyq-${Date.now()}_${Math.random().toString(36).substring(2, 7)}`);
-    await savePYQPaper(copy);
-    setPyqPapers(await fetchPYQPapers());
-    triggerAdminToast("add", "PYQ duplicated", copy.title);
+    try {
+      const copy = clonePYQPaper(paper, `pyq-${Date.now()}_${Math.random().toString(36).substring(2, 7)}`);
+      await savePYQPaper(copy);
+      setPyqPapers(await fetchPYQPapers());
+      triggerAdminToast("add", "PYQ duplicated", copy.title);
+    } catch (err: any) {
+      triggerAdminToast("error", "Duplicate failed", err?.message || "Could not duplicate PYQ paper.");
+    }
   };
 
   const handleTogglePyqPublished = async (paper: PYQPaper) => {
-    await savePYQPaper({ ...paper, isPublished: paper.isPublished === false });
-    setPyqPapers(await fetchPYQPapers());
-    triggerAdminToast("update", "PYQ updated", paper.title);
+    try {
+      await savePYQPaper({ ...paper, isPublished: paper.isPublished === false });
+      setPyqPapers(await fetchPYQPapers());
+      triggerAdminToast("update", "PYQ updated", paper.title);
+    } catch (err: any) {
+      triggerAdminToast("error", "Update failed", err?.message || "Could not update PYQ paper.");
+    }
   };
 
   const handleSetPyqSerial = async (paper: PYQPaper, rawValue: string) => {
     const parsed = parseInt(rawValue, 10);
     const nextOrder = Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
     if (nextOrder === paper.sortOrder) return;
-    await savePYQPaper({ ...paper, sortOrder: nextOrder });
-    setPyqPapers(await fetchPYQPapers());
-    triggerAdminToast("update", "Serial updated", `#${nextOrder ?? "Auto"} · ${paper.title}`);
+    try {
+      await savePYQPaper({ ...paper, sortOrder: nextOrder });
+      setPyqPapers(await fetchPYQPapers());
+      triggerAdminToast("update", "Serial updated", `#${nextOrder ?? "Auto"} · ${paper.title}`);
+    } catch (err: any) {
+      triggerAdminToast("error", "Serial update failed", err?.message || "Could not update serial order.");
+    }
   };
 
   const handleMovePyq = async (index: number, delta: -1 | 1) => {
     const targetIdx = index + delta;
     if (targetIdx < 0 || targetIdx >= filteredPyq.length) return;
-    // Normalize current filtered list to 1..N first so swapping is always deterministic
     const reordered = [...filteredPyq];
     const [moved] = reordered.splice(index, 1);
     reordered.splice(targetIdx, 0, moved);
-    for (let i = 0; i < reordered.length; i++) {
-      const desired = i + 1;
-      if (reordered[i].sortOrder !== desired) {
-        await savePYQPaper({ ...reordered[i], sortOrder: desired });
+    try {
+      for (let i = 0; i < reordered.length; i++) {
+        const desired = i + 1;
+        if (reordered[i].sortOrder !== desired) {
+          await savePYQPaper({ ...reordered[i], sortOrder: desired });
+        }
       }
+      setPyqPapers(await fetchPYQPapers());
+      triggerAdminToast("update", "Serial order updated", moved.title);
+    } catch (err: any) {
+      triggerAdminToast("error", "Reorder failed", err?.message || "Could not reorder PYQ papers.");
+      setPyqPapers(await fetchPYQPapers().catch(() => pyqPapers));
     }
-    setPyqPapers(await fetchPYQPapers());
-    triggerAdminToast("update", "Serial order updated", moved.title);
   };
 
   const handleAutoNumberPyq = async () => {
-    const sorted = sortPYQPapers(pyqPapers.map((p) => ({ ...p, sortOrder: undefined })));
-    for (let i = 0; i < sorted.length; i++) {
-      await savePYQPaper({ ...sorted[i], sortOrder: i + 1 });
+    try {
+      const sorted = sortPYQPapers(pyqPapers.map((p) => ({ ...p, sortOrder: undefined })));
+      for (let i = 0; i < sorted.length; i++) {
+        await savePYQPaper({ ...sorted[i], sortOrder: i + 1 });
+      }
+      setPyqPapers(await fetchPYQPapers());
+      triggerAdminToast("update", "All PYQ serials fixed", `Numbered #1 to #${sorted.length} in chronological order`);
+    } catch (err: any) {
+      triggerAdminToast("error", "Auto-number failed", err?.message || "Could not renumber PYQ papers.");
     }
-    setPyqPapers(await fetchPYQPapers());
-    triggerAdminToast("update", "All PYQ serials fixed", `Numbered #1 to #${sorted.length} in chronological order`);
   };
 
   const handleAssignPaperFolder = async (paper: PYQPaper, folderId: string) => {
     const nextFolderId = folderId || undefined;
     if (paper.folderId === nextFolderId) return;
     try {
-      const updated = await savePYQPaper({ ...paper, folderId: nextFolderId }, { strictCloud: true });
-      setPyqPapers(updated);
+      await savePYQPaper({ ...paper, folderId: nextFolderId }, { strictCloud: true });
       setPyqPapers(await fetchPYQPapers());
       const folderName = pyqFolders.find((f) => f.id === nextFolderId)?.name || "Auto (Category)";
       triggerAdminToast("update", "Folder updated", `${paper.title} → ${folderName}`);
@@ -312,7 +339,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
       // Unassign papers in this folder first so nothing is orphaned
       const affected = pyqPapers.filter((p) => p.folderId === folder.id);
       for (const p of affected) {
-        await savePYQPaper({ ...p, folderId: undefined });
+        await savePYQPaper({ ...p, folderId: undefined }, { strictCloud: true });
       }
       const next = await deletePYQFolder(folder.id);
       setPyqFolders(next);

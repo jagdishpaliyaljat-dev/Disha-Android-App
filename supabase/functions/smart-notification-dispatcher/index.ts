@@ -12,7 +12,15 @@ const FALLBACK_ADMIN_EMAILS = [
 
 function getCorsHeaders(req: Request) {
   const defaultOrigin = Deno.env.get("APP_URL") || "https://dishapyq.online";
-  const allowed = [defaultOrigin, "https://localhost", "http://localhost", "capacitor://localhost"];
+  const allowed = [
+    defaultOrigin,
+    "https://dishapyq.online",
+    "https://app.dishapyq.online",
+    "https://www.dishapyq.online",
+    "https://localhost",
+    "http://localhost",
+    "capacitor://localhost",
+  ];
   const origin = req.headers.get("origin");
   const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
   return {
@@ -110,6 +118,7 @@ async function getGoogleAccessToken(serviceAccount: {
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion: jwt,
     }),
+    signal: AbortSignal.timeout(15000),
   });
   const tokenData = await tokenResp.json();
   if (!tokenResp.ok || !tokenData.access_token) {
@@ -126,8 +135,9 @@ async function getGoogleAccessToken(serviceAccount: {
 const rateLimitHits = new Map<string, { start: number; count: number }>();
 function isRateLimitedIp(req: Request, limitPerMinute: number): boolean {
   const ip =
+    req.headers.get("cf-connecting-ip")?.trim() ||
+    req.headers.get("x-real-ip")?.trim() ||
     (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
-    req.headers.get("cf-connecting-ip") ||
     "unknown";
   const now = Date.now();
   const entry = rateLimitHits.get(ip);
@@ -624,6 +634,7 @@ Deno.serve(async (req: Request) => {
                     },
                   },
                 }),
+                signal: AbortSignal.timeout(15000),
               });
               if (resp.ok) {
                 jobDelivered = true;
@@ -808,6 +819,19 @@ Deno.serve(async (req: Request) => {
         webpush.setVapidDetails("mailto:support@dishapyq.online", vapidPublicKey, vapidPrivateKey);
       }
 
+      // Load global notification config for quiet hours in scheduled runs
+      const { data: globalCronSetting } = await supabaseAdmin
+        .from("app_settings")
+        .select("value")
+        .eq("key", "smart_notification_config")
+        .maybeSingle();
+      const gCronCfg = (globalCronSetting?.value as any) || {
+        quietHoursEnabled: true,
+        quietHoursStart: "22:00",
+        quietHoursEnd: "06:30",
+        timezone: "Asia/Kolkata",
+      };
+
       const ruleResults: Array<{ ruleKey: string; targeted: number; delivered: number }> = [];
       for (const rule of rules || []) {
         const ruleHour = String(rule.schedule_time || "").slice(0, 2);
@@ -857,6 +881,8 @@ Deno.serve(async (req: Request) => {
         const directRows: any[] = [];
         const queueRows: any[] = [];
         const ruleChannels: string[] = Array.isArray(rule.channels) ? rule.channels : ["in_app", "web_push"];
+        const ruleCategory = String(rule.category || tpl.category || "").toLowerCase();
+        const isUrgentTransactional = ["payment", "membership"].includes(ruleCategory) || rule.priority === "urgent";
         const titleTemplate = tpl.title_hi || tpl.title_en;
         const msgTemplate = tpl.message_hi || tpl.message_en;
 
@@ -864,7 +890,26 @@ Deno.serve(async (req: Request) => {
 
         for (const uid of uids) {
           const pPref = prefMap.get(uid);
-          if (pPref?.opted_out_all) continue;
+          if (!isUrgentTransactional && pPref) {
+            if (pPref.opted_out_all) continue;
+            if ((ruleCategory === "study" || rule.rule_key === "daily_study_reminder") && pPref.study_reminders === false) continue;
+            if (ruleCategory === "revision" && pPref.revision_reminders === false) continue;
+            if (ruleCategory === "exam" && pPref.exam_announcements === false) continue;
+            if (ruleCategory === "test" && pPref.test_notifications === false) continue;
+            if (ruleCategory === "offer" && pPref.promotional_offers === false) continue;
+          }
+          if (
+            !isUrgentTransactional &&
+            gCronCfg.quietHoursEnabled &&
+            isWithinQuietHours(
+              pPref?.quiet_hours_start || gCronCfg.quietHoursStart || "22:00",
+              pPref?.quiet_hours_end || gCronCfg.quietHoursEnd || "06:30",
+              pPref?.timezone || gCronCfg.timezone || "Asia/Kolkata"
+            )
+          ) {
+            continue;
+          }
+
           const sProf = profMap.get(uid);
           const vars: Record<string, string> = {
             student_name: sProf?.display_name || "अभ्यर्थी",
@@ -911,8 +956,8 @@ Deno.serve(async (req: Request) => {
             .upsert(queueRows, { onConflict: "idempotency_key", ignoreDuplicates: true });
         }
 
-        // Send Web Push + Android FCM v1 for the rule
-        if (pushTargets.length > 0 && hasWebPush) {
+        // Send Web Push + Android FCM v1 strictly when enabled in rule.channels
+        if (ruleChannels.includes("web_push") && pushTargets.length > 0 && hasWebPush) {
           const targetUids = pushTargets.map((t) => t.uid);
           const { data: webRows } = await supabaseAdmin
             .from("push_subscriptions")
@@ -939,7 +984,7 @@ Deno.serve(async (req: Request) => {
           }
         }
 
-        if (pushTargets.length > 0 && hasAndroidPush && fcmAccessToken && fcmProjectId) {
+        if (ruleChannels.includes("android_push") && pushTargets.length > 0 && hasAndroidPush && fcmAccessToken && fcmProjectId) {
           const targetUids = pushTargets.map((t) => t.uid);
           const { data: fcmRows } = await supabaseAdmin
             .from("fcm_tokens")
@@ -963,6 +1008,7 @@ Deno.serve(async (req: Request) => {
                   android: { priority: "high", notification: { sound: "default", channel_id: "disha_default_channel" } },
                 },
               }),
+              signal: AbortSignal.timeout(15000),
             });
             if (resp.ok) {
               delivered++;

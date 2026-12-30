@@ -39,6 +39,11 @@ vi.mock('../src/lib/supabase', () => {
   };
 });
 
+vi.mock('../src/utils/r2PublicConfig', () => ({
+  getR2PublicConfig: vi.fn(async () => null),
+  getR2PublicSetting: vi.fn(async () => null),
+}));
+
 import {
   DEFAULT_USERS_APP_CONTROL,
   saveUsersAppControl,
@@ -87,7 +92,7 @@ describe('Force Update Sync: Admin UsersAppControl -> Student AppConfigService',
     expect(live.value.versions.web.forceUpdate).toBe(true);
     expect(live.value.versions.web.downloadUrl).toBe('https://dishapyq.online');
 
-    const fetched = await appConfigService.fetchFromCloud();
+    const fetched = await appConfigService.fetchFromCloud({ force: true });
     const androidStatus = checkAppUpdateStatus(CURRENT_APP_VERSION, fetched, 'android', fetched.centerVersions);
     const webStatus = checkAppUpdateStatus(CURRENT_APP_VERSION, fetched, 'web', fetched.centerVersions);
 
@@ -131,7 +136,7 @@ describe('Force Update Sync: Admin UsersAppControl -> Student AppConfigService',
       updated_by: 'admin@disha.app',
     };
 
-    const fetched = await appConfigService.fetchFromCloud();
+    const fetched = await appConfigService.fetchFromCloud({ force: true });
     const check = checkAppUpdateStatus(CURRENT_APP_VERSION, fetched, 'android', fetched.centerVersions);
 
     expect(check.status).toBe('FORCE_UPDATE_REQUIRED');

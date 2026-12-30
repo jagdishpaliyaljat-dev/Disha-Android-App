@@ -1413,32 +1413,26 @@ function AppContent({
   ) => {
     const today = getTodayDateString();
     const nowIso = new Date().toISOString();
-    const existing = progressStore[questionId] || ({} as Partial<QuestionProgress>);
-    const nextRev = calculateNextProgress(existing as QuestionProgress, isCorrect, selectedOption, today);
-
-    const updatedItem: QuestionProgress = {
-      ...existing,
-      ...nextRev,
-      status: isCorrect ? 'correct' : 'wrong',
-      lastAnsweredAt: today,
-      timesAttempted: (existing.timesAttempted || 0) + 1,
-      lastSelectedOption: selectedOption,
-      updatedAt: nowIso,
-    } as QuestionProgress;
+    let updatedItem: QuestionProgress | null = null;
+    let computedRev: ReturnType<typeof calculateNextProgress> | null = null;
 
     updateProgress((prev) => {
-      const prevExisting = prev[questionId] as QuestionProgress | undefined;
+      const prevExisting = (prev[questionId] || {}) as Partial<QuestionProgress>;
+      const nextRev = calculateNextProgress(prevExisting as QuestionProgress, isCorrect, selectedOption, today);
+      computedRev = nextRev;
+      const nextItem: QuestionProgress = {
+        ...prevExisting,
+        ...nextRev,
+        status: isCorrect ? 'correct' : 'wrong',
+        lastAnsweredAt: today,
+        timesAttempted: (prevExisting.timesAttempted || 0) + 1,
+        lastSelectedOption: selectedOption,
+        updatedAt: nowIso,
+      } as QuestionProgress;
+      updatedItem = nextItem;
       return {
         ...prev,
-        [questionId]: {
-          ...prevExisting,
-          ...nextRev,
-          status: isCorrect ? 'correct' : 'wrong',
-          lastAnsweredAt: today,
-          timesAttempted: ((prevExisting?.timesAttempted) || 0) + 1,
-          lastSelectedOption: selectedOption,
-          updatedAt: nowIso,
-        } as QuestionProgress,
+        [questionId]: nextItem,
       };
     });
 
@@ -1454,85 +1448,101 @@ function AppContent({
       setUserProfile(nextProf);
       saveUserProfile(nextProf);
     }
-    bufferProgressUpdate(questionId, updatedItem, { userProfile });
+    if (updatedItem) {
+      bufferProgressUpdate(questionId, updatedItem, { userProfile });
+    }
     if (updatedHistory && updatedHistory[today]) {
       bufferHistoryUpdate(today, updatedHistory[today], { userProfile });
     }
 
-    import("./utils/localDatabaseEngine").then(({ saveLocalRevisionRecord }) => {
-      const uid = userProfile?.id || "guest";
-      saveLocalRevisionRecord({
-        recordId: `${uid}_${questionId}`,
-        questionId,
-        userId: uid,
-        stage: nextRev.stage,
-        nextReviewAt: nextRev.nextReviewAt,
-        lastAnsweredAt: today,
-        wrongCount: nextRev.wrongCount,
-        status: isCorrect ? "correct" : "wrong",
-        updatedAt: Date.now(),
-        syncStatus: "pending",
+    if (computedRev) {
+      const revSnapshot: ReturnType<typeof calculateNextProgress> = computedRev;
+      import("./utils/localDatabaseEngine").then(({ saveLocalRevisionRecord }) => {
+        const uid = userProfile?.id || "guest";
+        saveLocalRevisionRecord({
+          recordId: `${uid}_${questionId}`,
+          questionId,
+          userId: uid,
+          stage: revSnapshot.stage,
+          nextReviewAt: revSnapshot.nextReviewAt,
+          lastAnsweredAt: today,
+          wrongCount: revSnapshot.wrongCount,
+          status: isCorrect ? "correct" : "wrong",
+          updatedAt: Date.now(),
+          syncStatus: "pending",
+        }).catch(() => {});
       }).catch(() => {});
-    }).catch(() => {});
+    }
   };
 
   const handleToggleBookmark = (questionId: string, tag?: BookmarkReasonTag | null) => {
     const nowIso = new Date().toISOString();
-    const existing = progressStore[questionId] || ({} as Partial<QuestionProgress>);
-    const nextBookmarked = tag !== undefined ? true : !existing.bookmarked;
-
-    // Enforce Free Plan Bookmarks permission & bookmarksMax ONLY when adding a NEW bookmark
-    // Removing existing bookmarks is always allowed; existing bookmarks are preserved when cap lowers.
-    if (nextBookmarked && !existing.bookmarked) {
-      const currentBookmarkCount = Object.values(progressStore).filter((p) => Boolean(p?.bookmarked)).length;
-      const access = canAccess("bookmarks", userProfile, { currentBookmarkCount });
-      if (!access.allowed) {
-        window.dispatchEvent(
-          new CustomEvent("disha_open_premium_modal", {
-            detail: {
-              trigger: "bookmarks",
-              message: access.message || "मुफ़्त बुकमार्क सीमा समाप्त। असीमित बुकमार्क हेतु VIP पास लें।",
-            },
-          })
-        );
-        return;
-      }
-    }
-
-    const nextTag =
-      tag === null
-        ? undefined
-        : tag !== undefined
-        ? tag
-        : nextBookmarked
-        ? existing.bookmarkTag
-        : undefined;
-
-    const updatedItem: QuestionProgress = {
-      ...existing,
-      bookmarked: nextBookmarked,
-      bookmarkTag: nextTag,
-      updatedAt: nowIso,
-    } as QuestionProgress;
+    let blockedByLimit = false;
+    let updatedItem: QuestionProgress | null = null;
+    let resolvedNextBookmarked = false;
+    let resolvedNextTag: BookmarkReasonTag | undefined = undefined;
+    let limitMessage = "मुफ़्त बुकमार्क सीमा समाप्त। असीमित बुकमार्क हेतु VIP पास लें।";
 
     updateProgress((prev) => {
-      const prevExisting = prev[questionId] || ({} as Partial<QuestionProgress>);
+      const prevExisting = (prev[questionId] || {}) as Partial<QuestionProgress>;
+      const nextBookmarked = tag !== undefined ? true : !prevExisting.bookmarked;
+
+      // Enforce Free Plan Bookmarks permission & bookmarksMax ONLY when adding a NEW bookmark
+      // Removing existing bookmarks is always allowed; existing bookmarks are preserved when cap lowers.
+      if (nextBookmarked && !prevExisting.bookmarked) {
+        const currentBookmarkCount = Object.values(prev).filter((p) => Boolean(p?.bookmarked)).length;
+        const access = canAccess("bookmarks", userProfile, { currentBookmarkCount });
+        if (!access.allowed) {
+          blockedByLimit = true;
+          if (access.message) limitMessage = access.message;
+          return prev;
+        }
+      }
+
+      const nextTag =
+        tag === null
+          ? undefined
+          : tag !== undefined
+          ? tag
+          : nextBookmarked
+          ? prevExisting.bookmarkTag
+          : undefined;
+
+      const nextItem: QuestionProgress = {
+        ...prevExisting,
+        bookmarked: nextBookmarked,
+        bookmarkTag: nextTag,
+        updatedAt: nowIso,
+      } as QuestionProgress;
+      updatedItem = nextItem;
+      resolvedNextBookmarked = nextBookmarked;
+      resolvedNextTag = nextTag;
+
       return {
         ...prev,
-        [questionId]: {
-          ...prevExisting,
-          bookmarked: nextBookmarked,
-          bookmarkTag: nextTag,
-          updatedAt: nowIso,
-        } as QuestionProgress,
+        [questionId]: nextItem,
       };
     });
 
-    bufferProgressUpdate(questionId, updatedItem, { userProfile });
+    if (blockedByLimit) {
+      window.dispatchEvent(
+        new CustomEvent("disha_open_premium_modal", {
+          detail: {
+            trigger: "bookmarks",
+            message: limitMessage,
+          },
+        })
+      );
+      return;
+    }
+
+    if (updatedItem) {
+      bufferProgressUpdate(questionId, updatedItem, { userProfile });
+    }
 
     import("./utils/localDatabaseEngine").then(({ setLocalBookmark }) => {
       const uid = userProfile?.id || "guest";
-      setLocalBookmark(questionId, nextBookmarked, uid, nextTag).catch(() => {});
+      setLocalBookmark(questionId, resolvedNextBookmarked, uid, resolvedNextTag).catch(() => {});
     }).catch(() => {});
   };
   const [isSettingsOpen, setIsSettingsOpen] = React.useState(false);
@@ -1906,7 +1916,16 @@ function AppContent({
               await Browser.close().catch(() => {});
             } catch {}
 
-            const { verifyCashfreeOrder, verifyCashfreeSubscription, clearPendingOrder } = await import("./services/payment/cashfreeService");
+            const {
+              verifyCashfreeOrder,
+              verifyCashfreeSubscription,
+              clearPendingOrder,
+              shouldProcessPaymentCallback,
+            } = await import("./services/payment/cashfreeService");
+            const cbKey = `app_cb:${subscriptionId || orderId}`;
+            if (!shouldProcessPaymentCallback(cbKey, 4000)) {
+              return;
+            }
             const res = subscriptionId
               ? await verifyCashfreeSubscription(subscriptionId)
               : await verifyCashfreeOrder(orderId || "");
@@ -2728,24 +2747,35 @@ function AppContent({
 
           const emailLower = (u.email || "").trim().toLowerCase();
           const [
-            { isSuperAdmin, saveUserProfile: saveProfile, loadUserProfile: loadLocalProfile },
+            { isSuperAdmin, KNOWN_STAFF_ROLES, saveUserProfile: saveProfile, loadUserProfile: loadLocalProfile },
             { fetchUserProfileFromSupabase }
           ] = await Promise.all([
             import('./utils/userProfileStorage'),
             import('./utils/supabaseSyncService'),
           ]);
 
-          // 1. Check if user is Super Admin or has JWT admin metadata
+          // 1. Check if user is Super Admin or has JWT admin/staff metadata
           const isSuper = isSuperAdmin(emailLower) || isSuperAdmin(u.id);
           const localCached = loadLocalProfile();
+          const sameUserCache = localCached?.id === u.id ? localCached : null;
+          const jwtRole = typeof u.app_metadata?.role === "string" ? u.app_metadata.role : "";
+          const cachedStaffRole =
+            (sameUserCache?.staffRole && KNOWN_STAFF_ROLES.includes(sameUserCache.staffRole) ? sameUserCache.staffRole : "") ||
+            (sameUserCache?.role && KNOWN_STAFF_ROLES.includes(sameUserCache.role) ? sameUserCache.role : "");
+          const fastResolvedRole = isSuper
+            ? "super_admin"
+            : KNOWN_STAFF_ROLES.includes(jwtRole)
+              ? jwtRole
+              : cachedStaffRole || "student";
           const hasFastAdminRole = Boolean(
             isSuper ||
-            u.app_metadata?.role === "admin" ||
-            u.app_metadata?.role === "super_admin"
+            fastResolvedRole === "admin" ||
+            fastResolvedRole === "super_admin" ||
+            KNOWN_STAFF_ROLES.includes(fastResolvedRole)
           );
 
           // Establish UI session immediately without blocking on remote profile fetch
-          const localCachedStreak = localCached?.id === u.id ? (localCached?.streakDays ?? localCached?.streak ?? 0) : 0;
+          const localCachedStreak = sameUserCache ? (sameUserCache.streakDays ?? sameUserCache.streak ?? 0) : 0;
           const fastStreak = updateDailyAppStreak({
             userId: u.id,
             currentStreakDays: localCachedStreak,
@@ -2753,20 +2783,32 @@ function AppContent({
           });
           const fastProfile: UserProfile = {
             id: u.id,
-            name: (localCached?.id === u.id && localCached?.name && localCached.name !== "Guest Aspirant" ? localCached.name : "") || u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split("@")[0] || "Student",
+            name: (sameUserCache?.name && sameUserCache.name !== "Guest Aspirant" ? sameUserCache.name : "") || u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split("@")[0] || "Student",
             email: u.email || "",
-            photoURL: (localCached?.id === u.id ? localCached?.photoURL : "") || u.user_metadata?.avatar_url || u.user_metadata?.picture || "",
-            role: hasFastAdminRole ? "admin" : "student",
-            status: "active",
-            targetExam: localCached?.id === u.id ? localCached?.targetExam : undefined,
+            photoURL: sameUserCache?.photoURL || u.user_metadata?.avatar_url || u.user_metadata?.picture || "",
+            role: fastResolvedRole as UserProfile["role"],
+            ...(KNOWN_STAFF_ROLES.includes(fastResolvedRole) ? { staffRole: fastResolvedRole as UserProfile["staffRole"] } : {}),
+            status: sameUserCache?.status || "active",
+            isPremium: Boolean(sameUserCache?.isPremium),
+            ...(sameUserCache?.premiumPlan ? { premiumPlan: sameUserCache.premiumPlan } : {}),
+            ...(sameUserCache?.premiumUntil ? { premiumUntil: sameUserCache.premiumUntil } : {}),
+            ...(sameUserCache?.blocked !== undefined ? { blocked: sameUserCache.blocked } : {}),
+            ...(sameUserCache?.accountRestrictedUntil ? { accountRestrictedUntil: sameUserCache.accountRestrictedUntil } : {}),
+            ...(sameUserCache?.restrictionReason ? { restrictionReason: sameUserCache.restrictionReason } : {}),
+            ...(sameUserCache?.sessionRevokedAt ? { sessionRevokedAt: sameUserCache.sessionRevokedAt } : {}),
+            ...(sameUserCache?.deletionStatus ? { deletionStatus: sameUserCache.deletionStatus } : {}),
+            targetExam: sameUserCache?.targetExam,
             streakDays: fastStreak,
             streak: fastStreak,
-            totalScore: localCached?.id === u.id ? localCached?.totalScore : undefined,
+            totalScore: sameUserCache?.totalScore,
             createdAt: u.created_at || new Date().toISOString(),
           };
           setUserProfile(fastProfile);
           setIsAuthenticated(true);
           saveProfile(fastProfile);
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("disha_profile_updated", { detail: fastProfile }));
+          }
           setSentryUser(fastProfile.id);
           if (fastProfile.role === 'admin' || fastProfile.role === 'super_admin') {
             setPostHogAdminOptOut(true);
@@ -2805,7 +2847,16 @@ function AppContent({
             warmAdminChunks();
           }
 
-          const hasAdminRole = Boolean(hasFastAdminRole || remoteProfile?.role === "admin");
+          const remoteStaffRole =
+            typeof remoteProfile?.staffRole === "string" && KNOWN_STAFF_ROLES.includes(remoteProfile.staffRole)
+              ? remoteProfile.staffRole
+              : typeof remoteProfile?.role === "string" && KNOWN_STAFF_ROLES.includes(remoteProfile.role)
+                ? remoteProfile.role
+                : "";
+          const resolvedRole = isSuper
+            ? "super_admin"
+            : remoteStaffRole || (KNOWN_STAFF_ROLES.includes(fastResolvedRole) ? fastResolvedRole : "student");
+          const hasAdminRole = Boolean(isSuper || KNOWN_STAFF_ROLES.includes(resolvedRole));
 
           const resolvedStreak = updateDailyAppStreak({
             userId: u.id,
@@ -2817,12 +2868,27 @@ function AppContent({
             studyHistory: loadStudyHistoryFromStorage(),
           });
           const profile: UserProfile = {
+            ...(remoteProfile || {}),
             id: u.id,
             name: remoteProfile?.name || remoteProfile?.displayName || fastProfile.name,
             email: u.email || "",
             photoURL: remoteProfile?.photoURL || fastProfile.photoURL,
-            role: hasAdminRole ? "admin" : "student",
-            status: remoteProfile?.status || "active",
+            role: resolvedRole as UserProfile["role"],
+            ...(KNOWN_STAFF_ROLES.includes(resolvedRole)
+              ? { staffRole: (remoteProfile?.staffRole || resolvedRole) as UserProfile["staffRole"] }
+              : {}),
+            status: remoteProfile?.status || fastProfile.status || "active",
+            isPremium:
+              typeof remoteProfile?.isPremium === "boolean"
+                ? remoteProfile.isPremium
+                : Boolean(fastProfile.isPremium),
+            premiumPlan: remoteProfile?.premiumPlan ?? fastProfile.premiumPlan,
+            premiumUntil: remoteProfile?.premiumUntil ?? fastProfile.premiumUntil,
+            blocked: remoteProfile?.blocked ?? fastProfile.blocked,
+            accountRestrictedUntil: remoteProfile?.accountRestrictedUntil ?? fastProfile.accountRestrictedUntil,
+            restrictionReason: remoteProfile?.restrictionReason ?? fastProfile.restrictionReason,
+            sessionRevokedAt: remoteProfile?.sessionRevokedAt ?? fastProfile.sessionRevokedAt,
+            deletionStatus: remoteProfile?.deletionStatus ?? fastProfile.deletionStatus,
             targetExam: remoteProfile?.targetExam || fastProfile.targetExam,
             streakDays: resolvedStreak,
             streak: resolvedStreak,
@@ -2832,6 +2898,9 @@ function AppContent({
           if (remoteProfile) {
             setUserProfile(profile);
             saveProfile(profile);
+            if (typeof window !== "undefined") {
+              window.dispatchEvent(new CustomEvent("disha_profile_updated", { detail: profile }));
+            }
             if (hasAdminRole && !preferStudentView && onRootOrAdminPath) {
               setActiveTab("admin");
             }
@@ -3777,12 +3846,48 @@ function AppContent({
     safeRemoveLocalStorageItem("economic_survey_smart_tests_v1");
     safeRemoveLocalStorageItem("economic_survey_question_perf_v1");
     safeRemoveLocalStorageItem("disha2020_smart_test_records_v1");
+    safeRemoveLocalStorageItem("disha_active_subscription_v1");
+    safeRemoveLocalStorageItem("disha_battle_guest_identity_v1");
+    safeRemoveLocalStorageItem("disha_guest_mode_active");
+    // Clear user-scoped IndexedDB records safely without deleting shared curriculum stores
+    if (typeof window !== "undefined" && window.indexedDB) {
+      try {
+        const req = window.indexedDB.open("disha2020-db-v1");
+        req.onsuccess = () => {
+          try {
+            const db = req.result;
+            const userStores = [
+              "user_attempts",
+              "wrong_questions",
+              "bookmarks",
+              "test_results",
+              "revision_history",
+              "study_logs",
+              "syllabus_progress",
+              "sync_queue",
+            ].filter((name) => db.objectStoreNames.contains(name));
+            if (userStores.length > 0) {
+              const tx = db.transaction(userStores, "readwrite");
+              userStores.forEach((name) => {
+                try {
+                  tx.objectStore(name).clear();
+                } catch {}
+              });
+            }
+            db.close();
+          } catch {}
+        };
+      } catch {}
+    }
     updateProgress(() => ({}));
     clearNotificationsStorage();
     setNotifications([]);
     setDirectPopupShownIds([]);
     setUserProfile(null);
     setIsAuthenticated(false);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("disha_profile_updated", { detail: null }));
+    }
     clearSentryUser();
     resetPostHogUser();
     setActiveTab('home');
@@ -4954,7 +5059,27 @@ function AppContent({
               setUserProfile(updatedProfile);
               saveUserProfile(updatedProfile);
             }}
-            onResetProgress={() => updateProgress(() => ({}))}
+            onResetProgress={() => {
+              updateProgress(() => ({}));
+              safeRemoveLocalStorageItem("disha_user_progress_v2");
+              safeRemoveLocalStorageItem("disha2020_progress");
+              safeRemoveLocalStorageItem("economic_survey_progress_v2");
+              safeRemoveLocalStorageItem("economic_survey_study_history_v2");
+              safeRemoveLocalStorageItem("economic_survey_question_perf_v1");
+              safeRemoveLocalStorageItem("economic_survey_attempts_log_v1");
+              safeRemoveLocalStorageItem("economic_survey_smart_tests_v1");
+              safeRemoveLocalStorageItem("economic_survey_test_history_v1");
+              safeRemoveLocalStorageItem("disha2020_smart_test_records_v1");
+              safeRemoveLocalStorageItem("remix_rajprep_live_submissions_v1");
+              safeRemoveLocalStorageItem("remix_rajprep_pyq_attempts_v2");
+              const uid = userProfile?.id && userProfile.id !== "student_default" ? userProfile.id : "guest";
+              safeRemoveLocalStorageItem(`disha_daily_streak_v1_${uid}`);
+              if (userProfile) {
+                const resetProf: UserProfile = { ...userProfile, streakDays: 0, streak: 0 };
+                setUserProfile(resetProf);
+                saveUserProfile(resetProf);
+              }
+            }}
             onLogout={handleLogout}
             onNavigateTab={(tab: ActiveTab) => setActiveTab(tab)}
             onBack={handleNavigateBackTab}

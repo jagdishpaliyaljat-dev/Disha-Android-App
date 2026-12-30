@@ -265,7 +265,8 @@ export const registerMobileDeepLinkListener = (
           const subscriptionId = subMatch ? safeDecodeURIComponent(subMatch[1]) : null;
           if (orderId || subscriptionId) {
             import('../services/payment/cashfreeService')
-              .then(async ({ verifyCashfreeOrder, verifyCashfreeSubscription }) => {
+              .then(async ({ verifyCashfreeOrder, verifyCashfreeSubscription, shouldProcessPaymentCallback }) => {
+                if (!shouldProcessPaymentCallback(`mobile_cb:${subscriptionId || orderId}`)) return;
                 if (subscriptionId) await verifyCashfreeSubscription(subscriptionId);
                 else if (orderId) await verifyCashfreeOrder(orderId);
               })

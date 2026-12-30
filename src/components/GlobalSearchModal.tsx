@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { AppIcon } from "./ui/AppIcon";
 import {
   Search,
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { fastSearchEngine, SearchResultItem } from "../utils/ultraFastSearchEngine";
 import { Question, Topic, PYQPaper } from "../types";
+import { useBackHandler } from "../hooks/useBackHandler";
 
 interface GlobalSearchModalProps {
   isOpen: boolean;
@@ -74,6 +75,22 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     setSelectedIndex(0);
   }, [deferredQuery, activeFilter]);
 
+  useBackHandler(isOpen, onClose);
+
+  const handleSelect = useCallback(
+    (item: SearchResultItem) => {
+      onClose();
+      if (item.type === "question" && onSelectQuestion) {
+        onSelectQuestion(item.rawItem);
+      } else if (item.type === "topic" && onSelectTopic) {
+        onSelectTopic(item.rawItem);
+      } else if (item.type === "paper" && onSelectPaper) {
+        onSelectPaper(item.rawItem);
+      }
+    },
+    [onClose, onSelectQuestion, onSelectTopic, onSelectPaper]
+  );
+
   // Keyboard navigation
   useEffect(() => {
     if (!isOpen) return;
@@ -98,20 +115,9 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, results, selectedIndex]);
+  }, [isOpen, results, selectedIndex, handleSelect, onClose]);
 
   if (!isOpen) return null;
-
-  const handleSelect = (item: SearchResultItem) => {
-    onClose();
-    if (item.type === "question" && onSelectQuestion) {
-      onSelectQuestion(item.rawItem);
-    } else if (item.type === "topic" && onSelectTopic) {
-      onSelectTopic(item.rawItem);
-    } else if (item.type === "paper" && onSelectPaper) {
-      onSelectPaper(item.rawItem);
-    }
-  };
 
   const getItemIcon = (type: string) => {
     switch (type) {

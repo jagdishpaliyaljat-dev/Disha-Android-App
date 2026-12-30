@@ -41,6 +41,8 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (file('release.keystore').exists() && System.getenv('KEYSTORE_PASSWORD')) {
                 signingConfig signingConfigs.release
+            } else {
+                logger.warn("KEYSTORE_PASSWORD or release.keystore is missing — release build will be unsigned.")
             }
         }
     }

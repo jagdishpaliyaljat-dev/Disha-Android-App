@@ -37,6 +37,7 @@ import {
 } from '../../../utils/admobService'
 import {
   addVideoNotesCoinsAsync,
+  calculateVideoCoinCost,
   getVideoNotesCoinRules,
   getVideoNotesCoins,
   syncCoinWalletFromCloud,
@@ -69,6 +70,7 @@ type View = 'home' | 'processing' | 'notes' | 'practice' | 'result' | 'print'
 interface VideoPreviewMeta {
   title: string
   author?: string
+  durationSec?: number
 }
 
 const PROCESSING_STEPS = [
@@ -769,6 +771,7 @@ export function AIVideoNotesTab({
     url: string
     title?: string
     channel?: string
+    durationSec?: number
     options: GenerateOptions
   }) => {
     setError(null)
@@ -809,11 +812,12 @@ export function AIVideoNotesTab({
       return
     }
 
-    if (!isPro && !personalGeminiKey?.trim() && coinRules.requireCoins && coins < 1) {
+    const requiredCoins = calculateVideoCoinCost(previewMeta?.durationSec)
+    if (!isPro && !personalGeminiKey?.trim() && coinRules.requireCoins && coins < requiredCoins) {
       setError(
         coinRules.rewardedEnabled
-          ? `नोट्स बनाने के लिए कम से कम 1 कॉइन चाहिए। पूरा वीडियो Ad देखकर +${coinRules.coinsPerRewardedAd} मुफ्त कॉइन्स प्राप्त करें।`
-          : 'नोट्स बनाने के लिए कम से कम 1 कॉइन चाहिए। अभी Ad रिवॉर्ड एडमिन द्वारा बंद है।'
+          ? `इस वीडियो के नोट्स बनाने के लिए कम से कम ${requiredCoins} कॉइन चाहिए (आपका बैलेंस: ${coins})। पूरा वीडियो Ad देखकर +${coinRules.coinsPerRewardedAd} मुफ्त कॉइन्स प्राप्त करें।`
+          : `इस वीडियो के नोट्स बनाने के लिए कम से कम ${requiredCoins} कॉइन चाहिए (आपका बैलेंस: ${coins})। अभी Ad रिवॉर्ड एडमिन द्वारा बंद है।`
       )
       return
     }
@@ -823,6 +827,7 @@ export function AIVideoNotesTab({
       url: `https://www.youtube.com/watch?v=${parsed.videoId}`,
       title: previewMeta?.title,
       channel: previewMeta?.author,
+      durationSec: previewMeta?.durationSec,
       options,
     })
   }
@@ -873,14 +878,18 @@ export function AIVideoNotesTab({
     try {
       const outcome = await triggerRewardedAdDetailed(
         'video_notes_coins',
-        (amount) => {
+        (amount, claimToken) => {
           const earned = amount || latestRules.coinsPerRewardedAd
-          void addVideoNotesCoinsAsync(earned, userId).then((next) => {
-            setCoins(next)
-            setCoinRules(getVideoNotesCoinRules())
-            setError(null)
-            setNotice(`Reward Unlocked! +${earned} coins mile • Balance: ${next} coins`)
-          })
+          void addVideoNotesCoinsAsync(earned, userId, claimToken)
+            .then((next) => {
+              setCoins(next)
+              setCoinRules(getVideoNotesCoinRules())
+              setError(null)
+              setNotice(`Reward Unlocked! +${earned} coins mile • Balance: ${next} coins`)
+            })
+            .catch((err) => {
+              setNotice(err instanceof Error ? err.message : 'Coins server par save nahi ho sake. Dobara try karo.')
+            })
         },
         isPro,
         userId

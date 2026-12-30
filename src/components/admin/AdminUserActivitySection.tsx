@@ -122,6 +122,8 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
       ]);
 
       if (funnelRes.error) throw funnelRes.error;
+      if (featureRes.error) throw featureRes.error;
+      if (usersRes.error) throw usersRes.error;
       setFunnel((funnelRes.data as UserFunnelData) || null);
       setFeatures((featureRes.data as FeatureAdoptionRow[]) || []);
       setTopUsers((usersRes.data as TopActiveUserRow[]) || []);

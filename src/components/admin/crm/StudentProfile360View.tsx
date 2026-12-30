@@ -294,20 +294,28 @@ export const StudentProfile360View: React.FC<Props> = ({
       setNotifActionUrl('');
       setShowActionUrl(false);
       await load360();
-      triggerAdminToast('Notification sent to student inbox.', 'success');
+      if ((res as any).pushWarning || (res as any).pushStatus === 'failed') {
+        triggerAdminToast(
+          (res as any).pushWarning || 'Saved to inbox, but push delivery reported a warning.',
+          'warning'
+        );
+      } else {
+        triggerAdminToast('Notification sent to student inbox.', 'success');
+      }
     } else {
       triggerAdminToast(res.error || 'Failed to send notification', 'error');
     }
   };
 
   const handleMembershipAction = async (operation: 'grant' | 'extend' | 'revoke') => {
+    const safeDays = Math.min(3650, Math.max(1, Math.round(Number(days) || 30)));
     const effectiveReason = memberReason.trim() || `Admin manual membership ${operation}`;
     setBusy(true);
     const res = await manageStudentMembership({
       operation,
       targetUserId: studentId,
       planId,
-      days,
+      days: safeDays,
       reason: effectiveReason,
       role,
     });
@@ -322,6 +330,15 @@ export const StudentProfile360View: React.FC<Props> = ({
   };
 
   const handleAccountControl = async (operation: 'activate' | 'deactivate' | 'force_logout') => {
+    if (operation === 'deactivate' || operation === 'force_logout') {
+      const msg =
+        operation === 'deactivate'
+          ? 'Block this student account? They will be unable to access the app until unblocked.'
+          : 'Force logout this student from all active devices/sessions?';
+      if (typeof window !== 'undefined' && !window.confirm(msg)) {
+        return;
+      }
+    }
     const effectiveReason = controlReason.trim() || `Admin account control: ${operation}`;
     setBusy(true);
     const res = await executeStudentAccountControl({

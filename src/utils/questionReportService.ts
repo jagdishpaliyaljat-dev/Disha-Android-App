@@ -385,7 +385,12 @@ export async function notifyStudentOnObjectionAction(params: {
     hindiMessage = `आधिकारिक बोर्ड उत्तर कुंजी तथा मानक संदर्भ पुस्तकों से मिलान के उपरांत प्रश्न एवं विकल्प मान्य पाए गए।${adminNotes ? ` नोट: ${adminNotes}` : ""}`;
   }
 
-  // 1. Local student notification
+  // 1. Local student notification (only when targeting a specific student)
+  if (!report.studentUid) {
+    console.info("[QuestionReportService] Skipping objection notification: missing studentUid for report", report.id);
+    return;
+  }
+
   addNotification({
     title,
     hindiTitle,
@@ -400,26 +405,23 @@ export async function notifyStudentOnObjectionAction(params: {
     },
   });
 
-  // 2. Cloud broadcast notification if Supabase connected
+  // 2. Cloud direct notification targeted ONLY to the reporting student
   if (isSupabaseConfigured()) {
     try {
-      await supabase.from("broadcast_notifications").insert({
-        id: `notif_obj_${report.id}_${Date.now()}`,
+      const { error: notifErr } = await supabase.from("user_direct_notifications").insert({
+        user_id: report.studentUid,
         title,
-        hindi_title: hindiTitle,
         message,
-        hindi_message: hindiMessage,
-        category: "study",
-        priority: isResolved ? "high" : "normal",
-        target_exam: report.sourceExam || "all",
-        action_type: "open_tab",
-        action_payload: { reportId: report.id, questionId: report.questionId },
-        sent_by: "Doubt Desk Admin",
+        type: isResolved ? "success" : "info",
+        action_url: "disha://tab/notifications",
+        is_read: false,
         created_at: new Date().toISOString(),
-        is_active: true,
       });
+      if (notifErr) {
+        console.warn("[QuestionReportService] Direct notification insert error:", notifErr.message);
+      }
     } catch (cloudErr) {
-      console.info("[QuestionReportService] Notice on student broadcast staging:", cloudErr);
+      console.info("[QuestionReportService] Notice on student direct notification:", cloudErr);
     }
   }
 }
@@ -447,6 +449,28 @@ export async function updateReportStatus(
     const nowIso = new Date().toISOString();
     const actor = options?.actor || "Admin Desk";
     const auditAction = options?.auditAction || "status_change";
+
+    if (isSupabaseConfigured()) {
+      try {
+        const cloudStatus = status === "rejected" ? "dismissed" : status;
+        const { error: updErr } = await supabase
+          .from("question_reports")
+          .update({
+            status: cloudStatus,
+            admin_notes: adminNotes,
+            updated_at: nowIso,
+          })
+          .eq("id", reportId);
+
+        if (updErr) {
+          console.warn("[QuestionReportService] Cloud report update error:", updErr.message);
+          return false;
+        }
+      } catch (cloudErr) {
+        console.warn("[QuestionReportService] Cloud update exception:", cloudErr);
+        return false;
+      }
+    }
 
     const auditEntry: ObjectionAuditEntry = {
       id: `log_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
@@ -500,26 +524,6 @@ export async function updateReportStatus(
       }
     }
 
-    if (isSupabaseConfigured()) {
-      try {
-        const cloudStatus = status === "rejected" ? "dismissed" : status;
-        const { error: updErr } = await supabase
-          .from("question_reports")
-          .update({
-            status: cloudStatus,
-            admin_notes: adminNotes,
-            updated_at: nowIso,
-          })
-          .eq("id", reportId);
-
-        if (updErr) {
-          console.warn("[QuestionReportService] Cloud report update error:", updErr.message);
-        }
-      } catch (cloudErr) {
-        console.warn("[QuestionReportService] Cloud update exception:", cloudErr);
-      }
-    }
-
     return true;
   } catch (e) {
     console.error("[QuestionReportService] Error updating report status:", e);
@@ -532,6 +536,19 @@ export async function updateReportStatus(
  */
 export async function deleteReport(reportId: string): Promise<boolean> {
   try {
+    if (isSupabaseConfigured()) {
+      try {
+        const { error: delErr } = await supabase.from("question_reports").delete().eq("id", reportId);
+        if (delErr) {
+          console.warn("[QuestionReportService] Cloud report delete error:", delErr.message);
+          return false;
+        }
+      } catch (cloudErr) {
+        console.warn("[QuestionReportService] Cloud delete exception:", cloudErr);
+        return false;
+      }
+    }
+
     const current = getStoredReports();
     const filtered = current.filter((r) => r.id !== reportId);
     saveStoredReports(filtered);
@@ -542,17 +559,6 @@ export async function deleteReport(reportId: string): Promise<boolean> {
           detail: { reportId, deleted: true },
         })
       );
-    }
-
-    if (isSupabaseConfigured()) {
-      try {
-        const { error: delErr } = await supabase.from("question_reports").delete().eq("id", reportId);
-        if (delErr) {
-          console.warn("[QuestionReportService] Cloud report delete error:", delErr.message);
-        }
-      } catch (cloudErr) {
-        console.warn("[QuestionReportService] Cloud delete exception:", cloudErr);
-      }
     }
 
     return true;

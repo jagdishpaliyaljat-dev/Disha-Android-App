@@ -82,7 +82,10 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const clientIp = (req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
+  const clientIp =
+    req.headers.get("cf-connecting-ip")?.trim() ||
+    req.headers.get("x-real-ip")?.trim() ||
+    (req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
   const ipLimit = await checkDistributedRateLimit(adminClient, {
     key: `fn:phone-email-login:ip:${clientIp}`,
     limit: RATE_MAX_ATTEMPTS,

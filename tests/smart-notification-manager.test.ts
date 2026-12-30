@@ -177,7 +177,7 @@ describe('DISHA PYQ — Smart Notification Manager Complete Workflow', () => {
   describe('3. Safe Deep Links & Restricted Content Guardrails', () => {
     it('should map valid deep links cleanly and block unauthorized analytics or unsafe URLs', () => {
       expect(resolveSafeNotificationDestination('revision', false).tab).toBe('wrong');
-      expect(resolveSafeNotificationDestination('pyq_vault', false).tab).toBe('pyq');
+      expect(resolveSafeNotificationDestination('pyq_vault', false).tab).toBe('pyq_vault');
       expect(resolveSafeNotificationDestination('membership', false).openModal).toBe('membership');
 
       // VIP merit_rank (state_merit_rank) allowed for Premium user

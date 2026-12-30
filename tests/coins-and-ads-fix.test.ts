@@ -125,7 +125,7 @@ describe("Coins System & Ads Fix", () => {
     const completed = await triggerRewardedAdDetailed("video_notes_coins", rewardSpy, false);
     expect(completed.shown).toBe(true);
     expect(completed.reason).toBe("shown");
-    expect(rewardSpy).toHaveBeenCalledWith(5);
+    expect(rewardSpy).toHaveBeenCalledWith(5, expect.any(String));
   });
 
   it("coins wallet initializes, credits, spends accurately, and emits disha_coins_updated event", () => {

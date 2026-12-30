@@ -18,6 +18,7 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
 
   useEffect(() => {
     let isCancelled = false;
+    let redirectTimer: number | null = null;
     const params = new URLSearchParams(window.location.search);
     const ordId = params.get("order_id") || "";
     const subId = params.get("subscription_id") || "";
@@ -52,7 +53,8 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
             if (subId) qs.set("subscription_id", subId);
             if (isAutoPay) qs.set("autopay", "1");
             const customSchemeUrl = `disha2020://payment-callback?${qs.toString()}`;
-            setTimeout(() => {
+            redirectTimer = window.setTimeout(() => {
+              if (isCancelled) return;
               try {
                 window.location.replace(customSchemeUrl);
               } catch (_) {}
@@ -74,6 +76,9 @@ export const PaymentReturnView: React.FC<PaymentReturnViewProps> = ({ onNavigate
 
     return () => {
       isCancelled = true;
+      if (redirectTimer !== null) {
+        window.clearTimeout(redirectTimer);
+      }
     };
   }, []);
 

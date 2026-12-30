@@ -360,8 +360,37 @@ export const StaffManagementSection: React.FC<StaffManagementSectionProps> = ({
       {activeViewTab === "staff" && (
         <div className="space-y-4">
           {/* Filters */}
-          <div className="flex flex-col sm:flex-row items-center justify-end gap-3 bg-white p-3 rounded-[20px] border-[0.75px] border-[#E8E5DF]/80">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-[20px] border-[0.75px] border-[#E8E5DF]/80">
+            <div className="relative flex-1 min-w-0">
+              <Search className="w-3.5 h-3.5 text-[#AAA8A1] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search staff by name, email, or subject..."
+                aria-label="Search staff members"
+                className="w-full pl-8 pr-3 py-2 rounded-xl text-xs font-medium bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-[#111110] focus:outline-hidden focus:ring-1 focus:ring-[#0E5A46]"
+              />
+            </div>
+
             <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto no-scrollbar">
+              <select
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.target.value)}
+                aria-label="Filter by staff role"
+                className="px-3 py-2 rounded-xl text-xs font-semibold bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF] text-[#4A4A46] focus:outline-hidden"
+              >
+                <option value="all">All Roles</option>
+                <option value="super_admin">Super Admin</option>
+                <option value="admin">System Admin</option>
+                <option value="sme_teacher">SME / Teacher</option>
+                <option value="content_reviewer">Content Reviewer</option>
+                <option value="support_agent">Support Agent</option>
+                <option value="student_support">Student Support</option>
+                <option value="finance_manager">Finance Manager</option>
+                <option value="content_manager">Content Manager</option>
+                <option value="readonly_analyst">Read-only Analyst</option>
+              </select>
 
               <select
                 value={statusFilter}
@@ -979,8 +1008,18 @@ const InviteStaffModal: React.FC<InviteStaffModalProps> = ({ onClose, onSuccess 
 
           <div>
             <label className="block font-bold text-[#4A4A46] mb-1.5">Assign Role</label>
-            <div className="grid grid-cols-2 gap-2">
-              {(["sme_teacher", "content_reviewer", "support_agent", "super_admin"] as StaffRole[]).map((r) => {
+            <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
+              {([
+                "super_admin",
+                "admin",
+                "sme_teacher",
+                "content_reviewer",
+                "support_agent",
+                "student_support",
+                "finance_manager",
+                "content_manager",
+                "readonly_analyst",
+              ] as StaffRole[]).map((r) => {
                 const cfg = ROLE_CONFIGS[r];
                 const isSelected = role === r;
                 return (
@@ -1108,8 +1147,18 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({ member, onClose, onSucc
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
             <label className="block font-bold text-[#4A4A46] mb-1.5">Select Role</label>
-            <div className="grid grid-cols-2 gap-2">
-              {(["sme_teacher", "content_reviewer", "support_agent", "super_admin"] as StaffRole[]).map((r) => {
+            <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
+              {([
+                "super_admin",
+                "admin",
+                "sme_teacher",
+                "content_reviewer",
+                "support_agent",
+                "student_support",
+                "finance_manager",
+                "content_manager",
+                "readonly_analyst",
+              ] as StaffRole[]).map((r) => {
                 const cfg = ROLE_CONFIGS[r];
                 const isSelected = role === r;
                 return (

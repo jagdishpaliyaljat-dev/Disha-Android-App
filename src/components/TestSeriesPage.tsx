@@ -269,8 +269,16 @@ export const TestSeriesPage: React.FC<TestSeriesPageProps> = ({
       }
 
       if (!isUserActivePremium(userProfile)) {
-        const todayStamp = new Date().toISOString().slice(0, 10);
-        await consumeFeatureQuota("mock_tests", 1, userProfile, `mock_${test.id}_${todayStamp}`);
+        const todayStamp = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+        const quotaRes = await consumeFeatureQuota("mock_tests", 1, userProfile, `mock_${test.id}_${todayStamp}`);
+        if (!quotaRes.allowed) {
+          showAppToast(
+            quotaRes.message || "Aaj ki free mock test limit puri ho chuki hai. VIP Pass se unlimited tests lein.",
+            "warning",
+            "Limit Reached"
+          );
+          return;
+        }
       }
 
       const extraQs = rawQuestions.map((q, idx) => ({

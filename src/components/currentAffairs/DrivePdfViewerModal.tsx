@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { X, FileText, ShieldCheck } from "lucide-react";
 import { toGoogleDrivePreviewUrl } from "../../services/currentAffairsService";
 
@@ -19,6 +19,15 @@ export const DrivePdfViewerModal: React.FC<DrivePdfViewerModalProps> = ({
   driveUrl,
   title = "Study Notes PDF",
 }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const previewUrl = toGoogleDrivePreviewUrl(driveUrl);

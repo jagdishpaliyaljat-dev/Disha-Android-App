@@ -123,13 +123,27 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
   const saveEdit = () => {
     if (editingIndex === null) return;
     const original = questions[editingIndex];
+    const filteredOptions: string[] = [];
+    let remappedCorrectIndex = -1;
+    editDraft.options.forEach((rawOpt, idx) => {
+      const trimmed = rawOpt.trim();
+      if (!trimmed) return;
+      if (idx === editDraft.correctIndex) {
+        remappedCorrectIndex = filteredOptions.length;
+      }
+      filteredOptions.push(trimmed);
+    });
+    if (remappedCorrectIndex < 0) {
+      setEditError("Selected correct option cannot be empty.");
+      return;
+    }
     const candidate: Question = {
       ...original,
       text: editDraft.text.trim(),
       question: editDraft.text.trim(),
-      options: editDraft.options.map((o) => o.trim()).filter(Boolean),
-      correctIndex: editDraft.correctIndex,
-      correct_answer: editDraft.correctIndex,
+      options: filteredOptions,
+      correctIndex: remappedCorrectIndex,
+      correct_answer: remappedCorrectIndex,
       explanation: editDraft.explanation.trim(),
       updatedAt: new Date().toISOString(),
     };
@@ -221,7 +235,7 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
             <label className="flex items-center gap-1 shrink-0" title="Mark correct">
               <input
                 type="radio"
-                name={`correct-${saveLabel}-${i}`}
+                name={`correct-${saveLabel}`}
                 checked={draft.correctIndex === i}
                 onChange={() => setDraft((d) => ({ ...d, correctIndex: i }))}
                 aria-label={`Option ${String.fromCharCode(65 + i)} is correct`}
@@ -632,8 +646,8 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
           initialSeriesId={presetTags?.seriesId}
           initialCoachingTestId={htmlImportTestId || "current_form"}
           onImportQuestions={(newQs) => appendQuestions(newQs)}
-          onImportToLiveTest={(newQs) => appendQuestions(newQs)}
-          onImportToCoachingSeries={(newQs) => appendQuestions(newQs)}
+          onImportToLiveTest={!isCoachingTest ? (newQs) => appendQuestions(newQs) : undefined}
+          onImportToCoachingSeries={isCoachingTest ? (newQs) => appendQuestions(newQs) : undefined}
         />
       )}
       {showExcelImport && (

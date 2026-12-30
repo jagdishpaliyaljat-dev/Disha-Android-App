@@ -34,8 +34,9 @@ function json(body: unknown, status = 200, cors: Record<string, string> = {}): R
 const rateLimitHits = new Map<string, { start: number; count: number }>();
 function isRateLimitedIp(req: Request, limitPerMinute: number): boolean {
   const ip =
+    req.headers.get("cf-connecting-ip")?.trim() ||
+    req.headers.get("x-real-ip")?.trim() ||
     (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
-    req.headers.get("cf-connecting-ip") ||
     "unknown";
   const now = Date.now();
   const entry = rateLimitHits.get(ip);
@@ -116,7 +117,10 @@ Deno.serve(async (req) => {
       "x-api-version": API_VERSION,
     };
 
-    const res = await fetch(`${base}/orders/${encodeURIComponent(orderId)}`, { headers: cfHeaders });
+    const res = await fetch(`${base}/orders/${encodeURIComponent(orderId)}`, {
+      headers: cfHeaders,
+      signal: AbortSignal.timeout(15000),
+    });
     if (!res.ok) return json({ error: "gateway_lookup_failed", gatewayStatus: res.status }, 502, cors);
     const gw = await res.json().catch(() => ({}));
     if (String(gw.order_status) !== "PAID") {
@@ -125,7 +129,10 @@ Deno.serve(async (req) => {
 
     let paidPayment: any = null;
     try {
-      const payRes = await fetch(`${base}/orders/${encodeURIComponent(orderId)}/payments`, { headers: cfHeaders });
+      const payRes = await fetch(`${base}/orders/${encodeURIComponent(orderId)}/payments`, {
+        headers: cfHeaders,
+        signal: AbortSignal.timeout(15000),
+      });
       if (payRes.ok) {
         const payList = await payRes.json().catch(() => []);
         if (Array.isArray(payList)) {

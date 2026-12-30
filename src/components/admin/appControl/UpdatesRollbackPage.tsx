@@ -71,10 +71,18 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
   const [notifyMessage, setNotifyMessage] = useState("बेहतर अनुभव के लिए Disha PYQ का नया वर्ज़न अपडेट करें।");
 
   useEffect(() => {
+    let cancelled = false;
     setDraft(config);
     setIsDirty(false);
     setConfirmHigherMin({ android: false, web: false });
-    fetchUsersAppControlHistory().then(setHistory);
+    fetchUsersAppControlHistory()
+      .then((rows) => {
+        if (!cancelled) setHistory(rows);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, [config]);
 
   const updatePlatform = (
@@ -122,32 +130,58 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
     }
 
     setIsSaving(true);
-    const res = await saveUsersAppControl(
-      draft,
-      adminEmail,
-      `Updated Version Gate (Android: ${draft.updates.android.latestVersion}, Force: ${draft.updates.android.forceUpdate ? "YES" : "NO"})`,
-      notifyOnSave ? { enabled: true, title: notifyTitle, message: notifyMessage } : undefined
-    );
-    setIsSaving(false);
-    if (res.success) {
-      setIsDirty(false);
-      setConfirmHigherMin({ android: false, web: false });
-      fetchUsersAppControlHistory().then(setHistory);
-      triggerAdminToast("success", "Updates Saved", "App version rules updated.");
-    } else {
-      triggerAdminToast("error", "Save Failed", res.error || "Could not save updates.");
+    try {
+      const res = await saveUsersAppControl(
+        draft,
+        adminEmail,
+        `Updated Version Gate (Android: ${draft.updates.android.latestVersion}, Force: ${draft.updates.android.forceUpdate ? "YES" : "NO"})`,
+        notifyOnSave ? { enabled: true, title: notifyTitle, message: notifyMessage } : undefined
+      );
+      if (res.success) {
+        setIsDirty(false);
+        setConfirmHigherMin({ android: false, web: false });
+        fetchUsersAppControlHistory().then(setHistory).catch(() => {});
+        triggerAdminToast("success", "Updates Saved", "App version rules updated.");
+      } else {
+        triggerAdminToast("error", "Save Failed", res.error || "Could not save updates.");
+      }
+    } finally {
+      setIsSaving(false);
     }
   };
 
   const handleRollback = async (entry: UsersAppControlHistoryEntry) => {
+    const androidWarn = entry.snapshot?.updates?.android
+      ? validateVersionControl(entry.snapshot.updates.android, CURRENT_APP_VERSION)
+      : null;
+    const webWarn = entry.snapshot?.updates?.web
+      ? validateVersionControl(entry.snapshot.updates.web, CURRENT_APP_VERSION)
+      : null;
+    if (androidWarn || webWarn) {
+      triggerAdminToast(
+        "error",
+        "Unsafe Rollback Blocked",
+        androidWarn || webWarn || "Snapshot version rules are incompatible with the current app version."
+      );
+      return;
+    }
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm(`Rollback live Users App configuration to v${entry.version}?`)
+    ) {
+      return;
+    }
     setIsSaving(true);
-    const res = await rollbackUsersAppControl(entry, adminEmail);
-    setIsSaving(false);
-    if (res.success) {
-      fetchUsersAppControlHistory().then(setHistory);
-      triggerAdminToast("success", "Rolled Back", `Restored to v${entry.version}.`);
-    } else {
-      triggerAdminToast("error", "Rollback Failed", res.error || "Failed to rollback.");
+    try {
+      const res = await rollbackUsersAppControl(entry, adminEmail);
+      if (res.success) {
+        fetchUsersAppControlHistory().then(setHistory).catch(() => {});
+        triggerAdminToast("success", "Rolled Back", `Restored to v${entry.version}.`);
+      } else {
+        triggerAdminToast("error", "Rollback Failed", res.error || "Failed to rollback.");
+      }
+    } finally {
+      setIsSaving(false);
     }
   };
 

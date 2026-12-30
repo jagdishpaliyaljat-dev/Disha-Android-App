@@ -203,6 +203,19 @@ export const ScheduledBattleEditorModal: React.FC<ScheduledBattleEditorModalProp
       return;
     }
 
+    if (!isEdit && (questionSource === "subject" || questionSource === "chapter" || questionSource === "topic") && !subjectId) {
+      setError("कृपया विषय (Subject) चुनें।");
+      return;
+    }
+    if (!isEdit && (questionSource === "chapter" || questionSource === "topic") && !chapterId) {
+      setError("कृपया अध्याय (Chapter) चुनें।");
+      return;
+    }
+    if (!isEdit && questionSource === "topic" && !topicId) {
+      setError("कृपया टॉपिक (Topic) चुनें।");
+      return;
+    }
+
     const maxCap = isUnlimited ? null : Math.max(2, Number(maxParticipantsInput) || 500);
     const cutoffSec = allowLateJoin && hasCutoff ? Math.max(1, Number(cutoffMinutes) || 5) * 60 : null;
 

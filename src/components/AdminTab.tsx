@@ -458,7 +458,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       window.removeEventListener("disha_cloud_sync_completed", refreshPendingCount);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [props.questionsStore]);
+  }, []);
 
   React.useEffect(() => {
     let mounted = true;
@@ -702,19 +702,18 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     const onPopState = () => {
       const params = new URLSearchParams(window.location.search);
       const sec = params.get("section");
-      const validPillars: AdminPillar[] = [
-        "dashboard",
-        "academic",
-        "tests",
-        "students",
-        "comms",
-        "revenue",
-        "app_control",
-        "system",
-      ];
-      if (sec && validPillars.includes(sec as AdminPillar)) {
-        if (sec !== "students") setSelectedCrmStudentId(null);
-        setActivePillar(sec as AdminPillar);
+      const sub = params.get("sub");
+      if (sec) {
+        const resolved = resolvePillarAndSubTab(sec);
+        const nextSub = sub || resolved.subTab;
+        if (resolved.pillar !== "students") setSelectedCrmStudentId(null);
+        setActivePillar(resolved.pillar);
+        if (nextSub) {
+          if (resolved.pillar === "comms") setSubTabComms(nextSub as CommsTabId);
+          else if (resolved.pillar === "revenue") setSubTabRevenue(nextSub as RevenueTabId);
+          else if (resolved.pillar === "app_control") setSubTabAppControl(nextSub as AppControlTabId);
+          else if (resolved.pillar === "system") setSubTabSystem(nextSub as SystemTabId);
+        }
         setIsSidebarOpen(false);
       } else if (window.location.pathname === "/admin" || window.location.pathname === "/admin/") {
         setActivePillar("dashboard");
@@ -832,10 +831,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         } else {
           const { deleteSubjectFromSupabase } = await import("../utils/supabaseSyncService");
           const res = await deleteSubjectFromSupabase(id);
+          if (!res.success) throw new Error(res.message);
           const nextStore = deleteSubject(props.questionsStore, id);
           saveUserQuestionsStore(nextStore);
           props.onStoreUpdated?.(nextStore);
-          if (!res.success) throw new Error(res.message);
         }
         triggerAdminToast("delete", "Subject Deleted", `Subject "${title}" has been removed.`);
       } else if (type === "chapter") {
@@ -844,17 +843,16 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         } else {
           const { deleteChapterFromSupabase } = await import("../utils/supabaseSyncService");
           const res = await deleteChapterFromSupabase(id);
+          if (!res.success) throw new Error(res.message);
           const nextStore = deleteChapter(props.questionsStore, id);
           saveUserQuestionsStore(nextStore);
           props.onStoreUpdated?.(nextStore);
-          if (!res.success) throw new Error(res.message);
         }
         triggerAdminToast("delete", "Chapter Deleted", `Chapter "${title}" has been removed.`);
       } else if (type === "topic") {
-        try {
-          const { deleteTopicFromSupabase } = await import("../utils/supabaseSyncService");
-          await deleteTopicFromSupabase(id);
-        } catch {}
+        const { deleteTopicFromSupabase } = await import("../utils/supabaseSyncService");
+        const res = await deleteTopicFromSupabase(id);
+        if (res && res.success === false) throw new Error(res.message || "Failed to delete topic from cloud.");
         const nextStore = deleteTopic(props.questionsStore, id);
         saveUserQuestionsStore(nextStore);
         props.onStoreUpdated?.(nextStore);
@@ -863,10 +861,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         if (props.onDeleteSubTopic) {
           await props.onDeleteSubTopic(id);
         } else {
-          try {
-            const { deleteSubTopicFromSupabase } = await import("../utils/supabaseSyncService");
-            await deleteSubTopicFromSupabase(id);
-          } catch {}
+          const { deleteSubTopicFromSupabase } = await import("../utils/supabaseSyncService");
+          const res = await deleteSubTopicFromSupabase(id);
+          if (res && res.success === false) throw new Error(res.message || "Failed to delete sub-topic from cloud.");
           const nextStore = deleteSubTopic(props.questionsStore, id);
           saveUserQuestionsStore(nextStore);
           props.onStoreUpdated?.(nextStore);
@@ -1118,7 +1115,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       students: rbacPermissions.canViewUsers,
       comms: rbacPermissions.canViewComms,
       revenue: rbacPermissions.canViewRevenue,
-      app_control: rbacPermissions.canViewAppSettings,
+      app_control: rbacPermissions.canEditAppSettings,
       system: rbacPermissions.canViewSystem,
     };
     return executivePillars.filter((p) => allowed[p.id]);
@@ -1198,7 +1195,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         onSetThemeMode={props.onSetThemeMode}
         canSyncCloud={rbacPermissions.canSyncCloud}
         pendingSyncCount={pendingSyncCount}
-        isSyncing={Boolean(syncProgress && syncProgress.status === "syncing")}
+        isSyncing={Boolean(syncProgress && (syncProgress.status === "syncing" || syncProgress.status === "validating"))}
         onSyncClick={handleSyncInit}
         onExitAdmin={props.onExitAdmin}
         onSignOut={handleAdminSignOut}
@@ -1820,6 +1817,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   {subTabComms === "notifications" && rbacPermissions.canSendBroadcasts && (
                     <AdminNotificationsPage
                       adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
+                      adminRole={isSuperAdmin ? "super_admin" : (staffRole === "student" || staffRole === "user" ? "readonly_analyst" : staffRole)}
                       activeTab={subTabNotifications}
                       onTabChange={setSubTabNotifications}
                     />
@@ -1958,7 +1956,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                   )}
 
                   {subTabSystem === "admob" && rbacPermissions.canEditAppSettings && (
-                    <AdminAdMobControlSection adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"} />
+                    <AdminAdMobControlSection
+                      adminEmail={cloudAuthState.userEmail || props.userProfile?.email || "admin"}
+                      adminRole={isSuperAdmin ? "super_admin" : (staffRole === "student" || staffRole === "user" ? "readonly_analyst" : staffRole)}
+                    />
                   )}
 
                   {subTabSystem === "staff" && rbacPermissions.canViewStaffSection && (

@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 import { QuestionReportModal } from "./QuestionReportModal";
 import { isFeatureVipLocked } from "../services/payment/premiumConfigService";
-import { canAccess, trackFeatureUsage } from "../services/payment/featureAccessService";
+import { canAccess, isUserActivePremium, trackFeatureUsage } from "../services/payment/featureAccessService";
 import { FeatureAccessDeniedCard } from "./payment/FeatureAccessDeniedCard";
 import { loadUserProfile } from "../utils/userProfileStorage";
 import { useBackHandler } from "../hooks/useBackHandler";
@@ -89,6 +89,16 @@ export const WrongTab: React.FC<WrongTabProps> = ({
     };
   }, []);
 
+  const targetIdsKey = useMemo(
+    () =>
+      Object.entries(progressStore || {})
+        .filter(([, p]) => p && (p.bookmarked || p.status === "wrong"))
+        .map(([qId]) => qId)
+        .sort()
+        .join(","),
+    [progressStore]
+  );
+
   // Hydrate questions from IndexedDB bundles & questionBankCache, and fetch any still-missing bookmarked/wrong IDs from Supabase database
   useEffect(() => {
     let isMounted = true;
@@ -132,9 +142,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
         });
 
         // Check if any bookmarked or wrong question IDs in progressStore are still missing
-        const targetIds = Object.entries(progressStore || {})
-          .filter(([, p]) => p && (p.bookmarked || p.status === "wrong"))
-          .map(([qId]) => qId);
+        const targetIds = targetIdsKey ? targetIdsKey.split(",") : [];
 
         const missingIds = targetIds.filter((qId) => !map.has(qId));
 
@@ -198,7 +206,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [questions, chapters, progressStore]);
+  }, [questions, chapters, targetIdsKey]);
 
   // Unified map of all known questions
   const allQuestionsMap = useMemo(() => {
@@ -360,7 +368,7 @@ export const WrongTab: React.FC<WrongTabProps> = ({
       return;
     }
 
-    if (!profile?.isPremium) {
+    if (!isUserActivePremium(profile)) {
       trackFeatureUsage("mistake_bank", profile?.id || (profile as any)?.uid);
     }
 
@@ -413,6 +421,20 @@ export const WrongTab: React.FC<WrongTabProps> = ({
   const handleStartQuickPractice = () => {
     const sourceQuestions = questions.length > 0 ? questions : hydratedQuestions;
     if (sourceQuestions.length === 0) return;
+    const profile = loadUserProfile();
+    const access = canAccess("mcq_practice", profile);
+    if (!access.allowed) {
+      triggerHaptic("warning");
+      window.dispatchEvent(
+        new CustomEvent("disha_open_premium_modal", {
+          detail: {
+            trigger: "mcq_practice",
+            message: access.message || "Daily practice limit reached. Upgrade to VIP Pass for unlimited practice.",
+          },
+        })
+      );
+      return;
+    }
     const picked = sourceQuestions.slice(0, 10);
     triggerHaptic("light");
     playClickSound();

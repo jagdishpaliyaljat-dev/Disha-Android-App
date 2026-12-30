@@ -569,20 +569,19 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
       return;
     }
 
-    // Remove from current container
-    if (activeSeries) {
-      const fromRemaining = activeSeriesTests.filter((t) => t.id !== test.id).map((t) => t.id);
-      await hierarchyStorage.updateCoachingTestSeries(activeSeries.id, { testIds: fromRemaining });
-    } else if (activeExam) {
-      const fromRemaining = activeExamDirectTests.filter((t) => t.id !== test.id).map((t) => t.id);
-      await hierarchyStorage.updateCoachingExam(activeExam.id, { directTestIds: fromRemaining });
-    }
-
     if (kind === "series") {
       const targetSeries = seriesList.find((s) => s.id === targetId);
       if (!targetSeries || targetSeries.id === activeSeries?.id) {
         setMovingTest(null);
         return;
+      }
+      // Remove from current container only after validating destination
+      if (activeSeries) {
+        const fromRemaining = activeSeriesTests.filter((t) => t.id !== test.id).map((t) => t.id);
+        await hierarchyStorage.updateCoachingTestSeries(activeSeries.id, { testIds: fromRemaining });
+      } else if (activeExam) {
+        const fromRemaining = activeExamDirectTests.filter((t) => t.id !== test.id).map((t) => t.id);
+        await hierarchyStorage.updateCoachingExam(activeExam.id, { directTestIds: fromRemaining });
       }
       const targetIds = Array.from(
         new Set([...linkedTestsForSeries(targetSeries).map((t) => t.id), test.id])
@@ -601,6 +600,14 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
         setMovingTest(null);
         return;
       }
+      // Remove from current container only after validating destination
+      if (activeSeries) {
+        const fromRemaining = activeSeriesTests.filter((t) => t.id !== test.id).map((t) => t.id);
+        await hierarchyStorage.updateCoachingTestSeries(activeSeries.id, { testIds: fromRemaining });
+      } else if (activeExam) {
+        const fromRemaining = activeExamDirectTests.filter((t) => t.id !== test.id).map((t) => t.id);
+        await hierarchyStorage.updateCoachingExam(activeExam.id, { directTestIds: fromRemaining });
+      }
       const targetDirectIds = Array.from(
         new Set([...directTestsForExam(targetExam).map((t) => t.id), test.id])
       );
@@ -612,6 +619,9 @@ export const CoachingManagerPanel: React.FC<CoachingManagerPanelProps> = ({
         seriesId: undefined,
       });
       triggerAdminToast("edit", "Test moved", `"${test.title}" → ${targetExam.examName}`);
+    } else {
+      setMovingTest(null);
+      return;
     }
 
     setMovingTest(null);

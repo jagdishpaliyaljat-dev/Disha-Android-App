@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { Clock3, ExternalLink, Loader2, X } from 'lucide-react'
+import { useBackHandler } from '../../../hooks/useBackHandler'
 import { formatTime, youtubeShortUrlAt } from '../lib/format'
 
 export function isRealYouTubeId(videoId: string): boolean {
@@ -91,6 +92,9 @@ export function InAppVideoModal({
     setIframeLoaded(false)
     initialSecRef.current = sec
   }, [videoId])
+
+  // Android hardware back closes the modal while visible.
+  useBackHandler(isOpen, onClose)
 
   // Keyboard Escape closes the modal only while visible.
   React.useEffect(() => {

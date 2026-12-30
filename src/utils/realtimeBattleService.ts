@@ -995,6 +995,18 @@ export class RealtimeBattleManager {
         } catch {
           // Track fallback
         }
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+        this.isConnected = false;
+        if (!this.isDisconnected) {
+          console.warn(`[RealtimeBattle] Channel ${this.roomCode} status: ${status}`);
+          try {
+            window.dispatchEvent(
+              new CustomEvent("disha_battle_connection_status", {
+                detail: { roomCode: this.roomCode, status },
+              })
+            );
+          } catch {}
+        }
       }
     });
   }

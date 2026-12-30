@@ -20,6 +20,7 @@ interface BattlePodiumViewProps {
   players: BattlePlayer[];
   myPlayerId: string;
   totalQuestions: number;
+  timePerQuestionSec?: number;
   isScheduledBattle?: boolean;
   totalParticipants?: number;
   myServerRank?: number | null;
@@ -39,6 +40,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
   players,
   myPlayerId,
   totalQuestions,
+  timePerQuestionSec = 10,
   isScheduledBattle = false,
   totalParticipants,
   myServerRank,
@@ -53,6 +55,15 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
   );
   const winner = rankedPlayers[0];
   const isMeWinner = winner?.id === myPlayerId || myServerRank === 1;
+  const first = rankedPlayers[0];
+  const second = rankedPlayers[1];
+  const third = rankedPlayers[2];
+  const myPlayer = rankedPlayers.find((p) => p.id === myPlayerId) || myServerEntry || undefined;
+  const localRankIdx = rankedPlayers.findIndex((p) => p.id === myPlayerId);
+  const localRank = localRankIdx >= 0 ? localRankIdx + 1 : rankedPlayers.length + 1;
+  const myRank = myServerRank && myServerRank > 0 ? myServerRank : Math.max(1, localRank);
+  const displayTotalParticipants = Math.max(rankedPlayers.length, Number(totalParticipants || 0), myRank);
+  const myAccuracy = Math.round(((myPlayer?.correctCount || 0) / Math.max(1, totalQuestions)) * 100);
 
   // Trigger celebration confetti and victory sound on mount
   useEffect(() => {
@@ -95,27 +106,18 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
     triggerHaptic("medium");
     playClickSound();
 
-    const myRank = rankedPlayers.findIndex((p) => p.id === myPlayerId) + 1;
-    const myPlayer = rankedPlayers.find((p) => p.id === myPlayerId);
-
+    const winnerLine = winner
+      ? `Winner: ${winner.avatar || "🏆"} ${winner.name} (${winner.score} pts)\n`
+      : "";
     const text = `🏆 *Disha PYQ Live Battle Result*\n\n` +
-      `Winner: ${winner.avatar} ${winner.name} (${winner.score} pts)\n` +
-      `My Rank: #${myRank} / ${rankedPlayers.length} players ${myPlayer?.avatar} (${myPlayer?.score} pts)\n` +
-      `Accuracy: ${myPlayer?.correctCount || 0}/${totalQuestions} correct (10s per question ⚡)\n\n` +
+      winnerLine +
+      `My Rank: #${myRank} / ${displayTotalParticipants} players ${myPlayer?.avatar || ""} (${myPlayer?.score ?? 0} pts)\n` +
+      `Accuracy: ${myPlayer?.correctCount || 0}/${totalQuestions} correct (${timePerQuestionSec}s per question ⚡)\n\n` +
       `Can you beat me? Play Live Battle now in Disha PYQ app! ⚔️`;
 
     const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   };
-
-  const first = rankedPlayers[0];
-  const second = rankedPlayers[1];
-  const third = rankedPlayers[2];
-  const myPlayer = rankedPlayers.find((p) => p.id === myPlayerId) || myServerEntry || undefined;
-  const localRank = Math.max(1, rankedPlayers.findIndex((p) => p.id === myPlayerId) + 1);
-  const myRank = myServerRank && myServerRank > 0 ? myServerRank : localRank;
-  const displayTotalParticipants = Math.max(rankedPlayers.length, Number(totalParticipants || 0));
-  const myAccuracy = Math.round(((myPlayer?.correctCount || 0) / Math.max(1, totalQuestions)) * 100);
 
   const podiumBar = (
     player: BattlePlayer,

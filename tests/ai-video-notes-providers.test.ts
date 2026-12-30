@@ -132,7 +132,7 @@ describe("AI Video Notes: all-provider Admin API pool", () => {
     const tabSrc = fs.readFileSync(path.join(ROOT, "src/features/aiVideoNotes/components/AIVideoNotesTab.tsx"), "utf8");
     expect(promptsSrc).toContain("minItems: 4, maxItems: 4");
     expect(notesViewSrc).toContain("isMcqHeavyNotes");
-    expect(notesViewSrc).toContain("Complete MCQ Bank");
+    expect(notesViewSrc).toContain("सभी अभ्यास प्रश्न व हल");
     expect(notesViewSrc).not.toContain("{forPrint && data.mcqs.length > 0");
     expect(tabSrc).not.toContain("3 videos/day");
     expect(tabSrc).toContain("No daily limit");

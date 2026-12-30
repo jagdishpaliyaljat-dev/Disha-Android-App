@@ -10,7 +10,8 @@ const config: CapacitorConfig = {
       '*.cashfree.com',
       'cashfree.com',
       'dishapyq.online',
-      'www.dishapyq.online'
+      'www.dishapyq.online',
+      'app.dishapyq.online'
     ]
   },
   android: {

@@ -57,8 +57,9 @@ const KNOWN_FEATURE_KEYS = new Set([
 const rateLimitHits = new Map<string, { start: number; count: number }>();
 async function isRateLimitedIp(req: Request, limitPerMinute: number): Promise<boolean> {
   const ip =
+    req.headers.get("cf-connecting-ip")?.trim() ||
+    req.headers.get("x-real-ip")?.trim() ||
     (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
-    req.headers.get("cf-connecting-ip") ||
     "unknown";
   const url = Deno.env.get("SUPABASE_URL") || "";
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";

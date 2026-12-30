@@ -39,8 +39,9 @@ function corsHeaders(origin: string | null): Record<string, string> {
 const rateLimitHits = new Map<string, { start: number; count: number }>();
 function isRateLimitedIp(req: Request, limitPerMinute: number): boolean {
   const ip =
+    req.headers.get("cf-connecting-ip")?.trim() ||
+    req.headers.get("x-real-ip")?.trim() ||
     (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
-    req.headers.get("cf-connecting-ip") ||
     "unknown";
   const now = Date.now();
   const entry = rateLimitHits.get(ip);
@@ -136,6 +137,7 @@ Deno.serve(async (req: Request) => {
               "x-client-secret": cashfreeSecret,
             },
             body: JSON.stringify({ subscription_id: sub.subscription_id, action: "CANCEL" }),
+            signal: AbortSignal.timeout(15000),
           });
         } catch (cfCancelErr) {
           console.warn("[delete-account] Cashfree subscription cancel warning:", cfCancelErr);

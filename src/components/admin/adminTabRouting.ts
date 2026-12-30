@@ -83,11 +83,14 @@ export function resolvePillarAndSubTab(input: string | null): { pillar: AdminPil
       return { pillar: "system", subTab: "ai" };
     case "ads":
     case "admob":
+      return { pillar: "system", subTab: "admob" };
     case "settings":
+      return { pillar: "app_control", subTab: "status" };
     case "features":
+      return { pillar: "app_control", subTab: "modules" };
     case "supabase":
     case "database":
-      return { pillar: "system", subTab: "admob" };
+      return { pillar: "system", subTab: "backup" };
     case "staff":
     case "team":
       return { pillar: "system", subTab: "staff" };

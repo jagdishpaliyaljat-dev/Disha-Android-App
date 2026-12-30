@@ -7,7 +7,13 @@
  * browser, or locking the screen never cancels or loses progress.
  */
 
-import { calculateVideoCoinCost, getVideoNotesCoinRules, spendVideoNotesCoinsAsync } from './coins'
+import {
+  calculateVideoCoinCost,
+  getVideoNotesCoinRules,
+  spendVideoNotesCoinsAsync,
+  syncCoinBalanceLocally,
+  syncCoinWalletFromCloud,
+} from './coins'
 import { buildDemoNotes, generateNotesViaGateway, saveNote } from './engine'
 import { sleep } from './format'
 import type { GenerateOptions, NoteRecord } from './types'
@@ -57,6 +63,7 @@ export interface StartVideoNotesJobParams {
   url: string
   title?: string
   channel?: string
+  durationSec?: number
   options: GenerateOptions
   userId: string
   isPro: boolean
@@ -345,6 +352,18 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
         saved = await saveNote(buildDemoNotes(params.options.language))
       } else {
         let partialNotice: string | null = null
+        let serverBilling: { coinsCharged?: number; coinBalance?: number } | null = null
+        const needsCoins = !params.isPro && !params.personalKey?.trim() && getVideoNotesCoinRules().requireCoins
+        if (needsCoins) {
+          const serverBal = await syncCoinWalletFromCloud(params.userId)
+          const estCost = calculateVideoCoinCost(params.durationSec)
+          if (serverBal < estCost) {
+            throw new Error(
+              `Is video ke liye kam se kam ${estCost} coin chahiye (Aapka balance: ${serverBal}). Short Ad dekhkar free coins paao.`
+            )
+          }
+        }
+        if (controller.signal.aborted || state.jobId !== jobId) return
         const notes = await generateNotesViaGateway(
           {
             videoId: params.videoId,
@@ -352,7 +371,14 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
             options: params.options,
             signal: controller.signal,
             personalKey: params.personalKey,
-            initialMeta: params.title ? { title: params.title, channel: params.channel || '' } : undefined,
+            initialMeta: params.title
+              ? { title: params.title, channel: params.channel || '', durationSec: params.durationSec }
+              : params.durationSec
+                ? { durationSec: params.durationSec }
+                : undefined,
+            onServerBilling: (billing) => {
+              serverBilling = billing
+            },
           },
           (done, total) => {
             if (controller.signal.aborted || state.jobId !== jobId) return
@@ -391,14 +417,41 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
         )
 
         if (controller.signal.aborted || state.jobId !== jobId) return
-        saved = await saveNote(notes)
-        if (!params.isPro && !params.personalKey?.trim() && getVideoNotesCoinRules().requireCoins) {
-          const cost = calculateVideoCoinCost(saved.data.durationSec)
-          const { spent, remaining } = await spendVideoNotesCoinsAsync(cost, params.userId, saved.videoId)
-          notice = partialNotice
-            ? `${partialNotice} • ${spent} coin used (Balance: ${remaining})`
-            : `Notes ready! ${spent} coin used • Balance: ${remaining} coins`
+        if (needsCoins) {
+          const billingObj =
+            serverBilling !== null
+              ? (serverBilling as { coinsCharged?: number; coinBalance?: number })
+              : null
+          const alreadyChargedByServer =
+            billingObj !== null &&
+            (typeof billingObj.coinsCharged === 'number' ||
+              typeof billingObj.coinBalance === 'number')
+          if (alreadyChargedByServer && billingObj) {
+            const remaining =
+              typeof billingObj.coinBalance === 'number' && Number.isFinite(billingObj.coinBalance)
+                ? syncCoinBalanceLocally(billingObj.coinBalance, params.userId)
+                : await syncCoinWalletFromCloud(params.userId)
+            const spent = Number(billingObj.coinsCharged ?? calculateVideoCoinCost(notes.durationSec))
+            saved = await saveNote(notes)
+            notice = partialNotice
+              ? `${partialNotice} • ${spent} coin used (Balance: ${remaining})`
+              : `Notes ready! ${spent} coin used • Balance: ${remaining} coins`
+          } else {
+            const cost = calculateVideoCoinCost(notes.durationSec)
+            const spendRes = await spendVideoNotesCoinsAsync(cost, params.userId, notes.videoId)
+            if (spendRes.ok === false || spendRes.spent < cost) {
+              throw new Error(
+                spendRes.error ||
+                  `Notes save karne ke liye ${cost} coin zaroori hain (Balance: ${spendRes.remaining}).`
+              )
+            }
+            saved = await saveNote(notes)
+            notice = partialNotice
+              ? `${partialNotice} • ${spendRes.spent} coin used (Balance: ${spendRes.remaining})`
+              : `Notes ready! ${spendRes.spent} coin used • Balance: ${spendRes.remaining} coins`
+          }
         } else {
+          saved = await saveNote(notes)
           notice = partialNotice || 'Notes ready — saved offline on your device.'
         }
       }

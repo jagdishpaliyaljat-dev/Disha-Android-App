@@ -128,6 +128,13 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
       setError("Amount cannot be negative");
       return;
     }
+    if (durationType !== "lifetime") {
+      const parsedDays = Number(durationDays);
+      if (!Number.isFinite(parsedDays) || parsedDays < 1 || parsedDays > 3650) {
+        setError("Duration days must be between 1 and 3650");
+        return;
+      }
+    }
 
     const payload: SubscriptionPlan = {
       id: id.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_"),
@@ -136,7 +143,7 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
       hindiName: hindiName.trim(),
       amount: Number(amount),
       originalAmount: Number(originalAmount) >= Number(amount) ? Number(originalAmount) : Number(amount),
-      durationDays: durationType === "lifetime" ? 3650 : Number(durationDays),
+      durationDays: durationType === "lifetime" ? 3650 : Math.round(Number(durationDays)),
       durationType,
       tag: tag.trim() || undefined,
       benefits,
@@ -152,12 +159,17 @@ export const PlanEditorModal: React.FC<PlanEditorModalProps> = ({
     triggerHaptic("medium");
     playClickSound();
 
-    const success = await onSave(payload);
-    setIsSaving(false);
-    if (success) {
-      onClose();
-    } else {
-      setError("Failed to save plan. Please check server logs.");
+    try {
+      const success = await onSave(payload);
+      if (success) {
+        onClose();
+      } else {
+        setError("Failed to save plan. Please check your connection and try again.");
+      }
+    } catch (err: any) {
+      setError(err?.message || "Failed to save plan.");
+    } finally {
+      setIsSaving(false);
     }
   };
 

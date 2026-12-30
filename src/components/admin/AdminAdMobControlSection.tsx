@@ -130,9 +130,15 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchAdMobConfigFromCloud({ force: true }).then((cloudCfg) => {
-      setConfig(cloudCfg);
-    });
+    let cancelled = false;
+    fetchAdMobConfigFromCloud({ force: true })
+      .then((cloudCfg) => {
+        if (!cancelled) setConfig(cloudCfg);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const updateConfig = (updated: AdMobConfig) => {
@@ -187,6 +193,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
   };
 
   const handleGlobalPower = async () => {
+    const prevConfig = config;
     const turningOff = config.enabled && !config.emergencyKillSwitch;
     triggerHaptic('medium');
     const optimistic = {
@@ -198,8 +205,9 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
     try {
       const synced = await setEmergencyKillSwitch(turningOff, adminEmail);
       if (!synced) {
+        setConfig(prevConfig);
         triggerAdminToast(
-          'Saved locally, but Supabase cloud sync failed. Please check internet & click Save.',
+          'Cloud sync failed — reverted toggle. Please check connection & retry.',
           'warning'
         );
         return;
@@ -209,6 +217,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
         turningOff ? 'warning' : 'success'
       );
     } catch (err: any) {
+      setConfig(prevConfig);
       triggerAdminToast(err?.message || 'Failed to toggle AdMob status.', 'error');
     }
   };

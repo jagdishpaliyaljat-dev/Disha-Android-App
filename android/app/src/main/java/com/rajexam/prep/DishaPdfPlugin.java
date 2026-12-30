@@ -50,6 +50,24 @@ public class DishaPdfPlugin extends Plugin {
     }
 
     private static final int BASE64_CHUNK_CHARS = 16 * 1024; // multiple of 4
+    private static final long MAX_PDF_BYTES = 25L * 1024L * 1024L; // 25 MB safety cap
+    private static final long MAX_CACHE_FILE_AGE_MS = 24L * 60L * 60L * 1000L; // 24 hours
+
+    private static void pruneOldCachedPdfs(File pdfDir) {
+        try {
+            File[] files = pdfDir.listFiles();
+            if (files == null) return;
+            long cutoff = System.currentTimeMillis() - MAX_CACHE_FILE_AGE_MS;
+            for (File f : files) {
+                if (f.isFile() && f.lastModified() < cutoff) {
+                    //noinspection ResultOfMethodCallIgnored
+                    f.delete();
+                }
+            }
+        } catch (Exception ignored) {
+            // Non-fatal cache housekeeping
+        }
+    }
 
     /**
      * Streams a base64 string into an OutputStream in fixed 16 KB aligned chunks
@@ -73,8 +91,11 @@ public class DishaPdfPlugin extends Plugin {
             if (chunkLen == BASE64_CHUNK_CHARS) {
                 byte[] decoded = Base64.decode(encodedChunk, 0, chunkLen, Base64.DEFAULT);
                 if (decoded != null && decoded.length > 0) {
-                    out.write(decoded);
                     totalBytes += decoded.length;
+                    if (totalBytes > MAX_PDF_BYTES) {
+                        throw new IllegalArgumentException("PDF exceeds maximum allowed size (25 MB)");
+                    }
+                    out.write(decoded);
                 }
                 chunkLen = 0;
             }
@@ -83,8 +104,11 @@ public class DishaPdfPlugin extends Plugin {
         if (chunkLen > 0) {
             byte[] decoded = Base64.decode(encodedChunk, 0, chunkLen, Base64.DEFAULT);
             if (decoded != null && decoded.length > 0) {
-                out.write(decoded);
                 totalBytes += decoded.length;
+                if (totalBytes > MAX_PDF_BYTES) {
+                    throw new IllegalArgumentException("PDF exceeds maximum allowed size (25 MB)");
+                }
+                out.write(decoded);
             }
         }
         return totalBytes;
@@ -98,6 +122,11 @@ public class DishaPdfPlugin extends Plugin {
 
         if (rawBase64 == null || rawBase64.trim().isEmpty()) {
             call.reject("PDF data is empty");
+            return;
+        }
+        // Quick pre-check before touching storage (~4/3 base64 expansion + small header margin)
+        if (rawBase64.length() > (MAX_PDF_BYTES * 4L / 3L) + 1024L * 1024L) {
+            call.reject("PDF exceeds maximum allowed size (25 MB)");
             return;
         }
 
@@ -168,10 +197,15 @@ public class DishaPdfPlugin extends Plugin {
                         call.reject("Could not create PDF cache directory");
                         return;
                     }
+                    pruneOldCachedPdfs(pdfDir);
                     File outFile = new File(pdfDir, safeName);
                     try (FileOutputStream out = new FileOutputStream(outFile)) {
                         totalBytes = streamDecodeBase64ToOutput(cleanBase64, out);
                         out.flush();
+                    } catch (Exception decodeErr) {
+                        //noinspection ResultOfMethodCallIgnored
+                        outFile.delete();
+                        throw decodeErr;
                     }
                     if (totalBytes == 0) {
                         outFile.delete();

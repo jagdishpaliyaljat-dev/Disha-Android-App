@@ -115,16 +115,6 @@ export function generatePersistentGuestUUID(): string {
   return uuid;
 }
 
-function isExplicitNonAdmin(emailOrProfile?: any): boolean {
-  if (!emailOrProfile) return false;
-  const email = typeof emailOrProfile === "string" 
-    ? emailOrProfile 
-    : (typeof emailOrProfile === "object" ? emailOrProfile.email : "");
-  if (!email || typeof email !== "string") return false;
-  const lower = email.trim().toLowerCase();
-  return lower.startsWith("student@") || lower.startsWith("fake@") || lower.includes("notadmin@");
-}
-
 export function loadUserProfile(): UserProfile | null {
   try {
     const raw = safeGetLocalStorageItem(USER_PROFILE_KEY);
@@ -163,23 +153,19 @@ export function loadUserProfile(): UserProfile | null {
         safeSetLocalStorageItem(USER_PROFILE_KEY, JSON.stringify(profile));
       } catch (_) {}
     }
-    
-    // Check super admins or staff roles
+
+    // Check super admins or staff roles strictly from actual role flags / allowlists
     const rawRole = parsed.staffRole || parsed.role;
-    if (!isExplicitNonAdmin(profile)) {
-      if (isSuperAdmin(profile) || rawRole === "super_admin") {
-        profile.role = "super_admin";
-        profile.staffRole = "super_admin";
-      } else if (KNOWN_STAFF_ROLES.includes(rawRole)) {
-        profile.role = rawRole as any;
-        profile.staffRole = rawRole as any;
-      } else {
-        profile.role = "student";
-      }
+    if (isSuperAdmin(profile) || rawRole === "super_admin") {
+      profile.role = "super_admin";
+      profile.staffRole = "super_admin";
+    } else if (KNOWN_STAFF_ROLES.includes(rawRole)) {
+      profile.role = rawRole as any;
+      profile.staffRole = rawRole as any;
     } else {
       profile.role = "student";
     }
-    
+
     profile.isPremium = Boolean(profile.isPremium);
     inMemoryProfile = profile;
 
@@ -192,16 +178,12 @@ export function loadUserProfile(): UserProfile | null {
 
 export function saveUserProfile(profile: UserProfile): void {
   const rawRole = profile.staffRole || profile.role;
-  if (!isExplicitNonAdmin(profile)) {
-    if (isSuperAdmin(profile) || rawRole === "super_admin") {
-      profile.role = "super_admin";
-      profile.staffRole = "super_admin";
-    } else if (KNOWN_STAFF_ROLES.includes(rawRole)) {
-      profile.role = rawRole as any;
-      profile.staffRole = rawRole as any;
-    } else {
-      profile.role = "student";
-    }
+  if (isSuperAdmin(profile) || rawRole === "super_admin") {
+    profile.role = "super_admin";
+    profile.staffRole = "super_admin";
+  } else if (KNOWN_STAFF_ROLES.includes(rawRole)) {
+    profile.role = rawRole as any;
+    profile.staffRole = rawRole as any;
   } else {
     profile.role = "student";
   }
@@ -227,13 +209,11 @@ export function isUserAdmin(profileOrRole?: UserProfile | string | null): boolea
   if (profileOrRole === undefined) {
     const stored = loadUserProfile();
     return Boolean(
-      stored && 
-      !isExplicitNonAdmin(stored) && 
+      stored &&
       (isSuperAdmin(stored) || KNOWN_STAFF_ROLES.includes(stored.role) || (stored.staffRole && KNOWN_STAFF_ROLES.includes(stored.staffRole)))
     );
   }
   if (!profileOrRole) return false;
-  if (isExplicitNonAdmin(profileOrRole)) return false;
   const normalize = (s: string) => s.trim().toLowerCase();
 
   // 1. If passed a string (email or UID or role string)
@@ -243,7 +223,7 @@ export function isUserAdmin(profileOrRole?: UserProfile | string | null): boolea
     if (isSuperAdmin(cleaned)) return true;
     try {
       const stored = loadUserProfile();
-      if (stored && !isExplicitNonAdmin(stored) && (KNOWN_STAFF_ROLES.includes(stored.role) || (stored.staffRole && KNOWN_STAFF_ROLES.includes(stored.staffRole)))) {
+      if (stored && (KNOWN_STAFF_ROLES.includes(stored.role) || (stored.staffRole && KNOWN_STAFF_ROLES.includes(stored.staffRole)))) {
         if (stored.email && normalize(stored.email) === cleaned) return true;
         if (stored.id === profileOrRole) return true;
       }
@@ -257,8 +237,8 @@ export function isUserAdmin(profileOrRole?: UserProfile | string | null): boolea
       return false;
     }
     if (isSuperAdmin(profileOrRole)) return true;
-    if (KNOWN_STAFF_ROLES.includes(profileOrRole.role) && !isExplicitNonAdmin(profileOrRole)) return true;
-    if (profileOrRole.staffRole && KNOWN_STAFF_ROLES.includes(profileOrRole.staffRole) && !isExplicitNonAdmin(profileOrRole)) return true;
+    if (KNOWN_STAFF_ROLES.includes(profileOrRole.role)) return true;
+    if (profileOrRole.staffRole && KNOWN_STAFF_ROLES.includes(profileOrRole.staffRole)) return true;
     return false;
   }
 

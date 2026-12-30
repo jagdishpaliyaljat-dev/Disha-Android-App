@@ -618,7 +618,14 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
       CapacitorApp.addListener("appStateChange", (state) => {
         if (!isSubscribed) return;
         if (state.isActive && (cashfreeOrderId || cashfreeSubscriptionId)) {
-          handleVerifyPayment();
+          const cbKey = `modal_state:${cashfreeSubscriptionId || cashfreeOrderId}`;
+          import("../../services/payment/cashfreeService")
+            .then(({ shouldProcessPaymentCallback }) => {
+              if (isSubscribed && shouldProcessPaymentCallback(cbKey, 2000)) {
+                handleVerifyPayment();
+              }
+            })
+            .catch(() => {});
         }
       })
         .then((handle) => {
@@ -636,7 +643,14 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
           event?.url?.includes("payment-callback") &&
           (cashfreeOrderId || cashfreeSubscriptionId)
         ) {
-          handleVerifyPayment();
+          const cbKey = `modal_url:${cashfreeSubscriptionId || cashfreeOrderId}`;
+          import("../../services/payment/cashfreeService")
+            .then(({ shouldProcessPaymentCallback }) => {
+              if (isSubscribed && shouldProcessPaymentCallback(cbKey, 4000)) {
+                handleVerifyPayment();
+              }
+            })
+            .catch(() => {});
         }
       })
         .then((handle) => {

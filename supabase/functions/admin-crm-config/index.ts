@@ -172,7 +172,25 @@ Deno.serve(async (req: Request) => {
 
     const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Resolve authoritative role from profiles / app_metadata / bootstrap allowlist
+    // Resolve authoritative role from profiles / app_metadata / app_settings.admin_emails / bootstrap allowlist
+    const superAdminEmails = new Set(Array.from(FALLBACK_SUPER_ADMINS, (e) => e.toLowerCase()));
+    try {
+      const { data: adminEmailsRow } = await supabaseAdmin
+        .from("app_settings")
+        .select("value")
+        .eq("key", "admin_emails")
+        .maybeSingle();
+      const rawEmails: unknown = Array.isArray(adminEmailsRow?.value)
+        ? adminEmailsRow.value
+        : Array.isArray((adminEmailsRow?.value as any)?.emails)
+          ? (adminEmailsRow.value as any).emails
+          : [];
+      for (const item of rawEmails as unknown[]) {
+        const em = String(item || "").trim().toLowerCase();
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) superAdminEmails.add(em);
+      }
+    } catch {}
+
     const { data: actorProfile } = await supabaseAdmin
       .from("profiles")
       .select("role, staff_role, staff_status, email")
@@ -185,7 +203,7 @@ Deno.serve(async (req: Request) => {
     }
 
     let callerRole: CrmAdminRole | null = null;
-    if (FALLBACK_SUPER_ADMINS.has(emailLower) || user.app_metadata?.role === "super_admin") {
+    if (superAdminEmails.has(emailLower) || user.app_metadata?.role === "super_admin") {
       callerRole = "super_admin";
     } else if (actorProfile?.staff_status === "active" && actorProfile?.staff_role && actorProfile.staff_role in ROLE_PERMISSIONS) {
       callerRole = actorProfile.staff_role as CrmAdminRole;
@@ -523,6 +541,17 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "Valid targetUserId UUID is required" }, 400);
       }
 
+      if (operation === "grant" && body?.planId) {
+        const { data: planRow } = await supabaseAdmin
+          .from("subscription_plans")
+          .select("id")
+          .eq("id", planId)
+          .maybeSingle();
+        if (!planRow) {
+          return json({ success: false, error: "Invalid planId: plan does not exist" }, 400);
+        }
+      }
+
       const { data: targetProfile, error: profErr } = await supabaseAdmin
         .from("profiles")
         .select("id, email, is_premium, premium_plan, premium_until, vip_expiry")
@@ -700,13 +729,16 @@ Deno.serve(async (req: Request) => {
 
       const targetUserId = String(body?.targetUserId || "");
       const featureKey = String(body?.featureKey || "");
-      const overrideType = String(body?.overrideType || "grant");
+      const overrideType = String(body?.overrideType || "grant").trim().toLowerCase();
       const reason = String(body?.reason || "").trim();
       const expiresAt = body?.expiresAt ? String(body.expiresAt) : null;
       const rawDailyLimit = body?.customDailyLimit !== undefined && body?.customDailyLimit !== null ? Number(body.customDailyLimit) : null;
 
       if (!targetUserId || !featureKey || !reason) {
         return json({ success: false, error: "targetUserId, featureKey and reason are required" }, 400);
+      }
+      if (!["grant", "revoke", "deactivate"].includes(overrideType)) {
+        return json({ success: false, error: "overrideType must be grant, revoke, or deactivate" }, 400);
       }
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUserId)) {
         return json({ success: false, error: "Invalid targetUserId format" }, 400);
@@ -730,20 +762,28 @@ Deno.serve(async (req: Request) => {
       }
 
       if (overrideType === "deactivate" && body?.overrideId) {
-        await supabaseAdmin
+        const { error: deactErr } = await supabaseAdmin
           .from("student_entitlement_overrides")
           .update({ is_active: false, updated_at: new Date().toISOString() })
           .eq("id", String(body.overrideId))
           .eq("user_id", targetUserId);
+        if (deactErr) {
+          console.error("[admin-crm-config] deactivate override failed:", deactErr.message);
+          return json({ success: false, error: "Failed to deactivate entitlement override" }, 500);
+        }
       } else {
-        await supabaseAdmin
+        const { error: clearErr } = await supabaseAdmin
           .from("student_entitlement_overrides")
           .update({ is_active: false, updated_at: new Date().toISOString() })
           .eq("user_id", targetUserId)
           .eq("feature_key", featureKey)
           .eq("is_active", true);
+        if (clearErr) {
+          console.error("[admin-crm-config] clear override failed:", clearErr.message);
+          return json({ success: false, error: "Failed to update existing entitlement override" }, 500);
+        }
 
-        await supabaseAdmin.from("student_entitlement_overrides").insert({
+        const { error: insErr } = await supabaseAdmin.from("student_entitlement_overrides").insert({
           user_id: targetUserId,
           feature_key: featureKey,
           override_type: overrideType,
@@ -754,6 +794,10 @@ Deno.serve(async (req: Request) => {
           granted_by_email: emailLower,
           is_active: true,
         });
+        if (insErr) {
+          console.error("[admin-crm-config] insert override failed:", insErr.message);
+          return json({ success: false, error: "Failed to save entitlement override" }, 500);
+        }
       }
 
       await writeAudit({
@@ -985,11 +1029,12 @@ Deno.serve(async (req: Request) => {
       }
 
       const targetEmailLower = String(targetProfile.email || "").toLowerCase();
-      if (FALLBACK_SUPER_ADMINS.has(targetEmailLower) && targetRole !== "admin" && targetRole !== "super_admin") {
+      if (superAdminEmails.has(targetEmailLower) && targetRole !== "admin" && targetRole !== "super_admin") {
         return json({ success: false, error: "Primary Super Admin cannot be demoted" }, 403);
       }
 
       const profileRole = targetRole === "admin" || targetRole === "super_admin" ? "admin" : "student";
+      const appMetadataRole = targetRole === "super_admin" ? "super_admin" : profileRole;
       const staffRole = targetRole === "student" ? null : targetRole;
       const staffStatus = targetRole === "student" ? null : "active";
 
@@ -1008,11 +1053,13 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "Failed to update user role" }, 500);
       }
 
-      try {
-        await supabaseAdmin.auth.admin.updateUserById(targetUserId, {
-          app_metadata: { role: profileRole, staff_role: staffRole },
-        });
-      } catch {}
+      const { error: authUpdErr } = await supabaseAdmin.auth.admin.updateUserById(targetUserId, {
+        app_metadata: { role: appMetadataRole, staff_role: staffRole },
+      });
+      if (authUpdErr) {
+        console.error("[admin-crm-config] updateUserById app_metadata failed:", authUpdErr.message);
+        return json({ success: false, error: "Profile role updated, but auth metadata sync failed" }, 500);
+      }
 
       await writeAudit({
         module: "security",
@@ -1021,7 +1068,7 @@ Deno.serve(async (req: Request) => {
         target_id: targetUserId,
         target_user_id: targetUserId,
         reason,
-        details: { targetRole, profileRole },
+        details: { targetRole, profileRole, appMetadataRole },
       });
 
       return json({ success: true, targetUserId, role: profileRole, staffRole });
@@ -1143,13 +1190,20 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "Permission denied: manage_support_tickets" }, 403);
       }
 
-      const ticketId = String(body?.ticketId || "");
+      const ticketId = String(body?.ticketId || "").trim();
       const message = String(body?.message || "").trim();
       const isInternalNote = Boolean(body?.isInternalNote);
-      const nextStatus = body?.status ? String(body.status) : null;
+      const nextStatus = body?.status ? String(body.status).trim().toLowerCase() : null;
+      const allowedStatuses = ["open", "in_progress", "pending", "waiting_on_student", "resolved", "closed"];
 
       if (!ticketId || !message) {
         return json({ success: false, error: "ticketId and message are required" }, 400);
+      }
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ticketId)) {
+        return json({ success: false, error: "Valid ticketId UUID is required" }, 400);
+      }
+      if (nextStatus && !allowedStatuses.includes(nextStatus)) {
+        return json({ success: false, error: "Unsupported ticket status value" }, 400);
       }
 
       const { data: ticket, error: tErr } = await supabaseAdmin

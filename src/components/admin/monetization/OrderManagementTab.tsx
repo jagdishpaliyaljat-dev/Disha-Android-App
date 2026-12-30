@@ -44,6 +44,8 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
   const [selectedOrder, setSelectedOrder] = useState<OrderRecord | null>(null);
   const [actionInProgress, setActionInProgress] = useState<string | null>(null);
   const [pendingApproveOrder, setPendingApproveOrder] = useState<OrderRecord | null>(null);
+  const [pendingRejectOrder, setPendingRejectOrder] = useState<OrderRecord | null>(null);
+  const [rejectReason, setRejectReason] = useState("अमान्य UTR / भुगतान प्राप्त नहीं हुआ");
 
   const filteredOrders = orders.filter((o) => {
     if (filter === "paid" && o.status !== "PAID") return false;
@@ -85,36 +87,53 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
     }
   };
 
-  const handleRejectUpi = async (order: OrderRecord) => {
-    const reason = window.prompt("अस्वीकृति का कारण (Reason):", "अमान्य UTR / भुगतान प्राप्त नहीं हुआ");
-    if (!reason) return;
+  const handleRejectUpi = (order: OrderRecord) => {
+    setRejectReason("अमान्य UTR / भुगतान प्राप्त नहीं हुआ");
+    setPendingRejectOrder(order);
+  };
+
+  const confirmRejectUpi = async () => {
+    if (!pendingRejectOrder) return;
+    const order = pendingRejectOrder;
+    const reason = rejectReason.trim() || "अमान्य UTR / भुगतान प्राप्त नहीं हुआ";
     setActionInProgress(order.order_id);
-    const res = await rejectStudentOrder(order.order_id, reason);
-    setActionInProgress(null);
-    if (res.success) {
-      showToast("ऑर्डर अस्वीकृत कर दिया गया।");
-      onRefresh();
-    } else {
-      showToast(res.error || "अस्वीकृति में त्रुटि हुई", "error");
+    try {
+      const res = await rejectStudentOrder(order.order_id, reason);
+      if (res.success) {
+        showToast("ऑर्डर अस्वीकृत कर दिया गया।");
+        onRefresh();
+      } else {
+        showToast(res.error || "अस्वीकृति में त्रुटि हुई", "error");
+      }
+    } catch (err: any) {
+      showToast(err?.message || "अस्वीकृति में त्रुटि हुई", "error");
+    } finally {
+      setActionInProgress(null);
+      setPendingRejectOrder(null);
     }
   };
 
   const handleReconcile = async (orderId: string) => {
     setActionInProgress(orderId);
-    const res = await reconcileAdminOrder(orderId);
-    setActionInProgress(null);
-    if (res.success) {
-      showToast(res.alreadyPaid ? "ऑर्डर पहले से PAID है।" : "गेटवे से सत्यापन सफल! VIP सक्रिय।");
-      onRefresh();
-    } else {
-      showToast(res.error || "गेटवे पर भुगतान की पुष्टि नहीं हुई।", "error");
+    try {
+      const res = await reconcileAdminOrder(orderId);
+      if (res.success) {
+        showToast(res.alreadyPaid ? "ऑर्डर पहले से PAID है।" : "गेटवे से सत्यापन सफल! VIP सक्रिय।");
+        onRefresh();
+      } else {
+        showToast(res.error || "गेटवे पर भुगतान की पुष्टि नहीं हुई।", "error");
+      }
+    } catch (err: any) {
+      showToast(err?.message || "गेटवे सत्यापन में त्रुटि हुई।", "error");
+    } finally {
+      setActionInProgress(null);
     }
   };
 
   return (
     <div className="space-y-6">
       {/* Filter bar */}
-      <div className="p-4 bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF]">
+      <div className="p-4 bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 p-1 bg-[#F1EFEA] rounded-xl border-[0.75px] border-[#E8E5DF] self-start overflow-x-auto no-scrollbar">
           {(["all", "paid", "pending", "failed", "refunded"] as const).map((tab) => (
             <button
@@ -129,6 +148,16 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
               {tab}
             </button>
           ))}
+        </div>
+        <div className="relative w-full sm:w-64">
+          <Search className="w-3.5 h-3.5 text-[#7D7C76] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search order ID, email, UTR..."
+            className="w-full pl-8 pr-3 py-2 text-xs bg-[#FAF9F7] border border-[#E8E5DF] rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0E5A46]"
+          />
         </div>
       </div>
 
@@ -430,6 +459,54 @@ export const OrderManagementTab: React.FC<OrderManagementTabProps> = ({
         onConfirm={confirmApproveUpi}
         onClose={() => setPendingApproveOrder(null)}
       />
+
+      {pendingRejectOrder && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+          onClick={() => setPendingRejectOrder(null)}
+        >
+          <div
+            className="bg-white rounded-2xl border border-[#E8E5DF] max-w-md w-full p-5 space-y-4 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div>
+              <h3 className="text-sm font-bold text-[#111110]">UPI ऑर्डर अस्वीकृत करें</h3>
+              <p className="text-xs text-[#7D7C76] mt-1">
+                Order: <span className="font-mono">{pendingRejectOrder.order_id}</span>
+              </p>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#4A4A46] mb-1">
+                अस्वीकृति का कारण (Reason)
+              </label>
+              <input
+                type="text"
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                placeholder="अमान्य UTR / भुगतान प्राप्त नहीं हुआ"
+                className="w-full px-3 py-2 text-xs bg-[#FAF9F7] border border-[#E8E5DF] rounded-xl focus:outline-none focus:ring-1 focus:ring-[#B8422B]"
+              />
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setPendingRejectOrder(null)}
+                className="px-3 py-1.5 rounded-xl border border-[#E8E5DF] text-xs font-semibold text-[#4A4A46] hover:bg-[#FAF9F7] cursor-pointer"
+              >
+                रद्द करें
+              </button>
+              <button
+                type="button"
+                disabled={actionInProgress === pendingRejectOrder.order_id}
+                onClick={confirmRejectUpi}
+                className="px-3 py-1.5 rounded-xl bg-[#B8422B] text-white text-xs font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer"
+              >
+                {actionInProgress === pendingRejectOrder.order_id ? "Processing..." : "अस्वीकृत करें"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -73,8 +73,9 @@ function corsHeaders(origin: string | null): Record<string, string> {
 const rateLimitHits = new Map<string, { start: number; count: number }>();
 async function isRateLimitedIp(req: Request, limitPerMinute: number): Promise<boolean> {
   const ip =
+    req.headers.get("cf-connecting-ip")?.trim() ||
+    req.headers.get("x-real-ip")?.trim() ||
     (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
-    req.headers.get("cf-connecting-ip") ||
     "unknown";
   const url = Deno.env.get("SUPABASE_URL") || "";
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -157,6 +158,46 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action || "");
 
+    const isSuperOrAdmin =
+      user.app_metadata?.role === "admin" ||
+      user.app_metadata?.role === "super_admin" ||
+      ["admin", "super_admin"].includes(staffRole) ||
+      ["admin", "super_admin"].includes(String(callerProfile?.role || "").toLowerCase()) ||
+      adminEmails.has(String(user.email || "").toLowerCase());
+    const canManageFinance = isSuperOrAdmin || staffRole === "finance_manager";
+    const canManageMonetization = isSuperOrAdmin || staffRole === "monetization_manager";
+
+    const json = (payload: unknown, status = 200) =>
+      new Response(JSON.stringify(payload), {
+        status,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+
+    const ADMIN_ONLY_ACTIONS = new Set([
+      "grant_vip", "revoke_vip", "extend_subscription", "cancel_subscription",
+      "delete_coupon", "delete_campaign", "test_gateway",
+    ]);
+    const FINANCE_ACTIONS = new Set([
+      "list", "list_subscriptions", "list_refunds", "initiate_refund", "sync_refund_status",
+      "batch_reconcile", "reconcile_order", "approve", "reject", "list_invoices",
+      "list_webhook_events", "list_audit_logs",
+    ]);
+    const MONETIZATION_ACTIONS = new Set([
+      "list_coupons", "create_coupon", "update_coupon", "list_campaigns",
+      "create_campaign", "update_campaign", "list_referrals", "update_referral_reward",
+      "list_abandoned_checkouts", "send_recovery_alert", "list_business_alerts",
+      "acknowledge_alert", "queue_renewal_reminder",
+    ]);
+    if (ADMIN_ONLY_ACTIONS.has(action) && !isSuperOrAdmin) {
+      return json({ error: "Admin or Super Admin role required for this action" }, 403);
+    }
+    if (FINANCE_ACTIONS.has(action) && !canManageFinance) {
+      return json({ error: "Finance Manager or Admin role required for this action" }, 403);
+    }
+    if (MONETIZATION_ACTIONS.has(action) && !canManageMonetization) {
+      return json({ error: "Monetization Manager or Admin role required for this action" }, 403);
+    }
+
     // ---- Gateway credentials & environment ----
     const cashfreeAppId = (Deno.env.get("CASHFREE_APP_ID") || "").trim();
     const cashfreeSecret = (Deno.env.get("CASHFREE_SECRET_KEY") || "").trim();
@@ -173,12 +214,6 @@ Deno.serve(async (req: Request) => {
     const baseUrl = cashfreeEnv === "SANDBOX" || cashfreeEnv === "TEST"
       ? "https://sandbox.cashfree.com/pg"
       : "https://api.cashfree.com/pg";
-
-    const json = (payload: unknown, status = 200) =>
-      new Response(JSON.stringify(payload), {
-        status,
-        headers: { ...cors, "Content-Type": "application/json" },
-      });
 
     // ---- 1. LIST ORDERS (filterable, searchable, rich columns) ----
     if (action === "list") {
@@ -437,11 +472,12 @@ Deno.serve(async (req: Request) => {
 
     if (action === "extend_subscription") {
       const userId = String(body?.userId || "").trim();
-      const days = Number(body?.days);
+      const rawDays = Number(body?.days);
       const reason = String(body?.reason || "Admin granted extension");
-      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId) || !Number.isFinite(days) || days <= 0) {
-        return json({ error: "Invalid user UUID or days for subscription extension" }, 400);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId) || !Number.isFinite(rawDays) || rawDays < 1 || rawDays > 3650) {
+        return json({ error: "Invalid user UUID or days (1..3650) for subscription extension" }, 400);
       }
+      const days = Math.trunc(rawDays);
 
       const { data: res, error } = await supabaseAdmin.rpc("extend_user_subscription", {
         p_user_id: userId,
@@ -508,6 +544,12 @@ Deno.serve(async (req: Request) => {
       if (orderErr || !order) return json({ error: "Order not found" }, 404);
       if (order.status !== "PAID") return json({ error: "Only PAID orders can be refunded" }, 400);
 
+      const alreadyRefunded = Number(order.refunded_amount || 0);
+      const remainingRefundable = Number(order.amount || 0) - alreadyRefunded;
+      if (!Number.isFinite(remainingRefundable) || amount > remainingRefundable + 0.01) {
+        return json({ error: "Refund amount exceeds remaining refundable balance" }, 400);
+      }
+
       let cfRefundId: string | null = null;
       let cfRefundRef: string | null = null;
 
@@ -532,10 +574,11 @@ Deno.serve(async (req: Request) => {
               refund_note: reason,
               refund_speed: "STANDARD",
             }),
+            signal: AbortSignal.timeout(15000),
           });
           const cfData = await cfRes.json().catch(() => ({}));
           if (!cfRes.ok || !cfData.cf_refund_id) {
-            console.error("[admin-manage-orders] Cashfree refund API failed:", cfRes.status, cfData);
+            console.error("[admin-manage-orders] Cashfree refund API failed:", cfRes.status, cfData?.code || cfData?.message);
             return json({ error: "Cashfree refund API rejected or failed. No local refund recorded." }, 502);
           }
           cfRefundId = String(cfData.cf_refund_id);
@@ -554,8 +597,11 @@ Deno.serve(async (req: Request) => {
       });
 
       if (rpcErr) {
-        console.error("[admin-manage-orders] initiate_order_refund error:", rpcErr.message);
-        return json({ error: "Refund recording failed" }, 500);
+        console.error(
+          "[admin-manage-orders] CRITICAL: initiate_order_refund DB RPC failed after gateway call:",
+          { orderId, cfRefundId, cfRefundRef, error: rpcErr.message }
+        );
+        return json({ error: "Refund recording failed — please reconcile manually with gateway refund ID" }, 500);
       }
 
       if (cfRefundRef && cfRefundId) {
@@ -582,6 +628,7 @@ Deno.serve(async (req: Request) => {
           "x-client-id": cashfreeAppId,
           "x-client-secret": cashfreeSecret,
         },
+        signal: AbortSignal.timeout(15000),
       });
       const cfData = await cfRes.json().catch(() => ({}));
       if (!cfRes.ok) {
@@ -601,7 +648,7 @@ Deno.serve(async (req: Request) => {
           .eq("refund_id", refundId);
       }
 
-      return json({ success: true, status: cfStatus, data: cfData });
+      return json({ success: true, status: cfStatus });
     }
 
     // ---- 5. BATCH RECONCILIATION ----
@@ -632,7 +679,10 @@ Deno.serve(async (req: Request) => {
 
       for (const order of orders) {
         try {
-          const res = await fetch(`${baseUrl}/orders/${encodeURIComponent(order.order_id)}`, { headers: cfHeaders });
+          const res = await fetch(`${baseUrl}/orders/${encodeURIComponent(order.order_id)}`, {
+            headers: cfHeaders,
+            signal: AbortSignal.timeout(15000),
+          });
           if (!res.ok) {
             summary.errors++;
             continue;
@@ -643,7 +693,10 @@ Deno.serve(async (req: Request) => {
           if (gwStatus === "PAID") {
             let paidPayment: any = null;
             try {
-              const pRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(order.order_id)}/payments`, { headers: cfHeaders });
+              const pRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(order.order_id)}/payments`, {
+                headers: cfHeaders,
+                signal: AbortSignal.timeout(15000),
+              });
               if (pRes.ok) {
                 const pList = await pRes.json().catch(() => []);
                 if (Array.isArray(pList)) {
@@ -792,7 +845,16 @@ Deno.serve(async (req: Request) => {
         if (!Number.isFinite(dv) || dv <= 0) {
           return json({ error: "discount_value must be a positive number" }, 400);
         }
-        if ((sanitizedUpdates.discount_type || rawUpdates.discount_type) === "PERCENTAGE" && dv > 100) {
+        let effectiveDiscountType = sanitizedUpdates.discount_type || rawUpdates.discount_type;
+        if (!effectiveDiscountType) {
+          const { data: existingCoupon } = await supabaseAdmin
+            .from("coupons")
+            .select("discount_type")
+            .eq("id", id)
+            .maybeSingle();
+          effectiveDiscountType = existingCoupon?.discount_type;
+        }
+        if (effectiveDiscountType === "PERCENTAGE" && dv > 100) {
           return json({ error: "Percentage discount cannot exceed 100" }, 400);
         }
         sanitizedUpdates.discount_value = dv;
@@ -1045,6 +1107,7 @@ Deno.serve(async (req: Request) => {
       const gwRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(targetOrderId)}`, {
         method: "GET",
         headers: cfHeaders,
+        signal: AbortSignal.timeout(15000),
       });
       if (!gwRes.ok) return json({ error: "Gateway lookup failed", gatewayStatus: gwRes.status }, 502);
       const gw = await gwRes.json().catch(() => ({}));
@@ -1072,6 +1135,7 @@ Deno.serve(async (req: Request) => {
         const payRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(targetOrderId)}/payments`, {
           method: "GET",
           headers: cfHeaders,
+          signal: AbortSignal.timeout(15000),
         });
         if (payRes.ok) {
           const payList = await payRes.json().catch(() => []);
@@ -1124,6 +1188,7 @@ Deno.serve(async (req: Request) => {
           "x-client-id": cashfreeAppId,
           "x-client-secret": cashfreeSecret,
         },
+        signal: AbortSignal.timeout(15000),
       });
       const payload = await response.json().catch(() => ({}));
       const credentialsAccepted =

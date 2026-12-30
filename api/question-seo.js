@@ -38,16 +38,20 @@ export default async function handler(req, res) {
   const cleanId = rawId.split("?")[0].trim();
   const isUserCustomQuestion = /^usr-q-/i.test(cleanId);
   const canonicalUrl = `${SITE_URL}/question/${encodeURIComponent(cleanId)}`;
-  const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://eaidivceejkdqsshlraj.supabase.co";
+  const supabaseUrl =
+    process.env.SUPABASE_URL ||
+    process.env.VITE_SUPABASE_URL ||
+    "https://eaidivceejkdqsshlraj.supabase.co";
   const supabaseKey =
+    process.env.SUPABASE_ANON_KEY ||
     process.env.VITE_SUPABASE_ANON_KEY ||
     "sb_publishable_HSl8o7bm-TQMIFbEnbp7TA_TfBfiv_0";
 
   let row = null;
   const fetchRow = async (cols) => {
     const resp = await fetch(
-      // deleted_at=is.null: soft-deleted questions must never be served to crawlers
-      `${supabaseUrl}/rest/v1/questions?select=${cols}&deleted_at=is.null&id=eq.${encodeURIComponent(
+      // deleted_at=is.null & verified filter: soft-deleted or unverified questions must never be served to crawlers
+      `${supabaseUrl}/rest/v1/questions?select=${cols}&deleted_at=is.null&or=(verified.is.null,verified.eq.true)&id=eq.${encodeURIComponent(
         cleanId
       )}&limit=1`,
       {

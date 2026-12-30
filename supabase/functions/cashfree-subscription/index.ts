@@ -51,8 +51,9 @@ function json(body: unknown, status: number, cors: Record<string, string>): Resp
 const rateLimitHits = new Map<string, { start: number; count: number }>();
 function isRateLimitedIp(req: Request, limitPerMinute: number): boolean {
   const ip =
+    req.headers.get("cf-connecting-ip")?.trim() ||
+    req.headers.get("x-real-ip")?.trim() ||
     (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
-    req.headers.get("cf-connecting-ip") ||
     "unknown";
   const now = Date.now();
   const entry = rateLimitHits.get(ip);
@@ -158,6 +159,7 @@ Deno.serve(async (req: Request) => {
     const cfResponse = await fetch(`${baseUrl}/subscriptions/${encodeURIComponent(subscriptionId)}`, {
       method: "GET",
       headers,
+      signal: AbortSignal.timeout(15000),
     });
     const cfSub = await cfResponse.json().catch(() => ({}));
     if (!cfResponse.ok) {
@@ -252,6 +254,7 @@ Deno.serve(async (req: Request) => {
           method: "POST",
           headers,
           body: JSON.stringify({ subscription_id: subscriptionId, action: "CANCEL" }),
+          signal: AbortSignal.timeout(15000),
         }
       );
       await manageResponse.json().catch(() => ({}));

@@ -42,8 +42,9 @@ function corsHeaders(origin: string | null): Record<string, string> {
 const rateLimitHits = new Map<string, { start: number; count: number }>();
 function isRateLimitedIp(req: Request, limitPerMinute: number): boolean {
   const ip =
+    req.headers.get("cf-connecting-ip")?.trim() ||
+    req.headers.get("x-real-ip")?.trim() ||
     (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
-    req.headers.get("cf-connecting-ip") ||
     "unknown";
   const now = Date.now();
   const entry = rateLimitHits.get(ip);
@@ -200,6 +201,7 @@ Deno.serve(async (req: Request) => {
           "x-client-id": cashfreeAppId,
           "x-client-secret": cashfreeSecret,
         },
+        signal: AbortSignal.timeout(15000),
       });
       const cfSub = await cfSubRes.json().catch(() => ({}));
       const authStatus = String(cfSub.authorization_details?.authorization_status || "").toUpperCase();
@@ -254,6 +256,7 @@ Deno.serve(async (req: Request) => {
     const cfResponse = await fetch(`${baseUrl}/orders/${encodeURIComponent(orderId)}`, {
       method: "GET",
       headers: cfHeaders,
+      signal: AbortSignal.timeout(15000),
     });
     const cfOrder = await cfResponse.json().catch(() => ({}));
 
@@ -280,6 +283,7 @@ Deno.serve(async (req: Request) => {
       const payRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(orderId)}/payments`, {
         method: "GET",
         headers: cfHeaders,
+        signal: AbortSignal.timeout(15000),
       });
       if (payRes.ok) {
         const payList = await payRes.json().catch(() => []);

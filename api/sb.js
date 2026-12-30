@@ -1,4 +1,10 @@
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://eaidivceejkdqsshlraj.supabase.co';
+function getSupabaseUrl() {
+  return (
+    process.env.SUPABASE_URL ||
+    process.env.VITE_SUPABASE_URL ||
+    'https://eaidivceejkdqsshlraj.supabase.co'
+  ).replace(/\/+$/, '');
+}
 
 const ALLOWED_ORIGINS = new Set([
   'https://dishapyq.online',
@@ -40,7 +46,7 @@ const ALLOWED_FUNCTION_NAMES = new Set([
 
 function isAllowedProxyPath(subPath) {
   if (ALLOWED_PROXY_PREFIXES.some((p) => subPath.startsWith(p))) return true;
-  const fnMatch = /^functions\/v1\/([a-z0-9-]+)/i.exec(subPath);
+  const fnMatch = /^functions\/v1\/([a-z0-9-]+)(?:\/|$)/i.exec(subPath);
   return Boolean(fnMatch && ALLOWED_FUNCTION_NAMES.has(fnMatch[1].toLowerCase()));
 }
 
@@ -65,6 +71,7 @@ function clientIp(req) {
   const headers = req.headers || {};
   return (
     String(headers['cf-connecting-ip'] || '').trim() ||
+    String(headers['x-real-ip'] || '').trim() ||
     String(headers['x-forwarded-for'] || '').split(',')[0].trim() ||
     'unknown'
   );
@@ -95,8 +102,33 @@ export default async function handler(req, res) {
 
   try {
     const rawPath = req.query?.__sbpath;
-    const subPath = Array.isArray(rawPath) ? rawPath.join('/') : String(rawPath || '').replace(/^\/+/, '');
-    if (!subPath || subPath.includes('..')) {
+    const rawSubPath = Array.isArray(rawPath) ? rawPath.join('/') : String(rawPath || '').replace(/^\/+/, '');
+    if (!rawSubPath) {
+      return res.status(400).json({ error: 'Invalid Supabase proxy path' });
+    }
+
+    // Percent-decode recursively (max 3 passes) and reject malformed encoding or traversal/control chars
+    let decodedPath = rawSubPath;
+    for (let i = 0; i < 3; i++) {
+      let next;
+      try {
+        next = decodeURIComponent(decodedPath);
+      } catch {
+        return res.status(400).json({ error: 'Malformed Supabase proxy path' });
+      }
+      if (next === decodedPath) break;
+      decodedPath = next;
+    }
+    const subPath = decodedPath.replace(/^\/+/, '');
+    if (
+      !subPath ||
+      subPath.includes('..') ||
+      subPath.includes('\\') ||
+      subPath.includes('?') ||
+      subPath.includes('#') ||
+      subPath.includes('\0') ||
+      /[\u0000-\u001f\u007f]/.test(subPath)
+    ) {
       return res.status(400).json({ error: 'Invalid Supabase proxy path' });
     }
     if (!isAllowedProxyPath(subPath)) {
@@ -125,8 +157,8 @@ export default async function handler(req, res) {
       } catch {
         // Keep the raw key if it is not valid percent-encoding.
       }
-      if (key === 'path' && String(v) === subPath) return;
-      if (key.includes('/') || key.toLowerCase().includes('%2f') || key === subPath) return;
+      if (key === 'path' && (String(v) === subPath || String(v) === rawSubPath)) return;
+      if (key.includes('/') || key.toLowerCase().includes('%2f') || key === subPath || key === rawSubPath) return;
       params.append(key, String(v));
     };
 
@@ -146,7 +178,7 @@ export default async function handler(req, res) {
       }
     }
     const qs = params.toString();
-    const targetUrl = `${SUPABASE_URL}/${subPath}${qs ? `?${qs}` : ''}`;
+    const targetUrl = `${getSupabaseUrl()}/${subPath}${qs ? `?${qs}` : ''}`;
 
     const headers = {};
     for (const h of FORWARD_REQ_HEADERS) {
@@ -164,10 +196,17 @@ export default async function handler(req, res) {
         : {}),
     };
     if (method !== 'GET' && method !== 'HEAD' && req.body !== undefined && req.body !== null) {
-      fetchOpts.body =
-        typeof req.body === 'string' || Buffer.isBuffer(req.body)
-          ? req.body
-          : JSON.stringify(req.body);
+      if (typeof req.body === 'string' || Buffer.isBuffer(req.body)) {
+        fetchOpts.body = req.body;
+      } else if (req.body instanceof Uint8Array) {
+        fetchOpts.body = req.body;
+      } else if (ArrayBuffer.isView(req.body)) {
+        fetchOpts.body = new Uint8Array(req.body.buffer, req.body.byteOffset, req.body.byteLength);
+      } else if (req.body instanceof ArrayBuffer) {
+        fetchOpts.body = new Uint8Array(req.body);
+      } else {
+        fetchOpts.body = JSON.stringify(req.body);
+      }
     }
 
     const upstream = await fetch(targetUrl, fetchOpts);
@@ -214,9 +253,9 @@ export default async function handler(req, res) {
     const buf = Buffer.from(await upstream.arrayBuffer());
     return res.send(buf);
   } catch (err) {
+    console.error('[api/sb] Upstream proxy error:', err?.message || err);
     return res.status(502).json({
       error: 'Supabase proxy failed to reach upstream',
-      detail: err?.message || 'Unknown error',
     });
   }
 }

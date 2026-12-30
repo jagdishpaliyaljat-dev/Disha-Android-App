@@ -22,6 +22,8 @@ const ALLOWED_ORIGINS = new Set([
   "https://www.dishapyq.online",
   "https://localhost",
   "http://localhost",
+  "http://localhost:5173",
+  "http://localhost:3000",
   "capacitor://localhost",
 ]);
 
@@ -147,8 +149,10 @@ export default async function handler(req, res) {
     return res.status(401).json({ ok: false, error: "Admin authentication required" });
   }
 
-  const clientIp = String(
-    req.headers?.["x-forwarded-for"] || req.socket?.remoteAddress || "unknown"
+  const clientIp = (
+    String(req.headers?.["cf-connecting-ip"] || "").trim() ||
+    String(req.headers?.["x-real-ip"] || "").trim() ||
+    String(req.headers?.["x-forwarded-for"] || req.socket?.remoteAddress || "unknown")
   )
     .split(",")[0]
     .trim();
@@ -206,15 +210,16 @@ export default async function handler(req, res) {
     }
 
     const errText = await ghRes.text().catch(() => "");
+    console.error("[api/publish-r2] GitHub dispatch failed:", ghRes.status, errText.slice(0, 200));
     return res.status(502).json({
       ok: false,
       error: `GitHub dispatch failed (HTTP ${ghRes.status})`,
-      detail: errText.slice(0, 200),
     });
   } catch (err) {
+    console.error("[api/publish-r2] Dispatch error:", err?.message || err);
     return res.status(500).json({
       ok: false,
-      error: err?.message || "Failed to dispatch R2 publish workflow",
+      error: "Failed to dispatch R2 publish workflow",
     });
   }
 }

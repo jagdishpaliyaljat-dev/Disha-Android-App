@@ -413,16 +413,41 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         if (session?.user && session.user.id === activeProfile.id) {
           const emailChanged = Boolean(rawEmail && rawEmail.toLowerCase() !== String(session.user.email || "").toLowerCase());
 
-          // Check/persist phone first so duplicate mobile constraint is caught cleanly
+          const prevProfileDbSnapshot = {
+            display_name: activeProfile.name || null,
+            phone: activeProfile.phone || null,
+            target_exam: activeProfile.targetExam || null,
+            daily_goal_questions: activeProfile.dailyGoalQuestions || 30,
+            photo_url: activeProfile.photoURL || null,
+          };
+
+          // Check/persist phone + profile prefs first so duplicate mobile constraint is caught cleanly
           const profileUpdatePayload: Record<string, any> = {
             display_name: nextName,
             phone: normalizedPhone || null,
+            target_exam: nextExam,
+            daily_goal_questions: nextGoal,
+            photo_url: nextPhotoURL || null,
             updated_at: new Date().toISOString(),
           };
-          const { error: profileDbErr } = await supabase
+          let { error: profileDbErr } = await supabase
             .from("profiles")
             .update(profileUpdatePayload)
             .eq("id", activeProfile.id);
+
+          // Graceful fallback if optional columns (target_exam/daily_goal_questions/photo_url) aren't in DB schema
+          if (profileDbErr && /column .* does not exist/i.test(profileDbErr.message || "")) {
+            const corePayload = {
+              display_name: nextName,
+              phone: normalizedPhone || null,
+              updated_at: new Date().toISOString(),
+            };
+            const retryRes = await supabase
+              .from("profiles")
+              .update(corePayload)
+              .eq("id", activeProfile.id);
+            profileDbErr = retryRes.error;
+          }
 
           if (profileDbErr) {
             if (/duplicate|unique|23505/i.test(profileDbErr.message || "")) {
@@ -440,6 +465,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               full_name: nextName,
               phone: normalizedPhone || null,
               avatar_url: nextPhotoURL || null,
+              target_exam: nextExam,
+              daily_goal_questions: nextGoal,
             },
           };
           if (emailChanged) {
@@ -448,6 +475,16 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
           const { data: authUpdateData, error: authErr } = await supabase.auth.updateUser(authPayload);
           if (authErr) {
+            // Roll back profiles row cleanly so auth metadata and profiles table don't diverge
+            await supabase
+              .from("profiles")
+              .update({
+                display_name: prevProfileDbSnapshot.display_name,
+                phone: prevProfileDbSnapshot.phone,
+                updated_at: new Date().toISOString(),
+              })
+              .eq("id", activeProfile.id)
+              .then(undefined, () => {});
             setEditProfileError(authErr.message || "Unable to link email or mobile.");
             setIsSavingProfile(false);
             return;
@@ -495,6 +532,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
     };
     setActiveProfile(updated);
     saveUserProfile(updated);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("disha_profile_updated", { detail: updated }));
+    }
     onUpdateProfile?.(updated);
     onUpdateSettings({ dailyGoal: nextGoal });
     setShowEditProfileModal(false);

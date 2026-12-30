@@ -236,7 +236,7 @@ export const CashfreeIntelligenceTab: React.FC<CashfreeIntelligenceTabProps> = (
           <div className="text-[11px] text-[#7D7C76] flex items-center justify-between">
             <span>Last Webhook Event:</span>
             <span className="font-mono text-xs font-bold text-[#4A4A46]">
-              {webhookHealth.lastEventType || "PAYMENT_SUCCESS"}
+              {webhookHealth.lastEventType || (webhookHealth.totalReceived > 0 ? "—" : "None received yet")}
             </span>
           </div>
         </div>

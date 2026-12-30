@@ -81,10 +81,13 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
   const extractionCancelledRef = useRef(false);
 
   useEffect(() => {
+    if (!isOpen) {
+      extractionCancelledRef.current = true;
+    }
     return () => {
       extractionCancelledRef.current = true;
     };
-  }, []);
+  }, [isOpen]);
   const [isMatching, setIsMatching] = useState(false);
   const [matchingStatusText, setMatchingStatusText] = useState("");
   const [activeMetadata, setActiveMetadata] = useState<ExamMetadata | null>(null);
@@ -115,6 +118,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
     const allQuestions: ExtractedQuestionDraft[] = [];
     const failedPages: number[] = [];
     const emptyPages: number[] = [];
+    let lastUsedModel = "server-default";
 
     try {
       if (files && files.length > 0) {
@@ -154,6 +158,9 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
 
           const questionsBeforePage = allQuestions.length;
           const data = await response.json();
+          if (typeof data?.model === "string" && data.model.trim()) {
+            lastUsedModel = data.model.trim();
+          }
           if (data.requiresApiKey) {
             setExtractionError(
               data.error || "AI extraction abhi uplabdh nahi hai. Thodi der baad try karein."
@@ -187,6 +194,9 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
 
         if (response && response.ok) {
           const data = await response.json();
+          if (typeof data?.model === "string" && data.model.trim()) {
+            lastUsedModel = data.model.trim();
+          }
           if (Array.isArray(data.questions) && data.questions.length > 0) {
             allQuestions.push(...data.questions);
           }
@@ -226,7 +236,7 @@ export const ExamPaperAnalyzerModal: React.FC<ExamPaperAnalyzerModalProps> = ({
 
         recordAIUsage({
           queryType: "exam_ocr_extraction",
-          model: "gemini-2.0-flash",
+          model: lastUsedModel,
           latencyMs: Date.now() - extractionStartTime,
           inputChars: rawText ? rawText.length : 1500,
           outputChars: JSON.stringify(normalized).length,

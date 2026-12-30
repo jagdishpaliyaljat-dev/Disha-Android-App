@@ -24,6 +24,7 @@ export interface VideoMetaLite {
   title: string
   channel: string
   thumbnail: string
+  durationSec?: number
 }
 
 export async function fetchVideoMeta(videoId: string): Promise<VideoMetaLite> {
@@ -56,6 +57,11 @@ function extractJson(text: string): string {
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ' ')
 }
 
+export interface ServerBillingInfo {
+  coinsCharged?: number
+  coinBalance?: number
+}
+
 export interface GenerateInput {
   videoId: string
   url: string
@@ -68,7 +74,9 @@ export interface GenerateInput {
   personalKey?: string
   /** Optional pre-fetched oEmbed metadata from the preview card so we skip
    *  a duplicate network round-trip before starting generation. */
-  initialMeta?: { title?: string; channel?: string }
+  initialMeta?: { title?: string; channel?: string; durationSec?: number }
+  /** Optional callback fired when ai-gateway returns authoritative billing info. */
+  onServerBilling?: (billing: ServerBillingInfo) => void
 }
 
 interface GatewayPayload {
@@ -78,6 +86,9 @@ interface GatewayPayload {
   hasCaptions?: boolean
   geminiAvailable?: boolean
   chunkCount?: number
+  durationSec?: number
+  coinsCharged?: number
+  coinBalance?: number
   unlimitedByCoins?: boolean
   endReached?: boolean
   provider?: string
@@ -255,16 +266,25 @@ async function generateDirectWithUserKey(
       }
       const text = (data?.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? '').join('')
       if (!text.trim()) throw new AppError('AI_FAILED', 'AI ne khali jawab diya. Dobara try karo.')
+      const knownDuration = Math.max(0, Number(input.initialMeta?.durationSec || meta.durationSec || 0))
       const notes = normalizeGeneratedNotes(parseGatewayJson(text), {
         videoId: input.videoId,
         title: meta.title || 'YouTube video',
         channel: meta.channel,
         thumbnail: meta.thumbnail,
-        durationSec: 0,
+        durationSec: knownDuration,
         language,
         style,
         mcqCount
       })
+      if (!notes.durationSec) {
+        const inferred = Math.max(
+          0,
+          ...notes.sections.map((s) => Number(s.startTime) || 0),
+          ...notes.mcqs.map((m) => Number(m.timestamp) || 0)
+        )
+        if (inferred > 0) notes.durationSec = inferred
+      }
       assertNotes(notes)
       return notes
     }
@@ -331,7 +351,8 @@ export async function generateNotesViaGateway(
         videoId: input.videoId,
         title: input.initialMeta!.title!.trim(),
         channel: (input.initialMeta?.channel || '').trim(),
-        thumbnail: youtubeThumb(input.videoId)
+        thumbnail: youtubeThumb(input.videoId),
+        durationSec: input.initialMeta?.durationSec
       })
     : fetchVideoMeta(input.videoId)
 
@@ -339,13 +360,14 @@ export async function generateNotesViaGateway(
   if (input.personalKey?.trim()) {
     onProgress?.(0, 1)
     const meta = await metaPromise
+    const knownDuration = Math.max(0, Number(input.initialMeta?.durationSec || meta.durationSec || 0))
     const prompt = buildNotesPrompt({
       language,
       style,
       mcqCount,
       videoTitle: meta.title,
       channel: meta.channel,
-      durationSec: 0
+      durationSec: knownDuration
     })
     const notes = await generateDirectWithUserKey(input, prompt, meta)
     onProgress?.(1, 1)
@@ -369,6 +391,27 @@ export async function generateNotesViaGateway(
     maxOutputTokens
   })
 
+  const reportBilling = (p: GatewayPayload | null | undefined) => {
+    if (!p) return
+    const coinsCharged = typeof p.coinsCharged === 'number' && Number.isFinite(p.coinsCharged) ? p.coinsCharged : undefined
+    const coinBalance = typeof p.coinBalance === 'number' && Number.isFinite(p.coinBalance) ? p.coinBalance : undefined
+    if (coinsCharged !== undefined || coinBalance !== undefined) {
+      input.onServerBilling?.({ coinsCharged, coinBalance })
+    }
+  }
+
+  const inferDuration = (notes: NotesData): NotesData => {
+    if ((notes.durationSec ?? 0) > 0) return notes
+    const inferred = Math.max(
+      0,
+      ...notes.sections.map((s) => Number(s.startTime) || 0),
+      ...notes.mcqs.map((m) => Number(m.timestamp) || 0)
+    )
+    if (inferred > 0) notes.durationSec = inferred
+    return notes
+  }
+
+  const initialDuration = Math.max(0, Number(input.initialMeta?.durationSec || 0))
   // Kick off lightweight plan check in parallel with metadata fetch (zero waterfall).
   const placeholderPrompt = buildNotesPrompt({
     language,
@@ -376,7 +419,7 @@ export async function generateNotesViaGateway(
     mcqCount,
     videoTitle: input.initialMeta?.title?.trim() || '',
     channel: (input.initialMeta?.channel || '').trim(),
-    durationSec: 0
+    durationSec: initialDuration
   })
   const planPromise = gatewayPost({ ...makeBaseBody(placeholderPrompt), mode: 'plan' }, input.signal).catch((err) => {
     if (err instanceof AppError && (err.code === 'RATE_LIMITED' || err.code === 'API_KEY_INVALID')) throw err
@@ -384,13 +427,18 @@ export async function generateNotesViaGateway(
   })
 
   const [meta, plan] = await Promise.all([metaPromise, planPromise])
+  reportBilling(plan)
+  const resolvedDuration = Math.max(
+    0,
+    Number(plan?.durationSec || input.initialMeta?.durationSec || meta.durationSec || 0)
+  )
   const fullPrompt = buildNotesPrompt({
     language,
     style,
     mcqCount,
     videoTitle: meta.title,
     channel: meta.channel,
-    durationSec: 0
+    durationSec: resolvedDuration
   })
   const baseBody = makeBaseBody(fullPrompt)
   const normalizeOpts = {
@@ -398,7 +446,7 @@ export async function generateNotesViaGateway(
     title: meta.title || 'YouTube video',
     channel: meta.channel,
     thumbnail: meta.thumbnail,
-    durationSec: 0,
+    durationSec: resolvedDuration,
     language,
     style,
     mcqCount
@@ -422,6 +470,7 @@ export async function generateNotesViaGateway(
             { ...makeBaseBody(chunkPrompt), mode: 'chunk', chunkIndex: idx, chunkCount: total },
             input.signal
           )
+          reportBilling(chunkPayload)
           return parseGatewayJson(chunkPayload.text)
         } catch (err) {
           lastErr = err
@@ -445,7 +494,7 @@ export async function generateNotesViaGateway(
           mcqCount,
           videoTitle: meta.title,
           channel: meta.channel,
-          durationSec: 0,
+          durationSec: resolvedDuration,
           chunkContext: { index: idx, total }
         })
         try {
@@ -471,9 +520,11 @@ export async function generateNotesViaGateway(
       const skipped = total - goodRaws.length
       onNotice?.(`${skipped} chhota hissa skip hua (timeout), baaki poore notes & MCQs taiyaar hain!`)
     }
-    const notes = normalizeGeneratedNotes(
-      mergeChunkRaws(goodRaws, typeof mcqCount === 'number' ? mcqCount : undefined),
-      normalizeOpts
+    const notes = inferDuration(
+      normalizeGeneratedNotes(
+        mergeChunkRaws(goodRaws, typeof mcqCount === 'number' ? mcqCount : undefined),
+        normalizeOpts
+      )
     )
     assertNotes(notes)
     return notes
@@ -481,7 +532,14 @@ export async function generateNotesViaGateway(
 
   // No usable captions: one-shot native Gemini watch via the Admin pool.
   const payload = await gatewayPost(baseBody, input.signal)
-  const notes = normalizeGeneratedNotes(parseGatewayJson(payload.text), normalizeOpts)
+  reportBilling(payload)
+  const finalDuration = Math.max(resolvedDuration, Number(payload.durationSec || 0))
+  const notes = inferDuration(
+    normalizeGeneratedNotes(parseGatewayJson(payload.text), {
+      ...normalizeOpts,
+      durationSec: finalDuration
+    })
+  )
   assertNotes(notes)
   return notes
 }

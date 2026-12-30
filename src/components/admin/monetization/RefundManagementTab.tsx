@@ -37,10 +37,24 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
 }) => {
   const [showInitiateModal, setShowInitiateModal] = useState(Boolean(targetOrderForRefund));
   const [selectedOrderId, setSelectedOrderId] = useState(targetOrderForRefund?.order_id || "");
-  const [refundAmount, setRefundAmount] = useState(targetOrderForRefund?.amount || 0);
+  const [refundAmount, setRefundAmount] = useState(() =>
+    targetOrderForRefund
+      ? Math.max(0, targetOrderForRefund.amount - (targetOrderForRefund.refunded_amount || 0))
+      : 0
+  );
   const [refundReason, setRefundReason] = useState("Accidental duplicate purchase");
   const [isSubmittingRefund, setIsSubmittingRefund] = useState(false);
   const [syncingId, setSyncingId] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (targetOrderForRefund) {
+      setShowInitiateModal(true);
+      setSelectedOrderId(targetOrderForRefund.order_id);
+      setRefundAmount(
+        Math.max(0, targetOrderForRefund.amount - (targetOrderForRefund.refunded_amount || 0))
+      );
+    }
+  }, [targetOrderForRefund]);
 
   const paidOrders = orders.filter((o) => o.status === "PAID");
 
@@ -59,16 +73,20 @@ export const RefundManagementTab: React.FC<RefundManagementTabProps> = ({
       return;
     }
     setIsSubmittingRefund(true);
-    const res = await initiateRefund(selectedOrderId, refundAmount, refundReason);
-    setIsSubmittingRefund(false);
-
-    if (res.success) {
-      showToast("रिफंड प्रक्रिया शुरू हो गई!");
-      setShowInitiateModal(false);
-      if (onCloseTargetOrder) onCloseTargetOrder();
-      onRefresh();
-    } else {
-      showToast(res.error || "रिफंड शुरू करने में त्रुटि हुई", "error");
+    try {
+      const res = await initiateRefund(selectedOrderId, refundAmount, refundReason);
+      if (res.success) {
+        showToast("रिफंड प्रक्रिया शुरू हो गई!");
+        setShowInitiateModal(false);
+        if (onCloseTargetOrder) onCloseTargetOrder();
+        onRefresh();
+      } else {
+        showToast(res.error || "रिफंड शुरू करने में त्रुटि हुई", "error");
+      }
+    } catch (err: any) {
+      showToast(err?.message || "रिफंड शुरू करने में त्रुटि हुई", "error");
+    } finally {
+      setIsSubmittingRefund(false);
     }
   };
 

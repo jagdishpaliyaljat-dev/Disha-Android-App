@@ -80,6 +80,7 @@ describe("Doubt Desk & Full Question Editor Suite", () => {
       questionId: "q_test_001",
       questionText: "Sample Question Text",
       studentName: "Pooja",
+      studentUid: "00000000-0000-4000-8000-000000000001",
       issueType: "wrong_explanation",
       studentComment: "Explanation has calculation error",
       reportedAt: new Date().toISOString(),

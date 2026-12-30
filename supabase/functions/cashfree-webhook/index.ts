@@ -95,10 +95,17 @@ async function sha256Hex(input: string): Promise<string> {
 }
 
 /** Stable fingerprint: same logical event always maps to the same key. */
-async function eventFingerprint(eventType: string, orderId: string, paymentId: string, rawBody: string): Promise<string> {
+async function eventFingerprint(
+  eventType: string,
+  orderId: string,
+  paymentId: string,
+  rawBody: string,
+  refundStatus = ""
+): Promise<string> {
+  const statusSuffix = refundStatus ? "|" + refundStatus : "";
   const basis = paymentId
-    ? eventType + "|" + orderId + "|" + paymentId
-    : eventType + "|" + orderId + "|" + (await sha256Hex(rawBody));
+    ? eventType + "|" + orderId + "|" + paymentId + statusSuffix
+    : eventType + "|" + orderId + statusSuffix + "|" + (await sha256Hex(rawBody));
   return sha256Hex(basis);
 }
 
@@ -218,7 +225,11 @@ async function handleSubscriptionEvent(
   // Authoritative re-fetch from Cashfree before any state change.
   const cfResponse = await fetch(
     `${baseUrlFor(cashfreeEnv)}/subscriptions/${encodeURIComponent(subscriptionId)}`,
-    { method: "GET", headers: subscriptionHeaders(cashfreeAppId, cashfreeSecret) }
+    {
+      method: "GET",
+      headers: subscriptionHeaders(cashfreeAppId, cashfreeSecret),
+      signal: AbortSignal.timeout(15000),
+    }
   );
   const cfSub = await cfResponse.json().catch(() => ({}));
 
@@ -314,11 +325,15 @@ async function handleSubscriptionEvent(
     );
 
     // When the gateway gives us an order id, re-verify the PAID amount there.
-    const cfOrderId = String(data.cf_order_id || data.order_id || "");
-    if (/^\d{4,}$/.test(cfOrderId)) {
+    const cfOrderId = String(data.cf_order_id || data.order_id || "").trim();
+    if (cfOrderId && /^[A-Za-z0-9_.-]{4,120}$/.test(cfOrderId)) {
       const orderResponse = await fetch(
         `${baseUrlFor(cashfreeEnv)}/orders/${encodeURIComponent(cfOrderId)}`,
-        { method: "GET", headers: orderHeaders(cashfreeAppId, cashfreeSecret) }
+        {
+          method: "GET",
+          headers: orderHeaders(cashfreeAppId, cashfreeSecret),
+          signal: AbortSignal.timeout(15000),
+        }
       );
       const cfOrder = await orderResponse.json().catch(() => ({}));
       if (!orderResponse.ok || cfOrder.order_status !== "PAID") {
@@ -446,7 +461,15 @@ Deno.serve(async (req: Request) => {
       : payload.data?.payment?.cf_payment_id != null
       ? String(payload.data.payment.cf_payment_id)
       : String(payload.paymentId || subInfo.cfPaymentId || "");
-    webhookFingerprint = await eventFingerprint(eventType, evtOrderId, evtPaymentId, rawBody);
+    const evtRefundStatus = eventType.includes("REFUND")
+      ? String(
+          payload.data?.refund?.refund_status ||
+          payload.refund?.refund_status ||
+          payload.data?.refund_status ||
+          ""
+        ).toUpperCase()
+      : "";
+    webhookFingerprint = await eventFingerprint(eventType, evtOrderId, evtPaymentId, rawBody, evtRefundStatus);
     const claim = await claimEvent(supabaseAdmin, webhookFingerprint, eventType, evtOrderId, evtPaymentId, payload);
     if (claim.error) {
       console.error("[Cashfree Webhook] event ledger failed:", claim.error);
@@ -505,18 +528,42 @@ Deno.serve(async (req: Request) => {
             .maybeSingle();
 
           const refundAmt = Number(refundData.refund_amount ?? payload.data?.refund_amount ?? refundedOrder?.amount ?? 0);
-          const totalRefunded = Number(refundedOrder?.refunded_amount || 0) + (Number.isFinite(refundAmt) && refundAmt > 0 ? refundAmt : 0);
+          const safeRefundAmt = Number.isFinite(refundAmt) && refundAmt > 0 ? refundAmt : 0;
+          const prevRefunded = Number(refundedOrder?.refunded_amount || 0);
+          const totalRefunded = prevRefunded + safeRefundAmt;
           const orderTotal = Number(refundedOrder?.amount || 0);
           const isFullRefund = orderTotal <= 0 || totalRefunded >= orderTotal;
 
-          await supabaseAdmin
+          const { data: updatedOrderRows } = await supabaseAdmin
             .from("orders")
             .update({
-              refunded_amount: Math.max(Number(refundedOrder?.refunded_amount || 0), totalRefunded),
+              refunded_amount: Math.min(orderTotal > 0 ? orderTotal : totalRefunded, Math.max(prevRefunded, totalRefunded)),
               refund_status: isFullRefund ? "REFUNDED" : "PARTIALLY_REFUNDED",
               updated_at: new Date().toISOString(),
             })
-            .eq("order_id", rfdOrderId);
+            .eq("order_id", rfdOrderId)
+            .eq("refunded_amount", prevRefunded)
+            .select("order_id");
+
+          if (!updatedOrderRows || updatedOrderRows.length === 0) {
+            const { data: latestOrder } = await supabaseAdmin
+              .from("orders")
+              .select("amount, refunded_amount")
+              .eq("order_id", rfdOrderId)
+              .maybeSingle();
+            const latestPrev = Number(latestOrder?.refunded_amount || 0);
+            const latestTotal = latestPrev + safeRefundAmt;
+            const latestOrderAmt = Number(latestOrder?.amount || 0);
+            const latestFull = latestOrderAmt <= 0 || latestTotal >= latestOrderAmt;
+            await supabaseAdmin
+              .from("orders")
+              .update({
+                refunded_amount: Math.min(latestOrderAmt > 0 ? latestOrderAmt : latestTotal, Math.max(latestPrev, latestTotal)),
+                refund_status: latestFull ? "REFUNDED" : "PARTIALLY_REFUNDED",
+                updated_at: new Date().toISOString(),
+              })
+              .eq("order_id", rfdOrderId);
+          }
 
           if (isFullRefund) {
             await supabaseAdmin
@@ -626,6 +673,7 @@ Deno.serve(async (req: Request) => {
     const cfResponse = await fetch(`${baseUrlFor(cashfreeEnv)}/orders/${encodeURIComponent(orderId)}`, {
       method: "GET",
       headers: orderHeaders(cashfreeAppId, cashfreeSecret),
+      signal: AbortSignal.timeout(15000),
     });
     const cfOrder = await cfResponse.json().catch(() => ({}));
 

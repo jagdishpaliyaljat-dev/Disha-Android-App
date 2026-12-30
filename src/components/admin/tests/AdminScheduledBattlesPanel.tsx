@@ -98,9 +98,21 @@ export const AdminScheduledBattlesPanel: React.FC<AdminScheduledBattlesPanelProp
 
   useEffect(() => {
     load();
-    const t = setInterval(() => setNowTick(Date.now()), 1000);
-    return () => clearInterval(t);
   }, [load]);
+
+  const hasActiveOrUpcomingBattle = useMemo(
+    () => battles.some((b) => b.status === "live" || b.status === "scheduled"),
+    [battles]
+  );
+
+  useEffect(() => {
+    if (!hasActiveOrUpcomingBattle) return;
+    const t = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      setNowTick(Date.now());
+    }, 1000);
+    return () => clearInterval(t);
+  }, [hasActiveOrUpcomingBattle]);
 
   const stats = useMemo(() => {
     let live = 0;
@@ -140,10 +152,19 @@ export const AdminScheduledBattlesPanel: React.FC<AdminScheduledBattlesPanelProp
 
   const shareWhatsApp = (b: ScheduledBattle) => {
     const info = getBattleShareInfo(b.roomCode, b.timePerQuestionSec);
+    if (!info?.whatsappUrl) {
+      triggerAdminToast("warning", "Share unavailable", "WhatsApp link could not be generated for this battle.");
+      return;
+    }
     window.open(info.whatsappUrl, "_blank", "noopener,noreferrer");
   };
 
   const handleStatusChange = async (b: ScheduledBattle, status: ScheduledBattle["status"]) => {
+    if (b.status === "live" && status === "completed") {
+      if (typeof window !== "undefined" && !window.confirm(`End live battle "${b.title}" now? Students currently playing will be finalized.`)) {
+        return;
+      }
+    }
     const res = await updateScheduledBattleStatus(b.id, status);
     if (!res.success) {
       triggerAdminToast("error", "Status update failed", res.error || "Unknown error");

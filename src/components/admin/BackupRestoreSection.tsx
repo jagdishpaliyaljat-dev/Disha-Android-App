@@ -146,7 +146,7 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
           from += PAGE_SIZE;
         }
         if (tableError) {
-          warnings.push(`${table}: ${tableError}`);
+          errors.push(`${table}: ${tableError}`);
           exportedTables[table] = allRows;
         } else {
           exportedTables[table] = allRows;
@@ -188,13 +188,13 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
       backupId: jobId,
       filename,
       createdAt,
-      createdBy: "admin",
+      createdBy: userProfile?.email || "admin",
       sourceProjectId: "supabase-cloud",
       totalCollections: tablesToExport.length,
       totalDocuments: totalDocs,
       totalStorageFiles: 0,
       fileSizeBytes: new Blob([jsonString]).size,
-      exportStatus: errors.length > 0 ? "completed_with_warnings" : "completed",
+      exportStatus: errors.length > 0 ? "completed_with_errors" : "completed",
       integrityVerified: errors.length === 0,
       checksumSha256: checksum,
     };
@@ -212,14 +212,22 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
         ? {
             ...prev,
             status: errors.length > 0 ? "completed_with_warnings" : "completed",
-            phase: `Completed in ${((Date.now() - startTime) / 1000).toFixed(1)}s`,
+            phase:
+              errors.length > 0
+                ? `Completed with ${errors.length} table error(s) in ${((Date.now() - startTime) / 1000).toFixed(1)}s`
+                : `Completed in ${((Date.now() - startTime) / 1000).toFixed(1)}s`,
             progressPercent: 100,
+            backupFilename: filename,
+            fileSizeBytes: backupRecord.fileSizeBytes,
           }
         : null
     );
     setNoticeMessage({
-      type: "success",
-      text: `Exported ${totalDocs} records across ${tablesToExport.length} tables to ${filename}.`,
+      type: errors.length > 0 ? "error" : "success",
+      text:
+        errors.length > 0
+          ? `Exported ${totalDocs} records with ${errors.length} table error(s): ${errors.slice(0, 2).join("; ")}`
+          : `Exported ${totalDocs} records across ${tablesToExport.length} tables to ${filename}.`,
     });
   };
 
@@ -257,14 +265,29 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
-      if (!parsed || typeof parsed.tables !== "object") {
+      if (!parsed || typeof parsed.tables !== "object" || Array.isArray(parsed.tables)) {
         throw new Error("Invalid backup file format. Expected JSON export from Disha Backup.");
       }
 
-      parsedRestorePayloadRef.current = { tables: parsed.tables };
-      const tableEntries = Object.entries(parsed.tables) as [string, any[]][];
-      const totalDocs = tableEntries.reduce((sum, [, rows]) => sum + (Array.isArray(rows) ? rows.length : 0), 0);
+      const allowedSet = new Set(CORE_BACKUP_TABLES);
+      const unknownTables = Object.keys(parsed.tables).filter((t) => !allowedSet.has(t));
+      const validTables: Record<string, any[]> = {};
+      for (const [k, v] of Object.entries(parsed.tables)) {
+        if (allowedSet.has(k) && Array.isArray(v)) {
+          validTables[k] = v;
+        }
+      }
+      if (Object.keys(validTables).length === 0) {
+        throw new Error("No allowed backup tables found in the uploaded JSON file.");
+      }
+
+      parsedRestorePayloadRef.current = { tables: validTables };
+      const tableEntries = Object.entries(validTables);
+      const totalDocs = tableEntries.reduce((sum, [, rows]) => sum + rows.length, 0);
       const exportTimestamp = parsed.createdAt || new Date().toISOString();
+      const compatWarnings = unknownTables.length > 0
+        ? [`Skipped unrecognized table(s): ${unknownTables.join(", ")}`]
+        : [];
 
       setRestorePreview({
         valid: true,
@@ -281,21 +304,18 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
         totalDocuments: totalDocs,
         storageFileCount: 0,
         totalBackupSizeBytes: file.size || 0,
-        integrityVerified: true,
+        integrityVerified: unknownTables.length === 0,
         missingFilesCount: 0,
         corruptedFilesCount: 0,
-        collectionSummary: tableEntries.map(([name, rows]) => {
-          const count = Array.isArray(rows) ? rows.length : 0;
-          return {
-            name,
-            backupDocCount: count,
-            destinationDocCount: 0,
-            conflictingDocsCount: 0,
-            missingDocsCount: count,
-            status: "destination_empty" as const,
-          };
-        }),
-        compatibilityWarnings: [],
+        collectionSummary: tableEntries.map(([name, rows]) => ({
+          name,
+          backupDocCount: rows.length,
+          destinationDocCount: 0,
+          conflictingDocsCount: 0,
+          missingDocsCount: rows.length,
+          status: "destination_empty" as const,
+        })),
+        compatibilityWarnings: compatWarnings,
         supportedRestoreModes: [
           {
             mode: "RESTORE_MISSING_DOCUMENTS",
@@ -313,21 +333,27 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
       });
       setNoticeMessage({
         type: "success",
-        text: `Backup "${file.name}" validated (${totalDocs} records across ${tableEntries.length} tables).`,
+        text: `Backup "${file.name}" validated (${totalDocs} records across ${tableEntries.length} allowed tables).`,
       });
     } catch (valErr: any) {
       setNoticeMessage({ type: "error", text: valErr?.message || "Validation failed." });
     } finally {
       setIsValidatingUpload(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     }
   };
 
-  // Trigger Restore Execution (upserts validated tables into Supabase)
+  // Trigger Restore Execution (upserts validated allowlisted tables into Supabase)
   const handleExecuteRestore = async () => {
     if (!restorePreview || !parsedRestorePayloadRef.current) return;
 
+    const allowedSet = new Set(CORE_BACKUP_TABLES);
     const tables = parsedRestorePayloadRef.current.tables;
-    const entries = Object.entries(tables).filter(([, rows]) => Array.isArray(rows) && rows.length > 0);
+    const entries = Object.entries(tables).filter(
+      ([name, rows]) => allowedSet.has(name) && Array.isArray(rows) && rows.length > 0
+    );
     setShowConfirmModal(false);
     setTypedConfirmation("");
     setActiveTab("dashboard");
@@ -340,7 +366,7 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
       jobId: `rst_${Date.now()}`,
       type: "restore",
       status: "running",
-      phase: "Restoring tables to Supabase...",
+      phase: "Creating pre-restore safety snapshot...",
       progressPercent: 5,
       totalCollections: entries.length,
       completedCollections: 0,
@@ -355,6 +381,21 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
       warnings: [],
       errors: [],
     });
+
+    // Save a local pre-restore snapshot of existing rows in target tables (best effort)
+    try {
+      const snapshotTables: Record<string, any[]> = {};
+      for (const [table] of entries) {
+        const { data } = await supabase.from(table).select("*").limit(1000);
+        if (Array.isArray(data)) snapshotTables[table] = data;
+      }
+      downloadJsonFile(
+        `disha-pre-restore-snapshot-${new Date().toISOString().slice(0, 10)}.json`,
+        JSON.stringify({ format: "disha-pre-restore-snapshot-v1", createdAt: new Date().toISOString(), tables: snapshotTables }, null, 2)
+      );
+    } catch {
+      // Non-fatal: continue with notice in errors/warnings
+    }
 
     for (let i = 0; i < entries.length; i++) {
       const [table, rows] = entries[i];
@@ -1138,7 +1179,7 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
                 <strong>Total Documents to Process:</strong> {restorePreview.totalDocuments}
               </div>
               <div className="text-[#7D7C76] text-[11px] pt-1 border-t border-[#E8E5DF]">
-                A pre-restore safety snapshot will automatically be archived before any writes take place.
+                A best-effort local JSON pre-restore snapshot (up to 1,000 rows per affected table) will be downloaded before writes begin.
               </div>
             </div>
 
@@ -1167,7 +1208,7 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
               </button>
               <button
                 onClick={handleExecuteRestore}
-                disabled={typedConfirmation.trim() !== `CONFIRM_RESTORE_${selectedRestoreMode}` && typedConfirmation.trim() !== "CONFIRM"}
+                disabled={typedConfirmation.trim() !== `CONFIRM_RESTORE_${selectedRestoreMode}`}
                 className="px-5 py-2.5 bg-[#B8422B] hover:bg-[#B8422B] disabled:opacity-50 text-white rounded-xl text-xs font-black cursor-pointer"
               >
                 Execute Restore
@@ -1181,12 +1222,12 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
       {deleteCandidate && (
         <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-[#111110]/30 md:backdrop-blur-xs">
           <div className="bg-white w-full max-w-md rounded-3xl p-6 border-[0.75px] border-[#E8E5DF] space-y-4">
-            <h3 className="text-base font-black text-[#111110]">Delete Local Archive File</h3>
+            <h3 className="text-base font-black text-[#111110]">Delete Local Archive Record</h3>
             <p className="text-xs text-[#7D7C76]">
-              Are you sure you want to delete <span className="font-mono font-bold text-[#111110]">{deleteCandidate.filename}</span>?
+              Are you sure you want to delete <span className="font-mono font-bold text-[#111110]">{deleteCandidate.filename}</span> from browser history?
             </p>
             <div className="p-3 rounded-xl bg-[#FBF2E1] text-[#9E6312] text-xs font-semibold">
-              Notice: This only removes the local ZIP file on the server. It will NEVER modify or delete production Supabase PostgreSQL data.
+              Notice: This only removes the backup history entry in this browser. It will NEVER modify or delete production Supabase PostgreSQL data.
             </div>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button

@@ -77,12 +77,73 @@ async function runBatched<T>(
   }
 }
 
-Deno.serve(async () => {
+function constantTimeEquals(a: string, b: string): boolean {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+Deno.serve(async (req: Request) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
     const rawSa = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON") || "";
+
+    const reconcileSecret = (Deno.env.get("RECONCILE_SECRET") || Deno.env.get("CRON_SECRET") || "").trim();
+    const providedSecret = (req.headers.get("x-reconcile-secret") || "").trim();
+    const isSecretAuthorized = Boolean(reconcileSecret) && constantTimeEquals(providedSecret, reconcileSecret);
+
     const admin = createClient(supabaseUrl, serviceKey);
+
+    if (!isSecretAuthorized) {
+      const authHeader = req.headers.get("Authorization") || "";
+      const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+      if (!token) {
+        return new Response(
+          JSON.stringify({ success: false, error: "Unauthorized" }),
+          { status: 401, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      const isServiceToken = Boolean(serviceKey) && constantTimeEquals(token, serviceKey);
+      if (!isServiceToken) {
+        if (token === anonKey) {
+          return new Response(
+            JSON.stringify({ success: false, error: "Unauthorized" }),
+            { status: 401, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        const authClient = createClient(supabaseUrl, anonKey || serviceKey);
+        const { data: { user }, error: authErr } = await authClient.auth.getUser(token);
+        if (authErr || !user) {
+          return new Response(
+            JSON.stringify({ success: false, error: "Unauthorized" }),
+            { status: 401, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        const metaRole = String(user.app_metadata?.role || "").toLowerCase();
+        let isAdmin = metaRole === "admin" || metaRole === "super_admin";
+        if (!isAdmin) {
+          const { data: prof } = await admin
+            .from("profiles")
+            .select("role, staff_role, staff_status")
+            .eq("id", user.id)
+            .maybeSingle();
+          const active = String(prof?.staff_status || "active").toLowerCase() === "active";
+          const role = String(prof?.role || "").toLowerCase();
+          const staffRole = String(prof?.staff_role || "").toLowerCase();
+          isAdmin = active && (["admin", "super_admin"].includes(role) || ["admin", "super_admin"].includes(staffRole));
+        }
+        if (!isAdmin) {
+          return new Response(
+            JSON.stringify({ success: false, error: "Forbidden" }),
+            { status: 403, headers: { "Content-Type": "application/json" } }
+          );
+        }
+      }
+    }
 
     const threeDaysAgo = new Date(Date.now() - 3 * 86400_000).toISOString();
     const fiveDaysAgo = new Date(Date.now() - 5 * 86400_000).toISOString();
@@ -95,8 +156,9 @@ Deno.serve(async () => {
       .limit(200);
 
     if (inactiveErr) {
+      console.error("[auto-inactive-reminder] Profile query failed:", inactiveErr.message);
       return new Response(
-        JSON.stringify({ success: false, error: inactiveErr.message }),
+        JSON.stringify({ success: false, error: "Failed to query inactive users" }),
         { status: 500, headers: { "Content-Type": "application/json" } }
       );
     }
@@ -223,8 +285,9 @@ Deno.serve(async () => {
       { headers: { "Content-Type": "application/json" } }
     );
   } catch (err: any) {
+    console.error("[auto-inactive-reminder] Internal error:", err?.message || err);
     return new Response(
-      JSON.stringify({ success: false, error: err?.message || "Internal error" }),
+      JSON.stringify({ success: false, error: "Internal error" }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }

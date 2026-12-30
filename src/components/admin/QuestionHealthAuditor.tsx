@@ -274,8 +274,11 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
     }
   };
 
+  const openReviewReqRef = React.useRef(0);
+
   // Open question review drawer & trigger AI audit
   const handleOpenReview = async (item: QuestionHealthResult) => {
+    const reqId = ++openReviewReqRef.current;
     setActiveReviewItem(item);
     setIsAILoading(true);
 
@@ -299,6 +302,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
 
     try {
       const correction = await auditQuestionWithAI(item.question, item.issues);
+      if (reqId !== openReviewReqRef.current) return;
       setAiCorrection(correction);
       setEditForm({
         correctIndex: correction.suggestedCorrectIndex ?? item.question.correctIndex ?? 0,
@@ -307,9 +311,12 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
         text: correction.suggestedText || item.question.text || "",
       });
     } catch (err) {
+      if (reqId !== openReviewReqRef.current) return;
       console.error("AI review audit failed:", err);
     } finally {
-      setIsAILoading(false);
+      if (reqId === openReviewReqRef.current) {
+        setIsAILoading(false);
+      }
     }
   };
 
@@ -355,9 +362,23 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
           }
           return q;
         });
+        const total = updatedQuestions.length;
+        const averageHealthScore =
+          total > 0 ? Math.round(updatedQuestions.reduce((acc, q) => acc + q.score, 0) / total) : 100;
+        const issueCounts = { ...summary.issueCounts };
+        (Object.keys(issueCounts) as ContentIssueType[]).forEach((k) => {
+          issueCounts[k] = 0;
+        });
+        updatedQuestions.forEach((q) => {
+          q.issues.forEach((iss) => {
+            if (issueCounts[iss.type] !== undefined) issueCounts[iss.type]++;
+          });
+        });
         const freshSummary = {
           ...summary,
           questions: updatedQuestions,
+          averageHealthScore,
+          issueCounts,
           criticalCount: updatedQuestions.filter((q) => q.rating === "critical").length,
           needsReviewCount: updatedQuestions.filter((q) => q.rating === "needs_review").length,
           goodCount: updatedQuestions.filter((q) => q.rating === "good").length,
@@ -551,7 +572,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
             </div>
             <div className="w-full bg-[#F1EFEA] rounded-full h-2 overflow-hidden">
               <div
-                className="h-2 rounded-full transition-ui duration-300"
+                className="h-2 bg-[#0E5A46] rounded-full transition-ui duration-300"
                 style={{ width: `${scanProgress}%` }}
               />
             </div>
@@ -1185,8 +1206,8 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
                         Option {String.fromCharCode(65 + editForm.correctIndex)} selected
                       </span>
                     </label>
-                    <div className="grid grid-cols-4 gap-2">
-                      {[0, 1, 2, 3].map((optIdx) => (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {editForm.options.map((_, optIdx) => (
                         <button
                           key={optIdx}
                           type="button"

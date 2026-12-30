@@ -87,48 +87,65 @@ export const CouponManagementTab: React.FC<CouponManagementTabProps> = ({
       showToast("कृपया वैध कूपन कोड और छूट राशि दर्ज करें", "error");
       return;
     }
+    if (discountType === "PERCENTAGE" && discountValue > 100) {
+      showToast("प्रतिशत छूट 100% से अधिक नहीं हो सकती", "error");
+      return;
+    }
 
     setIsSubmitting(true);
-    if (editingCoupon) {
-      const res = await updateCoupon(editingCoupon.id, {
-        description,
-        discount_type: discountType,
-        discount_value: discountValue,
-        min_order_amount: minOrderAmount,
-        max_discount_amount: maxDiscountAmount || null,
-        usage_limit: usageLimit || null,
-        user_limit: userLimit,
-        is_active: isActive,
-      });
-      setIsSubmitting(false);
-      if (res.success) {
-        showToast("कूपन सफलतापूर्वक अपडेट हो गया!");
-        setShowModal(false);
-        onRefresh();
+    try {
+      const normalizedMaxDiscount =
+        typeof maxDiscountAmount === "number" && !Number.isNaN(maxDiscountAmount)
+          ? maxDiscountAmount
+          : null;
+      const normalizedUsageLimit =
+        typeof usageLimit === "number" && !Number.isNaN(usageLimit)
+          ? usageLimit
+          : null;
+
+      if (editingCoupon) {
+        const res = await updateCoupon(editingCoupon.id, {
+          description,
+          discount_type: discountType,
+          discount_value: discountValue,
+          min_order_amount: minOrderAmount,
+          max_discount_amount: normalizedMaxDiscount,
+          usage_limit: normalizedUsageLimit,
+          user_limit: userLimit,
+          is_active: isActive,
+        });
+        if (res.success) {
+          showToast("कूपन सफलतापूर्वक अपडेट हो गया!");
+          setShowModal(false);
+          onRefresh();
+        } else {
+          showToast(res.error || "अपडेट में त्रुटि हुई", "error");
+        }
       } else {
-        showToast(res.error || "अपडेट में त्रुटि हुई", "error");
+        const res = await createCoupon({
+          code: cleanCode,
+          description,
+          discount_type: discountType,
+          discount_value: discountValue,
+          min_order_amount: minOrderAmount,
+          max_discount_amount: normalizedMaxDiscount,
+          usage_limit: normalizedUsageLimit,
+          user_limit: userLimit,
+          applicable_plans: ["*"],
+          is_active: isActive,
+        });
+        if (res.success) {
+          showToast("नया कूपन कोड सक्रिय कर दिया गया!");
+          setShowModal(false);
+          onRefresh();
+        } else {
+          showToast(res.error || "कूपन बनाने में त्रुटि हुई", "error");
+        }
       }
-    } else {
-      const res = await createCoupon({
-        code: cleanCode,
-        description,
-        discount_type: discountType,
-        discount_value: discountValue,
-        min_order_amount: minOrderAmount,
-        max_discount_amount: maxDiscountAmount || null,
-        usage_limit: usageLimit || null,
-        user_limit: userLimit,
-        applicable_plans: ["*"],
-        is_active: isActive,
-      });
+    } catch (err: any) {
+      showToast(err?.message || "कूपन सहेजने में त्रुटि हुई", "error");
+    } finally {
       setIsSubmitting(false);
-      if (res.success) {
-        showToast("नया कूपन कोड सक्रिय कर दिया गया!");
-        setShowModal(false);
-        onRefresh();
-      } else {
-        showToast(res.error || "कूपन बनाने में त्रुटि हुई", "error");
-      }
     }
   };
 

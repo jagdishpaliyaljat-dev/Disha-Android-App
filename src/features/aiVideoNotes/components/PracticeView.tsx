@@ -28,13 +28,24 @@ export function PracticeView({
   const [answers, setAnswers] = React.useState<(number | null)[]>([])
   const [videoAt, setVideoAt] = React.useState<number | null>(null)
   const startedAt = React.useRef(Date.now())
+  const [elapsedSec, setElapsedSec] = React.useState(0)
+  const indicesKey = indices.join(',')
 
   React.useEffect(() => {
     setPos(0)
     setSelected(null)
     setAnswers([])
     startedAt.current = Date.now()
-  }, [indices.join(',')])
+    setElapsedSec(0)
+  }, [indicesKey])
+
+  React.useEffect(() => {
+    if (mcqs.length === 0) return
+    const timer = window.setInterval(() => {
+      setElapsedSec(Math.max(0, Math.round((Date.now() - startedAt.current) / 1000)))
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [indicesKey, mcqs.length])
 
   if (mcqs.length === 0) {
     return (
@@ -98,7 +109,7 @@ export function PracticeView({
         <div className="min-w-0 flex-1">
           <p className="font-hindi text-sm font-bold text-slate-900 dark:text-white">MCQ अभ्यास</p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            प्रश्न {pos + 1} / {mcqs.length} · {formatDuration(Math.round((Date.now() - startedAt.current) / 1000), 'hi')}
+            प्रश्न {pos + 1} / {mcqs.length} · {formatDuration(elapsedSec, 'hi')}
           </p>
         </div>
       </div>

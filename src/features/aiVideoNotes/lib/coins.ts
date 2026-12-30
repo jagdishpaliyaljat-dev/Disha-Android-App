@@ -177,6 +177,14 @@ function setVideoNotesCoins(nextBalance: number, userId?: string): number {
 }
 
 /**
+ * Directly syncs the locally cached coin balance from an authoritative server response
+ * (e.g. ai-gateway coinBalance) without issuing a second spend RPC.
+ */
+export function syncCoinBalanceLocally(balance: number, userId?: string): number {
+  return setVideoNotesCoins(balance, userId)
+}
+
+/**
  * Credits coins (e.g., +5 after watching a full Rewarded Video Ad).
  */
 export function addVideoNotesCoins(amount: number = COINS_PER_REWARDED_AD, userId?: string): number {
@@ -234,6 +242,7 @@ export async function syncCoinWalletFromCloud(userId?: string): Promise<number> 
 
 /**
  * Credits rewarded coins atomically in Supabase when available, keeping localStorage synced.
+ * Never fakes a local coin credit if the server RPC errors or returns success: false.
  */
 export async function addVideoNotesCoinsAsync(
   amount: number = COINS_PER_REWARDED_AD,
@@ -244,42 +253,39 @@ export async function addVideoNotesCoinsAsync(
   if (!isCloudWalletEligible(userId)) {
     return addVideoNotesCoins(amount, userId)
   }
-  try {
-    const refToken = token || `vn_ad_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`
-    const { data, error } = await supabase.rpc('credit_coin_wallet_reward', {
-      p_amount: Math.max(1, Math.floor(Number(amount) || rules.coinsPerRewardedAd)),
-      p_token: refToken,
-      p_daily_limit: rules.dailyRewardedLimit > 0 ? rules.dailyRewardedLimit : 0,
-    })
-    if (error) {
-      if (!isMissingRpcError(error)) {
-        console.warn('[Coins] cloud credit failed, falling back locally:', error.message)
-      }
-      return addVideoNotesCoins(amount, userId)
+  const refToken = token || `vn_ad_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`
+  const { data, error } = await supabase.rpc('credit_coin_wallet_reward', {
+    p_amount: Math.max(1, Math.floor(Number(amount) || rules.coinsPerRewardedAd)),
+    p_token: refToken,
+    p_daily_limit: rules.dailyRewardedLimit > 0 ? rules.dailyRewardedLimit : 0,
+  })
+  if (error) {
+    if (!isMissingRpcError(error)) {
+      console.warn('[Coins] cloud credit failed:', error.message)
     }
-    if (data?.success && Number.isFinite(Number(data.balance))) {
-      return setVideoNotesCoins(Number(data.balance), userId)
-    }
-    if (Number.isFinite(Number(data?.balance))) {
-      return setVideoNotesCoins(Number(data.balance), userId)
-    }
-  } catch (err) {
-    console.warn('[Coins] cloud credit fallback:', err)
+    throw new Error(error.message || 'Coins credit nahi ho sake. Kripya dobara try karein.')
   }
-  return addVideoNotesCoins(amount, userId)
+  if (data?.success && Number.isFinite(Number(data.balance))) {
+    return setVideoNotesCoins(Number(data.balance), userId)
+  }
+  if (Number.isFinite(Number(data?.balance))) {
+    setVideoNotesCoins(Number(data.balance), userId)
+  }
+  throw new Error(data?.error || 'Reward coins server par verify nahi ho sake.')
 }
 
 /**
  * Deducts coins atomically in Supabase when available, keeping localStorage synced.
+ * Returns explicit ok: false on server RPC failure instead of silently faking an offline deduction.
  */
 export async function spendVideoNotesCoinsAsync(
   cost: number,
   userId?: string,
   videoId?: string
-): Promise<{ spent: number; remaining: number }> {
+): Promise<{ spent: number; remaining: number; ok: boolean; error?: string }> {
   const needed = Math.max(1, Math.floor(Number.isFinite(cost) ? cost : 1))
   if (!isCloudWalletEligible(userId)) {
-    return spendVideoNotesCoins(needed, userId)
+    return { ...spendVideoNotesCoins(needed, userId), ok: true }
   }
   try {
     const { data, error } = await supabase.rpc('spend_coin_wallet', {
@@ -288,22 +294,42 @@ export async function spendVideoNotesCoinsAsync(
     })
     if (error) {
       if (!isMissingRpcError(error)) {
-        console.warn('[Coins] cloud spend failed, falling back locally:', error.message)
+        console.warn('[Coins] cloud spend failed:', error.message)
       }
-      return spendVideoNotesCoins(needed, userId)
+      return {
+        spent: 0,
+        remaining: getVideoNotesCoins(userId),
+        ok: false,
+        error: error.message || 'Coin deduction server par fail ho gaya.',
+      }
     }
     if (data?.success && Number.isFinite(Number(data.balance))) {
       const remaining = setVideoNotesCoins(Number(data.balance), userId)
-      return { spent: Number(data.spent ?? needed), remaining }
+      return { spent: Number(data.spent ?? needed), remaining, ok: true }
     }
     if (data?.insufficient && Number.isFinite(Number(data.balance))) {
       const remaining = setVideoNotesCoins(Number(data.balance), userId)
-      return { spent: 0, remaining }
+      return { spent: 0, remaining, ok: false, error: 'Aapke paas sufficient coins nahi hain.' }
     }
-  } catch (err) {
-    console.warn('[Coins] cloud spend fallback:', err)
+    if (Number.isFinite(Number(data?.balance))) {
+      const remaining = setVideoNotesCoins(Number(data.balance), userId)
+      return { spent: 0, remaining, ok: false, error: data?.error || 'Coin deduction failed.' }
+    }
+    return {
+      spent: 0,
+      remaining: getVideoNotesCoins(userId),
+      ok: false,
+      error: data?.error || 'Coin deduction failed.',
+    }
+  } catch (err: any) {
+    console.warn('[Coins] cloud spend error:', err)
+    return {
+      spent: 0,
+      remaining: getVideoNotesCoins(userId),
+      ok: false,
+      error: err?.message || 'Network error while deducting coins.',
+    }
   }
-  return spendVideoNotesCoins(needed, userId)
 }
 
 export function resetVideoNotesWalletForTesting(): void {

@@ -1028,50 +1028,61 @@ export async function distributeScheduledBattleRewards(battleId: string): Promis
 
 export function subscribeToScheduledBattles(onChange: () => void): () => void {
   if (typeof window === "undefined") return () => {};
-  const handleVisibility = () => {
-    if (document.visibilityState === "visible") onChange();
-  };
-  document.addEventListener("visibilitychange", handleVisibility);
 
-  if (!isSupabaseConfigured()) {
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibility);
-    };
-  }
-
-  let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  const POLL_INTERVAL_MS = 30_000;
+  let pollTimer: ReturnType<typeof setInterval> | null = null;
   let unsubscribed = false;
-  const scheduleRefresh = () => {
-    if (unsubscribed) return;
-    if (debounceTimer) clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      debounceTimer = null;
-      if (!unsubscribed) onChange();
-    }, 800 + Math.floor(Math.random() * 700)); // jitter prevents thundering herd across thousands of users
+
+  const triggerRefresh = () => {
+    if (!unsubscribed) onChange();
   };
-  try {
-    const channel = supabase
-      .channel(`scheduled_battles_rt_${Date.now()}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "scheduled_battles" },
-        scheduleRefresh
-      )
-      .subscribe();
-    return () => {
-      unsubscribed = true;
-      document.removeEventListener("visibilitychange", handleVisibility);
-      if (debounceTimer) {
-        clearTimeout(debounceTimer);
-        debounceTimer = null;
+
+  const stopPolling = () => {
+    if (pollTimer !== null) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  };
+
+  const startPolling = () => {
+    if (unsubscribed || pollTimer !== null) return;
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+    pollTimer = setInterval(() => {
+      if (typeof document === "undefined" || document.visibilityState === "visible") {
+        triggerRefresh();
       }
-      try {
-        supabase.removeChannel(channel);
-      } catch {}
-    };
-  } catch {
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibility);
-    };
-  }
+    }, POLL_INTERVAL_MS);
+  };
+
+  const handleVisibility = () => {
+    if (document.visibilityState === "visible") {
+      triggerRefresh();
+      startPolling();
+    } else {
+      stopPolling();
+    }
+  };
+
+  const handleFocus = () => {
+    triggerRefresh();
+    startPolling();
+  };
+
+  const handleOnline = () => {
+    triggerRefresh();
+    startPolling();
+  };
+
+  document.addEventListener("visibilitychange", handleVisibility);
+  window.addEventListener("focus", handleFocus);
+  window.addEventListener("online", handleOnline);
+  startPolling();
+
+  return () => {
+    unsubscribed = true;
+    stopPolling();
+    document.removeEventListener("visibilitychange", handleVisibility);
+    window.removeEventListener("focus", handleFocus);
+    window.removeEventListener("online", handleOnline);
+  };
 }

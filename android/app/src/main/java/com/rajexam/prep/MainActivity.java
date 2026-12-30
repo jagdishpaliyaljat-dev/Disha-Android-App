@@ -15,6 +15,7 @@ import com.facebook.FacebookSdk;
 import com.facebook.appevents.AppEventsLogger;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.WebViewListener;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends BridgeActivity {
@@ -22,6 +23,7 @@ public class MainActivity extends BridgeActivity {
     private static final int LAUNCH_BG_COLOR = Color.parseColor("#0F0B1F");
     private static final long RENDER_RECOVERY_COOLDOWN_MS = 10_000L;
     private static long lastRendererRecoveryMs = 0L;
+    private ExecutorService initExecutor;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -84,15 +86,31 @@ public class MainActivity extends BridgeActivity {
         }
 
         // Defer Meta (Facebook) SDK init off cold-start main thread until after first frame (F2).
-        decorView.post(() -> Executors.newSingleThreadExecutor().execute(() -> {
-            try {
-                if (!FacebookSdk.isInitialized()) {
-                    FacebookSdk.sdkInitialize(getApplicationContext());
-                }
-                AppEventsLogger.activateApp(getApplication());
-            } catch (Exception e) {
-                Log.w(TAG, "Deferred Meta SDK init skipped: " + e.getMessage());
+        initExecutor = Executors.newSingleThreadExecutor();
+        decorView.post(() -> {
+            ExecutorService executor = initExecutor;
+            if (executor == null || executor.isShutdown()) {
+                return;
             }
-        }));
+            executor.execute(() -> {
+                try {
+                    if (!FacebookSdk.isInitialized()) {
+                        FacebookSdk.sdkInitialize(getApplicationContext());
+                    }
+                    AppEventsLogger.activateApp(getApplication());
+                } catch (Exception e) {
+                    Log.w(TAG, "Deferred Meta SDK init skipped: " + e.getMessage());
+                }
+            });
+        });
+    }
+
+    @Override
+    public void onDestroy() {
+        if (initExecutor != null) {
+            initExecutor.shutdownNow();
+            initExecutor = null;
+        }
+        super.onDestroy();
     }
 }

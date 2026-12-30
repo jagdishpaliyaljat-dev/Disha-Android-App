@@ -90,15 +90,25 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
 
   const handleExtend = async () => {
     if (!extendModalSub) return;
+    const daysNum = Math.round(Number(extendDays));
+    if (!Number.isFinite(daysNum) || daysNum < 1 || daysNum > 3650) {
+      showToast("कृपया 1 से 3650 दिनों के बीच मान दर्ज करें", "error");
+      return;
+    }
     setIsSubmittingExtend(true);
-    const res = await extendSubscription(extendModalSub.user_id, extendDays, extendReason);
-    setIsSubmittingExtend(false);
-    if (res.success) {
-      showToast(`सब्सक्रिप्शन ${extendDays} दिनों के लिए सफलतापूर्वक बढ़ाया गया!`);
-      setExtendModalSub(null);
-      onRefresh();
-    } else {
-      showToast(res.error || "अवधि बढ़ाने में त्रुटि हुई", "error");
+    try {
+      const res = await extendSubscription(extendModalSub.user_id, daysNum, extendReason);
+      if (res.success) {
+        showToast(`सब्सक्रिप्शन ${daysNum} दिनों के लिए सफलतापूर्वक बढ़ाया गया!`);
+        setExtendModalSub(null);
+        onRefresh();
+      } else {
+        showToast(res.error || "अवधि बढ़ाने में त्रुटि हुई", "error");
+      }
+    } catch (err: any) {
+      showToast(err?.message || "अवधि बढ़ाने में त्रुटि हुई", "error");
+    } finally {
+      setIsSubmittingExtend(false);
     }
   };
 
@@ -142,20 +152,30 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
       showToast("कृपया छात्र का ईमेल या यूजर आईडी दर्ज करें", "error");
       return;
     }
+    const daysNum = Math.round(Number(grantDays));
+    if (!Number.isFinite(daysNum) || daysNum < 1 || daysNum > 3650) {
+      showToast("कृपया 1 से 3650 दिनों के बीच मान दर्ज करें", "error");
+      return;
+    }
     setIsSubmittingGrant(true);
-    const res = await grantVipAccess({
-      email: grantEmail.trim().toLowerCase(),
-      planId: grantPlanId,
-      days: grantDays,
-    });
-    setIsSubmittingGrant(false);
-    if (res.success) {
-      showToast("VIP एक्सेस सफलतापूर्वक प्रदान किया गया!");
-      setShowGrantModal(false);
-      setGrantEmail("");
-      onRefresh();
-    } else {
-      showToast(res.error || "VIP प्रदान करने में त्रुटि हुई", "error");
+    try {
+      const res = await grantVipAccess({
+        email: grantEmail.trim().toLowerCase(),
+        planId: grantPlanId,
+        days: daysNum,
+      });
+      if (res.success) {
+        showToast("VIP एक्सेस सफलतापूर्वक प्रदान किया गया!");
+        setShowGrantModal(false);
+        setGrantEmail("");
+        onRefresh();
+      } else {
+        showToast(res.error || "VIP प्रदान करने में त्रुटि हुई", "error");
+      }
+    } catch (err: any) {
+      showToast(err?.message || "VIP प्रदान करने में त्रुटि हुई", "error");
+    } finally {
+      setIsSubmittingGrant(false);
     }
   };
 

@@ -132,7 +132,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
       const store =
         questionsStore ??
         (() => {
-          const raw = localStorage.getItem("disha_questions_store");
+          const raw = localStorage.getItem("economic_survey_user_questions_v2");
           return raw ? (JSON.parse(raw) as UserQuestionsStore) : undefined;
         })();
       if (!store) {
@@ -355,20 +355,46 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
                             {user.signupPlatform === "android" ? "App" : "Web"}
                           </span>
                         )}
-                        <span
-                          className={`inline-flex items-center gap-1.5 as-label-md px-2.5 py-0.5 rounded-full ${
- user.role === "admin"
- ? "bg-[#111110] text-[#FFFFFF]"
- : user.status === "blocked"
- ? "bg-[#FCEEEB] text-[#B8422B]"
- : "bg-[#EAF2EF] text-[#093E30]"
- }`}
-                        >
-                          {user.role !== "admin" && user.status !== "blocked" && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#1F8A68]" aria-hidden="true" />
-                          )}
-                          {user.role === "admin" ? "Admin" : user.status === "blocked" ? "Blocked" : "Active"}
-                        </span>
+                        {(() => {
+                          const staffRoles = new Set([
+                            "super_admin",
+                            "admin",
+                            "sme_teacher",
+                            "content_reviewer",
+                            "support_agent",
+                            "student_support",
+                            "finance_manager",
+                            "content_manager",
+                            "readonly_analyst",
+                          ]);
+                          const isStaff = staffRoles.has(user.role || "");
+                          const badgeLabel =
+                            user.role === "super_admin"
+                              ? "Super Admin"
+                              : user.role === "admin"
+                              ? "Admin"
+                              : isStaff
+                              ? String(user.role).replace(/_/g, " ")
+                              : user.status === "blocked"
+                              ? "Blocked"
+                              : "Active";
+                          return (
+                            <span
+                              className={`inline-flex items-center gap-1.5 as-label-md px-2.5 py-0.5 rounded-full capitalize ${
+                                isStaff
+                                  ? "bg-[#111110] text-[#FFFFFF]"
+                                  : user.status === "blocked"
+                                  ? "bg-[#FCEEEB] text-[#B8422B]"
+                                  : "bg-[#EAF2EF] text-[#093E30]"
+                              }`}
+                            >
+                              {!isStaff && user.status !== "blocked" && (
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#1F8A68]" aria-hidden="true" />
+                              )}
+                              {badgeLabel}
+                            </span>
+                          );
+                        })()}
                         <ChevronRight className="w-4 h-4 text-[#AAA8A1] group-hover:text-[#111110] transition-colors" strokeWidth={1.75} />
                       </div>
                     </button>

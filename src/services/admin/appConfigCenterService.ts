@@ -518,8 +518,16 @@ export async function rollbackAppConfigurationVersion(
         invalidateConfigCache(nextCfg);
         return { success: true, config: nextCfg };
       }
-      if (data?.error) return { success: false, error: data.error };
-    } catch {}
+      return {
+        success: false,
+        error: data?.error || error?.message || 'Rollback Edge Function failed.',
+      };
+    } catch (err: any) {
+      return {
+        success: false,
+        error: err?.message || 'Rollback request failed.',
+      };
+    }
   }
 
   const target = inMemoryVersions.find((v) => v.id === versionId);
@@ -575,8 +583,16 @@ export async function toggleEmergencyKillSwitch(
         invalidateConfigCache(nextCfg);
         return { success: true, config: nextCfg };
       }
-      if (data?.error) return { success: false, error: data.error };
-    } catch {}
+      return {
+        success: false,
+        error: data?.error || error?.message || 'Emergency kill switch Edge Function failed.',
+      };
+    } catch (err: any) {
+      return {
+        success: false,
+        error: err?.message || 'Emergency kill switch request failed.',
+      };
+    }
   }
 
   const current = getLocalLiveConfiguration();

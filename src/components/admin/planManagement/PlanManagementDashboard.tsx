@@ -116,22 +116,27 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
     setTogglingVip(true);
     triggerHaptic("medium");
     const nextEnabled = !vipProgramOn;
-    const current = getLocalMonetizationConfig();
-    const res = await saveMonetizationConfigToCloud(
-      { ...current, vip_enabled: nextEnabled },
-      adminEmail
-    );
-    setTogglingVip(false);
-    if (res.success) {
-      setVipProgramOn(nextEnabled);
-      triggerAdminToast(
-        nextEnabled
-          ? "Premium Plans are now ON across the User App."
-          : "Premium Plans are now OFF (completely hidden) across the User App.",
-        nextEnabled ? "success" : "warning"
+    try {
+      const current = getLocalMonetizationConfig();
+      const res = await saveMonetizationConfigToCloud(
+        { ...current, vip_enabled: nextEnabled },
+        adminEmail
       );
-    } else {
-      triggerAdminToast(res.error || "Failed to update Premium Plans switch", "error");
+      if (res.success) {
+        setVipProgramOn(nextEnabled);
+        triggerAdminToast(
+          nextEnabled
+            ? "Premium Plans are now ON across the User App."
+            : "Premium Plans are now OFF (completely hidden) across the User App.",
+          nextEnabled ? "success" : "warning"
+        );
+      } else {
+        triggerAdminToast(res.error || "Failed to update Premium Plans switch", "error");
+      }
+    } catch (err: any) {
+      triggerAdminToast(err?.message || "Failed to update Premium Plans switch", "error");
+    } finally {
+      setTogglingVip(false);
     }
   };
 
@@ -152,26 +157,39 @@ export const PlanManagementDashboard: React.FC<PlanManagementDashboardProps> = (
       loadAll();
       return true;
     }
+    triggerAdminToast(res.error || "Failed to save plan", "error");
     return false;
   };
 
   const handleDuplicatePlan = async (planId: string) => {
-    await duplicateSubscriptionPlan(planId, adminEmail);
+    const res = await duplicateSubscriptionPlan(planId, adminEmail);
+    if (res && res.success === false) {
+      triggerAdminToast(res.error || "Failed to duplicate plan", "error");
+    }
     loadAll();
   };
 
   const handleTogglePlanActive = async (planId: string, currentActive: boolean) => {
-    await togglePlanStatus(planId, !currentActive, adminEmail);
+    const res = await togglePlanStatus(planId, !currentActive, adminEmail);
+    if (res && res.success === false) {
+      triggerAdminToast(res.error || "Failed to update plan status", "error");
+    }
     loadAll();
   };
 
   const handleArchivePlan = async (planId: string) => {
-    await archiveSubscriptionPlan(planId, adminEmail);
+    const res = await archiveSubscriptionPlan(planId, adminEmail);
+    if (res && res.success === false) {
+      triggerAdminToast(res.error || "Failed to archive plan", "error");
+    }
     loadAll();
   };
 
   const handleReorderPlans = async (orderedIds: string[]) => {
-    await reorderPlans(orderedIds, adminEmail);
+    const res = await reorderPlans(orderedIds, adminEmail);
+    if (res && res.success === false) {
+      triggerAdminToast("Failed to reorder plans", "error");
+    }
     loadAll();
   };
 

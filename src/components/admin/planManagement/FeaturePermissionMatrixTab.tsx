@@ -44,11 +44,19 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
   onSave,
 }) => {
   const [rules, setRules] = useState<FeatureMatrixRule[]>(() => [...matrix]);
+  const isDirtyRef = React.useRef(false);
   const [selectedCategory, setSelectedCategory] = useState<"all" | FeatureCategory>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [editingMsgKey, setEditingMsgKey] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!isDirtyRef.current) {
+      setRules([...matrix]);
+    }
+  }, [matrix]);
 
   const filteredRules = rules.filter((r) => {
     if (selectedCategory !== "all" && r.category !== selectedCategory) return false;
@@ -65,6 +73,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
 
   const handleLevelChange = (key: string, level: FeatureAccessLevel) => {
     triggerHaptic("light");
+    isDirtyRef.current = true;
     setRules((prev) =>
       prev.map((r) => {
         if (r.featureKey !== key) return r;
@@ -79,6 +88,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
   };
 
   const handleDailyLimitChange = (key: string, val: string) => {
+    isDirtyRef.current = true;
     const num = val === "" ? null : Number(val);
     setRules((prev) =>
       prev.map((r) => (r.featureKey === key ? { ...r, dailyLimit: num } : r))
@@ -86,6 +96,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
   };
 
   const handleMonthlyLimitChange = (key: string, val: string) => {
+    isDirtyRef.current = true;
     const num = val === "" ? null : Number(val);
     setRules((prev) =>
       prev.map((r) => (r.featureKey === key ? { ...r, monthlyLimit: num } : r))
@@ -94,6 +105,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
 
   const handleToggleUpgradeRequired = (key: string) => {
     triggerHaptic("light");
+    isDirtyRef.current = true;
     setRules((prev) =>
       prev.map((r) => (r.featureKey === key ? { ...r, upgradeRequired: !r.upgradeRequired } : r))
     );
@@ -101,12 +113,14 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
 
   const handleToggleStatus = (key: string) => {
     triggerHaptic("medium");
+    isDirtyRef.current = true;
     setRules((prev) =>
       prev.map((r) => (r.featureKey === key ? { ...r, isEnabled: !r.isEnabled } : r))
     );
   };
 
   const handleLockMessageChange = (key: string, msg: string) => {
+    isDirtyRef.current = true;
     setRules((prev) =>
       prev.map((r) => (r.featureKey === key ? { ...r, customLockMessage: msg } : r))
     );
@@ -116,6 +130,7 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
   const applyPreset = (preset: "default" | "promo" | "strict_vip") => {
     triggerHaptic("medium");
     playClickSound();
+    isDirtyRef.current = true;
 
     if (preset === "promo") {
       // Everything free with generous limits
@@ -152,12 +167,21 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
     playClickSound();
     setIsSaving(true);
     setSaveSuccess(false);
+    setSaveError(null);
 
-    const success = await onSave(rules);
-    setIsSaving(false);
-    if (success) {
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3500);
+    try {
+      const success = await onSave(rules);
+      if (success) {
+        isDirtyRef.current = false;
+        setSaveSuccess(true);
+        setTimeout(() => setSaveSuccess(false), 3500);
+      } else {
+        setSaveError("Failed to save feature permission matrix to cloud. Please try again.");
+      }
+    } catch (err: any) {
+      setSaveError(err?.message || "Failed to save feature permission matrix.");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -189,6 +213,13 @@ export const FeaturePermissionMatrixTab: React.FC<FeaturePermissionMatrixTabProp
           <span>{isSaving ? "सहेज रहे हैं..." : "मैट्रिक्स सहेजें (Save)"}</span>
         </button>
       </div>
+
+      {saveError && (
+        <div className="p-4 rounded-[20px] bg-[#FCEEEB] border border-[#EBC8C0] flex items-center gap-2 text-[#B8422B] text-xs font-bold animate-in fade-in">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{saveError}</span>
+        </div>
+      )}
 
       {saveSuccess && (
         <div className="p-4 rounded-[20px] bg-[#EAF2EF] border border-[#C9DDD5] flex items-center gap-2 text-[#0E5A46] text-xs font-bold animate-in fade-in">

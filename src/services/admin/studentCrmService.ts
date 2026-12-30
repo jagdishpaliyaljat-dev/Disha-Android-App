@@ -644,7 +644,7 @@ export async function fetchStudent360Profile(
           ? supabase.from('orders').select('order_id,plan_id,amount,currency,status,cf_payment_id,payment_method,platform,paid_at,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(20)
           : Promise.resolve({ data: [] }),
         supabase.from('student_support_tickets').select('id,ticket_number,subject,category,priority,status,assigned_to_email,first_response_at,resolved_at,created_at,updated_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
-        supabase.from('question_reports').select('id,question_id,question_text,reason,status,source_exam,resolved_at,created_at').eq('reporter_id', userId).order('created_at', { ascending: false }).limit(20),
+        supabase.from('question_reports').select('id,question_id,question_text,student_comment,issue_type,status,source_exam,resolved_at,created_at').eq('student_uid', userId).order('created_at', { ascending: false }).limit(20),
         supabase.from('user_direct_notifications').select('id,title,message,type,is_read,read_at,created_at,push_status,push_attempted_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
         supabase.from('student_admin_notes').select('id,category,note,is_pinned,author_email,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(30),
         supabase.from('student_entitlement_overrides').select('id,feature_key,override_type,custom_daily_limit,custom_monthly_limit,expires_at,reason,granted_by_email,is_active,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
@@ -692,6 +692,10 @@ export async function fetchStudent360Profile(
 
       const totalQ = normalizedAttempts.reduce((s, a) => s + a.total_q, 0);
       const totalC = normalizedAttempts.reduce((s, a) => s + a.correct_q, 0);
+      const startOfToday = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime();
+      const todayQ = normalizedAttempts
+        .filter((a) => (a.created_at ? Date.parse(a.created_at) : 0) >= startOfToday)
+        .reduce((s, a) => s + a.total_q, 0);
 
       const fallbackProfile: Student360Profile = {
         profile: {
@@ -730,11 +734,7 @@ export async function fetchStudent360Profile(
           total_attempts: normalizedAttempts.length,
           total_correct: totalC,
           total_questions: totalQ,
-          today_questions: quizAttempts.filter((a: any) => {
-            const ts = a?.created_at ? Date.parse(a.created_at) : 0;
-            const startOfToday = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime();
-            return ts >= startOfToday;
-          }).length,
+          today_questions: todayQ,
           accuracy_pct: totalQ > 0 ? Math.round((totalC / totalQ) * 1000) / 10 : 0,
         },
         mock_tests: mockRes.status === 'fulfilled' && Array.isArray(mockRes.value.data) ? mockRes.value.data : [],
@@ -745,7 +745,12 @@ export async function fetchStudent360Profile(
         support_tickets: ticketRes.status === 'fulfilled' && Array.isArray(ticketRes.value.data)
           ? ticketRes.value.data.map(mapSupportTicketRow)
           : [],
-        question_reports: repRes.status === 'fulfilled' && Array.isArray(repRes.value.data) ? repRes.value.data : [],
+        question_reports: repRes.status === 'fulfilled' && Array.isArray(repRes.value.data)
+          ? repRes.value.data.map((row: any) => ({
+              ...row,
+              reason: row.student_comment || row.issue_type || '',
+            }))
+          : [],
         notifications: notifRes.status === 'fulfilled' && Array.isArray(notifRes.value.data) ? notifRes.value.data : [],
         admin_notes: notesRes.status === 'fulfilled' && Array.isArray(notesRes.value.data)
           ? notesRes.value.data.map((n: any) => ({
@@ -1503,6 +1508,9 @@ export async function changeStudentRole(params: {
   if (params.role !== 'super_admin' && params.role !== 'admin') {
     return { success: false, error: 'Unauthorized: Only Admin or Super Admin can update user roles.' };
   }
+  if (params.targetRole === 'super_admin' && params.role !== 'super_admin') {
+    return { success: false, error: 'Unauthorized: Only a Super Admin can grant the super_admin role.' };
+  }
   if (!params.targetUserId) {
     return { success: false, error: 'Target user ID is required.' };
   }
@@ -1519,13 +1527,18 @@ export async function changeStudentRole(params: {
         },
       });
       if (!error && data?.success) {
+        invalidateStudentDirectoryCache();
+        invalidateStudent360Cache(params.targetUserId);
         return { success: true, role: data.role, staffRole: data.staffRole };
       }
       if (data?.error) return { success: false, error: data.error };
     } catch {}
 
-    // Fallback to promote_user_to_admin RPC for admin / student roles
-    if (params.targetRole === 'admin' || params.targetRole === 'super_admin' || params.targetRole === 'student') {
+    // Fallback to promote_user_to_admin RPC only for admin / student roles (never silently demote super_admin)
+    if (params.targetRole === 'super_admin') {
+      return { success: false, error: 'Granting super_admin requires the admin-crm-config Edge Function.' };
+    }
+    if (params.targetRole === 'admin' || params.targetRole === 'student') {
       try {
         const rpcRole = params.targetRole === 'student' ? 'student' : 'admin';
         const { data: rpcData, error: rpcErr } = await supabase.rpc('promote_user_to_admin', {
@@ -1533,6 +1546,8 @@ export async function changeStudentRole(params: {
           target_role: rpcRole,
         });
         if (!rpcErr && rpcData?.success) {
+          invalidateStudentDirectoryCache();
+          invalidateStudent360Cache(params.targetUserId);
           return { success: true, role: rpcRole, staffRole: params.targetRole === 'student' ? null : params.targetRole };
         }
         return { success: false, error: rpcErr?.message || 'Failed to update user role' };
@@ -1543,7 +1558,9 @@ export async function changeStudentRole(params: {
     return { success: false, error: 'Failed to update user role' };
   }
 
-  return { success: true, role: params.targetRole === 'student' ? 'student' : 'admin', staffRole: params.targetRole === 'student' ? null : params.targetRole };
+  invalidateStudentDirectoryCache();
+  invalidateStudent360Cache(params.targetUserId);
+  return { success: true, role: params.targetRole === 'student' ? 'student' : params.targetRole === 'super_admin' ? 'super_admin' : 'admin', staffRole: params.targetRole === 'student' ? null : params.targetRole };
 }
 
 export async function permanentlyDeleteStudent(params: {

@@ -146,11 +146,13 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
   const handleApplyUrl = () => {
     const trimmed = urlInput.trim();
     if (!trimmed) return;
-    const proto = trimmed.split(":")[0].toLowerCase();
-    if (!["http", "https", "data"].includes(proto)) {
+    const lower = trimmed.toLowerCase();
+    const isHttp = lower.startsWith("https://") || lower.startsWith("http://");
+    const isSafeDataImage = /^data:image\/(png|jpe?g|webp|gif|avif);/i.test(trimmed);
+    if (!isHttp && !isSafeDataImage) {
       setNotification({
         type: "error",
-        message: "Invalid URL. Only https://, http://, or data: URLs are allowed.",
+        message: "Invalid URL. Only https://, http://, or safe raster data:image/ URLs are allowed (SVG/HTML blocked).",
       });
       setTimeout(() => setNotification(null), 4000);
       return;
@@ -244,7 +246,7 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
   const handleMoveOrder = async (banner: AppBanner, direction: "up" | "down") => {
     if (isOperating) return;
     setIsOperating(true);
-    const sorted = [...banners].sort((a, b) => (a.order || 0) - (b.order || 0));
+    const sorted = [...banners].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     const idx = sorted.findIndex((b) => b.id === banner.id);
     if (idx === -1) {
       setIsOperating(false);
@@ -255,16 +257,20 @@ export const AdminBannerManagementSection: React.FC<{ onBannerUpdated?: () => vo
       setIsOperating(false);
       return;
     }
-    const other = sorted[targetIdx];
+    const reordered = [...sorted];
+    const [moved] = reordered.splice(idx, 1);
+    reordered.splice(targetIdx, 0, moved);
     try {
-      await Promise.all([
-        saveBanner({ ...banner, order: other.order ?? targetIdx }),
-        saveBanner({ ...other, order: banner.order ?? idx }),
-      ]);
+      const updates = reordered
+        .map((item, newOrder) => ({ item, newOrder }))
+        .filter(({ item, newOrder }) => item.order !== newOrder)
+        .map(({ item, newOrder }) => saveBanner({ ...item, order: newOrder }));
+      await Promise.all(updates);
       await loadBanners();
       onBannerUpdated?.();
     } catch (err) {
       console.warn(err);
+      setNotification({ type: "error", message: "Failed to reorder banners." });
     } finally {
       setIsOperating(false);
     }

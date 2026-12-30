@@ -354,7 +354,7 @@ export function usePremium(userProfile?: UserProfile | null): PremiumState {
       window.removeEventListener("focus", handleFocus);
       clearInterval(interval);
     };
-  }, [profileId, sharedCtx]);
+  }, [profileId, sharedCtx, fetchSubscription]);
 
   if (sharedCtx) {
     return sharedCtx;

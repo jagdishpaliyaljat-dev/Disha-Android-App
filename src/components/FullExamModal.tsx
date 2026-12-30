@@ -59,7 +59,7 @@ import {
   playClickSound,
   triggerHaptic,
 } from "../utils/audioFeedback";
-import { canAccess, trackFeatureUsage } from "../services/payment/featureAccessService";
+import { canAccess, consumeFeatureQuota } from "../services/payment/featureAccessService";
 import { showAppToast } from "../utils/adminToast";
 
 interface FullExamModalProps {
@@ -108,6 +108,12 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
 }) => {
   // Screen state
   const [screen, setScreen] = useState<ExamScreen>("config");
+
+  useEffect(() => {
+    if (isOpen) {
+      setScreen("config");
+    }
+  }, [isOpen]);
 
   // Selected Preset or Custom
   const [selectedPresetId, setSelectedPresetId] = useState<string>("full-standard-100");
@@ -285,7 +291,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
   };
 
   // Start Exam generator
-  const handleStartExam = () => {
+  const handleStartExam = async () => {
     // Check feature access for full_length_tests
     const access = canAccess("full_length_tests", userProfile);
     if (!access.allowed) {
@@ -312,7 +318,19 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
       return;
     }
 
-    trackFeatureUsage("full_length_tests", userProfile?.id).catch(() => {});
+    const quotaRes = await consumeFeatureQuota("full_length_tests", 1, userProfile);
+    if (!quotaRes.allowed) {
+      triggerHaptic("warning");
+      window.dispatchEvent(
+        new CustomEvent("open_premium_modal", {
+          detail: {
+            trigger: "full_length_tests",
+            message: quotaRes.message || "फुल-लेंथ परीक्षा सिमुलेटर VIP पास में शामिल है।",
+          },
+        })
+      );
+      return;
+    }
 
     setActiveQuestionIds(selectedQuestionIds);
     setTotalExamDurationMinutes(targetDurationMinutes);
@@ -456,7 +474,7 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
             chapterId: q.chapterId,
             topicId: q.topicId,
             mode: "test",
-            timeTakenSeconds: Math.max(5, state.timeSpentSeconds || 25),
+            timeTakenSeconds: Math.max(0, state.timeSpentSeconds || 0),
             isCorrect,
             selectedOption: String(state.selectedIndex),
             correctOption: String(q.correctIndex),

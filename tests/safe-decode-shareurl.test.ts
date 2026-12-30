@@ -12,9 +12,10 @@ import { safeDecodeURIComponent } from "../src/utils/routeNavigation";
 describe("question-seo deleted filter (P1-10)", () => {
   it("main question query excludes soft-deleted rows", () => {
     const src = readFileSync(join(process.cwd(), "api/question-seo.js"), "utf8");
-    const mainQuery = src.split("\n").find((l) => l.includes("rest/v1/questions?select=") && l.includes("correct_answer"));
+    const mainQuery = src.split("\n").find((l) => l.includes("rest/v1/questions?select=") && l.includes("id=eq."));
     expect(mainQuery, "main question query line").toBeTruthy();
     expect(mainQuery).toContain("deleted_at=is.null");
+    expect(mainQuery).toContain("verified.eq.true");
   });
 });
 

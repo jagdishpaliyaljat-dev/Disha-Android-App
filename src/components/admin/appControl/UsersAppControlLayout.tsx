@@ -83,7 +83,7 @@ export const UsersAppControlLayout: React.FC<UsersAppControlLayoutProps> = ({
               disabled={isSaving}
               className={`min-h-[44px] px-4 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold text-white cursor-pointer transition-colors disabled:opacity-50 ${
  isDirty
- ? "bg-[#111110] hover:bg-[#EAF2EF]"
+ ? "bg-[#111110] hover:bg-[#1B4332]"
  : "bg-[#111110] hover:bg-[#4A4A46]"
  }`}
             >

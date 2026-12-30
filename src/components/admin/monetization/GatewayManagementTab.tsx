@@ -33,13 +33,24 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
   adminEmail,
   showToast,
 }) => {
-  const [draftConfig, setDraftConfig] = useState<PaymentGatewayConfig>(() =>
+  const [draftConfig, setDraftConfigState] = useState<PaymentGatewayConfig>(() =>
     JSON.parse(JSON.stringify(gatewayConfig))
   );
+  const isDirtyRef = React.useRef(false);
+  const setDraftConfig = (next: PaymentGatewayConfig | ((prev: PaymentGatewayConfig) => PaymentGatewayConfig)) => {
+    isDirtyRef.current = true;
+    setDraftConfigState(next);
+  };
   const [isTesting, setIsTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [hasCopiedWebhook, setHasCopiedWebhook] = useState(false);
+
+  React.useEffect(() => {
+    if (!isDirtyRef.current) {
+      setDraftConfigState(JSON.parse(JSON.stringify(gatewayConfig)));
+    }
+  }, [gatewayConfig]);
 
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "https://your-project.supabase.co";
   const webhookUrl = `${supabaseUrl}/functions/v1/cashfree-webhook`;
@@ -76,6 +87,7 @@ export const GatewayManagementTab: React.FC<GatewayManagementTabProps> = ({
     const success = await savePaymentGatewayConfigToCloud(draftConfig, adminEmail);
     setIsSaving(false);
     if (success) {
+      isDirtyRef.current = false;
       onConfigUpdated(draftConfig);
       showToast("गेटवे सेटिंग्स सुरक्षित हो गईं!");
     } else {

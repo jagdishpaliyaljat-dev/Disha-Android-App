@@ -164,19 +164,38 @@ export const TestEditorModal: React.FC<TestEditorModalProps> = ({
           updatedAt: now,
         };
         await saveLiveTest(testToSave);
+        const prevSeriesId = liveInitial?.seriesId;
+        const prevExamId = liveInitial?.examId;
+
+        if (prevSeriesId && prevSeriesId !== seriesId) {
+          const prevSeries = seriesList.find((s) => s.id === prevSeriesId);
+          if (prevSeries && (prevSeries.testIds || []).includes(testToSave.id)) {
+            await updateCoachingTestSeries(prevSeries.id, {
+              testIds: (prevSeries.testIds || []).filter((id) => id !== testToSave.id),
+            });
+          }
+        } else if (!prevSeriesId && prevExamId && (prevExamId !== examId || Boolean(seriesId))) {
+          const prevExam = exams.find((e) => e.id === prevExamId);
+          if (prevExam && (prevExam.directTestIds || []).includes(testToSave.id)) {
+            await updateCoachingExam(prevExam.id, {
+              directTestIds: (prevExam.directTestIds || []).filter((id) => id !== testToSave.id),
+            });
+          }
+        }
+
         if (seriesId) {
           const targetSeries = seriesList.find((s) => s.id === seriesId);
           if (targetSeries && !(targetSeries.testIds || []).includes(testToSave.id)) {
             await updateCoachingTestSeries(targetSeries.id, {
               testIds: Array.from(new Set([...(targetSeries.testIds || []), testToSave.id])),
-            }).catch(() => {});
+            });
           }
         } else if (examId) {
           const targetExam = exams.find((e) => e.id === examId);
           if (targetExam && !(targetExam.directTestIds || []).includes(testToSave.id)) {
             await updateCoachingExam(targetExam.id, {
               directTestIds: Array.from(new Set([...(targetExam.directTestIds || []), testToSave.id])),
-            }).catch(() => {});
+            });
           }
         }
       } else {

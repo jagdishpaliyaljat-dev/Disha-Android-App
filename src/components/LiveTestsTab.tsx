@@ -38,6 +38,7 @@ import { canAccess, consumeFeatureQuota, isUserActivePremium } from "../services
 import { showAppToast } from "../utils/adminToast";
 import { useBackHandler } from "../hooks/useBackHandler";
 import { ScheduledBattleBanner } from "./battle/ScheduledBattleBanner";
+import { useAppFeatures } from "../utils/featureControlService";
 
 interface LiveTestsTabProps {
   onStartSession: (session: MCQSession) => void;
@@ -76,6 +77,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
   onOpenScheduledBattle,
   userProfile,
 }) => {
+  const { isEnabled } = useAppFeatures();
   const isVipUser = isUserActivePremium(userProfile);
   const mockTestsAccess = canAccess("mock_tests", userProfile);
   const [tests, setTests] = React.useState<LiveTest[]>([]);
@@ -312,8 +314,16 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
       }
 
       if (!isUserActivePremium(userProfile)) {
-        const todayStamp = new Date().toISOString().slice(0, 10);
-        await consumeFeatureQuota("mock_tests", 1, userProfile, `mock_${test.id}_${todayStamp}`);
+        const todayStamp = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+        const quotaRes = await consumeFeatureQuota("mock_tests", 1, userProfile, `mock_${test.id}_${todayStamp}`);
+        if (!quotaRes.allowed) {
+          showAppToast(
+            quotaRes.message || "Aaj ki free mock test limit puri ho chuki hai. VIP Pass se unlimited tests lein.",
+            "warning",
+            "Limit Reached"
+          );
+          return;
+        }
       }
 
       const extraQs = rawQuestions.map((q, idx) => ({
@@ -465,7 +475,7 @@ export const LiveTestsTab: React.FC<LiveTestsTabProps> = ({
         {/* ── LIVE TESTS ─────────────────────────────────────────────────── */}
         {activeSubTab === "live" && (
           <div className="space-y-3">
-            {onOpenScheduledBattle && (
+            {onOpenScheduledBattle && isEnabled("live_battle") && (
               <ScheduledBattleBanner onJoinBattle={onOpenScheduledBattle} />
             )}
             {isLoading ? (

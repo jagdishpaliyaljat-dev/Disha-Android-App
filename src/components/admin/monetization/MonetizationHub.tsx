@@ -154,7 +154,12 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
 
   // Lazy load tab data only when that tab is opened
   useEffect(() => {
-    if (activeTab === "orders" || activeTab === "overview") {
+    if (
+      activeTab === "orders" ||
+      activeTab === "overview" ||
+      activeTab === "cashfree-intel" ||
+      activeTab === "refunds"
+    ) {
       loadOrders();
     }
     if (activeTab === "subscriptions") {
@@ -179,6 +184,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
     switch (activeTab) {
       case "overview":
       case "orders":
+      case "cashfree-intel":
         loadOrders(true);
         break;
       case "subscriptions":
@@ -186,6 +192,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
         break;
       case "refunds":
         loadRefunds(true);
+        loadOrders(true);
         break;
       case "coupons":
         loadCoupons(true);
@@ -207,6 +214,13 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
   ];
 
   const handleNavigateTab = (tab: string) => {
+    if (tab === "plans") {
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("disha-admin-navigate", { detail: { tab: "plans" } }));
+      }
+      setActiveTab("subscriptions");
+      return;
+    }
     const allowed: MonetizationTabId[] = [
       "overview",
       "orders",
@@ -265,7 +279,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
         <RevenueDashboardTab
           orders={orders}
           isLoading={isLoadingOrders}
-          onRefresh={loadOrders}
+          onRefresh={() => loadOrders(true)}
           onNavigateTab={handleNavigateTab}
           adminEmail={adminEmail}
         />
@@ -276,7 +290,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
         <CashfreeIntelligenceTab
           orders={orders}
           abandonedCheckouts={[]}
-          onRefreshOrders={loadOrders}
+          onRefreshOrders={() => loadOrders(true)}
           onNavigateTab={handleNavigateTab}
           showToast={showToast}
           adminEmail={adminEmail}
@@ -288,7 +302,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
         <OrderManagementTab
           orders={orders}
           isLoading={isLoadingOrders}
-          onRefresh={loadOrders}
+          onRefresh={() => loadOrders(true)}
           showToast={showToast}
           onOpenRefundModal={(ord) => {
             setTargetOrderForRefund(ord);
@@ -302,7 +316,10 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
           refunds={refunds}
           orders={orders}
           isLoading={isLoadingRefunds}
-          onRefresh={loadRefunds}
+          onRefresh={() => {
+            loadRefunds(true);
+            loadOrders(true);
+          }}
           showToast={showToast}
           targetOrderForRefund={targetOrderForRefund}
           onCloseTargetOrder={() => setTargetOrderForRefund(null)}
@@ -313,7 +330,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
         <CouponManagementTab
           coupons={coupons}
           isLoading={isLoadingCoupons}
-          onRefresh={loadCoupons}
+          onRefresh={() => loadCoupons(true)}
           showToast={showToast}
           adminEmail={adminEmail}
         />
@@ -323,7 +340,7 @@ export const MonetizationHub: React.FC<MonetizationHubProps> = ({
         <SubscriptionManagementTab
           subscriptions={subscriptions}
           isLoading={isLoadingSubs}
-          onRefresh={loadSubscriptions}
+          onRefresh={() => loadSubscriptions(true)}
           showToast={showToast}
           adminEmail={adminEmail}
         />

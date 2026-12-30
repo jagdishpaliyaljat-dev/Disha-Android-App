@@ -387,7 +387,12 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         };
         saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
         onStoreUpdated(nextStore);
-        Promise.all(reordered.map((s) => saveSubjectToSupabase(s).catch(() => {}))).catch(() => {});
+        Promise.allSettled(reordered.map((s) => saveSubjectToSupabase(s))).then((results) => {
+          const failed = results.filter((r) => r.status === "rejected" || (r.status === "fulfilled" && (r.value as any)?.success === false));
+          if (failed.length > 0) {
+            triggerAdminToast("warning", "Cloud Sync Warning", `Moved locally, but ${failed.length} subject order update(s) failed to sync.`);
+          }
+        });
       }
 
       triggerAdminToast("update", "Serial Updated", `Serial updated — moved to #${clamped + 1}.`);
@@ -429,7 +434,12 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         };
         saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
         onStoreUpdated(nextStore);
-        Promise.all(reordered.map((c) => saveChapterToSupabase(c).catch(() => {}))).catch(() => {});
+        Promise.allSettled(reordered.map((c) => saveChapterToSupabase(c))).then((results) => {
+          const failed = results.filter((r) => r.status === "rejected" || (r.status === "fulfilled" && (r.value as any)?.success === false));
+          if (failed.length > 0) {
+            triggerAdminToast("warning", "Cloud Sync Warning", `Moved locally, but ${failed.length} chapter order update(s) failed to sync.`);
+          }
+        });
       }
 
       triggerAdminToast("update", "Serial Updated", `Serial updated — moved to #${clamped + 1}.`);
@@ -465,7 +475,12 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         onStoreUpdated(nextStore);
       }
 
-      Promise.all(reordered.map((t) => saveTopicToSupabase(t).catch(() => {}))).catch(() => {});
+      Promise.allSettled(reordered.map((t) => saveTopicToSupabase(t))).then((results) => {
+        const failed = results.filter((r) => r.status === "rejected" || (r.status === "fulfilled" && (r.value as any)?.success === false));
+        if (failed.length > 0) {
+          triggerAdminToast("warning", "Cloud Sync Warning", `Moved locally, but ${failed.length} topic order update(s) failed to sync.`);
+        }
+      });
       triggerAdminToast("update", "Serial Updated", `Serial updated — moved to #${clamped + 1}.`);
     } catch (err: any) {
       console.error("[AdminSyllabusSection] moveTopicToIndex error:", err);

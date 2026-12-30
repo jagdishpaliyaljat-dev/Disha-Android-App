@@ -449,18 +449,7 @@ export async function saveUsersAppControl(
     updatedBy: adminEmail,
   };
 
-  saveLocalUsersAppControl(stamped);
-
-  // Immediately sync local feature flag cache & broadcast DOM event so same-device UI reacts with 0ms delay
   const legacyFlags = buildLegacyFeatureFlags(stamped);
-  if (typeof localStorage !== "undefined") {
-    try {
-      localStorage.setItem("disha_app_feature_flags_v1", JSON.stringify(legacyFlags));
-    } catch {}
-  }
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("disha_app_feature_flags_updated", { detail: legacyFlags }));
-  }
 
   // Append history entry (keep latest 25)
   const historyEntry: UsersAppControlHistoryEntry = {
@@ -472,15 +461,12 @@ export async function saveUsersAppControl(
     snapshot: stamped,
   };
   const nextHistory = [historyEntry, ...getLocalUsersAppControlHistory()].slice(0, 25);
-  if (typeof localStorage !== "undefined") {
-    try {
-      localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(nextHistory));
-    } catch {}
-  }
+  const warnings: string[] = [];
+  let syncedLiveValue: Record<string, any> | null = null;
 
   if (isSupabaseConfigured()) {
     try {
-      // 1. Save main unified config
+      // 1. Save main unified config first (before updating local state or dispatching events)
       const { error } = await supabase.from("app_settings").upsert(
         {
           key: CLOUD_CONFIG_KEY,
@@ -493,11 +479,11 @@ export async function saveUsersAppControl(
       );
 
       if (error) {
-        return { success: false, config: stamped, error: error.message };
+        return { success: false, config: nextConfig, error: error.message };
       }
 
-      // 2. Save history (non-fatal)
-      await supabase.from("app_settings").upsert(
+      // 2. Save history
+      const { error: historyErr } = await supabase.from("app_settings").upsert(
         {
           key: CLOUD_HISTORY_KEY,
           value: nextHistory,
@@ -507,6 +493,9 @@ export async function saveUsersAppControl(
         },
         { onConflict: "key" }
       );
+      if (historyErr) {
+        warnings.push(`History sync warning: ${historyErr.message}`);
+      }
 
       // 3. Keep `feature_flags` key synced for Student App compatibility (all 12 modules)
       const { error: flagsErr } = await supabase.from("app_settings").upsert(
@@ -520,7 +509,7 @@ export async function saveUsersAppControl(
         { onConflict: "key" }
       );
       if (flagsErr) {
-        return { success: false, config: stamped, error: `Feature flags sync failed: ${flagsErr.message}` };
+        return { success: false, config: nextConfig, error: `Feature flags sync failed: ${flagsErr.message}` };
       }
 
       // 3b. Best-effort sync to `feature_access` so canAccess() enforces vip_only / maintenance / hidden too
@@ -551,11 +540,14 @@ export async function saveUsersAppControl(
         if (accessRows.length > 0) {
           const tableBuilder = supabase.from("feature_access");
           if (tableBuilder && typeof tableBuilder.upsert === "function") {
-            await tableBuilder.upsert(accessRows, { onConflict: "feature_key" });
+            const { error: faErr } = await tableBuilder.upsert(accessRows, { onConflict: "feature_key" });
+            if (faErr) {
+              warnings.push(`feature_access sync warning: ${faErr.message}`);
+            }
           }
         }
-      } catch {
-        // Non-blocking when table mock or RLS restricts feature_access writes
+      } catch (faCatch: any) {
+        warnings.push(`feature_access sync warning: ${faCatch?.message || "unknown"}`);
       }
 
       // 4. Keep `app_global_configuration_live` synced so Student App force-update & maintenance gates react immediately
@@ -581,7 +573,7 @@ export async function saveUsersAppControl(
         downloadUrl: u.storeUrl,
       });
 
-      const syncedLiveValue = {
+      syncedLiveValue = {
         ...liveBase,
         maintenance: {
           ...(liveBase.maintenance || {}),
@@ -624,7 +616,7 @@ export async function saveUsersAppControl(
         { onConflict: "key" }
       );
       if (liveErr) {
-        return { success: false, config: stamped, error: `Live app config sync failed: ${liveErr.message}` };
+        return { success: false, config: nextConfig, error: `Live app config sync failed: ${liveErr.message}` };
       }
 
       // 5. Sync `limitsAndAds` into `app_settings.admob_config` through admobService so local & cloud stay unified
@@ -658,22 +650,41 @@ export async function saveUsersAppControl(
           lastUpdated: stamped.updatedAt,
           updatedBy: adminEmail,
         };
-        saveAdMobConfig(nextAd);
-        await syncAdMobConfigToCloud(nextAd, adminEmail);
-      } catch {
-        // Non-blocking fallback
-      }
-
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("disha_app_config_center_updated", { detail: syncedLiveValue }));
+        const adRes: any = await syncAdMobConfigToCloud(nextAd, adminEmail);
+        if (adRes === false || (adRes && typeof adRes === "object" && adRes.success === false)) {
+          warnings.push(`AdMob cloud sync warning: ${adRes?.error || "failed"}`);
+        } else {
+          saveAdMobConfig(nextAd);
+        }
+      } catch (adErr: any) {
+        warnings.push(`AdMob sync warning: ${adErr?.message || "unknown"}`);
       }
     } catch (err: any) {
       return {
         success: false,
-        config: stamped,
+        config: nextConfig,
         error: err?.message || "Cloud sync failed",
       };
     }
+  }
+
+  // Commit local state & dispatch events ONLY after cloud sync succeeded (or when Supabase is unconfigured)
+  saveLocalUsersAppControl(stamped);
+  if (typeof localStorage !== "undefined") {
+    try {
+      localStorage.setItem("disha_app_feature_flags_v1", JSON.stringify(legacyFlags));
+      localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(nextHistory));
+    } catch {}
+  }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("disha_app_feature_flags_updated", { detail: legacyFlags }));
+    if (syncedLiveValue) {
+      window.dispatchEvent(new CustomEvent("disha_app_config_center_updated", { detail: syncedLiveValue }));
+    }
+  }
+
+  if (warnings.length > 0) {
+    console.warn("[UsersAppControl] Partial sync warnings:", warnings);
   }
 
   // Optional Fundamental Notification trigger on control change
@@ -696,6 +707,9 @@ export async function saveUsersAppControl(
     }
   }
 
+  if (warnings.length > 0) {
+    return { success: true, config: stamped, error: warnings.join("; ") };
+  }
   return { success: true, config: stamped };
 }
 

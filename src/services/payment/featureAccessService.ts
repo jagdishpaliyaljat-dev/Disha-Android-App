@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from "../../lib/supabase";
+import { supabase, isSupabaseConfigured, isRealUserId } from "../../lib/supabase";
 import { hasSupabaseSession, sameTimestamp } from "../../lib/supabaseGuards";
 import { UserProfile } from "../../types";
 import { loadUserProfile } from "../../utils/userProfileStorage";
@@ -365,7 +365,7 @@ export function grantBonusDailyQuota(
       localStorage.setItem(key, String(nextBonus));
     } catch {}
   }
-  if (!isTestEnvironment() && isSupabaseConfigured() && userId) {
+  if (!isTestEnvironment() && isSupabaseConfigured() && isRealUserId(userId)) {
     try {
       Promise.resolve(
         supabase.rpc("grant_daily_feature_bonus", {
@@ -685,7 +685,7 @@ export async function trackFeatureUsage(
   const nextMonthly = getLocalMonthlyUsage(featureKey) + step;
   setLocalCounters(featureKey, nextDaily, nextMonthly);
 
-  if (!options?.skipServerRpc && !isTestEnvironment() && isSupabaseConfigured() && userId) {
+  if (!options?.skipServerRpc && !isTestEnvironment() && isSupabaseConfigured() && isRealUserId(userId)) {
     try {
       Promise.resolve(
         supabase.rpc("consume_feature_quota", {
@@ -1127,7 +1127,7 @@ export async function consumeFeatureQuota(
   const safeAmount = Number.isFinite(amount) ? Math.max(1, Math.floor(amount)) : 1;
   const profile = userProfile !== undefined ? userProfile : loadUserProfile();
   let rpcAttempted = false;
-  if (!isTestEnvironment() && isSupabaseConfigured() && profile?.id) {
+  if (!isTestEnvironment() && isSupabaseConfigured() && isRealUserId(profile?.id)) {
     rpcAttempted = true;
     try {
       const { data, error } = await supabase.rpc("consume_feature_quota", {
@@ -1136,19 +1136,21 @@ export async function consumeFeatureQuota(
         p_idempotency_key: idempotencyKey || null,
       });
 
-      if (!error && data && typeof (data as any).allowed === "boolean") {
+      if (data && typeof (data as any).allowed === "boolean" && (data as any).allowed === false) {
         const res = data as any;
-        if (!res.allowed) {
-          return {
-            allowed: false,
-            reason: res.reason,
-            dailyLimit: res.limit ?? preCheck.dailyLimit,
-            usedToday: res.used ?? preCheck.usedToday,
-            remainingToday: res.remaining ?? 0,
-            resetDailyAt: res.reset_at || preCheck.resetDailyAt,
-            message: res.message || preCheck.message,
-          };
-        }
+        return {
+          allowed: false,
+          reason: res.reason || "daily_limit_exceeded",
+          dailyLimit: res.limit ?? preCheck.dailyLimit,
+          usedToday: res.used ?? preCheck.usedToday,
+          remainingToday: res.remaining ?? 0,
+          resetDailyAt: res.reset_at || preCheck.resetDailyAt,
+          message: res.message || preCheck.message,
+        };
+      }
+
+      if (!error && data && (data as any).allowed === true) {
+        const res = data as any;
         const nextDaily = typeof res.used_today === "number" ? res.used_today : getLocalFeatureUsage(featureKey) + safeAmount;
         const nextMonthly = typeof res.used_month === "number" ? res.used_month : getLocalMonthlyUsage(featureKey) + safeAmount;
         setLocalCounters(featureKey, nextDaily, nextMonthly);

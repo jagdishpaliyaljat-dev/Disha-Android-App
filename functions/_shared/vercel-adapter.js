@@ -71,7 +71,7 @@ async function parseBody(request) {
   }
   const buf = await request.arrayBuffer().catch(() => null);
   if (!buf || buf.byteLength === 0) return undefined;
-  return new Uint8Array(buf);
+  return typeof Buffer !== "undefined" ? Buffer.from(buf) : new Uint8Array(buf);
 }
 
 // `s-maxage=3600, stale-while-revalidate=86400` -> keep s-maxage, also emit

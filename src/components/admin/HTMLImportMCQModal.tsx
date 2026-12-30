@@ -1029,8 +1029,9 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           await saveLiveTest(newTest);
           if (onImportToLiveTest) {
             await onImportToLiveTest(targetQuestions, newTest.id, targetTestTitle);
+          } else {
+            await onImportQuestions(targetQuestions, false);
           }
-          await onImportQuestions(targetQuestions, false);
         } else {
           // Existing Live Test
           const existingTest =
@@ -1050,8 +1051,9 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           await saveLiveTest(updatedTest);
           if (onImportToLiveTest) {
             await onImportToLiveTest(targetQuestions, updatedTest.id, updatedTest.title);
+          } else {
+            await onImportQuestions(targetQuestions, false);
           }
-          await onImportQuestions(targetQuestions, false);
         }
 
         setCommitSuccessInfo({
@@ -1093,8 +1095,9 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           await savePYQPaper(newPaper);
           if (onImportToPYQPaper) {
             await onImportToPYQPaper(targetQuestions, newPaper.id, targetPaperTitle);
+          } else {
+            await onImportQuestions(targetQuestions, false);
           }
-          await onImportQuestions(targetQuestions, false);
         } else {
           // Existing PYQ Paper
           const existingPaper =
@@ -1114,8 +1117,9 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           await savePYQPaper(updatedPaper);
           if (onImportToPYQPaper) {
             await onImportToPYQPaper(targetQuestions, updatedPaper.id, updatedPaper.title);
+          } else {
+            await onImportQuestions(targetQuestions, false);
           }
-          await onImportQuestions(targetQuestions, false);
         }
 
         setCommitSuccessInfo({
@@ -1178,8 +1182,9 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           }
           if (onImportToCoachingSeries) {
             await onImportToCoachingSeries(targetQuestions, newTest.id, targetTestTitle);
+          } else {
+            await onImportQuestions(targetQuestions, false);
           }
-          await onImportQuestions(targetQuestions, false);
         } else {
           const existingTest =
             liveTestsList.find((t) => t.id === selectedCoachingTestId) ||
@@ -1210,8 +1215,9 @@ export const HTMLImportMCQModal: React.FC<HTMLImportMCQModalProps> = ({
           }
           if (onImportToCoachingSeries) {
             await onImportToCoachingSeries(targetQuestions, updatedTest.id, updatedTest.title);
+          } else {
+            await onImportQuestions(targetQuestions, false);
           }
-          await onImportQuestions(targetQuestions, false);
         }
 
         setCommitSuccessInfo({
