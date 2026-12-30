@@ -239,6 +239,25 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- setters/refs passed from App.tsx are stable
   }, [syncAllNotifications, premium.isPremium, isAuthReady, userProfile?.id, userProfile?.isPremium, isLoginOpen]);
 
+  // Keep AdMob cold-start registration-date context synced for both registered and guest users
+  React.useEffect(() => {
+    const isGuest =
+      userProfile?.id === "guest" ||
+      safeGetLocalStorageItem("disha_guest_mode_active") === "true";
+    import('../../utils/admobService')
+      .then(async ({ setAdMobUserContext }) => {
+        if (userProfile?.createdAt) {
+          setAdMobUserContext({ createdAt: userProfile.createdAt });
+        } else if (isGuest) {
+          const { getOrCreateGuestFirstSeenAt } = await import('../../utils/guestManager');
+          setAdMobUserContext({ createdAt: getOrCreateGuestFirstSeenAt() });
+        } else {
+          setAdMobUserContext({ createdAt: null });
+        }
+      })
+      .catch(() => {});
+  }, [userProfile?.id, userProfile?.createdAt]);
+
   // Google AdMob App Open Ad on Cold Start (only after cloud AdMob config + login/guest access are ready, once per launch)
   React.useEffect(() => {
     const hasSessionAccess =
@@ -260,15 +279,32 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
       coldStartAppOpenAttemptedRef.current = true;
       if (appOpenBlockedRef.current) return;
       const isPro = Boolean(premium.isPremium);
-      import('../../utils/admobService').then(async ({ recordAppLaunch, fetchAdMobConfigFromCloud, showAppOpenAd }) => {
-        recordAppLaunch();
-        await fetchAdMobConfigFromCloud().catch(() => {});
-        await showAppOpenAd(isPro, { trigger: "cold_start", isBlockedContext: appOpenBlockedRef.current }).catch(() => {});
-      });
+      import('../../utils/admobService').then(
+        async ({ recordAppLaunch, fetchAdMobConfigFromCloud, showAppOpenAd, setAdMobUserContext }) => {
+          recordAppLaunch();
+          await fetchAdMobConfigFromCloud().catch(() => {});
+          let resolvedCreatedAt = userProfile?.createdAt || null;
+          if (
+            !resolvedCreatedAt &&
+            (userProfile?.id === "guest" ||
+              safeGetLocalStorageItem("disha_guest_mode_active") === "true")
+          ) {
+            const { getOrCreateGuestFirstSeenAt } = await import('../../utils/guestManager');
+            resolvedCreatedAt = getOrCreateGuestFirstSeenAt();
+          }
+          setAdMobUserContext({ createdAt: resolvedCreatedAt });
+          await showAppOpenAd(isPro, {
+            trigger: "cold_start",
+            isBlockedContext: appOpenBlockedRef.current,
+            userCreatedAt: resolvedCreatedAt,
+            isBlockedNow: () => appOpenBlockedRef.current,
+          }).catch(() => {});
+        }
+      );
     }, 3000);
     return () => clearTimeout(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- setters/refs passed from App.tsx are stable
-  }, [premium.isPremium, isAuthReady, isAdMobConfigReady, userProfile?.id, userProfile?.isPremium, isLoginOpen]);
+  }, [premium.isPremium, isAuthReady, isAdMobConfigReady, userProfile?.id, userProfile?.createdAt, userProfile?.isPremium, isLoginOpen]);
 
   // Real-Time Online Presence Tracking via Supabase + Last App Open timestamp
   React.useEffect(() => {

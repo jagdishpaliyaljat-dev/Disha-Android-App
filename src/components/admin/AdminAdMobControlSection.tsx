@@ -663,12 +663,145 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
             </div>
           </div>
 
+          {/* Cold-Start-Only Full-Screen Ad Policy */}
+          {(() => {
+            const coldStart = {
+              enabled: false,
+              minDaysSinceRegistration: 4,
+              fallbackToInterstitial: true,
+              suppressOtherAutoAds: true,
+              ...(config.coldStartOnly || {}),
+            };
+            const updateColdStart = (patch: Partial<typeof coldStart>) => {
+              updateConfig({
+                ...config,
+                coldStartOnly: {
+                  ...coldStart,
+                  ...patch,
+                },
+              });
+            };
+            const waitDays = Math.max(0, Math.floor(Number(coldStart.minDaysSinceRegistration ?? 4)));
+            return (
+              <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 sm:p-5 space-y-3.5">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="text-sm font-black text-[#111110]">
+                        Cold-Start Full-Screen Ad Policy
+                      </h3>
+                      <span
+                        className={`px-2 py-0.5 text-[11px] font-bold rounded-full ${
+                          coldStart.enabled && adsActive
+                            ? 'bg-[#EAF2EF] text-[#093E30]'
+                            : 'bg-[#F1EFEA] text-[#7D7C76]'
+                        }`}
+                      >
+                        {coldStart.enabled && adsActive ? 'ON' : 'OFF'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#7D7C76] mt-0.5">
+                      Show one full-screen ad only when user opens the app after closing it completely; zero auto ads repeat in that session.
+                    </p>
+                  </div>
+                  <TogglePill
+                    checked={Boolean(coldStart.enabled)}
+                    label="Full-Screen Ad Only on App Open"
+                    onChange={(val) => updateColdStart({ enabled: val })}
+                  />
+                </div>
+
+                {coldStart.enabled && (
+                  <div className="space-y-3 pt-2 border-t border-[#F1EFEA]">
+                    <div className="p-3.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-bold text-[#111110]">
+                          Days After Registration
+                        </p>
+                        <p className="text-[11px] text-[#7D7C76] mt-0.5">
+                          {waitDays === 0
+                            ? 'Shows from Day 1 (no waiting period)'
+                            : `First ${waitDays} day${waitDays === 1 ? '' : 's'} ad-free · Shows from Day ${waitDays + 1} onwards`}
+                        </p>
+                      </div>
+                      <label className="flex items-center gap-2 shrink-0 text-xs font-bold text-[#4A4A46]">
+                        <input
+                          type="number"
+                          min={0}
+                          max={365}
+                          value={waitDays}
+                          onChange={(e) => {
+                            const parsed = Number(e.target.value);
+                            const nextDays = Number.isFinite(parsed)
+                              ? Math.max(0, Math.min(365, Math.floor(parsed)))
+                              : 4;
+                            updateColdStart({ minDaysSinceRegistration: nextDays });
+                          }}
+                          className="w-20 px-3 py-1.5 rounded-xl text-sm font-bold text-center bg-white border-[0.75px] border-[#E8E5DF] text-[#111110] focus:outline-none focus:border-[#0E5A46]"
+                        />
+                        <span>days</span>
+                      </label>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="p-3.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70 flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-bold text-[#111110]">
+                            Fallback to Interstitial
+                          </p>
+                          <p className="text-[11px] text-[#7D7C76]">
+                            Use Interstitial if App Open fails to load/show
+                          </p>
+                        </div>
+                        <TogglePill
+                          checked={coldStart.fallbackToInterstitial !== false}
+                          label="Fallback to Interstitial"
+                          onChange={(val) => updateColdStart({ fallbackToInterstitial: val })}
+                        />
+                      </div>
+
+                      <div className="p-3.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70 flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-bold text-[#111110]">
+                            Block All Other Auto Ads
+                          </p>
+                          <p className="text-[11px] text-[#7D7C76]">
+                            Hide Banner, Interstitial, Resume &amp; Native (Rewarded stays ON)
+                          </p>
+                        </div>
+                        <TogglePill
+                          checked={coldStart.suppressOtherAutoAds !== false}
+                          label="Block All Other Auto Ads"
+                          onChange={(val) => updateColdStart({ suppressOtherAutoAds: val })}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-2 text-[11px] font-medium text-[#093E30] bg-[#EAF2EF] border border-[#C9DDD5] rounded-xl px-3 py-2">
+                      <Shield className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#0E5A46]" />
+                      <span>
+                        Once shown on cold start, zero auto ads appear until the user fully closes and reopens the app. Click <strong>Save</strong> to sync &amp; publish live to R2.
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
           {/* Ad Formats */}
           <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 sm:p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-black uppercase tracking-wider text-[#AAA8A1]">
-                Ad Formats
-              </h3>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-xs font-black uppercase tracking-wider text-[#AAA8A1]">
+                  Ad Formats
+                </h3>
+                {adsActive && config.coldStartOnly?.enabled && config.coldStartOnly?.suppressOtherAutoAds !== false && (
+                  <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#FDF6E7] text-[#8A5A00] border border-[#EED9A5]">
+                    Banner / Interstitial / Native overridden by Cold-Start Policy
+                  </span>
+                )}
+              </div>
               <span className="text-[11px] font-semibold text-[#AAA8A1]">
                 {isTestBanner ? 'Using Test Banner' : 'Live Banner ID'}
               </span>

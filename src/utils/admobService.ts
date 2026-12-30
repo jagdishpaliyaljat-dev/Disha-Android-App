@@ -197,6 +197,12 @@ export const DEFAULT_ADMOB_CONFIG: AdMobConfig = {
     rewardedAdUnitId: '',
     interstitialAdUnitId: '',
   },
+  coldStartOnly: {
+    enabled: false,
+    minDaysSinceRegistration: 4,
+    fallbackToInterstitial: true,
+    suppressOtherAutoAds: true,
+  },
   privacyCompliance: {
     umpEnabled: true,
     tagForChildDirectedTreatment: false,
@@ -405,6 +411,9 @@ let inFlightInitKey: string | null = null;
 let lastInitOptionsKey: string | null = null;
 let isBannerActive = false;
 let isAppOpenInFlight = false;
+let coldStartSessionAdAttempted = false;
+let coldStartSessionAdShown = false;
+let cachedUserCreatedAt: string | null = null;
 let currentBannerScreen: ScreenId | null = null;
 let hasCloudConfigSynced = false;
 let inFlightCloudFetch: Promise<AdMobConfig> | null = null;
@@ -622,6 +631,96 @@ export function isUserExemptFromAds(isProOrVipUser: boolean, config: AdMobConfig
 }
 
 /**
+ * Updates cached user registration timestamp for synchronous ad eligibility checks.
+ */
+export function setAdMobUserContext(ctx: { createdAt?: string | null }): void {
+  cachedUserCreatedAt =
+    typeof ctx?.createdAt === 'string' && ctx.createdAt.trim()
+      ? ctx.createdAt.trim()
+      : null;
+}
+
+/**
+ * Computes whole elapsed 24-hour days since registration timestamp.
+ * Returns null if timestamp is absent or invalid.
+ */
+export function getDaysSinceRegistration(
+  createdAt?: string | null,
+  nowMs: number = Date.now()
+): number | null {
+  if (!createdAt || typeof createdAt !== 'string') return null;
+  const regMs = Date.parse(createdAt);
+  if (!Number.isFinite(regMs) || regMs <= 0) return null;
+  return Math.max(0, Math.floor((nowMs - regMs) / 86_400_000));
+}
+
+/**
+ * True when Master AdMob is ON, not kill-switched, and Admin enabled Cold-Start-Only policy.
+ */
+export function isColdStartOnlyModeActive(config: AdMobConfig = currentConfig): boolean {
+  return Boolean(
+    config.enabled &&
+      !config.emergencyKillSwitch &&
+      !appConfigService.isFeatureKillSwitched?.('disableAllAds') &&
+      config.coldStartOnly?.enabled
+  );
+}
+
+/**
+ * True when Cold-Start-Only mode is active and suppresses all other auto ads
+ * (Banner, Interstitial, Resume App Open, Native promo card). Rewarded ads stay active.
+ */
+export function isAutoAdsSuppressedByColdStartMode(config: AdMobConfig = currentConfig): boolean {
+  return Boolean(
+    isColdStartOnlyModeActive(config) &&
+      config.coldStartOnly?.suppressOtherAutoAds !== false
+  );
+}
+
+/**
+ * True if the cold-start full-screen ad has already been displayed in this app session.
+ */
+export function hasColdStartSessionAdBeenShown(): boolean {
+  return coldStartSessionAdShown;
+}
+
+/**
+ * Evaluates whether the current user has passed the admin-configured post-registration waiting days
+ * (default 4 full days → eligible starting Day 5+).
+ */
+export function isColdStartAdEligibleForUser(
+  createdAt?: string | null,
+  config: AdMobConfig = currentConfig,
+  nowMs: number = Date.now()
+): {
+  eligible: boolean;
+  daysSinceRegistration: number | null;
+  requiredDays: number;
+  reason: 'eligible' | 'disabled' | 'missing_registration_date' | 'grace_days';
+} {
+  const requiredDays = Math.max(
+    0,
+    Math.floor(Number(config.coldStartOnly?.minDaysSinceRegistration ?? 4))
+  );
+  if (!isColdStartOnlyModeActive(config)) {
+    return { eligible: false, daysSinceRegistration: null, requiredDays, reason: 'disabled' };
+  }
+  const days = getDaysSinceRegistration(createdAt ?? cachedUserCreatedAt, nowMs);
+  if (days === null) {
+    return {
+      eligible: false,
+      daysSinceRegistration: null,
+      requiredDays,
+      reason: 'missing_registration_date',
+    };
+  }
+  if (days < requiredDays) {
+    return { eligible: false, daysSinceRegistration: days, requiredDays, reason: 'grace_days' };
+  }
+  return { eligible: true, daysSinceRegistration: days, requiredDays, reason: 'eligible' };
+}
+
+/**
  * Screen-wise Ad Eligibility Check
  * CRITICAL RULE: In-active test attempts (reading questions, taking exam) are NEVER interrupted.
  */
@@ -653,6 +752,12 @@ export function canShowAdOnScreen(
 
   // 2. VIP or disabled exemption
   if (isUserExemptFromAds(isProUser, currentConfig)) return false;
+
+  // 2b. Cold-Start-Only Policy blocks all auto ads (Banner, Interstitial, Native, App Open).
+  // User-initiated Rewarded ads bypass canShowAdOnScreen() and remain active.
+  if (format !== 'rewarded' && isAutoAdsSuppressedByColdStartMode(currentConfig)) {
+    return false;
+  }
 
   // 3. Format master toggle
   if (!currentConfig.formats[format]?.enabled) return false;
@@ -964,6 +1069,7 @@ export function resetAdMobStateForTesting(): void {
     frequencyControl: { ...DEFAULT_ADMOB_CONFIG.frequencyControl },
     rewardedConfig: { ...DEFAULT_ADMOB_CONFIG.rewardedConfig },
     videoNotesCoins: { ...DEFAULT_ADMOB_CONFIG.videoNotesCoins! },
+    coldStartOnly: { ...DEFAULT_ADMOB_CONFIG.coldStartOnly! },
     privacyCompliance: { ...DEFAULT_ADMOB_CONFIG.privacyCompliance },
   };
   isInitialized = false;
@@ -971,6 +1077,10 @@ export function resetAdMobStateForTesting(): void {
   inFlightInitKey = null;
   lastInitOptionsKey = null;
   isBannerActive = false;
+  isAppOpenInFlight = false;
+  coldStartSessionAdAttempted = false;
+  coldStartSessionAdShown = false;
+  cachedUserCreatedAt = null;
   currentBannerScreen = null;
   hasCloudConfigSynced = false;
   lastAdMobCloudSyncTs = 0;
@@ -1039,6 +1149,14 @@ function mergeAdMobConfig(raw: Partial<AdMobConfig> & Record<string, any>): AdMo
         DEFAULT_ADMOB_CONFIG.videoNotesCoins?.dailyRewardedLimit ??
         0,
     },
+    coldStartOnly: {
+      enabled: false,
+      minDaysSinceRegistration: 4,
+      fallbackToInterstitial: true,
+      suppressOtherAutoAds: true,
+      ...(DEFAULT_ADMOB_CONFIG.coldStartOnly || {}),
+      ...(raw.coldStartOnly || {}),
+    },
     privacyCompliance: { ...DEFAULT_ADMOB_CONFIG.privacyCompliance, ...(raw.privacyCompliance || {}) },
     banner: { ...DEFAULT_ADMOB_CONFIG.banner, ...(raw.banner || {}) },
     interstitial: { ...DEFAULT_ADMOB_CONFIG.interstitial, ...(raw.interstitial || {}) },
@@ -1096,7 +1214,8 @@ export function saveAdMobConfig(newConfig: AdMobConfig): void {
   if (
     currentConfig.emergencyKillSwitch ||
     !currentConfig.enabled ||
-    currentConfig.formats?.banner?.enabled === false
+    currentConfig.formats?.banner?.enabled === false ||
+    isAutoAdsSuppressedByColdStartMode(currentConfig)
   ) {
     hideBannerAd(true).catch(() => {});
   }
@@ -1268,7 +1387,7 @@ export async function fetchAdMobConfigFromCloud(options?: {
             const merged = mergeAdMobConfig(r2AdMob);
             recordAdMobCloudSynced();
             persistCloudAdMobIfChanged(merged);
-            if (merged.emergencyKillSwitch || !merged.enabled || merged.formats?.banner?.enabled === false) {
+            if (merged.emergencyKillSwitch || !merged.enabled || merged.formats?.banner?.enabled === false || isAutoAdsSuppressedByColdStartMode(merged)) {
               hideBannerAd(true).catch(() => {});
             }
             return merged;
@@ -1287,7 +1406,7 @@ export async function fetchAdMobConfigFromCloud(options?: {
         const merged = mergeAdMobConfig(settingData.value as any);
         recordAdMobCloudSynced();
         persistCloudAdMobIfChanged(merged);
-        if (merged.emergencyKillSwitch || !merged.enabled || merged.formats?.banner?.enabled === false) {
+        if (merged.emergencyKillSwitch || !merged.enabled || merged.formats?.banner?.enabled === false || isAutoAdsSuppressedByColdStartMode(merged)) {
           hideBannerAd(true).catch(() => {});
         }
         return merged;
@@ -1308,7 +1427,7 @@ export async function fetchAdMobConfigFromCloud(options?: {
         const cloudCfg = mergeAdMobConfig(sysData.config as any);
         recordAdMobCloudSynced();
         persistCloudAdMobIfChanged(cloudCfg);
-        if (cloudCfg.emergencyKillSwitch || !cloudCfg.enabled || cloudCfg.formats?.banner?.enabled === false) {
+        if (cloudCfg.emergencyKillSwitch || !cloudCfg.enabled || cloudCfg.formats?.banner?.enabled === false || isAutoAdsSuppressedByColdStartMode(cloudCfg)) {
           hideBannerAd(true).catch(() => {});
         }
         return cloudCfg;
@@ -1327,7 +1446,7 @@ export async function fetchAdMobConfigFromCloud(options?: {
           const merged = mergeAdMobConfig(r2Entry.value as any);
           recordAdMobCloudSynced();
           persistCloudAdMobIfChanged(merged);
-          if (merged.emergencyKillSwitch || !merged.enabled || merged.formats?.banner?.enabled === false) {
+          if (merged.emergencyKillSwitch || !merged.enabled || merged.formats?.banner?.enabled === false || isAutoAdsSuppressedByColdStartMode(merged)) {
             hideBannerAd(true).catch(() => {});
           }
           return merged;
@@ -1612,6 +1731,7 @@ export async function showBannerAd(
         currentConfig.emergencyKillSwitch ||
         !currentConfig.enabled ||
         currentConfig.formats?.banner?.enabled === false ||
+        isAutoAdsSuppressedByColdStartMode(currentConfig) ||
         isProUser;
       if (isBannerActive || globallyBlocked) {
         await hideBannerAdInternal(globallyBlocked);
@@ -1936,6 +2056,15 @@ export interface AdMobDiagnosticSnapshot {
     dailyRewardedLimit: number;
     rewardedEnabled: boolean;
   };
+  coldStartOnly: {
+    enabled: boolean;
+    minDaysSinceRegistration: number;
+    fallbackToInterstitial: boolean;
+    suppressOtherAutoAds: boolean;
+    sessionAdShown: boolean;
+    daysSinceRegistration: number | null;
+    eligible: boolean;
+  };
   blockedReason: string | null;
 }
 
@@ -1961,13 +2090,18 @@ export function getAdMobDiagnosticSnapshot(
   const maxTotalPerDay = Number(cfg.frequencyControl?.maxTotalAdsPerDay ?? 0);
   const dailyRewardedUsed = getDailyAdCount('rewarded');
   const maxRewardedPerDay = Number(cfg.frequencyControl?.maxRewardedAdsPerDay ?? 0);
+  const coldStartEligibility = isColdStartAdEligibleForUser(cachedUserCreatedAt, cfg);
+  const coldStartModeActive = isColdStartOnlyModeActive(cfg);
+  const suppressOtherAutoAds = cfg.coldStartOnly?.suppressOtherAutoAds !== false;
 
   let blockedReason: string | null = null;
   if (cfg.emergencyKillSwitch) blockedReason = 'Emergency kill switch is ON';
   else if (!cfg.enabled) blockedReason = 'AdMob master toggle is OFF';
   else if (disableAllAds) blockedReason = 'App config disableAllAds kill switch is ON';
   else if (vipExempt && isProUser) blockedReason = 'User has active Ad-Free / VIP entitlement';
-  else if (!screenEnabled) blockedReason = `Screen "${screenId}" is disabled`;
+  else if (coldStartModeActive && suppressOtherAutoAds) {
+    blockedReason = `Cold-Start-Only policy active (starts after ${coldStartEligibility.requiredDays} days; auto ads paused)`;
+  } else if (!screenEnabled) blockedReason = `Screen "${screenId}" is disabled`;
   else if (maxTotalPerDay > 0 && dailyTotalUsed >= maxTotalPerDay) {
     blockedReason = `Daily ad cap reached (${dailyTotalUsed}/${maxTotalPerDay})`;
   } else if (!Capacitor.isNativePlatform()) {
@@ -2004,6 +2138,15 @@ export function getAdMobDiagnosticSnapshot(
       minutesPerCoin: Number(cfg.videoNotesCoins?.minutesPerCoin ?? 10),
       dailyRewardedLimit: Number(cfg.videoNotesCoins?.dailyRewardedLimit ?? 0),
       rewardedEnabled: cfg.videoNotesCoins?.rewardedEnabled !== false,
+    },
+    coldStartOnly: {
+      enabled: Boolean(cfg.coldStartOnly?.enabled),
+      minDaysSinceRegistration: coldStartEligibility.requiredDays,
+      fallbackToInterstitial: cfg.coldStartOnly?.fallbackToInterstitial !== false,
+      suppressOtherAutoAds,
+      sessionAdShown: coldStartSessionAdShown,
+      daysSinceRegistration: coldStartEligibility.daysSinceRegistration,
+      eligible: coldStartEligibility.eligible,
     },
     blockedReason,
   };
@@ -2211,26 +2354,103 @@ export async function triggerRewardedAd(
 export interface AppOpenAdContext {
   trigger?: 'cold_start' | 'resume';
   isBlockedContext?: boolean;
+  userCreatedAt?: string | null;
+  isBlockedNow?: () => boolean;
 }
 
 /**
  * Triggers an App Open ad on cold start or app resume from background.
  * Enforces focus-zone blocking (never over active exams/battles/checkout),
- * admin cold-start vs resume toggles, and new-user grace sessions.
+ * admin cold-start vs resume toggles, Cold-Start-Only post-registration policy
+ * (with automatic Interstitial fallback), and new-user grace sessions.
  */
 export async function showAppOpenAd(
   isProUser: boolean = false,
   context: AppOpenAdContext = {}
 ): Promise<boolean> {
   if (isAppOpenInFlight) return false;
-  if (context.isBlockedContext) return false;
+  const isBlocked = () => Boolean(context.isBlockedContext || context.isBlockedNow?.());
+  if (isBlocked()) return false;
   isAppOpenInFlight = true;
   try {
     await ensureAdMobConfigSynced();
     if (isUserExemptFromAds(isProUser, currentConfig)) return false;
-    if (isInNewUserGracePeriod(currentConfig)) return false;
 
     const trigger = context.trigger || 'cold_start';
+
+    // Cold-Start-Only Full-Screen Ad Policy:
+    // - Never shows on resume
+    // - First N full days after registration are ad-free (default 4 → starts Day 5+)
+    // - Fires at most once per cold start (bypasses legacy cooldownHours & newUserGraceSessions)
+    // - Falls back to Interstitial automatically if App Open fails to load/show
+    if (isColdStartOnlyModeActive(currentConfig)) {
+      if (trigger !== 'cold_start') return false;
+      if (coldStartSessionAdAttempted || coldStartSessionAdShown) return false;
+
+      const eligibility = isColdStartAdEligibleForUser(
+        context.userCreatedAt ?? cachedUserCreatedAt,
+        currentConfig
+      );
+      if (!eligibility.eligible) return false;
+
+      coldStartSessionAdAttempted = true;
+
+      if (!Capacitor.isNativePlatform()) {
+        coldStartSessionAdShown = true;
+        lastAppOpenShownAt = Date.now();
+        return true;
+      }
+
+      if (!isInitialized) {
+        const initOk = await initializeAdMob(isProUser);
+        if (!initOk) return false;
+      }
+      if (isBlocked()) return false;
+
+      const appOpenUnitId = getEffectiveAdUnitId('appOpen', currentConfig);
+      try {
+        await withAdTimeout(AdMob.loadAppOpen({ adId: appOpenUnitId }));
+        if (isBlocked()) return false;
+        await AdMob.showAppOpen();
+        coldStartSessionAdShown = true;
+        lastAppOpenShownAt = Date.now();
+        incrementDailyAdCount('appOpen');
+        return true;
+      } catch (appOpenErr) {
+        recordAdMobError('appOpen', appOpenErr, appOpenUnitId);
+        console.warn('[AdMob] Cold-start App Open failed, checking interstitial fallback:', appOpenErr);
+      }
+
+      const allowFallback =
+        currentConfig.coldStartOnly?.fallbackToInterstitial !== false &&
+        currentConfig.formats?.interstitial?.enabled !== false;
+      if (!allowFallback || isBlocked()) {
+        return false;
+      }
+
+      const interstitialUnitId = getEffectiveAdUnitId('interstitial', currentConfig);
+      try {
+        await withAdTimeout(
+          AdMob.prepareInterstitial({
+            adId: interstitialUnitId,
+            isTesting: currentConfig.testMode,
+          })
+        );
+        if (isBlocked()) return false;
+        await AdMob.showInterstitial();
+        coldStartSessionAdShown = true;
+        lastAppOpenShownAt = Date.now();
+        incrementDailyAdCount('interstitial');
+        return true;
+      } catch (interstitialErr) {
+        recordAdMobError('interstitial', interstitialErr, interstitialUnitId);
+        console.warn('[AdMob] Cold-start Interstitial fallback failed:', interstitialErr);
+        return false;
+      }
+    }
+
+    if (isInNewUserGracePeriod(currentConfig)) return false;
+
     const allowColdStart =
       currentConfig.formats?.appOpen?.showOnColdStart ??
       currentConfig.appOpen?.showOnColdStart ??
@@ -2260,6 +2480,7 @@ export async function showAppOpenAd(
       adId: adUnitId,
     });
 
+    if (isBlocked()) return false;
     // Record cooldown timestamp before presenting so concurrent resume events cannot double-open
     lastAppOpenShownAt = Date.now();
     await AdMob.showAppOpen();
