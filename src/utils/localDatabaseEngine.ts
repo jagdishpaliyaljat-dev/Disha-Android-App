@@ -24,7 +24,7 @@ import type {
 
 export const LOCAL_DB_NAME = "disha2020-db-v1";
 export const LEGACY_DB_NAME = "quizpro-db-v4";
-export const LOCAL_DB_VERSION = 3;
+export const LOCAL_DB_VERSION = 4;
 
 // 18 Unified Stores
 export const STORES = {
@@ -340,6 +340,29 @@ export async function openLocalDatabase(): Promise<IDBDatabase | null> {
           s.createIndex("by_batchId", "batchId", { unique: false });
           s.createIndex("by_entityType", "entityType", { unique: false });
         }
+
+        // v4: Ensure by_syncStatus indexes exist on curriculum + MCQ stores so
+        // Android pending-sync checks avoid deserializing 16,000+ MCQs on the main thread.
+        if (tx) {
+          const syncIndexedStores: StoreName[] = [
+            STORES.SUBJECTS,
+            STORES.CHAPTERS,
+            STORES.TOPICS,
+            STORES.SUBTOPICS,
+            STORES.MCQS,
+          ];
+          for (const storeName of syncIndexedStores) {
+            if (!db.objectStoreNames.contains(storeName)) continue;
+            try {
+              const store = tx.objectStore(storeName);
+              if (!store.indexNames.contains("by_syncStatus")) {
+                store.createIndex("by_syncStatus", "syncStatus", { unique: false });
+              }
+            } catch {
+              // Ignore if upgrade transaction cannot inspect store
+            }
+          }
+        }
       };
 
       request.onsuccess = (event: Event) => {
@@ -642,6 +665,37 @@ export async function idbGetByIndex<T = any>(
       const req = index.getAll(key);
       req.onsuccess = () => resolve(Array.isArray(req.result) ? (req.result as T[]) : []);
       req.onerror = () => resolve([]);
+    } catch {
+      resolve([]);
+    }
+  });
+}
+
+/**
+ * Fetches records where `syncStatus === "pending"` using the `by_syncStatus`
+ * index when available, avoiding full-store deserialization of 16,000+ MCQs
+ * on Android WebView. Falls back cleanly to a full scan if the index is absent.
+ */
+export async function idbGetPendingBySyncStatus<T = any>(storeName: StoreName): Promise<T[]> {
+  const db = await openLocalDatabase();
+  if (!db) return [];
+
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(storeName, "readonly");
+      const store = tx.objectStore(storeName);
+      if (store.indexNames.contains("by_syncStatus")) {
+        const req = store.index("by_syncStatus").getAll("pending");
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? (req.result as T[]) : []);
+        req.onerror = () => resolve([]);
+        return;
+      }
+      const fallbackReq = store.getAll();
+      fallbackReq.onsuccess = () => {
+        const rows = Array.isArray(fallbackReq.result) ? (fallbackReq.result as any[]) : [];
+        resolve(rows.filter((r) => r && r.syncStatus === "pending") as T[]);
+      };
+      fallbackReq.onerror = () => resolve([]);
     } catch {
       resolve([]);
     }

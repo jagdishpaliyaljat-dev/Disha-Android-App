@@ -1,6 +1,9 @@
 package com.rajexam.prep;
 
+import android.app.ActivityManager;
+import android.content.Context;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.Log;
@@ -56,13 +59,31 @@ public class MainActivity extends BridgeActivity {
                 webView.setHorizontalScrollBarEnabled(false);
                 webView.setHapticFeedbackEnabled(true);
 
+                // Keep the WebView renderer prioritized while visible (reduces scroll jank
+                // and background-kill churn on low/mid-tier Android OEM ROMs).
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
+                }
+
                 WebSettings settings = webView.getSettings();
                 settings.setBuiltInZoomControls(false);
                 settings.setDisplayZoomControls(false);
                 settings.setSupportZoom(false);
                 settings.setSaveFormData(false);
+                settings.setGeolocationEnabled(false);
                 settings.setMediaPlaybackRequiresUserGesture(true);
                 settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+                settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+                // Pre-raster tiles slightly outside viewport for smoother 60fps scrolling,
+                // skipping very low-RAM devices to avoid memory pressure / OOM.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+                    boolean isLowRam = am != null && am.isLowRamDevice();
+                    if (!isLowRam) {
+                        settings.setOffscreenPreRaster(true);
+                    }
+                }
             }
             getBridge().addWebViewListener(new WebViewListener() {
                 @Override
