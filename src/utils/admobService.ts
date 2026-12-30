@@ -2436,11 +2436,21 @@ export async function triggerRewardedAdDetailed(
     }
     recordAdMobError('rewarded', err, adUnitId);
     console.warn('[AdMob] Failed to show rewarded video ad:', err);
+    const isAccountNotApproved = /account not approved/i.test(errMsg);
+    const isFormatMismatch = /doesn'?t match format|does not match format|format mismatch/i.test(errMsg);
+    const isNetworkError =
+      errCode === '2' || /\bnetwork\b|timeout|timed out|offline|no internet/i.test(errMsg);
     return {
       shown: false,
       reason: 'load_failed',
       amount: 0,
-      message: 'Abhi video ad fill available nahi hai. Thodi der baad try karo.',
+      message: isAccountNotApproved
+        ? 'AdMob account abhi Google se approved nahi hai. Testing ke liye Admin mein Test Mode ON karein.'
+        : isFormatMismatch
+          ? 'Rewarded Ad Unit ID ka format galat hai. Admin → Unit IDs mein asli Rewarded ID set karein.'
+          : isNetworkError
+            ? 'Network error ki wajah se video ad load nahi hua. Internet check karke dobara try karo.'
+            : 'Abhi video ad fill available nahi hai. Thodi der baad try karo.',
     };
   }
 }

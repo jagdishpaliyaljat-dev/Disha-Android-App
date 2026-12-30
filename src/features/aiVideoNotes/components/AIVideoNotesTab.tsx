@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { createPortal } from 'react-dom'
 import {
+  AlertTriangle,
   ArrowLeft,
   BookOpen,
   Check,
@@ -592,6 +593,11 @@ export function AIVideoNotesTab({
   const [mcqChoice, setMcqChoice] = React.useState<'10' | '20' | '30' | 'auto'>('auto')
   const [error, setError] = React.useState<string | null>(null)
   const [notice, setNotice] = React.useState<string | null>(null)
+  const [noticeTone, setNoticeTone] = React.useState<'success' | 'warning'>('success')
+  const showNotice = React.useCallback((message: string, tone: 'success' | 'warning' = 'success') => {
+    setNoticeTone(tone)
+    setNotice(message)
+  }, [])
   const [step, setStep] = React.useState(0)
   const [elapsedSec, setElapsedSec] = React.useState(0)
   const [chunkProgress, setChunkProgress] = React.useState<string | null>(null)
@@ -704,7 +710,7 @@ export function AIVideoNotesTab({
         setCoinRules(getVideoNotesCoinRules())
         void refresh()
         setActive(doneRecord)
-        if (doneNotice) setNotice(doneNotice)
+        if (doneNotice) showNotice(doneNotice, 'success')
         setView('notes')
         void maybeShowVideoNotesInterstitial(isPro)
         return
@@ -738,7 +744,7 @@ export function AIVideoNotesTab({
       if (hit) {
         clearInterruptedVideoNotesJob()
         void refresh()
-        setNotice('बैकग्राउंड में आपके पिछले नोट्स तैयार हो गए थे — नीचे से तुरंत खोलें!')
+        showNotice('बैकग्राउंड में आपके पिछले नोट्स तैयार हो गए थे — नीचे से तुरंत खोलें!', 'success')
       } else {
         setInterruptedJob(pending)
       }
@@ -876,7 +882,7 @@ export function AIVideoNotesTab({
     const cached = await findCachedNote(parsed.videoId, language, style, mcqCount)
     if (cached) {
       setActive(cached)
-      setNotice('यह वीडियो पहले ही नोट्स में बना हुआ है — दोबारा समय नहीं लगा (0 कॉइन)।')
+      showNotice('यह वीडियो पहले ही नोट्स में बना हुआ है — दोबारा समय नहीं लगा (0 कॉइन)।', 'success')
       setView('notes')
       return
     }
@@ -926,19 +932,19 @@ export function AIVideoNotesTab({
   const handleWatchAdForCoins = async () => {
     if (isWatchingAd) return
     if (!isLoggedIn) {
-      setNotice('Coins save karne ke liye pehle login karein.')
+      showNotice('Coins save karne ke liye pehle login karein.', 'warning')
       window.dispatchEvent(new CustomEvent('open_login_modal'))
       return
     }
     const latestRules = getVideoNotesCoinRules()
     setCoinRules(latestRules)
     if (!latestRules.rewardedEnabled) {
-      setNotice('Rewarded ads abhi admin dwara paused hain.')
+      showNotice('Rewarded ads abhi admin dwara paused hain.', 'warning')
       return
     }
     const latestUnlimited = latestRules.dailyRewardedLimit <= 0
     if (!latestUnlimited && latestRules.dailyRewardedUsed >= latestRules.dailyRewardedLimit) {
-      setNotice(`Aaj ki ad limit (${latestRules.dailyRewardedLimit}/${latestRules.dailyRewardedLimit}) puri ho gayi. Kal dobara try karo.`)
+      showNotice(`Aaj ki ad limit (${latestRules.dailyRewardedLimit}/${latestRules.dailyRewardedLimit}) puri ho gayi. Kal dobara try karo.`, 'warning')
       return
     }
     setIsWatchingAd(true)
@@ -954,9 +960,9 @@ export function AIVideoNotesTab({
             const credited = Math.max(0, next - prevBal)
             if (credited > 0) {
               setError(null)
-              setNotice(`Reward Unlocked! +${credited} coins mile • Balance: ${next} coins`)
+              showNotice(`Reward Unlocked! +${credited} coins mile • Balance: ${next} coins`, 'success')
             } else {
-              setNotice(`Reward abhi verify nahi hua. Balance: ${next} coins`)
+              showNotice(`Reward abhi verify nahi hua. Balance: ${next} coins`, 'warning')
             }
           })
         },
@@ -967,15 +973,16 @@ export function AIVideoNotesTab({
         const refreshedRules = getVideoNotesCoinRules()
         setCoinRules(refreshedRules)
         const refreshedUnlimited = refreshedRules.dailyRewardedLimit <= 0
-        setNotice(
+        showNotice(
           outcome.message ||
             (!refreshedUnlimited && refreshedRules.dailyRewardedUsed >= refreshedRules.dailyRewardedLimit
               ? `Aaj ki ad limit (${refreshedRules.dailyRewardedLimit}/${refreshedRules.dailyRewardedLimit}) puri ho gayi.`
-              : 'Abhi video ad available nahi hai. Thodi der baad try karo.')
+              : 'Abhi video ad available nahi hai. Thodi der baad try karo.'),
+          'warning'
         )
       }
     } catch {
-      setNotice('Video ad load nahi ho saka. Thodi der baad dobara try karo.')
+      showNotice('Video ad load nahi ho saka. Thodi der baad dobara try karo.', 'warning')
     } finally {
       setIsWatchingAd(false)
     }
@@ -1002,10 +1009,10 @@ export function AIVideoNotesTab({
         setLink(text.trim())
         setError(null)
       } else {
-        setNotice('क्लिपबोर्ड खाली है — पहले YouTube वीडियो का लिंक कॉपी करो।')
+        showNotice('क्लिपबोर्ड खाली है — पहले YouTube वीडियो का लिंक कॉपी करो।', 'warning')
       }
     } catch {
-      setNotice('इस डिवाइस पर ऑटो-पेस्ट नहीं हो पा रहा — लिंक हाथ से डालो।')
+      showNotice('इस डिवाइस पर ऑटो-पेस्ट नहीं हो पा रहा — लिंक हाथ से डालो।', 'warning')
     }
   }
 
@@ -1125,16 +1132,28 @@ export function AIVideoNotesTab({
       <div className="mx-auto w-full max-w-5xl px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-10">
         {notice && view !== 'processing' && (
           <div
-            role="status"
-            className="mb-4 flex items-start gap-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-3 text-xs font-medium text-emerald-800 dark:text-emerald-200"
+            role={noticeTone === 'warning' ? 'alert' : 'status'}
+            className={
+              noticeTone === 'warning'
+                ? 'mb-4 flex items-start gap-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-3 text-xs font-medium text-amber-900 dark:text-amber-200'
+                : 'mb-4 flex items-start gap-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-3 text-xs font-medium text-emerald-800 dark:text-emerald-200'
+            }
           >
-            <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+            {noticeTone === 'warning' ? (
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+            )}
             <span className="flex-1 leading-relaxed">{notice}</span>
             <button
               type="button"
               aria-label="Dismiss notice"
               onClick={() => setNotice(null)}
-              className="flex h-7 w-7 -mr-1 -my-0.5 shrink-0 items-center justify-center rounded-lg text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 cursor-pointer"
+              className={
+                noticeTone === 'warning'
+                  ? 'flex h-7 w-7 -mr-1 -my-0.5 shrink-0 items-center justify-center rounded-lg text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 cursor-pointer'
+                  : 'flex h-7 w-7 -mr-1 -my-0.5 shrink-0 items-center justify-center rounded-lg text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 cursor-pointer'
+              }
             >
               <X className="h-4 w-4" />
             </button>

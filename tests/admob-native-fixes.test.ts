@@ -221,4 +221,42 @@ describe('AdMob native fixes regression suite', () => {
     await triggerRewardedAdDetailed('video_notes_coins', () => {}, false);
     expect(getLastAdMobError()?.adUnitId).toBe(vnRewarded);
   });
+
+  it('returns specific messages for unapproved account, format mismatch, network error, and no-fill', async () => {
+    mockAdMob.prepareRewardVideoAd.mockRejectedValueOnce({
+      code: '3',
+      message: 'Account not approved yet. <https://support.google.com/admob/answer/9905175#1>',
+    });
+    const unapproved = await triggerRewardedAdDetailed('video_notes_coins', () => {}, false);
+    expect(unapproved.shown).toBe(false);
+    expect(unapproved.reason).toBe('load_failed');
+    expect(unapproved.message).toContain('approved nahi hai');
+
+    mockAdMob.prepareRewardVideoAd.mockRejectedValueOnce({
+      code: '3',
+      message: "Ad unit doesn't match format.",
+    });
+    const mismatch = await triggerRewardedAdDetailed('video_notes_coins', () => {}, false);
+    expect(mismatch.shown).toBe(false);
+    expect(mismatch.reason).toBe('load_failed');
+    expect(mismatch.message).toContain('format galat');
+
+    mockAdMob.prepareRewardVideoAd.mockRejectedValueOnce({
+      code: '2',
+      message: 'A network error occurred.',
+    });
+    const network = await triggerRewardedAdDetailed('video_notes_coins', () => {}, false);
+    expect(network.shown).toBe(false);
+    expect(network.reason).toBe('load_failed');
+    expect(network.message).toContain('Network error');
+
+    mockAdMob.prepareRewardVideoAd.mockRejectedValueOnce({
+      code: '3',
+      message: 'No fill.',
+    });
+    const noFill = await triggerRewardedAdDetailed('video_notes_coins', () => {}, false);
+    expect(noFill.shown).toBe(false);
+    expect(noFill.reason).toBe('load_failed');
+    expect(noFill.message).toContain('fill available nahi');
+  });
 });
