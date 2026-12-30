@@ -6,7 +6,7 @@ import {
   getBannerActionAriaLabel,
   resolveBannerAction,
 } from "../utils/bannerAction";
-import { motionGate } from "../lib/motion-tokens";
+import { motionGate, motionTokens, pageTransition } from "../lib/motion-tokens";
 import { triggerHaptic } from "../utils/audioFeedback";
 import { projectEnd } from "../utils/gesturePhysics";
 
@@ -56,8 +56,19 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({
   const [isHovered, setIsHovered] = useState(false);
   const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({});
   const didDragRef = useRef(false);
+  const didDragTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prefersReducedMotion = useReducedMotion();
-  const bannerPaused = isHovered || !!prefersReducedMotion;
+  const isReduced = Boolean(prefersReducedMotion) || motionGate.prefersReduced();
+  const bannerPaused = isHovered || isReduced;
+
+  useEffect(() => {
+    return () => {
+      if (didDragTimerRef.current !== null) {
+        clearTimeout(didDragTimerRef.current);
+        didDragTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const displayBanners: AppBanner[] = banners && banners.length > 0 ? banners : DEFAULT_BANNER_SLIDES;
   const safeCurrentIndex = currentIndex < displayBanners.length ? currentIndex : 0;
@@ -108,7 +119,7 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({
                 key={banner.id}
                 drag="x"
                 dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={prefersReducedMotion || motionGate.prefersReduced() ? 0 : 0.2}
+                dragElastic={isReduced ? 0 : 0.2}
                 onDragStart={() => {
                   didDragRef.current = false;
                 }}
@@ -122,8 +133,12 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({
                     didDragRef.current = true;
                     // Clear on next tick so an immediate post-drag click is ignored,
                     // while subsequent taps work normally even if Framer doesn't fire click.
-                    setTimeout(() => {
+                    if (didDragTimerRef.current !== null) {
+                      clearTimeout(didDragTimerRef.current);
+                    }
+                    didDragTimerRef.current = setTimeout(() => {
                       didDragRef.current = false;
+                      didDragTimerRef.current = null;
                     }, 0);
                   }
                   const projectedX = projectEnd(offset.x, velocity.x);
@@ -153,12 +168,20 @@ export const BannerSlides: React.FC<BannerSlidesProps> = ({
                     handleBannerActivate(banner);
                   }
                 }}
-                initial={{ opacity: 0, scale: 1.01 }}
+                initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 1.01 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.99, pointerEvents: "none" }}
+                exit={{
+                  opacity: 0,
+                  scale: isReduced ? 1 : 0.99,
+                  pointerEvents: "none",
+                  transition: {
+                    duration: isReduced ? pageTransition.reducedFadeDuration : motionTokens.duration.fast,
+                    ease: motionTokens.easing.standard,
+                  },
+                }}
                 transition={{
-                  duration: 0.3,
-                  ease: [0.4, 0, 0.2, 1],
+                  duration: isReduced ? pageTransition.reducedFadeDuration : motionTokens.duration.normal,
+                  ease: motionTokens.easing.expoOut,
                 }}
                 className={`absolute inset-0 w-full h-full disha-hero-gradient overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white ${
                   isInteractive ? "cursor-pointer" : "cursor-default"

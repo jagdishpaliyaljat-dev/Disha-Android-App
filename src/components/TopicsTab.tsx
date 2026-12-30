@@ -418,9 +418,20 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
 
       const isParentLocked =
         vipEnabled && Boolean(activeTopic.isPremium) && !isPremiumUser && !isAdmin;
+      const prefersReduced = motionGate.prefersReduced();
 
       return (
-        <div className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900" id="subtopics-explorer">
+        <motion.div
+          key={currentDrillKey}
+          initial={prefersReduced ? { opacity: 0 } : { opacity: 0, x: (drillDir || 1) * pt.drillSlidePx }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{
+            duration: prefersReduced ? pt.reducedFadeDuration : pt.drillDuration,
+            ease: motionTokens.easing.expoOut,
+          }}
+          className="flex flex-col h-full bg-[var(--disha-bg-canvas)] dark:bg-ink-900"
+          id="subtopics-explorer"
+        >
           <header className="bg-white dark:bg-ink-900 border-b border-[var(--disha-border-subtle)] dark:border-ink-700/80 sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
             <div className="px-2 sm:px-4 lg:px-8 py-1.5 min-h-14 flex items-center gap-1.5 sm:gap-2.5 max-w-6xl mx-auto w-full">
               <button
@@ -523,7 +534,7 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
               )}
             </motion.div>
           </div>
-        </div>
+        </motion.div>
       );
     }
 

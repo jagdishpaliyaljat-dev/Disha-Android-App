@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
-import { motionGate } from "../lib/motion-tokens";
+import { motionGate, motionTokens } from "../lib/motion-tokens";
 import { triggerHaptic } from "../utils/audioFeedback";
 import { projectEnd, rubberBand, swipeCardRotation } from "../utils/gesturePhysics";
 
@@ -85,6 +85,8 @@ export function useSwipeSnap<T extends HTMLElement = HTMLDivElement>(
   } = options;
 
   const ref = useRef<T | null>(null);
+  const onProgressRef = useRef(onProgress);
+  onProgressRef.current = onProgress;
   const activePointerIdRef = useRef<number | null>(null);
   const capturedPointerIdRef = useRef<number | null>(null);
   const startXRef = useRef(0);
@@ -109,9 +111,11 @@ export function useSwipeSnap<T extends HTMLElement = HTMLDivElement>(
       const el = ref.current;
       if (!el) return;
       if (withSnapTransition) {
+        const snapMs = Math.round(motionTokens.duration.timing * 1000);
+        const snapEase = motionTokens.easing.expoOut.join(", ");
         el.style.transition = motionGate.prefersReduced()
           ? "none"
-          : "transform 220ms cubic-bezier(0.16, 1, 0.3, 1)";
+          : `transform ${snapMs}ms cubic-bezier(${snapEase})`;
       } else {
         el.style.transition = "none";
       }
@@ -132,7 +136,7 @@ export function useSwipeSnap<T extends HTMLElement = HTMLDivElement>(
       if (motionGate.prefersReduced()) return;
       const resisted = rubberBand(rawDeltaX, maxOffset * 2, elastic);
       const progress = Math.min(1, Math.abs(resisted) / Math.max(1, maxOffset));
-      onProgress?.(progress);
+      onProgressRef.current?.(progress);
       if (rafIdRef.current !== null) return;
       if (typeof window === "undefined" || typeof window.requestAnimationFrame !== "function") {
         applyTransform(resisted, false);
@@ -143,7 +147,7 @@ export function useSwipeSnap<T extends HTMLElement = HTMLDivElement>(
         applyTransform(resisted, false);
       });
     },
-    [applyTransform, elastic, maxOffset, onProgress]
+    [applyTransform, elastic, maxOffset]
   );
 
   const resetPointerState = useCallback(() => {
@@ -153,9 +157,9 @@ export function useSwipeSnap<T extends HTMLElement = HTMLDivElement>(
     latestXRef.current = 0;
     latestYRef.current = 0;
     velocityPxPerSecRef.current = 0;
-    onProgress?.(0);
+    onProgressRef.current?.(0);
     applyTransform(0, true);
-  }, [applyTransform, cancelPendingFrame, onProgress]);
+  }, [applyTransform, cancelPendingFrame]);
 
   useEffect(() => cancelPendingFrame, [cancelPendingFrame]);
 

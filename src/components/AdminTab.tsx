@@ -61,7 +61,7 @@ import {
 import { AdminSectionLoader } from "./admin/AdminSkeletonLoaders";
 import { AdminThemeToggle, type AdminThemeMode } from "./admin/AdminThemeToggle";
 import { AnimatePresence, motion } from "motion/react";
-import { motionTokens, safeEnterExit } from "../lib/motion-tokens";
+import { motionGate, motionTokens, pageTransition as pt, safeEnterExit } from "../lib/motion-tokens";
 import { AdminSegmentedControl } from "./admin/AdminSegmentedControl";
 import type { SyncProgressState } from "./admin/SyncProgressModal";
 import { clearUserProfile } from "../utils/userProfileStorage";
@@ -1537,7 +1537,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
               key={activePillar}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              transition={{
+                duration: motionGate.prefersReduced() ? pt.reducedFadeDuration : pt.adminFadeDuration,
+                ease: motionTokens.easing.expoOut,
+              }}
               className="space-y-5"
             >
 

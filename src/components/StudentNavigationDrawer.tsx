@@ -11,7 +11,7 @@ import { usePWAInstall } from "../hooks/usePWAInstall";
 import { isNativePlatform } from "../utils/mobileAuthService";
 import { useAppFeatures } from "../utils/featureControlService";
 import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
-import { springs } from "../lib/motion-tokens";
+import { motionTokens, pageTransition, springs } from "../lib/motion-tokens";
 import { triggerHaptic } from "../utils/audioFeedback";
 import { shouldDismissSwipe } from "../utils/gesturePhysics";
 
@@ -70,10 +70,13 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
   const DRAWER_MAX_WIDTH = 312;
   const drawerX = useMotionValue(0);
   const drawerBackdropOpacity = useTransform(drawerX, [-DRAWER_MAX_WIDTH, 0], [0, 1]);
+  const drawerReturnAnimRef = useRef<{ stop: () => void } | null>(null);
 
   // Focus management, Escape to close, Tab trap, and body scroll lock while open.
   useEffect(() => {
     if (!isOpen) return;
+    drawerReturnAnimRef.current?.stop();
+    drawerReturnAnimRef.current = null;
     drawerX.set(0);
     const previouslyFocused = document.activeElement as HTMLElement | null;
     closeBtnRef.current?.focus({ preventScroll: true });
@@ -81,6 +84,8 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
+        drawerReturnAnimRef.current?.stop();
+        drawerReturnAnimRef.current = null;
         onCloseRef.current();
         return;
       }
@@ -101,6 +106,8 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
     };
     document.addEventListener("keydown", onKeyDown);
     return () => {
+      drawerReturnAnimRef.current?.stop();
+      drawerReturnAnimRef.current = null;
       document.removeEventListener("keydown", onKeyDown);
       releaseScrollLock();
       previouslyFocused?.focus?.({ preventScroll: true });
@@ -210,8 +217,11 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: prefersReducedMotion ? 0.1 : 0.2 }}
+              exit={{
+                opacity: 0,
+                transition: { duration: pageTransition.reducedFadeDuration, ease: motionTokens.easing.standard },
+              }}
+              transition={{ duration: prefersReducedMotion ? pageTransition.reducedFadeDuration : motionTokens.duration.trackFade }}
               className="fixed inset-0 bg-slate-950/50"
               onClick={onClose}
             />
@@ -224,6 +234,10 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
             dragConstraints={{ left: -DRAWER_MAX_WIDTH, right: 0 }}
             dragElastic={{ left: 0.1, right: 0.12 }}
             style={prefersReducedMotion ? undefined : { x: drawerX }}
+            onDragStart={() => {
+              drawerReturnAnimRef.current?.stop();
+              drawerReturnAnimRef.current = null;
+            }}
             onDragEnd={
               prefersReducedMotion
                 ? undefined
@@ -235,14 +249,19 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
                       triggerHaptic("light");
                       onClose();
                     } else {
-                      animate(drawerX, 0, springs.swipeReturn);
+                      drawerReturnAnimRef.current?.stop();
+                      drawerReturnAnimRef.current = animate(drawerX, 0, springs.swipeReturn);
                     }
                   }
             }
             initial={prefersReducedMotion ? { opacity: 0 } : { x: "-100%" }}
             animate={prefersReducedMotion ? { opacity: 1 } : { x: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { x: "-100%" }}
-            transition={prefersReducedMotion ? { duration: 0.15 } : { type: "spring", damping: 32, stiffness: 280 }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0, transition: { duration: pageTransition.reducedFadeDuration } }
+                : { x: "-100%", transition: { duration: motionTokens.duration.trackFade, ease: motionTokens.easing.standard } }
+            }
+            transition={prefersReducedMotion ? { duration: pageTransition.reducedFadeDuration } : springs.swiftSmooth}
             className="relative w-[84vw] max-w-[312px] bg-white dark:bg-ink-900 h-full flex flex-col shadow-pop z-10 overflow-hidden border-r border-[var(--disha-border-subtle)] dark:border-ink-600 touch-pan-y"
           >
             {/* Identity header */}

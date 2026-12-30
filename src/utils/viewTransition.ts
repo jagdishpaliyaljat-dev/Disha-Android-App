@@ -20,6 +20,8 @@ export function supportsViewTransitions(): boolean {
   );
 }
 
+let activeTransitionSeq = 0;
+
 /**
  * Runs a state update inside `document.startViewTransition` when supported and
  * permitted by reduced-motion and device capability checks. Degrades cleanly
@@ -40,6 +42,7 @@ export function runViewTransition(
   }
 
   const root = document.documentElement;
+  const seq = ++activeTransitionSeq;
   root.setAttribute("data-vt-direction", direction);
   try {
     const vt = (document as DocumentWithVT).startViewTransition!(() => {
@@ -53,13 +56,17 @@ export function runViewTransition(
       vt.finished
         .catch(() => {})
         .finally(() => {
-          root.removeAttribute("data-vt-direction");
+          if (seq === activeTransitionSeq) {
+            root.removeAttribute("data-vt-direction");
+          }
         });
-    } else {
+    } else if (seq === activeTransitionSeq) {
       root.removeAttribute("data-vt-direction");
     }
   } catch {
-    root.removeAttribute("data-vt-direction");
+    if (seq === activeTransitionSeq) {
+      root.removeAttribute("data-vt-direction");
+    }
     update();
   }
 }

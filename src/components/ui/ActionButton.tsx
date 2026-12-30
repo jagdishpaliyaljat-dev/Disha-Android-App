@@ -153,7 +153,7 @@ export const ActionButton: React.FC<ActionButtonProps> = ({
                   d="M5 12.5l4.2 4.2L19 7"
                   initial={prefersReduced ? { pathLength: 1 } : { pathLength: 0 }}
                   animate={{ pathLength: 1 }}
-                  transition={prefersReduced ? { duration: 0 } : { duration: 0.22, ease: motionTokens.easing.expoOut }}
+                  transition={prefersReduced ? { duration: 0 } : { duration: motionTokens.duration.drawCheck, ease: motionTokens.easing.expoOut }}
                 />
               </svg>
             ) : isError ? (
@@ -185,8 +185,15 @@ export const ActionButton: React.FC<ActionButtonProps> = ({
               key={status}
               initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 7 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -7 }}
-              transition={{ duration: prefersReduced ? 0.08 : 0.14, ease: motionTokens.easing.expoOut }}
+              exit={{
+                opacity: 0,
+                y: prefersReduced ? 0 : -7,
+                transition: { duration: motionTokens.duration.instant, ease: motionTokens.easing.standard },
+              }}
+              transition={{
+                duration: prefersReduced ? motionTokens.duration.instant : motionTokens.duration.hover,
+                ease: motionTokens.easing.expoOut,
+              }}
               className="col-start-1 row-start-1"
             >
               {displayLabel}
