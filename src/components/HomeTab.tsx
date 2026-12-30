@@ -15,6 +15,7 @@ import {
 } from "../types";
 import { HomeBroadcastBanner } from "./notifications/HomeBroadcastBanner";
 import { ScheduledBattleBanner } from "./battle/ScheduledBattleBanner";
+import { AnimatedNumber } from "./ui/AnimatedNumber";
 import { loadUserProfile, isUserAdmin } from "../utils/userProfileStorage";
 import { useAppFeatures } from "../utils/featureControlService";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
@@ -558,7 +559,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                       Attempted
                     </p>
                     <p className="text-base sm:text-lg font-semibold text-sky-700 dark:text-sky-300 tabular-nums">
-                      {attemptedCount}
+                      <AnimatedNumber value={attemptedCount} startFrom={attemptedCount} />
                     </p>
                   </div>
                   <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-disha-purple/10 dark:bg-disha-purple-light/15">
@@ -566,7 +567,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                       Accuracy
                     </p>
                     <p className="text-base sm:text-lg font-semibold text-disha-purple dark:text-disha-purple-light tabular-nums">
-                      {accuracy}%
+                      <AnimatedNumber value={accuracy} startFrom={accuracy} suffix="%" />
                     </p>
                   </div>
                   <div className="min-w-0 text-center px-1.5 py-2.5 sm:p-2.5 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15">
@@ -574,7 +575,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                       Correct
                     </p>
                     <p className="text-base sm:text-lg font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
-                      {correctCount}
+                      <AnimatedNumber value={correctCount} startFrom={correctCount} />
                     </p>
                   </div>
                 </div>
