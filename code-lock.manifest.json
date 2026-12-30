@@ -1117,6 +1117,7 @@
     "tests/monetization-intelligence.test.ts": "f9e1335c54b217825084e39cf67dece989c0f895c1ee2155efb62b34b56118b3",
     "tests/monetization-system.test.ts": "5f4b80b1eecb4e7a68ae83e6e6b5c386f5354248c34e9b56bda9a97631535475",
     "tests/motion-performance.test.ts": "78d8c95ae33686fdbbf77121c6659e032f4a2aeec93b4ae6d5441832d234877b",
+    "tests/motion-review-fixes.test.tsx": "36076d181467642f730ed9cd790227211ef7e34744e64e2a0c017b2bad222ae0",
     "tests/native-stability.test.tsx": "152e04f4f62a696e2cb76730f538b0b150d1af14c135eb0f78c1933d984abc61",
     "tests/navigation-performance-audit.test.ts": "064a03337e2130e99164a1af7801d0da0907de5b47578a392c23624905cdeb5c",
     "tests/notes-print-sheet.test.tsx": "1295d7c4a973d1af7279d8cc8e2a981c8d5f03f77352a3d1eff22d8f86bc4aa1",
@@ -1227,7 +1228,7 @@
     "vite.config.ts": "c5244229994b961d56662509c5424f59c3ec575fb687cf1ea97991d95ad175dc",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-30T07:21:38.134Z",
+  "lastSealedAt": "2026-12-30T07:25:02.744Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
