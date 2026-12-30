@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { UpdateCheckResult } from '../utils/versionUtils';
 import { AppIcon } from './ui/AppIcon';
+import { acquireBodyScrollLock } from '../utils/bodyScrollLock';
 
 interface AppUpdateModalProps {
   updateInfo: UpdateCheckResult;
@@ -31,8 +32,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
 
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseScrollLock = acquireBodyScrollLock();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -47,7 +47,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
     window.addEventListener('keydown', onKeyDown, true);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScrollLock();
       window.removeEventListener('keydown', onKeyDown, true);
     };
   }, [isOpen, canDismiss, onDismiss]);

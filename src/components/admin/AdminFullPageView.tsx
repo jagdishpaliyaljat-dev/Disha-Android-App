@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ArrowLeft } from "lucide-react";
 import { useBackHandler } from "../../hooks/useBackHandler";
+import { acquireBodyScrollLock } from "../../utils/bodyScrollLock";
 
 export interface AdminFullPageViewProps {
   /** Controls visibility. Defaults to true for conditionally rendered views. */
@@ -58,8 +59,7 @@ export const AdminFullPageView: React.FC<AdminFullPageViewProps> = ({
 
   React.useEffect(() => {
     if (!open || typeof document === "undefined") return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScrollLock = acquireBodyScrollLock();
 
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -73,7 +73,7 @@ export const AdminFullPageView: React.FC<AdminFullPageViewProps> = ({
     window.addEventListener("keydown", handleKey);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScrollLock();
       window.removeEventListener("keydown", handleKey);
     };
   }, [open]);

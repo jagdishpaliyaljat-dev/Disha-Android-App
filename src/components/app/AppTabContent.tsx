@@ -253,56 +253,8 @@ export function AppTabContent(props: AppTabContentProps) {
     setHtmlImportSubTopicId,
   } = props;
 
-  return (
-      <main className="flex-1 pb-28">
-        {isUserBlocked ? (
-          <div className="max-w-xl mx-auto my-12 px-4 animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 sm:p-8 bg-white dark:bg-ink-800 rounded-3xl border-2 border-rose-500/30 shadow-2xl text-center space-y-6">
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex items-center justify-center text-rose-600 dark:text-rose-400 shadow-sm">
-                <Ban className="w-8 h-8" />
-              </div>
-              <div className="space-y-2">
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-                  {userProfile?.accountRestrictedUntil && Date.parse(userProfile.accountRestrictedUntil) > Date.now() && !userProfile?.blocked
-                    ? "Account Temporarily Restricted"
-                    : "Account Suspended"}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Your student account has been restricted under administrative review or security policy. You cannot currently access quizzes, live tests, or AI services.
-                </p>
-                {userProfile?.restrictionReason && (
-                  <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
-                    Reason: {userProfile.restrictionReason}
-                  </p>
-                )}
-                {userProfile?.accountRestrictedUntil && Date.parse(userProfile.accountRestrictedUntil) > Date.now() && (
-                  <p className="text-xs font-medium text-amber-600 dark:text-amber-400">
-                    Restricted until: {new Date(userProfile.accountRestrictedUntil).toLocaleString()}
-                  </p>
-                )}
-              </div>
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1.5 text-left">
-                <p className="font-semibold text-slate-700 dark:text-slate-300">Contact for Support & Appeals:</p>
-                <p className="tabular-nums text-disha-purple dark:text-disha-purple-light select-all">disha2020prep@gmail.com</p>
-              </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="min-h-[44px] px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-ui cursor-pointer inline-flex items-center gap-2 shadow-md"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Sign Out</span>
-              </button>
-            </div>
-          </div>
-        ) : (
-        <RouteErrorBoundary tabName={activeTab} onNavigateHome={() => React.startTransition(() => setActiveTab('home'))}>
-        <motion.div
-          key={activeTab}
-          initial={activeTab === 'home' ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-        >
+  const isAdminTab = activeTab === 'admin';
+  const renderTabContent = () => (
         <React.Suspense fallback={<TabContentSkeleton className="min-h-[60dvh] py-8" />}>
         {activeTab === 'home' && (
           <HomeTab
@@ -729,7 +681,66 @@ export function AppTabContent(props: AppTabContentProps) {
           <NotFoundView onNavigateTab={(tab) => setActiveTab(tab)} />
         )}
         </React.Suspense>
-        </motion.div>
+  );
+
+  return (
+      <main className={isAdminTab ? "flex-1 min-h-0 flex flex-col" : "flex-1 pb-28"}>
+        {isUserBlocked ? (
+          <div className="max-w-xl mx-auto my-12 px-4 animate-in fade-in zoom-in-95 duration-200">
+            <div className="p-6 sm:p-8 bg-white dark:bg-ink-800 rounded-3xl border-2 border-rose-500/30 shadow-2xl text-center space-y-6">
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex items-center justify-center text-rose-600 dark:text-rose-400 shadow-sm">
+                <Ban className="w-8 h-8" />
+              </div>
+              <div className="space-y-2">
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+                  {userProfile?.accountRestrictedUntil && Date.parse(userProfile.accountRestrictedUntil) > Date.now() && !userProfile?.blocked
+                    ? "Account Temporarily Restricted"
+                    : "Account Suspended"}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Your student account has been restricted under administrative review or security policy. You cannot currently access quizzes, live tests, or AI services.
+                </p>
+                {userProfile?.restrictionReason && (
+                  <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+                    Reason: {userProfile.restrictionReason}
+                  </p>
+                )}
+                {userProfile?.accountRestrictedUntil && Date.parse(userProfile.accountRestrictedUntil) > Date.now() && (
+                  <p className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                    Restricted until: {new Date(userProfile.accountRestrictedUntil).toLocaleString()}
+                  </p>
+                )}
+              </div>
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1.5 text-left">
+                <p className="font-semibold text-slate-700 dark:text-slate-300">Contact for Support & Appeals:</p>
+                <p className="tabular-nums text-disha-purple dark:text-disha-purple-light select-all">disha2020prep@gmail.com</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="min-h-[44px] px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-ui cursor-pointer inline-flex items-center gap-2 shadow-md"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+        <RouteErrorBoundary tabName={activeTab} onNavigateHome={() => React.startTransition(() => setActiveTab('home'))}>
+        {isAdminTab ? (
+          <div className="flex-1 min-h-0 flex flex-col">
+            {renderTabContent()}
+          </div>
+        ) : (
+          <motion.div
+            key={activeTab}
+            initial={activeTab === 'home' ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {renderTabContent()}
+          </motion.div>
+        )}
         </RouteErrorBoundary>
         )}
       </main>

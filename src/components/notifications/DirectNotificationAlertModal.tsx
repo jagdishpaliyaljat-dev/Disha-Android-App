@@ -10,6 +10,7 @@ import {
   getNotificationDestinationLabel,
   resolveNotificationActionKey,
 } from '../../utils/notificationDestinations';
+import { acquireBodyScrollLock } from '../../utils/bodyScrollLock';
 
 interface DirectNotificationAlertModalProps {
   notification: AppNotification | null;
@@ -61,12 +62,11 @@ export const DirectNotificationAlertModal: React.FC<DirectNotificationAlertModal
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseScrollLock = acquireBodyScrollLock();
     primaryButtonRef.current?.focus({ preventScroll: true });
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = prevOverflow;
+      releaseScrollLock();
     };
   }, [notification, onDismiss]);
 

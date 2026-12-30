@@ -871,7 +871,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
             )}
           </div>
 
-          <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-5">
             <div className="max-w-4xl mx-auto w-full space-y-4">
               <form
                 onSubmit={handleCreateFolder}
@@ -1048,7 +1048,7 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
               <Download className="w-3.5 h-3.5" /> CSV
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-5">
             <div className="max-w-4xl mx-auto w-full space-y-2.5">
               {loadingSubmissions ? (
                 <div className="py-12 flex justify-center"><RefreshCw className="w-5 h-5 text-[#0E5A46] animate-spin" /></div>

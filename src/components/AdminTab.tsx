@@ -61,11 +61,12 @@ import {
 import { AdminSectionLoader } from "./admin/AdminSkeletonLoaders";
 import { AdminThemeToggle, type AdminThemeMode } from "./admin/AdminThemeToggle";
 import { AnimatePresence, motion } from "motion/react";
-import { motionTokens, safeEnterExit, springs } from "../lib/motion-tokens";
+import { motionTokens, safeEnterExit } from "../lib/motion-tokens";
 import { AdminSegmentedControl } from "./admin/AdminSegmentedControl";
 import type { SyncProgressState } from "./admin/SyncProgressModal";
 import { clearUserProfile } from "../utils/userProfileStorage";
 import { useBackHandler } from "../hooks/useBackHandler";
+import { repairLeakedBodyScrollLock } from "../utils/bodyScrollLock";
 import { 
   getStaffRole, 
   isSuperAdminRole,
@@ -258,8 +259,11 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     }
   };
 
+  const scrollContainerRef = React.useRef<HTMLDivElement>(null);
+
   React.useEffect(() => {
     if (typeof document === "undefined") return;
+    repairLeakedBodyScrollLock();
     const html = document.documentElement;
     const body = document.body;
     const hadDark = html.classList.contains("dark");
@@ -431,36 +435,27 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   React.useEffect(() => {
     let active = true;
     let refreshTimer: ReturnType<typeof setTimeout> | null = null;
-    const refreshPendingCount = () => {
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let initialFlushTimer: ReturnType<typeof setTimeout> | null = null;
+    let consecutiveFailures = 0;
+    let flushInFlight = false;
+    let lastFlushAtMs = 0;
+    let ignoreStoreEchoUntilMs = 0;
+    const FLUSH_COOLDOWN_MS = 30_000;
+
+    const refreshPendingCount = (force = false) => {
       import("../utils/supabaseSyncService")
-        .then(({ getPendingCloudSyncCount }) => getPendingCloudSyncCount(questionsStoreRef.current))
+        .then(({ getPendingCloudSyncCount }) =>
+          getPendingCloudSyncCount(questionsStoreRef.current, {
+            cacheTtlMs: force ? 0 : 5_000,
+            force,
+          })
+        )
         .then((cnt) => {
           if (active) setPendingSyncCount(cnt);
         })
         .catch(() => {});
     };
-    const scheduleRefreshPendingCount = () => {
-      if (refreshTimer) clearTimeout(refreshTimer);
-      refreshTimer = setTimeout(() => {
-        if (!active) return;
-        import("../utils/supabaseSyncService")
-          .then(({ getPendingCloudSyncCount }) => getPendingCloudSyncCount(questionsStoreRef.current))
-          .then((cnt) => {
-            if (!active) return;
-            setPendingSyncCount(cnt);
-            if (cnt > 0 && !retryTimer) {
-              retryPendingSync();
-            }
-          })
-          .catch(() => {});
-      }, 600);
-    };
-    refreshPendingCount();
-    // Retry any locally-pending MCQ imports (offline/weak-network cloud syncs)
-    // on mount, on `online` / tab refocus, AND on an adaptive background timer
-    // whenever pending items remain (even when navigator.onLine stays true on weak 2G/3G).
-    let retryTimer: ReturnType<typeof setTimeout> | null = null;
-    let consecutiveFailures = 0;
 
     const scheduleRetry = (hasPending: boolean) => {
       if (retryTimer) {
@@ -468,25 +463,41 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         retryTimer = null;
       }
       if (!active || !hasPending) return;
-      const delayMs = consecutiveFailures >= 2 ? 30_000 : 15_000;
+      const delayMs = consecutiveFailures >= 2 ? 60_000 : FLUSH_COOLDOWN_MS;
       retryTimer = setTimeout(() => {
+        retryTimer = null;
         if (!active) return;
         if (typeof navigator !== "undefined" && navigator.onLine === false) {
           scheduleRetry(true);
           return;
         }
-        retryPendingSync();
+        retryPendingSync(false);
       }, delayMs);
     };
 
-    const retryPendingSync = () => {
+    const retryPendingSync = (force = false) => {
+      if (!active || flushInFlight) return;
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+      const now = Date.now();
+      if (!force && now - lastFlushAtMs < FLUSH_COOLDOWN_MS) return;
+
+      flushInFlight = true;
+      lastFlushAtMs = now;
       import("../lib/mcqImport/commit")
         .then(({ flushPendingQuestionSync }) => flushPendingQuestionSync())
         .then((res) => {
           if (!active) return;
-          if (res.synced > 0) consecutiveFailures = 0;
-          else if (res.failed > 0) consecutiveFailures += 1;
-          refreshPendingCount();
+          if (res.synced > 0) {
+            consecutiveFailures = 0;
+            ignoreStoreEchoUntilMs = Date.now() + 2_500;
+          } else if (res.failed > 0) {
+            consecutiveFailures += 1;
+          }
+          // Only re-scan all 5 IDB stores when a flush actually attempted MCQs
+          if (res.attempted > 0) {
+            refreshPendingCount(true);
+          }
           scheduleRetry(res.failed > 0);
         })
         .catch(() => {
@@ -494,26 +505,57 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
             consecutiveFailures += 1;
             scheduleRetry(true);
           }
+        })
+        .finally(() => {
+          flushInFlight = false;
         });
+    };
+
+    const scheduleRefreshPendingCount = () => {
+      if (Date.now() < ignoreStoreEchoUntilMs) return;
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        if (!active) return;
+        import("../utils/supabaseSyncService")
+          .then(({ getPendingCloudSyncCount }) =>
+            getPendingCloudSyncCount(questionsStoreRef.current, { cacheTtlMs: 5_000 })
+          )
+          .then((cnt) => {
+            if (!active) return;
+            setPendingSyncCount(cnt);
+            if (cnt > 0 && !retryTimer) {
+              retryPendingSync(false);
+            }
+          })
+          .catch(() => {});
+      }, 1_200);
     };
 
     const handleVisibility = () => {
       if (typeof document !== "undefined" && document.visibilityState === "visible") {
-        retryPendingSync();
+        retryPendingSync(false);
       }
     };
+    const handleOnline = () => retryPendingSync(true);
+    const handleSyncCompleted = () => refreshPendingCount(true);
 
-    retryPendingSync();
-    window.addEventListener("online", retryPendingSync);
-    window.addEventListener("disha_cloud_sync_completed", refreshPendingCount);
+    refreshPendingCount(false);
+    // Defer initial pending-MCQ flush until after first paint so opening Admin Panel never stalls
+    initialFlushTimer = setTimeout(() => {
+      if (active) retryPendingSync(true);
+    }, 2_500);
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("disha_cloud_sync_completed", handleSyncCompleted);
     window.addEventListener("disha2020_store_updated", scheduleRefreshPendingCount);
     document.addEventListener("visibilitychange", handleVisibility);
     return () => {
       active = false;
       if (refreshTimer) clearTimeout(refreshTimer);
       if (retryTimer) clearTimeout(retryTimer);
-      window.removeEventListener("online", retryPendingSync);
-      window.removeEventListener("disha_cloud_sync_completed", refreshPendingCount);
+      if (initialFlushTimer) clearTimeout(initialFlushTimer);
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("disha_cloud_sync_completed", handleSyncCompleted);
       window.removeEventListener("disha2020_store_updated", scheduleRefreshPendingCount);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
@@ -737,6 +779,9 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       if (pillar === "system") setSubTabSystem(subTab as SystemTabId);
     }
     setIsSidebarOpen(false);
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       if (url.searchParams.get("section") !== pillar) {
@@ -1229,7 +1274,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   }, [currentPillarMeta, activeSubItemId]);
 
   return (
-    <div className="admin-studio min-h-dvh flex bg-[#FAF9F7] text-[#111110] font-sans transition-colors duration-200">
+    <div className="admin-studio h-dvh min-h-0 overflow-hidden flex bg-[#FAF9F7] text-[#111110] font-sans transition-colors duration-200">
       <AdminNavigationMenu
         pillars={visiblePillars}
         activePillar={activePillar}
@@ -1257,10 +1302,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       {/* ===================================================================== */}
       {/* 3. MAIN WORKSPACE COLUMN                                              */}
       {/* ===================================================================== */}
-      <div className="flex-1 min-w-0 flex flex-col bg-[#FAF9F7]">
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col bg-[#FAF9F7]">
         {/* UNIFIED TOP BAR (Safe-area aware for Android + clean on Web) */}
         <header
-          className={`sticky top-0 z-30 bg-[#FAF9F7]/95 md:backdrop-blur-xs border-b-[0.75px] pt-[env(safe-area-inset-top,0px)] transition-colors duration-200 ${
+          className={`shrink-0 z-30 bg-[#FAF9F7]/95 md:backdrop-blur-xs border-b-[0.75px] pt-[env(safe-area-inset-top,0px)] transition-colors duration-200 ${
  isHeaderScrolled ? "border-[#E6E3DC]" : "border-[#E8E5DF]"
  }`}
         >
@@ -1439,7 +1484,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
 
         {/* MAIN SCROLLABLE CONTENT */}
         <div
-          className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] lg:pb-12 admin-scroll"
+          ref={scrollContainerRef}
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch] px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] lg:pb-12 admin-scroll"
           onScroll={handleContentScroll}
         >
           <div className="max-w-6xl mx-auto">
@@ -2222,10 +2268,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
  }`}
                 >
                   {isActive && (
-                    <motion.span
-                      layoutId="admin-mobile-nav-pill"
-                      transition={springs.snappy}
-                      className="absolute inset-0 rounded-full bg-[#111110]"
+                    <span
+                      className="absolute inset-0 rounded-full bg-[#111110] transition-opacity duration-150"
                       aria-hidden="true"
                     />
                   )}
@@ -2255,10 +2299,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
  }`}
                 >
                   {isMenuActive && (
-                    <motion.span
-                      layoutId="admin-mobile-nav-pill"
-                      transition={springs.snappy}
-                      className="absolute inset-0 rounded-full bg-[#111110]"
+                    <span
+                      className="absolute inset-0 rounded-full bg-[#111110] transition-opacity duration-150"
                       aria-hidden="true"
                     />
                   )}
