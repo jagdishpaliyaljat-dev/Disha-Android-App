@@ -24,6 +24,8 @@ import {
   syncAdMobConfigToCloud,
   setEmergencyKillSwitch,
   getAdMobDiagnosticSnapshot,
+  triggerR2ConfigPublish,
+  clearAdMobErrorLog,
   GOOGLE_TEST_AD_UNITS,
 } from '../../utils/admobService';
 import { saveVersionedAdMobConfig } from '../../services/payment/adOptimizationService';
@@ -62,15 +64,15 @@ const SCREEN_LABELS: Record<ScreenId, string> = {
 
 const SCREEN_UX_HINTS: Record<ScreenId, string> = {
   home: 'Best: Sticky bottom banner only',
-  subjects: 'Best: Off (keep entry browsing clean)',
-  chapters: 'Best: Subtle native VIP card every 8 items',
-  topics: 'Best: Subtle native VIP card every 8 items',
+  subjects: 'Best: Off (not mapped in current banner shell)',
+  chapters: 'Best: Subtle house promo card every 8 items (not AdMob Native)',
+  topics: 'Best: Subtle house promo card every 8 items (not AdMob Native)',
   pyq_practice: 'Always zero ads during live practice',
   mcq_practice: 'Always zero ads during active exam',
-  test_result: 'Best: Banner + delayed interstitial after 3 quizzes',
-  mistake_bank: 'Best: Off (calm revision screen)',
-  bookmarks: 'Best: Off (high-value saved list)',
-  pdf_viewer: 'Best: Opt-in rewarded download only',
+  test_result: 'Interstitial after quiz (banner not mapped in overlay shell)',
+  mistake_bank: 'Best: Off or sticky banner (mapped in current shell)',
+  bookmarks: 'Zero-ad in current shell (banner toggle inactive)',
+  pdf_viewer: 'Opt-in rewarded download only (banner hidden while PDF open)',
   ai_video_notes: 'Best: Rewarded coins only (full tab available)',
   current_affairs: 'Best: Off (clean reading flow)',
 };
@@ -127,13 +129,27 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
   const [platform, setPlatform] = useState<'android' | 'ios'>('android');
   const [saving, setSaving] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [publishingR2, setPublishingR2] = useState(false);
+  const [r2LastUpdated, setR2LastUpdated] = useState<string | null>(null);
+  const [errorClearTick, setErrorClearTick] = useState(0);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const checkR2AdMobTimestamp = React.useCallback(async () => {
+    try {
+      const { getR2PublicSetting } = await import('../../utils/r2PublicConfig');
+      const r2Cfg = await getR2PublicSetting<any>('admob_config', { force: true });
+      setR2LastUpdated(typeof r2Cfg?.lastUpdated === 'string' ? r2Cfg.lastUpdated : null);
+    } catch {
+      setR2LastUpdated(null);
+    }
+  }, []);
 
   useEffect(() => {
     fetchAdMobConfigFromCloud({ force: true }).then((cloudCfg) => {
       setConfig(cloudCfg);
     });
-  }, []);
+    void checkR2AdMobTimestamp();
+  }, [checkR2AdMobTimestamp]);
 
   const saveDraftTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingDraftRef = React.useRef<AdMobConfig | null>(null);
@@ -185,22 +201,47 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
         adminRole
       );
 
-      if (res.success) {
-        triggerAdminToast('AdMob settings saved & synced.', 'success');
+      let cloudOk = res.success;
+      if (!cloudOk) {
+        // Fallback to direct cloud sync (admin_save_admob_config RPC / app_settings upsert)
+        cloudOk = await syncAdMobConfigToCloud(configToSave, adminEmail);
+      }
+
+      if (!cloudOk) {
+        triggerAdminToast(res.error || 'Saved locally. Cloud sync failed.', 'warning');
         return;
       }
 
-      // Fallback to direct cloud sync (admin_save_admob_config RPC / app_settings upsert)
-      const fallbackOk = await syncAdMobConfigToCloud(configToSave, adminEmail);
-      if (fallbackOk) {
-        triggerAdminToast('AdMob settings saved & synced.', 'success');
+      const r2Res = await triggerR2ConfigPublish();
+      if (r2Res.ok) {
+        triggerAdminToast('AdMob saved & R2 publish started (live in 2–5 min).', 'success');
       } else {
-        triggerAdminToast(res.error || 'Saved locally. Cloud sync failed.', 'warning');
+        triggerAdminToast(
+          `Saved to Supabase, but R2 publish failed: ${r2Res.error || 'unknown error'}`,
+          'warning'
+        );
       }
+      void checkR2AdMobTimestamp();
     } catch (err: any) {
       triggerAdminToast(err?.message || 'Failed to save AdMob settings.', 'error');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handlePublishR2 = async () => {
+    if (publishingR2) return;
+    setPublishingR2(true);
+    triggerHaptic('medium');
+    try {
+      const r2Res = await triggerR2ConfigPublish();
+      if (r2Res.ok) {
+        triggerAdminToast(r2Res.message || 'R2 publish started (live in 2–5 min).', 'success');
+      } else {
+        triggerAdminToast(r2Res.error || 'Failed to trigger R2 publish.', 'warning');
+      }
+    } finally {
+      setPublishingR2(false);
     }
   };
 
@@ -211,6 +252,7 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
       const latest = await fetchAdMobConfigFromCloud({ force: true });
       clearPendingDraft();
       setConfig(latest);
+      await checkR2AdMobTimestamp();
       triggerAdminToast('Synced latest AdMob settings.', 'info');
     } catch (err: any) {
       triggerAdminToast(err?.message || 'Failed to sync AdMob settings.', 'error');
@@ -240,10 +282,19 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
         );
         return;
       }
-      triggerAdminToast(
-        turningOff ? 'All ads paused.' : 'All ads resumed.',
-        turningOff ? 'warning' : 'success'
-      );
+      const r2Res = await triggerR2ConfigPublish();
+      if (r2Res.ok) {
+        triggerAdminToast(
+          turningOff ? 'All ads paused & R2 publish started.' : 'All ads resumed & R2 publish started.',
+          turningOff ? 'warning' : 'success'
+        );
+      } else {
+        triggerAdminToast(
+          `${turningOff ? 'Ads paused' : 'Ads resumed'} in Supabase; R2 publish pending.`,
+          'warning'
+        );
+      }
+      void checkR2AdMobTimestamp();
     } catch (err: any) {
       triggerAdminToast(err?.message || 'Failed to toggle AdMob status.', 'error');
     }
@@ -269,11 +320,25 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
       },
     };
     const legacyPatch: Partial<AdMobConfig> = {};
-    if (platform === 'android' && (config as any)[format]) {
-      (legacyPatch as any)[format] = {
-        ...(config as any)[format],
-        adUnitId: trimmed,
-      };
+    if (platform === 'android') {
+      if ((config as any)[format]) {
+        (legacyPatch as any)[format] = {
+          ...(config as any)[format],
+          adUnitId: trimmed,
+        };
+      }
+      if (format === 'rewarded') {
+        legacyPatch.pdfRewarded = {
+          ...(config.pdfRewarded || { enabled: true }),
+          adUnitId: trimmed,
+        };
+      }
+      if (format === 'native') {
+        legacyPatch.nativeInFeed = {
+          ...(config.nativeInFeed || { enabled: true }),
+          adUnitId: trimmed,
+        };
+      }
     }
     updateConfig({
       ...config,
@@ -469,31 +534,50 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
 
           {/* Live Ad & Coin Health Check */}
           {(() => {
+            void errorClearTick;
             const diag = getAdMobDiagnosticSnapshot('home', false);
+            const cloudTs = config.lastUpdated ? Date.parse(config.lastUpdated) : 0;
+            const r2Ts = r2LastUpdated ? Date.parse(r2LastUpdated) : 0;
+            const isR2Behind =
+              Number.isFinite(cloudTs) &&
+              cloudTs > 0 &&
+              (!Number.isFinite(r2Ts) || r2Ts <= 0 || cloudTs - r2Ts > 60_000);
             return (
               <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-[20px] p-4 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
                     <Shield className="w-4 h-4 text-[#0E5A46]" />
                     <h3 className="text-xs font-black uppercase tracking-wider text-[#111110]">
-                      Live Ad &amp; Coin Health Check
+                      Live Ad &amp; Coin Health Check (Free User Preview)
                     </h3>
                   </div>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                      diag.enabled && !diag.emergencyKillSwitch && !diag.disableAllAdsKillSwitch
-                        ? 'bg-[#E6F4EF] text-[#0E5A46]'
-                        : 'bg-[#FBEAE7] text-[#B8422B]'
-                    }`}
-                  >
-                    {diag.emergencyKillSwitch || diag.disableAllAdsKillSwitch
-                      ? 'Kill Switch ON'
-                      : !diag.enabled
-                        ? 'Master OFF'
-                        : diag.testMode
-                          ? 'Active (Test Mode)'
-                          : 'Active (Live)'}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {isR2Behind && (
+                      <button
+                        type="button"
+                        onClick={handlePublishR2}
+                        disabled={publishingR2}
+                        className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FDF6E7] text-[#8A5A00] border border-[#EED9A5] cursor-pointer"
+                      >
+                        {publishingR2 ? 'Publishing...' : 'Publish R2'}
+                      </button>
+                    )}
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        diag.enabled && !diag.emergencyKillSwitch && !diag.disableAllAdsKillSwitch
+                          ? 'bg-[#E6F4EF] text-[#0E5A46]'
+                          : 'bg-[#FBEAE7] text-[#B8422B]'
+                      }`}
+                    >
+                      {diag.emergencyKillSwitch || diag.disableAllAdsKillSwitch
+                        ? 'Kill Switch ON'
+                        : !diag.enabled
+                          ? 'Master OFF'
+                          : diag.testMode
+                            ? 'Config Active (Test)'
+                            : 'Config Active (Live)'}
+                    </span>
+                  </div>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                   <div className="p-2.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70">
@@ -509,22 +593,39 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
                     </p>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70">
-                    <p className="text-[11px] text-[#7D7C76]">Coins Mode</p>
-                    <p className="font-bold text-[#111110] mt-0.5">
-                      {diag.videoNotesCoins.requireCoins
-                        ? `${diag.videoNotesCoins.newUserCoins} start · +${diag.videoNotesCoins.coinsPerRewardedAd}/ad`
-                        : 'Free (0 Coin)'}
+                    <p className="text-[11px] text-[#7D7C76]">Grace / Launches</p>
+                    <p className="font-bold text-[#111110] mt-0.5 tabular-nums">
+                      {diag.gracePeriod
+                        ? `Grace (${diag.graceSessionsRemaining} left)`
+                        : `Active (#${diag.appLaunchCount})`}
                     </p>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70">
-                    <p className="text-[11px] text-[#7D7C76]">VN Daily Cap</p>
-                    <p className="font-bold text-[#111110] mt-0.5 tabular-nums">
-                      {diag.videoNotesCoins.dailyRewardedLimit > 0
-                        ? `${diag.videoNotesCoins.dailyRewardedLimit} ads/day`
-                        : 'Unlimited ads/day'}
+                    <p className="text-[11px] text-[#7D7C76]">R2 CDN Config</p>
+                    <p className={`font-bold mt-0.5 ${isR2Behind ? 'text-[#9E6312]' : 'text-[#0E5A46]'}`}>
+                      {r2LastUpdated ? (isR2Behind ? 'Behind Supabase' : 'Synced') : 'Unknown'}
                     </p>
                   </div>
                 </div>
+                {diag.lastAdError && (
+                  <div className="flex items-start justify-between gap-2 text-[11px] font-medium text-[#B8422B] bg-[#FCEEEB] border border-[#EBC8C0] rounded-xl px-3 py-2">
+                    <span>
+                      Last SDK Error ({diag.lastAdError.format}
+                      {diag.lastAdError.code !== undefined ? ` #${diag.lastAdError.code}` : ''}):{' '}
+                      {diag.lastAdError.message}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearAdMobErrorLog();
+                        setErrorClearTick((t) => t + 1);
+                      }}
+                      className="shrink-0 underline font-bold cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                )}
                 {diag.blockedReason && (
                   <p className="text-[11px] font-medium text-[#8A5A00] bg-[#FDF6E7] border border-[#EED9A5] rounded-xl px-3 py-2">
                     Note: {diag.blockedReason}
@@ -755,9 +856,9 @@ export const AdminAdMobControlSection: React.FC<AdminAdMobControlSectionProps> =
               {/* Native */}
               <div className="p-3.5 rounded-xl bg-[#FAF9F7] border-[0.75px] border-[#E8E5DF]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:col-span-2">
                 <div>
-                  <p className="text-sm font-bold text-[#111110]">Native In-Feed</p>
+                  <p className="text-sm font-bold text-[#111110]">Native In-Feed (House Promo)</p>
                   <p className="text-[11px] text-[#7D7C76]">
-                    Subtle inline VIP card inside chapter &amp; topic lists
+                    In-app house promo card inside chapter &amp; topic lists (not Google AdMob Native)
                   </p>
                 </div>
                 <div className="flex items-center gap-3">

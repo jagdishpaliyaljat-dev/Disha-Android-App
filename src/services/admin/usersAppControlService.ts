@@ -627,41 +627,48 @@ export async function saveUsersAppControl(
         return { success: false, config: stamped, error: `Live app config sync failed: ${liveErr.message}` };
       }
 
-      // 5. Sync `limitsAndAds` into `app_settings.admob_config` through admobService so local & cloud stay unified
+      // 5. Sync `limitsAndAds` into `app_settings.admob_config` using fresh Supabase row (never stale localStorage)
       try {
-        const { loadAdMobConfig, saveAdMobConfig, syncAdMobConfigToCloud } = await import("../../utils/admobService");
-        const prevAd = loadAdMobConfig();
-        const nextAd = {
-          ...prevAd,
-          enabled: Boolean(stamped.limitsAndAds.adsMasterEnabled),
-          emergencyKillSwitch: !stamped.limitsAndAds.adsMasterEnabled,
-          premiumUsersExempt: Boolean(stamped.limitsAndAds.adFreeForVip),
-          targetAudience: (stamped.limitsAndAds.adFreeForVip ? "free_only" : "all") as "free_only" | "all",
-          formats: {
-            ...prevAd.formats,
+        const { data: freshAdRow, error: freshAdErr } = await supabase
+          .from("app_settings")
+          .select("value")
+          .eq("key", "admob_config")
+          .maybeSingle();
+        if (!freshAdErr && freshAdRow?.value && typeof freshAdRow.value === "object") {
+          const { saveAdMobConfig, syncAdMobConfigToCloud } = await import("../../utils/admobService");
+          const prevAd = freshAdRow.value as any;
+          const nextAd = {
+            ...prevAd,
+            enabled: Boolean(stamped.limitsAndAds.adsMasterEnabled),
+            emergencyKillSwitch: !stamped.limitsAndAds.adsMasterEnabled,
+            premiumUsersExempt: Boolean(stamped.limitsAndAds.adFreeForVip),
+            targetAudience: (stamped.limitsAndAds.adFreeForVip ? "free_only" : "all") as "free_only" | "all",
+            formats: {
+              ...(prevAd.formats || {}),
+              banner: {
+                ...(prevAd.formats?.banner || {}),
+                enabled: Boolean(stamped.limitsAndAds.bannerAdsEnabled),
+              },
+              rewarded: {
+                enabled: Boolean(stamped.limitsAndAds.rewardedUnlockEnabled),
+              },
+            },
             banner: {
-              ...prevAd.formats.banner,
+              ...(prevAd.banner || {}),
               enabled: Boolean(stamped.limitsAndAds.bannerAdsEnabled),
             },
             rewarded: {
+              ...(prevAd.rewarded || {}),
               enabled: Boolean(stamped.limitsAndAds.rewardedUnlockEnabled),
             },
-          },
-          banner: {
-            ...prevAd.banner,
-            enabled: Boolean(stamped.limitsAndAds.bannerAdsEnabled),
-          },
-          rewarded: {
-            ...prevAd.rewarded,
-            enabled: Boolean(stamped.limitsAndAds.rewardedUnlockEnabled),
-          },
-          lastUpdated: stamped.updatedAt,
-          updatedBy: adminEmail,
-        };
-        saveAdMobConfig(nextAd);
-        await syncAdMobConfigToCloud(nextAd, adminEmail);
+            lastUpdated: stamped.updatedAt,
+            updatedBy: adminEmail,
+          };
+          saveAdMobConfig(nextAd);
+          await syncAdMobConfigToCloud(nextAd, adminEmail);
+        }
       } catch {
-        // Non-blocking fallback
+        // Non-blocking fallback — never overwrite live admob_config with stale browser state
       }
 
       if (typeof window !== "undefined") {

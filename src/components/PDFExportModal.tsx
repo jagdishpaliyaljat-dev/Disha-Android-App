@@ -494,12 +494,14 @@ export const PDFExportModal: React.FC<PDFExportModalProps> = ({
         startGeneration();
       }, latestIsVipOrAdmin);
       if (!adStarted) {
+        console.warn("[PDFExport] Rewarded ad unavailable; proceeding with PDF download fallback.");
         await startGeneration();
       } else {
         // Release the button guard after a short delay if the user closes the ad without earning reward.
         setTimeout(() => setIsPreparingAd(false), 1500);
       }
-    } catch {
+    } catch (err) {
+      console.warn("[PDFExport] Rewarded ad error; proceeding with PDF download fallback:", err);
       await startGeneration();
     }
   };

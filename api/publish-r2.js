@@ -55,6 +55,7 @@ function safeEqual(a, b) {
 const STAFF_ROLES = new Set([
   "super_admin",
   "admin",
+  "monetization_manager",
   "sme_teacher",
   "content_reviewer",
   "content_manager",

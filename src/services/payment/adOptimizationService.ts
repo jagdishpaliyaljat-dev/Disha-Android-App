@@ -21,6 +21,7 @@ import {
   loadAdMobConfig,
   saveAdMobConfig,
   fetchAdMobAnalytics,
+  invalidateAdMobCloudCache,
 } from '../../utils/admobService';
 
 // Local caches for offline & test determinism
@@ -263,6 +264,8 @@ export async function saveVersionedAdMobConfig(
     if (data && data.success === false) {
       return { success: false, error: data.error };
     }
+
+    invalidateAdMobCloudCache();
 
     return {
       success: true,

@@ -787,6 +787,168 @@ export function checkCanShowInterstitial(
   return elapsedSeconds >= minInterval;
 }
 
+export interface AdMobErrorEntry {
+  format: AdFormat | 'init' | 'ump';
+  code?: string | number;
+  message: string;
+  adUnitId?: string;
+  at: string;
+}
+
+const ADMOB_ERROR_LOG_KEY = 'disha_admob_error_log_v1';
+const ADMOB_MAX_ERROR_LOG = 10;
+let inMemoryErrorLog: AdMobErrorEntry[] = [];
+let diagnosticListenersAttached = false;
+let umpConsentAttempted = false;
+let lastObservedBannerHeightPx = 0;
+
+function recordAdMobError(
+  format: AdMobErrorEntry['format'],
+  err: unknown,
+  adUnitId?: string
+): AdMobErrorEntry {
+  const errObj = err && typeof err === 'object' ? (err as Record<string, any>) : null;
+  const code = errObj?.code ?? errObj?.errorCode ?? undefined;
+  const message =
+    typeof err === 'string'
+      ? err
+      : String(errObj?.message || errObj?.error || 'Unknown AdMob error');
+  const entry: AdMobErrorEntry = {
+    format,
+    ...(code !== undefined ? { code } : {}),
+    message: message.slice(0, 240),
+    ...(adUnitId ? { adUnitId } : {}),
+    at: new Date().toISOString(),
+  };
+
+  inMemoryErrorLog = [entry, ...inMemoryErrorLog].slice(0, ADMOB_MAX_ERROR_LOG);
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(ADMOB_ERROR_LOG_KEY, JSON.stringify(inMemoryErrorLog));
+    } catch {}
+  }
+
+  // Non-blocking PII-free telemetry hook for GA4 (and Sentry breadcrumbs/warnings when active)
+  if (!isVitestEnv() && typeof window !== 'undefined') {
+    try {
+      const gtag = (window as any).gtag;
+      if (typeof gtag === 'function') {
+        gtag('event', 'admob_error', {
+          ad_format: format,
+          error_code: code !== undefined ? String(code) : 'unknown',
+          error_message: entry.message.slice(0, 100),
+          test_mode: Boolean(currentConfig.testMode),
+        });
+      }
+    } catch {}
+  }
+
+  return entry;
+}
+
+export function getAdMobErrorLog(): AdMobErrorEntry[] {
+  if (inMemoryErrorLog.length > 0) return [...inMemoryErrorLog];
+  if (typeof localStorage !== 'undefined') {
+    try {
+      const raw = localStorage.getItem(ADMOB_ERROR_LOG_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          inMemoryErrorLog = parsed.slice(0, ADMOB_MAX_ERROR_LOG);
+          return [...inMemoryErrorLog];
+        }
+      }
+    } catch {}
+  }
+  return [];
+}
+
+export function getLastAdMobError(): AdMobErrorEntry | null {
+  const log = getAdMobErrorLog();
+  return log.length > 0 ? log[0] : null;
+}
+
+export function clearAdMobErrorLog(): void {
+  inMemoryErrorLog = [];
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.removeItem(ADMOB_ERROR_LOG_KEY);
+    } catch {}
+  }
+}
+
+export function getLastObservedBannerHeightPx(): number {
+  return lastObservedBannerHeightPx;
+}
+
+/**
+ * Computes Android 15/16 EdgeToEdge-safe bottom margin (dp/CSS px) for sticky bottom banners
+ * so the native AdView never sits underneath BottomNav or the system gesture/3-button bar.
+ */
+export function computeBottomBannerMarginPx(): number {
+  const minMargin = 76;
+  const maxMargin = 160;
+  if (typeof document === 'undefined') return minMargin;
+  try {
+    const navEl = document.getElementById('bottom-navigation-bar');
+    if (navEl && typeof navEl.getBoundingClientRect === 'function') {
+      const rect = navEl.getBoundingClientRect();
+      if (rect.height > 0) {
+        return Math.min(maxMargin, Math.max(minMargin, Math.ceil(rect.height) + 8));
+      }
+    }
+  } catch {}
+  return minMargin;
+}
+
+/**
+ * Attaches lightweight diagnostic event listeners once on native builds so async SDK
+ * failures (NO_FILL, INVALID_REQUEST, etc.) and banner resize heights are captured.
+ */
+function attachAdMobDiagnosticListeners(): void {
+  if (diagnosticListenersAttached || !Capacitor.isNativePlatform()) return;
+  if (typeof (AdMob as any)?.addListener !== 'function') return;
+  diagnosticListenersAttached = true;
+
+  const listen = (eventName: string, handler: (info: any) => void) => {
+    try {
+      const maybePromise = (AdMob as any).addListener(eventName, handler);
+      if (maybePromise && typeof maybePromise.catch === 'function') {
+        maybePromise.catch(() => {});
+      }
+    } catch {}
+  };
+
+  listen('bannerAdFailedToLoad', (err) => {
+    isBannerActive = false;
+    currentBannerScreen = null;
+    recordAdMobError('banner', err, getEffectiveAdUnitId('banner', currentConfig));
+    console.warn('[AdMob] bannerAdFailedToLoad:', err);
+  });
+  listen('bannerAdSizeChanged', (info) => {
+    const h = Number(info?.height || 0);
+    if (Number.isFinite(h) && h > 0) {
+      lastObservedBannerHeightPx = h;
+    }
+  });
+  listen('interstitialAdFailedToLoad', (err) => {
+    recordAdMobError('interstitial', err, getEffectiveAdUnitId('interstitial', currentConfig));
+    console.warn('[AdMob] interstitialAdFailedToLoad:', err);
+  });
+  listen('interstitialAdFailedToShow', (err) => {
+    recordAdMobError('interstitial', err, getEffectiveAdUnitId('interstitial', currentConfig));
+    console.warn('[AdMob] interstitialAdFailedToShow:', err);
+  });
+  listen('appOpenAdFailedToLoad', (err) => {
+    recordAdMobError('appOpen', err, getEffectiveAdUnitId('appOpen', currentConfig));
+    console.warn('[AdMob] appOpenAdFailedToLoad:', err);
+  });
+  listen('appOpenAdFailedToShow', (err) => {
+    recordAdMobError('appOpen', err, getEffectiveAdUnitId('appOpen', currentConfig));
+    console.warn('[AdMob] appOpenAdFailedToShow:', err);
+  });
+}
+
 /**
  * Resets runtime in-memory state for testing.
  */
@@ -824,6 +986,10 @@ export function resetAdMobStateForTesting(): void {
     delete inMemoryUsageCounts[k];
   }
   claimedTransactionTokens.clear();
+  inMemoryErrorLog = [];
+  diagnosticListenersAttached = false;
+  umpConsentAttempted = false;
+  lastObservedBannerHeightPx = 0;
 }
 
 function mergeAdMobConfig(raw: Partial<AdMobConfig> & Record<string, any>): AdMobConfig {
@@ -978,16 +1144,74 @@ function recordAdMobCloudSynced(): void {
   } catch {}
 }
 
-function invalidateAdMobCloudCache(): void {
+export function invalidateAdMobCloudCache(): void {
+  hasCloudConfigSynced = false;
   lastAdMobCloudSyncTs = 0;
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(ADMOB_LAST_CLOUD_SYNC_KEY);
     }
   } catch {}
+  import('./r2PublicConfig')
+    .then(({ clearR2PublicConfigCache }) => clearR2PublicConfigCache())
+    .catch(() => {});
   import('./r2CurriculumLoader')
     .then(({ clearR2CurriculumCache }) => clearR2CurriculumCache())
     .catch(() => {});
+}
+
+/**
+ * Triggers immediate Cloudflare R2 config.json republish via /api/publish-r2 so
+ * Admin AdMob changes reach live Android/Web devices in 2–5 minutes instead of waiting
+ * for the daily cron sync.
+ */
+export async function triggerR2ConfigPublish(): Promise<{
+  ok: boolean;
+  message?: string;
+  error?: string;
+}> {
+  if (isVitestEnv()) {
+    return { ok: true, message: 'Skipped in test env' };
+  }
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase not configured' };
+  }
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    const token = session?.access_token;
+    if (!token) {
+      return { ok: false, error: 'Admin sign-in required for R2 publish' };
+    }
+    const endpoint = Capacitor.isNativePlatform()
+      ? 'https://app.dishapyq.online/api/publish-r2'
+      : '/api/publish-r2';
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ force: false }),
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok || !payload?.ok) {
+      return {
+        ok: false,
+        error: payload?.error || `R2 publish failed (HTTP ${res.status})`,
+      };
+    }
+    return {
+      ok: true,
+      message: payload?.message || 'R2 publish started (live in 2–5 min).',
+    };
+  } catch (err: any) {
+    return {
+      ok: false,
+      error: err?.message || 'Network error triggering R2 publish',
+    };
+  }
 }
 
 /**
@@ -1308,6 +1532,18 @@ export async function initializeAdMob(isProUser: boolean = false): Promise<boole
       }
     }
     try {
+      attachAdMobDiagnosticListeners();
+      // Request UMP privacy consent once per session when enabled (never blocks SDK init on failure)
+      if (
+        !umpConsentAttempted &&
+        currentConfig.privacyCompliance?.umpEnabled !== false &&
+        typeof (AdMob as any)?.requestConsentInfo === 'function'
+      ) {
+        umpConsentAttempted = true;
+        await requestUmpConsent().catch((umpErr) => {
+          recordAdMobError('ump', umpErr);
+        });
+      }
       const maxAdContentRating = await resolveMaxAdContentRating(ratingKey);
       await AdMob.initialize({
         testingDevices: ['EMULATOR'],
@@ -1320,6 +1556,7 @@ export async function initializeAdMob(isProUser: boolean = false): Promise<boole
       lastInitOptionsKey = initKey;
       return true;
     } catch (err) {
+      recordAdMobError('init', err);
       console.warn('[AdMob] Failed to initialize native AdMob:', err);
       return false;
     } finally {
@@ -1411,8 +1648,8 @@ export async function showBannerAd(
         adId: adUnitId,
         adSize: BannerAdSize.ADAPTIVE_BANNER,
         position: position,
-        // Keep bottom banner above the app's bottom navigation bar (including elevated Disha AI button)
-        margin: position === BannerAdPosition.BOTTOM_CENTER ? 76 : 0,
+        // Keep bottom banner above the app's bottom navigation bar + Android 15/16 EdgeToEdge inset
+        margin: position === BannerAdPosition.BOTTOM_CENTER ? computeBottomBannerMarginPx() : 0,
         isTesting: currentConfig.testMode,
       });
 
@@ -1421,6 +1658,7 @@ export async function showBannerAd(
       incrementDailyAdCount('banner');
       return true;
     } catch (err) {
+      recordAdMobError('banner', err, getEffectiveAdUnitId('banner', currentConfig));
       console.warn('[AdMob] Failed to show banner ad:', err);
       return false;
     }
@@ -1514,10 +1752,11 @@ export async function triggerInterstitialAd(
       await initializeAdMob(isProUser);
     }
 
-    const overrideUnit =
+    const rawOverrideUnit =
       screenId === 'ai_video_notes' && !currentConfig.testMode
-        ? currentConfig.videoNotesCoins?.interstitialAdUnitId?.trim()
+        ? currentConfig.videoNotesCoins?.interstitialAdUnitId?.trim() || ''
         : '';
+    const overrideUnit = VALID_ADMOB_UNIT_RE.test(rawOverrideUnit) ? rawOverrideUnit : '';
     const adUnitId = overrideUnit || getEffectiveAdUnitId('interstitial', currentConfig);
 
     await AdMob.prepareInterstitial({
@@ -1530,6 +1769,7 @@ export async function triggerInterstitialAd(
     incrementDailyAdCount('interstitial');
     return true;
   } catch (err) {
+    recordAdMobError('interstitial', err, getEffectiveAdUnitId('interstitial', currentConfig));
     console.warn('[AdMob] Failed to display interstitial ad:', err);
     return false;
   }
@@ -1673,6 +1913,9 @@ export interface AdMobDiagnosticSnapshot {
   testMode: boolean;
   vipExempt: boolean;
   gracePeriod: boolean;
+  appLaunchCount: number;
+  graceSessionsRemaining: number;
+  lastAdError: AdMobErrorEntry | null;
   formatEnabled: {
     banner: boolean;
     interstitial: boolean;
@@ -1707,6 +1950,12 @@ export function getAdMobDiagnosticSnapshot(
   const disableAllAds = Boolean(appConfigService.isFeatureKillSwitched?.('disableAllAds'));
   const vipExempt = isUserExemptFromAds(isProUser, cfg);
   const gracePeriod = isInNewUserGracePeriod(cfg);
+  const appLaunchCount = getAppLaunchCount();
+  const graceTarget = Math.max(0, Number(cfg.frequencyControl?.newUserGraceSessions ?? 0));
+  const graceSessionsRemaining = gracePeriod
+    ? Math.max(1, graceTarget - Math.max(0, appLaunchCount - 1))
+    : 0;
+  const lastAdError = getLastAdMobError();
   const screenEnabled = Boolean(cfg.screenPlacements?.[screenId]?.enabled);
   const dailyTotalUsed = getDailyAdCount();
   const maxTotalPerDay = Number(cfg.frequencyControl?.maxTotalAdsPerDay ?? 0);
@@ -1733,6 +1982,9 @@ export function getAdMobDiagnosticSnapshot(
     testMode: Boolean(cfg.testMode),
     vipExempt,
     gracePeriod,
+    appLaunchCount,
+    graceSessionsRemaining,
+    lastAdError,
     formatEnabled: {
       banner: Boolean(cfg.formats?.banner?.enabled),
       interstitial: Boolean(cfg.formats?.interstitial?.enabled),
@@ -1910,10 +2162,12 @@ export async function triggerRewardedAdDetailed(
     dismissListener = await AdMob.addListener(RewardAdPluginEvents.Dismissed, () => {
       cleanupListeners();
     });
-    failedLoadListener = await AdMob.addListener(RewardAdPluginEvents.FailedToLoad, () => {
+    failedLoadListener = await AdMob.addListener(RewardAdPluginEvents.FailedToLoad, (err: any) => {
+      recordAdMobError('rewarded', err, adUnitId);
       cleanupListeners();
     });
-    failedShowListener = await AdMob.addListener(RewardAdPluginEvents.FailedToShow, () => {
+    failedShowListener = await AdMob.addListener(RewardAdPluginEvents.FailedToShow, (err: any) => {
+      recordAdMobError('rewarded', err, adUnitId);
       cleanupListeners();
     });
 
@@ -1926,6 +2180,7 @@ export async function triggerRewardedAdDetailed(
     return { shown: true, reason: 'shown', amount: rewardAmount };
   } catch (err: any) {
     cleanupListeners();
+    recordAdMobError('rewarded', err, getEffectiveAdUnitId('rewarded', currentConfig));
     console.warn('[AdMob] Failed to show rewarded video ad:', err);
     return {
       shown: false,
@@ -2011,6 +2266,7 @@ export async function showAppOpenAd(
     incrementDailyAdCount('appOpen');
     return true;
   } catch (err) {
+    recordAdMobError('appOpen', err, getEffectiveAdUnitId('appOpen', currentConfig));
     console.warn('[AdMob] Failed to display App Open ad:', err);
     return false;
   } finally {
@@ -2055,6 +2311,9 @@ export async function requestUmpConsent(): Promise<{ consentObtained: boolean; s
   if (!Capacitor.isNativePlatform()) {
     return { consentObtained: true, status: 'OBTAINED' };
   }
+  if (typeof (AdMob as any)?.requestConsentInfo !== 'function') {
+    return { consentObtained: true, status: 'NOT_REQUIRED' };
+  }
 
   try {
     // Check and request consent information
@@ -2071,6 +2330,7 @@ export async function requestUmpConsent(): Promise<{ consentObtained: boolean; s
 
     return { consentObtained: true, status: 'NOT_REQUIRED' };
   } catch (err) {
+    recordAdMobError('ump', err);
     console.warn('[AdMob] UMP consent request error, defaulting to non-personalized:', err);
     return { consentObtained: true, status: 'FALLBACK' };
   }
