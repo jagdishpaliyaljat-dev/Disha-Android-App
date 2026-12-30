@@ -19,7 +19,6 @@ import {
 import { FeatureKey } from "../../utils/featureControlService";
 import { isKnownTab, safeDecodeURIComponent } from "../../utils/routeNavigation";
 import { saveUserProfile } from "../../utils/userProfileStorage";
-import { saveUserQuestionsStore } from "../../utils/questionsStorage";
 import { safeSetSessionStorageItem } from "../../utils/safeStorage";
 import { showAppToast } from "../../utils/adminToast";
 import { canAccess } from "../../services/payment/featureAccessService";
@@ -556,7 +555,6 @@ export function AppTabContent(props: AppTabContentProps) {
               questionsStore={questionsStore}
               onStoreUpdated={(next: any) => {
                  setQuestionsStore(next);
-                 saveUserQuestionsStore(next);
               }}
               onDeleteSubject={handleDeleteSubject}
               onDeleteChapter={handleDeleteChapter}

@@ -591,7 +591,6 @@ export function useCurriculumCloudSync(params: UseCurriculumCloudSyncParams) {
     targetTopicId: string,
     targetSubTopicId?: string
   ) => {
-    const questionsMap = getCombinedQuestionsMap(combinedQuestions);
     const targetChapter = combinedChapters.find(c => c.id === targetChapterId);
     const targetSubjectId = targetChapter?.subjectId;
     const normalizedSubTopicId = targetSubTopicId || null;

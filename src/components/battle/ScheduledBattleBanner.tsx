@@ -37,23 +37,83 @@ export const ScheduledBattleBanner: React.FC<ScheduledBattleBannerProps> = ({
   useEffect(() => {
     let mounted = true;
     const load = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       fetchScheduledBattles()
         .then((list) => {
-          if (mounted) setFeatured(pickFeaturedScheduledBattle(list, getSyncedNowMs()));
+          if (mounted) {
+            const next = pickFeaturedScheduledBattle(list, getSyncedNowMs());
+            setFeatured((prev) => {
+              if (prev === next) return prev;
+              if (
+                prev &&
+                next &&
+                prev.id === next.id &&
+                prev.status === next.status &&
+                prev.participantCount === next.participantCount &&
+                prev.scheduledAt === next.scheduledAt &&
+                prev.startedAt === next.startedAt &&
+                prev.endedAt === next.endedAt &&
+                prev.title === next.title &&
+                prev.questionCount === next.questionCount
+              ) {
+                return prev;
+              }
+              return next;
+            });
+          }
         })
         .catch(() => {});
     };
     load();
     const unsub = subscribeToScheduledBattles(load);
     const poll = setInterval(load, 30_000);
-    const tick = setInterval(() => setNowTick(getSyncedNowMs()), 1000);
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        setNowTick(getSyncedNowMs());
+        load();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
     return () => {
       mounted = false;
       unsub();
       clearInterval(poll);
-      clearInterval(tick);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
+
+  const isFeaturedActive =
+    featured !== null && computeScheduledBattlePosition(featured, nowTick).phase !== "ended";
+
+  useEffect(() => {
+    if (!isFeaturedActive) return;
+    let tick: ReturnType<typeof setInterval> | null = null;
+    const start = () => {
+      if (tick !== null) return;
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      setNowTick(getSyncedNowMs());
+      tick = setInterval(() => {
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+        setNowTick(getSyncedNowMs());
+      }, 1000);
+    };
+    const stop = () => {
+      if (tick !== null) {
+        clearInterval(tick);
+        tick = null;
+      }
+    };
+    const onVis = () => {
+      if (document.visibilityState === "hidden") stop();
+      else start();
+    };
+    start();
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [isFeaturedActive]);
 
   if (!featured) return null;
 

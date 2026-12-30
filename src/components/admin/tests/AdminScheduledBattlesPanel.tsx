@@ -98,9 +98,44 @@ export const AdminScheduledBattlesPanel: React.FC<AdminScheduledBattlesPanelProp
 
   useEffect(() => {
     load();
-    const t = setInterval(() => setNowTick(Date.now()), 1000);
-    return () => clearInterval(t);
   }, [load]);
+
+  const hasActiveBattles = useMemo(
+    () => battles.some((b) => b.status === "live" || b.status === "scheduled"),
+    [battles]
+  );
+
+  useEffect(() => {
+    if (!hasActiveBattles) return;
+    let t: ReturnType<typeof setInterval> | null = null;
+    const start = () => {
+      if (t !== null) return;
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      t = setInterval(() => {
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+        setNowTick(Date.now());
+      }, 1000);
+    };
+    const stop = () => {
+      if (t !== null) {
+        clearInterval(t);
+        t = null;
+      }
+    };
+    const onVis = () => {
+      if (document.visibilityState === "hidden") stop();
+      else {
+        setNowTick(Date.now());
+        start();
+      }
+    };
+    start();
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [hasActiveBattles]);
 
   const stats = useMemo(() => {
     let live = 0;

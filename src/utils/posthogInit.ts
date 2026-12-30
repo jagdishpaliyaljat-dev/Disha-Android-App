@@ -50,18 +50,20 @@ function loadAndInitPostHog(): Promise<PostHog | null> {
       const isLowEnd =
         typeof document !== "undefined" &&
         document.documentElement.classList.contains("disha-low-end");
+      const disableHeavyObservers = isLowEnd || native;
 
       ph.init(POSTHOG_KEY!.trim(), {
         api_host: POSTHOG_HOST,
         // SPA routes are tracked explicitly via trackPageView() in analytics.ts
         capture_pageview: false,
         capture_pageleave: true,
-        autocapture: !isLowEnd,
-        disable_session_recording: isLowEnd,
+        // Avoid continuous DOM MutationObserver / autocapture overhead on Android WebView & low-end devices
+        autocapture: !disableHeavyObservers,
+        disable_session_recording: disableHeavyObservers || isOptedOut,
         person_profiles: "identified_only",
         // Capacitor WebView restarts can drop cookies; localStorage keeps identity intact
         persistence: native ? "localStorage" : "localStorage+cookie",
-        ...(isLowEnd
+        ...(disableHeavyObservers
           ? {}
           : {
               session_recording: {
@@ -73,6 +75,10 @@ function loadAndInitPostHog(): Promise<PostHog | null> {
             app_version: APP_VERSION,
             platform: native ? "android_app" : "web",
           });
+          if (isOptedOut) {
+            instance.opt_out_capturing();
+            instance.stopSessionRecording?.();
+          }
         },
       });
 
@@ -157,6 +163,7 @@ export function setPostHogAdminOptOut(isAdmin: boolean): void {
   isOptedOut = isAdmin;
   if (isAdmin && posthogMod) {
     posthogMod.opt_out_capturing();
+    posthogMod.stopSessionRecording?.();
   }
 }
 

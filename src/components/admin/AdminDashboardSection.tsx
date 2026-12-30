@@ -152,13 +152,17 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   const totalQuestionsDisplay = Math.max(cloudQuestionsCount, localQuestionCount);
   const totalSubjectsDisplay = localSubjectCount;
 
-  const recentUsers = [...users]
-    .sort(
-      (a, b) =>
-        new Date(b.lastLoginAt || b.createdAt || 0).getTime() -
-        new Date(a.lastLoginAt || a.createdAt || 0).getTime()
-    )
-    .slice(0, 5);
+  const recentUsers = React.useMemo(
+    () =>
+      [...users]
+        .sort(
+          (a, b) =>
+            new Date(b.lastLoginAt || b.createdAt || 0).getTime() -
+            new Date(a.lastLoginAt || a.createdAt || 0).getTime()
+        )
+        .slice(0, 5),
+    [users]
+  );
 
   const kpiCards = [
     {

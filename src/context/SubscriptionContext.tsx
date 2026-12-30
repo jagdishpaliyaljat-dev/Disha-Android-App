@@ -217,7 +217,25 @@ export const SubscriptionProvider: React.FC<{
         };
 
         if (isMounted.current) {
-          setState(next);
+          setState((prev) => {
+            if (
+              !prev.isLoading &&
+              prev.state === next.state &&
+              prev.isPremium === next.isPremium &&
+              prev.planId === next.planId &&
+              prev.planName === next.planName &&
+              prev.startsAt === next.startsAt &&
+              prev.expiresAt === next.expiresAt &&
+              prev.daysLeft === next.daysLeft &&
+              prev.isInRenewalWindow === next.isInRenewalWindow &&
+              prev.renewalWindowDays === next.renewalWindowDays &&
+              prev.orders.length === next.orders.length &&
+              prev.orders.every((o, i) => o?.order_id === next.orders[i]?.order_id && o?.status === next.orders[i]?.status)
+            ) {
+              return prev;
+            }
+            return next;
+          });
           try {
             if (isPremium) {
               localStorage.setItem(CACHE_KEY_SUBSCRIPTION, JSON.stringify(next));
@@ -289,7 +307,18 @@ export const SubscriptionProvider: React.FC<{
           lastChecked: Date.now(),
         };
         if (isMounted.current) {
-          setState(next);
+          setState((prev) =>
+            !prev.isLoading &&
+            prev.state === next.state &&
+            prev.isPremium === next.isPremium &&
+            prev.planId === next.planId &&
+            prev.expiresAt === next.expiresAt &&
+            prev.daysLeft === next.daysLeft &&
+            prev.isInRenewalWindow === next.isInRenewalWindow &&
+            prev.renewalWindowDays === next.renewalWindowDays
+              ? prev
+              : next
+          );
           try {
             localStorage.setItem(CACHE_KEY_SUBSCRIPTION, JSON.stringify(next));
           } catch {}
@@ -325,7 +354,18 @@ export const SubscriptionProvider: React.FC<{
           lastChecked: Date.now(),
         };
         if (isMounted.current) {
-          setState(next);
+          setState((prev) =>
+            !prev.isLoading &&
+            prev.state === next.state &&
+            prev.isPremium === next.isPremium &&
+            prev.planId === next.planId &&
+            prev.expiresAt === next.expiresAt &&
+            prev.daysLeft === next.daysLeft &&
+            prev.isInRenewalWindow === next.isInRenewalWindow &&
+            prev.renewalWindowDays === next.renewalWindowDays
+              ? prev
+              : next
+          );
           try {
             localStorage.setItem(CACHE_KEY_SUBSCRIPTION, JSON.stringify(next));
           } catch {}
@@ -350,7 +390,17 @@ export const SubscriptionProvider: React.FC<{
         lastChecked: Date.now(),
       };
       if (isMounted.current) {
-        setState(freeNext);
+        setState((prev) =>
+          !prev.isLoading &&
+          prev.state === "FREE" &&
+          !prev.isPremium &&
+          prev.planId === null &&
+          prev.expiresAt === null &&
+          prev.renewalWindowDays === renewalDays &&
+          prev.orders.length === 0
+            ? prev
+            : freeNext
+        );
         try {
           localStorage.removeItem(CACHE_KEY_SUBSCRIPTION);
         } catch {}

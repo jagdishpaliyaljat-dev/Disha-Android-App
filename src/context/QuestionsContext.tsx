@@ -15,7 +15,11 @@ export const QuestionsProvider: React.FC<{ children: ReactNode }> = ({ children 
     loadUserQuestionsStore({ skipBackgroundHydration: true })
   );
 
+  const storeRef = React.useRef<UserQuestionsStore>(questionsStore);
+  storeRef.current = questionsStore;
+
   React.useEffect(() => {
+    let lastEventStore: UserQuestionsStore | null = null;
     const handleStoreUpdate = (event: Event) => {
       const customEvent = event as CustomEvent<UserQuestionsStore>;
       const detail = customEvent.detail as any;
@@ -29,8 +33,13 @@ export const QuestionsProvider: React.FC<{ children: ReactNode }> = ({ children 
           Array.isArray(detail.customQuestions))
           ? detail
           : loadUserQuestionsStore({ skipBackgroundHydration: true });
+      if (nextStore === lastEventStore || nextStore === storeRef.current) {
+        return;
+      }
+      lastEventStore = nextStore;
+      storeRef.current = nextStore;
       React.startTransition(() => {
-        setQuestionsStore(nextStore);
+        setQuestionsStore((prev) => (prev === nextStore ? prev : nextStore));
       });
     };
 
@@ -71,11 +80,11 @@ export const QuestionsProvider: React.FC<{ children: ReactNode }> = ({ children 
   }, []);
 
   const updateStore = useCallback((updater: (prev: UserQuestionsStore) => UserQuestionsStore) => {
-    setQuestionsStore(prev => {
-      const next = updater(prev);
-      saveUserQuestionsStore(next);
-      return next;
-    });
+    const next = updater(storeRef.current);
+    if (next === storeRef.current) return;
+    storeRef.current = next;
+    saveUserQuestionsStore(next);
+    setQuestionsStore(next);
   }, []);
 
   const contextValue = React.useMemo(

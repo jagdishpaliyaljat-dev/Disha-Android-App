@@ -230,13 +230,12 @@ describe('Comprehensive Whole-App & Back Navigation Suite', () => {
       expect(appContent).toMatch(/if \(s\.isAddSubTopicOpen\)\s*\{\s*setIsAddSubTopicOpen\(false\);\s*return;\s*\}/);
       expect(appContent).toMatch(/if \(s\.isHTMLImportOpen\)\s*\{\s*setIsHTMLImportOpen\(false\);\s*setHtmlImportSubTopicId\(undefined\);\s*return;\s*\}/);
 
-      const capBackStart = appContent.indexOf('return registerCapacitorBackListener(() => {');
+      const capBackStart = appContent.indexOf('backContextBuilderRef.current = () => {');
       const capBackBlock = appContent.slice(capBackStart, capBackStart + 9000);
       expect(capBackBlock).toContain("else if (isAddSubTopicOpen) activeModal = 'isAddSubTopicOpen';");
       expect(capBackBlock).toMatch(/else if \(modalName === 'isAddSubTopicOpen'\)\s*\{\s*setIsAddSubTopicOpen\(false\);/);
       expect(capBackBlock).toMatch(/else if \(modalName === 'isHTMLImportOpen'\)\s*\{\s*setIsHTMLImportOpen\(false\);\s*setHtmlImportSubTopicId\(undefined\);/);
-      const depArrayMatch = capBackBlock.match(/\}, \[([\s\S]*?)\]\);/);
-      expect(depArrayMatch?.[1]).toContain('isAddSubTopicOpen');
+      expect(capBackBlock).toMatch(/return registerCapacitorBackListener\([\s\S]*?\);\s*\}, \[\]\);/);
     });
 
     it('verifies English-only exit prompt in hardwareBackButton.ts', () => {

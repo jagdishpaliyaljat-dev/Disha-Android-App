@@ -13,7 +13,7 @@ import {
 import { Chapter, Subject, UserQuestionsStore } from "../../types";
 import { getChapterDisplayName, getTopicDisplayName } from "../../utils/curriculumUtils";
 import { triggerAdminToast } from "../../utils/adminToast";
-import { bulkDeleteQuestions } from "../../utils/questionsStorage";
+import { bulkDeleteQuestions, saveUserQuestionsStore } from "../../utils/questionsStorage";
 import { InlineSpinner } from "../ui/LoadingScreen";
 
 interface FlattenedMCQ {
@@ -362,9 +362,10 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
         await onBulkDeleteQuestions(idsToDelete);
       } else {
         // Fallback: update questionsStore and invoke cloud sync
-        if (onStoreUpdated && questionsStore) {
+        if (questionsStore) {
           const nextStore = bulkDeleteQuestions(questionsStore, idsToDelete);
-          onStoreUpdated(nextStore);
+          saveUserQuestionsStore(nextStore);
+          onStoreUpdated?.(nextStore);
         }
         const { deleteQuestionsBulkFromSupabase } = await import("../../utils/supabaseSyncService");
         await deleteQuestionsBulkFromSupabase(idsToDelete);
@@ -399,9 +400,10 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
       if (onBulkDeleteQuestions) {
         await onBulkDeleteQuestions([id]);
       } else {
-        if (onStoreUpdated && questionsStore) {
+        if (questionsStore) {
           const nextStore = bulkDeleteQuestions(questionsStore, [id]);
-          onStoreUpdated(nextStore);
+          saveUserQuestionsStore(nextStore);
+          onStoreUpdated?.(nextStore);
         }
         const { deleteQuestionFromSupabase } = await import("../../utils/supabaseSyncService");
         await deleteQuestionFromSupabase(id);

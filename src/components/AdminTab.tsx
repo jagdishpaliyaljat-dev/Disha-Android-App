@@ -403,15 +403,47 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     }
   }, [r2PublishState.status]);
 
+  const questionsStoreRef = React.useRef(props.questionsStore);
+  questionsStoreRef.current = props.questionsStore;
+
+  const isHeaderScrolledRef = React.useRef(false);
+  const handleContentScroll = React.useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    const scrolled = e.currentTarget.scrollTop > 8;
+    if (scrolled !== isHeaderScrolledRef.current) {
+      isHeaderScrolledRef.current = scrolled;
+      setIsHeaderScrolled(scrolled);
+    }
+  }, []);
+
+  const promptDeleteSubject = React.useCallback((subjectId: string, subjectTitle: string) => {
+    setDeleteConfirmTarget({ type: "subject", id: subjectId, title: subjectTitle });
+  }, []);
+  const promptDeleteChapter = React.useCallback((chapterId: string, chapterTitle: string) => {
+    setDeleteConfirmTarget({ type: "chapter", id: chapterId, title: chapterTitle });
+  }, []);
+  const promptDeleteTopic = React.useCallback((topicId: string, topicTitle: string, chapterId: string) => {
+    setDeleteConfirmTarget({ type: "topic", id: topicId, title: topicTitle, chapterId });
+  }, []);
+  const promptDeleteSubTopic = React.useCallback((subTopicId: string, subTopicTitle: string, topicId: string) => {
+    setDeleteConfirmTarget({ type: "subtopic", id: subTopicId, title: subTopicTitle, topicId });
+  }, []);
+
   React.useEffect(() => {
     let active = true;
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
     const refreshPendingCount = () => {
       import("../utils/supabaseSyncService")
-        .then(({ getPendingCloudSyncCount }) => getPendingCloudSyncCount(props.questionsStore))
+        .then(({ getPendingCloudSyncCount }) => getPendingCloudSyncCount(questionsStoreRef.current))
         .then((cnt) => {
           if (active) setPendingSyncCount(cnt);
         })
         .catch(() => {});
+    };
+    const scheduleRefreshPendingCount = () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        if (active) refreshPendingCount();
+      }, 600);
     };
     refreshPendingCount();
     // Retry any locally-pending MCQ imports (offline/weak-network cloud syncs)
@@ -464,15 +496,18 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
     retryPendingSync();
     window.addEventListener("online", retryPendingSync);
     window.addEventListener("disha_cloud_sync_completed", refreshPendingCount);
+    window.addEventListener("disha2020_store_updated", scheduleRefreshPendingCount);
     document.addEventListener("visibilitychange", handleVisibility);
     return () => {
       active = false;
+      if (refreshTimer) clearTimeout(refreshTimer);
       if (retryTimer) clearTimeout(retryTimer);
       window.removeEventListener("online", retryPendingSync);
       window.removeEventListener("disha_cloud_sync_completed", refreshPendingCount);
+      window.removeEventListener("disha2020_store_updated", scheduleRefreshPendingCount);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [props.questionsStore]);
+  }, []);
 
   React.useEffect(() => {
     let mounted = true;
@@ -540,6 +575,11 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       );
     }, 0);
   }, [combinedChaptersList]);
+
+  const doubtsQuestions = React.useMemo(() => {
+    if (activePillar !== "academic" || subTabAcademic !== "doubts") return [];
+    return getCombinedQuestions(combinedChaptersList, props.questionsStore);
+  }, [activePillar, subTabAcademic, combinedChaptersList, props.questionsStore]);
 
   const testsStats = React.useMemo(() => {
     let lt: any[] = [];
@@ -1390,26 +1430,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
         {/* MAIN SCROLLABLE CONTENT */}
         <div
           className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] lg:pb-12 admin-scroll"
-          onScroll={(e) => setIsHeaderScrolled(e.currentTarget.scrollTop > 8)}
+          onScroll={handleContentScroll}
         >
           <div className="max-w-6xl mx-auto">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={[
-                  activePillar,
-                  activeSubItemId,
-                  subTabDashboard,
-                  subTabAcademic,
-                  subTabComms,
-                  subTabRevenue,
-                  subTabAppControl,
-                  subTabSystem,
-                  subTabAI,
-                ].join(":")}
-                {...safeEnterExit(8)}
-                transition={{ duration: motionTokens.duration.normal, ease: motionTokens.easing.smooth }}
-                className="space-y-5"
-              >
+            <div className="space-y-5">
 
             {/* ============================================================== */}
             {/* RBAC ACCESS GUARD FOR DIRECT URL / RESTRICTED PILLARS          */}
@@ -1570,18 +1594,10 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                       onShowAddQuestions={props.onShowAddQuestions}
                       onShowManageSyllabus={props.onShowManageSyllabus}
                       onShowManageExamCategories={props.onShowManageExamCategories}
-                      promptDeleteSubject={(subjectId: string, subjectTitle: string) => {
-                        setDeleteConfirmTarget({ type: "subject", id: subjectId, title: subjectTitle });
-                      }}
-                      promptDeleteChapter={(chapterId: string, chapterTitle: string) => {
-                        setDeleteConfirmTarget({ type: "chapter", id: chapterId, title: chapterTitle });
-                      }}
-                      promptDeleteTopic={(topicId: string, topicTitle: string, chapterId: string) => {
-                        setDeleteConfirmTarget({ type: "topic", id: topicId, title: topicTitle, chapterId });
-                      }}
-                      promptDeleteSubTopic={(subTopicId: string, subTopicTitle: string, topicId: string) => {
-                        setDeleteConfirmTarget({ type: "subtopic", id: subTopicId, title: subTopicTitle, topicId });
-                      }}
+                      promptDeleteSubject={promptDeleteSubject}
+                      promptDeleteChapter={promptDeleteChapter}
+                      promptDeleteTopic={promptDeleteTopic}
+                      promptDeleteSubTopic={promptDeleteSubTopic}
                       onEditSubject={handleEditSubject}
                       onEditChapter={handleEditChapter}
                       onEditTopic={handleEditTopic}
@@ -1749,7 +1765,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 {subTabAcademic === "doubts" && rbacPermissions.canViewSupport && (
                   <React.Suspense fallback={<AdminSectionLoader type="cards" title="Loading Doubts Desk..." />}>
                     <QuestionReportDesk
-                      questions={getCombinedQuestions(combinedChaptersList, props.questionsStore)}
+                      questions={doubtsQuestions}
                       subjects={combinedSubjectsList}
                       chapters={combinedChaptersList}
                       onUpdateQuestion={(updatedQ: Question) => {
@@ -1971,8 +1987,7 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
                 </React.Suspense>
               </div>
             )}
-              </motion.div>
-            </AnimatePresence>
+            </div>
           </div>
         </div>
       </div>

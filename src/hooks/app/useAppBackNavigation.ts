@@ -515,230 +515,203 @@ export function useAppBackNavigation(params: UseAppBackNavigationParams) {
   // by QuestionsContext using React.startTransition and skipBackgroundHydration.
 
 
-  // Hardware Back Button listener for native Android devices
-  React.useEffect(() => {
-    return registerCapacitorBackListener(() => {
-      if (isUpdateModalOpen && updateInfo.isHardLock) {
-        return {
-          activeModal: 'hardUpdate',
-          hasLocalBack: false,
-          isDrawerOpen: false,
-          activeTab: 'home',
-          hasSubView: false,
-          canGoBackTab: false,
-          onCloseModal: () => {},
-          onCloseDrawer: () => {},
-          onNavigateHome: () => {},
-          onExitApp: () => {},
-        };
-      }
+  // Hardware Back Button listener for native Android devices (registered ONCE via ref to avoid bridge churn)
+  const backContextBuilderRef = React.useRef<() => ReturnType<Parameters<typeof registerCapacitorBackListener>[0]>>(() => ({
+    activeModal: null,
+    hasLocalBack: false,
+    isDrawerOpen: false,
+    activeTab: 'home',
+    hasSubView: false,
+    canGoBackTab: false,
+    onCloseModal: () => {},
+    onCloseDrawer: () => {},
+    onNavigateHome: () => {},
+    onExitApp: () => {},
+  }));
+  const addToastRef = React.useRef(addToast);
+  addToastRef.current = addToast;
 
-      let activeModal: string | null = null;
-      if (isUpdateModalOpen) activeModal = 'softUpdate';
-      else if (activeSession) activeModal = 'activeSession';
-      else if (seoLandingQuestion) activeModal = 'seoLandingQuestion';
-      else if (isLoginOpen) activeModal = 'isLoginOpen';
-      else if (isSettingsOpen) activeModal = 'isSettingsOpen';
-      else if (isKeyboardShortcutsOpen) activeModal = 'isKeyboardShortcutsOpen';
-      else if (isGlobalSearchOpen) activeModal = 'isGlobalSearchOpen';
-      else if (isPDFOpen) activeModal = 'isPDFOpen';
-      else if (isFullExamOpen) activeModal = 'isFullExamOpen';
-      else if (isCustomTestOpen) activeModal = 'isCustomTestOpen';
-      else if (isExamAnalyzerOpen || activeTab === 'analyzer') activeModal = 'isExamAnalyzerOpen';
-      else if (isLiveBattleOpen) activeModal = 'isLiveBattleOpen';
-      else if (isAITutorOpen) activeModal = 'isAITutorOpen';
-      else if (isLeaderboardOpen) activeModal = 'isLeaderboardOpen';
-      else if (isPremiumModalOpen) activeModal = 'isPremiumModalOpen';
-      else if (isAddSubjectOpen) activeModal = 'isAddSubjectOpen';
-      else if (isAddChapterOpen) activeModal = 'isAddChapterOpen';
-      else if (isAddTopicOpen) activeModal = 'isAddTopicOpen';
-      else if (isAddSubTopicOpen) activeModal = 'isAddSubTopicOpen';
-      else if (isAddQuestionsOpen) activeModal = 'isAddQuestionsOpen';
-      else if (isManageSyllabusOpen) activeModal = 'isManageSyllabusOpen';
-      else if (isManageQuestionsOpen) activeModal = 'isManageQuestionsOpen';
-      else if (isManageCategoriesOpen) activeModal = 'isManageCategoriesOpen';
-      else if (isAIImportOpen) activeModal = 'isAIImportOpen';
-      else if (isHTMLImportOpen) activeModal = 'isHTMLImportOpen';
+  backContextBuilderRef.current = () => {
+    if (isUpdateModalOpen && updateInfo.isHardLock) {
+      return {
+        activeModal: 'hardUpdate',
+        hasLocalBack: false,
+        isDrawerOpen: false,
+        activeTab: 'home',
+        hasSubView: false,
+        canGoBackTab: false,
+        onCloseModal: () => {},
+        onCloseDrawer: () => {},
+        onNavigateHome: () => {},
+        onExitApp: () => {},
+      };
+    }
 
-      const hasSubView = Boolean(
-        (activeTab === 'topics' && (selectedSubTopicId || selectedTopicId || selectedChapterId || selectedSubjectId)) ||
-        (activeTab === 'news' && selectedArticleSlug) ||
-        (activeTab === 'test_series' && (selectedSeriesId || selectedExamId || selectedCoachingId)) ||
-        (activeTab !== 'topics' && selectedChapterId)
-      );
+    let activeModal: string | null = null;
+    if (isUpdateModalOpen) activeModal = 'softUpdate';
+    else if (activeSession) activeModal = 'activeSession';
+    else if (seoLandingQuestion) activeModal = 'seoLandingQuestion';
+    else if (isLoginOpen) activeModal = 'isLoginOpen';
+    else if (isSettingsOpen) activeModal = 'isSettingsOpen';
+    else if (isKeyboardShortcutsOpen) activeModal = 'isKeyboardShortcutsOpen';
+    else if (isGlobalSearchOpen) activeModal = 'isGlobalSearchOpen';
+    else if (isPDFOpen) activeModal = 'isPDFOpen';
+    else if (isFullExamOpen) activeModal = 'isFullExamOpen';
+    else if (isCustomTestOpen) activeModal = 'isCustomTestOpen';
+    else if (isExamAnalyzerOpen || activeTab === 'analyzer') activeModal = 'isExamAnalyzerOpen';
+    else if (isLiveBattleOpen) activeModal = 'isLiveBattleOpen';
+    else if (isAITutorOpen) activeModal = 'isAITutorOpen';
+    else if (isLeaderboardOpen) activeModal = 'isLeaderboardOpen';
+    else if (isPremiumModalOpen) activeModal = 'isPremiumModalOpen';
+    else if (isAddSubjectOpen) activeModal = 'isAddSubjectOpen';
+    else if (isAddChapterOpen) activeModal = 'isAddChapterOpen';
+    else if (isAddTopicOpen) activeModal = 'isAddTopicOpen';
+    else if (isAddSubTopicOpen) activeModal = 'isAddSubTopicOpen';
+    else if (isAddQuestionsOpen) activeModal = 'isAddQuestionsOpen';
+    else if (isManageSyllabusOpen) activeModal = 'isManageSyllabusOpen';
+    else if (isManageQuestionsOpen) activeModal = 'isManageQuestionsOpen';
+    else if (isManageCategoriesOpen) activeModal = 'isManageCategoriesOpen';
+    else if (isAIImportOpen) activeModal = 'isAIImportOpen';
+    else if (isHTMLImportOpen) activeModal = 'isHTMLImportOpen';
 
-      const onBackSubView = () => {
-        if (activeTab === 'topics') {
-          if (selectedSubTopicId) {
-            setSelectedSubTopicId(null);
-            return true;
-          }
-          if (selectedTopicId) {
-            setSelectedTopicId(null);
-            return true;
-          }
-          if (selectedChapterId) {
-            setSelectedChapterId(null);
-            return true;
-          }
-          if (selectedSubjectId) {
-            setSelectedSubjectId(null);
-            return true;
-          }
-        } else if (activeTab === 'news') {
-          if (selectedArticleSlug) {
-            setSelectedArticleSlug(null);
-            return true;
-          }
-        } else if (activeTab === 'test_series') {
-          if (selectedSeriesId) {
-            setSelectedSeriesId(null);
-            return true;
-          }
-          if (selectedExamId) {
-            setSelectedExamId(null);
-            return true;
-          }
-          if (selectedCoachingId) {
-            setSelectedCoachingId(null);
-            return true;
-          }
-        } else if (selectedChapterId) {
+    const hasSubView = Boolean(
+      (activeTab === 'topics' && (selectedSubTopicId || selectedTopicId || selectedChapterId || selectedSubjectId)) ||
+      (activeTab === 'news' && selectedArticleSlug) ||
+      (activeTab === 'test_series' && (selectedSeriesId || selectedExamId || selectedCoachingId)) ||
+      (activeTab !== 'topics' && selectedChapterId)
+    );
+
+    const onBackSubView = () => {
+      if (activeTab === 'topics') {
+        if (selectedSubTopicId) {
+          setSelectedSubTopicId(null);
+          return true;
+        }
+        if (selectedTopicId) {
           setSelectedTopicId(null);
+          return true;
+        }
+        if (selectedChapterId) {
           setSelectedChapterId(null);
           return true;
         }
-        return false;
-      };
+        if (selectedSubjectId) {
+          setSelectedSubjectId(null);
+          return true;
+        }
+      } else if (activeTab === 'news') {
+        if (selectedArticleSlug) {
+          setSelectedArticleSlug(null);
+          return true;
+        }
+      } else if (activeTab === 'test_series') {
+        if (selectedSeriesId) {
+          setSelectedSeriesId(null);
+          return true;
+        }
+        if (selectedExamId) {
+          setSelectedExamId(null);
+          return true;
+        }
+        if (selectedCoachingId) {
+          setSelectedCoachingId(null);
+          return true;
+        }
+      } else if (selectedChapterId) {
+        setSelectedTopicId(null);
+        setSelectedChapterId(null);
+        return true;
+      }
+      return false;
+    };
 
-      const canGoBackTab = tabHistoryRef.current.length > 1;
-      const onNavigateBackTab = handleNavigateBackTab;
+    const canGoBackTab = tabHistoryRef.current.length > 1;
+    const onNavigateBackTab = handleNavigateBackTab;
 
-      return {
-        activeModal,
-        hasLocalBack: hasActiveLocalBackHandler(),
-        isDrawerOpen: isStudentDrawerOpen,
-        activeTab,
-        hasSubView,
-        canGoBackTab,
-        onCloseModal: (modalName: string) => {
-          if (modalName === 'softUpdate') {
-            setIsUpdateDismissed(true);
-            return;
-          }
-          if (modalName === 'activeSession') {
-            window.dispatchEvent(new CustomEvent('disha:sessionHardwareBack'));
-          } else if (modalName === 'seoLandingQuestion') {
-            closeSeoLandingQuestion();
-          } else if (modalName === 'isLiveBattleOpen') {
-            window.dispatchEvent(new CustomEvent('disha:battleHardwareBack'));
-          } else if (modalName === 'isLoginOpen') {
-            setIsLoginOpen(false);
-          } else if (modalName === 'isSettingsOpen') {
-            setIsSettingsOpen(false);
-          } else if (modalName === 'isKeyboardShortcutsOpen') {
-            setIsKeyboardShortcutsOpen(false);
-          } else if (modalName === 'isGlobalSearchOpen') {
-            setIsGlobalSearchOpen(false);
-            setGlobalSearchInitialQuery('');
-          } else if (modalName === 'isPDFOpen') {
-            setIsPDFOpen(false);
-          } else if (modalName === 'isFullExamOpen') {
-            window.dispatchEvent(new CustomEvent('disha:sessionHardwareBack'));
-          } else if (modalName === 'isCustomTestOpen') {
-            setIsCustomTestOpen(false);
-          } else if (modalName === 'isExamAnalyzerOpen') {
-            setIsExamAnalyzerOpen(false);
-            if (activeTab === 'analyzer') handleNavigateBackTab();
-          } else if (modalName === 'isAITutorOpen') {
-            setIsAITutorOpen(false);
-            setAiTutorContextQuestion(null);
-          } else if (modalName === 'isLeaderboardOpen') {
-            setIsLeaderboardOpen(false);
-          } else if (modalName === 'isPremiumModalOpen') {
-            setIsPremiumModalOpen(false);
-          } else if (modalName === 'isAddSubjectOpen') {
-            setIsAddSubjectOpen(false);
-          } else if (modalName === 'isAddChapterOpen') {
-            setIsAddChapterOpen(false);
-          } else if (modalName === 'isAddTopicOpen') {
-            setIsAddTopicOpen(false);
-          } else if (modalName === 'isAddSubTopicOpen') {
-            setIsAddSubTopicOpen(false);
-          } else if (modalName === 'isAddQuestionsOpen') {
-            setIsAddQuestionsOpen(false);
-            setAddQuestionsSubTopicId(undefined);
-          } else if (modalName === 'isManageSyllabusOpen') {
-            setIsManageSyllabusOpen(false);
-          } else if (modalName === 'isManageQuestionsOpen') {
-            setIsManageQuestionsOpen(false);
-          } else if (modalName === 'isManageCategoriesOpen') {
-            setIsManageCategoriesOpen(false);
-          } else if (modalName === 'isAIImportOpen') {
-            setIsAIImportOpen(false);
-          } else if (modalName === 'isHTMLImportOpen') {
-            setIsHTMLImportOpen(false);
-            setHtmlImportSubTopicId(undefined);
-          }
-        },
-        onLocalBack: consumeTopLocalBackHandler,
-        onCloseDrawer: () => setIsStudentDrawerOpen(false),
-        onBackSubView,
-        onNavigateBackTab,
-        onNavigateHome: () => setActiveTab('home'),
-        onExitApp: () => {},
-      };
-    }, (msg) => {
-      addToast('info', 'DishaPYQ', msg);
-    });
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- setters/refs passed from App.tsx are stable
-  }, [
-    activeSession,
-    seoLandingQuestion,
-    isLoginOpen,
-    isSettingsOpen,
-    isKeyboardShortcutsOpen,
-    isGlobalSearchOpen,
-    isPDFOpen,
-    isFullExamOpen,
-    isCustomTestOpen,
-    isExamAnalyzerOpen,
-    isLiveBattleOpen,
-    isAITutorOpen,
-    isLeaderboardOpen,
-    isPremiumModalOpen,
-    isAddSubjectOpen,
-    isAddChapterOpen,
-    isAddTopicOpen,
-    isAddSubTopicOpen,
-    isAddQuestionsOpen,
-    isManageSyllabusOpen,
-    isManageQuestionsOpen,
-    isManageCategoriesOpen,
-    isAIImportOpen,
-    isHTMLImportOpen,
-    isStudentDrawerOpen,
-    activeTab,
-    selectedSubTopicId,
-    selectedTopicId,
-    selectedChapterId,
-    selectedSubjectId,
-    selectedArticleSlug,
-    selectedSeriesId,
-    selectedExamId,
-    selectedCoachingId,
-    addToast,
-    closeSeoLandingQuestion,
-    handleNavigateBackTab,
-    setSelectedTopicId,
-    setSelectedChapterId,
-    setSelectedSubjectId,
-    setSelectedArticleSlug,
-    setSelectedSeriesId,
-    setSelectedExamId,
-    setSelectedCoachingId,
-    setActiveTab,
-  ]);
+    return {
+      activeModal,
+      hasLocalBack: hasActiveLocalBackHandler(),
+      isDrawerOpen: isStudentDrawerOpen,
+      activeTab,
+      hasSubView,
+      canGoBackTab,
+      onCloseModal: (modalName: string) => {
+        if (modalName === 'softUpdate') {
+          setIsUpdateDismissed(true);
+          return;
+        }
+        if (modalName === 'activeSession') {
+          window.dispatchEvent(new CustomEvent('disha:sessionHardwareBack'));
+        } else if (modalName === 'seoLandingQuestion') {
+          closeSeoLandingQuestion();
+        } else if (modalName === 'isLiveBattleOpen') {
+          window.dispatchEvent(new CustomEvent('disha:battleHardwareBack'));
+        } else if (modalName === 'isLoginOpen') {
+          setIsLoginOpen(false);
+        } else if (modalName === 'isSettingsOpen') {
+          setIsSettingsOpen(false);
+        } else if (modalName === 'isKeyboardShortcutsOpen') {
+          setIsKeyboardShortcutsOpen(false);
+        } else if (modalName === 'isGlobalSearchOpen') {
+          setIsGlobalSearchOpen(false);
+          setGlobalSearchInitialQuery('');
+        } else if (modalName === 'isPDFOpen') {
+          setIsPDFOpen(false);
+        } else if (modalName === 'isFullExamOpen') {
+          window.dispatchEvent(new CustomEvent('disha:sessionHardwareBack'));
+        } else if (modalName === 'isCustomTestOpen') {
+          setIsCustomTestOpen(false);
+        } else if (modalName === 'isExamAnalyzerOpen') {
+          setIsExamAnalyzerOpen(false);
+          if (activeTab === 'analyzer') handleNavigateBackTab();
+        } else if (modalName === 'isAITutorOpen') {
+          setIsAITutorOpen(false);
+          setAiTutorContextQuestion(null);
+        } else if (modalName === 'isLeaderboardOpen') {
+          setIsLeaderboardOpen(false);
+        } else if (modalName === 'isPremiumModalOpen') {
+          setIsPremiumModalOpen(false);
+        } else if (modalName === 'isAddSubjectOpen') {
+          setIsAddSubjectOpen(false);
+        } else if (modalName === 'isAddChapterOpen') {
+          setIsAddChapterOpen(false);
+        } else if (modalName === 'isAddTopicOpen') {
+          setIsAddTopicOpen(false);
+        } else if (modalName === 'isAddSubTopicOpen') {
+          setIsAddSubTopicOpen(false);
+        } else if (modalName === 'isAddQuestionsOpen') {
+          setIsAddQuestionsOpen(false);
+          setAddQuestionsSubTopicId(undefined);
+        } else if (modalName === 'isManageSyllabusOpen') {
+          setIsManageSyllabusOpen(false);
+        } else if (modalName === 'isManageQuestionsOpen') {
+          setIsManageQuestionsOpen(false);
+        } else if (modalName === 'isManageCategoriesOpen') {
+          setIsManageCategoriesOpen(false);
+        } else if (modalName === 'isAIImportOpen') {
+          setIsAIImportOpen(false);
+        } else if (modalName === 'isHTMLImportOpen') {
+          setIsHTMLImportOpen(false);
+          setHtmlImportSubTopicId(undefined);
+        }
+      },
+      onLocalBack: consumeTopLocalBackHandler,
+      onCloseDrawer: () => setIsStudentDrawerOpen(false),
+      onBackSubView,
+      onNavigateBackTab,
+      onNavigateHome: () => setActiveTab('home'),
+      onExitApp: () => {},
+    };
+  };
+
+  React.useEffect(() => {
+    return registerCapacitorBackListener(
+      () => backContextBuilderRef.current(),
+      (msg) => {
+        addToastRef.current('info', 'DishaPYQ', msg);
+      }
+    );
+  }, []);
 
 
   return {

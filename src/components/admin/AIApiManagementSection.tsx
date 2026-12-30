@@ -193,10 +193,11 @@ export const AIApiManagementSection: React.FC = () => {
     fetchConfigs();
     fetchTelemetry();
 
-    // Periodic telemetry polling every 10s to keep countdowns and failover events live
+    // Periodic telemetry polling every 30s when visible to keep countdowns and failover events live
     const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       fetchTelemetry();
-    }, 10000);
+    }, 30000);
 
     return () => clearInterval(interval);
   }, []);
