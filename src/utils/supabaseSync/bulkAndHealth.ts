@@ -250,13 +250,53 @@ async function collectPendingLocalSyncData(storeInput?: any): Promise<PendingLoc
   };
 }
 
-export async function getPendingCloudSyncCount(storeInput?: any): Promise<number> {
-  try {
-    const pending = await collectPendingLocalSyncData(storeInput);
-    return pending.totalPending;
-  } catch {
-    return 0;
+let inFlightPendingCountPromise: Promise<number> | null = null;
+let inFlightPendingCountStoreRef: any = undefined;
+let lastPendingCountCache: { value: number; at: number; storeRef: any } | null = null;
+
+export function invalidatePendingCloudSyncCountCache(): void {
+  lastPendingCountCache = null;
+}
+
+export async function getPendingCloudSyncCount(
+  storeInput?: any,
+  options?: { cacheTtlMs?: number; force?: boolean }
+): Promise<number> {
+  const ttl = options?.cacheTtlMs ?? 0;
+  const force = options?.force ?? false;
+  if (
+    !force &&
+    ttl > 0 &&
+    lastPendingCountCache &&
+    lastPendingCountCache.storeRef === storeInput &&
+    Date.now() - lastPendingCountCache.at < ttl
+  ) {
+    return lastPendingCountCache.value;
   }
+
+  if (inFlightPendingCountPromise && inFlightPendingCountStoreRef === storeInput) {
+    return inFlightPendingCountPromise;
+  }
+
+  const run: Promise<number> = (async () => {
+    try {
+      const pending = await collectPendingLocalSyncData(storeInput);
+      lastPendingCountCache = { value: pending.totalPending, at: Date.now(), storeRef: storeInput };
+      return pending.totalPending;
+    } catch {
+      return 0;
+    }
+  })();
+
+  inFlightPendingCountPromise = run;
+  inFlightPendingCountStoreRef = storeInput;
+  run.finally(() => {
+    if (inFlightPendingCountPromise === run) {
+      inFlightPendingCountPromise = null;
+      inFlightPendingCountStoreRef = undefined;
+    }
+  });
+  return run;
 }
 
 let activeBulkSyncPromise: Promise<{ success: boolean; totalImported: number; errorDetails: string[]; updatedStore?: any }> | null = null;

@@ -311,7 +311,7 @@ export const ScheduledBattleEditorModal: React.FC<ScheduledBattleEditorModalProp
         </div>
 
         {/* Form body */}
-        <form id="scheduled-battle-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-5">
+        <form id="scheduled-battle-form" onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-5">
           {error && (
             <div className="p-3 rounded-xl bg-[#FCEEEB] border border-[#E8B8AF] text-[#B8422B] text-xs font-semibold">
               {error}

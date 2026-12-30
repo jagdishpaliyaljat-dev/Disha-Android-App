@@ -1052,7 +1052,7 @@ export const QuestionHealthAuditor: React.FC<QuestionHealthAuditorProps> = ({
             </div>
 
             {/* Modal Body */}
-            <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
+            <div className="p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-5 flex-1 min-h-0">
               {isAILoading && (
                 <div className="p-3.5 bg-[#EAF2EF] rounded-[20px] border border-[#C9DDD5] flex items-center gap-3">
                   <Sparkles className="w-4 h-4 text-[#0E5A46] animate-spin" />

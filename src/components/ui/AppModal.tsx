@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { X } from "lucide-react";
 import { triggerHaptic } from "../../utils/audioFeedback";
+import { acquireBodyScrollLock } from "../../utils/bodyScrollLock";
 
 export interface AppModalProps {
   isOpen: boolean;
@@ -88,8 +89,7 @@ export const AppModal: React.FC<AppModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     previouslyFocusedRef.current = document.activeElement;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScrollLock = acquireBodyScrollLock();
     const focusTimer = window.setTimeout(() => {
       const first = modalRef.current?.querySelector<HTMLElement>(
         'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -98,7 +98,7 @@ export const AppModal: React.FC<AppModalProps> = ({
     }, 0);
     return () => {
       window.clearTimeout(focusTimer);
-      document.body.style.overflow = prevOverflow;
+      releaseScrollLock();
       const prev = previouslyFocusedRef.current as HTMLElement | null;
       if (prev && typeof prev.focus === "function") prev.focus();
     };

@@ -1210,7 +1210,7 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ user
               <X className="w-4 h-4" />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto admin-scroll px-[22px] sm:px-6 lg:px-8 py-6">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y admin-scroll px-[22px] sm:px-6 lg:px-8 py-6">
             <div className="mx-auto max-w-4xl text-xs bg-[#FFFFFF] border-[0.75px] border-[#E8E5DF] p-5 rounded-[22px] overflow-x-auto tabular-nums">
               <pre className="whitespace-pre-wrap break-words">{JSON.stringify(selectedBackupForDetails, null, 2)}</pre>
             </div>

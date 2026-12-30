@@ -11,6 +11,7 @@ import {
 import type { AdminPillar } from "../AdminTab";
 import type { UserProfile } from "../../types";
 import type { AdminThemeMode } from "./AdminThemeToggle";
+import { acquireBodyScrollLock } from "../../utils/bodyScrollLock";
 
 export interface AdminMenuSubItem {
   id: string;
@@ -120,11 +121,15 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
 }) => {
   React.useEffect(() => {
     if (!isMobileOpen) return;
+    const releaseScrollLock = acquireBodyScrollLock();
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCloseMobile();
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      releaseScrollLock();
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [isMobileOpen, onCloseMobile]);
 
   const filteredPillars = pillars;
@@ -226,7 +231,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
     <>
       {/* Desktop sidebar */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-dvh bg-[#FAF9F7] border-r-[0.75px] border-[#E8E5DF] transition-[width] duration-200 ease-out z-30 ${
+        className={`hidden lg:flex flex-col shrink-0 h-full min-h-0 bg-[#FAF9F7] border-r-[0.75px] border-[#E8E5DF] transition-[width] duration-200 ease-out z-30 ${
  isDesktopCollapsed ? "w-[76px]" : "w-[272px]"
  }`}
         aria-label="Admin Desktop Sidebar"
@@ -270,7 +275,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
           </div>
         )}
 
-        <nav className="flex-1 overflow-y-auto px-3 py-5 admin-scroll" aria-label="Admin Navigation">
+        <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-3 py-5 admin-scroll" aria-label="Admin Navigation">
           {renderNav(isDesktopCollapsed, false)}
         </nav>
 
@@ -323,7 +328,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", damping: 32, stiffness: 320 }}
-              className="relative w-[86vw] max-w-[330px] h-full bg-[#FAF9F7] border-r-[0.75px] border-[#E8E5DF] flex flex-col pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
+              className="relative w-[86vw] max-w-[330px] h-full min-h-0 bg-[#FAF9F7] border-r-[0.75px] border-[#E8E5DF] flex flex-col pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
             >
               <div className="px-5 pt-5 pb-4 border-b-[0.75px] border-[#E8E5DF] shrink-0">
                 <div className="flex items-start justify-between gap-3">
@@ -351,7 +356,7 @@ export const AdminNavigationMenu: React.FC<AdminNavigationMenuProps> = ({
                 </div>
               </div>
 
-              <nav className="flex-1 overflow-y-auto px-3 py-4 admin-scroll" aria-label="Mobile Admin Navigation">
+              <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-3 py-4 admin-scroll" aria-label="Mobile Admin Navigation">
                 {renderNav(false, true)}
               </nav>
 

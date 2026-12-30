@@ -1,6 +1,4 @@
 import * as React from "react";
-import { motion } from "motion/react";
-import { springs } from "../../lib/motion-tokens";
 
 export interface AdminSegmentedOption<T extends string = string> {
   id: T;
@@ -23,9 +21,8 @@ interface AdminSegmentedControlProps<T extends string = string> {
 }
 
 /**
- * Premium segmented control with a spring-sliding active pill (layoutId).
- * Replaces hand-rolled tab bars whose active background swaps instantly.
- * Reduced motion is handled globally by MotionConfig in App.
+ * Lightweight segmented control with GPU-friendly CSS active pill transitions.
+ * Avoids Framer Motion layoutId projection thrashing on Android WebView.
  */
 export const AdminSegmentedControl = <T extends string = string>({
   options,
@@ -36,9 +33,6 @@ export const AdminSegmentedControl = <T extends string = string>({
   compact = false,
   wrap = false,
 }: AdminSegmentedControlProps<T>) => {
-  const rawId = React.useId();
-  const pillId = `admin-seg-${rawId.replace(/[^a-zA-Z0-9]/g, "")}`;
-
   const isTwoTabs = options.length <= 2;
   const isDense = options.length > 5;
 
@@ -83,10 +77,8 @@ export const AdminSegmentedControl = <T extends string = string>({
             }`}
           >
             {active && (
-              <motion.span
-                layoutId={pillId}
-                transition={springs.snappy}
-                className="absolute inset-0 rounded-[14px] bg-[#FFFFFF] border-[0.75px] border-[#E8E5DF]"
+              <span
+                className="absolute inset-0 rounded-[14px] bg-[#FFFFFF] border-[0.75px] border-[#E8E5DF] transition-opacity duration-150"
                 aria-hidden="true"
               />
             )}

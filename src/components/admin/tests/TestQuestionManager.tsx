@@ -362,7 +362,7 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
               </p>
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
             <div className="max-w-3xl mx-auto w-full">
               {renderDraftForm(manualDraft, setManualDraft, manualError, handleAddManual, "Add Question", () =>
                 setShowManualAdd(false)
@@ -455,7 +455,7 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
                       </p>
                     </div>
                   </div>
-                  <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+                  <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
                     <div className="max-w-3xl mx-auto w-full">
                       {renderDraftForm(editDraft, setEditDraft, editError, saveEdit, "Save Question", () => {
                         setEditingIndex(null);
@@ -500,7 +500,7 @@ export const TestQuestionManager: React.FC<TestQuestionManagerProps> = ({
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
             <div className="max-w-4xl mx-auto w-full space-y-3.5">
               <div className="bg-white border-[0.75px] border-[#E8E5DF] rounded-2xl p-3.5 space-y-2.5">
                 <div className="relative">

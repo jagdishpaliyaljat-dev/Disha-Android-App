@@ -727,7 +727,7 @@ export const BulkQuestionDeleteModal: React.FC<BulkQuestionDeleteModalProps> = (
         </div>
 
         {/* Scrollable Questions List */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-2.5">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-5 space-y-2.5">
           {filteredMCQs.length === 0 ? (
             <div className="py-16 text-center space-y-3 bg-white rounded-[20px] border-[0.75px] border-[#E8E5DF]/80 p-6">
               <BookOpen className="w-10 h-10 text-[#E6E3DC] mx-auto" />

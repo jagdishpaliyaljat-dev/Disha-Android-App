@@ -10,6 +10,7 @@ import { UserAvatar } from "./ui/UserAvatar";
 import { usePWAInstall } from "../hooks/usePWAInstall";
 import { isNativePlatform } from "../utils/mobileAuthService";
 import { useAppFeatures } from "../utils/featureControlService";
+import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
 
 interface StudentNavigationDrawerProps {
   isOpen: boolean;
@@ -69,8 +70,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
     if (!isOpen) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
     closeBtnRef.current?.focus({ preventScroll: true });
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScrollLock = acquireBodyScrollLock();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -95,7 +95,7 @@ export const StudentNavigationDrawer: React.FC<StudentNavigationDrawerProps> = (
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = prevOverflow;
+      releaseScrollLock();
       previouslyFocused?.focus?.({ preventScroll: true });
     };
   }, [isOpen]);

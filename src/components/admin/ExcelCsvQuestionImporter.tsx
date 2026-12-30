@@ -790,7 +790,7 @@ export const ExcelCsvQuestionImporter: React.FC<ExcelCsvQuestionImporterProps> =
         </div>
 
         {/* Input Area */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
+        <div className="p-4 sm:p-6 overflow-y-auto overscroll-contain flex-1 min-h-0 space-y-4">
           {importMode === "file" ? (
             <div className="border-2 border-dashed border-[#E8E5DF] hover:border-[#0E5A46] rounded-[20px] p-6 text-center transition-[border-color,background-color,box-shadow,transform] bg-[#FAF9F7]/50">
               <input
