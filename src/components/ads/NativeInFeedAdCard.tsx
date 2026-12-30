@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId, useRef } from 'react';
 import { AppIcon } from "../ui/AppIcon";
 import { ArrowRight, ShieldCheck, Trophy } from 'lucide-react';
 import {
@@ -8,6 +8,11 @@ import {
   AdMobConfig,
   ScreenId,
 } from '../../utils/admobService';
+import {
+  acquireNativeAdFeed,
+  isNativeAdPlatformSupported,
+  type NativeAdSlotStatus,
+} from '../../utils/nativeAdFeedManager';
 import { loadUserProfile } from '../../utils/userProfileStorage';
 import { isAdFreeEntitled } from '../../services/payment/featureAccessService';
 import { isVipProgramEnabled } from '../../services/payment/premiumConfigService';
@@ -17,15 +22,23 @@ interface NativeInFeedAdCardProps {
   onOpenUpgrade?: () => void;
   variant?: 'compact' | 'standard';
   screenId?: ScreenId;
+  /** Stable logical key identifying this ad slot (never an array index). */
+  slotKey?: string;
 }
 
 export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
   onOpenUpgrade,
   variant = 'standard',
   screenId = 'chapters',
+  slotKey,
 }) => {
   const [config, setConfig] = useState<AdMobConfig>(() => loadAdMobConfig());
   const [vipEnabled, setVipEnabled] = useState<boolean>(() => isVipProgramEnabled());
+  const [nativeStatus, setNativeStatus] = useState<NativeAdSlotStatus>('loading');
+  const slotRef = useRef<HTMLDivElement | null>(null);
+  const generatedId = useId();
+  const stableSlotKey = slotKey || `slot-${screenId}-${generatedId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const isNative = isNativeAdPlatformSupported();
   const userProfile = loadUserProfile();
   const isPro = isAdFreeEntitled(userProfile);
 
@@ -48,8 +61,91 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
     };
   }, []);
 
+  const canDisplayAd = !isUserExemptFromAds(isPro, config) && canShowAdOnScreen(screenId, 'native', isPro);
+  const requestConfigKey = [
+    screenId,
+    variant,
+    isPro ? '1' : '0',
+    stableSlotKey,
+    config.testMode ? '1' : '0',
+    config.privacyCompliance?.nonPersonalizedAdsOnly ? '1' : '0',
+    config.adUnits?.android?.native || '',
+    config.adUnits?.ios?.native || '',
+  ].join('|');
+  const prevConfigKeyRef = useRef<string>(requestConfigKey);
+  const isNativeFailed = nativeStatus === 'failed';
+
+  useEffect(() => {
+    if (!isNative || !canDisplayAd) return;
+
+    // If config changed after a prior failure, restore the native slot div first
+    // and let the effect re-run once slotRef.current is mounted.
+    if (prevConfigKeyRef.current !== requestConfigKey) {
+      prevConfigKeyRef.current = requestConfigKey;
+      if (isNativeFailed) {
+        setNativeStatus('loading');
+        return;
+      }
+    }
+
+    const el = slotRef.current;
+    if (!el) return;
+
+    let cancelled = false;
+    let detachSlot: (() => void) | null = null;
+    let releaseFeed: (() => Promise<void>) | null = null;
+
+    setNativeStatus('loading');
+    acquireNativeAdFeed(screenId, variant, isPro)
+      .then((handle) => {
+        if (!handle || cancelled || !slotRef.current) {
+          if (handle) {
+            handle.release().catch(() => {});
+          } else if (!cancelled) {
+            setNativeStatus('failed');
+          }
+          return;
+        }
+        releaseFeed = handle.release;
+        detachSlot = handle.attach(stableSlotKey, slotRef.current, (status) => {
+          if (!cancelled) setNativeStatus(status);
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setNativeStatus('failed');
+      });
+
+    return () => {
+      cancelled = true;
+      detachSlot?.();
+      if (releaseFeed) {
+        releaseFeed().catch(() => {});
+      }
+    };
+  }, [isNative, canDisplayAd, screenId, variant, isPro, stableSlotKey, requestConfigKey, isNativeFailed]);
+
   // Hide whenever user is exempt from ads or admin disabled native ads for this screen.
-  if (isUserExemptFromAds(isPro, config) || !canShowAdOnScreen(screenId, 'native', isPro)) {
+  if (!canDisplayAd) {
+    return null;
+  }
+
+  // On native Android/iOS, reserve a fixed-height slot owned by Google Mobile Ads SDK.
+  if (isNative && nativeStatus !== 'failed') {
+    const heightClass = variant === 'compact' ? 'h-[120px] my-2' : 'h-[320px] my-3';
+    return (
+      <div
+        ref={slotRef}
+        data-testid="admob-native-slot"
+        data-slot-key={stableSlotKey}
+        data-native-status={nativeStatus}
+        aria-label="Sponsored advertisement"
+        className={`w-full ${heightClass} overflow-hidden rounded-2xl bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)]/70 dark:border-ink-700/70`}
+      />
+    );
+  }
+
+  // If native ad failed and admin disabled house fallback, collapse cleanly.
+  if (isNative && nativeStatus === 'failed' && config.adFallbackEnabled === false) {
     return null;
   }
 

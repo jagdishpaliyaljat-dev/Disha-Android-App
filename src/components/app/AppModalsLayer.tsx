@@ -25,6 +25,7 @@ import { appConfigService, GlobalAppConfig } from "../../utils/appConfigService"
 import { UpdateCheckResult } from "../../utils/versionUtils";
 import { OverlayErrorBoundary } from "../OverlayErrorBoundary";
 import { WebRewardedAdModal } from "../ads/WebRewardedAdModal";
+import { setNativeAdOverlaySuppressed } from "../../utils/nativeAdFeedManager";
 import {
   AIImportModal,
   AddChapterModal,
@@ -394,6 +395,17 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
     handleBulkDeleteQuestions,
     handleBulkMoveQuestions,
   } = props;
+
+  const isNativeAdOverlayModalOpen = Boolean(
+    isLoginOpen || (isPremiumModalOpen && vipProgramOn)
+  );
+  React.useEffect(() => {
+    if (!isNativeAdOverlayModalOpen) return;
+    setNativeAdOverlaySuppressed(true);
+    return () => {
+      setNativeAdOverlaySuppressed(false);
+    };
+  }, [isNativeAdOverlayModalOpen]);
 
   return (
     <>
