@@ -700,7 +700,10 @@ Deno.serve(async (req: Request) => {
 
       const targetUserId = String(body?.targetUserId || "");
       const featureKey = String(body?.featureKey || "");
-      const overrideType = String(body?.overrideType || "grant");
+      const overrideType = String(body?.overrideType || "grant").trim().toLowerCase();
+      if (!["grant", "revoke", "limit_override", "deactivate"].includes(overrideType)) {
+        return json({ success: false, error: "overrideType must be grant, revoke, limit_override, or deactivate" }, 400);
+      }
       const reason = String(body?.reason || "").trim();
       const expiresAt = body?.expiresAt ? String(body.expiresAt) : null;
       const rawDailyLimit = body?.customDailyLimit !== undefined && body?.customDailyLimit !== null ? Number(body.customDailyLimit) : null;
@@ -730,20 +733,26 @@ Deno.serve(async (req: Request) => {
       }
 
       if (overrideType === "deactivate" && body?.overrideId) {
-        await supabaseAdmin
+        const { error: deactErr } = await supabaseAdmin
           .from("student_entitlement_overrides")
           .update({ is_active: false, updated_at: new Date().toISOString() })
           .eq("id", String(body.overrideId))
           .eq("user_id", targetUserId);
+        if (deactErr) {
+          return json({ success: false, error: deactErr.message || "Failed to deactivate override" }, 500);
+        }
       } else {
-        await supabaseAdmin
+        const { error: clearErr } = await supabaseAdmin
           .from("student_entitlement_overrides")
           .update({ is_active: false, updated_at: new Date().toISOString() })
           .eq("user_id", targetUserId)
           .eq("feature_key", featureKey)
           .eq("is_active", true);
+        if (clearErr) {
+          return json({ success: false, error: clearErr.message || "Failed to update existing override" }, 500);
+        }
 
-        await supabaseAdmin.from("student_entitlement_overrides").insert({
+        const { error: insErr } = await supabaseAdmin.from("student_entitlement_overrides").insert({
           user_id: targetUserId,
           feature_key: featureKey,
           override_type: overrideType,
@@ -754,6 +763,9 @@ Deno.serve(async (req: Request) => {
           granted_by_email: emailLower,
           is_active: true,
         });
+        if (insErr) {
+          return json({ success: false, error: insErr.message || "Failed to create override" }, 500);
+        }
       }
 
       await writeAudit({

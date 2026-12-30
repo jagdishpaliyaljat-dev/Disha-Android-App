@@ -62,9 +62,32 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
   }, []);
 
   const canDisplayAd = !isUserExemptFromAds(isPro, config) && canShowAdOnScreen(screenId, 'native', isPro);
+  const requestConfigKey = [
+    screenId,
+    variant,
+    isPro ? '1' : '0',
+    stableSlotKey,
+    config.testMode ? '1' : '0',
+    config.privacyCompliance?.nonPersonalizedAdsOnly ? '1' : '0',
+    config.adUnits?.android?.native || '',
+    config.adUnits?.ios?.native || '',
+  ].join('|');
+  const prevConfigKeyRef = useRef<string>(requestConfigKey);
+  const isNativeFailed = nativeStatus === 'failed';
 
   useEffect(() => {
     if (!isNative || !canDisplayAd) return;
+
+    // If config changed after a prior failure, restore the native slot div first
+    // and let the effect re-run once slotRef.current is mounted.
+    if (prevConfigKeyRef.current !== requestConfigKey) {
+      prevConfigKeyRef.current = requestConfigKey;
+      if (isNativeFailed) {
+        setNativeStatus('loading');
+        return;
+      }
+    }
+
     const el = slotRef.current;
     if (!el) return;
 
@@ -99,7 +122,7 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
         releaseFeed().catch(() => {});
       }
     };
-  }, [isNative, canDisplayAd, screenId, variant, isPro, stableSlotKey, config.testMode, config.adUnits?.android?.native]);
+  }, [isNative, canDisplayAd, screenId, variant, isPro, stableSlotKey, requestConfigKey, isNativeFailed]);
 
   // Hide whenever user is exempt from ads or admin disabled native ads for this screen.
   if (!canDisplayAd) {

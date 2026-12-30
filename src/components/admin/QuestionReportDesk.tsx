@@ -322,24 +322,14 @@ export const QuestionReportDesk: React.FC<QuestionReportDeskProps> = ({
         onUpdateQuestion(updatedQuestion);
       }
 
-      // 2. Update report status and add audit entry
+      // 2. Update report status, add audit entry, and notify student if requested
       await updateReportStatus(editingReport.id, targetStatus, adminNotes.trim() || undefined, {
         actor: adminEmail,
         notifyStudent,
         updatedQuestion,
       });
 
-      // 3. Notify student if checked
-      if (notifyStudent && editingReport.studentUid) {
-        await notifyStudentOnObjectionAction({
-          report: editingReport,
-          status: targetStatus,
-          adminNotes: adminNotes.trim(),
-          updatedQuestion,
-        });
-      }
-
-      // 4. Update local state
+      // 3. Update local state
       setReports((prev) =>
         prev.map((r) =>
           r.id === editingReport.id

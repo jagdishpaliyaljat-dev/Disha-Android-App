@@ -48,7 +48,40 @@ interface ManagedFeedEntry {
 
 const MAX_ACTIVE_FEEDS = 2;
 const managedFeeds = new Map<string, ManagedFeedEntry>();
-const pendingCreates = new Map<string, Promise<ManagedFeedEntry | null>>();
+const pendingCreates = new Map<string, { configKey: string; promise: Promise<ManagedFeedEntry | null> }>();
+const pendingDestroys = new Map<string, Promise<void>>();
+let overlaySuppressionCount = 0;
+
+function isFeedSuppressed(): boolean {
+  const hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+  return hidden || overlaySuppressionCount > 0;
+}
+
+function syncAllFeedPauseState(): void {
+  const suppressed = isFeedSuppressed();
+  for (const entry of managedFeeds.values()) {
+    if (suppressed) {
+      entry.feed.pause().catch(() => {});
+    } else {
+      try {
+        entry.feed.resume();
+      } catch {}
+    }
+  }
+}
+
+/**
+ * Coordinates native ad overlay suppression with actual React modal state
+ * (login, premium upgrade, etc.) so native views never draw over modals.
+ */
+export function setNativeAdOverlaySuppressed(suppressed: boolean): void {
+  if (suppressed) {
+    overlaySuppressionCount += 1;
+  } else {
+    overlaySuppressionCount = Math.max(0, overlaySuppressionCount - 1);
+  }
+  syncAllFeedPauseState();
+}
 
 export function isNativeAdPlatformSupported(): boolean {
   return typeof Capacitor?.isNativePlatform === 'function' && Capacitor.isNativePlatform();
@@ -141,19 +174,45 @@ function notifySlot(entry: ManagedFeedEntry, slotKey: string, status: NativeAdSl
   }
 }
 
-async function destroyEntry(entry: ManagedFeedEntry): Promise<void> {
-  managedFeeds.delete(entry.feedId);
-  entry.cleanupWindowListeners();
-  entry.slotListeners.clear();
-  for (const handle of entry.handles) {
+async function cleanupPartialFeed(
+  feed: NativeAdFeed | null,
+  handles: PluginListenerHandle[]
+): Promise<void> {
+  for (const handle of handles) {
     try {
       await handle.remove();
     } catch {}
   }
-  entry.handles.length = 0;
+  handles.length = 0;
+  if (feed) {
+    try {
+      await feed.destroy();
+    } catch {}
+  }
+}
+
+async function destroyEntry(entry: ManagedFeedEntry): Promise<void> {
+  const existingDestroy = pendingDestroys.get(entry.feedId);
+  if (managedFeeds.get(entry.feedId) === entry) {
+    managedFeeds.delete(entry.feedId);
+  }
+  entry.cleanupWindowListeners();
+  entry.slotListeners.clear();
+
+  const destroyTask = (async () => {
+    if (existingDestroy) {
+      await existingDestroy.catch(() => {});
+    }
+    await cleanupPartialFeed(entry.feed, entry.handles);
+  })();
+  pendingDestroys.set(entry.feedId, destroyTask);
   try {
-    await entry.feed.destroy();
-  } catch {}
+    await destroyTask;
+  } finally {
+    if (pendingDestroys.get(entry.feedId) === destroyTask) {
+      pendingDestroys.delete(entry.feedId);
+    }
+  }
 }
 
 export interface NativeAdFeedHandle {
@@ -235,6 +294,12 @@ export async function acquireNativeAdFeed(
     };
   };
 
+  // Serialize against any in-flight destruction for the same feedId.
+  const inflightDestroy = pendingDestroys.get(feedId);
+  if (inflightDestroy) {
+    await inflightDestroy.catch(() => {});
+  }
+
   const existing = managedFeeds.get(feedId);
   if (existing && existing.configKey === configKey) {
     return wrapEntry(existing);
@@ -243,12 +308,36 @@ export async function acquireNativeAdFeed(
     await destroyEntry(existing);
   }
 
-  let createPromise = pendingCreates.get(feedId);
-  if (!createPromise) {
+  // Do not reuse an in-flight creation with a mismatched configKey.
+  let pending = pendingCreates.get(feedId);
+  if (pending && pending.configKey !== configKey) {
+    const prevCreated = await pending.promise.catch(() => null);
+    if (prevCreated && prevCreated.refCount === 0 && managedFeeds.get(feedId) === prevCreated) {
+      await destroyEntry(prevCreated);
+    }
+    const postDestroy = pendingDestroys.get(feedId);
+    if (postDestroy) {
+      await postDestroy.catch(() => {});
+    }
+    pending = pendingCreates.get(feedId);
+  }
+
+  let createPromise: Promise<ManagedFeedEntry | null> | undefined = undefined;
+  if (pending && pending.configKey === configKey) {
+    createPromise = pending.promise;
+  } else {
     createPromise = (async (): Promise<ManagedFeedEntry | null> => {
+      let createdFeed: NativeAdFeed | null = null;
+      const acquiredHandles: PluginListenerHandle[] = [];
       try {
         const initOk = await initializeAdMob(isProUser);
         if (!initOk) return null;
+
+        // Wait if another call started tearing down this feedId while init ran.
+        const teardown = pendingDestroys.get(feedId);
+        if (teardown) {
+          await teardown.catch(() => {});
+        }
 
         // Plugin allows at most 2 active feed managers; evict any idle feed first.
         if (managedFeeds.size >= MAX_ACTIVE_FEEDS) {
@@ -263,7 +352,7 @@ export async function acquireNativeAdFeed(
           }
         }
 
-        const feed = await NativeAdFeed.create({
+        createdFeed = await NativeAdFeed.create({
           feedId,
           adId: adUnitId,
           template,
@@ -273,13 +362,14 @@ export async function acquireNativeAdFeed(
           visibleArea: computeNativeAdVisibleArea,
         });
 
+        const feed = createdFeed;
         const entry: ManagedFeedEntry = {
           feedId,
           configKey,
           adUnitId,
           feed,
           refCount: 0,
-          handles: [],
+          handles: acquiredHandles,
           slotListeners: new Map(),
           slotStatus: new Map(),
           cleanupWindowListeners: () => {},
@@ -288,47 +378,76 @@ export async function acquireNativeAdFeed(
         const loadedHandle = await feed.addListener(NativeAdPluginEvents.Loaded, (evt) => {
           if (evt?.slotKey) notifySlot(entry, evt.slotKey, 'loaded');
         });
+        acquiredHandles.push(loadedHandle);
         const failedHandle = await feed.addListener(NativeAdPluginEvents.FailedToLoad, (evt) => {
           recordAdMobError('native', evt, adUnitId);
           if (evt?.slotKey) notifySlot(entry, evt.slotKey, 'failed');
         });
+        acquiredHandles.push(failedHandle);
         const impressionHandle = await feed.addListener(NativeAdPluginEvents.AdImpression, () => {
           incrementNativeAdImpression();
         });
-        entry.handles.push(loadedHandle, failedHandle, impressionHandle);
+        acquiredHandles.push(impressionHandle);
 
         if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+          let localEventOverlayOpen = false;
           const handleVisibility = () => {
-            if (document.visibilityState === 'hidden') {
-              feed.pause().catch(() => {});
-            } else {
-              feed.resume();
-            }
+            syncAllFeedPauseState();
           };
           const handleOverlayOpen = () => {
-            feed.pause().catch(() => {});
+            if (!localEventOverlayOpen) {
+              localEventOverlayOpen = true;
+              overlaySuppressionCount += 1;
+            }
+            syncAllFeedPauseState();
+          };
+          const handleOverlayClose = () => {
+            if (localEventOverlayOpen) {
+              localEventOverlayOpen = false;
+              overlaySuppressionCount = Math.max(0, overlaySuppressionCount - 1);
+            }
+            syncAllFeedPauseState();
           };
           document.addEventListener('visibilitychange', handleVisibility);
           window.addEventListener('open_login_modal', handleOverlayOpen);
           window.addEventListener('open_premium_modal', handleOverlayOpen);
+          window.addEventListener('disha_open_premium_modal', handleOverlayOpen);
+          window.addEventListener('close_login_modal', handleOverlayClose);
+          window.addEventListener('close_premium_modal', handleOverlayClose);
+          window.addEventListener('disha_close_premium_modal', handleOverlayClose);
           entry.cleanupWindowListeners = () => {
+            if (localEventOverlayOpen) {
+              localEventOverlayOpen = false;
+              overlaySuppressionCount = Math.max(0, overlaySuppressionCount - 1);
+            }
             document.removeEventListener('visibilitychange', handleVisibility);
             window.removeEventListener('open_login_modal', handleOverlayOpen);
             window.removeEventListener('open_premium_modal', handleOverlayOpen);
+            window.removeEventListener('disha_open_premium_modal', handleOverlayOpen);
+            window.removeEventListener('close_login_modal', handleOverlayClose);
+            window.removeEventListener('close_premium_modal', handleOverlayClose);
+            window.removeEventListener('disha_close_premium_modal', handleOverlayClose);
           };
+        }
+
+        if (isFeedSuppressed()) {
+          feed.pause().catch(() => {});
         }
 
         managedFeeds.set(feedId, entry);
         return entry;
       } catch (err) {
+        await cleanupPartialFeed(createdFeed, acquiredHandles);
         recordAdMobError('native', err, adUnitId);
         console.warn('[AdMob] NativeAdFeed init failed, using fallback card:', err);
         return null;
       } finally {
-        pendingCreates.delete(feedId);
+        if (createPromise && pendingCreates.get(feedId)?.promise === createPromise) {
+          pendingCreates.delete(feedId);
+        }
       }
     })();
-    pendingCreates.set(feedId, createPromise);
+    pendingCreates.set(feedId, { configKey, promise: createPromise });
   }
 
   const created = await createPromise;
@@ -342,7 +461,12 @@ export async function acquireNativeAdFeed(
 export async function resetNativeAdFeedsForTesting(): Promise<void> {
   const entries = Array.from(managedFeeds.values());
   pendingCreates.clear();
+  overlaySuppressionCount = 0;
   for (const entry of entries) {
     await destroyEntry(entry);
+  }
+  const destroys = Array.from(pendingDestroys.values());
+  if (destroys.length > 0) {
+    await Promise.allSettled(destroys);
   }
 }

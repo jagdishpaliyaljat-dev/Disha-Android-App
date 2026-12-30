@@ -20,6 +20,7 @@ interface BattlePodiumViewProps {
   players: BattlePlayer[];
   myPlayerId: string;
   totalQuestions: number;
+  timePerQuestion?: number;
   isScheduledBattle?: boolean;
   totalParticipants?: number;
   myServerRank?: number | null;
@@ -39,6 +40,7 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
   players,
   myPlayerId,
   totalQuestions,
+  timePerQuestion,
   isScheduledBattle = false,
   totalParticipants,
   myServerRank,
@@ -91,23 +93,6 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
     }
   }, []);
 
-  const handleShareResult = () => {
-    triggerHaptic("medium");
-    playClickSound();
-
-    const myRank = rankedPlayers.findIndex((p) => p.id === myPlayerId) + 1;
-    const myPlayer = rankedPlayers.find((p) => p.id === myPlayerId);
-
-    const text = `🏆 *Disha PYQ Live Battle Result*\n\n` +
-      `Winner: ${winner.avatar} ${winner.name} (${winner.score} pts)\n` +
-      `My Rank: #${myRank} / ${rankedPlayers.length} players ${myPlayer?.avatar} (${myPlayer?.score} pts)\n` +
-      `Accuracy: ${myPlayer?.correctCount || 0}/${totalQuestions} correct (10s per question ⚡)\n\n` +
-      `Can you beat me? Play Live Battle now in Disha PYQ app! ⚔️`;
-
-    const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
-    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-  };
-
   const first = rankedPlayers[0];
   const second = rankedPlayers[1];
   const third = rankedPlayers[2];
@@ -116,6 +101,25 @@ export const BattlePodiumView: React.FC<BattlePodiumViewProps> = ({
   const myRank = myServerRank && myServerRank > 0 ? myServerRank : localRank;
   const displayTotalParticipants = Math.max(rankedPlayers.length, Number(totalParticipants || 0));
   const myAccuracy = Math.round(((myPlayer?.correctCount || 0) / Math.max(1, totalQuestions)) * 100);
+
+  const handleShareResult = () => {
+    triggerHaptic("medium");
+    playClickSound();
+
+    const perQLabel = timePerQuestion && timePerQuestion > 0 ? `${timePerQuestion}s per question` : "timed rounds";
+    const winnerLine = winner
+      ? `Winner: ${winner.avatar || "🏆"} ${winner.name} (${winner.score} pts)\n`
+      : "";
+    const myLine = `My Rank: #${myRank} / ${displayTotalParticipants || 1} players ${myPlayer?.avatar || ""} (${myPlayer?.score ?? 0} pts)\n`;
+    const text = `🏆 *Disha PYQ Live Battle Result*\n\n` +
+      winnerLine +
+      myLine +
+      `Accuracy: ${myPlayer?.correctCount || 0}/${totalQuestions} correct (${perQLabel} ⚡)\n\n` +
+      `Can you beat me? Play Live Battle now in Disha PYQ app! ⚔️`;
+
+    const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+  };
 
   const podiumBar = (
     player: BattlePlayer,

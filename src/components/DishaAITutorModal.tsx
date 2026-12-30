@@ -56,7 +56,7 @@ import { loadProgressFromStorage } from "../utils/storage";
 import { loadSmartTestHistory, loadPerformanceStore } from "../utils/performanceStorage";
 import { showAppToast } from "../utils/adminToast";
 import { warmupAIGateway } from "../utils/aiProviderService";
-import { loadAdMobConfig, getRewardDailyCount } from "../utils/admobService";
+import { loadAdMobConfig, getRewardDailyCount, isNonVideoNotesRewardedSuppressed } from "../utils/admobService";
 import { getAIFeedback, setAIFeedback, type AIFeedbackRating } from "../utils/aiFeedbackStorage";
 import { motionGate, motionTokens } from "../lib/motion-tokens";
 import { pressSpring, staggerItemCapped } from "../utils/motionPresets";
@@ -76,6 +76,7 @@ function buildDailyLimitChoice(): {
     cfg.enabled &&
     cfg.formats?.rewarded?.enabled !== false &&
     cfg.rewarded?.enabled !== false &&
+    !isNonVideoNotesRewardedSuppressed(cfg) &&
     underCap;
   const vipEnabled = isVipProgramEnabled();
 
@@ -658,7 +659,8 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           cfg.emergencyKillSwitch ||
           !cfg.enabled ||
           cfg.formats?.rewarded?.enabled === false ||
-          cfg.rewarded?.enabled === false
+          cfg.rewarded?.enabled === false ||
+          isNonVideoNotesRewardedSuppressed(cfg)
         ) {
           showAppToast("Rewarded video ads abhi admin dwara band hain.", "info", "AdMob");
           return;
@@ -1123,7 +1125,8 @@ ${stepsMarkdown}
         cfg.emergencyKillSwitch ||
         !cfg.enabled ||
         cfg.formats?.rewarded?.enabled === false ||
-        cfg.rewarded?.enabled === false
+        cfg.rewarded?.enabled === false ||
+        isNonVideoNotesRewardedSuppressed(cfg)
       ) {
         showAppToast("Rewarded video ads abhi admin dwara band hain.", "info", "AdMob");
         return;

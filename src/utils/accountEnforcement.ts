@@ -91,6 +91,14 @@ export function mergeRemoteEnforcementIntoProfile(
       ? Boolean(remote.blocked || remote.status === "blocked")
       : Boolean(prev.blocked || prev.status === "blocked");
   const nextStaffStatus = remote.staffStatus ?? prev.staffStatus;
+  const nextStaffRole: UserProfile["staffRole"] =
+    authoritativeRole === "student"
+      ? undefined
+      : (remote.staffRole ?? (authoritativeRole as UserProfile["staffRole"]));
+  const nextStaffPermissions =
+    remote.staffPermissions !== undefined ? remote.staffPermissions : prev.staffPermissions;
+  const nextAssignedSubjects =
+    remote.assignedSubjects !== undefined ? remote.assignedSubjects : prev.assignedSubjects;
   const nextRestrictedUntil =
     remote.accountRestrictedUntil !== undefined
       ? remote.accountRestrictedUntil
@@ -108,8 +116,16 @@ export function mergeRemoteEnforcementIntoProfile(
       ? remote.deletionStatus
       : prev.deletionStatus;
 
+  const staffPermissionsChanged =
+    JSON.stringify(prev.staffPermissions ?? null) !== JSON.stringify(nextStaffPermissions ?? null);
+  const assignedSubjectsChanged =
+    JSON.stringify(prev.assignedSubjects ?? null) !== JSON.stringify(nextAssignedSubjects ?? null);
+
   const changed =
     prev.role !== authoritativeRole ||
+    prev.staffRole !== nextStaffRole ||
+    staffPermissionsChanged ||
+    assignedSubjectsChanged ||
     prev.name !== nextName ||
     prev.displayName !== nextDisplayName ||
     prev.photoURL !== nextPhoto ||
@@ -130,6 +146,9 @@ export function mergeRemoteEnforcementIntoProfile(
     next: {
       ...prev,
       role: authoritativeRole,
+      staffRole: nextStaffRole,
+      staffPermissions: nextStaffPermissions,
+      assignedSubjects: nextAssignedSubjects,
       name: nextName,
       displayName: nextDisplayName,
       photoURL: nextPhoto,
