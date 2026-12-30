@@ -7,6 +7,25 @@ const GUEST_ATTEMPTS_KEY = "disha2020_guest_attempts_v1";
 const LEGACY_GUEST_ATTEMPTS_KEY = "quizpro_guest_attempts_v1";
 const GUEST_PROGRESS_KEY = "disha2020_guest_progress_v1";
 const LEGACY_GUEST_PROGRESS_KEY = "quizpro_guest_progress_v1";
+const GUEST_FIRST_SEEN_KEY = "disha2020_guest_first_seen_at_v1";
+
+/**
+ * Returns the persistent ISO timestamp of when this device first used Guest mode.
+ */
+export function getOrCreateGuestFirstSeenAt(): string {
+  try {
+    if (typeof localStorage !== "undefined") {
+      const existing = localStorage.getItem(GUEST_FIRST_SEEN_KEY);
+      if (existing && Number.isFinite(Date.parse(existing))) {
+        return existing;
+      }
+      const nowIso = new Date().toISOString();
+      localStorage.setItem(GUEST_FIRST_SEEN_KEY, nowIso);
+      return nowIso;
+    }
+  } catch {}
+  return new Date().toISOString();
+}
 
 /**
  * Check if the current active session is a Guest / Unregistered user
@@ -31,7 +50,7 @@ export function createGuestUserProfile(): UserProfile {
     email: "",
     photoURL: "",
     role: "student",
-    createdAt: new Date().toISOString(),
+    createdAt: getOrCreateGuestFirstSeenAt(),
     targetExam: "REET / RAS / CET राजस्थान प्रतियोगी परीक्षाएं",
     dailyGoalQuestions: 30,
     streakDays: 1,

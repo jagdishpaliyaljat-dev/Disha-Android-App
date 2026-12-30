@@ -122,6 +122,19 @@ export interface AdMobFormatsConfig {
   };
 }
 
+export interface ColdStartOnlyAdConfig {
+  /** Master toggle for Cold-Start-Only Full-Screen Ad Policy (default false). */
+  enabled: boolean;
+  /** Full days after registration before showing (default 4 → starts Day 5+). */
+  minDaysSinceRegistration: number;
+  /** Fall back to Interstitial if App Open fails to load/show (default true). */
+  fallbackToInterstitial: boolean;
+  /** Suppress Banner, Interstitial, Resume & Native auto ads all session. */
+  suppressOtherAutoAds: boolean;
+  /** When true, only YouTube Video Notes ads are exempt; Disha AI & PDF rewarded ads are turned off (PDF downloads free). */
+  allowOnlyVideoNotesAds?: boolean;
+}
+
 export interface AdMobConfig {
   enabled: boolean;
   emergencyKillSwitch: boolean;
@@ -143,6 +156,7 @@ export interface AdMobConfig {
   frequencyControl: FrequencyControlConfig;
   rewardedConfig: RewardedAdEconomyConfig;
   videoNotesCoins?: VideoNotesCoinsConfig;
+  coldStartOnly?: ColdStartOnlyAdConfig;
   privacyCompliance: PrivacyComplianceConfig;
   // Optional legacy format aliases preserved for backward compatibility
   banner?: {
