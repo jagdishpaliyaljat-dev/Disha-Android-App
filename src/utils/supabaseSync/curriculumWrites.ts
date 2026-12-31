@@ -17,7 +17,7 @@ export async function saveSubjectToSupabase(subject: Subject): Promise<{ success
   if (isDraft) {
     try {
       await idbPut(STORES.SUBJECTS, subject);
-    } catch (idbErr: any) {
+    } catch (idbErr: unknown) {
       console.warn('[LocalDB] Failed to save subject locally:', idbErr);
     }
   }
@@ -43,8 +43,8 @@ export async function saveSubjectToSupabase(subject: Subject): Promise<{ success
       } else {
         cloudSynced = true;
       }
-    } catch (err: any) {
-      cloudErrorMsg = err?.message || 'Network error';
+    } catch (err: unknown) {
+      cloudErrorMsg = err instanceof Error ? err.message : 'Network error';
     }
   }
 
@@ -87,7 +87,7 @@ export async function deleteSubjectFromSupabase(subjectId: string): Promise<{ su
   if (isDraft) {
     try {
       await idbDelete(STORES.SUBJECTS, subjectId);
-    } catch (idbErr: any) {
+    } catch (idbErr: unknown) {
       console.warn('[LocalDB] Failed to delete subject locally:', idbErr);
     }
   }
@@ -103,8 +103,8 @@ export async function deleteSubjectFromSupabase(subjectId: string): Promise<{ su
       } else {
         cloudSynced = true;
       }
-    } catch (err: any) {
-      cloudErrorMsg = err?.message || 'Network error';
+    } catch (err: unknown) {
+      cloudErrorMsg = err instanceof Error ? err.message : 'Network error';
     }
   }
 
@@ -142,7 +142,7 @@ export async function saveChapterToSupabase(chapter: Chapter): Promise<{ success
 
   try {
     await idbPut(STORES.CHAPTERS, chapter);
-  } catch (idbErr: any) {
+  } catch (idbErr: unknown) {
     console.warn('[LocalDB] Failed to save chapter locally:', idbErr);
   }
 
@@ -181,8 +181,8 @@ export async function saveChapterToSupabase(chapter: Chapter): Promise<{ success
       } else {
         cloudSynced = true;
       }
-    } catch (err: any) {
-      cloudErrorMsg = err?.message || 'Network error';
+    } catch (err: unknown) {
+      cloudErrorMsg = err instanceof Error ? err.message : 'Network error';
     }
   }
 
@@ -225,7 +225,7 @@ export async function deleteChapterFromSupabase(chapterId: string): Promise<{ su
   if (isDraft) {
     try {
       await idbDelete(STORES.CHAPTERS, chapterId);
-    } catch (idbErr: any) {
+    } catch (idbErr: unknown) {
       console.warn('[LocalDB] Failed to delete chapter locally:', idbErr);
     }
   }
@@ -241,8 +241,8 @@ export async function deleteChapterFromSupabase(chapterId: string): Promise<{ su
       } else {
         cloudSynced = true;
       }
-    } catch (err: any) {
-      cloudErrorMsg = err?.message || 'Network error';
+    } catch (err: unknown) {
+      cloudErrorMsg = err instanceof Error ? err.message : 'Network error';
     }
   }
 
@@ -334,7 +334,7 @@ export async function saveTopicToSupabase(topic: Topic): Promise<{ success: bool
   // Always save locally to IndexedDB immediately so local queries find it
   try {
     await idbPut(STORES.TOPICS, enrichedTopic);
-  } catch (idbErr: any) {
+  } catch (idbErr: unknown) {
     console.warn('[LocalDB] Failed to save topic locally:', idbErr);
   }
 
@@ -362,8 +362,8 @@ export async function saveTopicToSupabase(topic: Topic): Promise<{ success: bool
           cloudSynced = true;
         }
       }
-    } catch (err: any) {
-      cloudErrorMsg = err?.message || 'Network error';
+    } catch (err: unknown) {
+      cloudErrorMsg = err instanceof Error ? err.message : 'Network error';
     }
   }
 
@@ -418,7 +418,7 @@ export async function deleteTopicFromSupabase(topicId: string): Promise<{ succes
   if (isDraft) {
     try {
       await idbDelete(STORES.TOPICS, topicId);
-    } catch (idbErr: any) {
+    } catch (idbErr: unknown) {
       console.warn('[LocalDB] Failed to delete topic locally:', idbErr);
     }
   }
@@ -434,8 +434,8 @@ export async function deleteTopicFromSupabase(topicId: string): Promise<{ succes
       } else {
         cloudSynced = true;
       }
-    } catch (err: any) {
-      cloudErrorMsg = err?.message || 'Network error';
+    } catch (err: unknown) {
+      cloudErrorMsg = err instanceof Error ? err.message : 'Network error';
     }
   }
 
@@ -527,7 +527,7 @@ export async function saveSubTopicToSupabase(subTopic: SubTopic): Promise<{ succ
 
   try {
     await idbPut(STORES.SUBTOPICS, enrichedSubTopic);
-  } catch (idbErr: any) {
+  } catch (idbErr: unknown) {
     console.warn("[LocalDB] Failed to save sub-topic locally:", idbErr);
   }
 
@@ -557,8 +557,8 @@ export async function saveSubTopicToSupabase(subTopic: SubTopic): Promise<{ succ
           cloudSynced = true;
         }
       }
-    } catch (err: any) {
-      cloudErrorMsg = err?.message || "Network error";
+    } catch (err: unknown) {
+      cloudErrorMsg = err instanceof Error ? err.message : "Network error";
     }
   }
 
@@ -630,7 +630,7 @@ export async function deleteSubTopicFromSupabase(subtopicId: string): Promise<{ 
     try {
       await idbDelete(STORES.SUBTOPICS, subtopicId);
       await detachLocalQuestions();
-    } catch (idbErr: any) {
+    } catch (idbErr: unknown) {
       console.warn("[LocalDB] Failed to delete sub-topic locally:", idbErr);
     }
   }
@@ -646,8 +646,8 @@ export async function deleteSubTopicFromSupabase(subtopicId: string): Promise<{ 
       } else {
         cloudSynced = true;
       }
-    } catch (err: any) {
-      cloudErrorMsg = err?.message || "Network error";
+    } catch (err: unknown) {
+      cloudErrorMsg = err instanceof Error ? err.message : "Network error";
     }
   }
 

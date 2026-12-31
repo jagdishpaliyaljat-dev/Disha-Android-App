@@ -670,6 +670,8 @@ export async function restoreQuestionsBulkFromSupabase(questionIds: string[]): P
     cloudSynced,
     message: cloudSynced
       ? `${questionIds.length} question(s) restored from Supabase Recycle Bin!`
+      : cloudErrorMsg
+      ? `${questionIds.length} question(s) restored locally (cloud sync warning: ${cloudErrorMsg}).`
       : `${questionIds.length} question(s) restored locally!`,
   };
 }

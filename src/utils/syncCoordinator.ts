@@ -390,7 +390,7 @@ class SyncCoordinatorClass {
   private async downloadContentChanges(localVersion: number, batchId: string): Promise<{ changedCount: number; remoteVersion: number }> {
     let changedCount = 0;
     try {
-      const { supabase, isSupabaseConfigured } = await import("../lib/supabase");
+      const { isSupabaseConfigured } = await import("../lib/supabase");
       if (!isSupabaseConfigured()) {
         return { changedCount: 0, remoteVersion: localVersion };
       }

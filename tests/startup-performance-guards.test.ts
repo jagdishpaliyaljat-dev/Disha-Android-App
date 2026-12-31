@@ -29,11 +29,11 @@ describe("Android startup performance, black screen & hang guards", () => {
     expect(styles.match(/<item name="windowNoTitle">true<\/item>/g)?.length).toBeGreaterThanOrEqual(2);
   });
 
-  it("main.tsx detects low-end devices before first paint and hides native splash within 2s safety cap", () => {
+  it("main.tsx detects low-end devices before first paint and hides native splash within 1.2s safety cap", () => {
     const main = read("src/main.tsx");
     expect(main).toContain('document.documentElement.classList.add("disha-low-end")');
     expect(main).toContain("deviceMemory <= 3");
-    expect(main).toContain("setTimeout(hideNativeSplash, 2000)");
+    expect(main).toContain("setTimeout(hideNativeSplash, 1200)");
     expect(main).not.toContain("setTimeout(hideNativeSplash, 4000)");
   });
 
