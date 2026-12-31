@@ -25,7 +25,7 @@
     ".github/workflows/lighthouse.yml": "062348097c8a7f1f7fb517a431f489e21a42b5b40e9e57c66844be7377fbd421",
     ".github/workflows/notification-scheduled-dispatch.yml": "bb17f6f969c5982c85d0e63fb2d3a84ce2e844079f4950458020b0e72c753fe8",
     ".github/workflows/supabase-deploy.yml": "66b247cf03cb70e0ec343762713818319ae13c61ec7daa6cfa9fa549fb80a6e0",
-    ".github/workflows/supabase-sql-apply.yml": "9ca9e4193a447fa1216b877a65132c0ef0aab86add4cc87caefef1738fdc871a",
+    ".github/workflows/supabase-sql-apply.yml": "6340e0a1e7162ea50701738bdac1d6a8eb9135600326fbc5e2f4e19da378ce51",
     ".github/workflows/sync-r2.yml": "1d1ac62150e746d4aba8779070b5131c5f4a0a34d8f526bcb5c6023879fec38b",
     ".github/workflows/weekly-supabase-backup.yml": "c09fc0ccb2bfee0a273c166001f93777020d2d443b25ac659e70e236290ebe91",
     ".gitignore": "a92fc3378cc1e8d150309b283d2f0d37a130485e907d000162212fc166e4e1ce",
@@ -1253,7 +1253,7 @@
     "vite.config.ts": "1bfa40ba85ac634a2f97372cf08267f7bbc50af6a41fad1177048dc052af7f57",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-31T08:26:44.346Z",
+  "lastSealedAt": "2026-12-31T08:30:41.639Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
