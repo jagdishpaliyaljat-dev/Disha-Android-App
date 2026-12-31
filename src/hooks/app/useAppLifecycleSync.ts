@@ -14,7 +14,6 @@ import {
   syncEntitlementSnapshotFromServer,
   isAdFreeEntitled,
 } from "../../services/payment/featureAccessService";
-import { fetchSubscriptionPlans } from "../../services/payment/planManagementService";
 import { flushStudentWriteBuffer, hasPendingStudentWrites, rehydrateStudentWriteBuffer } from "../../utils/studentWriteBuffer";
 import { saveUserQuestionsStore } from "../../utils/questionsStorage";
 import { usePremium } from "../usePremium";
@@ -104,7 +103,9 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
         try {
           await Promise.all([
             syncEntitlementSnapshotFromServer().catch(() => {}),
-            fetchSubscriptionPlans().catch(() => {}),
+            import('../../services/payment/planManagementService')
+              .then(({ fetchSubscriptionPlans }) => fetchSubscriptionPlans())
+              .catch(() => {}),
             fetchFeatureRulesFromCloud().catch(() => {}),
             fetchPremiumConfigFromCloud().catch(() => {}),
             fetchMonetizationConfigFromCloud().catch(() => {}),

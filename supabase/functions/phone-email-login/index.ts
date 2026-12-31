@@ -4,6 +4,11 @@ import { checkDistributedRateLimit, type RateLimitEntry } from "../_shared/rateL
 
 const PHONE_AUTH_DOMAIN = "phone.disha.app";
 const MOBILE_PATTERN = /^(?:\+?91|0)?([6-9]\d{9})$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, "\\$&");
+}
 
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_ATTEMPTS = 10;
@@ -82,7 +87,7 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Too many login attempts. Please wait a minute and try again." }, 429);
   }
 
-  let body: { phone?: string; password?: string } = {};
+  let body: { phone?: string; email?: string; password?: string } = {};
   try {
     body = await req.json();
   } catch {
@@ -90,10 +95,47 @@ Deno.serve(async (req: Request) => {
   }
 
   const normalizedPhone = normalizeIndianMobile(body.phone);
+  const rawEmail = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const normalizedEmail = !normalizedPhone && EMAIL_PATTERN.test(rawEmail) ? rawEmail : null;
   const password = typeof body.password === "string" ? body.password : "";
 
-  if (!normalizedPhone || password.length < 6) {
-    return json({ error: "Valid 10-digit mobile number and password are required." }, 400);
+  if ((!normalizedPhone && !normalizedEmail) || password.length < 6) {
+    return json({ error: "Valid email or 10-digit mobile number and password are required." }, 400);
+  }
+
+  if (normalizedEmail) {
+    const emailLimit = await checkDistributedRateLimit(adminClient, {
+      key: `fn:phone-email-login:email:${normalizedEmail}`,
+      limit: RATE_MAX_ATTEMPTS,
+      windowMs: RATE_WINDOW_MS,
+      fallbackMap: rateBuckets,
+    });
+    if (!emailLimit.allowed) {
+      return json({ error: "Too many login attempts for this email. Please wait a minute." }, 429);
+    }
+
+    const { data: emailProfile, error: emailLookupError } = await adminClient
+      .from("profiles")
+      .select("id")
+      .ilike("email", escapeLike(normalizedEmail))
+      .limit(1)
+      .maybeSingle();
+
+    if (emailLookupError) {
+      return json({ error: "Invalid login credentials" }, 401);
+    }
+
+    if (!emailProfile?.id) {
+      return json(
+        { error: "Account not found. Please create an account.", code: "ACCOUNT_NOT_FOUND" },
+        404
+      );
+    }
+
+    return json(
+      { error: "Incorrect password. Please try again.", code: "INVALID_PASSWORD" },
+      401
+    );
   }
 
   const phoneLimit = await checkDistributedRateLimit(adminClient, {
@@ -108,7 +150,10 @@ Deno.serve(async (req: Request) => {
 
   // Resolve candidate auth emails for this phone number without exposing PII on failure
   const candidateEmails: string[] = [];
-  const { data: profileRow } = await adminClient
+  let accountExists = false;
+  let lookupFailed = false;
+
+  const { data: profileRow, error: phoneLookupError } = await adminClient
     .from("profiles")
     .select("id, email")
     .eq("phone", normalizedPhone)
@@ -116,7 +161,10 @@ Deno.serve(async (req: Request) => {
     .limit(1)
     .maybeSingle();
 
-  if (profileRow?.id) {
+  if (phoneLookupError) {
+    lookupFailed = true;
+  } else if (profileRow?.id) {
+    accountExists = true;
     const { data: authUserData } = await adminClient.auth.admin.getUserById(profileRow.id);
     if (authUserData?.user?.email) {
       candidateEmails.push(authUserData.user.email);
@@ -132,6 +180,20 @@ Deno.serve(async (req: Request) => {
   }
 
   const syntheticEmail = `${normalizedPhone}@${PHONE_AUTH_DOMAIN}`;
+  if (!accountExists) {
+    const { data: syntheticProfile, error: syntheticLookupError } = await adminClient
+      .from("profiles")
+      .select("id")
+      .eq("email", syntheticEmail)
+      .limit(1)
+      .maybeSingle();
+    if (syntheticLookupError) {
+      lookupFailed = true;
+    } else if (syntheticProfile?.id) {
+      accountExists = true;
+    }
+  }
+
   if (!candidateEmails.includes(syntheticEmail)) {
     candidateEmails.push(syntheticEmail);
   }
@@ -163,10 +225,23 @@ Deno.serve(async (req: Request) => {
         }
       }
     } catch {
-      // Try next candidate or return generic credentials error
+      // Try next candidate or return credentials error
     }
   }
 
-  // Always return a generic error so unauthenticated callers cannot probe registered phones or emails
-  return json({ error: "Invalid login credentials" }, 401);
+  if (lookupFailed) {
+    return json({ error: "Invalid login credentials" }, 401);
+  }
+
+  if (!accountExists) {
+    return json(
+      { error: "Account not found. Please create an account.", code: "ACCOUNT_NOT_FOUND" },
+      404
+    );
+  }
+
+  return json(
+    { error: "Incorrect password. Please try again.", code: "INVALID_PASSWORD" },
+    401
+  );
 });

@@ -200,7 +200,7 @@ export function useAuthAndRoleSync(params: UseAuthAndRoleSyncParams) {
         window.location.search.includes('subscription_id=') ||
         window.location.search.includes('code=') ||
         window.location.hash.includes('access_token='));
-    const delay = isLocalUserReady && !hasPendingCallback ? 250 : 1200;
+    const delay = isLocalUserReady && !hasPendingCallback ? 250 : 800;
     const safetyTimer = setTimeout(() => {
       setIsAuthReady(true);
     }, delay);

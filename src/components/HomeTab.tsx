@@ -14,8 +14,13 @@ import {
   AppNotification,
 } from "../types";
 import { HomeBroadcastBanner } from "./notifications/HomeBroadcastBanner";
-import { ScheduledBattleBanner } from "./battle/ScheduledBattleBanner";
 import { AnimatedNumber } from "./ui/AnimatedNumber";
+
+const ScheduledBattleBanner = React.lazy(() =>
+  import("./battle/ScheduledBattleBanner").then((m) => ({
+    default: m.ScheduledBattleBanner,
+  }))
+);
 import { loadUserProfile, isUserAdmin } from "../utils/userProfileStorage";
 import { useAppFeatures } from "../utils/featureControlService";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
@@ -695,7 +700,9 @@ export const HomeTab: React.FC<HomeTabProps> = ({
 
         {/* SCHEDULED & LIVE MEGA BATTLE BANNER */}
         {isEnabled("live_battle") && onOpenScheduledBattle && (
-          <ScheduledBattleBanner onJoinBattle={onOpenScheduledBattle} />
+          <React.Suspense fallback={null}>
+            <ScheduledBattleBanner onJoinBattle={onOpenScheduledBattle} />
+          </React.Suspense>
         )}
 
         {isHomeSectionVisible("vip_strip") && vipEnabled && isAuthenticated && !isVipActive && onOpenPremium && (

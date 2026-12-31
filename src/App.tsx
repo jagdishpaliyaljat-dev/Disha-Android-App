@@ -44,8 +44,13 @@ import { isNativePlatform, isMobileBrowser } from './utils/mobileAuthService';
 import { loadSettingsFromStorage, recordStudyAnswerToHistory, loadStudyHistoryFromStorage } from './utils/storage';
 import { getTodayDateString, calculateNextProgress } from './utils/revision';
 import { initializeShareIntentReceiver } from './features/aiVideoNotes/lib/shareIntent';
-import { VideoNotesJobMiniBar } from './features/aiVideoNotes/components/VideoNotesJobMiniBar';
 import { appConfigService, GlobalAppConfig } from './utils/appConfigService';
+
+const VideoNotesJobMiniBar = React.lazy(() =>
+  import('./features/aiVideoNotes/components/VideoNotesJobMiniBar').then((m) => ({
+    default: m.VideoNotesJobMiniBar,
+  }))
+);
 import { CURRENT_APP_VERSION, checkAppUpdateStatus } from './utils/versionUtils';
 import { trackQuizStart, trackCustomEvent } from './utils/analytics';
 import { triggerHaptic } from './utils/audioFeedback';
@@ -286,7 +291,7 @@ function AppContent({
       return;
     }
     setBootSplashPhase('exiting');
-    const exitTimer = setTimeout(() => setBootSplashPhase('done'), 150);
+    const exitTimer = setTimeout(() => setBootSplashPhase('done'), 100);
     return () => clearTimeout(exitTimer);
   }, [isAuthReady, bootSplashPhase]);
 
@@ -352,10 +357,25 @@ function AppContent({
     }
   }, [activeTab, isFeatureEnabled, setActiveTab, userProfile]);
 
+  // Only fetch the background job mini-bar chunk when an active job exists or user opens AI Video Notes
+  const [shouldLoadVideoNotesMiniBar, setShouldLoadVideoNotesMiniBar] = React.useState<boolean>(() => {
+    try {
+      return typeof window !== 'undefined' && Boolean(window.localStorage?.getItem('disha_video_notes_active_job_v1'));
+    } catch {
+      return false;
+    }
+  });
+  React.useEffect(() => {
+    if (activeTab === 'ai_notes') {
+      setShouldLoadVideoNotesMiniBar(true);
+    }
+  }, [activeTab]);
+
   // Open AI Video Notes automatically when a YouTube link is shared to Disha
   React.useEffect(() => {
     return initializeShareIntentReceiver(() => {
       if (isUserAdmin(userProfile) || isFeatureEnabled('ai_video_notes')) {
+        setShouldLoadVideoNotesMiniBar(true);
         React.startTransition(() => setActiveTab('ai_notes'));
       }
     });
@@ -1446,12 +1466,14 @@ function AppContent({
       )}
 
       {/* Global floating progress pill when AI Video Notes runs in the background */}
-      {!isUserBlocked && (
+      {!isUserBlocked && shouldLoadVideoNotesMiniBar && (
         <OverlayErrorBoundary viewName="Video Notes Progress" fallbackComponent={null}>
-          <VideoNotesJobMiniBar
-            isOnVideoNotesTab={activeTab === 'ai_notes'}
-            onOpenVideoNotes={() => React.startTransition(() => setActiveTab('ai_notes'))}
-          />
+          <React.Suspense fallback={null}>
+            <VideoNotesJobMiniBar
+              isOnVideoNotesTab={activeTab === 'ai_notes'}
+              onOpenVideoNotes={() => React.startTransition(() => setActiveTab('ai_notes'))}
+            />
+          </React.Suspense>
         </OverlayErrorBoundary>
       )}
 

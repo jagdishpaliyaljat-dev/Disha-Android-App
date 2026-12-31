@@ -1282,4 +1282,240 @@ describe('LoginPage Auth & Institutional Minimal UI Flows', () => {
     expect(mockSignUp).not.toHaveBeenCalled();
     expect(container.textContent).toContain('Passwords do not match.');
   });
+
+  test('directly opens Create Account UI when email account is not found, preserving email & password and completing registration', async () => {
+    mockSupabaseUrl = 'https://mock.supabase.co';
+    mockSupabaseAnonKey = 'mock-anon-key-123456';
+
+    const originalFetch = globalThis.fetch;
+    const fetchSpy = vi.fn(async () => ({
+      ok: false,
+      status: 404,
+      json: async () => ({
+        error: 'Account not found. Please create an account.',
+        code: 'ACCOUNT_NOT_FOUND',
+      }),
+    }));
+    (globalThis as any).fetch = fetchSpy;
+
+    mockSignInWithPassword.mockResolvedValueOnce({
+      data: { user: null, session: null },
+      error: { message: 'Invalid login credentials' },
+    } as any);
+    mockSignUp.mockResolvedValueOnce({
+      data: {
+        user: {
+          id: 'auto-email-1',
+          email: 'newbie@disha.test',
+          user_metadata: { full_name: 'Vikram Singh', phone: '9876501234' },
+          created_at: '2026-12-30T00:00:00.000Z',
+        },
+        session: {
+          user: {
+            id: 'auto-email-1',
+            email: 'newbie@disha.test',
+            user_metadata: { full_name: 'Vikram Singh', phone: '9876501234' },
+            created_at: '2026-12-30T00:00:00.000Z',
+          },
+          access_token: 'new_access',
+          refresh_token: 'new_refresh',
+        },
+      },
+      error: null,
+    } as any);
+
+    try {
+      const onLoginSuccessMock = vi.fn();
+      await act(async () => {
+        root.render(<LoginPage onLoginSuccess={onLoginSuccessMock} isMandatory={true} />);
+      });
+
+      await act(async () => {
+        setInputValue(container.querySelector('#login-email') as HTMLInputElement, 'newbie@disha.test');
+        setInputValue(container.querySelector('#login-password') as HTMLInputElement, 'FreshPass123');
+      });
+
+      await act(async () => {
+        container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await new Promise((r) => setTimeout(r, 50));
+      });
+
+      expect(fetchSpy).toHaveBeenCalledWith(
+        'https://mock.supabase.co/functions/v1/phone-email-login',
+        expect.objectContaining({
+          method: 'POST',
+          body: JSON.stringify({ email: 'newbie@disha.test', password: 'FreshPass123' }),
+        })
+      );
+
+      // Should have auto-switched directly to Create Account UI
+      expect(container.textContent).toContain('Create Account');
+      expect(container.textContent).toContain('No account found for this email');
+      expect(container.querySelector('#login-fullname')).toBeTruthy();
+      expect((container.querySelector('#login-email') as HTMLInputElement).value).toBe('newbie@disha.test');
+      expect((container.querySelector('#login-password') as HTMLInputElement).value).toBe('FreshPass123');
+
+      await act(async () => {
+        setInputValue(container.querySelector('#login-fullname') as HTMLInputElement, 'Vikram Singh');
+        setInputValue(container.querySelector('#login-mobile') as HTMLInputElement, '9876501234');
+        setInputValue(container.querySelector('#login-confirm-password') as HTMLInputElement, 'FreshPass123');
+      });
+
+      await act(async () => {
+        container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await new Promise((r) => setTimeout(r, 50));
+      });
+
+      expect(mockSignUp).toHaveBeenCalledWith(
+        expect.objectContaining({
+          email: 'newbie@disha.test',
+          password: 'FreshPass123',
+          options: expect.objectContaining({
+            data: { full_name: 'Vikram Singh', phone: '9876501234' },
+          }),
+        })
+      );
+      expect(onLoginSuccessMock).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'auto-email-1', email: 'newbie@disha.test' })
+      );
+    } finally {
+      (globalThis as any).fetch = originalFetch;
+    }
+  });
+
+  test('directly opens Create Account UI when mobile account is not found, moving phone to mobile field and preserving password', async () => {
+    mockSupabaseUrl = 'https://mock.supabase.co';
+    mockSupabaseAnonKey = 'mock-anon-key-123456';
+
+    const originalFetch = globalThis.fetch;
+    (globalThis as any).fetch = vi.fn(async () => ({
+      ok: false,
+      status: 404,
+      json: async () => ({
+        error: 'Account not found. Please create an account.',
+        code: 'ACCOUNT_NOT_FOUND',
+      }),
+    }));
+
+    try {
+      await act(async () => {
+        root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
+      });
+
+      await act(async () => {
+        setInputValue(container.querySelector('#login-email') as HTMLInputElement, '+91 98765 43210');
+        setInputValue(container.querySelector('#login-password') as HTMLInputElement, 'NewMobile123');
+      });
+
+      await act(async () => {
+        container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await new Promise((r) => setTimeout(r, 50));
+      });
+
+      expect(mockSignInWithPassword).not.toHaveBeenCalled();
+      expect(container.querySelector('#login-fullname')).toBeTruthy();
+      expect((container.querySelector('#login-mobile') as HTMLInputElement).value).toBe('9876543210');
+      expect((container.querySelector('#login-email') as HTMLInputElement).value).toBe('');
+      expect((container.querySelector('#login-password') as HTMLInputElement).value).toBe('NewMobile123');
+      expect(container.textContent).toContain('No account found for');
+    } finally {
+      (globalThis as any).fetch = originalFetch;
+    }
+  });
+
+  test('stays on Sign In with wrong-password message when existing account password is incorrect (email & mobile)', async () => {
+    mockSupabaseUrl = 'https://mock.supabase.co';
+    mockSupabaseAnonKey = 'mock-anon-key-123456';
+
+    const originalFetch = globalThis.fetch;
+    (globalThis as any).fetch = vi.fn(async () => ({
+      ok: false,
+      status: 401,
+      json: async () => ({
+        error: 'Incorrect password. Please try again.',
+        code: 'INVALID_PASSWORD',
+      }),
+    }));
+
+    mockSignInWithPassword.mockResolvedValueOnce({
+      data: { user: null, session: null },
+      error: { message: 'Invalid login credentials' },
+    } as any);
+
+    try {
+      await act(async () => {
+        root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
+      });
+
+      // Email wrong password
+      await act(async () => {
+        setInputValue(container.querySelector('#login-email') as HTMLInputElement, 'existing@disha.test');
+        setInputValue(container.querySelector('#login-password') as HTMLInputElement, 'WrongPass123');
+      });
+      await act(async () => {
+        container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await new Promise((r) => setTimeout(r, 50));
+      });
+      expect(container.querySelector('#login-fullname')).toBeNull();
+      expect(container.textContent).toContain('Incorrect password. Please try again or tap Forgot Password?');
+
+      // Mobile wrong password
+      await act(async () => {
+        setInputValue(container.querySelector('#login-email') as HTMLInputElement, '9829012345');
+        setInputValue(container.querySelector('#login-password') as HTMLInputElement, 'WrongPass123');
+      });
+      await act(async () => {
+        container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await new Promise((r) => setTimeout(r, 50));
+      });
+      expect(container.querySelector('#login-fullname')).toBeNull();
+      expect(container.textContent).toContain('Incorrect password. Please try again or tap Forgot Password?');
+    } finally {
+      (globalThis as any).fetch = originalFetch;
+    }
+  });
+
+  test('does not auto-switch on platform 404 without ACCOUNT_NOT_FOUND code and falls back to direct login', async () => {
+    mockSupabaseUrl = 'https://mock.supabase.co';
+    mockSupabaseAnonKey = 'mock-anon-key-123456';
+
+    const originalFetch = globalThis.fetch;
+    (globalThis as any).fetch = vi.fn(async () => ({
+      ok: false,
+      status: 404,
+      json: async () => ({
+        code: 'NOT_FOUND',
+        message: 'Requested function was not found',
+      }),
+    }));
+
+    mockSignInWithPassword.mockResolvedValueOnce({
+      data: { user: null, session: null },
+      error: { message: 'Invalid login credentials' },
+    } as any);
+
+    try {
+      await act(async () => {
+        root.render(<LoginPage onLoginSuccess={vi.fn()} isMandatory={true} />);
+      });
+
+      await act(async () => {
+        setInputValue(container.querySelector('#login-email') as HTMLInputElement, '9876543210');
+        setInputValue(container.querySelector('#login-password') as HTMLInputElement, 'SomePass123');
+      });
+      await act(async () => {
+        container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await new Promise((r) => setTimeout(r, 50));
+      });
+
+      expect(mockSignInWithPassword).toHaveBeenCalledWith({
+        email: '9876543210@phone.disha.app',
+        password: 'SomePass123',
+      });
+      expect(container.querySelector('#login-fullname')).toBeNull();
+      expect(container.textContent).toContain('Incorrect email/mobile or password');
+    } finally {
+      (globalThis as any).fetch = originalFetch;
+    }
+  });
 });

@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { SplashScreen } from '@capacitor/splash-screen';
 import App from './App';
 import { Disha2020Provider } from './context/Disha2020Provider';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
@@ -74,23 +75,7 @@ if (typeof window !== "undefined") {
     });
   } catch {}
 
-  // Self-heal returning clients whose older SW cached opaque/failed YouTube thumbnails
-  try {
-    const win = window;
-    if ("caches" in win) {
-      win.caches
-        .open("static-quiz-media-cache")
-        .then(async (cache) => {
-          const reqs = await cache.keys();
-          await Promise.all(
-            reqs
-              .filter((r) => /ytimg\.com|img\.youtube\.com/i.test(r.url))
-              .map((r) => cache.delete(r))
-          );
-        })
-        .catch(() => {});
-    }
-  } catch {}
+  // Self-heal returning clients whose older SW cached opaque/failed YouTube thumbnails (deferred off boot critical path)
 }
 
 // Detect low-RAM / low-core / reduced-motion devices before first paint so CSS can
@@ -167,33 +152,45 @@ ReactDOM.createRoot(document.getElementById('root')!, {
   </React.StrictMode>
 );
 
-// Purge legacy test/mock keys after initial mount so boot paint is never blocked
+// Purge legacy test/mock keys and stale YouTube cache entries after initial mount so boot paint is never blocked
 if (typeof window !== "undefined") {
   const runCleanSlate = () => {
     try {
       ensureCleanSlateOnStartup();
     } catch {}
+    try {
+      if ("caches" in window) {
+        window.caches
+          .open("static-quiz-media-cache")
+          .then(async (cache) => {
+            const reqs = await cache.keys();
+            await Promise.all(
+              reqs
+                .filter((r) => /ytimg\.com|img\.youtube\.com/i.test(r.url))
+                .map((r) => cache.delete(r))
+            );
+          })
+          .catch(() => {});
+      }
+    } catch {}
   };
   if (typeof (window as any).requestIdleCallback === "function") {
-    (window as any).requestIdleCallback(runCleanSlate, { timeout: 1500 });
+    (window as any).requestIdleCallback(runCleanSlate, { timeout: 2000 });
   } else {
-    setTimeout(runCleanSlate, 0);
+    setTimeout(runCleanSlate, 800);
   }
 }
 
 // Unified splash (P0): capacitor.config.ts sets launchAutoHide:false, so the
-// native splash stays until hidden here — after React's first paint replaced
-// the HTML boot splash with the visually identical BootSplashScreen.
-// The 2s safety call guarantees a slow/blocked boot can never strand it.
+// native splash stays until hidden here — on the first frame after React mounts
+// without waiting for a dynamic chunk import.
 if (typeof window !== "undefined") {
   let splashHidden = false;
   const hideNativeSplash = () => {
     if (splashHidden) return;
     splashHidden = true;
-    import('@capacitor/splash-screen')
-      .then(({ SplashScreen }) => SplashScreen.hide({ fadeOutDuration: 120 }))
-      .catch(() => {});
+    void SplashScreen.hide({ fadeOutDuration: 80 }).catch(() => {});
   };
-  requestAnimationFrame(() => requestAnimationFrame(hideNativeSplash));
-  setTimeout(hideNativeSplash, 2000);
+  requestAnimationFrame(hideNativeSplash);
+  setTimeout(hideNativeSplash, 1200);
 }

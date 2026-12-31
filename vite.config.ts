@@ -468,6 +468,9 @@ export default defineConfig(({ command }) => {
             'questions-',
             'dist-',
             'esm-',
+            'admobService',
+            'planManagementService',
+            'consent-status.enum',
           ];
           return deps.filter((dep) => !skip.some((token) => dep.includes(token)));
         },

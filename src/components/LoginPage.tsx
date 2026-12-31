@@ -87,6 +87,7 @@ export function LoginPage({
     setActiveAction(next);
   };
   const [configNotice, setConfigNotice] = useState<string | null>(null);
+  const [infoNotice, setInfoNotice] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
 
   const isLoading = activeAction !== null;
@@ -103,6 +104,7 @@ export function LoginPage({
   useEffect(() => {
     setAuthMode(initialMode);
     setConfigNotice(null);
+    setInfoNotice(null);
     setSuccessNotice(null);
   }, [initialMode]);
 
@@ -184,10 +186,37 @@ export function LoginPage({
       setShowConfirmPassword(false);
     }
     setConfigNotice(null);
+    setInfoNotice(null);
     setSuccessNotice(null);
     if (nextMode === "reset") {
       setShowPassword(false);
     }
+  };
+
+  const openSignupFromMissingAccount = (
+    identifier: NonNullable<ReturnType<typeof parseLoginIdentifier>>
+  ) => {
+    userEditedRef.current = true;
+    if (identifier.kind === "phone") {
+      setSignupPhone(identifier.phone);
+      setEmail("");
+      setInfoNotice(
+        `No account found for ${identifier.displayValue}. Enter your email below to create your account.`
+      );
+    } else {
+      setInfoNotice(
+        "No account found for this email. Complete your details below to create your account."
+      );
+    }
+    setConfirmPassword("");
+    setShowConfirmPassword(false);
+    setConfigNotice(null);
+    setSuccessNotice(null);
+    setAuthMode("signup");
+    setActionState(null);
+    window.setTimeout(() => {
+      fullNameInputRef.current?.focus();
+    }, 80);
   };
 
   // Establish user profile immediately from a verified Supabase session (remote profile merges in App.tsx)
@@ -272,6 +301,7 @@ export function LoginPage({
     const trimmedName = fullName.trim();
 
     setConfigNotice(null);
+    setInfoNotice(null);
     setSuccessNotice(null);
 
     if (authMode === "update-password") {
@@ -410,12 +440,21 @@ export function LoginPage({
                 error = setRes.error;
                 handledByUnifiedEdge = true;
               }
-            } else if (edgeRes.status === 401 || edgeRes.status === 400 || edgeRes.status === 429) {
+            } else if (edgeRes.status === 404 || edgeRes.status === 401 || edgeRes.status === 400 || edgeRes.status === 429) {
               const errPayload = await edgeRes.json().catch(() => ({}));
-              error = { message: errPayload?.error || "Invalid login credentials" };
-              handledByUnifiedEdge = true;
+              if (edgeRes.status === 404 && errPayload?.code === "ACCOUNT_NOT_FOUND") {
+                openSignupFromMissingAccount(parsedIdentifier);
+                return;
+              }
+              if (edgeRes.status !== 404) {
+                error = {
+                  message: errPayload?.error || "Invalid login credentials",
+                  code: errPayload?.code,
+                };
+                handledByUnifiedEdge = true;
+              }
             }
-            // 404 / 5xx falls through to direct synthetic email login for backward compatibility
+            // Platform 404 (no code) / 5xx falls through to direct synthetic email login for backward compatibility
           } catch {
             // Network/offline/timeout error falls through to direct Supabase call
           } finally {
@@ -433,12 +472,55 @@ export function LoginPage({
         }
 
         if (error) {
-          // Audit P2: do NOT auto-switch to signup on invalid credentials.
-          // Supabase deliberately returns the same error for wrong-password
-          // and unknown-account, so auto-switching confused returning users
-          // into duplicate signups. Stay on sign-in with a clear message;
-          // the Sign-up toggle right there handles genuine new users.
-          if (isInvalidCredentialsError(error.message)) {
+          if (error?.code === "INVALID_PASSWORD") {
+            setConfigNotice("Incorrect password. Please try again or tap Forgot Password?");
+          } else if (isInvalidCredentialsError(error.message)) {
+            if (
+              !handledByUnifiedEdge &&
+              parsedIdentifier?.kind === "email" &&
+              Boolean(supabaseUrl) &&
+              Boolean(supabaseAnonKey) &&
+              typeof edgeFetch === "function"
+            ) {
+              const checkController = typeof AbortController !== "undefined" ? new AbortController() : null;
+              const checkTimer = checkController ? setTimeout(() => checkController.abort(), 8000) : null;
+              try {
+                const checkRes = await edgeFetch(`${supabaseUrl}/functions/v1/phone-email-login`, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    apikey: supabaseAnonKey!,
+                  },
+                  body: JSON.stringify({
+                    email: parsedIdentifier.authEmail,
+                    password,
+                  }),
+                  ...(checkController ? { signal: checkController.signal } : {}),
+                });
+                const checkPayload = await checkRes.json().catch(() => ({}));
+                if (checkRes.status === 404 && checkPayload?.code === "ACCOUNT_NOT_FOUND") {
+                  openSignupFromMissingAccount(parsedIdentifier);
+                  return;
+                }
+                if (checkRes.status === 401 && checkPayload?.code === "INVALID_PASSWORD") {
+                  setConfigNotice("Incorrect password. Please try again or tap Forgot Password?");
+                  setActionState(null);
+                  return;
+                }
+                if (checkRes.status === 429) {
+                  setConfigNotice(
+                    checkPayload?.error || "Too many login attempts. Please wait a minute and try again."
+                  );
+                  setActionState(null);
+                  return;
+                }
+              } catch {
+                // Fall back to safe generic message below when the lookup endpoint is unreachable
+              } finally {
+                if (checkTimer) clearTimeout(checkTimer);
+              }
+            }
+
             setConfigNotice("Incorrect email/mobile or password. If you don't have an account yet, switch to Sign up below.");
           } else {
             setConfigNotice(error.message || "Invalid credentials.");
@@ -935,6 +1017,20 @@ export function LoginPage({
                         className="p-3 bg-rose-50 border border-rose-200 rounded-2xl text-xs font-medium text-rose-700 leading-relaxed text-center"
                       >
                         {configNotice}
+                      </motion.div>
+                    )}
+
+                    {infoNotice && (
+                      <motion.div
+                        key="auth-info-notice"
+                        initial={{ opacity: 0, y: -4, scale: 0.99 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.18 }}
+                        role="status"
+                        className="p-3 bg-sky-50 border border-sky-200 rounded-2xl text-xs font-medium text-sky-900 leading-relaxed text-center"
+                      >
+                        {infoNotice}
                       </motion.div>
                     )}
 
