@@ -413,7 +413,7 @@
     "src/components/AddSubTopicModal.tsx": "54b07a1ca5b84ea71240554095db91a04f63460d16e278bb1f392140b1af4607",
     "src/components/AddSubjectModal.tsx": "8675e70c182a54ac1e2d1e3af760756a253a442cb7adc1f944cd40e53d233447",
     "src/components/AddTopicModal.tsx": "b6305447a5db988fa757c9b2b1fca58322fd82e27fc644a90e4c8b0d4e2572df",
-    "src/components/AdminTab.tsx": "6fc09237b1d832b2cf0dc572b6bb9ea02e877c877657f4b18cdd792e77449215",
+    "src/components/AdminTab.tsx": "8adfd5c081211190ebd0ec50edf9693c15322b90afc5e9c836b1841e93a23511",
     "src/components/AnalyticsTab.tsx": "23b3d8325acb3280508efa885a92c40ab19504c6b2471d9f44cea4d2121e6588",
     "src/components/AppErrorBoundary.tsx": "4fa6ff65238f0518c29fc5b316bad2919064d59272ea3b1c7a08d03212962dc2",
     "src/components/AppLogo.tsx": "b9175fbdc989d193c6de0e04e479976c17467909b731d605fe7193c42a1a95b5",
@@ -1243,10 +1243,10 @@
     "tests/zero-realtime-students.test.ts": "c762c1dacfd77a5f54266fb6d4af3e6b15535691dd20107c7ad69b240066caa8",
     "tsconfig.json": "3a5ff6fa833a377569e02fd9b8c17afb86ad1c1da5de85eeda8e30bd78a95f6e",
     "tsconfig.strict.json": "41011666931306ce10593e82b4964cea54364473b74123c797a4c8a15cd671db",
-    "vite.config.ts": "19bd2266f5a750fd7069274e1d2e501c2450282e720d56cb88420cb99652239a",
+    "vite.config.ts": "8c80fe33508ae19ef23e70485588710fe3a3430f7c3a159bb96187d2f1ba680a",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-31T06:50:18.281Z",
+  "lastSealedAt": "2026-12-31T07:14:47.034Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",

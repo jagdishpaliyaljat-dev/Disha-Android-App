@@ -185,6 +185,7 @@ export default defineConfig(({ command }) => {
           // demand via runtimeCache so initial SW install stays lean (~3 MB vs 9.2 MB).
           globIgnores: [
             '**/apple-touch-startup-*.png',
+            '**/og-preview.png',
             '**/assets/Admin*.js',
             '**/assets/MonetizationHub-*.js',
             '**/assets/PlanManagementDashboard-*.js',

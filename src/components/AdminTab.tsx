@@ -660,7 +660,8 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
       pyqTotal: pyq.length,
       pyqQuestionsTotal: pyqQCount,
     };
-  // Re-read localStorage test/PYQ counts when switching admin pillars
+  // Refresh localStorage live tests and time-based liveActiveCount on pillar switch
+  // (loadLocalPYQPapers returns its in-memory cache when non-empty)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePillar]);
 
