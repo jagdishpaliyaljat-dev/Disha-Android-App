@@ -1151,7 +1151,7 @@
     "tests/offline-and-backup.test.tsx": "d91488ff3706be9f8c2d84a69e7a0be7f815f80330cafb4df23a2c4d922bb8a7",
     "tests/og-crawler-soft404.test.ts": "f83b82afa3737ee9e427a6c549859388b978b67fe8f407c7a36fac1575505fb4",
     "tests/old-notifications-cleanup.test.ts": "f08b937e89bc8a94cf323b92c3b940f2d7be534f58f6742af448422e1c05aaab",
-    "tests/p0-security-hardening-20261234.test.ts": "79efc35e2cca62d2b403679ffa588172bead5f2f0def2a2eb6cd7d5c5b275bf1",
+    "tests/p0-security-hardening-20261234.test.ts": "dee4d0784a5fad9b6d759dc5a10094338c5f4db9ef544587a1ca1defa6972f3a",
     "tests/page-transitions.test.tsx": "417be3650d7a7ab245e0cc004739976778718cc221b7d303e6e5601229ca0a09",
     "tests/parsed-question-exam-badge.test.tsx": "5a76a51abe9ae694480a2fdb921977396777ddd3b020760543517bec0eae0b61",
     "tests/payment-gateway.test.ts": "ec02086b73fe7a6f865a96f77729828ffea1f20b83f1690fb5858151cf24953b",
@@ -1256,7 +1256,7 @@
     "vite.config.ts": "1bfa40ba85ac634a2f97372cf08267f7bbc50af6a41fad1177048dc052af7f57",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-31T14:47:31.021Z",
+  "lastSealedAt": "2026-12-31T15:02:21.517Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
