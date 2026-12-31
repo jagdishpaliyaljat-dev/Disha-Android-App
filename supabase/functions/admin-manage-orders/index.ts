@@ -1,17 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
-import { checkDistributedRateLimit } from "../_shared/rateLimit.ts";
-
-// Admin allow-list is managed from the admin panel via app_settings.key =
-// 'admin_emails'. The hardcoded list below is only a bootstrap fallback used
-// when that setting has never been written (old projects / fresh installs).
-const FALLBACK_ADMIN_EMAILS = [
-  "jagdishpaliyaljat@gmail.com",
-  "jagdishpaliyaljat2003@gmail.com",
-  "zdpaliyal@gmail.com",
-  "kamleshchoudhary96022@gmail.com",
-  "disha2020prep@gmail.com",
-];
+import { checkDistributedRateLimit, getClientIp } from "../_shared/rateLimit.ts";
+import { buildCorsHeaders, FALLBACK_ADMIN_EMAILS } from "../_shared/http.ts";
 
 async function configuredAdminEmails(supabaseAdmin: any): Promise<Set<string>> {
   const emails = new Set(FALLBACK_ADMIN_EMAILS.map((e) => e.toLowerCase()));
@@ -36,46 +26,14 @@ async function configuredAdminEmails(supabaseAdmin: any): Promise<Set<string>> {
   return emails;
 }
 
-// Public HTTPS origin for CORS. Configure via APP_URL in Supabase secrets.
-const DEFAULT_ORIGIN = (() => {
-  const raw = Deno.env.get("APP_URL") || Deno.env.get("NEXT_PUBLIC_APP_URL") || Deno.env.get("SITE_URL") || "";
-  try {
-    if (raw) {
-      const value = raw.trim();
-      const url = new URL(value.includes("://") ? value : `https://${value}`);
-      const host = url.hostname.toLowerCase();
-      if (url.protocol === "https:" && host !== "localhost" && host !== "127.0.0.1" && host !== "::1" && !host.endsWith(".localhost")) {
-        return url.origin;
-      }
-    }
-  } catch {}
-  return "https://dishapyq.online";
-})();
+const corsHeaders = (origin: string | null): Record<string, string> =>
+  buildCorsHeaders(origin);
 
-function corsHeaders(origin: string | null): Record<string, string> {
-  const allowed = [DEFAULT_ORIGIN, "https://app.dishapyq.online", "https://dishapyq.online", "https://www.dishapyq.online", "https://localhost", "http://localhost", "capacitor://localhost"];
-  const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Vary": "Origin",
-  };
-}
-
-
-
-// Per-instance IP rate limit (E2E audit P1-3). In-memory map resets on cold
-// start — a defence-in-depth throttle against order/push spam, not a
-// distributed quota. Sibling of the admin-crm-config pattern.
 // Distributed IP rate limit backed by Postgres check_rate_limit RPC
-// with safe in-memory fallback on transient DB errors.
+// with safe bounded in-memory fallback on transient DB errors.
 const rateLimitHits = new Map<string, { start: number; count: number }>();
 async function isRateLimitedIp(req: Request, limitPerMinute: number): Promise<boolean> {
-  const ip =
-    (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
-    req.headers.get("cf-connecting-ip") ||
-    "unknown";
+  const ip = getClientIp(req);
   const url = Deno.env.get("SUPABASE_URL") || "";
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   const admin = url && serviceKey ? createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
@@ -617,6 +575,7 @@ Deno.serve(async (req: Request) => {
           "x-client-id": cashfreeAppId,
           "x-client-secret": cashfreeSecret,
         },
+        signal: AbortSignal.timeout(10_000),
       });
       const cfData = await cfRes.json().catch(() => ({}));
       if (!cfRes.ok) {
@@ -667,7 +626,10 @@ Deno.serve(async (req: Request) => {
 
       for (const order of orders) {
         try {
-          const res = await fetch(`${baseUrl}/orders/${encodeURIComponent(order.order_id)}`, { headers: cfHeaders });
+          const res = await fetch(`${baseUrl}/orders/${encodeURIComponent(order.order_id)}`, {
+            headers: cfHeaders,
+            signal: AbortSignal.timeout(10_000),
+          });
           if (!res.ok) {
             summary.errors++;
             continue;
@@ -678,7 +640,10 @@ Deno.serve(async (req: Request) => {
           if (gwStatus === "PAID") {
             let paidPayment: any = null;
             try {
-              const pRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(order.order_id)}/payments`, { headers: cfHeaders });
+              const pRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(order.order_id)}/payments`, {
+                headers: cfHeaders,
+                signal: AbortSignal.timeout(10_000),
+              });
               if (pRes.ok) {
                 const pList = await pRes.json().catch(() => []);
                 if (Array.isArray(pList)) {
@@ -1089,6 +1054,7 @@ Deno.serve(async (req: Request) => {
       const gwRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(targetOrderId)}`, {
         method: "GET",
         headers: cfHeaders,
+        signal: AbortSignal.timeout(10_000),
       });
       if (!gwRes.ok) return json({ error: "Gateway lookup failed", gatewayStatus: gwRes.status }, 502);
       const gw = await gwRes.json().catch(() => ({}));
@@ -1116,6 +1082,7 @@ Deno.serve(async (req: Request) => {
         const payRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(targetOrderId)}/payments`, {
           method: "GET",
           headers: cfHeaders,
+          signal: AbortSignal.timeout(10_000),
         });
         if (payRes.ok) {
           const payList = await payRes.json().catch(() => []);
@@ -1168,6 +1135,7 @@ Deno.serve(async (req: Request) => {
           "x-client-id": cashfreeAppId,
           "x-client-secret": cashfreeSecret,
         },
+        signal: AbortSignal.timeout(10_000),
       });
       const payload = await response.json().catch(() => ({}));
       const credentialsAccepted =

@@ -536,13 +536,24 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
     }
   };
 
+  const handleActivationSuccessRef = useRef(handleActivationSuccess);
+  handleActivationSuccessRef.current = handleActivationSuccess;
+
+  const handleVerifyPaymentRef = useRef(handleVerifyPayment);
+  handleVerifyPaymentRef.current = handleVerifyPayment;
+
+  const cashfreeIsAutoPayRef = useRef(cashfreeIsAutoPay);
+  cashfreeIsAutoPayRef.current = cashfreeIsAutoPay;
+
+  const cashfreeSubscriptionIdRef = useRef(cashfreeSubscriptionId);
+  cashfreeSubscriptionIdRef.current = cashfreeSubscriptionId;
+
   // Realtime subscription listener for instant activation without manual refresh
   useEffect(() => {
     if (!cashfreeOrderId || !currentUser?.id || (status !== "verifying" && status !== "ready_to_pay")) return;
 
     let isMounted = true;
-    let fallbackTimer: any = null;
-
+    let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
     const channel = supabase
       .channel(`payment_rt_${cashfreeOrderId}_${Date.now()}`)
@@ -554,10 +565,10 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
           table: "user_subscriptions",
           filter: `user_id=eq.${currentUser.id}`,
         },
-        (payload: any) => {
+        (payload: { new?: { status?: string } | null }) => {
           if (!isMounted) return;
           if (payload.new && payload.new.status === "active") {
-            handleActivationSuccess();
+            handleActivationSuccessRef.current();
           }
         }
       )
@@ -569,10 +580,10 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
           table: "orders",
           filter: `order_id=eq.${cashfreeOrderId}`,
         },
-        (payload: any) => {
+        (payload: { new?: { status?: string } | null }) => {
           if (!isMounted) return;
           if (payload.new && payload.new.status === "PAID") {
-            handleActivationSuccess();
+            handleActivationSuccessRef.current();
           }
         }
       )
@@ -582,11 +593,12 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
     fallbackTimer = setTimeout(async () => {
       if (!isMounted) return;
       try {
-        const res = cashfreeIsAutoPay && cashfreeSubscriptionId
-          ? await verifyCashfreeSubscription(cashfreeSubscriptionId)
+        const subId = cashfreeSubscriptionIdRef.current;
+        const res = cashfreeIsAutoPayRef.current && subId
+          ? await verifyCashfreeSubscription(subId)
           : await verifyCashfreeOrder(cashfreeOrderId);
         if (res.success || res.isPremium) {
-          handleActivationSuccess();
+          handleActivationSuccessRef.current();
         }
       } catch (err) {
         console.warn("[Cashfree] Fallback verification failed:", err);
@@ -607,15 +619,15 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
       return;
     }
 
-    let appStateSub: any = null;
-    let appUrlSub: any = null;
+    let appStateSub: { remove?: () => Promise<void> | void } | null = null;
+    let appUrlSub: { remove?: () => Promise<void> | void } | null = null;
     let isSubscribed = true;
 
     try {
       CapacitorApp.addListener("appStateChange", (state) => {
         if (!isSubscribed) return;
-        if (state.isActive && (cashfreeOrderId || cashfreeSubscriptionId)) {
-          handleVerifyPayment();
+        if (state.isActive && (cashfreeOrderId || cashfreeSubscriptionIdRef.current)) {
+          void handleVerifyPaymentRef.current();
         }
       })
         .then((handle) => {
@@ -631,9 +643,9 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
         if (!isSubscribed) return;
         if (
           event?.url?.includes("payment-callback") &&
-          (cashfreeOrderId || cashfreeSubscriptionId)
+          (cashfreeOrderId || cashfreeSubscriptionIdRef.current)
         ) {
-          handleVerifyPayment();
+          void handleVerifyPaymentRef.current();
         }
       })
         .then((handle) => {

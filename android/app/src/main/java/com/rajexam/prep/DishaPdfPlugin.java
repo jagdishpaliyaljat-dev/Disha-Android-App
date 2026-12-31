@@ -96,7 +96,18 @@ public class DishaPdfPlugin extends Plugin {
         final String safeName = sanitizeFilename(call.getString("filename", "Disha_PYQ.pdf"));
         final boolean openAfterSave = call.getBoolean("openAfterSave", true);
 
-        if (rawBase64 == null || rawBase64.trim().isEmpty()) {
+        if (rawBase64 == null) {
+            call.reject("PDF data is empty");
+            return;
+        }
+        boolean hasNonWhitespace = false;
+        for (int i = 0; i < rawBase64.length(); i++) {
+            if (!Character.isWhitespace(rawBase64.charAt(i))) {
+                hasNonWhitespace = true;
+                break;
+            }
+        }
+        if (!hasNonWhitespace) {
             call.reject("PDF data is empty");
             return;
         }
@@ -110,10 +121,23 @@ public class DishaPdfPlugin extends Plugin {
         ioExecutor.execute(() -> {
             Uri pendingUri = null;
             try {
-                String cleanBase64 = rawBase64.trim();
-                int commaIdx = cleanBase64.indexOf(',');
-                if (cleanBase64.startsWith("data:") && commaIdx >= 0) {
-                    cleanBase64 = cleanBase64.substring(commaIdx + 1);
+                int startIdx = 0;
+                int endIdx = rawBase64.length();
+                while (startIdx < endIdx && Character.isWhitespace(rawBase64.charAt(startIdx))) {
+                    startIdx++;
+                }
+                while (endIdx > startIdx && Character.isWhitespace(rawBase64.charAt(endIdx - 1))) {
+                    endIdx--;
+                }
+                String cleanBase64 = rawBase64;
+                if (endIdx - startIdx >= 5 && rawBase64.startsWith("data:", startIdx)) {
+                    int commaIdx = rawBase64.indexOf(',', startIdx);
+                    if (commaIdx >= startIdx && commaIdx < endIdx) {
+                        startIdx = commaIdx + 1;
+                    }
+                }
+                if (startIdx > 0 || endIdx < rawBase64.length()) {
+                    cleanBase64 = rawBase64.substring(startIdx, endIdx);
                 }
 
                 long totalBytes;
@@ -168,6 +192,17 @@ public class DishaPdfPlugin extends Plugin {
                         call.reject("Could not create PDF cache directory");
                         return;
                     }
+                    // Prune stale cached PDFs (>24h old) on Android 7-9 so cache does not grow unbounded.
+                    File[] existingFiles = pdfDir.listFiles();
+                    if (existingFiles != null) {
+                        long cutoff = System.currentTimeMillis() - (24L * 60L * 60L * 1000L);
+                        for (File f : existingFiles) {
+                            if (f.isFile() && f.lastModified() < cutoff) {
+                                //noinspection ResultOfMethodCallIgnored
+                                f.delete();
+                            }
+                        }
+                    }
                     File outFile = new File(pdfDir, safeName);
                     try (FileOutputStream out = new FileOutputStream(outFile)) {
                         totalBytes = streamDecodeBase64ToOutput(cleanBase64, out);
@@ -187,11 +222,12 @@ public class DishaPdfPlugin extends Plugin {
                 }
 
                 boolean opened = false;
-                if (openAfterSave && savedUri != null && getActivity() != null) {
+                final android.app.Activity activity = getActivity();
+                if (openAfterSave && savedUri != null && activity != null) {
                     final Uri uriToOpen = savedUri;
                     final boolean[] openResult = new boolean[] { false };
                     final Object lock = new Object();
-                    getActivity().runOnUiThread(() -> {
+                    activity.runOnUiThread(() -> {
                         synchronized (lock) {
                             try {
                                 Intent viewIntent = new Intent(Intent.ACTION_VIEW);
@@ -199,8 +235,8 @@ public class DishaPdfPlugin extends Plugin {
                                 viewIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                                 Intent chooser = Intent.createChooser(viewIntent, "Open PDF");
                                 chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                if (!getActivity().isFinishing() && !getActivity().isDestroyed()) {
-                                    getActivity().startActivity(chooser);
+                                if (!activity.isFinishing() && !activity.isDestroyed()) {
+                                    activity.startActivity(chooser);
                                     openResult[0] = true;
                                 } else {
                                     openResult[0] = false;

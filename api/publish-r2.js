@@ -27,12 +27,26 @@ const ALLOWED_ORIGINS = new Set([
 
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 4;
+const MAX_RATE_ENTRIES = 5000;
 const ipHits = new Map();
+let lastSweepAt = 0;
 
 function isRateLimited(ip) {
   const now = Date.now();
   const entry = ipHits.get(ip);
   if (!entry || now - entry.start > RATE_WINDOW_MS) {
+    if (ipHits.size >= MAX_RATE_ENTRIES) {
+      if (now - lastSweepAt >= Math.floor(RATE_WINDOW_MS / 4)) {
+        lastSweepAt = now;
+        for (const [k, v] of ipHits.entries()) {
+          if (now - v.start > RATE_WINDOW_MS) ipHits.delete(k);
+        }
+      }
+      if (ipHits.size >= MAX_RATE_ENTRIES) {
+        const oldestKey = ipHits.keys().next().value;
+        if (oldestKey !== undefined) ipHits.delete(oldestKey);
+      }
+    }
     ipHits.set(ip, { start: now, count: 1 });
     return false;
   }
@@ -151,11 +165,19 @@ export default async function handler(req, res) {
     return res.status(401).json({ ok: false, error: "Admin authentication required" });
   }
 
-  const clientIp = String(
-    req.headers?.["x-forwarded-for"] || req.socket?.remoteAddress || "unknown"
-  )
-    .split(",")[0]
-    .trim();
+  const clientIp = (() => {
+    const headers = req.headers || {};
+    const cfIp = String(headers["cf-connecting-ip"] || "").trim();
+    if (cfIp) return cfIp;
+    const realIp = String(headers["x-real-ip"] || "").trim();
+    if (realIp) return realIp;
+    const xff = String(headers["x-forwarded-for"] || "");
+    if (xff) {
+      const parts = xff.split(",").map((s) => s.trim()).filter(Boolean);
+      if (parts.length > 0) return parts[parts.length - 1];
+    }
+    return String(req.socket?.remoteAddress || "unknown").trim() || "unknown";
+  })();
   if (isRateLimited(clientIp)) {
     return res
       .status(429)

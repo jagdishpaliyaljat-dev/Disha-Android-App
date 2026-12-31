@@ -201,6 +201,22 @@ export function isTestOrMockText(text?: string | null): boolean {
   return DUMMY_KEYWORDS.some((kw) => lower.includes(kw));
 }
 
+interface LegacyMetaFlags {
+  isUserAdded?: boolean;
+  isTest?: boolean;
+  is_test?: boolean;
+  isMock?: boolean;
+}
+
+function isUserAddedFlag(entity: object): boolean {
+  return (entity as LegacyMetaFlags).isUserAdded === true;
+}
+
+function hasTestFlag(entity: object): boolean {
+  const meta = entity as LegacyMetaFlags;
+  return meta.isTest === true || meta.is_test === true || meta.isMock === true;
+}
+
 /**
  * Validates whether a Subject is a genuine curriculum subject or a test/mock subject
  */
@@ -209,17 +225,17 @@ export function isTestOrMockSubject(subject?: Partial<Subject> | null): boolean 
   // If explicitly flagged as a genuine user-created subject or valid ID prefix, NEVER reject
   const idStr = String(subject.id || "");
   if (
-    (subject as any).isUserAdded === true ||
+    isUserAddedFlag(subject) ||
     idStr.startsWith("subj-") ||
     idStr.startsWith("sub_") ||
     idStr.startsWith("subj_")
   ) {
     if (subject.id === "subj_general_hindi" || subject.id === "subj_raj_polity") return true;
-    if ((subject as any).isTest === true || (subject as any).is_test === true || (subject as any).isMock === true) return true;
+    if (hasTestFlag(subject)) return true;
     if (isTestOrMockId(subject.id)) return true;
     return false;
   }
-  if ((subject as any).isTest === true || (subject as any).is_test === true || (subject as any).isMock === true) return true;
+  if (hasTestFlag(subject)) return true;
   if (isTestOrMockId(subject.id)) return true;
   if (subject.id === "subj_general_hindi" || subject.id === "subj_raj_polity") return true;
   if (isTestOrMockText(subject.name) || isTestOrMockText(subject.hindiName)) return true;
@@ -234,16 +250,16 @@ export function isTestOrMockChapter(chapter?: Partial<Chapter> | null): boolean 
   // If explicitly flagged as a genuine user-created chapter or valid ID prefix, NEVER reject
   const idStr = String(chapter.id || "");
   if (
-    (chapter as any).isUserAdded === true ||
+    isUserAddedFlag(chapter) ||
     idStr.startsWith("custom-ch-") ||
     idStr.startsWith("chap_") ||
     idStr.startsWith("ch_")
   ) {
-    if ((chapter as any).isTest === true || (chapter as any).is_test === true || (chapter as any).isMock === true) return true;
+    if (hasTestFlag(chapter)) return true;
     if (isTestOrMockId(chapter.id) || isTestOrMockId(chapter.subjectId)) return true;
     return false;
   }
-  if ((chapter as any).isTest === true || (chapter as any).is_test === true || (chapter as any).isMock === true) return true;
+  if (hasTestFlag(chapter)) return true;
   if (isTestOrMockId(chapter.id) || isTestOrMockId(chapter.subjectId)) return true;
   if (isTestOrMockText(chapter.title) || isTestOrMockText(chapter.hindiTitle)) return true;
   return false;
@@ -257,16 +273,16 @@ export function isTestOrMockTopic(topic?: Partial<Topic> | null): boolean {
   // If explicitly flagged as a genuine user-created topic or valid ID prefix, NEVER reject
   const idStr = String(topic.id || "");
   if (
-    (topic as any).isUserAdded === true ||
+    isUserAddedFlag(topic) ||
     idStr.startsWith("custom-topic-") ||
     idStr.startsWith("topic_") ||
     idStr.startsWith("top_")
   ) {
-    if ((topic as any).isTest === true || (topic as any).is_test === true || (topic as any).isMock === true) return true;
+    if (hasTestFlag(topic)) return true;
     if (isTestOrMockId(topic.id) || isTestOrMockId(topic.chapterId) || isTestOrMockId(topic.subjectId)) return true;
     return false;
   }
-  if ((topic as any).isTest === true || (topic as any).is_test === true || (topic as any).isMock === true) return true;
+  if (hasTestFlag(topic)) return true;
   if (isTestOrMockId(topic.id) || isTestOrMockId(topic.chapterId) || isTestOrMockId(topic.subjectId)) return true;
   if (isTestOrMockText(topic.title) || isTestOrMockText(topic.hindiTitle)) return true;
   return false;
@@ -277,7 +293,7 @@ export function isTestOrMockTopic(topic?: Partial<Topic> | null): boolean {
  */
 export function isTestOrMockQuestion(question?: Partial<Question> | null): boolean {
   if (!question) return true;
-  if ((question as any).isTest === true || (question as any).is_test === true || (question as any).isMock === true) return true;
+  if (hasTestFlag(question)) return true;
   if (isTestOrMockId(question.id)) return true;
   if (isTestOrMockId(question.subjectId) || isTestOrMockId(question.chapterId) || isTestOrMockId(question.topicId)) return true;
   if (isTestOrMockText(question.text) || isTestOrMockText(question.explanation)) return true;
@@ -289,7 +305,7 @@ export function isTestOrMockQuestion(question?: Partial<Question> | null): boole
  */
 export function isTestOrMockLiveTest(test?: Partial<LiveTest> | null): boolean {
   if (!test) return true;
-  if ((test as any).isTest === true || (test as any).is_test === true || (test as any).isMock === true) return true;
+  if (hasTestFlag(test)) return true;
   if (isTestOrMockId(test.id)) return true;
   // Purge sample mock live tests
   if (test.id === "live_test_ras_pre_2026_01" || test.id === "live_test_cet_grad_2026_01") return true;
@@ -302,7 +318,7 @@ export function isTestOrMockLiveTest(test?: Partial<LiveTest> | null): boolean {
  */
 export function isTestOrMockPYQ(paper?: Partial<PYQPaper> | null): boolean {
   if (!paper) return true;
-  if ((paper as any).isTest === true || (paper as any).is_test === true || (paper as any).isMock === true) return true;
+  if (hasTestFlag(paper)) return true;
   if (isTestOrMockId(paper.id)) return true;
   // Purge sample mock PYQs
   if (paper.id === "pyq_ras_pre_2023" || paper.id === "pyq_eoro_2023" || paper.id === "pyq_cet_grad_2023") return true;

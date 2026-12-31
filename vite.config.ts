@@ -504,6 +504,7 @@ export default defineConfig(({ command }) => {
     },
     test: {
       testTimeout: 15000,
+      setupFiles: ['tests/setup/offlineSupabase.ts'],
       include: ['src/**/*.{test,spec}.{ts,tsx}', 'tests/**/*.{test,spec}.{ts,tsx}', 'scripts/**/*.{test,spec}.{ts,tsx}'],
       exclude: ['node_modules/**', 'dist/**', 'opencode-antigravity-auth/**'],
     },

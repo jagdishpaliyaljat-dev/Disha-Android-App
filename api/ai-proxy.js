@@ -30,10 +30,26 @@ const USER_RATE_MAX_REQUESTS = 30;
 const ipHits = new Map();
 const userHits = new Map();
 
+const MAX_RATE_ENTRIES = 5000;
+const lastSweepByMap = new WeakMap();
+
 function checkBucket(map, key, maxRequests) {
   const now = Date.now();
   const entry = map.get(key);
   if (!entry || now - entry.start > RATE_WINDOW_MS) {
+    if (map.size >= MAX_RATE_ENTRIES) {
+      const lastSweep = lastSweepByMap.get(map) || 0;
+      if (now - lastSweep >= Math.floor(RATE_WINDOW_MS / 4)) {
+        lastSweepByMap.set(map, now);
+        for (const [k, v] of map.entries()) {
+          if (now - v.start > RATE_WINDOW_MS) map.delete(k);
+        }
+      }
+      if (map.size >= MAX_RATE_ENTRIES) {
+        const oldestKey = map.keys().next().value;
+        if (oldestKey !== undefined) map.delete(oldestKey);
+      }
+    }
     map.set(key, { start: now, count: 1 });
     return false;
   }
@@ -101,9 +117,19 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Unable to verify session token' });
   }
 
-  const clientIp = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown')
-    .split(',')[0]
-    .trim();
+  const clientIp = (() => {
+    const headers = req.headers || {};
+    const cfIp = String(headers['cf-connecting-ip'] || '').trim();
+    if (cfIp) return cfIp;
+    const realIp = String(headers['x-real-ip'] || '').trim();
+    if (realIp) return realIp;
+    const xff = String(headers['x-forwarded-for'] || '');
+    if (xff) {
+      const parts = xff.split(',').map((s) => s.trim()).filter(Boolean);
+      if (parts.length > 0) return parts[parts.length - 1];
+    }
+    return String(req.socket?.remoteAddress || 'unknown').trim() || 'unknown';
+  })();
   if (isRateLimited(clientIp)) {
     return res.status(429).json({ error: 'Too many AI requests. Please wait a minute and retry.' });
   }

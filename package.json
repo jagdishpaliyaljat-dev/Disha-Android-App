@@ -21,6 +21,7 @@
     "lint:all": "pnpm run lint && pnpm run lint:js && pnpm run lint:ts && pnpm run lint:strict",
     "type:debt": "node scripts/type_debt_report.mjs",
     "test": "vitest run --fileParallelism=false --testTimeout=15000",
+    "test:offline": "DISHA_OFFLINE_TESTS=1 DISHA_DISABLE_SB_PROXY=1 vitest run --testTimeout=15000",
     "app:sync": "cap sync android",
     "app:build": "vite build && cap sync android",
     "app:open": "cap open android",

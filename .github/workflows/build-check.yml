@@ -67,6 +67,7 @@ jobs:
         # dishapyq-website repo (commit ba86122).
         env:
           DISHA_DISABLE_SB_PROXY: "1"
+          DISHA_OFFLINE_TESTS: "1"
         run: >
           npx vitest run
           tests/monetization-system.test.ts
@@ -76,6 +77,7 @@ jobs:
           tests/e2e-comprehensive-audit-fixes.test.ts
           tests/user-panel-e2e-journeys.test.ts
           tests/admob-pause-sync.test.ts
+          tests/admob-system.test.ts
           tests/disha-ai-timeout-budget.test.ts
           tests/disha-ai-latency-metrics.test.ts
           tests/motion-performance.test.ts
@@ -91,6 +93,8 @@ jobs:
           tests/supabase-egress-log-fixes.test.ts
           tests/device-only-attempt-answers.test.ts
           tests/p0-security-hardening-20261234.test.ts
+          tests/security-audit-fixes-20261231.test.ts
+          tests/release-audit-fixes.test.ts
           tests/profiles-rls-migration.test.ts
           tests/secdef-searchpath-migration.test.ts
           tests/coins-and-ads-fix.test.ts

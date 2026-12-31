@@ -2052,16 +2052,17 @@ export async function claimRewardedAd(
     if (!(await hasSupabaseSession())) {
       return { success: false, claimId: transactionToken, error: 'Authentication required' };
     }
-    const { data, error } = await supabase.rpc('record_admob_reward_claim', {
-      p_user_id: userId,
-      p_reward_type: rewardType,
-      p_amount: amount,
-      p_token: transactionToken,
-      p_ad_unit: getEffectiveAdUnitId('rewarded', currentConfig),
+    const { data, error } = await supabase.functions.invoke('claim-rewarded-ad', {
+      body: {
+        action: 'log_reward',
+        rewardType,
+        token: transactionToken,
+        adUnit: getEffectiveAdUnitId('rewarded', currentConfig),
+      },
     });
 
     if (error) {
-      console.warn('RPC record_admob_reward_claim error:', error.message);
+      console.warn('Edge function claim-rewarded-ad (log_reward) error:', error.message);
       return { success: false, claimId: transactionToken, error: error.message };
     }
 
@@ -2431,6 +2432,9 @@ export async function triggerRewardedAdDetailed(
       adId: adUnitId,
       isTesting: currentConfig.testMode,
       npa: Boolean(currentConfig.privacyCompliance?.nonPersonalizedAdsOnly),
+      ssv: userId
+        ? { userId, customData: rewardType }
+        : { customData: rewardType },
     });
 
     await AdMob.showRewardVideoAd();

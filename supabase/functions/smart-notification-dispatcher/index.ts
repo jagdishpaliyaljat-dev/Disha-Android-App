@@ -1,26 +1,18 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 import webpush from "npm:web-push@3.6.7";
-
-const FALLBACK_ADMIN_EMAILS = [
-  "jagdishpaliyaljat@gmail.com",
-  "jagdishpaliyaljat2003@gmail.com",
-  "zdpaliyal@gmail.com",
-  "kamleshchoudhary96022@gmail.com",
-  "disha2020prep@gmail.com",
-];
+import {
+  buildCorsHeaders,
+  constantTimeEqualsSha256,
+  FALLBACK_ADMIN_EMAILS,
+} from "../_shared/http.ts";
+import { getGoogleAccessToken } from "../_shared/googleOAuth.ts";
+import { createIpRateLimiter } from "../_shared/rateLimit.ts";
 
 function getCorsHeaders(req: Request) {
-  const defaultOrigin = Deno.env.get("APP_URL") || "https://dishapyq.online";
-  const allowed = [defaultOrigin, "https://localhost", "http://localhost", "capacitor://localhost"];
-  const origin = req.headers.get("origin");
-  const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-reconcile-secret",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Vary": "Origin",
-  };
+  return buildCorsHeaders(req.headers.get("origin"), {
+    allowHeaders: "authorization, x-client-info, apikey, content-type, x-reconcile-secret",
+  });
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -37,20 +29,6 @@ function isSafeCampaignUrl(raw: string): boolean {
   } catch {
     return false;
   }
-}
-
-async function constantTimeEqualsSha256(a: string, b: string): Promise<boolean> {
-  if (!a || !b) return false;
-  const enc = new TextEncoder();
-  const [hashA, hashB] = await Promise.all([
-    crypto.subtle.digest("SHA-256", enc.encode(a)),
-    crypto.subtle.digest("SHA-256", enc.encode(b)),
-  ]);
-  const bytesA = new Uint8Array(hashA);
-  const bytesB = new Uint8Array(hashB);
-  let diff = 0;
-  for (let i = 0; i < bytesA.length; i++) diff |= bytesA[i] ^ bytesB[i];
-  return diff === 0;
 }
 
 function isWithinQuietHours(startHHMM: string, endHHMM: string, timezone: string): boolean {
@@ -76,92 +54,8 @@ function renderVariables(template: string, vars: Record<string, string>): string
   return template.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] ?? "");
 }
 
-function base64UrlEncode(input: Uint8Array | string): string {
-  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : input;
-  let binary = "";
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function pemToArrayBuffer(pem: string): ArrayBuffer {
-  const b64 = pem
-    .replace(/-----BEGIN PRIVATE KEY-----/g, "")
-    .replace(/-----END PRIVATE KEY-----/g, "")
-    .replace(/\s+/g, "");
-  const binary = atob(b64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes.buffer;
-}
-
-async function getGoogleAccessToken(serviceAccount: {
-  client_email: string;
-  private_key: string;
-  token_uri?: string;
-}): Promise<string> {
-  const now = Math.floor(Date.now() / 1000);
-  const header = base64UrlEncode(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const payload = base64UrlEncode(
-    JSON.stringify({
-      iss: serviceAccount.client_email,
-      scope: "https://www.googleapis.com/auth/firebase.messaging",
-      aud: serviceAccount.token_uri || "https://oauth2.googleapis.com/token",
-      iat: now,
-      exp: now + 3600,
-    })
-  );
-
-  const signingInput = `${header}.${payload}`;
-  const key = await crypto.subtle.importKey(
-    "pkcs8",
-    pemToArrayBuffer(serviceAccount.private_key),
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(signingInput));
-  const jwt = `${signingInput}.${base64UrlEncode(new Uint8Array(signature))}`;
-
-  const tokenResp = await fetch(serviceAccount.token_uri || "https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion: jwt,
-    }),
-    signal: AbortSignal.timeout(10_000),
-  });
-  const tokenData = await tokenResp.json();
-  if (!tokenResp.ok || !tokenData.access_token) {
-    throw new Error(tokenData.error_description || tokenData.error || "Failed to mint Google OAuth access token");
-  }
-  return tokenData.access_token;
-}
-
-
-
-// Per-instance IP rate limit (E2E audit P1-3). In-memory map resets on cold
-// start — a defence-in-depth throttle against order/push spam, not a
-// distributed quota. Sibling of the admin-crm-config pattern.
-const rateLimitHits = new Map<string, { start: number; count: number }>();
-function isRateLimitedIp(req: Request, limitPerMinute: number): boolean {
-  const ip =
-    (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
-    req.headers.get("cf-connecting-ip") ||
-    "unknown";
-  const now = Date.now();
-  const entry = rateLimitHits.get(ip);
-  if (!entry || now - entry.start > 60_000) {
-    rateLimitHits.set(ip, { start: now, count: 1 });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > limitPerMinute;
-}
+// Per-instance bounded IP rate limit using trusted cf-connecting-ip / x-real-ip.
+const isRateLimitedIp = createIpRateLimiter(60_000, 5000);
 Deno.serve(async (req: Request) => {
   const cors = getCorsHeaders(req);
   if (req.method === "OPTIONS") {

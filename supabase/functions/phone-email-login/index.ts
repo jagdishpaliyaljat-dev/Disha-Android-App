@@ -1,17 +1,14 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
-import { checkDistributedRateLimit, type RateLimitEntry } from "../_shared/rateLimit.ts";
+import { checkDistributedRateLimit, getClientIp, type RateLimitEntry } from "../_shared/rateLimit.ts";
+import { buildCorsHeaders, jsonResponse } from "../_shared/http.ts";
 
 const PHONE_AUTH_DOMAIN = "phone.disha.app";
 const MOBILE_PATTERN = /^(?:\+?91|0)?([6-9]\d{9})$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, "\\$&");
-}
-
 const RATE_WINDOW_MS = 60_000;
-const RATE_MAX_ATTEMPTS = 10;
+const RATE_MAX_ATTEMPTS = 8;
 const rateBuckets = new Map<string, RateLimitEntry>();
 
 function normalizeIndianMobile(raw: unknown): string | null {
@@ -21,45 +18,9 @@ function normalizeIndianMobile(raw: unknown): string | null {
   return match ? match[1] : null;
 }
 
-const DEFAULT_ORIGIN = (() => {
-  const raw = Deno.env.get("APP_URL") || Deno.env.get("SITE_URL") || "";
-  try {
-    if (raw) {
-      const u = new URL(raw.includes("://") ? raw : `https://${raw}`);
-      if (u.protocol === "https:") return u.origin;
-    }
-  } catch {}
-  return "https://dishapyq.online";
-})();
-
-function corsHeaders(origin: string | null): Record<string, string> {
-  const allowed = [
-    DEFAULT_ORIGIN,
-    "https://dishapyq.online",
-    "https://www.dishapyq.online",
-    "https://app.dishapyq.online",
-    "https://localhost",
-    "http://localhost",
-    "http://localhost:5173",
-    "http://localhost:3000",
-    "capacitor://localhost",
-  ];
-  const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Vary": "Origin",
-  };
-}
-
 Deno.serve(async (req: Request) => {
-  const cors = corsHeaders(req.headers.get("Origin"));
-  const json = (body: unknown, status = 200) =>
-    new Response(JSON.stringify(body), {
-      status,
-      headers: { ...cors, "Content-Type": "application/json" },
-    });
+  const cors = buildCorsHeaders(req.headers.get("Origin"));
+  const json = (body: unknown, status = 200) => jsonResponse(body, status, cors);
 
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -76,7 +37,7 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const clientIp = (req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
+  const clientIp = getClientIp(req);
   const ipLimit = await checkDistributedRateLimit(adminClient, {
     key: `fn:phone-email-login:ip:${clientIp}`,
     limit: RATE_MAX_ATTEMPTS,
@@ -103,6 +64,8 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Valid email or 10-digit mobile number and password are required." }, 400);
   }
 
+  // Prevent account enumeration: return a uniform 401 response for email checks
+  // rather than distinguishing ACCOUNT_NOT_FOUND from INVALID_PASSWORD.
   if (normalizedEmail) {
     const emailLimit = await checkDistributedRateLimit(adminClient, {
       key: `fn:phone-email-login:email:${normalizedEmail}`,
@@ -114,28 +77,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Too many login attempts for this email. Please wait a minute." }, 429);
     }
 
-    const { data: emailProfile, error: emailLookupError } = await adminClient
-      .from("profiles")
-      .select("id")
-      .ilike("email", escapeLike(normalizedEmail))
-      .limit(1)
-      .maybeSingle();
-
-    if (emailLookupError) {
-      return json({ error: "Invalid login credentials" }, 401);
-    }
-
-    if (!emailProfile?.id) {
-      return json(
-        { error: "Account not found. Please create an account.", code: "ACCOUNT_NOT_FOUND" },
-        404
-      );
-    }
-
-    return json(
-      { error: "Incorrect password. Please try again.", code: "INVALID_PASSWORD" },
-      401
-    );
+    return json({ error: "Invalid login credentials", code: "INVALID_CREDENTIALS" }, 401);
   }
 
   const phoneLimit = await checkDistributedRateLimit(adminClient, {
@@ -148,12 +90,10 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Too many login attempts for this mobile number. Please wait a minute." }, 429);
   }
 
-  // Resolve candidate auth emails for this phone number without exposing PII on failure
+  // Resolve candidate auth emails for this phone number without exposing PII or account existence on failure
   const candidateEmails: string[] = [];
-  let accountExists = false;
-  let lookupFailed = false;
 
-  const { data: profileRow, error: phoneLookupError } = await adminClient
+  const { data: profileRow } = await adminClient
     .from("profiles")
     .select("id, email")
     .eq("phone", normalizedPhone)
@@ -161,10 +101,7 @@ Deno.serve(async (req: Request) => {
     .limit(1)
     .maybeSingle();
 
-  if (phoneLookupError) {
-    lookupFailed = true;
-  } else if (profileRow?.id) {
-    accountExists = true;
+  if (profileRow?.id) {
     const { data: authUserData } = await adminClient.auth.admin.getUserById(profileRow.id);
     if (authUserData?.user?.email) {
       candidateEmails.push(authUserData.user.email);
@@ -180,20 +117,6 @@ Deno.serve(async (req: Request) => {
   }
 
   const syntheticEmail = `${normalizedPhone}@${PHONE_AUTH_DOMAIN}`;
-  if (!accountExists) {
-    const { data: syntheticProfile, error: syntheticLookupError } = await adminClient
-      .from("profiles")
-      .select("id")
-      .eq("email", syntheticEmail)
-      .limit(1)
-      .maybeSingle();
-    if (syntheticLookupError) {
-      lookupFailed = true;
-    } else if (syntheticProfile?.id) {
-      accountExists = true;
-    }
-  }
-
   if (!candidateEmails.includes(syntheticEmail)) {
     candidateEmails.push(syntheticEmail);
   }
@@ -225,23 +148,9 @@ Deno.serve(async (req: Request) => {
         }
       }
     } catch {
-      // Try next candidate or return credentials error
+      // Try next candidate or return uniform credentials error
     }
   }
 
-  if (lookupFailed) {
-    return json({ error: "Invalid login credentials" }, 401);
-  }
-
-  if (!accountExists) {
-    return json(
-      { error: "Account not found. Please create an account.", code: "ACCOUNT_NOT_FOUND" },
-      404
-    );
-  }
-
-  return json(
-    { error: "Incorrect password. Please try again.", code: "INVALID_PASSWORD" },
-    401
-  );
+  return json({ error: "Invalid login credentials", code: "INVALID_CREDENTIALS" }, 401);
 });

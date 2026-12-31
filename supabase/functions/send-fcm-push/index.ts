@@ -1,117 +1,24 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 import webpush from "npm:web-push@3.6.7";
-import { checkDistributedRateLimit } from "../_shared/rateLimit.ts";
+import { checkDistributedRateLimit, getClientIp } from "../_shared/rateLimit.ts";
+import { buildCorsHeaders, FALLBACK_ADMIN_EMAILS as SHARED_ADMIN_EMAILS } from "../_shared/http.ts";
+import { getGoogleAccessToken } from "../_shared/googleOAuth.ts";
 
-const ALLOWED_ORIGINS = [
-  "https://dishapyq.online",
-  "https://www.dishapyq.online",
-  "https://localhost",
-  "http://localhost",
-  "capacitor://localhost",
-];
-
-function corsHeaders(origin: string | null): Record<string, string> {
-  let allow = ALLOWED_ORIGINS[0];
-  if (origin) {
-    if (ALLOWED_ORIGINS.includes(origin)) {
-      allow = origin;
-    } else {
-      try {
-        const u = new URL(origin);
-        const host = u.hostname.toLowerCase();
-        if (
-          ((u.protocol === "http:" || u.protocol === "https:") && (host === "localhost" || host === "127.0.0.1")) ||
-          (u.protocol === "https:" && (/^disha-pyq(-[a-z0-9-]+)?-zdpaliyal-9598s-projects\.vercel\.app$/i.test(host) || host === "dishapyq.online" || host.endsWith(".dishapyq.online")))
-        ) {
-          allow = origin;
-        }
-      } catch {}
-    }
-  }
-  return {
-    "Access-Control-Allow-Origin": allow,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Vary": "Origin",
-  };
-}
-
-function base64UrlEncode(input: Uint8Array | string): string {
-  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : input;
-  let binary = "";
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function pemToArrayBuffer(pem: string): ArrayBuffer {
-  const b64 = pem
-    .replace(/-----BEGIN PRIVATE KEY-----/g, "")
-    .replace(/-----END PRIVATE KEY-----/g, "")
-    .replace(/\s+/g, "");
-  const binary = atob(b64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes.buffer;
-}
-
-async function getGoogleAccessToken(serviceAccount: {
-  client_email: string;
-  private_key: string;
-  token_uri?: string;
-}): Promise<string> {
-  const now = Math.floor(Date.now() / 1000);
-  const header = base64UrlEncode(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const payload = base64UrlEncode(
-    JSON.stringify({
-      iss: serviceAccount.client_email,
-      scope: "https://www.googleapis.com/auth/firebase.messaging",
-      aud: serviceAccount.token_uri || "https://oauth2.googleapis.com/token",
-      iat: now,
-      exp: now + 3600,
-    })
-  );
-
-  const signingInput = `${header}.${payload}`;
-  const key = await crypto.subtle.importKey(
-    "pkcs8",
-    pemToArrayBuffer(serviceAccount.private_key),
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(signingInput));
-  const jwt = `${signingInput}.${base64UrlEncode(new Uint8Array(signature))}`;
-
-  const tokenResp = await fetch(serviceAccount.token_uri || "https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion: jwt,
-    }),
+const corsHeaders = (origin: string | null): Record<string, string> =>
+  buildCorsHeaders(origin, {
+    allowVercelPreview: true,
+    allowSubdomains: true,
+    allowLocalhostPorts: true,
   });
-  const tokenData = await tokenResp.json();
-  if (!tokenResp.ok || !tokenData.access_token) {
-    throw new Error(tokenData.error_description || tokenData.error || "Failed to mint Google OAuth access token");
-  }
-  return tokenData.access_token;
-}
 
-
+const FALLBACK_ADMIN_EMAILS = new Set(SHARED_ADMIN_EMAILS);
 
 // Distributed IP rate limit backed by Postgres check_rate_limit RPC
-// with safe in-memory fallback on transient DB errors.
+// with safe bounded in-memory fallback on transient DB errors.
 const rateLimitHits = new Map<string, { start: number; count: number }>();
 async function isRateLimitedIp(req: Request, limitPerMinute: number): Promise<boolean> {
-  const ip =
-    (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
-    req.headers.get("cf-connecting-ip") ||
-    "unknown";
+  const ip = getClientIp(req);
   const url = Deno.env.get("SUPABASE_URL") || "";
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   const admin = url && serviceKey ? createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
@@ -167,13 +74,6 @@ Deno.serve(async (req: Request) => {
       .eq("id", user.id)
       .maybeSingle();
 
-    const FALLBACK_ADMIN_EMAILS = new Set([
-      "jagdishpaliyaljat@gmail.com",
-      "jagdishpaliyaljat2003@gmail.com",
-      "zdpaliyal@gmail.com",
-      "kamleshchoudhary96022@gmail.com",
-      "disha2020prep@gmail.com",
-    ]);
     const userEmailLower = String(user.email || "").toLowerCase();
     const isSuspended = String(actor?.staff_status || "").toLowerCase() === "suspended";
 

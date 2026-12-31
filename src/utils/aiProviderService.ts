@@ -206,15 +206,18 @@ export async function callGeminiDirectRest(options: GeminiDirectRestOptions): Pr
 
 export async function fetchAvailableGeminiModels(apiKey: string): Promise<string[]> {
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`, {
-      headers: { "Content-Type": "application/json" }
+    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      }
     });
     if (!res.ok) return [];
     const data = await res.json();
     if (!Array.isArray(data?.models)) return [];
-    return data.models
-      .filter((m: any) => Array.isArray(m?.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
-      .map((m: any) => (m.name || "").replace(/^models\//, ""))
+    return (data.models as Array<{ name?: string; supportedGenerationMethods?: string[] }>)
+      .filter((m) => Array.isArray(m?.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+      .map((m) => (m.name || "").replace(/^models\//, ""))
       .filter(Boolean);
   } catch {
     return [];
@@ -607,10 +610,13 @@ export async function testAIKeyConnection({
         
         const runTestFetch = async (modelName: string, timeoutMs: number = CONNECTIVITY_TIMEOUT) => {
           return fetchWithAbort(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${cleanKey}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`,
             {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": cleanKey,
+              },
               body: JSON.stringify({
                 contents: [{ parts: [{ text: "Respond with 'OK' only." }] }],
                 generationConfig: { maxOutputTokens: 5, temperature: 0 }

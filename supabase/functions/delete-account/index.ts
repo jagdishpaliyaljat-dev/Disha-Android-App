@@ -1,70 +1,23 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import { buildCorsHeaders, jsonResponse } from "../_shared/http.ts";
+import { createIpRateLimiter } from "../_shared/rateLimit.ts";
 
-const DEFAULT_ORIGIN = (() => {
-  const raw = Deno.env.get("APP_URL") || Deno.env.get("SITE_URL") || "";
-  try {
-    if (raw) {
-      const u = new URL(raw.includes("://") ? raw : `https://${raw}`);
-      if (u.protocol === "https:") return u.origin;
-    }
-  } catch {}
-  return "https://dishapyq.online";
-})();
+// Per-instance bounded IP rate limit using trusted cf-connecting-ip / x-real-ip.
+const isRateLimitedIp = createIpRateLimiter(60_000, 5000);
 
-function corsHeaders(origin: string | null): Record<string, string> {
-  const allowed = [
-    DEFAULT_ORIGIN,
-    "https://dishapyq.online",
-    "https://www.dishapyq.online",
-    "https://app.dishapyq.online",
-    "https://localhost",
-    "http://localhost",
-    "capacitor://localhost",
-  ];
-  const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Vary": "Origin",
-  };
-}
-
-
-
-// Per-instance IP rate limit (E2E audit P1-3). In-memory map resets on cold
-// start — a defence-in-depth throttle against order/push spam, not a
-// distributed quota. Sibling of the admin-crm-config pattern.
-const rateLimitHits = new Map<string, { start: number; count: number }>();
-function isRateLimitedIp(req: Request, limitPerMinute: number): boolean {
-  const ip =
-    (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
-    req.headers.get("cf-connecting-ip") ||
-    "unknown";
-  const now = Date.now();
-  const entry = rateLimitHits.get(ip);
-  if (!entry || now - entry.start > 60_000) {
-    rateLimitHits.set(ip, { start: now, count: 1 });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > limitPerMinute;
-}
 Deno.serve(async (req: Request) => {
-  const cors = corsHeaders(req.headers.get("Origin"));
-  const json = (body: unknown, status = 200) =>
-    new Response(JSON.stringify(body), {
-      status,
-      headers: { ...cors, "Content-Type": "application/json" },
-    });
+  const cors = buildCorsHeaders(req.headers.get("Origin"));
+  const json = (body: unknown, status = 200) => jsonResponse(body, status, cors);
 
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (isRateLimitedIp(req, 5)) {
-    return new Response(JSON.stringify({ error: "Too many requests. Please try again shortly." }), {
-      status: 429,
-      headers: { ...cors, "Content-Type": "application/json", "Retry-After": "60" },
-    });
+    return jsonResponse(
+      { error: "Too many requests. Please try again shortly." },
+      429,
+      cors,
+      { "Retry-After": "60" }
+    );
   }
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
@@ -108,7 +61,8 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // Best-effort cancellation of any active Cashfree AutoPay subscriptions before deleting account
+  // Cancel active Cashfree AutoPay subscriptions BEFORE deleting the auth record
+  // so deleted users are never left with active recurring charges.
   try {
     const cashfreeAppId = (Deno.env.get("CASHFREE_APP_ID") || "").trim();
     const cashfreeSecret = (Deno.env.get("CASHFREE_SECRET_KEY") || "").trim();
@@ -126,34 +80,117 @@ Deno.serve(async (req: Request) => {
       ? "https://sandbox.cashfree.com/pg"
       : "https://api.cashfree.com/pg";
 
-    if (cashfreeAppId && cashfreeSecret) {
-      const { data: activeSubs } = await adminClient
-        .from("cashfree_subscriptions")
-        .select("subscription_id")
-        .eq("user_id", userId)
-        .in("status", ["ACTIVE", "BANK_APPROVAL_PENDING", "INITIALIZED"]);
+    const { data: activeSubs, error: subQueryErr } = await adminClient
+      .from("cashfree_subscriptions")
+      .select("subscription_id")
+      .eq("user_id", userId)
+      .in("status", ["ACTIVE", "BANK_APPROVAL_PENDING", "INITIALIZED"]);
 
+    if (subQueryErr) {
+      console.error("[delete-account] Subscription lookup failed:", subQueryErr.message);
+      return json(
+        {
+          error: "Could not verify AutoPay subscription status. Your account was not deleted. Please try again shortly.",
+          code: "AUTOPAY_LOOKUP_FAILED",
+        },
+        503
+      );
+    }
+
+    if ((activeSubs || []).length > 0) {
+      if (!cashfreeAppId || !cashfreeSecret) {
+        return json(
+          {
+            error: "Unable to cancel active AutoPay subscription right now. Please cancel AutoPay from Manage Subscription or contact support before deleting your account.",
+            code: "AUTOPAY_CANCEL_UNAVAILABLE",
+          },
+          503
+        );
+      }
+
+      const terminalStatuses = new Set([
+        "CANCELLED",
+        "COMPLETED",
+        "EXPIRED",
+        "CUSTOMER_CANCELLED",
+        "FAILED",
+        "INITIALIZED",
+        "PENDING",
+        "LINK_EXPIRED",
+      ]);
+      const cfHeaders = {
+        "Content-Type": "application/json",
+        "x-api-version": "2026-01-01",
+        "x-client-id": cashfreeAppId,
+        "x-client-secret": cashfreeSecret,
+      };
+      const failedSubs: string[] = [];
       for (const sub of activeSubs || []) {
         if (!sub?.subscription_id) continue;
+        const encodedId = encodeURIComponent(sub.subscription_id);
         try {
-          await fetch(`${cfBaseUrl}/subscriptions/${encodeURIComponent(sub.subscription_id)}/manage`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-api-version": "2026-01-01",
-              "x-client-id": cashfreeAppId,
-              "x-client-secret": cashfreeSecret,
-            },
-            body: JSON.stringify({ subscription_id: sub.subscription_id, action: "CANCEL" }),
-            signal: AbortSignal.timeout(10_000),
-          });
+          const cfRes = await fetch(
+            `${cfBaseUrl}/subscriptions/${encodedId}/manage`,
+            {
+              method: "POST",
+              headers: cfHeaders,
+              body: JSON.stringify({ subscription_id: sub.subscription_id, action: "CANCEL" }),
+              signal: AbortSignal.timeout(10_000),
+            }
+          );
+          if (!cfRes.ok) {
+            const errText = await cfRes.text().catch(() => "");
+            if (/already\s*(cancel|complet|expir)/i.test(errText) || cfRes.status === 404) {
+              continue;
+            }
+            // Verify authoritative gateway status so non-active/initialized mandates
+            // never permanently block Play Store account deletion.
+            const statusRes = await fetch(`${cfBaseUrl}/subscriptions/${encodedId}`, {
+              method: "GET",
+              headers: cfHeaders,
+              signal: AbortSignal.timeout(10_000),
+            }).catch(() => null);
+            if (statusRes?.status === 404) {
+              continue;
+            }
+            const statusPayload = statusRes?.ok ? await statusRes.json().catch(() => ({})) : null;
+            const liveStatus = String(statusPayload?.subscription_status || "").toUpperCase();
+            if (liveStatus && terminalStatuses.has(liveStatus)) {
+              continue;
+            }
+            console.error(
+              "[delete-account] Cashfree cancel failed:",
+              sub.subscription_id,
+              cfRes.status,
+              liveStatus || errText.slice(0, 200)
+            );
+            failedSubs.push(sub.subscription_id);
+          }
         } catch (cfCancelErr) {
-          console.warn("[delete-account] Cashfree subscription cancel warning:", cfCancelErr);
+          console.error("[delete-account] Cashfree subscription cancel error:", sub.subscription_id, cfCancelErr);
+          failedSubs.push(sub.subscription_id);
         }
+      }
+
+      if (failedSubs.length > 0) {
+        return json(
+          {
+            error: "Could not cancel your active AutoPay subscription. Your account was not deleted to prevent future billing. Please cancel AutoPay first or try again shortly.",
+            code: "AUTOPAY_CANCEL_FAILED",
+          },
+          502
+        );
       }
     }
   } catch (subLookupErr) {
-    console.warn("[delete-account] Subscription cleanup warning:", subLookupErr);
+    console.error("[delete-account] Subscription cleanup failed:", subLookupErr);
+    return json(
+      {
+        error: "Could not verify AutoPay subscription status. Your account was not deleted. Please try again shortly.",
+        code: "AUTOPAY_LOOKUP_FAILED",
+      },
+      503
+    );
   }
 
   // Best-effort cleanup of user-owned tables before deleting the auth record

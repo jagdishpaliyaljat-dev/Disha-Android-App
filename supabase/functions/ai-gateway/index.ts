@@ -1,16 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
-import { checkDistributedRateLimit } from "../_shared/rateLimit.ts";
-
-const DEFAULT_ORIGIN = "https://dishapyq.online";
-
-const FALLBACK_ADMIN_EMAILS = [
-  "jagdishpaliyaljat@gmail.com",
-  "jagdishpaliyaljat2003@gmail.com",
-  "zdpaliyal@gmail.com",
-  "kamleshchoudhary96022@gmail.com",
-  "disha2020prep@gmail.com",
-];
+import { checkDistributedRateLimit, getClientIp } from "../_shared/rateLimit.ts";
+import { buildCorsHeaders, FALLBACK_ADMIN_EMAILS } from "../_shared/http.ts";
+import { decryptSecret, encryptSecret, getEncryptionSecret } from "../_shared/secretCrypto.ts";
 
 const ALLOWED_PROVIDERS = new Set([
   "gemini",
@@ -21,26 +13,17 @@ const ALLOWED_PROVIDERS = new Set([
   "cliproxy",
 ]);
 
-function corsHeaders(origin: string | null): Record<string, string> {
-  const allowed = [
-    DEFAULT_ORIGIN,
-    "https://dishapyq.online",
-    "https://www.dishapyq.online",
-    "https://app.dishapyq.online",
-    "https://localhost",
-    "http://localhost",
-    "http://localhost:5173",
-    "http://localhost:3000",
-    "capacitor://localhost",
-  ];
-  const isPreviewOrigin = Boolean(origin && /^https:\/\/disha-pyq(-[a-z0-9-]+)?-zdpaliyal-9598s-projects\.vercel\.app$/.test(origin));
-  const allowOrigin = origin && (allowed.includes(origin) || isPreviewOrigin) ? origin : allowed[0];
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Vary": "Origin",
-  };
+const corsHeaders = (origin: string | null): Record<string, string> =>
+  buildCorsHeaders(origin, { allowVercelPreview: true });
+
+async function decryptKeyRow<T extends { api_key?: string | null }>(row: T): Promise<T> {
+  if (!row || !row.api_key) return row;
+  try {
+    return { ...row, api_key: await decryptSecret(row.api_key) };
+  } catch (err) {
+    console.error("[ai-gateway] Failed to decrypt stored API key:", err instanceof Error ? err.message : String(err));
+    return { ...row, api_key: "" };
+  }
 }
 
 function maskKey(key: string): string {
@@ -1276,7 +1259,7 @@ Deno.serve(async (req: Request) => {
                     return { rows: [] };
                   }),
               ]);
-              const keysData = keysRes.rows || [];
+              const keysData = await Promise.all((keysRes.rows || []).map((row: any) => decryptKeyRow(row)));
               const rot = rotRes?.rows?.[0] || null;
               console.log("[ai-gateway] key pool", `pg fetched ${keysData.length} ms ${Date.now() - startedAt}`);
               return { keys: keysData, rot };
@@ -1317,14 +1300,15 @@ Deno.serve(async (req: Request) => {
             } catch {}
           }
           if (!Array.isArray(keysData)) return null;
+          const decryptedKeys = await Promise.all(keysData.map((row: any) => decryptKeyRow(row)));
 
           let rot: any = null;
           if (rotRes && rotRes.ok) {
             const rotData = await rotRes.json().catch(() => null);
             rot = Array.isArray(rotData) ? rotData[0] || null : null;
           }
-          console.log("[ai-gateway] key pool", `rest fetched ${keysData.length} ms ${Date.now() - startedAt}`);
-          return { keys: keysData, rot };
+          console.log("[ai-gateway] key pool", `rest fetched ${decryptedKeys.length} ms ${Date.now() - startedAt}`);
+          return { keys: decryptedKeys, rot };
         } catch (e: any) {
           console.log("[ai-gateway] key pool", `error ${String(e?.name || "")} ${String(e?.message || e)} ms ${Date.now() - startedAt}`);
           return null;
@@ -1454,14 +1438,8 @@ Deno.serve(async (req: Request) => {
     }
 
     if (!rateLimitKey) {
-      const clientIp = String(
-        req.headers.get("cf-connecting-ip") ||
-        req.headers.get("x-real-ip") ||
-        req.headers.get("x-forwarded-for") ||
-        "guest"
-      )
-        .split(",")[0]
-        .trim() || "guest";
+      const ip = getClientIp(req);
+      const clientIp = ip === "unknown" ? "guest" : ip;
       rateLimitKey = `guest:${clientIp}`;
       rateLimitMax = GUEST_CHAT_MAX_REQ;
     }
@@ -2403,7 +2381,8 @@ Deno.serve(async (req: Request) => {
       if (aHealthy !== bHealthy) return aHealthy - bHealthy;
       return new Date(a.cooldown_until || 0).getTime() - new Date(b.cooldown_until || 0).getTime();
     };
-    const pool: any[] = (keyRows || []).filter((k: any) => k.api_key && k.status !== "auth_failed" && k.provider !== "cliproxy");
+    const decryptedRows = await Promise.all((keyRows || []).map((k: any) => decryptKeyRow(k)));
+    const pool: any[] = decryptedRows.filter((k: any) => k.api_key && k.status !== "auth_failed" && k.provider !== "cliproxy");
     const geminiAll = pool.filter((k: any) => k.provider === "gemini");
     const geminiActive = geminiAll.filter(isRecovered).sort(byRecoveryAndHealth);
     const geminiPool = geminiActive.length > 0
@@ -2929,20 +2908,28 @@ Deno.serve(async (req: Request) => {
       .order("priority", { ascending: true });
     if (error) return json({ error: "Failed to load AI configurations" }, 500);
 
-    const configs = (data || []).map((row: any) => ({
-      id: row.id,
-      name: row.name,
-      provider: row.provider,
-      apiKey: maskKey(row.api_key),
-      model: row.model,
-      enabled: row.enabled,
-      priority: row.priority,
-      status: row.status,
-      cooldownUntil: row.cooldown_until,
-      lastError: row.last_error,
-      requestCount: row.request_count,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
+    const configs = await Promise.all((data || []).map(async (row: any) => {
+      let plainKey = "";
+      try {
+        plainKey = await decryptSecret(row.api_key);
+      } catch (err) {
+        console.error("[ai-gateway] list_configs decrypt failed for key", row.id, err instanceof Error ? err.message : String(err));
+      }
+      return {
+        id: row.id,
+        name: row.name,
+        provider: row.provider,
+        apiKey: maskKey(plainKey),
+        model: row.model,
+        enabled: row.enabled,
+        priority: row.priority,
+        status: row.status,
+        cooldownUntil: row.cooldown_until,
+        lastError: row.last_error,
+        requestCount: row.request_count,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+      };
     }));
 
     return json({ configs }, 200);
@@ -2970,7 +2957,15 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
 
     const isMaskedInput = !rawKey || rawKey.includes("****") || rawKey.includes("••••");
-    const finalKey = !isMaskedInput ? rawKey : existing?.api_key;
+    let finalKey = rawKey;
+    if (isMaskedInput) {
+      try {
+        finalKey = await decryptSecret(existing?.api_key);
+      } catch (err) {
+        console.error("[ai-gateway] save_config decrypt failed:", err instanceof Error ? err.message : String(err));
+        return json({ error: "Stored API key could not be decrypted. Check AI_KEYS_ENCRYPTION_SECRET or re-enter the key." }, 500);
+      }
+    }
     if (!finalKey) {
       return json({ error: "API key is required" }, 400);
     }
@@ -2996,13 +2991,18 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    if (!getEncryptionSecret()) {
+      console.warn("[ai-gateway] AI_KEYS_ENCRYPTION_SECRET is not set; storing key without app-layer encryption.");
+    }
+    const storedApiKey = await encryptSecret(finalKey);
+
     const { error } = await adminClient
       .from("admin_ai_keys")
       .upsert({
         id,
         name,
         provider,
-        api_key: finalKey,
+        api_key: storedApiKey,
         model,
         enabled,
         priority,
@@ -3109,7 +3109,12 @@ Deno.serve(async (req: Request) => {
   }
 
   if (action === "test_key") {
-    let apiKey = typeof body.apiKey === "string" && !body.apiKey.includes("••••") ? body.apiKey.trim() : "";
+    let apiKey =
+      typeof body.apiKey === "string" &&
+      !body.apiKey.includes("••••") &&
+      !body.apiKey.includes("****")
+        ? body.apiKey.trim()
+        : "";
     let provider = String(body.provider || "").trim().toLowerCase();
     let model = String(body.model || "").trim();
 
@@ -3120,7 +3125,7 @@ Deno.serve(async (req: Request) => {
         .eq("id", String(body.configId))
         .maybeSingle();
       if (!cfg) return json({ success: false, error: "Saved configuration not found" }, 404);
-      apiKey = cfg.api_key;
+      apiKey = await decryptSecret(cfg.api_key).catch(() => "");
       provider = provider || String(cfg.provider || "").trim().toLowerCase();
       model = model || cfg.model;
     }
@@ -3180,7 +3185,12 @@ Deno.serve(async (req: Request) => {
 
   if (action === "list_provider_models") {
     const provider = String(body.provider || "gemini").trim().toLowerCase();
-    let apiKey = typeof body.apiKey === "string" && !body.apiKey.includes("••••") ? body.apiKey.trim() : "";
+    let apiKey =
+      typeof body.apiKey === "string" &&
+      !body.apiKey.includes("••••") &&
+      !body.apiKey.includes("****")
+        ? body.apiKey.trim()
+        : "";
 
     if (!apiKey) {
       const { data: keyRow } = await adminClient
@@ -3191,7 +3201,8 @@ Deno.serve(async (req: Request) => {
         .order("priority", { ascending: true })
         .limit(1)
         .maybeSingle();
-      apiKey = keyRow?.api_key || (provider === "gemini" ? (Deno.env.get("GEMINI_API_KEY") || "").trim() : "");
+      const decryptedRowKey = keyRow?.api_key ? await decryptSecret(keyRow.api_key).catch(() => "") : "";
+      apiKey = decryptedRowKey || (provider === "gemini" ? (Deno.env.get("GEMINI_API_KEY") || "").trim() : "");
     }
 
     if (!apiKey) {

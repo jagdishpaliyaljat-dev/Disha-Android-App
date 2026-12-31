@@ -64,13 +64,27 @@ function hasUnsafePathSequence(raw) {
 const RATE_WINDOW_MS = 60_000;
 const RATE_GLOBAL_MAX = 900; // generous: this proxy carries normal app traffic on ISP-blocked networks
 const RATE_AUTH_MAX = 60; // credential endpoints get a tighter bucket
+const MAX_RATE_ENTRIES = 10000;
 const ipHits = new Map();
+let lastSweepAt = 0;
 
 function isRateLimited(ip, bucket, maxRequests) {
   const key = `${bucket}:${ip}`;
   const now = Date.now();
   const entry = ipHits.get(key);
   if (!entry || now - entry.start > RATE_WINDOW_MS) {
+    if (ipHits.size >= MAX_RATE_ENTRIES) {
+      if (now - lastSweepAt >= Math.floor(RATE_WINDOW_MS / 4)) {
+        lastSweepAt = now;
+        for (const [k, v] of ipHits.entries()) {
+          if (now - v.start > RATE_WINDOW_MS) ipHits.delete(k);
+        }
+      }
+      if (ipHits.size >= MAX_RATE_ENTRIES) {
+        const oldestKey = ipHits.keys().next().value;
+        if (oldestKey !== undefined) ipHits.delete(oldestKey);
+      }
+    }
     ipHits.set(key, { start: now, count: 1 });
     return false;
   }
@@ -80,11 +94,16 @@ function isRateLimited(ip, bucket, maxRequests) {
 
 function clientIp(req) {
   const headers = req.headers || {};
-  return (
-    String(headers['cf-connecting-ip'] || '').trim() ||
-    String(headers['x-forwarded-for'] || '').split(',')[0].trim() ||
-    'unknown'
-  );
+  const cfIp = String(headers['cf-connecting-ip'] || '').trim();
+  if (cfIp) return cfIp;
+  const realIp = String(headers['x-real-ip'] || '').trim();
+  if (realIp) return realIp;
+  const xff = String(headers['x-forwarded-for'] || '');
+  if (xff) {
+    const parts = xff.split(',').map((s) => s.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
+  return String(req.socket?.remoteAddress || 'unknown').trim() || 'unknown';
 }
 
 export default async function handler(req, res) {

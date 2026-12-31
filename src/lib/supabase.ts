@@ -57,8 +57,10 @@ let preferSupabaseProxy = readInitialProxyPref();
  * profiles, subscription RPC) always fail (400 invalid UUID / 401), so
  * callers must treat it as "no user" and skip server sync entirely.
  */
+const SUPABASE_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function isRealUserId(id: unknown): id is string {
-  return typeof id === "string" && id.length >= 8 && id !== "guest";
+  return typeof id === "string" && id !== "guest" && SUPABASE_UUID_RE.test(id);
 }
 
 // In-memory circuit breaker: after repeated direct-path timeouts in this

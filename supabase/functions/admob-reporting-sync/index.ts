@@ -1,34 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
-import { checkDistributedRateLimit } from "../_shared/rateLimit.ts";
-
-const FALLBACK_ADMIN_EMAILS = [
-  "jagdishpaliyaljat@gmail.com",
-  "jagdishpaliyaljat2003@gmail.com",
-  "zdpaliyal@gmail.com",
-  "kamleshchoudhary96022@gmail.com",
-  "disha2020prep@gmail.com",
-];
+import { checkDistributedRateLimit, getClientIp } from "../_shared/rateLimit.ts";
+import { buildCorsHeaders, FALLBACK_ADMIN_EMAILS } from "../_shared/http.ts";
 
 function getCorsHeaders(req: Request) {
-  const defaultOrigin = Deno.env.get("APP_URL") || "https://dishapyq.online";
-  const allowed = [
-    defaultOrigin,
-    "https://dishapyq.online",
-    "https://www.dishapyq.online",
-    "https://app.dishapyq.online",
-    "https://localhost",
-    "http://localhost",
-    "capacitor://localhost",
-  ];
-  const origin = req.headers.get("origin");
-  const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Vary": "Origin",
-  };
+  return buildCorsHeaders(req.headers.get("origin"));
 }
 
 function mapAdMobFormat(rawFormat: string): string {
@@ -41,16 +17,11 @@ function mapAdMobFormat(rawFormat: string): string {
   return "banner";
 }
 
-
-
 // Distributed IP rate limit backed by Postgres check_rate_limit RPC
-// with safe in-memory fallback on transient DB errors.
+// with safe bounded in-memory fallback on transient DB errors.
 const rateLimitHits = new Map<string, { start: number; count: number }>();
 async function isRateLimitedIp(req: Request, limitPerMinute: number): Promise<boolean> {
-  const ip =
-    (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
-    req.headers.get("cf-connecting-ip") ||
-    "unknown";
+  const ip = getClientIp(req);
   const url = Deno.env.get("SUPABASE_URL") || "";
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   const admin = url && serviceKey ? createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } }) : null;

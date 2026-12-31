@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import { createIpRateLimiter } from "../_shared/rateLimit.ts";
 
 // Public HTTPS origin for CORS. Configure via APP_URL in Supabase secrets.
 const DEFAULT_ORIGIN = (() => {
@@ -36,24 +37,8 @@ function corsHeaders(origin: string | null): Record<string, string> {
 
 
 
-// Per-instance IP rate limit (E2E audit P1-3). In-memory map resets on cold
-// start — a defence-in-depth throttle against order/push spam, not a
-// distributed quota. Sibling of the admin-crm-config pattern.
-const rateLimitHits = new Map<string, { start: number; count: number }>();
-function isRateLimitedIp(req: Request, limitPerMinute: number): boolean {
-  const ip =
-    (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
-    req.headers.get("cf-connecting-ip") ||
-    "unknown";
-  const now = Date.now();
-  const entry = rateLimitHits.get(ip);
-  if (!entry || now - entry.start > 60_000) {
-    rateLimitHits.set(ip, { start: now, count: 1 });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > limitPerMinute;
-}
+// Per-instance bounded IP rate limit using trusted cf-connecting-ip / x-real-ip.
+const isRateLimitedIp = createIpRateLimiter(60_000, 5000);
 Deno.serve(async (req: Request) => {
   const cors = corsHeaders(req.headers.get("Origin"));
 
@@ -200,6 +185,7 @@ Deno.serve(async (req: Request) => {
           "x-client-id": cashfreeAppId,
           "x-client-secret": cashfreeSecret,
         },
+        signal: AbortSignal.timeout(10_000),
       });
       const cfSub = await cfSubRes.json().catch(() => ({}));
       const authStatus = String(cfSub.authorization_details?.authorization_status || "").toUpperCase();
@@ -254,6 +240,7 @@ Deno.serve(async (req: Request) => {
     const cfResponse = await fetch(`${baseUrl}/orders/${encodeURIComponent(orderId)}`, {
       method: "GET",
       headers: cfHeaders,
+      signal: AbortSignal.timeout(10_000),
     });
     const cfOrder = await cfResponse.json().catch(() => ({}));
 
@@ -280,6 +267,7 @@ Deno.serve(async (req: Request) => {
       const payRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(orderId)}/payments`, {
         method: "GET",
         headers: cfHeaders,
+        signal: AbortSignal.timeout(10_000),
       });
       if (payRes.ok) {
         const payList = await payRes.json().catch(() => []);

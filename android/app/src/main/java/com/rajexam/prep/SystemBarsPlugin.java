@@ -24,7 +24,8 @@ public class SystemBarsPlugin extends Plugin {
 
     @PluginMethod
     public void sync(PluginCall call) {
-        final String colorHex = call.getString("color", "#0F0B1F");
+        final String rawColorHex = call.getString("color", "#0F0B1F");
+        final String colorHex = (rawColorHex == null || rawColorHex.trim().isEmpty()) ? "#0F0B1F" : rawColorHex.trim();
         final boolean darkIcons = call.getBoolean("darkIcons", false);
 
         final int parsedColor;
@@ -35,14 +36,19 @@ public class SystemBarsPlugin extends Plugin {
             return;
         }
 
-        if (getActivity() == null) {
+        final android.app.Activity activity = getActivity();
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
             call.resolve();
             return;
         }
 
-        getActivity().runOnUiThread(() -> {
+        activity.runOnUiThread(() -> {
             try {
-                Window window = getActivity().getWindow();
+                if (activity.isFinishing() || activity.isDestroyed()) {
+                    call.resolve();
+                    return;
+                }
+                Window window = activity.getWindow();
                 if (window != null) {
                     View decorView = window.getDecorView();
                     if (decorView != null) {

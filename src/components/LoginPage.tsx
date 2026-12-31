@@ -475,52 +475,6 @@ export function LoginPage({
           if (error?.code === "INVALID_PASSWORD") {
             setConfigNotice("Incorrect password. Please try again or tap Forgot Password?");
           } else if (isInvalidCredentialsError(error.message)) {
-            if (
-              !handledByUnifiedEdge &&
-              parsedIdentifier?.kind === "email" &&
-              Boolean(supabaseUrl) &&
-              Boolean(supabaseAnonKey) &&
-              typeof edgeFetch === "function"
-            ) {
-              const checkController = typeof AbortController !== "undefined" ? new AbortController() : null;
-              const checkTimer = checkController ? setTimeout(() => checkController.abort(), 8000) : null;
-              try {
-                const checkRes = await edgeFetch(`${supabaseUrl}/functions/v1/phone-email-login`, {
-                  method: "POST",
-                  headers: {
-                    "Content-Type": "application/json",
-                    apikey: supabaseAnonKey!,
-                  },
-                  body: JSON.stringify({
-                    email: parsedIdentifier.authEmail,
-                    password,
-                  }),
-                  ...(checkController ? { signal: checkController.signal } : {}),
-                });
-                const checkPayload = await checkRes.json().catch(() => ({}));
-                if (checkRes.status === 404 && checkPayload?.code === "ACCOUNT_NOT_FOUND") {
-                  openSignupFromMissingAccount(parsedIdentifier);
-                  return;
-                }
-                if (checkRes.status === 401 && checkPayload?.code === "INVALID_PASSWORD") {
-                  setConfigNotice("Incorrect password. Please try again or tap Forgot Password?");
-                  setActionState(null);
-                  return;
-                }
-                if (checkRes.status === 429) {
-                  setConfigNotice(
-                    checkPayload?.error || "Too many login attempts. Please wait a minute and try again."
-                  );
-                  setActionState(null);
-                  return;
-                }
-              } catch {
-                // Fall back to safe generic message below when the lookup endpoint is unreachable
-              } finally {
-                if (checkTimer) clearTimeout(checkTimer);
-              }
-            }
-
             setConfigNotice("Incorrect email/mobile or password. If you don't have an account yet, switch to Sign up below.");
           } else {
             setConfigNotice(error.message || "Invalid credentials.");

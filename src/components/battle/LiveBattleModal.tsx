@@ -493,6 +493,8 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
     };
   }, []);
 
+  const handleJoinRoomRef = useRef<(targetCode?: string) => Promise<void>>(async () => {});
+
   // Auto direct join when room code is present in initialRoomCode or URL query
   useEffect(() => {
     try {
@@ -502,8 +504,8 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
       if (targetCode && targetCode.length >= 4) {
         setInputRoomCode(targetCode);
         setActiveTab("join");
-        if (phase === "initial") {
-          handleJoinRoom(targetCode);
+        if (phaseRef.current === "initial") {
+          void handleJoinRoomRef.current(targetCode);
         }
       }
     } catch {
@@ -1726,6 +1728,7 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
   );
 
   handleJoinScheduledBattleRef.current = handleJoinScheduledBattle;
+  handleJoinRoomRef.current = handleJoinRoom;
 
   // Load scheduled battles + subscribe to Realtime + 1s countdown & auto-start
   useEffect(() => {

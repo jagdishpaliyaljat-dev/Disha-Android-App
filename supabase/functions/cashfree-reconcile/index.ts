@@ -85,7 +85,10 @@ Deno.serve(async (req) => {
 
     for (const order of orders || []) {
       try {
-        const res = await fetch(`${cashfreeBase(env)}/orders/${encodeURIComponent(order.order_id)}`, { headers });
+        const res = await fetch(`${cashfreeBase(env)}/orders/${encodeURIComponent(order.order_id)}`, {
+          headers,
+          signal: AbortSignal.timeout(10_000),
+        });
         if (!res.ok) {
           result.errors++;
           continue;
@@ -100,7 +103,10 @@ Deno.serve(async (req) => {
         if (gwStatus === "PAID") {
           let paidPayment: any = null;
           try {
-            const pRes = await fetch(`${cashfreeBase(env)}/orders/${encodeURIComponent(order.order_id)}/payments`, { headers });
+            const pRes = await fetch(`${cashfreeBase(env)}/orders/${encodeURIComponent(order.order_id)}/payments`, {
+              headers,
+              signal: AbortSignal.timeout(10_000),
+            });
             if (pRes.ok) {
               const pList = await pRes.json().catch(() => []);
               if (Array.isArray(pList)) {

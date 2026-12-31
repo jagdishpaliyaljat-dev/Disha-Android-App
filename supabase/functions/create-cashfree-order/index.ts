@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import { createIpRateLimiter } from "../_shared/rateLimit.ts";
 
 // Fixed plans. Unknown ids are rejected rather than silently mapped to the
 // cheapest plan (which used to grant a 10-year "lifetime" subscription).
@@ -97,24 +98,8 @@ function isoAfterDays(days: number): string {
 
 
 
-// Per-instance IP rate limit (E2E audit P1-3). In-memory map resets on cold
-// start — a defence-in-depth throttle against order/push spam, not a
-// distributed quota. Sibling of the admin-crm-config pattern.
-const rateLimitHits = new Map<string, { start: number; count: number }>();
-function isRateLimitedIp(req: Request, limitPerMinute: number): boolean {
-  const ip =
-    (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()) ||
-    req.headers.get("cf-connecting-ip") ||
-    "unknown";
-  const now = Date.now();
-  const entry = rateLimitHits.get(ip);
-  if (!entry || now - entry.start > 60_000) {
-    rateLimitHits.set(ip, { start: now, count: 1 });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > limitPerMinute;
-}
+// Per-instance bounded IP rate limit using trusted cf-connecting-ip / x-real-ip.
+const isRateLimitedIp = createIpRateLimiter(60_000, 5000);
 Deno.serve(async (req: Request) => {
   const returnOrigins = configuredOrigins();
   // These localhost entries are for CORS responses ONLY (native WebView needs
@@ -584,6 +569,7 @@ Deno.serve(async (req: Request) => {
           "x-idempotency-key": crypto.randomUUID(),
         },
         body: JSON.stringify(subscriptionPayload),
+        signal: AbortSignal.timeout(15_000),
       });
       const cfData = await cfResponse.json().catch(() => ({}));
 
@@ -708,6 +694,7 @@ Deno.serve(async (req: Request) => {
         "x-client-secret": cashfreeSecret,
       },
       body: JSON.stringify(orderPayload),
+      signal: AbortSignal.timeout(15_000),
     });
     const cfData = await cfResponse.json().catch(() => ({}));
 

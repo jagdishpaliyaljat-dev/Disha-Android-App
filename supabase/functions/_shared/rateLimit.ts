@@ -25,6 +25,29 @@ interface RpcClientLike {
 }
 
 /**
+ * Extracts the trusted client IP from proxy headers.
+ * Prefers Cloudflare's `cf-connecting-ip` (set at the edge and not client-spoofable),
+ * then `x-real-ip`, then the last non-empty hop in `x-forwarded-for`.
+ */
+export function getClientIp(req: Request): string {
+  const cfIp = req.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp;
+
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+
+  const xff = req.headers.get("x-forwarded-for");
+  if (xff) {
+    const parts = xff.split(",").map((part) => part.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
+
+  return "unknown";
+}
+
+const lastSweepByMap = new WeakMap<Map<string, RateLimitEntry>, number>();
+
+/**
  * In-memory fixed-window fallback used when the Postgres RPC is unavailable.
  */
 export function checkInMemoryRateLimit(
@@ -38,14 +61,37 @@ export function checkInMemoryRateLimit(
   const entry = map.get(key);
   if (!entry || now - entry.start >= windowMs) {
     if (map.size >= maxEntries) {
-      const oldestKey = map.keys().next().value;
-      if (oldestKey !== undefined) map.delete(oldestKey);
+      const lastSweep = lastSweepByMap.get(map) ?? 0;
+      const sweepInterval = Math.max(1000, Math.floor(windowMs / 4));
+      if (now - lastSweep >= sweepInterval) {
+        lastSweepByMap.set(map, now);
+        for (const [existingKey, existing] of map.entries()) {
+          if (now - existing.start >= windowMs) {
+            map.delete(existingKey);
+          }
+        }
+      }
+      if (map.size >= maxEntries) {
+        const oldestKey = map.keys().next().value;
+        if (oldestKey !== undefined) map.delete(oldestKey);
+      }
     }
     map.set(key, { start: now, count: 1 });
     return true;
   }
   entry.count += 1;
   return entry.count <= limit;
+}
+
+/**
+ * Convenience helper for per-instance IP throttling backed by a bounded Map.
+ */
+export function createIpRateLimiter(windowMs = 60_000, maxEntries = 5000) {
+  const hits = new Map<string, RateLimitEntry>();
+  return (req: Request, limitPerWindow: number): boolean => {
+    const ip = getClientIp(req);
+    return !checkInMemoryRateLimit(hits, ip, limitPerWindow, windowMs, maxEntries);
+  };
 }
 
 /**
