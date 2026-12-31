@@ -1072,37 +1072,122 @@ function pickCaptionTrackFromList(
   return usable[0];
 }
 
-async function fetchCaptionTrackUrlFromWatchPage(videoId: string): Promise<string | null> {
+const VN_DURATION_CACHE_TTL_MS = 10 * 60 * 1000;
+const VN_EMPTY_DURATION_CACHE_TTL_MS = 60 * 1000;
+const VN_VIDEO_SLICE_SECONDS = 480; // 8-minute slices fit comfortably inside the 128s Edge wall budget.
+
+function cacheDurationSec(videoId: string, durationSec: number): void {
+  const safeDur = Number.isFinite(durationSec) && durationSec > 0 ? Math.floor(durationSec) : 0;
+  const cache: Map<string, { sec: number; exp: number }> =
+    ((globalThis as any).__vnDurationCache ||= new Map());
+  if (cache.size >= VN_TRANSCRIPT_CACHE_MAX) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey) cache.delete(oldestKey);
+  }
+  cache.set(videoId, {
+    sec: safeDur,
+    exp: Date.now() + (safeDur > 0 ? VN_DURATION_CACHE_TTL_MS : VN_EMPTY_DURATION_CACHE_TTL_MS),
+  });
+}
+
+function getCachedDurationSec(videoId: string): number | null {
+  const cache: Map<string, { sec: number; exp: number }> | undefined =
+    (globalThis as any).__vnDurationCache;
+  const hit = cache?.get(videoId);
+  if (hit && hit.exp > Date.now()) return hit.sec;
+  return null;
+}
+
+async function fetchYoutubePlayerInfo(videoId: string): Promise<{ durationSec: number; captionUrl: string | null }> {
+  try {
+    const res = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": "com.google.android.youtube/19.29.37 (Linux; U; Android 13) gzip",
+      },
+      body: JSON.stringify({
+        videoId,
+        context: {
+          client: {
+            clientName: "ANDROID",
+            clientVersion: "19.29.37",
+            androidSdkVersion: 33,
+            hl: "hi",
+            gl: "IN",
+          },
+        },
+      }),
+      signal: AbortSignal.timeout(6_000),
+    });
+    if (!res.ok) {
+      console.warn(`[video_notes] innertube player HTTP ${res.status} for ${videoId}`);
+      return { durationSec: 0, captionUrl: null };
+    }
+    const data = await res.json().catch(() => null) as any;
+    const rawLen = Number(data?.videoDetails?.lengthSeconds || 0);
+    const durationSec = Number.isFinite(rawLen) && rawLen > 0 ? Math.floor(rawLen) : 0;
+    const tracks = data?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
+    const captionUrl = Array.isArray(tracks) ? pickCaptionTrackFromList(tracks)?.baseUrl || null : null;
+    if (durationSec > 0) cacheDurationSec(videoId, durationSec);
+    return { durationSec, captionUrl };
+  } catch (err: any) {
+    console.warn(`[video_notes] innertube player error for ${videoId}:`, String(err?.message || err));
+    return { durationSec: 0, captionUrl: null };
+  }
+}
+
+async function fetchWatchPageInfo(videoId: string): Promise<{ durationSec: number; captionUrl: string | null }> {
   try {
     const res = await fetch(`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}&hl=en`, {
       headers: {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
         "Accept-Language": "hi-IN,hi;q=0.9,en-US;q=0.8,en;q=0.7",
       },
-      signal: AbortSignal.timeout(5_000),
+      signal: AbortSignal.timeout(7_000),
     });
     if (!res.ok) {
-      console.warn(`[video_notes] watch page caption fallback HTTP ${res.status} for ${videoId}`);
-      return null;
+      console.warn(`[video_notes] watch page fallback HTTP ${res.status} for ${videoId}`);
+      return { durationSec: 0, captionUrl: null };
     }
     const html = await res.text();
+    let durationSec = 0;
+    const lenMatch = /"lengthSeconds"\s*:\s*"(\d+)"/.exec(html) || /"approxDurationMs"\s*:\s*"(\d+)"/.exec(html);
+    if (lenMatch?.[1]) {
+      const parsedLen = Number(lenMatch[1]);
+      if (Number.isFinite(parsedLen) && parsedLen > 0) {
+        durationSec = lenMatch[0].includes("approxDurationMs")
+          ? Math.floor(parsedLen / 1000)
+          : Math.floor(parsedLen);
+      }
+    }
+    if (durationSec > 0) cacheDurationSec(videoId, durationSec);
+    let captionUrl: string | null = null;
     const match = /"captionTracks"\s*:\s*(\[[\s\S]*?\])\s*,\s*"(?:audioTracks|translationLanguages|defaultAudioTrackIndex)"/.exec(html);
-    if (!match?.[1]) return null;
-    const parsed = JSON.parse(match[1]) as Array<{ baseUrl?: string; languageCode?: string; kind?: string }>;
-    if (!Array.isArray(parsed)) return null;
-    return pickCaptionTrackFromList(parsed)?.baseUrl || null;
+    if (match?.[1]) {
+      try {
+        const parsed = JSON.parse(match[1]) as Array<{ baseUrl?: string; languageCode?: string; kind?: string }>;
+        if (Array.isArray(parsed)) {
+          captionUrl = pickCaptionTrackFromList(parsed)?.baseUrl || null;
+        }
+      } catch {}
+    }
+    return { durationSec, captionUrl };
   } catch (err: any) {
-    console.warn(`[video_notes] watch page caption fallback failed for ${videoId}:`, String(err?.message || err));
-    return null;
+    console.warn(`[video_notes] watch page fallback failed for ${videoId}:`, String(err?.message || err));
+    return { durationSec: 0, captionUrl: null };
   }
 }
 
-async function fetchVideoTranscript(videoId: string): Promise<string> {
+async function fetchVideoTranscriptAndDuration(videoId: string): Promise<{ transcript: string; durationSec: number }> {
   const cache: Map<string, { text: string; exp: number }> =
     ((globalThis as any).__vnTranscriptCache ||= new Map());
   const hit = cache.get(videoId);
+  const cachedDur = getCachedDurationSec(videoId);
   if (hit && hit.exp > Date.now()) {
-    return hit.text;
+    if (hit.text.trim() || cachedDur !== null) {
+      return { transcript: hit.text, durationSec: cachedDur || 0 };
+    }
   }
   const cacheSet = (text: string, ttlMs: number) => {
     if (cache.size >= VN_TRANSCRIPT_CACHE_MAX) {
@@ -1111,12 +1196,13 @@ async function fetchVideoTranscript(videoId: string): Promise<string> {
     }
     cache.set(videoId, { text, exp: Date.now() + ttlMs });
   };
+  let knownDurationSec = cachedDur || 0;
   try {
     let baseUrl: string | null = null;
     try {
       const listRes = await fetch(`https://www.youtube.com/api/timedtext?v=${encodeURIComponent(videoId)}&type=list`, {
         headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36" },
-        signal: AbortSignal.timeout(4_000),
+        signal: AbortSignal.timeout(6_000),
       });
       if (listRes.ok) {
         const xml = await listRes.text();
@@ -1128,12 +1214,25 @@ async function fetchVideoTranscript(videoId: string): Promise<string> {
       console.warn(`[video_notes] timedtext list error for ${videoId}:`, String(err?.message || err));
     }
 
-    if (!baseUrl) {
-      baseUrl = await fetchCaptionTrackUrlFromWatchPage(videoId);
+    if (!baseUrl || knownDurationSec === 0) {
+      const playerInfo = await fetchYoutubePlayerInfo(videoId);
+      if (playerInfo.durationSec > 0) knownDurationSec = playerInfo.durationSec;
+      if (!baseUrl && playerInfo.captionUrl) baseUrl = playerInfo.captionUrl;
     }
+
+    if (!baseUrl || knownDurationSec === 0) {
+      const watchInfo = await fetchWatchPageInfo(videoId);
+      if (watchInfo.durationSec > 0) knownDurationSec = watchInfo.durationSec;
+      if (!baseUrl && watchInfo.captionUrl) baseUrl = watchInfo.captionUrl;
+    }
+
+    if (knownDurationSec === 0) {
+      cacheDurationSec(videoId, 0);
+    }
+
     if (!baseUrl) {
       cacheSet("", VN_EMPTY_TRANSCRIPT_CACHE_TTL_MS);
-      return "";
+      return { transcript: "", durationSec: knownDurationSec };
     }
     const trackUrl = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}fmt=json3`;
     const trackRes = await fetch(trackUrl, {
@@ -1143,7 +1242,7 @@ async function fetchVideoTranscript(videoId: string): Promise<string> {
     if (!trackRes.ok) {
       console.warn(`[video_notes] timedtext track HTTP ${trackRes.status} for ${videoId}`);
       cacheSet("", VN_EMPTY_TRANSCRIPT_CACHE_TTL_MS);
-      return "";
+      return { transcript: "", durationSec: knownDurationSec };
     }
     const json = await trackRes.json().catch(() => null);
     // Keep the FULL transcript (no 2-hour / 120k-char cut!) so chunked mode
@@ -1154,23 +1253,28 @@ async function fetchVideoTranscript(videoId: string): Promise<string> {
     } else {
       cacheSet("", VN_EMPTY_TRANSCRIPT_CACHE_TTL_MS);
     }
-    return finalTranscript;
+    return { transcript: finalTranscript, durationSec: knownDurationSec };
   } catch (err: any) {
     console.warn(`[video_notes] fetchVideoTranscript error for ${videoId}:`, String(err?.message || err));
-    return "";
+    return { transcript: "", durationSec: knownDurationSec };
   }
+}
+
+async function fetchVideoTranscript(videoId: string): Promise<string> {
+  const { transcript } = await fetchVideoTranscriptAndDuration(videoId);
+  return transcript;
 }
 
 /**
  * Splits a timestamped transcript into fixed-size time chunks (default
- * 12 minutes). Live-verified 2026-12-15: a single synchronous generation
+ * 10 minutes). Live-verified 2026-12-15: a single synchronous generation
  * for a whole lecture exceeds the Edge Function wall-clock limit
  * (HTTP 546 WORKER_RESOURCE_LIMIT at ~150s), so the client orchestrates
  * one gateway call per chunk and merges the pieces. Segmentation is
  * deterministic (absolute time boundaries), so every chunk call of a
  * generation re-derives the identical split from the same captions.
  */
-function splitTranscriptChunks(transcript: string, chunkMinutes = 12): string[] {
+function splitTranscriptChunks(transcript: string, chunkMinutes = 10): string[] {
   if (!transcript.trim()) return [];
   const chunkSec = Math.max(60, chunkMinutes * 60);
   const buckets = new Map<number, string[]>();
@@ -1198,6 +1302,18 @@ function splitTranscriptChunks(transcript: string, chunkMinutes = 12): string[] 
     buckets.get(b)!.push(...fallbackBucket);
   }
   return [...buckets.entries()].sort((a, b) => a[0] - b[0]).map(([, lines]) => lines.join("\n")).filter((c) => c.trim());
+}
+
+/** Deterministically splits a single chunk transcript into equal line sub-parts when auto-halving on timeout/MAX_TOKENS. */
+function sliceChunkSubPart(chunkText: string, subIndex: number, subTotal: number): string {
+  if (subTotal <= 1) return chunkText;
+  const lines = chunkText.split("\n").filter((l) => l.trim());
+  if (lines.length <= 2) return chunkText;
+  const partSize = Math.ceil(lines.length / subTotal);
+  const start = Math.min(lines.length - 1, Math.max(0, subIndex * partSize));
+  const end = Math.min(lines.length, start + partSize);
+  const sliced = lines.slice(start, end).join("\n");
+  return sliced.trim() ? sliced : chunkText;
 }
 
 function videoIdFromAnyUrl(raw: string): string {
@@ -2185,9 +2301,13 @@ Deno.serve(async (req: Request) => {
     const vnRateKey = `user:${vnUser.id}`;
 
     // Modes: "full" = one-shot (native Gemini or transcript fallback),
-    // "plan" = report caption chunks, "chunk" = generate one chunk.
-    const vnMode = body.mode === "plan" || body.mode === "chunk" ? String(body.mode) : "full";
-    const vnIsChunkCall = vnMode === "chunk";
+    // "plan" = report caption chunks or video slices, "chunk" = one caption chunk,
+    // "video_slice" = one time-bounded Gemini video slice via videoMetadata.
+    const vnMode =
+      body.mode === "plan" || body.mode === "chunk" || body.mode === "video_slice"
+        ? String(body.mode)
+        : "full";
+    const vnIsChunkCall = vnMode === "chunk" || vnMode === "video_slice";
     const vnIsPlanCall = vnMode === "plan";
 
     // Friendly per-minute burst guard (allows immediate retries after an error
@@ -2526,9 +2646,18 @@ Deno.serve(async (req: Request) => {
     // "plan" reports how many caption chunks the video splits into;
     // "chunk" generates notes for exactly one chunk with any pool provider
     // (text in, JSON out — fits comfortably inside the time limit).
+    const vnThinkingConfig = (mName: string): Record<string, unknown> => {
+      if (/^gemini-3\./i.test(mName) || mName === "gemini-flash-lite-latest") {
+        return { thinkingConfig: { thinkingLevel: "MINIMAL" } };
+      }
+      return { thinkingConfig: { thinkingBudget: 0 } };
+    };
+
     if (vnMode === "plan") {
-      const transcript = vnVideoId ? await fetchVideoTranscript(vnVideoId) : "";
-      const chunks = splitTranscriptChunks(transcript);
+      const { transcript, durationSec: fetchedDurationSec } = vnVideoId
+        ? await fetchVideoTranscriptAndDuration(vnVideoId)
+        : { transcript: "", durationSec: 0 };
+      const chunks = splitTranscriptChunks(transcript, 10);
       let maxTsSec = 0;
       if (transcript) {
         const tsMatches = transcript.matchAll(/^\[(\d+):(\d{2})\]/gm);
@@ -2537,42 +2666,73 @@ Deno.serve(async (req: Request) => {
           if (sec > maxTsSec) maxTsSec = sec;
         }
       }
-      const durationSec = maxTsSec > 0 ? maxTsSec + 20 : 0;
-      const waves = chunks.length > 0 ? Math.ceil(chunks.length / 3) : 1;
-      const estimatedSec = chunks.length > 0 ? Math.max(20, waves * 28) : 45;
+      const clientHintDur =
+        typeof body.durationSec === "number" && Number.isFinite(body.durationSec) && body.durationSec > 0
+          ? Math.floor(body.durationSec)
+          : 0;
+      const durationSec = Math.max(fetchedDurationSec, maxTsSec > 0 ? maxTsSec + 20 : 0, clientHintDur);
+      const hasCaptions = chunks.length > 0;
+      const geminiAvailable = geminiPool.length > 0;
+      const chunkMode = hasCaptions
+        ? "transcript"
+        : geminiAvailable
+          ? (durationSec > 0 ? "video_slice" : "probe_slice")
+          : "full";
+      const sliceCount =
+        !hasCaptions && durationSec > 0
+          ? Math.max(1, Math.ceil(durationSec / VN_VIDEO_SLICE_SECONDS))
+          : 0;
+      const effectiveChunkCount = hasCaptions ? chunks.length : sliceCount;
+      const waves = effectiveChunkCount > 0 ? Math.ceil(effectiveChunkCount / 3) : 1;
+      const estimatedSec = hasCaptions
+        ? Math.max(18, waves * 26)
+        : effectiveChunkCount > 0
+          ? Math.max(22, waves * 34)
+          : 45;
       return json({
-        hasCaptions: chunks.length > 0,
-        chunkCount: chunks.length,
-        chunkMinutes: 12,
+        hasCaptions,
+        chunkMode,
+        chunkCount: effectiveChunkCount,
+        chunkMinutes: hasCaptions ? 10 : Math.round(VN_VIDEO_SLICE_SECONDS / 60),
+        sliceSeconds: VN_VIDEO_SLICE_SECONDS,
         durationSec,
         estimatedSec,
-        geminiAvailable: geminiPool.length > 0,
+        geminiAvailable,
         unlimitedByCoins: true,
       }, 200);
     }
+
     if (vnMode === "chunk") {
       const chunkIndex = typeof body.chunkIndex === "number" && Number.isFinite(body.chunkIndex)
         ? Math.floor(body.chunkIndex) : -1;
       const expectedTotal = typeof body.chunkCount === "number" && Number.isFinite(body.chunkCount)
         ? Math.floor(body.chunkCount) : 0;
+      const subIndex = typeof body.subIndex === "number" && Number.isFinite(body.subIndex)
+        ? Math.max(0, Math.floor(body.subIndex)) : 0;
+      const subTotal = typeof body.subTotal === "number" && Number.isFinite(body.subTotal)
+        ? Math.min(8, Math.max(1, Math.floor(body.subTotal))) : 1;
       const transcript = vnVideoId ? await fetchVideoTranscript(vnVideoId) : "";
-      const chunks = splitTranscriptChunks(transcript);
+      const chunks = splitTranscriptChunks(transcript, 10);
       if (!chunks.length) {
         return json({ error: "Is video ke captions nahi mile — chunk notes ke liye captions zaroori hain." }, 400);
       }
       if (chunkIndex < 0 || chunkIndex >= chunks.length) {
         return json({ error: `Galat chunk index (${chunkIndex}/${chunks.length}).` }, 400);
       }
-      const chunkPrompt = `${prompt}\n\nVIDEO TRANSCRIPT — HISSAY ${chunkIndex + 1} (sirf isi hisse ke notes banao; har line ke shuru me [m:ss] timestamp hai, use seconds me badal kar sections/MCQ timestamps me istemal karo):\n${chunks[chunkIndex]}`;
+      const chunkBody = sliceChunkSubPart(chunks[chunkIndex], subIndex, subTotal);
+      const partLabel = subTotal > 1 ? `${chunkIndex + 1}.${subIndex + 1}/${subTotal}` : `${chunkIndex + 1}`;
+      const chunkPrompt = `${prompt}\n\nVIDEO TRANSCRIPT — HISSAY ${partLabel} (sirf isi hisse ke notes banao; har line ke shuru me [m:ss] timestamp hai, use seconds me badal kar sections/MCQ timestamps me istemal karo):\n${chunkBody}`;
       const orderedPool = [...geminiPool, ...otherPool];
       let chunkLastError = "Koi bhi Admin API key is hisse ke liye jawab nahi de payi.";
       let chunkLastStatus = 502;
       let chunkTruncated = false;
+      let chunkTimedOut = false;
       for (const candidate of orderedPool) {
         const remainingMs = VN_WALL_BUDGET_MS - (Date.now() - t0);
         if (remainingMs < 12_000) {
           chunkLastError = "Video ka yeh hissa bahut slow tha — time limit aa gaya.";
           chunkLastStatus = 504;
+          chunkTimedOut = true;
           break;
         }
         try {
@@ -2586,8 +2746,8 @@ Deno.serve(async (req: Request) => {
             jsonMode: true,
             fastJson: true,
             responseSchema: candidate.provider === "gemini" ? responseSchema : null,
-            timeoutMs: Math.min(90_000, remainingMs),
-            maxOutputTokens: 16_384,
+            timeoutMs: Math.min(70_000, remainingMs),
+            maxOutputTokens: Math.min(maxOutputTokens, 16_384),
           });
           if (!result.text?.trim()) continue;
           if (result.truncated) {
@@ -2601,9 +2761,11 @@ Deno.serve(async (req: Request) => {
           const isFinalChunk = expectedTotal > 0 ? chunkIndex >= expectedTotal - 1 : chunkIndex >= chunks.length - 1;
           const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
             userId: telemetryUserId, userName: telemetryUserName, provider: candidate.provider, model: result.model,
-            queryType: isFinalChunk ? "video_notes" : "video_notes_chunk", prompt: vnPromptLabel, responseText: result.text, usage,
+            queryType: isFinalChunk && subIndex >= subTotal - 1 ? "video_notes" : "video_notes_chunk",
+            prompt: vnPromptLabel, responseText: result.text, usage,
             latencyMs: Date.now() - t0, status: "success", firstTokenMs: null, attempts: 1,
           });
+          // Charge by parent chunkIndex so auto-halved sub-parts never double-charge.
           const charge = await chargeVideoNotesCoin(`chunk_${chunkIndex}`);
           return json({
             text: result.text, model: result.model, provider: candidate.provider, usage, serverTelemetryLogged,
@@ -2613,6 +2775,7 @@ Deno.serve(async (req: Request) => {
         } catch (err: any) {
           const st = Number(err?.status || 500);
           chunkLastError = String(err?.message || chunkLastError);
+          chunkTimedOut = chunkTimedOut || st === 504 || /timed?\s*out|TimeoutError|AbortError/i.test(chunkLastError);
           chunkLastStatus = st === 504 ? 504 : 502;
           // Do NOT poison healthy keys on timeouts or schema/video 400s.
           if (st === 401 || st === 403 || st === 429) {
@@ -2623,16 +2786,253 @@ Deno.serve(async (req: Request) => {
       }
       return json({
         error: chunkLastError,
-        ...(chunkTruncated ? { code: "OUTPUT_TRUNCATED" } : {}),
+        ...(chunkTruncated
+          ? { code: "OUTPUT_TRUNCATED", retrySmaller: true }
+          : chunkTimedOut
+            ? { code: "SLICE_TIMEOUT", retrySmaller: true }
+            : {}),
       }, chunkLastStatus);
     }
 
-    const vnThinkingConfig = (mName: string): Record<string, unknown> => {
-      if (/^gemini-3\./i.test(mName) || mName === "gemini-flash-lite-latest") {
-        return { thinkingConfig: { thinkingLevel: "MINIMAL" } };
+    if (vnMode === "video_slice") {
+      if (geminiPool.length === 0) {
+        return json({
+          code: "SERVER_AI_NOT_CONFIGURED",
+          error: "Captionless video slicing ke liye Gemini key zaroori hai. Admin panel me ek Gemini key ON karo.",
+        }, 503);
       }
-      return { thinkingConfig: { thinkingBudget: 0 } };
-    };
+      const startSec = typeof body.startSec === "number" && Number.isFinite(body.startSec)
+        ? Math.max(0, Math.floor(body.startSec)) : -1;
+      const endSec = typeof body.endSec === "number" && Number.isFinite(body.endSec)
+        ? Math.floor(body.endSec) : -1;
+      if (startSec < 0 || endSec <= startSec || (endSec - startSec) > 900) {
+        return json({ error: `Galat video slice range (${startSec}s - ${endSec}s).` }, 400);
+      }
+      const slicePrompt = `${prompt}\n\nVIDEO TIME SLICE: Watch ONLY from ${captionClock(startSec)} (${startSec}s) to ${captionClock(endSec)} (${endSec}s) of this video. Report startTime and timestamp as absolute integer SECONDS from the beginning of the full video (between ${startSec} and ${endSec}). Ignore content outside this window.`;
+      const sliceMaxTokens = Math.min(maxOutputTokens, 16_384);
+      let sliceLastError = "Video ka yeh hissa generate nahi ho paya.";
+      let sliceLastStatus = 502;
+      let sliceTruncated = false;
+      let sliceTimedOut = false;
+      let sliceVideoUnsupported = false;
+      let sliceMetaUnsupported = false;
+      let sliceProvider = "gemini";
+      let sliceModel = "";
+
+      for (const candidate of geminiPool) {
+        const remainingForCandidate = VN_WALL_BUDGET_MS - (Date.now() - t0);
+        if (remainingForCandidate < 12_000) {
+          sliceTimedOut = true;
+          sliceLastStatus = 504;
+          sliceLastError = "Video ka yeh hissa slow tha — chhote slice me dobara koshish hogi.";
+          break;
+        }
+        const preferred = String(candidate.model || "").trim();
+        const modelAttempts = Array.from(new Set([
+          preferred && !/^gemini-(?:1\.|2\.0)/i.test(preferred) ? preferred : "gemini-3.5-flash-lite",
+          "gemini-3.5-flash-lite",
+          "gemini-flash-latest",
+        ]));
+        let stopSlice = false;
+        for (let mi = 0; mi < modelAttempts.length; mi++) {
+          const remainingMs = VN_WALL_BUDGET_MS - (Date.now() - t0);
+          if (remainingMs < 12_000) {
+            sliceTimedOut = true;
+            sliceLastStatus = 504;
+            sliceLastError = "Video ka yeh hissa slow tha — chhote slice me dobara koshish hogi.";
+            stopSlice = true;
+            break;
+          }
+          const mName = modelAttempts[mi];
+          const hasMoreAttempts = mi < modelAttempts.length - 1;
+          const attemptTimeoutMs = hasMoreAttempts
+            ? Math.min(65_000, remainingMs)
+            : Math.min(95_000, remainingMs);
+          const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`;
+          const makeSliceBody = (includeFastThinking: boolean) => JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{
+              role: "user",
+              parts: [
+                {
+                  fileData: { fileUri: canonicalVideoUrl },
+                  videoMetadata: { startOffset: `${startSec}s`, endOffset: `${endSec}s` },
+                },
+                { text: slicePrompt },
+              ],
+            }],
+            generationConfig: {
+              temperature: 0.35, topP: 0.95, maxOutputTokens: sliceMaxTokens,
+              responseMimeType: "application/json", responseSchema,
+              ...(includeFastThinking ? vnThinkingConfig(mName) : {}),
+            },
+          });
+          let sliceBody = makeSliceBody(true);
+          let res: Response;
+          try {
+            res = await fetch(geminiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-goog-api-key": candidate.api_key },
+              signal: AbortSignal.timeout(attemptTimeoutMs),
+              body: sliceBody,
+            });
+            if (res.status === 400) {
+              const peek = await res.clone().json().catch(() => null) as any;
+              const peekMsg = String(peek?.error?.message || "");
+              const isKey400 = /api key not valid|api_key_invalid|api key expired|api_key_service_blocked/i.test(peekMsg);
+              const isMetaUnsupported = /video_?metadata|unknown name|cannot find field|not supported for youtube/i.test(peekMsg);
+              const isOffsetPastEnd = startSec > 0 && !isMetaUnsupported && /offset|duration|length|out of range|start_?offset|invalid argument/i.test(peekMsg);
+              const isToken400 = /exceeds the maximum number of tokens|input token count|context length/i.test(peekMsg);
+              const leftMs = VN_WALL_BUDGET_MS - (Date.now() - t0);
+              if (!isKey400 && !isToken400 && !isOffsetPastEnd && !isMetaUnsupported && leftMs >= 10_000) {
+                sliceBody = makeSliceBody(false);
+                res = await fetch(geminiUrl, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json", "x-goog-api-key": candidate.api_key },
+                  signal: AbortSignal.timeout(Math.min(75_000, leftMs)),
+                  body: sliceBody,
+                });
+              }
+            }
+            if (res.status === 400 || res.status === 401 || res.status === 403) {
+              const peek = await res.clone().json().catch(() => null) as any;
+              const peekMsg = String(peek?.error?.message || "");
+              const keyRejected = res.status !== 400 || /api key not valid|api_key_invalid|api key expired/i.test(peekMsg);
+              const leftMs = VN_WALL_BUDGET_MS - (Date.now() - t0);
+              if (keyRejected && leftMs >= 10_000) {
+                res = await fetch(geminiUrl, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json", Authorization: `Bearer ${candidate.api_key}` },
+                  signal: AbortSignal.timeout(Math.min(75_000, leftMs)),
+                  body: sliceBody,
+                });
+              }
+            }
+          } catch (fetchErr: any) {
+            const msg = String(fetchErr?.message || "Video slice timed out");
+            const isTimeout = /timed?\s*out|TimeoutError|AbortError/i.test(msg);
+            sliceLastError = msg;
+            sliceProvider = "gemini";
+            sliceModel = mName;
+            sliceLastStatus = isTimeout ? 504 : 502;
+            sliceTimedOut = sliceTimedOut || isTimeout;
+            if (isTimeout && VN_WALL_BUDGET_MS - (Date.now() - t0) < 25_000) {
+              stopSlice = true;
+              break;
+            }
+            continue;
+          }
+          const data = await res.json().catch(() => null);
+          if (!res.ok) {
+            const rawErrMsg = data?.error?.message || `Gemini HTTP ${res.status}`;
+            // If this Gemini model does not accept videoMetadata on YouTube URLs,
+            // try the next model without poisoning keys — and if none support it,
+            // signal VIDEO_SLICE_UNSUPPORTED so the client falls back cleanly.
+            if (
+              res.status === 400 &&
+              /video_?metadata|unknown name|cannot find field|not supported for youtube/i.test(rawErrMsg)
+            ) {
+              sliceMetaUnsupported = true;
+              sliceLastError = rawErrMsg;
+              sliceProvider = "gemini";
+              sliceModel = mName;
+              sliceLastStatus = 422;
+              continue;
+            }
+            // When probing beyond the real end of a video, Gemini returns 400
+            // INVALID_ARGUMENT for startOffset >= video length — treat cleanly
+            // as endReached so probe_slice completes without error.
+            if (
+              res.status === 400 &&
+              startSec > 0 &&
+              !/api key not valid|api_key_invalid|api key expired|api_key_service_blocked/i.test(rawErrMsg) &&
+              /offset|duration|length|out of range|start_?offset|invalid argument|exceeds/i.test(rawErrMsg)
+            ) {
+              return json({ endReached: true, startSec, endSec }, 200);
+            }
+            const info = classifyVideoNotesError(res.status, rawErrMsg);
+            sliceLastError = info.userMessage;
+            sliceProvider = "gemini";
+            sliceModel = mName;
+            sliceLastStatus = info.httpStatus;
+            if (info.isVideoError) {
+              sliceVideoUnsupported = true;
+              stopSlice = true;
+              break;
+            }
+            if (res.status === 401 || res.status === 403 || res.status === 429) {
+              markVnFailure(candidate, res.status, rawErrMsg);
+              break;
+            }
+            if (res.status === 404 || res.status === 503) continue;
+            markVnFailure(candidate, res.status, rawErrMsg);
+            break;
+          }
+          if (data?.promptFeedback?.blockReason) {
+            sliceLastError = `Gemini ne is video ko rok diya (${data.promptFeedback.blockReason}). Dusra video try karo.`;
+            sliceLastStatus = 400;
+            sliceVideoUnsupported = true;
+            stopSlice = true;
+            break;
+          }
+          const candidate0 = data?.candidates?.[0];
+          const finishReason = String(candidate0?.finishReason || "");
+          const text = (candidate0?.content?.parts || []).map((p: any) => (typeof p?.text === "string" ? p.text : "")).join("");
+          if (!text.trim()) {
+            sliceLastError = "Gemini ne khali jawab diya.";
+            sliceLastStatus = 502;
+            continue;
+          }
+          if (finishReason === "MAX_TOKENS") {
+            sliceTruncated = true;
+            sliceLastError = "Notes bahut lambe hone ki wajah se beech me cut gaye (MAX_TOKENS).";
+            sliceLastStatus = 502;
+            continue;
+          }
+          const meta = data?.usageMetadata;
+          const usage = normalizeUsage(
+            meta ? {
+              inputTokens: Number(meta.promptTokenCount || 0) || undefined,
+              outputTokens: Number(meta.candidatesTokenCount || 0) || undefined,
+              totalTokens: Number(meta.totalTokenCount || 0) || undefined,
+            } : undefined,
+            `${vnPromptLabel}@${startSec}-${endSec}s`, systemPrompt, text
+          );
+          markVnSuccess(candidate);
+          const serverTelemetryLogged = await recordServerTelemetry(adminClient, {
+            userId: telemetryUserId, userName: telemetryUserName, provider: "gemini", model: mName,
+            queryType: "video_notes_chunk", prompt: `${vnPromptLabel}@${startSec}-${endSec}s`, responseText: text, usage,
+            latencyMs: Date.now() - t0, status: "success", firstTokenMs: null, attempts: 1,
+          });
+          // Charge once per 10-minute bucket so auto-halved slices never double-charge students.
+          const charge = await chargeVideoNotesCoin(`bucket_${Math.floor(startSec / 600)}`);
+          return json({
+            text, model: mName, provider: "gemini", usage, serverTelemetryLogged,
+            startSec, endSec, coinsSpent: charge.spent, coinBalance: charge.balance,
+          }, 200);
+        }
+        if (stopSlice) break;
+      }
+
+      await recordServerTelemetry(adminClient, {
+        userId: telemetryUserId, userName: telemetryUserName, provider: sliceProvider, model: sliceModel || "gemini-flash-latest",
+        queryType: "video_notes_chunk", prompt: `${vnPromptLabel}@${startSec}-${endSec}s`, responseText: "",
+        usage: normalizeUsage(undefined, vnPromptLabel, systemPrompt, ""),
+        latencyMs: Date.now() - t0, status: "error", errorMessage: sliceLastError, firstTokenMs: null, attempts: 1,
+      });
+      return json({
+        error: sliceLastError,
+        ...(sliceVideoUnsupported
+          ? { code: "VIDEO_UNSUPPORTED" }
+          : sliceMetaUnsupported
+            ? { code: "VIDEO_SLICE_UNSUPPORTED" }
+            : sliceTruncated
+              ? { code: "OUTPUT_TRUNCATED", retrySmaller: true }
+              : sliceTimedOut
+                ? { code: "SLICE_TIMEOUT", retrySmaller: true }
+                : {}),
+      }, sliceLastStatus);
+    }
 
     let finalUserErrorMsg = lastErrorMsg;
     let outputTruncated = false;
@@ -2662,7 +3062,10 @@ Deno.serve(async (req: Request) => {
           break;
         }
         const mName = modelAttempts[mi];
-        const attemptTimeoutMs = Math.min(110_000, remainingMs);
+        const hasMoreModels = mi < modelAttempts.length - 1;
+        const attemptTimeoutMs = hasMoreModels
+          ? Math.min(70_000, remainingMs)
+          : Math.min(110_000, remainingMs);
         let res: Response;
         const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`;
         const makeGeminiBody = (includeFastThinking: boolean) => JSON.stringify({
@@ -2728,7 +3131,7 @@ Deno.serve(async (req: Request) => {
           lastErrorProvider = "gemini";
           lastErrorModel = mName;
           lastErrorStatus = isTimeout ? 504 : 502;
-          if (isTimeout) {
+          if (isTimeout && VN_WALL_BUDGET_MS - (Date.now() - t0) < 25_000) {
             stopAllCandidates = true;
             break;
           }

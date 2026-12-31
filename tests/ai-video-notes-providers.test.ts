@@ -59,17 +59,19 @@ describe("AI Video Notes: all-provider Admin API pool", () => {
     expect(gatewaySrc).toContain("splitTranscriptChunks");
     expect(gatewaySrc).toContain('vnMode === "plan"');
     expect(gatewaySrc).toContain('vnMode === "chunk"');
-    expect(gatewaySrc).toContain("hasCaptions: chunks.length > 0");
+    expect(gatewaySrc).toContain('vnMode === "video_slice"');
+    expect(gatewaySrc).toContain("const hasCaptions = chunks.length > 0");
     expect(gatewaySrc).toContain("video_notes_chunk");
     expect(gatewaySrc).toContain("fastJson: true");
-    expect(gatewaySrc).toContain("maxOutputTokens: 16_384");
-    expect(gatewaySrc).toContain("fetchCaptionTrackUrlFromWatchPage");
+    expect(gatewaySrc).toContain("maxOutputTokens: Math.min(maxOutputTokens, 16_384)");
+    expect(gatewaySrc).toContain("fetchYoutubePlayerInfo");
+    expect(gatewaySrc).toContain("fetchWatchPageInfo");
   });
 
-  it("segment trimming was live-disproven (v1beta+v1alpha reject video_metadata) and removed", () => {
-    expect(gatewaySrc).not.toContain("video_metadata");
-    expect(gatewaySrc).not.toContain("videoMetadata");
-    expect(gatewaySrc).not.toContain("native_chunk");
+  it("video_slice guards videoMetadata rejection cleanly via VIDEO_SLICE_UNSUPPORTED without poisoning keys", () => {
+    expect(gatewaySrc).toContain("VIDEO_SLICE_UNSUPPORTED");
+    expect(gatewaySrc).toContain("sliceMetaUnsupported");
+    expect(gatewaySrc).toContain("endReached: true");
   });
 
   it("student personal key goes browser-direct to Gemini (long-lecture route, NoteTube pattern)", () => {
@@ -83,14 +85,17 @@ describe("AI Video Notes: all-provider Admin API pool", () => {
     expect(engineSrc).not.toContain("native_chunk");
   });
 
-  it("client orchestrates plan -> chunks -> merge with retry, partial merge, and maps the 546 timeout", () => {
+  it("client orchestrates plan -> chunks/slices -> merge with adaptive auto-halving, fallback, and maps the 546 timeout", () => {
     const engineSrc = fs.readFileSync(path.join(ROOT, "src/features/aiVideoNotes/lib/engine.ts"), "utf8");
     expect(engineSrc).toContain("mode: 'plan'");
     expect(engineSrc).toContain("mode: 'chunk'");
+    expect(engineSrc).toContain("mode: 'video_slice'");
     expect(engineSrc).toContain("mergeChunkRaws");
-    expect(engineSrc).toContain("runChunkWithRetry");
+    expect(engineSrc).toContain("runTranscriptSubChunk");
+    expect(engineSrc).toContain("runVideoSliceAdaptive");
     expect(engineSrc).toContain("res.status === 546");
     expect(engineSrc).toContain("res.status === 504");
+    expect(engineSrc).toContain("VIDEO_SLICE_UNSUPPORTED");
     expect(engineSrc).toContain("LOGIN_REQUIRED");
     expect(engineSrc).toContain("INSUFFICIENT_COINS");
     expect(engineSrc).toContain("OUTPUT_TRUNCATED");

@@ -1681,7 +1681,7 @@ export function AIVideoNotesTab({
                         { value: '10', label: '10' },
                         { value: '20', label: '20' },
                         { value: '30', label: '30' },
-                        { value: 'auto', label: 'All / Auto' },
+                        { value: 'auto', label: 'Auto' },
                       ]}
                       onChange={(v) => setMcqChoice(v)}
                     />
