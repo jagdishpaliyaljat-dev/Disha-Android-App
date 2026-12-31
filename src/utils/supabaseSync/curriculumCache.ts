@@ -110,13 +110,32 @@ export function markNegativeCache(mem: Map<string, number>, prefix: string, id: 
 export function clearEmptyTopicCache(topicId?: string): void {
   if (topicId) {
     emptyTopicCache.delete(topicId);
+    emptySubTopicCache.delete(topicId);
     if (typeof localStorage !== "undefined") {
-      try { localStorage.removeItem(`${EMPTY_TOPIC_CACHE_PREFIX}${topicId}`); } catch {}
+      try {
+        localStorage.removeItem(`${EMPTY_TOPIC_CACHE_PREFIX}${topicId}`);
+        localStorage.removeItem(`${EMPTY_SUBTOPIC_CACHE_PREFIX}${topicId}`);
+      } catch {}
     }
     return;
   }
   emptyTopicCache.clear();
   emptySubTopicCache.clear();
+  if (typeof localStorage !== "undefined") {
+    try {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (
+          k &&
+          (k.startsWith(EMPTY_TOPIC_CACHE_PREFIX) || k.startsWith(EMPTY_SUBTOPIC_CACHE_PREFIX))
+        ) {
+          keysToRemove.push(k);
+        }
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+    } catch {}
+  }
 }
 
 

@@ -832,9 +832,22 @@ export const TopicsTab: React.FC<TopicsTabProps> = ({
                   No Subjects Available
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
-                  No subjects are available right now. Please check back soon.
+                  No subjects are available right now. Check your internet connection and tap Retry.
                 </p>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic("light");
+                  import("../utils/questionsStorage")
+                    .then(({ recheckR2CurriculumIfStale }) => recheckR2CurriculumIfStale({ force: true }))
+                    .catch(() => {});
+                }}
+                className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-5 rounded-xl bg-disha-purple hover:bg-disha-purple-deep text-white text-xs font-semibold transition-ui active:scale-[0.98] cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Retry</span>
+              </button>
             </div>
           ) : (
             filteredSubjects.map((subject, idx) => {

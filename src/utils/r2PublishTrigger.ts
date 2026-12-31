@@ -37,8 +37,40 @@ async function dispatchPublishNow(force: boolean): Promise<boolean> {
       },
       body: JSON.stringify({ force }),
     });
-    return res.ok;
-  } catch {
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`;
+      try {
+        const body = await res.json();
+        if (body?.error) detail = String(body.error);
+      } catch {}
+      console.warn(`[R2PublishTrigger] Failed to dispatch R2 publish: ${detail}`);
+      if (typeof window.dispatchEvent === "function") {
+        window.dispatchEvent(
+          new CustomEvent("disha_r2_publish_status", {
+            detail: { ok: false, status: res.status, error: detail },
+          })
+        );
+      }
+      return false;
+    }
+    if (typeof window.dispatchEvent === "function") {
+      window.dispatchEvent(
+        new CustomEvent("disha_r2_publish_status", {
+          detail: { ok: true, status: res.status },
+        })
+      );
+    }
+    return true;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Network error";
+    console.warn("[R2PublishTrigger] Dispatch error:", msg);
+    if (typeof window.dispatchEvent === "function") {
+      window.dispatchEvent(
+        new CustomEvent("disha_r2_publish_status", {
+          detail: { ok: false, status: 0, error: msg },
+        })
+      );
+    }
     return false;
   }
 }

@@ -552,6 +552,19 @@ export async function restoreQuestionFromSupabase(questionId: string): Promise<{
     if (!restoredQuestion) restoredQuestion = clean;
   }
 
+  if (cloudSynced) {
+    import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
+    try {
+      const { invalidateTopicCache } = await import("../questionBankCache");
+      const { clearEmptyTopicCache } = await import("./curriculumCache");
+      const tid = restoredQuestion?.topicId;
+      if (tid) {
+        clearEmptyTopicCache(tid);
+        await invalidateTopicCache(tid).catch(() => {});
+      }
+    } catch {}
+  }
+
   return {
     success: cloudSynced || Boolean(existing),
     cloudSynced,
@@ -576,6 +589,7 @@ export async function restoreQuestionsBulkFromSupabase(questionIds: string[]): P
   await openLocalDatabase();
   let cloudSynced = false;
   let cloudErrorMsg = '';
+  const affectedTopicIds = new Set<string>();
 
   if (isSupabaseConfigured()) {
     try {
@@ -591,6 +605,7 @@ export async function restoreQuestionsBulkFromSupabase(questionIds: string[]): P
         if (error) throw error;
         if (data && Array.isArray(data)) {
           for (const row of data) {
+            if (row.topic_id) affectedTopicIds.add(String(row.topic_id));
             const restoredQ: Question = {
               id: row.id,
               text: row.question,
@@ -621,6 +636,7 @@ export async function restoreQuestionsBulkFromSupabase(questionIds: string[]): P
   for (const id of questionIds) {
     const existing = await idbGet<Question>(STORES.MCQS, id);
     if (existing) {
+      if (existing.topicId) affectedTopicIds.add(String(existing.topicId));
       const clean: Question = {
         ...existing,
         deletedAt: undefined,
@@ -634,6 +650,18 @@ export async function restoreQuestionsBulkFromSupabase(questionIds: string[]): P
       delete (clean as any).is_deleted;
       await idbPut(STORES.MCQS, clean);
     }
+  }
+
+  if (cloudSynced) {
+    import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
+    try {
+      const { invalidateTopicCache } = await import("../questionBankCache");
+      const { clearEmptyTopicCache } = await import("./curriculumCache");
+      for (const tid of affectedTopicIds) {
+        clearEmptyTopicCache(tid);
+        await invalidateTopicCache(tid).catch(() => {});
+      }
+    } catch {}
   }
 
   return {
@@ -673,6 +701,10 @@ export async function permanentDeleteQuestionFromSupabase(questionId: string): P
     } catch (err: any) {
       cloudErrorMsg = err?.message || 'Cloud permanent deletion error';
     }
+  }
+
+  if (cloudSynced) {
+    import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
   }
 
   return {
@@ -716,6 +748,10 @@ export async function permanentDeleteQuestionsBulkFromSupabase(questionIds: stri
     } catch (err: any) {
       cloudErrorMsg = err?.message || 'Cloud bulk permanent delete error';
     }
+  }
+
+  if (cloudSynced) {
+    import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
   }
 
   return {
@@ -799,6 +835,7 @@ export async function moveQuestionsInSupabase(
   }
 
   const resolvedSubtopicId = targetSubtopicId ? String(targetSubtopicId).trim() || null : null;
+  const affectedTopicIds = new Set<string>([targetTopicId]);
 
   try {
     if (isSupabaseConfigured()) {
@@ -830,6 +867,7 @@ export async function moveQuestionsInSupabase(
       for (const id of uniqueIds) {
         const localQ = (await idbGet<Question>(STORES.MCQS, id)) || questionsMap?.[id];
         if (localQ) {
+          if (localQ.topicId) affectedTopicIds.add(String(localQ.topicId));
           const updated: Question = {
             ...localQ,
             topicId: targetTopicId,
@@ -845,8 +883,18 @@ export async function moveQuestionsInSupabase(
           await idbPut(STORES.MCQS, updated);
         }
       }
+      const { invalidateTopicCache } = await import("../questionBankCache");
+      const { clearEmptyTopicCache } = await import("./curriculumCache");
+      for (const tid of affectedTopicIds) {
+        clearEmptyTopicCache(tid);
+        await invalidateTopicCache(tid).catch(() => {});
+      }
     } catch (localErr) {
       console.warn("[Supabase] Local cache update error after move:", localErr);
+    }
+
+    if (isSupabaseConfigured()) {
+      import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
     }
 
     return {

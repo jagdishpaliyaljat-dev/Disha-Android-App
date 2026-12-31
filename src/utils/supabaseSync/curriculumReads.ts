@@ -1,6 +1,6 @@
 import { supabase, isSupabaseConfigured } from "../../lib/supabase";
 import { Subject, Chapter, Topic, SubTopic, Question } from "../../types";
-import { openLocalDatabase, idbGetAll, idbPut, STORES } from "../localDatabaseEngine";
+import { openLocalDatabase, idbGetAll, STORES } from "../localDatabaseEngine";
 import {
   CORE_QUESTION_SELECT,
   getQuestionSelectCols,
@@ -161,21 +161,27 @@ export async function fetchSubTopicsFromSupabase(topicId?: string): Promise<SubT
 // ─────────────────────────────────────────────────────────────────────────────
 
 
-export function fetchQuestionsByTopic(topicId: string): Promise<Question[]> {
+export function fetchQuestionsByTopic(
+  topicId: string,
+  options?: { bypassLocalCache?: boolean }
+): Promise<Question[]> {
   if (!topicId) return Promise.resolve([]);
+  const bypassLocalCache = options?.bypassLocalCache === true;
 
-  // Check in-flight deduplicator
-  const existingInFlight = inFlightTopicFetches.get(topicId);
-  if (existingInFlight) {
-    return existingInFlight;
+  // Check in-flight deduplicator (only for standard cache-first calls)
+  if (!bypassLocalCache) {
+    const existingInFlight = inFlightTopicFetches.get(topicId);
+    if (existingInFlight) {
+      return existingInFlight;
+    }
   }
 
   const fetchPromise = (async () => {
-    const { getLocalMCQsByTopic } = await import("../localDatabaseEngine");
-    const local = await getLocalMCQsByTopic(topicId);
+    const { getLocalMCQsByTopic, idbPutBatch } = await import("../localDatabaseEngine");
+    const local = bypassLocalCache ? [] : await getLocalMCQsByTopic(topicId);
     if (local.length > 0) return local;
 
-    if (isNegativeCacheFresh(emptyTopicCache, EMPTY_TOPIC_CACHE_PREFIX, topicId)) {
+    if (!bypassLocalCache && isNegativeCacheFresh(emptyTopicCache, EMPTY_TOPIC_CACHE_PREFIX, topicId)) {
       return [];
     }
 
@@ -190,12 +196,10 @@ export function fetchQuestionsByTopic(topicId: string): Promise<Question[]> {
           const r2Rows = await fetchR2TopicQuestions(topicId).catch(() => null);
           if (Array.isArray(r2Rows) && r2Rows.length > 0) {
             const normalized: Question[] = r2Rows.map((q: any) => mapSupabaseQuestionRow(q));
-            for (const q of normalized) {
-              await idbPut(STORES.MCQS, q);
-            }
+            await idbPutBatch(STORES.MCQS, normalized).catch(() => {});
             try {
               const { saveQuestionsToCache } = await import("../questionBankCache");
-              saveQuestionsToCache(normalized, { topicId, source: "sync" }).catch(() => {});
+              saveQuestionsToCache(normalized, { topicId, source: "sync", replace: true }).catch(() => {});
             } catch {}
             return normalized;
           }
@@ -207,13 +211,15 @@ export function fetchQuestionsByTopic(topicId: string): Promise<Question[]> {
 
     try {
       // High-performance selective projection with deterministic ordering on (topic_id, id)
-      const run = (cols: string) =>
-        supabase
+      const run = (cols: string) => {
+        const baseQuery = supabase
           .from("questions")
           .select(cols)
           .eq("topic_id", topicId)
           .is("deleted_at", null)
           .order("id", { ascending: true });
+        return typeof baseQuery.range === "function" ? baseQuery.range(0, 9999) : baseQuery;
+      };
 
       let { data, error } = await run(getQuestionSelectCols());
       if (error && !isStructuredColumnsUnavailable() && isMissingColumnError(error)) {
@@ -225,14 +231,12 @@ export function fetchQuestionsByTopic(topicId: string): Promise<Question[]> {
       if (data && data.length > 0) {
         const normalized: Question[] = (data as any[]).map((q) => mapSupabaseQuestionRow(q));
 
-        for (const q of normalized) {
-          await idbPut(STORES.MCQS, q);
-        }
+        await idbPutBatch(STORES.MCQS, normalized).catch(() => {});
 
         // Also update localforage topic bundle
         try {
           const { saveQuestionsToCache } = await import("../questionBankCache");
-          saveQuestionsToCache(normalized, { topicId, source: "sync" }).catch(() => {});
+          saveQuestionsToCache(normalized, { topicId, source: "sync", replace: true }).catch(() => {});
         } catch {}
 
         return normalized;
@@ -245,27 +249,37 @@ export function fetchQuestionsByTopic(topicId: string): Promise<Question[]> {
 
     return local;
   })().finally(() => {
-    inFlightTopicFetches.delete(topicId);
+    if (!bypassLocalCache) {
+      inFlightTopicFetches.delete(topicId);
+    }
   });
 
-  inFlightTopicFetches.set(topicId, fetchPromise);
+  if (!bypassLocalCache) {
+    inFlightTopicFetches.set(topicId, fetchPromise);
+  }
   return fetchPromise;
 }
 
-export function fetchQuestionsBySubTopic(subtopicId: string): Promise<Question[]> {
+export function fetchQuestionsBySubTopic(
+  subtopicId: string,
+  options?: { bypassLocalCache?: boolean }
+): Promise<Question[]> {
   if (!subtopicId) return Promise.resolve([]);
+  const bypassLocalCache = options?.bypassLocalCache === true;
 
-  const existingInFlight = inFlightSubTopicFetches.get(subtopicId);
-  if (existingInFlight) {
-    return existingInFlight;
+  if (!bypassLocalCache) {
+    const existingInFlight = inFlightSubTopicFetches.get(subtopicId);
+    if (existingInFlight) {
+      return existingInFlight;
+    }
   }
 
   const fetchPromise = (async () => {
-    const { getLocalMCQsBySubTopic } = await import("../localDatabaseEngine");
-    const local = await getLocalMCQsBySubTopic(subtopicId);
+    const { getLocalMCQsBySubTopic, idbPutBatch } = await import("../localDatabaseEngine");
+    const local = bypassLocalCache ? [] : await getLocalMCQsBySubTopic(subtopicId);
     if (local.length > 0) return local;
 
-    if (isNegativeCacheFresh(emptySubTopicCache, EMPTY_SUBTOPIC_CACHE_PREFIX, subtopicId)) {
+    if (!bypassLocalCache && isNegativeCacheFresh(emptySubTopicCache, EMPTY_SUBTOPIC_CACHE_PREFIX, subtopicId)) {
       return [];
     }
 
@@ -281,9 +295,7 @@ export function fetchQuestionsBySubTopic(subtopicId: string): Promise<Question[]
             const normalized: Question[] = r2Rows.map((q: any) =>
               mapSupabaseQuestionRow(q, { subtopicId: q.subtopic_id || subtopicId })
             );
-            for (const q of normalized) {
-              await idbPut(STORES.MCQS, q);
-            }
+            await idbPutBatch(STORES.MCQS, normalized).catch(() => {});
             return normalized;
           }
         }
@@ -300,7 +312,7 @@ export function fetchQuestionsBySubTopic(subtopicId: string): Promise<Question[]
           .eq("subtopic_id", subtopicId)
           .is("deleted_at", null)
           .order("id", { ascending: true });
-        return typeof (baseQuery as any).range === "function" ? (baseQuery as any).range(0, 9999) : baseQuery;
+        return typeof baseQuery.range === "function" ? baseQuery.range(0, 9999) : baseQuery;
       };
 
       let { data, error } = await run(getQuestionSelectCols());
@@ -315,9 +327,7 @@ export function fetchQuestionsBySubTopic(subtopicId: string): Promise<Question[]
           mapSupabaseQuestionRow(q, { subtopicId: q.subtopic_id || subtopicId })
         );
 
-        for (const q of normalized) {
-          await idbPut(STORES.MCQS, q);
-        }
+        await idbPutBatch(STORES.MCQS, normalized).catch(() => {});
 
         return normalized;
       }
@@ -328,10 +338,14 @@ export function fetchQuestionsBySubTopic(subtopicId: string): Promise<Question[]
 
     return local;
   })().finally(() => {
-    inFlightSubTopicFetches.delete(subtopicId);
+    if (!bypassLocalCache) {
+      inFlightSubTopicFetches.delete(subtopicId);
+    }
   });
 
-  inFlightSubTopicFetches.set(subtopicId, fetchPromise);
+  if (!bypassLocalCache) {
+    inFlightSubTopicFetches.set(subtopicId, fetchPromise);
+  }
   return fetchPromise;
 }
 
@@ -345,7 +359,7 @@ export function fetchQuestionsByChapter(chapterId: string): Promise<Question[]> 
   }
 
   const fetchPromise = (async () => {
-    const { getLocalMCQsByChapter } = await import("../localDatabaseEngine");
+    const { getLocalMCQsByChapter, idbPutBatch } = await import("../localDatabaseEngine");
     const local = await getLocalMCQsByChapter(chapterId);
     if (local.length > 0) return local;
 
@@ -353,13 +367,15 @@ export function fetchQuestionsByChapter(chapterId: string): Promise<Question[]> 
 
     try {
       // Single round-trip indexed query on (chapter_id, id) - eliminates N+1 topic query loop
-      const run = (cols: string) =>
-        supabase
+      const run = (cols: string) => {
+        const baseQuery = supabase
           .from("questions")
           .select(cols)
           .eq("chapter_id", chapterId)
           .is("deleted_at", null)
           .order("id", { ascending: true });
+        return typeof baseQuery.range === "function" ? baseQuery.range(0, 9999) : baseQuery;
+      };
 
       let { data, error } = await run(getQuestionSelectCols());
       if (error && !isStructuredColumnsUnavailable() && isMissingColumnError(error)) {
@@ -371,9 +387,7 @@ export function fetchQuestionsByChapter(chapterId: string): Promise<Question[]> 
       if (data && data.length > 0) {
         const normalized: Question[] = (data as any[]).map((q) => mapSupabaseQuestionRow(q));
 
-        for (const q of normalized) {
-          await idbPut(STORES.MCQS, q);
-        }
+        await idbPutBatch(STORES.MCQS, normalized).catch(() => {});
         return normalized;
       }
     } catch (err: any) {

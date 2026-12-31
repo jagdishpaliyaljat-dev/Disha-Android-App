@@ -52,6 +52,8 @@ export async function saveSubjectToSupabase(subject: Subject): Promise<{ success
     try {
       await idbPut(STORES.SUBJECTS, { ...subject, isUserAdded: false, syncStatus: 'synced' });
     } catch {}
+    import("../r2CurriculumLoader").then(({ clearR2CurriculumCache }) => clearR2CurriculumCache()).catch(() => {});
+    import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
     return { 
       success: true, 
       cloudSynced: true,
@@ -110,6 +112,8 @@ export async function deleteSubjectFromSupabase(subjectId: string): Promise<{ su
     if (!isDraft) {
       await idbDelete(STORES.SUBJECTS, subjectId);
     }
+    import("../r2CurriculumLoader").then(({ clearR2CurriculumCache }) => clearR2CurriculumCache()).catch(() => {});
+    import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
     return { 
       success: true, 
       cloudSynced: true,
@@ -186,6 +190,8 @@ export async function saveChapterToSupabase(chapter: Chapter): Promise<{ success
     try {
       await idbPut(STORES.CHAPTERS, { ...chapter, isUserAdded: false, syncStatus: 'synced' });
     } catch {}
+    import("../r2CurriculumLoader").then(({ clearR2CurriculumCache }) => clearR2CurriculumCache()).catch(() => {});
+    import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
     return { 
       success: true, 
       cloudSynced: true,
@@ -244,6 +250,8 @@ export async function deleteChapterFromSupabase(chapterId: string): Promise<{ su
     if (!isDraft) {
       await idbDelete(STORES.CHAPTERS, chapterId);
     }
+    import("../r2CurriculumLoader").then(({ clearR2CurriculumCache }) => clearR2CurriculumCache()).catch(() => {});
+    import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
     return { 
       success: true, 
       cloudSynced: true,
@@ -315,7 +323,7 @@ export async function saveTopicToSupabase(topic: Topic): Promise<{ success: bool
 
   const enrichedTopic: Topic = {
     ...topic,
-    subjectId: resolvedSubjectId || topic.subjectId || "sub_raj_hist",
+    subjectId: resolvedSubjectId || topic.subjectId || "",
     number: topic.number || 1,
     isUserAdded: true,
   };
@@ -334,21 +342,25 @@ export async function saveTopicToSupabase(topic: Topic): Promise<{ success: bool
   let cloudErrorMsg = '';
   if (isSupabaseConfigured()) {
     try {
-      const { error } = await supabase.from('topics').upsert({
-        id: enrichedTopic.id,
-        chapter_id: enrichedTopic.chapterId,
-        subject_id: enrichedTopic.subjectId,
-        name: enrichedTopic.title,
-        hindi_name: enrichedTopic.hindiTitle || enrichedTopic.title,
-        order_index: enrichedTopic.number || 0,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'id' });
-
-      if (error) {
-        cloudErrorMsg = error.message;
-        console.warn('[Supabase] Cloud save topic warning:', error);
+      if (!enrichedTopic.subjectId) {
+        cloudErrorMsg = 'Parent subject could not be resolved for this topic.';
       } else {
-        cloudSynced = true;
+        const { error } = await supabase.from('topics').upsert({
+          id: enrichedTopic.id,
+          chapter_id: enrichedTopic.chapterId,
+          subject_id: enrichedTopic.subjectId,
+          name: enrichedTopic.title,
+          hindi_name: enrichedTopic.hindiTitle || enrichedTopic.title,
+          order_index: enrichedTopic.number || 0,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'id' });
+
+        if (error) {
+          cloudErrorMsg = error.message;
+          console.warn('[Supabase] Cloud save topic warning:', error);
+        } else {
+          cloudSynced = true;
+        }
       }
     } catch (err: any) {
       cloudErrorMsg = err?.message || 'Network error';
@@ -359,6 +371,8 @@ export async function saveTopicToSupabase(topic: Topic): Promise<{ success: bool
     try {
       await idbPut(STORES.TOPICS, { ...enrichedTopic, isUserAdded: false, syncStatus: 'synced' });
     } catch {}
+    import("../r2CurriculumLoader").then(({ clearR2CurriculumCache }) => clearR2CurriculumCache()).catch(() => {});
+    import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
     return { 
       success: true, 
       cloudSynced: true,
@@ -429,6 +443,8 @@ export async function deleteTopicFromSupabase(topicId: string): Promise<{ succes
     if (!isDraft) {
       await idbDelete(STORES.TOPICS, topicId);
     }
+    import("../r2CurriculumLoader").then(({ clearR2CurriculumCache }) => clearR2CurriculumCache()).catch(() => {});
+    import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
     return { 
       success: true, 
       cloudSynced: true,
@@ -501,7 +517,7 @@ export async function saveSubTopicToSupabase(subTopic: SubTopic): Promise<{ succ
   const enrichedSubTopic: SubTopic = {
     ...subTopic,
     chapterId: resolvedChapterId || subTopic.chapterId,
-    subjectId: resolvedSubjectId || subTopic.subjectId || "sub_raj_hist",
+    subjectId: resolvedSubjectId || subTopic.subjectId || "",
     number: subTopic.number ?? 1,
     isUserAdded: subTopic.isUserAdded ?? isDraft,
     syncStatus: "pending",
@@ -519,23 +535,27 @@ export async function saveSubTopicToSupabase(subTopic: SubTopic): Promise<{ succ
   let cloudErrorMsg = "";
   if (isSupabaseConfigured()) {
     try {
-      const { error } = await supabase.from("subtopics").upsert({
-        id: enrichedSubTopic.id,
-        topic_id: enrichedSubTopic.topicId,
-        chapter_id: enrichedSubTopic.chapterId,
-        subject_id: enrichedSubTopic.subjectId,
-        name: enrichedSubTopic.title,
-        hindi_name: enrichedSubTopic.hindiTitle || enrichedSubTopic.title,
-        order_index: enrichedSubTopic.number ?? 0,
-        is_premium: enrichedSubTopic.isPremium === true,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: "id" });
-
-      if (error) {
-        cloudErrorMsg = error.message;
-        console.warn("[Supabase] Cloud save sub-topic warning:", error);
+      if (!enrichedSubTopic.subjectId) {
+        cloudErrorMsg = "Parent subject could not be resolved for this sub-topic.";
       } else {
-        cloudSynced = true;
+        const { error } = await supabase.from("subtopics").upsert({
+          id: enrichedSubTopic.id,
+          topic_id: enrichedSubTopic.topicId,
+          chapter_id: enrichedSubTopic.chapterId,
+          subject_id: enrichedSubTopic.subjectId,
+          name: enrichedSubTopic.title,
+          hindi_name: enrichedSubTopic.hindiTitle || enrichedSubTopic.title,
+          order_index: enrichedSubTopic.number ?? 0,
+          is_premium: enrichedSubTopic.isPremium === true,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "id" });
+
+        if (error) {
+          cloudErrorMsg = error.message;
+          console.warn("[Supabase] Cloud save sub-topic warning:", error);
+        } else {
+          cloudSynced = true;
+        }
       }
     } catch (err: any) {
       cloudErrorMsg = err?.message || "Network error";
@@ -546,6 +566,8 @@ export async function saveSubTopicToSupabase(subTopic: SubTopic): Promise<{ succ
     try {
       await idbPut(STORES.SUBTOPICS, { ...enrichedSubTopic, isUserAdded: false, syncStatus: "synced" });
     } catch {}
+    import("../r2CurriculumLoader").then(({ clearR2CurriculumCache }) => clearR2CurriculumCache()).catch(() => {});
+    import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
     return {
       success: true,
       cloudSynced: true,
@@ -634,6 +656,8 @@ export async function deleteSubTopicFromSupabase(subtopicId: string): Promise<{ 
       await idbDelete(STORES.SUBTOPICS, subtopicId);
       await detachLocalQuestions();
     }
+    import("../r2CurriculumLoader").then(({ clearR2CurriculumCache }) => clearR2CurriculumCache()).catch(() => {});
+    import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
     return {
       success: true,
       cloudSynced: true,

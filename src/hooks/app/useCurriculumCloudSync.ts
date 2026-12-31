@@ -155,17 +155,17 @@ export function useCurriculumCloudSync(params: UseCurriculumCloudSyncParams) {
               return `${arr.length}:${h >>> 0}`;
             };
             const subsEqual =
-              arrSig(mergedSubs, (s) => `${s.id}:${s.name}:${s.order}`) ===
-              arrSig(prev.customSubjects || [], (s) => `${s.id}:${s.name}:${s.order}`);
+              arrSig(mergedSubs, (s) => `${s.id}:${s.name}:${s.hindiName || ""}:${s.order}:${s.questionCount || 0}:${s.isPremium ? 1 : 0}`) ===
+              arrSig(prev.customSubjects || [], (s) => `${s.id}:${s.name}:${s.hindiName || ""}:${s.order}:${s.questionCount || 0}:${s.isPremium ? 1 : 0}`);
             const chapsEqual =
-              arrSig(mergedChaps, (c) => `${c.id}:${c.title}:${c.number}:${c.subjectId || ""}`) ===
-              arrSig(prev.customChapters || [], (c) => `${c.id}:${c.title}:${c.number}:${c.subjectId || ""}`);
+              arrSig(mergedChaps, (c) => `${c.id}:${c.title}:${c.hindiTitle || ""}:${c.number}:${c.subjectId || ""}:${c.questionCount || 0}:${c.isPremium ? 1 : 0}`) ===
+              arrSig(prev.customChapters || [], (c) => `${c.id}:${c.title}:${c.hindiTitle || ""}:${c.number}:${c.subjectId || ""}:${c.questionCount || 0}:${c.isPremium ? 1 : 0}`);
             const topsEqual =
-              arrSig(mergedTops, (t) => `${t.id}:${t.title}:${t.number}:${t.chapterId || ""}`) ===
-              arrSig(prev.customTopics || [], (t) => `${t.id}:${t.title}:${t.number}:${t.chapterId || ""}`);
+              arrSig(mergedTops, (t) => `${t.id}:${t.title}:${t.hindiTitle || ""}:${t.number}:${t.chapterId || ""}:${t.subjectId || ""}:${t.questionCount || 0}:${t.isPremium ? 1 : 0}`) ===
+              arrSig(prev.customTopics || [], (t) => `${t.id}:${t.title}:${t.hindiTitle || ""}:${t.number}:${t.chapterId || ""}:${t.subjectId || ""}:${t.questionCount || 0}:${t.isPremium ? 1 : 0}`);
             const subTopsEqual =
-              arrSig(mergedSubTops, (st) => `${st.id}:${st.title}:${st.number || 0}:${st.topicId || ""}`) ===
-              arrSig(prev.customSubTopics || [], (st) => `${st.id}:${st.title}:${st.number || 0}:${st.topicId || ""}`);
+              arrSig(mergedSubTops, (st) => `${st.id}:${st.title}:${st.hindiTitle || ""}:${st.number || 0}:${st.topicId || ""}:${st.questionCount || 0}:${st.isPremium ? 1 : 0}`) ===
+              arrSig(prev.customSubTopics || [], (st) => `${st.id}:${st.title}:${st.hindiTitle || ""}:${st.number || 0}:${st.topicId || ""}:${st.questionCount || 0}:${st.isPremium ? 1 : 0}`);
             const mcqsEqual =
               arrSig(mergedMcqs, (q) => `${q.id}:${q.text?.slice(0, 24)}:${q.correctIndex}:${q.topicId || ""}:${q.subtopicId || ""}`) ===
               arrSig(prev.cloudCacheQuestions || [], (q) => `${q.id}:${q.text?.slice(0, 24)}:${q.correctIndex}:${q.topicId || ""}:${q.subtopicId || ""}`);

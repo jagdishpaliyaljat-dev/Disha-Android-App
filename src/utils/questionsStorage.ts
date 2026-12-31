@@ -513,241 +513,257 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
     // Hydrate curriculum hierarchy from Cloudflare R2 CDN (primary student source, zero Supabase reads).
     // Always check lightweight manifest.json so existing users with >=5000 cached questions
     // still receive newly published subjects, chapters, topics, subtopics, and updated counts.
-    if (storeSaveGeneration === hydrationStartGeneration) {
-      try {
-        const { fetchR2Curriculum, fetchR2Manifest, resolveR2CurriculumCounts } = await import("./r2CurriculumLoader");
-        const r2Manifest = await fetchR2Manifest();
-        if (r2Manifest?.topicHashes) {
-          import("./questionBankCache")
-            .then(({ syncTopicCachesWithManifest }) => syncTopicCachesWithManifest(r2Manifest.topicHashes))
-            .catch(() => {});
-        }
-        const storedCurriculumHash = safeGetLocalStorageItem("disha2020_r2_curriculum_hash_v1");
-        const manifestTopicCounts = r2Manifest?.topicCounts || {};
-        const hasManifestCounts = Object.keys(manifestTopicCounts).length > 0;
-        const currentTopicsForCheck = inMemoryQuestionsStore.customTopics || [];
-        const currentSubTopicsForCheck = inMemoryQuestionsStore.customSubTopics || [];
-        const hasMissingTopicCounts =
-          hasManifestCounts &&
-          currentTopicsForCheck.length > 0 &&
-          currentTopicsForCheck.some(
-            (t) =>
-              t?.id &&
-              typeof manifestTopicCounts[t.id] === "number" &&
-              manifestTopicCounts[t.id] > 0 &&
-              (!t.questionCount || t.questionCount <= 0)
-          );
-        const hasMissingSubTopicCounts =
-          currentSubTopicsForCheck.length > 0 &&
-          (currentSubTopicsForCheck.some((st) => st?.id && typeof st.questionCount !== "number") ||
-            currentSubTopicsForCheck.every((st) => !st?.questionCount || st.questionCount <= 0));
-        const needsCurriculumFetch =
-          (inMemoryQuestionsStore.customSubjects?.length || 0) === 0 ||
-          currentTopicsForCheck.length === 0 ||
-          !r2Manifest?.curriculumHash ||
-          r2Manifest.curriculumHash !== storedCurriculumHash ||
-          hasMissingSubTopicCounts;
-
-        const r2Raw = needsCurriculumFetch
-          ? await fetchR2Curriculum(r2Manifest?.curriculumHash)
-          : null;
-        const r2 = r2Raw ? resolveR2CurriculumCounts(r2Raw, r2Manifest) : null;
-
-        // Fast zero-request heal: if curriculumHash matched (no full refetch)
-        // but local cache/sync wiped topic/chapter/subject questionCount to 0/undefined,
-        // apply r2Manifest.topicCounts directly and persist so Coming Soon never flashes.
-        if (
-          !r2 &&
-          hasMissingTopicCounts &&
-          storeSaveGeneration === hydrationStartGeneration
-        ) {
-          const patchedTopics = (inMemoryQuestionsStore.customTopics || []).map((t) => {
-            const mc = t?.id ? manifestTopicCounts[t.id] : undefined;
-            if (typeof mc === "number" && mc > 0 && (!t.questionCount || t.questionCount < mc)) {
-              return { ...t, questionCount: mc };
-            }
-            return t;
-          });
-          const chSum = new Map<string, number>();
-          const subSum = new Map<string, number>();
-          for (const t of patchedTopics) {
-            const cnt = typeof t.questionCount === "number" ? t.questionCount : 0;
-            if (cnt <= 0) continue;
-            if (t.chapterId) chSum.set(t.chapterId, (chSum.get(t.chapterId) || 0) + cnt);
-            if (t.subjectId) subSum.set(t.subjectId, (subSum.get(t.subjectId) || 0) + cnt);
-          }
-          const patchedChapters = (inMemoryQuestionsStore.customChapters || []).map((c) => {
-            const sum = chSum.get(c.id);
-            return typeof sum === "number" && sum > 0 && (!c.questionCount || c.questionCount < sum)
-              ? { ...c, questionCount: sum }
-              : c;
-          });
-          const patchedSubjects = (inMemoryQuestionsStore.customSubjects || []).map((s) => {
-            const sum = subSum.get(s.id);
-            return typeof sum === "number" && sum > 0 && (!s.questionCount || s.questionCount < sum)
-              ? { ...s, questionCount: sum }
-              : s;
-          });
-          inMemoryQuestionsStore = {
-            ...inMemoryQuestionsStore,
-            customSubjects: patchedSubjects,
-            customChapters: patchedChapters,
-            customTopics: patchedTopics,
-          };
-          isMemoryStoreHydrated = true;
-          const { saveCachedCurriculum } = await import("./indexedDbCache");
-          await saveCachedCurriculum(
-            patchedSubjects,
-            patchedChapters,
-            patchedTopics,
-            undefined,
-            undefined,
-            inMemoryQuestionsStore.customSubTopics || []
-          ).catch(() => {});
-          dispatchStoreUpdated(inMemoryQuestionsStore);
-        }
-        if (storeSaveGeneration !== hydrationStartGeneration) {
-          return Object.assign({}, inMemoryQuestionsStore, {
-            __restoredFromIdb: restored,
-            __restoredQuestionCount: restoredCount,
-          });
-        }
-        if (r2 && Array.isArray(r2.subjects) && r2.subjects.length > 0) {
-          if (r2Manifest?.curriculumHash) {
-            try {
-              safeSetLocalStorageItem("disha2020_r2_curriculum_hash_v1", r2Manifest.curriculumHash);
-            } catch {}
-          }
-          const current = inMemoryQuestionsStore;
-          const deletedSubTopSet = new Set(current.deletedSubTopicIds || []);
-          const r2Subjects: Subject[] = (r2.subjects || []).map((s: any) => ({
-            id: s.id,
-            name: s.name,
-            hindiName: s.hindi_name || s.name,
-            description: s.description || "",
-            icon: s.icon || "book",
-            color: s.color || "#8B1E3F",
-            order: s.order_index || 0,
-            questionCount: typeof s.questionCount === "number" ? s.questionCount : undefined,
-            isUserAdded: false,
-            isPremium: s.is_premium === true,
-          }));
-          const r2Chapters: Chapter[] = (r2.chapters || []).map((c: any) => ({
-            id: c.id,
-            subjectId: c.subject_id,
-            title: c.name,
-            hindiTitle: c.hindi_name || c.name,
-            number: c.order_index || 0,
-            topics: [],
-            questionCount: typeof c.questionCount === "number" ? c.questionCount : undefined,
-            isUserAdded: false,
-            isPremium: c.is_premium === true,
-          }));
-          const r2Topics: Topic[] = (r2.topics || []).map((t: any) => ({
-            id: t.id,
-            chapterId: t.chapter_id,
-            subjectId: t.subject_id,
-            title: t.name,
-            hindiTitle: t.hindi_name || t.name,
-            number: t.order_index || 0,
-            questions: [],
-            questionCount: typeof t.questionCount === "number" ? t.questionCount : undefined,
-            isUserAdded: false,
-            isPremium: t.is_premium === true,
-          }));
-          const r2SubTopics: SubTopic[] = (r2.subtopics || [])
-            .filter((st: any) => st && st.id && !deletedSubTopSet.has(st.id))
-            .map((st: any) => ({
-              id: st.id,
-              topicId: st.topic_id,
-              chapterId: st.chapter_id,
-              subjectId: st.subject_id,
-              title: st.name,
-              hindiTitle: st.hindi_name || st.name,
-              number: st.order_index || 0,
-              questions: [],
-              questionCount: typeof st.questionCount === "number" ? st.questionCount : undefined,
-              isUserAdded: false,
-              syncStatus: "synced" as const,
-              isPremium: st.is_premium === true,
-            }));
-
-          const mergeById = <T extends { id: string; isUserAdded?: boolean; syncStatus?: string }>(
-            server: T[],
-            local: T[] | undefined,
-            deletedSet: Set<string>
-          ): T[] => {
-            const serverIds = new Set(server.map((s) => s.id));
-            const userAdded = (local || []).filter(
-              (item) =>
-                item &&
-                item.id &&
-                !deletedSet.has(item.id) &&
-                (item.isUserAdded || item.syncStatus === "pending") &&
-                !serverIds.has(item.id)
-            );
-            return [...server, ...userAdded];
-          };
-
-          inMemoryQuestionsStore = {
-            ...current,
-            customSubjects: mergeById(r2Subjects, current.customSubjects, new Set(current.deletedSubjectIds || [])),
-            customChapters: mergeById(r2Chapters, current.customChapters, new Set(current.deletedChapterIds || [])),
-            customTopics: mergeById(r2Topics, current.customTopics, new Set(current.deletedTopicIds || [])),
-            customSubTopics: mergeById(r2SubTopics, current.customSubTopics, deletedSubTopSet),
-          };
-          isMemoryStoreHydrated = true;
-          restored = true;
-          restoredCount = Math.max(
-            restoredCount,
-            (inMemoryQuestionsStore.cloudCacheQuestions || []).length + inMemoryQuestionsStore.customQuestions.length
-          );
-
-          const { saveCachedCurriculum } = await import("./indexedDbCache");
-          await saveCachedCurriculum(
-            inMemoryQuestionsStore.customSubjects || [],
-            inMemoryQuestionsStore.customChapters || [],
-            inMemoryQuestionsStore.customTopics || [],
-            undefined,
-            undefined,
-            inMemoryQuestionsStore.customSubTopics || []
-          ).catch(() => {});
-
-          dispatchStoreUpdated(inMemoryQuestionsStore);
-        }
-      } catch (r2Err) {
-        console.warn("[QuestionsStorage] R2 curriculum hydration notice:", r2Err);
+    // NOTE: Do NOT abort R2 curriculum hydration on unrelated question storeSaveGeneration bumps;
+    // always merge into the latest `inMemoryQuestionsStore`.
+    try {
+      const { fetchR2Curriculum, fetchR2Manifest, resolveR2CurriculumCounts } = await import("./r2CurriculumLoader");
+      const r2Manifest = await fetchR2Manifest();
+      const storedCurriculumHash = safeGetLocalStorageItem("disha2020_r2_curriculum_hash_v1");
+      const manifestHashChanged = Boolean(
+        r2Manifest?.curriculumHash && r2Manifest.curriculumHash !== storedCurriculumHash
+      );
+      if (manifestHashChanged) {
+        import("./supabaseSync/curriculumCache")
+          .then(({ clearEmptyTopicCache }) => clearEmptyTopicCache())
+          .catch(() => {});
       }
+      if (r2Manifest?.topicHashes) {
+        import("./questionBankCache")
+          .then(({ syncTopicCachesWithManifest }) => syncTopicCachesWithManifest(r2Manifest.topicHashes))
+          .catch(() => {});
+      }
+      const manifestTopicCounts = r2Manifest?.topicCounts || {};
+      const hasManifestCounts = Object.keys(manifestTopicCounts).length > 0;
+      const currentChaptersForCheck = inMemoryQuestionsStore.customChapters || [];
+      const currentTopicsForCheck = inMemoryQuestionsStore.customTopics || [];
+      const currentSubTopicsForCheck = inMemoryQuestionsStore.customSubTopics || [];
+      const hasMissingTopicCounts =
+        hasManifestCounts &&
+        currentTopicsForCheck.length > 0 &&
+        currentTopicsForCheck.some(
+          (t) =>
+            t?.id &&
+            typeof manifestTopicCounts[t.id] === "number" &&
+            manifestTopicCounts[t.id] > 0 &&
+            (!t.questionCount || t.questionCount <= 0)
+        );
+      const hasMissingSubTopicCounts =
+        currentSubTopicsForCheck.length > 0 &&
+        (currentSubTopicsForCheck.some((st) => st?.id && typeof st.questionCount !== "number") ||
+          currentSubTopicsForCheck.every((st) => !st?.questionCount || st.questionCount <= 0));
+      const needsCurriculumFetch =
+        (inMemoryQuestionsStore.customSubjects?.length || 0) === 0 ||
+        currentChaptersForCheck.length === 0 ||
+        currentTopicsForCheck.length === 0 ||
+        !r2Manifest?.curriculumHash ||
+        manifestHashChanged ||
+        hasMissingSubTopicCounts;
+
+      const r2Raw = needsCurriculumFetch
+        ? await fetchR2Curriculum(r2Manifest?.curriculumHash)
+        : null;
+      const r2 = r2Raw ? resolveR2CurriculumCounts(r2Raw, r2Manifest) : null;
+
+      // Fast zero-request heal: if curriculumHash matched (no full refetch)
+      // but local cache/sync wiped topic/chapter/subject questionCount to 0/undefined,
+      // apply r2Manifest.topicCounts directly and persist so Coming Soon never flashes.
+      if (!r2 && hasMissingTopicCounts) {
+        const latest = inMemoryQuestionsStore;
+        const patchedTopics = (latest.customTopics || []).map((t) => {
+          const mc = t?.id ? manifestTopicCounts[t.id] : undefined;
+          if (typeof mc === "number" && mc > 0 && (!t.questionCount || t.questionCount < mc)) {
+            return { ...t, questionCount: mc };
+          }
+          return t;
+        });
+        const chSum = new Map<string, number>();
+        const subSum = new Map<string, number>();
+        const chToSub = new Map<string, string>();
+        for (const c of latest.customChapters || []) {
+          if (c?.id && c?.subjectId) chToSub.set(c.id, c.subjectId);
+        }
+        for (const t of patchedTopics) {
+          const cnt = typeof t.questionCount === "number" ? t.questionCount : 0;
+          if (cnt <= 0) continue;
+          if (t.chapterId) chSum.set(t.chapterId, (chSum.get(t.chapterId) || 0) + cnt);
+          const sid = t.subjectId || (t.chapterId ? chToSub.get(t.chapterId) : undefined);
+          if (sid) subSum.set(sid, (subSum.get(sid) || 0) + cnt);
+        }
+        const patchedChapters = (latest.customChapters || []).map((c) => {
+          const sum = chSum.get(c.id);
+          return typeof sum === "number" && sum > 0 && (!c.questionCount || c.questionCount < sum)
+            ? { ...c, questionCount: sum }
+            : c;
+        });
+        const patchedSubjects = (latest.customSubjects || []).map((s) => {
+          const sum = subSum.get(s.id);
+          return typeof sum === "number" && sum > 0 && (!s.questionCount || s.questionCount < sum)
+            ? { ...s, questionCount: sum }
+            : s;
+        });
+        inMemoryQuestionsStore = {
+          ...latest,
+          customSubjects: patchedSubjects,
+          customChapters: patchedChapters,
+          customTopics: patchedTopics,
+        };
+        isMemoryStoreHydrated = true;
+        const { saveCachedCurriculum } = await import("./indexedDbCache");
+        await saveCachedCurriculum(
+          patchedSubjects,
+          patchedChapters,
+          patchedTopics,
+          undefined,
+          undefined,
+          inMemoryQuestionsStore.customSubTopics || []
+        ).catch(() => {});
+        dispatchStoreUpdated(inMemoryQuestionsStore);
+      }
+
+      if (r2 && Array.isArray(r2.subjects) && r2.subjects.length > 0) {
+        const current = inMemoryQuestionsStore;
+        const deletedSubTopSet = new Set(current.deletedSubTopicIds || []);
+        const r2Subjects: Subject[] = (r2.subjects || []).map((s: any) => ({
+          id: s.id,
+          name: s.name,
+          hindiName: s.hindi_name || s.name,
+          description: s.description || "",
+          icon: s.icon || "book",
+          color: s.color || "#8B1E3F",
+          order: s.order_index || 0,
+          questionCount: typeof s.questionCount === "number" ? s.questionCount : undefined,
+          isUserAdded: false,
+          isPremium: s.is_premium === true,
+        }));
+        const r2Chapters: Chapter[] = (r2.chapters || []).map((c: any) => ({
+          id: c.id,
+          subjectId: c.subject_id,
+          title: c.name,
+          hindiTitle: c.hindi_name || c.name,
+          number: c.order_index || 0,
+          topics: [],
+          questionCount: typeof c.questionCount === "number" ? c.questionCount : undefined,
+          isUserAdded: false,
+          isPremium: c.is_premium === true,
+        }));
+        const r2Topics: Topic[] = (r2.topics || []).map((t: any) => ({
+          id: t.id,
+          chapterId: t.chapter_id,
+          subjectId: t.subject_id,
+          title: t.name,
+          hindiTitle: t.hindi_name || t.name,
+          number: t.order_index || 0,
+          questions: [],
+          questionCount: typeof t.questionCount === "number" ? t.questionCount : undefined,
+          isUserAdded: false,
+          isPremium: t.is_premium === true,
+        }));
+        const r2SubTopics: SubTopic[] = (r2.subtopics || [])
+          .filter((st: any) => st && st.id && !deletedSubTopSet.has(st.id))
+          .map((st: any) => ({
+            id: st.id,
+            topicId: st.topic_id,
+            chapterId: st.chapter_id,
+            subjectId: st.subject_id,
+            title: st.name,
+            hindiTitle: st.hindi_name || st.name,
+            number: st.order_index || 0,
+            questions: [],
+            questionCount: typeof st.questionCount === "number" ? st.questionCount : undefined,
+            isUserAdded: false,
+            syncStatus: "synced" as const,
+            isPremium: st.is_premium === true,
+          }));
+
+        const mergeById = <T extends { id: string; isUserAdded?: boolean; syncStatus?: string }>(
+          server: T[],
+          local: T[] | undefined,
+          deletedSet: Set<string>
+        ): T[] => {
+          const serverIds = new Set(server.map((s) => s.id));
+          const userAdded = (local || []).filter(
+            (item) =>
+              item &&
+              item.id &&
+              !deletedSet.has(item.id) &&
+              (item.isUserAdded || item.syncStatus === "pending") &&
+              !serverIds.has(item.id)
+          );
+          return [...server, ...userAdded];
+        };
+
+        const mergedSubjects = mergeById(r2Subjects, current.customSubjects, new Set(current.deletedSubjectIds || []));
+        const mergedChapters = mergeById(r2Chapters, current.customChapters, new Set(current.deletedChapterIds || []));
+        const mergedTopics = mergeById(r2Topics, current.customTopics, new Set(current.deletedTopicIds || []));
+        const mergedSubTopics = mergeById(r2SubTopics, current.customSubTopics, deletedSubTopSet);
+
+        inMemoryQuestionsStore = {
+          ...current,
+          customSubjects: mergedSubjects,
+          customChapters: mergedChapters,
+          customTopics: mergedTopics,
+          customSubTopics: mergedSubTopics,
+        };
+        isMemoryStoreHydrated = true;
+        restored = true;
+        restoredCount = Math.max(
+          restoredCount,
+          (inMemoryQuestionsStore.cloudCacheQuestions || []).length + inMemoryQuestionsStore.customQuestions.length
+        );
+
+        // Persist slim curriculum to localStorage & full tree to IndexedDB FIRST;
+        // only record curriculumHash AFTER persistence completes so failed writes retry next boot.
+        const { saveCachedCurriculum } = await import("./indexedDbCache");
+        let persistedOk = false;
+        try {
+          await saveCachedCurriculum(
+            mergedSubjects,
+            mergedChapters,
+            mergedTopics,
+            undefined,
+            undefined,
+            mergedSubTopics
+          );
+          persistedOk = true;
+        } catch {}
+        if (persistedOk && r2Manifest?.curriculumHash) {
+          try {
+            safeSetLocalStorageItem("disha2020_r2_curriculum_hash_v1", r2Manifest.curriculumHash);
+          } catch {}
+        }
+
+        dispatchStoreUpdated(inMemoryQuestionsStore);
+      }
+    } catch (r2Err) {
+      console.warn("[QuestionsStorage] R2 curriculum hydration notice:", r2Err);
     }
 
-    // Hydrate curriculum metadata only from Supabase for admins when R2/local cache has no subjects.
-    // Never auto-pull the full 15k+ questions bank on startup (saves massive Supabase egress).
+    // Fallback: lightweight curriculum metadata ONLY from Supabase when R2/local cache
+    // has no subjects, chapters, or topics. Allowed for BOTH admins and students (only
+    // ~100KB metadata, NEVER pulls the 16k+ questions table) with a 5-min cooldown.
     if (
-      storeSaveGeneration === hydrationStartGeneration &&
-      (inMemoryQuestionsStore.customSubjects?.length || 0) === 0
+      (inMemoryQuestionsStore.customSubjects?.length || 0) === 0 ||
+      (inMemoryQuestionsStore.customChapters?.length || 0) === 0 ||
+      (inMemoryQuestionsStore.customTopics?.length || 0) === 0
     ) {
       try {
         const { isSupabaseConfigured } = await import("../lib/supabase");
-        const { isUserAdmin, loadUserProfile } = await import("./userProfileStorage");
-        if (isSupabaseConfigured() && isUserAdmin(loadUserProfile())) {
+        const lastFallbackTs = Number(safeGetLocalStorageItem("disha_sb_meta_fallback_ts_v1") || "0");
+        const isFirstEmptyLoad = (inMemoryQuestionsStore.customSubjects?.length || 0) === 0;
+        const cooldownPassed = !lastFallbackTs || Date.now() - lastFallbackTs > 5 * 60_000;
+        if (isSupabaseConfigured() && (isFirstEmptyLoad || cooldownPassed)) {
+          safeSetLocalStorageItem("disha_sb_meta_fallback_ts_v1", String(Date.now()));
           const { fetchCurriculumMetadataFromCacheOrCloud } = await import("./supabaseSyncService");
           const curriculumRes: any = await fetchCurriculumMetadataFromCacheOrCloud();
-          if (storeSaveGeneration !== hydrationStartGeneration) {
-            return Object.assign({}, inMemoryQuestionsStore, {
-              __restoredFromIdb: restored,
-              __restoredQuestionCount: restoredCount,
-            });
-          }
           const { subjects: sbSubjects, chapters: sbChapters, topics: sbTopics } = curriculumRes;
-          const sbQuestions: Question[] = [];
           const sbSubTopics: SubTopic[] = Array.isArray(curriculumRes?.subTopics) ? curriculumRes.subTopics : [];
           if (sbSubjects && sbSubjects.length > 0) {
-            const currentSubs = inMemoryQuestionsStore.customSubjects || [];
-            const currentChaps = inMemoryQuestionsStore.customChapters || [];
-            const currentTops = inMemoryQuestionsStore.customTopics || [];
-            const currentSubTops = inMemoryQuestionsStore.customSubTopics || [];
-            const deletedQSet = new Set(inMemoryQuestionsStore.deletedQuestionIds || []);
-            const deletedSubTopSet = new Set(inMemoryQuestionsStore.deletedSubTopicIds || []);
+            const latest = inMemoryQuestionsStore;
+            const currentSubs = latest.customSubjects || [];
+            const currentChaps = latest.customChapters || [];
+            const currentTops = latest.customTopics || [];
+            const currentSubTops = latest.customSubTopics || [];
+            const deletedSubTopSet = new Set(latest.deletedSubTopicIds || []);
 
             const userSubs = currentSubs.filter(s => (s.isUserAdded || s.syncStatus === "pending") && !sbSubjects.some((sb: { id?: string }) => sb.id === s.id));
             const userChaps = currentChaps.filter(c => (c.isUserAdded || c.syncStatus === "pending") && !sbChapters.some((cb: { id?: string }) => cb.id === c.id));
@@ -765,37 +781,22 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
                 ? [...sbSubTopics.filter((st) => st && st.id && !deletedSubTopSet.has(st.id)), ...userSubTops]
                 : currentSubTops.filter((st) => st && st.id && !deletedSubTopSet.has(st.id));
 
-            const sbServerQs = (sbQuestions || []).filter(q => q && q.id && !deletedQSet.has(q.id) && !q.isUserAdded && q.syncStatus !== "pending");
-            const sbServerIds = new Set(sbServerQs.map(q => q.id));
-            const preservedCustomMap = new Map<string, Question>();
-            for (const q of inMemoryQuestionsStore.customQuestions || []) {
-              if (q && q.id && !deletedQSet.has(q.id) && !sbServerIds.has(q.id)) {
-                preservedCustomMap.set(q.id, q);
-              }
-            }
-            for (const q of sbQuestions || []) {
-              if (q && q.id && !deletedQSet.has(q.id) && (q.isUserAdded || q.syncStatus === "pending") && !sbServerIds.has(q.id)) {
-                preservedCustomMap.set(q.id, q);
-              }
-            }
-            for (const q of inMemoryQuestionsStore.cloudCacheQuestions || []) {
-              if (q && q.id && !deletedQSet.has(q.id) && (q.isUserAdded || q.syncStatus === "pending") && !sbServerIds.has(q.id)) {
-                preservedCustomMap.set(q.id, q);
-              }
-            }
+            const mergedSubs = [...sbSubjects, ...userSubs];
+            const mergedChaps = [...sbChapters, ...userChaps];
+            const mergedTops = [...sbTopics, ...userTops];
 
             inMemoryQuestionsStore = {
-              ...inMemoryQuestionsStore,
-              customSubjects: [...sbSubjects, ...userSubs],
-              customChapters: [...sbChapters, ...userChaps],
-              customTopics: [...sbTopics, ...userTops],
+              ...latest,
+              customSubjects: mergedSubs,
+              customChapters: mergedChaps,
+              customTopics: mergedTops,
               customSubTopics: mergedSubTopics,
-              customQuestions: Array.from(preservedCustomMap.values()),
-              cloudCacheQuestions: sbServerQs.length > 0 ? sbServerQs : (inMemoryQuestionsStore.cloudCacheQuestions || []),
             };
             isMemoryStoreHydrated = true;
             restored = true;
             restoredCount = (inMemoryQuestionsStore.cloudCacheQuestions || []).length + inMemoryQuestionsStore.customQuestions.length;
+            const { saveCachedCurriculum } = await import("./indexedDbCache");
+            await saveCachedCurriculum(mergedSubs, mergedChaps, mergedTops, undefined, undefined, mergedSubTopics).catch(() => {});
             dispatchStoreUpdated(inMemoryQuestionsStore);
           }
         }
@@ -804,8 +805,8 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
       }
     }
 
-    // Direct Snapshot v1 fallback if still incomplete (< 5000 questions)
-    if (restoredCount < 5000 && typeof window !== "undefined" && typeof fetch !== "undefined") {
+    // Direct Snapshot v1 fallback ONLY if subjects are still empty after R2 + Supabase metadata
+    if ((inMemoryQuestionsStore.customSubjects?.length || 0) === 0 && typeof window !== "undefined" && typeof fetch !== "undefined") {
       try {
         const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
         const timeoutId = controller ? setTimeout(() => controller.abort(new Error("Snapshot fallback timed out")), 5000) : null;
@@ -843,11 +844,50 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
   });
 }
 
+let lastR2RecheckAt = 0;
+
+/**
+ * Triggers a lightweight, cooldown-guarded R2 curriculum recheck (used on app resume,
+ * reconnect, or manual Retry button in empty state). Safe for students (zero Postgres
+ * reads unless R2 is completely unreachable and curriculum is still empty).
+ */
+export async function recheckR2CurriculumIfStale(options?: { force?: boolean }): Promise<boolean> {
+  const force = options?.force === true;
+  const now = Date.now();
+  if (isIdbHydrationPending) return false;
+  if (!force && lastR2RecheckAt > 0 && now - lastR2RecheckAt < 60_000) return false;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
+
+  lastR2RecheckAt = now;
+  isIdbHydrationPending = true;
+  try {
+    if (force) {
+      const { clearR2CurriculumCache } = await import("./r2CurriculumLoader");
+      clearR2CurriculumCache();
+      const { clearEmptyTopicCache } = await import("./supabaseSync/curriculumCache");
+      clearEmptyTopicCache();
+    }
+    const res = await hydrateUserQuestionsStoreFromIndexedDB();
+    return Boolean((res.customSubjects?.length || 0) > 0);
+  } catch {
+    return false;
+  } finally {
+    isIdbHydrationPending = false;
+  }
+}
+
 // Load user custom questions store from localStorage (with automatic IndexedDB fallback)
 export function loadUserQuestionsStore(options?: { skipBackgroundHydration?: boolean }): UserQuestionsStore {
   const skipBg = options?.skipBackgroundHydration === true;
   if (isMemoryStoreHydrated) {
-    if (!skipBg && (inMemoryQuestionsStore.cloudCacheQuestions?.length || 0) === 0 && !isIdbHydrationPending) {
+    const missingCurriculum =
+      (inMemoryQuestionsStore.customSubjects?.length || 0) === 0 ||
+      (inMemoryQuestionsStore.customChapters?.length || 0) === 0 ||
+      (inMemoryQuestionsStore.customTopics?.length || 0) === 0;
+    const missingQuestions = (inMemoryQuestionsStore.cloudCacheQuestions?.length || 0) === 0;
+    const canRetryNow = !lastR2RecheckAt || Date.now() - lastR2RecheckAt > 30_000;
+    if (!skipBg && (missingCurriculum || missingQuestions) && !isIdbHydrationPending && canRetryNow) {
+      lastR2RecheckAt = Date.now();
       isIdbHydrationPending = true;
       hydrateUserQuestionsStoreFromIndexedDB().finally(() => {
         isIdbHydrationPending = false;
@@ -861,6 +901,7 @@ export function loadUserQuestionsStore(options?: { skipBackgroundHydration?: boo
       isMemoryStoreHydrated = true;
       if (!skipBg && !isIdbHydrationPending) {
         isIdbHydrationPending = true;
+        lastR2RecheckAt = Date.now();
         hydrateUserQuestionsStoreFromIndexedDB().finally(() => {
           isIdbHydrationPending = false;
         });
@@ -902,6 +943,7 @@ export function loadUserQuestionsStore(options?: { skipBackgroundHydration?: boo
     if (!skipBg && !isIdbHydrationPending && !hasAttemptedIdbHydration) {
       isIdbHydrationPending = true;
       hasAttemptedIdbHydration = true;
+      lastR2RecheckAt = Date.now();
       hydrateUserQuestionsStoreFromIndexedDB().finally(() => {
         isIdbHydrationPending = false;
       });
@@ -919,8 +961,8 @@ export function loadUserQuestionsStore(options?: { skipBackgroundHydration?: boo
 const combinedSubjectsCache = new WeakMap<
   UserQuestionsStore,
   {
-    customLen: number;
-    deletedLen: number;
+    customRef: unknown;
+    deletedRef: unknown;
     editedRef: unknown;
     result: Subject[];
   }
@@ -938,8 +980,8 @@ export function getCombinedSubjects(store: UserQuestionsStore = loadUserQuestion
       const cached = combinedSubjectsCache.get(store);
       if (
         cached &&
-        cached.customLen === customList.length &&
-        cached.deletedLen === deletedList.length &&
+        cached.customRef === customList &&
+        cached.deletedRef === deletedList &&
         cached.editedRef === editedMap
       ) {
         return cached.result;
@@ -980,8 +1022,8 @@ export function getCombinedSubjects(store: UserQuestionsStore = loadUserQuestion
 
     if (store && typeof store === "object") {
       combinedSubjectsCache.set(store, {
-        customLen: customList.length,
-        deletedLen: deletedList.length,
+        customRef: customList,
+        deletedRef: deletedList,
         editedRef: editedMap,
         result: combined,
       });
@@ -1262,16 +1304,16 @@ let lastLoggedCombinedState = "";
 const combinedChaptersCache = new WeakMap<
   UserQuestionsStore,
   {
-    customQLen: number;
-    cloudQLen: number;
-    deletedQLen: number;
-    customSubjLen: number;
-    customChapLen: number;
-    customTopLen: number;
-    customSubTopLen: number;
-    deletedChapLen: number;
-    deletedTopLen: number;
-    deletedSubTopLen: number;
+    customQRef: unknown;
+    cloudQRef: unknown;
+    deletedQRef: unknown;
+    customSubjRef: unknown;
+    customChapRef: unknown;
+    customTopRef: unknown;
+    customSubTopRef: unknown;
+    deletedChapRef: unknown;
+    deletedTopRef: unknown;
+    deletedSubTopRef: unknown;
     editedQRef: unknown;
     editedChapRef: unknown;
     editedTopRef: unknown;
@@ -1303,16 +1345,16 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
       const cached = combinedChaptersCache.get(store);
       if (
         cached &&
-        cached.customQLen === customListRaw.length &&
-        cached.cloudQLen === cloudCacheRaw.length &&
-        cached.deletedQLen === deletedQList.length &&
-        cached.customSubjLen === customSubjectsRaw.length &&
-        cached.customChapLen === customChaptersRaw.length &&
-        cached.customTopLen === customTopicsRaw.length &&
-        cached.customSubTopLen === customSubTopicsRaw.length &&
-        cached.deletedChapLen === deletedChapList.length &&
-        cached.deletedTopLen === deletedTopList.length &&
-        cached.deletedSubTopLen === deletedSubTopList.length &&
+        cached.customQRef === customListRaw &&
+        cached.cloudQRef === cloudCacheRaw &&
+        cached.deletedQRef === deletedQList &&
+        cached.customSubjRef === customSubjectsRaw &&
+        cached.customChapRef === customChaptersRaw &&
+        cached.customTopRef === customTopicsRaw &&
+        cached.customSubTopRef === customSubTopicsRaw &&
+        cached.deletedChapRef === deletedChapList &&
+        cached.deletedTopRef === deletedTopList &&
+        cached.deletedSubTopRef === deletedSubTopList &&
         cached.editedQRef === editedMap &&
         cached.editedChapRef === editedChapterMap &&
         cached.editedTopRef === editedTopicMap &&
@@ -1513,8 +1555,8 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
       if (!isMatchingTopic) {
         return false;
       }
-      const chapterOk = !q.chapterId || q.chapterId === ch.id;
-      const subjectOk = !q.subjectId || !ch.subjectId || q.subjectId === ch.subjectId;
+      const chapterOk = !q.chapterId || q.chapterId === ch.id || q.chapterId.toLowerCase() === ch.id.toLowerCase();
+      const subjectOk = !q.subjectId || !ch.subjectId || q.subjectId === ch.subjectId || q.subjectId.toLowerCase() === ch.subjectId.toLowerCase();
       return chapterOk && subjectOk;
     }
 
@@ -2015,16 +2057,16 @@ export function getCombinedChapters(store: UserQuestionsStore = loadUserQuestion
 
   if (store && typeof store === "object") {
     combinedChaptersCache.set(store, {
-      customQLen: customListRaw.length,
-      cloudQLen: cloudCacheRaw.length,
-      deletedQLen: deletedQList.length,
-      customSubjLen: customSubjectsRaw.length,
-      customChapLen: customChaptersRaw.length,
-      customTopLen: customTopicsRaw.length,
-      customSubTopLen: customSubTopicsRaw.length,
-      deletedChapLen: deletedChapList.length,
-      deletedTopLen: deletedTopList.length,
-      deletedSubTopLen: deletedSubTopList.length,
+      customQRef: customListRaw,
+      cloudQRef: cloudCacheRaw,
+      deletedQRef: deletedQList,
+      customSubjRef: customSubjectsRaw,
+      customChapRef: customChaptersRaw,
+      customTopRef: customTopicsRaw,
+      customSubTopRef: customSubTopicsRaw,
+      deletedChapRef: deletedChapList,
+      deletedTopRef: deletedTopList,
+      deletedSubTopRef: deletedSubTopList,
       editedQRef: editedMap,
       editedChapRef: editedChapterMap,
       editedTopRef: editedTopicMap,
@@ -3432,15 +3474,18 @@ function refreshTopicQuestionsInBackground(topicId: string): void {
     try {
       const { fetchR2TopicQuestions } = await import("./r2CurriculumLoader");
       const r2Qs = await fetchR2TopicQuestions(topicId);
-      let normalized = (r2Qs || []).map((q: any) => normalizeR2QuestionRow(q)).filter((q) => q && q.id);
+      let normalized = Array.isArray(r2Qs)
+        ? r2Qs.map((q: any) => normalizeR2QuestionRow(q)).filter((q) => q && q.id)
+        : [];
+      const r2ExplicitEmpty = Array.isArray(r2Qs) && r2Qs.length === 0;
 
-      // Fallback to Supabase if R2 topic chunk is not yet published (e.g. brand-new topic before cron)
-      if (normalized.length === 0) {
+      // Fallback to Supabase (bypassing stale local cache) if R2 topic chunk is missing/null
+      if (!r2ExplicitEmpty && normalized.length === 0) {
         try {
           const { isSupabaseConfigured } = await import("../lib/supabase");
           if (isSupabaseConfigured()) {
             const { fetchQuestionsByTopic } = await import("./supabaseSyncService");
-            const sbQs = await fetchQuestionsByTopic(topicId);
+            const sbQs = await fetchQuestionsByTopic(topicId, { bypassLocalCache: true });
             if (Array.isArray(sbQs) && sbQs.length > 0) {
               normalized = sbQs.filter((q) => q && q.id);
             }
@@ -3448,7 +3493,7 @@ function refreshTopicQuestionsInBackground(topicId: string): void {
         } catch {}
       }
 
-      if (normalized.length === 0) return;
+      if (!r2ExplicitEmpty && normalized.length === 0) return;
       const serverIds = new Set(normalized.map((q) => q.id));
       const storeNow = loadUserQuestionsStore();
       const cloudQs = storeNow.cloudCacheQuestions || [];
@@ -3459,8 +3504,10 @@ function refreshTopicQuestionsInBackground(topicId: string): void {
           cloudCacheQuestions: cloudQs.filter((q) => !(q.topicId === topicId && !serverIds.has(q.id))),
         });
       }
-      mergeQuestionsIntoStore(normalized);
-      saveCachedQuestionBundle(topicId, normalized).catch(() => {});
+      if (normalized.length > 0) {
+        mergeQuestionsIntoStore(normalized);
+        saveCachedQuestionBundle(topicId, normalized).catch(() => {});
+      }
     } catch (e) {
       console.warn("R2 topic background revalidation notice:", e);
     } finally {
@@ -3583,11 +3630,18 @@ export function preloadAllTopicQuestions(topicIds: string[]): Promise<number> {
 }
 
 /**
- * Normalizes a raw Cloudflare R2 / Supabase question row (snake_case) into the app Question shape.
+ * Normalizes a raw Cloudflare R2 / Supabase question row (snake_case) into the app Question shape,
+ * preserving structured MCQ fields (match tables, tables, statements, assertion/reason, etc.).
  */
 export function normalizeR2QuestionRow(q: any): Question {
   const raw = q && q.data && typeof q.data === "object" ? { ...q, ...q.data } : q || {};
   const subtopicId = raw.subtopicId || raw.subtopic_id;
+  const rawMatchTable = raw.matchTable ?? raw.match_table;
+  const rawTableData = raw.tableData ?? raw.table_data ?? raw.table;
+  const rawStatements = raw.statements;
+  const rawSequenceItems = raw.sequenceItems ?? raw.sequence_items;
+  const qType = raw.questionType ?? raw.question_type;
+  const impFact = raw.importantFact ?? raw.important_fact;
   return {
     id: raw.id,
     text: raw.text || raw.question || "",
@@ -3608,6 +3662,17 @@ export function normalizeR2QuestionRow(q: any): Question {
     difficulty: raw.difficulty || raw.level || "medium",
     isUserAdded: false,
     updatedAt: raw.updatedAt || raw.updated_at || raw.created_at,
+    ...(qType ? { questionType: qType } : {}),
+    ...(rawMatchTable ? { matchTable: rawMatchTable } : {}),
+    ...(raw.matchData ? { matchData: raw.matchData } : {}),
+    ...(rawTableData ? { table: rawTableData, tableData: rawTableData } : {}),
+    ...(Array.isArray(rawStatements) && rawStatements.length > 0 ? { statements: rawStatements } : {}),
+    ...(raw.assertion ? { assertion: raw.assertion } : {}),
+    ...(raw.reason ? { reason: raw.reason } : {}),
+    ...(raw.instruction ? { instruction: raw.instruction } : {}),
+    ...(raw.passage ? { passage: raw.passage } : {}),
+    ...(Array.isArray(rawSequenceItems) && rawSequenceItems.length > 0 ? { sequenceItems: rawSequenceItems } : {}),
+    ...(impFact ? { importantFact: impFact } : {}),
   } as Question;
 }
 

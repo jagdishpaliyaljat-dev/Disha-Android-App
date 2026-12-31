@@ -132,6 +132,13 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
   });
 }
 
+if (typeof window !== "undefined") {
+  // Run clean-slate migration BEFORE React mounts so it never races with async R2 hydration.
+  try {
+    ensureCleanSlateOnStartup();
+  } catch {}
+}
+
 ReactDOM.createRoot(document.getElementById('root')!, {
   onUncaughtError: (error, errorInfo) => {
     captureSentryError(error, { hook: "react.onUncaughtError", componentStack: errorInfo?.componentStack });
@@ -152,12 +159,9 @@ ReactDOM.createRoot(document.getElementById('root')!, {
   </React.StrictMode>
 );
 
-// Purge legacy test/mock keys and stale YouTube cache entries after initial mount so boot paint is never blocked
+// Purge stale YouTube thumbnail cache entries after initial mount so boot paint is never blocked
 if (typeof window !== "undefined") {
-  const runCleanSlate = () => {
-    try {
-      ensureCleanSlateOnStartup();
-    } catch {}
+  const runDeferredCacheCleanup = () => {
     try {
       if ("caches" in window) {
         window.caches
@@ -175,9 +179,9 @@ if (typeof window !== "undefined") {
     } catch {}
   };
   if (typeof (window as any).requestIdleCallback === "function") {
-    (window as any).requestIdleCallback(runCleanSlate, { timeout: 2000 });
+    (window as any).requestIdleCallback(runDeferredCacheCleanup, { timeout: 2000 });
   } else {
-    setTimeout(runCleanSlate, 800);
+    setTimeout(runDeferredCacheCleanup, 800);
   }
 }
 

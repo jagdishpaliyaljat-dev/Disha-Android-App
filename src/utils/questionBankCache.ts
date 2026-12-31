@@ -217,7 +217,7 @@ export function deduplicateQuestionsList(questions: Question[]): Question[] {
  */
 export async function saveQuestionsToCache(
   questions: Question[],
-  context?: { topicId?: string; chapterId?: string; subjectId?: string; source?: "initial" | "sync" | "supabase" | "firestore" | "user" }
+  context?: { topicId?: string; chapterId?: string; subjectId?: string; source?: "initial" | "sync" | "supabase" | "firestore" | "user"; replace?: boolean }
 ): Promise<void> {
   if (!Array.isArray(questions) || questions.length === 0) return;
 
@@ -227,6 +227,7 @@ export async function saveQuestionsToCache(
   try {
     const now = Date.now();
     const source = context?.source || "sync";
+    const shouldReplace = context?.replace === true;
 
     // 1. Group questions by topicId
     const byTopic = new Map<string, Question[]>();
@@ -245,8 +246,9 @@ export async function saveQuestionsToCache(
     // 2. Persist topic bundles into localforage
     for (const [tid, topicQs] of byTopic.entries()) {
       const topicKey = `topic:${tid}`;
-      const existing = (await questionBankStore.getItem<Question[]>(topicKey)) || [];
-      const merged = deduplicateQuestionsList([...existing, ...topicQs]);
+      const merged = shouldReplace
+        ? deduplicateQuestionsList(topicQs)
+        : deduplicateQuestionsList([...((await questionBankStore.getItem<Question[]>(topicKey)) || []), ...topicQs]);
       await questionBankStore.setItem(topicKey, merged);
 
       // Update hot memory cache
@@ -359,8 +361,15 @@ export async function syncTopicCachesWithManifest(
       const topicId = key.slice("topic:".length);
       if (!topicId) continue;
       const remoteHash = topicHashes[topicId];
-      if (!remoteHash) continue;
       const localHash = await getCachedTopicR2Hash(topicId);
+      if (!remoteHash) {
+        // Topic was emptied or removed from R2 publish; only purge if it came from R2
+        if (localHash) {
+          await invalidateTopicCache(topicId);
+          invalidated.push(topicId);
+        }
+        continue;
+      }
       if (localHash !== remoteHash) {
         await invalidateTopicCache(topicId);
         invalidated.push(topicId);
@@ -531,9 +540,13 @@ export async function fetchQuestionsCacheFirst(
                   await import("./r2CurriculumLoader");
                 if (!isR2CurriculumEnabled()) return;
                 const manifest = await fetchR2ManifestCached().catch(() => null);
-                const remoteHash = manifest?.topicHashes?.[topicId];
-                if (!remoteHash) return;
+                if (!manifest?.topicHashes) return;
+                const remoteHash = manifest.topicHashes[topicId];
                 const localHash = await getCachedTopicR2Hash(topicId);
+                if (!remoteHash) {
+                  if (localHash) await invalidateTopicCache(topicId);
+                  return;
+                }
                 if (localHash === remoteHash) return;
                 const r2Rows = await fetchR2TopicQuestions(topicId).catch(() => null);
                 if (Array.isArray(r2Rows) && r2Rows.length > 0) {
@@ -541,8 +554,10 @@ export async function fetchQuestionsCacheFirst(
                   const fresh = deduplicateQuestionsList(
                     r2Rows.map((q: any) => normalizeCachedQuestion(mapSupabaseQuestionRow(q)))
                   );
-                  await saveQuestionsToCache(fresh, { topicId, source: "sync" });
+                  await saveQuestionsToCache(fresh, { topicId, source: "sync", replace: true });
                   await setCachedTopicR2Hash(topicId, remoteHash);
+                } else if (Array.isArray(r2Rows) && r2Rows.length === 0) {
+                  await invalidateTopicCache(topicId);
                 }
               } catch {}
             })();
@@ -593,7 +608,11 @@ export async function fetchQuestionsCacheFirst(
       if (remoteQuestions.length > 0) {
         const valid = deduplicateQuestionsList(remoteQuestions);
         // Persist in localforage IndexedDB for future offline practice sessions
-        saveQuestionsToCache(valid, { topicId, source: cacheSource })
+        saveQuestionsToCache(valid, {
+          topicId,
+          source: cacheSource,
+          replace: cacheSource === "sync",
+        })
           .then(() => (fetchedR2Hash ? setCachedTopicR2Hash(topicId, fetchedR2Hash) : undefined))
           .catch(() => {});
         return valid;

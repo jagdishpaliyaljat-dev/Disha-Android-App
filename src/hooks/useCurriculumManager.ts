@@ -193,12 +193,12 @@ export const useCurriculumManager = (
     const parentChapter = combinedChaps.find(ch => ch.id === chapterId) ||
                           (questionsStore.customChapters || []).find(ch => ch.id === chapterId);
 
-    // 2. Resolve subject ID cleanly, avoiding fallback to nonexistent "economics"
+    // 2. Resolve subject ID cleanly, avoiding fallback to nonexistent "economics" or hardcoded IDs
     let resolvedSubjectId = newTopic.subjectId || parentChapter?.subjectId;
     if (!resolvedSubjectId || resolvedSubjectId === "economics") {
       const activeSubjects = getCombinedSubjects(questionsStore);
       const validSub = activeSubjects.find(s => s.id !== "economics");
-      resolvedSubjectId = validSub?.id || activeSubjects[0]?.id || "sub_raj_hist";
+      resolvedSubjectId = validSub?.id || activeSubjects[0]?.id || "";
     }
 
     const existingTopics = parentChapter?.topics || [];
@@ -254,7 +254,7 @@ export const useCurriculumManager = (
     if (!resolvedSubjectId || resolvedSubjectId === "economics") {
       const activeSubjects = getCombinedSubjects(questionsStore);
       const validSub = activeSubjects.find(s => s.id !== "economics");
-      resolvedSubjectId = validSub?.id || activeSubjects[0]?.id || "sub_raj_hist";
+      resolvedSubjectId = validSub?.id || activeSubjects[0]?.id || "";
     }
 
     const enrichedTopic: Topic = {

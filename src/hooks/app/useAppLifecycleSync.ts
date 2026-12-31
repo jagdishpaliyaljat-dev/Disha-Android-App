@@ -212,6 +212,9 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
         if (now - lastForegroundSyncRef.current < 5 * 60_000) return;
         lastForegroundSyncRef.current = now;
         syncAllNotifications();
+        import('../../utils/questionsStorage')
+          .then(({ recheckR2CurriculumIfStale }) => recheckR2CurriculumIfStale().catch(() => {}))
+          .catch(() => {});
         import('../../services/payment/entitlementEngine')
           .then(({ refreshUserEntitlements }) => refreshUserEntitlements().catch(() => {}))
           .catch(() => {});
@@ -493,6 +496,9 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
     };
 
     const handleOnline = () => {
+      import('../../utils/questionsStorage')
+        .then(({ recheckR2CurriculumIfStale }) => recheckR2CurriculumIfStale({ force: false }).catch(() => {}))
+        .catch(() => {});
       rehydrateStudentWriteBuffer()
         .then(async () => {
           if (hasPendingStudentWrites()) {
