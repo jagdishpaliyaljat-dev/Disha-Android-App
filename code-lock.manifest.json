@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "policy": "LOCKED: Only functions/features explicitly requested by the user may be modified. All other files are frozen.",
-  "version": "1.0.187",
+  "version": "1.0.188",
   "baselineCommit": "18588b4fe44a7e066d2ddb36d156a02e7fbd84c0",
   "lockedAt": "2026-12-08T16:47:51.394Z",
   "livingFiles": [
@@ -41,7 +41,7 @@
     "android/.gitignore": "065e4a92a240fe11a0ea230491ad9dabef143f5fd5a3e6884ad6f0395666a971",
     "android/.kotlin/sessions/kotlin-compiler-156929595857392226.salive": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "android/app/.gitignore": "99c54e51ee601a60fbde8016b2cbf717483bc2e92773be86c9247d02a7fa6ea4",
-    "android/app/build.gradle": "0b3865a3adaccde6c17ecd2ec05aeca89a00119c7bcec74187f3ce6eb99b28aa",
+    "android/app/build.gradle": "39133437a00992ba11915df8e2ca78cb4b61e23647542df5c3f3fa3504ef2fd5",
     "android/app/capacitor.build.gradle": "3d6cc36f33ad22e032f7307aa2d8975daf7be670a01cb3414c030402e14f03e4",
     "android/app/google-services.json": "26512de8dd9a6cf21cc257f580f6ca5897904c240dba19d2bd4fa969c3434984",
     "android/app/proguard-rules.pro": "ee5c6fd1ffc03cc21995acff0857c113489a7f6c0206f3c618f848e8b546123d",
@@ -202,7 +202,7 @@
     "functions/sb/[[path]].js": "fc66988d18eb51da7bf0d1d08b0ba6aa56bb7bf28eefc8d29736a904b29bfcf5",
     "index.html": "d991dddbcc36fc1a94426ff5ee2dbd97dbed70e042f00c07471eddcc75e02440",
     "metadata.json": "b79383075200a19b7232c6684c488725673eefd4b1a98360e6665e434e980684",
-    "package.json": "536c02958b2275a3422a56879c09590e5d299cbc97a8a500ec2eec112b4f026a",
+    "package.json": "2ce682f2f054a2893ceafa11e9106f8f1235cefc15e02906beaa66edd580e301",
     "pnpm-lock.yaml": "795c48e61bb5d643ec709c71027648f4c62f0a6d4ac818e8c8288ed342b5d378",
     "pnpm-workspace.yaml": "533707cd8bac50ebf4c53c832a8abd7d81f9034713512b62529326a37a89afb1",
     "public/.well-known/ard.json": "83264210c08df7686515acd3e10de53ce4cedf45a7bf2e781128702fd9ab982f",
@@ -1253,7 +1253,7 @@
     "vite.config.ts": "1bfa40ba85ac634a2f97372cf08267f7bbc50af6a41fad1177048dc052af7f57",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-31T09:04:44.134Z",
+  "lastSealedAt": "2026-12-31T10:39:20.844Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
