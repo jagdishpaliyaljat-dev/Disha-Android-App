@@ -44,11 +44,11 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
     if (derivedSubjIds.length > 0) {
       return derivedSubjIds.map((id) => ({
         id: id as string,
-        name: id === "sub_raj_hist" ? "Rajasthan History" : (id as string),
-        hindiName: id === "sub_raj_hist" ? "Rajasthan History" : (id as string),
+        name: id as string,
+        hindiName: id as string,
       }));
     }
-    return [{ id: "sub_raj_hist", name: "Rajasthan History", hindiName: "Rajasthan History" }];
+    return [];
   }, [subjects, chapters]);
 
   const initialTopicMatch = useMemo(() => {
@@ -72,7 +72,7 @@ export const AddSubTopicModal: React.FC<AddSubTopicModalProps> = ({
     const subjectWithChaps = normalizedSubjects.find((s) =>
       chapters.some((c) => (c.subjectId || "") === s.id)
     );
-    return subjectWithChaps?.id || normalizedSubjects[0]?.id || "sub_raj_hist";
+    return subjectWithChaps?.id || normalizedSubjects[0]?.id || "";
   }, [initialSubjectId, initialChapter, normalizedSubjects, chapters]);
 
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>(defaultSubjectId);

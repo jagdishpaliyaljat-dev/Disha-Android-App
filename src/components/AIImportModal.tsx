@@ -1753,7 +1753,7 @@ const AIImportModalInner: React.FC<AIImportModalProps> = ({
         }
 
         // Resolve subject, chapter, and topic IDs with semantic fallback
-        let resolvedSubjectId = selectedSubjectId === "all" ? (selectedChapter?.subjectId || availableSubjects[0]?.id || "sub_raj_hist") : (selectedSubjectId || availableSubjects[0]?.id || "sub_raj_hist");
+        let resolvedSubjectId = selectedSubjectId === "all" ? (selectedChapter?.subjectId || availableSubjects[0]?.id || "") : (selectedSubjectId || availableSubjects[0]?.id || "");
         let resolvedChapterId = selectedChapterId || availableChapters[0]?.id || fetchedChapters[0]?.id || "";
         let resolvedTopicId = selectedTopicId || availableTopics[0]?.id || "";
 

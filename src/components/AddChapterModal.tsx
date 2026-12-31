@@ -22,20 +22,20 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
 }) => {
   const normalizedSubjects = useMemo(() => {
     if (subjects && subjects.length > 0) return subjects;
-    return [{ id: "sub_raj_hist", name: "Rajasthan History", hindiName: "Rajasthan History" }];
+    return [];
   }, [subjects]);
 
-  const [subjectId, setSubjectId] = useState<string>(initialSubjectId || normalizedSubjects[0]?.id || "sub_raj_hist");
+  const [subjectId, setSubjectId] = useState<string>(initialSubjectId || normalizedSubjects[0]?.id || "");
 
   const nextNum = useMemo(() => {
-    const subjChapters = chapters.filter(c => (c.subjectId || "sub_raj_hist") === subjectId);
+    const subjChapters = chapters.filter(c => (c.subjectId || "") === subjectId);
     return subjChapters.length + 1;
   }, [chapters, subjectId]);
 
   const [chapterNumber, setChapterNumber] = useState<number>(nextNum);
 
   useEffect(() => {
-    const subjChapters = chapters.filter(c => (c.subjectId || "sub_raj_hist") === subjectId);
+    const subjChapters = chapters.filter(c => (c.subjectId || "") === subjectId);
     setChapterNumber(subjChapters.length + 1);
   }, [subjectId, chapters]);
   const [title, setTitle] = useState("");
@@ -51,10 +51,14 @@ export const AddChapterModal: React.FC<AddChapterModalProps> = ({
       return;
     }
 
-    const targetSubjId = subjectId || normalizedSubjects[0]?.id || "sub_raj_hist";
+    const targetSubjId = subjectId || normalizedSubjects[0]?.id || "";
+    if (!targetSubjId) {
+      setError("Please select a valid subject.");
+      return;
+    }
     const isDuplicate = chapters.some(
       (c) =>
-        (c.subjectId || "sub_raj_hist") === targetSubjId &&
+        (c.subjectId || "") === targetSubjId &&
         ((cleanTitle && c.title && c.title.trim().toLowerCase() === cleanTitle.toLowerCase()) ||
          (cleanHindiTitle && c.hindiTitle && c.hindiTitle.trim().toLowerCase() === cleanHindiTitle.toLowerCase()))
     );

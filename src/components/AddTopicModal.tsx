@@ -46,11 +46,11 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
     if (derivedSubjIds.length > 0) {
       return derivedSubjIds.map((id) => ({
         id: id as string,
-        name: id === "sub_raj_hist" ? "Rajasthan History" : (id as string),
-        hindiName: id === "sub_raj_hist" ? "Rajasthan History" : (id as string),
+        name: id as string,
+        hindiName: id as string,
       }));
     }
-    return [{ id: "sub_raj_hist", name: "Rajasthan History", hindiName: "Rajasthan History" }];
+    return [];
   }, [subjects, chapters]);
 
   // Determine initial subject and chapter
@@ -66,7 +66,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
     const subjectWithChaps = normalizedSubjects.find((s) =>
       chapters.some((c) => (c.subjectId || "") === s.id || c.subjectId === s.id)
     );
-    return subjectWithChaps?.id || normalizedSubjects[0]?.id || "sub_raj_hist";
+    return subjectWithChaps?.id || normalizedSubjects[0]?.id || "";
   }, [initialSubjectId, initialChapter, normalizedSubjects, chapters]);
 
   // Hierarchical states

@@ -1250,7 +1250,7 @@ function TopicDetailView({
         const expectedSubCount = typeof subTopic.questionCount === "number" ? subTopic.questionCount : 0;
         if (validQuestions.length === 0 || expectedSubCount > validQuestions.length) {
           try {
-            const [{ fetchR2QuestionsBySubTopic }, { normalizeR2QuestionRow }] = await Promise.all([
+            const [{ fetchR2QuestionsBySubTopic }, { normalizeR2QuestionRow, mergeQuestionsIntoStore }] = await Promise.all([
               import("../utils/r2CurriculumLoader"),
               import("../utils/questionsStorage"),
             ]);
@@ -1259,6 +1259,7 @@ function TopicDetailView({
               const normalizedR2 = r2SubQs.map(normalizeR2QuestionRow).filter(isCompleteQ);
               if (normalizedR2.length > validQuestions.length) {
                 validQuestions = normalizedR2;
+                mergeQuestionsIntoStore(normalizedR2.filter((q) => q && q.id));
               }
             }
           } catch (r2Err) {

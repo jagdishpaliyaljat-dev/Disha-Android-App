@@ -339,6 +339,7 @@ class SyncCoordinatorClass {
                   opCount++;
                   confirmedEventIds.push(evt.eventId);
                   confirmedEvents.push(evt);
+                  import("./r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
                 }
               } else if (evt.payload) {
                 const { error: topErr } = await supabase.from("topics").upsert(evt.payload, { onConflict: "id" });
@@ -346,6 +347,7 @@ class SyncCoordinatorClass {
                   opCount++;
                   confirmedEventIds.push(evt.eventId);
                   confirmedEvents.push(evt);
+                  import("./r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
                 }
               }
             } else if (

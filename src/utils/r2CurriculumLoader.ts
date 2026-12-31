@@ -190,18 +190,28 @@ let r2CurriculumCache: {
   topics: any[];
   subtopics: any[];
   subtopicToTopicMap: Map<string, string>;
+  curriculumHash?: string;
   fetchedAt: number;
 } | null = null;
 
 async function loadR2CurriculumForMapping(): Promise<{
   subtopicToTopicMap: Map<string, string>;
 } | null> {
-  if (r2CurriculumCache && Date.now() - r2CurriculumCache.fetchedAt < R2_CURRICULUM_CACHE_TTL_MS) {
+  const manifest = await fetchR2ManifestCached().catch(() => null);
+  const hashChanged = Boolean(
+    manifest?.curriculumHash &&
+    r2CurriculumCache?.curriculumHash &&
+    manifest.curriculumHash !== r2CurriculumCache.curriculumHash
+  );
+  if (
+    r2CurriculumCache &&
+    !hashChanged &&
+    Date.now() - r2CurriculumCache.fetchedAt < R2_CURRICULUM_CACHE_TTL_MS
+  ) {
     return { subtopicToTopicMap: r2CurriculumCache.subtopicToTopicMap };
   }
-  const manifest = await fetchR2ManifestCached().catch(() => null);
   const curriculum = await fetchR2Curriculum(manifest?.curriculumHash);
-  if (!curriculum) return null;
+  if (!curriculum) return r2CurriculumCache ? { subtopicToTopicMap: r2CurriculumCache.subtopicToTopicMap } : null;
 
   const subtopicToTopicMap = new Map<string, string>();
   for (const st of curriculum.subtopics || []) {
@@ -213,6 +223,7 @@ async function loadR2CurriculumForMapping(): Promise<{
   r2CurriculumCache = {
     ...curriculum,
     subtopicToTopicMap,
+    curriculumHash: manifest?.curriculumHash,
     fetchedAt: Date.now(),
   };
   return { subtopicToTopicMap };

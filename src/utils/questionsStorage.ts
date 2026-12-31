@@ -3676,6 +3676,60 @@ export function normalizeR2QuestionRow(q: any): Question {
   } as Question;
 }
 
+const subTopicRefreshInFlight = new Set<string>();
+
+function refreshSubTopicQuestionsInBackground(subtopicId: string): void {
+  if (!subtopicId || subTopicRefreshInFlight.has(subtopicId)) return;
+  subTopicRefreshInFlight.add(subtopicId);
+  (async () => {
+    try {
+      const { fetchR2QuestionsBySubTopic } = await import("./r2CurriculumLoader");
+      const r2SubQs = await fetchR2QuestionsBySubTopic(subtopicId);
+      let normalized = Array.isArray(r2SubQs)
+        ? r2SubQs.map((q: any) => normalizeR2QuestionRow(q)).filter((q) => q && q.id)
+        : [];
+      const r2ExplicitEmpty = Array.isArray(r2SubQs) && r2SubQs.length === 0;
+
+      if (!r2ExplicitEmpty && normalized.length === 0) {
+        try {
+          const { isSupabaseConfigured } = await import("../lib/supabase");
+          if (isSupabaseConfigured()) {
+            const { fetchQuestionsBySubTopic } = await import("./supabaseSyncService");
+            const sbQs = await fetchQuestionsBySubTopic(subtopicId, { bypassLocalCache: true });
+            if (Array.isArray(sbQs) && sbQs.length > 0) {
+              normalized = sbQs.filter((q) => q && q.id);
+            }
+          }
+        } catch {}
+      }
+
+      if (!r2ExplicitEmpty && normalized.length === 0) return;
+      const serverIds = new Set(normalized.map((q) => q.id));
+      const stLower = subtopicId.toLowerCase();
+      const storeNow = loadUserQuestionsStore();
+      const cloudQs = storeNow.cloudCacheQuestions || [];
+      const hasStaleRow = cloudQs.some(
+        (q) => q?.subtopicId && q.subtopicId.toLowerCase() === stLower && !serverIds.has(q.id)
+      );
+      if (hasStaleRow) {
+        saveUserQuestionsStore({
+          ...storeNow,
+          cloudCacheQuestions: cloudQs.filter(
+            (q) => !(q?.subtopicId && q.subtopicId.toLowerCase() === stLower && !serverIds.has(q.id))
+          ),
+        });
+      }
+      if (normalized.length > 0) {
+        mergeQuestionsIntoStore(normalized);
+      }
+    } catch (e) {
+      console.warn("R2 subtopic background revalidation notice:", e);
+    } finally {
+      subTopicRefreshInFlight.delete(subtopicId);
+    }
+  })();
+}
+
 /**
  * Asynchronously fetches and hydrates full question details for a specific sub-topic on-demand.
  * Checks in-memory store and IndexedDB sub-topic index first, falling back to Supabase if needed.
@@ -3687,7 +3741,7 @@ export async function fetchSubTopicQuestionsOnDemand(subtopicId: string): Promis
   const deletedSet = new Set(store.deletedQuestionIds || []);
   const stLower = subtopicId.toLowerCase();
 
-  // 1. Check in-memory store
+  // 1. Check in-memory store (serve immediately, revalidate in background)
   const inMemory = [...(store.customQuestions || []), ...(store.cloudCacheQuestions || [])].filter(
     (q) =>
       q &&
@@ -3697,10 +3751,11 @@ export async function fetchSubTopicQuestionsOnDemand(subtopicId: string): Promis
       (q.text || (q as any).question)
   );
   if (inMemory.length > 0) {
+    refreshSubTopicQuestionsInBackground(subtopicId);
     return deduplicateQuestions(inMemory);
   }
 
-  // 2. Check local IndexedDB engine by subtopicId index
+  // 2. Check local IndexedDB engine by subtopicId index (serve immediately, revalidate in background)
   try {
     const { getLocalMCQsBySubTopic } = await import("./localDatabaseEngine");
     const idbSubQs = await getLocalMCQsBySubTopic(subtopicId);
@@ -3709,6 +3764,7 @@ export async function fetchSubTopicQuestionsOnDemand(subtopicId: string): Promis
     );
     if (activeIdbQs.length > 0) {
       mergeQuestionsIntoStore(activeIdbQs);
+      refreshSubTopicQuestionsInBackground(subtopicId);
       return deduplicateQuestions(activeIdbQs);
     }
   } catch (e) {

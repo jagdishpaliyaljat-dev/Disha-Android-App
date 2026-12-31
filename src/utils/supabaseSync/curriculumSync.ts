@@ -893,10 +893,11 @@ export async function fetchFullAuthoritativeCurriculum(options?: { force?: boole
       let stRows: any[] | null = null;
 
       try {
-        const { isR2CurriculumEnabled, fetchR2ManifestCached, fetchR2Curriculum } = await import("../r2CurriculumLoader");
+        const { isR2CurriculumEnabled, fetchR2ManifestCached, fetchR2Curriculum, resolveR2CurriculumCounts } = await import("../r2CurriculumLoader");
         if (isR2CurriculumEnabled()) {
           const manifest = await fetchR2ManifestCached().catch(() => null);
-          const r2Data = await fetchR2Curriculum(manifest?.curriculumHash).catch(() => null);
+          const rawR2Data = await fetchR2Curriculum(manifest?.curriculumHash).catch(() => null);
+          const r2Data = rawR2Data ? resolveR2CurriculumCounts(rawR2Data, manifest) : null;
           if (r2Data && Array.isArray(r2Data.subjects) && r2Data.subjects.length > 0) {
             sRows = r2Data.subjects;
             cRows = Array.isArray(r2Data.chapters) ? r2Data.chapters : [];
@@ -929,7 +930,7 @@ export async function fetchFullAuthoritativeCurriculum(options?: { force?: boole
           icon: s.icon || "book",
           color: s.color || "#8B1E3F",
           order: s.order_index || 0,
-          questionCount: 0,
+          questionCount: typeof s.questionCount === "number" ? s.questionCount : (typeof s.question_count === "number" ? s.question_count : 0),
           isUserAdded: false,
         }));
         const directChaps: Chapter[] = (cRes.data || []).map(c => ({
@@ -938,7 +939,7 @@ export async function fetchFullAuthoritativeCurriculum(options?: { force?: boole
           title: c.name,
           hindiTitle: c.hindi_name || c.name,
           number: c.order_index || 0,
-          questionCount: 0,
+          questionCount: typeof c.questionCount === "number" ? c.questionCount : (typeof c.question_count === "number" ? c.question_count : 0),
           topics: [],
           isUserAdded: false,
         }));
@@ -949,12 +950,12 @@ export async function fetchFullAuthoritativeCurriculum(options?: { force?: boole
           title: t.name,
           hindiTitle: t.hindi_name || t.name,
           number: t.order_index || 0,
-          questionCount: 0,
+          questionCount: typeof t.questionCount === "number" ? t.questionCount : (typeof t.question_count === "number" ? t.question_count : 0),
           questions: [],
           isUserAdded: false,
         }));
         const directSubTops: SubTopic[] = (!stRes?.error && Array.isArray(stRes?.data))
-          ? stRes.data.map((st: any) => mapServerSubTopicRow(st, 0))
+          ? stRes.data.map((st: any) => mapServerSubTopicRow(st, typeof st.questionCount === "number" ? st.questionCount : (typeof st.question_count === "number" ? st.question_count : 0)))
           : [];
         const directQs: Question[] = (serverQuestions || []).map((q) =>
           mapSupabaseQuestionRow(q, { updatedAt: q.created_at })

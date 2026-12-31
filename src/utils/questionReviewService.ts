@@ -94,26 +94,30 @@ export async function fetchReviewQueueQuestions(filters?: {
     try {
       const { data, error } = await supabase
         .from("questions")
-        .select("id, topic_id, chapter_id, subject_id, text, options, correct_answer, explanation, important_fact, difficulty, year, exam_name, is_pyq, approval_status, submitted_by, submitted_at, reviewed_by, reviewed_at, review_notes, created_at, updated_at")
+        .select("id, topic_id, chapter_id, subject_id, subtopic_id, question, options, correct_answer, explanation, important_fact, level, year, exam, approval_status, submitted_by, submitted_at, reviewed_by, reviewed_at, review_notes, created_at, updated_at")
         .neq("approval_status", "published")
         .limit(150);
 
-      if (!error && data && data.length > 0) {
+      if (error) {
+        console.warn("Supabase fetchReviewQueueQuestions error:", error.message);
+      } else if (data && data.length > 0) {
         for (const row of data) {
           questionMap.set(row.id, {
             id: row.id,
             topicId: row.topic_id,
             chapterId: row.chapter_id,
             subjectId: row.subject_id,
-            text: row.text,
+            subtopicId: row.subtopic_id || undefined,
+            text: row.question || "",
             options: Array.isArray(row.options) ? row.options : [],
             correctIndex: typeof row.correct_answer === "number" ? row.correct_answer : 0,
             explanation: row.explanation || "",
             importantFact: row.important_fact,
-            difficulty: row.difficulty,
+            difficulty: row.level,
             year: row.year,
-            examName: row.exam_name,
-            isPYQ: Boolean(row.is_pyq),
+            exam: row.exam,
+            examName: row.exam,
+            isPYQ: Boolean(row.exam || row.year),
             approvalStatus: (row.approval_status as QuestionApprovalStatus) || "pending_review",
             submittedBy: row.submitted_by,
             submittedAt: row.submitted_at,
@@ -181,12 +185,12 @@ export async function submitQuestionForReview(
   // Persist to Supabase if available
   if (isSupabaseConfigured()) {
     try {
-      await supabase.from("questions").upsert({
+      const { error } = await supabase.from("questions").upsert({
         id: updated.id,
         topic_id: updated.topicId,
         chapter_id: updated.chapterId,
         subject_id: updated.subjectId,
-        text: updated.text,
+        question: updated.text,
         options: updated.options,
         correct_answer: updated.correctIndex,
         explanation: updated.explanation,
@@ -196,6 +200,11 @@ export async function submitQuestionForReview(
         review_notes: notes || null,
         updated_at: now,
       }, { onConflict: "id" });
+      if (error) {
+        console.warn("Supabase submitQuestionForReview error:", error.message);
+      } else {
+        import("./r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
+      }
     } catch (err) {
       console.warn("Supabase submitQuestionForReview note:", err);
     }
@@ -274,12 +283,21 @@ export async function approveQuestion(
 
   if (isSupabaseConfigured()) {
     try {
-      await supabase.from("questions").update({
+      const { error } = await supabase.from("questions").update({
         approval_status: finalStatus,
         reviewed_by: reviewer?.id && reviewer.id.length === 36 ? reviewer.id : null,
         reviewed_at: now,
         updated_at: now,
       }).eq("id", questionId);
+      if (error) {
+        console.warn("Supabase approveQuestion error:", error.message);
+      } else {
+        import("./r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
+        if (updated.topicId && updated.topicId !== "t_default") {
+          import("./supabaseSync/curriculumCache").then(({ clearEmptyTopicCache }) => clearEmptyTopicCache(updated.topicId)).catch(() => {});
+          import("./questionBankCache").then(({ invalidateTopicCache }) => invalidateTopicCache(updated.topicId).catch(() => {})).catch(() => {});
+        }
+      }
     } catch (err) {
       console.warn("Supabase approveQuestion note:", err);
     }
@@ -347,13 +365,18 @@ export async function rejectQuestion(
 
   if (isSupabaseConfigured()) {
     try {
-      await supabase.from("questions").update({
+      const { error } = await supabase.from("questions").update({
         approval_status: "rejected",
         review_notes: reviewNotes.trim(),
         reviewed_by: reviewer?.id && reviewer.id.length === 36 ? reviewer.id : null,
         reviewed_at: now,
         updated_at: now,
       }).eq("id", questionId);
+      if (error) {
+        console.warn("Supabase rejectQuestion error:", error.message);
+      } else {
+        import("./r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
+      }
     } catch (err) {
       console.warn("Supabase rejectQuestion note:", err);
     }
@@ -440,18 +463,25 @@ export async function updateQuestionUnderReview(question: Question): Promise<Que
 
   if (isSupabaseConfigured()) {
     try {
-      await supabase.from("questions").update({
-        text: updated.text,
+      const { error } = await supabase.from("questions").update({
+        question: updated.text,
         options: updated.options,
         correct_answer: updated.correctIndex,
         explanation: updated.explanation,
-        important_fact: updated.importantFact,
-        difficulty: updated.difficulty,
-        exam_name: updated.examName,
-        year: updated.year,
-        is_pyq: updated.isPYQ,
+        important_fact: updated.importantFact || null,
+        level: updated.difficulty || "medium",
+        exam: updated.exam || updated.examName || null,
+        year: updated.year !== undefined && updated.year !== null ? String(updated.year) : null,
         updated_at: now,
       }).eq("id", updated.id);
+      if (error) {
+        console.warn("Supabase updateQuestionUnderReview error:", error.message);
+      } else {
+        import("./r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
+        if (updated.topicId) {
+          import("./questionBankCache").then(({ invalidateTopicCache }) => invalidateTopicCache(updated.topicId).catch(() => {})).catch(() => {});
+        }
+      }
     } catch (err) {
       console.warn("Supabase updateQuestionUnderReview note:", err);
     }

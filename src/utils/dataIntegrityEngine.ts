@@ -206,7 +206,7 @@ export function resolveCanonicalForeignKeys(
       const match = topicMap.get(q.topicId) || topicMap.get(q.topicId.toLowerCase());
       if (match) {
         const canonicalChapter = match.chapter;
-        const canonicalSubjectId = canonicalChapter.subjectId || q.subjectId || subjects[0]?.id || "sub_raj_hist";
+        const canonicalSubjectId = canonicalChapter.subjectId || q.subjectId || subjects[0]?.id || "";
         if (
           q.topicId === match.topic.id &&
           q.chapterId === canonicalChapter.id &&
@@ -310,7 +310,7 @@ export function resolveCanonicalForeignKeys(
       }
 
       if (targetTopic) {
-        const resolvedSubId = targetChapter.subjectId || subjects[0]?.id || "sub_raj_hist";
+        const resolvedSubId = targetChapter.subjectId || subjects[0]?.id || q.subjectId || "";
         resolvedOrphans.push({
           id: q.id,
           originalSubjectId: q.subjectId,

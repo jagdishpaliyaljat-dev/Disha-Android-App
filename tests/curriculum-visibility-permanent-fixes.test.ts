@@ -197,4 +197,33 @@ describe("Curriculum & Questions Visibility Permanent Fixes", () => {
     const topicsTab = read("src/components/TopicsTab.tsx");
     expect(topicsTab).toContain("recheckR2CurriculumIfStale({ force: true })");
   });
+
+  it("questionReviewService uses canonical Supabase columns and triggers R2 publish; subtopic caches revalidate; no stale sub_raj_hist fallbacks remain", () => {
+    const rev = read("src/utils/questionReviewService.ts");
+    expect(rev).not.toContain("text: updated.text");
+    expect(rev).not.toContain("difficulty: updated.difficulty");
+    expect(rev).not.toContain("exam_name: updated.examName");
+    expect(rev).not.toContain("is_pyq: updated.isPYQ");
+    expect(rev).not.toContain("exam_name, is_pyq");
+    expect(rev).not.toContain("subject_id, text, options");
+    expect(rev).toContain("subject_id, subtopic_id, question, options");
+    expect(rev).toContain("question: updated.text");
+    expect(rev).toContain("level: updated.difficulty");
+    expect(rev.match(/scheduleR2Publish\(\)/g)?.length).toBeGreaterThanOrEqual(4);
+
+    expect(read("src/components/AddTopicModal.tsx")).not.toContain('"sub_raj_hist"');
+    expect(read("src/components/AddSubTopicModal.tsx")).not.toContain('"sub_raj_hist"');
+    expect(read("src/components/AddChapterModal.tsx")).not.toContain('"sub_raj_hist"');
+    expect(read("src/components/AIImportModal.tsx")).not.toContain('|| "sub_raj_hist"');
+    expect(read("src/utils/dataIntegrityEngine.ts")).not.toContain('|| "sub_raj_hist"');
+
+    const qs = read("src/utils/questionsStorage.ts");
+    expect(qs).toContain("refreshSubTopicQuestionsInBackground(subtopicId)");
+
+    const loader = read("src/utils/r2CurriculumLoader.ts");
+    expect(loader).toContain("manifest.curriculumHash !== r2CurriculumCache.curriculumHash");
+
+    const syncCoord = read("src/utils/syncCoordinator.ts");
+    expect(syncCoord.match(/scheduleR2Publish\(\)/g)?.length).toBeGreaterThanOrEqual(2);
+  });
 });
