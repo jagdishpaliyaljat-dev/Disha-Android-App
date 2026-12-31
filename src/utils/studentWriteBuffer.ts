@@ -36,6 +36,7 @@ import {
   safeSetSessionStorageItem,
   safeRemoveSessionStorageItem,
   safeRemoveLocalStorageItem,
+  safeSetLocalStorageItem,
 } from "./safeStorage";
 
 export const STUDENT_BUFFER_STORAGE_KEY = "disha2020_student_buffer_v1";
@@ -355,9 +356,11 @@ function persistStagingBuffer(buf: StudentStagingBuffer): void {
       if (isEmpty) {
         localStorage.removeItem(STUDENT_BUFFER_STORAGE_KEY);
       } else {
-        localStorage.setItem(STUDENT_BUFFER_STORAGE_KEY, JSON.stringify(buf));
+        safeSetLocalStorageItem(STUDENT_BUFFER_STORAGE_KEY, JSON.stringify(buf));
       }
-    } catch {}
+    } catch (err) {
+      console.warn("[StudentWriteBuffer] Staging buffer persist warning:", err);
+    }
   }
 
   // Persist durably into IndexedDB asynchronously (non-blocking for instant UI responsiveness)
@@ -389,9 +392,11 @@ function persistOutboxList(items: StudentSyncOutboxItem[]): void {
       if (items.length === 0) {
         localStorage.removeItem(STUDENT_OUTBOX_STORAGE_KEY);
       } else {
-        localStorage.setItem(STUDENT_OUTBOX_STORAGE_KEY, JSON.stringify(items));
+        safeSetLocalStorageItem(STUDENT_OUTBOX_STORAGE_KEY, JSON.stringify(items));
       }
-    } catch {}
+    } catch (err) {
+      console.warn("[StudentWriteBuffer] Outbox persist warning:", err);
+    }
   }
 }
 
@@ -905,7 +910,7 @@ export async function commitWeeklyStatsDeltaIdempotent(
         };
 
         if (typeof localStorage !== "undefined") {
-          localStorage.setItem(storageKey, JSON.stringify(updated));
+          safeSetLocalStorageItem(storageKey, JSON.stringify(updated));
           try {
             const lbKey = `disha2020_weekly_lb_${updated.weekId}`;
             const lbRaw = localStorage.getItem(lbKey);
@@ -929,7 +934,7 @@ export async function commitWeeklyStatsDeltaIdempotent(
                 (Number(b?.averageAccuracy) || 0) - (Number(a?.averageAccuracy) || 0) ||
                 (Number(b?.totalAttempted) || 0) - (Number(a?.totalAttempted) || 0)
             );
-            localStorage.setItem(lbKey, JSON.stringify(nextList));
+            safeSetLocalStorageItem(lbKey, JSON.stringify(nextList));
           } catch {}
         }
 

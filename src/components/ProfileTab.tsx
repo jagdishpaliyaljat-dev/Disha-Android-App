@@ -1602,12 +1602,46 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   setIsPurgingCache(true);
                   triggerHaptic("light");
                   try {
-                    safeClearLocalStorage();
-                    safeClearSessionStorage();
-                    await clearIndexedDB().catch(() => {});
+                    const { clearQuestionBankCache } = await import("../utils/questionBankCache");
+                    await clearQuestionBankCache().catch(() => {});
+                    try {
+                      if (typeof window !== "undefined" && window.localStorage) {
+                        const cacheKeys: string[] = [];
+                        for (let i = 0; i < window.localStorage.length; i++) {
+                          const k = window.localStorage.key(i);
+                          if (
+                            k &&
+                            (k.startsWith("disha2020_mcqs_") ||
+                              k.startsWith("disha2020_mcq_") ||
+                              k.startsWith("disha2020_bulk_mcqs") ||
+                              k.startsWith("quizpro_mcqs_") ||
+                              k.startsWith("quizpro_mcq_") ||
+                              k.startsWith("quizpro_bulk_mcqs") ||
+                              k === "disha2020_r2_curriculum_hash_v1" ||
+                              k === "disha_remote_snapshot_etag_v1" ||
+                              k === "disha_remote_snapshot_checked_at_v1")
+                          ) {
+                            cacheKeys.push(k);
+                          }
+                        }
+                        cacheKeys.forEach((k) => {
+                          try {
+                            window.localStorage.removeItem(k);
+                          } catch {}
+                        });
+                      }
+                    } catch {}
+                    if (typeof window !== "undefined" && "caches" in window) {
+                      const names = await window.caches.keys().catch(() => [] as string[]);
+                      await Promise.all(
+                        names
+                          .filter((n) => /static-quiz|r2|curriculum/i.test(n))
+                          .map((n) => window.caches.delete(n).catch(() => false))
+                      );
+                    }
                     setShowCacheResetConfirm(false);
-                    showToast("Cache purged. Refreshing...");
-                    setTimeout(() => window.location.reload(), 1000);
+                    showToast("Offline question cache refreshed. Your progress & login are safe!");
+                    setTimeout(() => window.location.reload(), 800);
                   } finally {
                     setIsPurgingCache(false);
                   }

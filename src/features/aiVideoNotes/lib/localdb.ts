@@ -57,8 +57,17 @@ function readLocal<T>(key: string, fallback: T): T {
 function writeLocal(key: string, value: unknown): void {
   try {
     localStorage.setItem(LS_PREFIX + key, JSON.stringify(value))
-  } catch {
-    /* storage full / private mode */
+  } catch (err) {
+    console.warn(`[VideoNotes localdb] Failed to persist "${key}" in localStorage fallback:`, err)
+    try {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('disha_storage_warning', {
+            detail: { scope: 'ai_video_notes', key, message: 'Device storage is almost full. Some notes could not be saved locally.' },
+          })
+        )
+      }
+    } catch {}
   }
 }
 

@@ -307,6 +307,7 @@ export async function invalidateTopicCache(topicId: string): Promise<void> {
     const topicKey = `topic:${topicId}`;
     await questionBankStore.removeItem(topicKey);
     await questionMetaStore.removeItem(`meta:${topicKey}`);
+    await questionMetaStore.removeItem(`r2hash:${topicId}`);
 
     // Also remove questions for this topic from global bank:all_questions
     const allQuestions = await questionBankStore.getItem<Question[]>("bank:all_questions");
@@ -323,6 +324,52 @@ export async function invalidateTopicCache(topicId: string): Promise<void> {
   } catch (err) {
     console.warn(`[QuestionBankCache] Error invalidating cache for topic ${topicId}:`, err);
   }
+}
+
+export async function getCachedTopicR2Hash(topicId: string): Promise<string | null> {
+  if (!topicId) return null;
+  try {
+    const val = await questionMetaStore.getItem<string>(`r2hash:${topicId}`);
+    return typeof val === "string" && val ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setCachedTopicR2Hash(topicId: string, hash: string): Promise<void> {
+  if (!topicId || !hash) return;
+  try {
+    await questionMetaStore.setItem(`r2hash:${topicId}`, hash);
+  } catch {}
+}
+
+/**
+ * Compares all locally cached topic bundles against the latest R2 manifest
+ * topicHashes and invalidates any topic whose published hash changed.
+ */
+export async function syncTopicCachesWithManifest(
+  topicHashes: Record<string, string> | undefined | null
+): Promise<string[]> {
+  if (!topicHashes || typeof topicHashes !== "object") return [];
+  const invalidated: string[] = [];
+  try {
+    const keys = await questionBankStore.keys();
+    for (const key of keys) {
+      if (!key.startsWith("topic:")) continue;
+      const topicId = key.slice("topic:".length);
+      if (!topicId) continue;
+      const remoteHash = topicHashes[topicId];
+      if (!remoteHash) continue;
+      const localHash = await getCachedTopicR2Hash(topicId);
+      if (localHash !== remoteHash) {
+        await invalidateTopicCache(topicId);
+        invalidated.push(topicId);
+      }
+    }
+  } catch (err) {
+    console.warn("[QuestionBankCache] Error syncing topic caches with R2 manifest:", err);
+  }
+  return invalidated;
 }
 
 /**
@@ -469,12 +516,37 @@ export async function fetchQuestionsCacheFirst(
       const cached = await getCachedQuestionsByTopic(topicId);
       if (cached && cached.length > 0) {
         // Revalidate in background if online without blocking student practice
-        if (typeof navigator !== "undefined" && navigator.onLine && options?.remoteFetcher) {
-          options.remoteFetcher(topicId).then((remoteQs) => {
-            if (Array.isArray(remoteQs) && remoteQs.length > 0) {
-              saveQuestionsToCache(remoteQs, { topicId, source: "supabase" }).catch(() => {});
-            }
-          }).catch(() => {});
+        if (typeof navigator !== "undefined" && navigator.onLine) {
+          if (options?.remoteFetcher) {
+            options.remoteFetcher(topicId).then((remoteQs) => {
+              if (Array.isArray(remoteQs) && remoteQs.length > 0) {
+                saveQuestionsToCache(remoteQs, { topicId, source: "supabase" }).catch(() => {});
+              }
+            }).catch(() => {});
+          } else {
+            // Check R2 manifest topicHashes so students receive Admin MCQ edits/additions automatically
+            void (async () => {
+              try {
+                const { isR2CurriculumEnabled, fetchR2ManifestCached, fetchR2TopicQuestions } =
+                  await import("./r2CurriculumLoader");
+                if (!isR2CurriculumEnabled()) return;
+                const manifest = await fetchR2ManifestCached().catch(() => null);
+                const remoteHash = manifest?.topicHashes?.[topicId];
+                if (!remoteHash) return;
+                const localHash = await getCachedTopicR2Hash(topicId);
+                if (localHash === remoteHash) return;
+                const r2Rows = await fetchR2TopicQuestions(topicId).catch(() => null);
+                if (Array.isArray(r2Rows) && r2Rows.length > 0) {
+                  const { mapSupabaseQuestionRow } = await import("./supabaseSyncService");
+                  const fresh = deduplicateQuestionsList(
+                    r2Rows.map((q: any) => normalizeCachedQuestion(mapSupabaseQuestionRow(q)))
+                  );
+                  await saveQuestionsToCache(fresh, { topicId, source: "sync" });
+                  await setCachedTopicR2Hash(topicId, remoteHash);
+                }
+              } catch {}
+            })();
+          }
         }
         return cached;
       }
@@ -484,6 +556,7 @@ export async function fetchQuestionsCacheFirst(
     try {
       let remoteQuestions: Question[] = [];
       let cacheSource: "supabase" | "sync" = "supabase";
+      let fetchedR2Hash: string | null = null;
       if (options?.remoteFetcher) {
         remoteQuestions = await options.remoteFetcher(topicId);
       } else {
@@ -491,13 +564,18 @@ export async function fetchQuestionsCacheFirst(
           const { isUserAdmin, loadUserProfile } = await import("./userProfileStorage");
           const isAdminViewer = isUserAdmin(loadUserProfile());
           if (!isAdminViewer) {
-            const { isR2CurriculumEnabled, fetchR2TopicQuestions } = await import("./r2CurriculumLoader");
+            const { isR2CurriculumEnabled, fetchR2ManifestCached, fetchR2TopicQuestions } =
+              await import("./r2CurriculumLoader");
             if (isR2CurriculumEnabled()) {
-              const r2Rows = await fetchR2TopicQuestions(topicId).catch(() => null);
+              const [r2Rows, manifest] = await Promise.all([
+                fetchR2TopicQuestions(topicId).catch(() => null),
+                fetchR2ManifestCached().catch(() => null),
+              ]);
               if (Array.isArray(r2Rows) && r2Rows.length > 0) {
                 const { mapSupabaseQuestionRow } = await import("./supabaseSyncService");
                 remoteQuestions = r2Rows.map((q: any) => normalizeCachedQuestion(mapSupabaseQuestionRow(q)));
                 cacheSource = "sync";
+                fetchedR2Hash = manifest?.topicHashes?.[topicId] || null;
               }
             }
           }
@@ -515,7 +593,9 @@ export async function fetchQuestionsCacheFirst(
       if (remoteQuestions.length > 0) {
         const valid = deduplicateQuestionsList(remoteQuestions);
         // Persist in localforage IndexedDB for future offline practice sessions
-        saveQuestionsToCache(valid, { topicId, source: cacheSource }).catch(() => {});
+        saveQuestionsToCache(valid, { topicId, source: cacheSource })
+          .then(() => (fetchedR2Hash ? setCachedTopicR2Hash(topicId, fetchedR2Hash) : undefined))
+          .catch(() => {});
         return valid;
       }
     } catch (remoteErr) {

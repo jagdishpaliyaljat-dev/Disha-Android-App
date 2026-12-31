@@ -517,6 +517,11 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
       try {
         const { fetchR2Curriculum, fetchR2Manifest, resolveR2CurriculumCounts } = await import("./r2CurriculumLoader");
         const r2Manifest = await fetchR2Manifest();
+        if (r2Manifest?.topicHashes) {
+          import("./questionBankCache")
+            .then(({ syncTopicCachesWithManifest }) => syncTopicCachesWithManifest(r2Manifest.topicHashes))
+            .catch(() => {});
+        }
         const storedCurriculumHash = safeGetLocalStorageItem("disha2020_r2_curriculum_hash_v1");
         const manifestTopicCounts = r2Manifest?.topicCounts || {};
         const hasManifestCounts = Object.keys(manifestTopicCounts).length > 0;

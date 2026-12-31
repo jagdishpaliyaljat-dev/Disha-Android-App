@@ -329,6 +329,10 @@ export async function upsertQuestionsToSupabase(
   const syncedIds = Array.from(syncedIdSet);
   const pendingCount = failedQuestions.length;
 
+  if (uploadedCount > 0) {
+    import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
+  }
+
   if (cloudSynced) {
     return {
       success: true,
@@ -401,6 +405,7 @@ export async function deleteQuestionFromSupabase(questionId: string): Promise<{ 
       const { removeQuestionsFromCache } = await import("../questionBankCache");
       await removeQuestionsFromCache([questionId]);
     } catch {}
+    import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
     return {
       success: true,
       cloudSynced: true,
@@ -471,6 +476,10 @@ export async function deleteQuestionsBulkFromSupabase(questionIds: string[]): Pr
       const { removeQuestionsFromCache } = await import("../questionBankCache");
       await removeQuestionsFromCache(questionIds);
     } catch {}
+
+    if (cloudSynced) {
+      import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
+    }
 
     return {
       success: true,

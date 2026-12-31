@@ -8,6 +8,7 @@ import {
 } from "../types";
 import { getTodayDateString, addDaysToDate } from "./revision";
 import { recordLocalChange } from "./syncStorage";
+import { safeSetLocalStorageItem } from "./safeStorage";
 
 const PROGRESS_STORAGE_KEY = "economic_survey_progress_v2";
 const SETTINGS_STORAGE_KEY = "economic_survey_settings_v2";
@@ -81,7 +82,7 @@ export function loadProgressFromStorage(): ProgressStore {
 export function saveProgressToStorage(store: ProgressStore): boolean {
   try {
     const serialized = JSON.stringify(store);
-    localStorage.setItem(PROGRESS_STORAGE_KEY, serialized);
+    safeSetLocalStorageItem(PROGRESS_STORAGE_KEY, serialized);
     lastProgressRaw = serialized;
     lastProgressParsed = store;
     recordLocalChange();
@@ -186,7 +187,7 @@ export function loadSettingsFromStorage(): AppSettings {
 
 export function saveSettingsToStorage(settings: AppSettings): void {
   try {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+    safeSetLocalStorageItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
   } catch (e) {
     console.error("Failed to save settings to localStorage", e);
   }
@@ -247,7 +248,7 @@ export function loadStudyHistoryFromStorage(): DailyStudyHistory {
 
 export function saveStudyHistoryToStorage(history: DailyStudyHistory): void {
   try {
-    localStorage.setItem(STUDY_HISTORY_STORAGE_KEY, JSON.stringify(history));
+    safeSetLocalStorageItem(STUDY_HISTORY_STORAGE_KEY, JSON.stringify(history));
     recordLocalChange();
   } catch (e) {
     console.error("Failed to save study history to localStorage", e);

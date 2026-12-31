@@ -834,6 +834,22 @@ export function useAuthAndRoleSync(params: UseAuthAndRoleSyncParams) {
 
 
   const handleLogout = async () => {
+    // Best-effort bounded flush so pending offline progress/attempts sync before signOut clears auth
+    try {
+      await Promise.race([
+        (async () => {
+          const { flushStudentWriteBuffer, hasPendingStudentWrites } = await import('../../utils/studentWriteBuffer');
+          if (hasPendingStudentWrites()) {
+            await flushStudentWriteBuffer({ trigger: 'explicit_sync', userProfile });
+          }
+          const { flushCompactProgressNow } = await import('../../services/sync/userProgressService');
+          await flushCompactProgressNow();
+          const { syncCoordinator } = await import('../../utils/syncCoordinator');
+          await syncCoordinator.startSyncSession();
+        })(),
+        new Promise<void>((resolve) => setTimeout(resolve, 2500)),
+      ]);
+    } catch {}
     try {
       const { supabase } = await import('../../lib/supabase');
       await supabase.auth.signOut();
@@ -843,6 +859,10 @@ export function useAuthAndRoleSync(params: UseAuthAndRoleSyncParams) {
     safeRemoveSessionStorageItem("disha_admin_view_mode");
     safeRemoveLocalStorageItem("disha_user_progress_v2");
     safeRemoveLocalStorageItem("disha2020_progress");
+    safeRemoveLocalStorageItem("economic_survey_progress_v2");
+    safeRemoveLocalStorageItem("economic_survey_study_history_v2");
+    safeRemoveLocalStorageItem("disha2020_student_buffer_v1");
+    safeRemoveLocalStorageItem("disha2020_student_outbox_v1");
     safeRemoveLocalStorageItem("disha2020_user_bookmarks_v1");
     safeRemoveLocalStorageItem("disha2020_student_reported_qids_v1");
     // BUG-06: Clear per-user test data to prevent leakage to next user on same device

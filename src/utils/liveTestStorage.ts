@@ -350,6 +350,8 @@ export async function saveLiveTest(test: Partial<LiveTest> & { id: string; title
             );
           } catch {}
         }
+      } else {
+        import("./r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
       }
     } catch (e) {
       console.error("[LiveTestStorage] Failed to save live test to Supabase:", e);

@@ -656,4 +656,105 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
     };
   }, [addToast, isAuthenticated, userProfile?.id]);
 
+  // Compact 1-row cloud progress sync (`public.user_progress`):
+  // - On login with empty local progress, restores bookmarks & wrong IDs from cloud.
+  // - On local progress updates, queues a 10-min debounced single-row backup (flushed on hide/pagehide/logout).
+  const restoredCompactUidRef = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    const uid = userProfile?.id;
+    if (!isAuthenticated || !uid || uid === 'guest') {
+      restoredCompactUidRef.current = null;
+      return;
+    }
+    let cancelled = false;
+    if (restoredCompactUidRef.current !== uid) {
+      restoredCompactUidRef.current = uid;
+      void import('../../services/sync/userProgressService')
+        .then(async ({ fetchCompactProgressFromCloud }) => {
+          const remote = await fetchCompactProgressFromCloud(uid);
+          if (cancelled || !remote) return;
+          const bookmarkIds = Array.isArray(remote.bm) ? remote.bm : [];
+          const wrongIds = Array.isArray(remote.wr) ? remote.wr : [];
+          if (bookmarkIds.length === 0 && wrongIds.length === 0) return;
+          latestLifecycleStateRef.current.updateProgress((prev) => {
+            let changed = false;
+            const next = { ...prev };
+            for (const qId of bookmarkIds) {
+              if (!qId) continue;
+              const existing = next[qId];
+              if (!existing) {
+                next[qId] = {
+                  status: 'unattempted',
+                  stage: 0,
+                  nextReviewAt: '',
+                  wrongCount: 0,
+                  bookmarked: true,
+                  lastAnsweredAt: null,
+                };
+                changed = true;
+              } else if (!existing.bookmarked) {
+                next[qId] = { ...existing, bookmarked: true };
+                changed = true;
+              }
+            }
+            for (const qId of wrongIds) {
+              if (!qId) continue;
+              const existing = next[qId];
+              if (!existing) {
+                next[qId] = {
+                  status: 'wrong',
+                  stage: 0,
+                  nextReviewAt: '',
+                  wrongCount: 1,
+                  bookmarked: false,
+                  lastAnsweredAt: null,
+                };
+                changed = true;
+              }
+            }
+            return changed ? next : prev;
+          });
+        })
+        .catch(() => {});
+    }
+
+    const entries = Object.entries(progressStore || {});
+    if (entries.length === 0) return;
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      const curEntries = Object.entries(latestLifecycleStateRef.current.progressStore || {});
+      if (curEntries.length === 0) return;
+      let attempted = 0;
+      let correct = 0;
+      const bookmarks: string[] = [];
+      const wrongIds: string[] = [];
+      for (const [qId, prog] of curEntries) {
+        if (!prog) continue;
+        if (prog.status && prog.status !== 'unattempted') attempted += 1;
+        if (prog.status === 'correct') correct += 1;
+        if (prog.bookmarked) bookmarks.push(qId);
+        if (prog.status === 'wrong' || (prog.wrongCount || 0) > 0) wrongIds.push(qId);
+      }
+      void import('../../services/sync/userProgressService')
+        .then(({ queueCompactProgressSync }) => {
+          queueCompactProgressSync(uid, {
+            xp: (userProfile as any)?.xp ?? correct * 10,
+            streakDays: userProfile?.streakDays ?? userProfile?.streak ?? 0,
+            lastActiveDay: new Date().toISOString().slice(0, 10),
+            attempted,
+            correct,
+            timeSpentSec: 0,
+            bookmarks,
+            wrongIds,
+          });
+        })
+        .catch(() => {});
+    }, 1500);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [isAuthenticated, userProfile, progressStore]);
+
 }

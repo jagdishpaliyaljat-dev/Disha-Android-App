@@ -292,6 +292,7 @@ export async function saveBanner(banner: Partial<AppBanner>): Promise<string> {
     if (error) {
       throw new Error(error.message || "Failed to save banner to Supabase");
     }
+    import("./r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
   }
 
   return bannerId;
@@ -308,6 +309,7 @@ export async function deleteBanner(bannerId: string): Promise<void> {
     if (error) {
       throw new Error(error.message || "Failed to delete banner from Supabase");
     }
+    import("./r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
   }
 }
 

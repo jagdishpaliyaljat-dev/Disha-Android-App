@@ -255,15 +255,26 @@ async function fetchAllRestRows(table, select = '*') {
   return all;
 }
 
+const CDN_BASE = (process.env.VITE_CURRICULUM_CDN_URL || 'https://cdn.dishapyq.online').replace(/\/+$/, '');
+
 async function fetchRemoteManifest() {
-  const base = (process.env.VITE_CURRICULUM_CDN_URL || 'https://cdn.dishapyq.online').replace(/\/+$/, '');
   const fullKey = R2_PREFIX ? `${R2_PREFIX}/manifest.json` : 'manifest.json';
   try {
-    const res = await fetch(`${base}/${fullKey}`, { signal: AbortSignal.timeout(10000) });
+    const res = await fetch(`${CDN_BASE}/${fullKey}`, { cache: 'no-cache', signal: AbortSignal.timeout(10000) });
     if (!res.ok) return null;
     return await res.json();
   } catch {
     return null;
+  }
+}
+
+async function fetchRemoteConfigJson() {
+  const fullKey = R2_PREFIX ? `${R2_PREFIX}/config.json` : 'config.json';
+  try {
+    const res = await fetch(`${CDN_BASE}/${fullKey}`, { cache: 'no-cache', signal: AbortSignal.timeout(8000) });
+    return res.ok ? await res.json() : {};
+  } catch {
+    return {};
   }
 }
 
@@ -323,6 +334,18 @@ async function main() {
         `[R2 Sync] Public app_settings changed (${remoteManifest?.maxSettingsUpdatedAt ?? 'none'} -> ${settingsMaxUpdated}) with questions unchanged. Refreshing config.json + manifest.json only (zero question egress).`
       );
       const broadcastSinceIsoFast = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const fetchSectionWithFallback = async (label, path, prevValue) => {
+        try {
+          const rows = await fetchSupabaseRest(path);
+          return Array.isArray(rows) ? rows : prevValue;
+        } catch (err) {
+          console.warn(`[R2 Sync] Fast-sync ${label} fetch failed, keeping previous value:`, err?.message || err);
+          return Array.isArray(prevValue) ? prevValue : [];
+        }
+      };
+
+      const prevConfigJson = await fetchRemoteConfigJson();
+
       const [
         publicSettingsRowsFast,
         subscriptionPlansRowsFast,
@@ -331,21 +354,26 @@ async function main() {
         broadcastRowsFast,
         liveTestsMetaRowsFast,
       ] = await Promise.all([
-        fetchSupabaseRest(`app_settings?select=key,value,updated_at,updated_by&${settingsFilter}`).catch(() => []),
-        fetchSupabaseRest('subscription_plans?select=id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by&order=display_order.asc').catch(() => []),
-        fetchSupabaseRest('feature_access?select=feature_key,category,title_hi,title_en,access_level,daily_limit,free_daily_limit,monthly_limit,upgrade_required,custom_lock_message,is_enabled,sort_order&order=sort_order.asc').catch(() => []),
-        fetchSupabaseRest('app_banners?select=id,title,subtitle,badge_text,image_url,image_alt,action_type,action_target,cta_text,theme_color,display_order,is_active,is_archived,starts_at,ends_at,updated_at&is_active=eq.true&is_archived=eq.false&order=display_order.asc').catch(() => []),
-        fetchSupabaseRest(`broadcast_notifications?select=id,title,message,category,priority,action_type,action_target,action_label,image_url,audience,expires_at,created_at,is_active&is_active=eq.true&created_at=gte.${encodeURIComponent(broadcastSinceIsoFast)}&order=created_at.desc&limit=30`).catch(() => []),
-        fetchSupabaseRest('live_tests?select=id,title,description,exam_tag,duration_minutes,total_marks,negative_marking,starts_at,ends_at,status,is_featured,is_published,total_questions,attempt_count,pass_type,updated_at&is_published=eq.true&order=starts_at.desc&limit=100').catch(() => []),
+        fetchSectionWithFallback('app_settings', `app_settings?select=key,value,updated_at,updated_by&${settingsFilter}`, null),
+        fetchSectionWithFallback('subscription_plans', 'subscription_plans?select=id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by&order=display_order.asc', prevConfigJson?.subscriptionPlans),
+        fetchSectionWithFallback('feature_access', 'feature_access?select=feature_key,category,title_hi,title_en,access_level,daily_limit,free_daily_limit,monthly_limit,upgrade_required,custom_lock_message,is_enabled,sort_order&order=sort_order.asc', prevConfigJson?.featureAccess),
+        fetchSectionWithFallback('banners', 'banners?select=id,title,subtitle,badge,color,icon_name,action_label,action_tab,image_url,is_active,display_order,created_at,updated_at&is_active=eq.true&order=display_order.asc', prevConfigJson?.banners),
+        fetchSectionWithFallback('broadcast_notifications', `broadcast_notifications?select=id,title,hindi_title,message,hindi_message,category,priority,target_exam,action_type,action_url,action_payload,sent_by,created_at,expires_at,is_active&is_active=eq.true&created_at=gte.${encodeURIComponent(broadcastSinceIsoFast)}&order=created_at.desc&limit=50`, prevConfigJson?.broadcastNotifications),
+        fetchSectionWithFallback('live_tests', 'live_tests?select=id,title,hindi_title,exam_category,status,duration_minutes,total_marks,marks_per_question,negative_marking,question_count,instructions,participant_count,start_time,end_time,created_at,updated_at&order=created_at.desc&limit=100', prevConfigJson?.liveTestsMeta),
       ]);
-      const publicSettingsFast = {};
-      for (const row of Array.isArray(publicSettingsRowsFast) ? publicSettingsRowsFast : []) {
-        if (row?.key && PUBLIC_SETTINGS_KEYS.includes(row.key)) {
-          publicSettingsFast[row.key] = {
-            value: row.value,
-            updated_at: row.updated_at || null,
-            updated_by: row.updated_by || null,
-          };
+      const publicSettingsFast =
+        prevConfigJson?.appSettings && typeof prevConfigJson.appSettings === 'object' && !Array.isArray(publicSettingsRowsFast)
+          ? prevConfigJson.appSettings
+          : {};
+      if (Array.isArray(publicSettingsRowsFast)) {
+        for (const row of publicSettingsRowsFast) {
+          if (row?.key && PUBLIC_SETTINGS_KEYS.includes(row.key)) {
+            publicSettingsFast[row.key] = {
+              value: row.value,
+              updated_at: row.updated_at || null,
+              updated_by: row.updated_by || null,
+            };
+          }
         }
       }
       const configPayloadFast = JSON.stringify({
@@ -429,6 +457,17 @@ async function main() {
   // PUBLIC_SETTINGS_KEYS / settingsFilter defined above for fast config-only diffing.
   const broadcastSinceIso = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   console.log('[R2 Sync] Fetching public config bundle & PYQ papers...');
+  const fetchFullSection = async (label, path, prevValue) => {
+    try {
+      const rows = await fetchSupabaseRest(path);
+      return Array.isArray(rows) ? rows : (Array.isArray(prevValue) ? prevValue : []);
+    } catch (err) {
+      console.warn(`[R2 Sync] Full-sync ${label} fetch failed, preserving previous value:`, err?.message || err);
+      return Array.isArray(prevValue) ? prevValue : [];
+    }
+  };
+  const prevConfigFull = await fetchRemoteConfigJson();
+
   const [
     publicSettingsRows,
     subscriptionPlansRows,
@@ -438,19 +477,25 @@ async function main() {
     liveTestsMetaRows,
     pyqPaperRows,
   ] = await Promise.all([
-    fetchSupabaseRest(`app_settings?select=key,value,updated_at,updated_by&${settingsFilter}`).catch(() => []),
-    fetchSupabaseRest('subscription_plans?select=id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by&order=display_order.asc').catch(() => []),
-    fetchSupabaseRest('feature_access?select=feature_key,category,title_hi,title_en,access_level,daily_limit,free_daily_limit,monthly_limit,upgrade_required,custom_lock_message,is_enabled,sort_order&order=sort_order.asc').catch(() => []),
-    fetchSupabaseRest(
-      'banners?select=id,title,subtitle,badge,color,icon_name,action_label,action_tab,image_url,is_active,display_order,created_at,updated_at&is_active=eq.true&order=display_order.asc'
-    ).catch(() => []),
-    fetchSupabaseRest(
-      `broadcast_notifications?select=id,title,hindi_title,message,hindi_message,category,priority,target_exam,action_type,action_url,action_payload,sent_by,created_at,expires_at,is_active&is_active=eq.true&created_at=gte.${encodeURIComponent(broadcastSinceIso)}&order=created_at.desc&limit=50`
-    ).catch(() => []),
-    fetchSupabaseRest(
-      'live_tests?select=id,title,hindi_title,exam_category,status,duration_minutes,total_marks,marks_per_question,negative_marking,question_count,instructions,participant_count,start_time,end_time,created_at,updated_at&order=created_at.desc&limit=100'
-    ).catch(() => []),
-    fetchSupabaseRest('pyq_papers?select=*&is_published=eq.true&order=paper_year.desc').catch(() => []),
+    fetchFullSection('app_settings', `app_settings?select=key,value,updated_at,updated_by&${settingsFilter}`, null),
+    fetchFullSection('subscription_plans', 'subscription_plans?select=id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by&order=display_order.asc', prevConfigFull?.subscriptionPlans),
+    fetchFullSection('feature_access', 'feature_access?select=feature_key,category,title_hi,title_en,access_level,daily_limit,free_daily_limit,monthly_limit,upgrade_required,custom_lock_message,is_enabled,sort_order&order=sort_order.asc', prevConfigFull?.featureAccess),
+    fetchFullSection(
+      'banners',
+      'banners?select=id,title,subtitle,badge,color,icon_name,action_label,action_tab,image_url,is_active,display_order,created_at,updated_at&is_active=eq.true&order=display_order.asc',
+      prevConfigFull?.banners
+    ),
+    fetchFullSection(
+      'broadcast_notifications',
+      `broadcast_notifications?select=id,title,hindi_title,message,hindi_message,category,priority,target_exam,action_type,action_url,action_payload,sent_by,created_at,expires_at,is_active&is_active=eq.true&created_at=gte.${encodeURIComponent(broadcastSinceIso)}&order=created_at.desc&limit=50`,
+      prevConfigFull?.broadcastNotifications
+    ),
+    fetchFullSection(
+      'live_tests',
+      'live_tests?select=id,title,hindi_title,exam_category,status,duration_minutes,total_marks,marks_per_question,negative_marking,question_count,instructions,participant_count,start_time,end_time,created_at,updated_at&order=created_at.desc&limit=100',
+      prevConfigFull?.liveTestsMeta
+    ),
+    fetchFullSection('pyq_papers', 'pyq_papers?select=*&is_published=eq.true&order=paper_year.desc', []),
   ]);
 
   const publicSettings = {};

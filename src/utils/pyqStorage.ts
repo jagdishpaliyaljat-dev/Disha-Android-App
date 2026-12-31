@@ -270,10 +270,14 @@ export async function savePYQPaper(
           const retry = await supabase.from("pyq_papers").upsert(rowFallback);
           if (retry.error) {
             console.warn("[PYQStorage] Cloud upsert warning:", retry.error.message);
+          } else {
+            import("./r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
           }
         } else {
           console.warn("[PYQStorage] Cloud upsert warning:", error.message);
         }
+      } else {
+        import("./r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
       }
     } catch (cloudErr) {
       if (options?.strictCloud) throw cloudErr;
@@ -295,6 +299,8 @@ export async function deletePYQPaper(paperId: string): Promise<PYQPaper[]> {
       const { error } = await supabase.from("pyq_papers").delete().eq("id", paperId);
       if (error) {
         console.warn("[PYQStorage] Cloud delete warning:", error.message);
+      } else {
+        import("./r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
       }
     } catch (cloudErr) {
       console.warn("[PYQStorage] Cloud delete exception:", cloudErr);
