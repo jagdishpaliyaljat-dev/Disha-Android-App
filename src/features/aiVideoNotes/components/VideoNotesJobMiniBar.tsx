@@ -93,7 +93,7 @@ export function VideoNotesJobMiniBar({
                     ? snap.chunkProgress || 'AI नोट्स तैयार हो रहे हैं…'
                     : 'Video Notes रुक गया'}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-slate-300 tabular-nums">
+              <p className="mt-0.5 truncate text-xs text-slate-300 tabular-nums">
                 {isCompleted
                   ? snap.record?.data.title || 'खोलने के लिए टैप करें'
                   : isRunning
@@ -102,7 +102,7 @@ export function VideoNotesJobMiniBar({
               </p>
             </div>
 
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-white/12 px-2 py-1 text-[11px] font-bold text-white tabular-nums">
+            <span className="flex shrink-0 items-center gap-1 rounded-full bg-white/12 px-2 py-1 text-xs font-bold text-white tabular-nums">
               {isRunning ? `${pct}%` : 'खोलें'}
               <ChevronRight className="h-3.5 w-3.5" />
             </span>

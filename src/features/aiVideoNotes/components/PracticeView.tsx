@@ -246,7 +246,7 @@ export function PracticeView({
             <p className="font-hindi text-xs font-bold text-slate-800 dark:text-slate-100">
               सीधे किसी प्रश्न पर जाएँ
             </p>
-            <div className="flex items-center gap-2.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
               <span className="inline-flex items-center gap-1">
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> सही
               </span>

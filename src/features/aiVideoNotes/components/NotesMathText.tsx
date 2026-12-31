@@ -322,7 +322,7 @@ export function StructuredExplanation({
             } ${compact ? 'text-[12.5px] leading-[1.6]' : 'text-sm leading-relaxed'}`}
           >
             <span
-              className={`mr-1.5 inline-flex items-center rounded-md border px-1.5 py-0.5 text-[11px] font-bold leading-none align-middle ${BADGE_CLASSES[line.tone]}`}
+              className={`mr-1.5 inline-flex items-center rounded-md border px-1.5 py-0.5 text-xs font-bold leading-none align-middle ${BADGE_CLASSES[line.tone]}`}
             >
               {line.label}
             </span>

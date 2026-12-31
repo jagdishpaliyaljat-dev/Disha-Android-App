@@ -217,7 +217,7 @@ export const NativeInFeedAdCard: React.FC<NativeInFeedAdCardProps> = ({
           {standardTitle}
         </h4>
         <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
-          <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-disha-purple/12 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light shrink-0">
+          <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-disha-purple/12 text-disha-purple dark:bg-disha-purple/25 dark:text-disha-purple-light shrink-0">
             {badgeText}
           </span>
           <span className="text-xs text-[var(--disha-text-secondary)] truncate">

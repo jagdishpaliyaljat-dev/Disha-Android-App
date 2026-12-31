@@ -55,7 +55,8 @@ describe("Hybrid Local-First: slim attempts + local progress backup", () => {
       path.join(ROOT, "src/components/admin/SubjectTopicAccuracyHeatmap.tsx"),
       "utf8"
     );
-    expect(heatmap).toContain('.select("topic_id, subject_id, score, total_questions, time_spent_seconds")');
+    expect(heatmap).toContain('.select("topic_id, subject_id, score, total_questions, time_spent_seconds, created_at")');
+    expect(heatmap).not.toContain('.select("*")');
     expect(heatmap).not.toContain("att.answers");
 
     const crm = fs.readFileSync(path.join(ROOT, "src/services/admin/studentCrmService.ts"), "utf8");

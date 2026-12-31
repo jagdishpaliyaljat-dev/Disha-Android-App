@@ -1806,7 +1806,7 @@ ${stepsMarkdown}
                       </span>
                       {liveSummary.recentAccuracyTrendDelta !== null && (
                         <span
-                          className={`text-[10px] font-bold tabular-nums px-1.5 py-0.5 rounded-full shrink-0 ${
+                          className={`text-xs font-bold tabular-nums px-1.5 py-0.5 rounded-full shrink-0 ${
                             liveSummary.recentAccuracyTrendDelta >= 0
                               ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                               : "bg-rose-500/15 text-rose-700 dark:text-rose-300"

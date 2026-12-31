@@ -1548,7 +1548,7 @@ export function AIVideoNotesTab({
                       <div className="space-y-2 rounded-xl border border-emerald-500/20 bg-white/85 dark:bg-ink-900/70 p-2.5">
                         <div className="grid grid-cols-3 gap-2 text-center">
                           <div className="rounded-lg bg-slate-50 dark:bg-ink-800/80 px-1.5 py-2">
-                            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">अवधि</p>
+                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">अवधि</p>
                             <p className="mt-0.5 text-xs font-bold text-slate-900 dark:text-white tabular-nums">
                               {isEstimating ? (
                                 <span className="inline-flex items-center gap-1 text-slate-500">
@@ -1562,7 +1562,7 @@ export function AIVideoNotesTab({
                             </p>
                           </div>
                           <div className="rounded-lg bg-slate-50 dark:bg-ink-800/80 px-1.5 py-2">
-                            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">समय</p>
+                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">समय</p>
                             <p className="mt-0.5 text-xs font-bold text-disha-purple-deep dark:text-disha-purple-light tabular-nums">
                               {estTimeRange}
                             </p>
@@ -1574,7 +1574,7 @@ export function AIVideoNotesTab({
                                 : 'bg-slate-50 dark:bg-ink-800/80'
                             }`}
                           >
-                            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">लागत</p>
+                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">लागत</p>
                             <p
                               className={`mt-0.5 text-xs font-bold tabular-nums ${
                                 estCoinCost === 0
@@ -1606,7 +1606,7 @@ export function AIVideoNotesTab({
 
                         {!isEstimating && !planEstimate?.durationSec && (
                           <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
-                            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            <span className="text-xs text-slate-500 dark:text-slate-400">
                               वीडियो लंबाई चुनें (अनुमान के लिए):
                             </span>
                             <div className="flex flex-wrap items-center gap-1">
@@ -1616,7 +1616,7 @@ export function AIVideoNotesTab({
                                   type="button"
                                   onClick={() => setManualDurationMin((prev) => (prev === mins ? 0 : mins))}
                                   aria-pressed={manualDurationMin === mins}
-                                  className={`min-h-[30px] rounded-full px-2 text-[11px] font-bold tabular-nums transition-ui cursor-pointer ${
+                                  className={`min-h-[30px] rounded-full px-2 text-xs font-bold tabular-nums transition-ui cursor-pointer ${
                                     manualDurationMin === mins
                                       ? 'bg-disha-purple text-white'
                                       : 'border border-slate-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-slate-600 dark:text-slate-300 hover:border-disha-purple/40'
@@ -1639,7 +1639,7 @@ export function AIVideoNotesTab({
                                 type="button"
                                 onClick={() => void handleWatchAdForCoins()}
                                 disabled={isWatchingAd}
-                                className="inline-flex min-h-[30px] items-center gap-1 rounded-lg bg-amber-500 hover:bg-amber-600 px-2.5 text-[11px] font-bold text-white cursor-pointer disabled:opacity-60"
+                                className="inline-flex min-h-[30px] items-center gap-1 rounded-lg bg-amber-500 hover:bg-amber-600 px-2.5 text-xs font-bold text-white cursor-pointer disabled:opacity-60"
                               >
                                 <Video className="h-3 w-3" /> +{coinRules.coinsPerRewardedAd} कॉइन
                               </button>
@@ -2073,7 +2073,7 @@ export function AIVideoNotesTab({
                               </span>
                               {stat && (
                                 <span
-                                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+                                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${
                                     stat.bestPct >= 75
                                       ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
                                       : stat.bestPct >= 50

@@ -69,6 +69,7 @@ vi.mock("../src/lib/supabaseGuards", () => ({
 vi.mock("../src/utils/localDatabaseEngine", () => ({
   STORES: { MCQS: "mcqs" },
   idbPut: vi.fn(async () => {}),
+  idbPutBatch: vi.fn(async () => {}),
   idbGetAll: vi.fn(async () => []),
   openLocalDatabase: vi.fn(async () => {}),
   getLocalMCQsByTopic: localMcqsMock,

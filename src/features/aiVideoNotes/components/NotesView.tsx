@@ -1551,7 +1551,7 @@ export function NotesView({
                   onClick={() => selectPaperTheme(opt.id)}
                   aria-pressed={active}
                   title={`${opt.label} पेपर मोड`}
-                  className={`inline-flex min-h-[34px] items-center gap-1 rounded-full px-2.5 text-[11px] font-bold transition-colors cursor-pointer ${
+                  className={`inline-flex min-h-[34px] items-center gap-1 rounded-full px-2.5 text-xs font-bold transition-colors cursor-pointer ${
                     active
                       ? opt.id === 'sepia'
                         ? 'bg-[#FBF3E4] text-[#5C3D2E] shadow-2xs ring-1 ring-[#C9A66B]'
