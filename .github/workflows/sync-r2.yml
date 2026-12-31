@@ -13,6 +13,11 @@ on:
         type: boolean
         default: false
         required: false
+      config_only:
+        description: "Fast refresh config.json + manifest.json only (skip question export)"
+        type: boolean
+        default: false
+        required: false
   # Auto-publish: admin imports (or any publisher) can trigger this via
   # repository_dispatch with event_type "publish-r2".
   repository_dispatch:
@@ -56,6 +61,7 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
           FORCE_R2_SYNC: ${{ (inputs.force_sync || github.event.client_payload.force) && '1' || '0' }}
+          R2_CONFIG_ONLY: ${{ (inputs.config_only || github.event.client_payload.config_only) && '1' || '0' }}
           STRICT_ORPHAN_CHECK: "1"
         run: node scripts/sync_r2_curriculum.mjs
 

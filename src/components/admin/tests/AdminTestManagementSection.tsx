@@ -130,8 +130,8 @@ export const AdminTestManagementSection: React.FC<AdminTestManagementSectionProp
   }, [loadAll]);
 
   const filteredLive = useMemo(
-    () => filterLiveTests(liveTests, { query: "", status: statusFilter }),
-    [liveTests, statusFilter]
+    () => filterLiveTests(liveTests, { query: searchQuery, status: statusFilter }),
+    [liveTests, searchQuery, statusFilter]
   );
 
   const filteredPyq = useMemo(() => {

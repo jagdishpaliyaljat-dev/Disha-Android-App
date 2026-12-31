@@ -11,6 +11,7 @@ export const PUBLIC_APP_SETTING_KEYS = [
   "free_plan_config",
   "monetization_config",
   "paywall_rules",
+  "pdf_export_config",
   "premium_plans_config",
   "subscription_renewal_window_days",
   "payment_gateway_public_config",
@@ -21,9 +22,9 @@ export type AllowedPublicSettingKey = (typeof PUBLIC_APP_SETTING_KEYS)[number];
 
 const PUBLIC_KEY_SET = new Set<string>(PUBLIC_APP_SETTING_KEYS);
 const LOCAL_CONFIG_CACHE_KEY = "disha_r2_public_config_v1";
-const PUBLIC_CONFIG_TTL_MS = 10 * 60_000;
+const PUBLIC_CONFIG_TTL_MS = 2 * 60_000;
 
-let memCache: { ts: number; data: R2ConfigBundle } | null = null;
+let memCache: { ts: number; configHash?: string; data: R2ConfigBundle } | null = null;
 let inFlight: Promise<R2ConfigBundle | null> | null = null;
 
 export function clearR2PublicConfigCache(): void {
@@ -38,11 +39,17 @@ export function clearR2PublicConfigCache(): void {
 
 export async function getR2PublicConfig(options?: {
   force?: boolean;
+  expectedHash?: string;
 }): Promise<R2ConfigBundle | null> {
   const force = Boolean(options?.force);
+  const expectedHash = options?.expectedHash;
   const now = Date.now();
   if (!force) {
-    if (memCache && now - memCache.ts < PUBLIC_CONFIG_TTL_MS) {
+    if (
+      memCache &&
+      now - memCache.ts < PUBLIC_CONFIG_TTL_MS &&
+      (!expectedHash || memCache.configHash === expectedHash)
+    ) {
       return memCache.data;
     }
     if (typeof localStorage !== "undefined") {
@@ -50,8 +57,13 @@ export async function getR2PublicConfig(options?: {
         const raw = localStorage.getItem(LOCAL_CONFIG_CACHE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed?.data && typeof parsed.ts === "number" && now - parsed.ts < PUBLIC_CONFIG_TTL_MS) {
-            memCache = { ts: parsed.ts, data: parsed.data };
+          if (
+            parsed?.data &&
+            typeof parsed.ts === "number" &&
+            now - parsed.ts < PUBLIC_CONFIG_TTL_MS &&
+            (!expectedHash || parsed.configHash === expectedHash)
+          ) {
+            memCache = { ts: parsed.ts, configHash: parsed.configHash, data: parsed.data };
             return parsed.data;
           }
         }
@@ -78,10 +90,11 @@ export async function getR2PublicConfig(options?: {
           appSettings: safeSettings,
         };
         const ts = Date.now();
-        memCache = { ts, data: safeBundle };
+        const savedHash = expectedHash || (bundle as any)?.configHash || undefined;
+        memCache = { ts, configHash: savedHash, data: safeBundle };
         if (typeof localStorage !== "undefined") {
           try {
-            localStorage.setItem(LOCAL_CONFIG_CACHE_KEY, JSON.stringify({ ts, data: safeBundle }));
+            localStorage.setItem(LOCAL_CONFIG_CACHE_KEY, JSON.stringify({ ts, configHash: savedHash, data: safeBundle }));
           } catch {}
         }
         return safeBundle;

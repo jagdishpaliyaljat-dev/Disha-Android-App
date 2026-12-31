@@ -590,7 +590,7 @@ export function getLocalFeatureMatrix(): FeatureMatrixRule[] {
 // Plan Management CRUD APIs
 // ----------------------------------------------------------------------------
 
-const PLANS_CACHE_TTL_MS = 30 * 60_000;
+const PLANS_CACHE_TTL_MS = 2 * 60_000;
 const PLANS_CACHE_TS_KEY = "disha_plans_fetched_at_v1";
 let lastPlansFetchTs = 0;
 let plansFetchInFlight: Promise<SubscriptionPlan[]> | null = null;
@@ -816,7 +816,7 @@ export async function saveSubscriptionPlan(
           enabled: p.isActive,
           features: p.benefits,
         }));
-      await supabase.from("app_settings").upsert(
+      const { error: mirrorErr } = await supabase.from("app_settings").upsert(
         {
           key: "premium_plans_config",
           value: mirrorPayload,
@@ -826,8 +826,16 @@ export async function saveSubscriptionPlan(
         },
         { onConflict: "key" }
       );
-    } catch {}
+      if (mirrorErr) {
+        console.warn("[planManagement] Failed to mirror premium_plans_config:", mirrorErr.message);
+      }
+    } catch (mirrorEx) {
+      console.warn("[planManagement] Failed to mirror premium_plans_config:", mirrorEx);
+    }
 
+    import("../../utils/r2PublishTrigger")
+      .then(({ scheduleR2Publish }) => scheduleR2Publish({ configOnly: true }))
+      .catch(() => {});
     return { success: true };
   } catch (err: any) {
     if (typeof process !== "undefined" && (process.env.VITEST || process.env.NODE_ENV === "test")) {
@@ -891,7 +899,7 @@ export async function togglePlanStatus(
 export async function reorderPlans(
   orderedPlanIds: string[],
   adminEmail: string = "admin"
-): Promise<{ success: boolean }> {
+): Promise<{ success: boolean; error?: string }> {
   const plans = getLocalSubscriptionPlans();
   const map = new Map(plans.map((p) => [p.id, p]));
 
@@ -907,10 +915,19 @@ export async function reorderPlans(
     window.dispatchEvent(new CustomEvent("disha_plans_updated", { detail: updatedList }));
   }
 
-  // Update in cloud
+  // Update in cloud sequentially/reliably and report failures
   if (isSupabaseConfigured()) {
-    for (const p of updatedList) {
-      saveSubscriptionPlan(p, adminEmail).catch(() => {});
+    const results = await Promise.all(
+      updatedList.map((p) =>
+        saveSubscriptionPlan(p, adminEmail).catch((err: any) => ({
+          success: false,
+          error: err?.message || "Plan reorder save failed",
+        }))
+      )
+    );
+    const firstErr = results.find((r) => !r.success);
+    if (firstErr) {
+      return { success: false, error: firstErr.error || "Some plans failed to save order" };
     }
   }
 
@@ -1012,7 +1029,7 @@ export function syncFreePlanToFeatureMatrix(freeCfg: FreePlanConfig): FeatureMat
   return updatedMatrix;
 }
 
-const FREE_PLAN_CONFIG_TTL_MS = 10 * 60 * 1000;
+const FREE_PLAN_CONFIG_TTL_MS = 2 * 60 * 1000;
 const FREE_PLAN_CONFIG_SYNC_KEY = "disha_free_plan_config_synced_ts";
 let inFlightFreeConfigFetch: Promise<FreePlanConfig> | null = null;
 
@@ -1211,6 +1228,9 @@ export async function saveFreePlanConfig(
       // Also push synchronized feature_access rules directly as fallback
       const syncedMatrix = syncFreePlanToFeatureMatrix(merged);
       await saveAllFeatureMatrix(syncedMatrix, adminEmail).catch(() => {});
+      import("../../utils/r2PublishTrigger")
+        .then(({ scheduleR2Publish }) => scheduleR2Publish({ configOnly: true }))
+        .catch(() => {});
     }
 
     return { success: true, config: merged };
@@ -1437,14 +1457,19 @@ export async function saveFeatureMatrixRule(
     }
 
     // Persist synchronized free_plan_config to Supabase so Free students cannot use stale accessibleFeatures
+    let needsFreePlanFallback = false;
     try {
-      await supabase.rpc("admin_save_and_publish_free_plan", {
+      const { error: freeSyncErr } = await supabase.rpc("admin_save_and_publish_free_plan", {
         p_config: inMemoryFreeConfig,
         p_publish: true,
         p_release_notes: `Matrix sync: ${rule.featureKey} -> ${rule.accessLevel}`,
       });
+      if (freeSyncErr) needsFreePlanFallback = true;
     } catch {
-      await supabase.from("app_settings").upsert(
+      needsFreePlanFallback = true;
+    }
+    if (needsFreePlanFallback) {
+      const { error: freeUpsertErr } = await supabase.from("app_settings").upsert(
         {
           key: "free_plan_config",
           value: inMemoryFreeConfig,
@@ -1453,7 +1478,13 @@ export async function saveFeatureMatrixRule(
         },
         { onConflict: "key" }
       );
+      if (freeUpsertErr) {
+        console.warn("[planManagement] Failed to mirror free_plan_config:", freeUpsertErr.message);
+      }
     }
+    import("../../utils/r2PublishTrigger")
+      .then(({ scheduleR2Publish }) => scheduleR2Publish({ configOnly: true }))
+      .catch(() => {});
     return { success: true };
   } catch (err: any) {
     if (typeof process !== "undefined" && (process.env.VITEST || process.env.NODE_ENV === "test")) {
@@ -1536,7 +1567,7 @@ export async function saveAllFeatureMatrix(
         featureLimits: nextLimits,
       };
       inMemoryFreeConfig = syncedFree;
-      await supabase.from("app_settings").upsert(
+      const { error: freeUpsertErr } = await supabase.from("app_settings").upsert(
         {
           key: "free_plan_config",
           value: syncedFree,
@@ -1545,8 +1576,16 @@ export async function saveAllFeatureMatrix(
         },
         { onConflict: "key" }
       );
-    } catch {}
+      if (freeUpsertErr) {
+        console.warn("[planManagement] Failed to mirror free_plan_config:", freeUpsertErr.message);
+      }
+    } catch (freeMirrorEx) {
+      console.warn("[planManagement] Failed to mirror free_plan_config:", freeMirrorEx);
+    }
 
+    import("../../utils/r2PublishTrigger")
+      .then(({ scheduleR2Publish }) => scheduleR2Publish({ configOnly: true }))
+      .catch(() => {});
     return { success: true };
   } catch (err: any) {
     if (typeof process !== "undefined" && (process.env.VITEST || process.env.NODE_ENV === "test")) {

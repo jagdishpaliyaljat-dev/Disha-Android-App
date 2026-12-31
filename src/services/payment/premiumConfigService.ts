@@ -317,6 +317,9 @@ export async function saveMonetizationConfigToCloud(
     }, { onConflict: "key" });
 
     if (error) return { success: false, error: error.message };
+    import("../../utils/r2PublishTrigger")
+      .then(({ scheduleR2Publish }) => scheduleR2Publish({ configOnly: true }))
+      .catch(() => {});
     return { success: true };
   } catch (err: any) {
     return { success: false, error: err?.message || "Failed to save monetization config" };
@@ -453,7 +456,7 @@ export function isFeatureVipLocked(
   return rule.isVipOnly === true;
 }
 
-const PREMIUM_CONFIG_CACHE_TTL_MS = 30 * 60_000;
+const PREMIUM_CONFIG_CACHE_TTL_MS = 2 * 60_000;
 const PREMIUM_CONFIG_CACHE_TS_KEY = "disha_premium_config_fetched_at_v1";
 let lastPremiumConfigFetchTs = 0;
 let premiumConfigInFlight: Promise<{
@@ -810,7 +813,7 @@ export function getLocalPaymentGatewayConfig(): PaymentGatewayConfig {
   return stripGatewaySecret(inMemoryGatewayConfig);
 }
 
-const GATEWAY_CONFIG_CACHE_TTL_MS = 30 * 60_000;
+const GATEWAY_CONFIG_CACHE_TTL_MS = 2 * 60_000;
 const GATEWAY_CONFIG_CACHE_TS_KEY = "disha_gateway_config_fetched_at_v1";
 let lastGatewayConfigFetchTs = 0;
 let gatewayConfigInFlight: Promise<PaymentGatewayConfig> | null = null;

@@ -1334,7 +1334,7 @@ export function isAdMobCloudConfigSynced(): boolean {
   return hasCloudConfigSynced;
 }
 
-const ADMOB_CLOUD_FETCH_TTL_MS = 15 * 60 * 1000;
+const ADMOB_CLOUD_FETCH_TTL_MS = 2 * 60 * 1000;
 const ADMOB_LAST_CLOUD_SYNC_KEY = 'disha_admob_last_cloud_sync_ts';
 let lastAdMobCloudSyncTs = 0;
 
@@ -1595,10 +1595,13 @@ export async function syncAdMobConfigToCloud(
 
     if (!rpcErr && (rpcData === null || rpcData === undefined || rpcData?.success !== false)) {
       recordAdMobCloudSynced();
+      import('./r2PublishTrigger')
+        .then(({ scheduleR2Publish }) => scheduleR2Publish({ configOnly: true }))
+        .catch(() => {});
       return true;
     }
 
-    // 2. Direct table upsert into app_settings
+    // 2. Direct table upsert into authoritative app_settings (read by R2 sync)
     const { error: appSettingErr } = await supabase.from('app_settings').upsert(
       {
         key: 'admob_config',
@@ -1612,20 +1615,13 @@ export async function syncAdMobConfigToCloud(
 
     if (!appSettingErr) {
       recordAdMobCloudSynced();
+      import('./r2PublishTrigger')
+        .then(({ scheduleR2Publish }) => scheduleR2Publish({ configOnly: true }))
+        .catch(() => {});
       return true;
     }
 
-    // 3. Fallback to app_system_configs
-    const { error: sysErr } = await supabase.from('app_system_configs').upsert({
-      id: 'admob',
-      config: toSave,
-      updated_at: new Date().toISOString(),
-    });
-
-    if (!sysErr) {
-      recordAdMobCloudSynced();
-      return true;
-    }
+    console.warn('Failed to persist admob_config to authoritative app_settings:', appSettingErr.message);
     return false;
   } catch (err) {
     console.warn('Failed to sync AdMob config to Supabase:', err);

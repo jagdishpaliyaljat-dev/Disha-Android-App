@@ -216,6 +216,7 @@ export default async function handler(req, res) {
           client_payload: {
             triggered_by: triggeredBy || "admin",
             force: Boolean(body?.force),
+            config_only: Boolean(body?.configOnly),
             requested_at: new Date().toISOString(),
           },
         }),

@@ -537,6 +537,9 @@ class AppConfigService {
         console.warn('[AppConfig] Cloud upsert failed:', error.message);
         return { ok: false, error: error.message };
       }
+      import('./r2PublishTrigger')
+        .then(({ scheduleR2Publish }) => scheduleR2Publish({ configOnly: true }))
+        .catch(() => {});
       return { ok: true };
     } catch (e: any) {
       return { ok: false, error: e?.message || 'Cloud sync failed' };

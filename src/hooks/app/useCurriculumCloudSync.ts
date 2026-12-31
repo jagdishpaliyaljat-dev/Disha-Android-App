@@ -213,12 +213,25 @@ export function useCurriculumCloudSync(params: UseCurriculumCloudSyncParams) {
       }, 1500);
     };
 
+    const handleTopicCacheUpdated = () => {
+      if (!isSubscribed) return;
+      void syncFromSupabase(false);
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("disha2020_curriculum_synced", handleCurriculumSynced);
+      window.addEventListener("disha2020_topic_cache_updated", handleTopicCacheUpdated);
+    }
+
     // Static curriculum tables (subjects/chapters/topics) no longer hold open a
     // Realtime WebSocket channel per student (saves WAL CPU & Supabase Log Ingestion).
     // Curriculum updates sync via R2 manifest hash + foreground/cooldown refresh.
     return () => {
       isSubscribed = false;
       clearTimeout(syncThrottleTimeout);
+      if (typeof window !== "undefined") {
+        window.removeEventListener("disha2020_curriculum_synced", handleCurriculumSynced);
+        window.removeEventListener("disha2020_topic_cache_updated", handleTopicCacheUpdated);
+      }
     };
   }, [setQuestionsStore]);
 

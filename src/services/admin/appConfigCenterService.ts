@@ -455,6 +455,9 @@ export async function saveOrPublishAppConfiguration(params: {
       }
       if (params.mode === 'publish') {
         invalidateConfigCache(stamped);
+        import('../../utils/r2PublishTrigger')
+          .then(({ scheduleR2Publish }) => scheduleR2Publish({ configOnly: true }))
+          .catch(() => {});
       } else {
         inMemoryDraftConfig = stamped;
         safeSetStorage(KEY_DRAFT_CONFIG, JSON.stringify(stamped));

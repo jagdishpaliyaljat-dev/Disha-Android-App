@@ -120,17 +120,10 @@ function isValidProxyResponse(res: Response): boolean {
 }
 
 function getSupabaseProxyBase(): string {
-  if (typeof window !== 'undefined' && window.location?.origin) {
-    const origin = window.location.origin;
-    if (
-      origin === 'https://dishapyq.online' ||
-      origin === 'https://www.dishapyq.online' ||
-      origin === 'https://app.dishapyq.online'
-    ) {
-      return `${origin}/sb`;
-    }
+  if (typeof window !== 'undefined' && window.location?.origin === 'https://app.dishapyq.online') {
+    return `${window.location.origin}/sb`;
   }
-  return 'https://dishapyq.online/sb';
+  return 'https://app.dishapyq.online/sb';
 }
 
 function rewriteToProxyUrl(input: RequestInfo | URL): RequestInfo | URL | null {
@@ -184,6 +177,10 @@ const READ_ONLY_RPC_NAMES = [
   'get_feature_adoption',
   'get_top_active_users',
   'get_admin_dashboard_summary',
+  'get_admin_telemetry_summary',
+  'get_site_traffic_summary',
+  'get_subject_analytics',
+  'get_admin_topic_accuracy_heatmap',
 ];
 
 function isReadOnlyRpcUrl(urlStr: string): boolean {

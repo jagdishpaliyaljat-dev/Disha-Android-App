@@ -571,7 +571,7 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
         const latest = inMemoryQuestionsStore;
         const patchedTopics = (latest.customTopics || []).map((t) => {
           const mc = t?.id ? manifestTopicCounts[t.id] : undefined;
-          if (typeof mc === "number" && mc > 0 && (!t.questionCount || t.questionCount < mc)) {
+          if (typeof mc === "number" && mc >= 0 && t.questionCount !== mc) {
             return { ...t, questionCount: mc };
           }
           return t;
@@ -584,20 +584,19 @@ export async function hydrateUserQuestionsStoreFromIndexedDB(): Promise<UserQues
         }
         for (const t of patchedTopics) {
           const cnt = typeof t.questionCount === "number" ? t.questionCount : 0;
-          if (cnt <= 0) continue;
           if (t.chapterId) chSum.set(t.chapterId, (chSum.get(t.chapterId) || 0) + cnt);
           const sid = t.subjectId || (t.chapterId ? chToSub.get(t.chapterId) : undefined);
           if (sid) subSum.set(sid, (subSum.get(sid) || 0) + cnt);
         }
         const patchedChapters = (latest.customChapters || []).map((c) => {
           const sum = chSum.get(c.id);
-          return typeof sum === "number" && sum > 0 && (!c.questionCount || c.questionCount < sum)
+          return typeof sum === "number" && sum >= 0 && c.questionCount !== sum
             ? { ...c, questionCount: sum }
             : c;
         });
         const patchedSubjects = (latest.customSubjects || []).map((s) => {
           const sum = subSum.get(s.id);
-          return typeof sum === "number" && sum > 0 && (!s.questionCount || s.questionCount < sum)
+          return typeof sum === "number" && sum >= 0 && s.questionCount !== sum
             ? { ...s, questionCount: sum }
             : s;
         });

@@ -217,7 +217,7 @@ describe('AdMob Admin Pause & Cloud Sync Regression Suite', () => {
     expect(startupAndHeartbeatBlock).toContain('await fetchAdMobConfigFromCloud()');
     expect(startupAndHeartbeatBlock).toContain('Zero-Realtime design');
     expect(startupAndHeartbeatBlock).toContain('setInterval');
-    expect(startupAndHeartbeatBlock).toContain('10 * 60_000');
+    expect(startupAndHeartbeatBlock).toContain('3 * 60_000');
     expect(appSource).not.toContain('{ event: "*", schema: "public", table: "app_settings" }');
 
     // 3. Cold start App Open Ad gates on isAdMobConfigReady

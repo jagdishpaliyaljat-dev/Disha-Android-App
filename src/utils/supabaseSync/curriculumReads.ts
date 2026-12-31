@@ -177,9 +177,54 @@ export function fetchQuestionsByTopic(
   }
 
   const fetchPromise = (async () => {
-    const { getLocalMCQsByTopic, idbPutBatch } = await import("../localDatabaseEngine");
+    const { getLocalMCQsByTopic, idbPutBatch, idbDeleteBatch } = await import("../localDatabaseEngine");
     const local = bypassLocalCache ? [] : await getLocalMCQsByTopic(topicId);
-    if (local.length > 0) return local;
+    if (local.length > 0) {
+      if (typeof navigator !== "undefined" && navigator.onLine) {
+        void (async () => {
+          try {
+            const { isR2CurriculumEnabled, fetchR2ManifestCached, fetchR2TopicQuestions } =
+              await import("../r2CurriculumLoader");
+            if (!isR2CurriculumEnabled()) return;
+            const { getCachedTopicR2Hash, setCachedTopicR2Hash, saveQuestionsToCache, invalidateTopicCache } =
+              await import("../questionBankCache");
+            const manifest = await fetchR2ManifestCached().catch(() => null);
+            if (!manifest?.topicHashes) return;
+            const remoteHash = manifest.topicHashes[topicId];
+            const localHash = await getCachedTopicR2Hash(topicId);
+            if (remoteHash && localHash === remoteHash) return;
+            if (!remoteHash && localHash) {
+              const staleIds = local.map((q) => q.id).filter(Boolean);
+              if (staleIds.length > 0) await idbDeleteBatch(STORES.MCQS, staleIds).catch(() => {});
+              await invalidateTopicCache(topicId).catch(() => {});
+              if (typeof window !== "undefined") {
+                window.dispatchEvent(new CustomEvent("disha2020_topic_cache_updated", { detail: { topicId, count: 0 } }));
+              }
+              return;
+            }
+            if (!remoteHash) return;
+            const r2Rows = await fetchR2TopicQuestions(topicId).catch(() => null);
+            if (Array.isArray(r2Rows)) {
+              const normalized: Question[] = r2Rows.map((q: any) => mapSupabaseQuestionRow(q));
+              const freshIds = new Set(normalized.map((q) => q.id));
+              const deletedIds = local.filter((q) => !freshIds.has(q.id)).map((q) => q.id);
+              if (deletedIds.length > 0) {
+                await idbDeleteBatch(STORES.MCQS, deletedIds).catch(() => {});
+              }
+              if (normalized.length > 0) {
+                await idbPutBatch(STORES.MCQS, normalized).catch(() => {});
+              }
+              await saveQuestionsToCache(normalized, { topicId, source: "sync", replace: true }).catch(() => {});
+              await setCachedTopicR2Hash(topicId, remoteHash).catch(() => {});
+              if (typeof window !== "undefined") {
+                window.dispatchEvent(new CustomEvent("disha2020_topic_cache_updated", { detail: { topicId, count: normalized.length } }));
+              }
+            }
+          } catch {}
+        })();
+      }
+      return local;
+    }
 
     if (!bypassLocalCache && isNegativeCacheFresh(emptyTopicCache, EMPTY_TOPIC_CACHE_PREFIX, topicId)) {
       return [];
@@ -191,15 +236,18 @@ export function fetchQuestionsByTopic(
       const { isUserAdmin, loadUserProfile } = await import("../userProfileStorage");
       const isAdminViewer = isUserAdmin(loadUserProfile());
       if (!isAdminViewer) {
-        const { isR2CurriculumEnabled, fetchR2TopicQuestions } = await import("../r2CurriculumLoader");
+        const { isR2CurriculumEnabled, fetchR2ManifestCached, fetchR2TopicQuestions } = await import("../r2CurriculumLoader");
         if (isR2CurriculumEnabled()) {
+          const manifest = await fetchR2ManifestCached().catch(() => null);
+          const remoteHash = manifest?.topicHashes?.[topicId];
           const r2Rows = await fetchR2TopicQuestions(topicId).catch(() => null);
           if (Array.isArray(r2Rows) && r2Rows.length > 0) {
             const normalized: Question[] = r2Rows.map((q: any) => mapSupabaseQuestionRow(q));
             await idbPutBatch(STORES.MCQS, normalized).catch(() => {});
             try {
-              const { saveQuestionsToCache } = await import("../questionBankCache");
+              const { saveQuestionsToCache, setCachedTopicR2Hash } = await import("../questionBankCache");
               saveQuestionsToCache(normalized, { topicId, source: "sync", replace: true }).catch(() => {});
+              if (remoteHash) setCachedTopicR2Hash(topicId, remoteHash).catch(() => {});
             } catch {}
             return normalized;
           }

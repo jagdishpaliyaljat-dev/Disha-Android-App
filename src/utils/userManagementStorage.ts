@@ -394,8 +394,8 @@ export async function fetchRegisteredUserCounts(): Promise<{
     const rpcPromise =
       typeof (supabase as any)?.rpc === "function"
         ? (supabase as any).rpc("get_admin_live_velocity_metrics", {
-            p_tz: getResolvedLocalTimeZone(),
-            p_days: 2,
+            p_tz: "Asia/Kolkata",
+            p_days: 7,
           })
         : Promise.resolve({ data: null, error: { message: "rpc unavailable" } });
 
@@ -610,8 +610,8 @@ async function fetchDauHistoryFromActivityLogs(days = 7): Promise<DailyDauHistor
   const pageSize = 1000;
   let offset = 0;
   let page = 0;
-  // Cap at 50k activity rows so a pathological log table can never hang the dashboard.
-  while (page < 50) {
+  // Cap at 10k activity rows so a fallback query can never hang the dashboard.
+  while (page < 10) {
     const { data, error } = await supabase
       .from("user_activity_logs")
       .select("user_id, started_at")
@@ -649,7 +649,7 @@ function computePctGrowth(todayVal: number, yesterdayVal: number): number {
   return todayVal > 0 ? 100 : 0;
 }
 
-function getResolvedLocalTimeZone(): string {
+function _getResolvedLocalTimeZone(): string {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata";
   } catch {
@@ -668,7 +668,7 @@ export async function fetchDailyUserVelocityMetrics(): Promise<DailyUserVelocity
       const { data: rpcData, error: rpcError } = await (supabase as any).rpc(
         "get_admin_live_velocity_metrics",
         {
-          p_tz: getResolvedLocalTimeZone(),
+          p_tz: "Asia/Kolkata",
           p_days: 7,
         }
       );

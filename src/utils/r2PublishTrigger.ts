@@ -10,11 +10,13 @@
 let pendingTimer: ReturnType<typeof setTimeout> | null = null;
 let lastTriggerTs = 0;
 let pendingForce = false;
+let pendingConfigOnly = true;
+let hasPendingMode = false;
 
-const DEBOUNCE_MS = 12_000;
-const MIN_INTERVAL_MS = 65_000;
+const DEBOUNCE_MS = 6_000;
+const MIN_INTERVAL_MS = 35_000;
 
-async function dispatchPublishNow(force: boolean): Promise<boolean> {
+async function dispatchPublishNow(force: boolean, configOnly: boolean): Promise<boolean> {
   if (typeof window === "undefined") return false;
   try {
     const { supabase, isSupabaseConfigured } = await import("../lib/supabase");
@@ -35,7 +37,7 @@ async function dispatchPublishNow(force: boolean): Promise<boolean> {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ force }),
+      body: JSON.stringify({ force, configOnly }),
     });
     if (!res.ok) {
       let detail = `HTTP ${res.status}`;
@@ -47,7 +49,7 @@ async function dispatchPublishNow(force: boolean): Promise<boolean> {
       if (typeof window.dispatchEvent === "function") {
         window.dispatchEvent(
           new CustomEvent("disha_r2_publish_status", {
-            detail: { ok: false, status: res.status, error: detail },
+            detail: { ok: false, status: res.status, error: detail, configOnly },
           })
         );
       }
@@ -56,7 +58,7 @@ async function dispatchPublishNow(force: boolean): Promise<boolean> {
     if (typeof window.dispatchEvent === "function") {
       window.dispatchEvent(
         new CustomEvent("disha_r2_publish_status", {
-          detail: { ok: true, status: res.status },
+          detail: { ok: true, status: res.status, configOnly },
         })
       );
     }
@@ -67,7 +69,7 @@ async function dispatchPublishNow(force: boolean): Promise<boolean> {
     if (typeof window.dispatchEvent === "function") {
       window.dispatchEvent(
         new CustomEvent("disha_r2_publish_status", {
-          detail: { ok: false, status: 0, error: msg },
+          detail: { ok: false, status: 0, error: msg, configOnly },
         })
       );
     }
@@ -75,10 +77,18 @@ async function dispatchPublishNow(force: boolean): Promise<boolean> {
   }
 }
 
-export function scheduleR2Publish(options?: { force?: boolean }): void {
+export function scheduleR2Publish(options?: { force?: boolean; configOnly?: boolean }): void {
   if (typeof window === "undefined") return;
   if (typeof navigator !== "undefined" && navigator.onLine === false) return;
   if (options?.force) pendingForce = true;
+  const reqConfigOnly = Boolean(options?.configOnly);
+  if (!hasPendingMode) {
+    pendingConfigOnly = reqConfigOnly;
+    hasPendingMode = true;
+  } else if (!reqConfigOnly) {
+    // Any full publish supersedes a queued config-only publish.
+    pendingConfigOnly = false;
+  }
   if (pendingTimer) return;
 
   const elapsed = Date.now() - lastTriggerTs;
@@ -86,9 +96,12 @@ export function scheduleR2Publish(options?: { force?: boolean }): void {
 
   pendingTimer = setTimeout(() => {
     const force = pendingForce;
+    const configOnly = pendingConfigOnly && !force;
     pendingForce = false;
+    pendingConfigOnly = true;
+    hasPendingMode = false;
     pendingTimer = null;
-    void dispatchPublishNow(force);
+    void dispatchPublishNow(force, configOnly);
   }, waitMs);
 }
 
@@ -99,4 +112,6 @@ export function __resetR2PublishTriggerForTests(): void {
   }
   lastTriggerTs = 0;
   pendingForce = false;
+  pendingConfigOnly = true;
+  hasPendingMode = false;
 }

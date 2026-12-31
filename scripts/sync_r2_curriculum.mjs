@@ -159,6 +159,71 @@ async function uploadToR2(key, bodyString, cacheControl) {
   }
 }
 
+async function deleteFromR2(key) {
+  const fullKey = R2_PREFIX ? `${R2_PREFIX}/${key}` : key;
+  if (DRY_RUN) {
+    const target = path.join(process.env.TMPDIR || '/tmp', 'r2-export', fullKey);
+    if (fs.existsSync(target)) fs.unlinkSync(target);
+    return;
+  }
+
+  const host = `${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`;
+  const endpoint = `https://${host}/${R2_BUCKET_NAME}/${fullKey}`;
+  const method = 'DELETE';
+  const region = 'auto';
+  const service = 's3';
+
+  const now = new Date();
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
+  const dateStamp = amzDate.slice(0, 8);
+  const payloadHash = sha256Hex('');
+
+  const canonicalUri = `/${R2_BUCKET_NAME}/${fullKey}`;
+  const canonicalHeaders =
+    `host:${host}\n` +
+    `x-amz-content-sha256:${payloadHash}\n` +
+    `x-amz-date:${amzDate}\n`;
+  const signedHeaders = 'host;x-amz-content-sha256;x-amz-date';
+
+  const canonicalRequest = [
+    method,
+    canonicalUri,
+    '',
+    canonicalHeaders,
+    signedHeaders,
+    payloadHash,
+  ].join('\n');
+
+  const credentialScope = `${dateStamp}/${region}/${service}/aws4_request`;
+  const stringToSign = [
+    'AWS4-HMAC-SHA256',
+    amzDate,
+    credentialScope,
+    sha256Hex(canonicalRequest),
+  ].join('\n');
+
+  const signingKey = getSignatureKey(R2_SECRET_ACCESS_KEY, dateStamp, region, service);
+  const signature = crypto.createHmac('sha256', signingKey).update(stringToSign).digest('hex');
+
+  const authorization =
+    `AWS4-HMAC-SHA256 Credential=${R2_ACCESS_KEY_ID}/${credentialScope}, ` +
+    `SignedHeaders=${signedHeaders}, Signature=${signature}`;
+
+  const res = await fetch(endpoint, {
+    method,
+    headers: {
+      'x-amz-content-sha256': payloadHash,
+      'x-amz-date': amzDate,
+      Authorization: authorization,
+    },
+  });
+
+  if (!res.ok && res.status !== 404) {
+    const errText = await res.text().catch(() => '');
+    console.warn(`[R2 Sync] Warning: failed to delete stale object ${fullKey}: ${res.status} ${errText.slice(0, 200)}`);
+  }
+}
+
 async function fetchSupabaseRest(pathWithQuery, maxAttempts = 3) {
   let lastErr = null;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -256,11 +321,15 @@ async function fetchAllRestRows(table, select = '*') {
 }
 
 const CDN_BASE = (process.env.VITE_CURRICULUM_CDN_URL || 'https://cdn.dishapyq.online').replace(/\/+$/, '');
+const R2_MUTABLE_CACHE_CONTROL = 'public, max-age=30, s-maxage=60, stale-while-revalidate=60';
+const R2_CHUNK_CACHE_CONTROL = 'public, max-age=604800, s-maxage=2592000';
+const LIVE_TESTS_SELECT =
+  'id,title,hindi_title,exam_category,coaching_id,exam_id,series_id,status,duration_minutes,total_marks,marks_per_question,negative_marking,question_count,instructions,participant_count,start_time,end_time,created_at,updated_at';
 
 async function fetchRemoteManifest() {
   const fullKey = R2_PREFIX ? `${R2_PREFIX}/manifest.json` : 'manifest.json';
   try {
-    const res = await fetch(`${CDN_BASE}/${fullKey}`, { cache: 'no-cache', signal: AbortSignal.timeout(10000) });
+    const res = await fetch(`${CDN_BASE}/${fullKey}?cb=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
     if (!res.ok) return null;
     return await res.json();
   } catch {
@@ -271,18 +340,33 @@ async function fetchRemoteManifest() {
 async function fetchRemoteConfigJson() {
   const fullKey = R2_PREFIX ? `${R2_PREFIX}/config.json` : 'config.json';
   try {
-    const res = await fetch(`${CDN_BASE}/${fullKey}`, { cache: 'no-cache', signal: AbortSignal.timeout(8000) });
+    const res = await fetch(`${CDN_BASE}/${fullKey}?cb=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
     return res.ok ? await res.json() : {};
   } catch {
     return {};
   }
 }
 
-async function getMaxUpdatedAt(table, extraFilter = '') {
+async function fetchRemotePyqIndex(versionHash = '') {
+  const fullKey = R2_PREFIX ? `${R2_PREFIX}/pyq_index.json` : 'pyq_index.json';
+  const qs = versionHash ? `?v=${encodeURIComponent(versionHash)}` : `?cb=${Date.now()}`;
+  try {
+    const res = await fetch(`${CDN_BASE}/${fullKey}${qs}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function getMaxTimestamp(table, column = 'updated_at', extraFilter = '') {
   const rows = await fetchSupabaseRest(
-    `${table}?select=updated_at${extraFilter}&order=updated_at.desc.nullslast&limit=1`
+    `${table}?select=${column}${extraFilter}&order=${column}.desc.nullslast&limit=1`
   ).catch(() => []);
-  return Array.isArray(rows) && rows[0]?.updated_at ? String(rows[0].updated_at) : '';
+  return Array.isArray(rows) && rows[0]?.[column] ? String(rows[0][column]) : '';
+}
+
+async function getMaxUpdatedAt(table, extraFilter = '') {
+  return getMaxTimestamp(table, 'updated_at', extraFilter);
 }
 
 async function main() {
@@ -298,6 +382,7 @@ async function main() {
     'free_plan_config',
     'monetization_config',
     'paywall_rules',
+    'pdf_export_config',
     'premium_plans_config',
     'subscription_renewal_window_days',
     'payment_gateway_public_config',
@@ -305,6 +390,8 @@ async function main() {
   ];
   const settingsFilter = `key=in.(${PUBLIC_SETTINGS_KEYS.join(',')})`;
   const forceSync = process.env.FORCE_R2_SYNC === '1';
+  const configOnlyMode = process.env.R2_CONFIG_ONLY === '1';
+  const PUBLISHED_Q_FILTER = 'deleted_at=is.null&or=(verified.is.null,verified.eq.true)&or=(approval_status.is.null,approval_status.eq.published)';
   const maxIsoStrings = (values) => {
     let maxMs = 0;
     let maxIso = '';
@@ -322,8 +409,10 @@ async function main() {
   let preFetchedMaxCurriculumUpdatedAt = '';
   let preFetchedPyqCount = null;
   let preFetchedMaxPyqUpdatedAt = '';
+  let preFetchedConfigTablesSig = '';
+  let remoteManifestForPrune = null;
 
-  if (!DRY_RUN && !forceSync) {
+  if (!DRY_RUN && (!forceSync || configOnlyMode)) {
     const [
       remoteManifest,
       qCount,
@@ -339,10 +428,20 @@ async function main() {
       subTopMaxUpdated,
       pyqCount,
       pyqMaxUpdated,
+      bannersCount,
+      bannersMaxUpdated,
+      liveTestsCount,
+      liveTestsMaxUpdated,
+      broadcastCount,
+      broadcastMaxCreated,
+      plansCount,
+      plansMaxUpdated,
+      featureAccessCount,
+      featureAccessMaxUpdated,
     ] = await Promise.all([
       fetchRemoteManifest(),
-      fetchSupabaseHeadCount('questions?select=id&deleted_at=is.null&or=(verified.is.null,verified.eq.true)'),
-      getMaxUpdatedAt('questions', '&deleted_at=is.null&or=(verified.is.null,verified.eq.true)'),
+      fetchSupabaseHeadCount(`questions?select=id&${PUBLISHED_Q_FILTER}`),
+      getMaxUpdatedAt('questions', `&${PUBLISHED_Q_FILTER}`),
       getMaxUpdatedAt('app_settings', `&${settingsFilter}`),
       fetchSupabaseHeadCount('subjects?select=id'),
       fetchSupabaseHeadCount('chapters?select=id'),
@@ -354,7 +453,19 @@ async function main() {
       getMaxUpdatedAt('subtopics'),
       fetchSupabaseHeadCount('pyq_papers?select=id&is_published=eq.true'),
       getMaxUpdatedAt('pyq_papers', '&is_published=eq.true'),
+      fetchSupabaseHeadCount('banners?select=id&is_active=eq.true'),
+      getMaxUpdatedAt('banners', '&is_active=eq.true'),
+      fetchSupabaseHeadCount('live_tests?select=id&status=neq.draft'),
+      getMaxUpdatedAt('live_tests', '&status=neq.draft'),
+      fetchSupabaseHeadCount('broadcast_notifications?select=id&is_active=eq.true'),
+      getMaxTimestamp('broadcast_notifications', 'created_at', '&is_active=eq.true'),
+      fetchSupabaseHeadCount('subscription_plans?select=id'),
+      getMaxUpdatedAt('subscription_plans'),
+      fetchSupabaseHeadCount('feature_access?select=feature_key'),
+      getMaxUpdatedAt('feature_access'),
     ]);
+
+    remoteManifestForPrune = remoteManifest;
 
     preFetchedCurriculumCounts =
       typeof subCount === 'number' && typeof chapCount === 'number' && typeof topCount === 'number'
@@ -373,18 +484,30 @@ async function main() {
     ]);
     preFetchedPyqCount = typeof pyqCount === 'number' ? pyqCount : null;
     preFetchedMaxPyqUpdatedAt = pyqMaxUpdated || '';
+    preFetchedConfigTablesSig = [
+      `b:${bannersCount ?? 'x'}@${bannersMaxUpdated || ''}`,
+      `lt:${liveTestsCount ?? 'x'}@${liveTestsMaxUpdated || ''}`,
+      `bn:${broadcastCount ?? 'x'}@${broadcastMaxCreated || ''}`,
+      `sp:${plansCount ?? 'x'}@${plansMaxUpdated || ''}`,
+      `fa:${featureAccessCount ?? 'x'}@${featureAccessMaxUpdated || ''}`,
+    ].join('|');
 
+    const remoteQuarantined = typeof remoteManifest?.quarantinedOrphansCount === 'number'
+      ? remoteManifest.quarantinedOrphansCount
+      : 0;
     const questionsUnchanged =
       remoteManifest &&
       remoteManifest.configHash &&
       typeof remoteManifest.pyqCount === 'number' &&
       typeof qCount === 'number' &&
-      remoteManifest.totalQuestions === qCount &&
+      (remoteManifest.totalQuestions + remoteQuarantined) === qCount &&
       remoteManifest.maxQuestionUpdatedAt &&
       remoteManifest.maxQuestionUpdatedAt === qMaxUpdated;
     const settingsUnchanged =
-      remoteManifest?.maxSettingsUpdatedAt &&
-      remoteManifest.maxSettingsUpdatedAt === settingsMaxUpdated;
+      Boolean(remoteManifest?.maxSettingsUpdatedAt) &&
+      remoteManifest.maxSettingsUpdatedAt === settingsMaxUpdated &&
+      Boolean(remoteManifest?.configTablesSig) &&
+      remoteManifest.configTablesSig === preFetchedConfigTablesSig;
     const remoteCurrCounts = remoteManifest?.curriculumCounts;
     const curriculumUnchanged =
       Boolean(remoteCurrCounts) &&
@@ -400,22 +523,23 @@ async function main() {
       remoteManifest.pyqCount === preFetchedPyqCount &&
       (remoteManifest?.maxPyqUpdatedAt || '') === preFetchedMaxPyqUpdatedAt;
 
-    if (questionsUnchanged && settingsUnchanged && curriculumUnchanged && pyqUnchanged) {
+    if (!forceSync && !configOnlyMode && questionsUnchanged && settingsUnchanged && curriculumUnchanged && pyqUnchanged) {
       console.log(
-        `[R2 Sync] No changes detected (questions=${qCount}, maxUpdatedAt=${qMaxUpdated}, maxSettingsUpdatedAt=${settingsMaxUpdated}, curriculum=${JSON.stringify(preFetchedCurriculumCounts)}@${preFetchedMaxCurriculumUpdatedAt}, pyq=${preFetchedPyqCount}@${preFetchedMaxPyqUpdatedAt}). Skipping export to save Supabase egress.`
+        `[R2 Sync] No changes detected (questions=${qCount}, maxUpdatedAt=${qMaxUpdated}, maxSettingsUpdatedAt=${settingsMaxUpdated}, configTablesSig=${preFetchedConfigTablesSig}, curriculum=${JSON.stringify(preFetchedCurriculumCounts)}@${preFetchedMaxCurriculumUpdatedAt}, pyq=${preFetchedPyqCount}@${preFetchedMaxPyqUpdatedAt}). Skipping export to save Supabase egress.`
       );
       return;
     }
 
-    if (questionsUnchanged && pyqUnchanged && (!settingsUnchanged || !curriculumUnchanged)) {
+    if ((configOnlyMode && remoteManifest) || (questionsUnchanged && pyqUnchanged && (!settingsUnchanged || !curriculumUnchanged))) {
       const nextManifest = {
         ...remoteManifest,
         generatedAt: new Date().toISOString(),
       };
 
-      if (!settingsUnchanged) {
+      const shouldRefreshConfig = configOnlyMode || !settingsUnchanged;
+      if (shouldRefreshConfig) {
         console.log(
-          `[R2 Sync] Public app_settings changed (${remoteManifest?.maxSettingsUpdatedAt ?? 'none'} -> ${settingsMaxUpdated}) with questions unchanged. Refreshing config.json + manifest.json only (zero question egress).`
+          `[R2 Sync] Config/public tables changed (settings=${remoteManifest?.maxSettingsUpdatedAt ?? 'none'}->${settingsMaxUpdated}, tables=${remoteManifest?.configTablesSig ?? 'none'}->${preFetchedConfigTablesSig}, configOnly=${configOnlyMode}). Refreshing config.json + manifest.json only.`
         );
         const broadcastSinceIsoFast = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
         const fetchSectionWithFallback = async (label, path, prevValue) => {
@@ -424,7 +548,7 @@ async function main() {
             return Array.isArray(rows) ? rows : prevValue;
           } catch (err) {
             console.warn(`[R2 Sync] Fast-sync ${label} fetch failed, keeping previous value:`, err?.message || err);
-            return Array.isArray(prevValue) ? prevValue : [];
+            return prevValue;
           }
         };
 
@@ -439,11 +563,11 @@ async function main() {
           liveTestsMetaRowsFast,
         ] = await Promise.all([
           fetchSectionWithFallback('app_settings', `app_settings?select=key,value,updated_at,updated_by&${settingsFilter}`, null),
-          fetchSectionWithFallback('subscription_plans', 'subscription_plans?select=id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by&order=display_order.asc', prevConfigJson?.subscriptionPlans),
-          fetchSectionWithFallback('feature_access', 'feature_access?select=feature_key,category,title_hi,title_en,access_level,daily_limit,free_daily_limit,monthly_limit,upgrade_required,custom_lock_message,is_enabled,sort_order&order=sort_order.asc', prevConfigJson?.featureAccess),
-          fetchSectionWithFallback('banners', 'banners?select=id,title,subtitle,badge,color,icon_name,action_label,action_tab,image_url,is_active,display_order,created_at,updated_at&is_active=eq.true&order=display_order.asc', prevConfigJson?.banners),
-          fetchSectionWithFallback('broadcast_notifications', `broadcast_notifications?select=id,title,hindi_title,message,hindi_message,category,priority,target_exam,action_type,action_url,action_payload,sent_by,created_at,expires_at,is_active&is_active=eq.true&created_at=gte.${encodeURIComponent(broadcastSinceIsoFast)}&order=created_at.desc&limit=50`, prevConfigJson?.broadcastNotifications),
-          fetchSectionWithFallback('live_tests', 'live_tests?select=id,title,hindi_title,exam_category,status,duration_minutes,total_marks,marks_per_question,negative_marking,question_count,instructions,participant_count,start_time,end_time,created_at,updated_at&order=created_at.desc&limit=100', prevConfigJson?.liveTestsMeta),
+          fetchSectionWithFallback('subscription_plans', 'subscription_plans?select=id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by&order=display_order.asc', prevConfigJson?.subscriptionPlans || []),
+          fetchSectionWithFallback('feature_access', 'feature_access?select=feature_key,category,title_hi,title_en,access_level,daily_limit,free_daily_limit,monthly_limit,upgrade_required,custom_lock_message,is_enabled,sort_order&order=sort_order.asc', prevConfigJson?.featureAccess || []),
+          fetchSectionWithFallback('banners', 'banners?select=id,title,subtitle,badge,color,icon_name,action_label,action_tab,image_url,is_active,display_order,created_at,updated_at&is_active=eq.true&order=display_order.asc', prevConfigJson?.banners || []),
+          fetchSectionWithFallback('broadcast_notifications', `broadcast_notifications?select=id,title,hindi_title,message,hindi_message,category,priority,target_exam,action_type,action_url,action_payload,sent_by,created_at,expires_at,is_active&is_active=eq.true&created_at=gte.${encodeURIComponent(broadcastSinceIsoFast)}&order=created_at.desc&limit=50`, prevConfigJson?.broadcastNotifications || []),
+          fetchSectionWithFallback('live_tests', `live_tests?select=${LIVE_TESTS_SELECT}&status=neq.draft&order=created_at.desc&limit=100`, prevConfigJson?.liveTestsMeta || []),
         ]);
         const publicSettingsFast =
           prevConfigJson?.appSettings && typeof prevConfigJson.appSettings === 'object' && !Array.isArray(publicSettingsRowsFast)
@@ -469,12 +593,13 @@ async function main() {
           broadcastNotifications: Array.isArray(broadcastRowsFast) ? broadcastRowsFast : [],
           liveTestsMeta: Array.isArray(liveTestsMetaRowsFast) ? liveTestsMetaRowsFast : [],
         });
-        await uploadToR2('config.json', configPayloadFast, 'public, max-age=300, s-maxage=300');
-        nextManifest.maxSettingsUpdatedAt = settingsMaxUpdated;
+        await uploadToR2('config.json', configPayloadFast, R2_MUTABLE_CACHE_CONTROL);
+        if (settingsMaxUpdated) nextManifest.maxSettingsUpdatedAt = settingsMaxUpdated;
+        nextManifest.configTablesSig = preFetchedConfigTablesSig;
         nextManifest.configHash = sha256Hex(configPayloadFast).slice(0, 12);
       }
 
-      if (!curriculumUnchanged) {
+      if (!configOnlyMode && !curriculumUnchanged) {
         console.log(
           `[R2 Sync] Curriculum metadata changed (${JSON.stringify(remoteCurrCounts || {})}@${remoteManifest?.maxCurriculumUpdatedAt || 'none'} -> ${JSON.stringify(preFetchedCurriculumCounts || {})}@${preFetchedMaxCurriculumUpdatedAt}) with questions unchanged. Refreshing curriculum.json + manifest.json only (zero question egress).`
         );
@@ -485,8 +610,11 @@ async function main() {
           fetchAllRestRows('subtopics').catch(() => []),
         ]);
         const prevTopicCounts = remoteManifest?.topicCounts || {};
-        const prevCurriculumRes = await fetch(`${CDN_BASE}/${R2_PREFIX ? `${R2_PREFIX}/` : ''}curriculum.json`, {
-          cache: 'no-cache',
+        const prevCurriculumQs = remoteManifest?.curriculumHash
+          ? `?v=${encodeURIComponent(remoteManifest.curriculumHash)}`
+          : `?cb=${Date.now()}`;
+        const prevCurriculumRes = await fetch(`${CDN_BASE}/${R2_PREFIX ? `${R2_PREFIX}/` : ''}curriculum.json${prevCurriculumQs}`, {
+          cache: 'no-store',
           signal: AbortSignal.timeout(8000),
         }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
         const prevSubTopicCounts = new Map();
@@ -514,7 +642,7 @@ async function main() {
           topics: topicsFast.map((t) => ({ ...t, question_count: typeof prevTopicCounts[t.id] === 'number' ? prevTopicCounts[t.id] : 0 })),
           subtopics: subtopicsFast.map((st) => ({ ...st, question_count: prevSubTopicCounts.get(st.id) || 0 })),
         });
-        await uploadToR2('curriculum.json', curriculumPayloadFast, 'public, max-age=604800, s-maxage=2592000');
+        await uploadToR2('curriculum.json', curriculumPayloadFast, R2_CHUNK_CACHE_CONTROL);
         nextManifest.curriculumHash = sha256Hex(curriculumPayloadFast).slice(0, 12);
         nextManifest.curriculumCounts = {
           subjects: subjectsFast.length,
@@ -528,13 +656,13 @@ async function main() {
       if (preFetchedPyqCount !== null) nextManifest.pyqCount = preFetchedPyqCount;
       if (preFetchedMaxPyqUpdatedAt) nextManifest.maxPyqUpdatedAt = preFetchedMaxPyqUpdatedAt;
 
-      await uploadToR2('manifest.json', JSON.stringify(nextManifest), 'public, max-age=300, s-maxage=300');
-      console.log(`[R2 Sync] Fast metadata refresh complete (settingsChanged=${!settingsUnchanged}, curriculumChanged=${!curriculumUnchanged}).`);
+      await uploadToR2('manifest.json', JSON.stringify(nextManifest), R2_MUTABLE_CACHE_CONTROL);
+      console.log(`[R2 Sync] Fast metadata refresh complete (configOnly=${configOnlyMode}, settingsChanged=${!settingsUnchanged}, curriculumChanged=${!curriculumUnchanged}).`);
       return;
     }
 
     console.log(
-      `[R2 Sync] Change detected (remote=${remoteManifest?.totalQuestions ?? 'none'}@${remoteManifest?.maxQuestionUpdatedAt ?? 'none'} vs db=${qCount}@${qMaxUpdated}, pyq=${remoteManifest?.pyqCount ?? 'none'}->${preFetchedPyqCount}). Running full export.`
+      `[R2 Sync] Change detected (remote=${remoteManifest?.totalQuestions ?? 'none'}+${remoteQuarantined}@${remoteManifest?.maxQuestionUpdatedAt ?? 'none'} vs db=${qCount}@${qMaxUpdated}, pyq=${remoteManifest?.pyqCount ?? 'none'}->${preFetchedPyqCount}). Running full export.`
     );
   }
 
@@ -602,13 +730,18 @@ async function main() {
   const fetchFullSection = async (label, path, prevValue) => {
     try {
       const rows = await fetchSupabaseRest(path);
-      return Array.isArray(rows) ? rows : (Array.isArray(prevValue) ? prevValue : []);
+      return Array.isArray(rows) ? rows : prevValue;
     } catch (err) {
       console.warn(`[R2 Sync] Full-sync ${label} fetch failed, preserving previous value:`, err?.message || err);
-      return Array.isArray(prevValue) ? prevValue : [];
+      return prevValue;
     }
   };
-  const prevConfigFull = await fetchRemoteConfigJson();
+  const [prevConfigFull, prevPyqIndex] = await Promise.all([
+    fetchRemoteConfigJson(),
+    remoteManifestForPrune?.pyqIndexHash
+      ? fetchRemotePyqIndex(remoteManifestForPrune.pyqIndexHash)
+      : fetchRemotePyqIndex(),
+  ]);
 
   const [
     publicSettingsRows,
@@ -620,60 +753,74 @@ async function main() {
     pyqPaperRows,
   ] = await Promise.all([
     fetchFullSection('app_settings', `app_settings?select=key,value,updated_at,updated_by&${settingsFilter}`, null),
-    fetchFullSection('subscription_plans', 'subscription_plans?select=id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by&order=display_order.asc', prevConfigFull?.subscriptionPlans),
-    fetchFullSection('feature_access', 'feature_access?select=feature_key,category,title_hi,title_en,access_level,daily_limit,free_daily_limit,monthly_limit,upgrade_required,custom_lock_message,is_enabled,sort_order&order=sort_order.asc', prevConfigFull?.featureAccess),
+    fetchFullSection('subscription_plans', 'subscription_plans?select=id,type,name,hindi_name,amount,original_amount,duration_days,duration_type,tag,benefits,feature_permissions,is_popular,is_autopay,is_active,is_archived,display_order,created_at,updated_at,updated_by&order=display_order.asc', prevConfigFull?.subscriptionPlans || []),
+    fetchFullSection('feature_access', 'feature_access?select=feature_key,category,title_hi,title_en,access_level,daily_limit,free_daily_limit,monthly_limit,upgrade_required,custom_lock_message,is_enabled,sort_order&order=sort_order.asc', prevConfigFull?.featureAccess || []),
     fetchFullSection(
       'banners',
       'banners?select=id,title,subtitle,badge,color,icon_name,action_label,action_tab,image_url,is_active,display_order,created_at,updated_at&is_active=eq.true&order=display_order.asc',
-      prevConfigFull?.banners
+      prevConfigFull?.banners || []
     ),
     fetchFullSection(
       'broadcast_notifications',
       `broadcast_notifications?select=id,title,hindi_title,message,hindi_message,category,priority,target_exam,action_type,action_url,action_payload,sent_by,created_at,expires_at,is_active&is_active=eq.true&created_at=gte.${encodeURIComponent(broadcastSinceIso)}&order=created_at.desc&limit=50`,
-      prevConfigFull?.broadcastNotifications
+      prevConfigFull?.broadcastNotifications || []
     ),
     fetchFullSection(
       'live_tests',
-      'live_tests?select=id,title,hindi_title,exam_category,status,duration_minutes,total_marks,marks_per_question,negative_marking,question_count,instructions,participant_count,start_time,end_time,created_at,updated_at&order=created_at.desc&limit=100',
-      prevConfigFull?.liveTestsMeta
+      `live_tests?select=${LIVE_TESTS_SELECT}&status=neq.draft&order=created_at.desc&limit=100`,
+      prevConfigFull?.liveTestsMeta || []
     ),
-    fetchFullSection('pyq_papers', 'pyq_papers?select=*&is_published=eq.true&order=paper_year.desc', []),
+    fetchFullSection('pyq_papers', 'pyq_papers?select=*&is_published=eq.true&order=paper_year.desc', null),
   ]);
 
-  const publicSettings = {};
-  for (const row of Array.isArray(publicSettingsRows) ? publicSettingsRows : []) {
-    if (row?.key && PUBLIC_SETTINGS_KEYS.includes(row.key)) {
-      publicSettings[row.key] = {
-        value: row.value,
-        updated_at: row.updated_at || null,
-        updated_by: row.updated_by || null,
-      };
+  // Preserve previous appSettings if the Supabase fetch failed (null) so a
+  // transient outage never wipes AdMob/maintenance/flags/plans for students.
+  const publicSettings =
+    !Array.isArray(publicSettingsRows) && prevConfigFull?.appSettings && typeof prevConfigFull.appSettings === 'object'
+      ? prevConfigFull.appSettings
+      : {};
+  if (Array.isArray(publicSettingsRows)) {
+    for (const row of publicSettingsRows) {
+      if (row?.key && PUBLIC_SETTINGS_KEYS.includes(row.key)) {
+        publicSettings[row.key] = {
+          value: row.value,
+          updated_at: row.updated_at || null,
+          updated_by: row.updated_by || null,
+        };
+      }
     }
   }
 
+  const pyqFetchSucceeded = Array.isArray(pyqPaperRows);
   const pyqIndexPapers = [];
+  const activePyqIds = new Set();
   let uploadedPyqCount = 0;
-  for (const paper of Array.isArray(pyqPaperRows) ? pyqPaperRows : []) {
-    if (!paper?.id) continue;
-    const { questions: paperQuestions, ...meta } = paper;
-    const qList = Array.isArray(paperQuestions) ? paperQuestions : [];
-    const paperPayload = JSON.stringify({
-      paperId: paper.id,
-      count: qList.length,
-      questions: qList,
-    });
-    const paperHash = sha256Hex(paperPayload).slice(0, 12);
-    await uploadToR2(
-      `pyq/${encodeURIComponent(paper.id)}.json`,
-      paperPayload,
-      'public, max-age=604800, s-maxage=2592000'
-    );
-    pyqIndexPapers.push({
-      ...meta,
-      question_count: typeof meta.question_count === 'number' ? meta.question_count : qList.length,
-      r2Hash: paperHash,
-    });
-    uploadedPyqCount++;
+  if (pyqFetchSucceeded) {
+    for (const paper of pyqPaperRows) {
+      if (!paper?.id) continue;
+      activePyqIds.add(String(paper.id));
+      const { questions: paperQuestions, ...meta } = paper;
+      const qList = Array.isArray(paperQuestions) ? paperQuestions : [];
+      const paperPayload = JSON.stringify({
+        paperId: paper.id,
+        count: qList.length,
+        questions: qList,
+      });
+      const paperHash = sha256Hex(paperPayload).slice(0, 12);
+      await uploadToR2(
+        `pyq/${encodeURIComponent(paper.id)}.json`,
+        paperPayload,
+        R2_CHUNK_CACHE_CONTROL
+      );
+      pyqIndexPapers.push({
+        ...meta,
+        question_count: typeof meta.question_count === 'number' ? meta.question_count : qList.length,
+        r2Hash: paperHash,
+      });
+      uploadedPyqCount++;
+    }
+  } else {
+    console.warn('[R2 Sync] Skipping PYQ chunk upload/prune because pyq_papers fetch failed; preserving previous pyq_index.json.');
   }
 
   const byTopic = new Map();
@@ -724,9 +871,30 @@ async function main() {
     await uploadToR2(
       `topics/${encodeURIComponent(topicId)}.json`,
       payload,
-      'public, max-age=604800, s-maxage=2592000'
+      R2_CHUNK_CACHE_CONTROL
     );
     uploadedTopics++;
+  }
+
+  // Prune removed/emptied topic chunks and unpublished/deleted PYQ chunks
+  let prunedTopics = 0;
+  for (const prevTopicId of Object.keys(remoteManifestForPrune?.topicHashes || {})) {
+    if (!topicHashes[prevTopicId]) {
+      await deleteFromR2(`topics/${encodeURIComponent(prevTopicId)}.json`);
+      prunedTopics++;
+    }
+  }
+  let prunedPyqs = 0;
+  if (pyqFetchSucceeded) {
+    for (const prevPaper of Array.isArray(prevPyqIndex?.papers) ? prevPyqIndex.papers : []) {
+      if (prevPaper?.id && !activePyqIds.has(String(prevPaper.id))) {
+        await deleteFromR2(`pyq/${encodeURIComponent(prevPaper.id)}.json`);
+        prunedPyqs++;
+      }
+    }
+  }
+  if (prunedTopics > 0 || prunedPyqs > 0) {
+    console.log(`[R2 Sync] Pruned ${prunedTopics} stale topic chunk(s) and ${prunedPyqs} stale PYQ chunk(s).`);
   }
 
   const curriculumPayload = JSON.stringify({
@@ -736,7 +904,7 @@ async function main() {
     topics: topicsWithCounts,
     subtopics: subtopicsWithCounts,
   });
-  await uploadToR2('curriculum.json', curriculumPayload, 'public, max-age=604800, s-maxage=2592000');
+  await uploadToR2('curriculum.json', curriculumPayload, R2_CHUNK_CACHE_CONTROL);
 
   const configPayload = JSON.stringify({
     generatedAt: new Date().toISOString(),
@@ -747,14 +915,18 @@ async function main() {
     broadcastNotifications: Array.isArray(broadcastRows) ? broadcastRows : [],
     liveTestsMeta: Array.isArray(liveTestsMetaRows) ? liveTestsMetaRows : [],
   });
-  await uploadToR2('config.json', configPayload, 'public, max-age=300, s-maxage=300');
+  await uploadToR2('config.json', configPayload, R2_MUTABLE_CACHE_CONTROL);
 
-  const pyqIndexPayload = JSON.stringify({
-    generatedAt: new Date().toISOString(),
-    count: pyqIndexPapers.length,
-    papers: pyqIndexPapers,
-  });
-  await uploadToR2('pyq_index.json', pyqIndexPayload, 'public, max-age=604800, s-maxage=2592000');
+  let pyqIndexHash = remoteManifestForPrune?.pyqIndexHash || '';
+  if (pyqFetchSucceeded) {
+    const pyqIndexPayload = JSON.stringify({
+      generatedAt: new Date().toISOString(),
+      count: pyqIndexPapers.length,
+      papers: pyqIndexPapers,
+    });
+    await uploadToR2('pyq_index.json', pyqIndexPayload, R2_CHUNK_CACHE_CONTROL);
+    pyqIndexHash = sha256Hex(pyqIndexPayload).slice(0, 12);
+  }
 
   const maxIsoFromRows = (rows) => {
     let maxMs = 0;
@@ -777,7 +949,10 @@ async function main() {
     totalQuestions: questions.length,
     quarantinedOrphansCount: orphans.length,
     maxQuestionUpdatedAt: maxIsoFromRows(questions),
-    maxSettingsUpdatedAt: maxIsoFromRows(Array.isArray(publicSettingsRows) ? publicSettingsRows : []),
+    maxSettingsUpdatedAt: Array.isArray(publicSettingsRows)
+      ? maxIsoFromRows(publicSettingsRows)
+      : (remoteManifestForPrune?.maxSettingsUpdatedAt || ''),
+    configTablesSig: preFetchedConfigTablesSig || remoteManifestForPrune?.configTablesSig || '',
     maxCurriculumUpdatedAt: maxIsoStrings([
       maxIsoFromRows(subjects),
       maxIsoFromRows(chapters),
@@ -790,15 +965,15 @@ async function main() {
       topics: topics.length,
       subtopics: subtopics.length,
     },
-    pyqCount: pyqIndexPapers.length,
-    maxPyqUpdatedAt: maxIsoFromRows(Array.isArray(pyqPaperRows) ? pyqPaperRows : []),
-    pyqIndexHash: sha256Hex(pyqIndexPayload).slice(0, 12),
+    pyqCount: pyqFetchSucceeded ? pyqIndexPapers.length : (remoteManifestForPrune?.pyqCount ?? 0),
+    maxPyqUpdatedAt: pyqFetchSucceeded ? maxIsoFromRows(pyqPaperRows) : (remoteManifestForPrune?.maxPyqUpdatedAt || ''),
+    pyqIndexHash,
     configHash: sha256Hex(configPayload).slice(0, 12),
     curriculumHash: sha256Hex(curriculumPayload).slice(0, 12),
     topicHashes,
     topicCounts,
   });
-  await uploadToR2('manifest.json', manifestPayload, 'public, max-age=300, s-maxage=300');
+  await uploadToR2('manifest.json', manifestPayload, R2_MUTABLE_CACHE_CONTROL);
 
   console.log(`[R2 Sync] Done! ${DRY_RUN ? '(DRY RUN) ' : ''}Uploaded ${uploadedTopics} topic chunks + ${uploadedPyqCount} PYQ chunks + curriculum.json + config.json + pyq_index.json + manifest.json.`);
   console.log('[R2 Sync] Students fetch these files from VITE_CURRICULUM_CDN_URL (bucket public r2.dev / custom domain).');

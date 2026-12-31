@@ -184,7 +184,11 @@ export const StudentProfile360View: React.FC<Props> = ({
         setData(profile360);
       } else if (!data) {
         setData(null);
+        triggerAdminToast('Could not load student profile from cloud. Please retry.', 'error');
       }
+    } catch (err: any) {
+      triggerAdminToast(err?.message || 'Failed to load student profile.', 'error');
+      if (!data) setData(null);
     } finally {
       setLoading(false);
     }

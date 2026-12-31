@@ -166,6 +166,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
       if (cached) {
         setTelemetry(cached);
         setTelemetryStale(true);
+        setTelemetryError(err?.message || "Live analytics refresh failed; showing cached snapshot.");
       } else {
         setTelemetryError(err?.message || "Could not load the analytics summary.");
       }
@@ -203,6 +204,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
       if (cached) {
         setSiteTraffic(cached);
         setTrafficStale(true);
+        setTrafficError(err?.message || "Live traffic refresh failed; showing cached snapshot.");
       } else {
         setTrafficError(err?.message || "Could not load website traffic.");
       }

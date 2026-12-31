@@ -174,24 +174,30 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
   }, [userProfile?.id, userProfile?.isPremium]);
 
 
-  // Periodic background heartbeat (2m fallback when Realtime is unavailable; skips when hidden)
+  // Periodic background heartbeat (3m fallback when Realtime is unavailable; skips when hidden)
   React.useEffect(() => {
     const timer = setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       syncAllNotifications();
       if (typeof navigator === "undefined" || navigator.onLine !== false) {
+        import('../../utils/r2CurriculumLoader')
+          .then(({ fetchR2ManifestCached }) => fetchR2ManifestCached().catch(() => {}))
+          .catch(() => {});
         import('../../utils/admobService')
           .then(({ fetchAdMobConfigFromCloud }) => fetchAdMobConfigFromCloud().catch(() => {}))
+          .catch(() => {});
+        import('../../utils/featureControlService')
+          .then(({ fetchAppFeaturesFromCloud }) => fetchAppFeaturesFromCloud().catch(() => {}))
           .catch(() => {});
         import('../../services/payment/entitlementEngine')
           .then(({ refreshUserEntitlements }) => refreshUserEntitlements().catch(() => {}))
           .catch(() => {});
       }
-    }, 10 * 60_000);
+    }, 3 * 60_000);
     return () => clearInterval(timer);
   }, [syncAllNotifications]);
 
-  // Re-sync on app foreground / focus resume (15s cooldown to prevent focus+visibilitychange double-fire lag).
+  // Re-sync on app foreground / focus resume (45s cooldown to prevent focus+visibilitychange double-fire lag).
   // App Open Ad only fires on true background->foreground visibility resume, never on native dialog window.focus returns.
   const lastForegroundSyncRef = React.useRef<number>(0);
   const wasBackgroundedRef = React.useRef<boolean>(false);
@@ -209,11 +215,23 @@ export function useAppLifecycleSync(params: UseAppLifecycleSyncParams) {
           wasBackgroundedRef.current = false;
         }
         const now = Date.now();
-        if (now - lastForegroundSyncRef.current < 5 * 60_000) return;
+        if (now - lastForegroundSyncRef.current < 45_000) return;
         lastForegroundSyncRef.current = now;
         syncAllNotifications();
         import('../../utils/questionsStorage')
           .then(({ recheckR2CurriculumIfStale }) => recheckR2CurriculumIfStale().catch(() => {}))
+          .catch(() => {});
+        import('../../utils/bannerStorage')
+          .then(({ fetchActiveBanners }) => fetchActiveBanners().catch(() => {}))
+          .catch(() => {});
+        import('../../utils/liveTestStorage')
+          .then(({ fetchLiveTests }) => fetchLiveTests().catch(() => {}))
+          .catch(() => {});
+        import('../../utils/pyqStorage')
+          .then(({ fetchPYQPapers }) => fetchPYQPapers().catch(() => {}))
+          .catch(() => {});
+        import('../../utils/featureControlService')
+          .then(({ fetchAppFeaturesFromCloud }) => fetchAppFeaturesFromCloud().catch(() => {}))
           .catch(() => {});
         import('../../services/payment/entitlementEngine')
           .then(({ refreshUserEntitlements }) => refreshUserEntitlements().catch(() => {}))

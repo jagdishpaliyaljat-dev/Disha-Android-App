@@ -384,7 +384,12 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         };
         saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
         onStoreUpdated(nextStore);
-        Promise.all(reordered.map((s) => saveSubjectToSupabase(s).catch(() => {}))).catch(() => {});
+        Promise.allSettled(reordered.map((s) => saveSubjectToSupabase(s))).then((results) => {
+          const failed = results.filter((r) => r.status === "rejected" || (r.value as any)?.success === false || (r.value as any)?.cloudSynced === false).length;
+          if (failed > 0) {
+            triggerAdminToast("error", "Cloud Sync Warning", `${failed} subject order change(s) failed to save to Supabase.`);
+          }
+        });
       }
 
       triggerAdminToast("update", "Serial Updated", `Serial updated — moved to #${clamped + 1}.`);
@@ -426,7 +431,12 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         };
         saveUserQuestionsStore(nextStore, { skipQuestionBankCacheMirror: true });
         onStoreUpdated(nextStore);
-        Promise.all(reordered.map((c) => saveChapterToSupabase(c).catch(() => {}))).catch(() => {});
+        Promise.allSettled(reordered.map((c) => saveChapterToSupabase(c))).then((results) => {
+          const failed = results.filter((r) => r.status === "rejected" || (r.value as any)?.success === false || (r.value as any)?.cloudSynced === false).length;
+          if (failed > 0) {
+            triggerAdminToast("error", "Cloud Sync Warning", `${failed} chapter order change(s) failed to save to Supabase.`);
+          }
+        });
       }
 
       triggerAdminToast("update", "Serial Updated", `Serial updated — moved to #${clamped + 1}.`);
@@ -462,7 +472,12 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         onStoreUpdated(nextStore);
       }
 
-      Promise.all(reordered.map((t) => saveTopicToSupabase(t).catch(() => {}))).catch(() => {});
+      Promise.allSettled(reordered.map((t) => saveTopicToSupabase(t))).then((results) => {
+        const failed = results.filter((r) => r.status === "rejected" || (r.value as any)?.success === false || (r.value as any)?.cloudSynced === false).length;
+        if (failed > 0) {
+          triggerAdminToast("error", "Cloud Sync Warning", `${failed} topic order change(s) failed to save to Supabase.`);
+        }
+      });
       triggerAdminToast("update", "Serial Updated", `Serial updated — moved to #${clamped + 1}.`);
     } catch (err: any) {
       console.error("[AdminSyllabusSection] moveTopicToIndex error:", err);
@@ -542,7 +557,12 @@ export const AdminSyllabusSection: React.FC<AdminSyllabusSectionProps> = React.m
         reordered.forEach((st) => onEditSubTopic(st));
       }
 
-      Promise.all(reordered.map((st) => saveSubTopicToSupabase(st).catch(() => {}))).catch(() => {});
+      Promise.allSettled(reordered.map((st) => saveSubTopicToSupabase(st))).then((results) => {
+        const failed = results.filter((r) => r.status === "rejected" || (r.value as any)?.success === false || (r.value as any)?.cloudSynced === false).length;
+        if (failed > 0) {
+          triggerAdminToast("error", "Cloud Sync Warning", `${failed} sub-topic order change(s) failed to save to Supabase.`);
+        }
+      });
       triggerAdminToast("update", "Serial Updated", `Serial updated — moved to #${clamped + 1}.`);
     } catch (err: any) {
       console.error("[AdminSyllabusSection] moveSubTopicToIndex error:", err);

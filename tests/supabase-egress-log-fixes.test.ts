@@ -70,6 +70,7 @@ vi.mock("../src/utils/localDatabaseEngine", () => ({
   STORES: { MCQS: "mcqs" },
   idbPut: vi.fn(async () => {}),
   idbPutBatch: vi.fn(async () => {}),
+  idbDeleteBatch: vi.fn(async () => {}),
   idbGetAll: vi.fn(async () => []),
   openLocalDatabase: vi.fn(async () => {}),
   getLocalMCQsByTopic: localMcqsMock,
@@ -122,7 +123,7 @@ describe("Supabase egress & log-ingestion fixes", () => {
     vi.restoreAllMocks();
   });
 
-  it("fetchFeatureRulesFromCloud deduplicates concurrent calls, caches for 30m, and respects force", async () => {
+  it("fetchFeatureRulesFromCloud deduplicates concurrent calls, caches for 2m, and respects force", async () => {
     const mod = await import("../src/services/payment/featureAccessService");
     mod.invalidateFeatureRulesCache();
     state.selectData = [
@@ -144,8 +145,8 @@ describe("Supabase egress & log-ingestion fixes", () => {
     await Promise.all([mod.fetchFeatureRulesFromCloud(), mod.fetchFeatureRulesFromCloud()]);
     expect(fromMock).toHaveBeenCalledTimes(1);
 
-    // Within 30m TTL -> cache hit, 0 extra requests
-    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    // Within 2m TTL -> cache hit, 0 extra requests
+    await vi.advanceTimersByTimeAsync(60_000);
     await mod.fetchFeatureRulesFromCloud();
     expect(fromMock).toHaveBeenCalledTimes(1);
 
@@ -153,13 +154,13 @@ describe("Supabase egress & log-ingestion fixes", () => {
     await mod.fetchFeatureRulesFromCloud({ force: true });
     expect(fromMock).toHaveBeenCalledTimes(2);
 
-    // After 30m TTL -> refetches
-    await vi.advanceTimersByTimeAsync(31 * 60_000);
+    // After 2m TTL -> refetches
+    await vi.advanceTimersByTimeAsync(3 * 60_000);
     await mod.fetchFeatureRulesFromCloud();
     expect(fromMock).toHaveBeenCalledTimes(3);
   });
 
-  it("fetchSubscriptionPlans deduplicates concurrent calls, caches for 30m, and respects force", async () => {
+  it("fetchSubscriptionPlans deduplicates concurrent calls, caches for 2m, and respects force", async () => {
     const mod = await import("../src/services/payment/planManagementService");
     mod.invalidateSubscriptionPlansCache();
     state.selectData = [
@@ -188,14 +189,14 @@ describe("Supabase egress & log-ingestion fixes", () => {
     await Promise.all([mod.fetchSubscriptionPlans(), mod.fetchSubscriptionPlans()]);
     expect(fromMock).toHaveBeenCalledTimes(1);
 
-    await vi.advanceTimersByTimeAsync(20 * 60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
     await mod.fetchSubscriptionPlans();
     expect(fromMock).toHaveBeenCalledTimes(1);
 
     await mod.fetchSubscriptionPlans({ force: true });
     expect(fromMock).toHaveBeenCalledTimes(2);
 
-    await vi.advanceTimersByTimeAsync(31 * 60_000);
+    await vi.advanceTimersByTimeAsync(3 * 60_000);
     await mod.fetchSubscriptionPlans();
     expect(fromMock).toHaveBeenCalledTimes(3);
   });
@@ -217,7 +218,7 @@ describe("Supabase egress & log-ingestion fixes", () => {
     expect(getLocalUsersDirectory().some((u) => u.id === "22222222-2222-4222-8222-222222222222")).toBe(true);
   });
 
-  it("fetchQuestionsByTopic negative-caches empty topic results for 20 minutes", async () => {
+  it("fetchQuestionsByTopic negative-caches empty topic results for 60 seconds", async () => {
     const { fetchQuestionsByTopic, clearEmptyTopicCache } = await import(
       "../src/utils/supabaseSyncService"
     );
@@ -228,14 +229,14 @@ describe("Supabase egress & log-ingestion fixes", () => {
     expect(first).toEqual([]);
     expect(fromMock).toHaveBeenCalledTimes(1);
 
-    // Within 20m -> returns [] without hitting Supabase again
-    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    // Within 60s -> returns [] without hitting Supabase again
+    await vi.advanceTimersByTimeAsync(30_000);
     const second = await fetchQuestionsByTopic("custom-topic-empty-test");
     expect(second).toEqual([]);
     expect(fromMock).toHaveBeenCalledTimes(1);
 
-    // After 20m -> checks Supabase again
-    await vi.advanceTimersByTimeAsync(20 * 60_000);
+    // After 60s -> checks Supabase again
+    await vi.advanceTimersByTimeAsync(65_000);
     const third = await fetchQuestionsByTopic("custom-topic-empty-test");
     expect(third).toEqual([]);
     expect(fromMock).toHaveBeenCalledTimes(2);
