@@ -104,7 +104,7 @@ self.addEventListener("push", function (event) {
     badge: payload.badge || "/pwa-192x192.png",
     vibrate: [100, 50, 150],
     tag: payload.tag || "disha-broadcast",
-    renotify: true,
+    renotify: payload.renotify === true,
     data: {
       url: payload.url || "/",
       timestamp: Date.now(),

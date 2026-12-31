@@ -862,17 +862,62 @@ Deno.serve(async (req: Request) => {
         webpush.setVapidDetails("mailto:support@dishapyq.online", vapidPublicKey, vapidPrivateKey);
       }
 
-      const ruleResults: Array<{ ruleKey: string; targeted: number; delivered: number }> = [];
+      const ruleResults: Array<{ ruleKey: string; targeted: number; delivered: number; skippedReason?: string }> = [];
       for (const rule of rules || []) {
         const ruleHour = String(rule.schedule_time || "").slice(0, 2);
         if (ruleHour !== currentHourIST) continue;
+        const cooldownMs = Math.max(1, Number(rule.cooldown_hours || 24) - 0.5) * 3600000;
         if (rule.last_executed_at) {
-          const elapsedHours = (Date.now() - new Date(rule.last_executed_at).getTime()) / 3600000;
-          if (elapsedHours < Math.max(1, Number(rule.cooldown_hours || 24) - 0.5)) continue;
+          const elapsedMs = Date.now() - new Date(rule.last_executed_at).getTime();
+          if (elapsedMs < cooldownMs) continue;
         }
 
         const tpl = tplMap.get(rule.template_key);
         if (!tpl) continue;
+
+        // Atomically claim this rule run before sending so overlapping cron runs / retries cannot double-fire.
+        const cooldownCutoffIso = new Date(Date.now() - cooldownMs).toISOString();
+        const { data: claimedRows, error: claimErr } = await supabaseAdmin
+          .from("notification_automation_rules")
+          .update({ last_executed_at: nowIso, updated_at: nowIso })
+          .eq("id", rule.id)
+          .or(`last_executed_at.is.null,last_executed_at.lte.${cooldownCutoffIso}`)
+          .select("id");
+        if (claimErr || !claimedRows || claimedRows.length === 0) {
+          ruleResults.push({ ruleKey: rule.rule_key, targeted: 0, delivered: 0, skippedReason: "already_claimed" });
+          continue;
+        }
+
+        // For daily_challenge_alert, never emit a hardcoded fake "नया टेस्ट शुरू: दैनिक 20-20 चैलेंज" alert
+        // when no live test is actually running today.
+        let dynamicTestName = "";
+        let dailyChallengeScope = todayIST;
+        if (rule.rule_key === "daily_challenge_alert") {
+          const nowMs = Date.now();
+          const { data: candidateTests } = await supabaseAdmin
+            .from("live_tests")
+            .select("id, title, hindi_title, status, start_time, end_time")
+            .order("start_time", { ascending: false })
+            .limit(20);
+          const liveTest = (candidateTests || []).find((t: any) => {
+            const st = String(t.status || "").toLowerCase();
+            if (st === "live" || st === "active") return true;
+            const startMs = t.start_time ? Date.parse(t.start_time) : NaN;
+            const endMs = t.end_time ? Date.parse(t.end_time) : NaN;
+            return Number.isFinite(startMs) && Number.isFinite(endMs) && startMs <= nowMs && endMs >= nowMs;
+          });
+          if (!liveTest) {
+            ruleResults.push({ ruleKey: rule.rule_key, targeted: 0, delivered: 0, skippedReason: "no_active_live_test" });
+            continue;
+          }
+          dynamicTestName = String(liveTest.hindi_title || liveTest.title || "").trim();
+          if (!dynamicTestName) {
+            ruleResults.push({ ruleKey: rule.rule_key, targeted: 0, delivered: 0, skippedReason: "untitled_live_test" });
+            continue;
+          }
+          // Scope idempotency to the specific test ID so the same test is announced only once, not repeated daily.
+          dailyChallengeScope = `test_${liveTest.id}`;
+        }
 
         const segmentMap: Record<string, string> = {
           premium_expiry_warning: "expiring_premium",
@@ -887,14 +932,29 @@ Deno.serve(async (req: Request) => {
           p_filters: { segmentType },
           p_limit: 500,
         });
-        const uids: string[] = Array.isArray(segRes?.userIds) ? segRes.userIds : [];
+        const rawUids: string[] = Array.isArray(segRes?.userIds) ? segRes.userIds : [];
+        const uids: string[] = [...new Set(rawUids.filter((u): u is string => typeof u === "string" && u.length > 0))];
         if (uids.length === 0) {
-          await supabaseAdmin
-            .from("notification_automation_rules")
-            .update({ last_executed_at: nowIso, updated_at: nowIso })
-            .eq("id", rule.id);
           ruleResults.push({ ruleKey: rule.rule_key, targeted: 0, delivered: 0 });
           continue;
+        }
+
+        const runScope = rule.rule_key === "daily_challenge_alert" ? dailyChallengeScope : todayIST;
+        const idempKeyFor = (uid: string, channel: "in_app" | "push") =>
+          `auto_${rule.rule_key}_${runScope}_${uid}_${channel}`;
+
+        // Pre-send idempotency check: skip any user/channel already recorded in notification_delivery_queue.
+        const candidateKeys = uids.flatMap((uid) => [idempKeyFor(uid, "in_app"), idempKeyFor(uid, "push")]);
+        const existingKeys = new Set<string>();
+        for (let i = 0; i < candidateKeys.length; i += 400) {
+          const slice = candidateKeys.slice(i, i + 400);
+          const { data: existingRows } = await supabaseAdmin
+            .from("notification_delivery_queue")
+            .select("idempotency_key")
+            .in("idempotency_key", slice);
+          for (const row of existingRows || []) {
+            if (row?.idempotency_key) existingKeys.add(row.idempotency_key);
+          }
         }
 
         const { data: profs } = await supabaseAdmin
@@ -908,13 +968,16 @@ Deno.serve(async (req: Request) => {
         const profMap = new Map((profs || []).map((p: any) => [p.id, p]));
         const prefMap = new Map((prefs || []).map((p: any) => [p.user_id, p]));
 
-        const directRows: any[] = [];
-        const queueRows: any[] = [];
+        const directEntries: Array<{ idempKey: string; row: any }> = [];
+        const inAppQueueRows: any[] = [];
         const ruleChannels: string[] = Array.isArray(rule.channels) ? rule.channels : ["in_app", "web_push"];
+        const sendInApp = ruleChannels.includes("in_app");
+        const sendWebPush = ruleChannels.includes("web_push");
+        const sendAndroidPush = ruleChannels.includes("android_push") || ruleChannels.includes("web_push");
         const titleTemplate = tpl.title_hi || tpl.title_en;
         const msgTemplate = tpl.message_hi || tpl.message_en;
 
-        const pushTargets: Array<{ uid: string; title: string; body: string }> = [];
+        const pushTargets: Array<{ uid: string; title: string; body: string; idempKey: string }> = [];
 
         for (const uid of uids) {
           const pPref = prefMap.get(uid);
@@ -925,31 +988,39 @@ Deno.serve(async (req: Request) => {
             exam_name: sProf?.target_exam || "RPSC / RSMSSB",
             expiry_date: sProf?.premium_until ? new Date(sProf.premium_until).toLocaleDateString("en-IN") : "N/A",
             revision_count: "5+",
-            test_name: "दैनिक 20-20 चैलेंज",
+            test_name: dynamicTestName || "नया मॉक टेस्ट",
             score: "",
           };
           const title = renderVariables(titleTemplate, vars);
           const messageBody = renderVariables(msgTemplate, vars);
-          pushTargets.push({ uid, title, body: messageBody });
 
-          if (ruleChannels.includes("in_app")) {
+          const pushIdempKey = idempKeyFor(uid, "push");
+          if ((sendWebPush || sendAndroidPush) && !existingKeys.has(pushIdempKey)) {
+            pushTargets.push({ uid, title, body: messageBody, idempKey: pushIdempKey });
+          }
+
+          const inAppIdempKey = idempKeyFor(uid, "in_app");
+          if (sendInApp && !existingKeys.has(inAppIdempKey)) {
             const ruleDeepLink = typeof tpl.default_deep_link === "string" ? tpl.default_deep_link.trim() : "";
             const ruleActionUrl =
               ruleDeepLink && ruleDeepLink !== "home" && SAFE_SCREEN_RE.test(ruleDeepLink)
                 ? `disha://tab/${ruleDeepLink}`
                 : null;
-            directRows.push({
-              user_id: uid,
-              title,
-              message: messageBody,
-              type: rule.priority === "urgent" ? "warning" : "info",
-              ...(ruleActionUrl ? { action_url: ruleActionUrl } : {}),
+            directEntries.push({
+              idempKey: inAppIdempKey,
+              row: {
+                user_id: uid,
+                title,
+                message: messageBody,
+                type: rule.priority === "urgent" ? "warning" : "info",
+                ...(ruleActionUrl ? { action_url: ruleActionUrl } : {}),
+              },
             });
-            queueRows.push({
+            inAppQueueRows.push({
               automation_rule_key: rule.rule_key,
               user_id: uid,
               channel: "in_app",
-              idempotency_key: `auto_${rule.rule_key}_${todayIST}_${uid}_in_app`,
+              idempotency_key: inAppIdempKey,
               status: "DELIVERED",
               payload: { title, body: messageBody },
               attempt_count: 1,
@@ -958,18 +1029,27 @@ Deno.serve(async (req: Request) => {
         }
 
         let delivered = 0;
-        if (directRows.length > 0) {
-          const { error: dErr } = await supabaseAdmin.from("user_direct_notifications").insert(directRows);
-          if (!dErr) delivered += directRows.length;
-        }
-        if (queueRows.length > 0) {
-          await supabaseAdmin
+        // Reserve idempotency keys BEFORE inserting into user_direct_notifications so only newly claimed rows are sent.
+        if (inAppQueueRows.length > 0 && directEntries.length > 0) {
+          const { data: reservedRows, error: qErr } = await supabaseAdmin
             .from("notification_delivery_queue")
-            .upsert(queueRows, { onConflict: "idempotency_key", ignoreDuplicates: true });
+            .upsert(inAppQueueRows, { onConflict: "idempotency_key", ignoreDuplicates: true })
+            .select("idempotency_key");
+          if (!qErr && reservedRows && reservedRows.length > 0) {
+            const reservedSet = new Set(reservedRows.map((r: any) => r.idempotency_key));
+            const rowsToInsert = directEntries.filter((e) => reservedSet.has(e.idempKey)).map((e) => e.row);
+            if (rowsToInsert.length > 0) {
+              const { error: dErr } = await supabaseAdmin.from("user_direct_notifications").insert(rowsToInsert);
+              if (!dErr) delivered += rowsToInsert.length;
+            }
+          }
         }
 
-        // Send Web Push + Android FCM v1 for the rule
-        if (pushTargets.length > 0 && hasWebPush) {
+        const collapseTag = `disha-auto-${rule.rule_key}-${runScope}`;
+        const pushDeliveredKeys = new Set<string>();
+
+        // Send Web Push + Android FCM v1 for eligible, non-duplicate users
+        if (pushTargets.length > 0 && sendWebPush && hasWebPush) {
           const targetUids = pushTargets.map((t) => t.uid);
           const { data: webRows } = await supabaseAdmin
             .from("push_subscriptions")
@@ -977,16 +1057,20 @@ Deno.serve(async (req: Request) => {
             .in("user_id", targetUids)
             .eq("is_active", true);
           const targetMap = new Map(pushTargets.map((t) => [t.uid, t]));
+          const seenEndpoints = new Set<string>();
           const staleWebIds: string[] = [];
           for (const sub of webRows || []) {
+            if (!sub.endpoint || seenEndpoints.has(sub.endpoint)) continue;
+            seenEndpoints.add(sub.endpoint);
             const msg = targetMap.get(sub.user_id);
             if (!msg) continue;
             try {
               await webpush.sendNotification(
                 { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-                JSON.stringify({ title: msg.title, body: msg.body, url: "/", tag: `disha-auto-${rule.rule_key}` })
+                JSON.stringify({ title: msg.title, body: msg.body, url: "/", tag: collapseTag, renotify: false })
               );
               delivered++;
+              pushDeliveredKeys.add(msg.idempKey);
             } catch (err: any) {
               if (err?.statusCode === 404 || err?.statusCode === 410) staleWebIds.push(sub.id);
             }
@@ -996,7 +1080,7 @@ Deno.serve(async (req: Request) => {
           }
         }
 
-        if (pushTargets.length > 0 && hasAndroidPush && fcmAccessToken && fcmProjectId) {
+        if (pushTargets.length > 0 && sendAndroidPush && hasAndroidPush && fcmAccessToken && fcmProjectId) {
           const targetUids = pushTargets.map((t) => t.uid);
           const { data: fcmRows } = await supabaseAdmin
             .from("fcm_tokens")
@@ -1004,9 +1088,12 @@ Deno.serve(async (req: Request) => {
             .in("user_id", targetUids)
             .eq("is_active", true);
           const targetMap = new Map(pushTargets.map((t) => [t.uid, t]));
+          const seenTokens = new Set<string>();
           const staleFcmIds: string[] = [];
           const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${fcmProjectId}/messages:send`;
           for (const row of fcmRows || []) {
+            if (!row.token || seenTokens.has(row.token)) continue;
+            seenTokens.add(row.token);
             const msg = targetMap.get(row.user_id);
             if (!msg) continue;
             const resp = await fetch(fcmEndpoint, {
@@ -1016,14 +1103,23 @@ Deno.serve(async (req: Request) => {
                 message: {
                   token: row.token,
                   notification: { title: msg.title, body: msg.body },
-                  data: { mode: "automation", ruleKey: rule.rule_key },
-                  android: { priority: "high", notification: { sound: "default", channel_id: "disha_default_channel" } },
+                  data: { mode: "automation", ruleKey: rule.rule_key, tag: collapseTag },
+                  android: {
+                    priority: "high",
+                    collapse_key: collapseTag.slice(0, 64),
+                    notification: {
+                      sound: "default",
+                      channel_id: "disha_default_channel",
+                      tag: collapseTag,
+                    },
+                  },
                 },
               }),
               signal: AbortSignal.timeout(10_000),
             });
             if (resp.ok) {
               delivered++;
+              pushDeliveredKeys.add(msg.idempKey);
             } else {
               const errBody = await resp.text().catch(() => "");
               if (errBody.includes("UNREGISTERED") || errBody.includes("NOT_FOUND")) staleFcmIds.push(row.id);
@@ -1034,10 +1130,26 @@ Deno.serve(async (req: Request) => {
           }
         }
 
+        if (pushDeliveredKeys.size > 0) {
+          const pushQueueRows = pushTargets
+            .filter((t) => pushDeliveredKeys.has(t.idempKey))
+            .map((t) => ({
+              automation_rule_key: rule.rule_key,
+              user_id: t.uid,
+              channel: "web_push",
+              idempotency_key: t.idempKey,
+              status: "DELIVERED",
+              payload: { title: t.title, body: t.body },
+              attempt_count: 1,
+            }));
+          await supabaseAdmin
+            .from("notification_delivery_queue")
+            .upsert(pushQueueRows, { onConflict: "idempotency_key", ignoreDuplicates: true });
+        }
+
         await supabaseAdmin
           .from("notification_automation_rules")
           .update({
-            last_executed_at: nowIso,
             total_triggered_count: (rule.total_triggered_count || 0) + 1,
             updated_at: nowIso,
           })
