@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   Users,
   Copy,
@@ -20,10 +20,11 @@ import type {
 import {
   getBattleShareInfo,
   getUserCustomQuestionsList,
-  getAvailableSubjectsList,
-  getAvailableChaptersList,
-  getAvailableTopicsList,
 } from "../../utils/realtimeBattleService";
+import {
+  loadBattleCurriculumCatalog,
+  type BattleCurriculumCatalog,
+} from "../../utils/battleQuestionLoader";
 import { triggerHaptic, playClickSound } from "../../utils/audioFeedback";
 import { showAppToast } from "../../utils/adminToast";
 import { CustomQuestionPickerModal } from "./CustomQuestionPickerModal";
@@ -93,28 +94,42 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
   const myPlayer = players.find((p) => p.id === myPlayerId);
   const shareInfo = getBattleShareInfo(roomConfig.roomCode, roomConfig.timePerQuestionSec || 10);
 
+  const [catalog, setCatalog] = useState<BattleCurriculumCatalog | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    loadBattleCurriculumCatalog({ preferDirectCloud: false })
+      .then((data) => {
+        if (active) setCatalog(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const customQuestions = useMemo(
     () => (roomConfig.questionSource === "custom_bank" ? getUserCustomQuestionsList() : []),
     [roomConfig.questionSource]
   );
   const availableSubjects = useMemo(
-    () => (roomConfig.questionSource === "subject" ? getAvailableSubjectsList() : []),
-    [roomConfig.questionSource]
+    () => (roomConfig.questionSource === "subject" ? catalog?.subjects || [] : []),
+    [roomConfig.questionSource, catalog]
   );
-  const availableChapters = useMemo(
-    () =>
-      roomConfig.questionSource === "chapter" || roomConfig.questionSource === "topic"
-        ? getAvailableChaptersList(roomConfig.selectedSubjectId)
-        : [],
-    [roomConfig.questionSource, roomConfig.selectedSubjectId]
-  );
-  const availableTopics = useMemo(
-    () =>
-      roomConfig.questionSource === "topic"
-        ? getAvailableTopicsList(roomConfig.selectedChapterId)
-        : [],
-    [roomConfig.questionSource, roomConfig.selectedChapterId]
-  );
+  const availableChapters = useMemo(() => {
+    if (roomConfig.questionSource !== "chapter" && roomConfig.questionSource !== "topic") return [];
+    const list = catalog?.chapters || [];
+    return roomConfig.selectedSubjectId
+      ? list.filter((c) => !c.subjectId || c.subjectId === roomConfig.selectedSubjectId)
+      : list;
+  }, [roomConfig.questionSource, roomConfig.selectedSubjectId, catalog]);
+  const availableTopics = useMemo(() => {
+    if (roomConfig.questionSource !== "topic") return [];
+    const list = catalog?.topics || [];
+    return roomConfig.selectedChapterId
+      ? list.filter((t) => t.chapterId === roomConfig.selectedChapterId)
+      : list;
+  }, [roomConfig.questionSource, roomConfig.selectedChapterId, catalog]);
 
   const handleCopyCode = async () => {
     try {
@@ -258,7 +273,29 @@ export const BattleLobbyView: React.FC<BattleLobbyViewProps> = ({
                       type="button"
                       aria-pressed={active}
                       onClick={() => {
-                        onUpdateConfig({ questionSource: opt.value });
+                        const patch: Partial<BattleRoomConfig> = { questionSource: opt.value };
+                        if (opt.value === "subject") {
+                          patch.selectedChapterId = "";
+                          patch.selectedChapterTitle = "";
+                          patch.selectedTopicId = "";
+                          patch.selectedTopicTitle = "";
+                        } else if (opt.value === "chapter") {
+                          patch.selectedSubjectId = "";
+                          patch.selectedSubjectTitle = "";
+                          patch.selectedTopicId = "";
+                          patch.selectedTopicTitle = "";
+                        } else if (opt.value === "topic") {
+                          patch.selectedSubjectId = "";
+                          patch.selectedSubjectTitle = "";
+                        } else {
+                          patch.selectedSubjectId = "";
+                          patch.selectedSubjectTitle = "";
+                          patch.selectedChapterId = "";
+                          patch.selectedChapterTitle = "";
+                          patch.selectedTopicId = "";
+                          patch.selectedTopicTitle = "";
+                        }
+                        onUpdateConfig(patch);
                         if (opt.value === "manual_pick") setIsQuestionPickerOpen(true);
                       }}
                       className={`min-h-11 p-2.5 rounded-2xl text-left border transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple/50 ${

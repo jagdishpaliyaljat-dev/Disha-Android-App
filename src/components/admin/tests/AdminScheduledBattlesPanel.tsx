@@ -562,6 +562,7 @@ export const AdminScheduledBattlesPanel: React.FC<AdminScheduledBattlesPanelProp
       {/* Editor Modal */}
       {editorBattle !== undefined && (
         <ScheduledBattleEditorModal
+          key={editorBattle?.id || "new"}
           isOpen
           initial={editorBattle}
           adminEmail={adminEmail}
