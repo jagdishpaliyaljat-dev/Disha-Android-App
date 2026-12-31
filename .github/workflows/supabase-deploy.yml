@@ -60,4 +60,10 @@ jobs:
               exit 1
               ;;
           esac
-          supabase functions deploy "$FUNCTION_NAME" --project-ref eaidivceejkdqsshlraj --yes
+          DEPLOY_FLAGS="--project-ref eaidivceejkdqsshlraj --yes"
+          if [ "$FUNCTION_NAME" = "claim-rewarded-ad" ]; then
+            # Google AdMob SSV GET callbacks carry no Supabase JWT; GET verifies
+            # Google's ECDSA-SHA256 signature and POST enforces auth.getUser(token).
+            DEPLOY_FLAGS="$DEPLOY_FLAGS --no-verify-jwt"
+          fi
+          supabase functions deploy "$FUNCTION_NAME" $DEPLOY_FLAGS
