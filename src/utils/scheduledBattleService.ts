@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
-import { generateRoomCode, getBattleQuestions } from "./realtimeBattleService";
+import { generateRoomCode } from "./realtimeBattleService";
+import { fetchBattleQuestionsAsync } from "./battleQuestionLoader";
 import type { BattleCategory, BattlePlayer, BattleQuestion, QuestionSourceType } from "../components/battle/types";
 
 export type ScheduledBattleStatus = "scheduled" | "live" | "completed" | "cancelled";
@@ -488,7 +489,7 @@ export interface CreateScheduledBattleParams {
 
 export async function createScheduledBattle(
   params: CreateScheduledBattleParams
-): Promise<{ success: boolean; battle?: ScheduledBattle; error?: string }> {
+): Promise<{ success: boolean; battle?: ScheduledBattle; warning?: string; error?: string }> {
   const title = params.title.trim();
   if (!title) return { success: false, error: "Battle title is required." };
   if (!params.scheduledAt || Number.isNaN(Date.parse(params.scheduledAt))) {
@@ -502,18 +503,36 @@ export async function createScheduledBattle(
   const category = params.category || "all";
   const questionSource = params.questionSource || "curated";
 
-  const sampledQuestions =
-    Array.isArray(params.customQuestions) && params.customQuestions.length > 0
-      ? params.customQuestions.slice(0, 200)
-      : getBattleQuestions({
-          category,
-          count: qCount,
-          questionSource,
-          selectedSubjectId: params.subjectId,
-          selectedChapterId: params.chapterId,
-          selectedTopicId: params.topicId,
-          selectedQuestionIds: params.selectedQuestionIds,
-        });
+  let sampledQuestions: BattleQuestion[] = [];
+  let warning: string | undefined;
+
+  if (Array.isArray(params.customQuestions) && params.customQuestions.length > 0) {
+    sampledQuestions = params.customQuestions.slice(0, 200);
+  } else {
+    const fetchRes = await fetchBattleQuestionsAsync({
+      category,
+      count: qCount,
+      questionSource,
+      selectedSubjectId: params.subjectId,
+      selectedChapterId: params.chapterId,
+      selectedTopicId: params.topicId,
+      selectedQuestionIds: params.selectedQuestionIds,
+      preferDirectCloud: true,
+      allowFallback: false,
+    });
+    if (fetchRes.error || fetchRes.questions.length === 0) {
+      return {
+        success: false,
+        error: fetchRes.error || "चुने हुए source में कोई valid question नहीं मिला।",
+      };
+    }
+    sampledQuestions = fetchRes.questions;
+    warning = fetchRes.warning;
+  }
+
+  if (sampledQuestions.length === 0) {
+    return { success: false, error: "Battle बनाने के लिए कम से कम 1 valid question ज़रूरी है।" };
+  }
 
   const nowIso = new Date().toISOString();
   const scheduledIso = new Date(params.scheduledAt).toISOString();
@@ -595,7 +614,7 @@ export async function createScheduledBattle(
       const mapped = mapDbRow(data);
       const local = loadLocalScheduledBattles();
       saveLocalScheduledBattles([mapped, ...local]);
-      return { success: true, battle: mapped };
+      return { success: true, battle: mapped, warning };
     } catch (err: any) {
       return { success: false, error: err?.message || "Failed to schedule battle" };
     }
@@ -632,7 +651,7 @@ export async function createScheduledBattle(
   };
   const local = loadLocalScheduledBattles();
   saveLocalScheduledBattles([localBattle, ...local]);
-  return { success: true, battle: localBattle };
+  return { success: true, battle: localBattle, warning };
 }
 
 export async function updateScheduledBattle(
@@ -641,6 +660,11 @@ export async function updateScheduledBattle(
     title: string;
     description: string;
     examTag: string;
+    category: BattleCategory;
+    questionSource: QuestionSourceType;
+    subjectId: string | null;
+    chapterId: string | null;
+    topicId: string | null;
     scheduledAt: string;
     timePerQuestionSec: number;
     revealWindowSec: number;
@@ -662,6 +686,11 @@ export async function updateScheduledBattle(
       if (patch.title !== undefined) dbPatch.title = patch.title.trim();
       if (patch.description !== undefined) dbPatch.description = patch.description.trim() || null;
       if (patch.examTag !== undefined) dbPatch.exam_tag = patch.examTag.trim() || null;
+      if (patch.category !== undefined) dbPatch.category = patch.category;
+      if (patch.questionSource !== undefined) dbPatch.question_source = patch.questionSource;
+      if (patch.subjectId !== undefined) dbPatch.subject_id = patch.subjectId || null;
+      if (patch.chapterId !== undefined) dbPatch.chapter_id = patch.chapterId || null;
+      if (patch.topicId !== undefined) dbPatch.topic_id = patch.topicId || null;
       if (patch.scheduledAt !== undefined) dbPatch.scheduled_at = new Date(patch.scheduledAt).toISOString();
       if (patch.timePerQuestionSec !== undefined) dbPatch.time_per_question_sec = Math.min(120, Math.max(5, patch.timePerQuestionSec));
       if (patch.revealWindowSec !== undefined) dbPatch.reveal_window_sec = Math.min(15, Math.max(2, patch.revealWindowSec));
@@ -670,19 +699,31 @@ export async function updateScheduledBattle(
       if (patch.maxParticipants !== undefined) dbPatch.max_participants = patch.maxParticipants;
       if (patch.accessMode !== undefined) dbPatch.access_mode = patch.accessMode;
       if (patch.isPinned !== undefined) dbPatch.is_pinned = patch.isPinned;
-      if (patch.rewardCoinsTop1 !== undefined) dbPatch.reward_coins_top1 = Math.max(0, patch.rewardCoinsTop1);
-      if (patch.rewardCoinsTop3 !== undefined) dbPatch.reward_coins_top3 = Math.max(0, patch.rewardCoinsTop3);
-      if (patch.rewardCoinsParticipation !== undefined) dbPatch.reward_coins_participation = Math.max(0, patch.rewardCoinsParticipation);
+      if (patch.rewardCoinsTop1 !== undefined) dbPatch.reward_coins_top1 = Math.max(0, Math.min(5000, Math.round(patch.rewardCoinsTop1)));
+      if (patch.rewardCoinsTop3 !== undefined) dbPatch.reward_coins_top3 = Math.max(0, Math.min(2000, Math.round(patch.rewardCoinsTop3)));
+      if (patch.rewardCoinsParticipation !== undefined) dbPatch.reward_coins_participation = Math.max(0, Math.min(500, Math.round(patch.rewardCoinsParticipation)));
       if (patch.questions !== undefined) {
+        if (!Array.isArray(patch.questions) || patch.questions.length === 0) {
+          return { success: false, error: "Battle में कम से कम 1 valid question होना ज़रूरी है।" };
+        }
         dbPatch.questions = patch.questions;
         dbPatch.question_count = patch.questions.length;
       }
 
-      const { error } = await supabase.from("scheduled_battles").update(dbPatch).eq("id", id);
+      const { data: updatedRows, error } = await supabase
+        .from("scheduled_battles")
+        .update(dbPatch)
+        .eq("id", id)
+        .select("id");
       if (error) return { success: false, error: error.message };
+      if (!updatedRows || updatedRows.length === 0) {
+        return { success: false, error: "Battle update नहीं हो सका (permission denied या battle नहीं मिला)।" };
+      }
     } catch (err: any) {
       return { success: false, error: err?.message || "Failed to update scheduled battle" };
     }
+  } else if (patch.questions !== undefined && (!Array.isArray(patch.questions) || patch.questions.length === 0)) {
+    return { success: false, error: "Battle में कम से कम 1 valid question होना ज़रूरी है।" };
   }
 
   const updated = loadLocalScheduledBattles().map((b) =>
@@ -690,6 +731,9 @@ export async function updateScheduledBattle(
       ? {
           ...b,
           ...patch,
+          subjectId: patch.subjectId === null ? undefined : patch.subjectId ?? b.subjectId,
+          chapterId: patch.chapterId === null ? undefined : patch.chapterId ?? b.chapterId,
+          topicId: patch.topicId === null ? undefined : patch.topicId ?? b.topicId,
           questionCount: patch.questions ? patch.questions.length : b.questionCount,
         }
       : b
@@ -701,7 +745,7 @@ export async function updateScheduledBattle(
 export async function cloneScheduledBattle(
   battle: ScheduledBattle,
   newScheduledAtIso: string
-): Promise<{ success: boolean; battle?: ScheduledBattle; error?: string }> {
+): Promise<{ success: boolean; battle?: ScheduledBattle; warning?: string; error?: string }> {
   return createScheduledBattle({
     title: `${battle.title} (Copy)`,
     description: battle.description,

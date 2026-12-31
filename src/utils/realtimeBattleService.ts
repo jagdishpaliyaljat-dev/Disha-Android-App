@@ -499,6 +499,7 @@ export interface GetBattleQuestionsOptions {
   selectedChapterId?: string;
   selectedTopicId?: string;
   selectedQuestionIds?: string[];
+  allowFallback?: boolean;
 }
 
 /**
@@ -614,7 +615,7 @@ export function resolveCleanCategoryName(raw: any): string {
   if (raw?.subjectTitle && !raw.subjectTitle.includes("Subj-")) {
     return raw.subjectTitle;
   }
-  const rawVal = raw?.subjectId || raw?.category || "";
+  const rawVal = raw?.subjectId || raw?.subject_id || raw?.category || "";
   if (!rawVal || rawVal === "all" || rawVal === "General" || rawVal === "general") {
     return "राजस्थान ज्ञान";
   }
@@ -675,6 +676,7 @@ export function getBattleQuestions(
   let selectedChapterId: string | undefined;
   let selectedTopicId: string | undefined;
   let selectedQuestionIds: string[] | undefined;
+  let allowFallback: boolean = true;
 
   if (typeof optionsOrCategory === "string") {
     category = optionsOrCategory;
@@ -687,6 +689,9 @@ export function getBattleQuestions(
     selectedChapterId = optionsOrCategory.selectedChapterId;
     selectedTopicId = optionsOrCategory.selectedTopicId;
     selectedQuestionIds = optionsOrCategory.selectedQuestionIds;
+    if (optionsOrCategory.allowFallback === false) {
+      allowFallback = false;
+    }
   }
 
   // Load all app questions once for filtering
@@ -700,87 +705,109 @@ export function getBattleQuestions(
   }
 
   // Mode 1: Hand-picked questions by host
-  if (source === "manual_pick" && Array.isArray(selectedQuestionIds) && selectedQuestionIds.length > 0) {
-    const allCustom = getUserCustomQuestionsList();
-    const combined = [...allCustom, ...allCombinedQuestions, ...FALLBACK_BATTLE_QUESTIONS];
-    const picked = combined.filter((q) => selectedQuestionIds!.includes(q.id));
-    if (picked.length > 0) {
-      if (picked.length >= count) {
-        return picked.slice(0, count).map(shuffleQuestionOptions);
+  if (source === "manual_pick") {
+    if (!Array.isArray(selectedQuestionIds) || selectedQuestionIds.length === 0) {
+      if (!allowFallback) return [];
+    } else {
+      const allCustom = getUserCustomQuestionsList();
+      const combined = allowFallback
+        ? [...allCustom, ...allCombinedQuestions, ...FALLBACK_BATTLE_QUESTIONS]
+        : [...allCustom, ...allCombinedQuestions];
+      const picked = combined.filter((q) => selectedQuestionIds!.includes(q.id));
+      if (picked.length > 0) {
+        if (picked.length >= count || !allowFallback) {
+          return picked.slice(0, Math.min(count, picked.length)).map(shuffleQuestionOptions);
+        }
+        // If user requested more questions than selected, supplement
+        const needed = count - picked.length;
+        const supplement = shuffleArray(FALLBACK_BATTLE_QUESTIONS).slice(0, needed);
+        return [...picked, ...supplement].map(shuffleQuestionOptions);
       }
-      // If user requested more questions than selected, supplement
-      const needed = count - picked.length;
-      const supplement = shuffleArray(FALLBACK_BATTLE_QUESTIONS).slice(0, needed);
-      return [...picked, ...supplement].map(shuffleQuestionOptions);
+      if (!allowFallback) return [];
     }
   }
 
   // Mode 2: Specific Topic questions
-  if (source === "topic" && selectedTopicId) {
-    try {
-      const chapters = getCombinedChapters();
-      const rawQuestions = getCombinedQuestions(chapters);
-      const matched = rawQuestions
-        .filter((q) => q.topicId === selectedTopicId && q.text)
-        .map((q) => formatToBattleQuestion(q));
+  if (source === "topic") {
+    if (!selectedTopicId) {
+      if (!allowFallback) return [];
+    } else {
+      try {
+        const chapters = getCombinedChapters();
+        const rawQuestions = getCombinedQuestions(chapters);
+        const matched = rawQuestions
+          .filter((q) => q.topicId === selectedTopicId && q.text)
+          .map((q) => formatToBattleQuestion(q));
 
-      if (matched.length > 0) {
-        const shuffled = shuffleArray(matched);
-        if (shuffled.length >= count) {
-          return shuffled.slice(0, count).map(shuffleQuestionOptions);
+        if (matched.length > 0) {
+          const shuffled = shuffleArray(matched);
+          if (shuffled.length >= count || !allowFallback) {
+            return shuffled.slice(0, Math.min(count, shuffled.length)).map(shuffleQuestionOptions);
+          }
+          const needed = count - shuffled.length;
+          const supplement = shuffleArray(FALLBACK_BATTLE_QUESTIONS).slice(0, needed);
+          return [...shuffled, ...supplement].map(shuffleQuestionOptions);
         }
-        const needed = count - shuffled.length;
-        const supplement = shuffleArray(FALLBACK_BATTLE_QUESTIONS).slice(0, needed);
-        return [...shuffled, ...supplement].map(shuffleQuestionOptions);
+      } catch {
+        // Fallback
       }
-    } catch {
-      // Fallback
+      if (!allowFallback) return [];
     }
   }
 
   // Mode 3: Specific Chapter questions
-  if (source === "chapter" && selectedChapterId) {
-    try {
-      const chapters = getCombinedChapters();
-      const rawQuestions = getCombinedQuestions(chapters);
-      const matched = rawQuestions
-        .filter((q) => q.chapterId === selectedChapterId && q.text)
-        .map((q) => formatToBattleQuestion(q));
+  if (source === "chapter") {
+    if (!selectedChapterId) {
+      if (!allowFallback) return [];
+    } else {
+      try {
+        const chapters = getCombinedChapters();
+        const rawQuestions = getCombinedQuestions(chapters);
+        const matched = rawQuestions
+          .filter((q) => q.chapterId === selectedChapterId && q.text)
+          .map((q) => formatToBattleQuestion(q));
 
-      if (matched.length > 0) {
-        const shuffled = shuffleArray(matched);
-        if (shuffled.length >= count) {
-          return shuffled.slice(0, count).map(shuffleQuestionOptions);
+        if (matched.length > 0) {
+          const shuffled = shuffleArray(matched);
+          if (shuffled.length >= count || !allowFallback) {
+            return shuffled.slice(0, Math.min(count, shuffled.length)).map(shuffleQuestionOptions);
+          }
+          const needed = count - shuffled.length;
+          const supplement = shuffleArray(FALLBACK_BATTLE_QUESTIONS).slice(0, needed);
+          return [...shuffled, ...supplement].map(shuffleQuestionOptions);
         }
-        const needed = count - shuffled.length;
-        const supplement = shuffleArray(FALLBACK_BATTLE_QUESTIONS).slice(0, needed);
-        return [...shuffled, ...supplement].map(shuffleQuestionOptions);
+      } catch {
+        // Fallback
       }
-    } catch {
-      // Fallback
+      if (!allowFallback) return [];
     }
   }
 
   // Mode 4: Specific Subject questions
-  if (source === "subject" && selectedSubjectId) {
-    try {
-      const chapters = getCombinedChapters();
-      const rawQuestions = getCombinedQuestions(chapters);
-      const matched = rawQuestions
-        .filter((q) => q.subjectId === selectedSubjectId && q.text)
-        .map((q) => formatToBattleQuestion(q));
+  if (source === "subject") {
+    if (!selectedSubjectId) {
+      if (!allowFallback) return [];
+    } else {
+      try {
+        const chapters = getCombinedChapters();
+        const rawQuestions = getCombinedQuestions(chapters);
+        const matched = rawQuestions
+          .filter((q) => q.subjectId === selectedSubjectId && q.text)
+          .map((q) => formatToBattleQuestion(q));
 
-      if (matched.length > 0) {
-        const shuffled = shuffleArray(matched);
-        if (shuffled.length >= count) {
-          return shuffled.slice(0, count).map(shuffleQuestionOptions);
+        if (matched.length > 0) {
+          const shuffled = shuffleArray(matched);
+          if (shuffled.length >= count || !allowFallback) {
+            return shuffled.slice(0, Math.min(count, shuffled.length)).map(shuffleQuestionOptions);
+          }
+          const needed = count - shuffled.length;
+          const supplement = shuffleArray(FALLBACK_BATTLE_QUESTIONS).slice(0, needed);
+          return [...shuffled, ...supplement].map(shuffleQuestionOptions);
         }
-        const needed = count - shuffled.length;
-        const supplement = shuffleArray(FALLBACK_BATTLE_QUESTIONS).slice(0, needed);
-        return [...shuffled, ...supplement].map(shuffleQuestionOptions);
+      } catch {
+        // Fallback
       }
-    } catch {
-      // Fallback
+      if (!allowFallback) return [];
     }
   }
 
@@ -789,25 +816,28 @@ export function getBattleQuestions(
     const customList = getUserCustomQuestionsList();
     if (customList.length > 0) {
       const shuffledCustom = shuffleArray(customList);
-      if (shuffledCustom.length >= count) {
-        return shuffledCustom.slice(0, count).map(shuffleQuestionOptions);
+      if (shuffledCustom.length >= count || !allowFallback) {
+        return shuffledCustom.slice(0, Math.min(count, shuffledCustom.length)).map(shuffleQuestionOptions);
       }
       const needed = count - shuffledCustom.length;
       const fallbackSubset = shuffleArray(FALLBACK_BATTLE_QUESTIONS).slice(0, needed);
       return [...shuffledCustom, ...fallbackSubset].map(shuffleQuestionOptions);
     }
+    if (!allowFallback) return [];
   }
 
   // Mode 6: Default Curated Rajasthan GK + Categorized Bank
-  let filteredFallback = FALLBACK_BATTLE_QUESTIONS;
-  if (category !== "all") {
-    const matched = FALLBACK_BATTLE_QUESTIONS.filter((q) => matchesBattleCategory(q, category));
-    if (matched.length > 0) {
-      filteredFallback = matched;
+  let pool: BattleQuestion[] = [];
+  if (allowFallback) {
+    let filteredFallback = FALLBACK_BATTLE_QUESTIONS;
+    if (category !== "all") {
+      const matched = FALLBACK_BATTLE_QUESTIONS.filter((q) => matchesBattleCategory(q, category));
+      if (matched.length > 0) {
+        filteredFallback = matched;
+      }
     }
+    pool = [...filteredFallback];
   }
-
-  let pool: BattleQuestion[] = [...filteredFallback];
   if (allCombinedQuestions.length > 0) {
     const filteredCombined =
       category === "all"
@@ -820,6 +850,7 @@ export function getBattleQuestions(
 
   // Fallback if pool is empty
   if (pool.length === 0) {
+    if (!allowFallback) return [];
     pool = [...FALLBACK_BATTLE_QUESTIONS];
   }
 

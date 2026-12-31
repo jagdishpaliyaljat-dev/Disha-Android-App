@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   X,
   Clock,
@@ -10,6 +10,10 @@ import {
   BookOpen,
   Calendar,
   Sparkles,
+  Loader2,
+  RefreshCw,
+  Eye,
+  AlertTriangle,
 } from "lucide-react";
 import {
   createScheduledBattle,
@@ -19,12 +23,13 @@ import {
   type ScheduledBattleAccessMode,
 } from "../../../utils/scheduledBattleService";
 import {
-  getAvailableSubjectsList,
-  getAvailableChaptersList,
-  getAvailableTopicsList,
-} from "../../../utils/realtimeBattleService";
+  loadBattleCurriculumCatalog,
+  countMatchingBattleQuestions,
+  fetchBattleQuestionsAsync,
+  type BattleCurriculumCatalog,
+} from "../../../utils/battleQuestionLoader";
 import { CustomQuestionPickerModal } from "../../battle/CustomQuestionPickerModal";
-import type { BattleCategory, QuestionSourceType } from "../../battle/types";
+import type { BattleCategory, BattleQuestion, QuestionSourceType } from "../../battle/types";
 import { triggerAdminToast } from "../../../utils/adminToast";
 
 interface ScheduledBattleEditorModalProps {
@@ -83,6 +88,7 @@ export const ScheduledBattleEditorModal: React.FC<ScheduledBattleEditorModalProp
   onSaved,
 }) => {
   const isEdit = Boolean(initial);
+  const canEditQuestions = !isEdit || initial?.status === "scheduled";
 
   const [title, setTitle] = useState(initial?.title || "");
   const [description, setDescription] = useState(initial?.description || "");
@@ -94,8 +100,30 @@ export const ScheduledBattleEditorModal: React.FC<ScheduledBattleEditorModalProp
   const [subjectId, setSubjectId] = useState(initial?.subjectId || "");
   const [chapterId, setChapterId] = useState(initial?.chapterId || "");
   const [topicId, setTopicId] = useState(initial?.topicId || "");
-  const [selectedQuestionIds, setSelectedQuestionIds] = useState<string[]>([]);
+  const [selectedQuestionIds, setSelectedQuestionIds] = useState<string[]>(() =>
+    initial?.questionSource === "manual_pick" && Array.isArray(initial.questions)
+      ? initial.questions.map((q) => q.id).filter(Boolean)
+      : []
+  );
+  const [selectedQuestions, setSelectedQuestions] = useState<BattleQuestion[]>(() =>
+    initial?.questionSource === "manual_pick" && Array.isArray(initial.questions)
+      ? initial.questions
+      : []
+  );
+  const [replaceQuestionsInEdit, setReplaceQuestionsInEdit] = useState(false);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
+
+  const [catalog, setCatalog] = useState<BattleCurriculumCatalog | null>(null);
+  const [loadingCatalog, setLoadingCatalog] = useState(false);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+
+  const [exactMatchCount, setExactMatchCount] = useState<number | null>(null);
+  const [countError, setCountError] = useState<string | null>(null);
+  const [countingMatch, setCountingMatch] = useState(false);
+  const [previewQuestions, setPreviewQuestions] = useState<BattleQuestion[]>([]);
+  const [loadingPreview, setLoadingPreview] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const previewSeqRef = React.useRef(0);
 
   const [questionCount, setQuestionCount] = useState<number>(initial?.questionCount || 30);
   const [timePerQuestionSec, setTimePerQuestionSec] = useState<number>(
@@ -137,18 +165,115 @@ export const ScheduledBattleEditorModal: React.FC<ScheduledBattleEditorModalProp
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const subjects = useMemo(
-    () => (questionSource === "subject" || questionSource === "chapter" || questionSource === "topic" ? getAvailableSubjectsList() : []),
-    [questionSource]
-  );
-  const chapters = useMemo(
-    () => (questionSource === "chapter" || questionSource === "topic" ? getAvailableChaptersList(subjectId || undefined) : []),
-    [questionSource, subjectId]
-  );
-  const topics = useMemo(
-    () => (questionSource === "topic" ? getAvailableTopicsList(chapterId || undefined) : []),
-    [questionSource, chapterId]
-  );
+  const showQuestionControls = !isEdit || (canEditQuestions && replaceQuestionsInEdit);
+
+  const loadCatalog = useCallback(async (forceRefresh = false) => {
+    setLoadingCatalog(true);
+    setCatalogError(null);
+    try {
+      const data = await loadBattleCurriculumCatalog({ preferDirectCloud: true, forceRefresh });
+      setCatalog(data);
+      if (data.subjects.length === 0) {
+        setCatalogError("No subjects found in database.");
+      }
+    } catch (err: any) {
+      setCatalogError(err?.message || "Failed to load subjects/chapters/topics.");
+    } finally {
+      setLoadingCatalog(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    void loadCatalog(false);
+  }, [isOpen, loadCatalog]);
+
+  const subjects = useMemo(() => catalog?.subjects || [], [catalog]);
+  const chapters = useMemo(() => {
+    const list = catalog?.chapters || [];
+    return subjectId ? list.filter((c) => !c.subjectId || c.subjectId === subjectId) : list;
+  }, [catalog, subjectId]);
+  const topics = useMemo(() => {
+    const list = catalog?.topics || [];
+    if (chapterId) return list.filter((t) => t.chapterId === chapterId);
+    if (subjectId) return list.filter((t) => t.subjectId === subjectId);
+    return list;
+  }, [catalog, subjectId, chapterId]);
+
+  // Exact live Supabase count for selected Subject / Chapter / Topic
+  useEffect(() => {
+    if (!isOpen || !showQuestionControls) {
+      setExactMatchCount(null);
+      setCountError(null);
+      return;
+    }
+    const targetFilter =
+      questionSource === "topic" && topicId
+        ? { topicId }
+        : questionSource === "chapter" && chapterId
+        ? { chapterId }
+        : questionSource === "subject" && subjectId
+        ? { subjectId }
+        : null;
+
+    if (!targetFilter) {
+      setExactMatchCount(null);
+      setCountError(null);
+      return;
+    }
+
+    let active = true;
+    setExactMatchCount(null);
+    setCountError(null);
+    setCountingMatch(true);
+    countMatchingBattleQuestions(targetFilter)
+      .then((res) => {
+        if (!active) return;
+        if (res.error) {
+          setExactMatchCount(null);
+          setCountError(res.error);
+        } else {
+          setExactMatchCount(res.count);
+        }
+      })
+      .finally(() => {
+        if (active) setCountingMatch(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, showQuestionControls, questionSource, subjectId, chapterId, topicId]);
+
+  const handleLoadPreview = async () => {
+    const seq = ++previewSeqRef.current;
+    setError(null);
+    setLoadingPreview(true);
+    setShowPreview(true);
+    try {
+      const res = await fetchBattleQuestionsAsync({
+        category,
+        count: 5,
+        questionSource,
+        selectedSubjectId: subjectId || undefined,
+        selectedChapterId: chapterId || undefined,
+        selectedTopicId: topicId || undefined,
+        selectedQuestionIds: questionSource === "manual_pick" ? selectedQuestionIds : undefined,
+        preferDirectCloud: true,
+        allowFallback: false,
+      });
+      if (seq !== previewSeqRef.current) return;
+      if (res.error || res.questions.length === 0) {
+        setPreviewQuestions([]);
+        setError(res.error || "कोई matching published question नहीं मिला।");
+        return;
+      }
+      setPreviewQuestions(res.questions);
+    } finally {
+      if (seq === previewSeqRef.current) {
+        setLoadingPreview(false);
+      }
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -198,9 +323,30 @@ export const ScheduledBattleEditorModal: React.FC<ScheduledBattleEditorModalProp
       return;
     }
 
-    if (!isEdit && questionSource === "manual_pick" && selectedQuestionIds.length === 0) {
-      setError("कृपया कम से कम 1 question select करें।");
-      return;
+    if (showQuestionControls) {
+      if (questionSource === "subject" && !subjectId) {
+        setError("कृपया पहले एक Subject select करें।");
+        return;
+      }
+      if (questionSource === "chapter" && !chapterId) {
+        setError("कृपया पहले एक Chapter select करें।");
+        return;
+      }
+      if (questionSource === "topic" && !topicId) {
+        setError("कृपया पहले एक Topic select करें।");
+        return;
+      }
+      if (questionSource === "manual_pick" && selectedQuestionIds.length === 0) {
+        setError("कृपया कम से कम 1 question select करें।");
+        return;
+      }
+      if (
+        (questionSource === "subject" || questionSource === "chapter" || questionSource === "topic") &&
+        exactMatchCount === 0
+      ) {
+        setError("चुने हुए Subject/Chapter/Topic में 0 published questions हैं। कृपया दूसरा option चुनें।");
+        return;
+      }
     }
 
     const maxCap = isUnlimited ? null : Math.max(2, Number(maxParticipantsInput) || 500);
@@ -209,6 +355,54 @@ export const ScheduledBattleEditorModal: React.FC<ScheduledBattleEditorModalProp
     setSaving(true);
     try {
       if (isEdit && initial) {
+        let replacementPatch: Partial<{
+          category: BattleCategory;
+          questionSource: QuestionSourceType;
+          subjectId: string | null;
+          chapterId: string | null;
+          topicId: string | null;
+          questions: BattleQuestion[];
+        }> = {};
+
+        if (canEditQuestions && replaceQuestionsInEdit) {
+          let nextQuestions: BattleQuestion[] = [];
+          const hasCompleteLocalSelection =
+            questionSource === "manual_pick" &&
+            selectedQuestionIds.length > 0 &&
+            selectedQuestions.length === selectedQuestionIds.length;
+          if (hasCompleteLocalSelection) {
+            nextQuestions = selectedQuestions.slice(0, 200);
+          } else {
+            const fetchRes = await fetchBattleQuestionsAsync({
+              category,
+              count: Math.min(200, Math.max(1, questionCount)),
+              questionSource,
+              selectedSubjectId: subjectId || undefined,
+              selectedChapterId: chapterId || undefined,
+              selectedTopicId: topicId || undefined,
+              selectedQuestionIds: questionSource === "manual_pick" ? selectedQuestionIds : undefined,
+              preferDirectCloud: true,
+              allowFallback: false,
+            });
+            if (fetchRes.error || fetchRes.questions.length === 0) {
+              setError(fetchRes.error || "कोई valid question नहीं मिला।");
+              return;
+            }
+            nextQuestions = fetchRes.questions;
+            if (fetchRes.warning) {
+              triggerAdminToast("warning", "Fewer questions available", fetchRes.warning);
+            }
+          }
+          replacementPatch = {
+            category,
+            questionSource,
+            subjectId: subjectId || null,
+            chapterId: chapterId || null,
+            topicId: topicId || null,
+            questions: nextQuestions,
+          };
+        }
+
         const res = await updateScheduledBattle(initial.id, {
           title: title.trim(),
           description: description.trim(),
@@ -224,14 +418,25 @@ export const ScheduledBattleEditorModal: React.FC<ScheduledBattleEditorModalProp
           rewardCoinsTop1: Number(rewardTop1) || 0,
           rewardCoinsTop3: Number(rewardTop3) || 0,
           rewardCoinsParticipation: Number(rewardPart) || 0,
+          ...replacementPatch,
         });
         if (!res.success) {
           setError(res.error || "Failed to update battle.");
           return;
         }
-        triggerAdminToast("success", "Battle updated", `"${title.trim()}" saved successfully.`);
+        triggerAdminToast(
+          "success",
+          "Battle updated",
+          replacementPatch.questions
+            ? `"${title.trim()}" saved with ${replacementPatch.questions.length} fresh questions.`
+            : `"${title.trim()}" saved successfully.`
+        );
         onSaved();
       } else {
+        const hasCompleteLocalSelection =
+          questionSource === "manual_pick" &&
+          selectedQuestionIds.length > 0 &&
+          selectedQuestions.length === selectedQuestionIds.length;
         const res = await createScheduledBattle({
           title: title.trim(),
           description: description.trim() || undefined,
@@ -242,6 +447,7 @@ export const ScheduledBattleEditorModal: React.FC<ScheduledBattleEditorModalProp
           chapterId: chapterId || undefined,
           topicId: topicId || undefined,
           selectedQuestionIds: questionSource === "manual_pick" ? selectedQuestionIds : undefined,
+          customQuestions: hasCompleteLocalSelection ? selectedQuestions : undefined,
           questionCount: Math.min(200, Math.max(1, questionCount)),
           timePerQuestionSec: Math.min(120, Math.max(5, timePerQuestionSec)),
           revealWindowSec: Math.min(15, Math.max(2, revealWindowSec)),
@@ -260,10 +466,14 @@ export const ScheduledBattleEditorModal: React.FC<ScheduledBattleEditorModalProp
           setError(res.error || "Failed to schedule battle.");
           return;
         }
+        if (res.warning) {
+          triggerAdminToast("warning", "Battle created with fewer questions", res.warning);
+        }
+        const savedCount = res.battle?.questionCount ?? questionCount;
         triggerAdminToast(
           "success",
           startImmediately ? "Mega Battle is LIVE!" : "Battle Scheduled!",
-          `Room #${res.battle?.roomCode || ""} • ${questionCount} Qs`
+          `Room #${res.battle?.roomCode || ""} • ${savedCount} Qs`
         );
         onSaved(res.battle);
       }
@@ -424,10 +634,61 @@ export const ScheduledBattleEditorModal: React.FC<ScheduledBattleEditorModalProp
 
           {/* Question Setup */}
           <div className="bg-white border border-[#E8E5DF] rounded-2xl p-4 space-y-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#7D7C76] flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5" /> 3. Questions &amp; Timing
-            </p>
-            {!isEdit && (
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#7D7C76] flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5" /> 3. Questions &amp; Timing
+              </p>
+              {showQuestionControls && (
+                <button
+                  type="button"
+                  onClick={() => void loadCatalog(true)}
+                  disabled={loadingCatalog}
+                  className="text-[11px] font-semibold text-[#4A4A46] hover:text-[#111110] flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3 h-3 ${loadingCatalog ? "animate-spin" : ""}`} />
+                  Refresh List
+                </button>
+              )}
+            </div>
+
+            {isEdit && initial && (
+              <div className="p-3 rounded-xl bg-[#FAF9F7] border border-[#E8E5DF] flex items-center justify-between flex-wrap gap-2">
+                <span className="text-xs font-semibold text-[#4A4A46]">
+                  Saved questions: <strong>{initial.questions?.length || initial.questionCount}</strong>
+                  {!canEditQuestions ? " (locked after start)" : ""}
+                </span>
+                {canEditQuestions && (
+                  <label className="flex items-center gap-2 text-xs font-bold text-[#111110] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={replaceQuestionsInEdit}
+                      onChange={(e) => {
+                        setReplaceQuestionsInEdit(e.target.checked);
+                        setPreviewQuestions([]);
+                        setShowPreview(false);
+                      }}
+                      className="rounded border-[#E8E5DF]"
+                    />
+                    Replace questions
+                  </label>
+                )}
+              </div>
+            )}
+
+            {showQuestionControls && catalogError && (
+              <div className="p-2.5 rounded-xl bg-[#FCEEEB] border border-[#E8B8AF] text-[#B8422B] text-xs font-semibold flex items-center justify-between gap-2">
+                <span>{catalogError}</span>
+                <button
+                  type="button"
+                  onClick={() => void loadCatalog(true)}
+                  className="underline font-bold cursor-pointer shrink-0"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+
+            {showQuestionControls && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#4A4A46] mb-1">
@@ -435,7 +696,17 @@ export const ScheduledBattleEditorModal: React.FC<ScheduledBattleEditorModalProp
                   </label>
                   <select
                     value={questionSource}
-                    onChange={(e) => setQuestionSource(e.target.value as QuestionSourceType)}
+                    onChange={(e) => {
+                      const nextSource = e.target.value as QuestionSourceType;
+                      setQuestionSource(nextSource);
+                      setSubjectId("");
+                      setChapterId("");
+                      setTopicId("");
+                      setSelectedQuestionIds([]);
+                      setSelectedQuestions([]);
+                      setPreviewQuestions([]);
+                      setShowPreview(false);
+                    }}
                     className="w-full h-10 px-3 rounded-xl border border-[#E8E5DF] bg-[#FAF9F7] text-sm"
                   >
                     {SOURCES.map((s) => (
@@ -443,78 +714,201 @@ export const ScheduledBattleEditorModal: React.FC<ScheduledBattleEditorModalProp
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#4A4A46] mb-1">
-                    Category
-                  </label>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value as BattleCategory)}
-                    className="w-full h-10 px-3 rounded-xl border border-[#E8E5DF] bg-[#FAF9F7] text-sm"
-                  >
-                    {CATEGORIES.map((c) => (
-                      <option key={c.value} value={c.value}>{c.label}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            )}
-
-            {!isEdit && questionSource === "subject" && (
-              <select
-                value={subjectId}
-                onChange={(e) => setSubjectId(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl border border-[#E8E5DF] bg-[#FAF9F7] text-sm"
-              >
-                <option value="">Select Subject...</option>
-                {subjects.map((s) => (
-                  <option key={s.id} value={s.id}>{s.title} ({s.count} Qs)</option>
-                ))}
-              </select>
-            )}
-
-            {!isEdit && (questionSource === "chapter" || questionSource === "topic") && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <select
-                  value={chapterId}
-                  onChange={(e) => {
-                    setChapterId(e.target.value);
-                    setTopicId("");
-                  }}
-                  className="w-full h-10 px-3 rounded-xl border border-[#E8E5DF] bg-[#FAF9F7] text-sm"
-                >
-                  <option value="">Select Chapter...</option>
-                  {chapters.map((c) => (
-                    <option key={c.id} value={c.id}>{c.title} ({c.count} Qs)</option>
-                  ))}
-                </select>
-                {questionSource === "topic" && (
-                  <select
-                    value={topicId}
-                    onChange={(e) => setTopicId(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-[#E8E5DF] bg-[#FAF9F7] text-sm"
-                  >
-                    <option value="">Select Topic...</option>
-                    {topics.map((t) => (
-                      <option key={t.id} value={t.id}>{t.title} ({t.count} Qs)</option>
-                    ))}
-                  </select>
+                {questionSource === "curated" && (
+                  <div>
+                    <label className="block text-xs font-semibold text-[#4A4A46] mb-1">
+                      Category
+                    </label>
+                    <select
+                      value={category}
+                      onChange={(e) => {
+                        setCategory(e.target.value as BattleCategory);
+                        setPreviewQuestions([]);
+                        setShowPreview(false);
+                      }}
+                      className="w-full h-10 px-3 rounded-xl border border-[#E8E5DF] bg-[#FAF9F7] text-sm"
+                    >
+                      {CATEGORIES.map((c) => (
+                        <option key={c.value} value={c.value}>{c.label}</option>
+                      ))}
+                    </select>
+                  </div>
                 )}
               </div>
             )}
 
-            {!isEdit && questionSource === "manual_pick" && (
+            {showQuestionControls && loadingCatalog && (questionSource === "subject" || questionSource === "chapter" || questionSource === "topic") && (
+              <p className="text-xs text-[#7D7C76] flex items-center gap-1.5">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading Subjects, Chapters &amp; Topics...
+              </p>
+            )}
+
+            {showQuestionControls && (questionSource === "subject" || questionSource === "chapter" || questionSource === "topic") && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#4A4A46] mb-1">
+                    {questionSource === "subject" ? "Subject *" : "Subject (Filter)"}
+                  </label>
+                  <select
+                    value={subjectId}
+                    onChange={(e) => {
+                      setSubjectId(e.target.value);
+                      setChapterId("");
+                      setTopicId("");
+                      setPreviewQuestions([]);
+                      setShowPreview(false);
+                    }}
+                    className="w-full h-10 px-3 rounded-xl border border-[#E8E5DF] bg-[#FAF9F7] text-sm"
+                  >
+                    <option value="">{questionSource === "subject" ? "Select Subject..." : "All Subjects"}</option>
+                    {subjects.map((s) => (
+                      <option key={s.id} value={s.id}>{s.title} ({s.count} Qs)</option>
+                    ))}
+                  </select>
+                </div>
+
+                {(questionSource === "chapter" || questionSource === "topic") && (
+                  <div>
+                    <label className="block text-xs font-semibold text-[#4A4A46] mb-1">
+                      {questionSource === "chapter" ? "Chapter *" : "Chapter (Filter)"}
+                    </label>
+                    <select
+                      value={chapterId}
+                      onChange={(e) => {
+                        setChapterId(e.target.value);
+                        setTopicId("");
+                        setPreviewQuestions([]);
+                        setShowPreview(false);
+                      }}
+                      className="w-full h-10 px-3 rounded-xl border border-[#E8E5DF] bg-[#FAF9F7] text-sm"
+                    >
+                      <option value="">{questionSource === "chapter" ? "Select Chapter..." : "All Chapters"}</option>
+                      {chapters.map((c) => (
+                        <option key={c.id} value={c.id}>{c.title} ({c.count} Qs)</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {questionSource === "topic" && (
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#4A4A46] mb-1">
+                      Topic *
+                    </label>
+                    <select
+                      value={topicId}
+                      onChange={(e) => {
+                        setTopicId(e.target.value);
+                        setPreviewQuestions([]);
+                        setShowPreview(false);
+                      }}
+                      className="w-full h-10 px-3 rounded-xl border border-[#E8E5DF] bg-[#FAF9F7] text-sm"
+                    >
+                      <option value="">Select Topic...</option>
+                      {topics.map((t) => (
+                        <option key={t.id} value={t.id}>{t.title} ({t.count} Qs)</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {showQuestionControls && (questionSource === "subject" || questionSource === "chapter" || questionSource === "topic") && (countingMatch || exactMatchCount !== null || countError) && (
+              <div className={`p-2.5 rounded-xl border text-xs flex items-center justify-between flex-wrap gap-2 ${
+                countError || exactMatchCount === 0
+                  ? "bg-[#FCEEEB] border-[#E8B8AF] text-[#B8422B]"
+                  : exactMatchCount !== null && questionCount > exactMatchCount
+                  ? "bg-amber-50 border-amber-200 text-amber-900"
+                  : "bg-emerald-50 border-emerald-200 text-emerald-900"
+              }`}>
+                <span className="font-semibold flex items-center gap-1.5">
+                  {countingMatch ? (
+                    <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Checking exact live count...</>
+                  ) : countError ? (
+                    <><AlertTriangle className="w-3.5 h-3.5" /> Count check failed: {countError}</>
+                  ) : exactMatchCount === 0 ? (
+                    <><AlertTriangle className="w-3.5 h-3.5" /> 0 published questions available for this selection.</>
+                  ) : exactMatchCount !== null && questionCount > exactMatchCount ? (
+                    <><AlertTriangle className="w-3.5 h-3.5" /> Available: <strong>{exactMatchCount}</strong> Qs (battle will use all {exactMatchCount} real Qs, no fallback).</>
+                  ) : (
+                    <>Available in DB: <strong>{exactMatchCount}</strong> published questions</>
+                  )}
+                </span>
+                {!countingMatch && !countError && exactMatchCount !== null && exactMatchCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => void handleLoadPreview()}
+                    disabled={loadingPreview}
+                    className="px-2.5 py-1 rounded-lg bg-white border border-black/10 text-[#111110] font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                  >
+                    <Eye className="w-3 h-3" /> Preview 5 Qs
+                  </button>
+                )}
+              </div>
+            )}
+
+            {showQuestionControls && questionSource === "manual_pick" && (
               <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#FAF9F7] border border-[#E8E5DF]">
                 <span className="text-xs font-semibold text-[#4A4A46]">
                   Selected: <strong>{selectedQuestionIds.length}</strong> questions
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setIsPickerOpen(true)}
-                  className="px-3 py-1.5 rounded-lg bg-[#111110] text-white text-xs font-bold cursor-pointer"
-                >
-                  Pick Questions
-                </button>
+                <div className="flex items-center gap-2">
+                  {selectedQuestionIds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => void handleLoadPreview()}
+                      disabled={loadingPreview}
+                      className="px-2.5 py-1.5 rounded-lg border border-[#E8E5DF] bg-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Eye className="w-3 h-3" /> Preview
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setIsPickerOpen(true)}
+                    className="px-3 py-1.5 rounded-lg bg-[#111110] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Pick Questions
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {showQuestionControls && showPreview && (
+              <div className="p-3 rounded-xl bg-[#FAF9F7] border border-[#E8E5DF] space-y-2">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#7D7C76]">
+                    Live DB Preview ({previewQuestions.length})
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowPreview(false)}
+                    className="text-[11px] font-semibold text-[#7D7C76] hover:text-[#111110] cursor-pointer"
+                  >
+                    Hide
+                  </button>
+                </div>
+                {loadingPreview ? (
+                  <p className="text-xs text-[#7D7C76] flex items-center gap-1.5">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> Fetching sample questions...
+                  </p>
+                ) : previewQuestions.length === 0 ? (
+                  <p className="text-xs text-[#B8422B]">No questions found.</p>
+                ) : (
+                  <ul className="space-y-1.5 text-xs">
+                    {previewQuestions.map((q, idx) => (
+                      <li key={q.id} className="p-2 rounded-lg bg-white border border-[#E8E5DF]">
+                        <p className="font-semibold text-[#111110]">
+                          {idx + 1}. {q.text}
+                        </p>
+                        <p className="text-[11px] text-[#7D7C76] mt-0.5 truncate">
+                          ID: {q.id} • Ans: {q.options[q.correctIndex] || "-"}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             )}
 
@@ -527,7 +921,7 @@ export const ScheduledBattleEditorModal: React.FC<ScheduledBattleEditorModalProp
                   type="number"
                   min={1}
                   max={200}
-                  disabled={isEdit}
+                  disabled={!showQuestionControls}
                   value={questionCount}
                   onChange={(e) => setQuestionCount(Math.min(200, Math.max(1, Number(e.target.value) || 10)))}
                   className="w-full h-10 px-3 rounded-xl border border-[#E8E5DF] bg-[#FAF9F7] text-sm disabled:opacity-60"
@@ -732,11 +1126,22 @@ export const ScheduledBattleEditorModal: React.FC<ScheduledBattleEditorModalProp
         <CustomQuestionPickerModal
           isOpen={isPickerOpen}
           selectedIds={selectedQuestionIds}
+          initialSelectedQuestions={selectedQuestions}
           targetCount={questionCount}
+          initialSubjectId={subjectId}
+          initialChapterId={chapterId}
+          initialTopicId={topicId}
+          preferDirectCloud={true}
+          onSaveQuestions={(ids, qs) => {
+            setSelectedQuestionIds(ids);
+            setSelectedQuestions(qs);
+            if (ids.length > 0) setQuestionCount(ids.length);
+            setPreviewQuestions([]);
+            setShowPreview(false);
+          }}
           onSave={(ids) => {
             setSelectedQuestionIds(ids);
-            setQuestionCount(ids.length);
-            setIsPickerOpen(false);
+            if (ids.length > 0) setQuestionCount(ids.length);
           }}
           onClose={() => setIsPickerOpen(false)}
         />

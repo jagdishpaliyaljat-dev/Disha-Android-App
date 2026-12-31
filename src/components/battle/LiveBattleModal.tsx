@@ -27,11 +27,13 @@ import {
   getBattleQuestions,
   calculateRoundScore,
   getUserCustomQuestionsCount,
-  getAvailableSubjectsList,
-  getAvailableChaptersList,
-  getAvailableTopicsList,
   RealtimeBattleManager,
 } from "../../utils/realtimeBattleService";
+import {
+  fetchBattleQuestionsAsync,
+  loadBattleCurriculumCatalog,
+  type BattleCurriculumCatalog,
+} from "../../utils/battleQuestionLoader";
 import { loadUserProfile } from "../../utils/userProfileStorage";
 import { ANIME_CHARACTERS, BattleAvatar } from "./BattleAvatar";
 import { showAppToast } from "../../utils/adminToast";
@@ -806,47 +808,77 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
   };
 
   // Host starts game
-  const handleStartGame = () => {
+  const startingBattleRef = useRef(false);
+  const handleStartGame = async () => {
+    if (startingBattleRef.current) return;
+    startingBattleRef.current = true;
     triggerHaptic("medium");
     playClickSound();
 
-    const sampledQuestions = getBattleQuestions({
-      category: roomConfig.category,
-      count: roomConfig.questionCount,
-      questionSource: roomConfig.questionSource,
-      selectedSubjectId: roomConfig.selectedSubjectId,
-      selectedChapterId: roomConfig.selectedChapterId,
-      selectedTopicId: roomConfig.selectedTopicId,
-      selectedQuestionIds: roomConfig.selectedQuestionIds,
-    });
-
-    setQuestions(sampledQuestions);
-    setCurrentQuestionIndex(0);
-    setPlayers((prev) =>
-      prev.map((p) => ({
-        ...p,
-        score: 0,
-        streak: 0,
-        correctCount: 0,
-        wrongCount: 0,
-        lastAnswer: null,
-      }))
-    );
-
-    if (managerRef.current) {
-      managerRef.current.broadcastEvent("START_GAME", {
-        questions: sampledQuestions,
-        config: roomConfig,
-      });
-    }
-
-    battleStartedAtRef.current = Date.now();
     try {
-      trackBattleRoomStarted(roomConfig.roomCode, playersRef.current);
-    } catch {}
+      const cfg = roomConfigRef.current;
+      const isTargetedSource =
+        cfg.questionSource === "subject" ||
+        cfg.questionSource === "chapter" ||
+        cfg.questionSource === "topic" ||
+        cfg.questionSource === "manual_pick" ||
+        cfg.questionSource === "custom_bank";
 
-    setPhase("countdown");
-    setCountdownNum(3);
+      const fetchRes = await fetchBattleQuestionsAsync({
+        category: cfg.category,
+        count: cfg.questionCount,
+        questionSource: cfg.questionSource,
+        selectedSubjectId: cfg.selectedSubjectId,
+        selectedChapterId: cfg.selectedChapterId,
+        selectedTopicId: cfg.selectedTopicId,
+        selectedQuestionIds: cfg.selectedQuestionIds,
+        preferDirectCloud: false,
+        allowFallback: !isTargetedSource,
+      });
+
+      if (fetchRes.questions.length === 0) {
+        showAppToast(
+          fetchRes.error || "No questions found for the selected source.",
+          "error"
+        );
+        return;
+      }
+      if (fetchRes.warning) {
+        showAppToast(fetchRes.warning, "info");
+      }
+      const sampledQuestions = fetchRes.questions;
+      const latestConfig = roomConfigRef.current;
+
+      setQuestions(sampledQuestions);
+      setCurrentQuestionIndex(0);
+      setPlayers((prev) =>
+        prev.map((p) => ({
+          ...p,
+          score: 0,
+          streak: 0,
+          correctCount: 0,
+          wrongCount: 0,
+          lastAnswer: null,
+        }))
+      );
+
+      if (managerRef.current) {
+        managerRef.current.broadcastEvent("START_GAME", {
+          questions: sampledQuestions,
+          config: latestConfig,
+        });
+      }
+
+      battleStartedAtRef.current = Date.now();
+      try {
+        trackBattleRoomStarted(latestConfig.roomCode, playersRef.current);
+      } catch {}
+
+      setPhase("countdown");
+      setCountdownNum(3);
+    } finally {
+      startingBattleRef.current = false;
+    }
   };
 
   // Countdown timer effect
@@ -1409,47 +1441,69 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
   };
 
   // Rematch action from Podium
-  const handleRematch = () => {
+  const handleRematch = async () => {
+    if (startingBattleRef.current) return;
+    startingBattleRef.current = true;
     triggerHaptic("medium");
     playClickSound();
 
-    const newQuestions = getBattleQuestions({
-      category: roomConfig.category,
-      count: roomConfig.questionCount,
-      questionSource: roomConfig.questionSource,
-      selectedSubjectId: roomConfig.selectedSubjectId,
-      selectedChapterId: roomConfig.selectedChapterId,
-      selectedTopicId: roomConfig.selectedTopicId,
-      selectedQuestionIds: roomConfig.selectedQuestionIds,
-    });
+    try {
+      const cfg = roomConfigRef.current;
+      const isTargetedSource =
+        cfg.questionSource === "subject" ||
+        cfg.questionSource === "chapter" ||
+        cfg.questionSource === "topic" ||
+        cfg.questionSource === "manual_pick" ||
+        cfg.questionSource === "custom_bank";
 
-    setQuestions(newQuestions);
-    setCurrentQuestionIndex(0);
-    selectedOptionRef.current = null;
-    setSelectedOption(null);
-    hasLockedAnswerRef.current = false;
-    setHasLockedAnswer(false);
-    isRevealingRef.current = false;
-    setIsRevealing(false);
-    setPlayers((prev) =>
-      prev.map((p) => ({
-        ...p,
-        score: 0,
-        streak: 0,
-        correctCount: 0,
-        wrongCount: 0,
-        lastAnswer: null,
-      }))
-    );
-
-    if (managerRef.current) {
-      managerRef.current.broadcastEvent("REMATCH", {
-        questions: newQuestions,
+      const fetchRes = await fetchBattleQuestionsAsync({
+        category: cfg.category,
+        count: cfg.questionCount,
+        questionSource: cfg.questionSource,
+        selectedSubjectId: cfg.selectedSubjectId,
+        selectedChapterId: cfg.selectedChapterId,
+        selectedTopicId: cfg.selectedTopicId,
+        selectedQuestionIds: cfg.selectedQuestionIds,
+        preferDirectCloud: false,
+        allowFallback: !isTargetedSource,
       });
-    }
 
-    setPhase("countdown");
-    setCountdownNum(3);
+      if (fetchRes.questions.length === 0) {
+        showAppToast(fetchRes.error || "Could not load rematch questions.", "error");
+        return;
+      }
+      const newQuestions = fetchRes.questions;
+
+      setQuestions(newQuestions);
+      setCurrentQuestionIndex(0);
+      selectedOptionRef.current = null;
+      setSelectedOption(null);
+      hasLockedAnswerRef.current = false;
+      setHasLockedAnswer(false);
+      isRevealingRef.current = false;
+      setIsRevealing(false);
+      setPlayers((prev) =>
+        prev.map((p) => ({
+          ...p,
+          score: 0,
+          streak: 0,
+          correctCount: 0,
+          wrongCount: 0,
+          lastAnswer: null,
+        }))
+      );
+
+      if (managerRef.current) {
+        managerRef.current.broadcastEvent("REMATCH", {
+          questions: newQuestions,
+        });
+      }
+
+      setPhase("countdown");
+      setCountdownNum(3);
+    } finally {
+      startingBattleRef.current = false;
+    }
   };
 
   // Join a Scheduled / Admin Live Battle (Option A: Server-clock, Unlimited users, Guest + Late-Join + Seamless Resume!)
@@ -1792,22 +1846,40 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
     setShowExitConfirm(false);
   };
 
+  const [battleCatalog, setBattleCatalog] = useState<BattleCurriculumCatalog | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    loadBattleCurriculumCatalog({ preferDirectCloud: false })
+      .then((data) => {
+        if (active) setBattleCatalog(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
+
   const customQuestionsCount = useMemo(() => getUserCustomQuestionsCount(), []);
   const availableSubjects = useMemo(
-    () => (questionSource === "subject" ? getAvailableSubjectsList() : []),
-    [questionSource]
+    () => (questionSource === "subject" ? battleCatalog?.subjects || [] : []),
+    [questionSource, battleCatalog]
   );
-  const availableChapters = useMemo(
-    () =>
-      questionSource === "chapter" || questionSource === "topic"
-        ? getAvailableChaptersList(selectedSubjectId)
-        : [],
-    [questionSource, selectedSubjectId]
-  );
-  const availableTopics = useMemo(
-    () => (questionSource === "topic" ? getAvailableTopicsList(selectedChapterId) : []),
-    [questionSource, selectedChapterId]
-  );
+  const availableChapters = useMemo(() => {
+    if (questionSource !== "chapter" && questionSource !== "topic") return [];
+    const list = battleCatalog?.chapters || [];
+    return selectedSubjectId
+      ? list.filter((c) => !c.subjectId || c.subjectId === selectedSubjectId)
+      : list;
+  }, [questionSource, selectedSubjectId, battleCatalog]);
+  const availableTopics = useMemo(() => {
+    if (questionSource !== "topic") return [];
+    const list = battleCatalog?.topics || [];
+    return selectedChapterId
+      ? list.filter((t) => t.chapterId === selectedChapterId)
+      : list;
+  }, [questionSource, selectedChapterId, battleCatalog]);
 
   if (!isOpen) return null;
 
@@ -2099,7 +2171,13 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
                       <button
                         type="button"
-                        onClick={() => setQuestionSource("subject")}
+                        onClick={() => {
+                          setQuestionSource("subject");
+                          setSelectedChapterId("");
+                          setSelectedChapterTitle("");
+                          setSelectedTopicId("");
+                          setSelectedTopicTitle("");
+                        }}
                         className={`min-h-[44px] p-2.5 rounded-xl text-left border transition-ui text-xs cursor-pointer ${
                           questionSource === "subject"
                             ? "bg-disha-purple/10 dark:bg-disha-purple/25 border-disha-purple dark:border-disha-purple-light text-disha-purple dark:text-disha-purple-light font-bold shadow-xs"
@@ -2112,7 +2190,13 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
                       <button
                         type="button"
-                        onClick={() => setQuestionSource("chapter")}
+                        onClick={() => {
+                          setQuestionSource("chapter");
+                          setSelectedSubjectId("");
+                          setSelectedSubjectTitle("");
+                          setSelectedTopicId("");
+                          setSelectedTopicTitle("");
+                        }}
                         className={`min-h-[44px] p-2.5 rounded-xl text-left border transition-ui text-xs cursor-pointer ${
                           questionSource === "chapter"
                             ? "bg-disha-purple/10 dark:bg-disha-purple/25 border-disha-purple dark:border-disha-purple-light text-disha-purple dark:text-disha-purple-light font-bold shadow-xs"
@@ -2125,7 +2209,11 @@ export const LiveBattleModal: React.FC<LiveBattleModalProps> = ({
 
                       <button
                         type="button"
-                        onClick={() => setQuestionSource("topic")}
+                        onClick={() => {
+                          setQuestionSource("topic");
+                          setSelectedSubjectId("");
+                          setSelectedSubjectTitle("");
+                        }}
                         className={`min-h-[44px] p-2.5 rounded-xl text-left border transition-ui text-xs cursor-pointer ${
                           questionSource === "topic"
                             ? "bg-disha-purple/10 dark:bg-disha-purple/25 border-disha-purple dark:border-disha-purple-light text-disha-purple dark:text-disha-purple-light font-bold shadow-xs"
