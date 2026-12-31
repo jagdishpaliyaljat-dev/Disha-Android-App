@@ -1,6 +1,19 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 const appSettingsStore: Record<string, { key: string; value: any; updated_at: string; updated_by: string }> = {};
+const mockSendBroadcastNotification = vi.fn(async (_input: any) => ({
+  success: true,
+  id: 'bcast_test_1',
+  pushStatus: 'sent',
+}));
+
+vi.mock('../src/utils/broadcastNotificationService', () => ({
+  sendBroadcastNotification: (input: any) => mockSendBroadcastNotification(input),
+}));
+
+vi.mock('../src/utils/r2PublicConfig', () => ({
+  getR2PublicConfig: vi.fn(async () => null),
+}));
 
 vi.mock('../src/lib/supabase', () => {
   const from = (table: string) => {
@@ -49,6 +62,7 @@ import { CURRENT_APP_VERSION, checkAppUpdateStatus } from '../src/utils/versionU
 describe('Force Update Sync: Admin UsersAppControl -> Student AppConfigService', () => {
   beforeEach(() => {
     Object.keys(appSettingsStore).forEach((k) => delete appSettingsStore[k]);
+    mockSendBroadcastNotification.mockClear();
   });
 
   it('syncs force update & storeUrl from saveUsersAppControl into app_global_configuration_live', async () => {
@@ -137,5 +151,91 @@ describe('Force Update Sync: Admin UsersAppControl -> Student AppConfigService',
     expect(check.status).toBe('FORCE_UPDATE_REQUIRED');
     expect(check.isHardLock).toBe(true);
     expect(check.latestVersion).toBe('9.9.9');
+  });
+
+  it('sends update push alert with open_link actionUrl pointing to Play Store when actionUrl is provided', async () => {
+    const playUrl = 'https://play.google.com/store/apps/details?id=com.rajexam.prep';
+    const nextConfig = {
+      ...DEFAULT_USERS_APP_CONTROL,
+      updates: {
+        ...DEFAULT_USERS_APP_CONTROL.updates,
+        android: {
+          ...DEFAULT_USERS_APP_CONTROL.updates.android,
+          latestVersion: CURRENT_APP_VERSION,
+          minSupportedVersion: '1.0.50',
+          forceUpdate: true,
+          storeUrl: playUrl,
+        },
+      },
+    };
+
+    const res = await saveUsersAppControl(nextConfig, 'admin@disha.app', 'Force update Android', {
+      enabled: true,
+      title: `जरूरी अपडेट: Disha PYQ v${CURRENT_APP_VERSION} लाइव!`,
+      message: 'कृपया Play Store से अपडेट करें।',
+      actionUrl: playUrl,
+    });
+
+    expect(res.success).toBe(true);
+    expect(res.pushStatus).toBe('sent');
+    expect(mockSendBroadcastNotification).toHaveBeenCalledTimes(1);
+    expect(mockSendBroadcastNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        category: 'update',
+        priority: 'high',
+        targetExam: 'all',
+        actionType: 'open_link',
+        actionUrl: playUrl,
+        actionPayload: undefined,
+      })
+    );
+  });
+
+  it('keeps open_tab home action when notifyOptions has no actionUrl', async () => {
+    const res = await saveUsersAppControl(
+      DEFAULT_USERS_APP_CONTROL,
+      'admin@disha.app',
+      'Status alert',
+      {
+        enabled: true,
+        title: 'App Notice',
+        message: 'Check latest update.',
+      }
+    );
+
+    expect(res.success).toBe(true);
+    expect(mockSendBroadcastNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actionType: 'open_tab',
+        actionUrl: undefined,
+        actionPayload: { tab: 'home' },
+      })
+    );
+  });
+
+  it('hard-locks only older Android versions when forceUpdate is enabled for CURRENT_APP_VERSION', async () => {
+    const nextConfig = {
+      ...DEFAULT_USERS_APP_CONTROL,
+      updates: {
+        ...DEFAULT_USERS_APP_CONTROL.updates,
+        android: {
+          ...DEFAULT_USERS_APP_CONTROL.updates.android,
+          latestVersion: CURRENT_APP_VERSION,
+          minSupportedVersion: '1.0.50',
+          forceUpdate: true,
+        },
+      },
+    };
+
+    await saveUsersAppControl(nextConfig, 'admin@disha.app', 'Force latest Android');
+    const fetched = await appConfigService.fetchFromCloud({ force: true });
+
+    const older = checkAppUpdateStatus('1.0.187', fetched, 'android', fetched.centerVersions);
+    const current = checkAppUpdateStatus(CURRENT_APP_VERSION, fetched, 'android', fetched.centerVersions);
+
+    expect(older.status).toBe('FORCE_UPDATE_REQUIRED');
+    expect(older.isHardLock).toBe(true);
+    expect(current.status).toBe('UP_TO_DATE');
+    expect(current.isHardLock).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { AlertTriangle, Globe, History, Info, RotateCcw, Smartphone } from "lucide-react";
+import { AlertTriangle, Globe, History, Info, RotateCcw, Smartphone, Zap } from "lucide-react";
 import {
   fetchUsersAppControlHistory,
   rollbackUsersAppControl,
@@ -20,6 +20,8 @@ import {
   validateVersionControl,
 } from "../../../utils/versionUtils";
 import { UsersAppControlLayout } from "./UsersAppControlLayout";
+
+const DEFAULT_PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.rajexam.prep";
 
 interface Props {
   adminEmail?: string;
@@ -67,8 +69,10 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
     web: false,
   });
   const [notifyOnSave, setNotifyOnSave] = useState(false);
-  const [notifyTitle, setNotifyTitle] = useState("नया ऐप अपडेट उपलब्ध!");
-  const [notifyMessage, setNotifyMessage] = useState("बेहतर अनुभव के लिए Disha PYQ का नया वर्ज़न अपडेट करें।");
+  const [notifyTitle, setNotifyTitle] = useState(`जरूरी अपडेट: Disha PYQ v${CURRENT_APP_VERSION} लाइव!`);
+  const [notifyMessage, setNotifyMessage] = useState(
+    "बेहतर स्पीड और नए सुधारों के लिए अभी Play Store से अपना ऐप अपडेट करें।"
+  );
 
   useEffect(() => {
     setDraft(config);
@@ -92,6 +96,33 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
       },
     }));
     setIsDirty(true);
+  };
+
+  const applyAndroidForcePreset = () => {
+    const existingMin = draft.updates.android.minSupportedVersion?.trim();
+    const safeMin =
+      existingMin && compareSemver(existingMin, CURRENT_APP_VERSION) <= 0
+        ? existingMin
+        : "1.0.50";
+    const safeStoreUrl = draft.updates.android.storeUrl?.trim() || DEFAULT_PLAY_STORE_URL;
+
+    updatePlatform("android", {
+      latestVersion: CURRENT_APP_VERSION,
+      minSupportedVersion: safeMin,
+      forceUpdate: true,
+      updateTitle: `नया अपडेट v${CURRENT_APP_VERSION} उपलब्ध है`,
+      updateMessage:
+        "बेहतर स्पीड, सिंक सुधार और नए फीचर्स के लिए कृपया Play Store से Disha PYQ अपडेट करें।",
+      storeUrl: safeStoreUrl,
+    });
+    setNotifyOnSave(true);
+    setNotifyTitle(`जरूरी अपडेट: Disha PYQ v${CURRENT_APP_VERSION} लाइव!`);
+    setNotifyMessage("बेहतर स्पीड और नए सुधारों के लिए अभी Play Store से अपना ऐप अपडेट करें।");
+    triggerAdminToast(
+      "info",
+      `v${CURRENT_APP_VERSION} Preset Loaded`,
+      "Android Force Update व Play Store Push Alert तैयार है — समीक्षा करके 'Save & Publish' दबाएँ।"
+    );
   };
 
   const handleSave = async () => {
@@ -121,19 +152,42 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
       return;
     }
 
+    const pushActionUrl = draft.updates.android.storeUrl?.trim() || DEFAULT_PLAY_STORE_URL;
+
     setIsSaving(true);
     const res = await saveUsersAppControl(
       draft,
       adminEmail,
       `Updated Version Gate (Android: ${draft.updates.android.latestVersion}, Force: ${draft.updates.android.forceUpdate ? "YES" : "NO"})`,
-      notifyOnSave ? { enabled: true, title: notifyTitle, message: notifyMessage } : undefined
+      notifyOnSave
+        ? {
+            enabled: true,
+            title: notifyTitle,
+            message: notifyMessage,
+            actionUrl: pushActionUrl,
+          }
+        : undefined
     );
     setIsSaving(false);
     if (res.success) {
       setIsDirty(false);
       setConfirmHigherMin({ android: false, web: false });
       fetchUsersAppControlHistory().then(setHistory);
-      triggerAdminToast("success", "Updates Saved", "App version rules updated.");
+      if (notifyOnSave && res.pushWarning) {
+        triggerAdminToast(
+          "info",
+          "Updates Saved (Push Notice)",
+          `App version rules updated, लेकिन Push Alert: ${res.pushWarning}`
+        );
+      } else {
+        triggerAdminToast(
+          "success",
+          "Updates Saved",
+          notifyOnSave
+            ? "App version rules updated व Play Store Push Alert भेजा गया।"
+            : "App version rules updated."
+        );
+      }
     } else {
       triggerAdminToast("error", "Save Failed", res.error || "Could not save updates.");
     }
@@ -201,6 +255,18 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
             {p.forceUpdate ? "Force Update: ON" : "Soft Update"}
           </button>
         </div>
+
+        {platform === "android" && (
+          <button
+            type="button"
+            onClick={applyAndroidForcePreset}
+            disabled={isSaving}
+            className="w-full min-h-[42px] px-3.5 rounded-xl border-[0.75px] border-[#C9DDD5] bg-[#EAF2EF] hover:bg-[#DCE9E3] text-[#093E30] text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <Zap className="w-4 h-4 shrink-0 text-[#0E5A46]" />
+            <span>Load v{CURRENT_APP_VERSION} Force Update + Play Store Push Preset</span>
+          </button>
+        )}
 
         {guardrailWarning && (
           <div className="rounded-xl border border-[#E8D5B0]/70 bg-[#FBF2E1] p-2.5 space-y-2 text-xs text-[#9E6312]">

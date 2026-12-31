@@ -399,6 +399,7 @@ export interface SaveControlNotifyOptions {
   enabled: boolean;
   title: string;
   message: string;
+  actionUrl?: string;
 }
 
 const ALL_MODULE_KEYS: ModuleKey[] = [
@@ -441,7 +442,13 @@ export async function saveUsersAppControl(
   adminEmail: string = "admin",
   summary: string = "Updated Users App Control settings",
   notifyOptions?: SaveControlNotifyOptions
-): Promise<{ success: boolean; config: UsersAppControlConfig; error?: string }> {
+): Promise<{
+  success: boolean;
+  config: UsersAppControlConfig;
+  error?: string;
+  pushStatus?: string;
+  pushWarning?: string;
+}> {
   const stamped: UsersAppControlConfig = {
     ...nextConfig,
     version: (nextConfig.version || 1) + 1,
@@ -688,9 +695,13 @@ export async function saveUsersAppControl(
   }
 
   // Optional Fundamental Notification trigger on control change
+  let pushStatus: string | undefined;
+  let pushWarning: string | undefined;
   if (notifyOptions?.enabled && notifyOptions.title.trim() && notifyOptions.message.trim()) {
+    const trimmedActionUrl = notifyOptions.actionUrl?.trim();
+    const hasExternalUrl = Boolean(trimmedActionUrl);
     try {
-      await sendBroadcastNotification({
+      const notifyRes = await sendBroadcastNotification({
         title: notifyOptions.title.trim(),
         hindiTitle: notifyOptions.title.trim(),
         message: notifyOptions.message.trim(),
@@ -698,16 +709,25 @@ export async function saveUsersAppControl(
         category: "update",
         priority: "high",
         targetExam: "all",
-        actionType: "open_tab",
-        actionPayload: { tab: "home" },
+        actionType: hasExternalUrl ? "open_link" : "open_tab",
+        actionUrl: hasExternalUrl ? trimmedActionUrl : undefined,
+        actionPayload: hasExternalUrl ? undefined : { tab: "home" },
         sentBy: adminEmail,
       });
+      pushStatus = notifyRes?.pushStatus;
+      if (notifyRes && !notifyRes.success) {
+        pushWarning = notifyRes.error || "Push alert could not be sent.";
+      } else {
+        pushWarning = notifyRes?.pushWarning;
+      }
     } catch {
-      // Non-blocking
+      pushWarning = "Push alert failed to send.";
     }
   }
 
-  return { success: true, config: stamped };
+  return notifyOptions?.enabled
+    ? { success: true, config: stamped, pushStatus, pushWarning }
+    : { success: true, config: stamped };
 }
 
 export async function rollbackUsersAppControl(

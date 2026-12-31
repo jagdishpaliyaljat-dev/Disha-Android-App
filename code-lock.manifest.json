@@ -521,7 +521,7 @@
     "src/components/admin/analytics/analyticsHelpers.ts": "8ce8a6890a326ff9603420daf13389346e24e1591ecdd94efdcb7a00d50d5d96",
     "src/components/admin/appControl/AppStatusControlPage.tsx": "eea238e4bb9d7fc53a06537b1393b638ef6c4e62e8dec0a0cc86d69dd5b2297a",
     "src/components/admin/appControl/ModulesControlPage.tsx": "80340c7b30251d10dcc96fbe3c507b94fe2df1167d2b16b118005647285be911",
-    "src/components/admin/appControl/UpdatesRollbackPage.tsx": "8385131c0ca2a7d0c9386722fcf576b698bd0fe5a4c661a6bb4c5c219aa65d42",
+    "src/components/admin/appControl/UpdatesRollbackPage.tsx": "538c3434cf3dd30a509fffd0d09972fa53fd304bb1bbdfac68e63b79ec4264a9",
     "src/components/admin/appControl/UsersAppControlLayout.tsx": "5451c49c81b7a6a5cf8bdff6be4de46f003077739bac8973d2ff009933f0bde6",
     "src/components/admin/backup/backupHelpers.ts": "2aed76e7664b1692e6afff74cc106b1ff768294a84d0cd528261d8f4a2c1d00e",
     "src/components/admin/crm/StudentCrmHub.tsx": "73b0fd9be2f98ee9648af4f7f9dc10fc41dc5784946e05282a85a956cb00fef7",
@@ -664,7 +664,7 @@
     "src/main.tsx": "1f41280959cfa436a48795abe113a7743860d107e97937bf1e52dab9163e6fbf",
     "src/services/admin/appConfigCenterService.ts": "93da186b2d04260e546bb4001461166f7d10342a3d70c0ff76c4d63f6b6eb174",
     "src/services/admin/studentCrmService.ts": "4899a0a03c36810c5b2226f58bdcba238635ece8ffb1d46536e198877d6c3cae",
-    "src/services/admin/usersAppControlService.ts": "ff3c896d83cabe76f3f7e0dfc27f1d400e89cb6cd1d6f3535b408e61ae1cbf41",
+    "src/services/admin/usersAppControlService.ts": "efcb9def7d7b9c6c063f60ae494a223ee4614a3fdc64c365b137d06373a11179",
     "src/services/aiWeaknessPrescriptionService.ts": "726ded34008f874a45c272efa48f3fd945b58cfbd6c39d38f1d1269f4d68b5fb",
     "src/services/britishPronunciationService.ts": "61b410f548f1881a0ed2cedb56a20e662d2ce3527976560cba3c1fa46c090c4f",
     "src/services/contentHealthAuditorService.ts": "6053f55f5c948978b89b336bf576e4dbb6f44ae85992c5740a16ff649b25b49d",
@@ -1104,7 +1104,7 @@
     "tests/final-live-access-verification.test.ts": "7f11b6abf9d2b699440305d2aee04dba45d952060751ed8a8907b2e49eff0699",
     "tests/final-production-security.test.ts": "b69cd7d54199eaef8972a64b92534d61f40098d1777a9f8dd594724afe2e7278",
     "tests/fixtures/sample_pilot_import.json": "59a2d92031c49373d9b041f971eae73e2fd033e0f41465e6e8f65948701d0bd7",
-    "tests/force-update-sync.test.ts": "bca4f05aa875a3e9c084331374b1b69ad222451ffafaddd6e5a4a43c32d0404d",
+    "tests/force-update-sync.test.ts": "b491bd908828f05216e9c74cc9608b7dd803e8d1c25c05c2ffeeec75e86522ef",
     "tests/free-plan-enforcement.test.ts": "10a3367575532ce98e1eeddda9ef90052284b8f6088798b5758dcf70c8ce9ab8",
     "tests/full-data-integrity-audit.test.ts": "25c3c121f6dd4e7eee27dbac2b8693cd96ccfc571631d50681a0f922be6f4fa2",
     "tests/full-exam-question-time.test.tsx": "ce894fba7cf534ca271380ea63559c08d576008eb9893a03dd7d2d9b800b77ae",
@@ -1255,7 +1255,7 @@
     "vite.config.ts": "1bfa40ba85ac634a2f97372cf08267f7bbc50af6a41fad1177048dc052af7f57",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-31T11:22:46.633Z",
+  "lastSealedAt": "2026-12-31T12:50:22.199Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
