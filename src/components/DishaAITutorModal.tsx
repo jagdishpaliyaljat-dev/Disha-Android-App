@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
 import { AppIcon } from "./ui/AppIcon";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  Send,
+  ArrowUp,
   Mic,
   MicOff,
   Volume2,
@@ -306,12 +306,12 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
     return () => clearInterval(id);
   }, [isLoading]);
 
-  // Auto-resize composer textarea up to 4 comfortable lines
+  // Auto-resize composer textarea up to 6 comfortable lines
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 144)}px`;
   }, [inputText, isOpen]);
 
   useEffect(() => {
@@ -2331,7 +2331,7 @@ ${stepsMarkdown}
               transition={pressSpring}
               onClick={() => scrollToBottom("smooth")}
               aria-label="Scroll to latest message"
-              className="absolute right-4 bottom-[148px] z-20 w-10 h-10 rounded-full bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] text-disha-purple dark:text-disha-purple-light shadow-pop flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              className="absolute right-4 bottom-[202px] z-20 w-10 h-10 rounded-full bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] text-disha-purple dark:text-disha-purple-light shadow-pop flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
             >
               <ArrowDown className="w-4 h-4" />
             </motion.button>
@@ -2385,30 +2385,14 @@ ${stepsMarkdown}
             )}
           </AnimatePresence>
 
-          {/* Unified Composer Capsule */}
+          {/* Gemini-Style Ask Bar Card */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleSendMessage();
             }}
-            className="flex items-end gap-2 p-1.5 rounded-2xl bg-[var(--disha-bg-subtle)] border border-[var(--disha-border-subtle)] focus-within:bg-[var(--disha-bg-surface)] focus-within:border-disha-purple dark:focus-within:border-disha-purple-light focus-within:ring-2 focus-within:ring-disha-purple/18 transition-ui"
+            className="rounded-[28px] bg-[var(--disha-bg-surface)] border border-[var(--disha-border-subtle)] shadow-card focus-within:border-disha-purple/70 dark:focus-within:border-disha-purple-light/70 focus-within:ring-2 focus-within:ring-disha-purple/15 transition-ui px-3 pt-2.5 pb-2"
           >
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.92 }}
-              transition={pressSpring}
-              onClick={toggleSpeechRecognition}
-              aria-label={isListening ? "Stop Microphone" : "Voice Input"}
-              title={isListening ? "Stop Microphone" : "Voice Input"}
-              className={`w-11 h-11 rounded-xl flex items-center justify-center transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
-                isListening
-                  ? "bg-rose-600 text-white shadow-xs"
-                  : "text-[var(--disha-text-secondary)] hover:bg-[var(--disha-bg-surface)] hover:text-disha-purple dark:hover:text-disha-purple-light"
-              }`}
-            >
-              {isListening ? <MicOff className="w-4.5 h-4.5" /> : <Mic className="w-4.5 h-4.5" />}
-            </motion.button>
-
             <textarea
               ref={textareaRef}
               rows={1}
@@ -2423,33 +2407,55 @@ ${stepsMarkdown}
               placeholder={isListening ? "Listening... speak now" : "Ask your exam doubt or question..."}
               disabled={isLoading}
               aria-label="Ask your exam doubt or question"
-              className="flex-1 min-w-0 min-h-[44px] max-h-[112px] py-2.5 px-1.5 bg-transparent text-base sm:text-sm font-medium leading-[1.5] text-[var(--disha-text-primary)] placeholder:text-[var(--disha-text-muted)] focus:outline-none resize-none no-scrollbar"
+              className="w-full min-h-[44px] max-h-[144px] px-2 pt-1 pb-1 bg-transparent text-base sm:text-sm font-medium leading-[1.55] text-[var(--disha-text-primary)] placeholder:text-[var(--disha-text-muted)] focus:outline-none resize-none no-scrollbar"
             />
 
-            {isBusy ? (
+            <div className="flex items-center justify-end gap-1.5 pt-1">
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.92 }}
                 transition={pressSpring}
-                onClick={handleStopGenerating}
-                aria-label="Stop generating"
-                title="Stop generating"
-                className="w-11 h-11 bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-xs flex items-center justify-center transition-ui shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                onClick={toggleSpeechRecognition}
+                aria-label={isListening ? "Stop Microphone" : "Voice Input"}
+                title={isListening ? "Stop Microphone" : "Voice Input"}
+                className={`w-11 h-11 rounded-full flex items-center justify-center transition-ui cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                  isListening
+                    ? "bg-rose-600 text-white shadow-xs"
+                    : "text-[var(--disha-text-secondary)] hover:bg-[var(--disha-bg-subtle)] hover:text-disha-purple dark:hover:text-disha-purple-light"
+                }`}
               >
-                <Square className="w-4 h-4 fill-current" />
+                {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
               </motion.button>
-            ) : (
-              <motion.button
-                type="submit"
-                whileTap={{ scale: 0.92 }}
-                transition={pressSpring}
-                disabled={!inputText.trim() || isLoading}
-                aria-label="Send message"
-                className="w-11 h-11 disha-btn-gradient text-white rounded-xl shadow-xs disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center transition-ui shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
-              >
-                <Send className="w-4.5 h-4.5" />
-              </motion.button>
-            )}
+
+              {isBusy ? (
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.92 }}
+                  transition={pressSpring}
+                  onClick={handleStopGenerating}
+                  aria-label="Stop generating"
+                  title="Stop generating"
+                  className="w-11 h-11 bg-rose-600 hover:bg-rose-700 text-white rounded-full shadow-xs flex items-center justify-center transition-ui shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                >
+                  <Square className="w-4 h-4 fill-current" />
+                </motion.button>
+              ) : (
+                <motion.button
+                  type="submit"
+                  whileTap={{ scale: 0.92 }}
+                  transition={pressSpring}
+                  disabled={!inputText.trim() || isLoading}
+                  aria-label="Send message"
+                  className={`w-11 h-11 rounded-full flex items-center justify-center transition-ui shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple ${
+                    inputText.trim() && !isLoading
+                      ? "disha-btn-gradient text-white shadow-xs cursor-pointer"
+                      : "bg-[var(--disha-bg-subtle)] text-[var(--disha-text-muted)] cursor-not-allowed"
+                  }`}
+                >
+                  <ArrowUp className="w-5 h-5 stroke-[2.25]" />
+                </motion.button>
+              )}
+            </div>
           </form>
         </div>
       </div>
