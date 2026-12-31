@@ -61,7 +61,8 @@ describe("P0 Security Hardening (20261234)", () => {
     expect(gateway).toContain("service_get_or_init_coin_wallet");
     expect(gateway).toContain("service_spend_coin_wallet");
     expect(gateway).toContain('chargeVideoNotesCoin(`chunk_${chunkIndex}`)');
-    expect(gateway).toContain('chargeVideoNotesCoin("full")');
+    expect(gateway).toContain('chargeVideoNotesCoin(`bucket_${Math.floor(Math.max(0, endSec - 1) / 600)}`)');
+    expect(gateway).toContain('chargeVideoNotesCoin(body.afterSliceFallback === true ? "bucket_0" : "full")');
   });
 
   it("C-4: locks grant_daily_feature_bonus to service_role and fixes NULL feature_key bypass", () => {
