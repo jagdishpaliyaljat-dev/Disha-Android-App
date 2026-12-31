@@ -1015,7 +1015,7 @@
     "tests/admob-advanced-service.test.ts": "fce47e5d0c2ce3960e0b79a07d0ea8d0aabd5797ada5de116434086c65c426a1",
     "tests/admob-native-fixes.test.ts": "b83dca9b35dbed938b6152a7dae6ab6568612bdaf8ff339377dc1688c85e9bbc",
     "tests/admob-native-in-feed.test.tsx": "6d425ef8e6dad6d49378301dc22f083c9a790fd01ccfd8b290d1f286614490b3",
-    "tests/admob-pause-sync.test.ts": "27041626599f67aa38dfdad4f457d43251f631c74543e1f3544f21ca72bc0ad6",
+    "tests/admob-pause-sync.test.ts": "0237ead8b8b809f4000b414f065d4281c93f08ed56840c324f5dc56ee2fac094",
     "tests/admob-service.test.ts": "4e2f2cfdd801a1f29b9ebd34b28ba9d0e68d6e3f32c584dbff4674c29bd31cef",
     "tests/admob-system.test.ts": "dd2b80dd435b4d01a47b075eee21ffceb195d956c00d45957000a3713c1f2e7c",
     "tests/admob-ump-fix.test.ts": "a9e8c181e1eb8f6d4c6228528b728bee3c30cafd0ef24fd7370ea494f709b07c",
@@ -1230,7 +1230,7 @@
     "tests/subtopics-types-and-idb.test.ts": "b55545a9c1b798ce38fb958b4f57bf52449180ac3415e32e745c3c71ce63decd",
     "tests/supabase-backend.test.ts": "e7c39e7586734975f753027e14be9dffd4bd443e7e561c987448a10fcf3f12cc",
     "tests/supabase-database-optimization.test.ts": "2334bee025a3594027a16698964513b539a5e0ff5d2e6b3e90ed60c5fe13d36f",
-    "tests/supabase-egress-log-fixes.test.ts": "7a16b305d4c5d2f14c545a4051af0f65c3402f257fc788daa3360ab25b9ef5ee",
+    "tests/supabase-egress-log-fixes.test.ts": "d8dcdab187377b1888b5618f7742a1b812f72891e42efc451a952431dde49f1d",
     "tests/supabase-proxy-failover.test.ts": "5b82b9dd7bc9fcde90abab584a20b0f8869947dc6238f6c3ff591a8883b2b75e",
     "tests/supabase-quota-fixes.test.ts": "c3e0ae7a4c52b87a639d735f929f28146e062f28c3b0bc91cc6a8626c3ae227b",
     "tests/swiftui-motion-polish.test.tsx": "09eaf9daf2892dafcb4cb6663e8e356e29c18bfcf0e0a708a3747eefc30c51a9",
@@ -1255,7 +1255,7 @@
     "vite.config.ts": "1bfa40ba85ac634a2f97372cf08267f7bbc50af6a41fad1177048dc052af7f57",
     "wrangler.toml": "ec0c21143f9e7be0a4eab781b27bda20e5eeba861c59195493af545ed5d6fdfa"
   },
-  "lastSealedAt": "2026-12-31T11:19:25.101Z",
+  "lastSealedAt": "2026-12-31T11:22:46.633Z",
   "lockedGroups": {
     "loginSystem": {
       "policy": "COMPLETELY FROZEN (loginSystem): Zero edits, deletions, or --allow bypass allowed without explicit user unlock permission.",
