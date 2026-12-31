@@ -35,18 +35,25 @@ import { DishaAIIcon } from "./DishaAIIcon";
 import { Question, Chapter, Subject, ProgressStore, MCQSession } from "../types";
 import {
   ChatMessage,
+  ChatSuggestedAction,
   askDishaAITutor,
   explainQuestionWithAI,
   formatFriendlyAIError,
   loadTutorChatHistory,
   saveTutorChatHistory,
   clearTutorChatHistory,
+  classifyTutorIntent,
+  isPersonalizedTutorQuery,
+  buildSuggestedFollowUps,
+  consumePendingAITutorPrompt,
 } from "../utils/aiTutorService";
 import {
   diagnoseStudentWeaknesses,
   generateAIWeaknessPrescription,
   createRemedialTestSession,
+  createTargetedAISession,
 } from "../services/aiWeaknessPrescriptionService";
+import { buildDishaUserSnapshot } from "../services/dishaUserContextEngine";
 import { AIMessageRenderer } from "./AIMessageRenderer";
 import { triggerHaptic } from "../utils/audioFeedback";
 import { isVipProgramEnabled } from "../services/payment/premiumConfigService";
@@ -57,7 +64,13 @@ import { loadSmartTestHistory, loadPerformanceStore } from "../utils/performance
 import { showAppToast } from "../utils/adminToast";
 import { warmupAIGateway } from "../utils/aiProviderService";
 import { loadAdMobConfig, getRewardDailyCount, isNonVideoNotesRewardedSuppressed } from "../utils/admobService";
-import { getAIFeedback, setAIFeedback, type AIFeedbackRating } from "../utils/aiFeedbackStorage";
+import {
+  getAIFeedback,
+  getAIFeedbackEntry,
+  setAIFeedback,
+  type AIFeedbackRating,
+  type AIFeedbackReason,
+} from "../utils/aiFeedbackStorage";
 import { motionGate, motionTokens } from "../lib/motion-tokens";
 import { pressSpring, staggerItemCapped } from "../utils/motionPresets";
 
@@ -128,6 +141,13 @@ interface DishaAITutorModalProps {
   onStartSession?: (session: MCQSession) => void;
 }
 
+const FEEDBACK_REASON_OPTIONS: { id: AIFeedbackReason; label: string }[] = [
+  { id: "too_short", label: "Too Short" },
+  { id: "wrong_fact", label: "Wrong Fact" },
+  { id: "need_trick", label: "Need Trick" },
+  { id: "need_hindi", label: "More Hindi" },
+];
+
 const QUICK_MODE_PILLS = [
   {
     label: "My Performance",
@@ -148,6 +168,29 @@ const QUICK_MODE_PILLS = [
     label: "Study Tricks",
     icon: Lightbulb,
     prompt: "मेरे कमज़ोर टॉपिक्स को याद रखने के लिए 3 आसान ट्रिक्स बताएं।",
+  },
+];
+
+const NEW_USER_MODE_PILLS = [
+  {
+    label: "7-Day Start Plan",
+    icon: Calendar,
+    prompt: "मैं अभी अपनी परीक्षा तैयारी शुरू कर रहा हूँ। पहले 7 दिन का स्मार्ट स्टडी प्लान बताएं।",
+  },
+  {
+    label: "Negative Marking",
+    icon: TrendingUp,
+    prompt: "RPSC और RSMSSB परीक्षाओं में 1/3 नेगेटिव मार्किंग और Option E को कैसे स्मार्टली हैंडल करें?",
+  },
+  {
+    label: "PYQ Method",
+    icon: BookOpen,
+    prompt: "Previous Year Questions (PYQs) को सबसे प्रभावी तरीके से रिवाइज़ करने की रणनीति बताइए।",
+  },
+  {
+    label: "GK Tricks",
+    icon: Lightbulb,
+    prompt: "राजस्थान के प्रमुख किलों, झीलों और लोक देवताओं को याद रखने की 5 आसान ट्रिक्स हिंदी में बताइए।",
   },
 ];
 
@@ -222,6 +265,8 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
   const [thinkingPhraseIdx, setThinkingPhraseIdx] = useState(0);
   const [quotaRefreshTick, setQuotaRefreshTick] = useState(0);
   const [feedbackById, setFeedbackById] = useState<Record<string, AIFeedbackRating>>({});
+  const [feedbackReasonById, setFeedbackReasonById] = useState<Record<string, AIFeedbackReason>>({});
+  const pendingPromptHandledRef = useRef(false);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -335,7 +380,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
     };
   }, []);
 
-  // Live personalized student snapshot from app progress & test history
+  // Live personalized student snapshot from app progress, speed/accuracy perf & test history
   const liveSummary = useMemo(() => {
     const profile = loadUserProfile();
     const rawTargetExam = (profile?.targetExam || "RPSC / RSMSSB").trim();
@@ -345,10 +390,17 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
         .trim() || "RPSC / RSMSSB";
     const effectiveProgress = progressStore || loadProgressFromStorage() || {};
     const perfStore = loadPerformanceStore();
-    const diagnosis = diagnoseStudentWeaknesses(questions, chapters, subjects, effectiveProgress, perfStore);
-    const testHistory = loadSmartTestHistory().filter((t) => t && t.status === "completed");
-    const lastTest = testHistory.length > 0 ? testHistory[testHistory.length - 1] : null;
-    const weakTopics = [...diagnosis.criticalWeakTopics, ...diagnosis.borderlineTopics].slice(0, 3);
+    const testHistory = loadSmartTestHistory();
+    const snapshot = buildDishaUserSnapshot({
+      questions,
+      chapters,
+      subjects,
+      progressStore: effectiveProgress,
+      performanceStore: perfStore,
+      smartTestHistory: testHistory,
+      profile,
+    });
+    const weakTopics = [...snapshot.criticalWeakTopics, ...snapshot.borderlineTopics].slice(0, 3);
     const weakest = weakTopics[0] || null;
 
     const vipEnabled = isVipProgramEnabled();
@@ -358,13 +410,27 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
       typeof access.remainingToday === "number" ? Math.max(0, access.remainingToday) : null;
 
     return {
+      snapshot,
+      studentName: snapshot.studentName,
       targetExam,
-      totalPracticed: diagnosis.totalPracticed,
-      totalWrong: diagnosis.totalWrong,
-      overallAccuracy: diagnosis.overallAccuracy,
-      lastTest,
+      streakDays: snapshot.streakDays,
+      dailyGoalQuestions: snapshot.dailyGoalQuestions,
+      practicedTodayCount: snapshot.practicedTodayCount,
+      dailyGoalRemaining: snapshot.dailyGoalRemaining,
+      totalPracticed: snapshot.totalPracticed,
+      totalWrong: snapshot.totalWrong,
+      overallAccuracy: snapshot.overallAccuracy,
+      dueTodayCount: snapshot.dueTodayCount,
+      fastWrongCount: snapshot.fastWrongCount,
+      slowRecallCount: snapshot.slowRecallCount,
+      repeatWrongCount: snapshot.repeatWrongCount,
+      bookmarkTagCounts: snapshot.bookmarkTagCounts,
+      topBookmarkTag: snapshot.topBookmarkTag,
+      lastTest: snapshot.latestTest,
+      recentAccuracyTrendDelta: snapshot.recentAccuracyTrendDelta,
       weakTopics,
       weakest,
+      recommendedNextAction: snapshot.recommendedNextAction,
       vipEnabled,
       isVip,
       remainingToday,
@@ -405,7 +471,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
           ? buildDailyLimitChoice()
           : {
               suggestedAction: isVipProgramEnabled()
-                ? { label: "Disha VIP (Ad-Free)", action: "open_premium_modal" }
+                ? { label: "Disha VIP (Ad-Free)", action: "open_premium_modal" as const }
                 : undefined,
               secondaryAction: undefined,
               hasRewardOption: false,
@@ -710,7 +776,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
         ? buildDailyLimitChoice()
         : {
             suggestedAction: isVipProgramEnabled()
-              ? { label: "Disha VIP (Ad-Free)", action: "open_premium_modal" }
+              ? { label: "Disha VIP (Ad-Free)", action: "open_premium_modal" as const }
               : undefined,
             secondaryAction: undefined,
             hasRewardOption: false,
@@ -765,7 +831,10 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
         const perfStore = loadPerformanceStore();
         const effectiveProgress = progressStore || loadProgressFromStorage() || {};
         const diag = diagnoseStudentWeaknesses(questions, chapters, subjects, effectiveProgress, perfStore);
-        const prescription = await generateAIWeaknessPrescription(diag);
+        const prescription = await generateAIWeaknessPrescription(diag, {
+          snapshot: liveSummary.snapshot,
+          userId: profile?.id || (profile as any)?.uid || "guest",
+        });
 
         const stepsMarkdown = prescription.dailySteps
           .map(
@@ -861,6 +930,8 @@ ${stepsMarkdown}
     let displayedLen = 0;
     let streamDone = false;
     let pendingSuggestedAction: ChatMessage["suggestedAction"] | undefined = undefined;
+    let pendingFollowUps: ChatMessage["followUpChips"] | undefined = undefined;
+    const detectedIntent = classifyTutorIntent(query);
     let typeTimer: ReturnType<typeof setInterval> | null = null;
     if (activeTypeTimerRef.current) {
       clearInterval(activeTypeTimerRef.current);
@@ -886,7 +957,9 @@ ${stepsMarkdown}
               role: "assistant",
               content: slice,
               timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+              intent: detectedIntent,
               ...(pendingSuggestedAction ? { suggestedAction: pendingSuggestedAction } : {}),
+              ...(pendingFollowUps ? { followUpChips: pendingFollowUps } : {}),
             },
           ]);
         } else {
@@ -896,7 +969,9 @@ ${stepsMarkdown}
                 ? {
                     ...m,
                     content: slice,
+                    intent: detectedIntent,
                     ...(pendingSuggestedAction ? { suggestedAction: pendingSuggestedAction } : {}),
+                    ...(pendingFollowUps ? { followUpChips: pendingFollowUps } : {}),
                   }
                 : m
             )
@@ -904,9 +979,18 @@ ${stepsMarkdown}
           if (streamDone) setIsStreamingActive(false);
         }
       } else if (streamDone) {
-        if (pendingSuggestedAction && isAppended) {
+        if ((pendingSuggestedAction || pendingFollowUps) && isAppended) {
           setMessages((prev) =>
-            prev.map((m) => (m.id === aiMsgId ? { ...m, suggestedAction: pendingSuggestedAction } : m))
+            prev.map((m) =>
+              m.id === aiMsgId
+                ? {
+                    ...m,
+                    intent: detectedIntent,
+                    ...(pendingSuggestedAction ? { suggestedAction: pendingSuggestedAction } : {}),
+                    ...(pendingFollowUps ? { followUpChips: pendingFollowUps } : {}),
+                  }
+                : m
+            )
           );
         }
         setIsStreamingActive(false);
@@ -947,15 +1031,50 @@ ${stepsMarkdown}
           targetText = accumulated;
           startSmoothWriter();
         },
-        { questions, chapters, subjects, progressStore },
+        { questions, chapters, subjects, progressStore, snapshot: liveSummary.snapshot },
         abortController.signal
       );
 
-      const isDataQuery =
-        /(मेरा|मेरी|मेरे|परफॉर्मेंस|कमज़ोर|कमजोर|टेस्ट|स्कोर|गलत|डेटा|प्रगति|रिवीजन|प्लान|performance|score|weak|test|mistake|progress|plan)/i.test(
-          query
-        );
-      const canOfferRemedial = isDataQuery && liveSummary.totalWrong > 0 && Boolean(onStartSession);
+      const isDataQuery = isPersonalizedTutorQuery(query) || detectedIntent !== "doubt";
+      const pickSmartAction = (): ChatSuggestedAction | undefined => {
+        if (!onStartSession) return undefined;
+        if (/(due|ड्यू|रिविज़न|रिवीज़न|रिवीजन|revision|revise)/i.test(query) && liveSummary.dueTodayCount > 0) {
+          return {
+            label: `Practice Due Questions (${liveSummary.dueTodayCount})`,
+            action: "start_due_revision_session",
+          };
+        }
+        if (/(fast|जल्दबा|10s|<10|silly|हड़बड़)/i.test(query) && liveSummary.fastWrongCount > 0) {
+          return {
+            label: `Drill Fast Mistakes (${liveSummary.fastWrongCount})`,
+            action: "start_fast_wrong_session",
+          };
+        }
+        if (/(bookmark|बुकमार्क|confusing|कन्फ्यूजिंग|saved|रटना)/i.test(query) && liveSummary.topBookmarkTag) {
+          const count = liveSummary.bookmarkTagCounts[liveSummary.topBookmarkTag];
+          if (count > 0) {
+            return {
+              label: `Revise Saved Questions (${count})`,
+              action: "start_bookmark_tag_session",
+              bookmarkTag: liveSummary.topBookmarkTag,
+            };
+          }
+        }
+        if (liveSummary.weakest && query.includes(liveSummary.weakest.name)) {
+          return {
+            label: `Practice ${liveSummary.weakest.name}`,
+            action: "start_weak_topic_session",
+            topicId: liveSummary.weakest.id,
+          };
+        }
+        if (isDataQuery && liveSummary.totalWrong > 0) {
+          return {
+            label: "Start 15-MCQ Weak Topics Test",
+            action: "start_remedial_session",
+          };
+        }
+        return undefined;
+      };
 
       targetText = response || targetText;
       const trimmedTarget = targetText.trim();
@@ -969,21 +1088,19 @@ ${stepsMarkdown}
           '\n\n---\n*(जवाब लंबा था और बीच में कट गया लग रहा है — "continue" लिखकर फिर पूछें, बाकी हिस्सा मिल जाएगा।)*';
       }
       streamDone = true;
-      if (canOfferRemedial) {
-        pendingSuggestedAction = {
-          label: "Start 15-MCQ Weak Topics Test",
-          action: "start_remedial_session",
-        };
-      }
+      pendingSuggestedAction = pickSmartAction();
+      pendingFollowUps = buildSuggestedFollowUps(detectedIntent, liveSummary.snapshot, query);
       if (targetText) {
         startSmoothWriter();
-        if (canOfferRemedial && isAppended) {
+        if (isAppended) {
           setMessages((prev) =>
             prev.map((m) =>
               m.id === aiMsgId
                 ? {
                     ...m,
-                    suggestedAction: pendingSuggestedAction,
+                    intent: detectedIntent,
+                    ...(pendingSuggestedAction ? { suggestedAction: pendingSuggestedAction } : {}),
+                    ...(pendingFollowUps ? { followUpChips: pendingFollowUps } : {}),
                   }
                 : m
             )
@@ -995,14 +1112,9 @@ ${stepsMarkdown}
           role: "assistant",
           content: response,
           timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-          ...(canOfferRemedial
-            ? {
-                suggestedAction: {
-                  label: "Start 15-MCQ Weak Topics Test",
-                  action: "start_remedial_session",
-                },
-              }
-            : {}),
+          intent: detectedIntent,
+          ...(pendingSuggestedAction ? { suggestedAction: pendingSuggestedAction } : {}),
+          ...(pendingFollowUps ? { followUpChips: pendingFollowUps } : {}),
         };
         setMessages((prev) => [...prev, aiMsg]);
       }
@@ -1035,12 +1147,14 @@ ${stepsMarkdown}
         return;
       }
       const { message, isApiKeyIssue, isAuthIssue } = formatFriendlyAIError(err);
+      const baseAction = buildAIErrorSuggestedAction(isApiKeyIssue, isAuthIssue);
       const errorMsg: ChatMessage = {
         id: `ai_err_${Date.now()}`,
         role: "assistant",
         content: message,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        suggestedAction: buildAIErrorSuggestedAction(isApiKeyIssue, isAuthIssue),
+        suggestedAction: baseAction || { label: "Retry Question", action: "retry_last_prompt" },
+        retryPrompt: query,
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
@@ -1154,26 +1268,50 @@ ${stepsMarkdown}
     } catch {}
   };
 
-  const handleToggleFeedback = (msgId: string, rating: AIFeedbackRating) => {
+  const handleToggleFeedback = (msgId: string, rating: AIFeedbackRating, intent?: string) => {
     triggerHaptic("light");
     const current = feedbackById[msgId] ?? getAIFeedback("ai_tutor", msgId);
     const next = current === rating ? null : rating;
-    setAIFeedback("ai_tutor", msgId, next);
+    setAIFeedback("ai_tutor", msgId, next, intent ? { intent } : undefined);
     setFeedbackById((prev) => {
       const updated = { ...prev };
       if (next === null) delete updated[msgId];
       else updated[msgId] = next;
       return updated;
     });
+    if (next !== "down") {
+      setFeedbackReasonById((prev) => {
+        if (!(msgId in prev)) return prev;
+        const updated = { ...prev };
+        delete updated[msgId];
+        return updated;
+      });
+    }
     if (next === "up") {
       showAppToast("Shukriya! Isse AI answers aur behtar honge.", "success", "Feedback Saved");
     } else if (next === "down") {
-      showAppToast("Feedback noted! Hum is answer quality ko improve karenge.", "info", "Feedback Saved");
+      showAppToast("Feedback noted! Reason chuno taaki answer aur improve ho.", "info", "Feedback Saved");
     }
   };
 
-  const handleSuggestedAction = (actionItem: NonNullable<ChatMessage["suggestedAction"]>) => {
+  const handleSelectFeedbackReason = (msgId: string, reason: AIFeedbackReason, intent?: string) => {
     triggerHaptic("light");
+    setAIFeedback("ai_tutor", msgId, "down", { reason, intent });
+    setFeedbackReasonById((prev) => ({ ...prev, [msgId]: reason }));
+    showAppToast("Thanks! Reason save ho gaya.", "success", "Feedback Saved");
+  };
+
+  const handleSuggestedAction = (
+    actionItem: NonNullable<ChatMessage["suggestedAction"]>,
+    msg?: ChatMessage
+  ) => {
+    triggerHaptic("light");
+    if (actionItem.action === "retry_last_prompt") {
+      if (msg?.retryPrompt) {
+        void handleSendMessage(msg.retryPrompt);
+      }
+      return;
+    }
     if (actionItem.action === "watch_ad_reward") {
       void handleSendMessage("ACTION_WATCH_AD_REWARD");
     } else if (actionItem.action === "start_remedial_session" && onStartSession) {
@@ -1185,6 +1323,36 @@ ${stepsMarkdown}
         onStartSession(session);
         onClose();
       }
+    } else if (
+      (actionItem.action === "start_weak_topic_session" ||
+        actionItem.action === "start_due_revision_session" ||
+        actionItem.action === "start_fast_wrong_session" ||
+        actionItem.action === "start_bookmark_tag_session") &&
+      onStartSession
+    ) {
+      const effectiveProgress = progressStore || loadProgressFromStorage() || {};
+      const kind =
+        actionItem.action === "start_due_revision_session"
+          ? "due_revision"
+          : actionItem.action === "start_fast_wrong_session"
+            ? "fast_wrong"
+            : actionItem.action === "start_bookmark_tag_session"
+              ? "bookmark_tag"
+              : "weak_topic";
+      const session = createTargetedAISession(kind, {
+        questions,
+        progressStore: effectiveProgress,
+        snapshot: liveSummary.snapshot,
+        topicId: actionItem.topicId,
+        bookmarkTag: actionItem.bookmarkTag,
+        maxQuestions: 15,
+      });
+      if (session && session.questionIds.length > 0) {
+        onStartSession(session);
+        onClose();
+      } else {
+        showAppToast("Abhi is drill ke liye sufficient questions available nahi hain.", "info", "Disha AI");
+      }
     } else if (actionItem.action === "open_premium_modal") {
       window.dispatchEvent(new CustomEvent("open_premium_modal", { detail: { trigger: "ai_tutor" } }));
       onClose();
@@ -1194,67 +1362,194 @@ ${stepsMarkdown}
     }
   };
 
+  // Auto-run a pending prompt dispatched from TestResultView ("Analyze with Disha AI")
+  useEffect(() => {
+    if (!isOpen) {
+      pendingPromptHandledRef.current = false;
+      return;
+    }
+    if (contextQuestion || pendingPromptHandledRef.current) return;
+    const pending = consumePendingAITutorPrompt();
+    if (pending) {
+      pendingPromptHandledRef.current = true;
+      const timer = setTimeout(() => {
+        void handleSendMessage(pending);
+      }, 120);
+      return () => clearTimeout(timer);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional one-shot handoff when modal opens
+  }, [isOpen, contextQuestion]);
+
   if (!isOpen) return null;
 
   const isBusy = isLoading || isStreamingActive;
   const contextQuestionText = contextQuestion ? contextQuestion.text || contextQuestion.question || "" : "";
 
-  const smartActionCards = [
-    {
-      id: "weakness",
-      title: "AI Weakness Diagnosis",
-      subtitle: liveSummary.weakest
-        ? `Analyze ${liveSummary.weakest.name} & key gaps`
-        : "Full breakdown of your practice data",
-      icon: Target,
-      toneClass:
-        "bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light",
-      onClick: () => handleSendMessage("ACTION_WEAKNESS_POSTMORTEM"),
-    },
-    {
-      id: "last_test",
-      title: "Review Last Test",
-      subtitle: liveSummary.lastTest
-        ? `Score ${liveSummary.lastTest.score ?? 0} · ${Math.round(liveSummary.lastTest.accuracy || 0)}% accuracy`
-        : "Test score & accuracy improvement tips",
-      icon: ClipboardCheck,
-      toneClass:
-        "bg-emerald-500/12 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300",
-      onClick: () =>
-        handleSendMessage(
-          liveSummary.lastTest
-            ? `मेरे पिछले टेस्ट "${liveSummary.lastTest.title || liveSummary.lastTest.type}" (स्कोर: ${liveSummary.lastTest.score ?? 0}, सटीकता: ${Math.round(liveSummary.lastTest.accuracy || 0)}%) का विश्लेषण करें और बताएं कि मैं अगली बार स्कोर कैसे बढ़ाऊँ?`
-            : "मेरी अब तक की टेस्ट व अभ्यास परफॉर्मेंस का विश्लेषण करें और स्कोर बढ़ाने के लिए सटीक सुझाव दें।"
-        ),
-    },
-    {
-      id: "wrong_fix",
-      title: "Wrong Questions Fix Plan",
-      subtitle:
-        liveSummary.totalWrong > 0
-          ? `Strategy for ${liveSummary.totalWrong} wrong questions`
-          : "1/3 Negative Marking & Option E Strategy",
-      icon: TrendingUp,
-      toneClass:
-        "bg-amber-500/12 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300",
-      onClick: () =>
-        handleSendMessage(
-          `मेरे गलत हुए ${liveSummary.totalWrong} प्रश्नों और कमज़ोर टॉपिक्स को ध्यान में रखते हुए, नेगेटिव मार्किंग कम करने और सही उत्तर चुनने की मेरी व्यक्तिगत रणनीति बताएं।`
-        ),
-    },
-    {
-      id: "revision_plan",
-      title: "My 7-Day Revision Plan",
-      subtitle: `Daily study schedule for ${liveSummary.targetExam}`,
-      icon: Calendar,
-      toneClass:
-        "bg-indigo-500/12 dark:bg-indigo-400/15 text-indigo-700 dark:text-indigo-300",
-      onClick: () =>
-        handleSendMessage(
-          `मेरी लक्ष्य परीक्षा ${liveSummary.targetExam} है। मेरे अभी तक के अभ्यास डेटा और कमजोर टॉपिक्स के आधार पर अगले 7 दिन का स्मार्ट रिवीजन टाइम-टेबल बनाइए।`
-        ),
-    },
-  ];
+  const activeQuickPills = (() => {
+    if (liveSummary.totalPracticed === 0) {
+      return NEW_USER_MODE_PILLS;
+    }
+    const pills: { label: string; icon: typeof BarChart3; prompt: string }[] = [];
+    if (liveSummary.dueTodayCount > 0) {
+      pills.push({
+        label: `Due Today (${liveSummary.dueTodayCount})`,
+        icon: Calendar,
+        prompt: `मेरे आज ${liveSummary.dueTodayCount} प्रश्न ड्यू रिवीज़न के लिए बाकी हैं। इन्हें प्राथमिकता के अनुसार कैसे दोहराऊँ?`,
+      });
+    }
+    if (liveSummary.fastWrongCount > 0) {
+      pills.push({
+        label: `Fast Mistakes (${liveSummary.fastWrongCount})`,
+        icon: AlertCircle,
+        prompt: `मेरे ${liveSummary.fastWrongCount} प्रश्न 10 सेकंड से कम में गलत हुए हैं। मेरी जल्दबाज़ी सुधारने और नेगेटिव मार्किंग कम करने की रणनीति बताएं।`,
+      });
+    }
+    if (liveSummary.weakest) {
+      pills.push({
+        label: `Fix ${liveSummary.weakest.name.slice(0, 14)}`,
+        icon: Target,
+        prompt: `मेरा "${liveSummary.weakest.name}" टॉपिक कमज़ोर है (सटीकता ${liveSummary.weakest.accuracy}%, ${liveSummary.weakest.wrong} प्रश्न गलत)। मुझे इसके सबसे महत्वपूर्ण तथ्य और आसान ट्रिक बताएं।`,
+      });
+    }
+    if (liveSummary.bookmarkTagCounts.confusing > 0) {
+      pills.push({
+        label: `Confusing (${liveSummary.bookmarkTagCounts.confusing})`,
+        icon: BookOpen,
+        prompt: `मैंने ${liveSummary.bookmarkTagCounts.confusing} प्रश्न 'कन्फ्यूजिंग पेयर' टैग से बुकमार्क किए हैं। ऐसे निकटवर्ती विकल्पों को कैसे पहचानें और सही उत्तर चुनें?`,
+      });
+    }
+    for (const fallback of QUICK_MODE_PILLS) {
+      if (pills.length >= 4) break;
+      if (!pills.some((p) => p.label === fallback.label)) {
+        pills.push(fallback);
+      }
+    }
+    return pills.slice(0, 4);
+  })();
+
+  const smartActionCards = liveSummary.totalPracticed === 0
+    ? [
+        {
+          id: "start_plan",
+          title: "Start 7-Day Study Plan",
+          subtitle: `Step-by-step plan for ${liveSummary.targetExam}`,
+          icon: Calendar,
+          toneClass:
+            "bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light",
+          onClick: () =>
+            handleSendMessage(
+              `मेरी लक्ष्य परीक्षा ${liveSummary.targetExam} है और मैं अभी शुरुआत कर रहा हूँ। पहले 7 दिन का व्यावहारिक स्टडी प्लान बताएं।`
+            ),
+        },
+        {
+          id: "neg_mark",
+          title: "Negative Marking Mastery",
+          subtitle: "Smart 1/3 penalty & Option E rules",
+          icon: TrendingUp,
+          toneClass:
+            "bg-amber-500/12 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300",
+          onClick: () =>
+            handleSendMessage(
+              "RPSC और RSMSSB परीक्षाओं में 1/3 नेगेटिव मार्किंग और Option E को स्मार्टली कैसे हैंडल करें?"
+            ),
+        },
+        {
+          id: "pyq_method",
+          title: "Best PYQ Revision Method",
+          subtitle: "30-60-90 spaced repetition strategy",
+          icon: BookOpen,
+          toneClass:
+            "bg-emerald-500/12 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300",
+          onClick: () =>
+            handleSendMessage(
+              "Previous Year Questions (PYQs) को सबसे प्रभावी तरीके से रिवाइज़ करने की 30-60-90 रणनीति बताइए।"
+            ),
+        },
+        {
+          id: "gk_tricks",
+          title: "High-Yield Memory Tricks",
+          subtitle: "Quick Rajasthan GK mnemonics in Hindi",
+          icon: Lightbulb,
+          toneClass:
+            "bg-indigo-500/12 dark:bg-indigo-400/15 text-indigo-700 dark:text-indigo-300",
+          onClick: () =>
+            handleSendMessage(
+              "राजस्थान के प्रमुख किलों, झीलों और लोक देवताओं को याद रखने की 5 आसान ट्रिक्स हिंदी में बताइए।"
+            ),
+        },
+      ]
+    : [
+        {
+          id: "weakness",
+          title: "AI Weakness Diagnosis",
+          subtitle: liveSummary.weakest
+            ? `Fix ${liveSummary.weakest.name} (${liveSummary.weakest.accuracy}%) & key gaps`
+            : "Full breakdown of your practice data",
+          icon: Target,
+          toneClass:
+            "bg-disha-purple/10 dark:bg-disha-purple-light/15 text-disha-purple dark:text-disha-purple-light",
+          onClick: () => handleSendMessage("ACTION_WEAKNESS_POSTMORTEM"),
+        },
+        {
+          id: "last_test",
+          title: "Review Last Test",
+          subtitle: liveSummary.lastTest
+            ? `Score ${liveSummary.lastTest.score ?? 0} · ${Math.round(liveSummary.lastTest.accuracy || 0)}%${liveSummary.recentAccuracyTrendDelta !== null ? ` (${liveSummary.recentAccuracyTrendDelta >= 0 ? "+" : ""}${liveSummary.recentAccuracyTrendDelta}%)` : ""}`
+            : "Test score & accuracy improvement tips",
+          icon: ClipboardCheck,
+          toneClass:
+            "bg-emerald-500/12 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300",
+          onClick: () =>
+            handleSendMessage(
+              liveSummary.lastTest
+                ? `मेरे पिछले टेस्ट "${liveSummary.lastTest.title || liveSummary.lastTest.type}" (स्कोर: ${liveSummary.lastTest.score ?? 0}, सटीकता: ${Math.round(liveSummary.lastTest.accuracy || 0)}%) का विश्लेषण करें और बताएं कि मैं अगली बार स्कोर कैसे बढ़ाऊँ?`
+                : "मेरी अब तक की टेस्ट व अभ्यास परफॉर्मेंस का विश्लेषण करें और स्कोर बढ़ाने के लिए सटीक सुझाव दें।"
+            ),
+        },
+        {
+          id: "priority_fix",
+          title:
+            liveSummary.dueTodayCount > 0
+              ? `Due Revision (${liveSummary.dueTodayCount})`
+              : liveSummary.fastWrongCount > 0
+                ? `Fast Mistakes (${liveSummary.fastWrongCount})`
+                : "Wrong Questions Fix Plan",
+          subtitle:
+            liveSummary.dueTodayCount > 0
+              ? `${liveSummary.dueTodayCount} questions due today • Smart order`
+              : liveSummary.fastWrongCount > 0
+                ? `<10s hasty wrongs bleeding negative marks`
+                : liveSummary.totalWrong > 0
+                  ? `Strategy for ${liveSummary.totalWrong} wrong questions`
+                  : "1/3 Negative Marking & Option E Strategy",
+          icon: TrendingUp,
+          toneClass:
+            "bg-amber-500/12 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300",
+          onClick: () =>
+            handleSendMessage(
+              liveSummary.dueTodayCount > 0
+                ? `मेरे आज ${liveSummary.dueTodayCount} प्रश्न ड्यू रिवीज़न में हैं। इन्हें किस क्रम में और कैसे रिवाइज़ करूँ?`
+                : liveSummary.fastWrongCount > 0
+                  ? `मेरे ${liveSummary.fastWrongCount} प्रश्न 10 सेकंड से कम में जल्दबाज़ी से गलत हुए हैं। नेगेटिव मार्किंग कम करने की व्यक्तिगत रणनीति बताएं।`
+                  : `मेरे गलत हुए ${liveSummary.totalWrong} प्रश्नों और कमज़ोर टॉपिक्स को ध्यान में रखते हुए, नेगेटिव मार्किंग कम करने और सही उत्तर चुनने की मेरी व्यक्तिगत रणनीति बताएं।`
+            ),
+        },
+        {
+          id: "revision_plan",
+          title: "My 7-Day Revision Plan",
+          subtitle:
+            liveSummary.dailyGoalRemaining > 0
+              ? `Today: ${liveSummary.practicedTodayCount}/${liveSummary.dailyGoalQuestions} Qs · ${liveSummary.targetExam}`
+              : `Daily goal done! Plan next 7 days`,
+          icon: Calendar,
+          toneClass:
+            "bg-indigo-500/12 dark:bg-indigo-400/15 text-indigo-700 dark:text-indigo-300",
+          onClick: () =>
+            handleSendMessage(
+              `मेरी लक्ष्य परीक्षा ${liveSummary.targetExam} है। मेरे अभी तक के अभ्यास डेटा, ड्यू रिवीज़न और कमजोर टॉपिक्स के आधार पर अगले 7 दिन का स्मार्ट रिवीजन टाइम-टेबल बनाइए।`
+            ),
+        },
+      ];
 
   const lastMessage = messages[messages.length - 1];
 
@@ -1457,7 +1752,9 @@ ${stepsMarkdown}
                           Hello Aspirant! Welcome to Disha AI
                         </h2>
                         <p className="text-xs sm:text-sm text-white/85 leading-relaxed max-w-xl">
-                          Ask doubts in Hindi or Hinglish, analyze mock test mistakes, or get a focused revision plan tailored to your data.
+                          {liveSummary.studentName !== "Aspirant"
+                            ? `${liveSummary.studentName}, ask doubts in Hindi or Hinglish, analyze mock test mistakes, or get a focused plan from your live data.`
+                            : "Ask doubts in Hindi or Hinglish, analyze mock test mistakes, or get a focused revision plan tailored to your data."}
                         </p>
                       </div>
                     </div>
@@ -1502,9 +1799,23 @@ ${stepsMarkdown}
                   </div>
 
                   <div className="rounded-2xl bg-[var(--disha-bg-subtle)] px-3 py-2.5 flex flex-col justify-between min-h-[70px]">
-                    <div className="flex items-center gap-1.5 text-[var(--disha-text-muted)]">
-                      <ClipboardCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <span className="text-xs font-medium truncate">Last Test</span>
+                    <div className="flex items-center justify-between gap-1 text-[var(--disha-text-muted)]">
+                      <span className="inline-flex items-center gap-1.5 min-w-0">
+                        <ClipboardCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <span className="text-xs font-medium truncate">Last Test</span>
+                      </span>
+                      {liveSummary.recentAccuracyTrendDelta !== null && (
+                        <span
+                          className={`text-[10px] font-bold tabular-nums px-1.5 py-0.5 rounded-full shrink-0 ${
+                            liveSummary.recentAccuracyTrendDelta >= 0
+                              ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                              : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                          }`}
+                        >
+                          {liveSummary.recentAccuracyTrendDelta >= 0 ? "+" : ""}
+                          {liveSummary.recentAccuracyTrendDelta}%
+                        </span>
+                      )}
                     </div>
                     <p className="text-base font-bold text-emerald-700 dark:text-emerald-400 tabular-nums mt-1 truncate leading-tight">
                       {liveSummary.lastTest
@@ -1539,6 +1850,23 @@ ${stepsMarkdown}
                     </p>
                   </button>
                 </div>
+
+                {/* Live Data Context Transparency Strip */}
+                {liveSummary.totalPracticed > 0 && (
+                  <div className="px-3.5 sm:px-4 pb-3 flex flex-wrap items-center gap-1.5 text-xs text-[var(--disha-text-muted)]">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-disha-purple/8 dark:bg-disha-purple-light/12 text-disha-purple-deep dark:text-disha-purple-light font-medium tabular-nums">
+                      Using your data: {liveSummary.totalPracticed} Qs
+                      {liveSummary.dueTodayCount > 0 ? ` · ${liveSummary.dueTodayCount} due` : ""}
+                      {liveSummary.fastWrongCount > 0 ? ` · ${liveSummary.fastWrongCount} fast-wrong` : ""}
+                      {liveSummary.streakDays > 0 ? ` · ${liveSummary.streakDays}d streak` : ""}
+                    </span>
+                    {liveSummary.dailyGoalRemaining > 0 && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--disha-bg-subtle)] text-[var(--disha-text-secondary)] font-medium tabular-nums">
+                        Today Goal: {liveSummary.practicedTodayCount}/{liveSummary.dailyGoalQuestions}
+                      </span>
+                    )}
+                  </div>
+                )}
               </motion.section>
 
               {/* 2-Column Smart Personal Action Grid */}
@@ -1704,7 +2032,7 @@ ${stepsMarkdown}
                                 type="button"
                                 whileTap={{ scale: 0.97 }}
                                 transition={pressSpring}
-                                onClick={() => handleSuggestedAction(msg.suggestedAction!)}
+                                onClick={() => handleSuggestedAction(msg.suggestedAction!, msg)}
                                 className={`min-h-[44px] px-4 py-2 font-semibold rounded-xl text-xs sm:text-sm inline-flex items-center gap-2 transition-ui cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 ${
                                   msg.suggestedAction.action === "watch_ad_reward"
                                     ? "bg-amber-500 hover:bg-amber-600 text-white focus-visible:ring-amber-500"
@@ -1714,8 +2042,12 @@ ${stepsMarkdown}
                                 {msg.suggestedAction.action === "watch_ad_reward" && (
                                   <Video className="w-4 h-4 shrink-0" />
                                 )}
+                                {msg.suggestedAction.action === "retry_last_prompt" && (
+                                  <RotateCcw className="w-4 h-4 shrink-0" />
+                                )}
                                 <span>{msg.suggestedAction.label}</span>
-                                {msg.suggestedAction.action !== "watch_ad_reward" && (
+                                {msg.suggestedAction.action !== "watch_ad_reward" &&
+                                  msg.suggestedAction.action !== "retry_last_prompt" && (
                                   <ArrowRight className="w-4 h-4 text-white/80 shrink-0" />
                                 )}
                               </motion.button>
@@ -1725,7 +2057,7 @@ ${stepsMarkdown}
                                 type="button"
                                 whileTap={{ scale: 0.97 }}
                                 transition={pressSpring}
-                                onClick={() => handleSuggestedAction(msg.secondaryAction!)}
+                                onClick={() => handleSuggestedAction(msg.secondaryAction!, msg)}
                                 className="min-h-[44px] px-4 py-2 disha-btn-gradient text-white font-semibold rounded-xl text-xs sm:text-sm inline-flex items-center gap-2 transition-ui cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                               >
                                 {msg.secondaryAction.action === "open_premium_modal" && (
@@ -1741,12 +2073,15 @@ ${stepsMarkdown}
 
                       {/* Feedback, Copy & Audio Read-Aloud Footer */}
                       {(() => {
-                        const rating = feedbackById[msg.id] ?? getAIFeedback("ai_tutor", msg.id);
+                        const savedEntry = getAIFeedbackEntry("ai_tutor", msg.id);
+                        const rating = feedbackById[msg.id] ?? savedEntry?.rating ?? null;
+                        const selectedReason = feedbackReasonById[msg.id] ?? savedEntry?.reason;
                         const canRate =
                           !isThisStreaming &&
                           !msg.id.startsWith("ai_err_") &&
                           !msg.id.startsWith("ai_limit_");
                         return (
+                          <>
                           <div className="px-3 py-1.5 bg-[var(--disha-bg-subtle)]/45 border-t border-[var(--disha-border-subtle)]/60 flex items-center justify-between gap-2">
                             <div className="flex items-center gap-0.5">
                               {canRate && (
@@ -1754,7 +2089,7 @@ ${stepsMarkdown}
                                   <motion.button
                                     type="button"
                                     whileTap={{ scale: 0.92 }}
-                                    onClick={() => handleToggleFeedback(msg.id, "up")}
+                                    onClick={() => handleToggleFeedback(msg.id, "up", msg.intent)}
                                     aria-label="Helpful answer"
                                     aria-pressed={rating === "up"}
                                     title="Helpful answer"
@@ -1769,7 +2104,7 @@ ${stepsMarkdown}
                                   <motion.button
                                     type="button"
                                     whileTap={{ scale: 0.92 }}
-                                    onClick={() => handleToggleFeedback(msg.id, "down")}
+                                    onClick={() => handleToggleFeedback(msg.id, "down", msg.intent)}
                                     aria-label="Needs improvement"
                                     aria-pressed={rating === "down"}
                                     title="Needs improvement"
@@ -1831,10 +2166,61 @@ ${stepsMarkdown}
                               </motion.button>
                             </div>
                           </div>
+
+                          {/* Lightweight Downvote Reason Chips */}
+                          {canRate && rating === "down" && (
+                            <div className="px-3 py-2 bg-rose-500/5 border-t border-rose-500/15 flex flex-wrap items-center gap-1.5">
+                              <span className="text-xs font-medium text-[var(--disha-text-muted)] mr-1">
+                                Kya kami rahi?
+                              </span>
+                              {FEEDBACK_REASON_OPTIONS.map((opt) => {
+                                const active = selectedReason === opt.id;
+                                return (
+                                  <button
+                                    key={opt.id}
+                                    type="button"
+                                    onClick={() => handleSelectFeedbackReason(msg.id, opt.id, msg.intent)}
+                                    className={`min-h-[34px] px-2.5 py-1 rounded-full text-xs font-semibold transition-ui cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+                                      active
+                                        ? "bg-rose-600 text-white border-rose-600"
+                                        : "bg-[var(--disha-bg-surface)] text-[var(--disha-text-secondary)] border-[var(--disha-border-subtle)] hover:border-rose-400/60"
+                                    }`}
+                                  >
+                                    {opt.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                          </>
                         );
                       })()}
                     </article>
                   )}
+
+                  {/* Contextual Follow-Up Chips below latest completed Assistant reply */}
+                  {!isUser &&
+                    !isThisStreaming &&
+                    idx === messages.length - 1 &&
+                    !isBusy &&
+                    Array.isArray(msg.followUpChips) &&
+                    msg.followUpChips.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5 max-w-[96%] sm:max-w-[88%]">
+                        {msg.followUpChips.map((chip) => (
+                          <motion.button
+                            key={chip.label}
+                            type="button"
+                            whileTap={{ scale: 0.96 }}
+                            transition={pressSpring}
+                            onClick={() => handleSendMessage(chip.prompt)}
+                            className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-full bg-[var(--disha-bg-surface)] hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/15 border border-[var(--disha-border-subtle)] hover:border-disha-purple/45 text-xs font-semibold text-[var(--disha-text-secondary)] hover:text-disha-purple-deep dark:hover:text-disha-purple-light cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                          >
+                            <AppIcon name="disha-ai" size={13} className="shrink-0" />
+                            <span>{chip.label}</span>
+                          </motion.button>
+                        ))}
+                      </div>
+                    )}
                 </motion.div>
               );
             })
@@ -1913,9 +2299,9 @@ ${stepsMarkdown}
 
         {/* Bottom Composer Dock */}
         <div className="px-3 sm:px-4 pt-2.5 pb-[calc(12px+env(safe-area-inset-bottom,0px))] bg-[var(--disha-bg-surface)] border-t border-[var(--disha-border-subtle)] shrink-0 space-y-2.5">
-          {/* Quick Mode Pills Strip */}
+          {/* Quick Mode Pills Strip (Dynamic based on live student data) */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            {QUICK_MODE_PILLS.map((pill) => {
+            {activeQuickPills.map((pill) => {
               const Icon = pill.icon;
               return (
                 <motion.button

@@ -1351,6 +1351,23 @@ export const FullExamModal: React.FC<FullExamModalProps> = ({
             setShowReportModal(true);
           }
         }}
+        onAskAIAboutTest={() => {
+          window.dispatchEvent(
+            new CustomEvent("disha2020_open_ai_tutor", {
+              detail: {
+                initialPrompt: `मेरे अभी पूरे हुए "Full Exam Simulation" मॉक टेस्ट (स्कोर: ${netMarks}/${totalMaxMarks}, सटीकता: ${accuracy}%, सही: ${correctCount}, गलत: ${wrongCount}, छोड़े गए: ${skippedCount}, नेगेटिव कटौती: -${marksDeducted.toFixed(2)}, समय: ${formatCountdown(totalSecondsSpent)}) का गहरा विश्लेषण करें और स्कोर बढ़ाने की सटीक रणनीति बताएं।`,
+              },
+            })
+          );
+        }}
+        onExplainQuestionWithAI={(item) => {
+          const q = questionsMap.get(item.id);
+          if (q) {
+            window.dispatchEvent(
+              new CustomEvent("disha2020_open_ai_tutor", { detail: { question: q } })
+            );
+          }
+        }}
       />
     <QuestionReportModal
       isOpen={showReportModal}

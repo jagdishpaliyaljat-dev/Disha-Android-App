@@ -2146,6 +2146,23 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
                 setShowReportModal(true);
               }
             }}
+            onAskAIAboutTest={() => {
+              window.dispatchEvent(
+                new CustomEvent("disha2020_open_ai_tutor", {
+                  detail: {
+                    initialPrompt: `मेरे अभी पूरे हुए टेस्ट "${session.title}" (स्कोर: ${liveObtainedMarks}/${liveMaxMarks}, सटीकता: ${liveAccuracyPct}%, सही: ${liveCorrect}, गलत: ${liveWrong}, छोड़े गए: ${liveSkipped}, समय: ${formatTime(elapsedSeconds)}) का व्यक्तिगत विश्लेषण करें और बताएं कि अगली बार स्कोर कैसे बढ़ाऊँ?`,
+                  },
+                })
+              );
+            }}
+            onExplainQuestionWithAI={(item) => {
+              const q = questions.find((qq) => qq.id === item.id);
+              if (q) {
+                window.dispatchEvent(
+                  new CustomEvent("disha2020_open_ai_tutor", { detail: { question: q } })
+                );
+              }
+            }}
           />
           {shareData && (
             <ShareModal
@@ -2331,6 +2348,23 @@ export const MCQSessionModal: React.FC<MCQSessionModalProps> = ({
             if (q) {
               setReportingQuestion(q);
               setShowReportModal(true);
+            }
+          }}
+          onAskAIAboutTest={() => {
+            window.dispatchEvent(
+              new CustomEvent("disha2020_open_ai_tutor", {
+                detail: {
+                  initialPrompt: `मेरे अभी पूरे हुए अभ्यास सत्र "${session.title}" (स्कोर: ${totalCorrect}/${questions.length}, सटीकता: ${sessionAccuracy}%, गलत: ${totalWrong}, छोड़े गए: ${totalSkipped}, समय: ${formatTime(elapsedSeconds)}) की समीक्षा करें और सुधार के लिए सटीक सुझाव दें।`,
+                },
+              })
+            );
+          }}
+          onExplainQuestionWithAI={(item) => {
+            const q = questions.find((qq) => qq.id === item.id);
+            if (q) {
+              window.dispatchEvent(
+                new CustomEvent("disha2020_open_ai_tutor", { detail: { question: q } })
+              );
             }
           }}
         />

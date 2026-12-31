@@ -174,6 +174,13 @@ export function useAppKeyboardAndUrls(params: UseAppKeyboardAndUrlsParams) {
     const handleOpenAITutor = (e: any) => {
       if (e?.detail?.question) {
         setAiTutorContextQuestion(e.detail.question);
+      } else if (typeof e?.detail?.initialPrompt === "string" && e.detail.initialPrompt.trim()) {
+        setAiTutorContextQuestion(null);
+        try {
+          if (typeof sessionStorage !== "undefined") {
+            sessionStorage.setItem("disha2020_ai_tutor_pending_prompt_v1", e.detail.initialPrompt.trim());
+          }
+        } catch {}
       }
       setIsAITutorOpen(true);
     };

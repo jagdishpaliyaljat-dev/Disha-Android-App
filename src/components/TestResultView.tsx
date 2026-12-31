@@ -17,6 +17,7 @@ import {
 import { ParsedQuestion } from "./ParsedQuestion";
 import { RichText } from "./RichText";
 import { SmartBookmarkButton } from "./SmartBookmarkButton";
+import { DishaAIIcon } from "./DishaAIIcon";
 import { AnimatedNumber } from "./ui/AnimatedNumber";
 import { playClickSound } from "../utils/audioFeedback";
 import type { BookmarkReasonTag } from "../types";
@@ -79,6 +80,8 @@ export interface TestResultViewProps {
   primaryAction?: { label: string; onClick: () => void } | null;
   onToggleBookmark?: (questionId: string, tag?: BookmarkReasonTag | null) => void;
   onReportQuestion?: (item: ResultQuestionItem) => void;
+  onAskAIAboutTest?: () => void;
+  onExplainQuestionWithAI?: (item: ResultQuestionItem) => void;
 }
 
 type FilterId = "all" | "correct" | "wrong" | "skipped";
@@ -119,8 +122,9 @@ const ResultQuestionRow: React.FC<{
   onToggle: (id: string) => void;
   onToggleBookmark?: TestResultViewProps["onToggleBookmark"];
   onReportQuestion?: TestResultViewProps["onReportQuestion"];
+  onExplainQuestionWithAI?: TestResultViewProps["onExplainQuestionWithAI"];
   useContentVisibility?: boolean;
-}> = React.memo(({ item, expanded, onToggle, onToggleBookmark, onReportQuestion, useContentVisibility }) => {
+}> = React.memo(({ item, expanded, onToggle, onToggleBookmark, onReportQuestion, onExplainQuestionWithAI, useContentVisibility }) => {
   const meta = statusStyle[item.status];
   const order =
     item.displayOrder && item.displayOrder.length === item.options.length
@@ -301,19 +305,36 @@ const ResultQuestionRow: React.FC<{
             </div>
           )}
 
-          {onReportQuestion && (
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => {
-                  playClickSound();
-                  onReportQuestion(item);
-                }}
-                className="min-h-[44px] px-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--disha-text-muted)] hover:text-amber-600 dark:hover:text-amber-400 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-lg"
-              >
-                <Flag size={12} aria-hidden="true" />
-                <span>Report issue</span>
-              </button>
+          {(onExplainQuestionWithAI || onReportQuestion) && (
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <div>
+                {onExplainQuestionWithAI && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClickSound();
+                      onExplainQuestionWithAI(item);
+                    }}
+                    className="min-h-[44px] px-3 inline-flex items-center gap-1.5 text-xs font-semibold rounded-xl bg-disha-purple/10 hover:bg-disha-purple/18 text-disha-purple-deep dark:text-disha-purple-light cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  >
+                    <DishaAIIcon size={15} />
+                    <span>Explain with AI</span>
+                  </button>
+                )}
+              </div>
+              {onReportQuestion && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playClickSound();
+                    onReportQuestion(item);
+                  }}
+                  className="min-h-[44px] px-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--disha-text-muted)] hover:text-amber-600 dark:hover:text-amber-400 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple rounded-lg"
+                >
+                  <Flag size={12} aria-hidden="true" />
+                  <span>Report issue</span>
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -355,6 +376,8 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
   primaryAction,
   onToggleBookmark,
   onReportQuestion,
+  onAskAIAboutTest,
+  onExplainQuestionWithAI,
 }) => {
   const [filter, setFilter] = useState<FilterId>("all");
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>(() => {
@@ -652,6 +675,21 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                 </div>
               </div>
             )}
+
+            {/* 1-Click Disha AI Post-Test Analysis CTA */}
+            {onAskAIAboutTest && (
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSound();
+                  onAskAIAboutTest();
+                }}
+                className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-disha-purple/10 hover:bg-disha-purple/18 border border-disha-purple/25 text-disha-purple-deep dark:text-disha-purple-light text-sm font-semibold flex items-center justify-center gap-2 transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+              >
+                <DishaAIIcon size={18} />
+                <span>Analyze this Test with Disha AI</span>
+              </button>
+            )}
           </section>
 
           {/* Guest Mode Callout */}
@@ -743,6 +781,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
                     onToggle={handleToggleRow}
                     onToggleBookmark={onToggleBookmark}
                     onReportQuestion={onReportQuestion}
+                    onExplainQuestionWithAI={onExplainQuestionWithAI}
                     useContentVisibility={filteredQuestions.length > 30}
                   />
                 ))}

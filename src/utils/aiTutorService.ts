@@ -1,29 +1,79 @@
 import { loadProgressFromStorage } from "./storage";
-import { loadSmartTestHistory } from "./performanceStorage";
+import { loadPerformanceStore, loadSmartTestHistory } from "./performanceStorage";
 import { loadUserProfile } from "./userProfileStorage";
 import { executeAICompletion } from "./aiProviderService";
-import { AIProvider, Chapter, ProgressStore, Question, Subject } from "../types";
+import { AIProvider, BookmarkReasonTag, Chapter, PerformanceStore, ProgressStore, Question, SmartTestRecord, Subject } from "../types";
 import { recordAIUsage } from "./aiUsageTracker";
+import {
+  buildDishaUserSnapshot,
+  formatSnapshotForPrompt,
+  type DishaUserSnapshot,
+} from "../services/dishaUserContextEngine";
+
+export type TutorIntent =
+  | "follow_up"
+  | "study_plan"
+  | "performance_review"
+  | "weakness_fix"
+  | "revision_due"
+  | "doubt";
+
+export interface ChatSuggestedAction {
+  label: string;
+  tab?: string;
+  action?:
+    | "watch_ad_reward"
+    | "open_premium_modal"
+    | "start_remedial_session"
+    | "start_weak_topic_session"
+    | "start_due_revision_session"
+    | "start_fast_wrong_session"
+    | "start_bookmark_tag_session"
+    | "retry_last_prompt";
+  topicId?: string;
+  bookmarkTag?: BookmarkReasonTag;
+}
+
+export interface ChatFollowUpChip {
+  label: string;
+  prompt: string;
+}
 
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant" | "system";
   content: string;
   timestamp: string;
-  suggestedAction?: {
-    label: string;
-    tab?: string;
-    action?: string;
-  };
-  secondaryAction?: {
-    label: string;
-    tab?: string;
-    action?: string;
-  };
+  suggestedAction?: ChatSuggestedAction;
+  secondaryAction?: ChatSuggestedAction;
+  followUpChips?: ChatFollowUpChip[];
+  intent?: TutorIntent;
+  retryPrompt?: string;
 }
 
 const AI_TUTOR_CACHE_KEY = "disha2020_ai_tutor_cache_v1";
 const AI_TUTOR_HISTORY_PREFIX = "disha2020_ai_tutor_history_v1_";
+const AI_TUTOR_PENDING_PROMPT_KEY = "disha2020_ai_tutor_pending_prompt_v1";
+
+export function setPendingAITutorPrompt(prompt: string): void {
+  try {
+    if (typeof sessionStorage !== "undefined" && prompt.trim()) {
+      sessionStorage.setItem(AI_TUTOR_PENDING_PROMPT_KEY, prompt.trim());
+    }
+  } catch {}
+}
+
+export function consumePendingAITutorPrompt(): string | null {
+  try {
+    if (typeof sessionStorage === "undefined") return null;
+    const val = sessionStorage.getItem(AI_TUTOR_PENDING_PROMPT_KEY);
+    if (val) {
+      sessionStorage.removeItem(AI_TUTOR_PENDING_PROMPT_KEY);
+      return val;
+    }
+  } catch {}
+  return null;
+}
 
 export function loadTutorChatHistory(userId?: string | null): ChatMessage[] {
   try {
@@ -123,137 +173,135 @@ export interface StudentLiveDataInput {
   chapters?: Chapter[];
   subjects?: Subject[];
   progressStore?: ProgressStore;
+  performanceStore?: PerformanceStore;
+  smartTestHistory?: SmartTestRecord[];
+  snapshot?: DishaUserSnapshot;
+}
+
+/**
+ * Expanded Hindi + Hinglish + English detector for personalized student-data queries.
+ */
+export function isPersonalizedTutorQuery(prompt: string): boolean {
+  return /(मेरा|मेरी|मेरे|परफॉर्मेंस|कमज़ोर|कमजोर|टेस्ट|स्कोर|गलत|डेटा|प्रगति|सटीकता|रिवीजन|प्लान|आज|पढ़ूँ|पढूं|तैयारी|सुझाव|स्पीड|समय|बुकमार्क|दोहरा|स्ट्रीक|लक्ष्य|गलती|my\b|mera\b|meri\b|mere\b|performance|score|weak|test|mistake|galti|progress|plan|aaj\b|today\b|kya\s+padh|tayari|sujhav|due\b|revision|revise|bookmark|confusing|speed|slow|fast|time|repeat|bar\s+bar|streak|goal|target|next\s+step|study\s+plan)/i.test(
+    prompt
+  );
+}
+
+/**
+ * Lightweight deterministic intent classifier for Disha AI chat prompts.
+ */
+export function classifyTutorIntent(prompt: string): TutorIntent {
+  const trimmed = String(prompt || "").trim();
+  if (
+    /^(continue|aage|आगे|aur\s*batao|और\s*बताओ|keep\s*going|next|complete\s*it)$/i.test(trimmed) ||
+    /(continue|iska\s*trick|इसकी?\s*ट्रिक|short\s*me|संक्षेप\s*में|example\s*do|उदाहरण\s*दो|quiz\s*pooch|3\s*mcq|3\s*प्रश्न)/i.test(trimmed)
+  ) {
+    return "follow_up";
+  }
+  if (/(प्लान|plan|timetable|टाइम-?टेबल|schedule|7-?day|aaj\s+kya\s+padh|आज\s+क्या\s+पढ|आज\s+क्या\s+पढ़|daily\s+goal|लक्ष्य|strategy|रणनीति)/i.test(trimmed)) {
+    return "study_plan";
+  }
+  if (/(due|रिवीजन|रिवीज़न|revision|revise|दोहरा|बुकमार्क|bookmark|saved|confusing|कन्फ्यूजिंग|mug[\s-]?up|रटना)/i.test(trimmed)) {
+    return "revision_due";
+  }
+  if (/(कमज़ोर|कमजोर|weak|mistake|galti|गलत|गलती|fast|jaldba|जल्दबा|slow|स्लो|negative|नेगेटिव|repeat|बार-बार|पोस्टमॉर्टम)/i.test(trimmed)) {
+    return "weakness_fix";
+  }
+  if (/(परफॉर्मेंस|performance|score|स्कोर|टेस्ट|test|प्रगति|progress|सटीकता|accuracy|analysis|विश्लेषण|trend|ट्रेंड|streak|स्ट्रीक|समीक्षा)/i.test(trimmed)) {
+    return "performance_review";
+  }
+  return "doubt";
+}
+
+/**
+ * Builds zero-API-cost, Hinglish/English-mix follow-up suggestion chips after an AI reply.
+ */
+export function buildSuggestedFollowUps(
+  intent: TutorIntent,
+  snapshot: DishaUserSnapshot | null,
+  lastUserPrompt: string
+): ChatFollowUpChip[] {
+  const chips: ChatFollowUpChip[] = [];
+  const wantsEnglish = /\b(in english|english only|reply in english|answer in english|english me(?:in)?\s*(?:batao|samjhao|do|reply|answer|likho)?)\b/i.test(lastUserPrompt);
+
+  if (intent === "performance_review" || intent === "weakness_fix") {
+    const nextWeak = snapshot?.criticalWeakTopics[1] || snapshot?.criticalWeakTopics[0] || snapshot?.borderlineTopics[0];
+    if (nextWeak) {
+      chips.push({
+        label: `Tricks for ${nextWeak.name}`,
+        prompt: `मेरे "${nextWeak.name}" टॉपिक के लिए 3 आसान याद रखने की ट्रिक्स और मुख्य परीक्षा तथ्य बताएं।`,
+      });
+    }
+    if (snapshot && snapshot.dueTodayCount > 0) {
+      chips.push({
+        label: `Due Revision Plan (${snapshot.dueTodayCount})`,
+        prompt: `मेरे आज ${snapshot.dueTodayCount} प्रश्न ड्यू हैं। इन्हें कम समय में कैसे रिवाइज करूँ?`,
+      });
+    }
+    chips.push({
+      label: "7-Day Fix Plan",
+      prompt: "मेरे मौजूदा डेटा और कमज़ोर टॉपिक्स के आधार पर अगले 7 दिन का स्मार्ट रिविजन प्लान बनाइए।",
+    });
+  } else if (intent === "study_plan" || intent === "revision_due") {
+    chips.push({
+      label: "Negative Marking Tips",
+      prompt: "1/3 नेगेटिव मार्किंग और Option E को स्मार्टली कैसे हैंडल करूँ?",
+    });
+    if (snapshot && snapshot.fastWrongCount > 0) {
+      chips.push({
+        label: `Fix Fast Mistakes (${snapshot.fastWrongCount})`,
+        prompt: `मेरे ${snapshot.fastWrongCount} प्रश्न 10 सेकंड से कम में गलत हुए हैं। जल्दबाज़ी रोकने के उपाय बताएं।`,
+      });
+    }
+    chips.push({
+      label: "Quiz Me (3 Qs)",
+      prompt: "मेरे कमज़ोर टॉपिक से 3 छोटे अभ्यास प्रश्न (उत्तर के बिना) पूछें, फिर मेरे जवाब जाँचें।",
+    });
+  } else {
+    chips.push({
+      label: "Short Trick Batao",
+      prompt: "इसी विषय को याद रखने की 1 सबसे आसान शॉर्ट ट्रिक और मुख्य तथ्य संक्षेप में बताएं।",
+    });
+    chips.push({
+      label: "3 Quick Practice Qs",
+      prompt: "इसी टॉपिक पर RPSC/RSMSSB स्तर के 3 महत्वपूर्ण प्रश्न अभ्यास के लिए पूछें।",
+    });
+    if (!wantsEnglish) {
+      chips.push({
+        label: "In English",
+        prompt: "Explain the same topic concisely in English with bullet points.",
+      });
+    }
+  }
+
+  return chips.slice(0, 3);
 }
 
 /**
  * Builds a concise, real-time summary of the student's actual app activity
- * (profile, topic-wise accuracy, weak/strong topics, wrong questions, and recent tests)
+ * (profile, speed/accuracy performance, spaced-repetition due items, bookmark
+ * reason tags, topic-wise accuracy, repeat wrong questions, and recent tests)
  * so Disha AI responds using their personal live data.
  */
 export function buildStudentLiveContext(liveData?: StudentLiveDataInput): string {
   try {
+    if (liveData?.snapshot) {
+      return formatSnapshotForPrompt(liveData.snapshot, "full");
+    }
     const profile = loadUserProfile();
-    const targetExam = profile?.targetExam || "Competitive Exams";
-    const streak = (profile as any)?.streakDays || (profile as any)?.streak || 0;
     const progress = liveData?.progressStore || loadProgressFromStorage() || {};
-    const chapters = liveData?.chapters || [];
-
-    const topicNameMap = new Map<string, string>();
-    chapters.forEach((ch) => {
-      (ch.topics || []).forEach((t) => {
-        if (t?.id) {
-          const tRec = t as unknown as { hindiTitle?: string; title?: string; hindiName?: string; name?: string };
-          topicNameMap.set(t.id, tRec.hindiTitle || tRec.title || tRec.hindiName || tRec.name || t.id);
-        }
-      });
+    const perfStore = liveData?.performanceStore || loadPerformanceStore();
+    const testHistory = liveData?.smartTestHistory || loadSmartTestHistory();
+    const snapshot = buildDishaUserSnapshot({
+      questions: liveData?.questions,
+      chapters: liveData?.chapters,
+      subjects: liveData?.subjects,
+      progressStore: progress,
+      performanceStore: perfStore,
+      smartTestHistory: testHistory,
+      profile,
     });
-
-    let totalPracticed = 0;
-    let totalCorrect = 0;
-    let totalWrong = 0;
-    let totalBookmarks = 0;
-    const topicAgg = new Map<string, { attempted: number; correct: number }>();
-
-    // ProgressStore is keyed by questionId: Record<string, QuestionProgress>
-    const qTopicMap = new Map<string, string>();
-    if (Array.isArray(liveData?.questions)) {
-      for (const q of liveData.questions) {
-        const qRec = q as { id?: string; topicId?: string; topic_id?: string } | null | undefined;
-        const tId = qRec?.topicId || qRec?.topic_id;
-        if (qRec?.id && tId) {
-          qTopicMap.set(qRec.id, tId);
-        }
-      }
-    }
-
-    for (const [qId, tp] of Object.entries(progress)) {
-      if (!tp || typeof tp !== "object") continue;
-      const tpRec = tp as { bookmarked?: boolean; status?: string };
-      if (tpRec.bookmarked === true) totalBookmarks++;
-      if (tpRec.status === "correct" || tpRec.status === "wrong") {
-        totalPracticed++;
-        if (tpRec.status === "correct") totalCorrect++;
-        else totalWrong++;
-        const tId = qTopicMap.get(qId);
-        if (tId) {
-          const cur = topicAgg.get(tId) || { attempted: 0, correct: 0 };
-          cur.attempted++;
-          if (tpRec.status === "correct") cur.correct++;
-          topicAgg.set(tId, cur);
-        }
-      }
-    }
-
-    const topicStats: { name: string; attempted: number; accuracy: number }[] = [];
-    for (const [topicId, agg] of topicAgg.entries()) {
-      topicStats.push({
-        name: topicNameMap.get(topicId) || topicId,
-        attempted: agg.attempted,
-        accuracy: Math.round((agg.correct / agg.attempted) * 100),
-      });
-    }
-
-    const overallAccuracy = totalPracticed > 0 ? Math.round((totalCorrect / totalPracticed) * 100) : null;
-    const weakTopics = [...topicStats]
-      .filter((t) => t.attempted >= 2 && t.accuracy < 75)
-      .sort((a, b) => a.accuracy - b.accuracy || b.attempted - a.attempted)
-      .slice(0, 3);
-    const strongTopics = [...topicStats]
-      .filter((t) => t.attempted >= 2 && t.accuracy >= 75)
-      .sort((a, b) => b.accuracy - a.accuracy)
-      .slice(0, 3);
-
-    // loadSmartTestHistory() is newest-first (saved via history.unshift)
-    const testHistory = loadSmartTestHistory()
-      .filter((t) => t && t.status === "completed")
-      .slice(0, 3);
-
-    const wrongItems: { text: string; correct: string; ts: string }[] = [];
-    if (Array.isArray(liveData?.questions)) {
-      for (const q of liveData.questions) {
-        if (!q?.id) continue;
-        const p = (progress as any)[q.id];
-        if (p?.status === "wrong") {
-          const idx = typeof q.correctIndex === "number" ? q.correctIndex : (q.correct_answer ?? 0);
-          const correctText = Array.isArray(q.options) && q.options[idx] ? String(q.options[idx]) : "";
-          const stem = String(q.text || q.question || "").replace(/\s+/g, " ").trim().slice(0, 90);
-          if (stem) {
-            wrongItems.push({
-              text: stem,
-              correct: correctText.slice(0, 50),
-              ts: String(p.lastAnsweredAt || ""),
-            });
-          }
-        }
-      }
-    }
-    const recentWrongSample = wrongItems
-      .sort((a, b) => b.ts.localeCompare(a.ts))
-      .slice(0, 4)
-      .map((w) => `"${w.text}" (सही: ${w.correct || "N/A"})`)
-      .join(" | ");
-
-    const parts: string[] = [
-      `लक्ष्य परीक्षा: ${targetExam}`,
-      streak > 0 ? `स्ट्रीक: ${streak} दिन` : "",
-      totalPracticed > 0
-        ? `कुल अभ्यास: ${totalPracticed} प्रश्न (सही: ${totalCorrect}, गलत: ${totalWrong}, सटीकता: ${overallAccuracy}%, बुकमार्क: ${totalBookmarks})`
-        : "अभी तक कोई MCQ अभ्यास डेटा दर्ज नहीं है",
-      weakTopics.length > 0
-        ? `कमज़ोर टॉपिक्स: ${weakTopics.map((t) => `${t.name} (${t.accuracy}%, ${t.attempted} Qs)`).join(", ")}`
-        : "",
-      strongTopics.length > 0
-        ? `मज़बूत टॉपिक्स: ${strongTopics.map((t) => `${t.name} (${t.accuracy}%)`).join(", ")}`
-        : "",
-      testHistory.length > 0
-        ? `हाल के टेस्ट: ${testHistory
-            .map((t) => `${t.title || t.type} -> स्कोर ${t.score ?? 0}${t.maxScore ? `/${t.maxScore}` : ""}, सटीकता ${Math.round(t.accuracy || 0)}%${t.wrongAnswers !== undefined ? `, गलत ${t.wrongAnswers}` : ""}`)
-            .join(" | ")}`
-        : "",
-      recentWrongSample ? `हाल के गलत प्रश्न: ${recentWrongSample}` : "",
-    ].filter(Boolean);
-
-    return `\n[छात्र का लाइव ऐप डेटा — ${parts.join(" ; ")}। यदि प्रश्न छात्र की परफॉर्मेंस, टेस्ट, कमज़ोरी या स्टडी प्लान से जुड़ा है, तो इसी वास्तविक डेटा का हवाला देकर व्यक्तिगत सलाह दें।]`;
+    return formatSnapshotForPrompt(snapshot, "full");
   } catch {
     return "";
   }
@@ -271,40 +319,74 @@ export async function askDishaAITutor(
     throw new Error("NO_API_KEY");
   }
 
-  const isPersonalQuery =
-    /(मेरा|मेरी|मेरे|परफॉर्मेंस|कमज़ोर|कमजोर|टेस्ट|स्कोर|गलत|डेटा|प्रगति|सटीकता|रिवीजन|प्लान|my\b|performance|score|weak|test|mistake|progress|plan)/i.test(
-      userPrompt
-    );
+  const intent = classifyTutorIntent(userPrompt);
+  const isPersonalQuery = isPersonalizedTutorQuery(userPrompt) || intent !== "doubt";
 
   const normalizedPrompt = userPrompt.trim().toLowerCase().replace(/\s+/g, " ");
   const cacheKey = `v3_hi_prompt_${normalizedPrompt.slice(0, 60)}_${hashCacheKeyInput(normalizedPrompt)}`;
-  const cached = !isPersonalQuery ? getCachedAnswer(cacheKey) : null;
+  const cached = !isPersonalQuery && chatHistory.length === 0 ? getCachedAnswer(cacheKey) : null;
   if (cached && chatHistory.length === 0) {
     if (onChunk) onChunk(cached, cached);
     return cached;
   }
 
   const wantsEnglishOnly = /\b(in english|english only|reply in english|answer in english|english me(?:in)?\s*(?:batao|samjhao|do|reply|answer|likho)?)\b/i.test(userPrompt);
+  const intentNuance =
+    intent === "study_plan"
+      ? " दिन-वार या चरण-वार व्यावहारिक टाइम-टेबल और ड्यू रिवीज़न को प्राथमिकता दें।"
+      : intent === "performance_review"
+        ? " वास्तविक आँकड़ों (सटीकता, ट्रेंड, तेज़ गलतियाँ, स्लो रिकॉल) का हवाला देकर सटीक विश्लेषण दें।"
+        : intent === "weakness_fix"
+          ? " सबसे पहले सबसे गंभीर कमज़ोरी, फिर 1 त्वरित सुधार कदम और याद रखने की ट्रिक दें।"
+          : intent === "revision_due"
+            ? " ड्यू प्रश्नों और बुकमार्क कारणों के हिसाब से प्राथमिकता क्रम बताएं।"
+            : intent === "follow_up"
+              ? " पिछली बात को दोहराए बिना सीधे वहीं से आगे बढ़ाएं या माँगा गया उदाहरण/ट्रिक दें।"
+              : "";
+
   const responseRule = wantsEnglishOnly
     ? "Give a detailed explanation in English (around 160-240 words) using crisp bullet points, key exam facts, and 1 quick memory trick."
-    : "कृपया इस प्रश्न का सटीक, परीक्षा-उन्मुख और तेज़ उत्तर हिंदी (देवनागरी) में 180-260 शब्दों के भीतर दें — स्पष्ट बुलेट पॉइंट्स, ज़रूरी तथ्य और 1 आसान ट्रिक/उदाहरण शामिल करें। छोटा उत्तर न दें।";
+    : `कृपया इस प्रश्न का सटीक, परीक्षा-उन्मुख और तेज़ उत्तर हिंदी (देवनागरी) में 180-260 शब्दों के भीतर दें — स्पष्ट बुलेट पॉइंट्स, ज़रूरी तथ्य और 1 आसान ट्रिक/उदाहरण शामिल करें। छोटा उत्तर न दें।${intentNuance}`;
 
-  const studentContext = isPersonalQuery
-    ? buildStudentLiveContext(liveData)
-    : (() => {
-        try {
-          const exam = loadUserProfile()?.targetExam;
-          return exam ? `\n[लक्ष्य परीक्षा: ${exam}]` : "";
-        } catch {
-          return "";
-        }
-      })();
+  let studentContext = "";
+  try {
+    const profile = loadUserProfile();
+    if (isPersonalQuery) {
+      studentContext = buildStudentLiveContext(liveData);
+    } else if (liveData?.snapshot) {
+      studentContext = formatSnapshotForPrompt(liveData.snapshot, "light");
+    } else {
+      const progress = liveData?.progressStore || loadProgressFromStorage() || {};
+      const snapshot = buildDishaUserSnapshot({
+        questions: liveData?.questions,
+        chapters: liveData?.chapters,
+        subjects: liveData?.subjects,
+        progressStore: progress,
+        performanceStore: liveData?.performanceStore,
+        smartTestHistory: liveData?.smartTestHistory,
+        profile,
+      });
+      studentContext = formatSnapshotForPrompt(snapshot, "light");
+    }
+  } catch {
+    studentContext = "";
+  }
 
-  // Format context with recent history (last 2 turns, each capped) — sending
-  // 6 full turns inflated input to ~2400 tokens and delayed the first token.
+  // Adaptive compact history: preserve a longer tail of the last assistant reply on
+  // follow-up/"continue" prompts while keeping normal doubt prompts ultra-fast.
   let fullPrompt = `${userPrompt}${studentContext}\n\n[उत्तर निर्देश: ${responseRule}]`;
   if (chatHistory.length > 0) {
-    const recent = chatHistory.slice(-2).map(m => `${m.role === 'user' ? 'Student' : 'Disha AI'}: ${String(m.content || "").slice(0, 500)}`).join("\n");
+    const isFollowUp = intent === "follow_up";
+    const recentSlice = chatHistory.slice(-2);
+    const recent = recentSlice
+      .map((m) => {
+        const trimmed =
+          isFollowUp && m.role !== "user"
+            ? String(m.content || "").slice(-1200)
+            : String(m.content || "").slice(0, 500);
+        return `${m.role === "user" ? "Student" : "Disha AI"}: ${trimmed}`;
+      })
+      .join("\n");
     fullPrompt = `पिछली बातचीत:\n${recent}\n\nछात्र का नया प्रश्न:\n${userPrompt}${studentContext}\n\n[उत्तर निर्देश: ${responseRule}]`;
   }
 

@@ -1,7 +1,13 @@
-import { Question, Chapter, Subject, ProgressStore, PerformanceStore, MCQSession } from "../types";
+import { Question, Chapter, Subject, ProgressStore, PerformanceStore, MCQSession, BookmarkReasonTag } from "../types";
 import { getActiveAICredentials } from "../utils/aiTutorService";
 import { executeAICompletion } from "../utils/aiProviderService";
 import { recordAIUsage } from "../utils/aiUsageTracker";
+import {
+  FAST_WRONG_THRESHOLD_SECONDS,
+  SLOW_RECALL_THRESHOLD_SECONDS,
+  type DishaUserSnapshot,
+} from "./dishaUserContextEngine";
+import { getBookmarkTagMeta } from "../utils/bookmarkTags";
 
 export interface WeakTopicDiagnosis {
   id: string;
@@ -25,8 +31,10 @@ export interface StudentWeaknessDiagnosis {
   totalWrong: number;
   overallAccuracy: number;
   negativeMarksLost: number;
-  impulseMistakesCount: number; // Questions answered < 8s and wrong
+  impulseMistakesCount: number; // Questions answered < 10s and wrong (aligned with smartPriority.ts)
   impulseQuestions: Question[];
+  slowRecallCount: number; // Questions answered > 45s and correct
+  slowRecallQuestions: Question[];
   criticalWeakTopics: WeakTopicDiagnosis[];
   borderlineTopics: WeakTopicDiagnosis[];
   masteredTopics: WeakTopicDiagnosis[];
@@ -129,6 +137,8 @@ export function diagnoseStudentWeaknesses(
   let totalWrong = 0;
   let impulseMistakesCount = 0;
   const impulseQuestions: Question[] = [];
+  let slowRecallCount = 0;
+  const slowRecallQuestions: Question[] = [];
   const wrongQuestionsAll: Question[] = [];
 
   const topicDiagnoses: WeakTopicDiagnosis[] = [];
@@ -149,19 +159,29 @@ export function diagnoseStudentWeaknesses(
       if (p && p.status !== "unattempted") {
         attempted++;
         totalPracticed++;
-        if (p.status === "correct") {
+        const perf = perfStore ? perfStore[q.id] : undefined;
+        const timeTaken = perf?.lastTimeTakenSeconds || perf?.averageTimeSeconds || 0;
+        if (p.status === "correct" || p.status === "mastered") {
           correct++;
           totalCorrect++;
+          if (
+            perf?.specialTag === "slow_recall" ||
+            (timeTaken > SLOW_RECALL_THRESHOLD_SECONDS)
+          ) {
+            slowRecallCount++;
+            slowRecallQuestions.push(q);
+          }
         } else if (p.status === "wrong") {
           wrong++;
           totalWrong++;
           wrongQs.push(q);
           wrongQuestionsAll.push(q);
 
-          // Check impulse / hasty guess mistake (< 8s)
-          const perf = perfStore ? perfStore[q.id] : undefined;
-          const timeTaken = perf?.lastTimeTakenSeconds || 0;
-          if (timeTaken > 0 && timeTaken < 8) {
+          // Check impulse / hasty guess mistake (< 10s, aligned with smartPriority.ts)
+          if (
+            perf?.specialTag === "fast_wrong" ||
+            (timeTaken > 0 && timeTaken < FAST_WRONG_THRESHOLD_SECONDS)
+          ) {
             impulseMistakesCount++;
             impulseQuestions.push(q);
           }
@@ -305,6 +325,8 @@ export function diagnoseStudentWeaknesses(
     negativeMarksLost: totalNegativeMarksLost,
     impulseMistakesCount,
     impulseQuestions,
+    slowRecallCount,
+    slowRecallQuestions,
     criticalWeakTopics,
     borderlineTopics,
     masteredTopics,
@@ -319,15 +341,38 @@ export function diagnoseStudentWeaknesses(
  */
 export async function generateAIWeaknessPrescription(
   diagnosis: StudentWeaknessDiagnosis,
-  options?: { forceHeuristic?: boolean }
+  options?: { forceHeuristic?: boolean; snapshot?: DishaUserSnapshot; userId?: string | null }
 ): Promise<StudentAIPrescription> {
   const credentials = getActiveAICredentials();
+  const cacheScope = options?.snapshot?.dataSignature || `${options?.userId || "guest"}:${diagnosis.totalPracticed}:${diagnosis.totalWrong}`;
+
+  if (!options?.forceHeuristic && diagnosis.totalPracticed > 0) {
+    const cached = loadCachedPrescription(cacheScope);
+    if (cached) {
+      return cached;
+    }
+  }
 
   // When there is no practice data yet, return the structured heuristic prescription instantaneously (<5ms)
   if (!options?.forceHeuristic && diagnosis.totalPracticed > 0 && credentials.configured && credentials.apiKey) {
     const topWeak = diagnosis.criticalWeakTopics.slice(0, 3).map((t) => 
       `- ${t.subjectName} > ${t.name}: ${t.wrong} wrong out of ${t.attempted} (Accuracy: ${t.accuracy}%)`
     ).join("\n");
+    const borderlineList = diagnosis.borderlineTopics.slice(0, 2).map((t) =>
+      `- ${t.subjectName} > ${t.name} (Accuracy: ${t.accuracy}%)`
+    ).join("\n");
+    const snap = options?.snapshot;
+    const sampleWrong = snap?.recentWrongQuestions?.slice(0, 3)
+      .map((w) => `- "${w.text}"${w.wrongCount >= 2 ? ` [${w.wrongCount}x wrong]` : ""}${w.isFastWrong ? " [fast wrong]" : ""}`)
+      .join("\n") || "";
+    const bookmarkSummary = snap
+      ? [
+          snap.bookmarkTagCounts.confusing > 0 ? `Confusing: ${snap.bookmarkTagCounts.confusing}` : "",
+          snap.bookmarkTagCounts.silly_mistake > 0 ? `Silly Mistake: ${snap.bookmarkTagCounts.silly_mistake}` : "",
+          snap.bookmarkTagCounts.mug_up > 0 ? `Mug-up: ${snap.bookmarkTagCounts.mug_up}` : "",
+          snap.bookmarkTagCounts.high_yield > 0 ? `High-Yield: ${snap.bookmarkTagCounts.high_yield}` : "",
+        ].filter(Boolean).join(", ")
+      : "";
 
     const prompt = `You are "Disha AI Chief Academic Physician"—the expert academic mentor for Rajasthan & Indian Competitive Exams (RPSC RAS, REET, CET, Patwar, Police SI).
 Analyze this student's real mock test error record and generate a medical-grade "Study Prescription" (अध्ययन नुस्खा).
@@ -337,9 +382,18 @@ STUDENT TEST ERROR RECORD:
 - Overall Accuracy: ${diagnosis.overallAccuracy}%
 - Total Wrong Answers: ${diagnosis.totalWrong}
 - Negative Marking Bleed (1/3 penalty): -${diagnosis.negativeMarksLost} marks
-- Hasty / Impulse Mistakes (<8s speed): ${diagnosis.impulseMistakesCount} questions
+- Hasty / Impulse Mistakes (<10s speed): ${diagnosis.impulseMistakesCount} questions
+- Slow Recall Correct Answers (>45s): ${diagnosis.slowRecallCount} questions${snap ? `
+- Target Exam: ${snap.targetExam}
+- Spaced Repetition Due Today: ${snap.dueTodayCount} questions
+- Repeat Wrong Questions (2+ misses): ${snap.repeatWrongCount}${bookmarkSummary ? `
+- Saved Bookmark Reasons: ${bookmarkSummary}` : ""}` : ""}
 - Primary Weakest Topics:
-${topWeak || "None (General performance)"}
+${topWeak || "None (General performance)"}${borderlineList ? `
+- Borderline Topics (45-75%):
+${borderlineList}` : ""}${sampleWrong ? `
+- High-Priority Wrong Question Samples:
+${sampleWrong}` : ""}
 - Vulnerable Question Types:
 ${diagnosis.vulnerablePatterns.map((p) => `- ${p.pattern}: ${p.count} errors`).join("\n") || "None identified"}
 
@@ -432,7 +486,7 @@ Return strictly valid JSON only:
           generatedAt: new Date().toISOString(),
         };
 
-        saveCachedPrescription(prescription);
+        saveCachedPrescription(prescription, cacheScope);
         return prescription;
       }
 
@@ -467,7 +521,7 @@ Return strictly valid JSON only:
 
   // Heuristic rule-based prescription fallback
   const fallback = generateHeuristicPrescription(diagnosis);
-  saveCachedPrescription(fallback);
+  saveCachedPrescription(fallback, cacheScope);
   return fallback;
 }
 
@@ -482,8 +536,10 @@ function generateHeuristicPrescription(diagnosis: StudentWeaknessDiagnosis): Stu
   return {
     diagnosisSummary: `आपकी मुख्य कमजोरी "${weakName}" में पाई गई है। कुल ${diagnosis.totalWrong} गलतियों के कारण आपने -${bleed} अंक 1/3 नेगेटिव मार्किंग में गंवाए हैं।`,
     rootCauseAnalysis: diagnosis.impulseMistakesCount > 0
-      ? `आपके परीक्षण में ${diagnosis.impulseMistakesCount} प्रश्न 8 सेकंड से कम में बिना विकल्पों को पूरे पढ़े जल्दबाजी में गलत किए गए हैं। साथ ही 2 विकल्पों में 50-50 की स्थिति में गलत विकल्प चुनने की प्रवृत्ति अधिक है।`
-      : `अवधारणात्मक तथ्यों के बारीक अंतरों (खनिज, कालानुक्रम, 'नहीं है' वाले प्रश्न) में पुनरावृत्ति की कमी है।`,
+      ? `आपके परीक्षण में ${diagnosis.impulseMistakesCount} प्रश्न ${FAST_WRONG_THRESHOLD_SECONDS} सेकंड से कम में बिना विकल्पों को पूरे पढ़े जल्दबाजी में गलत किए गए हैं।${diagnosis.slowRecallCount > 0 ? ` साथ ही ${diagnosis.slowRecallCount} सही प्रश्नों में ${SLOW_RECALL_THRESHOLD_SECONDS}+ सेकंड लगे (स्लो रिकॉल)।` : " साथ ही 2 विकल्पों में 50-50 की स्थिति में गलत विकल्प चुनने की प्रवृत्ति अधिक है।"}`
+      : diagnosis.slowRecallCount > 0
+        ? `आपकी अवधारणाएँ सही हैं लेकिन ${diagnosis.slowRecallCount} प्रश्नों में ${SLOW_RECALL_THRESHOLD_SECONDS}+ सेकंड लगे — नियमित टाइमर अभ्यास से गति सुधरेगी।`
+        : `अवधारणात्मक तथ्यों के बारीक अंतरों (खनिज, कालानुक्रम, 'नहीं है' वाले प्रश्न) में पुनरावृत्ति की कमी है।`,
     negativeMarksImpactAdvice: `यदि आप उन प्रश्नों में अंधाधुंध तुक्का लगाना बंद कर दें जहाँ आप 2 विकल्पों में भी आश्वस्त नहीं हैं, तो आपकी नेट मेरिट में तुरंत +${Math.round(bleed + 4)} अंकों का सीधा उछाल आएगा।`,
     dailySteps: generateHeuristicSteps(diagnosis),
     targetRemedialQuestionsCount: Math.min(20, Math.max(10, diagnosis.totalWrong)),
@@ -560,24 +616,169 @@ export function createRemedialTestSession(
   };
 }
 
+export type TargetedAISessionKind =
+  | "weak_topic"
+  | "due_revision"
+  | "fast_wrong"
+  | "bookmark_tag";
+
 /**
- * Cache persistence
+ * Builds a focused 1-click MCQSession directly from DishaUserSnapshot signals.
  */
-export function saveCachedPrescription(prescription: StudentAIPrescription): void {
+export function createTargetedAISession(
+  kind: TargetedAISessionKind,
+  options: {
+    questions: Question[];
+    progressStore: ProgressStore;
+    snapshot: DishaUserSnapshot;
+    topicId?: string;
+    bookmarkTag?: BookmarkReasonTag;
+    maxQuestions?: number;
+  }
+): MCQSession | null {
+  const { questions, progressStore, snapshot, topicId, bookmarkTag, maxQuestions = 15 } = options;
+  const qMap = new Map<string, Question>();
+  for (const q of questions) {
+    if (q && q.id) qMap.set(q.id, q);
+  }
+
+  const resolveQuestions = (ids: string[]): Question[] => {
+    const out: Question[] = [];
+    const seen = new Set<string>();
+    for (const id of ids) {
+      if (seen.has(id)) continue;
+      const q = qMap.get(id);
+      if (q) {
+        seen.add(id);
+        out.push(q);
+      }
+      if (out.length >= maxQuestions) break;
+    }
+    return out;
+  };
+
+  if (kind === "due_revision") {
+    const selected = resolveQuestions(snapshot.dueQuestionIds);
+    if (selected.length === 0) return null;
+    return {
+      title: "Due Today Revision",
+      subtitle: `${selected.length} Spaced-Repetition Questions Due`,
+      questionIds: selected.map((q) => q.id),
+      extraQuestions: selected,
+      source: "custom-smart",
+      testType: "custom_smart",
+      isExamSimulation: false,
+    };
+  }
+
+  if (kind === "fast_wrong") {
+    const selected = resolveQuestions(snapshot.fastWrongQuestionIds);
+    if (selected.length === 0) return null;
+    return {
+      title: "Fast Mistakes Drill (<10s)",
+      subtitle: `${selected.length} Hasty Wrong Questions • Read Carefully`,
+      questionIds: selected.map((q) => q.id),
+      extraQuestions: selected,
+      source: "custom-smart",
+      testType: "custom_smart",
+      isExamSimulation: false,
+    };
+  }
+
+  if (kind === "bookmark_tag") {
+    const targetTag = bookmarkTag || snapshot.topBookmarkTag;
+    const matched = questions.filter((q) => {
+      const p = progressStore[q.id];
+      if (!p?.bookmarked) return false;
+      return targetTag ? p.bookmarkTag === targetTag : true;
+    });
+    const selected = matched.slice(0, maxQuestions);
+    if (selected.length === 0) return null;
+    const meta = targetTag ? getBookmarkTagMeta(targetTag) : null;
+    return {
+      title: meta ? `${meta.labelEn} Revision` : "Bookmarked Revision",
+      subtitle: `${selected.length} Saved Questions${meta ? ` • ${meta.labelHi}` : ""}`,
+      questionIds: selected.map((q) => q.id),
+      extraQuestions: selected,
+      source: "all-wrong",
+      testType: "custom_smart",
+      isExamSimulation: false,
+    };
+  }
+
+  // kind === "weak_topic"
+  const targetTopicId =
+    topicId ||
+    snapshot.criticalWeakTopics[0]?.id ||
+    snapshot.borderlineTopics[0]?.id;
+  if (!targetTopicId) return null;
+
+  const topicMeta =
+    snapshot.criticalWeakTopics.find((t) => t.id === targetTopicId) ||
+    snapshot.borderlineTopics.find((t) => t.id === targetTopicId);
+
+  const topicQuestions = questions.filter(
+    (q) => q.topicId === targetTopicId || q.chapterId === targetTopicId
+  );
+  if (topicQuestions.length === 0) return null;
+
+  const ordered = [...topicQuestions].sort((a, b) => {
+    const pa = progressStore[a.id];
+    const pb = progressStore[b.id];
+    const wa = pa?.status === "wrong" ? 0 : 1;
+    const wb = pb?.status === "wrong" ? 0 : 1;
+    if (wa !== wb) return wa - wb;
+    return (pb?.wrongCount || 0) - (pa?.wrongCount || 0);
+  });
+  const selected = ordered.slice(0, maxQuestions);
+
+  return {
+    title: `${topicMeta?.name || "Weak Topic"} • Fix Drill`,
+    subtitle: `${selected.length} Priority Questions • Wrong Items First`,
+    questionIds: selected.map((q) => q.id),
+    extraQuestions: selected,
+    source: "topic",
+    topicId: targetTopicId,
+    testType: "custom_smart",
+    isExamSimulation: false,
+  };
+}
+
+/**
+ * Cache persistence (optionally scoped by userId + dataSignature to prevent stale cross-user results)
+ */
+interface ScopedPrescriptionCache {
+  scope?: string;
+  prescription: StudentAIPrescription;
+}
+
+export function saveCachedPrescription(
+  prescription: StudentAIPrescription,
+  scope?: string
+): void {
   try {
     if (typeof localStorage !== "undefined") {
-      localStorage.setItem(PRESCRIPTION_CACHE_KEY, JSON.stringify(prescription));
+      const payload: ScopedPrescriptionCache = { scope, prescription };
+      localStorage.setItem(PRESCRIPTION_CACHE_KEY, JSON.stringify(payload));
     }
   } catch {}
 }
 
-export function loadCachedPrescription(): StudentAIPrescription | null {
+export function loadCachedPrescription(expectedScope?: string): StudentAIPrescription | null {
   try {
     if (typeof localStorage !== "undefined") {
       const raw = localStorage.getItem(PRESCRIPTION_CACHE_KEY);
-      if (raw) {
-        return JSON.parse(raw) as StudentAIPrescription;
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as ScopedPrescriptionCache | StudentAIPrescription;
+      if (parsed && typeof parsed === "object" && "prescription" in parsed) {
+        if (expectedScope && parsed.scope !== expectedScope) {
+          return null;
+        }
+        return parsed.prescription;
       }
+      // Legacy un-scoped cache format
+      if (expectedScope) return null;
+      return parsed as StudentAIPrescription;
     }
   } catch {}
   return null;

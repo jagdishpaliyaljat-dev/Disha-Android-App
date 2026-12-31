@@ -9,11 +9,14 @@ import { loadUserProfile } from "./userProfileStorage";
 
 export type AIFeedbackRating = "up" | "down";
 export type AIFeedbackSurface = "ai_tutor" | "video_notes";
+export type AIFeedbackReason = "too_short" | "wrong_fact" | "need_trick" | "need_hindi";
 
 export interface AIFeedbackEntry {
   targetId: string;
   surface: AIFeedbackSurface;
   rating: AIFeedbackRating;
+  reason?: AIFeedbackReason;
+  intent?: string;
   updatedAt: string;
 }
 
@@ -95,10 +98,19 @@ export function getAIFeedback(
   return map[`${surface}:${targetId}`]?.rating ?? null;
 }
 
+export function getAIFeedbackEntry(
+  surface: AIFeedbackSurface,
+  targetId: string
+): AIFeedbackEntry | null {
+  const map = readMap();
+  return map[`${surface}:${targetId}`] ?? null;
+}
+
 export function setAIFeedback(
   surface: AIFeedbackSurface,
   targetId: string,
-  rating: AIFeedbackRating | null
+  rating: AIFeedbackRating | null,
+  meta?: { reason?: AIFeedbackReason; intent?: string }
 ): AIFeedbackRating | null {
   const map = readMap();
   const key = `${surface}:${targetId}`;
@@ -108,10 +120,17 @@ export function setAIFeedback(
     syncFeedbackToCloud(surface, targetId, null);
     return null;
   }
+  const existing = map[key];
   const entry: AIFeedbackEntry = {
     targetId,
     surface,
     rating,
+    ...(rating === "down" && (meta?.reason || existing?.reason)
+      ? { reason: meta?.reason ?? existing?.reason }
+      : {}),
+    ...(meta?.intent || existing?.intent
+      ? { intent: meta?.intent ?? existing?.intent }
+      : {}),
     updatedAt: new Date().toISOString(),
   };
   map[key] = entry;
