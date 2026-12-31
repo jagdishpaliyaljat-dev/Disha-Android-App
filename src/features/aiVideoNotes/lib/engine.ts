@@ -435,7 +435,7 @@ export async function estimateVideoNotesPlan(
       signal
     )
     const chunkCount = typeof plan.chunkCount === 'number' && plan.chunkCount > 0 ? Math.floor(plan.chunkCount) : 0
-    const chunkMinutes = typeof plan.chunkMinutes === 'number' && plan.chunkMinutes > 0 ? Math.floor(plan.chunkMinutes) : 12
+    const chunkMinutes = typeof plan.chunkMinutes === 'number' && plan.chunkMinutes > 0 ? Math.floor(plan.chunkMinutes) : 10
     const durationSec =
       typeof plan.durationSec === 'number' && plan.durationSec > 0
         ? Math.floor(plan.durationSec)
@@ -487,8 +487,17 @@ export async function estimateVideoNotesPlan(
 export interface ChunkPersistenceHooks {
   /** Pre-completed raw JSON chunks recovered from a previous interrupted job. */
   initialChunks?: Record<number, Record<string, unknown>>
+  /** Chunking mode that produced initialChunks — prevents mixing transcript and video_slice offsets. */
+  initialChunkMode?: VideoChunkMode
+  /** Slice length (seconds) that produced initialChunks. */
+  initialSliceSeconds?: number
   /** Fired immediately whenever a new chunk finishes so it can be persisted. */
-  onChunkComplete?: (chunkIndex: number, totalChunks: number, raw: Record<string, unknown>) => void
+  onChunkComplete?: (
+    chunkIndex: number,
+    totalChunks: number,
+    raw: Record<string, unknown>,
+    meta?: { chunkMode: VideoChunkMode; sliceSeconds?: number }
+  ) => void
   /** Optional known duration in seconds from pre-generation estimate. */
   estimatedDurationSec?: number
 }
@@ -571,8 +580,17 @@ export async function generateNotesViaGateway(
     durationSec: 0
   })
   const cachedEstimate = estimateCache.get(input.videoId)
+  const hintDurationSec =
+    chunkHooks?.estimatedDurationSec && chunkHooks.estimatedDurationSec > 0
+      ? Math.floor(chunkHooks.estimatedDurationSec)
+      : 0
   const canUseCachedPlan = Boolean(
-    cachedEstimate && cachedEstimate.exp > Date.now() && cachedEstimate.value.chunkMode
+    cachedEstimate &&
+      cachedEstimate.exp > Date.now() &&
+      cachedEstimate.value.chunkMode &&
+      cachedEstimate.value.geminiAvailable !== false &&
+      !(hintDurationSec > 0 && cachedEstimate.value.durationSec === 0) &&
+      !(hintDurationSec > 0 && cachedEstimate.value.chunkMode === 'probe_slice')
   )
   const planPromise: Promise<GatewayPayload | null> = canUseCachedPlan
     ? Promise.resolve({
@@ -589,9 +607,7 @@ export async function generateNotesViaGateway(
         {
           ...makeBaseBody(placeholderPrompt),
           mode: 'plan',
-          ...(chunkHooks?.estimatedDurationSec && chunkHooks.estimatedDurationSec > 0
-            ? { durationSec: Math.floor(chunkHooks.estimatedDurationSec) }
-            : {}),
+          ...(hintDurationSec > 0 ? { durationSec: hintDurationSec } : {}),
         },
         input.signal
       ).catch((err) => {
@@ -602,9 +618,7 @@ export async function generateNotesViaGateway(
   const [meta, plan] = await Promise.all([metaPromise, planPromise])
   const knownDurationSec =
     (typeof plan?.durationSec === 'number' && plan.durationSec > 0 ? Math.floor(plan.durationSec) : 0) ||
-    (chunkHooks?.estimatedDurationSec && chunkHooks.estimatedDurationSec > 0
-      ? Math.floor(chunkHooks.estimatedDurationSec)
-      : 0)
+    hintDurationSec
   const sliceSeconds =
     typeof plan?.sliceSeconds === 'number' && plan.sliceSeconds >= MIN_VIDEO_SLICE_SECONDS
       ? Math.floor(plan.sliceSeconds)
@@ -618,6 +632,14 @@ export async function generateNotesViaGateway(
       : plan?.hasCaptions && typeof plan.chunkCount === 'number' && plan.chunkCount > 0
         ? 'transcript'
         : 'full'
+  // Only reuse saved partial chunks if they came from the exact same mode & slice size.
+  const canReusePartials =
+    Boolean(chunkHooks?.initialChunks) &&
+    (!chunkHooks?.initialChunkMode || chunkHooks.initialChunkMode === effectiveChunkMode) &&
+    (effectiveChunkMode === 'transcript' ||
+      !chunkHooks?.initialSliceSeconds ||
+      chunkHooks.initialSliceSeconds === sliceSeconds)
+  const savedMap = canReusePartials ? chunkHooks?.initialChunks : undefined
   const fullPrompt = buildNotesPrompt({
     language,
     style,
@@ -645,8 +667,6 @@ export async function generateNotesViaGateway(
     const pendingIndices: number[] = []
     let reusedCount = 0
 
-    // Reuse any valid chunks recovered from an interrupted previous run.
-    const savedMap = chunkHooks?.initialChunks
     for (let idx = 0; idx < total; idx++) {
       const recovered = savedMap?.[idx]
       if (recovered && typeof recovered === 'object' && !Array.isArray(recovered)) {
@@ -674,13 +694,17 @@ export async function generateNotesViaGateway(
       subTotal: number,
       depth: number
     ): Promise<Record<string, unknown>> => {
+      const scopedPrompt =
+        subTotal > 1
+          ? `${chunkPrompt}\n\nSUB-PART FOCUS: This is sub-part ${subIndex + 1} of ${subTotal} of chunk ${idx + 1}. Keep notes concise and extract only questions/facts in this sub-part.`
+          : chunkPrompt
       let lastErr: unknown
       for (let attempt = 0; attempt < 2; attempt++) {
         if (input.signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
         try {
           const chunkPayload = await gatewayPost(
             {
-              ...makeBaseBody(chunkPrompt),
+              ...makeBaseBody(scopedPrompt),
               mode: 'chunk',
               chunkIndex: idx,
               chunkCount: total,
@@ -728,7 +752,7 @@ export async function generateNotesViaGateway(
         try {
           const chunkRaw = await runTranscriptSubChunk(idx, chunkPrompt, 0, 1, 0)
           raws[idx] = chunkRaw
-          chunkHooks?.onChunkComplete?.(idx, total, chunkRaw)
+          chunkHooks?.onChunkComplete?.(idx, total, chunkRaw, { chunkMode: 'transcript' })
         } catch (err) {
           if (input.signal?.aborted || (err instanceof AppError && err.code === 'API_KEY_INVALID')) {
             throw err
@@ -744,7 +768,7 @@ export async function generateNotesViaGateway(
       await Promise.all(Array.from({ length: workerCount }, () => worker()))
     }
     const goodRaws = raws.filter((r): r is Record<string, unknown> => r !== null)
-    const minRequired = total >= 3 ? Math.ceil(total * 0.7) : total
+    const minRequired = total >= 4 ? Math.ceil(total * 0.7) : total
     if (goodRaws.length < minRequired) {
       throw chunkErrors[0] || new AppError('AI_FAILED', 'Notes generate nahi ho sake. Dobara try karo.')
     }
@@ -765,22 +789,29 @@ export async function generateNotesViaGateway(
     startSec: number,
     endSec: number,
     slicePrompt: string,
-    depth: number
+    depth: number,
+    options: { allowEndReached: boolean; signal?: AbortSignal }
   ): Promise<{ endReached: boolean; raw: Record<string, unknown> | null }> => {
+    const activeSignal = options.signal ?? input.signal
+    const scopedPrompt =
+      depth > 0
+        ? `${slicePrompt}\n\nSUB-SLICE FOCUS: Keep notes concise and cover ONLY the ${Math.floor(startSec / 60)}m${startSec % 60}s–${Math.floor(endSec / 60)}m${endSec % 60}s window.`
+        : slicePrompt
     let lastErr: unknown
     for (let attempt = 0; attempt < 2; attempt++) {
-      if (input.signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
+      if (activeSignal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
       try {
         const res = await gatewayPost(
           {
-            ...makeBaseBody(slicePrompt),
+            ...makeBaseBody(scopedPrompt),
             mode: 'video_slice',
             startSec,
             endSec,
+            ...(options.allowEndReached ? { allowEndReached: true } : {}),
           },
-          input.signal
+          activeSignal
         )
-        if (res.endReached) {
+        if (options.allowEndReached && res.endReached) {
           return { endReached: true, raw: null }
         }
         return { endReached: false, raw: parseGatewayJson(res.text) }
@@ -789,15 +820,16 @@ export async function generateNotesViaGateway(
         const isSliceUnsupported = Boolean((err as { sliceUnsupported?: boolean })?.sliceUnsupported)
         const nonRetryable =
           isSliceUnsupported ||
+          activeSignal?.aborted ||
           (err instanceof AppError && (err.code === 'API_KEY_INVALID' || err.code === 'UNAVAILABLE'))
         if (nonRetryable) throw err
         // Auto-halve slice length on timeout/truncation (8 -> 4 -> 2 min)
         if (err instanceof RetryableSliceError && endSec - startSec > MIN_VIDEO_SLICE_SECONDS && depth < 3) {
           const mid = Math.floor((startSec + endSec) / 2)
           onNotice?.(`वीडियो का ${Math.floor(startSec / 60)}–${Math.ceil(endSec / 60)} मिनट वाला हिस्सा छोटा करके प्रोसेस किया जा रहा है...`)
-          const left = await runVideoSliceAdaptive(startSec, mid, slicePrompt, depth + 1)
+          const left = await runVideoSliceAdaptive(startSec, mid, slicePrompt, depth + 1, options)
           if (left.endReached) return left
-          const right = await runVideoSliceAdaptive(mid, endSec, slicePrompt, depth + 1)
+          const right = await runVideoSliceAdaptive(mid, endSec, slicePrompt, depth + 1, options)
           const pieces = [left.raw, right.raw].filter((r): r is Record<string, unknown> => r !== null)
           return {
             endReached: false,
@@ -825,7 +857,6 @@ export async function generateNotesViaGateway(
     const pendingIndices: number[] = []
     let reusedCount = 0
 
-    const savedMap = chunkHooks?.initialChunks
     for (let idx = 0; idx < total; idx++) {
       const recovered = savedMap?.[idx]
       if (recovered && typeof recovered === 'object' && !Array.isArray(recovered)) {
@@ -844,13 +875,17 @@ export async function generateNotesViaGateway(
       onNotice?.(`बड़ा वीडियो मिला — ${total} छोटे हिस्सों में बिना टाइमआउट नोट्स बन रहे हैं!`)
     }
 
+    const sliceAbortController = new AbortController()
+    const onParentAbort = () => sliceAbortController.abort()
+    input.signal?.addEventListener('abort', onParentAbort, { once: true })
+
     const sliceErrors: unknown[] = []
     let nextQueuePos = 0
     const workerCount = Math.min(CHUNK_CONCURRENCY, Math.max(1, pendingIndices.length))
 
     const worker = async () => {
       while (true) {
-        if (fallbackToFullFromSlice) return
+        if (fallbackToFullFromSlice || sliceAbortController.signal.aborted) return
         if (input.signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
         const qPos = nextQueuePos++
         if (qPos >= pendingIndices.length) return
@@ -866,16 +901,25 @@ export async function generateNotesViaGateway(
           chunkContext: { index: idx, total }
         })
         try {
-          const result = await runVideoSliceAdaptive(startSec, endSec, slicePrompt, 0)
+          const result = await runVideoSliceAdaptive(startSec, endSec, slicePrompt, 0, {
+            allowEndReached: false,
+            signal: sliceAbortController.signal,
+          })
+          if (fallbackToFullFromSlice || sliceAbortController.signal.aborted) return
           if (result.raw) {
             raws[idx] = result.raw
-            chunkHooks?.onChunkComplete?.(idx, total, result.raw)
+            chunkHooks?.onChunkComplete?.(idx, total, result.raw, {
+              chunkMode: 'video_slice',
+              sliceSeconds,
+            })
           }
         } catch (err) {
           if ((err as { sliceUnsupported?: boolean })?.sliceUnsupported) {
             fallbackToFullFromSlice = true
+            sliceAbortController.abort()
             return
           }
+          if (fallbackToFullFromSlice) return
           if (
             input.signal?.aborted ||
             (err instanceof AppError && (err.code === 'API_KEY_INVALID' || err.code === 'UNAVAILABLE'))
@@ -884,17 +928,25 @@ export async function generateNotesViaGateway(
           }
           sliceErrors.push(err)
         }
+        if (fallbackToFullFromSlice) return
         doneCount++
         onProgress?.(doneCount, total)
       }
     }
 
-    if (pendingIndices.length > 0) {
-      await Promise.all(Array.from({ length: workerCount }, () => worker()))
+    try {
+      if (pendingIndices.length > 0) {
+        await Promise.all(Array.from({ length: workerCount }, () => worker()))
+      }
+    } catch (err) {
+      if (!fallbackToFullFromSlice) throw err
+    } finally {
+      input.signal?.removeEventListener('abort', onParentAbort)
     }
+
     if (!fallbackToFullFromSlice) {
       const goodRaws = raws.filter((r): r is Record<string, unknown> => r !== null)
-      const minRequired = total >= 3 ? Math.ceil(total * 0.7) : total
+      const minRequired = total >= 4 ? Math.ceil(total * 0.7) : total
       if (goodRaws.length < minRequired) {
         throw sliceErrors[0] || new AppError('AI_FAILED', 'Notes generate nahi ho sake. Dobara try karo.')
       }
@@ -914,9 +966,7 @@ export async function generateNotesViaGateway(
   // ---- Mode 3: Captionless progressive slice probing (when duration is unknown) ----
   if (effectiveChunkMode === 'probe_slice' && !fallbackToFullFromSlice) {
     const raws: Record<string, unknown>[] = []
-    const savedMap = chunkHooks?.initialChunks
-    let lastEndSec = 0
-    onNotice?.('वीडियो को छोटे हिस्सों में प्रोसेस किया जा रहा है ताकि टाइमआउट न हो...')
+    onNotice?.('वीडियो की अवधि अज्ञात है — क्रम से छोटे हिस्सों में प्रोसेस किया जा रहा है...')
 
     for (let idx = 0; idx < MAX_PROBE_SLICES; idx++) {
       if (input.signal?.aborted) throw new AppError('AI_FAILED', 'Generation cancelled')
@@ -925,8 +975,7 @@ export async function generateNotesViaGateway(
       const recovered = savedMap?.[idx]
       if (recovered && typeof recovered === 'object' && !Array.isArray(recovered)) {
         raws.push(recovered)
-        lastEndSec = endSec
-        onProgress?.(idx + 1, idx + 2)
+        onProgress?.(idx + 1, 0)
         continue
       }
       const slicePrompt = buildNotesPrompt({
@@ -938,14 +987,18 @@ export async function generateNotesViaGateway(
         durationSec: 0,
         chunkContext: { index: idx, total: Math.max(idx + 2, 2) }
       })
-      onProgress?.(idx, Math.max(idx + 1, 2))
+      onProgress?.(idx + 1, 0)
       try {
-        const res = await runVideoSliceAdaptive(startSec, endSec, slicePrompt, 0)
+        const res = await runVideoSliceAdaptive(startSec, endSec, slicePrompt, 0, {
+          allowEndReached: true,
+        })
         if (res.endReached) break
         if (res.raw) {
           raws.push(res.raw)
-          lastEndSec = endSec
-          chunkHooks?.onChunkComplete?.(idx, idx + 1, res.raw)
+          chunkHooks?.onChunkComplete?.(idx, 0, res.raw, {
+            chunkMode: 'probe_slice',
+            sliceSeconds,
+          })
         }
       } catch (err) {
         if ((err as { sliceUnsupported?: boolean })?.sliceUnsupported) {
@@ -959,12 +1012,10 @@ export async function generateNotesViaGateway(
         ) {
           throw err
         }
-        // If we already collected earlier slices and hit a persistent error later, stop gracefully if substantial notes exist.
         if (raws.length === 0) throw err
-        onNotice?.(`वीडियो का आख़िरी छोटा हिस्सा स्किप हुआ, बाकी ${raws.length} हिस्सों के नोट्स तैयार हैं!`)
+        onNotice?.(`नेटवर्क/लिमिट के कारण ${raws.length} हिस्सों के बाद रुका — बाकी बने हुए नोट्स सुरक्षित हैं।`)
         break
       }
-      onProgress?.(idx + 1, idx + 2)
     }
 
     if (!fallbackToFullFromSlice) {
@@ -973,7 +1024,7 @@ export async function generateNotesViaGateway(
       }
       const notes = normalizeGeneratedNotes(
         mergeChunkRaws(raws, typeof mcqCount === 'number' ? mcqCount : undefined),
-        { ...normalizeOpts, durationSec: normalizeOpts.durationSec || lastEndSec }
+        { ...normalizeOpts, durationSec: normalizeOpts.durationSec || 0 }
       )
       assertNotes(notes)
       onProgress?.(raws.length, raws.length)
@@ -981,9 +1032,15 @@ export async function generateNotesViaGateway(
     }
   }
 
-  // Fallback (legacy server or non-Gemini pool): one-shot gateway call.
+  // Fallback (legacy server, non-Gemini pool, or VIDEO_SLICE_UNSUPPORTED): one-shot gateway call.
   onProgress?.(0, 1)
-  const payload = await gatewayPost(baseBody, input.signal)
+  const payload = await gatewayPost(
+    {
+      ...baseBody,
+      ...(fallbackToFullFromSlice ? { afterSliceFallback: true } : {}),
+    },
+    input.signal
+  )
   const notes = normalizeGeneratedNotes(parseGatewayJson(payload.text), normalizeOpts)
   assertNotes(notes)
   onProgress?.(1, 1)

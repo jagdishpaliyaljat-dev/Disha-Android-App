@@ -29,6 +29,8 @@ export interface SavedPartialChunks {
   language: GenerateOptions['language']
   style: GenerateOptions['style']
   mcqCount: GenerateOptions['mcqCount']
+  chunkMode?: 'transcript' | 'video_slice' | 'probe_slice' | 'full'
+  sliceSeconds?: number
   totalChunks: number
   chunks: Record<number, Record<string, unknown>>
   updatedAt: number
@@ -406,10 +408,14 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
       } else {
         let partialNotice: string | null = null
         let recoveredChunks: Record<number, Record<string, unknown>> = {}
+        let recoveredChunkMode: SavedPartialChunks['chunkMode']
+        let recoveredSliceSeconds: number | undefined
         if (params.resumeFromPartial) {
           const existing = await getSavedPartialChunks(params.videoId, params.options)
           if (existing?.chunks && Object.keys(existing.chunks).length > 0) {
             recoveredChunks = { ...existing.chunks }
+            recoveredChunkMode = existing.chunkMode
+            recoveredSliceSeconds = existing.sliceSeconds
             const recoveredCount = Object.keys(recoveredChunks).length
             state = {
               ...state,
@@ -425,7 +431,9 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
           await clearSavedPartialChunks()
         }
 
-        const chunkBuffer: Record<number, Record<string, unknown>> = { ...recoveredChunks }
+        let activeBufferMode: SavedPartialChunks['chunkMode'] = recoveredChunkMode
+        let activeBufferSliceSec: number | undefined = recoveredSliceSeconds
+        let chunkBuffer: Record<number, Record<string, unknown>> = { ...recoveredChunks }
         const notes = await generateNotesViaGateway(
           {
             videoId: params.videoId,
@@ -471,14 +479,27 @@ export function startBackgroundVideoNotesJob(params: StartVideoNotesJobParams): 
           },
           {
             initialChunks: Object.keys(recoveredChunks).length > 0 ? recoveredChunks : undefined,
+            initialChunkMode: recoveredChunkMode,
+            initialSliceSeconds: recoveredSliceSeconds,
             estimatedDurationSec: params.estimatedDurationSec,
-            onChunkComplete: (chunkIndex, totalChunks, raw) => {
+            onChunkComplete: (chunkIndex, totalChunks, raw, meta) => {
+              if (
+                meta?.chunkMode &&
+                ((activeBufferMode && activeBufferMode !== meta.chunkMode) ||
+                  (activeBufferSliceSec && meta.sliceSeconds && activeBufferSliceSec !== meta.sliceSeconds))
+              ) {
+                chunkBuffer = {}
+              }
+              if (meta?.chunkMode) activeBufferMode = meta.chunkMode
+              if (meta?.sliceSeconds) activeBufferSliceSec = meta.sliceSeconds
               chunkBuffer[chunkIndex] = raw
               void kvSet(PARTIAL_CHUNKS_KV_KEY, {
                 videoId: params.videoId,
                 language: params.options.language,
                 style: params.options.style,
                 mcqCount: params.options.mcqCount,
+                chunkMode: activeBufferMode,
+                sliceSeconds: activeBufferSliceSec,
                 totalChunks,
                 chunks: { ...chunkBuffer },
                 updatedAt: Date.now(),

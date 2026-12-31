@@ -100,9 +100,10 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
 
   const applyAndroidForcePreset = () => {
     const existingMin = draft.updates.android.minSupportedVersion?.trim();
+    const isValidSemver = Boolean(existingMin && /^\d+\.\d+\.\d+$/.test(existingMin));
     const safeMin =
-      existingMin && compareSemver(existingMin, CURRENT_APP_VERSION) <= 0
-        ? existingMin
+      isValidSemver && compareSemver(existingMin!, CURRENT_APP_VERSION) <= 0
+        ? existingMin!
         : "1.0.50";
     const safeStoreUrl = draft.updates.android.storeUrl?.trim() || DEFAULT_PLAY_STORE_URL;
 
@@ -152,7 +153,23 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
       return;
     }
 
-    const pushActionUrl = draft.updates.android.storeUrl?.trim() || DEFAULT_PLAY_STORE_URL;
+    if (notifyOnSave && (!notifyTitle.trim() || !notifyMessage.trim())) {
+      triggerAdminToast(
+        "error",
+        "Notification Required",
+        "Push Alert भेजने के लिए Title और Message दोनों भरना ज़रूरी है।"
+      );
+      return;
+    }
+
+    const androidChanged =
+      JSON.stringify(draft.updates.android) !== JSON.stringify(config.updates.android);
+    const webChanged =
+      JSON.stringify(draft.updates.web) !== JSON.stringify(config.updates.web);
+    const pushActionUrl =
+      webChanged && !androidChanged
+        ? draft.updates.web.storeUrl?.trim() || undefined
+        : draft.updates.android.storeUrl?.trim() || DEFAULT_PLAY_STORE_URL;
 
     setIsSaving(true);
     const res = await saveUsersAppControl(
@@ -162,8 +179,8 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
       notifyOnSave
         ? {
             enabled: true,
-            title: notifyTitle,
-            message: notifyMessage,
+            title: notifyTitle.trim(),
+            message: notifyMessage.trim(),
             actionUrl: pushActionUrl,
           }
         : undefined
@@ -184,7 +201,9 @@ export const UpdatesRollbackPage: React.FC<Props> = ({ adminEmail = "admin" }) =
           "success",
           "Updates Saved",
           notifyOnSave
-            ? "App version rules updated व Play Store Push Alert भेजा गया।"
+            ? webChanged && !androidChanged
+              ? "App version rules updated व Web Push Alert भेजा गया।"
+              : `App version rules updated व v${draft.updates.android.latestVersion} Play Store Push Alert भेजा गया।`
             : "App version rules updated."
         );
       }

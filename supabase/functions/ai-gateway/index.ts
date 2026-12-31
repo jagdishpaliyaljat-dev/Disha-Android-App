@@ -1152,15 +1152,16 @@ async function fetchWatchPageInfo(videoId: string): Promise<{ durationSec: numbe
     }
     const html = await res.text();
     let durationSec = 0;
-    const lenMatch = /"lengthSeconds"\s*:\s*"(\d+)"/.exec(html) || /"approxDurationMs"\s*:\s*"(\d+)"/.exec(html);
-    if (lenMatch?.[1]) {
-      const parsedLen = Number(lenMatch[1]);
-      if (Number.isFinite(parsedLen) && parsedLen > 0) {
-        durationSec = lenMatch[0].includes("approxDurationMs")
-          ? Math.floor(parsedLen / 1000)
-          : Math.floor(parsedLen);
-      }
+    const vdLenMatch = /"videoDetails"\s*:\s*\{[\s\S]{0,1200}?"lengthSeconds"\s*:\s*"(\d+)"/.exec(html);
+    const approxMatch = !vdLenMatch ? /"approxDurationMs"\s*:\s*"(\d+)"/.exec(html) : null;
+    if (vdLenMatch?.[1]) {
+      const parsedLen = Number(vdLenMatch[1]);
+      if (Number.isFinite(parsedLen) && parsedLen > 0) durationSec = Math.floor(parsedLen);
+    } else if (approxMatch?.[1]) {
+      const parsedMs = Number(approxMatch[1]);
+      if (Number.isFinite(parsedMs) && parsedMs > 0) durationSec = Math.floor(parsedMs / 1000);
     }
+    if (durationSec > 16 * 3600) durationSec = 0;
     if (durationSec > 0) cacheDurationSec(videoId, durationSec);
     let captionUrl: string | null = null;
     const match = /"captionTracks"\s*:\s*(\[[\s\S]*?\])\s*,\s*"(?:audioTracks|translationLanguages|defaultAudioTrackIndex)"/.exec(html);
@@ -1179,13 +1180,17 @@ async function fetchWatchPageInfo(videoId: string): Promise<{ durationSec: numbe
   }
 }
 
-async function fetchVideoTranscriptAndDuration(videoId: string): Promise<{ transcript: string; durationSec: number }> {
+async function fetchVideoTranscriptAndDuration(
+  videoId: string,
+  options?: { needDuration?: boolean }
+): Promise<{ transcript: string; durationSec: number }> {
+  const needDuration = options?.needDuration !== false;
   const cache: Map<string, { text: string; exp: number }> =
     ((globalThis as any).__vnTranscriptCache ||= new Map());
   const hit = cache.get(videoId);
   const cachedDur = getCachedDurationSec(videoId);
   if (hit && hit.exp > Date.now()) {
-    if (hit.text.trim() || cachedDur !== null) {
+    if (!needDuration || hit.text.trim() || cachedDur !== null) {
       return { transcript: hit.text, durationSec: cachedDur || 0 };
     }
   }
@@ -1202,7 +1207,7 @@ async function fetchVideoTranscriptAndDuration(videoId: string): Promise<{ trans
     try {
       const listRes = await fetch(`https://www.youtube.com/api/timedtext?v=${encodeURIComponent(videoId)}&type=list`, {
         headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36" },
-        signal: AbortSignal.timeout(6_000),
+        signal: AbortSignal.timeout(5_000),
       });
       if (listRes.ok) {
         const xml = await listRes.text();
@@ -1214,19 +1219,23 @@ async function fetchVideoTranscriptAndDuration(videoId: string): Promise<{ trans
       console.warn(`[video_notes] timedtext list error for ${videoId}:`, String(err?.message || err));
     }
 
-    if (!baseUrl || knownDurationSec === 0) {
+    if (!baseUrl || (needDuration && knownDurationSec === 0)) {
       const playerInfo = await fetchYoutubePlayerInfo(videoId);
-      if (playerInfo.durationSec > 0) knownDurationSec = playerInfo.durationSec;
+      if (playerInfo.durationSec > 0 && playerInfo.durationSec <= 16 * 3600) {
+        knownDurationSec = playerInfo.durationSec;
+      }
       if (!baseUrl && playerInfo.captionUrl) baseUrl = playerInfo.captionUrl;
     }
 
-    if (!baseUrl || knownDurationSec === 0) {
+    if (!baseUrl || (needDuration && knownDurationSec === 0)) {
       const watchInfo = await fetchWatchPageInfo(videoId);
-      if (watchInfo.durationSec > 0) knownDurationSec = watchInfo.durationSec;
+      if (watchInfo.durationSec > 0 && watchInfo.durationSec <= 16 * 3600) {
+        knownDurationSec = watchInfo.durationSec;
+      }
       if (!baseUrl && watchInfo.captionUrl) baseUrl = watchInfo.captionUrl;
     }
 
-    if (knownDurationSec === 0) {
+    if (needDuration && knownDurationSec === 0) {
       cacheDurationSec(videoId, 0);
     }
 
@@ -1237,7 +1246,7 @@ async function fetchVideoTranscriptAndDuration(videoId: string): Promise<{ trans
     const trackUrl = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}fmt=json3`;
     const trackRes = await fetch(trackUrl, {
       headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36" },
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(12_000),
     });
     if (!trackRes.ok) {
       console.warn(`[video_notes] timedtext track HTTP ${trackRes.status} for ${videoId}`);
@@ -1261,7 +1270,7 @@ async function fetchVideoTranscriptAndDuration(videoId: string): Promise<{ trans
 }
 
 async function fetchVideoTranscript(videoId: string): Promise<string> {
-  const { transcript } = await fetchVideoTranscriptAndDuration(videoId);
+  const { transcript } = await fetchVideoTranscriptAndDuration(videoId, { needDuration: false });
   return transcript;
 }
 
@@ -1304,16 +1313,26 @@ function splitTranscriptChunks(transcript: string, chunkMinutes = 10): string[] 
   return [...buckets.entries()].sort((a, b) => a[0] - b[0]).map(([, lines]) => lines.join("\n")).filter((c) => c.trim());
 }
 
-/** Deterministically splits a single chunk transcript into equal line sub-parts when auto-halving on timeout/MAX_TOKENS. */
+/** Deterministically splits a single chunk transcript into non-overlapping proportional sub-parts when auto-halving. */
 function sliceChunkSubPart(chunkText: string, subIndex: number, subTotal: number): string {
   if (subTotal <= 1) return chunkText;
+  const safeIdx = Math.min(subTotal - 1, Math.max(0, subIndex));
   const lines = chunkText.split("\n").filter((l) => l.trim());
-  if (lines.length <= 2) return chunkText;
-  const partSize = Math.ceil(lines.length / subTotal);
-  const start = Math.min(lines.length - 1, Math.max(0, subIndex * partSize));
-  const end = Math.min(lines.length, start + partSize);
-  const sliced = lines.slice(start, end).join("\n");
-  return sliced.trim() ? sliced : chunkText;
+  if (lines.length >= subTotal) {
+    const start = Math.floor((safeIdx * lines.length) / subTotal);
+    const end = Math.floor(((safeIdx + 1) * lines.length) / subTotal);
+    const sliced = lines.slice(start, end).join("\n");
+    if (sliced.trim()) return sliced;
+  }
+  // Fallback for very few very long lines: split by word count proportionally.
+  const words = chunkText.split(/\s+/).filter(Boolean);
+  if (words.length >= subTotal * 2) {
+    const start = Math.floor((safeIdx * words.length) / subTotal);
+    const end = Math.floor(((safeIdx + 1) * words.length) / subTotal);
+    const sliced = words.slice(start, end).join(" ");
+    if (sliced.trim()) return sliced;
+  }
+  return chunkText;
 }
 
 function videoIdFromAnyUrl(raw: string): string {
@@ -2325,7 +2344,7 @@ Deno.serve(async (req: Request) => {
     } else if (vnIsChunkCall) {
       const chunkBurst = await checkDistributedRateLimit(adminClient, {
         key: `fn:ai-gateway:video-notes-chunk:${vnRateKey}`,
-        limit: 120,
+        limit: 180,
         windowMs: CHAT_WINDOW_MS,
         fallbackMap: chatHits,
       });
@@ -2352,8 +2371,9 @@ Deno.serve(async (req: Request) => {
     const chargeVideoNotesCoin = async (chargeSuffix: string): Promise<{ spent: number; balance: number | null }> => {
       if (!vnChargeRequired) return { spent: 0, balance: vnCoinBalanceAfter };
       try {
-        const hourBucket = new Date().toISOString().slice(0, 13);
-        const refId = `${vnUser.id}:${vnVideoIdForCharge || "video"}:${chargeSuffix}:${hourBucket}`;
+        // Use UTC day bucket so retries, auto-halving, or resumes crossing an hour boundary never double-charge.
+        const dayBucket = new Date().toISOString().slice(0, 10);
+        const refId = `${vnUser.id}:${vnVideoIdForCharge || "video"}:${chargeSuffix}:${dayBucket}`;
         const { data: spendData, error: spendErr } = await adminClient.rpc("service_spend_coin_wallet", {
           p_user_id: vnUser.id,
           p_cost: 1,
@@ -2881,10 +2901,16 @@ Deno.serve(async (req: Request) => {
               const peekMsg = String(peek?.error?.message || "");
               const isKey400 = /api key not valid|api_key_invalid|api key expired|api_key_service_blocked/i.test(peekMsg);
               const isMetaUnsupported = /video_?metadata|unknown name|cannot find field|not supported for youtube/i.test(peekMsg);
-              const isOffsetPastEnd = startSec > 0 && !isMetaUnsupported && /offset|duration|length|out of range|start_?offset|invalid argument/i.test(peekMsg);
               const isToken400 = /exceeds the maximum number of tokens|input token count|context length/i.test(peekMsg);
+              const isStrictOffsetPastEnd =
+                body.allowEndReached === true &&
+                startSec > 0 &&
+                !isKey400 &&
+                !isToken400 &&
+                !isMetaUnsupported &&
+                /(start_?offset|end_?offset|offset).*(exceed|beyond|out of range|greater than|past|invalid)|exceeds.*(?:video )?duration/i.test(peekMsg);
               const leftMs = VN_WALL_BUDGET_MS - (Date.now() - t0);
-              if (!isKey400 && !isToken400 && !isOffsetPastEnd && !isMetaUnsupported && leftMs >= 10_000) {
+              if (!isKey400 && !isToken400 && !isStrictOffsetPastEnd && !isMetaUnsupported && leftMs >= 10_000) {
                 sliceBody = makeSliceBody(false);
                 res = await fetch(geminiUrl, {
                   method: "POST",
@@ -2925,12 +2951,19 @@ Deno.serve(async (req: Request) => {
           const data = await res.json().catch(() => null);
           if (!res.ok) {
             const rawErrMsg = data?.error?.message || `Gemini HTTP ${res.status}`;
-            // If this Gemini model does not accept videoMetadata on YouTube URLs,
-            // try the next model without poisoning keys — and if none support it,
-            // signal VIDEO_SLICE_UNSUPPORTED so the client falls back cleanly.
-            if (
+            const isKeyErr = /api key not valid|api_key_invalid|api key expired|api_key_service_blocked/i.test(rawErrMsg);
+            const isTokenErr = /exceeds the maximum number of tokens|input token count|context length/i.test(rawErrMsg);
+            const isClearMetaUnsupported =
               res.status === 400 &&
-              /video_?metadata|unknown name|cannot find field|not supported for youtube/i.test(rawErrMsg)
+              /video_?metadata|unknown name|cannot find field|not supported for youtube/i.test(rawErrMsg);
+            const isClearlyUnavailableVideo =
+              /private|unlisted|unavailable|deleted|removed|live stream|age.?restricted|not found/i.test(rawErrMsg);
+            // If this Gemini model rejects videoMetadata (or returns a generic
+            // invalid-argument 400 on slice 0 after stripping thinkingConfig),
+            // signal 422 VIDEO_SLICE_UNSUPPORTED so the client falls back to full mode.
+            if (
+              isClearMetaUnsupported ||
+              (res.status === 400 && startSec === 0 && !isKeyErr && !isTokenErr && !isClearlyUnavailableVideo)
             ) {
               sliceMetaUnsupported = true;
               sliceLastError = rawErrMsg;
@@ -2939,14 +2972,15 @@ Deno.serve(async (req: Request) => {
               sliceLastStatus = 422;
               continue;
             }
-            // When probing beyond the real end of a video, Gemini returns 400
-            // INVALID_ARGUMENT for startOffset >= video length — treat cleanly
-            // as endReached so probe_slice completes without error.
+            // Only treat an explicit offset-past-end 400 as endReached when the
+            // caller is probing unknown video duration (allowEndReached === true).
             if (
               res.status === 400 &&
+              body.allowEndReached === true &&
               startSec > 0 &&
-              !/api key not valid|api_key_invalid|api key expired|api_key_service_blocked/i.test(rawErrMsg) &&
-              /offset|duration|length|out of range|start_?offset|invalid argument|exceeds/i.test(rawErrMsg)
+              !isKeyErr &&
+              !isTokenErr &&
+              /(start_?offset|end_?offset|offset).*(exceed|beyond|out of range|greater than|past|invalid)|exceeds.*(?:video )?duration/i.test(rawErrMsg)
             ) {
               return json({ endReached: true, startSec, endSec }, 200);
             }
@@ -3004,8 +3038,9 @@ Deno.serve(async (req: Request) => {
             queryType: "video_notes_chunk", prompt: `${vnPromptLabel}@${startSec}-${endSec}s`, responseText: text, usage,
             latencyMs: Date.now() - t0, status: "success", firstTokenMs: null, attempts: 1,
           });
-          // Charge once per 10-minute bucket so auto-halved slices never double-charge students.
-          const charge = await chargeVideoNotesCoin(`bucket_${Math.floor(startSec / 600)}`);
+          // Charge by ending 10-min bucket (Math.floor((endSec - 1) / 600)) so 8-min
+          // slices match 10 min = 1 Coin billing and auto-halved slices never double-charge.
+          const charge = await chargeVideoNotesCoin(`bucket_${Math.floor(Math.max(0, endSec - 1) / 600)}`);
           return json({
             text, model: mName, provider: "gemini", usage, serverTelemetryLogged,
             startSec, endSec, coinsSpent: charge.spent, coinBalance: charge.balance,
@@ -3024,7 +3059,7 @@ Deno.serve(async (req: Request) => {
         error: sliceLastError,
         ...(sliceVideoUnsupported
           ? { code: "VIDEO_UNSUPPORTED" }
-          : sliceMetaUnsupported
+          : sliceMetaUnsupported && sliceLastStatus === 422
             ? { code: "VIDEO_SLICE_UNSUPPORTED" }
             : sliceTruncated
               ? { code: "OUTPUT_TRUNCATED", retrySmaller: true }
@@ -3207,7 +3242,7 @@ Deno.serve(async (req: Request) => {
           queryType: "video_notes", prompt: vnPromptLabel, responseText: text, usage,
           latencyMs: Date.now() - t0, status: "success", firstTokenMs: null, attempts: 1,
         });
-        const charge = await chargeVideoNotesCoin("full");
+        const charge = await chargeVideoNotesCoin(body.afterSliceFallback === true ? "bucket_0" : "full");
         return json({ text, model: mName, provider: "gemini", usage, serverTelemetryLogged, coinsSpent: charge.spent, coinBalance: charge.balance }, 200);
       }
       if (stopAllCandidates) break;
@@ -3257,7 +3292,7 @@ Deno.serve(async (req: Request) => {
               queryType: "video_notes", prompt: vnPromptLabel, responseText: result.text, usage,
               latencyMs: Date.now() - t0, status: "success", firstTokenMs: null, attempts: 1,
             });
-            const charge = await chargeVideoNotesCoin("full");
+            const charge = await chargeVideoNotesCoin(body.afterSliceFallback === true ? "bucket_0" : "full");
             return json({ text: result.text, model: result.model, provider: candidate.provider, usage, serverTelemetryLogged, coinsSpent: charge.spent, coinBalance: charge.balance }, 200);
           } catch (err: any) {
             const st = Number(err?.status || 500);

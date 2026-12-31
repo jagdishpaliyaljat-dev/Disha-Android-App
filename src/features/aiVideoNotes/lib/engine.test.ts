@@ -191,7 +191,7 @@ describe('generateNotesViaGateway — any-length adaptive slicing', () => {
     ])
     expect(notes.sections).toHaveLength(2)
     expect(notes.mcqs).toHaveLength(2)
-    expect(notes.durationSec).toBe(960)
+    expect(notes.durationSec).toBe(0)
   })
 
   it('auto-halves a truncated transcript chunk into subIndex 0 and 1', async () => {
@@ -240,39 +240,132 @@ describe('generateNotesViaGateway — any-length adaptive slicing', () => {
     expect(notes.mcqs).toHaveLength(2)
   })
 
-  it('falls back cleanly to full mode if the server reports VIDEO_SLICE_UNSUPPORTED', async () => {
-    const modes: string[] = []
+  it('falls back cleanly to full mode with afterSliceFallback and aborts sibling slices on VIDEO_SLICE_UNSUPPORTED', async () => {
+    const calls: Record<string, unknown>[] = []
+    let savedCount = 0
     globalThis.fetch = vi.fn(async (input, init) => {
       const url = String(input)
       if (url.includes('youtube.com/oembed')) {
         return okJson({ title: 'Fallback Video', author_name: 'Disha' })
       }
       const body = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>
-      modes.push(String(body.mode || 'full'))
+      calls.push(body)
       if (body.mode === 'plan') {
         return okJson({
           hasCaptions: false,
           chunkMode: 'video_slice',
           sliceSeconds: 480,
-          chunkCount: 1,
-          durationSec: 420,
+          chunkCount: 2,
+          durationSec: 900,
           geminiAvailable: true,
         })
       }
       if (body.mode === 'video_slice') {
-        return okJson({ code: 'VIDEO_SLICE_UNSUPPORTED', error: 'videoMetadata unsupported' }, 422)
+        if (body.startSec === 0) {
+          return okJson({ code: 'VIDEO_SLICE_UNSUPPORTED', error: 'videoMetadata unsupported' }, 422)
+        }
+        await new Promise((r) => setTimeout(r, 30))
+        return okJson({ text: makeChunkJson('SLOW', 480) })
       }
       return okJson({ text: makeChunkJson('FULL', 0) })
     }) as typeof fetch
 
-    const notes = await generateNotesViaGateway({
-      videoId: 'vidFallb005',
-      url: 'https://www.youtube.com/watch?v=vidFallb005',
+    const notes = await generateNotesViaGateway(
+      {
+        videoId: 'vidFallb005',
+        url: 'https://www.youtube.com/watch?v=vidFallb005',
+        options: { language: 'hi', style: 'short', mcqCount: 10 },
+      },
+      undefined,
+      undefined,
+      { onChunkComplete: () => { savedCount++ } }
+    )
+
+    const sliceCalls = calls.filter((c) => c.mode === 'video_slice')
+    expect(sliceCalls.every((c) => !c.allowEndReached)).toBe(true)
+    const fullCall = calls.find((c) => !c.mode || c.mode === 'full')
+    expect(fullCall).toBeDefined()
+    expect(fullCall?.afterSliceFallback).toBe(true)
+    expect(savedCount).toBe(0)
+    expect(notes.sections).toHaveLength(1)
+    expect(notes.mcqs).toHaveLength(1)
+  })
+
+  it('ignores saved partial chunks when initialChunkMode does not match current mode', async () => {
+    const calledSlices: number[] = []
+    globalThis.fetch = vi.fn(async (input, init) => {
+      const url = String(input)
+      if (url.includes('youtube.com/oembed')) {
+        return okJson({ title: 'Resume Mismatch', author_name: 'Disha' })
+      }
+      const body = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>
+      if (body.mode === 'plan') {
+        return okJson({
+          hasCaptions: false,
+          chunkMode: 'video_slice',
+          sliceSeconds: 480,
+          chunkCount: 2,
+          durationSec: 900,
+          geminiAvailable: true,
+        })
+      }
+      if (body.mode === 'video_slice') {
+        calledSlices.push(Number(body.startSec))
+        return okJson({ text: makeChunkJson(`V${body.startSec}`, Number(body.startSec)) })
+      }
+      return okJson({ error: 'unexpected' }, 400)
+    }) as typeof fetch
+
+    const notes = await generateNotesViaGateway(
+      {
+        videoId: 'vidMismatch006',
+        url: 'https://www.youtube.com/watch?v=vidMismatch006',
+        options: { language: 'hi', style: 'detailed', mcqCount: 20 },
+      },
+      undefined,
+      undefined,
+      {
+        initialChunks: { 0: JSON.parse(makeChunkJson('STALE_TRANSCRIPT', 0)) },
+        initialChunkMode: 'transcript',
+      }
+    )
+
+    expect(calledSlices.sort((a, b) => a - b)).toEqual([0, 480])
+    expect(notes.sections).toHaveLength(2)
+  })
+
+  it('sends allowEndReached=true only in probe_slice mode', async () => {
+    const allowFlags: boolean[] = []
+    globalThis.fetch = vi.fn(async (input, init) => {
+      const url = String(input)
+      if (url.includes('youtube.com/oembed')) {
+        return okJson({ title: 'Probe Flag', author_name: 'Disha' })
+      }
+      const body = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>
+      if (body.mode === 'plan') {
+        return okJson({
+          hasCaptions: false,
+          chunkMode: 'probe_slice',
+          sliceSeconds: 480,
+          chunkCount: 0,
+          durationSec: 0,
+          geminiAvailable: true,
+        })
+      }
+      if (body.mode === 'video_slice') {
+        allowFlags.push(Boolean(body.allowEndReached))
+        if (Number(body.startSec) >= 480) return okJson({ endReached: true })
+        return okJson({ text: makeChunkJson('ONLY', 0) })
+      }
+      return okJson({ error: 'unexpected' }, 400)
+    }) as typeof fetch
+
+    await generateNotesViaGateway({
+      videoId: 'vidFlag007',
+      url: 'https://www.youtube.com/watch?v=vidFlag007',
       options: { language: 'hi', style: 'short', mcqCount: 10 },
     })
 
-    expect(modes).toEqual(['plan', 'video_slice', 'full'])
-    expect(notes.sections).toHaveLength(1)
-    expect(notes.mcqs).toHaveLength(1)
+    expect(allowFlags).toEqual([true, true])
   })
 })

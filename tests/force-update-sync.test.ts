@@ -145,7 +145,7 @@ describe('Force Update Sync: Admin UsersAppControl -> Student AppConfigService',
       updated_by: 'admin@disha.app',
     };
 
-    const fetched = await appConfigService.fetchFromCloud();
+    const fetched = await appConfigService.fetchFromCloud({ force: true });
     const check = checkAppUpdateStatus(CURRENT_APP_VERSION, fetched, 'android', fetched.centerVersions);
 
     expect(check.status).toBe('FORCE_UPDATE_REQUIRED');
