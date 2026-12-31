@@ -671,6 +671,10 @@ export async function saveUsersAppControl(
         // Non-blocking fallback — never overwrite live admob_config with stale browser state
       }
 
+      import("../../utils/r2PublishTrigger")
+        .then(({ scheduleR2Publish }) => scheduleR2Publish({ configOnly: true }))
+        .catch(() => {});
+
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("disha_app_config_center_updated", { detail: syncedLiveValue }));
       }

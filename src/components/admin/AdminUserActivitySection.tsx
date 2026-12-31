@@ -123,8 +123,21 @@ export const AdminUserActivitySection: React.FC<AdminUserActivitySectionProps> =
 
       if (funnelRes.error) throw funnelRes.error;
       setFunnel((funnelRes.data as UserFunnelData) || null);
-      setFeatures((featureRes.data as FeatureAdoptionRow[]) || []);
-      setTopUsers((usersRes.data as TopActiveUserRow[]) || []);
+      if (featureRes.error) {
+        console.warn("[AdminUserActivitySection] get_feature_adoption error:", featureRes.error.message);
+      }
+      if (usersRes.error) {
+        console.warn("[AdminUserActivitySection] get_top_active_users error:", usersRes.error.message);
+      }
+      const subErrors = [
+        featureRes.error ? `Feature Adoption: ${featureRes.error.message}` : null,
+        usersRes.error ? `Top Active Users: ${usersRes.error.message}` : null,
+      ].filter(Boolean);
+      if (subErrors.length > 0) {
+        setError(subErrors.join(" | "));
+      }
+      setFeatures(featureRes.error ? [] : ((featureRes.data as FeatureAdoptionRow[]) || []));
+      setTopUsers(usersRes.error ? [] : ((usersRes.data as TopActiveUserRow[]) || []));
     } catch (err: any) {
       setError(err?.message || "Could not load growth analytics. Please retry.");
     } finally {

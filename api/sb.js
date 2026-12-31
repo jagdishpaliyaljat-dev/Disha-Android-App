@@ -238,10 +238,10 @@ export default async function handler(req, res) {
       'rest/v1/pyq_papers',
       'rest/v1/pyq_folders',
       'rest/v1/subscription_plans',
-      'rest/v1/feature_access_rules',
+      'rest/v1/feature_access',
     ];
     if (isAnonGet && PUBLIC_CATALOG_REST_PREFIXES.some((p) => subPath === p || subPath.startsWith(`${p}?`))) {
-      res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=3600');
+      res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=60, stale-while-revalidate=120');
     } else if (method === 'GET' || method === 'HEAD') {
       res.setHeader('Cache-Control', 'no-store');
     }

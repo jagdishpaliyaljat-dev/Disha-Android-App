@@ -131,6 +131,9 @@ export async function savePDFConfigToCloud(
     if (error) {
       return { success: false, error: error.message };
     }
+    import("./r2PublishTrigger")
+      .then(({ scheduleR2Publish }) => scheduleR2Publish({ configOnly: true }))
+      .catch(() => {});
     return { success: true };
   } catch (err: any) {
     return { success: false, error: err?.message || "Failed to sync PDF config" };

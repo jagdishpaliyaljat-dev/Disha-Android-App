@@ -262,6 +262,34 @@ export const AdminTab: React.FC<AdminTabProps> = (props) => {
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onPublishStatus = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      if (!detail || detail.ok) return;
+      const errText =
+        detail.status === 503
+          ? "R2 publish token missing in Cloudflare Pages (GITHUB_DISPATCH_TOKEN)."
+          : detail.error || `R2 publish failed (HTTP ${detail.status || 0}).`;
+      triggerAdminToast("error", "CDN Publish Failed", errText);
+    };
+    const onLiveTestWarning = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      if (!detail) return;
+      triggerAdminToast(
+        "error",
+        "Cloud Save Warning",
+        `${detail.title || "Live test"}: ${detail.message || "Failed to sync to Supabase."}`
+      );
+    };
+    window.addEventListener("disha_r2_publish_status", onPublishStatus);
+    window.addEventListener("disha_live_test_cloud_warning", onLiveTestWarning);
+    return () => {
+      window.removeEventListener("disha_r2_publish_status", onPublishStatus);
+      window.removeEventListener("disha_live_test_cloud_warning", onLiveTestWarning);
+    };
+  }, []);
+
+  React.useEffect(() => {
     if (typeof document === "undefined") return;
     repairLeakedBodyScrollLock();
     const html = document.documentElement;

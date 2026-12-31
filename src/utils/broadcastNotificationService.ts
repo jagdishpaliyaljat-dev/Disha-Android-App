@@ -266,10 +266,17 @@ export async function sendBroadcastNotification(
               error: `Cloud sync failed: ${fallbackRes.errorMessage || "Request timed out"}`,
             };
           }
+          import("./r2PublishTrigger")
+            .then(({ scheduleR2Publish }) => scheduleR2Publish({ configOnly: true }))
+            .catch(() => {});
         } else {
           console.warn("[Broadcast] Supabase insert warning:", error.message);
           return { success: false, id, error: `Cloud sync failed: ${error.message}` };
         }
+      } else {
+        import("./r2PublishTrigger")
+          .then(({ scheduleR2Publish }) => scheduleR2Publish({ configOnly: true }))
+          .catch(() => {});
       }
 
       // Best-effort background FCM/Web push for Android & browser devices (unless caller handles push)

@@ -408,7 +408,7 @@ export async function getCachedQuestionsByTopic(topicId: string): Promise<Questi
       }
     }
 
-    // If topic bundle wasn't directly found, check global question bank
+    // If topic bundle wasn't directly found, check global question bank as a transient fallback (do not persist without r2Hash)
     if (!cached || cached.length === 0) {
       const allQuestions = await questionBankStore.getItem<Question[]>("bank:all_questions");
       if (Array.isArray(allQuestions) && allQuestions.length > 0) {
@@ -422,8 +422,6 @@ export async function getCachedQuestionsByTopic(topicId: string): Promise<Questi
         });
         if (matching.length > 0) {
           cached = deduplicateQuestionsList(matching);
-          // Cache this topic key for future direct hits
-          await questionBankStore.setItem(topicKey, cached);
         }
       }
     }
@@ -512,7 +510,7 @@ export async function fetchQuestionsCacheFirst(
         if (typeof navigator !== "undefined" && navigator.onLine && options?.remoteFetcher) {
           options.remoteFetcher("all").then((remoteQs) => {
             if (Array.isArray(remoteQs) && remoteQs.length > 0) {
-              saveQuestionsToCache(remoteQs, { topicId: "all", source: "supabase" }).catch(() => {});
+              saveQuestionsToCache(remoteQs, { topicId: "all", source: "supabase", replace: true }).catch(() => {});
             }
           }).catch(() => {});
         }
@@ -529,7 +527,11 @@ export async function fetchQuestionsCacheFirst(
           if (options?.remoteFetcher) {
             options.remoteFetcher(topicId).then((remoteQs) => {
               if (Array.isArray(remoteQs) && remoteQs.length > 0) {
-                saveQuestionsToCache(remoteQs, { topicId, source: "supabase" }).catch(() => {});
+                saveQuestionsToCache(remoteQs, { topicId, source: "supabase", replace: true }).then(() => {
+                  if (typeof window !== "undefined") {
+                    window.dispatchEvent(new CustomEvent("disha2020_topic_cache_updated", { detail: { topicId, count: remoteQs.length } }));
+                  }
+                }).catch(() => {});
               }
             }).catch(() => {});
           } else {
@@ -544,7 +546,12 @@ export async function fetchQuestionsCacheFirst(
                 const remoteHash = manifest.topicHashes[topicId];
                 const localHash = await getCachedTopicR2Hash(topicId);
                 if (!remoteHash) {
-                  if (localHash) await invalidateTopicCache(topicId);
+                  if (localHash) {
+                    await invalidateTopicCache(topicId);
+                    if (typeof window !== "undefined") {
+                      window.dispatchEvent(new CustomEvent("disha2020_topic_cache_updated", { detail: { topicId, count: 0 } }));
+                    }
+                  }
                   return;
                 }
                 if (localHash === remoteHash) return;
@@ -556,8 +563,14 @@ export async function fetchQuestionsCacheFirst(
                   );
                   await saveQuestionsToCache(fresh, { topicId, source: "sync", replace: true });
                   await setCachedTopicR2Hash(topicId, remoteHash);
+                  if (typeof window !== "undefined") {
+                    window.dispatchEvent(new CustomEvent("disha2020_topic_cache_updated", { detail: { topicId, count: fresh.length } }));
+                  }
                 } else if (Array.isArray(r2Rows) && r2Rows.length === 0) {
                   await invalidateTopicCache(topicId);
+                  if (typeof window !== "undefined") {
+                    window.dispatchEvent(new CustomEvent("disha2020_topic_cache_updated", { detail: { topicId, count: 0 } }));
+                  }
                 }
               } catch {}
             })();

@@ -181,7 +181,7 @@ function saveFeaturesLocally(features: Record<FeatureKey, AppFeatureItem>): void
 
 let inFlightCloudFetch: Promise<Record<FeatureKey, AppFeatureItem>> | null = null;
 let lastCloudFetchAt = 0;
-const CLOUD_FETCH_TTL_MS = 10 * 60_000;
+const CLOUD_FETCH_TTL_MS = 2 * 60_000;
 
 /**
  * Fetch latest features from Supabase app_settings table (deduplicated)
@@ -291,6 +291,9 @@ export async function saveAppFeaturesToCloud(
       }
 
       lastCloudFetchAt = Date.now();
+      import("./r2PublishTrigger")
+        .then(({ scheduleR2Publish }) => scheduleR2Publish({ configOnly: true }))
+        .catch(() => {});
 
       // 3. Best-effort broadcast update to live client instances (ensure channel is joined first)
       try {

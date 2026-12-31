@@ -134,7 +134,7 @@ export function clearDeletedBannerIds(): void {
 
 const BANNER_COLUMNS =
   "id,title,subtitle,badge,color,icon_name,action_label,action_tab,image_url,is_active,display_order,created_at,updated_at";
-const BANNER_FETCH_TTL_MS = 15 * 60 * 1000;
+const BANNER_FETCH_TTL_MS = 2 * 60 * 1000;
 const BANNER_LAST_FETCH_KEY = "disha_banners_last_fetch_ts";
 let lastBannerFetchTs = 0;
 let inFlightActiveBannersFetch: Promise<AppBanner[]> | null = null;

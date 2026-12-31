@@ -657,8 +657,47 @@ export async function fetchStudent360Profile(
 
       const quizAttempts = quizRes.status === 'fulfilled' && Array.isArray(quizRes.value.data) ? quizRes.value.data : [];
       const legacyAttempts = attemptsRes.status === 'fulfilled' && Array.isArray(attemptsRes.value.data) ? attemptsRes.value.data : [];
-      const normalizedAttempts = [
-        ...quizAttempts.map((a: any) => ({
+      const istDayKey = (iso?: string) => {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(d);
+      };
+      const normalizedLegacy = legacyAttempts.map((a: any) => {
+        const total = Number(a.total_questions || 0);
+        const correct = Number(a.score || 0);
+        return {
+          id: String(a.id),
+          title: a.topic_id || 'Practice Quiz',
+          subject: a.subject_id || 'General',
+          exam_type: undefined,
+          total_q: total,
+          correct_q: correct,
+          wrong_q: Math.max(0, total - correct),
+          score_pct: total > 0 ? Math.round((correct / total) * 1000) / 10 : 0,
+          duration_sec: Number(a.time_spent_seconds || 0),
+          platform: 'web',
+          created_at: a.created_at,
+        };
+      });
+      const legacyTimestampsByDay = new Map<string, number[]>();
+      for (const a of normalizedLegacy) {
+        const key = istDayKey(a.created_at);
+        const ts = Date.parse(a.created_at || '');
+        if (!key || !Number.isFinite(ts)) continue;
+        const arr = legacyTimestampsByDay.get(key) || [];
+        arr.push(ts);
+        legacyTimestampsByDay.set(key, arr);
+      }
+      const dedupedQuizAttempts = quizAttempts
+        .filter((a: any) => {
+          const key = istDayKey(a?.created_at);
+          const ts = Date.parse(a?.created_at || '');
+          const nearby = key ? legacyTimestampsByDay.get(key) : undefined;
+          if (!nearby || !Number.isFinite(ts)) return true;
+          return !nearby.some((lt) => Math.abs(lt - ts) <= 120_000);
+        })
+        .map((a: any) => ({
           id: String(a.id),
           title: a.topic_name || a.topic_id || 'Practice',
           subject: a.subject || 'General',
@@ -670,28 +709,18 @@ export async function fetchStudent360Profile(
           duration_sec: Number(a.duration_sec || 0),
           platform: a.platform || 'web',
           created_at: a.created_at,
-        })),
-        ...legacyAttempts.map((a: any) => {
-          const total = Number(a.total_questions || 0);
-          const correct = Number(a.score || 0);
-          return {
-            id: String(a.id),
-            title: a.topic_id || 'Practice Quiz',
-            subject: a.subject_id || 'General',
-            exam_type: undefined,
-            total_q: total,
-            correct_q: correct,
-            wrong_q: Math.max(0, total - correct),
-            score_pct: total > 0 ? Math.round((correct / total) * 1000) / 10 : 0,
-            duration_sec: Number(a.time_spent_seconds || 0),
-            platform: 'web',
-            created_at: a.created_at,
-          };
-        }),
-      ].sort((a, b) => Date.parse(b.created_at || '') - Date.parse(a.created_at || ''));
+        }));
+      const normalizedAttempts = [...normalizedLegacy, ...dedupedQuizAttempts].sort(
+        (a, b) => Date.parse(b.created_at || '') - Date.parse(a.created_at || '')
+      );
 
       const totalQ = normalizedAttempts.reduce((s, a) => s + a.total_q, 0);
       const totalC = normalizedAttempts.reduce((s, a) => s + a.correct_q, 0);
+      const todayIstKey = istDayKey(new Date().toISOString());
+      const todayQ = normalizedAttempts.reduce(
+        (sum, a) => (istDayKey(a.created_at) === todayIstKey ? sum + a.total_q : sum),
+        0
+      );
 
       const fallbackProfile: Student360Profile = {
         profile: {
@@ -730,11 +759,7 @@ export async function fetchStudent360Profile(
           total_attempts: normalizedAttempts.length,
           total_correct: totalC,
           total_questions: totalQ,
-          today_questions: quizAttempts.filter((a: any) => {
-            const ts = a?.created_at ? Date.parse(a.created_at) : 0;
-            const startOfToday = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime();
-            return ts >= startOfToday;
-          }).length,
+          today_questions: todayQ,
           accuracy_pct: totalQ > 0 ? Math.round((totalC / totalQ) * 1000) / 10 : 0,
         },
         mock_tests: mockRes.status === 'fulfilled' && Array.isArray(mockRes.value.data) ? mockRes.value.data : [],

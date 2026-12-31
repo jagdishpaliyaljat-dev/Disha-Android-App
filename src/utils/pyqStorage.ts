@@ -312,7 +312,7 @@ export async function deletePYQPaper(paperId: string): Promise<PYQPaper[]> {
 
 const PYQ_METADATA_COLUMNS =
   "id,title,hindi_title,exam_board,paper_year,exam_date,category,description,hindi_description,duration_minutes,total_marks,marks_per_question,negative_marking,question_count,pdf_url,official_key_released,is_published,attempt_stats,created_at,updated_at,folder_id,sort_order";
-const PYQ_FETCH_TTL_MS = 10 * 60 * 1000;
+const PYQ_FETCH_TTL_MS = 2 * 60 * 1000;
 const PYQ_LAST_FETCH_KEY = "disha_pyq_last_fetch_ts";
 let inFlightPYQFetch: Promise<PYQPaper[]> | null = null;
 let lastPYQFetchTs = 0;
@@ -344,28 +344,35 @@ export async function fetchPYQPapers(options?: { force?: boolean }): Promise<PYQ
   }
 
   inFlightPYQFetch = (async () => {
+    const localById = new Map<string, PYQPaper>();
+    for (const lp of localList) {
+      if (!deletedIds.has(lp.id)) localById.set(lp.id, lp);
+    }
+
+    const mergeAuthoritative = (cloudPapers: PYQPaper[]): PYQPaper[] =>
+      sortPYQPapers(
+        cloudPapers.map((cp) => {
+          const prev = localById.get(cp.id);
+          const sameVersion = Boolean(prev && prev.updatedAt && cp.updatedAt && prev.updatedAt === cp.updatedAt);
+          // Preserve lazily-fetched questions when refreshing metadata-only rows of the same version
+          const preservedQuestions =
+            cp.questions.length > 0
+              ? cp.questions
+              : prev && sameVersion && Array.isArray(prev.questions) && prev.questions.length > 0
+                ? prev.questions
+                : [];
+          return { ...cp, questions: preservedQuestions };
+        })
+      );
+
     // Try zero-egress Cloudflare R2 index first on non-forced loads
     if (!options?.force) {
       try {
         const { fetchR2PyqIndex } = await import("./r2CurriculumLoader");
         const r2Index = await fetchR2PyqIndex();
-        if (r2Index && Array.isArray(r2Index.papers) && r2Index.papers.length > 0) {
+        if (r2Index && Array.isArray(r2Index.papers)) {
           const cloudPapers = r2Index.papers.map(mapRowToPYQPaper).filter((p) => !deletedIds.has(p.id));
-          const mergedMap = new Map<string, PYQPaper>();
-          for (const lp of localList) {
-            if (!deletedIds.has(lp.id)) mergedMap.set(lp.id, lp);
-          }
-          for (const cp of cloudPapers) {
-            const prev = mergedMap.get(cp.id);
-            const preservedQuestions =
-              cp.questions.length > 0
-                ? cp.questions
-                : prev && Array.isArray(prev.questions) && prev.questions.length > 0
-                  ? prev.questions
-                  : [];
-            mergedMap.set(cp.id, { ...cp, questions: preservedQuestions });
-          }
-          const mergedList = sortPYQPapers(Array.from(mergedMap.values()));
+          const mergedList = mergeAuthoritative(cloudPapers);
           saveLocalPYQPapers(mergedList);
           lastPYQFetchTs = Date.now();
           try {
@@ -390,22 +397,7 @@ export async function fetchPYQPapers(options?: { force?: boolean }): Promise<PYQ
 
       if (!error && Array.isArray(data)) {
         const cloudPapers = data.map(mapRowToPYQPaper).filter((p) => !deletedIds.has(p.id));
-        const mergedMap = new Map<string, PYQPaper>();
-        for (const lp of localList) {
-          if (!deletedIds.has(lp.id)) mergedMap.set(lp.id, lp);
-        }
-        for (const cp of cloudPapers) {
-          const prev = mergedMap.get(cp.id);
-          // Preserve lazily-fetched questions when refreshing metadata-only rows
-          const preservedQuestions =
-            cp.questions.length > 0
-              ? cp.questions
-              : prev && Array.isArray(prev.questions) && prev.questions.length > 0
-                ? prev.questions
-                : [];
-          mergedMap.set(cp.id, { ...cp, questions: preservedQuestions });
-        }
-        const mergedList = sortPYQPapers(Array.from(mergedMap.values()));
+        const mergedList = mergeAuthoritative(cloudPapers);
         saveLocalPYQPapers(mergedList);
         lastPYQFetchTs = Date.now();
         try {

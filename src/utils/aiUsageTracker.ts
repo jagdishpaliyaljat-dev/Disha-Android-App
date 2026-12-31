@@ -472,14 +472,14 @@ export function clearAIUsageRecords(): void {
  * Clear both local and cloud AI telemetry records (used by Admin Reset Logs)
  */
 export async function clearAllAIUsageRecords(): Promise<void> {
-  clearAIUsageRecords();
   if (isSupabaseConfigured()) {
-    try {
-      await supabase.from("ai_telemetry").delete().neq("id", "");
-    } catch (err) {
-      console.warn("[AITelemetry] Cloud clear note:", err);
+    const { error } = await supabase.from("ai_telemetry").delete().neq("id", "");
+    if (error) {
+      console.warn("[AITelemetry] Cloud clear failed:", error.message);
+      throw new Error(`Failed to clear cloud AI telemetry: ${error.message}`);
     }
   }
+  clearAIUsageRecords();
 }
 
 /**

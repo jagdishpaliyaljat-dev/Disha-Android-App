@@ -385,7 +385,7 @@ export async function deleteQuestionFromSupabase(questionId: string): Promise<{ 
       const nowIso = new Date().toISOString();
       const { error } = await supabase
         .from('questions')
-        .update({ deleted_at: nowIso })
+        .update({ deleted_at: nowIso, updated_at: nowIso })
         .eq('id', questionId);
 
       if (error) {
@@ -460,7 +460,7 @@ export async function deleteQuestionsBulkFromSupabase(questionIds: string[]): Pr
         const chunk = questionIds.slice(i, i + BATCH_SIZE);
         const { error } = await supabase
           .from('questions')
-          .update({ deleted_at: nowIso })
+          .update({ deleted_at: nowIso, updated_at: nowIso })
           .in('id', chunk);
         if (error) throw error;
       }
@@ -512,9 +512,10 @@ export async function restoreQuestionFromSupabase(questionId: string): Promise<{
 
   if (isSupabaseConfigured()) {
     try {
+      const nowIso = new Date().toISOString();
       const { data, error } = await supabase
         .from('questions')
-        .update({ deleted_at: null })
+        .update({ deleted_at: null, updated_at: nowIso })
         .eq('id', questionId)
         .select()
         .single();
@@ -525,7 +526,7 @@ export async function restoreQuestionFromSupabase(questionId: string): Promise<{
       } else {
         cloudSynced = true;
         if (data) {
-          restoredQuestion = mapSupabaseQuestionRow(data, { updatedAt: data.created_at });
+          restoredQuestion = mapSupabaseQuestionRow(data, { updatedAt: data.updated_at || data.created_at });
           await idbPut(STORES.MCQS, restoredQuestion);
         }
       }
@@ -534,9 +535,10 @@ export async function restoreQuestionFromSupabase(questionId: string): Promise<{
     }
   }
 
-  // Restore locally in IndexedDB if marked as deleted
+  // Restore locally in IndexedDB only when cloud succeeded or Supabase is disabled
   const existing = await idbGet<Question>(STORES.MCQS, questionId);
-  if (existing) {
+  const canApplyLocal = cloudSynced || !isSupabaseConfigured();
+  if (existing && canApplyLocal) {
     const clean: Question = {
       ...existing,
       deletedAt: undefined,
@@ -566,11 +568,13 @@ export async function restoreQuestionFromSupabase(questionId: string): Promise<{
   }
 
   return {
-    success: cloudSynced || Boolean(existing),
+    success: cloudSynced || (!isSupabaseConfigured() && Boolean(existing)),
     cloudSynced,
     message: cloudSynced
       ? 'Question restored from Recycle Bin in Supabase!'
-      : (existing ? 'Question restored locally!' : cloudErrorMsg || 'Failed to restore question'),
+      : (isSupabaseConfigured()
+          ? (cloudErrorMsg || 'Failed to restore question in Supabase')
+          : (existing ? 'Question restored locally!' : 'Failed to restore question')),
     question: restoredQuestion,
   };
 }
@@ -593,12 +597,13 @@ export async function restoreQuestionsBulkFromSupabase(questionIds: string[]): P
 
   if (isSupabaseConfigured()) {
     try {
+      const nowIso = new Date().toISOString();
       const BATCH_SIZE = 100;
       for (let i = 0; i < questionIds.length; i += BATCH_SIZE) {
         const chunk = questionIds.slice(i, i + BATCH_SIZE);
         const { data, error } = await supabase
           .from('questions')
-          .update({ deleted_at: null })
+          .update({ deleted_at: null, updated_at: nowIso })
           .in('id', chunk)
           .select();
 
@@ -620,7 +625,7 @@ export async function restoreQuestionsBulkFromSupabase(questionIds: string[]): P
               year: row.year,
               difficulty: row.level || 'medium',
               isUserAdded: false,
-              updatedAt: row.created_at,
+              updatedAt: row.updated_at || row.created_at,
             };
             await idbPut(STORES.MCQS, restoredQ);
           }
@@ -632,23 +637,25 @@ export async function restoreQuestionsBulkFromSupabase(questionIds: string[]): P
     }
   }
 
-  // Restore local IndexedDB records
-  for (const id of questionIds) {
-    const existing = await idbGet<Question>(STORES.MCQS, id);
-    if (existing) {
-      if (existing.topicId) affectedTopicIds.add(String(existing.topicId));
-      const clean: Question = {
-        ...existing,
-        deletedAt: undefined,
-        deleted_at: undefined,
-        isDeleted: false,
-        is_deleted: false,
-      };
-      delete (clean as any).deletedAt;
-      delete (clean as any).deleted_at;
-      delete (clean as any).isDeleted;
-      delete (clean as any).is_deleted;
-      await idbPut(STORES.MCQS, clean);
+  // Restore local IndexedDB records only when cloud succeeded or Supabase is disabled
+  if (cloudSynced || !isSupabaseConfigured()) {
+    for (const id of questionIds) {
+      const existing = await idbGet<Question>(STORES.MCQS, id);
+      if (existing) {
+        if (existing.topicId) affectedTopicIds.add(String(existing.topicId));
+        const clean: Question = {
+          ...existing,
+          deletedAt: undefined,
+          deleted_at: undefined,
+          isDeleted: false,
+          is_deleted: false,
+        };
+        delete (clean as any).deletedAt;
+        delete (clean as any).deleted_at;
+        delete (clean as any).isDeleted;
+        delete (clean as any).is_deleted;
+        await idbPut(STORES.MCQS, clean);
+      }
     }
   }
 
@@ -664,14 +671,15 @@ export async function restoreQuestionsBulkFromSupabase(questionIds: string[]): P
     } catch {}
   }
 
+  const bulkSuccess = cloudSynced || !isSupabaseConfigured();
   return {
-    success: cloudSynced || questionIds.length > 0,
-    count: questionIds.length,
+    success: bulkSuccess,
+    count: bulkSuccess ? questionIds.length : 0,
     cloudSynced,
     message: cloudSynced
       ? `${questionIds.length} question(s) restored from Supabase Recycle Bin!`
-      : cloudErrorMsg
-      ? `${questionIds.length} question(s) restored locally (cloud sync warning: ${cloudErrorMsg}).`
+      : isSupabaseConfigured()
+      ? (cloudErrorMsg ? `Cloud bulk restore failed: ${cloudErrorMsg}` : 'Cloud bulk restore failed.')
       : `${questionIds.length} question(s) restored locally!`,
   };
 }
@@ -683,12 +691,6 @@ export const restoreQuestionsBulkInSupabase = restoreQuestionsBulkFromSupabase;
  */
 export async function permanentDeleteQuestionFromSupabase(questionId: string): Promise<{ success: boolean; cloudSynced: boolean; message: string }> {
   await openLocalDatabase();
-  try {
-    await idbDelete(STORES.MCQS, questionId);
-    const { removeQuestionsFromCache } = await import("../questionBankCache");
-    await removeQuestionsFromCache([questionId]);
-  } catch {}
-
   let cloudSynced = false;
   let cloudErrorMsg = '';
   if (isSupabaseConfigured()) {
@@ -705,16 +707,27 @@ export async function permanentDeleteQuestionFromSupabase(questionId: string): P
     }
   }
 
+  const deletedOk = cloudSynced || !isSupabaseConfigured();
+  if (deletedOk) {
+    try {
+      await idbDelete(STORES.MCQS, questionId);
+      const { removeQuestionsFromCache } = await import("../questionBankCache");
+      await removeQuestionsFromCache([questionId]);
+    } catch {}
+  }
+
   if (cloudSynced) {
     import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
   }
 
   return {
-    success: true,
+    success: deletedOk,
     cloudSynced,
     message: cloudSynced
       ? 'Question permanently deleted from Supabase & local storage!'
-      : (cloudErrorMsg ? `Deleted locally (${cloudErrorMsg})` : 'Question permanently deleted locally!'),
+      : isSupabaseConfigured()
+      ? (cloudErrorMsg ? `Cloud delete failed: ${cloudErrorMsg}` : 'Failed to permanently delete question from Supabase')
+      : 'Question permanently deleted locally!',
   };
 }
 
@@ -730,12 +743,6 @@ export async function permanentDeleteQuestionsBulkFromSupabase(questionIds: stri
   }
 
   await openLocalDatabase();
-  try {
-    await idbDeleteBatch(STORES.MCQS, questionIds);
-    const { removeQuestionsFromCache } = await import("../questionBankCache");
-    await removeQuestionsFromCache(questionIds);
-  } catch {}
-
   let cloudSynced = false;
   let cloudErrorMsg = '';
   if (isSupabaseConfigured()) {
@@ -752,17 +759,28 @@ export async function permanentDeleteQuestionsBulkFromSupabase(questionIds: stri
     }
   }
 
+  const bulkDeletedOk = cloudSynced || !isSupabaseConfigured();
+  if (bulkDeletedOk) {
+    try {
+      await idbDeleteBatch(STORES.MCQS, questionIds);
+      const { removeQuestionsFromCache } = await import("../questionBankCache");
+      await removeQuestionsFromCache(questionIds);
+    } catch {}
+  }
+
   if (cloudSynced) {
     import("../r2PublishTrigger").then(({ scheduleR2Publish }) => scheduleR2Publish()).catch(() => {});
   }
 
   return {
-    success: true,
-    count: questionIds.length,
+    success: bulkDeletedOk,
+    count: bulkDeletedOk ? questionIds.length : 0,
     cloudSynced,
     message: cloudSynced
       ? `${questionIds.length} question(s) permanently deleted from Supabase!`
-      : (cloudErrorMsg ? `Deleted locally (${cloudErrorMsg})` : `${questionIds.length} question(s) permanently deleted locally!`),
+      : isSupabaseConfigured()
+      ? (cloudErrorMsg ? `Cloud bulk delete failed: ${cloudErrorMsg}` : 'Failed to permanently delete questions from Supabase')
+      : `${questionIds.length} question(s) permanently deleted locally!`,
   };
 }
 

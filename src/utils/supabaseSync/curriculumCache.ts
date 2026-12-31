@@ -11,9 +11,9 @@ export const inFlightSubTopicFetches = new Map<string, Promise<Question[]>>();
 export const inFlightChapterFetches = new Map<string, Promise<Question[]>>();
 
 
-export const FULL_CURRICULUM_SYNC_COOLDOWN_MS = 6 * 60 * 60 * 1000; // 6 hour persistent cooldown for non-forced syncs
+export const FULL_CURRICULUM_SYNC_COOLDOWN_MS = 60 * 60 * 1000; // 1 hour persistent cooldown for non-forced syncs
 export const FULL_CURRICULUM_SYNC_KEY = "disha_last_full_curriculum_sync_ts";
-export const METADATA_SYNC_COOLDOWN_MS = 10 * 60 * 1000; // 10 min cooldown for lightweight metadata-only syncs
+export const METADATA_SYNC_COOLDOWN_MS = 2 * 60 * 1000; // 2 min cooldown for lightweight metadata-only syncs
 export const METADATA_SYNC_KEY = "disha_last_metadata_sync_ts";
 export const QUESTION_DELTA_CURSOR_KEY = "disha_questions_delta_cursor_iso";
 let activeMetadataSyncPromise: Promise<void> | null = null;
@@ -74,7 +74,7 @@ export function recordPersistedQuestionDeltaCursor(rows: any[], fallbackIso?: st
 }
 
 
-export const EMPTY_TOPIC_CACHE_TTL_MS = 20 * 60_000;
+export const EMPTY_TOPIC_CACHE_TTL_MS = 60_000;
 export const EMPTY_TOPIC_CACHE_PREFIX = "disha_empty_topic_ts_v1_";
 export const EMPTY_SUBTOPIC_CACHE_PREFIX = "disha_empty_subtopic_ts_v1_";
 export const emptyTopicCache = new Map<string, number>();

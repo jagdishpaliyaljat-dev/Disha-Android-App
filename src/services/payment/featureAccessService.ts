@@ -152,7 +152,7 @@ export function getLocalFeatureRules(): Record<string, FeatureAccessRule> {
   return inMemoryRules;
 }
 
-const FEATURE_RULES_CACHE_TTL_MS = 30 * 60_000;
+const FEATURE_RULES_CACHE_TTL_MS = 2 * 60_000;
 const FEATURE_RULES_CACHE_TS_KEY = "disha_feature_rules_fetched_at_v1";
 let lastFeatureRulesFetchTs = 0;
 let featureRulesInFlight: Promise<Record<string, FeatureAccessRule>> | null = null;
@@ -314,6 +314,9 @@ export async function saveFeatureRuleToCloud(
     );
 
     if (error) return { success: false, error: error.message };
+    import("../../utils/r2PublishTrigger")
+      .then(({ scheduleR2Publish }) => scheduleR2Publish({ configOnly: true }))
+      .catch(() => {});
     return { success: true };
   } catch (err: any) {
     return { success: false, error: err?.message || "Failed to update feature access" };
@@ -408,7 +411,7 @@ function setLocalCounters(featureKey: string, nextDaily: number, nextMonthly: nu
   }
 }
 
-const ENTITLEMENT_RPC_CACHE_TTL_MS = 15 * 60_000;
+const ENTITLEMENT_RPC_CACHE_TTL_MS = 3 * 60_000;
 
 type EntitlementSyncResult = {
   synced: boolean;

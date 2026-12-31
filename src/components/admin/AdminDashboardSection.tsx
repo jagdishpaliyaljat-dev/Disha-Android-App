@@ -59,6 +59,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
     unknown: number;
   } | null>(null);
   const [cloudQuestionsCount, setCloudQuestionsCount] = React.useState<number>(0);
+  const [cloudSubjectsCount, setCloudSubjectsCount] = React.useState<number | null>(null);
   const [localSubjectCount, setLocalSubjectCount] = React.useState(0);
   const [localQuestionCount, setLocalQuestionCount] = React.useState(0);
   const [liveTestsCount, setLiveTestsCount] = React.useState(0);
@@ -81,14 +82,15 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
     const loadData = async () => {
       setLoading(true);
       try {
-        const [usersRes, fetchedUserCounts, liveTestsRes, pyqRes, questionsRes, reportsRes] =
+        const [usersRes, fetchedUserCounts, liveTestsRes, pyqRes, questionsRes, subjectsRes, reportsRes] =
           await Promise.allSettled([
             fetchRegisteredUsers(undefined, 120),
             fetchRegisteredUserCounts(),
             supabase.from("live_tests").select("id", { count: "exact", head: true }),
             supabase.from("pyq_papers").select("id", { count: "exact", head: true }),
             supabase.from("questions").select("id", { count: "exact", head: true }).is("deleted_at", null),
-            supabase.from("question_reports").select("id", { count: "exact", head: true }).eq("status", "pending"),
+            supabase.from("subjects").select("id", { count: "exact", head: true }),
+            supabase.from("question_reports").select("id", { count: "exact", head: true }).or("status.eq.pending,status.is.null"),
           ]);
 
         if (!mounted) return;
@@ -138,6 +140,12 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
           setCloudQuestionsAvailable(true);
         } else {
           failedSections.push("questions");
+        }
+
+        if (subjectsRes.status === "fulfilled" && !subjectsRes.value.error && typeof subjectsRes.value.count === "number") {
+          setCloudSubjectsCount(subjectsRes.value.count);
+        } else {
+          failedSections.push("subjects");
         }
 
         if (reportsRes.status === "fulfilled" && !reportsRes.value.error && typeof reportsRes.value.count === "number") {
@@ -191,7 +199,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
 
   const totalUsers = userTotalCount > 0 ? userTotalCount : users.length;
   const totalQuestionsDisplay = cloudQuestionsAvailable ? cloudQuestionsCount : localQuestionCount;
-  const totalSubjectsDisplay = localSubjectCount;
+  const totalSubjectsDisplay = cloudSubjectsCount !== null ? cloudSubjectsCount : localSubjectCount;
 
   const recentUsers = React.useMemo(
     () =>
