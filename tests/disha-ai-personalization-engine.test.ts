@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import fs from "node:fs";
 import path from "node:path";
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import * as aiProviderService from "../src/utils/aiProviderService";
 import {
   buildDishaUserSnapshot,
   formatSnapshotForPrompt,
@@ -9,16 +10,19 @@ import {
 import {
   diagnoseStudentWeaknesses,
   createTargetedAISession,
+  generateAIWeaknessPrescription,
   saveCachedPrescription,
   loadCachedPrescription,
 } from "../src/services/aiWeaknessPrescriptionService";
 import {
+  askDishaAITutor,
   classifyTutorIntent,
   isPersonalizedTutorQuery,
   buildSuggestedFollowUps,
   setPendingAITutorPrompt,
   consumePendingAITutorPrompt,
 } from "../src/utils/aiTutorService";
+import { saveUserProfile } from "../src/utils/userProfileStorage";
 import {
   setAIFeedback,
   getAIFeedbackEntry,
@@ -319,10 +323,137 @@ describe("Disha AI Personalization Engine", () => {
 
     const modalSrc = fs.readFileSync(path.join(ROOT, "src/components/DishaAITutorModal.tsx"), "utf8");
     expect(modalSrc).not.toContain("testHistory[testHistory.length - 1]");
+    expect(modalSrc).not.toContain("\\p{Extended_Pictographic}");
+    expect(modalSrc).not.toContain(".slice(0, 14)");
     expect(modalSrc).toContain("buildDishaUserSnapshot");
     expect(modalSrc).toContain("activeQuickPills");
     expect(modalSrc).toContain("retry_last_prompt");
     expect(modalSrc).toContain("FEEDBACK_REASON_OPTIONS");
     expect(modalSrc).toContain("followUpChips");
+  });
+
+  it("prevents substring false positives in personal query detection and intent classification", () => {
+    const nonPersonal = [
+      "Give me an explanation of Article 21",
+      "atomic test in Rajasthan",
+      "centimeter definition",
+      "overdue bill meaning",
+      "अनुच्छेद 370 को संक्षेप में समझाओ",
+    ];
+    for (const q of nonPersonal) {
+      expect(isPersonalizedTutorQuery(q), `should not be personal: ${q}`).toBe(false);
+      expect(classifyTutorIntent(q), `should be doubt: ${q}`).toBe("doubt");
+    }
+    expect(classifyTutorIntent("संक्षेप में")).toBe("follow_up");
+    expect(classifyTutorIntent("इसी टॉपिक की ट्रिक बताओ")).toBe("follow_up");
+  });
+
+  it("isolates non-personal doubt cache by targetExam and omits per-user accuracy/weakness stats", async () => {
+    vi.restoreAllMocks();
+    const execSpy = vi
+      .spyOn(aiProviderService, "executeAICompletion")
+      .mockResolvedValueOnce("REET answer")
+      .mockResolvedValueOnce("RAS answer");
+
+    saveUserProfile({ id: "u_reet", name: "A", role: "student", targetExam: "REET" });
+    const a = await askDishaAITutor("राजस्थान की जलवायु");
+    expect(a).toBe("REET answer");
+    expect(execSpy.mock.calls[0][0].prompt).toContain("लक्ष्य परीक्षा: REET");
+    expect(execSpy.mock.calls[0][0].prompt).not.toContain("सटीकता:");
+
+    saveUserProfile({ id: "u_ras", name: "B", role: "student", targetExam: "RPSC RAS" });
+    const b = await askDishaAITutor("राजस्थान की जलवायु");
+    expect(b).toBe("RAS answer");
+    expect(execSpy).toHaveBeenCalledTimes(2);
+    expect(execSpy.mock.calls[1][0].prompt).toContain("लक्ष्य परीक्षा: RPSC RAS");
+    vi.restoreAllMocks();
+  });
+
+  it("does not permanently cache heuristic fallback prescriptions after transient AI errors", async () => {
+    vi.restoreAllMocks();
+    vi.spyOn(aiProviderService, "executeAICompletion").mockRejectedValueOnce(new Error("network timeout"));
+    const diag = diagnoseStudentWeaknesses(sampleQuestions, sampleChapters, sampleSubjects, {
+      q1: { status: "wrong", stage: 0, nextReviewAt: "2026-12-30", wrongCount: 1, bookmarked: false, lastAnsweredAt: "2026-12-30" },
+    });
+    const res = await generateAIWeaknessPrescription(diag, { userId: "u_transient" });
+    expect(res.diagnosisSummary).toContain("कमजोरी");
+    expect(loadCachedPrescription("u_transient:1:1")).toBeNull();
+    vi.restoreAllMocks();
+  });
+
+  it("handles ISO nextReviewAt, letter correct_answer, duplicate IDs, unmapped mastered, and dataSignature invalidation", () => {
+    const progressStore: ProgressStore = {
+      q1: {
+        status: "wrong",
+        stage: 0,
+        nextReviewAt: "2026-12-30T10:00:00Z",
+        wrongCount: 1,
+        bookmarked: true,
+        bookmarkTag: "confusing",
+        lastAnsweredAt: "2026-12-30",
+      },
+      orphan_m: {
+        status: "mastered",
+        stage: 4,
+        nextReviewAt: "2027-02-01",
+        wrongCount: 0,
+        bookmarked: false,
+        lastAnsweredAt: "2026-12-30",
+      },
+    };
+    const qLetter = {
+      ...sampleQuestions[0],
+      correctIndex: undefined as unknown as number,
+      correct_answer: "B" as unknown as number,
+    };
+    const dupQuestions = [qLetter, qLetter];
+
+    const snap = buildDishaUserSnapshot({
+      questions: dupQuestions,
+      chapters: sampleChapters,
+      subjects: sampleSubjects,
+      progressStore,
+      smartTestHistory: [
+        { testId: "older", type: "custom_smart", questionCount: 5, smartPriorityEnabled: true, createdAt: "2026-12-10T00:00:00Z", status: "completed", score: 2, accuracy: 40, averageTimeSeconds: 20 },
+        { testId: "newer", type: "custom_smart", questionCount: 5, smartPriorityEnabled: true, createdAt: "2026-12-25T00:00:00Z", status: "completed", score: 4, accuracy: 80, averageTimeSeconds: 20 },
+      ],
+      profile: { id: "u1", name: "Test", role: "student", targetExam: "CET" },
+      todayStr: "2026-12-30",
+    });
+
+    expect(snap.dueTodayCount).toBe(1);
+    expect(snap.latestTest?.testId).toBe("newer");
+    expect(snap.recentWrongQuestions[0]?.correctOption).toBe("प्रधानमंत्री");
+    expect(snap.totalPracticed).toBe(2);
+    expect(snap.dataSignature).toContain("CET");
+    expect(snap.dataSignature).toContain("confusing");
+
+    // Parity with diagnoseStudentWeaknesses (deduped + unmapped mastered counted + Hindi topic name)
+    const diag = diagnoseStudentWeaknesses(dupQuestions, sampleChapters, sampleSubjects, progressStore);
+    expect(diag.totalPracticed).toBe(2);
+    expect(diag.totalCorrect).toBe(1);
+    expect(diag.totalWrong).toBe(1);
+    expect(diag.criticalWeakTopics[0]?.name).toBe("राज्यपाल शक्तियां");
+    expect(diag.masteredTopics).toHaveLength(0);
+
+    // Empty targeted session returns null safely
+    expect(createTargetedAISession("fast_wrong", { questions: dupQuestions, progressStore, snapshot: snap })).toBeNull();
+  });
+
+  it("checks isAITutorOpen before activeSession and isFullExamOpen in useAppBackNavigation", () => {
+    const navSrc = fs.readFileSync(path.join(ROOT, "src/hooks/app/useAppBackNavigation.ts"), "utf8");
+    const popstateAi = navSrc.indexOf("if (s.isAITutorOpen)");
+    const popstateSession = navSrc.indexOf("if (s.activeSession && hasSessionParam)");
+    const popstateFullExam = navSrc.indexOf("if (s.isFullExamOpen)");
+    expect(popstateAi).toBeGreaterThan(0);
+    expect(popstateAi).toBeLessThan(popstateSession);
+    expect(popstateAi).toBeLessThan(popstateFullExam);
+
+    const hwAi = navSrc.indexOf("else if (isAITutorOpen) activeModal = 'isAITutorOpen'");
+    const hwSession = navSrc.indexOf("else if (activeSession) activeModal = 'activeSession'");
+    const hwFullExam = navSrc.indexOf("else if (isFullExamOpen) activeModal = 'isFullExamOpen'");
+    expect(hwAi).toBeGreaterThan(0);
+    expect(hwAi).toBeLessThan(hwSession);
+    expect(hwAi).toBeLessThan(hwFullExam);
   });
 });

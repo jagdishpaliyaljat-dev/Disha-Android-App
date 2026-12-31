@@ -119,9 +119,39 @@ function parseDateTimestamp(raw?: string | null): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-function getDatePrefix(raw?: string | null): string {
+function toLocalDateString(raw?: string | null): string {
   if (!raw || typeof raw !== "string") return "";
-  return raw.trim().slice(0, 10);
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  // Already a pure calendar date (YYYY-MM-DD)
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return trimmed;
+  }
+  // ISO timestamp with time/timezone — convert to local calendar date (IST in India)
+  const ms = Date.parse(trimmed);
+  if (Number.isFinite(ms)) {
+    const d = new Date(ms);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+  return trimmed.slice(0, 10);
+}
+
+function getDatePrefix(raw?: string | null): string {
+  return toLocalDateString(raw);
+}
+
+function parseCorrectOptionIndex(raw: unknown): number {
+  if (typeof raw === "number" && Number.isFinite(raw)) return raw;
+  if (typeof raw === "string") {
+    const s = raw.trim().toUpperCase();
+    if (/^[A-F]$/.test(s)) return s.charCodeAt(0) - 65;
+    const n = Number(s);
+    if (Number.isFinite(n)) return n;
+  }
+  return 0;
 }
 
 function cleanQuestionText(raw?: string | null, maxLen = 90): string {
@@ -243,11 +273,8 @@ export function buildDishaUserSnapshot(input: DishaUserContextInput = {}): Disha
     { attempted: number; correct: number; wrong: number; timeSum: number; timeCount: number; fastWrong: number }
   >();
 
-  const seenQuestionIds = new Set<string>();
-
   for (const [qId, tp] of Object.entries(progressStore)) {
     if (!tp || typeof tp !== "object") continue;
-    seenQuestionIds.add(qId);
 
     const perf = perfStore[qId];
     const lastTime = Number(perf?.lastTimeTakenSeconds || perf?.averageTimeSeconds || 0);
@@ -282,7 +309,11 @@ export function buildDishaUserSnapshot(input: DishaUserContextInput = {}): Disha
       practicedTodayCount++;
     }
 
-    if (isDueToday(tp, todayStr)) {
+    const normalizedNextReview = toLocalDateString(tp.nextReviewAt);
+    if (
+      normalizedNextReview &&
+      isDueToday({ ...tp, nextReviewAt: normalizedNextReview }, todayStr)
+    ) {
       dueQuestionIds.push(qId);
     }
 
@@ -336,7 +367,9 @@ export function buildDishaUserSnapshot(input: DishaUserContextInput = {}): Disha
       const qText = cleanQuestionText(q?.text || q?.question, 90);
       if (qText) {
         const correctIdx =
-          typeof q?.correctIndex === "number" ? q.correctIndex : Number(q?.correct_answer ?? 0);
+          typeof q?.correctIndex === "number"
+            ? q.correctIndex
+            : parseCorrectOptionIndex(q?.correct_answer);
         const correctOption =
           Array.isArray(q?.options) && q!.options[correctIdx]
             ? cleanQuestionText(String(q!.options[correctIdx]), 50)
@@ -411,8 +444,16 @@ export function buildDishaUserSnapshot(input: DishaUserContextInput = {}): Disha
     }
   }
 
-  // `loadSmartTestHistory()` stores newest tests first via `history.unshift(record)`.
-  const completedTests = testHistory.filter((t) => t && t.status === "completed");
+  // `loadSmartTestHistory()` stores newest tests first via `history.unshift(record)`;
+  // defensively sort when timestamps are present (e.g. cloud-merged history).
+  const completedTests = testHistory
+    .filter((t) => t && t.status === "completed")
+    .sort((a, b) => {
+      const tb = parseDateTimestamp(b.completedAt || b.createdAt);
+      const ta = parseDateTimestamp(a.completedAt || a.createdAt);
+      if (tb !== ta) return tb - ta;
+      return 0;
+    });
   const recentTests = completedTests.slice(0, 3);
   const latestTest = recentTests.length > 0 ? recentTests[0] : null;
   let recentAccuracyTrendDelta: number | null = null;
@@ -500,16 +541,17 @@ export function buildDishaUserSnapshot(input: DishaUserContextInput = {}): Disha
   const latestTestId = latestTest?.testId || "none";
   const dataSignature = [
     profile?.id || (profile as any)?.uid || "guest",
+    targetExam,
     totalPracticed,
     totalWrong,
     dueQuestionIds.length,
     fastWrongQuestionIds.length,
+    slowRecallQuestionIds.length,
+    totalBookmarks,
+    topBookmarkTag || "none",
     latestTestId,
     todayStr,
   ].join(":");
-
-  // Silence unused lint for seenQuestionIds while documenting single-pass map coverage
-  void seenQuestionIds.size;
 
   return {
     studentName,

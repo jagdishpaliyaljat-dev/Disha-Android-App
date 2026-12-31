@@ -180,10 +180,15 @@ export interface StudentLiveDataInput {
 
 /**
  * Expanded Hindi + Hinglish + English detector for personalized student-data queries.
+ * Uses strict word boundaries for English tokens and requires personal markers on
+ * generic nouns so factual questions like "explanation of Article 21",
+ * "centimeter", "overdue bill", or "atomic test" stay non-personal and cacheable.
  */
 export function isPersonalizedTutorQuery(prompt: string): boolean {
-  return /(मेरा|मेरी|मेरे|परफॉर्मेंस|कमज़ोर|कमजोर|टेस्ट|स्कोर|गलत|डेटा|प्रगति|सटीकता|रिवीजन|प्लान|आज|पढ़ूँ|पढूं|तैयारी|सुझाव|स्पीड|समय|बुकमार्क|दोहरा|स्ट्रीक|लक्ष्य|गलती|my\b|mera\b|meri\b|mere\b|performance|score|weak|test|mistake|galti|progress|plan|aaj\b|today\b|kya\s+padh|tayari|sujhav|due\b|revision|revise|bookmark|confusing|speed|slow|fast|time|repeat|bar\s+bar|streak|goal|target|next\s+step|study\s+plan)/i.test(
-    prompt
+  const p = String(prompt || "").trim();
+  return (
+    /(मेरा|मेरी|मेरे|मुझे\s+(?:अपना|अपनी|मेरा|मेरी)|परफॉर्मेंस|कमज़ोर|कमजोर|मेरी\s+प्रगति|मेरी\s+सटीकता|मेरा\s+स्कोर|मेरा\s+टेस्ट|गलत\s+प्रश्न|रिवीजन\s+प्लान|स्टडी\s+प्लान|आज\s+क्या\s+पढ|आज\s+क्या\s+पढ़|मेरी\s+तैयारी|मेरी\s+स्पीड|मेरा\s+बुकमार्क|ड्यू\s+रिवी|मेरी\s+स्ट्रीक|मेरा\s+लक्ष्य|मेरी\s+गलत|पोस्टमॉर्टम)/i.test(p) ||
+    /\b(my\s+(?:performance|score|weak\w*|test\w*|mistake\w*|progress|plan|speed|time|streak|goal|target|bookmark\w*|revision|due|data|accuracy)|mera\s+(?:score|test|data|plan|goal|target|streak|syllabus|revision|weak|mistake|progress|speed|bookmark)|meri\s+(?:performance|tayari|galti|mistake|speed|accuracy|progress|weakness)|mere\s+(?:weak|wrong|galat|due|bookmark\w*|mistake\w*|test\w*|score)|aaj\s+kya\s+padh\w*|next\s+step|study\s+plan|due\s+today|due\s+revision|fast\s+mistake\w*|repeat\s+mistake\w*|bar\s+bar\s+galat|weak\s+topics?|last\s+test|confusing\s+bookmark\w*|silly\s+mistake\w*)\b/i.test(p)
   );
 }
 
@@ -192,22 +197,25 @@ export function isPersonalizedTutorQuery(prompt: string): boolean {
  */
 export function classifyTutorIntent(prompt: string): TutorIntent {
   const trimmed = String(prompt || "").trim();
+  // Restrict follow_up to explicit continuation commands or short contextual prompts
+  // so standalone questions like "अनुच्छेद 370 को संक्षेप में समझाओ" stay "doubt".
   if (
-    /^(continue|aage|आगे|aur\s*batao|और\s*बताओ|keep\s*going|next|complete\s*it)$/i.test(trimmed) ||
-    /(continue|iska\s*trick|इसकी?\s*ट्रिक|short\s*me|संक्षेप\s*में|example\s*do|उदाहरण\s*दो|quiz\s*pooch|3\s*mcq|3\s*प्रश्न)/i.test(trimmed)
+    /^(continue|aage|आगे|aur\s*batao|और\s*बताओ|keep\s*going|next|complete\s*it|short\s*me|संक्षेप\s*में|example\s*do|उदाहरण\s*दो|trick\s*batao|ट्रिक\s*बताओ)[.!?।]*$/i.test(trimmed) ||
+    /^(?:इसी|इसका|इसकी|इसके|same\s+topic|this\s+topic)(?:\s|$).*(?:ट्रिक|trick|उदाहरण|example|संक्षेप|short|प्रश्न|mcq|quiz)/i.test(trimmed) ||
+    /\b(quiz\s+me|3\s+quick\s+(?:practice\s+)?qs)\b/i.test(trimmed)
   ) {
     return "follow_up";
   }
-  if (/(प्लान|plan|timetable|टाइम-?टेबल|schedule|7-?day|aaj\s+kya\s+padh|आज\s+क्या\s+पढ|आज\s+क्या\s+पढ़|daily\s+goal|लक्ष्य|strategy|रणनीति)/i.test(trimmed)) {
+  if (/(स्टडी\s+प्लान|रिवीजन\s+प्लान|रिविजन\s+प्लान|टाइम-?टेबल|आज\s+क्या\s+पढ|आज\s+क्या\s+पढ़|7-?day|aaj\s+kya\s+padh|\b(?:study|revision|7-?day|fix)\s+plan\b|\btimetable\b|\bmy\s+schedule\b|\bdaily\s+goal\b)/i.test(trimmed)) {
     return "study_plan";
   }
-  if (/(due|रिवीजन|रिवीज़न|revision|revise|दोहरा|बुकमार्क|bookmark|saved|confusing|कन्फ्यूजिंग|mug[\s-]?up|रटना)/i.test(trimmed)) {
+  if (/(ड्यू\s+रिवी|रिवीज़न\s+ड्यू|मेरे\s+.*बुकमार्क|मैंने\s+.*बुकमार्क|\bdue\s+(?:today|revision|questions?)\b|\bmy\s+bookmarks?\b|\bmug[\s-]?up\b|\bconfusing\s+(?:bookmark\w*|saved|questions?|pair)\b)/i.test(trimmed)) {
     return "revision_due";
   }
-  if (/(कमज़ोर|कमजोर|weak|mistake|galti|गलत|गलती|fast|jaldba|जल्दबा|slow|स्लो|negative|नेगेटिव|repeat|बार-बार|पोस्टमॉर्टम)/i.test(trimmed)) {
+  if (/(पोस्टमॉर्टम|कमज़ोर\s+टॉपिक|कमजोर\s+टॉपिक|जल्दबाज़|जल्दबाज|बार-बार\s+गलत|स्लो\s+रिकॉल|मेरी\s+गलत|मेरे\s+गलत|\b(?:weak\s+topics?|fast\s+mistakes?|fast\s+wrongs?|slow\s+recall|repeat\s+wrongs?|my\s+mistakes?|meri\s+fast\s+mistakes?|weakness\s+postmortem|negative\s+marking\s+bleed)\b)/i.test(trimmed)) {
     return "weakness_fix";
   }
-  if (/(परफॉर्मेंस|performance|score|स्कोर|टेस्ट|test|प्रगति|progress|सटीकता|accuracy|analysis|विश्लेषण|trend|ट्रेंड|streak|स्ट्रीक|समीक्षा)/i.test(trimmed)) {
+  if (/(मेरी\s+परफॉर्मेंस|मेरा\s+स्कोर|पिछले\s+टेस्ट|मेरे\s+.*टेस्ट|मेरी\s+प्रगति|मेरी\s+सटीकता|मेरी\s+स्ट्रीक|\b(?:my\s+performance|mera\s+score|my\s+score|my\s+progress|last\s+test|recent\s+test|my\s+accuracy|my\s+streak|score\s+trend)\b)/i.test(trimmed)) {
     return "performance_review";
   }
   return "doubt";
@@ -322,8 +330,16 @@ export async function askDishaAITutor(
   const intent = classifyTutorIntent(userPrompt);
   const isPersonalQuery = isPersonalizedTutorQuery(userPrompt) || intent !== "doubt";
 
+  let activeTargetExam = "";
+  try {
+    activeTargetExam = String(liveData?.snapshot?.targetExam || loadUserProfile()?.targetExam || "").trim();
+  } catch {
+    activeTargetExam = "";
+  }
+  const examSlug = activeTargetExam.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, "_").slice(0, 32) || "general";
+
   const normalizedPrompt = userPrompt.trim().toLowerCase().replace(/\s+/g, " ");
-  const cacheKey = `v3_hi_prompt_${normalizedPrompt.slice(0, 60)}_${hashCacheKeyInput(normalizedPrompt)}`;
+  const cacheKey = `v4_hi_${examSlug}_${normalizedPrompt.slice(0, 60)}_${hashCacheKeyInput(normalizedPrompt)}`;
   const cached = !isPersonalQuery && chatHistory.length === 0 ? getCachedAnswer(cacheKey) : null;
   if (cached && chatHistory.length === 0) {
     if (onChunk) onChunk(cached, cached);
@@ -350,23 +366,12 @@ export async function askDishaAITutor(
 
   let studentContext = "";
   try {
-    const profile = loadUserProfile();
     if (isPersonalQuery) {
       studentContext = buildStudentLiveContext(liveData);
-    } else if (liveData?.snapshot) {
-      studentContext = formatSnapshotForPrompt(liveData.snapshot, "light");
-    } else {
-      const progress = liveData?.progressStore || loadProgressFromStorage() || {};
-      const snapshot = buildDishaUserSnapshot({
-        questions: liveData?.questions,
-        chapters: liveData?.chapters,
-        subjects: liveData?.subjects,
-        progressStore: progress,
-        performanceStore: liveData?.performanceStore,
-        smartTestHistory: liveData?.smartTestHistory,
-        profile,
-      });
-      studentContext = formatSnapshotForPrompt(snapshot, "light");
+    } else if (activeTargetExam) {
+      // Cacheable general doubts only receive targetExam (never per-user accuracy/weakness stats),
+      // and cacheKey is scoped by targetExam so answers never leak across users or exams.
+      studentContext = `\n[लक्ष्य परीक्षा: ${activeTargetExam}]`;
     }
   } catch {
     studentContext = "";

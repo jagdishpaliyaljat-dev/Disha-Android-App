@@ -424,7 +424,10 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
             chapters={combinedChapters}
             subjects={combinedSubjects}
             questions={combinedQuestions}
-            onStartSession={handleStartSession}
+            onStartSession={(session) => {
+              setIsFullExamOpen(false);
+              handleStartSession(session);
+            }}
             onNavigateTab={(tab) => {
               if (isKnownTab(tab)) {
                 setActiveTab(tab as ActiveTab);

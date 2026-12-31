@@ -267,6 +267,7 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
   const [feedbackById, setFeedbackById] = useState<Record<string, AIFeedbackRating>>({});
   const [feedbackReasonById, setFeedbackReasonById] = useState<Record<string, AIFeedbackReason>>({});
   const pendingPromptHandledRef = useRef(false);
+  const latestSendRef = useRef<((textToSend?: string) => Promise<void>) | null>(null);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -433,10 +434,26 @@ export const DishaAITutorModal: React.FC<DishaAITutorModalProps> = ({
       recommendedNextAction: snapshot.recommendedNextAction,
       vipEnabled,
       isVip,
+      hasRewardOption: buildDailyLimitChoice().hasRewardOption,
       remainingToday,
       isUnlimited: Boolean(access.isUnlimited || isVip || !vipEnabled),
     };
   }, [isOpen, progressStore, questions, chapters, subjects, quotaRefreshTick]);
+
+  // Hydrate persisted feedback entries once when messages list changes (avoids per-frame localStorage reads during streaming)
+  useEffect(() => {
+    if (!isOpen || messages.length === 0) return;
+    const nextRatings: Record<string, AIFeedbackRating> = {};
+    const nextReasons: Record<string, AIFeedbackReason> = {};
+    for (const m of messages) {
+      if (m.role !== "assistant" || m.id.startsWith("ai_err_") || m.id.startsWith("ai_limit_")) continue;
+      const entry = getAIFeedbackEntry("ai_tutor", m.id);
+      if (entry?.rating) nextRatings[m.id] = entry.rating;
+      if (entry?.reason) nextReasons[m.id] = entry.reason;
+    }
+    setFeedbackById((prev) => ({ ...nextRatings, ...prev }));
+    setFeedbackReasonById((prev) => ({ ...nextReasons, ...prev }));
+  }, [isOpen, messages.length]);
 
   // Cancel TTS when modal closes or unmounts
   useEffect(() => {
@@ -1044,27 +1061,39 @@ ${stepsMarkdown}
             action: "start_due_revision_session",
           };
         }
-        if (/(fast|जल्दबा|10s|<10|silly|हड़बड़)/i.test(query) && liveSummary.fastWrongCount > 0) {
+        if (/(fast|जल्दबा|10s|<10|silly\s+mistake|हड़बड़)/i.test(query) && liveSummary.fastWrongCount > 0) {
           return {
             label: `Drill Fast Mistakes (${liveSummary.fastWrongCount})`,
             action: "start_fast_wrong_session",
           };
         }
-        if (/(bookmark|बुकमार्क|confusing|कन्फ्यूजिंग|saved|रटना)/i.test(query) && liveSummary.topBookmarkTag) {
-          const count = liveSummary.bookmarkTagCounts[liveSummary.topBookmarkTag];
-          if (count > 0) {
-            return {
-              label: `Revise Saved Questions (${count})`,
-              action: "start_bookmark_tag_session",
-              bookmarkTag: liveSummary.topBookmarkTag,
-            };
+        if (/(bookmark|बुकमार्क|confusing|कन्फ्यूजिंग|saved|रटना|mug[\s-]?up|high[\s-]?yield|हाई-यील्ड|सिल्ली\s+मिस्टेक)/i.test(query)) {
+          const explicitTag = /(confusing|कन्फ्यूजिंग)/i.test(query)
+            ? "confusing"
+            : /(silly|सिल्ली)/i.test(query)
+              ? "silly_mistake"
+              : /(mug[\s-]?up|रटना)/i.test(query)
+                ? "mug_up"
+                : /(high[\s-]?yield|हाई-यील्ड)/i.test(query)
+                  ? "high_yield"
+                  : liveSummary.topBookmarkTag;
+          if (explicitTag) {
+            const count = liveSummary.bookmarkTagCounts[explicitTag];
+            if (count > 0) {
+              return {
+                label: `Revise Saved Questions (${count})`,
+                action: "start_bookmark_tag_session",
+                bookmarkTag: explicitTag,
+              };
+            }
           }
         }
-        if (liveSummary.weakest && query.includes(liveSummary.weakest.name)) {
+        const matchedWeak = liveSummary.weakTopics.find((t) => query.includes(t.name));
+        if (matchedWeak) {
           return {
-            label: `Practice ${liveSummary.weakest.name}`,
+            label: `Practice ${matchedWeak.name}`,
             action: "start_weak_topic_session",
-            topicId: liveSummary.weakest.id,
+            topicId: matchedWeak.id,
           };
         }
         if (isDataQuery && liveSummary.totalWrong > 0) {
@@ -1078,9 +1107,14 @@ ${stepsMarkdown}
 
       targetText = response || targetText;
       const trimmedTarget = targetText.trim();
+      const endsWithEmojiOrSymbol = (() => {
+        if (!trimmedTarget) return false;
+        const lastCode = trimmedTarget.charCodeAt(trimmedTarget.length - 1);
+        // UTF-16 surrogate pair tail covers most emojis without Chrome 78+ unicode property escapes
+        return lastCode >= 0xdc00 && lastCode <= 0xdfff;
+      })();
       const endsCleanly =
-        /[।.?!"'”’)\]}…*`|:]$/.test(trimmedTarget) ||
-        /\p{Extended_Pictographic}$/u.test(trimmedTarget);
+        /[।.?!"'”’)\]}…*`|:]$/.test(trimmedTarget) || endsWithEmojiOrSymbol;
       if (trimmedTarget.length > 120 && !endsCleanly && !streamErrNoteShownRef.current) {
         streamErrNoteShownRef.current = true;
         targetText =
@@ -1092,20 +1126,6 @@ ${stepsMarkdown}
       pendingFollowUps = buildSuggestedFollowUps(detectedIntent, liveSummary.snapshot, query);
       if (targetText) {
         startSmoothWriter();
-        if (isAppended) {
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === aiMsgId
-                ? {
-                    ...m,
-                    intent: detectedIntent,
-                    ...(pendingSuggestedAction ? { suggestedAction: pendingSuggestedAction } : {}),
-                    ...(pendingFollowUps ? { followUpChips: pendingFollowUps } : {}),
-                  }
-                : m
-            )
-          );
-        }
       } else if (!isAppended) {
         const aiMsg: ChatMessage = {
           id: aiMsgId,
@@ -1362,22 +1382,32 @@ ${stepsMarkdown}
     }
   };
 
-  // Auto-run a pending prompt dispatched from TestResultView ("Analyze with Disha AI")
+  // Always point ref at the latest handleSendMessage so deferred effects never read stale messages=[]
+  latestSendRef.current = handleSendMessage;
+
+  // Auto-run a pending prompt dispatched from TestResultView ("Analyze with Disha AI").
+  // Consume inside the timer callback (not before) so React StrictMode double-effects never drop it.
   useEffect(() => {
     if (!isOpen) {
       pendingPromptHandledRef.current = false;
       return;
     }
     if (contextQuestion || pendingPromptHandledRef.current) return;
-    const pending = consumePendingAITutorPrompt();
-    if (pending) {
-      pendingPromptHandledRef.current = true;
-      const timer = setTimeout(() => {
-        void handleSendMessage(pending);
-      }, 120);
-      return () => clearTimeout(timer);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional one-shot handoff when modal opens
+    if (typeof sessionStorage === "undefined") return;
+    let hasPending = false;
+    try {
+      hasPending = Boolean(sessionStorage.getItem("disha2020_ai_tutor_pending_prompt_v1"));
+    } catch {}
+    if (!hasPending) return;
+    const timer = setTimeout(() => {
+      if (pendingPromptHandledRef.current) return;
+      const pending = consumePendingAITutorPrompt();
+      if (pending) {
+        pendingPromptHandledRef.current = true;
+        void latestSendRef.current?.(pending);
+      }
+    }, 80);
+    return () => clearTimeout(timer);
   }, [isOpen, contextQuestion]);
 
   if (!isOpen) return null;
@@ -1406,17 +1436,28 @@ ${stepsMarkdown}
     }
     if (liveSummary.weakest) {
       pills.push({
-        label: `Fix ${liveSummary.weakest.name.slice(0, 14)}`,
+        label: `Fix ${liveSummary.weakest.name}`,
         icon: Target,
         prompt: `मेरा "${liveSummary.weakest.name}" टॉपिक कमज़ोर है (सटीकता ${liveSummary.weakest.accuracy}%, ${liveSummary.weakest.wrong} प्रश्न गलत)। मुझे इसके सबसे महत्वपूर्ण तथ्य और आसान ट्रिक बताएं।`,
       });
     }
-    if (liveSummary.bookmarkTagCounts.confusing > 0) {
-      pills.push({
-        label: `Confusing (${liveSummary.bookmarkTagCounts.confusing})`,
-        icon: BookOpen,
-        prompt: `मैंने ${liveSummary.bookmarkTagCounts.confusing} प्रश्न 'कन्फ्यूजिंग पेयर' टैग से बुकमार्क किए हैं। ऐसे निकटवर्ती विकल्पों को कैसे पहचानें और सही उत्तर चुनें?`,
-      });
+    if (liveSummary.topBookmarkTag) {
+      const tagCount = liveSummary.bookmarkTagCounts[liveSummary.topBookmarkTag];
+      if (tagCount > 0) {
+        const tagMeta =
+          liveSummary.topBookmarkTag === "confusing"
+            ? { label: `Confusing (${tagCount})`, hi: "कन्फ्यूजिंग पेयर" }
+            : liveSummary.topBookmarkTag === "silly_mistake"
+              ? { label: `Silly Mistake (${tagCount})`, hi: "सिल्ली मिस्टेक" }
+              : liveSummary.topBookmarkTag === "mug_up"
+                ? { label: `Mug-Up (${tagCount})`, hi: "रटना है" }
+                : { label: `High-Yield (${tagCount})`, hi: "हाई-यील्ड PYQ" };
+        pills.push({
+          label: tagMeta.label,
+          icon: BookOpen,
+          prompt: `मैंने ${tagCount} प्रश्न '${tagMeta.hi}' टैग से बुकमार्क किए हैं। इन्हें प्रभावी तरीके से कैसे रिवाइज़ करूँ?`,
+        });
+      }
     }
     for (const fallback of QUICK_MODE_PILLS) {
       if (pills.length >= 4) break;
@@ -1629,7 +1670,7 @@ ${stepsMarkdown}
               <RotateCcw className="w-4 h-4" />
             </motion.button>
 
-            {!liveSummary.isVip && buildDailyLimitChoice().hasRewardOption && (
+            {!liveSummary.isVip && liveSummary.hasRewardOption && (
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.95 }}
@@ -2073,9 +2114,8 @@ ${stepsMarkdown}
 
                       {/* Feedback, Copy & Audio Read-Aloud Footer */}
                       {(() => {
-                        const savedEntry = getAIFeedbackEntry("ai_tutor", msg.id);
-                        const rating = feedbackById[msg.id] ?? savedEntry?.rating ?? null;
-                        const selectedReason = feedbackReasonById[msg.id] ?? savedEntry?.reason;
+                        const rating = feedbackById[msg.id] ?? null;
+                        const selectedReason = feedbackReasonById[msg.id];
                         const canRate =
                           !isThisStreaming &&
                           !msg.id.startsWith("ai_err_") &&
@@ -2179,8 +2219,9 @@ ${stepsMarkdown}
                                   <button
                                     key={opt.id}
                                     type="button"
+                                    aria-pressed={active}
                                     onClick={() => handleSelectFeedbackReason(msg.id, opt.id, msg.intent)}
-                                    className={`min-h-[34px] px-2.5 py-1 rounded-full text-xs font-semibold transition-ui cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+                                    className={`min-h-[44px] px-3 py-1.5 rounded-full text-xs font-semibold transition-ui cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
                                       active
                                         ? "bg-rose-600 text-white border-rose-600"
                                         : "bg-[var(--disha-bg-surface)] text-[var(--disha-text-secondary)] border-[var(--disha-border-subtle)] hover:border-rose-400/60"
@@ -2213,7 +2254,7 @@ ${stepsMarkdown}
                             whileTap={{ scale: 0.96 }}
                             transition={pressSpring}
                             onClick={() => handleSendMessage(chip.prompt)}
-                            className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-full bg-[var(--disha-bg-surface)] hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/15 border border-[var(--disha-border-subtle)] hover:border-disha-purple/45 text-xs font-semibold text-[var(--disha-text-secondary)] hover:text-disha-purple-deep dark:hover:text-disha-purple-light cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full bg-[var(--disha-bg-surface)] hover:bg-disha-purple/10 dark:hover:bg-disha-purple-light/15 border border-[var(--disha-border-subtle)] hover:border-disha-purple/45 text-xs font-semibold text-[var(--disha-text-secondary)] hover:text-disha-purple-deep dark:hover:text-disha-purple-light cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                           >
                             <AppIcon name="disha-ai" size={13} className="shrink-0" />
                             <span>{chip.label}</span>
@@ -2310,10 +2351,10 @@ ${stepsMarkdown}
                   whileTap={{ scale: 0.95 }}
                   disabled={isBusy}
                   onClick={() => handleSendMessage(pill.prompt)}
-                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-full bg-[var(--disha-bg-subtle)] hover:bg-disha-purple/12 dark:hover:bg-disha-purple-light/18 border border-transparent hover:border-disha-purple/30 text-xs font-semibold text-[var(--disha-text-secondary)] hover:text-disha-purple-deep dark:hover:text-disha-purple-light whitespace-nowrap shrink-0 cursor-pointer transition-ui disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full bg-[var(--disha-bg-subtle)] hover:bg-disha-purple/12 dark:hover:bg-disha-purple-light/18 border border-transparent hover:border-disha-purple/30 text-xs font-semibold text-[var(--disha-text-secondary)] hover:text-disha-purple-deep dark:hover:text-disha-purple-light whitespace-nowrap shrink-0 cursor-pointer transition-ui disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-disha-purple"
                 >
                   <Icon className="w-3.5 h-3.5 text-disha-purple dark:text-disha-purple-light shrink-0" />
-                  <span>{pill.label}</span>
+                  <span className="truncate max-w-[160px]">{pill.label}</span>
                 </motion.button>
               );
             })}

@@ -434,6 +434,14 @@ export function useAppBackNavigation(params: UseAppBackNavigationParams) {
       const hasSessionParam = searchParams.get('session') === '1';
       const wasSessionActive = Boolean(s.activeSession);
 
+      // 0. Disha AI Tutor renders at z-[250] above MCQSessionModal/FullExamModal;
+      // always close Disha AI first before touching any underlying test screen.
+      if (s.isAITutorOpen) {
+        setIsAITutorOpen(false);
+        setAiTutorContextQuestion(null);
+        return;
+      }
+
       // If MCQSessionModal is actively running with ?session=1 still in URL,
       // an in-session sentinel was popped; let MCQSessionModal's own popstate handler decide.
       if (s.activeSession && hasSessionParam) {
@@ -474,7 +482,6 @@ export function useAppBackNavigation(params: UseAppBackNavigationParams) {
       if (s.isPremiumModalOpen) { setIsPremiumModalOpen(false); return; }
       if (s.isLoginOpen) { setIsLoginOpen(false); return; }
       if (s.isGlobalSearchOpen) { setIsGlobalSearchOpen(false); setGlobalSearchInitialQuery(''); return; }
-      if (s.isAITutorOpen) { setIsAITutorOpen(false); setAiTutorContextQuestion(null); return; }
       if (s.isLeaderboardOpen) { setIsLeaderboardOpen(false); return; }
       if (s.isSettingsOpen) { setIsSettingsOpen(false); return; }
       if (s.isKeyboardShortcutsOpen) { setIsKeyboardShortcutsOpen(false); return; }
@@ -575,6 +582,7 @@ export function useAppBackNavigation(params: UseAppBackNavigationParams) {
 
     let activeModal: string | null = null;
     if (isUpdateModalOpen) activeModal = 'softUpdate';
+    else if (isAITutorOpen) activeModal = 'isAITutorOpen';
     else if (activeSession) activeModal = 'activeSession';
     else if (seoLandingQuestion) activeModal = 'seoLandingQuestion';
     else if (isLoginOpen) activeModal = 'isLoginOpen';
@@ -586,7 +594,6 @@ export function useAppBackNavigation(params: UseAppBackNavigationParams) {
     else if (isCustomTestOpen) activeModal = 'isCustomTestOpen';
     else if (isExamAnalyzerOpen || activeTab === 'analyzer') activeModal = 'isExamAnalyzerOpen';
     else if (isLiveBattleOpen) activeModal = 'isLiveBattleOpen';
-    else if (isAITutorOpen) activeModal = 'isAITutorOpen';
     else if (isLeaderboardOpen) activeModal = 'isLeaderboardOpen';
     else if (isPremiumModalOpen) activeModal = 'isPremiumModalOpen';
     else if (isAddSubjectOpen) activeModal = 'isAddSubjectOpen';

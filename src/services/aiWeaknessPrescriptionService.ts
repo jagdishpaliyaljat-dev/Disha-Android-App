@@ -81,7 +81,7 @@ export function diagnoseStudentWeaknesses(
   const subjectMap = new Map<string, string>();
   subjects.forEach((s) => {
     if (s && s.id) {
-      subjectMap.set(s.id.toLowerCase().replace(/[-_]/g, ""), s.name || (s as any).hindiName || "General");
+      subjectMap.set(s.id.toLowerCase().replace(/[-_]/g, ""), (s as any).hindiName || s.name || "General");
     }
   });
 
@@ -99,7 +99,7 @@ export function diagnoseStudentWeaknesses(
     if (!ch) return;
     const subNorm = (ch.subjectId || "").toLowerCase().replace(/[-_]/g, "");
     const sName = subjectMap.get(subNorm) || ch.subjectId || "General";
-    const chName = ch.title || (ch as any).hindiTitle || "अध्याय";
+    const chName = (ch as any).hindiTitle || ch.title || "अध्याय";
 
     if (ch.id && !topicBucket.has(ch.id)) {
       topicBucket.set(ch.id, {
@@ -113,7 +113,7 @@ export function diagnoseStudentWeaknesses(
     (ch.topics || []).forEach((t) => {
       if (t && t.id) {
         topicBucket.set(t.id, {
-          name: t.title || (t as any).name || chName,
+          name: (t as any).hindiTitle || t.title || (t as any).hindiName || (t as any).name || chName,
           chapterName: chName,
           subjectName: sName,
           questions: [],
@@ -122,12 +122,15 @@ export function diagnoseStudentWeaknesses(
     });
   });
 
-  // Assign questions to buckets
+  // Assign unique questions to buckets (prevent double-counting duplicate IDs)
+  const assignedQuestionIds = new Set<string>();
   questions.forEach((q) => {
-    if (!q) return;
+    if (!q || !q.id || assignedQuestionIds.has(q.id)) return;
     if (q.topicId && topicBucket.has(q.topicId)) {
+      assignedQuestionIds.add(q.id);
       topicBucket.get(q.topicId)!.questions.push(q);
     } else if (q.chapterId && topicBucket.has(q.chapterId)) {
+      assignedQuestionIds.add(q.id);
       topicBucket.get(q.chapterId)!.questions.push(q);
     }
   });
@@ -230,28 +233,45 @@ export function diagnoseStudentWeaknesses(
   });
 
   // Include practiced questions not mapped to any loaded chapter/topic bucket
-  // so overall stats match buildStudentLiveContext().
+  // so overall stats match buildDishaUserSnapshot().
   Object.entries(progressStore || {}).forEach(([qId, p]) => {
     if (!p || typeof p !== "object" || seenQuestionIds.has(qId)) return;
-    if (p.status === "correct" || p.status === "wrong") {
+    if (p.status === "correct" || p.status === "mastered" || p.status === "wrong") {
       totalPracticed++;
-      if (p.status === "correct") totalCorrect++;
-      else totalWrong++;
+      const perf = perfStore ? perfStore[qId] : undefined;
+      const timeTaken = perf?.lastTimeTakenSeconds || perf?.averageTimeSeconds || 0;
+      if (p.status === "correct" || p.status === "mastered") {
+        totalCorrect++;
+        if (perf?.specialTag === "slow_recall" || timeTaken > SLOW_RECALL_THRESHOLD_SECONDS) {
+          slowRecallCount++;
+        }
+      } else {
+        totalWrong++;
+        if (
+          perf?.specialTag === "fast_wrong" ||
+          (timeTaken > 0 && timeTaken < FAST_WRONG_THRESHOLD_SECONDS)
+        ) {
+          impulseMistakesCount++;
+        }
+      }
     }
   });
 
-  // Sort topic diagnoses by urgency
+  // Sort topic diagnoses by urgency (matches dishaUserContextEngine: lowest accuracy first, then most wrongs)
   topicDiagnoses.sort((a, b) => {
     const order = { critical: 0, borderline: 1, mastered: 2 };
     if (order[a.status] !== order[b.status]) {
       return order[a.status] - order[b.status];
+    }
+    if (a.accuracy !== b.accuracy) {
+      return a.accuracy - b.accuracy;
     }
     return b.wrong - a.wrong;
   });
 
   const criticalWeakTopics = topicDiagnoses.filter((t) => t.status === "critical");
   const borderlineTopics = topicDiagnoses.filter((t) => t.status === "borderline");
-  const masteredTopics = topicDiagnoses.filter((t) => t.status === "mastered");
+  const masteredTopics = topicDiagnoses.filter((t) => t.status === "mastered" && t.attempted >= 2);
 
   const totalAnswered = totalCorrect + totalWrong;
   const overallAccuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
@@ -519,9 +539,13 @@ Return strictly valid JSON only:
     }
   }
 
-  // Heuristic rule-based prescription fallback
+  // Heuristic rule-based prescription fallback.
+  // Do NOT persist into localStorage cache after a transient AI error so users
+  // receive a genuine AI prescription once connectivity/gateway recovers.
   const fallback = generateHeuristicPrescription(diagnosis);
-  saveCachedPrescription(fallback, cacheScope);
+  if (options?.forceHeuristic || diagnosis.totalPracticed === 0) {
+    saveCachedPrescription(fallback, cacheScope);
+  }
   return fallback;
 }
 
